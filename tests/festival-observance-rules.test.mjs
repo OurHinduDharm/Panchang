@@ -904,3 +904,34 @@ test("explicit Dharmasindhu first-yama preference selects the covered later date
   const neither=parashuramaPair(Date.parse("2030-05-08T16:00:00Z"),Date.parse("2030-05-09T11:00:00Z"));
   assert.equal(resolveObservanceCandidates("parashurama-jayanti",neither,opts).selectedDate,null);
 });
+
+
+// Independent Moshier standard-horizon audit, 0 m, IST civil dates.
+// See research/parashurama-jayanti-multiyear-audit.md. These are fixtures,
+// not runtime date overrides. The actual production horizon may differ.
+test("2032 boundary: Dharmasindhu first-yama date changes with the local horizon",()=>{
+  const start="2032-05-11T12:54:15Z", end="2032-05-12T13:25:05Z";
+  const rows=[
+    interval(1,"2032-05-11T00:00:00Z",start,"शुक्ल पक्ष"),
+    interval(2,start,end,"शुक्ल पक्ष"),
+    interval(3,end,"2032-05-13T06:00:00Z","शुक्ल पक्ष")
+  ];
+  const opts={parashuramaSourcePolicy:"dharmasindhu-first-yama"};
+  const makeDays=(windows)=>windows.map(([date,sunset,nextSunrise])=>({
+    date,sunset,nextSunrise,masa:"वैशाख",paksha:"शुक्ल पक्ष",tithis:structuredClone(rows)
+  }));
+  const p=resolveObservanceCandidates("parashurama-jayanti",makeDays([
+    ["2032-05-11","2032-05-11T13:22:22Z","2032-05-11T23:48:22Z"],
+    ["2032-05-12","2032-05-12T13:23:00Z","2032-05-12T23:47:43Z"]
+  ]),opts);
+  const d=resolveObservanceCandidates("parashurama-jayanti",makeDays([
+    ["2032-05-11","2032-05-11T13:32:40Z","2032-05-12T00:02:09Z"],
+    ["2032-05-12","2032-05-12T13:33:17Z","2032-05-13T00:01:31Z"]
+  ]),opts);
+  assert.equal(p.selectedDate,"2032-05-12");
+  assert.equal(p.evaluations[1].tritiyaFirstYamaCoverageMs,125000);
+  assert.equal(d.selectedDate,"2032-05-11");
+  assert.equal(d.evaluations[1].tritiyaFirstYamaCoverageMs,0);
+  assert.equal(p.publishable,false);
+  assert.equal(d.publishable,false);
+});
