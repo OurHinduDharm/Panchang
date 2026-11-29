@@ -1083,3 +1083,31 @@ test("ordinary Jayanti review selects Siddhilakshmi by unique Udaya, not by Ekad
   assert.equal(resolve(kshaya).candidateDate,null);
   assert.equal(resolve(days.slice(0,1)).candidateDate,null);
 });
+
+
+test("Dharmasindhu selects earlier Sankashti when both consecutive moonrises are covered",()=>{
+  // Delhi standard-horizon Swiss Ephemeris Moshier calculation, 3–4 June 2026.
+  const row=interval(18,"2026-06-03T15:51:45Z","2026-06-04T18:00:58Z","कृष्ण पक्ष");
+  const days=[
+    {date:"2026-06-03",moonrise:"2026-06-03T16:29:31Z",tithis:[row]},
+    {date:"2026-06-04",moonrise:"2026-06-04T17:09:08Z",tithis:[row]}
+  ];
+  const resolve=d=>resolveObservanceCandidates("sankashti-moonrise",d);
+  for(const input of [days,days.slice().reverse()]){
+    const r=resolve(input);
+    assert.equal(r.selectedDate,"2026-06-03");
+    assert.equal(r.selectionBasis,"dharmasindhu-both-moonrises-earlier-day");
+    assert.equal(r.publishable,false);
+    assert.equal(r.autoApproved,false);
+  }
+  const split=days.map((d,i)=>({...d,tithis:[{...row,...(i===0?{endTime:"2026-06-03T23:50:00Z"}:{startTime:"2026-06-03T23:50:00Z"})}]}));
+  assert.equal(resolve(split).selectedDate,"2026-06-03");
+  const gap=structuredClone(split);gap[1].tithis[0].startTime="2026-06-03T23:51:00Z";
+  for(const invalid of [
+    gap,
+    [days[0],{...days[1],date:"2026-06-05"}],
+    [days[0],{...days[1],moonrise:days[0].moonrise}],
+    [days[0],{...days[1],tithis:[row,interval(19,"2026-06-04T17:00:00Z","2026-06-04T17:30:00Z","कृष्ण पक्ष")]}],
+    [days[0],{...days[1],tithis:[row,interval(18,"2026-06-10T00:00:00Z","2026-06-10T12:00:00Z","कृष्ण पक्ष")]}]
+  ]) assert.equal(resolve(invalid).finalDate,null);
+});
