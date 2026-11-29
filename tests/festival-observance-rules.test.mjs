@@ -1259,3 +1259,11 @@ test("Purusharthachintamani's unequal partial Madhyahna precedence remains disti
     assert.equal(reviewVinayakaCycle(days.slice(1)).purusharthaCandidateDate,null);
   }
 });
+
+test("modular observance API preserves all legacy rule identities and exports",async()=>{
+  const legacy=await import("../festival-observance-rules.mjs");
+  const groups=await Promise.all(["dwadashi","jayanti","seasonal"].map(name=>import("../festival-observance-"+name+".mjs")));
+  for(const group of groups)for(const [key,value] of Object.entries(group))
+    assert.equal(legacy[key],value,key+" legacy export");
+  assert.deepEqual(legacy.listObservanceRuleProfiles().map(p=>p.id),["akshaya-tritiya-purvahna-review","chhath-kartika-review","ekadashi-smarta-udaya","hanuman-jayanti-chaitra-review","janmashtami-smarta-nishita","kalki-jayanti-sayahna-review","kurma-jayanti-sayahna-review","mahashivaratri-nishita","masik-shivaratri-nishita","matsya-jayanti-aparahna","nag-panchami-special-review","narasimha-jayanti-smarta-review","navratri-maha-ashtami","navratri-navami-ashtami-viddha","navratri-navami-udaya","navratri-sandhi-puja","navratri-udaya","parashurama-jayanti-pradosha-review","pradosh-trayodashi","radha-ashtami-madhyahna-review","ram-navami-madhyahna","ratha-saptami-review","sankashti-moonrise","shani-jayanti-amavasya-review","shravana-yoga-dwadashi-review","skanda-shashthi-kartika-review","vamana-jayanti-madhyahna-review","varaha-jayanti-aparahna","vijayadashami-aparahna","vinayaka-chaturthi-madhyahna"]);
+});
