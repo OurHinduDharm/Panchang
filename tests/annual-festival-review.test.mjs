@@ -767,3 +767,34 @@ test("existing festival puja rules bind only their own lunar components",async()
   console.log("PUJA_COMPONENT_REVIEW="+JSON.stringify({year,counts:result.counts,profiles:result.nightRitualReview.filter(p=>cases.some(c=>c[2]===p.ruleId)).map(p=>({title:p.title,candidates:p.occurrences.map(r=>r.ritualWindowCandidateDate)}))}));
  }
 });
+
+test("annual Bhairavashtami distinguishes a unique night from the reported two-partial-night opinion",async()=>{
+  const {reviewExistingNightRituals}=await import("../scripts/annual-existing-ritual-evidence.mjs");
+  for (const [year,date,twoPartial] of [[2026,"12-01",true],[2027,"11-21",true],
+    [2028,"11-09",false],[2029,"11-28",false],[2030,"11-18",true],[2031,"12-07",true]]) {
+    const {dailyPanchang}=JSON.parse(await (await import("node:fs/promises")).readFile(
+      new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url)));
+    const profiles=reviewExistingNightRituals(dailyPanchang);
+    const [row]=profiles.find(p=>p.annualBhairava).occurrences;
+    const expected=year+"-"+date;
+    assert.equal(row.vratarajaNightReview.candidateDate,twoPartial ? null : expected);
+    assert.equal(row.vratarajaNightReview.laterNightVariantDate,twoPartial ? expected : null);
+    assert.equal(row.selectedDate,null);
+    assert.ok(profiles.find(p=>p.title==="मासिक कालाष्टमी").occurrences.every(r=>!r.vratarajaNightReview));
+    if (year===2027) {
+      assert.ok(row.evaluations.at(-1).nightMs < 24*60000);
+      for(const masa of ["अधिक मार्गशीर्ष",null]) {
+        const sample=structuredClone(dailyPanchang);
+        if(masa) {
+          for(const d of sample.filter(d=>d.masa==="मार्गशीर्ष"||d.sunriseTithi?.masa==="मार्गशीर्ष")){
+            if(d.masa==="मार्गशीर्ष") d.masa=masa;
+            if(d.sunriseTithi?.masa==="मार्गशीर्ष") d.sunriseTithi.masa=masa;
+          }
+        } else { sample.find(d=>d.date===expected).sunset=null; }
+        const held=reviewExistingNightRituals(sample).find(p=>p.annualBhairava).occurrences;
+        assert.ok(held.length>0 && held.every(r=>!r.vratarajaNightReview.candidateDate &&
+          !r.vratarajaNightReview.laterNightVariantDate));
+      }
+    }
+  }
+});
