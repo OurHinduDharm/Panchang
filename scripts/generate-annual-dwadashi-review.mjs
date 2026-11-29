@@ -212,6 +212,13 @@ export function extractAnnualPanchangDay(panchang, date, instant) {
   const nakshatraIntervals = Array.isArray(panchang.nakshatras)
     ? panchang.nakshatras.filter(Boolean).map(isoInterval).filter(item => item.startTime && item.endTime)
     : [];
+  // Retain exact nitya-yoga intervals for annual conjunction evidence.
+  // The daily yoga label alone cannot establish Shubha at the overlap.
+  const yogaIntervals = Array.isArray(panchang.yogas)
+    ? panchang.yogas.filter(Boolean).map(isoInterval).filter(item =>
+        Number.isInteger(item.index) && item.index >= 0 && item.index <= 26 &&
+        item.startTime && item.endTime && Date.parse(item.endTime) > Date.parse(item.startTime))
+    : [];
   const karanaIntervals = Array.isArray(panchang.karanas)
     ? panchang.karanas.filter(Boolean).map(item => ({
         name:KARANA_HINDI[item.name] || item.name || "—",
@@ -231,6 +238,7 @@ export function extractAnnualPanchangDay(panchang, date, instant) {
     moonrise:iso(panchang.moonrise),
     nakshatraEndTime:iso(panchang.nakshatraEndTime),
     nakshatraIntervals,
+    yogaIntervals,
     sankrantiTimes:[],
     sunRashiIndex,
     sunRashi:RASHI_HINDI[sunRashiIndex] || String(rawValue(sunRashiRaw) || "—"),
