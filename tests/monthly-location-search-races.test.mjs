@@ -21,7 +21,7 @@ function harness(filename,fetch,getTerrainElevation=async()=>42){
   return {input,status,searchButton,suggestions,loads,...getSelection};
 }
 
-for(const filename of ["monthly-vrat-parv-widget.js","monthly-vrat-parv.html"]){
+for(const filename of ["monthly-vrat-parv-widget.js"]){
   test(filename+" ignores an older search response that completes last",async()=>{
     const first=deferred(),second=deferred();let calls=0;
     const h=harness(filename,()=>++calls===1?first.promise:second.promise);
@@ -47,24 +47,11 @@ for(const filename of ["monthly-vrat-parv-widget.js","monthly-vrat-parv.html"]){
   });
 }
 
-test("standalone ignores older elevation request after a newer city is selected",async()=>{
-  const first=deferred(),second=deferred();let calls=0;
-  const h=harness("monthly-vrat-parv.html",async()=>response([place("A"),place("B")]),()=>++calls===1?first.promise:second.promise);
+test("shared renderer uses the selected timezone without an external elevation request",async()=>{
+  let requests=0;
+  const h=harness("monthly-vrat-parv-widget.js",async()=>{requests++;return response([place("A"),place("B")]);},()=>{throw Error("must not request commercial elevation")});
   h.input.value="city";await h.searchLocation();
-  const [a,b]=h.suggestions.children;
-  const pa=a.click(),pb=b.click();
-  second.resolve(100);await pb;
-  first.resolve(200);await pa;
-  assert.deepEqual(h.loads.map(x=>[x.city,x.elevation]),[["B",100]]);
-});
-
-test("standalone elevation parser distinguishes missing from real sea level",async()=>{
-  const source=readFileSync(new URL("../monthly-vrat-parv.html",import.meta.url),"utf8");
-  const start=source.indexOf("  async function getTerrainElevation(");
-  const end=source.indexOf("  var locationSearchGeneration=0;",start);
-  const parse=new Function("fetch",source.slice(start,end)+"\nreturn getTerrainElevation;");
-  for(const raw of [null,"",false,undefined]){
-    await assert.rejects(parse(async()=>response({elevation:[raw]}))(1,2),/Elevation data unavailable/);
-  }
-  assert.equal(await parse(async()=>response({elevation:[0]}))(1,2),0);
+  await h.suggestions.children[1].click();
+  assert.equal(requests,1);
+  assert.deepEqual(h.loads.map(x=>[x.city,x.elevation,x.elevationStatus,x.timeZone]),[["B",0,"unknown","Asia/Kolkata"]]);
 });
