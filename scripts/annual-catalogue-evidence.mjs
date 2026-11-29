@@ -43,7 +43,7 @@ export function reviewAnnualSankranti(days){
   });
 }
 
-export function reviewAnnualVaruni(days){
+export function reviewAnnualVaruni(days,location=null){
   // The annual export has tithi and nakshatra intervals, but older exports
   // lack yoga intervals. Do not infer Shubha from a noon yoga label.
   const contexts=buildFestivalRuleContexts(days);
@@ -53,8 +53,9 @@ export function reviewAnnualVaruni(days){
     return {...day,tithis:day.tithis,nakshatras:raw?.nakshatraIntervals??[],yogas:raw?.yogaIntervals??[]};
   });
   const labels=["वारुणी योग","महावारुणी योग","महामहावारुणी योग"];
-  const candidates=buildVaruniCandidates(scan).map(row=>({...row,selectedDate:null,publishable:false}));
+  const candidates=buildVaruniCandidates(scan).map(row=>({...row,location:location?.name??null,selectedDate:null,publishable:false}));
   return {candidates,missingYogaIntervals:scan.some(d=>!d.yogas.length),
+    missingTithiOrNakshatraIntervals:scan.some(d=>!d.tithis.length||!d.nakshatras.length),
     status:"review-only-not-approved",publishable:false,labels};
 }
 
@@ -68,7 +69,7 @@ export function annualCatalogueEvidence({annual,sourceMonths,year}) {
   const avatars = buildAvatarComponentReview({annual,sourceMonths,year,manvadi});
   const byName = new Map();
   const sankrantiReview=reviewAnnualSankranti(days);
-  const varuniReview=reviewAnnualVaruni(days);
+  const varuniReview=reviewAnnualVaruni(days,annual.location);
   function bind(title,month,index,ruleId,occurrences,candidate) {
     byName.set(title,{month,index,component:{title,ruleId,occurrences,selectedDate:candidate??null,publishable:false}});
   }
@@ -111,7 +112,7 @@ export function annualCatalogueEvidence({annual,sourceMonths,year}) {
       const solar=sankrantiReview.find(row=>{
         const variants=row.index===10?["कुम्भ","कुंभ"]:row.index===11?["मीन","मीना"]:[row.rashi];
         return variants.some(name=>title===name+" संक्रांति"||title===name+" संक्रान्ति")&&
-          variants.some(name=>event.hinduTithi?.includes("सूर्य का "+name+" राशि में प्रवेश"));
+          variants.some(name=>typeof event.hinduTithi==="string"&&event.hinduTithi.includes("सूर्य का "+name+" राशि में प्रवेश"));
       });
       if(solar)return [{title,ruleId:"sankranti-punya-kala",occurrences:[solar],selectedDate:null,publishable:false}];
       if(varuniReview.labels.includes(title)&&event.hinduTithi==="चैत्र कृष्ण त्रयोदशी"){
