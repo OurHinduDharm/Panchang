@@ -683,3 +683,50 @@ test("real annual Krishna Manvadi evidence does not overwrite established Shukla
     console.log("KRISHNA_MANVADI_REVIEW_"+year+"="+JSON.stringify(rows));
   }
 });
+
+
+test("Yugadi independently retains all four lunar positions, naming alternatives and month conventions",async()=>{
+  const {yugadiSlots}=await import("../manvadi-observances.mjs");
+  assert.deepEqual(yugadiSlots.map(r=>[r.month,r.index]),[["वैशाख",2],["कार्तिक",8],["आश्विन",27],["फाल्गुन",29]]);
+  assert.ok(yugadiSlots.every(r=>r.existingName!==r.printedName));
+  const {reviewAnnualYugadi}=await import("../festival-rule-engine.mjs");
+  const {readFile}=await import("node:fs/promises");
+  for(const year of [2030,2031]){
+    const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url),"utf8"));
+    const rows=reviewAnnualYugadi(annual.dailyPanchang);
+    for(const slot of yugadiSlots){
+      const items=rows.filter(r=>r.slotId===slot.id&&r.monthConvention==="purnimanta-normalized");
+      assert.ok(items.length>0,slot.id+" "+year);
+      assert.ok(items.every(r=>r.month===slot.month&&r.index===slot.index));
+      assert.ok(items.every(r=>r.namingAlternatives.existingCatalogue===slot.existingName&&r.namingAlternatives.printedReference===slot.printedName));
+    }
+    assert.ok(rows.every(r=>r.selectedDate===null&&r.status==="manual-review"&&r.publishable===false&&r.autoApproved===false));
+    assert.ok(rows.some(r=>r.candidateDate!==null));
+    console.log("YUGADI_REVIEW_"+year+"="+JSON.stringify(rows));
+  }
+});
+
+test("Yugadi Krishna distinguishes fourth-fifth Aparahna from broad half-day hypothesis",async()=>{
+  const {reviewAnnualYugadi}=await import("../festival-rule-engine.mjs");
+  const day=(date,rows)=>({date,masa:"आश्विन",paksha:"कृष्ण पक्ष",
+    sunrise:date+"T00:00:00Z",sunset:date+"T10:00:00Z",sunriseTithi:{masa:"आश्विन"},
+    tithiIntervals:rows.map(([index,startTime,endTime])=>({index,startTime,endTime}))});
+  const days=[
+    day("2030-09-01",[[26,"2030-09-01T00:00:00Z","2030-09-02T00:00:00Z"]]),
+    day("2030-09-02",[[26,"2030-09-02T00:00:00Z","2030-09-02T08:30:00Z"],[27,"2030-09-02T08:30:00Z","2030-09-03T00:00:00Z"]]),
+    day("2030-09-03",[[27,"2030-09-03T00:00:00Z","2030-09-03T07:00:00Z"],[28,"2030-09-03T07:00:00Z","2030-09-04T00:00:00Z"]]),
+    day("2030-09-04",[[28,"2030-09-04T00:00:00Z","2030-09-05T00:00:00Z"]])
+  ];
+  const rows=reviewAnnualYugadi(days);
+  assert.equal(rows.length,2);
+  const fourth=rows.find(r=>r.windowPolicy==="dharmasindhu-fourth-fifth-daylight");
+  const half=rows.find(r=>r.windowPolicy==="nirnayasindhu-half-day-aparahna-hypothesis");
+  assert.equal(fourth.candidateDate,"2030-09-03");
+  assert.equal(half.candidateDate,null);
+  assert.equal(half.windows.length,2);
+  assert.equal(fourth.selectedDate,null);
+  const adhika=days.map(d=>({...d,masa:"अधिक आश्विन",sunriseTithi:{masa:"अधिक आश्विन"}}));
+  assert.ok(reviewAnnualYugadi(adhika).every(r=>r.monthKind==="adhika"));
+  const broken=structuredClone(days);broken[2].tithiIntervals[0].endTime="2030-09-03T06:30:00Z";
+  assert.ok(reviewAnnualYugadi(broken).every(r=>r.candidateDate===null));
+});

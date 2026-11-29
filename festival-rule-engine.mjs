@@ -17,7 +17,12 @@ import {normalizeAnnualTrisprishaPartitions,reviewTrisprishaSunriseCycle,resolve
 import {completeDay} from "./festival-tithi-partitions.mjs";
 import {reviewVamanaJayanti} from "./vamana-jayanti.mjs";
 import {selectYamaDvitiyaDay} from "./yama-dvitiya.mjs";
-import {resolveShuklaManvadiCycles,reviewKrishnaManvadiCycles} from "./manvadi-observances.mjs";
+import {resolveShuklaManvadiCycles,reviewKrishnaManvadiCycles,reviewYugadiCycles} from "./manvadi-observances.mjs";
+
+export function reviewAnnualYugadi(dailyPanchang) {
+  const contexts=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  return reviewYugadiCycles(contexts);
+}
 
 export function reviewAnnualKrishnaManvadi(dailyPanchang) {
   const contexts = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
