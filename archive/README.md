@@ -40,3 +40,7 @@
 ## चौथा चरण — अप्रयुक्त समीक्षा पेज
 
 स्वामी के निर्देश पर `test-pr.html` (12,654 bytes) और `festival-review.html` (16,192 bytes) वर्तमान checkout से हटाए गए। दोनों मूल फाइलें commit `ec77991a837ea8811abfda1b9858298e3f0aa71d` में पुनर्प्राप्त हैं। `festival-year-review.html` तथा उसके परीक्षण और स्वतंत्र वार्षिक गणना सुरक्षित हैं। पहले के PR preview संबंधी विवरण ऐतिहासिक हैं। कुल 28,846 bytes के दो पेज हटे।
+
+## पाँचवाँ चरण — मासिक पंचांग की दोहरी implementation हटाई
+
+Blogger मुख्य सार्वजनिक पृष्ठ है। `monthly-vrat-parv.html` का URL और noindex सुरक्षित रखते हुए उसे साझा `monthly-vrat-parv-widget.js` और `monthly-vrat-parv-widget.css` का हल्का परीक्षण host बनाया गया। पुराना inline renderer/CSS Git commit `ffe61cbcac035a5450c652c537484707597143e6` में उपलब्ध है। पुराने source-inspection परीक्षण अब वास्तविक साझा renderer को जाँचते हैं; preview mount की अलग जाँच है। बाहरी Blogger/CDN उपयोग अज्ञात होने के कारण compatibility scripts या स्रोत-साक्ष्य केवल literal reference न मिलने पर नहीं हटाए गए।
