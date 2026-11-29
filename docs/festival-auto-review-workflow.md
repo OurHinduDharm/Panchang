@@ -91,3 +91,8 @@ Primary text and source cross-checks now consulted:
 - Drik Panchang 2026 Sharad Navratri date cross-check: https://www.drikpanchang.com/navratri/ashwin-shardiya-navratri-dates.html?geoname-id=1273294&year=2026
 
 A source page or digest translation is not the same as a completed critical edition review. Every profile remains candidate-only, and all relevant exceptions must be checked before any public date is approved. All results retain `finalDate: null` and `autoApproved: false`. Missing decision windows, unknown profiles, wrong lunar months and incomplete tithi transitions fail closed. No live festival JSON or Blogger output is modified by these profiles.
+
+
+## Public runtime performance boundary
+
+Keep annual candidate scans, reference datasets, source comparisons and research-only observance logic off the public widget's dependency graph. In particular, festival-muhurta.js must import the dependency-free ekadashi-parana.mjs helper directly; festival-observance-rules.mjs retains a compatibility re-export for existing offline consumers. The extraction preserves the calculation function verbatim. Load monthly approved data and calculate only the required local muhurta windows; reuse location/date/timezone-aware caches. Avoid new year-wide synchronous browser scans. For future changes, audit the public dependency graph and test cold loading, warm loading, navigation, scrolling, location changes and responsiveness on mobile. Byte reduction is a static estimate, not a measured speed improvement; measure actual browser behavior before claiming performance gains.
