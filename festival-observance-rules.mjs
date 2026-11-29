@@ -6,6 +6,7 @@
  * chooses a final public date, or auto-approves a festival.
  */
 import {reviewAkshayaTritiya} from "./akshaya-tritiya.mjs";
+import {reviewKarmakalaUdayaFallback} from "./karmakala-udaya-review.mjs";
 
 const PROFILES = {
   "akshaya-tritiya-purvahna-review": {
@@ -1029,7 +1030,16 @@ export function resolveParashuramaJayantiCandidates(candidateDays, sourcePolicy 
   // Do not invent a fallback when neither first yama has Tritiya.
   if(sourcePolicy==="dharmasindhu-first-yama"){
     if(days.some(d=>d.masa!=="वैशाख"))return fail("manual-review",["regular-vaishakha-only-for-explicit-policy"],evaluations);
-    if(!firstYamaCandidate)return fail("manual-review",["neither-first-yama-covered"],evaluations);
+    if(!firstYamaCandidate){
+      const udayaFallbackReview=reviewKarmakalaUdayaFallback({
+        days,targetTithiIndex:2,ruleId,reviewPolicy:"parashurama-dharmasindhu-first-yama",
+        windows:evaluations.map(e=>({date:e.date,start:e.pradoshStart,end:e.firstYamaEnd}))
+      });
+      // Evidence only: the scope of Nirnayasindhu's earlier-day wording
+      // still needs source review. Do not silently publish the Udaya proposal.
+      return {...fail("manual-review",["neither-first-yama-covered"],evaluations),
+        publishable:false,udayaFallbackReview};
+    }
     return {status:"date-selected-needs-source-approval",ruleId,selectedDate:firstYamaCandidate,finalDate:firstYamaCandidate,
       selectionBasis:"parashurama-dharmasindhu-first-yama-explicit",
       evaluations,warnings:["explicit-dharmasindhu-source-preference","pradosha-puja-window-separate","source-and-publication-approval-required"],

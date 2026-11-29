@@ -338,6 +338,7 @@ export function resolveFestivalObservance(observance, year, candidateContexts = 
     finalDate: resolved.finalDate ?? null,
     selectionBasis: resolved.selectionBasis ?? null,
     evaluations: resolved.evaluations ?? [],
+    ...(resolved.udayaFallbackReview ? {udayaFallbackReview: resolved.udayaFallbackReview} : {}),
     warnings: resolved.warnings ?? [],
     autoApproved: false,
     publishable: false

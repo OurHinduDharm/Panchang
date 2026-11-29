@@ -72,6 +72,7 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year}){
       selectedDate:inYear&&!boundary&&!composite?date:null,status:boundary||composite?"manual-review":result.status,
       warnings:[...(result.warnings||[]),...(boundary?["adjacent-year-context-required"]:[]),...(composite?["composite-card-requires-independent-component-decisions"]:[])],
       ...(alternatives.length?{trisprishaAlternatives:alternatives}:{}),
+      ...(result.udayaFallbackReview?{udayaFallbackReview:result.udayaFallbackReview}:{}),
       selectionBasis:result.selectionBasis??null,reviewStatus:"needs-review",publishable:false,
       // Stable content only; old dates, weekday titles and muhurta times are not public cards.
       sourceContent:{title:event.title,description:event.description??"",category:event.category??"",articleUrl:event.articleUrl??"",articleLabel:event.articleLabel??"",secondaryArticleUrl:event.secondaryArticleUrl??"",secondaryArticleLabel:event.secondaryArticleLabel??""}});
