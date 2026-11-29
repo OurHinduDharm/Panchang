@@ -1229,3 +1229,33 @@ test("Vinayaka review distinguishes actual Madhyahna overlap from midpoint and p
     assert.equal(reviewVinayakaCycle(broken).sourceCandidateDate,null);
   }
 });
+
+
+test("Purusharthachintamani's unequal partial Madhyahna precedence remains distinct from the earlier-day reading",async()=>{
+  const {reviewVinayakaCycle}=await import("../vinayaka-madhyahna-review.mjs");
+  const cases=[
+    {dates:["2024-12-04","2024-12-05","2024-12-06"],rise:["06:58:51","06:59:35","07:00:19"],set:["17:23:54","17:24:00"],start:"2024-12-04T13:10:49+05:30",end:"2024-12-05T12:49:54+05:30",choice:1},
+    {dates:["2031-06-23","2031-06-24","2031-06-25"],rise:["05:43:12","05:43:26","05:43:41"],set:["18:53:15","18:53:26"],start:"2031-06-23T11:15:23+05:30",end:"2031-06-24T13:27:45+05:30",choice:1},
+    {dates:["2033-05-31","2033-06-01","2033-06-02"],rise:["04:55:34","04:55:23","04:55:14"],set:["18:33:51","18:34:19"],start:"2033-05-31T12:34:53+05:30",end:"2033-06-01T12:21:38+05:30",choice:1},
+    {dates:["2023-11-16","2023-11-17","2023-11-18"],rise:["06:44:08","06:44:55","06:45:43"],set:["17:27:15","17:26:50"],start:"2023-11-16T12:35:13+05:30",end:"2023-11-17T11:03:58+05:30",choice:0}
+  ];
+  const at=(d,t)=>new Date(d+"T"+t+"+05:30").toISOString();
+  for(const r of cases){
+    const sr=r.dates.map((d,i)=>at(d,r.rise[i])),start=new Date(r.start).toISOString(),end=new Date(r.end).toISOString();
+    const days=[
+      {date:r.dates[0],sunrise:sr[0],sunset:at(r.dates[0],r.set[0]),nextSunrise:sr[1],
+        tithis:[interval(2,sr[0],start,"शुक्ल पक्ष"),interval(3,start,sr[1],"शुक्ल पक्ष")]},
+      {date:r.dates[1],sunrise:sr[1],sunset:at(r.dates[1],r.set[1]),nextSunrise:sr[2],
+        tithis:[interval(3,sr[1],end,"शुक्ल पक्ष"),interval(4,end,sr[2],"शुक्ल पक्ष")]}
+    ];
+    const result=reviewVinayakaCycle(days);
+    assert.ok(result.evidence.every(e=>e.coverageMs>0&&!e.full));
+    assert.equal(result.sourceCandidateDate,r.dates[0]);
+    assert.equal(result.purusharthaCandidateDate,r.dates[r.choice]);
+    assert.equal(result.purusharthaReason,"unequal-partial-greater-coverage");
+    assert.equal(result.textualDisagreement,r.choice===1);
+    assert.equal(result.selectedDate,null);
+    assert.equal(result.publishable,false);
+    assert.equal(reviewVinayakaCycle(days.slice(1)).purusharthaCandidateDate,null);
+  }
+});

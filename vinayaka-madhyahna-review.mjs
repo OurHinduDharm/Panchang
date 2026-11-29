@@ -4,7 +4,7 @@ import {completeDay,nextIndex} from "./festival-tithi-partitions.mjs";
 const ms=Date.parse, iso=n=>new Date(n).toISOString(), DAY=86400000;
 
 export function reviewVinayakaCycle(days){
-  const fail=reason=>({status:"manual-review",reason,sourceCandidateDate:null,maximumCoverageCandidateDate:null,
+  const fail=reason=>({status:"manual-review",reason,sourceCandidateDate:null,maximumCoverageCandidateDate:null,purusharthaCandidateDate:null,purusharthaReason:null,textualDisagreement:false,
     selectedDate:null,publishable:false,autoApproved:false,evidence:[]});
   if(!Array.isArray(days)||days.length<1||days.length>3)return fail("one-to-three-local-partitions-required");
   const ordered=days.slice().sort((a,b)=>String(a?.date).localeCompare(String(b?.date)));
@@ -41,8 +41,20 @@ export function reviewVinayakaCycle(days){
     const longest=covered.filter(e=>e.coverageMs===max);
     if(longest.length===1)maximumCoverageCandidateDate=longest[0].date;
   }
+  // Purusharthachintamani, Vinayaka vrata: "द्वितीयमध्याह्नेऽधिकव्याप्तावेव".
+  // Only unequal partial coverage changes the earlier-day reading.
+  // Preserve both-full earlier, neither earlier and unique full preference.
+  let purusharthaCandidateDate=sourceCandidateDate;
+  let purusharthaReason=sourceReason;
+  if(covered.length===2&&evidence.length===2&&full.length===0){
+    purusharthaCandidateDate=maximumCoverageCandidateDate??covered[0].date;
+    purusharthaReason=maximumCoverageCandidateDate?"unequal-partial-greater-coverage":"equal-partial-earlier";
+  }
   return {status:"manual-review",reason:"source-and-reference-hypotheses-not-public-approval",
     sourcePolicy:"dharmasindhu-I-vinayaka-madhyahna-reading",sourceCandidateDate,sourceReason,
+    purusharthaSourcePolicy:"purusharthachintamani-vinayaka-adhika-vyapti",
+    purusharthaCandidateDate,purusharthaReason,
+    textualDisagreement:!!sourceCandidateDate&&!!purusharthaCandidateDate&&sourceCandidateDate!==purusharthaCandidateDate,
     maximumCoverageCandidateDate,sourceDisagreement:!!sourceCandidateDate&&!!maximumCoverageCandidateDate&&sourceCandidateDate!==maximumCoverageCandidateDate,
     selectedDate:null,publishable:false,autoApproved:false,tithiStart:iso(start),tithiEnd:iso(end),evidence};
 }
