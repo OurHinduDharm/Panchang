@@ -9,31 +9,36 @@ const PROFILES=[
  {title:"कालभैरव जयंती",ruleId:"kalashtami-pradosh",index:22,months:["मार्गशीर्ष"]},
  {title:"मासिक कृष्ण जन्माष्टमी",ruleId:"janmashtami-nishita",index:22,months:MONTHS,excludeRegular:"भाद्रपद"},
  {title:"गोवत्स द्वादशी",ruleId:"govatsa-dwadashi-pradosh-kala",index:26,months:["कार्तिक"]},
- {title:"देव दीपावली",ruleId:"dev-deepawali-pradosh",index:14,months:["कार्तिक"]}
+ {title:"देव दीपावली",ruleId:"dev-deepawali-pradosh",index:14,months:["कार्तिक"]},
+ {title:"काली चौदस",ruleId:"kali-chaudas-nishita",index:28,months:["कार्तिक"]},
+ {title:"करवा चौथ",ruleId:"karwa-chauth-puja",index:18,months:["कार्तिक"]},
+ {title:"लक्ष्मी-गणेश पूजन",ruleId:"diwali-lakshmi-puja",index:29,months:["कार्तिक"],primaryPradoshOnly:true},
+ {title:"वसंत पंचमी",ruleId:"vasant-panchami-saraswati",index:4,months:["माघ"],daylight:true}
 ];
 export function reviewExistingNightRituals(dailyPanchang){
  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
  const byDate=new Map(days.map(d=>[d.date,d]));
  const night=(day,next)=>[Date.parse(day.sunset),Date.parse(next.sunrise)];
+ const daylight=(day)=>[Date.parse(day.sunrise),Date.parse(day.sunset)];
  const cache=new Map();
  return PROFILES.map(profile=>{
   const occurrences=profile.months.flatMap(month=>{
-   const key=month+":"+profile.index;
-   if(!cache.has(key))cache.set(key,reviewTithiWindowCycles(days,[[month,month,profile.index]],night,"night"));
+   const key=month+":"+profile.index+":"+(profile.daylight?"day":"night");
+   if(!cache.has(key))cache.set(key,reviewTithiWindowCycles(days,[[month,month,profile.index]],profile.daylight?daylight:night,profile.daylight?"daylight":"night"));
    return cache.get(key).map(row=>{
     const suppressed=profile.excludeRegular===month&&row.monthKind==="regular";
     const evaluations=row.windows.map(w=>{
      const d=byDate.get(w.date);
      const result=getFestivalMuhurta({title:profile.title,muhurtaRule:profile.ruleId},
-       {sunrise:d.sunrise,sunset:d.sunset,nextSunrise:d.nextSunrise,tithis:d.tithis.filter(t=>t.index===profile.index),timeZone:"Asia/Kolkata"});
+       {date:d.date+"T06:30:00Z",sunrise:d.sunrise,sunset:d.sunset,nextSunrise:d.nextSunrise,moonrise:d.moonrise,tithis:d.tithis.filter(t=>t.index===profile.index),timeZone:"Asia/Kolkata"});
      const windows=result?.status==="calculated"?result.windows.map(v=>({label:v.label,start:v.start.toISOString(),end:v.end.toISOString()})):[];
      const nightMs=Date.parse(w.end)-Date.parse(w.start);
      const pradoshEnd=Date.parse(d.sunset)+(Date.parse(d.nextSunrise)-Date.parse(d.sunset))/5;
      const pradoshOverlapMs=Math.max(0,Math.min(pradoshEnd,Date.parse(w.end))-Math.max(Date.parse(d.sunset),Date.parse(w.start)));
-     return {date:w.date,nightMs,pradoshOverlapMs,windows,
+     return {date:w.date,...(profile.daylight?{daylightOverlapMs:nightMs}:{nightMs,pradoshOverlapMs}),windows,
        ...(profile.ruleId==="kalashtami-pradosh"?{legacyOneGhatiWithinPradosh:pradoshOverlapMs>=1440000,publicMuhurtaQualified:windows.length>0}:{})};
     });
-    const qualified=evaluations.filter(e=>e.windows.length);
+    const qualified=evaluations.filter(e=>profile.primaryPradoshOnly?e.windows.some(w=>w.label==="लक्ष्मी-गणेश पूजन — प्रदोष काल"||w.label==="प्रदोष काल — अमावस्या-व्याप्ति"):e.windows.length);
     // Old Kalashtami audit and public muhurta qualification differ; preserve both.
     // A unique ritual window is only a diagnostic, not a festival-day decision.
     return {...row,selectedDate:null,status:"manual-review",publishable:false,
