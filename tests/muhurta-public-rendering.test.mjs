@@ -67,3 +67,28 @@ test("both monthly hosts defer the muhurta import and share its result",async()=
     assert.match(source,/await loadFestivalMuhurtaModule\(\);\s*if\(!muhurtaModule\|\|token!==requestToken\|\|!content\.isConnected\) return;/);
   }
 });
+
+test("eligible cards can attach after appendMuhurta begins; stale cards skip calculation",async()=>{
+  const vm=await import("node:vm");
+  for(const file of renderers){
+    const source=readFileSync(join(process.cwd(),file),"utf8");
+    const append=source.match(/  async function appendMuhurta\([\s\S]*?\n  \}/)?.[0];
+    assert.ok(append,file);
+    let requests=0, calculations=0;
+    const context={requestToken:1,console:{warn(){}},
+      loadFestivalMuhurtaModule:()=>{requests++;return Promise.resolve({getFestivalMuhurta:()=>({status:"calculated"})});},
+      getDatePanchang:()=>{calculations++;return Promise.reject(new Error("test stop"));}};
+    vm.runInNewContext(append,context);
+    const item={title:"प्रदोष व्रत",muhurtaRule:"pradosh-kala"};
+    const card={isConnected:false};
+    const work=context.appendMuhurta(item,"2030-01-01",card,1);
+    card.isConnected=true;
+    await work;
+    assert.equal(requests,1,file+" eligible card must load module");
+    assert.equal(calculations,1,file+" attached card must calculate");
+    await context.appendMuhurta(item,"2030-01-01",card,0);
+    assert.equal(requests,1,file+" obsolete token must not load");
+    await context.appendMuhurta(item,"2030-01-01",{isConnected:false},1);
+    assert.equal(calculations,1,file+" detached card must not calculate");
+  }
+});
