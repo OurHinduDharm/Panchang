@@ -1059,3 +1059,27 @@ test("Matangi review separates Udaya and Aparahna without choosing publication d
   assert.equal(reviewMatangiJayanti(broken).variants,null);
   assert.equal(reviewMatangiJayanti(days.map(d=>({...d,masa:"अधिक वैशाख"}))).variants,null);
 });
+
+
+test("ordinary Jayanti review selects Siddhilakshmi by unique Udaya, not by Ekadashi fasting rules",async()=>{
+  const {reviewOrdinaryJayanti}=await import("../ordinary-jayanti-review.mjs");
+  const days=parashuramaPair(Date.parse("2030-05-08T03:00:00Z"),Date.parse("2030-05-09T01:00:00Z"))
+    .map(d=>({...d,sunrise:d.date+"T00:00:00Z",tithis:d.tithis.map(r=>({...r,index:r.index+8}))}));
+  const resolve=(d=days,id="siddhilakshmi-jayanti")=>reviewOrdinaryJayanti(d,id);
+  const result=resolve();
+  assert.equal(result.candidateDate,"2030-05-09");
+  assert.equal(result.publishable,false);
+  assert.equal(result.autoApproved,false);
+  assert.deepEqual(result.variants.udayaDates,["2030-05-09"]);
+  assert.equal(result.variants.aparahnaDates,undefined);
+  assert.equal(result.parana,undefined);
+  for(const id of ["mohini-ekadashi","parashurama-jayanti","janmashtami","shraddha","constructor","unknown"]){
+    assert.equal(resolve(days,id).candidateDate,null);
+  }
+  assert.equal(resolve(days.map(d=>({...d,masa:"अधिक वैशाख"}))).candidateDate,null);
+  const kshaya=parashuramaPair(Date.parse("2030-05-08T01:00:00Z"),Date.parse("2030-05-08T23:00:00Z"))
+    .slice(0,1).map(d=>({...d,sunrise:d.date+"T00:00:00Z",tithis:d.tithis.map(r=>({...r,index:r.index+8}))}));
+  assert.equal(resolve(kshaya).reason,"no-udaya-tithi-ksaya-review");
+  assert.equal(resolve(kshaya).candidateDate,null);
+  assert.equal(resolve(days.slice(0,1)).candidateDate,null);
+});
