@@ -3,7 +3,7 @@
 import {readFile, mkdir, writeFile} from "node:fs/promises";
 import {resolve, dirname} from "node:path";
 import {fileURLToPath} from "node:url";
-import {resolveAnnualYamaDvitiya,resolveAnnualShuklaManvadi,reviewAnnualKrishnaManvadi,reviewAnnualYugadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
+import {reviewAnnualNirajana,resolveAnnualYamaDvitiya,resolveAnnualShuklaManvadi,reviewAnnualKrishnaManvadi,reviewAnnualYugadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
 import {buildAvatarComponentReview} from "./review-avatar-components.mjs";
@@ -235,9 +235,10 @@ async function main(){
   output.yamaDvitiya=resolveAnnualYamaDvitiya(annual.dailyPanchang);
   output.shuklaManvadi=resolveAnnualShuklaManvadi(annual.dailyPanchang);
   output.krishnaManvadiReview=reviewAnnualKrishnaManvadi(annual.dailyPanchang);
+  output.nirajanaMonthReview=reviewAnnualNirajana(annual.dailyPanchang);
   output.yugadiReview=reviewAnnualYugadi(annual.dailyPanchang);
   output.recurringReview=buildRecurringFestivalReview({annual,year});
-  output.vaishakhaTritiyaComponents=buildVaishakhaTritiyaComponentReview(annual);
+  output.vaishakhaTritiyaComponents=buildVaishakhaTritiyaComponentReview(annual,output.yugadiReview);
   output.avatarComponents=buildAvatarComponentReview({annual,sourceMonths,year});
   output.ekadashiTrisprishaReview=buildEkadashiTrisprishaReview(annual);
   output.siddhilakshmiReview=buildSiddhilakshmiReview(annual);

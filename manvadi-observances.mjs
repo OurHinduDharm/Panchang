@@ -1,4 +1,4 @@
-import {completeDay,nextIndex} from "./festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles} from "./festival-tithi-partitions.mjs";
 
 // Dharmasindhu II, Chaitra, Manvadi-nirnaya. The names identify catalogue
 // slots; only the month and zero-based tithi enter the calculation.
@@ -10,66 +10,17 @@ export const shuklaManvadi = Object.freeze([
   ["ब्रह्मसावर्णि","माघ",6], ["सावर्णि","फाल्गुन",14]
 ].map(Object.freeze));
 
-const ms = Date.parse;
-const iso = value => new Date(value).toISOString();
 export function resolveShuklaManvadiCycles(days) {
   return resolveManvadiCycles(days,shuklaManvadi,0,0.5,"purvahna");
 }
 
 function resolveManvadiCycles(days,slots,from,to,windowName) {
-  const results = [];
-  for (const [name, month, index] of slots) {
-    const matches = day => day.tithis.some(row => row.index === index);
-    for (let i = 0; i < days.length; i++) {
-      if (!matches(days[i])) continue;
-      const first = i;
-      while (i+1 < days.length && matches(days[i+1])) i++;
-      const cycle = days.slice(first,i+1);
-      // A day's noon masa can already be the next Purnimanta month on
-      // Purnima. Assign month only from a sample inside the target tithi.
-      const knownMonths = new Set();
-      for (const day of cycle) {
-        const noon = ms(day.date+"T06:30:00Z"); // annual Indian local noon sample
-        for (const row of day.tithis.filter(row => row.index === index)) {
-          if (ms(row.startTime) <= noon && noon < ms(row.endTime) && day.masa)
-            knownMonths.add(day.masa);
-          if (ms(row.startTime) === ms(day.sunrise) && day.sunriseMasa)
-            knownMonths.add(day.sunriseMasa);
-        }
-      }
-      const belongs = m => m === month || m === "अधिक "+month;
-      const plausibleMonths = knownMonths.size ? [...knownMonths] : cycle.map(d => d.masa);
-      if (!plausibleMonths.some(belongs)) continue;
-      const before = days[first-1], after = days[i+1];
-      const checked = before && after && [before,...cycle].every((day,offset) => {
-        const next = days[first+offset];
-        if (!completeDay(day,next)) return false;
-        const lastIndex = day.tithis.at(-1).index;
-        const firstIndex = next.tithis[0]?.index;
-        return lastIndex === firstIndex || nextIndex(lastIndex) === firstIndex;
-      });
-      const windows = [];
-      if (checked && knownMonths.size === 1) {
-        for (const d of cycle) {
-          const sunrise = ms(d.sunrise), daylight=ms(d.sunset)-sunrise;
-          const windowStart=sunrise+daylight*from,windowEnd=sunrise+daylight*to;
-          for (const row of d.tithis.filter(row => row.index === index)) {
-            const start = Math.max(windowStart,ms(row.startTime));
-            const end = Math.min(windowEnd,ms(row.endTime));
-            if (end > start) windows.push({date:d.date,start:iso(start),end:iso(end)});
-          }
-        }
-      }
-      results.push({name,contentKey:name+" मन्वादि तिथि",month,index,monthKind:knownMonths.size !== 1 ? null :
-        knownMonths.has(month) ? "regular" : "adhika", firstEvidenceDate:cycle[0].date,
-        selectedDate:windows.length === 1 ? windows[0].date : null, windows,
-        status:windows.length === 1 ? "date-selected-needs-source-approval" : "manual-review",
-        reason:!checked ? "incomplete-cycle" : knownMonths.size !== 1 ? "month-unconfirmed" :
-          windows.length === 0 ? "no-"+windowName+"-overlap" : windows.length > 1 ? "two-"+windowName+"-overlaps" : "unique-"+windowName+"-overlap",
-        publishable:false});
-    }
-  }
-  return results;
+  const windowForDay = day => {
+    const sunrise = Date.parse(day.sunrise), daylight = Date.parse(day.sunset)-sunrise;
+    return [sunrise+daylight*from,sunrise+daylight*to];
+  };
+  return reviewTithiWindowCycles(days,slots,windowForDay,windowName)
+    .map(row => ({...row,contentKey:row.name+" मन्वादि तिथि"}));
 }
 
 // Review distinct month/name hypotheses; the source uses Amanta labels in
@@ -107,7 +58,14 @@ export const yugadiSlots=Object.freeze([
 ]);
 
 export function reviewYugadiCycles(days){
-  return yugadiSlots.flatMap(slot=>{
+  // Smritichandrika, Shraddhakala, quotes Brahmapurana for Magha Purnima.
+  // This is an alternative to the fourth slot, not a fifth catalogue event.
+  const fullMoonVariant = {
+    id:"magha-shukla-purnima", month:"माघ", index:14,
+    source:"smritichandrika-brahmapurana", sourceName:"कलियुग",
+    alternativeTo:"phalguna-krishna-amavasya"
+  };
+  return [...yugadiSlots,fullMoonVariant].flatMap(slot=>{
     const monthOptions=[{month:slot.month,monthConvention:"purnimanta-normalized"}];
     if(slot.literalMonth)monthOptions.push({month:slot.literalMonth,monthConvention:"printed-already-purnimanta"});
     const windows=slot.index<15?[{from:0,to:.5,id:"purvahna-first-half-daylight"}]:[
@@ -118,7 +76,8 @@ export function reviewYugadiCycles(days){
       resolveManvadiCycles(days,[[slot.id,month,slot.index]],w.from,w.to,slot.index<15?"purvahna":"aparahna").map(r=>{
         const {name,contentKey,selectedDate,...evidence}=r;
         return {...evidence,slotId:slot.id,monthConvention,windowPolicy:w.id,
-          namingAlternatives:{existingCatalogue:slot.existingName,printedReference:slot.printedName},
+          ...(slot.source ? {source:slot.source,sourceName:slot.sourceName,alternativeTo:slot.alternativeTo}
+            : {namingAlternatives:{existingCatalogue:slot.existingName,printedReference:slot.printedName}}),
           candidateDate:selectedDate,selectedDate:null,status:"manual-review",autoApproved:false,publishable:false};
       })));
   });
