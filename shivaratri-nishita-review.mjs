@@ -7,7 +7,9 @@ export function reviewShivaratriCycle(days){
   if(!Array.isArray(days)||days.length<1||days.length>3)return fail("one-to-three-local-partitions-required");
   const ordered=days.slice().sort((a,b)=>String(a?.date).localeCompare(String(b?.date)));
   for(let i=0;i<ordered.length;i++){
-    const d=ordered[i],next={date:iso(ms(d.date)+DAY).slice(0,10),sunrise:d.nextSunrise};
+    const d=ordered[i];
+    if(!d||typeof d.date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||!Number.isFinite(ms(d.date))||iso(ms(d.date)).slice(0,10)!==d.date)return fail("invalid-local-date");
+    const next={date:iso(ms(d.date)+DAY).slice(0,10),sunrise:d.nextSunrise};
     if(!Array.isArray(d.tithis)||!d.tithis.length||!completeDay(d,next))return fail("incomplete-sunrise-partition");
     if(i){
       const p=ordered[i-1],a=p.tithis.at(-1).index,b=d.tithis[0].index;
