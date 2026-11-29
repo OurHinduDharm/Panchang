@@ -33,8 +33,21 @@ export function reviewAnnualNirajana(dailyPanchang) {
       const day = window && days.find(d => d.date === window.date);
       const fullNight = day && Date.parse(window.start) === Date.parse(day.sunset)
         && Date.parse(window.end) === Date.parse(day.nextSunrise);
+      // Bhavishya Uttara 71.28 independently specifies Kartika Shukla
+      // Dwadashi at rajanimukha. Sunset is a geometric boundary diagnostic,
+      // not an asserted textual definition of nightfall or a tie-break.
+      const sunsetCoverage=row.windows.filter(w=>{
+        const d=days.find(item=>item.date===w.date);
+        return d&&Date.parse(w.start)===Date.parse(d.sunset)&&Date.parse(w.end)>Date.parse(w.start);
+      }).map(w=>({date:w.date,start:w.start,end:w.end,coverageMs:Date.parse(w.end)-Date.parse(w.start)}));
       return {...row,source,selectedDate:null,status:"manual-review",autoApproved:false,
         candidateDate:fullNight && row.monthKind === "regular" ? window.date : null,
+        ...(source==="narada-sanskrit-urja"?{
+          corroboratingSource:"bhavishya-uttara-71-28-kartika-rajanimukha",
+          sunsetBoundaryEvidence:sunsetCoverage,
+          sunsetBoundaryCandidateDate:row.monthKind==="regular"&&sunsetCoverage.length===1?sunsetCoverage[0].date:null,
+          sunsetBoundaryPolicy:"geometric-sunset-diagnostic-not-approved-nightfall"
+        }:{}),
         reason:"source-month-disagreement",windowReason:row.reason};
     }));
 }
