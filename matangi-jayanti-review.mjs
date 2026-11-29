@@ -4,8 +4,9 @@ import {completeDay,nextIndex} from "./festival-tithi-partitions.mjs";
 const ms=v=>typeof v==="string"||v instanceof Date?new Date(v).getTime():NaN;
 const iso=v=>new Date(v).toISOString();
 const DAY=86400000;
-export function reviewMatangiJayanti(days){
+export function reviewMatangiJayanti(days,sourcePolicy="comparison"){
   const fail=reason=>({status:"manual-review",candidateDate:null,reason,variants:null,evidence:[],publishable:false});
+  if(!["comparison","regular-udaya"].includes(sourcePolicy))return fail("unknown-matangi-source-policy");
   if(!Array.isArray(days)||!days.length||days.length>2)return fail("one-or-two-local-tithi-days-required");
   const ordered=days.slice().sort((a,b)=>String(a?.date??"").localeCompare(String(b?.date??"")));
   const validDate=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(ms(d))&&iso(ms(d)).slice(0,10)===d;
@@ -41,8 +42,13 @@ export function reviewMatangiJayanti(days){
   });
   const udaya=evidence.filter(d=>d.udayaTithi).map(d=>d.date);
   const aparahna=evidence.filter(d=>d.aparahnaCoverageMs>0).map(d=>d.date);
-  return {status:"manual-review",candidateDate:null,publishable:false,
-    reason:"independent-matangi-karmakala-source-required",
+  // Owner-selected ordinary Tithi convention: only a unique sunrise match.
+  // The Aparahna reading remains diagnostic, not a condition for this choice.
+  const candidateDate=sourcePolicy==="regular-udaya"&&udaya.length===1?udaya[0]:null;
+  return {status:candidateDate?"date-selected-needs-source-approval":"manual-review",candidateDate,publishable:false,
+    sourcePolicy,autoApproved:false,
+    reason:candidateDate?"explicit-regular-udaya-policy":sourcePolicy==="comparison"?"independent-matangi-karmakala-source-required":
+      udaya.length===0?"no-udaya-tithi-ksaya-review":"multiple-udaya-tithi-vriddhi-review",
     tithiStart:iso(start),tithiEnd:iso(end),evidence,
     variants:{uniqueUdaya:udaya.length===1?udaya[0]:null,udayaDates:udaya,
       aparahnaPurvaviddha:aparahna[0]??null,aparahnaDates:aparahna}};
