@@ -46,3 +46,24 @@ test("monthly renderers independently infer Kalashtami Pradosh and Janmashtami N
       file + " must preserve the separate Janmashtami Nishita rule");
   }
 });
+
+test("both monthly hosts defer the muhurta import and share its result",async()=>{
+  const vm=await import("node:vm");
+  for(const file of renderers){
+    const source=readFileSync(join(process.cwd(),file),"utf8");
+    assert.doesNotMatch(source,/var muhurtaModulePromise=import\(/);
+    const loader=source.match(/  var muhurtaModulePromise;\n  function loadFestivalMuhurtaModule\(\)\{[\s\S]*?\n  \}/)?.[0];
+    assert.ok(loader,file+" has one lazy loader");
+    let calls=0;
+    const fakeModule={getFestivalMuhurta(){}};
+    const context={fakeImport:()=>{calls++;return Promise.resolve(fakeModule);},console};
+    vm.runInNewContext(loader.replace(/import\("[^"]+"\)/,"fakeImport()"),context);
+    assert.equal(calls,0,file+" no eager module fetch");
+    const one=context.loadFestivalMuhurtaModule(),two=context.loadFestivalMuhurtaModule();
+    assert.equal(one,two,file+" deduplicates pending imports");
+    assert.equal(await one,fakeModule);
+    assert.equal(await context.loadFestivalMuhurtaModule(),fakeModule);
+    assert.equal(calls,1,file+" reuses cached module");
+    assert.match(source,/await loadFestivalMuhurtaModule\(\);\s*if\(!muhurtaModule\|\|token!==requestToken\|\|!content\.isConnected\) return;/);
+  }
+});
