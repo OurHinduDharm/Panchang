@@ -10,7 +10,7 @@ import {buildAvatarComponentReview} from "./review-avatar-components.mjs";
 
 import {buildEkadashiTrisprishaReview} from "./review-ekadashi-trisprisha.mjs";
 import {resolveTrisprishaSourcePrecedence,normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewShivaratriCycle} from "../shivaratri-nishita-review.mjs";
+import {reviewShivaratriSourcePrecedence} from "../shivaratri-nishita-review.mjs";
 import {buildSiddhilakshmiReview} from "./review-siddhilakshmi-jayanti.mjs";
 
 const TRISPRISHA_TRADITIONS=["smarta-householder","smarta-mumukshu","vaishnava"];
@@ -216,7 +216,7 @@ async function main(){
     if(!shivaratriDays[i].tithis.some(r=>r.index===28))continue;
     const start=i;
     while(i+1<shivaratriDays.length&&shivaratriDays[i+1].tithis.some(r=>r.index===28))i++;
-    shivaratriCycles.push({firstDate:shivaratriDays[start].date,...reviewShivaratriCycle(shivaratriDays.slice(start,i+1))});
+    shivaratriCycles.push({firstDate:shivaratriDays[start].date,...reviewShivaratriSourcePrecedence(shivaratriDays.slice(start,i+1))});
   }
   output.shivaratriNishitaReview=shivaratriCycles;
   const dir=resolve(root,"artifacts/festival-annual-review");
