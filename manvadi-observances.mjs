@@ -13,8 +13,12 @@ export const shuklaManvadi = Object.freeze([
 const ms = Date.parse;
 const iso = value => new Date(value).toISOString();
 export function resolveShuklaManvadiCycles(days) {
+  return resolveManvadiCycles(days,shuklaManvadi,0,0.5,"purvahna");
+}
+
+function resolveManvadiCycles(days,slots,from,to,windowName) {
   const results = [];
-  for (const [name, month, index] of shuklaManvadi) {
+  for (const [name, month, index] of slots) {
     const matches = day => day.tithis.some(row => row.index === index);
     for (let i = 0; i < days.length; i++) {
       if (!matches(days[i])) continue;
@@ -47,10 +51,11 @@ export function resolveShuklaManvadiCycles(days) {
       const windows = [];
       if (checked && knownMonths.size === 1) {
         for (const d of cycle) {
-          const sunrise = ms(d.sunrise), midpoint = (sunrise+ms(d.sunset))/2;
+          const sunrise = ms(d.sunrise), daylight=ms(d.sunset)-sunrise;
+          const windowStart=sunrise+daylight*from,windowEnd=sunrise+daylight*to;
           for (const row of d.tithis.filter(row => row.index === index)) {
-            const start = Math.max(sunrise,ms(row.startTime));
-            const end = Math.min(midpoint,ms(row.endTime));
+            const start = Math.max(windowStart,ms(row.startTime));
+            const end = Math.min(windowEnd,ms(row.endTime));
             if (end > start) windows.push({date:d.date,start:iso(start),end:iso(end)});
           }
         }
@@ -60,9 +65,32 @@ export function resolveShuklaManvadiCycles(days) {
         selectedDate:windows.length === 1 ? windows[0].date : null, windows,
         status:windows.length === 1 ? "date-selected-needs-source-approval" : "manual-review",
         reason:!checked ? "incomplete-cycle" : knownMonths.size !== 1 ? "month-unconfirmed" :
-          windows.length === 0 ? "no-purvahna-overlap" : windows.length > 1 ? "two-purvahna-overlaps" : "unique-purvahna-overlap",
+          windows.length === 0 ? "no-"+windowName+"-overlap" : windows.length > 1 ? "two-"+windowName+"-overlaps" : "unique-"+windowName+"-overlap",
         publishable:false});
     }
   }
   return results;
+}
+
+// Review distinct month/name hypotheses; the source uses Amanta labels in
+// some traditions. Do not transfer the name Devavarni to a disputed slot.
+// Dharmasindhu II Chaitra: fourth of five daylight parts, both regular and
+// intercalary cycles for Manvadi shraddha. No generic Udaya fallback.
+export const krishnaManvadiHypotheses=Object.freeze([
+  ["printed-amanta-converted","इन्द्रसावर्णि","भाद्रपद",22],
+  ["printed-amanta-converted","देवसावर्णि","भाद्रपद",29],
+  ["printed-already-purnimanta","इन्द्रसावर्णि","श्रावण",22],
+  ["printed-already-purnimanta","देवसावर्णि","श्रावण",29],
+  ["dharmasindhu-amanta-converted","अमावस्या मन्वादि","चैत्र",29],
+  ["dharmasindhu-already-purnimanta","अमावस्या मन्वादि","फाल्गुन",29]
+].map(Object.freeze));
+
+export function reviewKrishnaManvadiCycles(days){
+  return krishnaManvadiHypotheses.flatMap(([hypothesis,name,month,index])=>
+    resolveManvadiCycles(days,[[name,month,index]],3/5,4/5,"aparahna").map(r=>{
+      const {selectedDate,...evidence}=r;
+      return {...evidence,hypothesis,windowPolicy:"dharmasindhu-fourth-fifth-daylight",
+        candidateDate:selectedDate,selectedDate:null,
+        status:"manual-review",autoApproved:false,publishable:false};
+    }));
 }
