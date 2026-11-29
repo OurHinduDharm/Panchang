@@ -1020,3 +1020,25 @@ test("both first-yama windows absent: unique Udaya is review evidence, not the s
   assert.equal(rejected.selectedDate,null);
   assert.equal(rejected.udayaFallbackReview,undefined);
 });
+
+
+test("Matangi review separates Udaya and Aparahna without choosing publication date",async()=>{
+  const {reviewMatangiJayanti}=await import("../matangi-jayanti-review.mjs");
+  const days=parashuramaPair(Date.parse("2030-05-08T05:00:00Z"),Date.parse("2030-05-09T03:00:00Z"))
+    .map(d=>({...d,sunrise:d.date+"T00:00:00Z"}));
+  const r=reviewMatangiJayanti(days);
+  assert.equal(r.status,"manual-review");
+  assert.equal(r.candidateDate,null);
+  assert.equal(r.publishable,false);
+  assert.equal(r.variants.uniqueUdaya,"2030-05-09");
+  assert.equal(r.variants.aparahnaPurvaviddha,"2030-05-08");
+  assert.deepEqual(reviewMatangiJayanti(days.slice().reverse()),r);
+  const kshaya=parashuramaPair(Date.parse("2030-05-08T01:00:00Z"),Date.parse("2030-05-08T23:00:00Z"))
+    .map(d=>({...d,sunrise:d.date+"T00:00:00Z"}));
+  assert.equal(reviewMatangiJayanti(kshaya.slice(0,1)).variants.uniqueUdaya,null);
+  assert.equal(reviewMatangiJayanti(kshaya.slice(0,1)).variants.aparahnaPurvaviddha,"2030-05-08");
+  assert.equal(reviewMatangiJayanti(days.slice(0,1)).variants,null);
+  const broken=structuredClone(days);broken[0].tithis[0].endTime="2030-05-08T04:59:00Z";
+  assert.equal(reviewMatangiJayanti(broken).variants,null);
+  assert.equal(reviewMatangiJayanti(days.map(d=>({...d,masa:"अधिक वैशाख"}))).variants,null);
+});
