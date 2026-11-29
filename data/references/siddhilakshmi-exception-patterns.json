@@ -1,0 +1,277 @@
+{
+  "status": "reference-only",
+  "method": "Swiss Ephemeris 2.10.03 Moshier apparent geocentric longitude difference; Lahiri regular Vaishakha; city-centre approximate coordinates at 0 m, standard rise/set; IST, seconds truncated. Reference dates are Drik indexed page results with matching city labels, not original historical printed almanacs. Some live pages blocked. The 2039 boundary is sensitive to location/horizon.",
+  "sunriseEvidenceColumns": [
+    "date",
+    "sunriseIST",
+    "sunsetIST",
+    "zeroBasedTithiIndex"
+  ],
+  "records": [
+    {
+      "year": 1979,
+      "city": "Jewar",
+      "lat": 28.12,
+      "lon": 77.55,
+      "referenceDate": "1979-05-08",
+      "referenceUrl": "https://www.drikpanchang.com/malayalam/panchangam/malayalam-day-panchangam.html?date=08%2F05%2F1979",
+      "ekadashiStart": "1979-05-07T04:05:15+05:30",
+      "ekadashiEnd": "1979-05-08T06:01:07+05:30",
+      "dwadashiEnd": "1979-05-09T07:22:18+05:30",
+      "sunriseEvidence": [
+        [
+          "1979-05-06",
+          "05:36:18",
+          "18:56:57",
+          9
+        ],
+        [
+          "1979-05-07",
+          "05:35:33",
+          "18:57:32",
+          10
+        ],
+        [
+          "1979-05-08",
+          "05:34:49",
+          "18:58:08",
+          10
+        ],
+        [
+          "1979-05-09",
+          "05:34:06",
+          "18:58:44",
+          11
+        ],
+        [
+          "1979-05-10",
+          "05:33:24",
+          "18:59:19",
+          12
+        ]
+      ],
+      "pattern": "ekadashi-vriddhi"
+    },
+    {
+      "year": 2002,
+      "city": "Ratia",
+      "lat": 29.69,
+      "lon": 75.58,
+      "referenceDate": "2002-05-22",
+      "referenceUrl": "https://www.drikpanchang.com/tamil/tamil-day-panchangam.html?date=22%2F05%2F2002&lang=en",
+      "ekadashiStart": "2002-05-22T07:08:48+05:30",
+      "ekadashiEnd": "2002-05-23T04:18:43+05:30",
+      "dwadashiEnd": "2002-05-24T01:23:28+05:30",
+      "sunriseEvidence": [
+        [
+          "2002-05-21",
+          "05:31:37",
+          "19:17:06",
+          8
+        ],
+        [
+          "2002-05-22",
+          "05:31:08",
+          "19:17:43",
+          9
+        ],
+        [
+          "2002-05-23",
+          "05:30:41",
+          "19:18:19",
+          11
+        ],
+        [
+          "2002-05-24",
+          "05:30:15",
+          "19:18:54",
+          12
+        ],
+        [
+          "2002-05-25",
+          "05:29:50",
+          "19:19:30",
+          13
+        ]
+      ],
+      "pattern": "ekadashi-ksaya"
+    },
+    {
+      "year": 2006,
+      "city": "Jambusar",
+      "lat": 22.05,
+      "lon": 72.8,
+      "referenceDate": "2006-05-09",
+      "referenceUrl": "https://www.drikpanchang.com/festivals/lunar-month/festivals-vaishakha.html?lang=en&lunar-year=2063",
+      "ekadashiStart": "2006-05-08T04:53:50+05:30",
+      "ekadashiEnd": "2006-05-09T07:18:38+05:30",
+      "dwadashiEnd": "2006-05-10T09:22:07+05:30",
+      "sunriseEvidence": [
+        [
+          "2006-05-07",
+          "06:03:26",
+          "19:07:33",
+          9
+        ],
+        [
+          "2006-05-08",
+          "06:02:53",
+          "19:07:59",
+          10
+        ],
+        [
+          "2006-05-09",
+          "06:02:20",
+          "19:08:25",
+          10
+        ],
+        [
+          "2006-05-10",
+          "06:01:48",
+          "19:08:51",
+          11
+        ],
+        [
+          "2006-05-11",
+          "06:01:17",
+          "19:09:18",
+          12
+        ]
+      ],
+      "pattern": "ekadashi-vriddhi"
+    },
+    {
+      "year": 2011,
+      "city": "Behror",
+      "lat": 27.89,
+      "lon": 76.28,
+      "referenceDate": "2011-05-13",
+      "referenceUrl": "https://www.drikpanchang.com/panchang/day-panchang.html?date=13%2F05%2F2011",
+      "ekadashiStart": "2011-05-13T08:21:38+05:30",
+      "ekadashiEnd": "2011-05-14T05:23:37+05:30",
+      "dwadashiEnd": "2011-05-15T02:11:45+05:30",
+      "sunriseEvidence": [
+        [
+          "2011-05-12",
+          "05:37:26",
+          "19:05:24",
+          8
+        ],
+        [
+          "2011-05-13",
+          "05:36:48",
+          "19:06:00",
+          9
+        ],
+        [
+          "2011-05-14",
+          "05:36:12",
+          "19:06:35",
+          11
+        ],
+        [
+          "2011-05-15",
+          "05:35:37",
+          "19:07:10",
+          12
+        ],
+        [
+          "2011-05-16",
+          "05:35:03",
+          "19:07:45",
+          13
+        ]
+      ],
+      "pattern": "ekadashi-ksaya"
+    },
+    {
+      "year": 2020,
+      "city": "Tundla",
+      "lat": 27.21,
+      "lon": 78.28,
+      "referenceDate": "2020-05-03",
+      "referenceUrl": "https://www.drikpanchang.com/festivals/month/festivals-may.html?year=2020",
+      "ekadashiStart": "2020-05-03T09:09:42+05:30",
+      "ekadashiEnd": "2020-05-04T06:13:12+05:30",
+      "dwadashiEnd": "2020-05-05T02:54:11+05:30",
+      "sunriseEvidence": [
+        [
+          "2020-05-02",
+          "05:37:04",
+          "18:51:00",
+          8
+        ],
+        [
+          "2020-05-03",
+          "05:36:17",
+          "18:51:34",
+          9
+        ],
+        [
+          "2020-05-04",
+          "05:35:32",
+          "18:52:08",
+          10
+        ],
+        [
+          "2020-05-05",
+          "05:34:47",
+          "18:52:42",
+          12
+        ],
+        [
+          "2020-05-06",
+          "05:34:04",
+          "18:53:16",
+          13
+        ]
+      ],
+      "pattern": "dwadashi-ksaya"
+    },
+    {
+      "year": 2039,
+      "city": "Sultanpur UP",
+      "lat": 26.26,
+      "lon": 82.07,
+      "referenceDate": "2039-05-04",
+      "referenceUrl": "https://www.drikpanchang.com/festivals/month/festivals-may.html?year=2039",
+      "ekadashiStart": "2039-05-04T07:01:16+05:30",
+      "ekadashiEnd": "2039-05-05T05:19:42+05:30",
+      "dwadashiEnd": "2039-05-06T02:55:04+05:30",
+      "sunriseEvidence": [
+        [
+          "2039-05-03",
+          "05:22:59",
+          "18:34:40",
+          8
+        ],
+        [
+          "2039-05-04",
+          "05:22:14",
+          "18:35:12",
+          9
+        ],
+        [
+          "2039-05-05",
+          "05:21:31",
+          "18:35:44",
+          11
+        ],
+        [
+          "2039-05-06",
+          "05:20:49",
+          "18:36:17",
+          12
+        ],
+        [
+          "2039-05-07",
+          "05:20:07",
+          "18:36:49",
+          13
+        ]
+      ],
+      "pattern": "ekadashi-ksaya",
+      "boundarySensitive": true
+    }
+  ]
+}
