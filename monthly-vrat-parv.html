@@ -330,9 +330,16 @@ import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
   var defaultLocationElevation=1650;
   var defaultElevationFromDem=false;
   // मुहूर्त मॉड्यूल वैकल्पिक रूप से लोड हो; इसके विफल होने पर खोज/फ़िल्टर बंद न हों।
-  var muhurtaModulePromise=import("./festival-muhurta.js").catch(function(error){
-    console.warn("Festival muhurta module unavailable:",error);return null;
-  });
+  var muhurtaModulePromise;
+  function loadFestivalMuhurtaModule(){
+    // Defer network and module evaluation until a card actually needs a rule.
+    if(!muhurtaModulePromise){
+      muhurtaModulePromise=import("./festival-muhurta.js").catch(function(error){
+        console.warn("Festival muhurta module unavailable:",error);return null;
+      });
+    }
+    return muhurtaModulePromise;
+  }
   function getLocalLocation(){
     // A reload intentionally returns to the default; selected coordinates are never persisted.
     if(selectedLocationInSession){
@@ -614,8 +621,9 @@ import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
     if(!ruleIds.length&&/काली\s*चौदस/i.test(String(item.title||"")))ruleIds=["kali-chaudas-nishita"];
     if(!ruleIds.length) return;
     try{
-      var muhurtaModule=await muhurtaModulePromise;
-      if(!muhurtaModule) return;
+      if(token!==requestToken||!content.isConnected) return;
+      var muhurtaModule=await loadFestivalMuhurtaModule();
+      if(!muhurtaModule||token!==requestToken||!content.isConnected) return;
       var usableRules=[];
       ruleIds.forEach(function(ruleId){
         var ruleItem=Object.assign({},item,{muhurtaRule:ruleId});
