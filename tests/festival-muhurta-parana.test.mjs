@@ -1387,3 +1387,12 @@ test("public muhurta runtime imports only standalone Parana helper, not annual r
   assert.match(source,/from ["']\.\/ekadashi-parana\.mjs["']/);
   assert.doesNotMatch(source,/festival-observance-rules\.mjs|festival-rule-engine\.mjs/);
 });
+
+
+test("standalone Parana helper is dependency-free and preserves the legacy API",async()=>{
+  const helper=await readFile(new URL("../ekadashi-parana.mjs",import.meta.url),"utf8");
+  assert.doesNotMatch(helper,/^\s*import\s|\bimport\s*\(|\bexport\s+[^;\n]*\sfrom\s+["']/m);
+  const direct=await import("../ekadashi-parana.mjs");
+  const legacy=await import("../festival-observance-rules.mjs");
+  assert.equal(direct.calculateEkadashiParanaWindow,legacy.calculateEkadashiParanaWindow);
+});
