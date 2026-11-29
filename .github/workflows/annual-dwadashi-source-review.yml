@@ -50,6 +50,30 @@ jobs:
         run: node --test tests/annual-dwadashi-source-review.test.mjs tests/dwadashi-calendar.test.mjs
       - name: Generate 2026–2031 review-only candidates
         run: node scripts/generate-annual-dwadashi-review.mjs --years=2026,2027,2028,2029,2030,2031 --out=artifacts/dwadashi-review
+      - name: Review 2030 and 2031 from freshly generated Panchanga
+        run: |
+          node scripts/generate-annual-festival-review.mjs --year=2030 --source-year=2030 --annual-dir=artifacts/annual-review --out-dir=artifacts/fresh-festival-review
+          node scripts/generate-annual-festival-review.mjs --year=2031 --source-year=2030 --annual-dir=artifacts/annual-review --out-dir=artifacts/fresh-festival-review
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import {readFileSync} from "node:fs";
+          for (const year of [2030,2031]) {
+            const report=JSON.parse(readFileSync(`artifacts/fresh-festival-review/${year}-from-2030.json`,"utf8"));
+            assert.equal(report.year,year);
+            assert.equal(report.publishable,false);
+            assert.equal(report.inputProvenance.daysWithYogaIntervals,report.inputProvenance.dailyRecords);
+            assert.equal(report.varuniReview.missingYogaIntervals,false);
+            assert.equal(report.inventory.sourceCardsAccountedFor,report.counts.sourceCards);
+            assert.ok(report.decisions.every(row=>row.publishable===false));
+            console.log("FRESH_ANNUAL_REVIEW="+JSON.stringify({year,counts:report.counts,comparison:report.comparison?.counts,provenance:report.inputProvenance,varuni:report.varuniReview}));
+          }
+          NODE
+      - name: Upload fresh annual festival review
+        uses: actions/upload-artifact@v4
+        with:
+          name: fresh-festival-review-2030-2031
+          path: artifacts/fresh-festival-review/*.json
+          if-no-files-found: error
       - name: Compare generated Chaturmas against five approved years
         run: node scripts/audit-generated-chaturmas.mjs artifacts/dwadashi-review
       - name: Upload review-only JSON files
