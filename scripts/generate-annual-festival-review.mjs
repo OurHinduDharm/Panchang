@@ -36,10 +36,34 @@ const recordKey=e=>e.date+"::"+e.title;
 const parashuramaPolicyFor=(ruleId,title)=>ruleId==="parashurama-jayanti-pradosha-review"&&title==="परशुराम जयंती"
   ?{parashuramaSourcePolicy:"dharmasindhu-first-yama"}:{};
 
+// Index the same complete local Chaturthi cycle evidence by its civil dates.
+function vinayakaReviewIndex(dailyPanchang){
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const byDate=new Map();
+  for(let i=0;i<days.length;i++){
+    if(!days[i].tithis.some(r=>r.index===3))continue;
+    const first=i;
+    while(i+1<days.length&&days[i+1].tithis.some(r=>r.index===3))i++;
+    const cycle=days.slice(first,i+1);
+    const review=reviewVinayakaCycle(cycle);
+    for(const day of cycle)byDate.set(day.date,review);
+  }
+  return byDate;
+}
+function vinayakaConflictEvidence(index,ruleId,result){
+  if(ruleId!=="vinayaka-chaturthi-madhyahna"&&ruleId!=="vinayaka-chaturthi")return null;
+  const dates=result?.selectedDate?[result.selectedDate]:(result?.evaluations??[]).map(e=>e.date);
+  const conflicts=[...new Set(dates.map(date=>index.get(date)).filter(r=>r?.textualDisagreement))];
+  if(!conflicts.length)return null;
+  const cycles=conflicts.map(review=>({sourceCandidateDate:review.sourceCandidateDate,purusharthaCandidateDate:review.purusharthaCandidateDate,textualDisagreement:true}));
+  return cycles.length===1?cycles[0]:{textualDisagreement:true,cycles};
+}
+
 export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year}){
   validateAnnualInput(annual,year);
   if(!validYear(manifest?.year)||!Array.isArray(manifest.mappings)||!Array.isArray(sourceMonths)||sourceMonths.length!==12)throw new Error("Missing explicit source mapping or complete source catalogue");
   const sourceYear=manifest.year;
+  const vinayakaIndex=vinayakaReviewIndex(annual.dailyPanchang);
   if(sourceMonths.some((m,i)=>m.year!==sourceYear||m.month!==i+1||!Array.isArray(m.events)))throw new Error("Source catalogue month mismatch");
   const source=sourceMonths.flatMap(m=>m.events);
   const byKey=new Map();
@@ -70,10 +94,12 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year}){
     // review, not automatic string inference. Preserve the candidate as evidence.
     const alternatives=trisprishaAlternatives(result);
     const composite=/\s+\/\s+/.test(event.title);
+    const vinayakaConflict=vinayakaConflictEvidence(vinayakaIndex,mapping.ruleId,result);
     decisions.push({recordKey:mapping.recordKey,sourceTitle:event.title,sourceHinduTithi:event.hinduTithi??null,sourceClassification:mapping.classification,sourceReason:mapping.reason,
       ruleId:mapping.ruleId,selector:descriptor,calculatedCandidateDate:inYear?date:null,
-      selectedDate:inYear&&!boundary&&!composite?date:null,status:boundary||composite?"manual-review":result.status,
-      warnings:[...(result.warnings||[]),...(boundary?["adjacent-year-context-required"]:[]),...(composite?["composite-card-requires-independent-component-decisions"]:[])],
+      selectedDate:inYear&&!boundary&&!composite&&!vinayakaConflict?date:null,status:boundary||composite||vinayakaConflict?"manual-review":result.status,
+      warnings:[...(result.warnings||[]),...(boundary?["adjacent-year-context-required"]:[]),...(composite?["composite-card-requires-independent-component-decisions"]:[]),...(vinayakaConflict?["vinayaka-textual-precedence-disagreement"]:[])],
+      ...(vinayakaConflict?{vinayakaSourceReview:vinayakaConflict}:{}),
       ...(alternatives.length?{trisprishaAlternatives:alternatives}:{}),
       ...(result.udayaFallbackReview?{udayaFallbackReview:result.udayaFallbackReview}:{}),
       selectionBasis:result.selectionBasis??null,reviewStatus:"needs-review",publishable:false,
@@ -119,6 +145,7 @@ export function buildRuleCoverageReview({annual,manifests,year,sourceYear}){
   validateAnnualInput(annual,year);
   if(!Array.isArray(manifests)||!manifests.length)throw new Error("Historical mappings required");
   const groups=new Map();
+  const vinayakaIndex=vinayakaReviewIndex(annual.dailyPanchang);
   const seenYears=new Set();
   for(const manifest of manifests){
     if(!validYear(manifest.year)||seenYears.has(manifest.year)||!Array.isArray(manifest.mappings))throw new Error("Invalid historical mapping");
@@ -140,9 +167,11 @@ export function buildRuleCoverageReview({annual,manifests,year,sourceYear}){
     const result=invalidMonth?null:resolveFestivalObservanceFromAnnualPanchang({id:"coverage-"+index,dateType:"tithi",...selector},year,annual.dailyPanchang);
     const candidate=result?.selectedDate??null;
     const boundary=candidate===isoDay(year,0)||candidate===isoDay(year,annual.dailyPanchang.length-1);
+    const vinayakaConflict=vinayakaConflictEvidence(vinayakaIndex,selector.ruleId,result);
     return {selector,sources,inSourceYear,repeatedSourceYears,calculatedCandidateDate:candidate,
-      status:invalidMonth||boundary?"manual-review":result?.status??"manual-review",
-      warnings:[...(result?.warnings??[]),...(invalidMonth?["explicit-lunar-month-required"]:[]),...(boundary?["adjacent-year-context-required"]:[]),...(repeatedSourceYears.length?["recurring-or-distinct-source-occurrences-require-separate-review"]:[])],
+      status:invalidMonth||boundary||vinayakaConflict?"manual-review":result?.status??"manual-review",
+      warnings:[...(result?.warnings??[]),...(invalidMonth?["explicit-lunar-month-required"]:[]),...(boundary?["adjacent-year-context-required"]:[]),...(repeatedSourceYears.length?["recurring-or-distinct-source-occurrences-require-separate-review"]:[]),...(vinayakaConflict?["vinayaka-textual-precedence-disagreement"]:[])],
+      ...(vinayakaConflict?{vinayakaSourceReview:vinayakaConflict}:{}),
       ...(result&&trisprishaAlternatives(result).length?{trisprishaAlternatives:trisprishaAlternatives(result)}:{}),
       publishable:false};
   });
