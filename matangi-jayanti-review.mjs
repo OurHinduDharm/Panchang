@@ -7,13 +7,13 @@ const DAY=86400000;
 export function reviewMatangiJayanti(days,sourcePolicy="comparison"){
   const fail=reason=>({status:"manual-review",candidateDate:null,reason,variants:null,evidence:[],publishable:false});
   if(!["comparison","regular-udaya"].includes(sourcePolicy))return fail("unknown-matangi-source-policy");
-  if(!Array.isArray(days)||!days.length||days.length>2)return fail("one-or-two-local-tithi-days-required");
+  if(!Array.isArray(days)||!days.length||days.length>3)return fail("one-to-three-local-tithi-days-required");
   const ordered=days.slice().sort((a,b)=>String(a?.date??"").localeCompare(String(b?.date??"")));
   const validDate=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(ms(d))&&iso(ms(d)).slice(0,10)===d;
   if(ordered.some(d=>!validDate(d?.date)||d.masa!=="वैशाख"||
      (d.sunriseMasa!=null&&d.sunriseMasa!=="वैशाख")||
      !["शुक्ल","शुक्ल पक्ष"].includes(d.paksha)))return fail("regular-vaishakha-shukla-required");
-  if(ordered.length===2&&ms(ordered[1].date)-ms(ordered[0].date)!==DAY)return fail("nonconsecutive-local-days");
+  if(ordered.some((d,i)=>i>0&&ms(d.date)-ms(ordered[i-1].date)!==DAY))return fail("nonconsecutive-local-days");
   const contexts=ordered.map(d=>{
     const a=ms(d.sunrise),b=ms(d.sunset),c=ms(d.nextSunrise);
     if(!(a<b&&b<c)||!Array.isArray(d.tithis)||!d.tithis.length)return null;
@@ -27,8 +27,8 @@ export function reviewMatangiJayanti(days,sourcePolicy="comparison"){
     return {date:d.date,a,b,c,rows};
   });
   if(contexts.some(d=>!d))return fail("complete-local-sunrise-partitions-required");
-  if(contexts.length===2){
-    const [a,b]=contexts,prev=a.rows.at(-1).index,next=b.rows[0].index;
+  for(let i=1;i<contexts.length;i++){
+    const a=contexts[i-1],b=contexts[i],prev=a.rows.at(-1).index,next=b.rows[0].index;
     if(a.c!==b.a||(next!==prev&&next!==nextIndex(prev)))return fail("inconsistent-sunrise-boundary");
   }
   const parts=contexts.flatMap(d=>d.rows.filter(r=>r.index===2).map(r=>[ms(r.startTime),ms(r.endTime)]));
