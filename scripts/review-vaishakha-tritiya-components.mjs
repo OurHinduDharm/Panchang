@@ -61,7 +61,8 @@ export function buildVaishakhaTritiyaComponentReview(annual) {
         status:comparison.candidateDate&&comparison.candidateDate===parashurama.selectedDate?comparison.status:"manual-review",
         sharedRuleEvidence:parashurama.evaluations,
         dharmasindhuPolicyCandidateDate:dharmasindhuPolicy.selectedDate,
-        dharmasindhuPolicyStatus:dharmasindhuPolicy.status},
+        dharmasindhuPolicyStatus:dharmasindhuPolicy.status,
+        ...(dharmasindhuPolicy.udayaFallbackReview?{udayaFallbackReview:dharmasindhuPolicy.udayaFallbackReview}:{})},
       {id:"yugadi-shraddha",candidateDate:null,status:"manual-review",reason:"separate ritual decision and competing yuga names; see #545",publishable:false},
       {id:"matangi-jayanti",candidateDate:null,status:"manual-review",reason:"independent ritual-window source required",publishable:false}
     ]};
