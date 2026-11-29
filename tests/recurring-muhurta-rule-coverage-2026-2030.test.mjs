@@ -78,3 +78,15 @@ test("explicit Kalashtami Pradosh rules never belong to unrelated cards", () => 
   assert.deepEqual(misplaced, []);
 });
 
+
+
+test("Maha Shivaratri retains a single card, not a separate monthly card",()=>{
+  for(const year of years){
+    const maha=events.filter(e=>e.date.startsWith(String(year))&&/महाशिवरात्रि/.test(e.title||""));
+    assert.equal(maha.length,1,year+" Maha Shivaratri");
+    const sameDay=events.filter(e=>e.date===maha[0].date&&/शिवरात्रि/.test(e.title||""));
+    assert.equal(sameDay.length,1,year+" no separate monthly duplicate");
+    const phalguna=events.filter(e=>e.date.startsWith(String(year))&&/शिवरात्रि/.test(e.title||"")&&/^फाल्गुन कृष्ण चतुर्दशी/.test(e.hinduTithi||""));
+    assert.equal(phalguna.length,1,year+" no second regular Phalguna cycle card");
+  }
+});

@@ -40,3 +40,49 @@ export function reviewShivaratriCycle(days){
       uniqueFullNishita:pick(full),uniqueMidnight:pick(mid),maximumNishitaCoverage:pick(longest)},
     reason:"comparison-only-monthly-and-maha-source-rules-not-equated"};
 }
+
+
+// Explicit Dharmasindhu II Maha-Shivaratri reading. Monthly extension is
+// deliberately a comparison, not a claim that every monthly source agrees.
+export function reviewShivaratriSourcePrecedence(days){
+  const geometry=reviewShivaratriCycle(days);
+  const base={...geometry,sourceCandidateDate:null,sourcePolicy:null,sourceScope:null,
+    cycleRuleId:null,suppressStandaloneMonthlyCard:true};
+  if(!geometry.evidence.length)return base;
+  const evidence=geometry.evidence;
+  // Use the actual tithi at the sampled sunrise or annual IST noon. If a
+  // Krishna Chaturdashi is kshaya, a noon sample can still identify its
+  // Purnimanta month. Never infer from a sample outside the target tithi.
+  const targetMonths=new Set();
+  for(const d of days){
+    const e=evidence.find(e=>e.date===d.date);
+    if(!e)continue;
+    const noon=ms(d.date+"T06:30:00Z");
+    if(e.udayaCovered&&d.sunriseMasa)targetMonths.add(d.sunriseMasa);
+    if(ms(d.sunrise)<=noon&&noon<ms(d.nextSunrise)&&ms(geometry.tithiStart)<=noon&&noon<ms(geometry.tithiEnd)&&d.masa)targetMonths.add(d.masa);
+  }
+  if(targetMonths.size!==1)return {...base,sourceReason:"target-lunar-month-unconfirmed"};
+  const month=[...targetMonths][0];
+  if(!["चैत्र","वैशाख","ज्येष्ठ","आषाढ़","श्रावण","भाद्रपद","आश्विन","कार्तिक","मार्गशीर्ष","पौष","माघ","फाल्गुन"].includes(month))
+    return {...base,sourceMonth:month,sourceReason:"regular-month-required-for-this-source-review"};
+  const scope=month==="फाल्गुन"?"maha-shivaratri":"monthly-comparison";
+  const result={...base,sourceScope:scope,sourcePolicy:"dharmasindhu-maha-nishita-precedence",
+    cycleRuleId:scope==="maha-shivaratri"?"mahashivaratri-nishita":"masik-shivaratri-nishita",
+    suppressStandaloneMonthlyCard:scope==="maha-shivaratri",
+    sourceMonth:month,sourceReason:"unresolved-special-case"};
+  const full=evidence.filter(e=>e.fullNishita),covered=evidence.filter(e=>e.nishitaCoverageMs>0);
+  if(full.length===1)return {...result,sourceCandidateDate:full[0].date,sourceReason:"unique-full-nishita"};
+  if(full.length===2)return {...result,sourceCandidateDate:full[1].date,sourceReason:"both-full-nishita-later"};
+  if(covered.length===1)return {...result,sourceCandidateDate:covered[0].date,sourceReason:"unique-partial-nishita"};
+  if(covered.length===2)return {...result,sourceCandidateDate:covered[1].date,sourceReason:"both-partial-nishita-later-reading"};
+  // In a two-night absence case, require evidence of the entire cycle
+  // between the two Nishita windows and positive Pradosha on the later day.
+  // The latter is a conservative calculation guard, not a new quotation.
+  if(evidence.length===2){
+    const [a,b]=evidence;
+    if(ms(geometry.tithiStart)>=ms(a.nishitaEnd)&&ms(geometry.tithiEnd)<=ms(b.nishitaStart)&&
+      a.pradoshaCoverageMs===0&&b.pradoshaCoverageMs>0&&b.udayaCovered)
+      return {...result,sourceCandidateDate:b.date,sourceReason:"neither-nishita-later-with-pradosha"};
+  }
+  return result;
+}

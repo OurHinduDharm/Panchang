@@ -10,7 +10,7 @@ import {buildAvatarComponentReview} from "./review-avatar-components.mjs";
 
 import {buildEkadashiTrisprishaReview} from "./review-ekadashi-trisprisha.mjs";
 import {resolveTrisprishaSourcePrecedence,normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewShivaratriCycle} from "../shivaratri-nishita-review.mjs";
+import {reviewShivaratriSourcePrecedence} from "../shivaratri-nishita-review.mjs";
 import {buildSiddhilakshmiReview} from "./review-siddhilakshmi-jayanti.mjs";
 
 const TRISPRISHA_TRADITIONS=["smarta-householder","smarta-mumukshu","vaishnava"];
@@ -154,6 +154,7 @@ export function buildRecurringFestivalReview({annual,year}){
   validateAnnualInput(annual,year);
   const days=annual.dailyPanchang;
   const contexts=buildFestivalRuleContexts(days);
+  const normalized=normalizeAnnualTrisprishaPartitions(contexts);
   const rules=[
     ["pradosh-trayodashi",12],["pradosh-trayodashi",27],
     ["ekadashi-smarta-udaya",10],["ekadashi-smarta-udaya",25],
@@ -173,6 +174,16 @@ export function buildRecurringFestivalReview({annual,year}){
       const boundary=start===0||end===days.length-1;
       // Include neighbouring days for sunrise/previous-tithi evidence.
       const slice=days.slice(Math.max(0,start-1),Math.min(days.length,end+2));
+      if(ruleId==="masik-shivaratri-nishita"){
+        const review=reviewShivaratriSourcePrecedence(normalized.slice(start,end+1));
+        if(review.cycleRuleId!=="masik-shivaratri-nishita"||boundary){
+          return {firstEvidenceDate:first,lastEvidenceDate:last,calculatedCandidateDate:boundary?null:review.sourceCandidateDate,
+            selectedDate:null,status:"manual-review",calendarMonthEvidence:review.sourceMonth??null,
+            cycleRuleId:review.cycleRuleId,suppressStandaloneMonthlyCard:true,
+            warnings:[review.cycleRuleId==="mahashivaratri-nishita"?"maha-shivaratri-replaces-monthly-card":"shivaratri-cycle-identity-needs-review",
+              ...(boundary?["adjacent-year-context-required"]:[])],publishable:false};
+        }
+      }
       const result=resolveFestivalObservanceFromAnnualPanchang({id:ruleId+"-"+targetTithiIndex+"-"+first,dateType:"tithi",ruleId,targetTithiIndex,monthKind:"any"},year,slice);
       const candidate=result.selectedDate??null;
       const selectedDate=!boundary&&candidate&&candidate>=first&&candidate<=last?candidate:null;
@@ -185,6 +196,19 @@ export function buildRecurringFestivalReview({annual,year}){
     });
     return {ruleId,targetTithiIndex,occurrences,counts:{cycles:occurrences.length,selected:occurrences.filter(o=>o.selectedDate).length,unresolved:occurrences.filter(o=>!o.selectedDate).length}};
   });
+  // Route the same physical Chaturdashi cycle exactly once. A confirmed
+  // regular Phalguna cycle is Maha, never an additional monthly card.
+  // Unknown identity is separated rather than guessed.
+  const monthly=series.find(s=>s.ruleId==="masik-shivaratri-nishita");
+  const summarize=occurrences=>({cycles:occurrences.length,selected:occurrences.filter(o=>o.selectedDate).length,unresolved:occurrences.filter(o=>!o.selectedDate).length});
+  if(monthly){
+    const maha=monthly.occurrences.filter(o=>o.cycleRuleId==="mahashivaratri-nishita");
+    const unclassified=monthly.occurrences.filter(o=>o.suppressStandaloneMonthlyCard&&o.cycleRuleId!=="mahashivaratri-nishita");
+    monthly.occurrences=monthly.occurrences.filter(o=>!o.suppressStandaloneMonthlyCard);
+    monthly.counts=summarize(monthly.occurrences);
+    series.push({ruleId:"mahashivaratri-nishita",targetTithiIndex:28,occurrences:maha,counts:summarize(maha)});
+    if(unclassified.length)series.push({ruleId:"shivaratri-cycle-identity-review",targetTithiIndex:28,occurrences:unclassified,counts:summarize(unclassified)});
+  }
   return {status:"review-only-not-approved",year,publishable:false,series,counts:{cycles:series.reduce((n,r)=>n+r.counts.cycles,0),selected:series.reduce((n,r)=>n+r.counts.selected,0),unresolved:series.reduce((n,r)=>n+r.counts.unresolved,0)},note:"Independent recurring-tithi candidate cycles, including intercalary months. Month names, special observance exceptions, source approval and calendar-year boundary cases must be reviewed before creating public cards."};
 }
 async function main(){
@@ -216,7 +240,7 @@ async function main(){
     if(!shivaratriDays[i].tithis.some(r=>r.index===28))continue;
     const start=i;
     while(i+1<shivaratriDays.length&&shivaratriDays[i+1].tithis.some(r=>r.index===28))i++;
-    shivaratriCycles.push({firstDate:shivaratriDays[start].date,...reviewShivaratriCycle(shivaratriDays.slice(start,i+1))});
+    shivaratriCycles.push({firstDate:shivaratriDays[start].date,...reviewShivaratriSourcePrecedence(shivaratriDays.slice(start,i+1))});
   }
   output.shivaratriNishitaReview=shivaratriCycles;
   const dir=resolve(root,"artifacts/festival-annual-review");
