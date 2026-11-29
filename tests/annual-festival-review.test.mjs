@@ -813,6 +813,18 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     const selected=review.decisions.filter(row=>row.selectedDate);
     assert.equal(new Set(selected.map(row=>row.selectedDate+"::"+row.sourceTitle)).size,selected.length);
     const find=title=>review.decisions.find(row=>row.sourceTitle===title);
+    const durga=find("दुर्गाष्टमी / माँ महागौरी पूजन");
+    const dhana=find("धनतेरस / धन्वन्तरि जयंती / यमदीपदान");
+    for(const [card,title,ruleId] of [[durga,"दुर्गाष्टमी","navratri-maha-ashtami"],[dhana,"धनतेरस","dhanteras-muhurta"]]){
+      assert.deepEqual(card.components.map(c=>[c.title,c.ruleId]),[[title,ruleId]]);
+      assert.equal(card.selectedDate,null);
+      assert.equal(card.components[0].selectedDate,null);
+    }
+    const ashtami=durga.components[0].occurrences[0];
+    assert.ok(ashtami.evaluations.some(c=>c.date.startsWith(year+"-")));
+    const windows=dhana.components[0].occurrences.flatMap(r=>r.evaluations.flatMap(e=>e.windows));
+    assert.ok(windows.length>0);
+    assert.ok(windows.every(w=>w.start.startsWith(year+"-") && w.label==="मुख्य धनतेरस पूजन — प्रदोष काल"));
     assert.equal(find("प्रथम श्रावण सोमवार").selectedDate,year===2030?"2030-07-22":"2031-07-07");
     assert.equal(find("रूप-व्रत — द्वादशी प्रातः पूजन").selectedDate,null);
     assert.ok(find("नीराजन-व्रत").components[0].occurrences.some(r=>r.source==="narada-sanskrit-urja"));
