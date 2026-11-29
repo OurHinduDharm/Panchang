@@ -585,7 +585,8 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     // The full module still makes the exact four-Navratra Sandhi scope decision.
     if(!ruleIds.length&&!/महाष्टमी|महाअष्टमी/i.test(eventTitle)) return;
     try{
-      if(token!==requestToken||!content.isConnected) return;
+      // Cards are attached synchronously by render() after this call.
+      if(token!==requestToken) return;
       var muhurtaModule=await loadFestivalMuhurtaModule();
       if(!muhurtaModule||token!==requestToken||!content.isConnected) return;
       var isNavratriMahashtami=typeof muhurtaModule.isNavratriMahashtamiEvent==="function"&&muhurtaModule.isNavratriMahashtamiEvent(item);
