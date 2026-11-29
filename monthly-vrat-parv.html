@@ -621,7 +621,8 @@ import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
     if(!ruleIds.length&&/काली\s*चौदस/i.test(String(item.title||"")))ruleIds=["kali-chaudas-nishita"];
     if(!ruleIds.length) return;
     try{
-      if(token!==requestToken||!content.isConnected) return;
+      // Cards are attached synchronously by render() after this call.
+      if(token!==requestToken) return;
       var muhurtaModule=await loadFestivalMuhurtaModule();
       if(!muhurtaModule||token!==requestToken||!content.isConnected) return;
       var usableRules=[];
