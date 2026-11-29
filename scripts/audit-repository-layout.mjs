@@ -40,3 +40,9 @@ for(const path of retired){
 }
 const duplicates=[...hashes.values()].filter(a=>a.length>1);
 console.log(JSON.stringify({trackedFiles:files.length,workflowFiles:files.filter(p=>p.startsWith(".github/workflows/")).length,exactDuplicates:duplicates,largest:files.map(path=>({path,bytes:statSync(path).size})).sort((a,b)=>b.bytes-a.bytes).slice(0,15)}));
+
+const monthlyHost=text.get("monthly-vrat-parv.html");
+if(!monthlyHost?.includes('src="./monthly-vrat-parv-widget.js"')||
+   !monthlyHost.includes('href="./monthly-vrat-parv-widget.css"')||
+   /<style\b|function\s+loadMonth\s*\(/.test(monthlyHost))
+ throw Error("Monthly preview must use the shared renderer; duplicate implementation restored");
