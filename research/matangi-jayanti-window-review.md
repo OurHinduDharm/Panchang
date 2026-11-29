@@ -17,3 +17,8 @@ The shared month/paksha/tithi is Vaishakha Shukla Tritiya. The 2026–27 dates d
 matangi-jayanti-review.mjs computes unique sunrise coverage and positive overlap in the fourth of five daylight divisions (earlier candidate when both covered, diagnostic only). Complete contiguous sunrise partitions, a bounded single Tritiya cycle, regular month and Shukla metadata are required. Missing/inexact input fails closed. It always retains candidateDate:null and publishable:false; its variants are not public dates. Annual Vaishakha component review uses it. No new global Udaya fallback permission.
 
 Next: reproduce annual 2026–2031 local evidence, verify original sources for Raja-Matangi/Matangi identity and karmakala, compare same-city traditional printed references, resolve tie and no-overlap cases. Keep Yugadi separate under #545.
+
+
+## Owner-selected ordinary Tithi convention
+
+The project owner clarified on 29 November that Matangi Jayanti is observed by tithi without a prescribed special karmakala. Therefore the annual review explicitly uses regular-udaya: Shuddha Vaishakha Shukla Tritiya with exactly one verified sunrise match. Aparahna remains historical comparative evidence and never controls this decision. A complete one-to-three-partition cycle is required; zero or multiple sunrise matches remain manual review until the applicable Kshaya/Vriddhi rule is independently established. The annual adapter reuses the existing documented one-minute scanner cursor normalization. This is an explicit project review policy, not a verified Matangi-specific Sanskrit injunction; no published date changes or public activation. Real 2030 and synthetic boundary regression tests must pass.
