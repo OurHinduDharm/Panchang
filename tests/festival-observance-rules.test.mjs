@@ -1111,3 +1111,29 @@ test("Dharmasindhu selects earlier Sankashti when both consecutive moonrises are
     [days[0],{...days[1],tithis:[row,interval(18,"2026-06-10T00:00:00Z","2026-06-10T12:00:00Z","कृष्ण पक्ष")]}]
   ]) assert.equal(resolve(invalid).finalDate,null);
 });
+
+
+test("Shivaratri comparison distinguishes partial Nishita, full Nishita and midpoint without approving dates",async()=>{
+  const {reviewShivaratriCycle}=await import("../shivaratri-nishita-review.mjs");
+  // Simplified local-day geometry; no claim of actual ephemeris values.
+  const days=[
+    {date:"2030-06-28",masa:"आषाढ़",sunrise:"2030-06-28T00:00:00Z",sunset:"2030-06-28T12:00:00Z",nextSunrise:"2030-06-29T00:00:00Z",
+      tithis:[interval(27,"2030-06-28T00:00:00Z","2030-06-28T16:00:00Z","कृष्ण पक्ष"),interval(28,"2030-06-28T16:00:00Z","2030-06-29T00:00:00Z","कृष्ण पक्ष")]},
+    {date:"2030-06-29",masa:"आषाढ़",sunrise:"2030-06-29T00:00:00Z",sunset:"2030-06-29T12:00:00Z",nextSunrise:"2030-06-30T00:00:00Z",
+      tithis:[interval(28,"2030-06-29T00:00:00Z","2030-06-29T18:10:00Z","कृष्ण पक्ष"),interval(29,"2030-06-29T18:10:00Z","2030-06-30T00:00:00Z","कृष्ण पक्ष")]}
+  ];
+  const r=reviewShivaratriCycle(days);
+  assert.equal(r.pattern,"both-nishita-overlap");
+  assert.equal(r.variants.positiveOverlapEarlier,"2030-06-28");
+  assert.equal(r.variants.positiveOverlapLater,"2030-06-29");
+  assert.equal(r.variants.uniqueFullNishita,"2030-06-28");
+  assert.equal(r.variants.uniqueMidnight,null);
+  assert.equal(r.selectedDate,null);
+  assert.equal(r.publishable,false);
+  const broken=structuredClone(days);broken[1].tithis[0].startTime="2030-06-29T00:02:00Z";
+  assert.equal(reviewShivaratriCycle(broken).reason,"incomplete-sunrise-partition");
+  const absent=structuredClone(days[0]);
+  absent.tithis=[interval(27,"2030-06-28T00:00:00Z","2030-06-28T02:00:00Z","कृष्ण पक्ष"),interval(28,"2030-06-28T02:00:00Z","2030-06-28T17:00:00Z","कृष्ण पक्ष"),interval(29,"2030-06-28T17:00:00Z","2030-06-29T00:00:00Z","कृष्ण पक्ष")];
+  assert.equal(reviewShivaratriCycle([absent]).pattern,"no-nishita-overlap");
+  assert.equal(reviewShivaratriCycle([absent]).variants.positiveOverlapLater,null);
+});
