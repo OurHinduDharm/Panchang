@@ -9,7 +9,8 @@ import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-c
 import {buildAvatarComponentReview} from "./review-avatar-components.mjs";
 
 import {buildEkadashiTrisprishaReview} from "./review-ekadashi-trisprisha.mjs";
-import {resolveTrisprishaSourcePrecedence} from "../ekadashi-trisprisha.mjs";
+import {resolveTrisprishaSourcePrecedence,normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {reviewShivaratriCycle} from "../shivaratri-nishita-review.mjs";
 import {buildSiddhilakshmiReview} from "./review-siddhilakshmi-jayanti.mjs";
 
 const TRISPRISHA_TRADITIONS=["smarta-householder","smarta-mumukshu","vaishnava"];
@@ -209,6 +210,15 @@ async function main(){
   output.avatarComponents=buildAvatarComponentReview({annual,sourceMonths,year});
   output.ekadashiTrisprishaReview=buildEkadashiTrisprishaReview(annual);
   output.siddhilakshmiReview=buildSiddhilakshmiReview(annual);
+  const shivaratriDays=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+  const shivaratriCycles=[];
+  for(let i=0;i<shivaratriDays.length;i++){
+    if(!shivaratriDays[i].tithis.some(r=>r.index===28))continue;
+    const start=i;
+    while(i+1<shivaratriDays.length&&shivaratriDays[i+1].tithis.some(r=>r.index===28))i++;
+    shivaratriCycles.push({firstDate:shivaratriDays[start].date,...reviewShivaratriCycle(shivaratriDays.slice(start,i+1))});
+  }
+  output.shivaratriNishitaReview=shivaratriCycles;
   const dir=resolve(root,"artifacts/festival-annual-review");
   await mkdir(dir,{recursive:true});
   await writeFile(resolve(dir,year+"-from-"+sourceYear+".json"),JSON.stringify(output,null,2)+"\n");
