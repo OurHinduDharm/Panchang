@@ -28,6 +28,11 @@ export function validateAnnualInput(annual,year){
   if(annual.dailyPanchang.length!==count||annual.dailyPanchang.some((day,i)=>day.date!==isoDay(year,i)||!Array.isArray(day.tithiIntervals)||!day.tithiIntervals.length||!Number.isFinite(Date.parse(day.sunrise))||!Number.isFinite(Date.parse(day.sunset))))throw new Error("Incomplete or nonconsecutive annual daily Panchang");
 }
 const recordKey=e=>e.date+"::"+e.title;
+// Owner-selected source precedence for independently named Parashurama cards.
+// Never use one component's rule to approve a combined card.
+const parashuramaPolicyFor=(ruleId,title)=>ruleId==="parashurama-jayanti-pradosha-review"&&title==="परशुराम जयंती"
+  ?{parashuramaSourcePolicy:"dharmasindhu-first-yama"}:{};
+
 export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year}){
   validateAnnualInput(annual,year);
   if(!validYear(manifest?.year)||!Array.isArray(manifest.mappings)||!Array.isArray(sourceMonths)||sourceMonths.length!==12)throw new Error("Missing explicit source mapping or complete source catalogue");
@@ -50,7 +55,7 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year}){
     }
     mapped.add(mapping.recordKey);
     const event=rows[0];
-    const descriptor={id:mapping.observanceId,dateType:"tithi",ruleId:mapping.ruleId,lunarMonth:mapping.lunarMonth,paksha:mapping.paksha,targetTithiIndex:mapping.targetTithiIndex,targetTithiIndices:mapping.targetTithiIndices,monthKind:mapping.monthKind,...(mapping.ekadashiTradition!=null?{ekadashiTradition:mapping.ekadashiTradition}:{})};
+    const descriptor={id:mapping.observanceId,dateType:"tithi",ruleId:mapping.ruleId,lunarMonth:mapping.lunarMonth,paksha:mapping.paksha,targetTithiIndex:mapping.targetTithiIndex,targetTithiIndices:mapping.targetTithiIndices,monthKind:mapping.monthKind,...(mapping.ekadashiTradition!=null?{ekadashiTradition:mapping.ekadashiTradition}:{}),...parashuramaPolicyFor(mapping.ruleId,event.title)};
     // No year-specific Gregorian date is supplied to the resolver.
     const result=resolveFestivalObservanceFromAnnualPanchang(descriptor,year,annual.dailyPanchang);
     const date=result.selectedDate;
@@ -116,7 +121,7 @@ export function buildRuleCoverageReview({annual,manifests,year,sourceYear}){
     seenYears.add(manifest.year);
     for(const row of manifest.mappings){
       const indices=Array.isArray(row.targetTithiIndices)?[...new Set(row.targetTithiIndices)].sort((a,b)=>a-b):[row.targetTithiIndex];
-      const selector={ruleId:row.ruleId,lunarMonth:row.lunarMonth??"",paksha:row.paksha??"",targetTithiIndices:indices,monthKind:row.monthKind??null,...(row.ekadashiTradition!=null?{ekadashiTradition:row.ekadashiTradition}:{})};
+      const selector={ruleId:row.ruleId,lunarMonth:row.lunarMonth??"",paksha:row.paksha??"",targetTithiIndices:indices,monthKind:row.monthKind??null,...(row.ekadashiTradition!=null?{ekadashiTradition:row.ekadashiTradition}:{}),...parashuramaPolicyFor(row.ruleId,row.title)};
       const key=JSON.stringify(selector);
       if(!groups.has(key))groups.set(key,{selector,sources:[]});
       groups.get(key).sources.push({year:manifest.year,recordKey:row.recordKey,title:row.title,classification:row.classification});
