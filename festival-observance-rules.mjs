@@ -581,6 +581,38 @@ export function resolveObservanceCandidates(ruleId, candidateContexts, options =
     evaluations, finalDate: null, autoApproved: false
   };
   const supported = evaluations.filter(item => item.status === "candidate-supported");
+  // Dharmasindhu I, Chaturthi-nirnaya: if both moonrises are covered,
+  // prefer the earlier day (Tritiya-yuta). Apply only to one continuous
+  // Krishna Chaturthi with two consecutive, ordered local moonrises.
+  if (profileId === "sankashti-moonrise" && supported.length === 2 && scopedContexts.length === 2) {
+    const days=scopedContexts.slice().sort((a,b)=>a.date.localeCompare(b.date));
+    const [first,second]=days;
+    const a=first.moonrise==null?null:asDate(first.moonrise);
+    const b=second.moonrise==null?null:asDate(second.moonrise);
+    const validDate=d=>Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
+    const rows=days.flatMap(d=>d.tithis.map(raw=>({raw,interval:asInterval(raw)})));
+    const valid=rows.every(({raw,interval:r})=>r&&Number.isInteger(r.index)&&r.index>=0&&r.index<=29&&
+      (!raw.paksha||raw.paksha===(r.index>=15?"कृष्ण पक्ष":"शुक्ल पक्ष")));
+    if(validDate(first.date)&&validDate(second.date)&&Date.parse(second.date)-Date.parse(first.date)===86400000&&a&&b&&a<b&&valid){
+      const parts=rows.map(r=>r.interval).filter(r=>r.index===18).sort((x,y)=>x.start-y.start);
+      if(parts.length){
+        const start=parts[0].start;
+        let end=parts[0].end,continuous=true;
+        for(const part of parts.slice(1)){
+          if(part.start>end){continuous=false;break;}
+          if(part.end>end)end=part.end;
+        }
+        const conflicting=rows.some(({interval:r})=>r.index!==18&&r.start<end&&r.end>start);
+        if(continuous&&!conflicting&&start<=a&&b<end)return {
+          status:"date-selected-needs-source-approval",ruleId:profileId,
+          selectedDate:first.date,finalDate:first.date,
+          selectionBasis:"dharmasindhu-both-moonrises-earlier-day",
+          warnings:["chaturthi-covers-both-moonrises","primary-source-and-publication-approval-still-required"],
+          evaluations,autoApproved:false,publishable:false
+        };
+      }
+    }
+  }
   // Dharmasindhu, first pariccheda, Chaturthi-nirnaya: when neither
   // moonrise is covered, select the later of the two days. Require
   // an actual single, continuous Chaturthi bracketed by both moonrises.
