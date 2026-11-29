@@ -14,10 +14,30 @@ import {
 
 import {normalizeAnnualTrisprishaPartitions,reviewTrisprishaSunriseCycle,resolveTrisprishaSourcePrecedence} from "./ekadashi-trisprisha.mjs";
 
-import {completeDay} from "./festival-tithi-partitions.mjs";
+import {completeDay,reviewTithiWindowCycles} from "./festival-tithi-partitions.mjs";
 import {reviewVamanaJayanti} from "./vamana-jayanti.mjs";
 import {selectYamaDvitiyaDay} from "./yama-dvitiya.mjs";
 import {resolveShuklaManvadiCycles,reviewKrishnaManvadiCycles,reviewYugadiCycles} from "./manvadi-observances.mjs";
+
+// Narada Purana I.121.35,39: the Sanskrit and Tagare translation
+// disagree on the month. Test each independently, keeping dates diagnostic.
+export function reviewAnnualNirajana(dailyPanchang) {
+  const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const night = (day,next) => [Date.parse(day.sunset),Date.parse(next.sunrise)];
+  const sources = [["कार्तिक","narada-sanskrit-urja"],["भाद्रपद","tagare-translation"]];
+  return sources.flatMap(([month,source]) =>
+    reviewTithiWindowCycles(days,[["नीराजन-व्रत",month,11]],night,"night").map(row => {
+      // A full night establishes nightfall under either twilight boundary.
+      // Partial coverage alone cannot fix the meaning of nishagama.
+      const window = row.windows.length === 1 ? row.windows[0] : null;
+      const day = window && days.find(d => d.date === window.date);
+      const fullNight = day && Date.parse(window.start) === Date.parse(day.sunset)
+        && Date.parse(window.end) === Date.parse(day.nextSunrise);
+      return {...row,source,selectedDate:null,status:"manual-review",autoApproved:false,
+        candidateDate:fullNight && row.monthKind === "regular" ? window.date : null,
+        reason:"source-month-disagreement",windowReason:row.reason};
+    }));
+}
 
 export function reviewAnnualYugadi(dailyPanchang) {
   const contexts=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));

@@ -730,3 +730,20 @@ test("Yugadi Krishna distinguishes fourth-fifth Aparahna from broad half-day hyp
   const broken=structuredClone(days);broken[2].tithiIntervals[0].endTime="2030-09-03T06:30:00Z";
   assert.ok(reviewAnnualYugadi(broken).every(r=>r.candidateDate===null));
 });
+
+test("named textual alternatives keep independent annual evidence without publication",async () => {
+  const {reviewAnnualYugadi,reviewAnnualNirajana} = await import("../festival-rule-engine.mjs");
+  const {readFile} = await import("node:fs/promises");
+  for (const [year,fullMoon,bhadra] of [[2030,"2030-02-18","2030-09-08"],[2031,"2031-02-07","2031-09-27"]]) {
+    const url = new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url);
+    const {dailyPanchang} = JSON.parse(await readFile(url,"utf8"));
+    const variant = reviewAnnualYugadi(dailyPanchang).filter(row => row.source === "smritichandrika-brahmapurana");
+    assert.deepEqual(variant.map(row => [row.sourceName,row.candidateDate,row.selectedDate]),[["कलियुग",fullMoon,null]]);
+    const nights = reviewAnnualNirajana(dailyPanchang);
+    assert.equal(nights.find(row => row.source === "narada-sanskrit-urja").month,"कार्तिक");
+    assert.deepEqual(nights.filter(row => row.candidateDate).map(row => [row.month,row.candidateDate]),[["भाद्रपद",bhadra]]);
+    assert.ok(nights.every(row => row.selectedDate === null && row.publishable === false));
+    const incomplete = dailyPanchang.map(day => day.date === bhadra ? {...day,sunset:null} : day);
+    assert.ok(reviewAnnualNirajana(incomplete).every(row => row.candidateDate === null));
+  }
+});
