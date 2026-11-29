@@ -798,3 +798,30 @@ test("annual Bhairavashtami distinguishes a unique night from the reported two-p
     }
   }
 });
+
+test("shared slots conserve both annual inventories and retain adhika, ksaya and vriddhi evidence",async()=>{
+  const read=async path=>JSON.parse(await readFile(new URL("../data/"+path,import.meta.url)));
+  const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+  const manifest=await read("reviews/observance-rule-mapping-2030.json");
+  for(const year of [2030,2031]){
+    const annual=await read("ohd-annual-panchang-review-"+year+".json");
+    const review=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+    const all=[...review.decisions,...review.unmapped];
+    assert.equal(all.length,355);
+    assert.equal(new Set(all.map(row=>row.recordKey)).size,355);
+    assert.ok(all.every(row=>row.publishable===false));
+    const selected=review.decisions.filter(row=>row.selectedDate);
+    assert.equal(new Set(selected.map(row=>row.selectedDate+"::"+row.sourceTitle)).size,selected.length);
+    const find=title=>review.decisions.find(row=>row.sourceTitle===title);
+    assert.equal(find("प्रथम श्रावण सोमवार").selectedDate,year===2030?"2030-07-22":"2031-07-07");
+    assert.equal(find("रूप-व्रत — द्वादशी प्रातः पूजन").selectedDate,null);
+    assert.ok(find("नीराजन-व्रत").components[0].occurrences.some(r=>r.source==="narada-sanskrit-urja"));
+    if(year===2030){
+      assert.equal(review.comparison.counts.different,0);
+      continue;
+    }
+    const cycles=review.decisions.flatMap(row=>(row.components??[]).filter(c=>c.ruleId==="monthly-tithi-slot").flatMap(c=>c.occurrences));
+    assert.ok(cycles.some(r=>r.month==="भाद्रपद" && r.monthKind==="adhika"));
+    for(const count of [0,2])assert.ok(cycles.some(r=>r.windows.length && r.sunriseDates.length===count && r.selectedDate===null));
+  }
+});

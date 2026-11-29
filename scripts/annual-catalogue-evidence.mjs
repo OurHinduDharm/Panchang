@@ -1,5 +1,6 @@
 // Bind existing offline calculations to reviewed catalogue identities. The source
 // date identifies a card only. The resolver receives the target Panchanga.
+import {sharedSlotEvidence} from "./annual-shared-slot-evidence.mjs";
 import {getFestivalMuhurta} from "../festival-muhurta.js";
 import {buildVaruniCandidates} from "../special-punya-kaal.mjs";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
@@ -68,6 +69,7 @@ export function annualCatalogueEvidence({annual,sourceMonths,year}) {
   const tritiya = buildVaishakhaTritiyaComponentReview(annual,yugadi);
   const siddhi = buildSiddhilakshmiReview(annual);
   const avatars = buildAvatarComponentReview({annual,sourceMonths,year,manvadi});
+  const sharedComponent = sharedSlotEvidence(annual);
   const byName = new Map();
   const sankrantiReview=reviewAnnualSankranti(days);
   const varuniReview=reviewAnnualVaruni(days,annual.location);
@@ -134,7 +136,9 @@ export function annualCatalogueEvidence({annual,sourceMonths,year}) {
       const binding = byName.get(title);
       if (binding && sourceMatches(event,binding.month,binding.index)) return [binding.component];
       const match = avatar?.components.find(c=>c.title===title && c.selector && sourceMatches(event,c.selector.lunarMonth+" शुक्ल",c.selector.targetTithiIndex));
-      return match ? [{...match,ruleId:match.selector.ruleId}] : [];
+      if (match) return [{...match,ruleId:match.selector.ruleId}];
+      const shared = sharedComponent(event,title);
+      return shared ? [shared] : [];
     });
   }
   return {componentsFor,reports:{yamaDvitiya:yama,shuklaManvadi:manvadi,yugadiReview:yugadi,
