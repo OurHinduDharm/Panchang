@@ -105,7 +105,35 @@ export function reviewAnnualChandraDarshan(annual,engine=null){
 // Mudgala Purana 4.6.111–112: Shukla Dwitiya namaskara, with a
 // sayahna narrative. Day's fifth part is sayahna in Kalatattvavivechana.
 // Keep this explicit interpretive review apart from first optical visibility.
-// Neither text here decides competing two-day or absent-sayahna cases.
+// General Dharmasindhu precedence is separately identified below.
+// Dharmasindhu, first pariccheda, general tithi decision and
+// Dwitiya decision: precedence of the karmakala, then pairing with Tritiya.
+// This is an explicitly labelled general-rule interpretation, not a
+// Chandra Darshan-specific exception quoted from Mudgala Purana.
+export function reviewDwitiyaPrecedence(windows,sayahnaWindows,byDate){
+  const held=reason=>({candidateDate:null,method:null,reason});
+  if(!windows.length)return held("complete-dwitiya-partition-required");
+  const dates=[...new Set(windows.map(w=>w.date))].sort();
+  if(dates.length>3||dates.some((date,i)=>i&&ms(date)-ms(dates[i-1])!==dayMs)||
+      windows.some(w=>{
+        const day=byDate.get(w.date),rise=ms(day?.sunrise),set=ms(day?.sunset);
+        return !(rise<set)||!(ms(w.start)>=rise&&ms(w.end)>ms(w.start));
+      }))return held("incomplete-or-nonconsecutive-day-evidence");
+  const overlaps=[...new Set(sayahnaWindows.map(w=>w.date))].sort();
+  if(overlaps.some(date=>!dates.includes(date)))return held("inconsistent-sayahna-evidence");
+  if(overlaps.length===1)return {candidateDate:overlaps[0],method:"unique-sayahna",reason:"unique-sayahna-dwitiya-needs-final-source-approval"};
+  if(overlaps.length===2&&ms(overlaps[1])-ms(overlaps[0])===dayMs)
+    return {candidateDate:overlaps[1],method:"paraviddha-dual-sayahna",reason:"general-dharmasindhu-precedence-needs-observance-approval"};
+  if(overlaps.length===0){
+    // Sakalya fallback requires an actual sunrise witness, not a guessed
+    // date when both ritual windows and sunrise presence are missing.
+    const sunriseDates=dates.filter(date=>windows.some(w=>w.date===date&&ms(w.start)===ms(byDate.get(date).sunrise)));
+    if(sunriseDates.length===1||(sunriseDates.length===2&&ms(sunriseDates[1])-ms(sunriseDates[0])===dayMs))
+      return {candidateDate:sunriseDates.at(-1),method:"sakalya-paraviddha-no-sayahna",reason:"general-sakalya-fallback-needs-observance-approval"};
+  }
+  return held("unresolved-sayahna-or-sunrise-evidence");
+}
+
 export function reviewAnnualDwitiyaNamaskara(annual,physical=[]){
   const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
   const byDate=new Map(days.map(d=>[d.date,d]));
@@ -123,11 +151,14 @@ export function reviewAnnualDwitiyaNamaskara(annual,physical=[]){
       return ms(w.start)<=set&&set<ms(w.end);
     }).map(w=>w.date))];
     const dates=[...new Set(sayahnaWindows.map(w=>w.date))];
+    const precedence=reviewDwitiyaPrecedence(c.windows,sayahnaWindows,byDate);
     const paired=physical.filter(p=>p.month===c.month&&p.monthKind===c.monthKind&&
       ms(c.firstEvidenceDate)-ms(p.firstEvidenceDate)>=0&&ms(c.firstEvidenceDate)-ms(p.firstEvidenceDate)<=3*dayMs);
     const physicalCandidateDate=paired.length===1?paired[0].physicalCandidateDate??null:null;
     return {...c,source:"Mudgala Purana 4.6.111–112",sayahnaWindows,sunsetDates,
       shastriyaCandidateDate:dates.length===1?dates[0]:null,physicalCandidateDate,
+      generalRuleCandidateDate:precedence.candidateDate,generalRuleMethod:precedence.method,
+      generalRuleReason:precedence.reason,
       selectedDate:null,publishable:false,status:"manual-review",
       reason:!c.windows.length?c.reason:dates.length===0?"no-sayahna-overlap-needs-exception-review":
         dates.length>1?"two-sayahna-overlaps-needs-precedence-review":"unique-sayahna-dwitiya-needs-final-source-approval"};

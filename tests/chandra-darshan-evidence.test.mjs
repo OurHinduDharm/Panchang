@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
-import {yallopClass,crescentEvening,reviewAnnualChandraDarshan,reviewAnnualDwitiyaNamaskara,chandraDarshanComponent} from "../scripts/annual-chandra-darshan-evidence.mjs";
+import {yallopClass,crescentEvening,reviewAnnualChandraDarshan,reviewAnnualDwitiyaNamaskara,reviewDwitiyaPrecedence,chandraDarshanComponent} from "../scripts/annual-chandra-darshan-evidence.mjs";
 const engine=createRequire(import.meta.url)("astronomy-engine");
 const read=p=>JSON.parse(readFileSync(new URL("../data/"+p,import.meta.url),"utf8"));
 test("Yallop q uses published polynomial and distinguishes optical and naked-eye classes",()=>{
@@ -72,4 +72,39 @@ test("Shukla Dwitiya sayahna is the independent religious evidence; optical cand
       agreement:valid.filter(r=>r.shastriyaCandidateDate===r.physicalCandidateDate).length,
       candidates:valid.map(r=>r.shastriyaCandidateDate),held:rows.filter(r=>!r.shastriyaCandidateDate).map(r=>[r.month,r.firstEvidenceDate,r.reason])}));
   }
+});
+
+test("general Dwitiya precedence prefers unique karmakala, later dual overlap, actual sunrise for absent overlap",()=>{
+ const dates=["2031-02-01","2031-02-02"];
+ const byDate=new Map(dates.map(date=>[date,{sunrise:date+"T01:00:00Z",sunset:date+"T13:00:00Z"}]));
+ const windows=[{date:dates[0],start:dates[0]+"T10:00:00Z",end:dates[1]+"T01:00:00Z"},{date:dates[1],start:dates[1]+"T01:00:00Z",end:dates[1]+"T12:00:00Z"}];
+ const two=dates.map(date=>({date,start:date+"T11:00:00Z",end:date+"T12:00:00Z"}));
+ assert.equal(reviewDwitiyaPrecedence(windows,two,byDate).candidateDate,dates[1]);
+ assert.equal(reviewDwitiyaPrecedence(windows,two,byDate).method,"paraviddha-dual-sayahna");
+ assert.equal(reviewDwitiyaPrecedence(windows,two.slice(0,1),byDate).candidateDate,dates[0]);
+ assert.equal(reviewDwitiyaPrecedence(windows,[],byDate).candidateDate,dates[1]);
+ assert.equal(reviewDwitiyaPrecedence(windows,[],byDate).method,"sakalya-paraviddha-no-sayahna");
+ assert.equal(reviewDwitiyaPrecedence(windows.slice(0,1),[],byDate).candidateDate,null);
+ assert.equal(reviewDwitiyaPrecedence([],two,byDate).candidateDate,null);
+ assert.equal(reviewDwitiyaPrecedence(windows,two,new Map()).candidateDate,null);
+});
+test("2026–2031 general rule exceptions stay review-only and independent of optical visibility",()=>{
+ let exceptions=0,resolved=0;
+ for(const year of [2026,2027,2028,2029,2030,2031]){
+  const annual=read("ohd-annual-panchang-review-"+year+".json");
+  const rows=reviewAnnualDwitiyaNamaskara(annual);
+  const optical=reviewAnnualDwitiyaNamaskara(annual,reviewAnnualChandraDarshan(annual,engine));
+  assert.deepEqual(rows.map(r=>r.generalRuleCandidateDate),optical.map(r=>r.generalRuleCandidateDate));
+  const held=rows.filter(r=>!r.shastriyaCandidateDate);
+  exceptions+=held.length;resolved+=held.filter(r=>r.generalRuleCandidateDate).length;
+  for(const row of rows){
+   assert.equal(row.selectedDate,null);
+   assert.equal(row.publishable,false);
+   if(row.shastriyaCandidateDate)assert.equal(row.generalRuleCandidateDate,row.shastriyaCandidateDate);
+   if(row.generalRuleCandidateDate)assert.ok(row.windows.some(w=>w.date===row.generalRuleCandidateDate));
+  }
+  console.log("DWITIYA_EXCEPTION_REVIEW="+JSON.stringify({year,exceptions:held.map(r=>({month:r.month,firstEvidenceDate:r.firstEvidenceDate,dates:r.sayahnaWindows.map(w=>w.date),candidate:r.generalRuleCandidateDate,method:r.generalRuleMethod,reason:r.generalRuleReason}))}));
+ }
+ assert.equal(exceptions,8);
+ assert.equal(resolved,8);
 });
