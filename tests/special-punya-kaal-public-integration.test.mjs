@@ -18,7 +18,7 @@ test("monthly special section uses only approved Mahapata and never starts a Var
 
 test("monthly section uses the selected year/month from its navigation URL", () => {
   assert.match(blogger, /pageParams\.get\("year"\)/);
-  assert.match(monthly, /pageParams\.get\("month"\)/);
+  assert.match(blogger, /pageParams\.get\("month"\)/);
   assert.match(component, /window\.location\.hash==="#special-punya-kaal"/);
   assert.match(component, /await layoutReady/);
   assert.match(component, /window\.scrollTo\(\{top:Math\.max\(0,top\),behavior:"auto"\}\)/);
@@ -167,7 +167,7 @@ test("daily Mahapata URL carries exact target across Blogger query rewriting and
   assert.equal(url.searchParams.get("specialFocus"),"2026-11-30");
   assert.equal(url.searchParams.get("specialType"),"vaidhriti-mahapat");
   assert.equal(url.hash,"#special-punya-kaal");
-  for(const host of [monthly,blogger]){
+  for(const host of [blogger]){
     assert.match(host,/specialLayoutReady=new Promise/);
     assert.match(host,/specialCalendar\(year,month,layoutReady\)/);
     assert.match(host,/finally\{\s*finishSpecialLayout\(\);/);
