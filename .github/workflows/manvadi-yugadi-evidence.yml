@@ -7,7 +7,7 @@ on:
       - 'data/references/taraprasad-2084-manvadi-yugadi.json'
       - 'data/ohd-annual-panchang-review-*.json'
       - 'festival-rule-engine.mjs'
-      - 'festival-observance-rules.mjs'
+      - 'festival-observance-*.mjs'
       - '.github/workflows/manvadi-yugadi-evidence.yml'
   workflow_dispatch:
 permissions:
