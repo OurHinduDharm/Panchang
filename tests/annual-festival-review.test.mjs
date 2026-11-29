@@ -421,3 +421,25 @@ test("real annual Parashurama source preference is independent and remains unpub
     console.log("PARASHURAMA_EXPLICIT_POLICY="+JSON.stringify({year,date:r.selectedDate,status:r.status}));
   }
 });
+
+
+test("standalone Parashurama uses explicit Dharmasindhu precedence; composite stays blocked",async()=>{
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2030.json",import.meta.url),"utf8"));
+  const single="परशुराम जयंती", composite="अक्षय तृतीया / परशुराम जयंती";
+  const dates="2030-05-05";
+  const sourceMonths=Array.from({length:12},(_,i)=>({year:2030,month:i+1,events:i===4?[single,composite].map(title=>({date:dates,title})):[]}));
+  const mappings=[single,composite].map((title,i)=>({recordKey:dates+"::"+title,title,observanceId:"parashurama-test-"+i,ruleId:"parashurama-jayanti-pradosha-review",lunarMonth:"वैशाख",paksha:"शुक्ल पक्ष",targetTithiIndex:2,classification:"manual-review"}));
+  const manifest={year:2030,mappings};
+  const r=buildAnnualFestivalReview({annual,manifest,sourceMonths,year:2030});
+  const [a,b]=r.decisions;
+  assert.equal(a.selector.parashuramaSourcePolicy,"dharmasindhu-first-yama");
+  assert.equal(a.selectedDate,"2030-05-05");
+  assert.equal(a.publishable,false);
+  assert.equal(b.selector.parashuramaSourcePolicy,undefined);
+  assert.equal(b.selectedDate,null);
+  assert.ok(b.warnings.includes("composite-card-requires-independent-component-decisions"));
+  const coverage=buildRuleCoverageReview({annual,manifests:[manifest],year:2030,sourceYear:2030});
+  assert.equal(coverage.slots.length,2);
+  assert.equal(coverage.slots.find(s=>s.selector.parashuramaSourcePolicy).calculatedCandidateDate,"2030-05-05");
+  assert.ok(coverage.slots.every(s=>s.publishable===false));
+});
