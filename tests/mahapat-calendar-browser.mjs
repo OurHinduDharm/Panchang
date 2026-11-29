@@ -168,6 +168,16 @@ try {
         const card=document.querySelector(".special-kaal-card");
         return card?.style.outline&&card.getBoundingClientRect().top>=0&&card.getBoundingClientRect().top<innerHeight/2;
       });
+      // Incomplete exact links must not silently highlight a different Mahapata.
+      await page.goto("https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year=2026&month=12&m=1&special=mahapat&specialType=invalid#special-punya-kaal");
+      await page.locator(".special-kaal-card").first().waitFor({state:"visible"});
+      await page.waitForTimeout(900);
+      assert.equal(await page.locator(".special-kaal-card").evaluateAll(cards=>cards.some(card=>!!card.style.outline)),false);
+      await page.evaluate(()=>{location.hash="";});
+      await page.waitForFunction(()=>location.hash==="");
+      await page.evaluate(()=>{location.hash="special-punya-kaal";});
+      await page.waitForTimeout(900);
+      assert.equal(await page.locator(".special-kaal-card").evaluateAll(cards=>cards.some(card=>!!card.style.outline)),false);
       const second=await page.locator(".special-kaal-card").last().evaluate(el=>({date:el.dataset.specialDate,type:el.dataset.specialType}));
       const exact=new URL("https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year=2026&month=12&m=1");
       exact.searchParams.set("specialFocus",second.date);exact.searchParams.set("specialType",second.type);
