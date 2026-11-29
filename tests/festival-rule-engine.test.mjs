@@ -640,3 +640,46 @@ test("Vamana review reports actual annual cycle evidence without approving dates
     console.log("Vamana review:",JSON.stringify({year,status:result.status,date:result.selectedDate,warnings:result.warnings,evaluations:result.evaluations}));
   }
 });
+
+
+test("Krishna Manvadi uses fourth daylight fifth, keeps month hypotheses separate, never approves",async()=>{
+  const {reviewAnnualKrishnaManvadi}=await import("../festival-rule-engine.mjs");
+  const day=(date,masa,rows)=>({date,masa,paksha:"कृष्ण पक्ष",
+    sunrise:date+"T00:00:00Z",sunset:date+"T10:00:00Z",sunriseTithi:{masa},
+    tithiIntervals:rows.map(([index,startTime,endTime])=>({index,startTime,endTime}))});
+  const days=[
+    day("2030-09-01","भाद्रपद",[[21,"2030-09-01T00:00:00Z","2030-09-02T00:00:00Z"]]),
+    day("2030-09-02","भाद्रपद",[[21,"2030-09-02T00:00:00Z","2030-09-02T08:30:00Z"],[22,"2030-09-02T08:30:00Z","2030-09-03T00:00:00Z"]]),
+    day("2030-09-03","भाद्रपद",[[22,"2030-09-03T00:00:00Z","2030-09-03T07:00:00Z"],[23,"2030-09-03T07:00:00Z","2030-09-04T00:00:00Z"]]),
+    day("2030-09-04","भाद्रपद",[[23,"2030-09-04T00:00:00Z","2030-09-05T00:00:00Z"]])
+  ];
+  const r=reviewAnnualKrishnaManvadi(days);
+  assert.equal(r.length,1);
+  const [item]=r;
+  assert.equal(item.name,"इन्द्रसावर्णि");
+  assert.equal(item.hypothesis,"printed-amanta-converted");
+  assert.equal(item.candidateDate,"2030-09-03");
+  assert.equal(item.selectedDate,null);
+  assert.equal(item.publishable,false);
+  assert.equal(item.monthKind,"regular");
+  assert.deepEqual(item.windows,[{date:"2030-09-03",start:"2030-09-03T06:00:00.000Z",end:"2030-09-03T07:00:00.000Z"}]);
+  const adhika=days.map(d=>({...d,masa:"अधिक भाद्रपद",sunriseTithi:{masa:"अधिक भाद्रपद"}}));
+  assert.equal(reviewAnnualKrishnaManvadi(adhika)[0].monthKind,"adhika");
+  assert.equal(reviewAnnualKrishnaManvadi(adhika)[0].candidateDate,item.candidateDate);
+  const broken=structuredClone(days);broken[2].tithiIntervals[0].endTime="2030-09-03T06:30:00Z";
+  assert.equal(reviewAnnualKrishnaManvadi(broken)[0].candidateDate,null);
+  assert.equal(reviewAnnualKrishnaManvadi(days.slice(1))[0].candidateDate,null);
+});
+
+test("real annual Krishna Manvadi evidence does not overwrite established Shukla or public names",async()=>{
+  const {reviewAnnualKrishnaManvadi}=await import("../festival-rule-engine.mjs");
+  const {readFile}=await import("node:fs/promises");
+  for(const year of [2030,2031]){
+    const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url),"utf8"));
+    const rows=reviewAnnualKrishnaManvadi(annual.dailyPanchang);
+    assert.ok(rows.some(r=>r.hypothesis==="printed-amanta-converted"&&r.index===22));
+    assert.ok(rows.some(r=>r.hypothesis.startsWith("dharmasindhu-")&&r.index===29));
+    assert.ok(rows.every(r=>r.selectedDate===null&&r.publishable===false));
+    console.log("KRISHNA_MANVADI_REVIEW_"+year+"="+JSON.stringify(rows));
+  }
+});
