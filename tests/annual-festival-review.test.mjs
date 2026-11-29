@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {completeKaranaEvidence} from "../scripts/annual-existing-ritual-evidence.mjs";
+import {completeKaranaEvidence,reviewNavratriGhata,navratriCatalogueComponent} from "../scripts/annual-existing-ritual-evidence.mjs";
 import {buildAnnualFestivalReview,validateAnnualInput,buildRuleCoverageReview,buildRecurringFestivalReview} from "../scripts/generate-annual-festival-review.mjs";
 const year=2031;
 const dailyPanchang=Array.from({length:365},(_,i)=>{
@@ -832,6 +832,27 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
         else assert.ok(row.evaluations.every(e=>e.moonriseValid||(!e.ordinaryWindows.length&&!e.kshayaWindows.length)));
       }
     }
+    for(const month of ["माघ","चैत्र","आषाढ़","आश्विन"]){
+      const rows=review.navratriReview.filter(r=>r.month===month&&r.monthKind==="regular");
+      assert.ok(rows.some(r=>r.index===0&&r.windows.length),month);
+      assert.ok(rows.some(r=>r.index===9&&r.windows.length),month);
+      assert.ok(rows.every(r=>r.selectedDate===null&&r.publishable===false));
+      for(const r of rows){
+        if(r.windows.length)assert.equal(r.sunriseCount,r.sunriseDates.length);
+        if(r.index===9)assert.equal(r.paranaWindow,null);
+        if(r.sandhiWindow)assert.equal(Date.parse(r.sandhiWindow.end)-Date.parse(r.sandhiWindow.start),48*60000);
+        for(const e of r.ghataReview??[])assert.ok(e.window===null||Date.parse(e.window.end)>Date.parse(e.window.start));
+      }
+    }
+    for(const title of ["माघ गुप्त नवरात्र द्वितीय — माँ ब्रह्मचारिणी","आषाढ़ गुप्त नवरात्र प्रारंभ — माँ शैलपुत्री","माघ गुप्त नवरात्र पारण","चैत्र नवरात्र पारण एवं कलश विसर्जन","नवरात्रि पारण एवं कलश विसर्जन","शाकंभरी नवरात्रि प्रारंभ"]){
+      const card=find(title);
+      assert.ok(card,title);
+      assert.equal(card.selectedDate,null,title);
+      assert.ok(card.components.some(c=>c.ruleId.startsWith("navratri-")||c.ruleId.startsWith("shakambhari-")),title);
+    }
+    const gupt=find("भानु सप्तमी / गुप्त नवरात्र षष्ठी-सप्तमी — माँ कात्यायनी एवं कालरात्रि");
+    assert.deepEqual(gupt.components.find(c=>c.ruleId==="navratri-tithi-cycle-review").indices,[5,6]);
+    assert.equal(gupt.selectedDate,null);
     const durga=find("दुर्गाष्टमी / माँ महागौरी पूजन");
     const dhana=find("धनतेरस / धन्वन्तरि जयंती / यमदीपदान");
     for(const [card,title,ruleId] of [[durga,"दुर्गाष्टमी","navratri-maha-ashtami"],[dhana,"धनतेरस","dhanteras-muhurta"]]){
@@ -871,4 +892,19 @@ test("Holika Karana coverage fails closed for gaps, unknown names and conflictin
   assert.equal(completeKaranaEvidence([first,split,row("—","10:00","12:00")],t("02:00"),t("11:00")),null);
   assert.equal(completeKaranaEvidence([first,row("बव","05:00","12:00")],t("02:00"),t("11:00")),null);
   assert.equal(completeKaranaEvidence([],t("02:00"),t("11:00")),null);
+});
+
+test("Navratri evidence does not manufacture a Ghata window or carry a source-year combined day as a selected date",()=>{
+  const day={date:"2031-02-01",sunrise:"2031-02-01T01:00:00Z",sunset:"2031-02-01T13:00:00Z"};
+  const interval={start:"2031-02-01T00:00:00Z",end:"2031-02-01T10:00:00Z"};
+  const row={index:0,startTime:interval.start,endTime:interval.end};
+  assert.equal(reviewNavratriGhata(day,{},interval).window,null);
+  assert.equal(reviewNavratriGhata(day,{nakshatraIntervals:[row],yogaIntervals:[row]},{...interval,start:"2031-02-01T02:00:00Z"}).window,null);
+  assert.ok(reviewNavratriGhata(day,{nakshatraIntervals:[row],yogaIntervals:[row]},interval).window);
+  const event={hinduTithi:"आषाढ़ शुक्ल षष्ठी / सप्तमी व्याप्ति"};
+  const title="गुप्त नवरात्र षष्ठी-सप्तमी — माँ कात्यायनी एवं कालरात्रि";
+  const component=navratriCatalogueComponent(event,title,[]);
+  assert.deepEqual(component.indices,[5,6]);
+  assert.equal(component.selectedDate,null);
+  assert.equal(navratriCatalogueComponent({...event,hinduTithi:"आश्विन शुक्ल षष्ठी / सप्तमी व्याप्ति"},title,[]),null);
 });
