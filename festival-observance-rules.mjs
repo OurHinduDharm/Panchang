@@ -954,11 +954,12 @@ export function resolveParashuramaJayantiCandidates(candidateDays, sourcePolicy 
   const ruleId="parashurama-jayanti-pradosha-review";
   const fail=(status,warnings,evaluations=[])=>({status,ruleId,evaluations,selectedDate:null,finalDate:null,autoApproved:false,warnings});
   if(!["source-agreement","dharmasindhu-first-yama"].includes(sourcePolicy))return fail("manual-review",["unknown-parashurama-source-policy"]);
-  if(!Array.isArray(candidateDays)||candidateDays.length!==2)
-    return fail("insufficient-data",["exactly-two-consecutive-local-days-required"]);
+  const explicit=sourcePolicy==="dharmasindhu-first-yama";
+  if(!Array.isArray(candidateDays)||!(candidateDays.length===2||explicit&&candidateDays.length===1))
+    return fail("insufficient-data",["one-complete-or-two-consecutive-local-days-required-for-explicit-policy"]);
   const days=candidateDays.slice().sort((a,b)=>String(a?.date??"").localeCompare(String(b?.date??"")));
   const validDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d;
-  if(!days.every(d=>validDate(d?.date))||Date.parse(days[1].date)-Date.parse(days[0].date)!==86400000)
+  if(!days.every(d=>validDate(d?.date))||(days.length===2&&Date.parse(days[1].date)-Date.parse(days[0].date)!==86400000))
     return fail("insufficient-data",["candidate-days-are-not-consecutive"]);
   const union=parts=>{
     const merged=[];
@@ -992,10 +993,31 @@ export function resolveParashuramaJayantiCandidates(candidateDays, sourcePolicy 
       tritiyaFirstYamaCoverageMs:coverage(parts,a,yama),
       tritiyaIntervals:parts.map(([x,y])=>({start:new Date(x).toISOString(),end:new Date(y).toISOString()}))};
   });
-  if(info.some(x=>!x)||info[0].next>info[1].sunset)
+  if(info.some(x=>!x)||(info.length===2&&info[0].next>info[1].sunset))
     return fail("insufficient-data",["complete-chronological-local-night-tithi-evidence-required"]);
   const parts=union(info.flatMap(x=>x.parts));
-  if(parts.length!==1||parts[0][0]>=info[1].next||parts[0][1]<=info[0].sunset)
+  if(parts.length!==1||parts[0][0]>=info.at(-1).next)
+    return fail("insufficient-data",["one-continuous-vaishakha-tritiya-cycle-required"]);
+  if(info.length===1){
+    // A tithi may begin and end between two consecutive sunrises. A single
+    // clipped/missing day is NOT proof: require a complete sunrise partition
+    // with both neighbouring tithis and the entire Tritiya strictly inside it.
+    const day=days[0],sunrise=day.sunrise==null?null:asDate(day.sunrise);
+    const rows=day.tithis.map(asInterval).sort((a,b)=>+a.start-+b.start);
+    const [from,to]=parts[0];
+    let cursor=+sunrise,previous=null;
+    if(!sunrise||!(cursor<info[0].sunset&&cursor<from&&to<info[0].next))
+      return fail("insufficient-data",["single-day-complete-tritiya-required"]);
+    for(const row of rows){
+      if(+row.start!==cursor||(previous!==null&&row.index!==(previous+1)%30))
+        return fail("insufficient-data",["single-day-contiguous-sunrise-partition-required"]);
+      cursor=+row.end;previous=row.index;
+    }
+    if(cursor!==info[0].next||
+      !rows.some(r=>r.index===1&&+r.end===from)||
+      !rows.some(r=>r.index===3&&+r.start===to))
+      return fail("insufficient-data",["single-day-neighbouring-tithis-required"]);
+  }else if(parts[0][1]<=info[0].sunset)
     return fail("insufficient-data",["one-continuous-vaishakha-tritiya-cycle-required"]);
   const evaluations=info.map(({parts,sunset,next,...row})=>row);
   const yamaDays=evaluations.filter(x=>x.tritiyaFirstYamaCoverageMs>0);

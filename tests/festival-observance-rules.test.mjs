@@ -935,3 +935,28 @@ test("2032 boundary: Dharmasindhu first-yama date changes with the local horizon
   assert.equal(p.publishable,false);
   assert.equal(d.publishable,false);
 });
+
+
+test("explicit Dharmasindhu policy accepts a single fully bracketed Tritiya partition only",()=>{
+  const opts={parashuramaSourcePolicy:"dharmasindhu-first-yama"};
+  const day={...parashuramaPair(Date.parse("2030-05-08T03:00:00Z"),Date.parse("2030-05-08T23:00:00Z"))[0],sunrise:"2030-05-08T00:00:00Z"};
+  const resolve=(d,options=opts)=>resolveObservanceCandidates("parashurama-jayanti",[d],options);
+  const valid=resolve(day);
+  assert.equal(valid.selectedDate,day.date);
+  assert.equal(valid.publishable,false);
+  assert.equal(valid.autoApproved,false);
+  assert.equal(resolve(day,{}).selectedDate,null);
+  const missing=structuredClone(day);missing.tithis.pop();
+  assert.equal(resolve(missing).selectedDate,null);
+  const missingFirst=structuredClone(day);missingFirst.tithis.shift();
+  assert.equal(resolve(missingFirst).selectedDate,null);
+  const gap=structuredClone(day);gap.tithis[0].endTime="2030-05-08T02:59:00Z";
+  assert.equal(resolve(gap).selectedDate,null);
+  const invalid=structuredClone(day);invalid.sunrise=null;
+  assert.equal(resolve(invalid).selectedDate,null);
+  const adhika={...day,masa:"अधिक वैशाख"};
+  assert.equal(resolve(adhika).selectedDate,null);
+  const noNight={...parashuramaPair(Date.parse("2030-05-08T01:00:00Z"),Date.parse("2030-05-08T11:00:00Z"))[0],sunrise:day.sunrise};
+  assert.equal(resolve(noNight).selectedDate,null);
+  assert.equal(resolve(noNight).status,"manual-review");
+});
