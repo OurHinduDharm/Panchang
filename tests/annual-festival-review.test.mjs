@@ -557,3 +557,26 @@ test("Vaishakha Yugadi shraddha uses the later covered forenoon under Nirnayasin
     assert.equal(rite.publishable,false);
   }
 });
+
+test("recurring Vinayaka review holds the independently computed unequal Madhyahna source disagreement",()=>{
+  const custom=structuredClone(annual);
+  const at=(date,time)=>new Date(date+"T"+time+"+05:30").toISOString();
+  const dates=["2031-06-23","2031-06-24","2031-06-25"];
+  const rise=["05:43:12","05:43:26","05:43:41"].map((t,i)=>at(dates[i],t));
+  const start=at(dates[0],"11:15:23"),end=at(dates[1],"13:27:45");
+  const row=(index,startTime,endTime)=>({index,startTime,endTime,paksha:"शुक्ल पक्ष"});
+  const [a,b,c]=dates.map(date=>custom.dailyPanchang.find(d=>d.date===date));
+  Object.assign(a,{masa:"आषाढ़",sunrise:rise[0],sunset:at(dates[0],"18:53:15"),tithiIntervals:[row(2,rise[0],start),row(3,start,rise[1])]});
+  Object.assign(b,{masa:"आषाढ़",sunrise:rise[1],sunset:at(dates[1],"18:53:26"),tithiIntervals:[row(3,rise[1],end),row(4,end,rise[2])]});
+  c.sunrise=rise[2];
+  const result=buildRecurringFestivalReview({annual:custom,year}).series
+    .find(s=>s.ruleId==="vinayaka-chaturthi-madhyahna").occurrences
+    .find(o=>o.firstEvidenceDate===dates[0]);
+  assert.equal(result.vinayakaSourceReview.sourceCandidateDate,dates[0]);
+  assert.equal(result.vinayakaSourceReview.purusharthaCandidateDate,dates[1]);
+  assert.equal(result.vinayakaSourceReview.textualDisagreement,true);
+  assert.equal(result.selectedDate,null);
+  assert.equal(result.status,"manual-review");
+  assert.ok(result.warnings.includes("vinayaka-textual-precedence-disagreement"));
+  assert.equal(result.publishable,false);
+});
