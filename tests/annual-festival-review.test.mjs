@@ -733,3 +733,37 @@ test("real source catalogue reuses night ritual and Bala evidence without public
   console.log("NIGHT_RITUAL_REVIEW="+JSON.stringify({year,counts:result.counts,bala:result.balaReview,night:result.nightRitualReview.map(p=>({title:p.title,cycles:p.occurrences.length,candidates:p.occurrences.filter(r=>r.ritualWindowCandidateDate).length,suppressed:p.occurrences.filter(r=>r.suppressedByAnnualObservance).length}))}));
  }
 });
+
+
+test("existing festival puja rules bind only their own lunar components",async()=>{
+ const read=async path=>JSON.parse(await readFile(new URL("../data/"+path,import.meta.url)));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const result=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const cases=[["काली चौदस","काली चौदस","kali-chaudas-nishita"],
+    ["करवा चौथ","करवा चौथ","karwa-chauth-puja"],
+    ["दीपावली / लक्ष्मी-गणेश पूजन","लक्ष्मी-गणेश पूजन","diwali-lakshmi-puja"],
+    ["वसंत पंचमी / श्री पंचमी / सरस्वती सिद्धविद्या जयंती","वसंत पंचमी","vasant-panchami-saraswati"]];
+  for(const [title,component,ruleId] of cases){
+   const row=result.decisions.find(r=>r.sourceTitle===title);
+   assert.ok(row,title);
+   const evidence=row.components.find(c=>c.title===component&&c.ruleId===ruleId);
+   assert.ok(evidence,title);
+   assert.ok(evidence.occurrences.length>0,title);
+   assert.equal(evidence.selectedDate,null);
+   assert.equal(row.publishable,false);
+   assert.equal(row.selectedDate,null);
+  }
+  const diwali=result.nightRitualReview.find(p=>p.ruleId==="diwali-lakshmi-puja");
+  for(const r of diwali.occurrences.filter(r=>r.ritualWindowCandidateDate)){
+   assert.ok(r.evaluations.find(e=>e.date===r.ritualWindowCandidateDate).windows.some(w=>w.label==="लक्ष्मी-गणेश पूजन — प्रदोष काल"||w.label==="प्रदोष काल — अमावस्या-व्याप्ति"));
+  }
+  const vasant=result.nightRitualReview.find(p=>p.ruleId==="vasant-panchami-saraswati");
+  assert.ok(vasant.occurrences.flatMap(r=>r.evaluations).every(e=>typeof e.daylightOverlapMs==="number"));
+  if(year===2030)assert.equal(result.comparison.counts.different,0);
+  assert.equal(result.inventory.sourceCardsAccountedFor,result.counts.sourceCards);
+  console.log("PUJA_COMPONENT_REVIEW="+JSON.stringify({year,counts:result.counts,profiles:result.nightRitualReview.filter(p=>cases.some(c=>c[2]===p.ruleId)).map(p=>({title:p.title,candidates:p.occurrences.map(r=>r.ritualWindowCandidateDate)}))}));
+ }
+});
