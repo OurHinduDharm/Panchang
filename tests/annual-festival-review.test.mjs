@@ -446,3 +446,21 @@ test("standalone Parashurama uses explicit Dharmasindhu precedence; composite st
   assert.equal(coverage.slots.find(s=>s.selector.parashuramaSourcePolicy).calculatedCandidateDate,"2030-05-05");
   assert.ok(coverage.slots.every(s=>s.publishable===false));
 });
+
+
+test("real 2030 Siddhilakshmi compares ordinary Udaya and Dwadashi-ksaya calendar hypotheses independently",async()=>{
+  const {buildSiddhilakshmiReview}=await import("../scripts/review-siddhilakshmi-jayanti.mjs");
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2030.json",import.meta.url),"utf8"));
+  const r=buildSiddhilakshmiReview(annual);
+  assert.equal(r.ordinaryUdayaCandidateDate,"2030-05-14");
+  assert.equal(r.possibleSmartaCalendarDate,"2030-05-13");
+  assert.deepEqual(r.sunriseSequence,[9,10,12]);
+  assert.equal(r.candidateDate,null);
+  assert.equal(r.selectedDate,null);
+  assert.equal(r.publishable,false);
+  assert.equal(r.parana,undefined);
+  const comparison=buildSiddhilakshmiReview({...annual,dailyPanchang:annual.dailyPanchang.filter(d=>d.date!=="2030-05-15")});
+  assert.equal(comparison.candidateDate,null);
+  assert.equal(comparison.possibleSmartaCalendarDate,null);
+  console.log("SIDDHILAKSHMI_REVIEW="+JSON.stringify(r));
+});
