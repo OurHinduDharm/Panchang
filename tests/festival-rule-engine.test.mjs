@@ -747,3 +747,19 @@ test("named textual alternatives keep independent annual evidence without public
     assert.ok(reviewAnnualNirajana(incomplete).every(row => row.candidateDate === null));
   }
 });
+
+test("Yama Dvitiya holds conflicting regular and adhika samples inside the same tithi",async()=>{
+  const {resolveAnnualYamaDvitiya}=await import("../festival-rule-engine.mjs");
+  const {dailyPanchang}=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2031.json",import.meta.url)));
+  const day=dailyPanchang.find(day=>day.date==="2031-11-16");
+  day.sunriseTithi.masa="अधिक कार्तिक";
+  assert.equal(resolveAnnualYamaDvitiya(dailyPanchang).selectedDate,null);
+});
+
+test("named tithi without a unique paksha cannot supply a karmakala candidate",()=>{
+  const [day]=buildFestivalRuleContexts([{tithiIntervals:[
+    {tithi:"द्वितीया"},{tithi:"पूर्णिमा",paksha:"कृष्ण पक्ष"},{tithi:"अमावस्या"},
+    {tithi:"द्वितीया",paksha:"कृष्ण पक्ष"}
+  ]}]);
+  assert.deepEqual(day.tithis.map(row=>row.index),[29,16]);
+});

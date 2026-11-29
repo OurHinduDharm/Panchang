@@ -9,9 +9,8 @@ const profiles=new Map([
   ["कल्कि जयंती",{id:"kalki",ruleId:"kalki-jayanti-sayahna-review",lunarMonth:"श्रावण",targetTithiIndex:5}]
 ]);
 const manvadiNames=new Map([["स्वायम्भुव मन्वादि तिथि","स्वायम्भुव"],["रुद्र सावर्णि मन्वादि तिथि","रुद्रसावर्णि"]]);
-export function buildAvatarComponentReview({annual,sourceMonths,year}) {
+export function buildAvatarComponentReview({annual,sourceMonths,year,manvadi=resolveAnnualShuklaManvadi(annual.dailyPanchang)}) {
   const days=annual.dailyPanchang;
-  const manvadi=resolveAnnualShuklaManvadi(days);
   const cards=[];
   for(const event of sourceMonths.flatMap(m=>m.events)){
     const names=String(event.title??"").split(/\s+\/\s+/).map(x=>x.trim());
