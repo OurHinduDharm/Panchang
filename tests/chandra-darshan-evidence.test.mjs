@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
-import {yallopClass,crescentEvening,reviewAnnualChandraDarshan,chandraDarshanComponent} from "../scripts/annual-chandra-darshan-evidence.mjs";
+import {yallopClass,crescentEvening,reviewAnnualChandraDarshan,reviewAnnualDwitiyaNamaskara,chandraDarshanComponent} from "../scripts/annual-chandra-darshan-evidence.mjs";
 const engine=createRequire(import.meta.url)("astronomy-engine");
 const read=p=>JSON.parse(readFileSync(new URL("../data/"+p,import.meta.url),"utf8"));
 test("Yallop q uses published polynomial and distinguishes optical and naked-eye classes",()=>{
@@ -48,4 +48,28 @@ test("source month and title match, but no Gregorian date selects a crescent",()
  assert.equal(component.occurrences.length,2);
  assert.equal(component.selectedDate,null);
  assert.equal(chandraDarshanComponent({hinduTithi:"पौष कृष्ण द्वितीया"},"चन्द्र दर्शन",rows),null);
+});
+
+test("Shukla Dwitiya sayahna is the independent religious evidence; optical candidates cannot select the date",()=>{
+  for(const year of [2026,2027,2028,2029,2030,2031]){
+    const annual=read("ohd-annual-panchang-review-"+year+".json");
+    const rows=reviewAnnualDwitiyaNamaskara(annual,reviewAnnualChandraDarshan(annual,engine));
+    const bare=reviewAnnualDwitiyaNamaskara(annual);
+    assert.deepEqual(rows.map(r=>r.shastriyaCandidateDate),bare.map(r=>r.shastriyaCandidateDate));
+    assert.ok(rows.length>=11&&rows.length<=14);
+    const valid=rows.filter(r=>r.shastriyaCandidateDate);
+    assert.ok(valid.length>=7);
+    const dayMap=new Map(annual.dailyPanchang.map(d=>[d.date,d]));
+    for(const row of rows){
+      assert.equal(row.selectedDate,null);assert.equal(row.publishable,false);
+      for(const w of row.sayahnaWindows){
+        const d=dayMap.get(w.date),rise=Date.parse(d.sunrise),set=Date.parse(d.sunset);
+        assert.ok(Date.parse(w.start)>=rise+4*(set-rise)/5-1);
+        assert.ok(Date.parse(w.end)<=set&&Date.parse(w.end)>Date.parse(w.start));
+      }
+    }
+    console.log("DWITIYA_NAMASKARA_REVIEW="+JSON.stringify({year,cycles:rows.length,uniqueSayahna:valid.length,
+      agreement:valid.filter(r=>r.shastriyaCandidateDate===r.physicalCandidateDate).length,
+      candidates:valid.map(r=>r.shastriyaCandidateDate),held:rows.filter(r=>!r.shastriyaCandidateDate).map(r=>[r.month,r.firstEvidenceDate,r.reason])}));
+  }
 });
