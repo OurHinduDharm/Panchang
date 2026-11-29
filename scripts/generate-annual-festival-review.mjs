@@ -232,7 +232,7 @@ async function main(){
   output.nirajanaMonthReview=reviewAnnualNirajana(annual.dailyPanchang);
   output.yugadiReview=reviewAnnualYugadi(annual.dailyPanchang);
   output.recurringReview=buildRecurringFestivalReview({annual,year});
-  output.vaishakhaTritiyaComponents=buildVaishakhaTritiyaComponentReview(annual);
+  output.vaishakhaTritiyaComponents=buildVaishakhaTritiyaComponentReview(annual,output.yugadiReview);
   output.avatarComponents=buildAvatarComponentReview({annual,sourceMonths,year});
   output.ekadashiTrisprishaReview=buildEkadashiTrisprishaReview(annual);
   output.siddhilakshmiReview=buildSiddhilakshmiReview(annual);

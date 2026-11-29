@@ -1,5 +1,5 @@
 // Offline, review-only. Keep the components of the Vaishakha Tritiya card independent.
-import {buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
+import {reviewAnnualYugadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 
 import {dateMs,union,coverage,reviewAkshayaTritiya} from "../akshaya-tritiya.mjs";
 export {reviewAkshayaTritiya};
@@ -42,7 +42,19 @@ export function reviewParashuramaNightEvidence(days,legacyCandidateDate=null) {
     evidence:evidence.map(({tritiyaParts,...e})=>e),publishable:false};
 }
 
-export function buildVaishakhaTritiyaComponentReview(annual) {
+export function buildVaishakhaTritiyaComponentReview(annual,yugadiReview=reviewAnnualYugadi(annual?.dailyPanchang)) {
+  // Nirnayasindhu II, Vaishakha: for this Tritiya shraddha Hemadri
+  // selects the later of two covered forenoons. Keep intercalary rites separate.
+  const occurrences = yugadiReview.filter(row => row.slotId === "vaishakha-shukla-tritiya")
+    .map(row => {
+      const dates = row.windows.map(window => window.date);
+      const twoDays = dates.length === 2 && Date.parse(dates[1])-Date.parse(dates[0]) === 86400000;
+      const later = row.reason === "two-purvahna-overlaps" && twoDays;
+      return {...row,candidateDate:later ? dates[1] : row.candidateDate,
+        sourcePolicy:"nirnayasindhu-vaishakha-yugadi-shraddha",
+        reason:later ? "later-of-two-covered-forenoons" : row.reason};
+    });
+  const regular = occurrences.filter(row => row.monthKind === "regular");
   const days=buildFestivalRuleContexts(annual?.dailyPanchang).filter(d=>d.masa==="वैशाख"&&d.tithis.some(r=>r.index===2));
   const akshaya=reviewAkshayaTritiya(days);
   const parashurama=resolveFestivalObservanceFromAnnualPanchang({id:"parashurama-jayanti",dateType:"tithi",
@@ -65,7 +77,8 @@ export function buildVaishakhaTritiyaComponentReview(annual) {
         dharmasindhuPolicyCandidateDate:dharmasindhuPolicy.selectedDate,
         dharmasindhuPolicyStatus:dharmasindhuPolicy.status,
         ...(dharmasindhuPolicy.udayaFallbackReview?{udayaFallbackReview:dharmasindhuPolicy.udayaFallbackReview}:{})},
-      {id:"yugadi-shraddha",candidateDate:null,status:"manual-review",reason:"separate ritual decision and competing yuga names; see #545",publishable:false},
+      {id:"yugadi-shraddha",candidateDate:regular.length === 1 ? regular[0].candidateDate : null,
+        status:"manual-review",occurrences,publishable:false},
       {id:"matangi-jayanti",...reviewMatangiJayanti(normalizeAnnualTrisprishaPartitions(days),"regular-udaya")}
     ]};
 }

@@ -155,7 +155,7 @@ test("real 2030 composite does not assign Parashurama's date to Akshaya, Yugadi 
  assert.equal(result.components[1].firstYamaCandidateDate,"2030-05-05");
  assert.equal(result.components[1].evidence[0].firstYamaCoverageMs,0);
  assert.ok(result.components[1].evidence[1].firstYamaCoverageMs>0);
- assert.equal(result.components[2].candidateDate,null);
+ assert.equal(result.components[2].candidateDate,"2030-05-05");
  assert.equal(result.components[3].candidateDate,"2030-05-05");
  assert.equal(result.components[3].sourcePolicy,"regular-udaya");
  assert.equal(result.components[3].status,"date-selected-needs-source-approval");
@@ -542,4 +542,18 @@ test("one regular Phalguna Chaturdashi cycle routes only to Maha Shivaratri",()=
   assert.equal(pending.occurrences[0].publishable,false);
   const all=[...maha.occurrences,...monthly.occurrences,...pending.occurrences];
   assert.equal(new Set(all.map(o=>o.firstEvidenceDate)).size,all.length);
+});
+
+test("Vaishakha Yugadi shraddha uses the later covered forenoon under Nirnayasindhu",async () => {
+  for (const [year,expected] of [[2026,"2026-04-20"],[2027,"2027-05-09"]]) {
+    const url = new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url);
+    const annual = JSON.parse(await (await import("node:fs/promises")).readFile(url,"utf8"));
+    const rite = buildVaishakhaTritiyaComponentReview(annual).components.find(c => c.id === "yugadi-shraddha");
+    const [cycle] = rite.occurrences;
+    assert.equal(cycle.windows.length,2);
+    assert.equal(cycle.reason,"later-of-two-covered-forenoons");
+    assert.equal(cycle.selectedDate,null);
+    assert.equal(rite.candidateDate,expected);
+    assert.equal(rite.publishable,false);
+  }
 });
