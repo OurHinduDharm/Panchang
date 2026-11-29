@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Review only: never write into data/festivals or approve a calculated date.
+import {createRequire} from "node:module";
 import {readFile, mkdir, writeFile} from "node:fs/promises";
 import {resolve, dirname} from "node:path";
 import {fileURLToPath} from "node:url";
@@ -78,7 +79,7 @@ function needsAdjacentYear(date,selector,edges,days){
   return (selector.targetTithiIndices??[selector.targetTithiIndex]).some(index=>edges.get(date)?.has(index));
 }
 
-export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year}){
+export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,astronomy=null}){
   validateAnnualInput(annual,year);
   if(!validYear(manifest?.year)||!Array.isArray(manifest.mappings)||!Array.isArray(sourceMonths)||sourceMonths.length!==12)throw new Error("Missing explicit source mapping or complete source catalogue");
   const sourceYear=manifest.year;
@@ -127,7 +128,7 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year}){
       sourceContent:{title:event.title,description:event.description??"",category:event.category??"",articleUrl:event.articleUrl??"",articleLabel:event.articleLabel??"",secondaryArticleUrl:event.secondaryArticleUrl??"",secondaryArticleLabel:event.secondaryArticleLabel??""}});
   }
   const manifestMatches=decisions.length;
-  const {componentsFor,reports}=annualCatalogueEvidence({annual,sourceMonths,year});
+  const {componentsFor,reports}=annualCatalogueEvidence({annual,sourceMonths,year,astronomy});
   const existing=new Map(decisions.map(row=>[row.recordKey,row]));
   for(const [key,rows] of byKey){
     if(rows.length!==1)continue;
@@ -317,7 +318,8 @@ async function main(){
   const annual=await read(resolve(root,annualDir,"ohd-annual-panchang-review-"+year+".json"));
   const manifest=await read("data/reviews/observance-rule-mapping-"+sourceYear+".json");
   const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("data/festivals/"+sourceYear+"-"+String(i+1).padStart(2,"0")+".json")));
-  const output=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const output=buildAnnualFestivalReview({annual,manifest,sourceMonths,year,astronomy});
   // Historical manifests are evidence only. The annual target calculation is unchanged.
   const historicalYears=[...new Set([2026,2027,2028,2029,2030,sourceYear])];
   const manifests=await Promise.all(historicalYears.map(y=>read("data/reviews/observance-rule-mapping-"+y+".json")));

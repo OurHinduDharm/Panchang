@@ -45,7 +45,7 @@ jobs:
         with:
           node-version: "20"
       - name: Install pinned Panchanga engine
-        run: npm install --no-save @ishubhamx/panchangam-js@3.0.0
+        run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
       - name: Run Dwadashi generator tests
         run: node --test tests/annual-dwadashi-source-review.test.mjs tests/dwadashi-calendar.test.mjs
       - name: Generate 2026–2031 review-only candidates

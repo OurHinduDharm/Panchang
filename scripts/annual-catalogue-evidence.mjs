@@ -1,5 +1,6 @@
 // Bind existing offline calculations to reviewed catalogue identities. The source
 // date identifies a card only. The resolver receives the target Panchanga.
+import {reviewAnnualChandraDarshan,chandraDarshanComponent} from "./annual-chandra-darshan-evidence.mjs";
 import {sharedSlotEvidence} from "./annual-shared-slot-evidence.mjs";
 import {getFestivalMuhurta} from "../festival-muhurta.js";
 import {buildVaruniCandidates} from "../special-punya-kaal.mjs";
@@ -61,7 +62,7 @@ export function reviewAnnualVaruni(days,location=null){
     status:"review-only-not-approved",publishable:false,labels};
 }
 
-export function annualCatalogueEvidence({annual,sourceMonths,year}) {
+export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null}) {
   const days = annual.dailyPanchang;
   const manvadi = resolveAnnualShuklaManvadi(days);
   const yama = resolveAnnualYamaDvitiya(days);
@@ -78,6 +79,7 @@ export function annualCatalogueEvidence({annual,sourceMonths,year}) {
   const holikaReview=reviewAnnualHolika(days);
   const narakReview=reviewAnnualNarak(days);
   const navratriReview=reviewAnnualNavratri(days);
+  const chandraDarshanReview=reviewAnnualChandraDarshan(annual,astronomy);
   function bind(title,month,index,ruleId,occurrences,candidate) {
     byName.set(title,{month,index,component:{title,ruleId,occurrences,selectedDate:candidate??null,publishable:false}});
   }
@@ -156,10 +158,12 @@ export function annualCatalogueEvidence({annual,sourceMonths,year}) {
       if (match) return [{...match,ruleId:match.selector.ruleId}];
       const navratri=navratriCatalogueComponent(event,title,navratriReview);
       if(navratri)return [navratri];
+      const crescent=chandraDarshanComponent(event,title,chandraDarshanReview);
+      if(crescent)return [crescent];
       const shared = sharedComponent(event,title);
       return shared ? [shared] : [];
     });
   }
   return {componentsFor,reports:{yamaDvitiya:yama,shuklaManvadi:manvadi,yugadiReview:yugadi,
-    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,balaReview,holikaReview,narakReview,navratriReview}};
+    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,balaReview,holikaReview,narakReview,navratriReview,chandraDarshanReview}};
 }

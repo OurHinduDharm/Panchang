@@ -1,0 +1,51 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {createRequire} from "node:module";
+import {yallopClass,crescentEvening,reviewAnnualChandraDarshan,chandraDarshanComponent} from "../scripts/annual-chandra-darshan-evidence.mjs";
+const engine=createRequire(import.meta.url)("astronomy-engine");
+const read=p=>JSON.parse(readFileSync(new URL("../data/"+p,import.meta.url),"utf8"));
+test("Yallop q uses published polynomial and distinguishes optical and naked-eye classes",()=>{
+  assert.equal(yallopClass(14,0).category,"A");
+  assert.equal(yallopClass(12,0).category,"B");
+  assert.equal(yallopClass(11,0).category,"C");
+  assert.equal(yallopClass(10,0).category,"D");
+  assert.equal(yallopClass(9,0).category,"E");
+  assert.equal(yallopClass(8,0).category,"F");
+  assert.equal(yallopClass(NaN,0),null);
+  assert.equal(yallopClass(12,-1),null);
+});
+test("a pre-conjunction evening is never chosen and no invalid observer produces evidence",()=>{
+  const observer=new engine.Observer(29.5828,80.2182,1650);
+  assert.equal(crescentEvening(engine,observer,"2030-01-01","2030-01-02T00:00:00Z").reason,"before-conjunction");
+  assert.equal(crescentEvening(engine,null,"2030-01-01","2030-01-02T00:00:00Z").visibility,null);
+});
+test("2026–2031 independent crescent candidates are compared after calculation, never approved",()=>{
+  for(const year of [2026,2027,2028,2029,2030,2031]){
+    const annual=read("ohd-annual-panchang-review-"+year+".json");
+    const rows=reviewAnnualChandraDarshan(annual,engine);
+    assert.ok(rows.length>=11&&rows.length<=14,year+" lunation count");
+    const resolved=rows.filter(r=>r.physicalCandidateDate);
+    assert.ok(resolved.length>=8,year+" sufficient complete scientific candidates");
+    for(const row of rows){
+      assert.equal(row.selectedDate,null);
+      assert.equal(row.publishable,false);
+      for(const e of row.evenings.filter(e=>e.visibility)){
+        assert.ok(e.lagMinutes>0&&e.lagMinutes<=360);
+        assert.ok(Math.abs(Date.parse(e.bestTime)-Date.parse(e.sunset)-(Date.parse(e.moonset)-Date.parse(e.sunset))*4/9)<2);
+        assert.ok(Number.isFinite(e.arcv)&&Number.isFinite(e.arcl)&&e.arcl>=0&&e.arcl<=180);
+        assert.equal(e.publishable,false);
+      }
+    }
+    const refs=year===2031?[]:Array.from({length:12},(_,i)=>read("festivals/"+year+"-"+String(i+1).padStart(2,"0")+".json")).flatMap(m=>m.events.filter(e=>e.title.split(/\s+\/\s+/).some(t=>/^(?:अधिक चैत्र )?चन्द्र दर्शन$/.test(t))));
+    const compared=refs.map(e=>({date:e.date,matching:resolved.some(r=>r.physicalCandidateDate===e.date)}));
+    console.log("CHANDRA_DARSHAN_REVIEW="+JSON.stringify({year,cycles:rows.length,physicalCandidates:resolved.map(r=>r.physicalCandidateDate),references:compared.length,matches:compared.filter(e=>e.matching).length,differences:compared.filter(e=>!e.matching).map(e=>e.date)}));
+  }
+});
+test("source month and title match, but no Gregorian date selects a crescent",()=>{
+ const rows=[{month:"पौष",monthKind:"regular",physicalCandidateDate:"2031-01-02"},{month:"पौष",monthKind:"regular",physicalCandidateDate:"2031-12-22"}];
+ const component=chandraDarshanComponent({date:"2030-01-05",hinduTithi:"पौष शुक्ल द्वितीया"},"चन्द्र दर्शन",rows);
+ assert.equal(component.occurrences.length,2);
+ assert.equal(component.selectedDate,null);
+ assert.equal(chandraDarshanComponent({hinduTithi:"पौष कृष्ण द्वितीया"},"चन्द्र दर्शन",rows),null);
+});
