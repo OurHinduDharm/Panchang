@@ -47,7 +47,7 @@ test("GitHub monthly preview uses exactly the Blogger renderer and shared styles
   assert.match(html,/<meta name="robots" content="noindex,nofollow">/);
   assert.match(html,/<link rel="canonical" href="https:\/\/ourhindudharm\.blogspot\.com\/p\/masik-vrat-parv\.html">/);
   assert.match(html,/<link rel="stylesheet" href="\.\/monthly-vrat-parv-widget\.css">/);
-  assert.deepEqual([...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[0]),['<script type="module" src="./monthly-vrat-parv-widget.js"></script>']);
+  assert.deepEqual([...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)].map(m=>m[0]),['<script type="module" src="./monthly-vrat-parv-widget.js"></script>']);
   assert.doesNotMatch(html,/<style\b|function\s+loadMonth/);
   assert.match(snippet,/monthly-vrat-parv-widget\.js"><\/script>/);
   for(const id of ["ohd-monthly-festivals","pageTitle","reviewBanner","locationInput","locationSearchBtn","locationStatus","locationSuggestions","yearSelect","monthSelect","searchInput","prevBtn","nextBtn","currentMonthBtn","listTitle","count","events","sourceNote"]){
