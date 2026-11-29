@@ -464,3 +464,49 @@ test("real 2030 Siddhilakshmi compares ordinary Udaya and Dwadashi-ksaya calenda
   assert.equal(comparison.possibleSmartaCalendarDate,null);
   console.log("SIDDHILAKSHMI_REVIEW="+JSON.stringify(r));
 });
+
+
+test("Siddhilakshmi holdout exceptional-year reference patterns remain review-only",async()=>{
+  const {buildSiddhilakshmiReview}=await import("../scripts/review-siddhilakshmi-jayanti.mjs");
+  const data=JSON.parse(await readFile(new URL("../data/references/siddhilakshmi-exception-patterns.json",import.meta.url),"utf8"));
+  const at=(date,time)=>Date.parse(date+"T"+time+"+05:30");
+  const iso=t=>new Date(t).toISOString();
+  for(const r of data.records){
+    // Reconstruct sunrise partitions for the verified central transitions.
+    // The outer Dashami/Trayodashi rows are clipped test padding, not claims
+    // about their actual astronomical beginning or end.
+    const samples=r.sunriseEvidence.slice(r.sunriseEvidence.findIndex(s=>s[3]===9));
+    const endIndex=samples.findIndex(s=>s[3]===12);
+    const times=samples.map(s=>at(s[0],s[1]));
+    const end=times[endIndex+1]??times[endIndex]+86400000;
+    const segments=[[9,times[0],Date.parse(r.ekadashiStart)],
+      [10,Date.parse(r.ekadashiStart),Date.parse(r.ekadashiEnd)],
+      [11,Date.parse(r.ekadashiEnd),Date.parse(r.dwadashiEnd)],
+      [12,Date.parse(r.dwadashiEnd),end]];
+    const dailyPanchang=samples.slice(0,endIndex+1).map((s,i)=>{
+      const a=times[i],b=times[i+1]??end;
+      return {date:s[0],masa:"वैशाख",paksha:"शुक्ल पक्ष",sunrise:iso(a),sunset:iso(at(s[0],s[2])),
+        sunriseTithi:{masa:"वैशाख"},tithiIntervals:segments
+          .map(([index,x,y])=>[index,Math.max(a,x),Math.min(b,y)])
+          .filter(([,x,y])=>x<y).map(([index,x,y])=>({index,startTime:iso(x),endTime:iso(y)}))};
+    });
+    const result=buildSiddhilakshmiReview({year:r.year,dailyPanchang});
+    const candidate=r.pattern==="dwadashi-ksaya"?result.possibleSmartaCalendarDate:result.referencePatternReview?.candidateDate;
+    assert.equal(candidate,r.referenceDate,r.year+" "+r.city);
+    assert.equal(result.candidateDate,null);
+    assert.equal(result.selectedDate,null);
+    assert.equal(result.publishable,false);
+    assert.equal(result.autoApproved,false);
+    if(r.pattern==="ekadashi-ksaya"){
+      assert.deepEqual(result.variants.udayaDates,[]);
+      assert.equal(result.referencePatternReview.pattern,"ekadashi-ksaya-one-daylight-overlap");
+    }else if(r.pattern==="ekadashi-vriddhi"){
+      assert.equal(result.variants.udayaDates.length,2);
+      assert.equal(result.referencePatternReview.pattern,"ekadashi-vriddhi-followed-by-dwadashi-at-sunrise");
+      const truncated=buildSiddhilakshmiReview({year:r.year,dailyPanchang:dailyPanchang.filter(d=>d.date<=r.referenceDate)});
+      assert.equal(truncated.referencePatternReview,undefined);
+    }else{
+      assert.deepEqual(result.sunriseSequence,[9,10,12]);
+    }
+  }
+});
