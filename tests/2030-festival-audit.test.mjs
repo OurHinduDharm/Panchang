@@ -483,8 +483,9 @@ test("2030 October-November-December source audit covers same-tithi and annual o
     assert.equal(event.sourceName, undefined);
     assert.equal(event.sourceUrl, undefined);
   }
-  // The existing 349 annual observances plus one separately approved Varuni card.
-  assert.equal(events.length, 351);
+  // Previous 351 cards, plus three from splitting one Vaishakha Tritiya
+  // composite into four distinct observances. Keep exact catalogue count.
+  assert.equal(events.length, 354);
   assert.equal(events.filter(event => event.specialPunyaKaalProfile === "chaitra-krishna-trayodashi-shatabhisha").length, 1);
 
   // Every Pradosh observance must use the local sunset/tithi-overlap rule.
