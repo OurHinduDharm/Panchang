@@ -686,3 +686,50 @@ test("2030 source solar and Varuni components bind in 2031 without selecting com
   assert.equal(result.inventory.sourceCardsAccountedFor,result.counts.sourceCards);
   console.log("SOLAR_VARUNI_REVIEW="+JSON.stringify({counts:result.counts,solar:result.sankrantiReview.map(r=>({rashi:r.rashi,ingress:r.ingressDate,ritual:r.ritualCandidateDate,reason:r.reason})),varuni:result.varuniReview}));
 });
+
+
+test("monthly Ashtami review distinguishes the old Kalashtami qualification and suppresses regular annual duplicates",async()=>{
+ const {reviewExistingNightRituals}=await import("../scripts/annual-existing-ritual-evidence.mjs");
+ const day=(date,parts)=>({date,masa:"मार्गशीर्ष",paksha:"कृष्ण पक्ष",
+   sunrise:date+"T00:00:00Z",sunset:date+"T12:00:00Z",sunriseTithi:{masa:"मार्गशीर्ष"},
+   tithiIntervals:parts.map(([index,startTime,endTime])=>({index,startTime,endTime}))});
+ const days=[
+  day("2031-12-01",[[20,"2031-12-01T00:00:00Z","2031-12-01T18:00:00Z"],[21,"2031-12-01T18:00:00Z","2031-12-02T00:00:00Z"]]),
+  day("2031-12-02",[[21,"2031-12-02T00:00:00Z","2031-12-02T10:00:00Z"],[22,"2031-12-02T10:00:00Z","2031-12-03T00:00:00Z"]]),
+  day("2031-12-03",[[22,"2031-12-03T00:00:00Z","2031-12-03T14:30:00Z"],[23,"2031-12-03T14:30:00Z","2031-12-04T00:00:00Z"]]),
+  day("2031-12-04",[[23,"2031-12-04T00:00:00Z","2031-12-05T00:00:00Z"]])
+ ];
+ const reports=reviewExistingNightRituals(days);
+ const monthly=reports.find(p=>p.title==="मासिक कालाष्टमी").occurrences[0];
+ const annual=reports.find(p=>p.title==="कालभैरव जयंती").occurrences[0];
+ assert.equal(monthly.suppressedByAnnualObservance,true);
+ assert.equal(monthly.ritualWindowCandidateDate,null);
+ assert.equal(annual.suppressedByAnnualObservance,false);
+ assert.deepEqual(annual.evaluations.map(e=>[e.legacyOneGhatiWithinPradosh,e.publicMuhurtaQualified]),[[true,true],[true,false]]);
+ assert.equal(annual.ritualWindowCandidateDate,"2031-12-02");
+ assert.equal(annual.selectedDate,null);
+ assert.equal(annual.publishable,false);
+ const bhadra=days.map(d=>({...d,masa:"भाद्रपद",sunriseTithi:{masa:"भाद्रपद"}}));
+ assert.equal(reviewExistingNightRituals(bhadra).find(p=>p.title==="मासिक कृष्ण जन्माष्टमी").occurrences[0].suppressedByAnnualObservance,true);
+ const broken=structuredClone(days);broken[2].sunset=null;
+ assert.equal(reviewExistingNightRituals(broken).find(p=>p.title==="कालभैरव जयंती").occurrences[0].ritualWindowCandidateDate,null);
+});
+
+test("real source catalogue reuses night ritual and Bala evidence without public migration",async()=>{
+ const read=async path=>JSON.parse(await readFile(new URL("../data/"+path,import.meta.url)));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const result=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  for(const title of ["मासिक कालाष्टमी","मासिक कृष्ण जन्माष्टमी","कालभैरव जयंती","गोवत्स द्वादशी","देव दीपावली","श्री बाला सिद्धविद्या जयंती"]){
+   const cards=result.decisions.filter(row=>row.sourceTitle===title);
+   assert.ok(cards.length,title);
+   assert.ok(cards.every(row=>row.components?.some(c=>c.title===title)&&row.publishable===false),title);
+  }
+  assert.ok(result.balaReview.every(row=>row.selectedDate===null&&row.publishable===false));
+  if(year===2030)assert.equal(result.comparison.counts.different,0);
+  assert.equal(result.inventory.sourceCardsAccountedFor,result.counts.sourceCards);
+  console.log("NIGHT_RITUAL_REVIEW="+JSON.stringify({year,counts:result.counts,bala:result.balaReview,night:result.nightRitualReview.map(p=>({title:p.title,cycles:p.occurrences.length,candidates:p.occurrences.filter(r=>r.ritualWindowCandidateDate).length,suppressed:p.occurrences.filter(r=>r.suppressedByAnnualObservance).length}))}));
+ }
+});
