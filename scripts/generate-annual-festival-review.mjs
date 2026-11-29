@@ -9,7 +9,8 @@ import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-c
 import {buildAvatarComponentReview} from "./review-avatar-components.mjs";
 
 import {buildEkadashiTrisprishaReview} from "./review-ekadashi-trisprisha.mjs";
-import {resolveTrisprishaSourcePrecedence} from "../ekadashi-trisprisha.mjs";
+import {resolveTrisprishaSourcePrecedence,normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {reviewOrdinaryJayanti} from "../ordinary-jayanti-review.mjs";
 
 const TRISPRISHA_TRADITIONS=["smarta-householder","smarta-mumukshu","vaishnava"];
 function trisprishaAlternatives(result){
@@ -207,6 +208,9 @@ async function main(){
   output.vaishakhaTritiyaComponents=buildVaishakhaTritiyaComponentReview(annual);
   output.avatarComponents=buildAvatarComponentReview({annual,sourceMonths,year});
   output.ekadashiTrisprishaReview=buildEkadashiTrisprishaReview(annual);
+  const siddhilakshmiDays=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang))
+    .filter(d=>d.masa==="वैशाख"&&d.tithis.some(r=>r.index===10));
+  output.siddhilakshmiReview=reviewOrdinaryJayanti(siddhilakshmiDays,"siddhilakshmi-jayanti");
   const dir=resolve(root,"artifacts/festival-annual-review");
   await mkdir(dir,{recursive:true});
   await writeFile(resolve(dir,year+"-from-"+sourceYear+".json"),JSON.stringify(output,null,2)+"\n");
