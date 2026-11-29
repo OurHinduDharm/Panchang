@@ -191,23 +191,20 @@ test("requested Pitri, Navratri-havan and Kalash-visarjan pages cover missing an
 
 test("Festival card renderers add the requested article links and muhurta rules", async () => {
   const widget = await readFile(new URL("../monthly-vrat-parv-widget.js", import.meta.url), "utf8");
-  const annualPage = await readFile(new URL("../monthly-vrat-parv.html", import.meta.url), "utf8");
   const compactWidget = await readFile(new URL("../festival-widget.js", import.meta.url), "utf8");
-  for (const source of [widget, annualPage, compactWidget]) {
+  for (const source of [widget, compactWidget]) {
     assert.match(source, /pitri-tarpan-vidhi/);
     assert.match(source, /shivratri-prahar-pooja-vidhi/);
     assert.match(source, /अमावास्या/);
   }
-  for (const source of [widget, annualPage]) {
+  for (const source of [widget]) {
     assert.match(source, /masik-shivaratri-four-prahar/);
     assert.ok(source.includes("वृषभ.*स्थिर लग्न"));
   }
   assert.match(compactWidget, /isMasikShivaratri/);
   assert.match(widget, /मासिक कृष्ण जन्माष्टमी पर कृष्ण पक्ष की अष्टमी/);
-  assert.match(annualPage, /मासिक कृष्ण जन्माष्टमी पर कृष्ण पक्ष की अष्टमी/);
   assert.match(compactWidget, /मासिक कृष्ण जन्माष्टमी पर कृष्ण पक्ष की अष्टमी/);
   assert.match(widget, /kali-chaudas-nishita/);
-  assert.match(annualPage, /kali-chaudas-nishita/);
-  assert.match(annualPage, /getKundli/);
-  assert.match(annualPage, /fixedNames=\{1:"Vrishabha",4:"Simha",7:"Vrishchika",10:"Kumbha"\}/);
+  assert.match(widget, /getKundli/);
+  assert.match(widget, /fixedNames=\{1:"Vrishabha",4:"Simha",7:"Vrishchika",10:"Kumbha"\}/);
 });
