@@ -960,3 +960,42 @@ test("explicit Dharmasindhu policy accepts a single fully bracketed Tritiya part
   assert.equal(resolve(noNight).selectedDate,null);
   assert.equal(resolve(noNight).status,"manual-review");
 });
+
+
+test("both first-yama windows absent: unique Udaya is review evidence, not the selected date",async()=>{
+  const {reviewKarmakalaUdayaFallback}=await import("../karmakala-udaya-review.mjs");
+  const {resolveFestivalObservance}=await import("../festival-rule-engine.mjs");
+  const opts={parashuramaSourcePolicy:"dharmasindhu-first-yama"};
+  const days=parashuramaPair(Date.parse("2030-05-08T15:01:00Z"),Date.parse("2030-05-09T11:30:00Z"))
+    .map(d=>({...d,sunrise:d.date+"T00:00:00Z"}));
+  const windows=days.map(d=>({date:d.date,start:d.sunset,end:d.date+"T15:00:00Z"}));
+  const review=(d=days,w=windows)=>reviewKarmakalaUdayaFallback({days:d,windows:w,targetTithiIndex:2});
+  const evidence=review();
+  assert.equal(evidence.candidateDate,"2030-05-09");
+  assert.equal(evidence.selectedDate,null);
+  assert.equal(evidence.publishable,false);
+  assert.equal(evidence.autoApproved,false);
+  assert.deepEqual(evidence.evidence.map(x=>x.udayaTithi),[false,true]);
+  assert.equal(review(days.slice().reverse(),windows.slice().reverse()).candidateDate,"2030-05-09");
+  const result=resolveObservanceCandidates("parashurama-jayanti",days,opts);
+  assert.equal(result.status,"manual-review");
+  assert.equal(result.selectedDate,null);
+  assert.equal(result.udayaFallbackReview.candidateDate,"2030-05-09");
+  assert.equal(result.publishable,false);
+  const legacy=resolveObservanceCandidates("parashurama-jayanti",days);
+  assert.equal(legacy.selectedDate,null);
+  assert.equal(legacy.udayaFallbackReview,undefined);
+  const wrapper=resolveFestivalObservance({id:"parashurama-jayanti",dateType:"tithi",ruleId:"parashurama-jayanti-pradosha-review",targetTithiIndex:2,...opts},2030,days);
+  assert.equal(wrapper.udayaFallbackReview.candidateDate,"2030-05-09");
+  assert.equal(wrapper.selectedDate,null);
+  assert.equal(wrapper.publishable,false);
+  const missing=structuredClone(days);missing[0].sunrise="2030-05-07T23:59:00Z";
+  assert.equal(review(missing).candidateDate,null);
+  assert.equal(resolveObservanceCandidates("parashurama-jayanti",missing,opts).udayaFallbackReview.candidateDate,null);
+  const conflicting=structuredClone(days);conflicting[1].tithis.push({...conflicting[1].tithis[0],index:3});
+  assert.equal(review(conflicting).candidateDate,null);
+  assert.equal(review(days,[windows[0],windows[0]]).candidateDate,null);
+  assert.equal(review(days,[{...windows[0],end:"2030-05-08T16:00:00Z"},windows[1]]).candidateDate,null);
+  const noUdaya=parashuramaPair(Date.parse("2030-05-08T15:01:00Z"),Date.parse("2030-05-08T23:00:00Z")).map(d=>({...d,sunrise:d.date+"T00:00:00Z"}));
+  assert.equal(review(noUdaya).candidateDate,null);
+});
