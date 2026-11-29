@@ -15,3 +15,10 @@ Dharmasindhu's first night yama and the separate Pradosha worship evidence remai
 Existing research: research/vaishakha-tritiya-component-review.md and research/parashurama-jayanti-multiyear-audit.md. The conversation reported an additional 1950–2050 independent scan with no double-absence in the sampled Indian locations; raw results of that scan are not part of this PR and should be retained/reproduced before treating it as release evidence.
 
 Implementation: karmakala-udaya-review.mjs; diagnostic field udayaFallbackReview in explicit Parashurama resolver and annual/component review. It never sets selectedDate or publishable. Other festivals are not changed by this PR.
+
+
+## Explicit opt-in and exclusions
+
+Only the Parashurama Dharmasindhu review policy is allowlisted at present. The diagnostic requires an exact rule ID and policy key, target index, regular Vaishakha and Shukla paksha; missing or contradictory month metadata fails closed. Do not enable Pitru-karya, Ekadashi/Arunodaya-vedha, Pradosha, Nishitha (Janmashtami/Shivaratri), or any other observance by default. Their own special karmakala and exceptions must be decided independently; no automatic fallback even for an allowlisted rule. New policies require explicit source and month/vedha review and regression tests.
+
+A pure Kshaya tithi with no sunrise overlap is not eligible for a Udaya candidate. The check uses the actual half-open tithi interval at both sunrises, not the second date by assumption. A valid astronomical absence does not guarantee a valid alternative. Gemini's suggested guardrails are incorporated as software safeguards, not as an independent verification of Sanskrit sources.
