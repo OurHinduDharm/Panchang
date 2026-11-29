@@ -510,3 +510,36 @@ test("Siddhilakshmi holdout exceptional-year reference patterns remain review-on
     }
   }
 });
+
+
+test("one regular Phalguna Chaturdashi cycle routes only to Maha Shivaratri",()=>{
+  const custom=structuredClone(annual);
+  function setCycle(date,month){
+    const i=custom.dailyPanchang.findIndex(d=>d.date===date);
+    const d=custom.dailyPanchang[i],n=custom.dailyPanchang[i+1];
+    const first=d.date,next=n.date,following=custom.dailyPanchang[i+2].date;
+    const row=(index,startTime,endTime)=>({index,startTime,endTime,paksha:"कृष्ण पक्ष"});
+    Object.assign(d,{masa:month,sunriseTithi:{masa:month},paksha:"कृष्ण पक्ष",tithiIntervals:[
+      row(27,first+"T00:00:00Z",first+"T16:00:00Z"),row(28,first+"T16:00:00Z",next+"T00:00:00Z")]});
+    Object.assign(n,{masa:month,sunriseTithi:{masa:month},paksha:"कृष्ण पक्ष",tithiIntervals:[
+      row(28,next+"T00:00:00Z",next+"T18:10:00Z"),row(29,next+"T18:10:00Z",following+"T00:00:00Z")]});
+  }
+  setCycle("2031-02-19","फाल्गुन");
+  setCycle("2031-03-20","चैत्र");
+  setCycle("2031-04-20","अधिक फाल्गुन");
+  const report=buildRecurringFestivalReview({annual:custom,year});
+  const maha=report.series.find(s=>s.ruleId==="mahashivaratri-nishita");
+  const monthly=report.series.find(s=>s.ruleId==="masik-shivaratri-nishita");
+  const pending=report.series.find(s=>s.ruleId==="shivaratri-cycle-identity-review");
+  assert.equal(maha.occurrences.length,1);
+  assert.equal(maha.occurrences[0].firstEvidenceDate,"2031-02-19");
+  assert.equal(maha.occurrences[0].suppressStandaloneMonthlyCard,true);
+  assert.equal(maha.occurrences[0].selectedDate,null);
+  assert.equal(maha.occurrences[0].publishable,false);
+  assert.deepEqual(monthly.occurrences.map(o=>o.firstEvidenceDate),["2031-03-20"]);
+  assert.deepEqual(pending.occurrences.map(o=>o.firstEvidenceDate),["2031-04-20"]);
+  assert.equal(pending.occurrences[0].selectedDate,null);
+  assert.equal(pending.occurrences[0].publishable,false);
+  const all=[...maha.occurrences,...monthly.occurrences,...pending.occurrences];
+  assert.equal(new Set(all.map(o=>o.firstEvidenceDate)).size,all.length);
+});
