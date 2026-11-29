@@ -1,0 +1,113 @@
+// Offline-only Chandra Darshan evidence. No source calendar date is fed
+// into the prediction; historical dates are compared afterwards.
+// Yallop, NAO Technical Note 69 (1997/1998), eqs. 3.8–3.10 and q test.
+// https://webspace.science.uu.nl/~gent0113/islam/downloads/naotn_69.pdf
+// USNO: https://aa.usno.navy.mil/faq/crescent
+import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
+import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {completeDay,reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+const months="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
+const ms=Date.parse, iso=t=>new Date(t).toISOString(), deg=Math.PI/180;
+const dayMs=86400000, localDate=t=>iso(t+330*60000).slice(0,10);
+const validNumber=v=>typeof v==="number"&&Number.isFinite(v);
+
+export function yallopClass(arcv,width){
+  if(!validNumber(arcv)||!validNumber(width)||width<0||width>35)return null;
+  const q=(arcv-(11.8371-6.3226*width+0.7319*width**2-0.1018*width**3))/10;
+  return {q,category:q>0.216?"A":q>-0.014?"B":q>-0.160?"C":q>-0.232?"D":q>-0.293?"E":"F"};
+}
+
+function geoPosition(engine,body,t,observer){
+  const vector=engine.GeoVector(body,t,true);
+  const eq=engine.EquatorFromVector(engine.RotateVector(engine.Rotation_EQJ_EQD(t),vector));
+  return {vector,altitude:engine.Horizon(t,observer,eq.ra,eq.dec).altitude,distance:eq.dist};
+}
+
+export function crescentEvening(engine,observer,date,newMoon){
+  const fail=reason=>({date,reason,visibility:null,publishable:false});
+  if(!engine||!observer||!Number.isFinite(ms(newMoon)))return fail("ephemeris-or-conjunction-unavailable");
+  const start=ms(date+"T00:00:00+05:30"),end=start+dayMs;
+  if(!Number.isFinite(start)||localDate(start)!==date)return fail("invalid-local-date");
+  try{
+    const sunset=engine.SearchRiseSet("Sun",observer,-1,new Date(start),1,0)?.date?.getTime();
+    if(!(sunset>=start&&sunset<end))return fail("local-sunset-unavailable");
+    const ageHours=(sunset-ms(newMoon))/3600000;
+    if(ageHours<0)return {...fail("before-conjunction"),sunset:iso(sunset),ageHours};
+    const sunAtSet=engine.Equator("Sun",new Date(sunset),observer,true,true);
+    const moonAtSet=engine.Equator("Moon",new Date(sunset),observer,true,true);
+    const moonAltitudeAtSunset=engine.Horizon(new Date(sunset),observer,moonAtSet.ra,moonAtSet.dec).altitude;
+    // A next-day moonset must not be confused with a positive evening lag.
+    const moonset=engine.SearchRiseSet("Moon",observer,-1,new Date(sunset),0.25,0)?.date?.getTime();
+    if(!Number.isFinite(moonset)||moonset<=sunset||moonset-sunset>6*3600000||moonAltitudeAtSunset<-1)
+      return {...fail("no-positive-evening-moonset-window"),sunset:iso(sunset),ageHours,moonAltitudeAtSunset};
+    const best=sunset+(moonset-sunset)*4/9,t=new Date(best);
+    const sun=geoPosition(engine,"Sun",t,observer),moon=geoPosition(engine,"Moon",t,observer);
+    const arcl=engine.AngleBetween(sun.vector,moon.vector),arcv=moon.altitude-sun.altitude;
+    // Yallop's semi-topocentric W': geocentric elongation and the
+    // parallax-corrected lunar semidiameter, not topocentric elongation.
+    const parallax=Math.asin(6378.137/(moon.distance*149597870.7))/deg;
+    const sd=0.27245*parallax*60;
+    const width=sd*(1+Math.sin(moon.altitude*deg)*Math.sin(parallax*deg))*(1-Math.cos(arcl*deg));
+    const visibility=yallopClass(arcv,width);
+    if(!visibility)return fail("invalid-visibility-geometry");
+    const topMoon=engine.Equator("Moon",t,observer,true,true);
+    const topMoonAltitude=engine.Horizon(t,observer,topMoon.ra,topMoon.dec).altitude;
+    return {date,sunset:iso(sunset),moonset:iso(moonset),bestTime:iso(best),
+      ageHours,lagMinutes:(moonset-sunset)/60000,moonAltitudeAtSunset,topMoonAltitude,
+      arcl,arcv,widthArcminutes:width,visibility,
+      nakedEyeCandidate:["A","B"].includes(visibility.category)&&topMoonAltitude>0,
+      publishable:false};
+  }catch(error){return fail("ephemeris-calculation-failed");}
+}
+
+export function reviewAnnualChandraDarshan(annual,engine=null){
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+  const byDate=new Map(days.map((d,i)=>[d.date,i]));
+  const location=annual.location;
+  let observer=null;
+  if(engine&&location&&[location.latitude,location.longitude,location.elevation].every(validNumber)&&
+      Math.abs(location.latitude)<=63&&Math.abs(location.longitude)<=180&&
+      location.elevation>=-500&&location.elevation<=10000&&location.timezone==="Asia/Kolkata")
+    observer=new engine.Observer(location.latitude,location.longitude,location.elevation);
+  const cycles=reviewTithiWindowCycles(days,months.map(m=>[m,m,0]),
+    (d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day");
+  return cycles.map(cycle=>{
+    const base={month:cycle.month,monthKind:cycle.monthKind,firstEvidenceDate:cycle.firstEvidenceDate,
+      tithiCycle:cycle,selectedDate:null,publishable:false};
+    if(!cycle.windows.length)return {...base,reason:"incomplete-pratipada-cycle",evenings:[]};
+    const transition=ms(cycle.windows[0].start);
+    const startDate=localDate(transition),i=byDate.get(startDate);
+    if(i===undefined||i+4>=days.length||!days.slice(i,i+4).every((d,j)=>completeDay(d,days[i+j+1])))
+      return {...base,reason:"complete-consecutive-evenings-required",evenings:[]};
+    let newMoon=null;
+    if(observer){
+      try{
+        const found=engine.SearchMoonPhase(0,new Date(transition-2*dayMs),4)?.date?.getTime();
+        // Guard against pairing the wrong conjunction or a corrupt partition.
+        if(Number.isFinite(found)&&Math.abs(found-transition)<2*3600000)newMoon=iso(found);
+      }catch(error){/* hold this cycle */}
+    }
+    const evenings=days.slice(i,i+4).map(d=>{
+      const dusk=ms(d.sunset),tithi=d.tithis.find(t=>ms(t.startTime)<=dusk&&dusk<ms(t.endTime));
+      const evidence={date:d.date,panchangSunset:d.sunset,sunsetTithiIndex:tithi?.index??null,
+        afterPratipadaBoundary:dusk>=transition,publishable:false};
+      return observer&&newMoon?{...evidence,...crescentEvening(engine,observer,d.date,newMoon)}:evidence;
+    });
+    const first=evenings.find(e=>e.nakedEyeCandidate);
+    return {...base,pratipadaBoundary:iso(transition),newMoon,evenings,
+      physicalCandidateDate:first?.date??null,
+      reason:!observer?"independent-ephemeris-not-requested-or-observer-unavailable":!newMoon?"conjunction-crosscheck-failed":
+        first?"visibility-candidate-not-shastriya-approval":"no-naked-eye-candidate-in-complete-window"};
+  });
+}
+
+export function chandraDarshanComponent(event,title,rows){
+  if(!["चन्द्र दर्शन","चंद्र दर्शन","अधिक चैत्र चन्द्र दर्शन"].includes(title))return null;
+  const label=String(event.hinduTithi??"");
+  const adhika=label.startsWith("अधिक ");
+  const [month,paksha]=label.replace(/^अधिक /,"").split(" ");
+  if(!months.includes(month)||paksha!=="शुक्ल"||!(/प्रतिपदा|द्वितीया|तृतीया/.test(label)))return null;
+  return {title,ruleId:"chandra-darshan-evening-visibility-review",
+    occurrences:rows.filter(r=>r.month===month&&r.monthKind===(adhika?"adhika":"regular")),
+    selectedDate:null,publishable:false};
+}
