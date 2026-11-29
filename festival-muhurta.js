@@ -6,7 +6,7 @@
 
 import {selectYamaDvitiyaDay} from "./yama-dvitiya.mjs";
 import { getNightPraharWindows } from "./night-prahar.js";
-import { calculateEkadashiParanaWindow } from "./festival-observance-rules.mjs";
+import { calculateEkadashiParanaWindow } from "./ekadashi-parana.mjs";
 
 function validDate(value) {
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
