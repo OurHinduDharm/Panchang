@@ -28,3 +28,20 @@ Drik references: https://www.drikpanchang.com/vrats/vinayaka-chaturthi-dates.htm
 
 ## Implementation boundary
 Annual offline diagnostic only: validated complete sunrise partitions, consecutive local dates, bounded single Chaturthi, positive/full/point evidence, source candidate and separate unique maximum-coverage candidate. Both absent only when the cycle is bounded between two Madhyahna windows. No public selectedDate. Existing shared review and public puja code remain unchanged. No browser dependency added.
+
+
+## Follow-up: the unequal-coverage alternative has a textual basis
+
+Purusharthachintamani of Vishnubhatta, Vinayaka-vrata discussion:
+https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/viShNubhaTTaH/puruShArthachintAmaNiH/
+(search द्वितीयमध्याह्नेऽधिकव्याप्तावेव). The passage interprets the Brihaspati injunction to permit the later day when its Madhyahna coverage exceeds the earlier day's. Dharmasindhu's general Chaturthi section retains the earlier day in equal or unequal partial coverage; its separate Bhadrapada Siddhivinayaka discussion explicitly records the alternative view of other authors, as seen in the Marathi translation https://www.transliteral.org/pages/z80503221024/view . These are not identical rules. The earlier-day interpretation and the greater-coverage interpretation are now separate review candidates. The source reading for monthly Vinayaka is still subject to scope and tradition approval. Do not equate raw maximum duration with the entire source rule: both-absent and equal partial cases use earlier, and both-full cases retain earlier regardless of seasonal window length. Full-over-partial remains the documented interpretation, not a claim that this exact wording appears in all sources.
+
+Additional independent Swiss Ephemeris 2.10.03 Moshier calculations, same standard-horizon 0 m method as above:
+| City and cycle | Earlier / later overlap minutes | Greater-coverage candidate | Reference |
+|---|---:|---|---|
+| New Delhi 4–5 Dec 2024 | 3.07 / 100.56 | 5 Dec | https://www.scribd.com/document/747192606/2024-Drik-Panchang-Gujarati-Festivals-v1-0-0-1 (reposted Drik Gujarati calendar, printed New Delhi heading; secondary copy, not independently authenticated); https://zodii.in/panchang/2024/december/5 |
+| Hyderabad (17.385 N, 78.4867 E), 23–24 Jun 2031 | 141.85 / 148.31 | 24 Jun | https://www.drikpanchang.com/vrats/vinayaka-chaturthi-dates.html?lang=en&year=2031 (retrieved Hyderabad heading) |
+| Samastipur (25.86 N, 85.78 E), 31 May–1 Jun 2033 | 31.65 / 118.67 | 1 Jun | https://www.drikpanchang.com/vrats/vinayaka-chaturthi-dates.html?year=2033 (retrieved Samastipur heading) |
+| New Delhi 16–17 Nov 2023 | 34.79 / 2.28 | 16 Nov | Geometry-only fixture; same-city festival listing not confirmed. |
+
+Direct New Delhi year pages with geoname-id=1261481 for 2023, 2024, 2031 and 2033 were inaccessible. The two future Drik comparisons therefore use their actual retrieved city headings and independently computed local solar geometry rather than treating them as Delhi data. Approximate city-centre coordinates and standard horizon are not exact provider observer settings; Hyderabad's difference is only about six minutes. No claim of universal agreement or a complete independent source validation. The test fixtures preserve central transitions and solar times, with synthetic exterior padding. No public date, runtime dependency or worship window changes.
