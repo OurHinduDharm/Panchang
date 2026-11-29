@@ -20,9 +20,13 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
   const focusDate=params.get("specialFocus")||"";
   const focusType=params.get("specialType")||"";
   const focusYear=Number(params.get("year")),focusMonth=Number(params.get("month"));
+  const requestedPrecise=params.has("specialFocus")||params.has("specialType");
   const precise=/^\d{4}-\d{2}-\d{2}$/.test(focusDate)&&["vyatipata-mahapat","vaidhriti-mahapat"].includes(focusType);
+  // A malformed or incomplete exact link must not highlight an unrelated
+  // event merely because it also contains a legacy section hash.
+  const invalidPrecise=requestedPrecise&&!precise;
   const legacyHash=()=>window.location.hash==="#special-punya-kaal";
-  let focusPending=legacyHash()||params.get("special")==="mahapat"||precise;
+  let focusPending=!invalidPrecise&&(legacyHash()||params.get("special")==="mahapat"||precise);
   let focusReady=null, focusGeneration=0, landing=null, landingTimers=[], highlightTimer=null;
   function clearLanding(){
     focusGeneration++;
@@ -80,7 +84,7 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
     }));
   }
   window.addEventListener("hashchange",()=>{
-    if(!legacyHash()){cancelFocus();return;}
+    if(invalidPrecise||!legacyHash()){cancelFocus();return;}
     if((focusYear&&Number(yearSelect.value)!==focusYear)||(focusMonth&&Number(monthSelect.value)!==focusMonth))return;
     focusPending=true;
     tryFocus();
