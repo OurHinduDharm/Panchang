@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {completeKaranaEvidence} from "../scripts/annual-existing-ritual-evidence.mjs";
 import {buildAnnualFestivalReview,validateAnnualInput,buildRuleCoverageReview,buildRecurringFestivalReview} from "../scripts/generate-annual-festival-review.mjs";
 const year=2031;
 const dailyPanchang=Array.from({length:365},(_,i)=>{
@@ -813,6 +814,24 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     const selected=review.decisions.filter(row=>row.selectedDate);
     assert.equal(new Set(selected.map(row=>row.selectedDate+"::"+row.sourceTitle)).size,selected.length);
     const find=title=>review.decisions.find(row=>row.sourceTitle===title);
+    for (const [title,component,ruleId] of [
+      ["होलिका दहन","होलिका दहन","holika-dahan-pradosh"],
+      ["नरक चतुर्दशी / रूप चौदस","नरक चतुर्दशी","narak-chaturdashi-abhyanga-review"]
+    ]) {
+      const card=find(title);
+      assert.ok(card,title);
+      assert.equal(card.selectedDate,null);
+      const evidence=card.components.find(c=>c.title===component&&c.ruleId===ruleId);
+      assert.ok(evidence?.occurrences.length,title);
+      assert.equal(evidence.publishable,false);
+      for(const row of evidence.occurrences){
+        assert.equal(row.selectedDate,null);
+        assert.ok(row.evaluations.every(e=>e.date.startsWith(year+"-")));
+        if(ruleId==="holika-dahan-pradosh")
+          assert.ok(row.evaluations.every(e=>e.karanaEvidenceComplete||e.windows.length===0));
+        else assert.ok(row.evaluations.every(e=>e.moonriseValid||(!e.ordinaryWindows.length&&!e.kshayaWindows.length)));
+      }
+    }
     const durga=find("दुर्गाष्टमी / माँ महागौरी पूजन");
     const dhana=find("धनतेरस / धन्वन्तरि जयंती / यमदीपदान");
     for(const [card,title,ruleId] of [[durga,"दुर्गाष्टमी","navratri-maha-ashtami"],[dhana,"धनतेरस","dhanteras-muhurta"]]){
@@ -836,4 +855,20 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     assert.ok(cycles.some(r=>r.month==="भाद्रपद" && r.monthKind==="adhika"));
     for(const count of [0,2])assert.ok(cycles.some(r=>r.windows.length && r.sunriseDates.length===count && r.selectedDate===null));
   }
+});
+
+test("Holika Karana coverage fails closed for gaps, unknown names and conflicting overlaps",()=>{
+  const t=s=>Date.parse("2030-03-19T"+s+":00Z");
+  const row=(name,a,b)=>({name,start:new Date(t(a)).toISOString(),end:new Date(t(b)).toISOString()});
+  const first=row("विष्टि","01:00","06:00");
+  const split=row("Vishti","06:00","10:00");
+  const next=row("बव","10:00","12:00");
+  const complete=completeKaranaEvidence([next,split,first,first],t("02:00"),t("11:00"));
+  assert.equal(complete.length,2);
+  assert.equal(complete[0].name,"vishti");
+  assert.equal(Date.parse(complete[0].end),t("10:00"));
+  assert.equal(completeKaranaEvidence([first,next],t("02:00"),t("11:00")),null);
+  assert.equal(completeKaranaEvidence([first,split,row("—","10:00","12:00")],t("02:00"),t("11:00")),null);
+  assert.equal(completeKaranaEvidence([first,row("बव","05:00","12:00")],t("02:00"),t("11:00")),null);
+  assert.equal(completeKaranaEvidence([],t("02:00"),t("11:00")),null);
 });

@@ -84,3 +84,83 @@ export function reviewAnnualBala(dailyPanchang){
    selectedDate:null,status:"manual-review",reason:"unique-udaya-hypothesis-primary-rule-pending",publishable:false};
  });
 }
+
+const localDate = time => Number.isFinite(Date.parse(time))
+  ? new Date(Date.parse(time)+330*60000).toISOString().slice(0,10) : null;
+const localDayWindow = (day,next) => [Date.parse(day.sunrise),Date.parse(next.sunrise)];
+const serializeWindows = result => result?.status==="calculated" && Array.isArray(result.windows)
+  ? result.windows.map(w=>({label:w.label,start:w.start.toISOString(),end:w.end.toISOString()})) : [];
+
+// Missing Karana evidence must not be interpreted as the absence of Bhadra.
+// Merge repeated/sunrise-split intervals without extending them across gaps.
+export function completeKaranaEvidence(rows,start,end) {
+  if (!(Number.isFinite(start)&&Number.isFinite(end)&&start<end)) return null;
+  const aliases = [
+    ["bava","बव"],["balava","बालव"],["kaulava","कौलव"],["taitila","तैतिल"],
+    ["gara","garaja","गर","गरज"],["vanija","वणिज"],["vishti","विष्टि"],
+    ["shakuni","शकुनि"],["chatushpada","चतुष्पद"],["naga","नाग"],
+    ["kimstughna","kinstughna","किंस्तुघ्न"]
+  ];
+  const sorted = rows.flatMap(row=>{
+    const a=Date.parse(row.startTime??row.start), b=Date.parse(row.endTime??row.end);
+    const name=aliases.find(group=>group.includes(String(row.name??"").trim().toLowerCase()))?.[0];
+    return a<b && b>start && a<end ? [{a,b,name}] : [];
+  }).sort((a,b)=>a.a-b.a||a.b-b.b);
+  let cursor=start;
+  const merged=[];
+  for (const item of sorted) {
+    if (!item.name || item.a>cursor) return null;
+    const last=merged.at(-1);
+    if (last && item.a<last.b && item.name!==last.name) return null;
+    if (last && item.name===last.name && item.a<=last.b) last.b=Math.max(last.b,item.b);
+    else merged.push({...item});
+    cursor=Math.max(cursor,item.b);
+  }
+  if(cursor<end) return null;
+  return merged.map(row=>({name:row.name,start:new Date(row.a).toISOString(),end:new Date(row.b).toISOString()}));
+}
+
+// The existing muhurta function handles Bhadra, including the sunrise
+// fallback. Evaluate the entire Purnima cycle, not just nights with overlap.
+export function reviewAnnualHolika(dailyPanchang) {
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const raw=new Map(dailyPanchang.map(d=>[d.date,d]));
+  const byDate=new Map(days.map((d,i)=>[d.date,i]));
+  return reviewTithiWindowCycles(days,[["होलिका दहन","फाल्गुन",14]],localDayWindow,"local-day").map(row=>{
+    const tithis=row.windows.length?[{index:14,startTime:row.windows[0].start,endTime:row.windows.at(-1).end}]:[];
+    const evaluations=row.windows.map(w=>{
+      const i=byDate.get(w.date),d=days[i];
+      const start=Math.min(Date.parse(d.sunrise),Date.parse(tithis[0].startTime));
+      const end=Math.max(Date.parse(d.nextSunrise),Date.parse(tithis[0].endTime));
+      const rows=days.slice(Math.max(0,i-2),i+3).flatMap(day=>raw.get(day.date)?.karanaIntervals??[]);
+      const karanas=completeKaranaEvidence(rows,start,end);
+      const result=karanas?getFestivalMuhurta({title:"होलिका दहन",muhurtaRule:"holika-dahan-pradosh"},
+        {date:d.date+"T06:30:00Z",sunrise:d.sunrise,sunset:d.sunset,nextSunrise:d.nextSunrise,tithis,karanas,timeZone:"Asia/Kolkata"}):null;
+      return {date:d.date,karanaEvidenceComplete:karanas!==null,windows:serializeWindows(result)};
+    });
+    return {...row,evaluations,selectedDate:null,status:"manual-review",publishable:false};
+  });
+}
+
+// The source-year card uses a special Kshaya branch. Future years must test
+// the ordinary and Kshaya muhurta independently, never copy that exception.
+export function reviewAnnualNarak(dailyPanchang) {
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const byDate=new Map(days.map((d,i)=>[d.date,i]));
+  return reviewTithiWindowCycles(days,[["नरक चतुर्दशी","कार्तिक",28]],localDayWindow,"local-day").map(row=>{
+    const tithis=row.windows.length?[{index:28,startTime:row.windows[0].start,endTime:row.windows.at(-1).end}]:[];
+    const indices=new Set(row.windows.flatMap(w=>{const i=byDate.get(w.date);return [i,i+1];}));
+    const evaluations=[...indices].filter(i=>i>0&&i<days.length).map(i=>{
+      const d=days[i],previous=days[i-1];
+      const moonriseValid=localDate(d.moonrise)===d.date&&Date.parse(d.moonrise)<Date.parse(d.sunrise);
+      const previousMoonriseValid=localDate(previous.moonrise)===previous.date;
+      const context={date:d.date+"T06:30:00Z",sunrise:d.sunrise,moonrise:d.moonrise,
+        previousSunrise:previous.sunrise,previousMoonrise:previous.moonrise,tithis,timeZone:"Asia/Kolkata"};
+      const calculate=ruleId=>serializeWindows(getFestivalMuhurta({title:"नरक चतुर्दशी",muhurtaRule:ruleId},context));
+      return {date:d.date,moonriseValid,previousMoonriseValid,
+        ordinaryWindows:moonriseValid?calculate("narak-chaturdashi-abhyanga"):[],
+        kshayaWindows:moonriseValid&&previousMoonriseValid?calculate("narak-chaturdashi-kshaya-abhyanga"):[]};
+    });
+    return {...row,evaluations,selectedDate:null,status:"manual-review",publishable:false};
+  });
+}
