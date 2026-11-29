@@ -1193,3 +1193,39 @@ test("Shivaratri source policy prefers full over partial and later if both full"
     assert.equal(r.selectedDate,null);
   }
 });
+
+
+test("Vinayaka review distinguishes actual Madhyahna overlap from midpoint and preserves source disagreements",async()=>{
+  const {reviewVinayakaCycle}=await import("../vinayaka-madhyahna-review.mjs");
+  const cases=[
+    {dates:["2025-12-23","2025-12-24","2025-12-25"],rise:["07:10:36","07:11:03","07:11:29"],set:["17:29:53","17:30:25"],start:"2025-12-23T12:13:18+05:30",end:"2025-12-24T13:11:35+05:30",source:0,max:1,reason:"both-partial-earlier"},
+    {dates:["2027-12-01","2027-12-02","2027-12-03"],rise:["06:56:01","06:56:47","06:57:30"],set:["17:23:48","17:23:48"],start:"2027-12-01T11:39:56+05:30",end:"2027-12-02T13:44:16+05:30",source:1,max:1,reason:"unique-full-madhyahna-interpretation"},
+    {dates:["2029-10-10","2029-10-11","2029-10-12"],rise:["06:19:04","06:19:38","06:20:13"],set:["17:56:47","17:55:42"],start:"2029-10-10T13:41:33+05:30",end:"2029-10-11T10:36:55+05:30",source:0,max:null,reason:"neither-madhyahna-earlier"},
+    {dates:["2029-12-08","2029-12-09","2029-12-10"],rise:["06:51:42","06:52:25","06:53:08"],set:["17:10:14","17:10:25"],start:"2029-12-08T12:11:55+05:30",end:"2029-12-09T10:38:40+05:30",source:0,max:0,reason:"unique-positive-madhyahna"}
+  ];
+  const at=(d,t)=>new Date(d+"T"+t+"+05:30").toISOString();
+  for(const r of cases){
+    const sr=r.dates.map((d,i)=>at(d,r.rise[i])),start=new Date(r.start).toISOString(),end=new Date(r.end).toISOString();
+    const days=[
+      {date:r.dates[0],sunrise:sr[0],sunset:at(r.dates[0],r.set[0]),nextSunrise:sr[1],
+        tithis:[interval(2,sr[0],start,"शुक्ल पक्ष"),interval(3,start,sr[1],"शुक्ल पक्ष")]},
+      {date:r.dates[1],sunrise:sr[1],sunset:at(r.dates[1],r.set[1]),nextSunrise:sr[2],
+        tithis:[interval(3,sr[1],end,"शुक्ल पक्ष"),interval(4,end,sr[2],"शुक्ल पक्ष")]}
+    ];
+    const result=reviewVinayakaCycle(days);
+    assert.equal(result.sourceCandidateDate,r.dates[r.source],r.start);
+    assert.equal(result.maximumCoverageCandidateDate,r.max===null?null:r.dates[r.max]);
+    assert.equal(result.sourceReason,r.reason);
+    assert.equal(result.selectedDate,null);
+    assert.equal(result.publishable,false);
+    assert.equal(result.autoApproved,false);
+    assert.equal(reviewVinayakaCycle(days.slice(1)).sourceCandidateDate,null);
+    if(r.reason==="both-partial-earlier")assert.equal(result.sourceDisagreement,true);
+    if(r.reason==="unique-positive-madhyahna"){
+      assert.equal(result.evidence[0].midpointCovered,false);
+      assert.ok(result.evidence[0].coverageMs>50*60000);
+    }
+    const broken=structuredClone(days);broken[1].tithis[0].startTime=new Date(Date.parse(sr[1])+60000).toISOString();
+    assert.equal(reviewVinayakaCycle(broken).sourceCandidateDate,null);
+  }
+});
