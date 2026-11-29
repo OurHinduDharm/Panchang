@@ -1137,3 +1137,59 @@ test("Shivaratri comparison distinguishes partial Nishita, full Nishita and midp
   assert.equal(reviewShivaratriCycle([absent]).pattern,"no-nishita-overlap");
   assert.equal(reviewShivaratriCycle([absent]).variants.positiveOverlapLater,null);
 });
+
+
+test("Dharmasindhu Shivaratri precedence compares two actual no-Nishita Delhi cycles without publishing",async()=>{
+  const {reviewShivaratriSourcePrecedence}=await import("../shivaratri-nishita-review.mjs");
+  const cases=[
+    {dates:["2028-11-14","2028-11-15","2028-11-16"],month:"मार्गशीर्ष",
+      sunrises:["06:43:11","06:43:58","06:44:45"],sunsets:["17:27:48","17:27:21"],
+      start:"2028-11-15T00:35:49+05:30",end:"2028-11-15T21:34:42+05:30",scope:"monthly-comparison"},
+    {dates:["2031-02-19","2031-02-20","2031-02-21"],month:"फाल्गुन",
+      sunrises:["06:56:24","06:55:30","06:54:35"],sunsets:["18:13:56","18:14:39"],
+      start:"2031-02-20T02:44:59+05:30",end:"2031-02-20T23:55:12+05:30",scope:"maha-shivaratri"}
+  ];
+  const at=(d,t)=>new Date(d+"T"+t+"+05:30").toISOString();
+  for(const r of cases){
+    const sunrise=r.dates.map((d,i)=>at(d,r.sunrises[i]));
+    const start=new Date(r.start).toISOString(),end=new Date(r.end).toISOString();
+    const days=[
+      {date:r.dates[0],masa:r.month,sunriseMasa:r.month,sunrise:sunrise[0],sunset:at(r.dates[0],r.sunsets[0]),nextSunrise:sunrise[1],
+        tithis:[interval(27,sunrise[0],start,"कृष्ण पक्ष"),interval(28,start,sunrise[1],"कृष्ण पक्ष")]},
+      {date:r.dates[1],masa:r.month,sunriseMasa:r.month,sunrise:sunrise[1],sunset:at(r.dates[1],r.sunsets[1]),nextSunrise:sunrise[2],
+        tithis:[interval(28,sunrise[1],end,"कृष्ण पक्ष"),interval(29,end,sunrise[2],"कृष्ण पक्ष")]}
+    ];
+    const result=reviewShivaratriSourcePrecedence(days);
+    assert.equal(result.pattern,"no-nishita-overlap");
+    assert.equal(result.sourceCandidateDate,r.dates[1]);
+    assert.equal(result.sourceScope,r.scope);
+    assert.equal(result.sourceReason,"neither-nishita-later-with-pradosha");
+    assert.equal(result.selectedDate,null);
+    assert.equal(result.publishable,false);
+    assert.equal(result.autoApproved,false);
+    assert.equal(reviewShivaratriSourcePrecedence(days.slice(1)).sourceCandidateDate,null);
+    const adhika=days.map(d=>({...d,masa:"अधिक "+r.month,sunriseMasa:"अधिक "+r.month}));
+    assert.equal(reviewShivaratriSourcePrecedence(adhika).sourceCandidateDate,null);
+  }
+});
+
+test("Shivaratri source policy prefers full over partial and later if both full",async()=>{
+  const {reviewShivaratriSourcePrecedence}=await import("../shivaratri-nishita-review.mjs");
+  const make=(start,end)=>["2030-06-28","2030-06-29"].map(date=>{
+    const a=Date.parse(date+"T00:00:00Z"),b=a+86400000;
+    return {date,masa:"आषाढ़",sunrise:new Date(a).toISOString(),sunset:date+"T12:00:00Z",nextSunrise:new Date(b).toISOString(),
+      tithis:[[27,a,Math.min(b,Date.parse(start))],[28,Math.max(a,Date.parse(start)),Math.min(b,Date.parse(end))],[29,Math.max(a,Date.parse(end)),b]]
+       .filter(([,x,y])=>x<y).map(([i,x,y])=>interval(i,new Date(x).toISOString(),new Date(y).toISOString(),"कृष्ण पक्ष"))};
+  });
+  for(const [start,end,date,reason] of [
+    ["2030-06-28T16:00:00Z","2030-06-29T18:10:00Z","2030-06-28","unique-full-nishita"],
+    ["2030-06-28T18:10:00Z","2030-06-29T20:00:00Z","2030-06-29","unique-full-nishita"],
+    ["2030-06-28T16:00:00Z","2030-06-29T20:00:00Z","2030-06-29","both-full-nishita-later"]
+  ]){
+    const r=reviewShivaratriSourcePrecedence(make(start,end));
+    assert.equal(r.sourceCandidateDate,date);
+    assert.equal(r.sourceReason,reason);
+    assert.equal(r.sourceScope,"monthly-comparison");
+    assert.equal(r.selectedDate,null);
+  }
+});
