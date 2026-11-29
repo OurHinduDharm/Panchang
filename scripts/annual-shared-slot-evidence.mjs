@@ -1,0 +1,93 @@
+// Offline source-card bindings. A measured lunar slot is evidence for a
+// component; in particular it does not prescribe a fast, bath or parana day.
+import {createRequire} from "node:module";
+import {buildFestivalRuleContexts, reviewAnnualNarasimhaDwadashi, reviewAnnualNirajana} from "../festival-rule-engine.mjs";
+import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {reviewVinayakaCycle} from "../vinayaka-madhyahna-review.mjs";
+import {lunarSlots} from "./annual-lunar-slots.mjs";
+
+const rules = createRequire(import.meta.url)("../data/dwadashi-vrata-rules.json");
+const months = "चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
+const names = "प्रतिपदा द्वितीया तृतीया चतुर्थी पंचमी षष्ठी सप्तमी अष्टमी नवमी दशमी एकादशी द्वादशी त्रयोदशी चतुर्दशी पूर्णिमा".split(" ");
+const normalize = name => name.replaceAll("-", " ");
+const aliases = new Map([
+  ["रूप-व्रत — द्वादशी प्रातः पूजन","रूप-व्रत"],
+  ["वराह-द्वादशी व्रत","वराह-द्वादशी"]
+]);
+const ordinals = ["प्रथम","द्वितीय","तृतीय","चतुर्थ","पंचम"];
+
+export function sharedSlotEvidence(annual) {
+  const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+  const raw = new Map(annual.dailyPanchang.map(day => [day.date,day]));
+  const slots = new Map(lunarSlots.map(([title,month,index,reference]) => [title,{month,index,reference}]));
+  const cache = new Map();
+  function cycles(month,index) {
+    const key = month+"-"+index;
+    if (!cache.has(key)) {
+      const overlaps = reviewTithiWindowCycles(days,[[key,month,index]],
+        (day,next) => [Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day");
+      cache.set(key,overlaps.map(row => {
+        const sunriseDates = row.windows.filter(w => Date.parse(w.start)===Date.parse(raw.get(w.date).sunrise)).map(w=>w.date);
+        return {...row,sunriseDates,selectedDate:null,status:"manual-review"};
+      }));
+    }
+    return cache.get(key);
+  }
+  return function component(event,title) {
+    const label = event.hinduTithi ?? "";
+    const evidence = (ruleId,occurrences,extra={}) => ({title,ruleId,occurrences,selectedDate:null,publishable:false,...extra});
+    const ordinal = ordinals.indexOf(title.split(" ")[0]);
+    const monday = title===ordinals[ordinal]+" श्रावण सोमवार";
+    if (ordinal>=0 && (monday || title===ordinals[ordinal]+" मंगला गौरी व्रत") &&
+        (label.startsWith("श्रावण ") || event.title.includes("श्रावण मासारम्भ (पूर्णिमान्त)"))) {
+      const weekday = monday ? "सोमवार" : "मंगलवार";
+      const monthDays = annual.dailyPanchang.filter(d=>d.sunriseTithi?.masa==="श्रावण");
+      const continuous = monthDays.length>=28 && monthDays.length<=31 &&
+        monthDays.every((d,i)=>!i || Date.parse(d.date)-Date.parse(monthDays[i-1].date)===86400000);
+      const occurrence = continuous && monthDays.filter(d=>d.weekday===weekday)[ordinal];
+      return evidence("shravana-month-weekday",occurrence?[{date:occurrence.date,weekday,ordinal:ordinal+1}]:[],
+        {selectedDate:occurrence?.date??null});
+    }
+    if (title==="ओणम" && label==="श्रवण नक्षत्र एवं सिंह राशि का सूर्य") {
+      const occurrences=annual.dailyPanchang.filter(d=>d.sunRashiIndex===4).flatMap(d=>
+        (d.nakshatraIntervals??[]).filter(n=>n.index===21 && Date.parse(n.startTime)<=Date.parse(d.sunrise) &&
+          Date.parse(d.sunrise)<Date.parse(n.endTime)).map(n=>({date:d.date,sunrise:d.sunrise,nakshatra:n})));
+      return evidence("simha-shravana-sunrise-observation",occurrences);
+    }
+    const [month,paksha] = label.split(" ");
+    if (!months.includes(month) || !["शुक्ल","कृष्ण"].includes(paksha)) return null;
+    const matches = index => paksha===(index>=15?"कृष्ण":"शुक्ल") && label.includes(index===29?"अमावस्या":names[index%15]);
+    if (matches(paksha==="कृष्ण"?26:11)) {
+      const entry=rules.unifiedTithiIndex.tithis.find(r=>r.month===month && r.paksha===paksha);
+      const known=[...(entry?.displayNames??[]),...(entry?.crossReferences??[]).map(r=>r.name)];
+      if (known.some(name=>normalize(name)===normalize(aliases.get(title)??title))) {
+        if(title==="नीराजन-व्रत") return evidence("nirajana-source-month-review",reviewAnnualNirajana(annual.dailyPanchang));
+        if(["नृसिंह द्वादशी","कृष्ण नृसिंह द्वादशी"].includes(title))
+          return evidence("narasimha-dwadashi-source-readings",reviewAnnualNarasimhaDwadashi(annual.dailyPanchang));
+        return evidence("named-dwadashi-slot",cycles(month,paksha==="कृष्ण"?26:11),{sourceSlot:entry.id});
+      }
+    }
+    const vinayakaNames=["गौरी गणेश चतुर्थी","ढुण्ढिराज चतुर्थी","वासुदेव चतुर्थी","दूर्वा गणपति चतुर्थी","लाभ चतुर्थी"];
+    if (vinayakaNames.includes(title) && event.muhurtaRule==="vinayaka-chaturthi-madhyahna" && matches(3)) {
+      const rows=cycles(month,3).map(row=>{
+        const dates=new Set(row.windows.map(w=>w.date));
+        return {...row,sourceReview:dates.size ? reviewVinayakaCycle(days.filter(d=>dates.has(d.date))) : null};
+      });
+      return evidence(event.muhurtaRule,rows);
+    }
+    const fixed=slots.get(title);
+    if (fixed?.month===month && matches(fixed.index))
+      return evidence("catalogue-lunar-slot",cycles(month,fixed.index),{catalogueWitness:fixed.reference});
+    const monthly=new Map([[month+" पूर्णिमा",14],[month+" अमावस्या",29],["दर्श अमावस्या",29],
+      ["मासिक स्कन्द षष्ठी",5],["मासिक दुर्गाष्टमी",7],["सोमवती अमावस्या",29],
+      ["भानु सप्तमी",paksha==="कृष्ण"?21:6]]);
+    const index=monthly.get(title);
+    if(index===undefined || !matches(index)) return null;
+    const rows=cycles(month,index);
+    const weekday=title==="भानु सप्तमी"?"रविवार":title==="सोमवती अमावस्या"?"सोमवार":null;
+    if(!weekday) return evidence("monthly-tithi-slot",rows);
+    return evidence("weekday-tithi-overlap",rows.map(r=>({...r,weekday,
+      weekdayWindows:r.windows.filter(w=>raw.get(w.date).weekday===weekday)})));
+  };
+}
