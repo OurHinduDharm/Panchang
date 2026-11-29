@@ -46,19 +46,29 @@ export function reviewShivaratriCycle(days){
 // deliberately a comparison, not a claim that every monthly source agrees.
 export function reviewShivaratriSourcePrecedence(days){
   const geometry=reviewShivaratriCycle(days);
-  const base={...geometry,sourceCandidateDate:null,sourcePolicy:null,sourceScope:null};
+  const base={...geometry,sourceCandidateDate:null,sourcePolicy:null,sourceScope:null,
+    cycleRuleId:null,suppressStandaloneMonthlyCard:true};
   if(!geometry.evidence.length)return base;
   const evidence=geometry.evidence;
-  // Determine month from an actual target-bearing sunrise, not the civil
-  // day's noon label alone. Reject ambiguity; no ordinary/adhika inference.
-  const targetMonths=new Set(days.filter(d=>evidence.some(e=>e.date===d.date&&e.udayaCovered))
-    .map(d=>d.sunriseMasa??d.masa).filter(Boolean));
+  // Use the actual tithi at the sampled sunrise or annual IST noon. If a
+  // Krishna Chaturdashi is kshaya, a noon sample can still identify its
+  // Purnimanta month. Never infer from a sample outside the target tithi.
+  const targetMonths=new Set();
+  for(const d of days){
+    const e=evidence.find(e=>e.date===d.date);
+    if(!e)continue;
+    const noon=ms(d.date+"T06:30:00Z");
+    if(e.udayaCovered&&d.sunriseMasa)targetMonths.add(d.sunriseMasa);
+    if(ms(d.sunrise)<=noon&&noon<ms(d.nextSunrise)&&ms(geometry.tithiStart)<=noon&&noon<ms(geometry.tithiEnd)&&d.masa)targetMonths.add(d.masa);
+  }
   if(targetMonths.size!==1)return {...base,sourceReason:"target-lunar-month-unconfirmed"};
   const month=[...targetMonths][0];
   if(!["चैत्र","वैशाख","ज्येष्ठ","आषाढ़","श्रावण","भाद्रपद","आश्विन","कार्तिक","मार्गशीर्ष","पौष","माघ","फाल्गुन"].includes(month))
-    return {...base,sourceReason:"regular-month-required-for-this-source-review"};
+    return {...base,sourceMonth:month,sourceReason:"regular-month-required-for-this-source-review"};
   const scope=month==="फाल्गुन"?"maha-shivaratri":"monthly-comparison";
   const result={...base,sourceScope:scope,sourcePolicy:"dharmasindhu-maha-nishita-precedence",
+    cycleRuleId:scope==="maha-shivaratri"?"mahashivaratri-nishita":"masik-shivaratri-nishita",
+    suppressStandaloneMonthlyCard:scope==="maha-shivaratri",
     sourceMonth:month,sourceReason:"unresolved-special-case"};
   const full=evidence.filter(e=>e.fullNishita),covered=evidence.filter(e=>e.nishitaCoverageMs>0);
   if(full.length===1)return {...result,sourceCandidateDate:full[0].date,sourceReason:"unique-full-nishita"};
