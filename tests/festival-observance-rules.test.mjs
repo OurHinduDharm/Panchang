@@ -1033,6 +1033,16 @@ test("Matangi review separates Udaya and Aparahna without choosing publication d
   assert.equal(r.variants.uniqueUdaya,"2030-05-09");
   assert.equal(r.variants.aparahnaPurvaviddha,"2030-05-08");
   assert.deepEqual(reviewMatangiJayanti(days.slice().reverse()),r);
+  const selected=reviewMatangiJayanti(days,"regular-udaya");
+  assert.equal(selected.candidateDate,"2030-05-09");
+  assert.equal(selected.status,"date-selected-needs-source-approval");
+  assert.equal(selected.publishable,false);
+  assert.equal(selected.autoApproved,false);
+  assert.equal(reviewMatangiJayanti(days,"unknown").candidateDate,null);
+  const vriddhi=parashuramaPair(Date.parse("2030-05-07T23:00:00Z"),Date.parse("2030-05-09T03:00:00Z")).map(d=>({...d,sunrise:d.date+"T00:00:00Z"}));
+  assert.equal(reviewMatangiJayanti(vriddhi,"regular-udaya").candidateDate,null);
+  const noUdaya=parashuramaPair(Date.parse("2030-05-08T01:00:00Z"),Date.parse("2030-05-08T23:00:00Z")).map(d=>({...d,sunrise:d.date+"T00:00:00Z"}));
+  assert.equal(reviewMatangiJayanti(noUdaya.slice(0,1),"regular-udaya").candidateDate,null);
   const kshaya=parashuramaPair(Date.parse("2030-05-08T01:00:00Z"),Date.parse("2030-05-08T23:00:00Z"))
     .map(d=>({...d,sunrise:d.date+"T00:00:00Z"}));
   assert.equal(reviewMatangiJayanti(kshaya.slice(0,1)).variants.uniqueUdaya,null);
