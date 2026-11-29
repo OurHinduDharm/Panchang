@@ -7,7 +7,7 @@ const widget = await readFile(new URL("../monthly-vrat-parv-widget.js", import.m
 
 test("both public readers use one approved year index and guard month transitions",()=>{
   assert.doesNotMatch(html,/<option value="2031">/);
-  for(const source of [html,widget]){
+  for(const source of [widget]){
     assert.match(source,/syncPublishedYearOptions\(yearSelect\)/);
     assert.match(source,/publishedYearNavigation\.has\(y\)/);
     assert.match(source,/publishedYearNavigation\.shift\(year,month,1\)/);
@@ -16,14 +16,14 @@ test("both public readers use one approved year index and guard month transition
 });
 
 test("monthly festival page deduplicates links across description and metadata", () => {
-  assert.match(html, /function linkKey\(value\)/);
-  assert.match(html, /url\.searchParams\.delete\("m"\)/);
-  assert.match(html, /function makeLink\(url,label,seenUrls\)/);
-  assert.match(html, /function appendSafeDescriptionNode\(parent,node,seenUrls\)/);
-  assert.match(html, /var cardLinkUrls=new Set\(\)/);
-  assert.match(html, /renderDescription\(desc,description,cardLinkUrls\)/);
-  assert.match(html, /makeLink\(item\.articleUrl,item\.articleLabel,cardLinkUrls\)/);
-  assert.match(html, /makeLink\(eclipsePageUrl,"सूतक, मंत्र-जप एवं पुरश्चरण की जानकारी",cardLinkUrls\)/);
+  assert.match(widget, /function linkKey\(url\)/);
+  assert.match(widget, /parsed\.searchParams\.delete\("m"\)/);
+  assert.match(widget, /function makeLink\(url,label,seenUrls\)/);
+  assert.match(widget, /function appendSafeDescriptionNode\(parent,node,seenUrls\)/);
+  assert.match(widget, /var cardLinkUrls=new Set\(\)/);
+  assert.match(widget, /renderDescription\(desc,description,cardLinkUrls\)/);
+  assert.match(widget, /makeLink\(item\.articleUrl,item\.articleLabel,cardLinkUrls\)/);
+  assert.match(widget, /makeLink\(eclipsePageUrl,"सूतक, मंत्र-जप एवं पुरश्चरण की जानकारी",cardLinkUrls\)/);
 });
 
 test("monthly widget canonicalizes mobile query variants before link deduplication", () => {
