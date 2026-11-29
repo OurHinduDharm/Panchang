@@ -999,4 +999,24 @@ test("both first-yama windows absent: unique Udaya is review evidence, not the s
   assert.equal(review(days,[{...windows[0],end:"2030-05-08T16:00:00Z"},windows[1]]).candidateDate,null);
   const noUdaya=parashuramaPair(Date.parse("2030-05-08T15:01:00Z"),Date.parse("2030-05-08T23:00:00Z")).map(d=>({...d,sunrise:d.date+"T00:00:00Z"}));
   assert.equal(review(noUdaya).candidateDate,null);
+  assert.equal(review(noUdaya).reason,"unique-udaya-tithi-not-established");
+  for(const ruleId of ["yugadi-shraddha","ekadashi-smarta-udaya","masik-shivaratri-nishita","janmashtami-smarta-nishita","pradosh-trayodashi","unknown"]){
+    const blocked=review(days,windows,{ruleId});
+    assert.equal(blocked.candidateDate,null);
+    assert.equal(blocked.reason,"udaya-review-not-explicitly-enabled-for-observance");
+    assert.equal(blocked.publishable,false);
+  }
+  for(const overrides of [{reviewPolicy:undefined},{reviewPolicy:"constructor"},{targetTithiIndex:7}]){
+    assert.equal(review(days,windows,overrides).candidateDate,null);
+  }
+  for(const changes of [{masa:"अधिक वैशाख"},{masa:undefined},{masa:"ज्येष्ठ"},{sunriseMasa:"अधिक वैशाख"},{paksha:"कृष्ण पक्ष"},{paksha:undefined}]){
+    const invalid=days.map(d=>({...d,...changes}));
+    const blocked=review(invalid);
+    assert.equal(blocked.candidateDate,null);
+    assert.equal(blocked.reason,"udaya-review-regular-month-and-paksha-required");
+  }
+  const adhika=days.map(d=>({...d,masa:"अधिक वैशाख"}));
+  const rejected=resolveObservanceCandidates("parashurama-jayanti",adhika,opts);
+  assert.equal(rejected.selectedDate,null);
+  assert.equal(rejected.udayaFallbackReview,undefined);
 });
