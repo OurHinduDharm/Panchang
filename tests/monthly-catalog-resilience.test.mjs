@@ -107,6 +107,9 @@ test("shared festival devotional guidance is consistent and restricted to its ow
     const end=source.indexOf("  function render(data,year,month,token){",start);
     assert.ok(start>=0&&end>start);
     const guidance=new Function(source.slice(start,end)+"\nreturn festivalPunyaGuidance;")();
+    assert.match(guidance({title:"चन्द्र दर्शन"}),/मुद्गल पुराण.*शुक्ल द्वितीया/);
+    assert.match(guidance({title:"चन्द्र दर्शन / माघ गुप्त नवरात्र प्रारंभ"}),/4\.6\.111–112/);
+    assert.equal(guidance({title:"चन्द्र दर्शन का निषेध"}),"");
     assert.match(guidance({category:"मन्वादि तिथि"}),/श्राद्ध/);
     assert.match(guidance({category:"युगादि तिथि"}),/अक्षय/);
     // Real catalogue variants, not just synthetic canonical categories.
