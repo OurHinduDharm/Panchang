@@ -4,7 +4,6 @@ import {readFileSync} from "node:fs";
 import {approvedCalendarEvents} from "../festival-calendar-export.mjs";
 
 const widget=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
-const standalone=readFileSync(new URL("../monthly-vrat-parv.html",import.meta.url),"utf8");
 const approved={date:"2026-11-01",title:"स्वीकृत पर्व",reviewStatus:"approved"};
 const emptyNavratri=()=>Promise.resolve({events:[],recognized:false});
 const emptyEclipse=()=>Promise.resolve({events:[],failed:false});
@@ -77,7 +76,7 @@ test("malformed monthly catalog uses the existing fallback without crashing",asy
   assert.deepEqual(h.draws.at(-1).events,[dynamic]);
 });
 
-for(const [name,source] of [["Blogger",widget],["standalone",standalone]]){
+for(const [name,source] of [["shared widget",widget]]){
   test(name+" cancels a superseded month request and renders only the latest month",async()=>{
     let calls=0;
     const h=harness(source,{fetch:(_url,opts)=>{
@@ -98,12 +97,12 @@ for(const [name,source] of [["Blogger",widget],["standalone",standalone]]){
   });
 }
 
-test("late default elevation cannot trigger a reload for a selected city",()=>{
-  assert.match(standalone,/if\(elevationChanged&&!selectedLocationInSession\)\{/);
+test("shared renderer does not launch a late default elevation request",()=>{
+  assert.doesNotMatch(widget,/getTerrainElevation|elevationChanged/);
 });
 
-test("festival devotional guidance is identical in Blogger and standalone and restricted to its own event types",()=>{
-  for(const source of [widget,standalone]){
+test("shared festival devotional guidance is consistent and restricted to its own event types",()=>{
+  for(const source of [widget]){
     const start=source.indexOf("  function festivalPunyaGuidance(item){");
     const end=source.indexOf("  function render(data,year,month,token){",start);
     assert.ok(start>=0&&end>start);

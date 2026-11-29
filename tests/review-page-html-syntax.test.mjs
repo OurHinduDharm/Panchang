@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
-const pages = ["monthly-vrat-parv.html", "festival-year-review.html"];
+const pages = ["festival-year-review.html"];
 
 test("inline JavaScript in festival pages parses without syntax errors", () => {
   const temp = mkdtempSync(join(tmpdir(), "ohd-review-page-check-"));
@@ -38,5 +38,21 @@ test("festival review pages avoid unsafe HTML-string sinks", () => {
   for (const page of ["festival-year-review.html"]) {
     const html = readFileSync(resolve(page), "utf8");
     assert.doesNotMatch(html, /(?:innerHTML|outerHTML)\s*=|insertAdjacentHTML\s*\(/, page + " should build user/data-derived UI with DOM APIs");
+  }
+});
+
+test("GitHub monthly preview uses exactly the Blogger renderer and shared stylesheet",()=>{
+  const html=readFileSync(resolve("monthly-vrat-parv.html"),"utf8");
+  const snippet=readFileSync(resolve("docs/monthly-vrat-parv-blogger-snippet.html"),"utf8");
+  assert.match(html,/<meta name="robots" content="noindex,nofollow">/);
+  assert.match(html,/<link rel="canonical" href="https:\/\/ourhindudharm\.blogspot\.com\/p\/masik-vrat-parv\.html">/);
+  assert.match(html,/<link rel="stylesheet" href="\.\/monthly-vrat-parv-widget\.css">/);
+  assert.deepEqual([...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi)].map(m=>m[0]),['<script type="module" src="./monthly-vrat-parv-widget.js"></script>']);
+  assert.doesNotMatch(html,/<style\b|function\s+loadMonth/);
+  assert.match(snippet,/monthly-vrat-parv-widget\.js"><\/script>/);
+  for(const id of ["ohd-monthly-festivals","pageTitle","reviewBanner","locationInput","locationSearchBtn","locationStatus","locationSuggestions","yearSelect","monthSelect","searchInput","prevBtn","nextBtn","currentMonthBtn","listTitle","count","events","sourceNote"]){
+    const re=new RegExp('id="'+id+'"','g');
+    assert.equal([...html.matchAll(re)].length,1,id+" preview mount");
+    assert.equal([...snippet.matchAll(re)].length,1,id+" Blogger mount");
   }
 });

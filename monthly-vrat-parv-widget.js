@@ -10,7 +10,7 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
   // सार्वजनिक दृश्य में केवल स्वीकृत प्रविष्टियाँ; ?review=1 से समीक्षा संकेत दिखते हैं।
   // Blogger page editor may drop or ignore a stylesheet link in the page body.
   // Ensure the shared stylesheet is attached even when the HTML link is stripped.
-  var cssHref="https://cdn.jsdelivr.net/gh/OurHinduDharm/Panchang@main/monthly-vrat-parv-widget.css";
+  var cssHref=new URL("./monthly-vrat-parv-widget.css",import.meta.url).href;
   if(!Array.from(document.styleSheets).some(function(sheet){try{return sheet.href===cssHref;}catch(_){return false;}})){
     var cssLink=document.createElement("link");
     cssLink.rel="stylesheet";cssLink.href=cssHref;document.head.appendChild(cssLink);
@@ -108,7 +108,6 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
   // Keep precise coordinates only in page memory; do not persist geolocation in browser storage.
   var selectedLocationInSession=null;
   var defaultLocationElevation=1650;
-  var defaultElevationFromDem=false;
   // मुहूर्त मॉड्यूल वैकल्पिक रूप से लोड हो; इसके विफल होने पर खोज/फ़िल्टर बंद न हों।
   var muhurtaModulePromise;
   function loadFestivalMuhurtaModule(){

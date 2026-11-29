@@ -178,8 +178,9 @@ test("Festival year selector only includes published years, not unfinished 2031"
   const html=await readFile(new URL("../monthly-vrat-parv.html",import.meta.url),"utf8");
   for(const year of [2026,2027,2028,2029,2030])assert.match(html,new RegExp('option value="'+year+'"'));
   assert.doesNotMatch(html,/option value="2031"/);
-  assert.match(html,/publishedYearNavigation\.has\(requestedYear\)/);
-  assert.match(html,/syncPublishedYearOptions\(yearSelect\)/);
+  const widget=await readFile(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
+  assert.match(widget,/publishedYearNavigation\.has\(requestedYear\)/);
+  assert.match(widget,/syncPublishedYearOptions\(yearSelect\)/);
 });
 
 test("2026 Purnima titles include the corresponding lunar month names", async () => {

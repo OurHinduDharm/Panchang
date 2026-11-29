@@ -17,8 +17,8 @@ test("monthly special section uses only approved Mahapata and never starts a Var
 });
 
 test("monthly section uses the selected year/month from its navigation URL", () => {
-  assert.match(monthly, /pageParams\.get\("year"\)/);
-  assert.match(monthly, /pageParams\.get\("month"\)/);
+  assert.match(blogger, /pageParams\.get\("year"\)/);
+  assert.match(blogger, /pageParams\.get\("month"\)/);
   assert.match(component, /window\.location\.hash==="#special-punya-kaal"/);
   assert.match(component, /await layoutReady/);
   assert.match(component, /window\.scrollTo\(\{top:Math\.max\(0,top\),behavior:"auto"\}\)/);
@@ -31,8 +31,8 @@ test("monthly special section uses the approved practice-focused title", () => {
 });
 
 test("Varuni-only public cards do not display Mahapat-specific instructions", () => {
-  assert.doesNotMatch(monthly, /इस पातकाल में स्नान, जप, होम एवं दान करने का शास्त्रीय निर्देश मिलता है।/);
-  assert.doesNotMatch(monthly, /महापात को विवाह, गृह प्रवेश/);
+  assert.doesNotMatch(blogger, /इस पातकाल में स्नान, जप, होम एवं दान करने का शास्त्रीय निर्देश मिलता है।/);
+  assert.doesNotMatch(blogger, /महापात को विवाह, गृह प्रवेश/);
   assert.doesNotMatch(daily, /महापात को विवाह, गृह प्रवेश/);
 });
 
@@ -64,7 +64,7 @@ test("public data schema permits only reviewed special punya-kaal types, never S
 });
 
 test("Blogger and GitHub Pages schedule the same monthly component", () => {
-  for (const host of [monthly, blogger]) {
+  for (const host of [blogger]) {
     assert.match(host, /import\("\.\/monthly-special-punya-kaal\.mjs"\)/);
     assert.match(host, /scheduleSpecialPunyaKaal\(year,month,specialLayoutReady\);/);
   }
@@ -167,7 +167,7 @@ test("daily Mahapata URL carries exact target across Blogger query rewriting and
   assert.equal(url.searchParams.get("specialFocus"),"2026-11-30");
   assert.equal(url.searchParams.get("specialType"),"vaidhriti-mahapat");
   assert.equal(url.hash,"#special-punya-kaal");
-  for(const host of [monthly,blogger]){
+  for(const host of [blogger]){
     assert.match(host,/specialLayoutReady=new Promise/);
     assert.match(host,/specialCalendar\(year,month,layoutReady\)/);
     assert.match(host,/finally\{\s*finishSpecialLayout\(\);/);

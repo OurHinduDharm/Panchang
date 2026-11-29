@@ -4,8 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const renderers = [
-  "monthly-vrat-parv-widget.js",
-  "monthly-vrat-parv.html"
+  "monthly-vrat-parv-widget.js"
 ];
 
 test("public monthly renderers hide unavailable and internal muhurta statuses", () => {
@@ -47,7 +46,7 @@ test("monthly renderers independently infer Kalashtami Pradosh and Janmashtami N
   }
 });
 
-test("both monthly hosts defer the muhurta import and share its result",async()=>{
+test("shared monthly renderer defer the muhurta import and share its result",async()=>{
   const vm=await import("node:vm");
   for(const file of renderers){
     const source=readFileSync(join(process.cwd(),file),"utf8");
