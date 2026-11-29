@@ -579,4 +579,17 @@ test("recurring Vinayaka review holds the independently computed unequal Madhyah
   assert.equal(result.status,"manual-review");
   assert.ok(result.warnings.includes("vinayaka-textual-precedence-disagreement"));
   assert.equal(result.publishable,false);
+  // The same physical cycle must not become selected through a historical mapping.
+  const mappedManifest={year:2030,mappings:[{recordKey:"2030-06-01::विनायक चतुर्थी",observanceId:"vinayaka-ashadha",ruleId:"vinayaka-chaturthi-madhyahna",lunarMonth:"आषाढ़",paksha:"शुक्ल पक्ष",targetTithiIndex:3}]};
+  const months=Array.from({length:12},(_,i)=>({year:2030,month:i+1,events:i===5?[{date:"2030-06-01",title:"विनायक चतुर्थी"}]:[]}));
+  const mapped=buildAnnualFestivalReview({annual:custom,manifest:mappedManifest,sourceMonths:months,year}).decisions[0];
+  assert.equal(mapped.selectedDate,null);
+  assert.equal(mapped.status,"manual-review");
+  assert.equal(mapped.vinayakaSourceReview.sourceCandidateDate,dates[0]);
+  assert.equal(mapped.vinayakaSourceReview.purusharthaCandidateDate,dates[1]);
+  assert.ok(mapped.warnings.includes("vinayaka-textual-precedence-disagreement"));
+  const coverage=buildRuleCoverageReview({annual:custom,manifests:[mappedManifest],year,sourceYear:2030}).slots[0];
+  assert.equal(coverage.status,"manual-review");
+  assert.equal(coverage.vinayakaSourceReview.textualDisagreement,true);
+  assert.equal(coverage.publishable,false);
 });
