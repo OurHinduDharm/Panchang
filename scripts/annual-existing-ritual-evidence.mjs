@@ -6,7 +6,7 @@ import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 const MONTHS=["चैत्र","वैशाख","ज्येष्ठ","आषाढ़","श्रावण","भाद्रपद","आश्विन","कार्तिक","मार्गशीर्ष","पौष","माघ","फाल्गुन"];
 const PROFILES=[
  {title:"मासिक कालाष्टमी",ruleId:"kalashtami-pradosh",index:22,months:MONTHS,excludeRegular:"मार्गशीर्ष"},
- {title:"कालभैरव जयंती",ruleId:"kalashtami-pradosh",index:22,months:["मार्गशीर्ष"]},
+ {title:"कालभैरव जयंती",ruleId:"kalashtami-pradosh",index:22,months:["मार्गशीर्ष"],annualBhairava:true},
  {title:"मासिक कृष्ण जन्माष्टमी",ruleId:"janmashtami-nishita",index:22,months:MONTHS,excludeRegular:"भाद्रपद"},
  {title:"गोवत्स द्वादशी",ruleId:"govatsa-dwadashi-pradosh-kala",index:26,months:["कार्तिक"]},
  {title:"देव दीपावली",ruleId:"dev-deepawali-pradosh",index:14,months:["कार्तिक"]},
@@ -15,6 +15,25 @@ const PROFILES=[
  {title:"लक्ष्मी-गणेश पूजन",ruleId:"diwali-lakshmi-puja",index:29,months:["कार्तिक"],primaryPradoshOnly:true},
  {title:"वसंत पंचमी",ruleId:"vasant-panchami-saraswati",index:4,months:["माघ"],daylight:true}
 ];
+// Vrataraja, Kalabhairavashtami: the annual rite takes a night bearing
+// Ashtami. A later-day view is reported when both nights are partly covered.
+function reviewBhairavaNight(row, byDate) {
+  const nights = row.windows;
+  const regular = row.monthKind === "regular";
+  const twoPartial = nights.length === 2 &&
+    Date.parse(nights[1].date) - Date.parse(nights[0].date) === 86400000 &&
+    nights.every(w => {
+      const day = byDate.get(w.date);
+      return Date.parse(w.start) > Date.parse(day.sunset) ||
+        Date.parse(w.end) < Date.parse(day.nextSunrise);
+    });
+  return {
+    candidateDate:regular && nights.length === 1 ? nights[0].date : null,
+    laterNightVariantDate:regular && twoPartial ? nights[1].date : null,
+    geometryReason:row.reason,
+    publishable:false
+  };
+}
 export function reviewExistingNightRituals(dailyPanchang){
  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
  const byDate=new Map(days.map(d=>[d.date,d]));
@@ -43,6 +62,7 @@ export function reviewExistingNightRituals(dailyPanchang){
     // A unique ritual window is only a diagnostic, not a festival-day decision.
     return {...row,selectedDate:null,status:"manual-review",publishable:false,
       suppressedByAnnualObservance:suppressed,evaluations,
+      ...(profile.annualBhairava ? {vratarajaNightReview:reviewBhairavaNight(row,byDate)} : {}),
       ritualWindowCandidateDate:!suppressed&&row.monthKind==="regular"&&qualified.length===1?qualified[0].date:null,
       reason:suppressed?"regular-cycle-represented-by-annual-observance":profile.ruleId==="kalashtami-pradosh"?"separate-legacy-and-public-qualification-review":row.reason};
    });
