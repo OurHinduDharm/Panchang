@@ -101,13 +101,46 @@ export function reviewAnnualChandraDarshan(annual,engine=null){
   });
 }
 
+
+// Mudgala Purana 4.6.111–112: Shukla Dwitiya namaskara, with a
+// sayahna narrative. Day's fifth part is sayahna in Kalatattvavivechana.
+// Keep this explicit interpretive review apart from first optical visibility.
+// Neither text here decides competing two-day or absent-sayahna cases.
+export function reviewAnnualDwitiyaNamaskara(annual,physical=[]){
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+  const byDate=new Map(days.map(d=>[d.date,d]));
+  const cycles=reviewTithiWindowCycles(days,months.map(m=>[m,m,1]),
+    (d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day");
+  return cycles.map(c=>{
+    const sayahnaWindows=c.windows.flatMap(w=>{
+      const d=byDate.get(w.date),rise=ms(d?.sunrise),set=ms(d?.sunset);
+      if(!(rise<set))return [];
+      const start=Math.max(ms(w.start),rise+4*(set-rise)/5),end=Math.min(ms(w.end),set);
+      return start<end?[{date:w.date,start:iso(start),end:iso(end)}]:[];
+    });
+    const sunsetDates=[...new Set(c.windows.filter(w=>{
+      const set=ms(byDate.get(w.date)?.sunset);
+      return ms(w.start)<=set&&set<ms(w.end);
+    }).map(w=>w.date))];
+    const dates=[...new Set(sayahnaWindows.map(w=>w.date))];
+    const paired=physical.filter(p=>p.month===c.month&&p.monthKind===c.monthKind&&
+      ms(c.firstEvidenceDate)-ms(p.firstEvidenceDate)>=0&&ms(c.firstEvidenceDate)-ms(p.firstEvidenceDate)<=3*dayMs);
+    const physicalCandidateDate=paired.length===1?paired[0].physicalCandidateDate??null:null;
+    return {...c,source:"Mudgala Purana 4.6.111–112",sayahnaWindows,sunsetDates,
+      shastriyaCandidateDate:dates.length===1?dates[0]:null,physicalCandidateDate,
+      selectedDate:null,publishable:false,status:"manual-review",
+      reason:!c.windows.length?c.reason:dates.length===0?"no-sayahna-overlap-needs-exception-review":
+        dates.length>1?"two-sayahna-overlaps-needs-precedence-review":"unique-sayahna-dwitiya-needs-final-source-approval"};
+  });
+}
+
 export function chandraDarshanComponent(event,title,rows){
   if(!["चन्द्र दर्शन","चंद्र दर्शन","अधिक चैत्र चन्द्र दर्शन"].includes(title))return null;
   const label=String(event.hinduTithi??"");
   const adhika=label.startsWith("अधिक ");
   const [month,paksha]=label.replace(/^अधिक /,"").split(" ");
   if(!months.includes(month)||paksha!=="शुक्ल"||!(/प्रतिपदा|द्वितीया|तृतीया/.test(label)))return null;
-  return {title,ruleId:"chandra-darshan-evening-visibility-review",
+  return {title,ruleId:"chandra-darshan-shukla-dwitiya-sayahna-review",
     occurrences:rows.filter(r=>r.month===month&&r.monthKind===(adhika?"adhika":"regular")),
     selectedDate:null,publishable:false};
 }
