@@ -54,3 +54,19 @@ Other unresolved named Krishna Dwadashis:
 - Vasudeva: the readily available Varaha-purana vrata account explicitly concerns Ashadha Shukla; do not transfer its prescription to Shravana Krishna simply because a modern calendar uses the related name. [Varaha account, Hindi](https://bharatkosha.org/granth/varaha-puran-gita-press/adhyay/४२-श्रीराम-एवं-श्रीकृष्ण-द्वादशीव्रत).
 - Padmanabha: Tithyarka specifies Ashvina Shukla for Padmanabha and separately Kartika Krishna for Govatsa. [Tithyarka transcription](https://jainqq.org/booktext/Tirthyak/034647). This does not establish a distinct Kartika Krishna Padmanabha vrata; retain the existing Govatsa approval.
 - Bhishma: Smriti-muktaphala, Shravana-dvadashi-nirnaya, quotes Narada for fasting on Shukla or Krishna Dwadashi joined with Shravana, followed by Trayodashi parana, with additional precedence and parana qualifications. [Transcription](https://sa.wikisource.org/wiki/पृष्ठम्:Smriti_mukta_phalam.pdf/८९४). This supports general Shravana-Dwadashi research, not the specific Krishna Bhishma name or a universal 48-minute fasting rule. Do not duplicate the existing yoga evidence or approve the named vrata on that basis.
+
+## पुरुषार्थचिन्तामणि का युगादि-श्राद्ध कर्मकाल
+
+[पुरुषार्थचिन्तामणि, वैशाखतृतीया प्रकरण](https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/viShNubhaTTaH/puruShArthachintAmaNiH/) में ब्रह्मपुराण के उद्धरण के बाद माघ पूर्णिमा और अमावस्या का कल्पभेद दिया है। लेखक कृष्ण त्रयोदशी और अमावस्या के लिए अमान्त मास स्पष्ट करते हैं। इसलिए इस मत की गणना में पूर्णिमान्त आश्विन और फाल्गुन लिए हैं। यह ताराप्रसाद की मास-पद्धति या किसी मनु का नाम तय करने का प्रमाण नहीं है।
+
+स्थानीय दिनमान के 15 मुहूर्तों में शुक्ल कर्मकाल सातवें के आरम्भ से आठवें के मध्य तक और कृष्ण कर्मकाल वहाँ से नवें के अन्त तक है। शुक्ल में दोनों कर्मकाल मिलने पर उत्तर दिन है। यदि लगातार दो तिथियुक्त दिनों में किसी कर्मकाल की व्याप्ति न हो तो भी उत्तर दिन है। यदि केवल पहले का कर्मकाल मिले और दूसरे दिन गान्धर्व से पहले तिथि समाप्त हो तो पूर्व दिन है। कृष्ण में दसवें मुहूर्त से आरम्भ तिथि पहली अपराह्ण में रहकर भी इस कर्मकाल से चूक सकती है। कृष्ण के दो कर्मकालों की वरीयता इस अनुच्छेद से निर्धारित नहीं की गई।
+
+पिथौरागढ़ के 2026–2030 के [20 संग्रहीत दृक् पंचांग युगादि दिवसों](../data/references/yugadi-maharatri-drik-crosscheck.md) से इस श्राद्धमत का मिलान 15 समान, 4 भिन्न और 1 अनिर्णीत है। भिन्न परिणाम (गणना / संदर्भ) वैशाख तृतीया 8 / 9 मई 2027, अमावस्या 8 / 7 मार्च 2027, त्रयोदशी 16 / 17 सितम्बर 2028 और 5 / 6 अक्टूबर 2029 हैं। फरवरी 2028 की अमावस्या दोनों कृष्ण कर्मकाल छूती है। आधुनिक दिवस-सूची स्वयं श्राद्धमत की साक्षी नहीं है।
+
+## द्वादशी और कालाष्टमी के प्रमाण की सीमा
+
+नृसिंह के लिए वार्षिक समीक्षा में वराह 42.1 का फाल्गुन शुक्ल और वाचस्पत्यम् में धरणीव्रत के फाल्गुन कृष्ण का अक्षरशः तथा अमान्त-परिवर्तित पाठ अलग तिथि-अंतराल देते हैं। एक ही स्रोत के पुनर्मुद्रण स्वतंत्र साक्षी नहीं हैं। इसी कोश की वासुदेव प्रविष्टि आषाढ़ कहती है और पद्मनाभ प्रविष्टि आश्विन शुक्ल। [व्रत, वाचस्पत्यम्](https://upasanayoga.org/VacD-Pages/VacD-363_vrata.htm)। [निर्णयसिन्धु, माघ](https://www.transliteral.org/pages/z130621065626/view) भीष्म के लिए माघ शुक्ल और पूर्वयुता कहता है। कृष्ण-भीष्म के लिए इस वेध को ग्रहण करने का प्रमाण नहीं मिला।
+
+[नारदपूर्व 121.35b–39](https://vishvasa.github.io/purANam_vaiShNavam/nArada-purANam/01/121/) में ऊर्ज शुक्ल दामोदरार्चन, ब्राह्मणभोजन और कुम्भदान हैं। निशागम नीराजन का निर्देश है। दामोदर के लिए सूर्यास्त की शर्त इससे नहीं निकलती।
+
+[काशीखण्ड 31.43,46](https://www.transliteral.org/pages/z241125191203/view) में मार्गशीर्ष कृष्णाष्टमी का उपवास, जागरण और पूजन है। [दृक् पंचांग का कालाष्टमी-विवरण](https://www.drikpanchang.com/vrats/masik-kalashtami-dates.html) व्रतराज के रात्रिव्याप्ति-विधान के बाद एक घटी को अपनी दिन-चयन पद्धति बताता है। उपलब्ध मूल वचन में प्रदोषारम्भ या प्रदोषान्त से 24 मिनट की सीमा नहीं मिली। दोनों गणनाओं का अंतर तथा वार्षिक और मासिक अनुष्ठानों का भेद बनाए रखा जाए।

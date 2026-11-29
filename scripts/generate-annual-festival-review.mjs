@@ -3,7 +3,7 @@
 import {readFile, mkdir, writeFile} from "node:fs/promises";
 import {resolve, dirname} from "node:path";
 import {fileURLToPath} from "node:url";
-import {reviewAnnualNirajana,reviewAnnualKrishnaManvadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
+import {reviewAnnualNarasimhaDwadashi,reviewAnnualNirajana,reviewAnnualKrishnaManvadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 
 import {annualCatalogueEvidence} from "./annual-catalogue-evidence.mjs";
 
@@ -319,6 +319,7 @@ async function main(){
   const manifests=await Promise.all(historicalYears.map(y=>read("data/reviews/observance-rule-mapping-"+y+".json")));
   output.ruleCoverage=buildRuleCoverageReview({annual,manifests,year,sourceYear});
   output.krishnaManvadiReview=reviewAnnualKrishnaManvadi(annual.dailyPanchang);
+  output.narasimhaDwadashiTextReview=reviewAnnualNarasimhaDwadashi(annual.dailyPanchang);
   output.nirajanaMonthReview=reviewAnnualNirajana(annual.dailyPanchang);
   output.recurringReview=buildRecurringFestivalReview({annual,year});
   output.ekadashiTrisprishaReview=buildEkadashiTrisprishaReview(annual);
