@@ -62,6 +62,7 @@ test("annual daily extraction preserves local sunrise, exact nakshatra intervals
     tithiStartTime:"2026-10-31T23:00:00.000Z", tithiEndTime:"2026-11-01T09:00:00.000Z",
     nakshatra:12, yoga:14, sunRashi:7, nakshatraEndTime:"2026-11-01T10:00:00.000Z",
     nakshatras:[{index:12,name:"Hasta",startTime:new Date("2026-10-31T22:00:00.000Z"),endTime:new Date("2026-11-01T10:00:00.000Z")}],
+    yogas:[{index:14,name:"Vajra",startTime:new Date("2026-10-31T22:00:00.000Z"),endTime:new Date("2026-11-01T08:00:00.000Z")},{index:15,name:"Siddhi",startTime:new Date("2026-11-01T08:00:00.000Z"),endTime:new Date("2026-11-02T01:00:00.000Z")},{index:27,startTime:"2026-11-01T08:00:00Z",endTime:"2026-11-01T09:00:00Z"},{index:22,startTime:"2026-11-01T10:00:00Z",endTime:"2026-11-01T09:00:00Z"}],
     karanas:[{name:"Bava",startTime:new Date("2026-10-31T23:00:00.000Z"),endTime:new Date("2026-11-01T04:00:00.000Z")}],
     tithis:[{index:10,name:"Ekadashi",startTime:new Date("2026-10-31T23:00:00.000Z"),endTime:new Date("2026-11-01T09:00:00.000Z")}]
   }, "2026-11-01", new Date("2026-11-01T06:30:00.000Z"));
@@ -70,6 +71,7 @@ test("annual daily extraction preserves local sunrise, exact nakshatra intervals
   assert.equal(result.noonTithi,"एकादशी");
   assert.equal(result.nakshatra,"हस्त");
   assert.equal(result.yoga,"वज्र");
+  assert.deepEqual(result.yogaIntervals,[{index:14,name:"Vajra",startTime:"2026-10-31T22:00:00.000Z",endTime:"2026-11-01T08:00:00.000Z"},{index:15,name:"Siddhi",startTime:"2026-11-01T08:00:00.000Z",endTime:"2026-11-02T01:00:00.000Z"}]);
   assert.equal(result.sunRashi,"वृश्चिक");
   assert.equal(result.moonrise,"2026-11-01T14:20:00.000Z");
   assert.equal(result.karana,"बव");
@@ -1198,6 +1200,12 @@ test("generates a 2031 local Panchang and Chaturmas review draft without hard-co
   assert.equal(result.annualReview.calculationStatus, "research-only-not-approved");
   assert.equal(result.annualReview.dailyPanchang.length, 365);
   assert.ok(result.annualReview.dailyPanchang.filter(day => day.moonrise).length > 300, "2031 annual Panchang must include local moonrise on most days");
+  assert.ok(result.annualReview.dailyPanchang.every(day=>day.yogaIntervals.length>0),"2031 annual scan must retain exact yoga intervals");
+  const {reviewAnnualVaruni}=await import("../scripts/annual-catalogue-evidence.mjs");
+  const varuni=reviewAnnualVaruni(result.annualReview.dailyPanchang,result.annualReview.location);
+  assert.equal(varuni.missingYogaIntervals,false);
+  assert.ok(varuni.candidates.every(row=>row.selectedDate===null&&row.publishable===false));
+  console.log("FRESH_2031_VARUNI="+JSON.stringify(varuni));
   assert.equal(result.sourceReview.chaturmasStartCrossCheck.status, "no-configured-reference-manual-cross-check-required");
   assert.equal(result.sourceReview.chaturmasEndCrossCheck.status, "no-configured-reference-manual-cross-check-required");
   assert.deepEqual(result.sourceReview.chaturmasStartCrossCheck.sources, []);
