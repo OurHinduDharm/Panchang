@@ -187,11 +187,17 @@ export function buildRecurringFestivalReview({annual,year}){
       }
       const result=resolveFestivalObservanceFromAnnualPanchang({id:ruleId+"-"+targetTithiIndex+"-"+first,dateType:"tithi",ruleId,targetTithiIndex,monthKind:"any"},year,slice);
       const candidate=result.selectedDate??null;
-      const selectedDate=!boundary&&candidate&&candidate>=first&&candidate<=last?candidate:null;
+      // The legacy rule is a diagnostic candidate, not a resolution of
+      // competing source interpretations. Never select a disputed cycle.
+      const vinayaka=ruleId==="vinayaka-chaturthi-madhyahna"
+        ?reviewVinayakaCycle(normalized.slice(start,end+1)):null;
+      const disputed=vinayaka?.textualDisagreement===true;
+      const selectedDate=!boundary&&!disputed&&candidate&&candidate>=first&&candidate<=last?candidate:null;
       return {firstEvidenceDate:first,lastEvidenceDate:last,calculatedCandidateDate:candidate,selectedDate,
-        status:boundary?"manual-review":result.status,
+        status:boundary||disputed?"manual-review":result.status,
         calendarMonthEvidence:selectedDate?days.find(d=>d.date===selectedDate)?.masa??null:null,
-        warnings:[...(result.warnings??[]),...(boundary?["adjacent-year-context-required"]:[])],
+        warnings:[...(result.warnings??[]),...(boundary?["adjacent-year-context-required"]:[]),...(disputed?["vinayaka-textual-precedence-disagreement"]:[])],
+        ...(vinayaka?{vinayakaSourceReview:{reason:vinayaka.reason,sourceCandidateDate:vinayaka.sourceCandidateDate,purusharthaCandidateDate:vinayaka.purusharthaCandidateDate,textualDisagreement:vinayaka.textualDisagreement}}:{}),
         ...(trisprishaAlternatives(result).length?{trisprishaAlternatives:trisprishaAlternatives(result)}:{}),
         publishable:false};
     });
