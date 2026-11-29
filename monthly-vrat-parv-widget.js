@@ -110,9 +110,16 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
   var defaultLocationElevation=1650;
   var defaultElevationFromDem=false;
   // मुहूर्त मॉड्यूल वैकल्पिक रूप से लोड हो; इसके विफल होने पर खोज/फ़िल्टर बंद न हों।
-  var muhurtaModulePromise=import("https://ourhindudharm.github.io/Panchang/festival-muhurta.js").catch(function(error){
-    console.warn("Festival muhurta module unavailable:",error);return null;
-  });
+  var muhurtaModulePromise;
+  function loadFestivalMuhurtaModule(){
+    // Defer network and module evaluation until a card actually needs a rule.
+    if(!muhurtaModulePromise){
+      muhurtaModulePromise=import("https://ourhindudharm.github.io/Panchang/festival-muhurta.js").catch(function(error){
+        console.warn("Festival muhurta module unavailable:",error);return null;
+      });
+    }
+    return muhurtaModulePromise;
+  }
   function getLocalLocation(){
     if(selectedLocationInSession){
       return {name:selectedLocationInSession.name||selectedLocationInSession.city||"चुना हुआ स्थान",
@@ -575,9 +582,13 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     if(!ruleIds.length&&/महाशिवरात्रि|महा शिवरात्रि/i.test(eventTitle)) ruleIds=["mahashivaratri-four-prahar","mahashivaratri-nishita"];
     if(!ruleIds.length&&/काली\s*चौदस/i.test(String(item.title||""))) ruleIds=["kali-chaudas-nishita"];
     if(!ruleIds.length&&/होलिका[\s-]*दहन/i.test(String(item.title||""))) ruleIds=["holika-dahan-pradosh"];
+    // The full module still makes the exact four-Navratra Sandhi scope decision.
+    if(!ruleIds.length&&!/महाष्टमी|महाअष्टमी/i.test(eventTitle)) return;
     try{
-      var muhurtaModule=await muhurtaModulePromise;
-      if(!muhurtaModule) return;
+      // Cards are attached synchronously by render() after this call.
+      if(token!==requestToken) return;
+      var muhurtaModule=await loadFestivalMuhurtaModule();
+      if(!muhurtaModule||token!==requestToken||!content.isConnected) return;
       var isNavratriMahashtami=typeof muhurtaModule.isNavratriMahashtamiEvent==="function"&&muhurtaModule.isNavratriMahashtamiEvent(item);
       // Explicit JSON rule ho ya auto-detection, संधिपूजा केवल चारों नवरात्रों की महाष्टमी पर।
       ruleIds=ruleIds.filter(function(ruleId){return ruleId!=="sandhi-puja"||isNavratriMahashtami;});
