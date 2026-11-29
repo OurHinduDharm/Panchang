@@ -1,10 +1,62 @@
 // Bind existing offline calculations to reviewed catalogue identities. The source
 // date identifies a card only. The resolver receives the target Panchanga.
+import {getFestivalMuhurta} from "../festival-muhurta.js";
+import {buildVaruniCandidates} from "../special-punya-kaal.mjs";
+import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {shuklaManvadi} from "../manvadi-observances.mjs";
 import {resolveFestivalObservanceFromAnnualPanchang,resolveAnnualShuklaManvadi,resolveAnnualYamaDvitiya,reviewAnnualYugadi} from "../festival-rule-engine.mjs";
 import {buildAvatarComponentReview} from "./review-avatar-components.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
 import {buildSiddhilakshmiReview} from "./review-siddhilakshmi-jayanti.mjs";
+
+const RASHI_NAMES=["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
+const IST_DATE=t=>new Date(t+330*60000).toISOString().slice(0,10);
+const validTime=t=>typeof t==="string"&&Number.isFinite(Date.parse(t));
+
+// Annual export stores ingress moments separately from the sunrise-day label.
+// Reuse those moments and the existing punya-kala engine, not old card dates.
+export function reviewAnnualSankranti(days){
+  const moments=[...new Set(days.flatMap(d=>Array.isArray(d.sankrantiTimes)?d.sankrantiTimes.filter(validTime).map(t=>new Date(t).toISOString()):[]))];
+  const byDate=new Map(days.map((d,i)=>[d.date,i]));
+  return RASHI_NAMES.map((rashi,index)=>{
+    const transitions=days.flatMap((d,i)=>i>0&&d.sunRashiIndex===index&&days[i-1].sunRashiIndex===(index+11)%12&&Date.parse(d.date)-Date.parse(days[i-1].date)===86400000?[{before:days[i-1].date,after:d.date}]:[]);
+    const candidates=transitions.flatMap(pair=>moments.filter(t=>Date.parse(t)>Date.parse(pair.before+"T06:30:00Z")&&Date.parse(t)<=Date.parse(pair.after+"T06:30:00Z")).map(moment=>({moment,...pair})));
+    const evidence=candidates.length===1&&transitions.length===1?candidates[0]:null;
+    let windows=[],ritualDate=null,ingressDate=null;
+    if(evidence){
+      ingressDate=IST_DATE(Date.parse(evidence.moment));
+      const i=byDate.get(ingressDate),d=days[i],next=days[i+1];
+      if(d&&next&&Date.parse(next.date)-Date.parse(d.date)===86400000&&
+          [d.sunrise,d.sunset,next.sunrise,next.sunset].every(validTime)&&
+          Date.parse(d.sunrise)<Date.parse(d.sunset)&&Date.parse(d.sunset)<Date.parse(next.sunrise)&&Date.parse(next.sunrise)<Date.parse(next.sunset)){
+        const result=getFestivalMuhurta({muhurtaRule:"sankranti-punya-kala"},{sankrantiMoment:evidence.moment,
+          sankrantiRashiIndex:index,sunrise:d.sunrise,sunset:d.sunset,nextSunrise:next.sunrise,nextSunset:next.sunset,timeZone:"Asia/Kolkata"});
+        if(result?.status==="calculated"){
+          windows=result.windows.map(w=>({label:w.label,start:w.start.toISOString(),end:w.end.toISOString()}));
+          if(windows.length&&IST_DATE(Date.parse(windows[0].start))===IST_DATE(Date.parse(windows[0].end)))ritualDate=IST_DATE(Date.parse(windows[0].start));
+        }
+      }
+    }
+    return {rashi,index,transitions,candidates,ingressDate,ritualCandidateDate:ritualDate,windows,
+      status:"manual-review",selectedDate:null,publishable:false,
+      reason:!evidence?"missing-or-ambiguous-ingress":!ritualDate?"missing-punya-kala-evidence":"existing-punya-kala-policy-needs-date-approval"};
+  });
+}
+
+export function reviewAnnualVaruni(days){
+  // The annual export has tithi and nakshatra intervals, but older exports
+  // lack yoga intervals. Do not infer Shubha from a noon yoga label.
+  const contexts=buildFestivalRuleContexts(days);
+  const byDate=new Map(days.map(d=>[d.date,d]));
+  const scan=contexts.map(day=>{
+    const raw=byDate.get(day.date);
+    return {...day,tithis:day.tithis,nakshatras:raw?.nakshatraIntervals??[],yogas:raw?.yogaIntervals??[]};
+  });
+  const labels=["वारुणी योग","महावारुणी योग","महामहावारुणी योग"];
+  const candidates=buildVaruniCandidates(scan).map(row=>({...row,selectedDate:null,publishable:false}));
+  return {candidates,missingYogaIntervals:scan.some(d=>!d.yogas.length),
+    status:"review-only-not-approved",publishable:false,labels};
+}
 
 export function annualCatalogueEvidence({annual,sourceMonths,year}) {
   const days = annual.dailyPanchang;
@@ -15,6 +67,8 @@ export function annualCatalogueEvidence({annual,sourceMonths,year}) {
   const siddhi = buildSiddhilakshmiReview(annual);
   const avatars = buildAvatarComponentReview({annual,sourceMonths,year,manvadi});
   const byName = new Map();
+  const sankrantiReview=reviewAnnualSankranti(days);
+  const varuniReview=reviewAnnualVaruni(days);
   function bind(title,month,index,ruleId,occurrences,candidate) {
     byName.set(title,{month,index,component:{title,ruleId,occurrences,selectedDate:candidate??null,publishable:false}});
   }
@@ -53,6 +107,18 @@ export function annualCatalogueEvidence({annual,sourceMonths,year}) {
     const names = byName.has(event.title) ? [event.title] : event.title.split(/\s+\/\s+/);
     const avatar = avatarCards.get(event.date+"::"+event.title);
     return names.flatMap(title=>{
+      // Match explicit sign metadata and title, including known spelling variants.
+      const solar=sankrantiReview.find(row=>{
+        const variants=row.index===10?["कुम्भ","कुंभ"]:row.index===11?["मीन","मीना"]:[row.rashi];
+        return variants.some(name=>title===name+" संक्रांति"||title===name+" संक्रान्ति")&&
+          variants.some(name=>event.hinduTithi?.includes("सूर्य का "+name+" राशि में प्रवेश"));
+      });
+      if(solar)return [{title,ruleId:"sankranti-punya-kala",occurrences:[solar],selectedDate:null,publishable:false}];
+      if(varuniReview.labels.includes(title)&&event.hinduTithi==="चैत्र कृष्ण त्रयोदशी"){
+        const occurrences=varuniReview.candidates.filter(row=>row.labels.includes(title));
+        return [{title,ruleId:"chaitra-krishna-trayodashi-shatabhisha",occurrences,selectedDate:null,publishable:false,
+          reason:title==="महामहावारुणी योग"&&varuniReview.missingYogaIntervals?"incomplete-yoga-interval-evidence":"source-and-publication-approval-required"}];
+      }
       const binding = byName.get(title);
       if (binding && sourceMatches(event,binding.month,binding.index)) return [binding.component];
       const match = avatar?.components.find(c=>c.title===title && c.selector && sourceMatches(event,c.selector.lunarMonth+" शुक्ल",c.selector.targetTithiIndex));
@@ -60,5 +126,5 @@ export function annualCatalogueEvidence({annual,sourceMonths,year}) {
     });
   }
   return {componentsFor,reports:{yamaDvitiya:yama,shuklaManvadi:manvadi,yugadiReview:yugadi,
-    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi}};
+    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview}};
 }
