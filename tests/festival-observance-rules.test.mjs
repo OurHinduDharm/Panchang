@@ -969,7 +969,8 @@ test("both first-yama windows absent: unique Udaya is review evidence, not the s
   const days=parashuramaPair(Date.parse("2030-05-08T15:01:00Z"),Date.parse("2030-05-09T11:30:00Z"))
     .map(d=>({...d,sunrise:d.date+"T00:00:00Z"}));
   const windows=days.map(d=>({date:d.date,start:d.sunset,end:d.date+"T15:00:00Z"}));
-  const review=(d=days,w=windows)=>reviewKarmakalaUdayaFallback({days:d,windows:w,targetTithiIndex:2});
+  const scope={ruleId:"parashurama-jayanti-pradosha-review",reviewPolicy:"parashurama-dharmasindhu-first-yama",targetTithiIndex:2};
+  const review=(d=days,w=windows,overrides={})=>reviewKarmakalaUdayaFallback({days:d,windows:w,...scope,...overrides});
   const evidence=review();
   assert.equal(evidence.candidateDate,"2030-05-09");
   assert.equal(evidence.selectedDate,null);
