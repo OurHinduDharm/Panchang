@@ -155,7 +155,10 @@ test("real 2030 composite does not assign Parashurama's date to Akshaya, Yugadi 
  assert.equal(result.components[1].firstYamaCandidateDate,"2030-05-05");
  assert.equal(result.components[1].evidence[0].firstYamaCoverageMs,0);
  assert.ok(result.components[1].evidence[1].firstYamaCoverageMs>0);
- assert.ok(result.components.slice(2).every(r=>r.candidateDate===null));
+ assert.equal(result.components[2].candidateDate,null);
+ assert.equal(result.components[3].candidateDate,"2030-05-05");
+ assert.equal(result.components[3].sourcePolicy,"regular-udaya");
+ assert.equal(result.components[3].status,"date-selected-needs-source-approval");
  assert.ok(result.components.every(r=>r.publishable===false));
  console.log("VAISHAKHA_TRITIYA_COMPONENTS="+JSON.stringify(result));
 });

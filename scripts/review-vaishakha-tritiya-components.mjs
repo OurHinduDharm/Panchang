@@ -3,6 +3,8 @@ import {buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} f
 
 import {dateMs,union,coverage,reviewAkshayaTritiya} from "../akshaya-tritiya.mjs";
 export {reviewAkshayaTritiya};
+import {reviewMatangiJayanti} from "../matangi-jayanti-review.mjs";
+import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 
 // Compare the literal first-yama (quarter of the local night) with the
 // pre-existing three-night-muhurta Pradosha convention. This is evidence,
@@ -64,6 +66,6 @@ export function buildVaishakhaTritiyaComponentReview(annual) {
         dharmasindhuPolicyStatus:dharmasindhuPolicy.status,
         ...(dharmasindhuPolicy.udayaFallbackReview?{udayaFallbackReview:dharmasindhuPolicy.udayaFallbackReview}:{})},
       {id:"yugadi-shraddha",candidateDate:null,status:"manual-review",reason:"separate ritual decision and competing yuga names; see #545",publishable:false},
-      {id:"matangi-jayanti",candidateDate:null,status:"manual-review",reason:"independent ritual-window source required",publishable:false}
+      {id:"matangi-jayanti",...reviewMatangiJayanti(normalizeAnnualTrisprishaPartitions(days),"regular-udaya")}
     ]};
 }

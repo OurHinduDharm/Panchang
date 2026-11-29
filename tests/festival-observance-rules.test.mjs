@@ -1020,3 +1020,42 @@ test("both first-yama windows absent: unique Udaya is review evidence, not the s
   assert.equal(rejected.selectedDate,null);
   assert.equal(rejected.udayaFallbackReview,undefined);
 });
+
+
+test("Matangi review separates Udaya and Aparahna without choosing publication date",async()=>{
+  const {reviewMatangiJayanti}=await import("../matangi-jayanti-review.mjs");
+  const days=parashuramaPair(Date.parse("2030-05-08T05:00:00Z"),Date.parse("2030-05-09T03:00:00Z"))
+    .map(d=>({...d,sunrise:d.date+"T00:00:00Z"}));
+  const r=reviewMatangiJayanti(days);
+  assert.equal(r.status,"manual-review");
+  assert.equal(r.candidateDate,null);
+  assert.equal(r.publishable,false);
+  assert.equal(r.variants.uniqueUdaya,"2030-05-09");
+  assert.equal(r.variants.aparahnaPurvaviddha,"2030-05-08");
+  assert.deepEqual(reviewMatangiJayanti(days.slice().reverse()),r);
+  const selected=reviewMatangiJayanti(days,"regular-udaya");
+  assert.equal(selected.candidateDate,"2030-05-09");
+  assert.equal(selected.status,"date-selected-needs-source-approval");
+  assert.equal(selected.publishable,false);
+  assert.equal(selected.autoApproved,false);
+  assert.equal(reviewMatangiJayanti(days,"unknown").candidateDate,null);
+  const vriddhi=[{
+    date:"2030-05-07",masa:"वैशाख",paksha:"शुक्ल पक्ष",
+    sunrise:"2030-05-07T00:00:00Z",sunset:"2030-05-07T12:00:00Z",nextSunrise:"2030-05-08T00:00:00Z",
+    tithis:[interval(1,"2030-05-07T00:00:00Z","2030-05-07T23:00:00Z","शुक्ल पक्ष"),interval(2,"2030-05-07T23:00:00Z","2030-05-08T00:00:00Z","शुक्ल पक्ष")]
+  },...parashuramaPair(Date.parse("2030-05-07T23:00:00Z"),Date.parse("2030-05-09T03:00:00Z")).map(d=>({...d,sunrise:d.date+"T00:00:00Z"}))];
+  const increased=reviewMatangiJayanti(vriddhi,"regular-udaya");
+  assert.deepEqual(increased.variants.udayaDates,["2030-05-08","2030-05-09"]);
+  assert.equal(increased.reason,"multiple-udaya-tithi-vriddhi-review");
+  assert.equal(increased.candidateDate,null);
+  const noUdaya=parashuramaPair(Date.parse("2030-05-08T01:00:00Z"),Date.parse("2030-05-08T23:00:00Z")).map(d=>({...d,sunrise:d.date+"T00:00:00Z"}));
+  assert.equal(reviewMatangiJayanti(noUdaya.slice(0,1),"regular-udaya").candidateDate,null);
+  const kshaya=parashuramaPair(Date.parse("2030-05-08T01:00:00Z"),Date.parse("2030-05-08T23:00:00Z"))
+    .map(d=>({...d,sunrise:d.date+"T00:00:00Z"}));
+  assert.equal(reviewMatangiJayanti(kshaya.slice(0,1)).variants.uniqueUdaya,null);
+  assert.equal(reviewMatangiJayanti(kshaya.slice(0,1)).variants.aparahnaPurvaviddha,"2030-05-08");
+  assert.equal(reviewMatangiJayanti(days.slice(0,1)).variants,null);
+  const broken=structuredClone(days);broken[0].tithis[0].endTime="2030-05-08T04:59:00Z";
+  assert.equal(reviewMatangiJayanti(broken).variants,null);
+  assert.equal(reviewMatangiJayanti(days.map(d=>({...d,masa:"अधिक वैशाख"}))).variants,null);
+});
