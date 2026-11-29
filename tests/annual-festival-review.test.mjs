@@ -593,3 +593,46 @@ test("recurring Vinayaka review holds the independently computed unequal Madhyah
   assert.equal(coverage.vinayakaSourceReview.textualDisagreement,true);
   assert.equal(coverage.publishable,false);
 });
+
+test("2031 catalogue binds independent slots once and retains held components and both lunar months",async()=>{
+  const read=async path=>JSON.parse(await readFile(new URL("../data/"+path,import.meta.url)));
+  const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+  const annual=await read("ohd-annual-panchang-review-2031.json");
+  const manifest=await read("reviews/observance-rule-mapping-2030.json");
+  const result=buildAnnualFestivalReview({annual,manifest,sourceMonths,year:2031});
+  const find=title=>result.decisions.find(row=>row.sourceTitle===title);
+  assert.equal(find("भैया दूज / यम द्वितीया").selectedDate,"2031-11-16");
+  assert.equal(find("मातंगी महाविद्या जयंती").selectedDate,"2031-04-24");
+  assert.equal(find("सिद्धिलक्ष्मी जयंती").selectedDate,"2031-05-03");
+  const card=find("वराह जयंती / हरतालिका तीज / रुद्र सावर्णि मन्वादि तिथि");
+  assert.equal(card.selectedDate,null);
+  assert.deepEqual(card.sourceContent,sourceMonths[7].events.find(e=>e.title===card.sourceTitle));
+  assert.deepEqual(card.components.map(c=>c.ruleId),["varaha-jayanti-aparahna","shukla-manvadi-purvahna"]);
+  assert.deepEqual(card.components[1].occurrences.map(o=>o.monthKind),["adhika","regular"]);
+  assert.ok(result.unmapped.some(row=>row.title==="भाई दूज / भ्रातृ द्वितीया"));
+  assert.equal(result.inventory.sourceCardsAccountedFor,result.counts.sourceCards);
+});
+
+test("two source occurrences cannot produce duplicate target cards",()=>{
+  const months=structuredClone(sourceMonths);
+  const event={...months[8].events[0],date:"2030-09-03"};
+  months[8].events.push(event);
+  const second={...manifest.mappings[0],recordKey:event.date+"::"+event.title,observanceId:"second"};
+  const result=buildAnnualFestivalReview({annual,sourceMonths:months,manifest:{...manifest,mappings:[...manifest.mappings,second]},year});
+  assert.equal(result.counts.selected,0);
+  assert.ok(result.decisions.every(row=>row.calculatedCandidateDate==="2031-09-10"&&row.warnings.includes("duplicate-target-date-title")));
+});
+
+test("a second-day Madhyahna candidate on a cycle touching January 1 needs adjacent-year evidence",()=>{
+  const custom=structuredClone(annual);
+  for(const [i,interval] of [[0,["T10:00:00Z","T23:59:00Z"]],[1,["T00:00:00Z","T08:00:00Z"]]]){
+    const day=custom.dailyPanchang[i];
+    day.masa="माघ";
+    day.tithiIntervals=[{index:3,startTime:day.date+interval[0],endTime:day.date+interval[1]}];
+  }
+  const map={...manifest,mappings:[{...manifest.mappings[0],lunarMonth:"माघ"}]};
+  const row=buildAnnualFestivalReview({annual:custom,sourceMonths,manifest:map,year}).decisions[0];
+  assert.equal(row.calculatedCandidateDate,"2031-01-02");
+  assert.equal(row.selectedDate,null);
+  assert.ok(row.warnings.includes("adjacent-year-context-required"));
+});

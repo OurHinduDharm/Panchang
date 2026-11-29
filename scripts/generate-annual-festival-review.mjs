@@ -3,16 +3,14 @@
 import {readFile, mkdir, writeFile} from "node:fs/promises";
 import {resolve, dirname} from "node:path";
 import {fileURLToPath} from "node:url";
-import {reviewAnnualNirajana,resolveAnnualYamaDvitiya,resolveAnnualShuklaManvadi,reviewAnnualKrishnaManvadi,reviewAnnualYugadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
+import {reviewAnnualNirajana,reviewAnnualKrishnaManvadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 
-import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
-import {buildAvatarComponentReview} from "./review-avatar-components.mjs";
+import {annualCatalogueEvidence} from "./annual-catalogue-evidence.mjs";
 
 import {buildEkadashiTrisprishaReview} from "./review-ekadashi-trisprisha.mjs";
 import {resolveTrisprishaSourcePrecedence,normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewShivaratriSourcePrecedence} from "../shivaratri-nishita-review.mjs";
 import {reviewVinayakaCycle} from "../vinayaka-madhyahna-review.mjs";
-import {buildSiddhilakshmiReview} from "./review-siddhilakshmi-jayanti.mjs";
 
 const TRISPRISHA_TRADITIONS=["smarta-householder","smarta-mumukshu","vaishnava"];
 function trisprishaAlternatives(result){
@@ -59,11 +57,33 @@ function vinayakaConflictEvidence(index,ruleId,result){
   return cycles.length===1?cycles[0]:{textualDisagreement:true,cycles};
 }
 
+// A target tithi can extend from the first day into the second, or from
+// the penultimate day into the last. Check the cycle, not just its chosen day.
+function yearEdgeCycles(days){
+  const byDate=new Map();
+  for(const step of [1,-1]){
+    const edge=step===1 ? 0 : days.length-1;
+    for(const index of new Set(days[edge].tithis.map(row=>row.index))){
+      for(let i=edge;days[i]?.tithis.some(row=>row.index===index);i+=step){
+        if(!byDate.has(days[i].date))byDate.set(days[i].date,new Set());
+        byDate.get(days[i].date).add(index);
+      }
+    }
+  }
+  return byDate;
+}
+function needsAdjacentYear(date,selector,edges,days){
+  if(!date)return false;
+  if(date===days[0].date || date===days.at(-1).date)return true;
+  return (selector.targetTithiIndices??[selector.targetTithiIndex]).some(index=>edges.get(date)?.has(index));
+}
+
 export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year}){
   validateAnnualInput(annual,year);
   if(!validYear(manifest?.year)||!Array.isArray(manifest.mappings)||!Array.isArray(sourceMonths)||sourceMonths.length!==12)throw new Error("Missing explicit source mapping or complete source catalogue");
   const sourceYear=manifest.year;
   const vinayakaIndex=vinayakaReviewIndex(annual.dailyPanchang);
+  const edges=yearEdgeCycles(buildFestivalRuleContexts(annual.dailyPanchang));
   if(sourceMonths.some((m,i)=>m.year!==sourceYear||m.month!==i+1||!Array.isArray(m.events)))throw new Error("Source catalogue month mismatch");
   const source=sourceMonths.flatMap(m=>m.events);
   const byKey=new Map();
@@ -88,7 +108,7 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year}){
     const date=result.selectedDate;
     const inYear=typeof date==="string"&&date.startsWith(year+"-");
     // Boundary days need adjacent-year context, not an assumed previous/next sunrise.
-    const boundary=inYear&&(date===isoDay(year,0)||date===isoDay(year,annual.dailyPanchang.length-1));
+    const boundary=inYear && needsAdjacentYear(date,descriptor,edges,annual.dailyPanchang);
     // A rule for one component cannot select an entire slash-joined card.
     // Some slash titles are synonyms, but synonym equivalence requires explicit
     // review, not automatic string inference. Preserve the candidate as evidence.
@@ -106,14 +126,50 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year}){
       // Stable content only; old dates, weekday titles and muhurta times are not public cards.
       sourceContent:{title:event.title,description:event.description??"",category:event.category??"",articleUrl:event.articleUrl??"",articleLabel:event.articleLabel??"",secondaryArticleUrl:event.secondaryArticleUrl??"",secondaryArticleLabel:event.secondaryArticleLabel??""}});
   }
+  const manifestMatches=decisions.length;
+  const {componentsFor,reports}=annualCatalogueEvidence({annual,sourceMonths,year});
+  const existing=new Map(decisions.map(row=>[row.recordKey,row]));
+  for(const [key,rows] of byKey){
+    if(rows.length!==1)continue;
+    const [event]=rows;
+    const components=componentsFor(event);
+    if(!components.length)continue;
+    if(existing.has(key)){
+      existing.get(key).components=components;
+      continue;
+    }
+    const standalone=components.length===1 && components[0].title===event.title;
+    const candidate=standalone ? components[0].selectedDate : null;
+    const boundary=candidate===annual.dailyPanchang[0].date || candidate===annual.dailyPanchang.at(-1).date;
+    const selectedDate=boundary ? null : candidate;
+    decisions.push({recordKey:key,sourceTitle:event.title,sourceHinduTithi:event.hinduTithi,
+      sourceContent:event,components,ruleId:standalone?components[0].ruleId:null,
+      selectedDate,calculatedCandidateDate:candidate,status:selectedDate?"date-selected-needs-source-approval":"manual-review",
+      warnings:[...(standalone?[]:["composite-card-requires-independent-component-decisions"]),...(boundary?["adjacent-year-context-required"]:[])],
+      reviewStatus:"needs-review",publishable:false});
+    mapped.add(key);
+  }
+  // Historical occurrences can converge on the same target-year card.
+  // Keep both source records as evidence without selecting either twice.
+  const targetKeys=new Map();
+  for(const row of decisions.filter(row=>row.selectedDate)){
+    const key=row.selectedDate+"::"+row.sourceTitle;
+    if(!targetKeys.has(key))targetKeys.set(key,[]);
+    targetKeys.get(key).push(row);
+  }
+  for(const rows of targetKeys.values())if(rows.length>1)for(const row of rows){
+    row.selectedDate=null;
+    row.status="manual-review";
+    row.warnings.push("duplicate-target-date-title");
+  }
   const unmapped=source.filter(e=>!mapped.has(recordKey(e))).map(e=>({recordKey:recordKey(e),title:e.title,hinduTithi:e.hinduTithi??null,status:"manual-review",reason:"explicit-observance-rule-mapping-required",publishable:false}));
   // Compare the historical dates only after resolving independent candidates.
   const comparison = year === sourceYear ? compareSourceDates(decisions, unmapped) : null;
   const monthlyReview=Object.fromEntries(Array.from({length:12},(_,i)=>[year+"-"+String(i+1).padStart(2,"0"),[]]));
   for(const decision of decisions)if(decision.selectedDate&&monthlyReview[decision.selectedDate.slice(0,7)])monthlyReview[decision.selectedDate.slice(0,7)].push(decision);
   for(const rows of Object.values(monthlyReview))rows.sort((a,b)=>a.selectedDate.localeCompare(b.selectedDate)||a.recordKey.localeCompare(b.recordKey));
-  return {schemaVersion:1,year,sourceYear,status:"review-only-not-approved",publishable:false,location:annual.location??null,counts:{sourceCards:source.length,mapped:decisions.length,selected:decisions.filter(d=>d.selectedDate).length,unresolved:decisions.filter(d=>!d.selectedDate).length,unmapped:unmapped.length},monthlyReview,decisions,unmapped,comparison,
-    mappingDiagnostics,inventory:{manifestMappings:manifest.mappings.length,matchedSourceMappings:decisions.length,staleOrAmbiguousMappings:mappingDiagnostics.length,compositeMappedCards:decisions.filter(d=>d.warnings?.includes("composite-card-requires-independent-component-decisions")).length,sourceCardsAccountedFor:decisions.length+unmapped.length},
+  return {schemaVersion:1,year,sourceYear,status:"review-only-not-approved",publishable:false,location:annual.location??null,...reports,counts:{sourceCards:source.length,mapped:decisions.length,selected:decisions.filter(d=>d.selectedDate).length,unresolved:decisions.filter(d=>!d.selectedDate).length,unmapped:unmapped.length},monthlyReview,decisions,unmapped,comparison,
+    mappingDiagnostics,inventory:{manifestMappings:manifest.mappings.length,matchedSourceMappings:manifestMatches,additionalComponentMappedCards:decisions.length-manifestMatches,staleOrAmbiguousMappings:mappingDiagnostics.length,compositeMappedCards:decisions.filter(d=>d.warnings?.includes("composite-card-requires-independent-component-decisions")).length,sourceCardsAccountedFor:decisions.length+unmapped.length},
     note:"Candidate dates only. Repeated or missing lunar observances, combined titles, weekday-dependent names, adhika months and special cases require independent review. Source-year coverage is not complete target-year coverage."};
 }
 function compareSourceDates(decisions, unmapped) {
@@ -146,6 +202,7 @@ export function buildRuleCoverageReview({annual,manifests,year,sourceYear}){
   if(!Array.isArray(manifests)||!manifests.length)throw new Error("Historical mappings required");
   const groups=new Map();
   const vinayakaIndex=vinayakaReviewIndex(annual.dailyPanchang);
+  const edges=yearEdgeCycles(buildFestivalRuleContexts(annual.dailyPanchang));
   const seenYears=new Set();
   for(const manifest of manifests){
     if(!validYear(manifest.year)||seenYears.has(manifest.year)||!Array.isArray(manifest.mappings))throw new Error("Invalid historical mapping");
@@ -166,7 +223,7 @@ export function buildRuleCoverageReview({annual,manifests,year,sourceYear}){
     const invalidMonth=!selector.lunarMonth||selector.lunarMonth==="अधिक";
     const result=invalidMonth?null:resolveFestivalObservanceFromAnnualPanchang({id:"coverage-"+index,dateType:"tithi",...selector},year,annual.dailyPanchang);
     const candidate=result?.selectedDate??null;
-    const boundary=candidate===isoDay(year,0)||candidate===isoDay(year,annual.dailyPanchang.length-1);
+    const boundary=needsAdjacentYear(candidate,selector,edges,annual.dailyPanchang);
     const vinayakaConflict=vinayakaConflictEvidence(vinayakaIndex,selector.ruleId,result);
     return {selector,sources,inSourceYear,repeatedSourceYears,calculatedCandidateDate:candidate,
       status:invalidMonth||boundary||vinayakaConflict?"manual-review":result?.status??"manual-review",
@@ -261,16 +318,10 @@ async function main(){
   const historicalYears=[...new Set([2026,2027,2028,2029,2030,sourceYear])];
   const manifests=await Promise.all(historicalYears.map(y=>read("data/reviews/observance-rule-mapping-"+y+".json")));
   output.ruleCoverage=buildRuleCoverageReview({annual,manifests,year,sourceYear});
-  output.yamaDvitiya=resolveAnnualYamaDvitiya(annual.dailyPanchang);
-  output.shuklaManvadi=resolveAnnualShuklaManvadi(annual.dailyPanchang);
   output.krishnaManvadiReview=reviewAnnualKrishnaManvadi(annual.dailyPanchang);
   output.nirajanaMonthReview=reviewAnnualNirajana(annual.dailyPanchang);
-  output.yugadiReview=reviewAnnualYugadi(annual.dailyPanchang);
   output.recurringReview=buildRecurringFestivalReview({annual,year});
-  output.vaishakhaTritiyaComponents=buildVaishakhaTritiyaComponentReview(annual,output.yugadiReview);
-  output.avatarComponents=buildAvatarComponentReview({annual,sourceMonths,year});
   output.ekadashiTrisprishaReview=buildEkadashiTrisprishaReview(annual);
-  output.siddhilakshmiReview=buildSiddhilakshmiReview(annual);
   const shivaratriDays=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
   const shivaratriCycles=[];
   for(let i=0;i<shivaratriDays.length;i++){

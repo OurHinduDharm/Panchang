@@ -59,15 +59,22 @@ export function resolveAnnualYamaDvitiya(dailyPanchang) {
   const ruleId = "dharmasindhu-yama-dvitiya";
   const pending = {ruleId, contentKey:"भाई दूज", selectedDate:null, status:"manual-review", publishable:false};
   const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
-  const target = day => day.masa === "कार्तिक" && day.tithis.some(t => t.index === 1);
-  const indices = days.flatMap((day,i) => target(day) ? [i] : []);
-  if (!indices.length || indices.at(-1)-indices[0]+1 !== indices.length) return pending;
-  const first = indices[0], last = indices.at(-1);
-  if (first === 0 || last+1 >= days.length) return pending;
+  // Identify the regular lunar month using samples *inside* Dvitiya.
+  // A noon label outside a kshaya tithi cannot establish its month.
+  const aparahna = day => {
+    const sunrise=Date.parse(day.sunrise), daylight=Date.parse(day.sunset)-sunrise;
+    return [sunrise+daylight*3/5,sunrise+daylight*4/5];
+  };
+  const cycles=reviewTithiWindowCycles(days,[["यम द्वितीया","कार्तिक",1]],aparahna,"aparahna")
+    .filter(row=>row.monthKind!=="adhika");
+  if(cycles.length!==1 || cycles[0].monthKind!=="regular" || cycles[0].reason==="incomplete-cycle")return pending;
+  const first=days.findIndex(day=>day.date===cycles[0].firstEvidenceDate);
+  let last=first;
+  while(days[last+1]?.tithis.some(row=>row.index===1))last++;
   const around = days.slice(first-1,last+2);
   if (!around.slice(0,-1).every((day,i) => completeDay(day,around[i+1]))) return pending;
   const parts = around.flatMap(day => day.tithis).filter(t => t.index === 1);
-  if (parts.length !== indices.length || !parts.every((p,i) => i === 0 || p.startTime === parts[i-1].endTime)) return pending;
+  if (parts.length !== last-first+1 || !parts.every((p,i) => i === 0 || p.startTime === parts[i-1].endTime)) return pending;
   const all = around.flatMap(day => day.tithis);
   if (all[all.indexOf(parts[0])-1]?.index !== 0 || all[all.indexOf(parts.at(-1))+1]?.index !== 2) return pending;
   const decision = selectYamaDvitiyaDay(around,Date.parse(parts[0].startTime),Date.parse(parts.at(-1).endTime));
@@ -105,6 +112,10 @@ function normalizeTithiInterval(row) {
   const ordinal = TITHI_ORDINAL.get(name);
   if (ordinal === undefined) return null;
   const paksha = normalizePaksha(row.paksha);
+  // Apart from the two lunation endpoints, a name alone cannot identify
+  // which half of the month supplied this tithi.
+  if ((!paksha && ordinal !== 14) || (name === "पूर्णिमा" && paksha === "कृष्ण पक्ष") ||
+      (name === "अमावस्या" && paksha === "शुक्ल पक्ष")) return null;
   const index = name === "अमावस्या" ? 29 :
     name === "पूर्णिमा" ? 14 : ordinal + (paksha === "कृष्ण पक्ष" ? 15 : 0);
   return { ...row, index, paksha };
@@ -194,6 +205,7 @@ export function resolveFestivalObservanceFromAnnualPanchang(observance, year, da
   if (observance.monthKind != null && !["regular", "adhika", "any"].includes(observance.monthKind)) {
     return fail("manual-review", observance, ["invalid-month-kind-selector"]);
   }
+  if (requestedMonth === "अधिक") return fail("manual-review",observance,["explicit-lunar-month-required"]);
   const requestsAdhika = /^अधिक\s+/.test(requestedMonth);
   if (observance.monthKind != null && observance.monthKind !== "any" && !requestedMonth) {
     return fail("manual-review", observance, ["lunar-month-required-for-month-kind-selector"]);
