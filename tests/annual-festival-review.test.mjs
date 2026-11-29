@@ -636,3 +636,53 @@ test("a second-day Madhyahna candidate on a cycle touching January 1 needs adjac
   assert.equal(row.selectedDate,null);
   assert.ok(row.warnings.includes("adjacent-year-context-required"));
 });
+
+
+test("Sankranti reuses the existing punya-kala window and keeps ingress distinct from ritual date",async()=>{
+  const {reviewAnnualSankranti}=await import("../scripts/annual-catalogue-evidence.mjs");
+  const days=["2031-01-13","2031-01-14","2031-01-15","2031-01-16"].map((date,i)=>({
+    date,sunRashiIndex:i<2?8:9,sunrise:date+"T01:00:00Z",sunset:date+"T12:00:00Z",sankrantiTimes:[]
+  }));
+  days[1].sankrantiTimes=["2031-01-14T13:00:00Z"];
+  const result=reviewAnnualSankranti(days)[9];
+  assert.equal(result.ingressDate,"2031-01-14");
+  assert.equal(result.ritualCandidateDate,"2031-01-15");
+  assert.equal(result.windows[0].start,"2031-01-15T01:00:00.000Z");
+  assert.equal(result.selectedDate,null);
+  assert.equal(result.publishable,false);
+  days[1].sankrantiTimes.push("2031-01-14T13:01:00Z");
+  assert.equal(reviewAnnualSankranti(days)[9].ritualCandidateDate,null);
+  days[1].sankrantiTimes=[];
+  assert.equal(reviewAnnualSankranti(days)[9].reason,"missing-or-ambiguous-ingress");
+});
+
+test("Varuni reuses exact intervals and does not infer Mahamahavaruni from a daily yoga label",async()=>{
+  const {reviewAnnualVaruni}=await import("../scripts/annual-catalogue-evidence.mjs");
+  const date="2028-03-18";
+  const day={date,masa:"चैत्र",paksha:"कृष्ण पक्ष",yoga:"शुभ",
+    tithiIntervals:[{index:27,startTime:date+"T02:00:00Z",endTime:date+"T10:00:00Z"}],
+    nakshatraIntervals:[{index:23,startTime:date+"T04:00:00Z",endTime:date+"T12:00:00Z"}]};
+  const report=reviewAnnualVaruni([day],{name:"Test city"});
+  assert.equal(report.missingYogaIntervals,true);
+  assert.ok(report.candidates.some(row=>row.labels.includes("वारुणी योग")));
+  assert.ok(report.candidates.some(row=>row.labels.includes("महावारुणी योग")));
+  assert.ok(report.candidates.every(row=>!row.labels.includes("महामहावारुणी योग")&&row.location==="Test city"&&row.selectedDate===null&&row.publishable===false));
+  day.yogaIntervals=[{index:22,startTime:date+"T05:00:00Z",endTime:date+"T06:00:00Z"}];
+  assert.ok(reviewAnnualVaruni([day]).candidates.some(row=>row.labels.includes("महामहावारुणी योग")));
+});
+
+test("2030 source solar and Varuni components bind in 2031 without selecting composite cards",async()=>{
+  const read=async path=>JSON.parse(await readFile(new URL("../data/"+path,import.meta.url)));
+  const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+  const annual=await read("ohd-annual-panchang-review-2031.json");
+  const manifest=await read("reviews/observance-rule-mapping-2030.json");
+  const result=buildAnnualFestivalReview({annual,manifest,sourceMonths,year:2031});
+  const solar=result.decisions.filter(row=>row.components?.some(c=>c.ruleId==="sankranti-punya-kala"));
+  assert.equal(solar.length,12);
+  assert.ok(solar.every(row=>row.selectedDate===null&&row.publishable===false));
+  const varuni=result.decisions.find(row=>row.sourceTitle==="वारुणी योग");
+  assert.ok(varuni?.components.some(c=>c.ruleId==="chaitra-krishna-trayodashi-shatabhisha"));
+  assert.equal(varuni.selectedDate,null);
+  assert.equal(result.inventory.sourceCardsAccountedFor,result.counts.sourceCards);
+  console.log("SOLAR_VARUNI_REVIEW="+JSON.stringify({counts:result.counts,solar:result.sankrantiReview.map(r=>({rashi:r.rashi,ingress:r.ingressDate,ritual:r.ritualCandidateDate,reason:r.reason})),varuni:result.varuniReview}));
+});
