@@ -747,3 +747,32 @@ test("named textual alternatives keep independent annual evidence without public
     assert.ok(reviewAnnualNirajana(incomplete).every(row => row.candidateDate === null));
   }
 });
+
+
+test("Bhavishya Kartika Nirajana nightfall source retains geometric sunset evidence without approving date",async()=>{
+  const {reviewAnnualNirajana}=await import("../festival-rule-engine.mjs");
+  const day=(date,parts)=>({date,masa:"कार्तिक",paksha:"शुक्ल पक्ष",
+    sunrise:date+"T00:00:00Z",sunset:date+"T12:00:00Z",
+    sunriseTithi:{masa:"कार्तिक"},
+    tithiIntervals:parts.map(([index,startTime,endTime])=>({index,startTime,endTime}))});
+  const days=[
+    day("2030-11-01",[[9,"2030-11-01T00:00:00Z","2030-11-01T18:00:00Z"],[10,"2030-11-01T18:00:00Z","2030-11-02T00:00:00Z"]]),
+    day("2030-11-02",[[10,"2030-11-02T00:00:00Z","2030-11-02T14:00:00Z"],[11,"2030-11-02T14:00:00Z","2030-11-03T00:00:00Z"]]),
+    day("2030-11-03",[[11,"2030-11-03T00:00:00Z","2030-11-03T15:00:00Z"],[12,"2030-11-03T15:00:00Z","2030-11-04T00:00:00Z"]]),
+    day("2030-11-04",[[12,"2030-11-04T00:00:00Z","2030-11-05T00:00:00Z"]])
+  ];
+  const [row]=reviewAnnualNirajana(days);
+  assert.equal(row.source,"narada-sanskrit-urja");
+  assert.equal(row.corroboratingSource,"bhavishya-uttara-71-28-kartika-rajanimukha");
+  assert.equal(row.windows.length,2);
+  assert.deepEqual(row.sunsetBoundaryEvidence,[{date:"2030-11-03",
+    start:"2030-11-03T12:00:00.000Z",end:"2030-11-03T15:00:00.000Z",coverageMs:10800000}]);
+  assert.equal(row.sunsetBoundaryCandidateDate,"2030-11-03");
+  assert.equal(row.candidateDate,null);
+  assert.equal(row.selectedDate,null);
+  assert.equal(row.publishable,false);
+  const adhika=days.map(d=>({...d,masa:"अधिक कार्तिक",sunriseTithi:{masa:"अधिक कार्तिक"}}));
+  assert.equal(reviewAnnualNirajana(adhika)[0].sunsetBoundaryCandidateDate,null);
+  const incomplete=structuredClone(days);incomplete[2].sunset=null;
+  assert.equal(reviewAnnualNirajana(incomplete)[0].sunsetBoundaryCandidateDate,null);
+});
