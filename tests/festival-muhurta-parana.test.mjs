@@ -7,7 +7,7 @@ const source = await readFile(new URL("../festival-muhurta.js", import.meta.url)
 const helperSource = await readFile(new URL("../night-prahar.js", import.meta.url), "utf8");
 const helperUrl = "data:text/javascript;base64," + Buffer.from(helperSource).toString("base64");
 // Use the real module URL so its shared relative imports resolve normally.
-const observanceRulesUrl = new URL("../festival-observance-rules.mjs", import.meta.url).href;
+const paranaModuleUrl = new URL("../ekadashi-parana.mjs", import.meta.url).href;
 const sourceWithHelper = source
   .replace('"./yama-dvitiya.mjs"', JSON.stringify(new URL("../yama-dvitiya.mjs",import.meta.url).href))
   .replace(
@@ -15,8 +15,8 @@ const sourceWithHelper = source
     `const { getNightPraharWindows } = await import("${helperUrl}");`
   )
   .replace(
-    'import { calculateEkadashiParanaWindow } from "./festival-observance-rules.mjs";',
-    `const { calculateEkadashiParanaWindow } = await import("${observanceRulesUrl}");`
+    'import { calculateEkadashiParanaWindow } from "./ekadashi-parana.mjs";',
+    `const { calculateEkadashiParanaWindow } = await import("${paranaModuleUrl}");`
   );
 const engineUrl = "data:text/javascript;base64," + Buffer.from(sourceWithHelper).toString("base64");
 const { getFestivalMuhurta, getFestivalMuhurtaContext, getBhaiDoojDateDecision, areFestivalMuhurtaLabelsEquivalent } = await import(engineUrl);
@@ -1380,4 +1380,19 @@ test("Yama Dvitiya between consecutive afternoons selects the later day without 
     {...days[1],tithis:[d],bhaiDoojDateDecision:decision});
   assert.equal(result.status,"unavailable");
   assert.equal(result.windows,undefined);
+});
+
+
+test("public muhurta runtime imports only standalone Parana helper, not annual rule engine",()=>{
+  assert.match(source,/from ["']\.\/ekadashi-parana\.mjs["']/);
+  assert.doesNotMatch(source,/festival-observance-rules\.mjs|festival-rule-engine\.mjs/);
+});
+
+
+test("standalone Parana helper is dependency-free and preserves the legacy API",async()=>{
+  const helper=await readFile(new URL("../ekadashi-parana.mjs",import.meta.url),"utf8");
+  assert.doesNotMatch(helper,/^\s*import\s|\bimport\s*\(|\bexport\s+[^;\n]*\sfrom\s+["']/m);
+  const direct=await import("../ekadashi-parana.mjs");
+  const legacy=await import("../festival-observance-rules.mjs");
+  assert.equal(direct.calculateEkadashiParanaWindow,legacy.calculateEkadashiParanaWindow);
 });
