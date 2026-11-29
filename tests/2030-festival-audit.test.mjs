@@ -62,6 +62,7 @@ test("2030 catalog keeps distinct same-date observances on separate cards", () =
     ["2030-11-18|मार्गशीर्ष कृष्ण अष्टमी", new Set(["कालभैरव जयंती", "मासिक कालाष्टमी", "मासिक कृष्ण जन्माष्टमी"])],
     ["2030-12-02|मार्गशीर्ष शुक्ल अष्टमी", new Set(["मासिक दुर्गाष्टमी", "बाबा नीब करौरी जयंती"])],
     ["2030-05-05|वैशाख शुक्ल तृतीया", new Set(["त्रेतायुगादि तिथि (त्रेतायुग का आरंभ)", "परशुराम जयंती", "अक्षय तृतीया", "मातंगी महाविद्या जयंती"])],
+    ["2030-05-13|वैशाख शुक्ल दशमी / एकादशी व्याप्ति", new Set(["मोहिनी एकादशी", "सिद्धिलक्ष्मी जयंती"])],
     ["2030-05-08|वैशाख शुक्ल पंचमी / षष्ठी", new Set(["आदि शंकराचार्य जयंती", "सूरदास जयंती", "मासिक स्कन्द षष्ठी"])],
     
     ["2030-12-17|पौष कृष्ण सप्तमी (अष्टमी व्याप्ति)", new Set(["मासिक कालाष्टमी", "मासिक कृष्ण जन्माष्टमी"])],
@@ -200,7 +201,19 @@ test("2030 same-tithi festival observances preserve distinct cards where require
   assert.ok(has("2030-05-06", /^विनायक चतुर्थी$/));
   assert.ok(has("2030-05-11", /मासिक दुर्गाष्टमी.*सीता नवमी.*वगलामुखी/));
   assert.equal(has("2030-05-11", /^सीता नवमी$/), undefined);
-  assert.ok(has("2030-05-13", /मोहिनी एकादशी.*सिद्धिलक्ष्मी जयंती/));
+  const mohini = has("2030-05-13", /^मोहिनी एकादशी$/);
+  const siddhilakshmi = has("2030-05-13", /^सिद्धिलक्ष्मी जयंती$/);
+  assert.ok(mohini);
+  assert.ok(siddhilakshmi);
+  assert.equal(has("2030-05-13", /मोहिनी एकादशी.*सिद्धिलक्ष्मी जयंती/),undefined);
+  assert.equal(mohini.muhurtaRule,"ekadashi-parana");
+  assert.match(mohini.articleUrl,/About-Ekadashi-Vrat-Vidhan/);
+  assert.match(mohini.secondaryArticleUrl,/About-Ekadashi-Vrat-Udyapan/);
+  assert.equal(siddhilakshmi.muhurtaRule,undefined);
+  assert.equal(siddhilakshmi.articleUrl,undefined);
+  assert.equal(siddhilakshmi.secondaryArticleUrl,undefined);
+  assert.match(siddhilakshmi.description,/माँ सिद्धिलक्ष्मी/);
+  assert.equal(mohini.hinduTithi,siddhilakshmi.hinduTithi);
   const madhavaDwadashi = has("2030-05-14", /^माधव-द्वादशी व्रत$/);
   const parashuramaDwadashi = has("2030-05-14", /^परशुराम-द्वादशी$/);
   assert.ok(madhavaDwadashi);
@@ -485,7 +498,8 @@ test("2030 October-November-December source audit covers same-tithi and annual o
   }
   // Previous 351 cards, plus three from splitting one Vaishakha Tritiya
   // composite into four distinct observances. Keep exact catalogue count.
-  assert.equal(events.length, 354);
+  // One additional card after splitting Mohini and Siddhilakshmi.
+  assert.equal(events.length, 355);
   assert.equal(events.filter(event => event.specialPunyaKaalProfile === "chaitra-krishna-trayodashi-shatabhisha").length, 1);
 
   // Every Pradosh observance must use the local sunset/tithi-overlap rule.
