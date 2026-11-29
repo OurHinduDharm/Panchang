@@ -6,12 +6,14 @@ on:
       - 'rules/**'
     paths:
       - 'festival-observance-rules.mjs'
+      - 'ekadashi-parana.mjs'
       - 'tests/festival-observance-rules.test.mjs'
       - 'tests/festival-observance-rules-real-panchang.test.mjs'
       - '.github/workflows/shastriya-observance-rules.yml'
   pull_request:
     paths:
       - 'festival-observance-rules.mjs'
+      - 'ekadashi-parana.mjs'
       - 'tests/festival-observance-rules.test.mjs'
       - 'tests/festival-observance-rules-real-panchang.test.mjs'
       - '.github/workflows/shastriya-observance-rules.yml'
