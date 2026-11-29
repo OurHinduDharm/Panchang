@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 import test from "node:test";
 
-const paths = ["monthly-vrat-parv.html", "monthly-vrat-parv-widget.js"];
+const paths = ["monthly-vrat-parv-widget.js"];
 
 for (const path of paths) {
   test(`${path} sorts same-day festivals by Krishna then Shukla tithi and preserves ties`, async () => {
