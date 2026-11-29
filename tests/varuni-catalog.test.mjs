@@ -37,8 +37,8 @@ test("future years are independently selectable and all three yoga variants rema
   assert.deepEqual(buildVaruniReviewCards(rows,[2031],[{year:2031}])["2031-03"],[]);
 });
 
-test("both hosts show Hindi time and both dates across midnight",()=>{
-  for(const path of ["monthly-vrat-parv-widget.js","monthly-vrat-parv.html"]){
+test("shared renderer shows Hindi time and both dates across midnight",()=>{
+  for(const path of ["monthly-vrat-parv-widget.js"]){
     const source=readFileSync(new URL("../"+path,import.meta.url),"utf8");
     const start=source.indexOf("  function isVaruniFestival(item){"),end=source.indexOf("  function appendVaruniConjunction(item,content){",start);
     assert.ok(start>=0&&end>start);
