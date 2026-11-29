@@ -52,6 +52,23 @@ export function reviewAnnualNirajana(dailyPanchang) {
     }));
 }
 
+// The witnesses identify lunar positions, but do not establish a common fast
+// day when Dwadashi spans two local dates. Retain the actual tithi parts only.
+export function reviewAnnualNarasimhaDwadashi(dailyPanchang) {
+  const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const localDay = (day,next) => [Date.parse(day.sunrise),Date.parse(next.sunrise)];
+  const variants = [
+    ["varaha-42-1-shukla", "फाल्गुन", 11],
+    ["dharani-vrata-krishna-literal", "फाल्गुन", 26],
+    ["dharani-vrata-krishna-amanta-converted", "चैत्र", 26]
+  ];
+  return reviewTithiWindowCycles(days,variants,localDay,"local-day").map(row => ({
+    sourceReading:row.name, month:row.month, index:row.index, monthKind:row.monthKind,
+    firstEvidenceDate:row.firstEvidenceDate, tithiParts:row.windows, geometryReason:row.reason,
+    selectedDate:null, publishable:false
+  }));
+}
+
 export function reviewAnnualYugadi(dailyPanchang) {
   const contexts=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
   return reviewYugadiCycles(contexts);

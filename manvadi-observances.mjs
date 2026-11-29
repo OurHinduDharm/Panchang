@@ -72,10 +72,40 @@ export function reviewYugadiCycles(days){
       {from:.6,to:.8,id:"dharmasindhu-fourth-fifth-daylight"},
       {from:.5,to:1,id:"nirnayasindhu-half-day-aparahna-hypothesis"}
     ];
+    // Purusharthachintamani explicitly uses amanta for the two dark slots.
+    // Keep its shraddha evidence attached to the same cycle, without creating
+    // another festival card or changing the candidate of the other authority.
+    const shukla = slot.index < 15;
+    const narrowCycles = resolveManvadiCycles(days, [[slot.id,slot.month,slot.index]],
+      shukla ? 6/15 : 1/2, shukla ? 1/2 : 9/15, "yugadi-shraddha");
+    const narrowByCycle = new Map(narrowCycles.map(cycle => {
+      const {windows,reason} = cycle;
+      let candidateDate = cycle.selectedDate;
+      let decision = reason;
+      if (shukla && reason === "two-yugadi-shraddha-overlaps" && windows.length === 2 &&
+          Date.parse(windows[1].date) - Date.parse(windows[0].date) === 86400000) {
+        candidateDate = windows[1].date;
+        decision = "later-of-two-covered-ritual-periods";
+      }
+      if (shukla && reason === "no-yugadi-shraddha-overlap") {
+        // Apply ubhayatra avyapti only when the tithi belongs to two
+        // consecutive local days, between their respective ritual periods.
+        const first = days.findIndex(day => day.date === cycle.firstEvidenceDate);
+        const later = days[first+1];
+        if (later?.tithis.some(row => row.index === slot.index)) {
+          candidateDate = later.date;
+          decision = "later-of-two-uncovered-ritual-periods";
+        }
+      }
+      return [cycle.firstEvidenceDate, {candidateDate,reason:decision,windows,publishable:false}];
+    }));
     return monthOptions.flatMap(({month,monthConvention})=>windows.flatMap(w=>
       resolveManvadiCycles(days,[[slot.id,month,slot.index]],w.from,w.to,slot.index<15?"purvahna":"aparahna").map(r=>{
         const {name,contentKey,selectedDate,...evidence}=r;
         return {...evidence,slotId:slot.id,monthConvention,windowPolicy:w.id,
+          ...(monthConvention === "purnimanta-normalized" ? {
+            purusharthachintamaniShraddha:narrowByCycle.get(r.firstEvidenceDate)
+          } : {}),
           ...(slot.source ? {source:slot.source,sourceName:slot.sourceName,alternativeTo:slot.alternativeTo}
             : {namingAlternatives:{existingCatalogue:slot.existingName,printedReference:slot.printedName}}),
           candidateDate:selectedDate,selectedDate:null,status:"manual-review",autoApproved:false,publishable:false};

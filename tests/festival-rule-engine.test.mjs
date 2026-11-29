@@ -792,3 +792,63 @@ test("Bhavishya Kartika Nirajana nightfall source retains geometric sunset evide
   const incomplete=structuredClone(days);incomplete[2].sunset=null;
   assert.equal(reviewAnnualNirajana(incomplete)[0].sunsetBoundaryCandidateDate,null);
 });
+
+test("Purusharthachintamani shraddha keeps the paksha-specific ritual period and source disagreement", async () => {
+  const {reviewAnnualYugadi} = await import("../festival-rule-engine.mjs");
+  for (const [year, tritiya, trayodashi, amavasya] of [
+    [2026,"04-19","10-08","02-17"], [2027,"05-08","09-28","03-08"],
+    [2028,"04-27","09-16",null], [2029,"05-16","10-05","02-13"],
+    [2030,"05-05","09-25","03-03"], [2031,"04-24","10-14","02-21"]
+  ]) {
+    const annual = JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url)));
+    const rows = reviewAnnualYugadi(annual.dailyPanchang);
+    for (const [slot,date] of [["vaishakha-shukla-tritiya",tritiya],
+      ["ashwina-krishna-trayodashi",trayodashi],["phalguna-krishna-amavasya",amavasya]]) {
+      const row = rows.find(r => r.slotId === slot && r.monthConvention === "purnimanta-normalized");
+      assert.equal(row.purusharthachintamaniShraddha.candidateDate,date && year+"-"+date);
+      assert.equal(row.selectedDate,null);
+      if (!date) assert.equal(row.purusharthachintamaniShraddha.windows.length,2);
+    }
+    assert.ok(rows.filter(r=>r.monthConvention==="printed-already-purnimanta")
+      .every(r=>!r.purusharthachintamaniShraddha));
+  }
+});
+
+test("Shukla shraddha applies both/neither precedence only to complete adjacent days", async () => {
+  const {reviewYugadiCycles} = await import("../manvadi-observances.mjs");
+  function cycle(startHour,endHour) {
+    const dates = [1,2,3,4,5].map(n=>"2030-05-0"+n);
+    const midnight = date=>date+"T00:00:00Z";
+    const time = (date,hour)=>date+"T"+hour+":00:00Z";
+    const days=dates.slice(0,4).map((date,i)=>({date,masa:"वैशाख",sunriseMasa:"वैशाख",
+      sunrise:midnight(date),sunset:time(date,"10"),tithis:[]}));
+    const row=(index,startTime,endTime)=>({index,startTime,endTime});
+    const a=time(dates[1],startHour), b=time(dates[2],endHour);
+    days[0].tithis=[row(1,midnight(dates[0]),midnight(dates[1]))];
+    days[1].tithis=[row(1,midnight(dates[1]),a),row(2,a,midnight(dates[2]))];
+    days[2].tithis=[row(2,midnight(dates[2]),b),row(3,b,midnight(dates[3]))];
+    days[3].tithis=[row(3,midnight(dates[3]),midnight(dates[4]))];
+    return days;
+  }
+  const evidence=days=>reviewYugadiCycles(days)[0].purusharthachintamaniShraddha;
+  for (const [start,end,expected,count] of [["04","05","03",2],["05","04","03",0],["04","04","02",1]]) {
+    const item=evidence(cycle(start,end));
+    assert.equal(item.candidateDate,"2030-05-"+expected);
+    assert.equal(item.windows.length,count);
+    assert.equal(item.publishable,false);
+  }
+  const broken=cycle("05","04");
+  broken[1].tithis[1].endTime="2030-05-02T23:59:00Z";
+  assert.equal(evidence(broken).candidateDate,null);
+});
+
+test("Narasimha witnesses retain distinct tithi intervals even at kshaya and vriddhi",async()=>{
+  const {reviewAnnualNarasimhaDwadashi}=await import("../festival-rule-engine.mjs");
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2031.json",import.meta.url)));
+  const rows=reviewAnnualNarasimhaDwadashi(annual.dailyPanchang);
+  assert.deepEqual(rows.map(r=>[r.month,r.index,r.tithiParts.map(w=>w.date)]),[
+    ["फाल्गुन",11,["2031-03-04","2031-03-05","2031-03-06"]],
+    ["फाल्गुन",26,["2031-02-18"]],["चैत्र",26,["2031-03-19","2031-03-20"]]
+  ]);
+  assert.ok(rows.every(r=>r.selectedDate===null&&!r.publishable));
+});
