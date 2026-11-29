@@ -1032,7 +1032,7 @@ export function resolveParashuramaJayantiCandidates(candidateDays, sourcePolicy 
     if(days.some(d=>d.masa!=="वैशाख"))return fail("manual-review",["regular-vaishakha-only-for-explicit-policy"],evaluations);
     if(!firstYamaCandidate){
       const udayaFallbackReview=reviewKarmakalaUdayaFallback({
-        days,targetTithiIndex:2,
+        days,targetTithiIndex:2,ruleId,reviewPolicy:"parashurama-dharmasindhu-first-yama",
         windows:evaluations.map(e=>({date:e.date,start:e.pradoshStart,end:e.firstYamaEnd}))
       });
       // Evidence only: the scope of Nirnayasindhu's earlier-day wording
