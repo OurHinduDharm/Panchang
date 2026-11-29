@@ -310,7 +310,11 @@ async function main(){
   const sourceYear=Number(args.find(x=>x.startsWith("--source-year="))?.slice(14)||2030);
   if(!validYear(year)||!validYear(sourceYear))throw new Error("Invalid year");
   const read=async p=>JSON.parse(await readFile(resolve(root,p),"utf8"));
-  const annual=await read("data/ohd-annual-panchang-review-"+year+".json");
+  // Keep archived evidence reproducible; fresh generator output is an explicit
+  // alternate input, with a separate output location for independent comparison.
+  const annualDir=args.find(x=>x.startsWith("--annual-dir="))?.slice(13)||"data";
+  const outputDir=args.find(x=>x.startsWith("--out-dir="))?.slice(10)||"artifacts/festival-annual-review";
+  const annual=await read(resolve(root,annualDir,"ohd-annual-panchang-review-"+year+".json"));
   const manifest=await read("data/reviews/observance-rule-mapping-"+sourceYear+".json");
   const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("data/festivals/"+sourceYear+"-"+String(i+1).padStart(2,"0")+".json")));
   const output=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
@@ -340,7 +344,11 @@ async function main(){
     vinayakaCycles.push({firstDate:shivaratriDays[start].date,...reviewVinayakaCycle(shivaratriDays.slice(start,i+1))});
   }
   output.vinayakaMadhyahnaReview=vinayakaCycles;
-  const dir=resolve(root,"artifacts/festival-annual-review");
+  output.inputProvenance={library:annual.library??null,generatedAt:annual.generatedAt??null,
+    calculationStatus:annual.calculationStatus??null,
+    daysWithYogaIntervals:annual.dailyPanchang.filter(d=>Array.isArray(d.yogaIntervals)&&d.yogaIntervals.length>0).length,
+    dailyRecords:annual.dailyPanchang.length};
+  const dir=resolve(root,outputDir);
   await mkdir(dir,{recursive:true});
   await writeFile(resolve(dir,year+"-from-"+sourceYear+".json"),JSON.stringify(output,null,2)+"\n");
   console.log(JSON.stringify({year,sourceYear,...output.counts,status:output.status,inventory:output.inventory,comparison:output.comparison?.counts,recurringReview:output.recurringReview.counts,ruleCoverage:{sourceOccurrences:output.ruleCoverage.sourceOccurrences,distinctRuleSelectors:output.ruleCoverage.distinctRuleSelectors,additionalSelectors:output.ruleCoverage.additionalSelectors,additionalWithCandidate:output.ruleCoverage.additionalWithCandidate}}));
