@@ -4,7 +4,7 @@ import {sharedSlotEvidence} from "./annual-shared-slot-evidence.mjs";
 import {getFestivalMuhurta} from "../festival-muhurta.js";
 import {buildVaruniCandidates} from "../special-punya-kaal.mjs";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
-import {reviewExistingNightRituals,reviewAnnualBala} from "./annual-existing-ritual-evidence.mjs";
+import {reviewExistingNightRituals,reviewAnnualBala,reviewAnnualHolika,reviewAnnualNarak} from "./annual-existing-ritual-evidence.mjs";
 import {shuklaManvadi} from "../manvadi-observances.mjs";
 import {resolveFestivalObservanceFromAnnualPanchang,resolveAnnualShuklaManvadi,resolveAnnualYamaDvitiya,reviewAnnualYugadi} from "../festival-rule-engine.mjs";
 import {buildAvatarComponentReview} from "./review-avatar-components.mjs";
@@ -75,6 +75,8 @@ export function annualCatalogueEvidence({annual,sourceMonths,year}) {
   const varuniReview=reviewAnnualVaruni(days,annual.location);
   const nightRitualReview=reviewExistingNightRituals(days);
   const balaReview=reviewAnnualBala(days);
+  const holikaReview=reviewAnnualHolika(days);
+  const narakReview=reviewAnnualNarak(days);
   function bind(title,month,index,ruleId,occurrences,candidate) {
     byName.set(title,{month,index,component:{title,ruleId,occurrences,selectedDate:candidate??null,publishable:false}});
   }
@@ -134,6 +136,11 @@ export function annualCatalogueEvidence({annual,sourceMonths,year}) {
         }, year, days);
         return [{title, ruleId, occurrences:[review], selectedDate:null, publishable:false}];
       }
+      if(title==="होलिका दहन"&&sourceMatches(event,"फाल्गुन शुक्ल",14))
+        return [{title,ruleId:"holika-dahan-pradosh",occurrences:holikaReview,selectedDate:null,publishable:false}];
+      if(title==="नरक चतुर्दशी"&&sourceMatches(event,"कार्तिक कृष्ण",28)&&
+          ["narak-chaturdashi-kshaya-abhyanga","narak-chaturdashi-abhyanga"].includes(event.muhurtaRule))
+        return [{title,ruleId:"narak-chaturdashi-abhyanga-review",occurrences:narakReview,selectedDate:null,publishable:false}];
       const profile=nightRitualReview.find(p=>p.title===title);
       if(profile && (!profile.requireCatalogueRule || event.muhurtaRule===profile.ruleId)){
         const month=profile.months.find(m=>sourceMatches(event,m+(profile.index>=15?" कृष्ण":" शुक्ल"),profile.index));
@@ -151,5 +158,5 @@ export function annualCatalogueEvidence({annual,sourceMonths,year}) {
     });
   }
   return {componentsFor,reports:{yamaDvitiya:yama,shuklaManvadi:manvadi,yugadiReview:yugadi,
-    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,balaReview}};
+    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,balaReview,holikaReview,narakReview}};
 }
