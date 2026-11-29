@@ -125,8 +125,17 @@ export function annualCatalogueEvidence({annual,sourceMonths,year}) {
         return [{title,ruleId:"chaitra-krishna-trayodashi-shatabhisha",occurrences,selectedDate:null,publishable:false,
           reason:title==="महामहावारुणी योग"&&varuniReview.missingYogaIntervals?"incomplete-yoga-interval-evidence":"source-and-publication-approval-required"}];
       }
+      if (title === "दुर्गाष्टमी" && event.category === "नवरात्रि" &&
+          event.hinduTithi === "आश्विन शुक्ल अष्टमी") {
+        const ruleId = "navratri-maha-ashtami";
+        const review = resolveFestivalObservanceFromAnnualPanchang({
+          id:"sharadiya-durgashtami", dateType:"tithi", ruleId, lunarMonth:"आश्विन",
+          paksha:"शुक्ल पक्ष", monthKind:"regular", targetTithiIndex:7
+        }, year, days);
+        return [{title, ruleId, occurrences:[review], selectedDate:null, publishable:false}];
+      }
       const profile=nightRitualReview.find(p=>p.title===title);
-      if(profile){
+      if(profile && (!profile.requireCatalogueRule || event.muhurtaRule===profile.ruleId)){
         const month=profile.months.find(m=>sourceMatches(event,m+(profile.index>=15?" कृष्ण":" शुक्ल"),profile.index));
         if(month)return [{title,ruleId:profile.ruleId,occurrences:profile.occurrences.filter(r=>r.month===month),
           selectedDate:null,publishable:false}];

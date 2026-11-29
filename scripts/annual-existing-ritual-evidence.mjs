@@ -10,6 +10,8 @@ const PROFILES=[
  {title:"मासिक कृष्ण जन्माष्टमी",ruleId:"janmashtami-nishita",index:22,months:MONTHS,excludeRegular:"भाद्रपद"},
  {title:"गोवत्स द्वादशी",ruleId:"govatsa-dwadashi-pradosh-kala",index:26,months:["कार्तिक"]},
  {title:"देव दीपावली",ruleId:"dev-deepawali-pradosh",index:14,months:["कार्तिक"]},
+ {title:"धनतेरस",ruleId:"dhanteras-muhurta",index:27,months:["कार्तिक"],requireCatalogueRule:true,
+  pujaLabels:["मुख्य धनतेरस पूजन — प्रदोष काल","मुख्य धनतेरस पूजन — वृषभ स्थिर लग्न"]},
  {title:"काली चौदस",ruleId:"kali-chaudas-nishita",index:28,months:["कार्तिक"]},
  {title:"करवा चौथ",ruleId:"karwa-chauth-puja",index:18,months:["कार्तिक"]},
  {title:"लक्ष्मी-गणेश पूजन",ruleId:"diwali-lakshmi-puja",index:29,months:["कार्तिक"],primaryPradoshOnly:true},
@@ -50,7 +52,9 @@ export function reviewExistingNightRituals(dailyPanchang){
      const d=byDate.get(w.date);
      const result=getFestivalMuhurta({title:profile.title,muhurtaRule:profile.ruleId},
        {date:d.date+"T06:30:00Z",sunrise:d.sunrise,sunset:d.sunset,nextSunrise:d.nextSunrise,moonrise:d.moonrise,tithis:d.tithis.filter(t=>t.index===profile.index),timeZone:"Asia/Kolkata"});
-     const windows=result?.status==="calculated"?result.windows.map(v=>({label:v.label,start:v.start.toISOString(),end:v.end.toISOString()})):[];
+     const calculatedWindows=result?.status==="calculated"?result.windows.map(v=>({label:v.label,start:v.start.toISOString(),end:v.end.toISOString()})):[];
+     // This profile reviews evening worship; shopping windows do not select a puja day.
+     const windows=profile.pujaLabels ? calculatedWindows.filter(w=>profile.pujaLabels.includes(w.label)) : calculatedWindows;
      const nightMs=Date.parse(w.end)-Date.parse(w.start);
      const pradoshEnd=Date.parse(d.sunset)+(Date.parse(d.nextSunrise)-Date.parse(d.sunset))/5;
      const pradoshOverlapMs=Math.max(0,Math.min(pradoshEnd,Date.parse(w.end))-Math.max(Date.parse(d.sunset),Date.parse(w.start)));
