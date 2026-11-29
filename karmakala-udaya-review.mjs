@@ -9,14 +9,34 @@ const iso=value=>new Date(value).toISOString();
 const validDate=value=>typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&iso(Date.parse(value)).slice(0,10)===value;
 const overlap=(a,b,c,d)=>Math.max(a,c)<Math.min(b,d);
 
-export function reviewKarmakalaUdayaFallback({days,windows,targetTithiIndex}={}){
+// Explicit opt-in list. Pitru-karya, Ekadashi, Nishitha, Pradosha and all
+// unreviewed observances are excluded by default, not by title heuristics.
+// New entries require separate source review, month/vedha policy and tests.
+const REVIEW_POLICIES=Object.freeze({
+  "parashurama-dharmasindhu-first-yama":Object.freeze({
+    ruleId:"parashurama-jayanti-pradosha-review",masa:"वैशाख",
+    paksha:"शुक्ल पक्ष",targetTithiIndex:2
+  })
+});
+
+export function reviewKarmakalaUdayaFallback({days,windows,targetTithiIndex,ruleId,reviewPolicy}={}){
   const fail=reason=>({status:"manual-review",candidateDate:null,selectedDate:null,publishable:false,autoApproved:false,reason});
+  const policy=typeof reviewPolicy==="string"&&Object.hasOwn(REVIEW_POLICIES,reviewPolicy)
+    ?REVIEW_POLICIES[reviewPolicy]:null;
+  if(!policy||policy.ruleId!==ruleId||policy.targetTithiIndex!==targetTithiIndex)
+    return fail("udaya-review-not-explicitly-enabled-for-observance");
   if(!Array.isArray(days)||days.length!==2||!Array.isArray(windows)||windows.length!==2||
      !Number.isInteger(targetTithiIndex)||targetTithiIndex<0||targetTithiIndex>29)
     return fail("two-local-days-and-explicit-karmakala-required");
   const ordered=days.slice().sort((a,b)=>String(a?.date??"").localeCompare(String(b?.date??"")));
   if(!ordered.every(d=>validDate(d?.date))||Date.parse(ordered[1].date)-Date.parse(ordered[0].date)!==DAY_MS)
     return fail("consecutive-local-days-required");
+  // Require the precise regular lunar month and paksha. Missing, adhika or
+  // contradictory month metadata must not become an ordinary festival.
+  if(ordered.some(d=>d.masa!==policy.masa||
+      (d.sunriseMasa!=null&&d.sunriseMasa!==policy.masa)||
+      ![policy.paksha,policy.paksha.replace(" पक्ष","")].includes(d.paksha)))
+    return fail("udaya-review-regular-month-and-paksha-required");
   const contexts=ordered.map(day=>{
     const a=ms(day.sunrise),b=ms(day.sunset),c=ms(day.nextSunrise);
     const matching=windows.filter(w=>w?.date===day.date);
