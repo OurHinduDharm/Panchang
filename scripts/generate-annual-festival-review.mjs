@@ -52,9 +52,11 @@ function vinayakaReviewIndex(dailyPanchang){
 }
 function vinayakaConflictEvidence(index,ruleId,result){
   if(ruleId!=="vinayaka-chaturthi-madhyahna"&&ruleId!=="vinayaka-chaturthi")return null;
-  const review=index.get(result?.selectedDate);
-  if(!review?.textualDisagreement)return null;
-  return {sourceCandidateDate:review.sourceCandidateDate,purusharthaCandidateDate:review.purusharthaCandidateDate,textualDisagreement:true};
+  const dates=result?.selectedDate?[result.selectedDate]:(result?.evaluations??[]).map(e=>e.date);
+  const conflicts=[...new Set(dates.map(date=>index.get(date)).filter(r=>r?.textualDisagreement))];
+  if(!conflicts.length)return null;
+  const cycles=conflicts.map(review=>({sourceCandidateDate:review.sourceCandidateDate,purusharthaCandidateDate:review.purusharthaCandidateDate,textualDisagreement:true}));
+  return cycles.length===1?cycles[0]:{textualDisagreement:true,cycles};
 }
 
 export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year}){
