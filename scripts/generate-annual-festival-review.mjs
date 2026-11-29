@@ -3,7 +3,7 @@
 import {readFile, mkdir, writeFile} from "node:fs/promises";
 import {resolve, dirname} from "node:path";
 import {fileURLToPath} from "node:url";
-import {resolveAnnualYamaDvitiya,resolveAnnualShuklaManvadi,reviewAnnualKrishnaManvadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
+import {resolveAnnualYamaDvitiya,resolveAnnualShuklaManvadi,reviewAnnualKrishnaManvadi,reviewAnnualYugadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
 import {buildAvatarComponentReview} from "./review-avatar-components.mjs";
@@ -202,6 +202,7 @@ async function main(){
   output.yamaDvitiya=resolveAnnualYamaDvitiya(annual.dailyPanchang);
   output.shuklaManvadi=resolveAnnualShuklaManvadi(annual.dailyPanchang);
   output.krishnaManvadiReview=reviewAnnualKrishnaManvadi(annual.dailyPanchang);
+  output.yugadiReview=reviewAnnualYugadi(annual.dailyPanchang);
   output.recurringReview=buildRecurringFestivalReview({annual,year});
   output.vaishakhaTritiyaComponents=buildVaishakhaTritiyaComponentReview(annual);
   output.avatarComponents=buildAvatarComponentReview({annual,sourceMonths,year});
