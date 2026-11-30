@@ -1246,8 +1246,14 @@ test("nine more catalogue cards retain independently measured slots and no ritua
    }
    assert.ok(!report.unmapped.some(c=>c.title===title));
   }
-  // Differing Manikarnika dates/slots must not be conflated.
-  assert.equal(lookup({hinduTithi:"कार्तिक शुक्ल चतुर्दशी",title:"मणिकर्णिका स्नान"},"मणिकर्णिका स्नान"),null);
+  // Kartika Shukla Chaturdashi is supported as lunar geometry only;
+  // the Kashi Arunodaya bath decision must not be inferred from this observer.
+  const snan=lookup({hinduTithi:"कार्तिक शुक्ल चतुर्दशी",title:"मणिकर्णिका स्नान"},"मणिकर्णिका स्नान");
+  assert.equal(snan?.ruleId,"source-confirmed-lunar-slot");
+  assert.ok(snan.occurrences.length>0);
+  assert.equal(snan.selectedDate,null);
+  assert.equal(snan.publishable,false);
+  assert.equal(lookup({hinduTithi:"कार्तिक शुक्ल त्रयोदशी",title:"मणिकर्णिका स्नान"},"मणिकर्णिका स्नान"),null);
  }
 });
 
@@ -1417,7 +1423,7 @@ test("remaining source-supported lunar slots retain unresolved ritual and calend
   ["तारा महाविद्या जयंती",["तारा महाविद्या जयंती"],1],
   ["आद्याकाली महाविद्या जयंती",["आद्याकाली महाविद्या जयंती"],1],
   ["विंध्यवासिनी जयंती",["विंध्यवासिनी जयंती"],1],
-  ["बछबारस (वत्स द्वादशी)",["बछबारस (वत्स द्वादशी)"],1],
+  ["गोवत्स द्वादशी (बछबारस)",["गोवत्स द्वादशी (बछबारस)"],1],
   ["ललिता सप्तमी / दूर्वाष्टमी / ज्येष्ठा गौरी आवाहन",["ललिता सप्तमी","दूर्वाष्टमी"],1],
   ["ज्येष्ठा गौरी विसर्जन / दशावतार व्रत",["दशावतार व्रत"],1],
   ["महालक्ष्मी व्रत समापन",["महालक्ष्मी व्रत समापन"],1],
@@ -1439,7 +1445,19 @@ test("remaining source-supported lunar slots retain unresolved ritual and calend
      const component=card.components.find(c=>c.title===name);
      assert.equal(component?.ruleId,"source-confirmed-lunar-slot",name);
      assert.ok(component.sourceWitness.startsWith("https://"));
-     assert.ok(component.occurrences.length>0,name);
+     if(name==="श्री गुरु गोबिंद सिंह जयंती"){
+      // Historical source cards are not a required civil-year occurrence count.
+      // Independent Pausha Saptami intervals: two cycles in 2030, none in 2031.
+      assert.equal(component.occurrences.length,year===2030?2:0);
+      if(year===2030){
+       const [jan,dec]=component.occurrences;
+       assert.deepEqual(jan.sunriseDates,["2030-01-10"]);
+       assert.deepEqual(dec.sunriseDates,[]);
+       assert.ok(dec.windows.some(w=>w.date==="2030-12-30"));
+       assert.equal(dec.monthKind,"regular");
+       assert.equal(dec.publishable,false);
+      }
+     } else assert.ok(component.occurrences.length>0,name);
      assert.equal(component.selectedDate,null);
      assert.equal(component.publishable,false);
      assert.equal(lookup({title,hinduTithi:"माघ शुक्ल प्रतिपदा"},name),null);
