@@ -1155,3 +1155,44 @@ test("Jivitputrika inferred precedence never resolves two sunrise dates by guess
  assert.equal(selectJivitputrikaDate([],["2031-10-07","2031-10-08"]).candidateDate,null);
  assert.equal(selectJivitputrikaDate([],[]).candidateDate,null);
 });
+
+test("five historical catalogue identities reuse lunar slots without approving ritual dates",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {sharedSlotEvidence}=await import("../scripts/annual-shared-slot-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const cases=[
+  ["मौनी अमावस्या","माघ कृष्ण अमावस्या",["मौनी अमावस्या"],"2027-02-06","मौनी अमावस्या"],
+  ["जानकी जयंती (सीता अष्टमी)","फाल्गुन कृष्ण अष्टमी",["जानकी जयंती (सीता अष्टमी)"],"2027-02-28","जानकी जयंती"],
+  ["यमुना छठ / यमुना जयंती","चैत्र शुक्ल षष्ठी",["यमुना छठ","यमुना जयंती"],"2026-03-24","यमुना छठ / यमुना जयंती"],
+  ["श्री कमला महाविद्या जयंती","कार्तिक कृष्ण अमावस्या",["श्री कमला महाविद्या जयंती"],"2029-11-05","श्री कमला महाविद्या जयंती"],
+  ["बाबा नीब करौरी जयंती","मार्गशीर्ष शुक्ल अष्टमी",["बाबा नीब करौरी जयंती"],"2029-12-13","बाबा नीब करौरी जयंती"]
+ ];
+ for(const [,hinduTithi,,date,witnessTitle] of cases){
+  const witness=await read("festivals/"+date.slice(0,7)+".json");
+  assert.ok(witness.events.some(e=>e.title===witnessTitle&&e.date===date&&e.hinduTithi===hinduTithi),witnessTitle);
+ }
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const lookup=sharedSlotEvidence(annual);
+  for(const [title,hinduTithi,components,date] of cases){
+   const card=report.decisions.find(c=>c.sourceTitle===title);
+   assert.ok(card,title);
+   assert.equal(card.selectedDate,null);
+   assert.equal(card.publishable,false);
+   for(const name of components){
+    const component=card.components.find(c=>c.title===name);
+    assert.equal(component?.ruleId,"catalogue-lunar-slot");
+    assert.equal(component.catalogueWitness,date);
+    assert.ok(component.occurrences.length>0,name);
+    assert.equal(component.selectedDate,null);
+    assert.equal(component.publishable,false);
+    assert.equal(lookup({hinduTithi:"वैशाख शुक्ल नवमी",title},name),null);
+   }
+   assert.ok(!report.unmapped.some(c=>c.title===title));
+  }
+  assert.equal(lookup({hinduTithi:"मार्गशीर्ष शुक्ल द्वादशी",title:"मत्स्य द्वादशी"},"मत्स्य द्वादशी"),null);
+ }
+});
