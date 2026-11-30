@@ -1491,3 +1491,40 @@ test("Vikram Guru Gobind Jayanti cycles reproduce historical and future calendar
   assert.ok(result.occurrences.every(x=>x.selectedDate===null&&x.publishable===false));
  }
 });
+
+test("Manikarnika Kashi dawn selector distinguishes unique, absent and ambiguous overlap",async()=>{
+ const {selectManikarnikaDawn,reviewManikarnikaAnnualCycle,KASHI_REVIEW_LOCATION}=await import("../scripts/manikarnika-arunodaya-review.mjs");
+ const days=[7,8,9,10,11].map(n=>({date:"2030-11-"+String(n).padStart(2,"0"),sunrise:"2030-11-"+String(n).padStart(2,"0")+"T01:00:00.000Z"}));
+ const result=selectManikarnikaDawn("2030-11-08T03:00:00Z","2030-11-09T00:30:00Z",days);
+ assert.equal(result.candidateDate,"2030-11-09");
+ assert.equal(result.windows[0].start,"2030-11-08T23:24:00.000Z");
+ assert.equal(result.windows[0].end,"2030-11-09T00:30:00.000Z");
+ assert.equal(result.publishable,false);
+ assert.equal(selectManikarnikaDawn("2030-11-08T03:00:00Z","2030-11-08T20:00:00Z",days).candidateDate,null);
+ assert.equal(selectManikarnikaDawn("2030-11-08T00:00:00Z","2030-11-09T00:30:00Z",days).reason,"multiple-arunodaya-overlaps");
+ assert.equal(selectManikarnikaDawn("2030-11-08T03:00:00Z","2030-11-09T00:30:00Z",days.slice(2)).candidateDate,null);
+ assert.equal(reviewManikarnikaAnnualCycle({month:"कार्तिक",index:13,monthKind:"regular",windows:[{start:"2030-11-08T03:00:00Z",end:"2030-11-09T00:30:00Z"}]},null).reason,"venue-ephemeris-required");
+ assert.equal(KASHI_REVIEW_LOCATION.lat,25.3176);
+});
+test("Manikarnika annual evidence uses Kashi observer and never approves a date",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {createRequire}=await import("node:module");
+ const {sharedSlotEvidence}=await import("../scripts/annual-shared-slot-evidence.mjs");
+ const astronomy=createRequire(import.meta.url)("astronomy-engine");
+ const title="मणिकर्णिका स्नान",event={title,hinduTithi:"कार्तिक शुक्ल चतुर्दशी"};
+ for(const year of [2026,2027,2028,2029,2030,2031]){
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url),"utf8"));
+  const result=sharedSlotEvidence(annual,astronomy)(event,title);
+  assert.equal(result.publishable,false);
+  assert.ok(result.occurrences.length>0);
+  for(const row of result.occurrences){
+   assert.equal(row.selectedDate,null);
+   assert.equal(row.kashiArunodaya.publishable,false);
+   if(row.monthKind==="regular"&&row.windows.length){
+    assert.equal(row.kashiArunodaya.location?.lat,25.3176,year);
+    assert.ok(["unique-arunodaya-overlap","multiple-arunodaya-overlaps","no-arunodaya-overlap"].includes(row.kashiArunodaya.reason),year);
+    console.log("KASHI_MANIKARNIKA="+JSON.stringify({year,...row.kashiArunodaya}));
+   }
+  }
+ }
+});
