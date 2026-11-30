@@ -36,8 +36,8 @@ export const krishnaManvadiHypotheses=Object.freeze([
   ["printed-already-purnimanta","देवसावर्णि","श्रावण",29],
   ["muhurta-chintamani-amanta-converted","श्रावण कृष्ण अष्टमी मन्वादि","भाद्रपद",22],
   ["muhurta-chintamani-amanta-converted","श्रावण कृष्ण अमावस्या मन्वादि","भाद्रपद",29],
-  ["dharmasindhu-amanta-converted","अमावस्या मन्वादि","चैत्र",29],
-  ["dharmasindhu-already-purnimanta","अमावस्या मन्वादि","फाल्गुन",29]
+  ["dharmasindhu-alternate-amanta-assumption","अमावस्या मन्वादि","चैत्र",29],
+  ["dharmasindhu-text-direct","अमावस्या मन्वादि","फाल्गुन",29]
 ].map(Object.freeze));
 
 export function reviewKrishnaManvadiCycles(days){
