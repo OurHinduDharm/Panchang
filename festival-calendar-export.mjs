@@ -20,7 +20,7 @@ export function isMajorFestival(item) {
   const category = String(item?.category || "").trim();
   if (/^(प्रमुख पर्व|एकादशी|पूर्णिमा|अमावस्या|संक्रांति|श्रावण सोमवार)$/.test(category)) return true;
   // Include approved Ashtami and Chaturthi vrata/parva cards in the monthly ICS.
-  if (/^(व्रत|पर्व|व्रत-पर्व|अष्टमी|चतुर्थी)$/.test(category) && /अष्टमी|चतुर्थी|संकष्टी|संकट चौथ/.test(title)) return true;
+  if (/^(व्रत|पर्व|व्रत-पर्व|अष्टमी|चतुर्थी)$/.test(category) && /अष्टमी|ाष्टमी|चतुर्थी|संकष्टी|संकट चौथ/.test(title)) return true;
   return /प्रदोष|नवरात्र(?:ि)?\s*(?:प्रारंभ|प्रारम्भ|आरंभ|आरम्भ)|घटस्थापना|राम\s*नवमी|महाशिवरात्रि|जन्माष्टमी|गणेश चतुर्थी|रक्षा\s*बंधन|रक्षाबंधन|हनुमान जयंती|अक्षय तृतीया|अक्षय नवमी|आंवला नवमी|करवा चौथ|अहोई अष्टमी|भाई दूज|नरक चतुर्दशी|वट सावित्री|हरतालिका तीज|हरियाली तीज|गुरु पूर्णिमा|वसंत पंचमी|बसंत पंचमी|गंगा दशहरा|जगन्नाथ रथ यात्रा|नृसिंह जयंती|नरसिंह जयंती/.test(title) && !/मासिक.*जन्माष्टमी/.test(title);
 }
 export function approvedCalendarEvents(data,year,month) {
