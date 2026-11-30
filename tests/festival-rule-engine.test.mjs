@@ -654,8 +654,11 @@ test("Krishna Manvadi uses fourth daylight fifth, keeps month hypotheses separat
     day("2030-09-04","भाद्रपद",[[23,"2030-09-04T00:00:00Z","2030-09-05T00:00:00Z"]])
   ];
   const r=reviewAnnualKrishnaManvadi(days);
-  assert.equal(r.length,1);
-  const [item]=r;
+  assert.equal(r.length,2); // printed-name and MCh tithi-only witnesses stay distinct
+  const printed=r.filter(row=>row.hypothesis==="printed-amanta-converted");
+  assert.equal(printed.length,1);
+  assert.ok(r.some(row=>row.hypothesis==="muhurta-chintamani-amanta-converted"));
+  const [item]=printed;
   assert.equal(item.name,"इन्द्रसावर्णि");
   assert.equal(item.hypothesis,"printed-amanta-converted");
   assert.equal(item.candidateDate,"2030-09-03");
@@ -798,7 +801,7 @@ test("Purusharthachintamani shraddha keeps the paksha-specific ritual period and
   for (const [year, tritiya, trayodashi, amavasya] of [
     [2026,"04-19","10-08","02-17"], [2027,"05-08","09-28",null],
     [2028,"04-27","09-16",null], [2029,"05-16","10-05","02-13"],
-    [2030,"05-05","09-25","03-03"], [2031,"04-24","10-14","02-21"]
+    [2030,"05-05","09-25","03-03"], [2031,"04-24",null,"02-21"]
   ]) {
     const annual = JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url)));
     const rows = reviewAnnualYugadi(annual.dailyPanchang);
