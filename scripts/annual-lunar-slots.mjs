@@ -93,5 +93,5 @@ export const sourceConfirmedLunarSlots = [
   ["वैकुण्ठ चतुर्दशी", "कार्तिक", 13, "https://www.drikpanchang.com/festivals/vaikuntha-chaturdashi/vaikuntha-chaturdashi-date-time.html?year=2026"],
   // This is only the lunar slot; venue-specific Arunodaya in Kashi is
   // NOT obtained from the default observer, and must be resolved separately.
-  ["मणिकर्णिका स्नान", "कार्तिक", 13, "https://www.drikpanchang.com/vrats/vishweshwara-vrata/vishweshwara-vrata-date-time.html"],
+  ["मणिकर्णिका स्नान", "कार्तिक", 13, "https://www.drikpanchang.com/vrats/vishweshwara-vrata/manikarnika-snan-date-time.html"],
 ];
