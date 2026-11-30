@@ -9,6 +9,7 @@ import {getFestivalMuhurta} from "../festival-muhurta.js";
 import {buildVaruniCandidates} from "../special-punya-kaal.mjs";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {reviewExistingNightRituals,reviewAnnualBala,reviewAnnualHolika,reviewAnnualNarak,reviewAnnualNavratri,navratriCatalogueComponent} from "./annual-existing-ritual-evidence.mjs";
+import {reviewSaraswatiNakshatra,saraswatiCatalogueComponent} from "./annual-navratri-evidence.mjs";
 import {shuklaManvadi} from "../manvadi-observances.mjs";
 import {resolveFestivalObservanceFromAnnualPanchang,resolveAnnualShuklaManvadi,resolveAnnualYamaDvitiya,reviewAnnualYugadi} from "../festival-rule-engine.mjs";
 import {buildAvatarComponentReview} from "./review-avatar-components.mjs";
@@ -82,6 +83,7 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
   const holikaReview=reviewAnnualHolika(days);
   const narakReview=reviewAnnualNarak(days);
   const navratriReview=reviewAnnualNavratri(days);
+  const saraswatiReview=reviewSaraswatiNakshatra(annual,navratriReview);
   const chandraDarshanReview=reviewAnnualChandraDarshan(annual,astronomy);
   const daytimeObservanceReview=reviewAnnualDaytimeObservances(annual,gangaEphemeris);
   const autumnNightReview=reviewAnnualAutumnNights(annual,astronomy);
@@ -165,6 +167,8 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
       if (match) return [{...match,ruleId:match.selector.ruleId}];
       const navratri=navratriCatalogueComponent(event,title,navratriReview);
       if(navratri)return [navratri];
+      const saraswati=saraswatiCatalogueComponent(event,title,saraswatiReview);
+      if(saraswati)return [saraswati];
       const crescent=chandraDarshanComponent(event,title,dwitiyaNamaskaraReview);
       if(crescent)return [crescent];
       const shraddha=shraddhaCatalogueComponent(event,title,shraddhaReview);
@@ -178,5 +182,5 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
     });
   }
   return {componentsFor,reports:{yamaDvitiya:yama,shuklaManvadi:manvadi,yugadiReview:yugadi,
-    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,balaReview,holikaReview,narakReview,navratriReview,chandraDarshanReview,dwitiyaNamaskaraReview,shraddhaReview,autumnNightReview,daytimeObservanceReview}};
+    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,balaReview,holikaReview,narakReview,navratriReview,saraswatiReview,chandraDarshanReview,dwitiyaNamaskaraReview,shraddhaReview,autumnNightReview,daytimeObservanceReview}};
 }

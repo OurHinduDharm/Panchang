@@ -2,7 +2,8 @@
 import {getFestivalMuhurta} from "../festival-muhurta.js";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
+import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 const localDayWindow = (day,next) => [Date.parse(day.sunrise),Date.parse(next.sunrise)];
 
 const NAVRATRI_MONTHS=["माघ","चैत्र","आषाढ़","आश्विन"];
@@ -93,4 +94,55 @@ export function navratriCatalogueComponent(event,title,rows) {
   if(!indices.length&&/प्रारंभ|प्रारम्भ/.test(title))indices=[0];
   if(!indices.length||!indices.every(i=>event.hinduTithi.includes(TITHI_NAMES[i])))return null;
   return evidence("navratri-tithi-cycle-review",indices);
+}
+
+// Dharmasindhu, second pariccheda (Navaratri/Saraswati):
+// Mula for installation/invocation, Purva Ashadha for detailed worship;
+// Uttara Ashadha and Shravana are retained for separate later rites.
+// https://www.kamakoti.org/kamakoti/dharmasindhu/bookview.php?chapnum=8
+// This is daylight overlap evidence, not the final three-muhurta or
+// pada-based precedence rule. A sunrise tithi label is NOT a nakshatra.
+const SARASWATI_PROFILES=[
+ ["सरस्वती आवाहन",19,"saraswati-mula-avahana-review"],
+ ["सरस्वती पूजा",20,"saraswati-purvashadha-puja-review"]
+];
+export function reviewSaraswatiNakshatra(annual,navratriRows){
+ const raw=new Map(annual.dailyPanchang.map(d=>[d.date,d]));
+ const rows=navratriRows.filter(r=>r.month==="आश्विन"&&r.index>=0&&r.index<=9&&r.monthKind==="regular");
+ const completeCycle=rows.length===10&&new Set(rows.map(r=>r.index)).size===10&&rows.every(r=>r.windows.length>0);
+ const byDate=new Map();
+ for(const r of rows)for(const w of r.windows){
+  if(!byDate.has(w.date))byDate.set(w.date,[]);
+  byDate.get(w.date).push({...w,tithiIndex:r.index});
+ }
+ const missing=new Set(),observed=[];
+ for(const [date,windows] of byDate){
+  const d=raw.get(date),rise=Date.parse(d?.sunrise),set=Date.parse(d?.sunset);
+  if(!(rise<set)){missing.add(date);continue;}
+  const n=normalizeAnnualIndexedIntervals(d.nakshatraIntervals,27);
+  for(const w of windows){
+   const start=Math.max(rise,Date.parse(w.start)),end=Math.min(set,Date.parse(w.end));
+   if(!(start<end))continue;
+   const partition=completeNakshatraWindow(n,start,end);
+   if(!partition){missing.add(date);continue;}
+   for(const v of partition)observed.push({date,tithiIndex:w.tithiIndex,nakshatraIndex:v.index,
+    start:new Date(v.start).toISOString(),end:new Date(v.end).toISOString()});
+  }
+ }
+ return SARASWATI_PROFILES.map(([title,index,ruleId])=>{
+  const windows=observed.filter(w=>w.nakshatraIndex===index);
+  const candidateDates=[...new Set(windows.map(w=>w.date))].sort();
+  return {title,ruleId,nakshatraIndex:index,completeRegularCycle:completeCycle,
+   missingNakshatraDates:[...missing].sort(),windows,candidateDates,
+   uniqueDaylightCandidate:completeCycle&&!missing.size&&candidateDates.length===1?candidateDates[0]:null,
+   selectedDate:null,publishable:false,status:"manual-review",
+   reason:!completeCycle?"incomplete-navratri-cycle":missing.size?"incomplete-nakshatra-evidence":"daylight-overlap-only-ritual-precedence-pending"};
+ });
+}
+export function saraswatiCatalogueComponent(event,title,review){
+ // Only explicitly identified Navratri cards, not Magha Vasant Panchami,
+ // and do not use the source-year sunrise tithi as a recurrence selector.
+ if(event.title!==title||!/^आश्विन शुक्ल /.test(String(event.hinduTithi??"")))return null;
+ const row=review.find(r=>r.title===title);
+ return row?{title,ruleId:row.ruleId,occurrences:[row],selectedDate:null,publishable:false}:null;
 }

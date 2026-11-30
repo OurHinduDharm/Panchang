@@ -1325,3 +1325,41 @@ test("independent source witnesses bind four cards without inferring ritual prec
    assert.equal(lookup({title,hinduTithi:label},title),null);
  }
 });
+
+test("Sharadiya Saraswati review uses actual Mula and Purva Ashadha, not source-year tithi labels",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {reviewSaraswatiNakshatra,reviewAnnualNavratri,saraswatiCatalogueComponent}=await import("../scripts/annual-navratri-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ const cases=[["सरस्वती आवाहन",19,"saraswati-mula-avahana-review"],["सरस्वती पूजा",20,"saraswati-purvashadha-puja-review"]];
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const raw=new Map(annual.dailyPanchang.map(d=>[d.date,d]));
+  for(const [title,index,ruleId] of cases){
+   const row=report.saraswatiReview.find(r=>r.title===title);
+   assert.ok(row?.windows.length,title);
+   assert.equal(row.nakshatraIndex,index);
+   assert.equal(row.selectedDate,null);
+   assert.equal(row.publishable,false);
+   for(const w of row.windows){
+    assert.equal(w.nakshatraIndex,index);
+    assert.ok(w.tithiIndex>=0&&w.tithiIndex<=9);
+    const d=raw.get(w.date);
+    assert.ok(Date.parse(d.sunrise)<=Date.parse(w.start)&&Date.parse(w.start)<Date.parse(w.end)&&Date.parse(w.end)<=Date.parse(d.sunset));
+   }
+   const card=report.decisions.find(c=>c.sourceTitle===title);
+   assert.equal(card?.ruleId,ruleId);
+   assert.equal(card.selectedDate,null);
+   assert.equal(card.publishable,false);
+   assert.ok(!report.unmapped.some(c=>c.title===title));
+   assert.equal(saraswatiCatalogueComponent({title,hinduTithi:"माघ शुक्ल पंचमी"},title,report.saraswatiReview),null);
+  }
+  const target=report.saraswatiReview[0].candidateDates[0];
+  const damaged={...annual,dailyPanchang:annual.dailyPanchang.map(d=>d.date===target?{...d,nakshatraIntervals:[]}:d)};
+  const damagedReview=reviewSaraswatiNakshatra(damaged,reviewAnnualNavratri(annual.dailyPanchang));
+  assert.ok(damagedReview.every(r=>r.missingNakshatraDates.includes(target)&&r.uniqueDaylightCandidate===null&&r.selectedDate===null));
+  console.log("SARASWATI_REVIEW="+JSON.stringify({year,rows:report.saraswatiReview.map(r=>({title:r.title,candidateDates:r.candidateDates,complete:r.completeRegularCycle,missing:r.missingNakshatraDates}))}));
+ }
+});
