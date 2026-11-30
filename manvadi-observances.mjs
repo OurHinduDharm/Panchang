@@ -23,21 +23,60 @@ function resolveManvadiCycles(days,slots,from,to,windowName) {
     .map(row => ({...row,contentKey:row.name+" मन्वादि तिथि"}));
 }
 
-// Tithi/month alternatives are deliberately distinct from Manu-name authority.
-// Matsya Purana 17.7–8 and Dharmasindhu II, Chaitra give Shravana Krishna
-// Ashtami plus Phalguna Amavasya. Muhurtachintamani 1.57 and its tika also
-// preserve Shravana Krishna Amavasya. Do not erase this textual disagreement.
-// The Taraprasad names below remain reference labels, not independently
-// established name-to-tithi assignments.
+// Primary-source witnesses expose a real Amavasya recension difference.
+// Dharmasindhu II, Chaitra (p. 8), Matsya Purana 17.6–8 in the Gita Press
+// reading, and Narada Purana Purvabhaga 25.54 read Phalguna Amavasya.
+// Narada Samhita 4.33, Narada Purana 56.151, and Muhurtachintamani 1.57
+// with its tika preserve Shravana Amavasya after Janmashtami. The tika also
+// quotes a Matsya reading with Shravana Amavasya: this is a textual variant,
+// not a month-name conversion that can erase the Phalguna reading.
+// For Krishna Ashtami, the tika explicitly equates Narada's Nabhasya (Krishna-
+// adi month) with Matsya's Shravana (Shukladi month): both identify the same
+// Janmashtami interval, Purnimanta Bhadrapada Krishna Ashtami.
+// The primary texts enumerate the 14 tithis but do not explicitly pair the
+// last two tithis with Deva/Indra-Savarni names. Those names remain unresolved.
+export const krishnaManvadiSourceWitnesses=Object.freeze([
+  Object.freeze({id:"dharmasindhu-phalguna-amavasya",source:"Dharmasindhu II, Chaitra, Manvadi-nirnaya, p. 8",
+    text:"फाल्गुनस्य पौर्णमास्यमावास्या च",sourceMonth:"फाल्गुन",
+    monthConvention:"Dharmasindhu states Shukladi is primary; Krishnaadi is regional",
+    normalizedPurnimantaMonth:"चैत्र",tithiIndex:29,reading:"phalguna-amavasya"}),
+  Object.freeze({id:"matsya-gita-press-phalguna-amavasya",source:"Matsya Purana 17.7–8, Gita Press reading",
+    text:"फाल्गुनस्य ह्यमावास्या",sourceMonth:"फाल्गुन",
+    monthConvention:"Shukladi reading in the cited edition",normalizedPurnimantaMonth:"चैत्र",
+    tithiIndex:29,reading:"phalguna-amavasya"}),
+  Object.freeze({id:"narada-purana-purvabhaga-phalguna-amavasya",source:"Narada Purana, Purvabhaga 25.54",
+    text:"फाल्गुनस्य त्वमावास्या",sourceMonth:"फाल्गुन",
+    monthConvention:"edition's month convention not independently specified",
+    normalizedPurnimantaMonth:"चैत्र",tithiIndex:29,reading:"phalguna-amavasya"}),
+  Object.freeze({id:"narada-samhita-shravana-amavasya",source:"Narada Samhita 4.33",
+    text:"श्रावणे मास्यमावास्या",sourceMonth:"श्रावण",
+    monthConvention:"Muhurta Chintamani tika treats the post-Janmashtami Amavasya as Shukladi",
+    normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:29,reading:"shravana-amavasya"}),
+  Object.freeze({id:"narada-purana-uttarabhaga-shravana-amavasya",source:"Narada Purana 56.151",
+    text:"श्रावणे मास्यमावास्या",sourceMonth:"श्रावण",
+    monthConvention:"edition's month convention not independently specified",
+    normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:29,reading:"shravana-amavasya"}),
+  Object.freeze({id:"muhurta-chintamani-tika-matsya-variant",source:"Muhurta Chintamani 1.57, Piyushadhara tika, Matsya quotation",
+    text:"श्रावणस्य त्वमावास्या",sourceMonth:"श्रावण",
+    monthConvention:"tika identifies the Amavasya following Janmashtami",
+    normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:29,reading:"shravana-amavasya"}),
+  Object.freeze({id:"narada-matsya-ashtami-month-equivalence",source:"Muhurta Chintamani 1.57, Piyushadhara tika",
+    text:"नभस्येऽप्यसिताष्टमी / श्रावणस्याष्टमी कृष्णा",
+    sourceMonth:"नभस्य / श्रावण",monthConvention:"Krishnadi / Shukladi respectively",
+    normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:22,reading:"same-janmashtami-interval"})
+]);
+
 export const krishnaManvadiHypotheses=Object.freeze([
   ["printed-amanta-converted","इन्द्रसावर्णि","भाद्रपद",22],
   ["printed-amanta-converted","देवसावर्णि","भाद्रपद",29],
   ["printed-already-purnimanta","इन्द्रसावर्णि","श्रावण",22],
   ["printed-already-purnimanta","देवसावर्णि","श्रावण",29],
-  ["muhurta-chintamani-amanta-converted","श्रावण कृष्ण अष्टमी मन्वादि","भाद्रपद",22],
-  ["muhurta-chintamani-amanta-converted","श्रावण कृष्ण अमावस्या मन्वादि","भाद्रपद",29],
-  ["dharmasindhu-alternate-amanta-assumption","अमावस्या मन्वादि","चैत्र",29],
-  ["dharmasindhu-text-direct","अमावस्या मन्वादि","फाल्गुन",29]
+  ["muhurta-chintamani-shravana-source-normalized","श्रावण कृष्ण अष्टमी मन्वादि","भाद्रपद",22],
+  ["muhurta-chintamani-shravana-source-normalized","श्रावण कृष्ण अमावस्या मन्वादि","भाद्रपद",29],
+  ["dharmasindhu-shukladi-normalized","अमावस्या मन्वादि","चैत्र",29],
+  ["dharmasindhu-text-direct","अमावस्या मन्वादि","फाल्गुन",29],
+  ["narada-purana-phalguna-amavasya","नारदपुराण फाल्गुन अमावस्या","चैत्र",29],
+  ["narada-purana-shravana-amavasya","नारदपुराण श्रावण अमावस्या","भाद्रपद",29]
 ].map(Object.freeze));
 
 export function reviewKrishnaManvadiCycles(days){
