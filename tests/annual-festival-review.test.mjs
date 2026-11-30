@@ -1121,6 +1121,7 @@ test("Varalakshmi last Friday and Jivitputrika independent ritual and parana evi
  const {readFile}=await import("node:fs/promises");
  const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
  const expected=["2026-08-28","2027-08-13","2028-08-04","2029-08-24","2030-08-09","2031-08-01"];
+ const jitiya=["2026-10-03","2027-09-23","2028-09-12","2029-10-01","2030-09-20","2031-10-08"];
  for(const year of [2026,2027,2028,2029,2030,2031]){
   const annual=await read("ohd-annual-panchang-review-"+year+".json"),rows=reviewAnnualDaytimeObservances(annual);
   const v=rows.find(c=>c.name==="varalakshmi"&&c.monthKind==="regular"),j=rows.find(c=>c.name==="jivitputrika"&&c.monthKind==="regular");
@@ -1128,6 +1129,9 @@ test("Varalakshmi last Friday and Jivitputrika independent ritual and parana evi
   console.log("TWO_VRATA_REVIEW="+JSON.stringify({year,varalakshmi:v.varalakshmi,jivitputrika:j.jivitputrika}));
   assert.equal(v.varalakshmi.candidateDate,expected[year-2026]);
   assert.ok(j.jivitputrika.pradosh.length||j.jivitputrika.sunriseDates.length);
+  assert.equal(j.jivitputrika.candidateDate,jitiya[year-2026]);
+  assert.equal(j.jivitputrika.method,year===2026?"kshaya-unique-pradosh":"unique-udaya");
+  assert.ok(j.jivitputrika.paranaOptions.some(o=>o.fastDate===j.jivitputrika.candidateDate&&o.parana));
   assert.ok([v,j].every(c=>c.selectedDate===null&&c.publishable===false));
   for(const opt of j.jivitputrika.paranaOptions){
    if(opt.parana)assert.ok(Date.parse(opt.parana.start)<Date.parse(opt.parana.end));
@@ -1141,4 +1145,13 @@ test("Varalakshmi last Friday and Jivitputrika independent ritual and parana evi
   const card=report.decisions.find(c=>c.sourceTitle===title);
   assert.ok(card?.components?.length,title);assert.equal(card.selectedDate,null);
  }
+});
+
+import {selectJivitputrikaDate} from "../scripts/annual-daytime-observance-evidence.mjs";
+test("Jivitputrika inferred precedence never resolves two sunrise dates by guessing",()=>{
+ assert.equal(selectJivitputrikaDate(["2031-10-08"],["2031-10-07"]).candidateDate,"2031-10-08");
+ assert.equal(selectJivitputrikaDate([],["2031-10-08"]).method,"kshaya-unique-pradosh");
+ assert.equal(selectJivitputrikaDate(["2031-10-07","2031-10-08"],["2031-10-07"]).candidateDate,null);
+ assert.equal(selectJivitputrikaDate([],["2031-10-07","2031-10-08"]).candidateDate,null);
+ assert.equal(selectJivitputrikaDate([],[]).candidateDate,null);
 });
