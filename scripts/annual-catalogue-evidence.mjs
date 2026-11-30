@@ -2,6 +2,7 @@
 // date identifies a card only. The resolver receives the target Panchanga.
 import {reviewAnnualChandraDarshan,reviewAnnualDwitiyaNamaskara,chandraDarshanComponent} from "./annual-chandra-darshan-evidence.mjs";
 import {reviewAnnualShraddha,shraddhaCatalogueComponent} from "./annual-shraddha-evidence.mjs";
+import {reviewAnnualAutumnNights,autumnNightComponent} from "./annual-autumn-night-evidence.mjs";
 import {sharedSlotEvidence} from "./annual-shared-slot-evidence.mjs";
 import {getFestivalMuhurta} from "../festival-muhurta.js";
 import {buildVaruniCandidates} from "../special-punya-kaal.mjs";
@@ -81,6 +82,7 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
   const narakReview=reviewAnnualNarak(days);
   const navratriReview=reviewAnnualNavratri(days);
   const chandraDarshanReview=reviewAnnualChandraDarshan(annual,astronomy);
+  const autumnNightReview=reviewAnnualAutumnNights(annual);
   const shraddhaReview=reviewAnnualShraddha(annual);
   const dwitiyaNamaskaraReview=reviewAnnualDwitiyaNamaskara(annual,chandraDarshanReview);
   function bind(title,month,index,ruleId,occurrences,candidate) {
@@ -165,10 +167,12 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
       if(crescent)return [crescent];
       const shraddha=shraddhaCatalogueComponent(event,title,shraddhaReview);
       if(shraddha)return [shraddha];
+      const autumn=autumnNightComponent(event,title,autumnNightReview);
+      if(autumn)return [autumn];
       const shared = sharedComponent(event,title);
       return shared ? [shared] : [];
     });
   }
   return {componentsFor,reports:{yamaDvitiya:yama,shuklaManvadi:manvadi,yugadiReview:yugadi,
-    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,balaReview,holikaReview,narakReview,navratriReview,chandraDarshanReview,dwitiyaNamaskaraReview,shraddhaReview}};
+    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,balaReview,holikaReview,narakReview,navratriReview,chandraDarshanReview,dwitiyaNamaskaraReview,shraddhaReview,autumnNightReview}};
 }
