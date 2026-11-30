@@ -744,7 +744,7 @@ test("real source catalogue reuses night ritual and Bala evidence without public
    assert.ok(cards.every(row=>row.components?.some(c=>c.title===title)&&row.publishable===false),title);
   }
   assert.ok(result.balaReview.every(row=>row.selectedDate===null&&row.publishable===false));
-  if(year===2030)assert.equal(result.comparison.counts.different,0);
+  if(year===2030)assert.deepEqual(result.comparison.differences.filter(d=>d.outcome==="different").map(d=>[d.recordKey,d.calculatedDate]),[["2030-08-05::मासिक स्कन्द षष्ठी","2030-08-04"]]);
   assert.equal(result.inventory.sourceCardsAccountedFor,result.counts.sourceCards);
   console.log("NIGHT_RITUAL_REVIEW="+JSON.stringify({year,counts:result.counts,bala:result.balaReview,night:result.nightRitualReview.map(p=>({title:p.title,cycles:p.occurrences.length,candidates:p.occurrences.filter(r=>r.ritualWindowCandidateDate).length,suppressed:p.occurrences.filter(r=>r.suppressedByAnnualObservance).length}))}));
  }
@@ -778,7 +778,7 @@ test("existing festival puja rules bind only their own lunar components",async()
   }
   const vasant=result.nightRitualReview.find(p=>p.ruleId==="vasant-panchami-saraswati");
   assert.ok(vasant.occurrences.flatMap(r=>r.evaluations).every(e=>typeof e.daylightOverlapMs==="number"));
-  if(year===2030)assert.equal(result.comparison.counts.different,0);
+  if(year===2030)assert.deepEqual(result.comparison.differences.filter(d=>d.outcome==="different").map(d=>[d.recordKey,d.calculatedDate]),[["2030-08-05::मासिक स्कन्द षष्ठी","2030-08-04"]]);
   assert.equal(result.inventory.sourceCardsAccountedFor,result.counts.sourceCards);
   console.log("PUJA_COMPONENT_REVIEW="+JSON.stringify({year,counts:result.counts,profiles:result.nightRitualReview.filter(p=>cases.some(c=>c[2]===p.ruleId)).map(p=>({title:p.title,candidates:p.occurrences.map(r=>r.ritualWindowCandidateDate)}))}));
  }
@@ -884,7 +884,7 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     assert.equal(find("रूप-व्रत — द्वादशी प्रातः पूजन").selectedDate,null);
     assert.ok(find("नीराजन-व्रत").components[0].occurrences.some(r=>r.source==="narada-sanskrit-urja"));
     if(year===2030){
-      assert.equal(review.comparison.counts.different,0);
+      assert.deepEqual(review.comparison.differences.filter(d=>d.outcome==="different").map(d=>[d.recordKey,d.calculatedDate]),[["2030-08-05::मासिक स्कन्द षष्ठी","2030-08-04"]]);
       continue;
     }
     const cycles=review.decisions.flatMap(row=>(row.components??[]).filter(c=>c.ruleId==="monthly-tithi-slot").flatMap(c=>c.occurrences));
@@ -1934,4 +1934,54 @@ test("Purnima cutoff and sunrise ambiguities are held rather than guessed",async
  const double=structuredClone(row);double.windows[0].start="2030-01-01T01:00:00Z";
  assert.equal(selectPurnimaCycle(double,byDate).generalDate,null);
  assert.equal(selectPurnimaCycle({...row,windows:[]},byDate).fastingDate,null);
+});
+
+
+test("monthly Skanda selects conjunction, repeated Pausha and adhika cycles independently",async()=>{
+ const {reviewAnnualMonthlySkanda,monthlySkandaCatalogueComponent}=await import("../scripts/annual-monthly-skanda-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const rows=report.monthlySkandaReview;
+  assert.deepEqual(rows,reviewAnnualMonthlySkanda(annual));
+  assert.equal(rows.length,year===2030?13:12);
+  assert.ok(rows.every(c=>c.cycleId&&c.selectedDate&&!c.publishable));
+  assert.equal(new Set(rows.map(c=>c.cycleId)).size,rows.length);
+  if(year===2030){
+   assert.deepEqual(rows.filter(c=>c.month==="पौष").map(c=>c.selectedDate),["2030-01-09","2030-12-29"]);
+   const shravana=rows.find(c=>c.month==="श्रावण");
+   assert.equal(shravana.selectedDate,"2030-08-04");
+   assert.equal(shravana.reason,"daylight-panchami-shashthi-conjunction");
+   assert.deepEqual(shravana.sunriseDates,["2030-08-05"]);
+   assert.equal(report.decisions.find(c=>c.recordKey==="2030-08-05::मासिक स्कन्द षष्ठी").selectedDate,"2030-08-04");
+   const a=monthlySkandaCatalogueComponent({date:"2030-12-29",hinduTithi:"पौष शुक्ल षष्ठी"},"मासिक स्कन्द षष्ठी",rows);
+   assert.equal(a.selectedDate,"2030-12-29");
+   assert.equal(monthlySkandaCatalogueComponent({date:"2029-12-29",hinduTithi:"पौष शुक्ल षष्ठी"},"मासिक स्कन्द षष्ठी",rows).selectedDate,null);
+  }else{
+   assert.deepEqual(rows.filter(c=>c.month==="भाद्रपद").map(c=>[c.monthKind,c.selectedDate]),[["adhika","2031-08-23"],["regular","2031-09-22"]]);
+  }
+  const kartika=report.decisions.find(c=>c.recordKey==="2030-10-31::मासिक स्कन्द षष्ठी");
+  assert.equal(kartika.selectedDate,year===2030?"2030-10-31":"2031-11-19");
+  assert.equal(kartika.manifestRuleId,"skanda-shashthi-kartika-review");
+  assert.equal(kartika.publishable,false);
+  assert.equal(monthlySkandaCatalogueComponent({hinduTithi:"कार्तिक शुक्ल षष्ठी"},"सूरसम्हारम्",rows),null);
+  console.log("MONTHLY_SKANDA="+JSON.stringify({year,cycles:rows.map(c=>({month:c.month,kind:c.monthKind,date:c.selectedDate,reason:c.reason}))}));
+ }
+});
+test("Skanda transition requires Panchami continuity and holds minute boundaries",async()=>{
+ const {selectMonthlySkandaCycle}=await import("../scripts/annual-monthly-skanda-evidence.mjs");
+ const dates=["2030-01-01","2030-01-02"];
+ const a={sunrise:dates[0]+"T01:00:00Z",sunset:dates[0]+"T11:00:00Z",tithis:[{index:4,startTime:dates[0]+"T01:00:00Z",endTime:dates[0]+"T07:00:00Z"}]};
+ const b={sunrise:dates[1]+"T01:00:00Z",sunset:dates[1]+"T11:00:00Z"};
+ const byDate=new Map([[dates[0],a],[dates[1],b]]);
+ const row={monthKind:"regular",windows:[{date:dates[0],start:dates[0]+"T07:00:00Z",end:b.sunrise},{date:dates[1],start:b.sunrise,end:dates[1]+"T06:00:00Z"}]};
+ assert.equal(selectMonthlySkandaCycle(row,byDate).selectedDate,dates[0]);
+ const bad=new Map(byDate);bad.set(dates[0],{...a,tithis:[]});
+ assert.equal(selectMonthlySkandaCycle(row,bad).selectedDate,null);
+ const edge=structuredClone(row);edge.windows[0].start=dates[0]+"T11:00:00Z";
+ assert.equal(selectMonthlySkandaCycle(edge,byDate).reason,"sunrise-sunset-boundary-refinement-required");
+ assert.equal(selectMonthlySkandaCycle({...row,windows:[]},byDate).selectedDate,null);
 });
