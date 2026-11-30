@@ -57,3 +57,50 @@ export function monthlyDurgashtamiCatalogueComponent(event,title,cycles){
   selectedCycleId:chosen?.cycleId??null,selectedDate:chosen?.selectedDate??null,
   selectionBasis:chosen?.selectionBasis??null,status:chosen?.selectedDate?"date-selected-needs-source-approval":"manual-review",publishable:false};
 }
+
+
+// Ashwin Mahashtami only: Purashcharanarnava 11.238 and commentary
+// distinguish the one-ghati sunrise opinion from the three-muhurta
+// opinion of Samayaprakasha and others. Keep disagreement explicit;
+// do not reinterpret these passages as a universal monthly Ashtami rule.
+export function reviewMahaAshtamiSourcePrecedence(c,byDate){
+ const nextDate=(date,delta)=>new Date(ms(date)+delta*86400000).toISOString().slice(0,10);
+ const atRise=(date,index)=>{
+  const d=byDate.get(date);
+  return !!d&&d.tithis?.[0]?.index===index&&ms(d.tithis[0].startTime)===ms(d.sunrise);
+ };
+ const policies=[["nirnayasindhu-one-ghati",24*minute],["samayaprakasha-three-muhurta",144*minute]];
+ const hold=(reason)=>({cycleId:c.cycleId??null,month:c.month,monthKind:c.monthKind,alternatives:policies.map(([policy,thresholdMs])=>({policy,thresholdMs,date:null,reason})),selectedDate:null,reason,publishable:false});
+ if(c.month!=="आश्विन"||c.monthKind!=="regular"||!c.cycleId||!c.evaluations?.length||!c.evaluations.every(Boolean))return hold("complete-regular-ashwin-cycle-required");
+ const riseRows=c.evaluations.filter(e=>e.atSunrise);
+ const daytime=c.evaluations.filter(e=>e.daylightMs>0);
+ if(riseRows.length>1)return hold("multiple-sunrise-precedence-review");
+ if(!riseRows.length){
+  const only=c.windows.length===1&&daytime.length===1?daytime[0].date:null;
+  if(!only||!atRise(only,6)||!atRise(nextDate(only,1),8))return hold("kshaya-or-navami-sequence-needs-review");
+  const reason="ashtami-kshaya-saptami-day-exception";
+  return {cycleId:c.cycleId,month:c.month,monthKind:c.monthKind,alternatives:policies.map(([policy,thresholdMs])=>({policy,thresholdMs,date:only,reason})),selectedDate:only,reason,publishable:false};
+ }
+ const later=riseRows[0],earlier=nextDate(later.date,-1);
+ // The separate Navami-kshaya exception must never be treated as
+ // the ordinary Saptami-vedha case.
+ if(!atRise(earlier,6)||!atRise(nextDate(later.date,1),8))return hold("saptami-or-navami-sequence-needs-review");
+ const earlierDaylight=daytime.some(e=>e.date===earlier);
+ const alternatives=policies.map(([policy,thresholdMs])=>{
+  const remaining=later.sunriseRemainingMs;
+  if(!Number.isFinite(remaining)||Math.abs(remaining-thresholdMs)<=minute)return {policy,thresholdMs,date:null,reason:"minute-boundary-refinement-required"};
+  if(remaining>thresholdMs)return {policy,thresholdMs,date:later.date,reason:"saptami-vedha-free-later-ashtami"};
+  // The one-ghati reading is not a license to infer the rule for
+  // sub-ghati lesha: competing texts require further review there.
+  if(policy==="samayaprakasha-three-muhurta"&&earlierDaylight)return {policy,thresholdMs,date:earlier,reason:"later-ashtami-below-three-muhurta"};
+  return {policy,thresholdMs,date:null,reason:"short-udaya-coverage-needs-source-review"};
+ });
+ const selectedDate=alternatives.every(a=>a.date&&a.date===alternatives[0].date)?alternatives[0].date:null;
+ return {cycleId:c.cycleId,month:c.month,monthKind:c.monthKind,alternatives,selectedDate,
+  reason:selectedDate?"source-policies-agree":"source-policy-disagreement-or-insufficient-coverage",publishable:false};
+}
+export function reviewAnnualMahaAshtami(annual,cycles=reviewAnnualMonthlyDurgashtami(annual)){
+ const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+ const byDate=new Map(days.map(d=>[d.date,d]));
+ return cycles.filter(c=>c.month==="आश्विन"&&c.monthKind==="regular").map(c=>reviewMahaAshtamiSourcePrecedence(c,byDate));
+}

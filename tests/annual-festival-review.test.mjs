@@ -873,9 +873,12 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     for(const [card,title,ruleId] of [[durga,"दुर्गाष्टमी","navratri-maha-ashtami"],[dhana,"धनतेरस","dhanteras-muhurta"]]){
       assert.deepEqual(card.components.map(c=>[c.title,c.ruleId]),[[title,ruleId]]);
       assert.equal(card.selectedDate,null);
-      assert.equal(card.components[0].selectedDate,null);
+      assert.equal(card.components[0].selectedDate,title==="दुर्गाष्टमी"?(year===2030?"2030-10-04":"2031-10-23"):null);
     }
     const ashtami=durga.components[0].occurrences[0];
+    assert.equal(ashtami.sourcePrecedence.reason,"source-policies-agree");
+    assert.equal(ashtami.sourcePrecedence.selectedDate,year===2030?"2030-10-04":"2031-10-23");
+    assert.equal(ashtami.sourcePrecedence.publishable,false);
     assert.ok(ashtami.evaluations.some(c=>c.date.startsWith(year+"-")));
     const windows=dhana.components[0].occurrences.flatMap(r=>r.evaluations.flatMap(e=>e.windows));
     assert.ok(windows.length>0);
@@ -2087,4 +2090,28 @@ test("annual Manvadi inventory reports Shukla and Krishna candidates separately 
    }))
   }));
  }
+});
+
+test("Mahashtami distinguishes one-ghati and three-muhurta source readings, without borrowing monthly rule",async()=>{
+ const {reviewMahaAshtamiSourcePrecedence}=await import("../scripts/annual-monthly-durgashtami-evidence.mjs");
+ const a="2030-10-01",b="2030-10-02",n="2030-10-03";
+ const sunrise=d=>d+"T01:00:00Z";
+ const day=(date,index)=>({sunrise:sunrise(date),tithis:[{index,startTime:sunrise(date)}]});
+ const byDate=new Map([[a,day(a,6)],[b,day(b,7)],[n,day(n,8)]]);
+ const base={month:"आश्विन",monthKind:"regular",cycleId:"complete",windows:[{date:a},{date:b}],
+  evaluations:[{date:a,atSunrise:false,daylightMs:3600000},{date:b,atSunrise:true,daylightMs:3600000,sunriseRemainingMs:60*60000}]};
+ const disputed=reviewMahaAshtamiSourcePrecedence(base,byDate);
+ assert.deepEqual(disputed.alternatives.map(x=>x.date),[b,a]);assert.equal(disputed.selectedDate,null);
+ const long=structuredClone(base);long.evaluations[1].sunriseRemainingMs=180*60000;
+ assert.equal(reviewMahaAshtamiSourcePrecedence(long,byDate).selectedDate,b);
+ const near=structuredClone(base);near.evaluations[1].sunriseRemainingMs=144*60000;
+ assert.equal(reviewMahaAshtamiSourcePrecedence(near,byDate).selectedDate,null);
+ const noNavami=new Map(byDate);noNavami.set(n,day(n,9));
+ assert.equal(reviewMahaAshtamiSourcePrecedence(long,noNavami).reason,"saptami-or-navami-sequence-needs-review");
+ const kshaya={...base,windows:[{date:a}],evaluations:[{date:a,atSunrise:false,daylightMs:3600000}]};
+ const kDays=new Map(byDate);kDays.set(b,day(b,8));
+ assert.equal(reviewMahaAshtamiSourcePrecedence(kshaya,kDays).selectedDate,a);
+ assert.equal(reviewMahaAshtamiSourcePrecedence({...base,month:"पौष"},byDate).selectedDate,null);
+ assert.equal(reviewMahaAshtamiSourcePrecedence({...base,cycleId:null},byDate).selectedDate,null);
+ assert.equal(reviewMahaAshtamiSourcePrecedence({...base,monthKind:"adhika"},byDate).selectedDate,null);
 });
