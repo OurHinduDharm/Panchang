@@ -2,7 +2,8 @@
 // No source-year date participates in the selection.
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,completeDay} from "../festival-tithi-partitions.mjs";
+import {reviewNightGeometry} from "./annual-autumn-night-evidence.mjs";
 import {reviewGangaTenYogas} from "./annual-ganga-ten-yoga.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 const ms=Date.parse,iso=t=>new Date(t).toISOString();
@@ -29,16 +30,63 @@ function indexedFactor(rows,w,index){
  if(!partition)return {known:false,windows:[]};
  return {known:true,windows:partition.filter(r=>r.index===index).map(r=>({start:iso(r.start),end:iso(r.end)}))};
 }
+
+// Vratanirnayakalpavalli quoting Bhavishyottara: Friday preceding
+// Shravana Purnima, including Purnima Friday itself. Sunrise-based
+// Purnima end cutoff is a reviewed implementation, not an explicit
+// exception from the cited verse.
+export function reviewVaralakshmi(c,days){
+ const held=reason=>({candidateDate:null,reason});
+ if(c.monthKind!=="regular"||!c.windows.length)return held("regular-complete-purnima-required");
+ const end=ms(c.windows.at(-1).end),last=c.windows.at(-1).date;
+ const limit=ms(last),near=days.filter(d=>ms(d.date)>=limit-8*86400000&&ms(d.date)<=limit);
+ if(near.length<9||!near.every((d,i)=>i===near.length-1||completeDay(d,near[i+1])))return held("incomplete-week-evidence");
+ const fridays=near.filter(d=>new Date(d.date+"T12:00:00Z").getUTCDay()===5&&ms(d.sunrise)<end&&
+  d.sunriseMasa==="श्रावण"&&d.tithis[0]?.index>=0&&d.tithis[0]?.index<=14);
+ const day=fridays.at(-1);
+ return day?{candidateDate:day.date,reason:"last-shravana-shukla-friday-through-purnima",sunriseTithiIndex:day.tithis[0].index}:held("no-confirmed-friday");
+}
+// Reference-inferred precedence: unique sunrise Ashtami; if it is
+// absent at every sunrise, unique Pradosh Ashtami. Two sunrise dates or
+// multiple/no Pradosh in a kshaya cycle remain unconfirmed.
+export function selectJivitputrikaDate(sunriseDates,pradoshDates){
+ const u=[...new Set(sunriseDates)],p=[...new Set(pradoshDates)];
+ if(u.length===1)return {candidateDate:u[0],method:"unique-udaya"};
+ if(u.length===0&&p.length===1)return {candidateDate:p[0],method:"kshaya-unique-pradosh"};
+ return {candidateDate:null,method:"unconfirmed-precedence"};
+}
+export function reviewJivitputrika(c,days,byDate){
+ const held=reason=>({pradosh:[],sunriseDates:[],candidateDate:null,paranaOptions:[],reason});
+ if(c.monthKind!=="regular"||!c.windows.length)return held("complete-regular-ashtami-required");
+ const geometry=reviewNightGeometry(c.windows,byDate);
+ if(!geometry)return held("incomplete-local-night");
+ const sunriseDates=geometry.sunrise.map(w=>w.date),pradoshDates=unique(geometry.pradosh);
+ const udaya=single(geometry.sunrise),pradosh=single(geometry.pradosh);
+ const end=ms(c.windows.at(-1).end);
+ const options=[...new Set([...sunriseDates,...pradoshDates])].sort().map(date=>{
+  const nextDate=iso(ms(date)+86400000).slice(0,10),d=byDate.get(nextDate);
+  if(!d||!completeDay(d,byDate.get(iso(ms(nextDate)+86400000).slice(0,10))??{}))return {fastDate:date,parana:null};
+  const start=Math.max(ms(d.sunrise),end),navami=d.tithis.find(t=>t.index===23&&ms(t.startTime)<=start&&start<ms(t.endTime));
+  const finish=navami?Math.min(ms(navami.endTime),ms(d.sunset)):NaN;
+  return {fastDate:date,parana:start<finish?{date:nextDate,start:iso(start),end:iso(finish),label:"daylight-navami-evidence-not-prescribed-parana-limit"}:null};
+ });
+ return {pradosh:geometry.pradosh,sunriseDates,udayaCandidateDate:udaya,pradoshCandidateDate:pradosh,
+  ...selectJivitputrikaDate(sunriseDates,pradoshDates),paranaOptions:options,
+  reason:"drik-reference-inferred-precedence-review-not-direct-text"};
+}
+
 export function reviewAnnualDaytimeObservances(annual,gangaEphemeris=null){
  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
  const byDate=new Map(days.map(d=>[d.date,d]));
  const raw=new Map(annual.dailyPanchang.map(d=>[d.date,d]));
- const cycles=reviewTithiWindowCycles(days,[["ganga","ज्येष्ठ",9],["hala","भाद्रपद",20]],(d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day");
+ const cycles=reviewTithiWindowCycles(days,[["ganga","ज्येष्ठ",9],["hala","भाद्रपद",20],["varalakshmi","श्रावण",14],["jivitputrika","आश्विन",22]],(d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day");
  const ganga=cycles.filter(c=>c.name==="ganga"),monthChoice=gangaMonthChoice(ganga);
  return cycles.map(c=>{
   const base={...c,selectedDate:null,publishable:false,status:"manual-review"};
   const windows=(from,to)=>c.windows.flatMap(w=>{const v=clip(w,byDate.get(w.date),from,to);return v?[v]:[];});
   const sunriseDates=c.windows.filter(w=>ms(w.start)===ms(byDate.get(w.date)?.sunrise)).map(w=>w.date);
+  if(c.name==="varalakshmi")return {...base,varalakshmi:reviewVaralakshmi(c,days)};
+  if(c.name==="jivitputrika")return {...base,jivitputrika:reviewJivitputrika(c,days,byDate)};
   if(c.name==="hala"){
    const madhyahna=windows(2/5,3/5);
    return {...base,sunriseDates,madhyahna,udayaCandidateDate:single(sunriseDates.map(date=>({date}))),madhyahnaCandidateDate:single(madhyahna),
@@ -70,6 +118,10 @@ export function daytimeObservanceComponent(event,title,rows){
   name="ganga";ruleId="ganga-dashahara-purvahna-adhika-yoga-review";
  }else if(["हलषष्ठी (ललही छठ)","हलषष्ठी (हरछठ)","हलषष्ठी","ललही छठ"].includes(title)&&/^(?:अधिक )?भाद्रपद कृष्ण षष्ठी(?:\s|$)/.test(label)){
   name="hala";ruleId="hala-shashthi-udaya-madhyahna-review";
+ }else if(title==="वरलक्ष्मी व्रत"&&/^श्रावण शुक्ल /.test(label)){
+  name="varalakshmi";ruleId="varalakshmi-last-friday-review";
+ }else if(/^जीवित्पुत्रिका व्रत(?: \((?:जिउतिया|जितिया)\))?$/.test(title)&&label.startsWith("आश्विन कृष्ण ")&&label.includes("अष्टमी")){
+  name="jivitputrika";ruleId="jivitputrika-pradosh-udaya-parana-review";
  }else return null;
  return {title,ruleId,occurrences:rows.filter(c=>c.name===name),selectedDate:null,publishable:false};
 }
