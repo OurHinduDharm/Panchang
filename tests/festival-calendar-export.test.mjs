@@ -5,7 +5,7 @@ const event = (title,category="प्रमुख पर्व",date="2027-12-31
 const catalogue = events => ({year:2027,month:12,status:"approved",events});
 test("exports only unique approved major public observances in the requested month",()=>{
  const data=catalogue([event("एकादशी","एकादशी"),event("एकादशी","एकादशी"),event("अमावस्या","अमावस्या","2027-12-30"),event("ग्रहण"),event("ISKCON एकादशी"),event("candidate","प्रमुख पर्व","2027-12-31","needs-review"),event("bad date","प्रमुख पर्व","2027-12-32"),event("other month","प्रमुख पर्व","2027-11-30"),event("मासिक कालाष्टमी / मासिक कृष्ण जन्माष्टमी","व्रत"),event("चन्द्र दर्शन","पर्व")]);
- assert.deepEqual(approvedCalendarEvents(data,2027,12).map(e=>e.title),["एकादशी","अमावस्या"]);
+ assert.deepEqual(approvedCalendarEvents(data,2027,12).map(e=>e.title),["एकादशी","अमावस्या","मासिक कालाष्टमी / मासिक कृष्ण जन्माष्टमी"]);
  assert.deepEqual(approvedCalendarEvents({...data,status:"draft"},2027,12),[]);
  assert.deepEqual(approvedCalendarEvents(data,2027,11),[]);
  assert.deepEqual(approvedCalendarEvents(null,2027,12),[]);
@@ -31,7 +31,7 @@ test("Google Calendar links carry only public title and one all-day date, with n
  const item={...event("दीपावली / पूजा & व्रत"),lat:29.58,lon:80.21,location:"private GPS"};
  const url=new URL(buildGoogleCalendarUrl(item));
  assert.equal(url.origin,"https://calendar.google.com");
- assert.equal(url.pathname,"/calendar/r/eventedit");
+ assert.equal(url.pathname,"/calendar/render");
  assert.equal(url.searchParams.get("action"),"TEMPLATE");
  assert.equal(url.searchParams.get("text"),item.title);
  assert.equal(url.searchParams.get("dates"),"20271231/20280101");
@@ -69,3 +69,12 @@ test("monthly download includes more major vratas than individual Google Calenda
  assert.equal(links.monthlyDownload(),null);
  assert.equal(links.urlFor(major),"");
 });
+
+ test("monthly ICS includes approved Ashtami and Chaturthi vratas without extra individual links",()=>{
+ const items=[event("मासिक दुर्गाष्टमी","व्रत"),event("विनायक चतुर्थी","व्रत"),event("गणाधिप संकष्टी चतुर्थी","व्रत"),event("शीतला अष्टमी / बसोड़ा","व्रत-पर्व"),event("मासिक कालाष्टमी / मासिक कृष्ण जन्माष्टमी","व्रत")];
+ const links=createFestivalCalendarLinks();
+ links.update(catalogue([...items,event("अष्टमी","व्रत","2027-12-31","needs-review"),event("माघ गुप्त नवरात्र अष्टमी — माँ महागौरी","माघ गुप्त नवरात्र")]),2027,12);
+ const content=links.monthlyDownload().content.replace(/\r\n /g,"");
+ for(const item of items){assert.ok(content.includes("SUMMARY:"+item.title)); assert.equal(links.urlFor(item),"");}
+ assert.equal((content.match(/BEGIN:VEVENT/g)||[]).length,items.length);
+ });
