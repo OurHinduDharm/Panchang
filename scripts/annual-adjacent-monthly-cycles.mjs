@@ -60,6 +60,7 @@ function seam(annual,neighbor,side){
   .filter(c=>c.windows.some(w=>w.date===targetDate)||c.firstEvidenceDate===targetDate)
   .map(c=>({ruleId,cycleId:c.cycleId,month:c.month,monthKind:c.monthKind,
    cycleStart:c.cycleStart,cycleEnd:c.cycleEnd,windows:c.windows,reason:c.reason??null,
+   evidence:c,
    selections:fields.map(field=>selection(field,c[field],year,c.cycleId)),
    traditionAlternatives:(c.traditionAlternatives??[]).map(a=>({...a,ownership:selection(a.tradition,a.date,year,c.cycleId)})),
    publishable:false})));
@@ -70,4 +71,46 @@ export function reviewAdjacentMonthlyCycles(annual,{previous=null,next=null}={})
  if(!Number.isInteger(annual?.year)||annual.year<1900||annual.year>2200)throw Error("Invalid target year");
  return {year:annual.year,status:"review-only-not-approved",publishable:false,
   boundaries:[seam(annual,previous,"previous"),seam(annual,next,"next")]};
+}
+
+
+// Replace only an incomplete annual cycle whose exact evidence date is
+// present in a uniquely matched, validated complete boundary interval.
+// Keep the full physical interval even when its observance belongs elsewhere.
+export function integrateAdjacentMonthlyCycles(rows,report,ruleId){
+ const candidates=(report?.boundaries??[]).filter(b=>b.status==="context-validated-review-only")
+  .flatMap(b=>b.cycles.filter(c=>c.ruleId===ruleId&&c.cycleId&&c.evidence?.cycleId===c.cycleId)
+   .map(c=>({cycle:c,side:b.side,neighborYear:b.neighborYear})));
+ return rows.map(row=>{
+  if(row.cycleId||row.windows?.length||!row.monthKind)return row;
+  const matches=candidates.filter(({cycle:c})=>c.month===row.month&&c.monthKind===row.monthKind&&
+   c.windows.some(w=>w.date===row.firstEvidenceDate));
+  if(matches.length!==1)return row;
+  const {cycle:c,side,neighborYear}=matches[0];
+  const ownedFields=Object.fromEntries(c.selections.map(x=>[x.field,x.selectedDate]));
+  const allOutside=c.selections.length>0&&c.selections.every(x=>x.status==="belongs-to-adjacent-year");
+  return {...c.evidence,...ownedFields,firstEvidenceDate:row.firstEvidenceDate,
+   ...(allOutside?{status:"belongs-to-adjacent-year"}:{}),
+   adjacentYearContext:{side,neighborYear,cycleId:c.cycleId,selections:c.selections,
+    traditionAlternatives:c.traditionAlternatives},publishable:false};
+ });
+}
+
+// A date is exempt from the ordinary boundary hold only when the exact
+// component's complete physical cycle proves ownership of that field.
+export function hasVerifiedAdjacentSelection(component,date,year){
+ if(!date||!date.startsWith(year+"-")||!component?.selectedCycleId)return false;
+ const fields={
+  "monthly-durgashtami-shukla-para-review":"selectedDate",
+  "monthly-skanda-panchami-shashthi-review":"selectedDate",
+  "darsha-amavasya-aparahna-review":"selectedDate",
+  "purnima-general-udaya-review":"generalDate",
+  "purnima-vrat-madhyahna-review":"fastingDate"
+ };
+ const field=fields[component.ruleId];
+ if(!field||component.selectedDate!==date)return false;
+ const matches=(component.occurrences??[]).filter(c=>c.cycleId===component.selectedCycleId&&
+  c.adjacentYearContext?.cycleId===c.cycleId&&c[field]===date&&
+  c.adjacentYearContext.selections?.some(s=>s.field===field&&s.cycleId===c.cycleId&&s.selectedDate===date&&s.ownerYear===year&&s.status==="date-selected-needs-source-approval"));
+ return matches.length===1;
 }
