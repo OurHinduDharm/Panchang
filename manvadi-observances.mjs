@@ -83,6 +83,10 @@ export const krishnaManvadiNameTraditions=Object.freeze([
       Object.freeze({name:"देवसावर्णि",reference:"Bhagavata Purana 8.13.30",
         text:"मनुस्त्रयोदशो भाव्यो देवसावर्णिरात्मवान्"})
     ]),
+    // Same ordinal and normalized tithi; slash joins source-tradition names.
+    // It deliberately does not assert that the names are lexical synonyms.
+    displayName:"रौच्य / देवसावर्णि",
+    namePresentation:"same-ordinal-and-tithi-tradition-variants-not-synonym-claim",
     ordinalEvidence:"Muhurta Chintamani Satika 1.57 tika: 14 Manvadi tithis; first two explicitly named; final pair listed as Shravana Krishna Amavasya then Ashtami.",
     status:"ordinal-tithi-link-inference-review-only"
   }),
@@ -95,6 +99,10 @@ export const krishnaManvadiNameTraditions=Object.freeze([
       Object.freeze({name:"इन्द्रसावर्णि",reference:"Bhagavata Purana 8.13.33",
         text:"मनुर्वा इन्द्रसावर्णिश्चतुर्दशम एष्यति"})
     ]),
+    // Same ordinal and normalized tithi; slash joins source-tradition names.
+    // It deliberately does not assert that the names are lexical synonyms.
+    displayName:"भौत्य / इन्द्रसावर्णि",
+    namePresentation:"same-ordinal-and-tithi-tradition-variants-not-synonym-claim",
     ordinalEvidence:"Muhurta Chintamani Satika 1.57 tika: 14 Manvadi tithis; first two explicitly named; final pair listed as Shravana Krishna Amavasya then Ashtami.",
     status:"ordinal-tithi-link-inference-review-only"
   })
