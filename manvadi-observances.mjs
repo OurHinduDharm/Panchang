@@ -26,13 +26,14 @@ function resolveManvadiCycles(days,slots,from,to,windowName) {
 // Primary-source witnesses expose a real Amavasya recension difference.
 // Dharmasindhu II, Chaitra (p. 8), Matsya Purana 17.6–8 in the Gita Press
 // reading, and Narada Purana Purvabhaga 25.54 read Phalguna Amavasya.
-// Narada Samhita 4.33, Narada Purana 56.151, and Muhurtachintamani 1.57
-// with its tika preserve Shravana Amavasya after Janmashtami. The tika also
-// quotes a Matsya reading with Shravana Amavasya: this is a textual variant,
-// not a month-name conversion that can erase the Phalguna reading.
-// For Krishna Ashtami, the tika explicitly equates Narada's Nabhasya (Krishna-
-// adi month) with Matsya's Shravana (Shukladi month): both identify the same
-// Janmashtami interval, Purnimanta Bhadrapada Krishna Ashtami.
+// Narada Samhita 4.33 / Narada Purana 56.151 preserve Shravana Amavasya
+// after Janmashtami. Muhurtachintamani 1.57, Piyushadhara tika, explicitly
+// reads Narada's Nabhasya Ashtami by Krishnadi reckoning, but the following
+// Amavasya by Shukladi reckoning. Narada Samhita 4.81 also defines its lunar
+// month as ending at Amavasya. Thus the Shravana Amavasya witness normalizes
+// to Purnimanta Bhadrapada Amavasya; it is not an unresolved month candidate.
+// The tika quotes a Matsya Shravana-Amavasya variant too. The separate
+// Phalguna-Amavasya recension remains a distinct lunation, not erased by this.
 // The primary texts enumerate the 14 tithis but do not explicitly pair the
 // last two tithis with Deva/Indra-Savarni names. Those names remain unresolved.
 export const krishnaManvadiSourceWitnesses=Object.freeze([
@@ -55,9 +56,8 @@ export const krishnaManvadiSourceWitnesses=Object.freeze([
     normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:29,reading:"shravana-amavasya"}),
   Object.freeze({id:"narada-purana-uttarabhaga-shravana-amavasya",source:"Narada Purana 56.151",
     text:"श्रावणे मास्यमावास्या",sourceMonth:"श्रावण",
-    monthConvention:"edition's month convention not independently specified",
-    normalizedPurnimantaMonth:null,purnimantaMonthCandidates:Object.freeze(["भाद्रपद","श्रावण"]),
-    tithiIndex:29,reading:"shravana-amavasya"}),
+    monthConvention:"Piyushadhara tika explicitly reads Narada's Amavasya by Shukladi reckoning; Narada Samhita 4.81 says lunar month ends at Amavasya",
+    normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:29,reading:"shravana-amavasya"}),
   Object.freeze({id:"muhurta-chintamani-tika-matsya-variant",source:"Muhurta Chintamani 1.57, Piyushadhara tika, Matsya quotation",
     text:"श्रावणस्य त्वमावास्या",sourceMonth:"श्रावण",
     monthConvention:"tika identifies the Amavasya following Janmashtami",
@@ -107,6 +107,7 @@ export const krishnaManvadiHypotheses=Object.freeze([
   ["printed-already-purnimanta","देवसावर्णि","श्रावण",29],
   ["muhurta-chintamani-shravana-source-normalized","श्रावण कृष्ण अष्टमी मन्वादि","भाद्रपद",22],
   ["muhurta-chintamani-shravana-source-normalized","श्रावण कृष्ण अमावस्या मन्वादि","भाद्रपद",29],
+  ["narada-shravana-shukladi-normalized","नारद श्रावण अमावस्या मन्वादि","भाद्रपद",29],
   ["dharmasindhu-shukladi-normalized","अमावस्या मन्वादि","चैत्र",29],
   ["dharmasindhu-text-direct","अमावस्या मन्वादि","फाल्गुन",29],
   // Narada Purana month conventions are not established: do not calculate
