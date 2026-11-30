@@ -2115,3 +2115,41 @@ test("Mahashtami distinguishes one-ghati and three-muhurta source readings, with
  assert.equal(reviewMahaAshtamiSourcePrecedence({...base,cycleId:null},byDate).selectedDate,null);
  assert.equal(reviewMahaAshtamiSourcePrecedence({...base,monthKind:"adhika"},byDate).selectedDate,null);
 });
+
+
+test("monthly Ashtami sensitivity distinguishes 0,24,48,144-minute hypotheses without final selection",async()=>{
+ const {reviewMonthlyAshtamiPrecedence}=await import("../scripts/annual-monthly-durgashtami-evidence.mjs");
+ const a="2031-11-21",b="2031-11-22";
+ const rows=minutes=>[{date:a,atSunrise:false,daylightMs:475*60000},{date:b,atSunrise:true,daylightMs:minutes*60000,sunriseRemainingMs:minutes*60000}];
+ for(const [minutes,expected] of [[8,[b,a,a,a]],[29,[b,b,a,a]],[60,[b,b,b,a]],[180,[b,b,b,b]]]){
+  const result=reviewMonthlyAshtamiPrecedence(rows(minutes));
+  assert.equal(result.paraCandidateDate,b);
+  assert.deepEqual(result.alternatives.map(x=>x.date),expected);
+  assert.ok(result.alternatives.every(x=>x.sourceStatus==="sensitivity-only"));
+  assert.equal(result.disagreement,minutes<144);
+  assert.equal(result.policy,"research-only-no-default-change");
+ }
+ // Published Delhi reference: Nov 22 sunrise 06:49, tithi ends 07:18;
+ // minute-rounded fixture, not a local ephemeris or proof of Drik's rule.
+ const delhi=reviewMonthlyAshtamiPrecedence(rows(29));
+ assert.equal(delhi.udayaRemainingMs,29*60000);
+ assert.deepEqual(delhi.alternatives.map(x=>x.date),[b,b,a,a]);
+ for(const threshold of [24,48,144]){
+  const res=reviewMonthlyAshtamiPrecedence(rows(threshold));
+  assert.equal(res.alternatives.find(x=>x.minutes===threshold).date,null);
+ }
+ const ksaya=reviewMonthlyAshtamiPrecedence([rows(29)[0]]);
+ assert.ok(ksaya.alternatives.every(x=>x.date===a));
+ assert.equal(reviewMonthlyAshtamiPrecedence(rows(29),false).paraCandidateDate,null);
+ assert.ok(reviewMonthlyAshtamiPrecedence([rows(29)[1],rows(29)[1]]).alternatives.every(x=>x.date===null));
+ assert.ok(reviewMonthlyAshtamiPrecedence([{...rows(29)[0],daylightMs:0},rows(29)[1]]).alternatives.slice(2).every(x=>x.date===null));
+ const read=async y=>JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+y+".json",import.meta.url),"utf8"));
+ const {reviewAnnualMonthlyDurgashtami}=await import("../scripts/annual-monthly-durgashtami-evidence.mjs");
+ const k=reviewAnnualMonthlyDurgashtami(await read(2031)).find(c=>c.month==="कार्तिक");
+ assert.ok(k.precedenceEvidence.udayaRemainingMs>39*60000&&k.precedenceEvidence.udayaRemainingMs<41*60000);
+ assert.deepEqual(k.precedenceEvidence.alternatives.map(x=>x.date),[b,b,a,a]);
+ assert.equal(k.selectedDate,null);assert.equal(k.publishable,false);
+ const j=reviewAnnualMonthlyDurgashtami(await read(2031)).find(c=>c.month==="ज्येष्ठ");
+ assert.deepEqual(j.precedenceEvidence.alternatives.map(x=>x.date),["2031-05-30","2031-05-29","2031-05-29","2031-05-29"]);
+ assert.equal(j.selectedDate,null);
+});
