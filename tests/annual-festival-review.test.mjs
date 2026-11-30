@@ -1029,6 +1029,10 @@ test("fixed Radha Kund venue selects full Nishita before partial and preserves f
    assert.equal(result.night?.date,date);
    assert.ok(result.morning||result.dawns.length>1);
    assert.ok(result.night.full);
+   if(date==="2031-11-06"){
+    assert.equal(result.nights.filter(n=>n.full).length,2);
+    assert.equal(result.nightDecision,"earlier-dual-full-krishna-ashtami-analogy");
+   }
    const year=Number(date.slice(0,4));
    const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url),"utf8"));
    const row=reviewAnnualAutumnNights(annual,astronomy).find(c=>c.name==="bahulashtami"&&c.monthKind==="regular");
