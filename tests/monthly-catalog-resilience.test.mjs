@@ -107,7 +107,7 @@ test("shared festival devotional guidance is consistent and restricted to its ow
     const end=source.indexOf("  function render(data,year,month,token){",start);
     assert.ok(start>=0&&end>start);
     const guidance=new Function(source.slice(start,end)+"\nreturn festivalPunyaGuidance;")();
-    assert.match(guidance({title:"चन्द्र दर्शन"}),/मुद्गल पुराण.*शुक्ल द्वितीया/);
+    assert.equal(guidance({title:"चन्द्र दर्शन"}),"मुद्गल पुराण (गजाननचरित, 4.6.111–112) में भगवान श्रीगणेश ने शुक्ल द्वितीया को चन्द्रमा के नमस्कार का विधान किया है। द्वितीया के सायंकाल चन्द्रदेव के दर्शन एवं नमस्कार की परम्परा है।");
     assert.match(guidance({title:"चन्द्र दर्शन / माघ गुप्त नवरात्र प्रारंभ"}),/4\.6\.111–112/);
     assert.equal(guidance({title:"चन्द्र दर्शन का निषेध"}),"");
     assert.match(guidance({category:"मन्वादि तिथि"}),/श्राद्ध/);
