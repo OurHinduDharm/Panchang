@@ -1081,3 +1081,33 @@ test("2026–2031 Ganga and Hala evidence retains month and ritual distinctions"
   assert.ok(card?.components?.length,title);assert.equal(card.selectedDate,null);
  }
 });
+
+import {scoreGangaWindow} from "../scripts/annual-ganga-ten-yoga.mjs";
+test("Ganga ten factors count same-time evidence",()=>{
+ const fake={astronomy:{EclipticGeoMoon:()=>({lon:165}),SunPosition:()=>({elon:51}),MoonPhase:()=>114},ayanamsa:()=>0};
+ const row=scoreGangaWindow({date:"2030-06-05",start:"2030-06-05T01:00:00Z",end:"2030-06-05T03:00:00Z"},fake);
+ assert.equal(row.segments[0].factors.gara,true);
+ assert.equal(row.segments[0].factors.hasta,true);
+ assert.equal(row.segments[0].factors.ananda,true);
+ assert.equal(row.segments[0].factors.vyatipata,true);
+ assert.equal(row.peakCount,10);
+ assert.equal(scoreGangaWindow({date:"2030-06-05",start:"bad",end:"bad"},fake),null);
+});
+test("independent Ganga ephemeris 2026–2031 preserves uncertain precedence",async()=>{
+ const req=requireRadha(import.meta.url),astronomy=req("astronomy-engine"),{getAyanamsa}=req("@ishubhamx/panchangam-js");
+ assert.equal(typeof getAyanamsa,"function");
+ const {readFile}=await import("node:fs/promises");
+ const expected={2026:"2026-05-25",2027:"2027-06-13",2028:"2028-06-02",2029:"2029-06-21",2030:"2030-06-11"};
+ for(const year of [2026,2027,2028,2029,2030,2031]){
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url),"utf8"));
+  const rows=reviewAnnualDaytimeObservances(annual,{astronomy,ayanamsa:getAyanamsa});
+  const g=rows.find(c=>c.name==="ganga"&&c.eligibleMonth),result=g.independentTenYogaReview;
+  console.log("GANGA_TEN_YOGA="+JSON.stringify({year,month:g.monthKind,...result}));
+  assert.ok(result.phaseStart&&result.phaseEnd,year+":"+result.reason);
+  assert.equal(result.publishable,false);
+  assert.ok(result.half.every(r=>r&&r.segments.every(s=>s.count>=3&&s.count<=10)));
+  if(year!==2031)assert.equal(result.candidateDate,expected[year]);
+  if(year===2026)assert.equal(result.recoveredArchiveCycle,true);
+  if(year===2031)assert.equal(result.half.length,2);
+ }
+});
