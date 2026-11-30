@@ -7,7 +7,7 @@ import {reviewAnnualDaytimeObservances,daytimeObservanceComponent} from "./annua
 import {sharedSlotEvidence} from "./annual-shared-slot-evidence.mjs";
 import {reviewAnnualPurnima,purnimaCatalogueComponent} from "./annual-purnima-evidence.mjs";
 import {reviewAnnualMonthlySkanda,monthlySkandaCatalogueComponent} from "./annual-monthly-skanda-evidence.mjs";
-import {reviewAnnualMonthlyDurgashtami,monthlyDurgashtamiCatalogueComponent} from "./annual-monthly-durgashtami-evidence.mjs";
+import {reviewAnnualMahaAshtami,reviewAnnualMonthlyDurgashtami,monthlyDurgashtamiCatalogueComponent} from "./annual-monthly-durgashtami-evidence.mjs";
 import {getFestivalMuhurta} from "../festival-muhurta.js";
 import {buildVaruniCandidates} from "../special-punya-kaal.mjs";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
@@ -95,6 +95,7 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
   const purnimaReview=reviewAnnualPurnima(annual);
   const monthlySkandaReview=reviewAnnualMonthlySkanda(annual);
   const monthlyDurgashtamiReview=reviewAnnualMonthlyDurgashtami(annual);
+  const mahaAshtamiReview=reviewAnnualMahaAshtami(annual,monthlyDurgashtamiReview);
   const dwitiyaNamaskaraReview=reviewAnnualDwitiyaNamaskara(annual,chandraDarshanReview);
   function bind(title,month,index,ruleId,occurrences,candidate) {
     byName.set(title,{month,index,component:{title,ruleId,occurrences,selectedDate:candidate??null,publishable:false}});
@@ -163,7 +164,9 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
           id:"sharadiya-durgashtami", dateType:"tithi", ruleId, lunarMonth:"आश्विन",
           paksha:"शुक्ल पक्ष", monthKind:"regular", targetTithiIndex:7
         }, year, days);
-        return [{title, ruleId, occurrences:[review], selectedDate:null, publishable:false}];
+        const sourceReview=mahaAshtamiReview.length===1?mahaAshtamiReview[0]:null;
+        return [{title, ruleId, occurrences:[{...review,sourcePrecedence:sourceReview}], selectedDate:sourceReview?.selectedDate??null,
+          selectionBasis:sourceReview?.selectedDate?"mahashtami-independent-source-policy-consensus":null,publishable:false}];
       }
       if(title==="होलिका दहन"&&sourceMatches(event,"फाल्गुन शुक्ल",14))
         return [{title,ruleId:"holika-dahan-pradosh",occurrences:holikaReview,selectedDate:null,publishable:false}];
@@ -207,5 +210,5 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
     });
   }
   return {componentsFor,reports:{yamaDvitiya:yama,shuklaManvadi:manvadi,yugadiReview:yugadi,
-    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,balaReview,holikaReview,narakReview,navratriReview,saraswatiReview,chandraDarshanReview,dwitiyaNamaskaraReview,shraddhaReview,darshaReview,purnimaReview,monthlySkandaReview,monthlyDurgashtamiReview,autumnNightReview,daytimeObservanceReview}};
+    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,balaReview,holikaReview,narakReview,navratriReview,saraswatiReview,chandraDarshanReview,dwitiyaNamaskaraReview,shraddhaReview,darshaReview,purnimaReview,monthlySkandaReview,monthlyDurgashtamiReview,mahaAshtamiReview,autumnNightReview,daytimeObservanceReview}};
 }
