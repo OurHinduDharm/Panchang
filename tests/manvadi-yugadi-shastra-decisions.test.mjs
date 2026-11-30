@@ -63,8 +63,14 @@ test("Krishna Manvadi Amavasya disagreement is preserved as two primary-source r
   assert.ok(shravana.some(row=>row.source.startsWith("Muhurta Chintamani")));
   assert.ok(phalguna.every(row=>row.tithiIndex===29));
   assert.ok(shravana.every(row=>row.tithiIndex===29));
-  assert.ok(phalguna.every(row=>row.normalizedPurnimantaMonth==="चैत्र"));
-  assert.ok(shravana.every(row=>row.normalizedPurnimantaMonth==="भाद्रपद"));
+  const naradaPhalguna=phalguna.find(row=>row.id==="narada-purana-purvabhaga-phalguna-amavasya");
+  const naradaShravana=shravana.find(row=>row.id==="narada-purana-uttarabhaga-shravana-amavasya");
+  assert.equal(naradaPhalguna.normalizedPurnimantaMonth,null);
+  assert.deepEqual(naradaPhalguna.purnimantaMonthCandidates,["चैत्र","फाल्गुन"]);
+  assert.equal(naradaShravana.normalizedPurnimantaMonth,null);
+  assert.deepEqual(naradaShravana.purnimantaMonthCandidates,["भाद्रपद","श्रावण"]);
+  assert.ok(phalguna.some(row=>row.normalizedPurnimantaMonth==="चैत्र"));
+  assert.ok(shravana.some(row=>row.normalizedPurnimantaMonth==="भाद्रपद"));
 });
 
 test("Narada and Matsya month labels for Krishna Ashtami describe one Janmashtami interval",()=>{
