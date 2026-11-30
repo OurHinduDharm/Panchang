@@ -44,7 +44,7 @@ test("Krishna Manvadi tithis follow independent Purana/nibandha witnesses; Manu 
   assert.ok(entries.some(([source,name,month,index])=>
     source==="muhurta-chintamani-amanta-converted"&&index===29&&month==="भाद्रपद"));
   assert.ok(entries.some(([source,name,month,index])=>
-    source==="dharmasindhu-amanta-converted"&&index===29&&month==="चैत्र"));
+    source==="dharmasindhu-alternate-amanta-assumption"&&index===29&&month==="चैत्र"));
   assert.ok(entries.some(([source,name,month,index])=>
     source==="dharmasindhu-already-purnimanta"&&index===29&&month==="फाल्गुन"));
   assert.ok(entries.some(([source])=>source==="printed-amanta-converted"));
@@ -68,15 +68,6 @@ function day(date,rows,masa="वैशाख"){
     }))
   };
 }
-function partition(date,slices){
-  let cursor=at(date,0);
-  return slices.map(([index,endHour])=>{
-    const row=[index,cursor,at(date,endHour)];
-    cursor=row[2];
-    return row;
-  }).concat([[slices.at(-1)[0],cursor,at(nextDate(date),0)]].slice(slices.at(-1)[1]===24?1:0));
-}
-
 const windowForDay=day=>{
   const sunrise=Date.parse(day.sunrise),sunset=Date.parse(day.sunset);
   return [sunrise,sunrise+(sunset-sunrise)/2];
