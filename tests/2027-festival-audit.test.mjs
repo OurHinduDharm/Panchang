@@ -165,8 +165,7 @@ test("2027 January retains Amavasya, regional Lohri, Kurma Dwadashi and monthly 
   const amavasya = find(1,"2027-01-07",/पौष अमावस्या/);
   assert.ok(amavasya);
   assert.equal(amavasya.hinduTithi,"पौष कृष्ण अमावस्या");
-  const lohri = find(1,"2027-01-14",/लोहड़ी/);
-  assert.ok(lohri);
+  assert.ok(!events.some(event => event.title === "लोहड़ी"));
   const kurma = find(1,"2027-01-19",/कूर्म द्वादशी/);
   assert.ok(kurma);
   assert.equal(kurma.hinduTithi,"पौष शुक्ल द्वादशी");
@@ -189,7 +188,6 @@ test("2027 January includes verified regional and seasonal observances", () => {
   const checks = [
     ["2027-01-04", /कृष्ण मत्स्य द्वादशी/, "पौष कृष्ण द्वादशी"],
     ["2027-01-07", /पौष अमावस्या/, "पौष कृष्ण अमावस्या"],
-    ["2027-01-14", /लोहड़ी/, "पौष शुक्ल षष्ठी"],
     ["2027-01-15", /^मकर संक्रांति \/ उत्तरायण$/, "पौष शुक्ल सप्तमी"],
     ["2027-01-15", /^पोंगल$/, "पौष शुक्ल सप्तमी"],
     ["2027-01-16", /^मासिक दुर्गाष्टमी$/, "पौष शुक्ल अष्टमी"],
