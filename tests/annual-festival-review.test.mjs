@@ -1709,3 +1709,41 @@ test("readiness keeps individual component dates, generic slots, solar date base
  assert.equal(report.ruleGroups.filter(g=>g.ruleId==="source-confirmed-lunar-slot").length,2);
  assert.ok(report.cards.every(r=>!r.publishable)&&report.components.every(r=>!r.publishable));
 });
+
+test("explicit composite manifest binding reuses only the matching named rule",async()=>{
+ const {bindCompositeManifestComponent}=await import("../scripts/generate-annual-festival-review.mjs");
+ const event={title:"नाग पंचमी / कल्कि जयंती",hinduTithi:"श्रावण शुक्ल पंचमी / षष्ठी-व्याप्ति"};
+ const selector={ruleId:"nag-panchami-special-review",lunarMonth:"श्रावण",paksha:"शुक्ल पक्ष",targetTithiIndex:4};
+ const decision={ruleId:selector.ruleId,selector,selectedDate:null,calculatedCandidateDate:"2031-07-24",warnings:["composite-card-requires-independent-component-decisions"]};
+ const c=bindCompositeManifestComponent(event,decision);
+ assert.equal(c.title,"नाग पंचमी");
+ assert.equal(c.selectedDate,"2031-07-24");
+ assert.equal(c.publishable,false);
+ assert.equal(bindCompositeManifestComponent({...event,hinduTithi:"श्रावण कृष्ण पंचमी"},decision),null);
+ assert.equal(bindCompositeManifestComponent(event,{...decision,selector:{...selector,monthKind:"adhika"}}),null);
+ assert.equal(bindCompositeManifestComponent(event,{...decision,selector:{...selector,targetTithiIndices:[4,5]}}),null);
+ assert.equal(bindCompositeManifestComponent(event,{...decision,warnings:["adjacent-year-context-required"]}).selectedDate,null);
+ assert.equal(bindCompositeManifestComponent(event,{...decision,calculatedCandidateDate:null}).selectedDate,null);
+});
+test("six named composite manifest components use independent existing dates in both years",async()=>{
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ const titles=["नाग पंचमी","पौष पुत्रदा एकादशी","आमलकी एकादशी","कामदा एकादशी","इन्दिरा एकादशी","मोक्षदा एकादशी"];
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const output=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const components=output.decisions.flatMap(row=>(row.components??[]).filter(c=>c.bindingBasis==="explicit-named-manifest-component").map(c=>({row,c})));
+  assert.deepEqual(components.map(x=>x.c.title).sort(),[...titles].sort());
+  for(const {row,c} of components){
+    assert.equal(row.selectedDate,null);
+    assert.equal(c.publishable,false);
+    assert.equal(c.calculatedCandidateDate,row.calculatedCandidateDate);
+    if(c.selectedDate)assert.equal(c.selectedDate,row.calculatedCandidateDate);
+  }
+  const naga=components.find(x=>x.c.title==="नाग पंचमी");
+  assert.equal(naga.c.selectedDate,year===2030?"2030-08-04":"2031-07-24");
+  assert.equal(naga.row.components.find(c=>c.title==="कल्कि जयंती").selectedDate,year===2030?"2030-08-04":"2031-07-25");
+  console.log("NAMED_COMPOSITE_BINDINGS="+JSON.stringify({year,components:components.map(({c})=>({title:c.title,selectedDate:c.selectedDate,warnings:c.warnings})),kalki:naga.row.components.find(c=>c.title==="कल्कि जयंती").selectedDate}));
+ }
+});
