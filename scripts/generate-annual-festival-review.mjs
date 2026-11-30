@@ -7,6 +7,7 @@ import {fileURLToPath} from "node:url";
 import {reviewAnnualNarasimhaDwadashi,reviewAnnualNirajana,reviewAnnualKrishnaManvadi,resolveAnnualShuklaManvadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 
 import {annualCatalogueEvidence} from "./annual-catalogue-evidence.mjs";
+import {reviewAdjacentMonthlyCycles} from "./annual-adjacent-monthly-cycles.mjs";
 
 import {buildEkadashiTrisprishaReview} from "./review-ekadashi-trisprisha.mjs";
 import {resolveTrisprishaSourcePrecedence,normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
@@ -652,6 +653,14 @@ async function main(){
   const {getAyanamsa}=createRequire(import.meta.url)("@ishubhamx/panchangam-js");
   const gangaEphemeris={astronomy,ayanamsa:getAyanamsa};
   const output=buildAnnualFestivalReview({annual,manifest,sourceMonths,year,astronomy,gangaEphemeris});
+  // Optional neighboring exports supply real boundary context only.
+  // Missing files are review blockers; malformed files are not ignored.
+  const readAdjacent=async y=>{
+    try{return await read(resolve(root,annualDir,"ohd-annual-panchang-review-"+y+".json"));}
+    catch(error){if(error.code==="ENOENT")return null;throw error;}
+  };
+  const [previous,next]=await Promise.all([readAdjacent(year-1),readAdjacent(year+1)]);
+  output.adjacentMonthlyCycleReview=reviewAdjacentMonthlyCycles(annual,{previous,next});
   // Historical manifests are evidence only. The annual target calculation is unchanged.
   const historicalYears=[...new Set([2026,2027,2028,2029,2030,sourceYear])];
   const manifests=await Promise.all(historicalYears.map(y=>read("data/reviews/observance-rule-mapping-"+y+".json")));
