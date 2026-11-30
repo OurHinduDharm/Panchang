@@ -5,7 +5,7 @@ import {buildFestivalRuleContexts, reviewAnnualNarasimhaDwadashi, reviewAnnualNi
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 import {reviewVinayakaCycle} from "../vinayaka-madhyahna-review.mjs";
-import {lunarSlots} from "./annual-lunar-slots.mjs";
+import {lunarSlots,sourceConfirmedLunarSlots} from "./annual-lunar-slots.mjs";
 
 const rules = createRequire(import.meta.url)("../data/dwadashi-vrata-rules.json");
 const months = "चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
@@ -21,6 +21,7 @@ export function sharedSlotEvidence(annual) {
   const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
   const raw = new Map(annual.dailyPanchang.map(day => [day.date,day]));
   const slots = new Map(lunarSlots.map(([title,month,index,reference]) => [title,{month,index,reference}]));
+  const sourceSlots = new Map(sourceConfirmedLunarSlots.map(([title,month,index,source]) => [title,{month,index,source}]));
   const cache = new Map();
   function cycles(month,index) {
     const key = month+"-"+index;
@@ -79,6 +80,9 @@ export function sharedSlotEvidence(annual) {
     const fixed=slots.get(title);
     if (fixed?.month===month && matches(fixed.index))
       return evidence("catalogue-lunar-slot",cycles(month,fixed.index),{catalogueWitness:fixed.reference});
+    const sourced=sourceSlots.get(title);
+    if (sourced?.month===month && matches(sourced.index))
+      return evidence("source-confirmed-lunar-slot",cycles(month,sourced.index),{sourceWitness:sourced.source});
     const monthly=new Map([[month+" पूर्णिमा",14],[month+" अमावस्या",29],["दर्श अमावस्या",29],
       ["मासिक स्कन्द षष्ठी",5],["मासिक दुर्गाष्टमी",7],["सोमवती अमावस्या",29],
       ["भानु सप्तमी",paksha==="कृष्ण"?21:6]]);
