@@ -889,7 +889,15 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     }
     const cycles=review.decisions.flatMap(row=>(row.components??[]).filter(c=>c.ruleId==="monthly-tithi-slot").flatMap(c=>c.occurrences));
     assert.ok(cycles.some(r=>r.month==="भाद्रपद" && r.monthKind==="adhika"));
-    for(const count of [0,2])assert.ok(cycles.some(r=>r.windows.length && r.sunriseDates.length===count && r.selectedDate===null));
+    // The formerly unresolved Shashthi kshaya has moved out of generic
+    // lunar-slot evidence into the dedicated Panchami-conjunction rule.
+    assert.ok(cycles.some(r=>r.windows.length && r.sunriseDates.length===2 && r.selectedDate===null));
+    const ksaya=review.monthlySkandaReview.find(r=>r.month==="आश्विन"&&r.monthKind==="regular");
+    assert.ok(ksaya?.windows.length);
+    assert.deepEqual(ksaya.sunriseDates,[]);
+    assert.equal(ksaya.selectedDate,"2031-10-21");
+    assert.equal(ksaya.reason,"daylight-panchami-shashthi-conjunction");
+    assert.equal(ksaya.publishable,false);
   }
 });
 
