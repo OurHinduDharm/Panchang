@@ -1286,3 +1286,42 @@ test("Jaya Parvati start and completion preserve two lunar slots without assumin
   }
  }
 });
+
+test("independent source witnesses bind four cards without inferring ritual precedence or changing public dates",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {sharedSlotEvidence}=await import("../scripts/annual-shared-slot-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const cases=[
+  ["भीष्म अष्टमी / भीष्म तर्पण","माघ शुक्ल अष्टमी",["भीष्म अष्टमी","भीष्म तर्पण"]],
+  ["श्रीरामकृष्ण परमहंस जयंती","फाल्गुन शुक्ल द्वितीया",["श्रीरामकृष्ण परमहंस जयंती"]],
+  ["महाराणा प्रताप जयंती","ज्येष्ठ शुक्ल तृतीया",["महाराणा प्रताप जयंती"]],
+  ["मध्वाचार्य जयंती","आश्विन शुक्ल दशमी",["मध्वाचार्य जयंती"]]
+ ];
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const lookup=sharedSlotEvidence(annual);
+  for(const [title,label,names] of cases){
+   const card=report.decisions.find(c=>c.sourceTitle===title);
+   assert.ok(card,title);
+   assert.equal(card.sourceHinduTithi,label);
+   assert.equal(card.selectedDate,null);
+   assert.equal(card.publishable,false);
+   for(const name of names){
+    const component=card.components.find(c=>c.title===name);
+    assert.equal(component?.ruleId,"source-confirmed-lunar-slot");
+    assert.ok(component.sourceWitness.startsWith("https://"));
+    assert.ok(component.occurrences.length>0,name);
+    assert.equal(component.selectedDate,null);
+    assert.equal(component.publishable,false);
+    assert.equal(lookup({title,hinduTithi:"कार्तिक कृष्ण त्रयोदशी"},name),null);
+   }
+   assert.ok(!report.unmapped.some(c=>c.title===title));
+  }
+  // No fixed-slot shortcut for astronomical or nakshatra-based observances.
+  for(const [title,label] of [["अगस्त्य अर्घ्य","अगस्त्य तारा दर्शन पर आधारित"],["आंशिक सूर्यग्रहण","ज्येष्ठ अमावस्या"],["सरस्वती आवाहन","आश्विन शुक्ल षष्ठी"]])
+   assert.equal(lookup({title,hinduTithi:label},title),null);
+ }
+});
