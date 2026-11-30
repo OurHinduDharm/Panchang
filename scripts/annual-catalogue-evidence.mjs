@@ -5,6 +5,7 @@ import {reviewAnnualShraddha,shraddhaCatalogueComponent,reviewAnnualDarsha,darsh
 import {reviewAnnualAutumnNights,autumnNightComponent} from "./annual-autumn-night-evidence.mjs";
 import {reviewAnnualDaytimeObservances,daytimeObservanceComponent} from "./annual-daytime-observance-evidence.mjs";
 import {sharedSlotEvidence} from "./annual-shared-slot-evidence.mjs";
+import {reviewAnnualPurnima,purnimaCatalogueComponent} from "./annual-purnima-evidence.mjs";
 import {getFestivalMuhurta} from "../festival-muhurta.js";
 import {buildVaruniCandidates} from "../special-punya-kaal.mjs";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
@@ -89,6 +90,7 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
   const autumnNightReview=reviewAnnualAutumnNights(annual,astronomy);
   const shraddhaReview=reviewAnnualShraddha(annual);
   const darshaReview=reviewAnnualDarsha(annual);
+  const purnimaReview=reviewAnnualPurnima(annual);
   const dwitiyaNamaskaraReview=reviewAnnualDwitiyaNamaskara(annual,chandraDarshanReview);
   function bind(title,month,index,ruleId,occurrences,candidate) {
     byName.set(title,{month,index,component:{title,ruleId,occurrences,selectedDate:candidate??null,publishable:false}});
@@ -190,10 +192,12 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
       if(daytime)return [daytime];
       const darsha=darshaCatalogueComponent(event,title,darshaReview);
       if(darsha)return [darsha];
+      const purnima=purnimaCatalogueComponent(event,title,purnimaReview);
+      if(purnima)return [purnima];
       const shared = sharedComponent(event,title);
       return shared ? [shared] : [];
     });
   }
   return {componentsFor,reports:{yamaDvitiya:yama,shuklaManvadi:manvadi,yugadiReview:yugadi,
-    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,balaReview,holikaReview,narakReview,navratriReview,saraswatiReview,chandraDarshanReview,dwitiyaNamaskaraReview,shraddhaReview,darshaReview,autumnNightReview,daytimeObservanceReview}};
+    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,balaReview,holikaReview,narakReview,navratriReview,saraswatiReview,chandraDarshanReview,dwitiyaNamaskaraReview,shraddhaReview,darshaReview,purnimaReview,autumnNightReview,daytimeObservanceReview}};
 }
