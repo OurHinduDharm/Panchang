@@ -962,12 +962,15 @@ test("2030 and 2031 shraddha slots remain separate from unrelated combined obser
   assert.ok(review.tithis.filter(c=>c.monthKind!=="regular"||c.index<15||c.index>27).every(c=>c.selectedDate===null));
   assert.deepEqual(review.bharani.missingNakshatraDates,[]);
   assert.equal(review.bharani.ritualCandidateDate,year===2030?"2030-09-16":"2031-10-03");
-  assert.equal(review.bharani.selectedDate,null);
+  assert.equal(review.bharani.selectedDate,year===2030?"2030-09-16":"2031-10-03");
+  assert.equal(review.bharani.selectionBasis,"dharmasindhu-bharani-aparahna");
   assert.equal(review.bharani.publishable,false);
   for(const title of ["पितृपक्ष प्रारम्भ / प्रतिपदा श्राद्ध","अष्टमी श्राद्ध","महा भरणी श्राद्ध","सर्वपितृ अमावस्या / आश्विन अमावस्या / दर्श अमावस्या"]){
    const card=report.decisions.find(c=>c.sourceTitle===title);
    assert.ok(card,title);
-   assert.equal(card.selectedDate,title==="अष्टमी श्राद्ध"?(year===2030?"2030-09-19":"2031-10-08"):null);
+   const expected=title==="अष्टमी श्राद्ध"?(year===2030?"2030-09-19":"2031-10-08"):
+     title==="महा भरणी श्राद्ध"?(year===2030?"2030-09-16":"2031-10-03"):null;
+   assert.equal(card.selectedDate,expected);
    assert.ok(card.components.some(c=>/aparahna-review$/.test(c.ruleId)),title);
    assert.equal(card.publishable,false);
   }
@@ -977,6 +980,18 @@ test("2030 and 2031 shraddha slots remain separate from unrelated combined obser
   assert.ok(ordinary.some(c=>c.title==="द्वादशी श्राद्ध"&&c.date===(year===2030?"2030-09-24":"2031-10-12")));
   assert.equal(shraddhaCatalogueComponent({hinduTithi:"आश्विन कृष्ण प्रतिपदा"},"पितृपक्ष प्रारम्भ",review).selectedDate,null);
   console.log("MAHALAYA_ORDINARY_SELECTION="+JSON.stringify({year,selected: selected.map(c=>({index:c.index,date:c.selectedDate})),catalogue:ordinary}));
+  const sarva=report.decisions.find(c=>c.sourceTitle==="सर्वपितृ अमावस्या / आश्विन अमावस्या / दर्श अमावस्या");
+  const selectedSarva=sarva.components.find(c=>c.title==="सर्वपितृ अमावस्या");
+  assert.equal(selectedSarva.selectedDate,year===2030?"2030-09-27":"2031-10-15");
+  assert.equal(selectedSarva.selectionBasis,"dharmasindhu-mahalaya-darsha-amavasya-aparahna");
+  assert.equal(sarva.selectedDate,null);
+  const incomplete=structuredClone(review);
+  incomplete.bharani.completeRegularPaksha=false;
+  incomplete.bharani.selectedDate=null;
+  assert.equal(shraddhaCatalogueComponent({hinduTithi:"आश्विन कृष्ण अमावस्या"},"सर्वपितृ अमावस्या",incomplete).selectedDate,null);
+  assert.equal(shraddhaCatalogueComponent({hinduTithi:"आश्विन कृष्ण पंचमी / भरणी नक्षत्र"},"महा भरणी श्राद्ध",incomplete).selectedDate,null);
+  assert.equal(shraddhaCatalogueComponent({hinduTithi:"आश्विन कृष्ण चतुर्दशी"},"चतुर्दशी श्राद्ध",review).selectedDate,null);
+  console.log("SPECIAL_SHRADDHA_SELECTION="+JSON.stringify({year,bharani:review.bharani.selectedDate,sarvapitri:selectedSarva.selectedDate}));
   assert.equal(shraddhaCatalogueComponent({hinduTithi:"चैत्र कृष्ण अष्टमी"},"अष्टमी श्राद्ध",review),null);
   console.log("SHRADDHA_REVIEW="+JSON.stringify({year,regularTithiCandidates:review.tithis.filter(c=>c.monthKind==="regular").map(c=>[c.index,c.ritualCandidateDate,c.reason]),bharani:review.bharani}));
  }
