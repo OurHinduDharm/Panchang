@@ -4,7 +4,7 @@ import {createRequire} from "node:module";
 import {readFile, mkdir, writeFile} from "node:fs/promises";
 import {resolve, dirname} from "node:path";
 import {fileURLToPath} from "node:url";
-import {reviewAnnualNarasimhaDwadashi,reviewAnnualNirajana,reviewAnnualKrishnaManvadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
+import {reviewAnnualNarasimhaDwadashi,reviewAnnualNirajana,reviewAnnualKrishnaManvadi,resolveAnnualShuklaManvadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 
 import {annualCatalogueEvidence} from "./annual-catalogue-evidence.mjs";
 
@@ -19,6 +19,30 @@ function trisprishaAlternatives(result){
   if(!cycles.length)return [];
   return cycles.map(cycle=>({sunriseDates:cycle.sunriseDates,month:cycle.month,index:cycle.index,
     alternatives:TRISPRISHA_TRADITIONS.map(tradition=>({tradition,...resolveTrisprishaSourcePrecedence(cycle,tradition),autoApproved:false}))}));
+}
+
+export function buildAnnualManvadiInventory(dailyPanchang) {
+  const shukla = resolveAnnualShuklaManvadi(dailyPanchang).map(row => {
+    const {selectedDate,...evidence} = row;
+    return {...evidence,candidateDate:selectedDate ?? null,selectedDate:null,autoApproved:false,publishable:false};
+  });
+  const krishna = reviewAnnualKrishnaManvadi(dailyPanchang);
+  const summarize = rows => ({
+    total: rows.length,
+    candidateDates: rows.filter(row => row.candidateDate).length,
+    manualReview: rows.filter(row => row.status === "manual-review").length,
+    reasons: Object.fromEntries([...new Set(rows.map(row => row.reason ?? "unspecified"))]
+      .sort().map(reason => [reason, rows.filter(row => (row.reason ?? "unspecified") === reason).length])),
+    monthKinds: Object.fromEntries(["regular","adhika","unconfirmed"].map(kind => [
+      kind, rows.filter(row => (row.monthKind ?? "unconfirmed") === kind).length
+    ]))
+  });
+  return {
+    schemaVersion: 1,
+    policy: "research-only; no auto-approval; candidate dates are not publication decisions",
+    shukla: {counts: summarize(shukla), occurrences: shukla},
+    krishna: {counts: summarize(krishna), occurrences: krishna}
+  };
 }
 
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
@@ -632,7 +656,8 @@ async function main(){
   const historicalYears=[...new Set([2026,2027,2028,2029,2030,sourceYear])];
   const manifests=await Promise.all(historicalYears.map(y=>read("data/reviews/observance-rule-mapping-"+y+".json")));
   output.ruleCoverage=buildRuleCoverageReview({annual,manifests,year,sourceYear});
-  output.krishnaManvadiReview=reviewAnnualKrishnaManvadi(annual.dailyPanchang);
+  output.manvadiInventory=buildAnnualManvadiInventory(annual.dailyPanchang);
+  output.krishnaManvadiReview=output.manvadiInventory.krishna.occurrences;
   output.narasimhaDwadashiTextReview=reviewAnnualNarasimhaDwadashi(annual.dailyPanchang);
   output.nirajanaMonthReview=reviewAnnualNirajana(annual.dailyPanchang);
   output.recurringReview=buildRecurringFestivalReview({annual,year});

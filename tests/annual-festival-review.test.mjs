@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {completeKaranaEvidence,reviewNavratriGhata,navratriCatalogueComponent} from "../scripts/annual-existing-ritual-evidence.mjs";
-import {buildAnnualFestivalReview,validateAnnualInput,buildRuleCoverageReview,buildRecurringFestivalReview} from "../scripts/generate-annual-festival-review.mjs";
+import {buildAnnualFestivalReview,validateAnnualInput,buildRuleCoverageReview,buildRecurringFestivalReview,buildAnnualManvadiInventory} from "../scripts/generate-annual-festival-review.mjs";
 const year=2031;
 const dailyPanchang=Array.from({length:365},(_,i)=>{
   const date=new Date(Date.UTC(year,0,i+1)).toISOString().slice(0,10);
@@ -2055,4 +2055,36 @@ test("monthly Durgashtami holds short or multiple sunrises and accepts sole comp
  const ksaya={...row,windows:[w(a,a+"T01:10:00Z",a+"T23:00:00Z")]};
  assert.equal(selectMonthlyDurgashtamiCycle(ksaya,byDate).selectedDate,a);
  assert.equal(selectMonthlyDurgashtamiCycle({...ksaya,windows:[]},byDate).selectedDate,null);
+});
+
+
+test("annual Manvadi inventory reports Shukla and Krishna candidates separately for 2026–2031",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ for(const year of [2026,2027,2028,2029,2030,2031]){
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url)));
+  const report=buildAnnualManvadiInventory(annual.dailyPanchang);
+  assert.equal(report.schemaVersion,1);
+  assert.match(report.policy,/research-only/);
+  assert.ok(report.shukla.occurrences.length>0,"Shukla inventory missing for "+year);
+  assert.ok(report.krishna.occurrences.length>0,"Krishna inventory missing for "+year);
+  assert.equal(report.shukla.counts.total,report.shukla.occurrences.length);
+  assert.equal(report.krishna.counts.total,report.krishna.occurrences.length);
+  assert.ok(report.shukla.occurrences.every(row=>row.publishable===false&&row.selectedDate===null));
+  assert.ok(report.krishna.occurrences.every(row=>row.publishable===false&&row.selectedDate===null));
+  assert.ok(report.shukla.occurrences.every(row=>
+   ["date-selected-needs-source-approval","manual-review"].includes(row.status)));
+  assert.ok(report.krishna.occurrences.every(row=>row.status==="manual-review"));
+  console.log("ANNUAL_MANVADI_INVENTORY_"+year+"="+JSON.stringify({
+   shukla:report.shukla.counts,
+   shuklaRows:report.shukla.occurrences.map(row=>({
+    name:row.name,month:row.month,monthKind:row.monthKind,index:row.index,
+    candidateDate:row.candidateDate,windows:row.windows,reason:row.reason,status:row.status
+   })),
+   krishna:report.krishna.counts,
+   krishnaRows:report.krishna.occurrences.map(row=>({
+    hypothesis:row.hypothesis,name:row.name,month:row.month,monthKind:row.monthKind,index:row.index,
+    candidateDate:row.candidateDate,windows:row.windows,reason:row.reason,status:row.status
+   }))
+  }));
+ }
 });
