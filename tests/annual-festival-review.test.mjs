@@ -1553,3 +1553,30 @@ test("Kashi Bharat Milap remains a review-only candidate",async()=>{
   console.log("REGIONAL_OBSERVANCES="+JSON.stringify({year,milap:milap.occurrences}));
  }
 });
+
+test("Datia Swami nirvana uses Jyeshtha Shukla Ashtami evidence, independently of the historical civil date",async()=>{
+ const {sharedSlotEvidence}=await import("../scripts/annual-shared-slot-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const title="पूज्यपाद श्री स्वामी जी महाराज महानिर्वाण दिवस";
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ const event=sourceMonths[5].events.find(e=>e.title===title);
+ for(const [year,expected] of [[2026,["2026-06-22"]],[2030,["2030-06-09"]],[2031,["2031-05-29","2031-05-30"]]]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const lookup=sharedSlotEvidence(annual);
+  const c=lookup({...event,date:"1999-01-01"},title);
+  assert.equal(c.ruleId,"datia-swami-jyeshtha-ashtami-review");
+  assert.deepEqual(c.occurrences.filter(o=>o.monthKind==="regular").flatMap(o=>o.sunriseDates),expected);
+  assert.ok(c.occurrences.every(o=>o.index===7 && o.selectedDate===null && !o.publishable));
+  if(year===2026)assert.ok(c.occurrences.some(o=>o.monthKind==="adhika"));
+  assert.equal(lookup({...event,hinduTithi:"ज्येष्ठ कृष्ण अष्टमी"},title),null);
+  assert.equal(lookup({...event,sourceUrl:""},title),null);
+  if(year===2026)continue;
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const card=report.decisions.find(d=>d.sourceTitle===title);
+  assert.ok(card?.components.some(o=>o.ruleId===c.ruleId));
+  assert.equal(card.selectedDate,null);
+  assert.equal(card.publishable,false);
+  assert.ok(!report.unmapped.some(o=>o.title===title));
+ }
+});

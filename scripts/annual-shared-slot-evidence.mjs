@@ -39,6 +39,17 @@ export function sharedSlotEvidence(annual,astronomy=null) {
   return function component(event,title) {
     const label = event.hinduTithi ?? "";
     const evidence = (ruleId,occurrences,extra={}) => ({title,ruleId,occurrences,selectedDate:null,publishable:false,...extra});
+    // The Peeth's history dates the original event. The local observance
+    // report identifies the lunar slot; neither source sets a sunrise tie rule.
+    if (title==="पूज्यपाद श्री स्वामी जी महाराज महानिर्वाण दिवस" && event.title===title &&
+        event.sourceUrl==="https://pitambarapeethdatia.in/आगामी-कार्यक्रम-एवम-पर्व/" &&
+        (!label || label==="ज्येष्ठ शुक्ल अष्टमी")) {
+      return evidence("datia-swami-jyeshtha-ashtami-review",cycles("ज्येष्ठ",7),{
+        historicalSource:event.sourceUrl,
+        observanceSource:"https://www.naidunia.com/madhya-pradesh/datia-datia-pitambra-news-6905326",
+        calculationLocation:annual.location??null,observanceVenue:"श्री पीताम्बरा पीठ, दतिया"
+      });
+    }
     // Nati Imli, Kashi: the organisers traditionally stage the meeting on
     // Papankusha Ekadashi, but the public programme can be changed.
     if(title==="काशी भरत मिलाप"&&event.title===title&&!label){
