@@ -117,6 +117,13 @@ export const yugadiSlots=Object.freeze([
   })
 ]);
 
+export const yugadiShraddhaWindows = Object.freeze({
+  // Dharmasindhu II Vaishakha and Purusharthachintamani: three ghatis,
+  // Shukla Gandharva–Kutupa (13th–16th); Krishna Kutupa–Rauhina (16th–19th).
+  shukla:Object.freeze({from:13/30,to:16/30,id:"shukla-13th-to-16th-ghati"}),
+  krishna:Object.freeze({from:16/30,to:19/30,id:"krishna-16th-to-19th-ghati"})
+});
+
 export function reviewYugadiCycles(days){
   // Smritichandrika, Shraddhakala, quotes a Brahmapurana reading for Kali
   // on Magha Purnima. It is an alternative source tradition, not a fifth
@@ -150,9 +157,7 @@ export function reviewYugadiCycles(days){
     // 13th–16th ghatis (Shukla) and 16th–19th ghatis (Krishna), out of 30
     // daylight ghatis. Keep this shraddha window independent of the broader
     // observance's Purvahna/Aparahna selection window.
-    const shraddhaWindow = shukla
-      ? {from:13/30,to:16/30}
-      : {from:16/30,to:19/30};
+    const shraddhaWindow = shukla ? yugadiShraddhaWindows.shukla : yugadiShraddhaWindows.krishna;
     const narrowCycles = resolveManvadiCycles(days, [[slot.id,slot.month,slot.index]],
       shraddhaWindow.from, shraddhaWindow.to, "yugadi-shraddha");
     const narrowByCycle = new Map(narrowCycles.map(cycle => {
