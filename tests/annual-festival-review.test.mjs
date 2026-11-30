@@ -2034,7 +2034,8 @@ test("monthly Durgashtami conserves regular and adhika cycles, separates kshaya 
    const j=rows.find(c=>c.month==="ज्येष्ठ");
    assert.deepEqual(j.candidateDates,["2031-05-29","2031-05-30"]);assert.equal(j.selectedDate,null);
    const k=rows.find(c=>c.month==="कार्तिक");
-   assert.deepEqual(k.candidateDates,["2031-11-21","2031-11-22"]);
+   assert.deepEqual(k.candidateDates,["2031-11-22"]);
+   assert.deepEqual(k.precedenceEvidence.alternatives.map(x=>x.date),["2031-11-22","2031-11-22","2031-11-21","2031-11-21"]);
    assert.equal(k.reason,"para-upavasa-saptami-vedha-verified");assert.equal(k.selectedDate,"2031-11-22");
   }
   assert.equal(monthlyDurgashtamiCatalogueComponent({hinduTithi:"आश्विन शुक्ल अष्टमी"},"दुर्गाष्टमी",rows),null);
