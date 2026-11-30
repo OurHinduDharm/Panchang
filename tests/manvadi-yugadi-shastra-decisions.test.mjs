@@ -70,7 +70,8 @@ test("Krishna Manvadi Amavasya disagreement is preserved as two primary-source r
   const naradaPhalguna=phalguna.find(row=>row.id==="narada-purana-purvabhaga-phalguna-amavasya");
   const naradaShravana=shravana.find(row=>row.id==="narada-purana-uttarabhaga-shravana-amavasya");
   assert.equal(naradaPhalguna.normalizedPurnimantaMonth,"चैत्र");
-  assert.match(naradaPhalguna.monthConvention,/Shukladi reckoning/);
+  assert.match(naradaPhalguna.monthConvention,/Shukladi inferred/);
+  assert.equal(naradaPhalguna.normalizationStatus,"parallel-reading-inference-review-only");
   assert.equal(naradaShravana.normalizedPurnimantaMonth,"भाद्रपद");
   assert.match(naradaShravana.monthConvention,/Shukladi reckoning/);
   assert.ok(phalguna.some(row=>row.normalizedPurnimantaMonth==="चैत्र"));
