@@ -133,7 +133,17 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
         return variants.some(name=>title===name+" संक्रांति"||title===name+" संक्रान्ति")&&
           variants.some(name=>typeof event.hinduTithi==="string"&&event.hinduTithi.includes("सूर्य का "+name+" राशि में प्रवेश"));
       });
-      if(solar)return [{title,ruleId:"sankranti-punya-kala",occurrences:[solar],selectedDate:null,publishable:false}];
+      if(solar){
+        // Reuse the established public punya-kala engine only when both civil
+        // ingress and ritual day agree. Distinct dates require an explicit
+        // card-date policy; neither is silently substituted for the other.
+        const selectedDate=solar.ingressDate && solar.ingressDate===solar.ritualCandidateDate &&
+          solar.reason==="existing-punya-kala-policy-needs-date-approval" &&
+          solar.windows.length ? solar.ingressDate : null;
+        return [{title,ruleId:"sankranti-punya-kala",occurrences:[solar],selectedDate,
+          selectionBasis:selectedDate?"existing-sankranti-ingress-and-punya-day-agree":null,
+          status:selectedDate?"date-selected-needs-source-approval":"manual-review",publishable:false}];
+      }
       if(varuniReview.labels.includes(title)&&event.hinduTithi==="चैत्र कृष्ण त्रयोदशी"){
         const occurrences=varuniReview.candidates.filter(row=>row.labels.includes(title));
         return [{title,ruleId:"chaitra-krishna-trayodashi-shatabhisha",occurrences,selectedDate:null,publishable:false,

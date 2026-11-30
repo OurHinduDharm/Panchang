@@ -687,7 +687,15 @@ test("2030 source solar and Varuni components bind in 2031 without selecting com
   const result=buildAnnualFestivalReview({annual,manifest,sourceMonths,year:2031});
   const solar=result.decisions.filter(row=>row.components?.some(c=>c.ruleId==="sankranti-punya-kala"));
   assert.equal(solar.length,12);
-  assert.ok(solar.every(row=>row.selectedDate===null&&row.publishable===false));
+  assert.ok(solar.every(row=>row.publishable===false));
+  const standalone=solar.filter(row=>!row.sourceTitle.includes(" / "));
+  assert.equal(standalone.length,6);
+  assert.ok(standalone.every(row=>row.selectedDate&&row.selectionBasis==="existing-sankranti-ingress-and-punya-day-agree"));
+  assert.ok(solar.filter(row=>row.sourceTitle.includes(" / ")).every(row=>row.selectedDate===null));
+  const makara=solar.flatMap(row=>row.components).find(c=>c.title==="मकर संक्रांति");
+  assert.equal(makara.selectedDate,null);
+  assert.equal(makara.occurrences[0].ingressDate,"2031-01-14");
+  assert.equal(makara.occurrences[0].ritualCandidateDate,"2031-01-15");
   const varuni=result.decisions.find(row=>row.sourceTitle==="वारुणी योग");
   assert.ok(varuni?.components.some(c=>c.ruleId==="chaitra-krishna-trayodashi-shatabhisha"));
   assert.equal(varuni.selectedDate,null);
@@ -1425,9 +1433,17 @@ test("real annual reports expose remaining composite evidence without changing r
   assert.equal(Object.values(readiness.componentCounts).reduce((a,b)=>a+b,0),readiness.components.length);
   assert.equal(readiness.cardCounts["dynamic-integration"],3);
   assert.equal(readiness.cardCounts["date-selected-review"],result.counts.selected);
-  const solarComponents=readiness.components.filter(c=>c.status==="existing-rule-integration-review");
+  const solarComponents=readiness.components.filter(c=>c.ruleId==="sankranti-punya-kala");
   assert.equal(solarComponents.length,12);
   assert.ok(solarComponents.every(c=>c.ruleId==="sankranti-punya-kala"&&c.ingressDate&&c.ritualCandidateDate&&!c.publishable));
+  assert.equal(solarComponents.filter(c=>c.status==="date-selected-review").length,6);
+  assert.equal(solarComponents.filter(c=>c.status==="existing-rule-integration-review").length,year===2031?1:0);
+  assert.ok(solarComponents.filter(c=>c.status!=="existing-rule-integration-review").every(c=>c.ingressDate===c.ritualCandidateDate));
+  if(year===2030){
+    for(const row of result.decisions.filter(r=>r.ruleId==="sankranti-punya-kala"&&r.selectedDate)){
+      assert.equal(row.selectedDate,row.sourceContent.date);
+    }
+  }
   assert.ok(readiness.cards.every(c=>!c.publishable));
   console.log("DECISION_READINESS="+JSON.stringify({year,cardCounts:readiness.cardCounts,componentCounts:readiness.componentCounts,ruleGroupCount:readiness.ruleGroupCount,solar:solarComponents.map(c=>({title:c.title,ingressDate:c.ingressDate,ritualCandidateDate:c.ritualCandidateDate}))}));
   console.log("COMPOSITE_EVIDENCE="+JSON.stringify({year,...counts}));
