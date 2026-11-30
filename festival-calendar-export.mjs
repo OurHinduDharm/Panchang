@@ -18,7 +18,13 @@ function fold(line) {
 export function isMajorFestival(item) {
   const title = String(item?.title || "");
   const category = String(item?.category || "").trim();
-  if (/^(प्रमुख पर्व|एकादशी|पूर्णिमा|अमावस्या|संक्रांति|श्रावण सोमवार)$/.test(category)) return true;
+  if (/^(प्रमुख पर्व|एकादशी|पूर्णिमा|अमावस्या|संक्रांति|संक्रान्ति|सङ्क्रान्ति|श्रावण सोमवार|महाविद्या जय(?:ं|न्)ती|सिद्धविद्या जय(?:ं|न्)ती|अवतार जय(?:ं|न्)ती)$/.test(category)) return true;
+  // Catalogues use different labels across years; also recognize named observances.
+  if (/संक्रां?ति|संक्रान्ति|सङ्क्रान्ति/.test(title)) return true;
+  const isJayanti = /जय(?:ं|न्)ती|प्राकट्य/.test(title);
+  if (isJayanti && /महाविद्या|सिद्धविद्या|अवतार|कुब्जिका|सिद्धिलक्ष्मी|च[णं]्डिका|चंडिका|बटुक भैरवी|पार्वती|दक्षिणामूर्ति|विन्ध्यवासिनी|विंध्यवासिनी|अपराजिता|अन्नपूर्णा|सरस्वती|महालक्ष्मी|गायत्री|मत्स्य|कूर्म|वराह|नृसिंह|नरसिंह|वामन|परशुराम|बलराम|कल्कि|हयग्रीव|धन्वन्तरि|धन्वंतरि|दत्तात्रेय|शरभ/.test(title)) return true;
+  // Include approved Ashtami and Chaturthi vrata/parva cards in the monthly ICS.
+  if (/^(व्रत|पर्व|व्रत-पर्व|अष्टमी|चतुर्थी)$/.test(category) && /अष्टमी|ाष्टमी|चतुर्थी|संकष्टी|संकट चौथ/.test(title)) return true;
   return /प्रदोष|नवरात्र(?:ि)?\s*(?:प्रारंभ|प्रारम्भ|आरंभ|आरम्भ)|घटस्थापना|राम\s*नवमी|महाशिवरात्रि|जन्माष्टमी|गणेश चतुर्थी|रक्षा\s*बंधन|रक्षाबंधन|हनुमान जयंती|अक्षय तृतीया|अक्षय नवमी|आंवला नवमी|करवा चौथ|अहोई अष्टमी|भाई दूज|नरक चतुर्दशी|वट सावित्री|हरतालिका तीज|हरियाली तीज|गुरु पूर्णिमा|वसंत पंचमी|बसंत पंचमी|गंगा दशहरा|जगन्नाथ रथ यात्रा|नृसिंह जयंती|नरसिंह जयंती/.test(title) && !/मासिक.*जन्माष्टमी/.test(title);
 }
 export function approvedCalendarEvents(data,year,month) {
@@ -59,7 +65,7 @@ export function buildGoogleCalendarUrl(item) {
   const page = new URL("https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html");
   page.searchParams.set("year",item.date.slice(0,4));
   page.searchParams.set("month",item.date.slice(5,7));
-  const url = new URL("https://calendar.google.com/calendar/r/eventedit");
+  const url = new URL("https://calendar.google.com/calendar/render");
   url.searchParams.set("action","TEMPLATE");
   url.searchParams.set("text",item.title.trim());
   url.searchParams.set("dates",item.date.replace(/-/g,"")+"/"+end.toISOString().slice(0,10).replace(/-/g,""));
@@ -89,9 +95,13 @@ export function createFestivalCalendarLinks(eventsEl) {
     button.style.cssText = "min-height:44px;max-width:100%;cursor:pointer";
     footer.appendChild(button);
     const note = doc.createElement("p");
-    note.textContent = "कैलेंडर ऐप में आयात करें। स्थानीय मुहूर्त शामिल नहीं हैं।";
+    note.textContent = "फ़ाइल डाउनलोड करें → डाउनलोड की गई फ़ाइल खोलें → ऐप चुनने का विकल्प आए तो Calendar (कैलेंडर) चुनें और आवश्यक होने पर पुष्टि करें।";
     note.style.cssText = "font-size:12px;margin:5px 0";
     footer.appendChild(note);
+    const scopeNote = doc.createElement("p");
+    scopeNote.textContent = "इस फ़ाइल में प्रमुख व्रत-पर्वों की दिनांक सम्मिलित हैं, स्थानीय मुहूर्त नहीं।";
+    scopeNote.style.cssText = "font-size:12px;margin:5px 0";
+    footer.appendChild(scopeNote);
     eventsEl.insertAdjacentElement("afterend",footer);
     button.addEventListener("click", () => {
       if (!monthlyEvents.length) return;
