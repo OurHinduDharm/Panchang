@@ -3,7 +3,7 @@
 // See research/pitri-paksha-aparahna.md. Offline evidence only.
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
 const ms=Date.parse,iso=t=>new Date(t).toISOString();
 const names="प्रतिपदा द्वितीया तृतीया चतुर्थी पंचमी षष्ठी सप्तमी अष्टमी नवमी दशमी एकादशी द्वादशी त्रयोदशी चतुर्दशी अमावस्या".split(" ");
 const slots=[["purnima-shraddha","भाद्रपद",14],...names.map((n,i)=>["mahalaya-"+(15+i),"आश्विन",15+i])];
@@ -85,8 +85,9 @@ export function reviewAnnualShraddha(annual){
   // Only require coverage for the part actually inside the regular paksha.
   const paksha=eligible.flatMap(c=>c.windows.filter(w=>w.date===date).map(w=>({index:c.index,start:Math.max(ms(w.start),start),end:Math.min(ms(w.end),end)}))).filter(w=>w.start<w.end);
   if(!paksha.length)continue;
+  const nakshatras=normalizeAnnualIndexedIntervals(d.nakshatraIntervals,27);
   for(const tithi of paksha){
-   const partition=completeNakshatraWindow(d.nakshatraIntervals,tithi.start,tithi.end);
+   const partition=completeNakshatraWindow(nakshatras,tithi.start,tithi.end);
    if(!partition){missingNakshatraDates.push(date);continue;}
    for(const n of partition.filter(n=>n.index===1))bharaniWindows.push({date,tithiIndex:tithi.index,start:iso(n.start),end:iso(n.end)});
   }

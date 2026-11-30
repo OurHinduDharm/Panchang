@@ -2,6 +2,26 @@ const ms = Date.parse;
 const dayMs = 86400000;
 export const nextIndex = index => (index + 1) % 30;
 
+// The pinned annual scanner resumes at the preceding end + one minute.
+// Normalize only its exact cursor offset between consecutive valid indices.
+// Keep originals immutable, and leave all other gaps/overlaps for validation.
+export function normalizeAnnualIndexedIntervals(intervals,cycleLength){
+  const rows=(intervals??[]).map(row=>({...row}));
+  if(![27,30].includes(cycleLength))return rows;
+  for(let i=1;i<rows.length;i++){
+    const previous=rows[i-1],current=rows[i];
+    const end=ms(previous.endTime??previous.end),start=ms(current.startTime??current.start);
+    const a=ms(previous.startTime??previous.start),b=ms(current.endTime??current.end);
+    if(Number.isInteger(previous.index)&&previous.index>=0&&previous.index<cycleLength&&
+        current.index===(previous.index+1)%cycleLength&&a<end&&start<b&&start-end===60000){
+      if("startTime" in current||!("start" in current))current.startTime=new Date(end).toISOString();
+      else current.start=new Date(end).toISOString();
+    }
+  }
+  return rows;
+}
+
+
 // Input consists of sunrise-to-sunrise partitions, after the annual adapter
 // has removed the scanner's documented one-minute cursor offset.
 export function completeDay(day, next) {

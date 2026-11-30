@@ -1,3 +1,4 @@
+import {normalizeAnnualIndexedIntervals} from "./festival-tithi-partitions.mjs";
 // Review-only astronomical evidence for the Dvadashi-ksaya / Trisprisha
 // exception. Not a general Ekadashi resolver or public parana calculator.
 const ms=value=>typeof value==="string"?Date.parse(value):NaN;
@@ -16,18 +17,7 @@ function merged(parts){
 // Only bridge the documented exact gap between consecutive tithi indices
 // inside one sunrise partition, and only for the annual adapter.
 export function normalizeAnnualTrisprishaPartitions(days){
-  return days.map(day=>{
-    const rows=(day.tithis??[]).map(row=>({...row}));
-    for(let i=1;i<rows.length;i++){
-      const previous=rows[i-1],current=rows[i];
-      const end=ms(previous.endTime??previous.end),start=ms(current.startTime??current.start);
-      if(Number.isInteger(previous.index)&&current.index===(previous.index+1)%30&&start-end===60000){
-        if("startTime" in current||!("start" in current))current.startTime=iso(end);
-        else current.start=iso(end);
-      }
-    }
-    return {...day,tithis:rows};
-  });
+  return days.map(day=>({...day,tithis:normalizeAnnualIndexedIntervals(day.tithis,30)}));
 }
 // Diagnostic ritual windows, not a published Parana prescription.
 // Dharmasindhu/Nirnayasindhu: first quarter of Dwadashi is Hari Vasara;
