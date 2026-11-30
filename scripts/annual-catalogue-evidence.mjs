@@ -65,7 +65,7 @@ export function reviewAnnualVaruni(days,location=null){
     status:"review-only-not-approved",publishable:false,labels};
 }
 
-export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null}) {
+export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null,gangaEphemeris=null}) {
   const days = annual.dailyPanchang;
   const manvadi = resolveAnnualShuklaManvadi(days);
   const yama = resolveAnnualYamaDvitiya(days);
@@ -83,7 +83,7 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
   const narakReview=reviewAnnualNarak(days);
   const navratriReview=reviewAnnualNavratri(days);
   const chandraDarshanReview=reviewAnnualChandraDarshan(annual,astronomy);
-  const daytimeObservanceReview=reviewAnnualDaytimeObservances(annual);
+  const daytimeObservanceReview=reviewAnnualDaytimeObservances(annual,gangaEphemeris);
   const autumnNightReview=reviewAnnualAutumnNights(annual,astronomy);
   const shraddhaReview=reviewAnnualShraddha(annual);
   const dwitiyaNamaskaraReview=reviewAnnualDwitiyaNamaskara(annual,chandraDarshanReview);

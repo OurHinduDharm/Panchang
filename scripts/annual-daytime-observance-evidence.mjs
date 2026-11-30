@@ -3,6 +3,7 @@
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
+import {reviewGangaTenYogas} from "./annual-ganga-ten-yoga.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 const ms=Date.parse,iso=t=>new Date(t).toISOString();
 const unique=rows=>[...new Set(rows.map(w=>w.date))];
@@ -28,7 +29,7 @@ function indexedFactor(rows,w,index){
  if(!partition)return {known:false,windows:[]};
  return {known:true,windows:partition.filter(r=>r.index===index).map(r=>({start:iso(r.start),end:iso(r.end)}))};
 }
-export function reviewAnnualDaytimeObservances(annual){
+export function reviewAnnualDaytimeObservances(annual,gangaEphemeris=null){
  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
  const byDate=new Map(days.map(d=>[d.date,d]));
  const raw=new Map(annual.dailyPanchang.map(d=>[d.date,d]));
@@ -58,6 +59,7 @@ export function reviewAnnualDaytimeObservances(annual){
   const eligible=monthChoice!==null&&c.monthKind===monthChoice;
   const candidate=eligible&&single(purvahna)&&single(purvahna)===single(narrowPurvahna)?single(purvahna):null;
   return {...base,preferredMonthKind:monthChoice,eligibleMonth:eligible,purvahna,narrowPurvahna,factors,ritualCandidateDate:candidate,
+   independentTenYogaReview:eligible&&gangaEphemeris?reviewGangaTenYogas(c,days,gangaEphemeris):null,
    reason:!eligible?"intercalary-month-precedence-or-unconfirmed-month":!c.windows.length?"incomplete-cycle":candidate?"unique-purvahna-review":"dual-or-absent-purvahna-full-yoga-comparison-required"};
  });
 }
