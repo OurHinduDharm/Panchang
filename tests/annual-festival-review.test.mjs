@@ -1106,8 +1106,13 @@ test("independent Ganga ephemeris 2026–2031 preserves uncertain precedence",as
   assert.ok(result.phaseStart&&result.phaseEnd,year+":"+result.reason);
   assert.equal(result.publishable,false);
   assert.ok(result.half.every(r=>r&&r.segments.every(s=>s.count>=3&&s.count<=10)));
-  if(year!==2031)assert.equal(result.candidateDate,expected[year]);
-  if(year===2026)assert.equal(result.recoveredArchiveCycle,true);
+  if(year!==2026&&year!==2031)assert.equal(result.candidateDate,expected[year]);
+  if(year===2026){
+   assert.equal(result.recoveredArchiveCycle,true);
+   assert.equal(result.halfDecision.candidateDate,"2026-05-26");
+   assert.equal(result.fifthDecision.candidateDate,"2026-05-25");
+   assert.equal(result.candidateDate,null);
+  }
   if(year===2031)assert.equal(result.half.length,2);
  }
 });
