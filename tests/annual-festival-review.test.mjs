@@ -1825,3 +1825,34 @@ test("real annual review puts Nag Panchami and Kalki independently into their mo
   console.log("INDEPENDENT_COMPOSITE_CALENDAR="+JSON.stringify({year,...independent.counts,completePlans:independent.plans.filter(p=>p.status!=="partial-or-held").map(p=>({title:p.sourceTitle,status:p.status,dateGroups:p.dateGroups}))}));
  }
 });
+
+
+test("monthly Darsha uses independent Aparahna cycles and distinguishes adhika, named Amavasya and duplicate source occurrences",async()=>{
+ const {reviewAnnualDarsha,darshaCatalogueComponent}=await import("../scripts/annual-shraddha-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const rows=report.darshaReview;
+  assert.deepEqual(rows,reviewAnnualDarsha(annual));
+  assert.ok(rows.length>=12);
+  assert.ok(rows.filter(c=>c.selectedDate).length>=10);
+  assert.ok(rows.every(c=>!c.publishable&&(!c.selectedDate||c.selectionBasis==="dharmasindhu-darsha-aparahna")));
+  const selected=rows.filter(c=>c.selectedDate);
+  assert.equal(new Set(selected.map(c=>c.selectedDate)).size,selected.length);
+  if(year===2031)assert.ok(rows.some(c=>c.month==="भाद्रपद"&&c.monthKind==="adhika"));
+  const standalone=report.decisions.find(c=>c.sourceTitle==="दर्श अमावस्या");
+  assert.ok(standalone?.components.some(c=>c.ruleId==="darsha-amavasya-aparahna-review"));
+  if(year===2030)assert.equal(standalone.selectedDate,"2030-11-24");
+  const jyeshtha=report.independentCompositeCalendar.held.filter(c=>c.title==="दर्श अमावस्या"&&c.reason==="duplicate-target-date-title");
+  assert.ok(jyeshtha.length>=2);
+  assert.equal(darshaCatalogueComponent({hinduTithi:"आश्विन कृष्ण अमावस्या"},"आश्विन अमावस्या",rows),null);
+  assert.equal(darshaCatalogueComponent({hinduTithi:"आश्विन कृष्ण चतुर्दशी"},"दर्श अमावस्या",rows),null);
+  assert.equal(darshaCatalogueComponent({hinduTithi:"भाद्रपद कृष्ण अमावस्या"},"अधिक दर्श अमावस्या",rows),null);
+  const adhika=darshaCatalogueComponent({hinduTithi:"अधिक भाद्रपद कृष्ण अमावस्या"},"अधिक दर्श अमावस्या",rows);
+  assert.ok(adhika.occurrences.every(c=>c.monthKind==="adhika"));
+  console.log("MONTHLY_DARSHA="+JSON.stringify({year,cycles:rows.map(c=>({month:c.month,kind:c.monthKind,date:c.selectedDate,reason:c.reason})),standalone:standalone.selectedDate}));
+ }
+});
