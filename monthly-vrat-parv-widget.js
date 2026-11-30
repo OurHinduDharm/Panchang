@@ -542,7 +542,42 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     return segments;
   }
 
+  // One fixed-venue card per year; use existing day cache and lazy loading.
+  async function appendRadhaKundSnan(dateIso,content,token){
+    try{
+      const module=await import(new URL("./radha-kund-snan.mjs",import.meta.url).href);
+      if(token!==requestToken||!content.isConnected)return;
+      const dates=[-2,-1,0,1,2].map(n=>addIsoCalendarDays(dateIso,n));
+      const values=await Promise.all(dates.map(d=>getDayPanchang(d,module.RADHA_KUND_LOCATION)));
+      if(token!==requestToken||!content.isConnected)return;
+      const review=module.reviewRadhaKundDays(values.map((v,i)=>({...v.p,date:dates[i]})));
+      // Preserve approved catalogue dates. Never show a conflicting primary
+      // night on the wrong card; the annual review records discrepancies.
+      if(review.night?.date!==dateIso)return;
+      const box=document.createElement("section");box.className="muhurta-box";
+      const heading=document.createElement("div");heading.className="muhurta-heading";heading.textContent="राधाकुण्ड स्नान मुहूर्त";box.appendChild(heading);
+      function add(label,w,primary){
+        if(!w)return;
+        const row=document.createElement("div");row.className="muhurta-window";
+        if(primary)row.classList.add("primary");
+        const name=document.createElement("strong");name.className="muhurta-window-name";name.textContent=label;row.appendChild(name);
+        const time=document.createElement("div");time.className="muhurta-window-time";
+        time.textContent=w.time?module.radhaKundTimeLabel(w.time):module.radhaKundTimeLabel(w.start)+" – "+module.radhaKundTimeLabel(w.end);
+        row.appendChild(time);box.appendChild(row);
+      }
+      add("मुख्य निशीथ स्नान — ब्रज परम्परा",review.night,true);
+      add(review.morning?.method==="sunrise"?"प्रातःकालीन स्नान — धर्मसिन्धु मत (सूर्योदय)":"प्रातःकालीन स्नान — धर्मसिन्धु मत (अरुणोदय)",review.morning,false);
+      if(!review.morning&&review.dawns?.length>1){
+        review.dawns.forEach(w=>add("धर्मसिन्धु मत — अरुणोदय में अष्टमी की व्याप्ति",w,false));
+      }
+      const loc=document.createElement("div");loc.className="muhurta-location";loc.textContent="स्थान: "+module.RADHA_KUND_LOCATION.name;box.appendChild(loc);content.appendChild(box);
+    }catch(error){console.warn("Radha Kund local muhurta unavailable",error);}
+  }
+
   async function appendMuhurta(item,dateIso,content,token){
+    if(["राधाकुण्ड स्नान","राधाकुंड स्नान","राधा कुण्ड स्नान","राधा कुंड स्नान"].includes(String(item.title||"").trim())){
+      return appendRadhaKundSnan(dateIso,content,token);
+    }
     // नक्षत्र-आधारित सरस्वती अनुष्ठानों का मुहूर्त सीधे पंचांग से निकला है।
     // इसे नियम-मॉड्यूल वाले पर्वों से स्वतंत्र दिखाएँ।
     if(item.muhurtaStart&&item.muhurtaEnd){
@@ -1238,6 +1273,9 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
   function festivalPunyaGuidance(item){
     var category=String(item.category||"").trim();
     var title=String(item.title||"").trim();
+    if(["राधाकुण्ड स्नान","राधाकुंड स्नान","राधा कुण्ड स्नान","राधा कुंड स्नान"].includes(title)){
+      return "ब्रज की परम्परा में बहुलाष्टमी की रात्रि के निशीथ काल में राधाकुण्ड स्नान का विशेष महत्त्व है। धर्मसिन्धु (द्वितीय परिच्छेद, आश्विन कृष्ण अष्टमी) के अनुसार अरुणोदय-व्यापिनी अष्टमी में और उसके अभाव में सूर्योदय-व्यापिनी अष्टमी में स्नान का विधान है।";
+    }
     if(title.split(/\s+\/\s+/).some(part=>["चन्द्र दर्शन","चंद्र दर्शन","अधिक चैत्र चन्द्र दर्शन"].includes(part))){
       return "मुद्गल पुराण (गजाननचरित, 4.6.111–112) में भगवान श्रीगणेश ने शुक्ल द्वितीया को चन्द्रमा के नमस्कार का विधान किया है। द्वितीया के सायंकाल चन्द्रदेव के दर्शन एवं नमस्कार की परम्परा है।";
     }
