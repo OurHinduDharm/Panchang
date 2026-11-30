@@ -171,22 +171,27 @@ export function reviewAnnualDarsha(annual){
   (d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day");
  return cycles.map(c=>{
   const a=reviewAparahnaOverlap(c.windows,byDate);
-  const uniqueKind=["regular","adhika"].includes(c.monthKind)&&
-   cycles.filter(x=>x.month===c.month&&x.monthKind===c.monthKind).length===1;
-  const selectedDate=uniqueKind&&darshaReasons.has(a.reason)?a.candidateDate:null;
+  // Month name and kind are not cycle identity: a Gregorian year can
+  // contain two ordinary Pausha cycles. Identify the physical tithi
+  // interval instead, retaining each chronological occurrence.
+  const cycleStart=c.windows[0]?.start??null;
+  const cycleEnd=c.windows.at(-1)?.end??null;
+  const cycleId=cycleStart&&cycleEnd?cycleStart+"/"+cycleEnd:null;
+  const validCycle=["regular","adhika"].includes(c.monthKind)&&!!cycleId;
+  const selectedDate=validCycle&&darshaReasons.has(a.reason)?a.candidateDate:null;
   // Dharmasindhu uddesha 24: in the absence of both Aparahnas,
   // Madhava distinguishes earlier Sinivali for Sagni and later Kuhu
   // for Niragni. Do not choose a household tradition implicitly.
   const dates=[...new Set(c.windows.map(w=>w.date))].sort();
-  const traditionAlternatives=uniqueKind&&a.reason==="no-aparahna-tradition-dependent"&&dates.length===2&&
+  const traditionAlternatives=validCycle&&a.reason==="no-aparahna-tradition-dependent"&&dates.length===2&&
     ms(dates[1])-ms(dates[0])===dayMs?[
     {tradition:"sagni-madhava",date:dates[0],basis:"sinivali-purva"},
     {tradition:"niragni-madhava",date:dates[1],basis:"kuhu-para"}
    ]:[];
-  return {...c,aparahna:a.overlaps,ritualCandidateDate:a.candidateDate,traditionAlternatives,
+  return {...c,cycleId,cycleStart,cycleEnd,aparahna:a.overlaps,ritualCandidateDate:a.candidateDate,traditionAlternatives,
    selectedDate,selectionBasis:selectedDate?"dharmasindhu-darsha-aparahna":null,
    status:selectedDate?"date-selected-needs-source-approval":"manual-review",
-   reason:!c.windows.length?c.reason:!uniqueKind?"ambiguous-month-cycle":a.reason,publishable:false};
+   reason:!c.windows.length?c.reason:!validCycle?"unconfirmed-month-cycle":a.reason,publishable:false};
  }).sort((a,b)=>a.firstEvidenceDate.localeCompare(b.firstEvidenceDate));
 }
 export function darshaCatalogueComponent(event,title,cycles){
@@ -196,8 +201,14 @@ export function darshaCatalogueComponent(event,title,cycles){
  if(!match||!darshaMonths.includes(match[2])||(title==="अधिक दर्श अमावस्या"&&!match[1]))return null;
  const monthKind=match[1]?"adhika":"regular";
  const occurrences=cycles.filter(c=>c.month===match[2]&&c.monthKind===monthKind);
- const chosen=occurrences.length===1?occurrences[0]:null;
+ // The source date may identify a source-year occurrence, but must never
+ // choose a target-year rite. If more than one target cycle exists,
+ // retain all independently computed dates in the annual cycle series.
+ const sourceMatches=occurrences.filter(c=>c.windows?.some(w=>w.date===event.date));
+ const chosen=occurrences.length===1?occurrences[0]:
+   occurrences.length>1&&sourceMatches.length===1?sourceMatches[0]:null;
  return {title,ruleId:"darsha-amavasya-aparahna-review",occurrences,
+  selectedCycleId:chosen?.cycleId??null,
   selectedDate:chosen?.selectedDate??null,selectionBasis:chosen?.selectionBasis??null,
   status:chosen?.selectedDate?"date-selected-needs-source-approval":"manual-review",publishable:false};
 }
