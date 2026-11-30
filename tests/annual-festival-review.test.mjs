@@ -1747,3 +1747,52 @@ test("six named composite manifest components use independent existing dates in 
   console.log("NAMED_COMPOSITE_BINDINGS="+JSON.stringify({year,components:components.map(({c})=>({title:c.title,selectedDate:c.selectedDate,warnings:c.warnings})),kalki:naga.row.components.find(c=>c.title==="कल्कि जयंती").selectedDate}));
  }
 });
+
+test("independent composite monthly calendar separates dates, holds duplicate or boundary evidence and preserves source content",async()=>{
+ const {buildIndependentCompositeCalendar}=await import("../scripts/generate-annual-festival-review.mjs");
+ const days=Array.from({length:365},(_,i)=>({date:new Date(Date.UTC(2031,0,i+1)).toISOString().slice(0,10)}));
+ const component=(title,selectedDate,extra={})=>({title,ruleId:"test-rule",selectedDate,...extra});
+ const decisions=[
+  {recordKey:"split",sourceTitle:"A / B",sourceContent:{description:"shared"},components:[component("A","2031-03-02"),component("B","2031-03-03")]},
+  {recordKey:"same",sourceTitle:"C / D",components:[component("C","2031-04-02"),component("D","2031-04-02")]},
+  {recordKey:"partial",sourceTitle:"E / F",components:[component("E","2031-05-02")]},
+  {recordKey:"duplicate1",sourceTitle:"G / H",components:[component("G","2031-06-02"),component("H","2031-06-03")]},
+  {recordKey:"duplicate2",sourceTitle:"G / I",components:[component("G","2031-06-02"),component("I","2031-06-04")]},
+  {recordKey:"standalone",sourceTitle:"H",selectedDate:"2031-06-03"},
+  {recordKey:"edge",sourceTitle:"J / K",components:[component("J","2031-01-01"),component("K","2031-01-02",{selector:{targetTithiIndex:4}})]},
+  {recordKey:"alias",sourceTitle:"L / M",components:[component("L / M","2031-08-02")]},
+  {recordKey:"conflict",sourceTitle:"N / O",components:[component("N","2031-09-02",{warnings:["vinayaka-textual-precedence-disagreement"]}),component("O","2031-02-30")]}
+ ];
+ const before=structuredClone(decisions);
+ const result=buildIndependentCompositeCalendar(decisions,2031,days,new Map([["2031-01-02",new Set([4])]]));
+ assert.deepEqual(result.counts,{selectedComponents:6,heldComponents:8,sameDayCards:1,splitDayCards:1});
+ assert.equal(result.plans.find(p=>p.recordKey==="split").status,"all-components-split-days");
+ assert.deepEqual(result.plans.find(p=>p.recordKey==="same").dateGroups,[{date:"2031-04-02",titles:["C","D"]}]);
+ assert.equal(result.plans.find(p=>p.recordKey==="partial").status,"partial-or-held");
+ assert.equal(result.plans.some(p=>p.recordKey==="alias"),false);
+ assert.equal(result.held.filter(c=>c.reason==="duplicate-target-date-title").length,3);
+ assert.equal(result.held.filter(c=>c.reason==="adjacent-year-context-required").length,2);
+ assert.deepEqual(result.monthly["2031-03"].map(c=>[c.title,c.selectedDate]),[["A","2031-03-02"],["B","2031-03-03"]]);
+ assert.ok(Object.values(result.monthly).flat().every(c=>!c.publishable&&!Object.hasOwn(c,"description")&&!Object.hasOwn(c,"sourceContent")));
+ assert.deepEqual(decisions,before);
+});
+test("real annual review puts Nag Panchami and Kalki independently into their monthly calendar",async()=>{
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const output=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const independent=output.independentCompositeCalendar;
+  const plan=independent.plans.find(p=>p.sourceTitle==="नाग पंचमी / कल्कि जयंती");
+  assert.equal(plan.status,year===2030?"all-components-same-day":"all-components-split-days");
+  const expected=year===2030?[["नाग पंचमी","2030-08-04"],["कल्कि जयंती","2030-08-04"]]:[["नाग पंचमी","2031-07-24"],["कल्कि जयंती","2031-07-25"]];
+  for(const [title,date] of expected){
+   assert.ok(independent.monthly[date.slice(0,7)].some(c=>c.title===title&&c.selectedDate===date&&!c.publishable));
+  }
+  assert.equal(output.decisions.find(c=>c.recordKey===plan.recordKey).selectedDate,null);
+  assert.equal(independent.counts.selectedComponents,Object.values(independent.monthly).flat().length);
+  assert.equal(independent.counts.heldComponents,independent.held.length);
+  console.log("INDEPENDENT_COMPOSITE_CALENDAR="+JSON.stringify({year,...independent.counts,completePlans:independent.plans.filter(p=>p.status!=="partial-or-held").map(p=>({title:p.sourceTitle,status:p.status,dateGroups:p.dateGroups}))}));
+ }
+});
