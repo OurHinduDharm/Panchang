@@ -6,6 +6,7 @@ import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 import {reviewVinayakaCycle} from "../vinayaka-madhyahna-review.mjs";
 import {lunarSlots,sourceConfirmedLunarSlots} from "./annual-lunar-slots.mjs";
+import {reviewManikarnikaAnnualCycle} from "./manikarnika-arunodaya-review.mjs";
 
 const rules = createRequire(import.meta.url)("../data/dwadashi-vrata-rules.json");
 const months = "चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
@@ -17,7 +18,7 @@ const aliases = new Map([
 ]);
 const ordinals = ["प्रथम","द्वितीय","तृतीय","चतुर्थ","पंचम"];
 
-export function sharedSlotEvidence(annual) {
+export function sharedSlotEvidence(annual,astronomy=null) {
   const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
   const raw = new Map(annual.dailyPanchang.map(day => [day.date,day]));
   const slots = new Map(lunarSlots.map(([title,month,index,reference]) => [title,{month,index,reference}]));
@@ -99,6 +100,7 @@ export function sharedSlotEvidence(annual) {
             selectedDate:null,publishable:false};
         });
       }
+      if(title==="मणिकर्णिका स्नान") rows=rows.map(row=>({...row,kashiArunodaya:reviewManikarnikaAnnualCycle(row,astronomy)}));
       return evidence("source-confirmed-lunar-slot",rows,{sourceWitness:sourced.source});
     }
     const monthly=new Map([[month+" पूर्णिमा",14],[month+" अमावस्या",29],["दर्श अमावस्या",29],
