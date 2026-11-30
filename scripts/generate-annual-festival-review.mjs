@@ -103,6 +103,45 @@ function needsAdjacentYear(date,selector,edges,days){
   return (selector.targetTithiIndices??[selector.targetTithiIndex]).some(index=>edges.get(date)?.has(index));
 }
 
+// An explicit historical manifest selector belongs to a named rite, not to
+// the entire composite card. Reuse the already evaluated result only for
+// exact known names and matching lunar selectors; never copy a sibling date.
+const compositeManifestProfiles = new Map([
+  ["नाग पंचमी",["nag-panchami-special-review","श्रावण",4]],
+  ["पौष पुत्रदा एकादशी",["ekadashi-smarta-udaya","पौष",10]],
+  ["आमलकी एकादशी",["ekadashi-smarta-udaya","फाल्गुन",10]],
+  ["कामदा एकादशी",["ekadashi-smarta-udaya","चैत्र",10]],
+  ["इन्दिरा एकादशी",["ekadashi-smarta-udaya","आश्विन",25]],
+  ["मोक्षदा एकादशी",["ekadashi-smarta-udaya","मार्गशीर्ष",10]]
+]);
+export function bindCompositeManifestComponent(event,decision) {
+  const titles=event.title.split(/\s+\/\s+/);
+  if(titles.length<2||!decision?.selector||decision.selectedDate)return null;
+  const selector=decision.selector;
+  const matches=titles.filter(title=>{
+    const profile=compositeManifestProfiles.get(title);
+    if(!profile)return false;
+    const [rule,month,index]=profile;
+    const paksha=index>=15?"कृष्ण पक्ष":"शुक्ल पक्ष";
+    const label=month+" "+(index>=15?"कृष्ण":"शुक्ल")+" "+(index===4?"पंचमी":"एकादशी");
+    return decision.ruleId===rule&&selector.ruleId===rule&&selector.lunarMonth===month&&
+      selector.targetTithiIndex===index&&selector.paksha===paksha&&
+      (selector.monthKind==null||selector.monthKind==="regular")&&
+      (!selector.targetTithiIndices||(selector.targetTithiIndices.length===1&&selector.targetTithiIndices[0]===index))&&
+      typeof event.hinduTithi==="string"&&event.hinduTithi.startsWith(label);
+  });
+  if(matches.length!==1)return null;
+  const warnings=(decision.warnings??[]).filter(w=>w!=="composite-card-requires-independent-component-decisions");
+  const held=warnings.some(w=>["adjacent-year-context-required","vinayaka-textual-precedence-disagreement","duplicate-target-date-title"].includes(w));
+  const selectedDate=held?null:decision.calculatedCandidateDate??null;
+  return {title:matches[0],ruleId:decision.ruleId,selector,
+    selectedDate,calculatedCandidateDate:decision.calculatedCandidateDate??null,
+    selectionBasis:decision.selectionBasis??null,warnings,
+    ...(decision.trisprishaAlternatives?{trisprishaAlternatives:decision.trisprishaAlternatives}:{}),
+    status:selectedDate?"date-selected-needs-source-approval":"manual-review",
+    bindingBasis:"explicit-named-manifest-component",publishable:false};
+}
+
 export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,astronomy=null,gangaEphemeris=null}){
   validateAnnualInput(annual,year);
   if(!validYear(manifest?.year)||!Array.isArray(manifest.mappings)||!Array.isArray(sourceMonths)||sourceMonths.length!==12)throw new Error("Missing explicit source mapping or complete source catalogue");
@@ -158,6 +197,8 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,ast
     if(rows.length!==1)continue;
     const [event]=rows;
     const components=componentsFor(event);
+    const manifestComponent=bindCompositeManifestComponent(event,existing.get(key));
+    if(manifestComponent&&!components.some(c=>c.title===manifestComponent.title))components.push(manifestComponent);
     if(!components.length)continue;
     if(existing.has(key)){
       existing.get(key).components=components;
