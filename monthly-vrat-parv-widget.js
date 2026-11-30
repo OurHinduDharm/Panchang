@@ -567,6 +567,9 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       }
       add("मुख्य निशीथ स्नान — ब्रज परम्परा",review.night,true);
       add(review.morning?.method==="sunrise"?"प्रातःकालीन स्नान — धर्मसिन्धु मत (सूर्योदय)":"प्रातःकालीन स्नान — धर्मसिन्धु मत (अरुणोदय)",review.morning,false);
+      if(!review.morning&&review.dawns?.length>1){
+        review.dawns.forEach(w=>add("धर्मसिन्धु मत — अरुणोदय में अष्टमी की व्याप्ति",w,false));
+      }
       const loc=document.createElement("div");loc.className="muhurta-location";loc.textContent="स्थान: "+module.RADHA_KUND_LOCATION.name;box.appendChild(loc);content.appendChild(box);
     }catch(error){console.warn("Radha Kund local muhurta unavailable",error);}
   }
