@@ -69,3 +69,14 @@ export const lunarSlots = [
   ["जयापार्वती व्रत प्रारम्भ", "आषाढ़", 12, "2027-07-16"],
   ["जयापार्वती व्रत समापन", "श्रावण", 17, "2027-07-21"],
 ];
+
+// Independently documented observance identities, separate from OHD
+// historical-card witnesses. These sources establish the lunar slot,
+// not an unambiguous local ritual window or publication decision.
+export const sourceConfirmedLunarSlots = [
+  ["भीष्म अष्टमी", "माघ", 7, "https://www.drikpanchang.com/festivals/bhishma-ashtami/bhishma-ashtami-date-time.html?year=2026"],
+  ["भीष्म तर्पण", "माघ", 7, "https://www.shubhdarshika.in/mr-en/info/bhishma-ashtami"],
+  ["श्रीरामकृष्ण परमहंस जयंती", "फाल्गुन", 1, "https://www.drikpanchang.com/hindu-saints/ramakrishna/ramakrishna-paramahamsa-jayanti.html?year=2025"],
+  ["महाराणा प्रताप जयंती", "ज्येष्ठ", 2, "https://www.maharanapratapsmaraksamiti.org/event/maharana-pratap-jayanti/"],
+  ["मध्वाचार्य जयंती", "आश्विन", 9, "https://www.drikpanchang.com/hindu-saints/madhvacharya/madhvacharya-jayanti.html"],
+];
