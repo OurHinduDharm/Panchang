@@ -1044,3 +1044,40 @@ test("fixed Radha Kund venue selects full Nishita before partial and preserves f
  assert.equal(reviewRadhaKundDays([]).night,null);
  assert.equal(selectRadhaKundSnan({start:"2030-10-19T00:00:00Z",end:"2030-10-20T03:00:00Z"},[]).night,null);
 });
+
+import {reviewAnnualDaytimeObservances,gangaMonthChoice,daytimeObservanceComponent} from "../scripts/annual-daytime-observance-evidence.mjs";
+test("Ganga Dashahara explicitly prefers adhika Jyeshtha; uncertain identity fails closed",()=>{
+ assert.equal(gangaMonthChoice([{monthKind:"regular"},{monthKind:"adhika"}]),"adhika");
+ assert.equal(gangaMonthChoice([{monthKind:"regular"}]),"regular");
+ assert.equal(gangaMonthChoice([{monthKind:"regular"},{monthKind:null}]),null);
+ assert.equal(gangaMonthChoice([{monthKind:"adhika"},{monthKind:"adhika"}]),null);
+});
+test("2026–2031 Ganga and Hala evidence retains month and ritual distinctions",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ for(const year of [2026,2027,2028,2029,2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const rows=reviewAnnualDaytimeObservances(annual);
+  const g=rows.filter(c=>c.name==="ganga"),h=rows.filter(c=>c.name==="hala");
+  assert.ok(g.length&&h.length);
+  assert.ok(rows.every(c=>c.selectedDate===null&&c.publishable===false));
+  if(year===2026){
+   assert.ok(g.some(c=>c.monthKind==="adhika"&&c.eligibleMonth));
+   assert.ok(g.some(c=>c.monthKind==="regular"&&!c.eligibleMonth&&c.ritualCandidateDate===null));
+  }
+  if(year===2030)assert.equal(g.find(c=>c.eligibleMonth).ritualCandidateDate,"2030-06-11");
+  if(year===2031){
+   assert.equal(g.find(c=>c.eligibleMonth).ritualCandidateDate,null);
+   assert.ok(h.some(c=>c.monthKind==="adhika"));
+  }
+  assert.equal(daytimeObservanceComponent({hinduTithi:"भाद्रपद कृष्ण षष्ठी"},"बलराम जयंती",rows),null);
+  console.log("DAYTIME_REVIEW="+JSON.stringify({year,ganga:g.map(c=>({kind:c.monthKind,eligible:c.eligibleMonth,candidate:c.ritualCandidateDate,dates:c.purvahna.map(w=>w.date),factors:c.factors.map(f=>({date:f.date,hasta:f.hasta.windows.length,vyatipataKnown:f.vyatipata.known}))})),hala:h.map(c=>({kind:c.monthKind,udaya:c.udayaCandidateDate,madhyahna:c.madhyahnaCandidateDate}))}));
+ }
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const annual=await read("ohd-annual-panchang-review-2031.json"),manifest=await read("reviews/observance-rule-mapping-2030.json");
+ const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year:2031});
+ for(const title of ["गंगा दशहरा","हलषष्ठी (ललही छठ)"]){
+  const card=report.decisions.find(c=>c.sourceTitle===title);
+  assert.ok(card?.components?.length,title);assert.equal(card.selectedDate,null);
+ }
+});
