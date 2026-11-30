@@ -1948,7 +1948,7 @@ test("annual Manvadi inventory reports Shukla and Krishna candidates separately 
   assert.ok(report.krishna.occurrences.length>0,"Krishna inventory missing for "+year);
   assert.equal(report.shukla.counts.total,report.shukla.occurrences.length);
   assert.equal(report.krishna.counts.total,report.krishna.occurrences.length);
-  assert.ok(report.shukla.occurrences.every(row=>row.publishable===false));
+  assert.ok(report.shukla.occurrences.every(row=>row.publishable===false&&row.selectedDate===null));
   assert.ok(report.krishna.occurrences.every(row=>row.publishable===false&&row.selectedDate===null));
   assert.ok(report.shukla.occurrences.every(row=>
    ["date-selected-needs-source-approval","manual-review"].includes(row.status)));
@@ -1957,7 +1957,7 @@ test("annual Manvadi inventory reports Shukla and Krishna candidates separately 
    shukla:report.shukla.counts,
    shuklaRows:report.shukla.occurrences.map(row=>({
     name:row.name,month:row.month,monthKind:row.monthKind,index:row.index,
-    candidateDate:row.selectedDate,windows:row.windows,reason:row.reason,status:row.status
+    candidateDate:row.candidateDate,windows:row.windows,reason:row.reason,status:row.status
    })),
    krishna:report.krishna.counts,
    krishnaRows:report.krishna.occurrences.map(row=>({
