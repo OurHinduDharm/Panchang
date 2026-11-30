@@ -193,7 +193,8 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,ast
   const monthlyReview=Object.fromEntries(Array.from({length:12},(_,i)=>[year+"-"+String(i+1).padStart(2,"0"),[]]));
   for(const decision of decisions)if(decision.selectedDate&&monthlyReview[decision.selectedDate.slice(0,7)])monthlyReview[decision.selectedDate.slice(0,7)].push(decision);
   for(const rows of Object.values(monthlyReview))rows.sort((a,b)=>a.selectedDate.localeCompare(b.selectedDate)||a.recordKey.localeCompare(b.recordKey));
-  return {schemaVersion:1,year,sourceYear,status:"review-only-not-approved",publishable:false,location:annual.location??null,...reports,componentCoverage:auditCompositeEvidence(source,decisions),decisionBlockers:auditAnnualDecisionBlockers(source,decisions,unmapped),counts:{sourceCards:source.length,mapped:decisions.length,selected:decisions.filter(d=>d.selectedDate).length,unresolved:decisions.filter(d=>!d.selectedDate).length,unmapped:unmapped.length},monthlyReview,decisions,unmapped,comparison,
+  const decisionBlockers=auditAnnualDecisionBlockers(source,decisions,unmapped);
+  return {schemaVersion:1,year,sourceYear,status:"review-only-not-approved",publishable:false,location:annual.location??null,...reports,componentCoverage:auditCompositeEvidence(source,decisions),decisionBlockers,decisionReadiness:buildDecisionReadiness(source,decisions,decisionBlockers,year),counts:{sourceCards:source.length,mapped:decisions.length,selected:decisions.filter(d=>d.selectedDate).length,unresolved:decisions.filter(d=>!d.selectedDate).length,unmapped:unmapped.length},monthlyReview,decisions,unmapped,comparison,
     mappingDiagnostics,inventory:{manifestMappings:manifest.mappings.length,matchedSourceMappings:manifestMatches,additionalComponentMappedCards:decisions.length-manifestMatches,staleOrAmbiguousMappings:mappingDiagnostics.length,compositeMappedCards:decisions.filter(d=>d.warnings?.includes("composite-card-requires-independent-component-decisions")).length,sourceCardsAccountedFor:decisions.length+unmapped.length},
     note:"Candidate dates only. Repeated or missing lunar observances, combined titles, weekday-dependent names, adhika months and special cases require independent review. Source-year coverage is not complete target-year coverage."};
 }
@@ -254,6 +255,98 @@ export function auditAnnualDecisionBlockers(source, decisions, unmapped) {
     dynamic, missingRule, unresolved,
     byReason: [...byReason].sort(([a],[b]) => a.localeCompare(b)).map(([reason,recordKeys]) => ({reason,count:recordKeys.length,recordKeys})),
     note: "Reasons are non-exclusive evidence labels, not final rulings. Dynamic dependencies remain in legacy unmapped counts until their target-year output is integrated. No date or approval is inferred."};
+}
+
+// Separate card-level progress from reusable rule work. Never equate a
+// diagnostic date with source approval, or a manifest with every slash title.
+export function buildDecisionReadiness(source, decisions, blockers, year) {
+  const rowsByKey = new Map(decisions.map(row => [row.recordKey,row]));
+  const dynamicByKey = new Map(blockers.dynamic.map(row => [row.recordKey,row]));
+  const reasonsByKey = new Map(blockers.unresolved.map(row => [row.recordKey,row.reasons]));
+  const dateInYear = date => typeof date === "string" && date.startsWith(year+"-") &&
+    /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) &&
+    new Date(date).toISOString().slice(0,10) === date;
+  const rows = [], cards = [], groups = new Map();
+  const candidateFields = ["candidateDate","ritualCandidateDate","ritualWindowCandidateDate",
+    "generalRuleCandidateDate","shastriyaCandidateDate","traditionalCandidateDate","udayaCandidateDate",
+    "vikramCandidateDate","physicalCandidateDate","madhyahnaCandidateDate","pradoshCandidateDate"];
+  function add(recordKey,title,ruleId,status,dates=[],detail={}) {
+    const row={recordKey,title,ruleId:ruleId??null,status,candidateDates:[...new Set(dates.filter(dateInYear))].sort(),...detail,publishable:false};
+    rows.push(row);
+    // Broad generic slot adapters are not one independent shastric rule.
+    const generic=["catalogue-lunar-slot","source-confirmed-lunar-slot"].includes(ruleId);
+    const key=ruleId&&!generic ? ruleId : (ruleId??"unbound")+"::"+title;
+    if(!groups.has(key))groups.set(key,{key,ruleId:ruleId??null,titles:new Set(),counts:{},recordKeys:new Set()});
+    const group=groups.get(key);
+    group.titles.add(title);group.recordKeys.add(recordKey);
+    group.counts[status]=(group.counts[status]??0)+1;
+    return row;
+  }
+  for (const event of source) {
+    const key=recordKey(event),decision=rowsByKey.get(key),dynamic=dynamicByKey.get(key),first=rows.length;
+    const titles=event.title.split(/\s+\/\s+/);
+    const components=decision?.components??[];
+    const whole=components.find(c=>c.title===event.title);
+    if(dynamic) {
+      add(key,event.title,dynamic.route,"dynamic-integration");
+    } else if(titles.length===1 && dateInYear(decision?.selectedDate)) {
+      add(key,event.title,decision.ruleId,"date-selected-review",[decision.selectedDate]);
+    } else if(titles.length>1 && whole) {
+      // A whole-title alias or joint rule is not proof of independent rites.
+      add(key,event.title,whole.ruleId,"whole-title-review",dateInYear(whole.selectedDate)?[whole.selectedDate]:[]);
+    } else {
+      for(const title of titles){
+        const c=components.find(item=>item.title===title);
+        if(!c){
+          if(titles.length===1 && decision?.ruleId){
+            add(key,title,decision.ruleId,"rule-exception-review",
+              dateInYear(decision.calculatedCandidateDate)?[decision.calculatedCandidateDate]:[]);
+          }else add(key,title,null,"component-binding-review");
+          continue;
+        }
+        if(dateInYear(c.selectedDate)){
+          add(key,title,c.ruleId,"component-date-selected",[c.selectedDate]);
+          continue;
+        }
+        const occurrences=Array.isArray(c.occurrences)?c.occurrences:[];
+        // Existing solar punya-kala calculation is usable as an independent
+        // component result. Civil ingress and ritual dates must stay distinct.
+        if(c.ruleId==="sankranti-punya-kala" && occurrences.length===1){
+          const o=occurrences[0];
+          if(o.reason==="existing-punya-kala-policy-needs-date-approval" &&
+             dateInYear(o.ingressDate)&&dateInYear(o.ritualCandidateDate)&&o.windows?.length){
+            add(key,title,c.ruleId,"existing-rule-integration-review",[o.ritualCandidateDate],
+              {ingressDate:o.ingressDate,ritualCandidateDate:o.ritualCandidateDate,windows:o.windows});
+            continue;
+          }
+        }
+        const evidence=[c,...occurrences];
+        const candidates=evidence.flatMap(o=>candidateFields.map(field=>o?.[field]).filter(dateInYear));
+        if(candidates.length){
+          add(key,title,c.ruleId,"candidate-source-review",candidates);
+        }else if(["catalogue-lunar-slot","source-confirmed-lunar-slot"].includes(c.ruleId) ||
+          evidence.some(o=>typeof o?.reason==="string" &&
+            /primary-rule-pending|primary-source-pending|unimplemented-or-source-dependent/.test(o.reason))){
+          add(key,title,c.ruleId,"shastric-rule-research");
+        }else add(key,title,c.ruleId,"evidence-or-exception-review");
+      }
+    }
+    const tasks=rows.slice(first);
+    const statuses=tasks.map(t=>t.status);
+    const status=dateInYear(decision?.selectedDate)?"date-selected-review":
+      statuses.every(s=>s==="dynamic-integration")?"dynamic-integration":
+      statuses.every(s=>["component-date-selected","existing-rule-integration-review"].includes(s))?"integration-review":
+      statuses.every(s=>s==="component-binding-review")?"binding-review":
+      statuses.every(s=>s==="shastric-rule-research")?"shastric-rule-research":"partial-or-exception-review";
+    cards.push({recordKey:key,title:event.title,status,
+      reasons:reasonsByKey.get(key)??[],componentStatuses:statuses,publishable:false});
+  }
+  const countBy=items=>items.reduce((out,row)=>(out[row.status]=(out[row.status]??0)+1,out),{});
+  const ruleGroups=[...groups.values()].map(g=>({...g,titles:[...g.titles].sort(),recordKeys:[...g.recordKeys]}));
+  return {year,status:"review-only-not-approved",publishable:false,
+    cardCounts:countBy(cards),componentCounts:countBy(rows),ruleGroupCount:ruleGroups.length,
+    cards,components:rows,ruleGroups,
+    note:"Counts describe source cards, component tasks and grouping keys, not approved dates or a proven count of distinct shastric rules. Candidate-source-review can still need primary-source research. Dynamic routes require target-year results."};
 }
 
 function compareSourceDates(decisions, unmapped) {
@@ -438,6 +531,6 @@ async function main(){
   const dir=resolve(root,outputDir);
   await mkdir(dir,{recursive:true});
   await writeFile(resolve(dir,year+"-from-"+sourceYear+".json"),JSON.stringify(output,null,2)+"\n");
-  console.log(JSON.stringify({year,sourceYear,...output.counts,status:output.status,inventory:output.inventory,componentCoverage:output.componentCoverage.counts,decisionBlockers:output.decisionBlockers.counts,blockerReasons:output.decisionBlockers.byReason.map(({reason,count})=>({reason,count})),comparison:output.comparison?.counts,recurringReview:output.recurringReview.counts,ruleCoverage:{sourceOccurrences:output.ruleCoverage.sourceOccurrences,distinctRuleSelectors:output.ruleCoverage.distinctRuleSelectors,additionalSelectors:output.ruleCoverage.additionalSelectors,additionalWithCandidate:output.ruleCoverage.additionalWithCandidate}}));
+  console.log(JSON.stringify({year,sourceYear,...output.counts,status:output.status,inventory:output.inventory,componentCoverage:output.componentCoverage.counts,decisionBlockers:output.decisionBlockers.counts,decisionReadiness:{cardCounts:output.decisionReadiness.cardCounts,componentCounts:output.decisionReadiness.componentCounts,ruleGroupCount:output.decisionReadiness.ruleGroupCount},blockerReasons:output.decisionBlockers.byReason.map(({reason,count})=>({reason,count})),comparison:output.comparison?.counts,recurringReview:output.recurringReview.counts,ruleCoverage:{sourceOccurrences:output.ruleCoverage.sourceOccurrences,distinctRuleSelectors:output.ruleCoverage.distinctRuleSelectors,additionalSelectors:output.ruleCoverage.additionalSelectors,additionalWithCandidate:output.ruleCoverage.additionalWithCandidate}}));
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -1420,6 +1420,16 @@ test("real annual reports expose remaining composite evidence without changing r
   assert.ok(blockers.unresolved.every(r=>r.reasons.length&&!r.publishable));
   assert.equal(new Set(blockers.unresolved.map(r=>r.recordKey)).size,result.counts.unresolved);
   console.log("DECISION_BLOCKERS="+JSON.stringify({year,...blockers.counts,byReason:blockers.byReason.map(({reason,count})=>({reason,count}))}));
+  const readiness=result.decisionReadiness;
+  assert.equal(Object.values(readiness.cardCounts).reduce((a,b)=>a+b,0),result.counts.sourceCards);
+  assert.equal(Object.values(readiness.componentCounts).reduce((a,b)=>a+b,0),readiness.components.length);
+  assert.equal(readiness.cardCounts["dynamic-integration"],3);
+  assert.equal(readiness.cardCounts["date-selected-review"],result.counts.selected);
+  const solarComponents=readiness.components.filter(c=>c.status==="existing-rule-integration-review");
+  assert.equal(solarComponents.length,12);
+  assert.ok(solarComponents.every(c=>c.ruleId==="sankranti-punya-kala"&&c.ingressDate&&c.ritualCandidateDate&&!c.publishable));
+  assert.ok(readiness.cards.every(c=>!c.publishable));
+  console.log("DECISION_READINESS="+JSON.stringify({year,cardCounts:readiness.cardCounts,componentCounts:readiness.componentCounts,ruleGroupCount:readiness.ruleGroupCount,solar:solarComponents.map(c=>({title:c.title,ingressDate:c.ingressDate,ritualCandidateDate:c.ritualCandidateDate}))}));
   console.log("COMPOSITE_EVIDENCE="+JSON.stringify({year,...counts}));
  }
 });
@@ -1642,4 +1652,44 @@ test("decision blockers separate dynamic dependencies from recurring rule gaps a
  assert.deepEqual(audit.unresolved[1].reasons,["no-occurrences-in-target-year-evidence"]);
  assert.deepEqual(audit.unresolved[2].reasons,["no-explicit-blocker-reported"]);
  assert.deepEqual({source,decisions,unmapped},before);
+});
+
+test("readiness keeps individual component dates, generic slots, solar date bases and unbound titles distinct",async()=>{
+ const {buildDecisionReadiness}=await import("../scripts/generate-annual-festival-review.mjs");
+ const source=[
+  {date:"2030-01-01",title:"A / B"},
+  {date:"2030-01-02",title:"C"},
+  {date:"2030-01-03",title:"D"},
+  {date:"2030-01-04",title:"E"},
+  {date:"2030-01-05",title:"F / G"},
+  {date:"2030-01-06",title:"H"},
+  {date:"2030-01-07",title:"I"}
+ ];
+ const key=i=>source[i].date+"::"+source[i].title;
+ const decisions=[
+  {recordKey:key(0),ruleId:"manifest-selector",selectedDate:null,components:[{title:"A",ruleId:"reusable-rule",selectedDate:"2031-03-01"}]},
+  {recordKey:key(1),ruleId:"reusable-rule",selectedDate:"2031-03-02"},
+  {recordKey:key(2),components:[{title:"D",ruleId:"sankranti-punya-kala",occurrences:[{
+    reason:"existing-punya-kala-policy-needs-date-approval",ingressDate:"2031-01-14",ritualCandidateDate:"2031-01-15",windows:[{start:"2031-01-15T01:00:00Z",end:"2031-01-15T02:00:00Z"}]}]}]},
+  {recordKey:key(3),components:[{title:"E",ruleId:"source-confirmed-lunar-slot",occurrences:[{sunriseDates:["2031-02-01"]}]}]},
+  {recordKey:key(4),components:[{title:"F / G",ruleId:"alias-rule",selectedDate:"2031-04-01"}]},
+  {recordKey:key(5),components:[{title:"H",ruleId:"source-confirmed-lunar-slot",occurrences:[{candidateDate:"2031-02-30"}]}]}
+ ];
+ const blockers={dynamic:[{recordKey:key(6),route:"solar-eclipse-visibility"}],unresolved:[]};
+ const report=buildDecisionReadiness(source,decisions,blockers,2031);
+ assert.equal(report.cards.length,source.length);
+ assert.equal(report.components.find(c=>c.title==="A").status,"component-date-selected");
+ assert.equal(report.components.find(c=>c.title==="B").ruleId,null);
+ assert.equal(report.cards[0].status,"partial-or-exception-review");
+ assert.equal(report.cards[1].status,"date-selected-review");
+ assert.equal(report.cards[2].status,"integration-review");
+ assert.equal(report.components.find(c=>c.title==="D").ingressDate,"2031-01-14");
+ assert.deepEqual(report.components.find(c=>c.title==="D").candidateDates,["2031-01-15"]);
+ assert.equal(report.cards[3].status,"shastric-rule-research");
+ assert.equal(report.components.find(c=>c.title==="F / G").status,"whole-title-review");
+ assert.equal(report.cards[5].status,"shastric-rule-research");
+ assert.equal(report.cards[6].status,"dynamic-integration");
+ assert.equal(report.ruleGroups.find(g=>g.key==="reusable-rule").recordKeys.length,2);
+ assert.equal(report.ruleGroups.filter(g=>g.ruleId==="source-confirmed-lunar-slot").length,2);
+ assert.ok(report.cards.every(r=>!r.publishable)&&report.components.every(r=>!r.publishable));
 });
