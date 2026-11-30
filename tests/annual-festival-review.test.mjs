@@ -1407,3 +1407,50 @@ test("real annual reports expose remaining composite evidence without changing r
   console.log("COMPOSITE_EVIDENCE="+JSON.stringify({year,...counts}));
  }
 });
+
+test("remaining source-supported lunar slots retain unresolved ritual and calendar distinctions",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {sharedSlotEvidence}=await import("../scripts/annual-shared-slot-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const cases=[
+  ["श्री गुरु गोबिंद सिंह जयंती",["श्री गुरु गोबिंद सिंह जयंती"],2],
+  ["तारा महाविद्या जयंती",["तारा महाविद्या जयंती"],1],
+  ["आद्याकाली महाविद्या जयंती",["आद्याकाली महाविद्या जयंती"],1],
+  ["विंध्यवासिनी जयंती",["विंध्यवासिनी जयंती"],1],
+  ["बछबारस (वत्स द्वादशी)",["बछबारस (वत्स द्वादशी)"],1],
+  ["ललिता सप्तमी / दूर्वाष्टमी / ज्येष्ठा गौरी आवाहन",["ललिता सप्तमी","दूर्वाष्टमी"],1],
+  ["ज्येष्ठा गौरी विसर्जन / दशावतार व्रत",["दशावतार व्रत"],1],
+  ["महालक्ष्मी व्रत समापन",["महालक्ष्मी व्रत समापन"],1],
+  ["वैकुण्ठ चतुर्दशी / मणिकर्णिका स्नान",["वैकुण्ठ चतुर्दशी","मणिकर्णिका स्नान"],1]
+ ];
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const lookup=sharedSlotEvidence(annual);
+  for(const [title,names,count] of cases){
+   const cards=report.decisions.filter(c=>c.sourceTitle===title);
+   assert.equal(cards.length,count,title);
+   for(const card of cards){
+    assert.equal(card.selectedDate,null);
+    assert.equal(card.publishable,false);
+    for(const name of names){
+     const component=card.components.find(c=>c.title===name);
+     assert.equal(component?.ruleId,"source-confirmed-lunar-slot",name);
+     assert.ok(component.sourceWitness.startsWith("https://"));
+     assert.ok(component.occurrences.length>0,name);
+     assert.equal(component.selectedDate,null);
+     assert.equal(component.publishable,false);
+     assert.equal(lookup({title,hinduTithi:"माघ शुक्ल प्रतिपदा"},name),null);
+    }
+   }
+   assert.ok(!report.unmapped.some(c=>c.title===title));
+  }
+  for(const title of ["ज्येष्ठा गौरी आवाहन","ज्येष्ठा गौरी विसर्जन"]){
+   assert.equal(lookup({title,hinduTithi:"भाद्रपद शुक्ल अष्टमी"},title),null);
+  }
+  for(const title of ["आंशिक सूर्यग्रहण","आंशिक चंद्रग्रहण","अगस्त्य अर्घ्य","मत्स्य द्वादशी"])
+   assert.ok(report.unmapped.some(c=>c.title===title));
+ }
+});
