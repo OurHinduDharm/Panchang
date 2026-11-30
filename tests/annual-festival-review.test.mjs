@@ -1452,6 +1452,10 @@ test("remaining source-supported lunar slots retain unresolved ritual and calend
       if(year===2030){
        const [jan,dec]=component.occurrences;
        assert.deepEqual(jan.sunriseDates,["2030-01-10"]);
+       assert.equal(jan.vikramCandidateDate,"2030-01-10");
+       assert.equal(jan.vikramCandidateBasis,"unique-sunrise");
+       assert.equal(dec.vikramCandidateDate,"2030-12-30");
+       assert.equal(dec.vikramCandidateBasis,"kshaya-single-local-day");
        assert.deepEqual(dec.sunriseDates,[]);
        assert.ok(dec.windows.some(w=>w.date==="2030-12-30"));
        assert.equal(dec.monthKind,"regular");
@@ -1470,5 +1474,20 @@ test("remaining source-supported lunar slots retain unresolved ritual and calend
   }
   for(const title of ["आंशिक सूर्यग्रहण","आंशिक चंद्रग्रहण","अगस्त्य अर्घ्य","मत्स्य द्वादशी"])
    assert.ok(report.unmapped.some(c=>c.title===title));
+ }
+});
+
+// Multi-year dated witnesses are test expectations only, never runtime dates.
+test("Vikram Guru Gobind Jayanti cycles reproduce historical and future calendar witnesses",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {sharedSlotEvidence}=await import("../scripts/annual-shared-slot-evidence.mjs");
+ const expected={2026:[],2027:["2027-01-15"],2028:["2028-01-04","2028-12-23"],2029:[],2030:["2030-01-10","2030-12-30"],2031:[]};
+ const title="श्री गुरु गोबिंद सिंह जयंती";
+ for(const [year,dates] of Object.entries(expected)){
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url),"utf8"));
+  const result=sharedSlotEvidence(annual)({title,hinduTithi:"पौष शुक्ल सप्तमी"},title);
+  assert.equal(result.publishable,false);
+  assert.deepEqual(result.occurrences.map(x=>x.vikramCandidateDate),dates,year);
+  assert.ok(result.occurrences.every(x=>x.selectedDate===null&&x.publishable===false));
  }
 });
