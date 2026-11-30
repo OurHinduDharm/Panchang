@@ -74,3 +74,37 @@ Other unresolved named Krishna Dwadashis:
 **व्रतराज का प्रत्यक्ष पाठ मिलने पर पूरक निर्णय।** विश्वनाथशर्मा, अष्टमीव्रतानि, कालभैरवाष्टमी, [मुद्रित ग्रंथ का डिजिटलीकृत पाठ](https://archive.org/stream/in.ernet.dli.2015.281177/2015.281177.Shri-Krishnay_djvu.txt), प्रविष्टि “रात्रिव्यापिनी ग्राह्या” तथा साथ की हिन्दी टीका देखें। प्रसंग मार्गशीर्ष कृष्णाष्टमी का है। जागरण के कारण रात्रिव्रत बताया है। दोनों रातों में अंशतः व्याप्ति होने पर उत्तर दिन लेने का मत दर्ज है। टीका प्रदोष में उत्पत्ति के आधार को कुछ आचार्यों का कथन बताती है। उपलब्ध OCR में आगे के शब्द अस्पष्ट हैं। अतः एकमात्र व्याप्त रात और द्विरात्रि का उत्तरदिन-मत अलग निकाले गए हैं। एक घटी का संख्यात्मक मान इस अनुच्छेद से सिद्ध नहीं होता।
 
 पिथौरागढ़ में 2027 की 21 नवम्बर वाली दूसरी रात में केवल 8 मिनट 50 सेकंड की अष्टमी बचती है। दोनों रातों में अंशव्याप्ति वाला उत्तरदिन-मत उस दिन को दिखाता है। 2028, 2029 में एक-एक रात है। 2026, 2027, 2030, 2031 में दोनों रातें आंशिक हैं। 2026–2030 में एकरात्रि अथवा उद्धृत उत्तरदिन विकल्प से प्राप्त दिवस दिल्ली की [पाँच-वर्षीय तुलना सूची](https://panchangtime.com/festivals/kalabhairav-jayanti) के समान हैं। नगर अलग हैं और समानता से परम्परा की वरीयता सिद्ध नहीं होती। अधिकमास का निर्णय और मासिक कालाष्टमी स्वतंत्र शोध के विषय हैं।
+
+
+## 1 December 2026 — Shukla Manvadi tie-rule boundary
+
+A further primary-text check separates the ordinary Shukla Manvadi rule from the special Vaishakha Tritiya/Yugadi rule.
+
+### Ordinary Manvadi shraddha
+
+Dharmasindhu, Dvitiya Pariccheda, Tithinirnaya, in the paragraph beginning “हीच तृतीया मन्वादि देखील”, explicitly states:
+
+- The Shukla Manvadi tithis are to be taken for deva and pitri rites.
+- “पूर्वाह्न” here means the first of the two equal halves of daylight.
+- Shraddha should be performed in that Purvahna; if circumstances make Purvahna impossible, the text permits Aparahna as a fallback for the performer.
+- For Krishna Manvadi, divide daylight into five equal parts and take the fourth part, called Aparahna, for both deva and pitri rites.
+
+This is a fallback for inability to perform the rite, not a general date-selection tie-break when the tithi itself covers the same ritual window on two dates. The passage does not state a universal earlier-day/later-day choice for two Shukla Purvahna overlaps or for zero overlaps.
+
+Nirnayasindhu, Dvitiya Pariccheda, Chaitra, Manvadi-nirnaya (printed page around the Chaitra Manvadi discussion), independently cites Garuda and Dipika for Shukla Manvadi/Yugadi as Purvahnika and Krishna as Aparahnika. It rejects applying Kaladarsha's Aparahna rule uniformly to all Manvadi. It also quotes Smritichandrika: “मन्वादिकं तैर्थिकं च कुर्यान्मासद्वयेऽपि च” — Manvadi and Tirtha rites are to be performed in both months when an intercalary month occurs. Therefore both regular and adhika-month occurrences must remain separate review candidates.
+
+### Do not generalize the Akshaya Tritiya tie rule
+
+Nirnayasindhu, Dvitiya Pariccheda, Vaishakha, Akshayya Tritiya/Yugadi decision, states that Vaishakha Shukla Tritiya is taken when it pervades Purvahna and, if it pervades Purvahna on both days, the later day is taken. In the same discussion it cites separate authorities for Shukla Manvadi/Yugadi shraddha as Purvahnika and Krishna as Aparahnika.
+
+That later-day rule is explicitly attached to Akshayya Tritiya's observance decision. It must not be imported into every Shukla Manvadi merely because both use a Purvahna window. Likewise, Akshayya Tritiya's no-sunrise or adhika-Vaishakha handling is not a universal Manvadi exception.
+
+### Engine consequence
+
+- Keep the existing Shukla first-half-daylight and Krishna fourth-fifth-daylight windows.
+- Preserve both regular and adhika occurrences.
+- If a Shukla Manvadi has two Purvahna overlaps, no Purvahna overlap, incomplete interval coverage, or ambiguous month identity, retain `manual-review`; do not select earlier/later by analogy with Akshayya Tritiya.
+- The Dharmasindhu fallback for an individual's inability to perform the rite does not authorize changing the calendar date.
+- Do not change approved public cards or set `publishable:true` from this evidence alone.
+
+Sources checked: [Dharmasindhu, Dvitiya Pariccheda, Tithinirnaya](https://www.transliteral.org/pages/z80422070211/view) (Manvadi discussion); [Nirnayasindhu, Dvitiya Pariccheda, Chaitra and Vaishakha](https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/kamalAkarabhaTTaH/nirNayasindhuH/) (Manvadi and Akshayya Tritiya/Yugadi passages).
