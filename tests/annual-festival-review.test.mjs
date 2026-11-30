@@ -2034,8 +2034,9 @@ test("monthly Durgashtami conserves regular and adhika cycles, separates kshaya 
    const j=rows.find(c=>c.month==="ज्येष्ठ");
    assert.deepEqual(j.candidateDates,["2031-05-29","2031-05-30"]);assert.equal(j.selectedDate,null);
    const k=rows.find(c=>c.month==="कार्तिक");
-   assert.deepEqual(k.candidateDates,["2031-11-21","2031-11-22"]);
-   assert.equal(k.reason,"short-sunrise-morning-vedha-precedence-review");assert.equal(k.selectedDate,null);
+   assert.deepEqual(k.candidateDates,["2031-11-22"]);
+   assert.deepEqual(k.precedenceEvidence.alternatives.map(x=>x.date),["2031-11-22","2031-11-22","2031-11-21","2031-11-21"]);
+   assert.equal(k.reason,"para-upavasa-saptami-vedha-verified");assert.equal(k.selectedDate,"2031-11-22");
   }
   assert.equal(monthlyDurgashtamiCatalogueComponent({hinduTithi:"आश्विन शुक्ल अष्टमी"},"दुर्गाष्टमी",rows),null);
   assert.equal(monthlyDurgashtamiCatalogueComponent({hinduTithi:"भाद्रपद शुक्ल अष्टमी"},"राधाष्टमी",rows),null);
@@ -2148,8 +2149,30 @@ test("monthly Ashtami sensitivity distinguishes 0,24,48,144-minute hypotheses wi
  const k=reviewAnnualMonthlyDurgashtami(await read(2031)).find(c=>c.month==="कार्तिक");
  assert.ok(k.precedenceEvidence.udayaRemainingMs>39*60000&&k.precedenceEvidence.udayaRemainingMs<41*60000);
  assert.deepEqual(k.precedenceEvidence.alternatives.map(x=>x.date),[b,b,a,a]);
- assert.equal(k.selectedDate,null);assert.equal(k.publishable,false);
+ assert.equal(k.selectedDate,b);assert.equal(k.selectionBasis,"viramitrodaya-hemadri-madanaratna-para-upavasa");assert.equal(k.publishable,false);
  const j=reviewAnnualMonthlyDurgashtami(await read(2031)).find(c=>c.month==="ज्येष्ठ");
  assert.deepEqual(j.precedenceEvidence.alternatives.map(x=>x.date),["2031-05-30","2031-05-29","2031-05-29","2031-05-29"]);
  assert.equal(j.selectedDate,null);
+});
+
+
+test("monthly short para upavasa chooses verified Saptami-Ashtami-Navami sequence, not a fixed threshold",async()=>{
+ const {selectMonthlyDurgashtamiCycle}=await import("../scripts/annual-monthly-durgashtami-evidence.mjs");
+ const a="2031-11-21",b="2031-11-22",start=a+"T04:00:00Z",rise=b+"T01:00:00Z";
+ for(const minutes of [8,29,40,60,144]){
+  const end=new Date(Date.parse(rise)+minutes*60000).toISOString();
+  const byDate=new Map([[a,{sunrise:a+"T01:00:00Z",sunset:a+"T11:00:00Z",tithis:[{index:6,startTime:a+"T01:00:00Z",endTime:start},{index:7,startTime:start,endTime:rise}]}],
+   [b,{sunrise:rise,sunset:b+"T11:00:00Z",tithis:[{index:7,startTime:rise,endTime:end},{index:8,startTime:end,endTime:"2031-11-23T01:00:00Z"}]}]]);
+  const row={monthKind:"regular",windows:[{date:a,start,end:rise},{date:b,start:rise,end}]};
+  const result=selectMonthlyDurgashtamiCycle(row,byDate);
+  assert.equal(result.selectedDate,b);assert.equal(result.reason,"para-upavasa-saptami-vedha-verified");assert.equal(result.publishable,false);
+  const bad=new Map(byDate);bad.set(a,{...byDate.get(a),tithis:[{index:5,startTime:byDate.get(a).sunrise}]});
+  assert.equal(selectMonthlyDurgashtamiCycle(row,bad).selectedDate,null);
+  const missing=new Map(byDate);missing.set(b,{...byDate.get(b),tithis:[byDate.get(b).tithis[0]]});
+  assert.equal(selectMonthlyDurgashtamiCycle(row,missing).selectedDate,null);
+ }
+ const end=b+"T01:00:30Z";
+ const boundary={monthKind:"regular",windows:[{date:a,start,end:rise},{date:b,start:rise,end}]};
+ const byDate=new Map([[a,{sunrise:a+"T01:00:00Z",sunset:a+"T11:00:00Z",tithis:[{index:6,startTime:a+"T01:00:00Z"}]}],[b,{sunrise:rise,sunset:b+"T11:00:00Z",tithis:[{index:7,startTime:rise},{index:8,startTime:end}]}]]);
+ assert.equal(selectMonthlyDurgashtamiCycle(boundary,byDate).selectedDate,null);
 });

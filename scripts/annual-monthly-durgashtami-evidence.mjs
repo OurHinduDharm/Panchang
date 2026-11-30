@@ -65,13 +65,29 @@ export function selectMonthlyDurgashtamiCycle(c,byDate){
   }else if(sunriseRows.length>1){
    reason="vriddhi-para-vs-full-day-precedence-review";
   }else if(sunriseRows.length===1){
-   reason="short-sunrise-morning-vedha-precedence-review";
+   // Viramitrodaya, Samanyatithinirnaya pp. 26–27: Hemadri and
+   // Madanaratna admit even short later sunrise coverage for upavasa
+   // when the earlier day is prohibited by preceding-tithi vedha.
+   // This is the chosen ordinary recurring fast policy, not a claim
+   // that all rituals or traditions share a numerical minimum.
+   const later=sunriseRows[0],earlier=new Date(ms(later.date)-86400000).toISOString().slice(0,10);
+   const prior=byDate.get(earlier),current=byDate.get(later.date);
+   const previousWindow=c.windows.find(w=>w.date===earlier);
+   const nextTithi=current?.tithis?.[1];
+   const confirmed=c.windows.length===2&&previousWindow&&
+    prior?.tithis?.[0]?.index===6&&ms(prior.tithis[0].startTime)===ms(prior.sunrise)&&
+    current?.tithis?.[0]?.index===7&&ms(current.tithis[0].startTime)===ms(current.sunrise)&&
+    nextTithi?.index===8&&ms(nextTithi.startTime)===ms(cycleEnd)&&
+    ms(previousWindow.end)===ms(current.sunrise)&&ms(previousWindow.start)>ms(prior.sunrise);
+   if(confirmed&&later.sunriseRemainingMs>minute){
+    selectedDate=later.date;reason="para-upavasa-saptami-vedha-verified";
+   }else reason="short-sunrise-morning-vedha-precedence-review";
   }else reason="no-unique-daylight-or-sunrise-review";
   candidateDates=selectedDate?[selectedDate]:[...new Set([...sunriseDates,...daytimeDates])].sort();
  }
  return {...c,cycleId,cycleStart,cycleEnd,evaluations,sunriseDates,daytimeDates,candidateDates,selectedDate,
   precedenceEvidence:reviewMonthlyAshtamiPrecedence(evaluations,valid),
-  selectionBasis:selectedDate?(reason.startsWith("kshaya")?"single-complete-kshaya-day-review":"dharmasindhu-shukla-ashtami-para-conservative-review"):null,
+  selectionBasis:selectedDate?(reason.startsWith("kshaya")?"single-complete-kshaya-day-review":reason==="para-upavasa-saptami-vedha-verified"?"viramitrodaya-hemadri-madanaratna-para-upavasa":"dharmasindhu-shukla-ashtami-para-conservative-review"):null,
   status:selectedDate?"date-selected-needs-source-approval":"manual-review",reason,publishable:false};
 }
 export function reviewAnnualMonthlyDurgashtami(annual){
