@@ -1363,3 +1363,47 @@ test("Sharadiya Saraswati review uses actual Mula and Purva Ashadha, not source-
   console.log("SARASWATI_REVIEW="+JSON.stringify({year,rows:report.saraswatiReview.map(r=>({title:r.title,candidateDates:r.candidateDates,complete:r.completeRegularCycle,missing:r.missingNakshatraDates}))}));
  }
 });
+
+test("annual review rejects inverted or overlapping local daylight intervals",()=>{
+ for(const sunset of ["2031-01-01T00:00:00Z","2030-12-31T23:59:59Z","2031-01-02T00:00:00Z"]){
+  const broken=structuredClone(annual);
+  broken.dailyPanchang[0].sunset=sunset;
+  assert.throws(()=>validateAnnualInput(broken,year),/Invalid or overlapping annual daylight/);
+ }
+ assert.doesNotThrow(()=>validateAnnualInput(annual,year));
+});
+
+test("composite evidence audit exposes partial and unbound rites independently of card totals",async()=>{
+ const {auditCompositeEvidence}=await import("../scripts/generate-annual-festival-review.mjs");
+ const source=["एक / दो","तीन / चार","पाँच / छह","सात / आठ","नौ / दस","एकल"].map(title=>({date:"2030-01-01",title}));
+ const decision=(i,names,selector)=>({recordKey:source[i].date+"::"+source[i].title,components:names.map(title=>({title})),selector});
+ const result=auditCompositeEvidence(source,[decision(0,["एक"],{ruleId:"existing"}),decision(1,["तीन","चार"]),decision(2,["पाँच / छह"]),decision(3,[],{ruleId:"legacy"})]);
+ assert.deepEqual(result.counts,{compositeCards:5,wholeCardBindings:1,allExplicitComponents:1,partialExplicitComponents:1,noExplicitComponents:2});
+ assert.deepEqual(result.rows[0].missingExplicitComponentTitles,["दो"]);
+ assert.equal(result.rows[0].manifestRuleId,"existing");
+ assert.equal(result.rows[2].wholeCardBinding,true);
+ assert.equal(result.rows[3].cardMapped,true);
+ assert.equal(result.rows[4].cardMapped,false);
+ assert.ok(result.rows.every(r=>r.publishable===false));
+});
+
+test("real annual reports expose remaining composite evidence without changing review decisions",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const result=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const audit=result.componentCoverage;
+  const counts=audit.counts;
+  assert.equal(counts.compositeCards,counts.wholeCardBindings+counts.allExplicitComponents+counts.partialExplicitComponents+counts.noExplicitComponents);
+  assert.ok(counts.partialExplicitComponents>0);
+  const target=audit.rows.find(r=>r.title==="रक्षाबंधन / गायत्री जयंती / श्रावण पूर्णिमा");
+  assert.ok(target?.cardMapped);
+  assert.ok(target.missingExplicitComponentTitles.includes("गायत्री जयंती"));
+  assert.equal(target.status,"partial-explicit-components");
+  assert.ok(result.decisions.every(row=>row.publishable===false));
+  console.log("COMPOSITE_EVIDENCE="+JSON.stringify({year,...counts}));
+ }
+});
