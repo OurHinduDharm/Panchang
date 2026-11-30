@@ -157,3 +157,38 @@ export function shraddhaCatalogueComponent(event,title,review){
  }
  return component;
 }
+
+
+// Dharmasindhu, Darsha-nirnaya (first pariccheda, uddesha 24).
+// Darsha shraddha is not the sunrise-day Amavasya label. Retain adhika
+// cycles independently; the Mahalaya adhika exclusion does not apply here.
+const darshaMonths="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
+const darshaReasons=new Set(["unique-aparahna","unique-full-aparahna","both-full-later-darsha-analogy","greater-aparahna-overlap"]);
+export function reviewAnnualDarsha(annual){
+ const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+ const byDate=new Map(days.map(d=>[d.date,d]));
+ const cycles=reviewTithiWindowCycles(days,darshaMonths.map(month=>["darsha-amavasya",month,29]),
+  (d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day");
+ return cycles.map(c=>{
+  const a=reviewAparahnaOverlap(c.windows,byDate);
+  const uniqueKind=["regular","adhika"].includes(c.monthKind)&&
+   cycles.filter(x=>x.month===c.month&&x.monthKind===c.monthKind).length===1;
+  const selectedDate=uniqueKind&&darshaReasons.has(a.reason)?a.candidateDate:null;
+  return {...c,aparahna:a.overlaps,ritualCandidateDate:a.candidateDate,
+   selectedDate,selectionBasis:selectedDate?"dharmasindhu-darsha-aparahna":null,
+   status:selectedDate?"date-selected-needs-source-approval":"manual-review",
+   reason:!c.windows.length?c.reason:!uniqueKind?"ambiguous-month-cycle":a.reason,publishable:false};
+ }).sort((a,b)=>a.firstEvidenceDate.localeCompare(b.firstEvidenceDate));
+}
+export function darshaCatalogueComponent(event,title,cycles){
+ if(title!=="दर्श अमावस्या"&&title!=="अधिक दर्श अमावस्या")return null;
+ const label=String(event.hinduTithi??"");
+ const match=label.match(/^(अधिक )?(\S+) कृष्ण (?:अमावस्या|चतुर्दशी \(अमावस्या व्याप्ति\))(?:$|[ ;/])/);
+ if(!match||!darshaMonths.includes(match[2])||(title==="अधिक दर्श अमावस्या"&&!match[1]))return null;
+ const monthKind=match[1]?"adhika":"regular";
+ const occurrences=cycles.filter(c=>c.month===match[2]&&c.monthKind===monthKind);
+ const chosen=occurrences.length===1?occurrences[0]:null;
+ return {title,ruleId:"darsha-amavasya-aparahna-review",occurrences,
+  selectedDate:chosen?.selectedDate??null,selectionBasis:chosen?.selectionBasis??null,
+  status:chosen?.selectedDate?"date-selected-needs-source-approval":"manual-review",publishable:false};
+}
