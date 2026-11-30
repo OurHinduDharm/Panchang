@@ -46,6 +46,15 @@ export function reviewVaralakshmi(c,days){
  const day=fridays.at(-1);
  return day?{candidateDate:day.date,reason:"last-shravana-shukla-friday-through-purnima",sunriseTithiIndex:day.tithis[0].index}:held("no-confirmed-friday");
 }
+// Reference-inferred precedence: unique sunrise Ashtami; if it is
+// absent at every sunrise, unique Pradosh Ashtami. Two sunrise dates or
+// multiple/no Pradosh in a kshaya cycle remain unconfirmed.
+export function selectJivitputrikaDate(sunriseDates,pradoshDates){
+ const u=[...new Set(sunriseDates)],p=[...new Set(pradoshDates)];
+ if(u.length===1)return {candidateDate:u[0],method:"unique-udaya"};
+ if(u.length===0&&p.length===1)return {candidateDate:p[0],method:"kshaya-unique-pradosh"};
+ return {candidateDate:null,method:"unconfirmed-precedence"};
+}
 export function reviewJivitputrika(c,days,byDate){
  const held=reason=>({pradosh:[],sunriseDates:[],candidateDate:null,paranaOptions:[],reason});
  if(c.monthKind!=="regular"||!c.windows.length)return held("complete-regular-ashtami-required");
@@ -62,8 +71,8 @@ export function reviewJivitputrika(c,days,byDate){
   return {fastDate:date,parana:start<finish?{date:nextDate,start:iso(start),end:iso(finish),label:"daylight-navami-evidence-not-prescribed-parana-limit"}:null};
  });
  return {pradosh:geometry.pradosh,sunriseDates,udayaCandidateDate:udaya,pradoshCandidateDate:pradosh,
-  candidateDate:udaya&&udaya===pradosh?udaya:null,paranaOptions:options,
-  reason:udaya&&udaya===pradosh?"both-traditions-agree-review":"regional-precedence-or-parana-review"};
+  ...selectJivitputrikaDate(sunriseDates,pradoshDates),paranaOptions:options,
+  reason:"drik-reference-inferred-precedence-review-not-direct-text"};
 }
 
 export function reviewAnnualDaytimeObservances(annual,gangaEphemeris=null){
