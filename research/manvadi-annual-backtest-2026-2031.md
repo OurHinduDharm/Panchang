@@ -116,3 +116,46 @@ Drik Panchang की 2026–2031 सूचियों में सामान
 - Drik 2031: https://www.drikpanchang.com/panchang/tithi/manvadi/manvadi-days.html?year=2031
 
 कोई public festival data, approved date, public name या UI नहीं बदला गया।
+
+## 7. Drik Panchang output audit — rule discovery status
+
+### 7.1 What Drik publishes explicitly
+
+Drik's Manvadi tutorial publishes the fourteen month/tithi identities and their traditional labels. In its listed order these include:
+- Chaitra Shukla Tritiya — Swayambhuva
+- Chaitra Shukla Purnima — Swarochisha
+- Kartika Shukla Purnima — Uttama
+- Kartika Shukla Dwadashi — Tamasa
+- Ashadha Shukla Dashami — Raivata
+- Ashadha Shukla Purnima — Chakshusha
+- Jyeshtha Shukla Purnima — Vaivaswata
+- Phalguna Shukla Purnima — Savarni
+- Ashwina Shukla Navami — Daksha Savarni
+- Magha Shukla Saptami — Brahma Savarni
+- Pausha Shukla Ekadashi — Dharma Savarni
+- Bhadrapada Shukla Tritiya — Rudra Savarni
+- Shravana Krishna Amavasya — Daiva Savarni
+- Shravana Krishna Ashtami — Indra Savarni
+
+The calendar page displays the corresponding dates and says that the Panchang day begins and ends at sunrise. It does **not** publish a Manvadi-specific rule for selecting between two dates when the tithi touches both days. Nor does the tutorial explain a Purvahna/Aparahna tie-break for Manvadi. Therefore the date list is an output benchmark, not a complete, documented algorithm.
+
+### 7.2 Public output samples captured for comparison
+
+- 2026 New Delhi: https://www.drikpanchang.com/panchang/tithi/manvadi/manvadi-days.html?year=2026
+- 2027 Gudivada: https://www.drikpanchang.com/panchang/tithi/manvadi/manvadi-days.html?lang=en&year=2027
+- 2031 New Delhi: https://www.drikpanchang.com/panchang/tithi/manvadi/manvadi-days.html?lang=en&year=2031
+- Definition and tithi identity list: https://www.drikpanchang.com/tutorials/tithis/manvadi-tithis.html
+
+These pages are retained as privately used research references only. Their locations differ, so their civil dates must not be compared to Pithoragarh without recomputing the same tithi intervals and local sunrise.
+
+### 7.3 What can and cannot be inferred
+
+1. The fourteen tithi identities can be used as a separate Drik reference set. The month labels shown in the calendar are Purnimanta-style for Krishna Paksha (for example, Bhadrapada Krishna Amavasya), while the tutorial's underlying identity list names Shravana Krishna Amavasya. This is a month-label convention, not a different tithi.
+2. The calendar's sunrise-to-sunrise day definition does not, by itself, prove that a Manvadi date is selected by sunrise presence. A date can be printed even when the relevant tithi starts after sunrise, so the exact daily tithi interval must be checked.
+3. The public pages do not document how Drik resolves a two-day Purvahna/Aparahna overlap, a tithi that is absent at both sunrises but intersects a ritual window, or month identity in an adhika month.
+4. We will not encode a guessed rule as Drik logic. A Drik-compatible candidate resolver may be added only after its outputs across multiple years and cities are matched to the underlying local tithi intervals and the inferred rule survives counterexamples.
+5. Until that reverse-engineering is complete, the shastric resolver remains separate, all ambiguous cases remain manual-review, and no public Manvadi date is auto-approved from the Drik comparison.
+
+### 7.4 Implementation boundary
+
+This audit is documentation-only. It does not change the festival engine, annual dates, public cards, selectedDate, autoApproved, or publishable fields. Drik is used as a private comparison target; no Drik links or attribution are added to the public Panchang UI.
