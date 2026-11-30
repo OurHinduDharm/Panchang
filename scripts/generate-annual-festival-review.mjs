@@ -22,11 +22,14 @@ function trisprishaAlternatives(result){
 }
 
 export function buildAnnualManvadiInventory(dailyPanchang) {
-  const shukla = resolveAnnualShuklaManvadi(dailyPanchang);
+  const shukla = resolveAnnualShuklaManvadi(dailyPanchang).map(row => {
+    const {selectedDate,...evidence} = row;
+    return {...evidence,candidateDate:selectedDate ?? null,selectedDate:null,autoApproved:false,publishable:false};
+  });
   const krishna = reviewAnnualKrishnaManvadi(dailyPanchang);
   const summarize = rows => ({
     total: rows.length,
-    candidateDates: rows.filter(row => row.selectedDate || row.candidateDate).length,
+    candidateDates: rows.filter(row => row.candidateDate).length,
     manualReview: rows.filter(row => row.status === "manual-review").length,
     reasons: Object.fromEntries([...new Set(rows.map(row => row.reason ?? "unspecified"))]
       .sort().map(reason => [reason, rows.filter(row => (row.reason ?? "unspecified") === reason).length])),
