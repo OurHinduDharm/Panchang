@@ -610,7 +610,14 @@ test("2031 catalogue binds independent slots once and retains held components an
   assert.deepEqual(card.sourceContent,sourceMonths[7].events.find(e=>e.title===card.sourceTitle));
   assert.deepEqual(card.components.map(c=>c.ruleId),["varaha-jayanti-aparahna","shukla-manvadi-purvahna"]);
   assert.deepEqual(card.components[1].occurrences.map(o=>o.monthKind),["adhika","regular"]);
-  assert.ok(result.unmapped.some(row=>row.title==="भाई दूज / भ्रातृ द्वितीया"));
+  // Chaitra Bhratri Dwitiya now has independent lunar evidence, but
+  // must never inherit the Kartika Yama Dwitiya date decision.
+  const chaitraBhratri=find("भाई दूज / भ्रातृ द्वितीया");
+  assert.ok(chaitraBhratri);
+  assert.equal(chaitraBhratri.sourceHinduTithi,"चैत्र कृष्ण द्वितीया");
+  assert.equal(chaitraBhratri.selectedDate,null);
+  assert.equal(chaitraBhratri.publishable,false);
+  assert.deepEqual(chaitraBhratri.components.map(c=>c.ruleId),["catalogue-lunar-slot","catalogue-lunar-slot"]);
   assert.equal(result.inventory.sourceCardsAccountedFor,result.counts.sourceCards);
 });
 
@@ -1194,5 +1201,52 @@ test("five historical catalogue identities reuse lunar slots without approving r
    assert.ok(!report.unmapped.some(c=>c.title===title));
   }
   assert.equal(lookup({hinduTithi:"मार्गशीर्ष शुक्ल द्वादशी",title:"मत्स्य द्वादशी"},"मत्स्य द्वादशी"),null);
+ }
+});
+
+test("nine more catalogue cards retain independently measured slots and no ritual approval",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {sharedSlotEvidence}=await import("../scripts/annual-shared-slot-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const cases=[
+  ["होली / धुलेंडी","चैत्र कृष्ण प्रतिपदा",["होली","धुलेंडी"],"2027-03-22",["होली / धुलेंडी"]],
+  ["भाई दूज / भ्रातृ द्वितीया","चैत्र कृष्ण द्वितीया",["भाई दूज","भ्रातृ द्वितीया"],"2027-03-24",["भाई दूज / भ्रातृ द्वितीया"]],
+  ["शीतला अष्टमी / बसोड़ा","चैत्र कृष्ण अष्टमी",["शीतला अष्टमी","बसोड़ा"],"2027-03-30",["शीतला अष्टमी / बसोड़ा"]],
+  ["गौरी पूजन / गणगौर","चैत्र शुक्ल तृतीया",["गौरी पूजन","गणगौर"],"2028-03-29",["गौरी पूजन / गणगौर"]],
+  ["दही हांडी","भाद्रपद कृष्ण नवमी",["दही हांडी"],"2027-08-26",["दही हांडी"]],
+  ["अनंत चतुर्दशी / गणेश विसर्जन","भाद्रपद शुक्ल चतुर्दशी",["अनंत चतुर्दशी","गणेश विसर्जन"],"2027-09-14",["अनंत चतुर्दशी","गणेश विसर्जन"]],
+  ["हनुमान पूजा","कार्तिक कृष्ण चतुर्दशी",["हनुमान पूजा"],"2027-10-27",["हनुमान पूजा"]],
+  ["गोवर्धन पूजा / अन्नकूट","कार्तिक शुक्ल प्रतिपदा",["गोवर्धन पूजा","अन्नकूट"],"2027-10-30",["गोवर्धन पूजा / अन्नकूट"]],
+  ["तुलसी विवाह","कार्तिक शुक्ल द्वादशी",["तुलसी विवाह"],"2027-11-11",["तुलसी विवाह"]]
+ ];
+ for(const [,hinduTithi,,date,witnessTitles] of cases){
+  const witness=await read("festivals/"+date.slice(0,7)+".json");
+  for(const witnessTitle of witnessTitles)assert.ok(witness.events.some(e=>e.title===witnessTitle&&e.date===date&&e.hinduTithi===hinduTithi),witnessTitle);
+ }
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const lookup=sharedSlotEvidence(annual);
+  for(const [title,hinduTithi,components,date] of cases){
+   const card=report.decisions.find(c=>c.sourceTitle===title);
+   assert.ok(card,title);
+   assert.equal(card.sourceHinduTithi,hinduTithi);
+   assert.equal(card.selectedDate,null);
+   assert.equal(card.publishable,false);
+   for(const name of components){
+    const component=card.components.find(c=>c.title===name);
+    assert.equal(component?.ruleId,"catalogue-lunar-slot");
+    assert.equal(component.catalogueWitness,date);
+    assert.ok(component.occurrences.length>0,name);
+    assert.equal(component.selectedDate,null);
+    assert.equal(component.publishable,false);
+    assert.equal(lookup({hinduTithi:"माघ शुक्ल नवमी",title},name),null);
+   }
+   assert.ok(!report.unmapped.some(c=>c.title===title));
+  }
+  // Differing Manikarnika dates/slots must not be conflated.
+  assert.equal(lookup({hinduTithi:"कार्तिक शुक्ल चतुर्दशी",title:"मणिकर्णिका स्नान"},"मणिकर्णिका स्नान"),null);
  }
 });
