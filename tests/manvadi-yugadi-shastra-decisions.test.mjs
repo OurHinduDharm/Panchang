@@ -53,8 +53,8 @@ test("Krishna Manvadi tithis follow independent Purana/nibandha witnesses; Manu 
 test("Yugadi shraddha uses the source's ghati intervals, separate from general tithi observance windows",()=>{
   assert.deepEqual(yugadiShraddhaWindows.shukla,{from:13/30,to:16/30,id:"shukla-13th-to-16th-ghati"});
   assert.deepEqual(yugadiShraddhaWindows.krishna,{from:16/30,to:19/30,id:"krishna-16th-to-19th-ghati"});
-  assert.equal(yugadiShraddhaWindows.shukla.to-yugadiShraddhaWindows.shukla.from,3/30);
-  assert.equal(yugadiShraddhaWindows.krishna.to-yugadiShraddhaWindows.krishna.from,3/30);
+  assert.ok(Math.abs((yugadiShraddhaWindows.shukla.to-yugadiShraddhaWindows.shukla.from)-(3/30))<1e-12);
+  assert.ok(Math.abs((yugadiShraddhaWindows.krishna.to-yugadiShraddhaWindows.krishna.from)-(3/30))<1e-12);
 });
 
 const nextDate=date=>new Date(Date.parse(date+"T00:00:00Z")+86400000).toISOString().slice(0,10);
