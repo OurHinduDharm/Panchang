@@ -1424,6 +1424,7 @@ test("real annual reports expose remaining composite evidence without changing r
   assert.equal(Object.values(readiness.cardCounts).reduce((a,b)=>a+b,0),result.counts.sourceCards);
   assert.equal(Object.values(readiness.componentCounts).reduce((a,b)=>a+b,0),readiness.components.length);
   assert.equal(readiness.cardCounts["dynamic-integration"],3);
+  assert.equal(readiness.cardCounts["date-selected-review"],result.counts.selected);
   const solarComponents=readiness.components.filter(c=>c.status==="existing-rule-integration-review");
   assert.equal(solarComponents.length,12);
   assert.ok(solarComponents.every(c=>c.ruleId==="sankranti-punya-kala"&&c.ingressDate&&c.ritualCandidateDate&&!c.publishable));
