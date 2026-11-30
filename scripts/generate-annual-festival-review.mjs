@@ -193,10 +193,69 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,ast
   const monthlyReview=Object.fromEntries(Array.from({length:12},(_,i)=>[year+"-"+String(i+1).padStart(2,"0"),[]]));
   for(const decision of decisions)if(decision.selectedDate&&monthlyReview[decision.selectedDate.slice(0,7)])monthlyReview[decision.selectedDate.slice(0,7)].push(decision);
   for(const rows of Object.values(monthlyReview))rows.sort((a,b)=>a.selectedDate.localeCompare(b.selectedDate)||a.recordKey.localeCompare(b.recordKey));
-  return {schemaVersion:1,year,sourceYear,status:"review-only-not-approved",publishable:false,location:annual.location??null,...reports,componentCoverage:auditCompositeEvidence(source,decisions),counts:{sourceCards:source.length,mapped:decisions.length,selected:decisions.filter(d=>d.selectedDate).length,unresolved:decisions.filter(d=>!d.selectedDate).length,unmapped:unmapped.length},monthlyReview,decisions,unmapped,comparison,
+  return {schemaVersion:1,year,sourceYear,status:"review-only-not-approved",publishable:false,location:annual.location??null,...reports,componentCoverage:auditCompositeEvidence(source,decisions),decisionBlockers:auditAnnualDecisionBlockers(source,decisions,unmapped),counts:{sourceCards:source.length,mapped:decisions.length,selected:decisions.filter(d=>d.selectedDate).length,unresolved:decisions.filter(d=>!d.selectedDate).length,unmapped:unmapped.length},monthlyReview,decisions,unmapped,comparison,
     mappingDiagnostics,inventory:{manifestMappings:manifest.mappings.length,matchedSourceMappings:manifestMatches,additionalComponentMappedCards:decisions.length-manifestMatches,staleOrAmbiguousMappings:mappingDiagnostics.length,compositeMappedCards:decisions.filter(d=>d.warnings?.includes("composite-card-requires-independent-component-decisions")).length,sourceCardsAccountedFor:decisions.length+unmapped.length},
     note:"Candidate dates only. Repeated or missing lunar observances, combined titles, weekday-dependent names, adhika months and special cases require independent review. Source-year coverage is not complete target-year coverage."};
 }
+// Audit-only routing: historical eclipse occurrences are not recurring tithi
+// identities. Arghya is a separate traditional location/year calculation.
+export function auditAnnualDecisionBlockers(source, decisions, unmapped) {
+  const sourceByKey = new Map(source.map(event => [recordKey(event), event]));
+  const dynamic = [], missingRule = [], unresolved = [];
+  const dynamicTitles = new Map([
+    ["आंशिक सूर्यग्रहण", "solar-eclipse-visibility"],
+    ["आंशिक चंद्रग्रहण", "lunar-eclipse-visibility"]
+  ]);
+  for (const row of unmapped) {
+    const event = sourceByKey.get(row.recordKey);
+    const eclipse = event?.timingType === "eclipse-visibility" && dynamicTitles.get(event.title);
+    const arghya = event?.title === "अगस्त्य अर्घ्य" && event.hinduTithi === "अगस्त्य तारा दर्शन पर आधारित";
+    if (eclipse || arghya) {
+      dynamic.push({recordKey: row.recordKey, title: row.title,
+        route: eclipse || "traditional-agastya-arghya",
+        engine: eclipse ? "eclipse-panchang.js" : "annual-tara-city-worker.mjs",
+        reason: "independent-year-location-output-required", selectedDate: null, publishable: false});
+    } else {
+      missingRule.push({recordKey: row.recordKey, title: row.title, reason: row.reason, publishable: false});
+    }
+  }
+  const byReason = new Map();
+  for (const row of decisions) {
+    if (row.selectedDate) continue;
+    const reasons = new Set();
+    const add = value => { if (typeof value === "string" && value.trim()) reasons.add(value); };
+    const collect = evidence => {
+      add(evidence?.reason);
+      for (const warning of Array.isArray(evidence?.warnings) ? evidence.warnings : []) add(warning);
+    };
+    collect(row);
+    if (row.calculatedCandidateDate) add("candidate-present-but-not-selected");
+    for (const component of row.components ?? []) {
+      collect(component);
+      if (component.ruleId === "source-confirmed-lunar-slot") add("lunar-slot-only-no-final-ritual-rule");
+      if (Array.isArray(component.occurrences) && !component.occurrences.length) add("no-occurrences-in-target-year-evidence");
+      for (const occurrence of component.occurrences ?? []) {
+        collect(occurrence);
+        collect(occurrence.kashiArunodaya);
+      }
+    }
+    // An empty reason is a diagnostic gap, not evidence of a ritual conflict.
+    if (!reasons.size) add("no-explicit-blocker-reported");
+    const codes = [...reasons].sort();
+    unresolved.push({recordKey: row.recordKey, title: row.sourceTitle,
+      ruleId: row.ruleId ?? null, reasons: codes, publishable: false});
+    for (const code of codes) {
+      if (!byReason.has(code)) byReason.set(code, []);
+      byReason.get(code).push(row.recordKey);
+    }
+  }
+  return {status: "review-only-not-approved", publishable: false,
+    counts: {mappedUnresolved: unresolved.length, dynamicDependencies: dynamic.length, missingRule: missingRule.length},
+    dynamic, missingRule, unresolved,
+    byReason: [...byReason].sort(([a],[b]) => a.localeCompare(b)).map(([reason,recordKeys]) => ({reason,count:recordKeys.length,recordKeys})),
+    note: "Reasons are non-exclusive evidence labels, not final rulings. Dynamic dependencies remain in legacy unmapped counts until their target-year output is integrated. No date or approval is inferred."};
+}
+
 function compareSourceDates(decisions, unmapped) {
   const counts = { matched: 0, different: 0, unresolved: 0, unmapped: unmapped.length };
   const differences = [];
@@ -379,6 +438,6 @@ async function main(){
   const dir=resolve(root,outputDir);
   await mkdir(dir,{recursive:true});
   await writeFile(resolve(dir,year+"-from-"+sourceYear+".json"),JSON.stringify(output,null,2)+"\n");
-  console.log(JSON.stringify({year,sourceYear,...output.counts,status:output.status,inventory:output.inventory,componentCoverage:output.componentCoverage.counts,comparison:output.comparison?.counts,recurringReview:output.recurringReview.counts,ruleCoverage:{sourceOccurrences:output.ruleCoverage.sourceOccurrences,distinctRuleSelectors:output.ruleCoverage.distinctRuleSelectors,additionalSelectors:output.ruleCoverage.additionalSelectors,additionalWithCandidate:output.ruleCoverage.additionalWithCandidate}}));
+  console.log(JSON.stringify({year,sourceYear,...output.counts,status:output.status,inventory:output.inventory,componentCoverage:output.componentCoverage.counts,decisionBlockers:output.decisionBlockers.counts,blockerReasons:output.decisionBlockers.byReason.map(({reason,count})=>({reason,count})),comparison:output.comparison?.counts,recurringReview:output.recurringReview.counts,ruleCoverage:{sourceOccurrences:output.ruleCoverage.sourceOccurrences,distinctRuleSelectors:output.ruleCoverage.distinctRuleSelectors,additionalSelectors:output.ruleCoverage.additionalSelectors,additionalWithCandidate:output.ruleCoverage.additionalWithCandidate}}));
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{console.error(error);process.exitCode=1;});
