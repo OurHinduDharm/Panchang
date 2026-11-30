@@ -127,6 +127,17 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
     const names = byName.has(event.title) ? [event.title] : event.title.split(/\s+\/\s+/);
     const avatar = avatarCards.get(event.date+"::"+event.title);
     return names.flatMap(title=>{
+      // Punjabi regional observance: eve of the local Maghi/Sankranti
+      // ritual day, not a fixed Gregorian date or a lunar tithi.
+      if(title==="लोहड़ी"&&event.title===title&&!event.hinduTithi){
+        const makar=sankrantiReview.find(row=>row.index===9);
+        const day=makar?.ritualCandidateDate;
+        const candidateDate=day?new Date(Date.parse(day)-86400000).toISOString().slice(0,10):null;
+        return [{title,ruleId:"lohri-maghi-eve-review",selectedDate:null,publishable:false,
+          sourceWitness:"https://www.mypanchang.com/lohri.php?lang=hi",
+          occurrences:[{candidateDate,maghiCandidateDate:day??null,ingressDate:makar?.ingressDate??null,
+            location:annual.location??null,publishable:false,reason:day?"maghi-eve-hypothesis":"maghi-ritual-date-unavailable"}]}];
+      }
       // Match explicit sign metadata and title, including known spelling variants.
       const solar=sankrantiReview.find(row=>{
         const variants=row.index===10?["कुम्भ","कुंभ"]:row.index===11?["मीन","मीना"]:[row.rashi];
