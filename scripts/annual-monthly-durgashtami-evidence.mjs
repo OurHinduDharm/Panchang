@@ -8,6 +8,39 @@ import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 const months="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
 const ms=Date.parse,minute=60000,guard=144*minute;
+// General Shukla Ashtami para is textually supported. The numeric cutoffs
+// below are sensitivity hypotheses only, NOT authenticated monthly-rite
+// traditions. They cannot approve a date or overwrite the selected date.
+export function reviewMonthlyAshtamiPrecedence(evaluations,complete=true){
+ const thresholds=[0,24,48,144];
+ const held=reason=>({policy:"research-only-no-default-change",udayaRemainingMs:null,paraCandidateDate:null,
+  alternatives:thresholds.map(minutes=>({minutes,date:null,reason,sourceStatus:"sensitivity-only"})),disagreement:false});
+ if(!complete||!Array.isArray(evaluations)||!evaluations.length||!evaluations.every(e=>e&&typeof e.date==="string"&&Number.isFinite(e.daylightMs)&&e.daylightMs>=0))return held("incomplete-cycle");
+ const rows=[...evaluations].sort((a,b)=>a.date.localeCompare(b.date));
+ if(new Set(rows.map(e=>e.date)).size!==rows.length||rows.some((e,i)=>i&&ms(e.date)-ms(rows[i-1].date)!==86400000))return held("nonconsecutive-cycle");
+ const rises=rows.filter(e=>e.atSunrise);
+ const daylight=rows.filter(e=>e.daylightMs>0);
+ if(!rises.length){
+  if(rows.length!==1||daylight.length!==1)return held("kshaya-or-no-daylight-review");
+  return {...held("sole-complete-kshaya-day"),alternatives:thresholds.map(minutes=>({minutes,date:daylight[0].date,reason:"sole-complete-kshaya-day",sourceStatus:"sensitivity-only"}))};
+ }
+ const later=rises.at(-1),remaining=later.sunriseRemainingMs;
+ if(!Number.isFinite(remaining)||remaining<=0)return held("invalid-udaya-coverage");
+ const earlier=daylight.filter(e=>e.date<later.date);
+ const previous=earlier.length===1?earlier[0].date:null;
+ const alternatives=thresholds.map(minutes=>{
+  let date=null,reason;
+  const threshold=minutes*minute;
+  if(Math.abs(remaining-threshold)<=minute)reason="minute-boundary-refinement-required";
+  else if(remaining>threshold){date=later.date;reason="para-udaya-coverage";}
+  else if(previous){date=previous;reason="hypothetical-earlier-daylight-fallback";}
+  else reason="no-unique-earlier-daylight";
+  return {minutes,date,reason,sourceStatus:"sensitivity-only"};
+ });
+ return {policy:"research-only-no-default-change",udayaRemainingMs:remaining,
+  paraCandidateDate:alternatives[0].date,alternatives,
+  disagreement:new Set(alternatives.map(a=>a.date)).size>1};
+}
 export function selectMonthlyDurgashtamiCycle(c,byDate){
  const cycleStart=c.windows[0]?.start??null,cycleEnd=c.windows.at(-1)?.end??null;
  const cycleId=cycleStart&&cycleEnd?cycleStart+"/"+cycleEnd:null;
@@ -37,6 +70,7 @@ export function selectMonthlyDurgashtamiCycle(c,byDate){
   candidateDates=selectedDate?[selectedDate]:[...new Set([...sunriseDates,...daytimeDates])].sort();
  }
  return {...c,cycleId,cycleStart,cycleEnd,evaluations,sunriseDates,daytimeDates,candidateDates,selectedDate,
+  precedenceEvidence:reviewMonthlyAshtamiPrecedence(evaluations,valid),
   selectionBasis:selectedDate?(reason.startsWith("kshaya")?"single-complete-kshaya-day-review":"dharmasindhu-shukla-ashtami-para-conservative-review"):null,
   status:selectedDate?"date-selected-needs-source-approval":"manual-review",reason,publishable:false};
 }
