@@ -48,6 +48,8 @@ test("Krishna Manvadi source-month hypotheses stay separate from Manu-name linka
   assert.ok(entries.some(([source,name,month,index])=>
     source==="narada-shravana-shukladi-normalized"&&index===29&&month==="भाद्रपद"));
   assert.ok(entries.some(([source,name,month,index])=>
+    source==="narada-phalguna-shukladi-normalized"&&index===29&&month==="चैत्र"));
+  assert.ok(entries.some(([source,name,month,index])=>
     source==="dharmasindhu-shukladi-normalized"&&index===29&&month==="चैत्र"));
   assert.ok(entries.some(([source,name,month,index])=>
     source==="dharmasindhu-text-direct"&&index===29&&month==="फाल्गुन"));
@@ -67,8 +69,8 @@ test("Krishna Manvadi Amavasya disagreement is preserved as two primary-source r
   assert.ok(shravana.every(row=>row.tithiIndex===29));
   const naradaPhalguna=phalguna.find(row=>row.id==="narada-purana-purvabhaga-phalguna-amavasya");
   const naradaShravana=shravana.find(row=>row.id==="narada-purana-uttarabhaga-shravana-amavasya");
-  assert.equal(naradaPhalguna.normalizedPurnimantaMonth,null);
-  assert.deepEqual(naradaPhalguna.purnimantaMonthCandidates,["चैत्र","फाल्गुन"]);
+  assert.equal(naradaPhalguna.normalizedPurnimantaMonth,"चैत्र");
+  assert.match(naradaPhalguna.monthConvention,/Shukladi reckoning/);
   assert.equal(naradaShravana.normalizedPurnimantaMonth,"भाद्रपद");
   assert.match(naradaShravana.monthConvention,/Shukladi reckoning/);
   assert.ok(phalguna.some(row=>row.normalizedPurnimantaMonth==="चैत्र"));
