@@ -47,7 +47,8 @@ export const krishnaManvadiSourceWitnesses=Object.freeze([
   Object.freeze({id:"narada-purana-purvabhaga-phalguna-amavasya",source:"Narada Purana, Purvabhaga 25.54",
     text:"फाल्गुनस्य त्वमावास्या",sourceMonth:"फाल्गुन",
     monthConvention:"edition's month convention not independently specified",
-    normalizedPurnimantaMonth:"चैत्र",tithiIndex:29,reading:"phalguna-amavasya"}),
+    normalizedPurnimantaMonth:null,purnimantaMonthCandidates:Object.freeze(["चैत्र","फाल्गुन"]),
+    tithiIndex:29,reading:"phalguna-amavasya"}),
   Object.freeze({id:"narada-samhita-shravana-amavasya",source:"Narada Samhita 4.33",
     text:"श्रावणे मास्यमावास्या",sourceMonth:"श्रावण",
     monthConvention:"Muhurta Chintamani tika treats the post-Janmashtami Amavasya as Shukladi",
@@ -55,7 +56,8 @@ export const krishnaManvadiSourceWitnesses=Object.freeze([
   Object.freeze({id:"narada-purana-uttarabhaga-shravana-amavasya",source:"Narada Purana 56.151",
     text:"श्रावणे मास्यमावास्या",sourceMonth:"श्रावण",
     monthConvention:"edition's month convention not independently specified",
-    normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:29,reading:"shravana-amavasya"}),
+    normalizedPurnimantaMonth:null,purnimantaMonthCandidates:Object.freeze(["भाद्रपद","श्रावण"]),
+    tithiIndex:29,reading:"shravana-amavasya"}),
   Object.freeze({id:"muhurta-chintamani-tika-matsya-variant",source:"Muhurta Chintamani 1.57, Piyushadhara tika, Matsya quotation",
     text:"श्रावणस्य त्वमावास्या",sourceMonth:"श्रावण",
     monthConvention:"tika identifies the Amavasya following Janmashtami",
@@ -107,8 +109,8 @@ export const krishnaManvadiHypotheses=Object.freeze([
   ["muhurta-chintamani-shravana-source-normalized","श्रावण कृष्ण अमावस्या मन्वादि","भाद्रपद",29],
   ["dharmasindhu-shukladi-normalized","अमावस्या मन्वादि","चैत्र",29],
   ["dharmasindhu-text-direct","अमावस्या मन्वादि","फाल्गुन",29],
-  ["narada-purana-phalguna-amavasya","नारदपुराण फाल्गुन अमावस्या","चैत्र",29],
-  ["narada-purana-shravana-amavasya","नारदपुराण श्रावण अमावस्या","भाद्रपद",29]
+  // Narada Purana month conventions are not established: do not calculate
+  // a single normalized candidate from these witnesses.
 ].map(Object.freeze));
 
 export function reviewKrishnaManvadiCycles(days){
