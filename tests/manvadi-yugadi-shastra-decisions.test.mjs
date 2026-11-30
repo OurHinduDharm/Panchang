@@ -39,7 +39,7 @@ test("Magha Purnima Kali and Magha Amavasya Dvapara remain distinct kalpa readin
   assert.equal(yugadiSlots[3].scripturalNameEvidence.name,"द्वापरयुग");
 });
 
-test("Krishna Manvadi tithis follow independent Purana/nibandha witnesses; Manu names remain unresolved",()=>{
+test("Krishna Manvadi source-month hypotheses stay separate from Manu-name linkage evidence",()=>{
   const entries=krishnaManvadiHypotheses;
   assert.ok(entries.some(([source,name,month,index])=>
     source==="muhurta-chintamani-shravana-source-normalized"&&index===22&&month==="भाद्रपद"));
