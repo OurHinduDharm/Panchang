@@ -91,9 +91,13 @@ export function createFestivalCalendarLinks(eventsEl) {
     button.style.cssText = "min-height:44px;max-width:100%;cursor:pointer";
     footer.appendChild(button);
     const note = doc.createElement("p");
-    note.textContent = "कैलेंडर ऐप में आयात करें। स्थानीय मुहूर्त शामिल नहीं हैं।";
+    note.textContent = "फ़ाइल डाउनलोड करें → डाउनलोड की गई फ़ाइल खोलें → ऐप चुनने का विकल्प आए तो Calendar (कैलेंडर) चुनें और आवश्यक होने पर पुष्टि करें।";
     note.style.cssText = "font-size:12px;margin:5px 0";
     footer.appendChild(note);
+    const scopeNote = doc.createElement("p");
+    scopeNote.textContent = "इस फ़ाइल में प्रमुख व्रत-पर्वों की दिनांक सम्मिलित हैं, स्थानीय मुहूर्त नहीं।";
+    scopeNote.style.cssText = "font-size:12px;margin:5px 0";
+    footer.appendChild(scopeNote);
     eventsEl.insertAdjacentElement("afterend",footer);
     button.addEventListener("click", () => {
       if (!monthlyEvents.length) return;
