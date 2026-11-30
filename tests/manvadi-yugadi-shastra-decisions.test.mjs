@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   krishnaManvadiHypotheses,
   krishnaManvadiSourceWitnesses,
+  krishnaManvadiNameTraditions,
   yugadiSlots,
   yugadiShraddhaWindows
 } from "../manvadi-observances.mjs";
@@ -73,6 +74,21 @@ test("Narada and Matsya month labels for Krishna Ashtami describe one Janmashtam
   assert.equal(row.normalizedPurnimantaMonth,"भाद्रपद");
   assert.match(row.text,/नभस्ये/);
   assert.match(row.text,/श्रावणस्याष्टमी/);
+});
+
+test("13th/14th Manu names have explicit Purana traditions but only ordinal-inferred tithi links",()=>{
+  const [thirteenth,fourteenth]=krishnaManvadiNameTraditions;
+  assert.equal(thirteenth.manuNumber,13);
+  assert.equal(thirteenth.tithiIndex,29);
+  assert.deepEqual(thirteenth.candidateNames.map(row=>row.name),["रौच्य","देवसावर्णि"]);
+  assert.ok(thirteenth.candidateNames.some(row=>row.reference==="Vishnu Purana 3.2.37"));
+  assert.ok(thirteenth.candidateNames.some(row=>row.reference==="Bhagavata Purana 8.13.30"));
+  assert.equal(fourteenth.manuNumber,14);
+  assert.equal(fourteenth.tithiIndex,22);
+  assert.deepEqual(fourteenth.candidateNames.map(row=>row.name),["भौत्य","इन्द्रसावर्णि"]);
+  assert.ok(fourteenth.candidateNames.some(row=>row.reference==="Vishnu Purana 3.2.42"));
+  assert.ok(fourteenth.candidateNames.some(row=>row.reference==="Bhagavata Purana 8.13.33"));
+  assert.ok(krishnaManvadiNameTraditions.every(row=>row.status==="ordinal-tithi-link-inference-review-only"));
 });
 
 test("Yugadi shraddha uses the source's ghati intervals, separate from general tithi observance windows",()=>{
