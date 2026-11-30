@@ -73,6 +73,17 @@ export function reviewAnnualShraddha(annual){
     aparahna:a.overlaps,ritualCandidateDate:c.monthKind==="regular"?a.candidateDate:null,
     reason:c.monthKind==="adhika"?"adhika-mahalaya-excluded":!c.windows.length?c.reason:a.reason};
  });
+ // Dharmasindhu, Mahalaya: ordinary death-tithi shraddha follows Darsha
+ // aparahna precedence. Special Purnima, Chaturdashi and Sarvapitri rites
+ // are deliberately outside this integration. Never resolve equal/no overlap.
+ for(const row of tithis){
+  if(row.index<15||row.index>27||row.monthKind!=="regular"||
+    tithis.filter(c=>c.index===row.index&&c.monthKind==="regular").length!==1||
+    !row.ritualCandidateDate||!["unique-aparahna","unique-full-aparahna","both-full-later-darsha-analogy","greater-aparahna-overlap"].includes(row.reason))continue;
+  row.selectedDate=row.ritualCandidateDate;
+  row.selectionBasis="dharmasindhu-mahalaya-darsha-aparahna";
+  row.status="date-selected-needs-source-approval";
+ }
  // Collect the actual intersections of Bharani, Aparahna and the
  // verified regular Ashwin Krishna tithi intervals, not source dates.
  const bharaniWindows=[],missingNakshatraDates=[];
@@ -113,5 +124,16 @@ export function shraddhaCatalogueComponent(event,title,review){
  if(index<15||index>29||!label.includes(names[index-15]))return null;
  // Start card is tied only to the existing explicitly labelled Pratipada
  // shraddha, not a claim that Purnima shraddha begins every tradition.
- return evidence(index===29?"sarvapitri-amavasya-aparahna-review":"mahalaya-tithi-aparahna-review",review.tithis.filter(c=>c.index===index));
+ const component=evidence(index===29?"sarvapitri-amavasya-aparahna-review":"mahalaya-tithi-aparahna-review",review.tithis.filter(c=>c.index===index));
+ // The generic start label is not the death-tithi rite itself. Leave it
+ // held until the separate tradition/content decision has been made.
+ if(title===names[index-15]+" श्राद्ध"&&index<=27){
+  const regular=component.occurrences.filter(c=>c.monthKind==="regular");
+  if(regular.length===1&&regular[0].selectedDate){
+   component.selectedDate=regular[0].selectedDate;
+   component.selectionBasis=regular[0].selectionBasis;
+   component.status="date-selected-needs-source-approval";
+  }
+ }
+ return component;
 }
