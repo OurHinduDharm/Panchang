@@ -896,8 +896,8 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     // lunar-slot evidence into the dedicated Panchami-conjunction rule.
     const vriddhi=review.monthlyDurgashtamiReview.find(r=>r.month==="ज्येष्ठ"&&r.monthKind==="regular");
     assert.deepEqual(vriddhi.sunriseDates,["2031-05-29","2031-05-30"]);
-    assert.equal(vriddhi.selectedDate,null);
-    assert.equal(vriddhi.reason,"vriddhi-para-vs-full-day-precedence-review");
+    assert.equal(vriddhi.selectedDate,"2031-05-29");
+    assert.equal(vriddhi.reason,"vriddhi-shuddha-first-day-short-later-upavasa");
     const ksaya=review.monthlySkandaReview.find(r=>r.month==="आश्विन"&&r.monthKind==="regular");
     assert.ok(ksaya?.windows.length);
     assert.deepEqual(ksaya.sunriseDates,[]);
@@ -2019,7 +2019,7 @@ test("monthly Durgashtami conserves regular and adhika cycles, separates kshaya 
    const pausha=rows.filter(c=>c.month==="पौष");
    assert.equal(pausha.length,2);
    assert.deepEqual(pausha[0].sunriseDates,["2030-01-11","2030-01-12"]);
-   assert.equal(pausha[0].selectedDate,null);
+   assert.equal(pausha[0].selectedDate,"2030-01-11");
    assert.equal(pausha[1].selectedDate,null);
    const ash=rows.find(c=>c.month==="आषाढ़");
    assert.deepEqual(ash.sunriseDates,[]);
@@ -2032,7 +2032,7 @@ test("monthly Durgashtami conserves regular and adhika cycles, separates kshaya 
    const bhadra=rows.filter(c=>c.month==="भाद्रपद");
    assert.deepEqual(bhadra.map(c=>[c.monthKind,c.selectedDate]),[["adhika","2031-08-26"],["regular","2031-09-24"]]);
    const j=rows.find(c=>c.month==="ज्येष्ठ");
-   assert.deepEqual(j.candidateDates,["2031-05-29","2031-05-30"]);assert.equal(j.selectedDate,null);
+   assert.deepEqual(j.candidateDates,["2031-05-29"]);assert.equal(j.selectedDate,"2031-05-29");
    const k=rows.find(c=>c.month==="कार्तिक");
    assert.deepEqual(k.candidateDates,["2031-11-22"]);
    assert.deepEqual(k.precedenceEvidence.alternatives.map(x=>x.date),["2031-11-22","2031-11-22","2031-11-21","2031-11-21"]);
@@ -2152,7 +2152,8 @@ test("monthly Ashtami sensitivity distinguishes 0,24,48,144-minute hypotheses wi
  assert.equal(k.selectedDate,b);assert.equal(k.selectionBasis,"viramitrodaya-hemadri-madanaratna-para-upavasa");assert.equal(k.publishable,false);
  const j=reviewAnnualMonthlyDurgashtami(await read(2031)).find(c=>c.month==="ज्येष्ठ");
  assert.deepEqual(j.precedenceEvidence.alternatives.map(x=>x.date),["2031-05-30","2031-05-29","2031-05-29","2031-05-29"]);
- assert.equal(j.selectedDate,null);
+ assert.equal(j.selectedDate,"2031-05-29");
+ assert.equal(j.selectionBasis,"viramitrodaya-shuddha-first-upavasa");
 });
 
 
@@ -2175,4 +2176,23 @@ test("monthly short para upavasa chooses verified Saptami-Ashtami-Navami sequenc
  const boundary={monthKind:"regular",windows:[{date:a,start,end:rise},{date:b,start:rise,end}]};
  const byDate=new Map([[a,{sunrise:a+"T01:00:00Z",sunset:a+"T11:00:00Z",tithis:[{index:6,startTime:a+"T01:00:00Z"}]}],[b,{sunrise:rise,sunset:b+"T11:00:00Z",tithis:[{index:7,startTime:rise},{index:8,startTime:end}]}]]);
  assert.equal(selectMonthlyDurgashtamiCycle(boundary,byDate).selectedDate,null);
+});
+
+
+test("Ashtami vriddhi gives verified complete first day precedence over a short later sunrise",async()=>{
+ const {selectMonthlyDurgashtamiCycle}=await import("../scripts/annual-monthly-durgashtami-evidence.mjs");
+ const a="2031-05-29",b="2031-05-30",rise1=a+"T01:00:00Z",rise2=b+"T01:00:00Z";
+ for(const minutes of [8,40,103,142,144,180]){
+  const end=new Date(Date.parse(rise2)+minutes*60000).toISOString();
+  const byDate=new Map([[a,{sunrise:rise1,sunset:a+"T11:00:00Z",tithis:[{index:7,startTime:rise1,endTime:rise2}]}],[b,{sunrise:rise2,sunset:b+"T11:00:00Z",tithis:[{index:7,startTime:rise2,endTime:end},{index:8,startTime:end,endTime:"2031-05-31T01:00:00Z"}]}]]);
+  const row={monthKind:"regular",windows:[{date:a,start:rise1,end:rise2},{date:b,start:rise2,end}]};
+  const result=selectMonthlyDurgashtamiCycle(row,byDate);
+  assert.equal(result.selectedDate,minutes<143?a:null);
+  if(minutes<143)assert.equal(result.selectionBasis,"viramitrodaya-shuddha-first-upavasa");
+  assert.equal(result.publishable,false);
+  const incomplete=new Map(byDate);incomplete.set(b,{...byDate.get(b),tithis:[byDate.get(b).tithis[0]]});
+  assert.equal(selectMonthlyDurgashtamiCycle(row,incomplete).selectedDate,null);
+  const gapped=structuredClone(row);gapped.windows[0].end=a+"T23:59:00Z";
+  assert.equal(selectMonthlyDurgashtamiCycle(gapped,byDate).selectedDate,null);
+ }
 });
