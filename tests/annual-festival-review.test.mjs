@@ -1413,6 +1413,13 @@ test("real annual reports expose remaining composite evidence without changing r
   assert.ok(target.missingExplicitComponentTitles.includes("गायत्री जयंती"));
   assert.equal(target.status,"partial-explicit-components");
   assert.ok(result.decisions.every(row=>row.publishable===false));
+  const blockers=result.decisionBlockers;
+  assert.equal(blockers.counts.mappedUnresolved,result.counts.unresolved);
+  assert.equal(blockers.counts.dynamicDependencies+blockers.counts.missingRule,result.counts.unmapped);
+  assert.equal(blockers.counts.dynamicDependencies,3);
+  assert.ok(blockers.unresolved.every(r=>r.reasons.length&&!r.publishable));
+  assert.equal(new Set(blockers.unresolved.map(r=>r.recordKey)).size,result.counts.unresolved);
+  console.log("DECISION_BLOCKERS="+JSON.stringify({year,...blockers.counts,byReason:blockers.byReason.map(({reason,count})=>({reason,count}))}));
   console.log("COMPOSITE_EVIDENCE="+JSON.stringify({year,...counts}));
  }
 });
@@ -1606,4 +1613,33 @@ test("Poddar Jayanti maps the lunar observance separately from the catalogue bir
   assert.equal(card.publishable,false);
   assert.ok(!report.unmapped.some(o=>o.title===title));
  }
+});
+
+test("decision blockers separate dynamic dependencies from recurring rule gaps and retain all explicit reasons", async()=>{
+ const {auditAnnualDecisionBlockers}=await import("../scripts/generate-annual-festival-review.mjs");
+ const source=[
+   {date:"2030-06-01",title:"आंशिक सूर्यग्रहण",timingType:"eclipse-visibility"},
+   {date:"2030-06-15",title:"आंशिक चंद्रग्रहण",timingType:"eclipse-visibility"},
+   {date:"2030-09-04",title:"अगस्त्य अर्घ्य",hinduTithi:"अगस्त्य तारा दर्शन पर आधारित"},
+   {date:"2030-09-05",title:"अज्ञात"},
+   {date:"2030-09-06",title:"अगस्त्य अर्घ्य",hinduTithi:"अष्टमी"}
+ ];
+ const unmapped=source.map(e=>({recordKey:e.date+"::"+e.title,title:e.title,reason:"explicit-observance-rule-mapping-required"}));
+ const decisions=[
+   {recordKey:"a",sourceTitle:"A",selectedDate:null,calculatedCandidateDate:"2031-01-02",warnings:["adjacent-year-context-required"],components:[{ruleId:"source-confirmed-lunar-slot",occurrences:[{reason:"adjacent-year-context-required",kashiArunodaya:{reason:"multiple-arunodaya-overlaps"}}]}]},
+   {recordKey:"b",sourceTitle:"B",selectedDate:null,components:[{occurrences:[]}]},
+   {recordKey:"c",sourceTitle:"C",selectedDate:null},
+   {recordKey:"d",sourceTitle:"D",selectedDate:"2031-01-02"}
+ ];
+ const before=structuredClone({source,decisions,unmapped});
+ const audit=auditAnnualDecisionBlockers(source,decisions,unmapped);
+ assert.deepEqual(audit.counts,{mappedUnresolved:3,dynamicDependencies:3,missingRule:2});
+ assert.deepEqual(audit.dynamic.map(r=>r.route),["solar-eclipse-visibility","lunar-eclipse-visibility","traditional-agastya-arghya"]);
+ assert.ok(audit.dynamic.every(r=>r.selectedDate===null&&!r.publishable));
+ assert.deepEqual(audit.byReason.find(r=>r.reason==="adjacent-year-context-required").recordKeys,["a"]);
+ assert.ok(audit.unresolved[0].reasons.includes("multiple-arunodaya-overlaps"));
+ assert.ok(audit.unresolved[0].reasons.includes("lunar-slot-only-no-final-ritual-rule"));
+ assert.deepEqual(audit.unresolved[1].reasons,["no-occurrences-in-target-year-evidence"]);
+ assert.deepEqual(audit.unresolved[2].reasons,["no-explicit-blocker-reported"]);
+ assert.deepEqual({source,decisions,unmapped},before);
 });
