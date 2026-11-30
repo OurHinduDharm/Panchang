@@ -1163,7 +1163,7 @@ test("Jivitputrika inferred precedence never resolves two sunrise dates by guess
  assert.equal(selectJivitputrikaDate([],[]).candidateDate,null);
 });
 
-test("five historical catalogue identities reuse lunar slots without approving ritual dates",async()=>{
+test("historical catalogue identities reuse lunar slots without approving ritual dates",async()=>{
  const {readFile}=await import("node:fs/promises");
  const {sharedSlotEvidence}=await import("../scripts/annual-shared-slot-evidence.mjs");
  const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
@@ -1172,6 +1172,7 @@ test("five historical catalogue identities reuse lunar slots without approving r
   ["जानकी जयंती (सीता अष्टमी)","फाल्गुन कृष्ण अष्टमी",["जानकी जयंती (सीता अष्टमी)"],"2027-02-28","जानकी जयंती"],
   ["यमुना छठ / यमुना जयंती","चैत्र शुक्ल षष्ठी",["यमुना छठ","यमुना जयंती"],"2026-03-24","यमुना छठ / यमुना जयंती"],
   ["श्री कमला महाविद्या जयंती","कार्तिक कृष्ण अमावस्या",["श्री कमला महाविद्या जयंती"],"2029-11-05","श्री कमला महाविद्या जयंती"],
+  ["मत्स्य द्वादशी","मार्गशीर्ष शुक्ल द्वादशी",["मत्स्य द्वादशी"],"2027-12-10","मत्स्य द्वादशी"],
   ["बाबा नीब करौरी जयंती","मार्गशीर्ष शुक्ल अष्टमी",["बाबा नीब करौरी जयंती"],"2029-12-13","बाबा नीब करौरी जयंती"]
  ];
  for(const [,hinduTithi,,date,witnessTitle] of cases){
@@ -1200,7 +1201,9 @@ test("five historical catalogue identities reuse lunar slots without approving r
    }
    assert.ok(!report.unmapped.some(c=>c.title===title));
   }
-  assert.equal(lookup({hinduTithi:"मार्गशीर्ष शुक्ल द्वादशी",title:"मत्स्य द्वादशी"},"मत्स्य द्वादशी"),null);
+  const matsya=lookup({hinduTithi:"मार्गशीर्ष शुक्ल द्वादशी",title:"मत्स्य द्वादशी"},"मत्स्य द्वादशी");
+  assert.deepEqual(matsya.occurrences.flatMap(row=>row.sunriseDates),[year===2030?"2030-12-06":"2031-12-25"]);
+  assert.equal(lookup({hinduTithi:"मार्गशीर्ष कृष्ण द्वादशी",title:"मत्स्य द्वादशी"},"मत्स्य द्वादशी"),null);
  }
 });
 
@@ -1472,7 +1475,7 @@ test("remaining source-supported lunar slots retain unresolved ritual and calend
   for(const title of ["ज्येष्ठा गौरी आवाहन","ज्येष्ठा गौरी विसर्जन"]){
    assert.equal(lookup({title,hinduTithi:"भाद्रपद शुक्ल अष्टमी"},title),null);
   }
-  for(const title of ["आंशिक सूर्यग्रहण","आंशिक चंद्रग्रहण","अगस्त्य अर्घ्य","मत्स्य द्वादशी"])
+  for(const title of ["आंशिक सूर्यग्रहण","आंशिक चंद्रग्रहण","अगस्त्य अर्घ्य"])
    assert.ok(report.unmapped.some(c=>c.title===title));
  }
 });
