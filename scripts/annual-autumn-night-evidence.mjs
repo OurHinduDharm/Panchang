@@ -4,6 +4,7 @@
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {reviewRadhaKundAnnualCycle} from "../radha-kund-snan.mjs";
 import {getFestivalMuhurta} from "../festival-muhurta.js";
 const ms=Date.parse,iso=t=>new Date(t).toISOString();
 const dayMs=86400000, localDate=t=>iso(t+330*60000).slice(0,10);
@@ -60,7 +61,7 @@ export function reviewKojagaraPrecedence(windows,geometry){
  return {candidateDate,alternativeDate,reason};
 }
 const single=rows=>unique(rows).length===1?unique(rows)[0]:null;
-export function reviewAnnualAutumnNights(annual){
+export function reviewAnnualAutumnNights(annual,astronomy=null){
  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
  const byDate=new Map(days.map(d=>[d.date,d]));
  const cycles=reviewTithiWindowCycles(days,profiles,(d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day");
@@ -76,6 +77,7 @@ export function reviewAnnualAutumnNights(annual){
    radhaKundArunodayaCandidateDate:single(geometry.arunodaya),
    radhaKundSunriseFallbackDate:geometry.arunodaya.length===0?single(geometry.sunrise):null,
    radhaKundNishitaEveningCandidateDate:single(geometry.nishita),
+   radhaKundVenueReview:reviewRadhaKundAnnualCycle(c,astronomy),
    reason:"radha-kund-arunodaya-vs-night-local-tradition-review-at-actual-venue-required"};
   return {...base,kaliPujaNishitaCandidateDate:single(geometry.nishita),
    reason:"regional-kali-amavasya-nishita-source-review"};
@@ -86,7 +88,7 @@ export function autumnNightComponent(event,title,rows){
  let name,ruleId;
  if(["कोजागरा पूजा","शरद पूर्णिमा"].includes(title)&&label==="आश्विन शुक्ल पूर्णिमा"){
   name="kojagara";ruleId=title==="कोजागरा पूजा"?"kojagara-nishita-review":"sharad-purnima-moonlight-review";
- }else if(["अहोई अष्टमी","राधाकुण्ड स्नान","राधाकुंड स्नान"].includes(title)&&label.startsWith("कार्तिक कृष्ण ")&&label.includes("अष्टमी")){
+ }else if(["अहोई अष्टमी","राधाकुण्ड स्नान","राधाकुंड स्नान","राधा कुण्ड स्नान","राधा कुंड स्नान"].includes(title)&&label.startsWith("कार्तिक कृष्ण ")&&label.includes("अष्टमी")){
   name="bahulashtami";ruleId=title==="अहोई अष्टमी"?"ahoi-ashtami-pradosh-review":"radha-kund-arunodaya-nishita-review";
  }else if(title==="काली पूजा"&&label==="कार्तिक कृष्ण अमावस्या"){
   name="kali-puja";ruleId="kali-puja-amavasya-nishita-review";
