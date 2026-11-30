@@ -269,7 +269,27 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,ast
     if(manifestComponent&&!components.some(c=>c.title===manifestComponent.title))components.push(manifestComponent);
     if(!components.length)continue;
     if(existing.has(key)){
-      existing.get(key).components=components;
+      const row=existing.get(key);
+      row.components=components;
+      // A historical Kartika-only manual review mapping must not block
+      // the exact monthly rite once its separate rule has been evaluated.
+      // Do not promote regional Soorasamharam or any combined card.
+      const monthlySkanda=components.length===1&&components[0].title===event.title&&
+        components[0].ruleId==="monthly-skanda-panchami-shashthi-review"&&
+        event.title==="मासिक स्कन्द षष्ठी"&&row.ruleId==="skanda-shashthi-kartika-review"?components[0]:null;
+      if(monthlySkanda){
+        const date=monthlySkanda.selectedDate;
+        const inYear=typeof date==="string"&&date.startsWith(year+"-");
+        const boundary=inYear&&needsAdjacentYear(date,row.selector,edges,annual.dailyPanchang);
+        row.manifestRuleId=row.ruleId;
+        row.manifestWarnings=row.warnings;
+        row.ruleId=monthlySkanda.ruleId;
+        row.calculatedCandidateDate=inYear?date:null;
+        row.selectedDate=inYear&&!boundary?date:null;
+        row.selectionBasis=monthlySkanda.selectionBasis;
+        row.status=row.selectedDate?"date-selected-needs-source-approval":"manual-review";
+        row.warnings=["primary-source-and-publication-approval-still-required",...(boundary?["adjacent-year-context-required"]:[])];
+      }
       continue;
     }
     const standalone=components.length===1 && components[0].title===event.title;
