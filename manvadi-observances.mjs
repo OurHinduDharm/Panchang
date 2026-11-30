@@ -66,6 +66,38 @@ export const krishnaManvadiSourceWitnesses=Object.freeze([
     normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:22,reading:"same-janmashtami-interval"})
 ]);
 
+// Name traditions for the final two Manu ordinals. The tithi-to-ordinal
+// link is an inference from the ordered 14-item Manvadi list in the
+// Muhurta Chintamani Satika (which explicitly names Manu 1 and 2, then
+// enumerates the remaining tithis); it is NOT a direct Purana verse pairing.
+// Keep it review-only. Puranic name traditions themselves are explicit.
+export const krishnaManvadiNameTraditions=Object.freeze([
+  Object.freeze({
+    manuNumber:13,normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:29,
+    tithiDescription:"श्रावण कृष्ण अमावस्या",
+    candidateNames:Object.freeze([
+      Object.freeze({name:"रौच्य",reference:"Vishnu Purana 3.2.37",
+        text:"त्रयोदशो रौच्यनामा भविष्यति मुने मनुः"}),
+      Object.freeze({name:"देवसावर्णि",reference:"Bhagavata Purana 8.13.30",
+        text:"मनुस्त्रयोदशो भाव्यो देवसावर्णिरात्मवान्"})
+    ]),
+    ordinalEvidence:"Muhurta Chintamani Satika 1.57 tika: 14 Manvadi tithis; first two explicitly named; final pair listed as Shravana Krishna Amavasya then Ashtami.",
+    status:"ordinal-tithi-link-inference-review-only"
+  }),
+  Object.freeze({
+    manuNumber:14,normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:22,
+    tithiDescription:"श्रावण कृष्ण अष्टमी",
+    candidateNames:Object.freeze([
+      Object.freeze({name:"भौत्य",reference:"Vishnu Purana 3.2.42",
+        text:"भौत्यश्चतुर्दशश्चात्र मैत्रेय भविता मनुः"}),
+      Object.freeze({name:"इन्द्रसावर्णि",reference:"Bhagavata Purana 8.13.33",
+        text:"मनुर्वा इन्द्रसावर्णिश्चतुर्दशम एष्यति"})
+    ]),
+    ordinalEvidence:"Muhurta Chintamani Satika 1.57 tika: 14 Manvadi tithis; first two explicitly named; final pair listed as Shravana Krishna Amavasya then Ashtami.",
+    status:"ordinal-tithi-link-inference-review-only"
+  })
+]);
+
 export const krishnaManvadiHypotheses=Object.freeze([
   ["printed-amanta-converted","इन्द्रसावर्णि","भाद्रपद",22],
   ["printed-amanta-converted","देवसावर्णि","भाद्रपद",29],
@@ -84,10 +116,16 @@ export function reviewKrishnaManvadiCycles(days){
     resolveManvadiCycles(days,[[name,month,index]],3/5,4/5,"aparahna").map(r=>{
       const {selectedDate,...evidence}=r;
       const printedName = hypothesis.startsWith("printed-");
+      const orderedNameMapping = ["printed-amanta-converted","muhurta-chintamani-shravana-source-normalized"].includes(hypothesis)
+        ? krishnaManvadiNameTraditions.find(item=>item.tithiIndex===index&&item.normalizedPurnimantaMonth===month)
+        : null;
       return {...evidence,hypothesis,
-        nameEvidenceStatus:printedName
-          ? "reference-name-not-independently-established"
-          : "tithi-and-month-reading-only",
+        nameEvidenceStatus:orderedNameMapping
+          ? "puranic-name-traditions-explicit; tithi-link-ordinal-inference-only"
+          : printedName
+            ? "reference-name-not-independently-established"
+            : "tithi-and-month-reading-only",
+        ...(orderedNameMapping ? {manuNameMapping:orderedNameMapping} : {}),
         windowPolicy:"dharmasindhu-fourth-fifth-daylight",
         candidateDate:selectedDate,selectedDate:null,
         status:"manual-review",autoApproved:false,publishable:false};
