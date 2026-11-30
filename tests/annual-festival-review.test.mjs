@@ -1010,3 +1010,32 @@ test("autumn night festival components independently review 2030 and 2031",async
   console.log("AUTUMN_NIGHT_REVIEW="+JSON.stringify({year,kojagara:k.kojagara,sharadMoonlight:k.sharadMoonlightCandidateDate,ahoi:a.ahoiPradoshCandidateDate,radhaDawn:a.radhaKundArunodayaCandidateDate,radhaFallback:a.radhaKundSunriseFallbackDate,radhaNight:a.radhaKundNishitaEveningCandidateDate,kali:p.kaliPujaNishitaCandidateDate}));
  }
 });
+
+import {RADHA_KUND_LOCATION,reviewRadhaKundDays,reviewRadhaKundAnnualCycle,selectRadhaKundSnan} from "../radha-kund-snan.mjs";
+import {createRequire as requireRadha} from "node:module";
+test("fixed Radha Kund venue selects full Nishita before partial and preserves following dawn",async()=>{
+ const req=requireRadha(import.meta.url),{getPanchangam,Observer}=req("@ishubhamx/panchangam-js");
+ const astronomy=req("astronomy-engine");
+ const {readFile}=await import("node:fs/promises");
+ const loc=RADHA_KUND_LOCATION,observer=new Observer(loc.lat,loc.lon,loc.elevation);
+ const references=["2026-11-01","2027-10-22","2028-10-11","2029-10-30","2030-10-19","2031-11-06"];
+ for(const date of references){
+   const days=Array.from({length:5},(_,i)=>{
+     const instant=new Date(Date.parse(date+"T06:30:00Z")+(i-2)*86400000);
+     return {...getPanchangam(instant,observer,{timezoneOffset:330,calendarType:"purnimanta"}),date:instant.toISOString().slice(0,10)};
+   });
+   const result=reviewRadhaKundDays(days);
+   console.log("RADHA_KUND_LIVE="+JSON.stringify({reference:date,...result}));
+   assert.equal(result.night?.date,date);
+   assert.ok(result.morning);
+   assert.ok(result.night.full);
+   const year=Number(date.slice(0,4));
+   const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url),"utf8"));
+   const row=reviewAnnualAutumnNights(annual,astronomy).find(c=>c.name==="bahulashtami"&&c.monthKind==="regular");
+   assert.equal(row.radhaKundVenueReview.night?.date,date);
+   assert.ok(row.radhaKundVenueReview.morning);
+   console.log("RADHA_KUND_ANNUAL="+JSON.stringify({year,...row.radhaKundVenueReview}));
+ }
+ assert.equal(reviewRadhaKundDays([]).night,null);
+ assert.equal(selectRadhaKundSnan({start:"2030-10-19T00:00:00Z",end:"2030-10-20T03:00:00Z"},[]).night,null);
+});
