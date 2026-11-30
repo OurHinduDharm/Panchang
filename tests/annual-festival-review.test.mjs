@@ -1845,7 +1845,18 @@ test("monthly Darsha uses independent Aparahna cycles and distinguishes adhika, 
   if(year===2031)assert.ok(rows.some(c=>c.month==="भाद्रपद"&&c.monthKind==="adhika"));
   const standalone=report.decisions.find(c=>c.sourceTitle==="दर्श अमावस्या");
   assert.ok(standalone?.components.some(c=>c.ruleId==="darsha-amavasya-aparahna-review"));
-  if(year===2030)assert.equal(standalone.selectedDate,"2030-11-24");
+  if(year===2030){
+   // The historical card is a valid earlier-tradition witness, not a
+   // universal date: no local Aparahna is touched on either day.
+   assert.equal(standalone.selectedDate,null);
+   const marg=standalone.components.find(c=>c.ruleId==="darsha-amavasya-aparahna-review").occurrences[0];
+   assert.equal(marg.reason,"no-aparahna-tradition-dependent");
+   assert.ok(marg.aparahna.length===2&&marg.aparahna.every(a=>a.durationMs===0));
+   assert.deepEqual(marg.traditionAlternatives,[
+    {tradition:"sagni-madhava",date:"2030-11-24",basis:"sinivali-purva"},
+    {tradition:"niragni-madhava",date:"2030-11-25",basis:"kuhu-para"}
+   ]);
+  }
   const jyeshtha=report.independentCompositeCalendar.held.filter(c=>c.title==="दर्श अमावस्या"&&c.reason==="duplicate-target-date-title");
   assert.ok(jyeshtha.length>=2);
   assert.equal(darshaCatalogueComponent({hinduTithi:"आश्विन कृष्ण अमावस्या"},"आश्विन अमावस्या",rows),null);
