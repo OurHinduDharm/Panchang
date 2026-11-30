@@ -63,7 +63,25 @@ export function selectMonthlyDurgashtamiCycle(c,byDate){
    // No other day can be the fasting day; keep this explicit basis.
    selectedDate=daytimeDates[0];reason="kshaya-only-local-day-with-daylight";
   }else if(sunriseRows.length>1){
-   reason="vriddhi-para-vs-full-day-precedence-review";
+   // Viramitrodaya Samanyatithinirnaya: when the first day is
+   // shuddha and the second has less than three muhurtas, the
+   // ordinary upavasa belongs to the first day. This differs from
+   // the preceding-tithi-contaminated case below.
+   const [first,later]=sunriseRows;
+   const d1=byDate.get(first.date),d2=byDate.get(later.date);
+   const w1=c.windows.find(w=>w.date===first.date),w2=c.windows.find(w=>w.date===later.date);
+   const verified=sunriseRows.length===2&&w1&&w2&&
+    ms(later.date)-ms(first.date)===86400000&&
+    d1?.tithis?.[0]?.index===7&&d2?.tithis?.[0]?.index===7&&
+    ms(d1.tithis[0].startTime)===ms(d1.sunrise)&&ms(d2.tithis[0].startTime)===ms(d2.sunrise)&&
+    ms(w1.start)===ms(d1.sunrise)&&ms(w1.end)===ms(d2.sunrise)&&
+    ms(w2.start)===ms(d2.sunrise)&&ms(w2.end)===ms(cycleEnd)&&
+    ms(d1.tithis[0].endTime)===ms(d2.sunrise)&&
+    ms(d2.tithis[0].endTime)===ms(cycleEnd)&&
+    d2.tithis?.[1]?.index===8&&ms(d2.tithis[1].startTime)===ms(cycleEnd);
+   if(verified&&later.sunriseRemainingMs>minute&&later.sunriseRemainingMs<guard-minute){
+    selectedDate=first.date;reason="vriddhi-shuddha-first-day-short-later-upavasa";
+   }else reason="vriddhi-para-vs-full-day-precedence-review";
   }else if(sunriseRows.length===1){
    // Viramitrodaya, Samanyatithinirnaya pp. 26–27: Hemadri and
    // Madanaratna admit even short later sunrise coverage for upavasa
@@ -87,7 +105,7 @@ export function selectMonthlyDurgashtamiCycle(c,byDate){
  }
  return {...c,cycleId,cycleStart,cycleEnd,evaluations,sunriseDates,daytimeDates,candidateDates,selectedDate,
   precedenceEvidence:reviewMonthlyAshtamiPrecedence(evaluations,valid),
-  selectionBasis:selectedDate?(reason.startsWith("kshaya")?"single-complete-kshaya-day-review":reason==="para-upavasa-saptami-vedha-verified"?"viramitrodaya-hemadri-madanaratna-para-upavasa":"dharmasindhu-shukla-ashtami-para-conservative-review"):null,
+  selectionBasis:selectedDate?(reason.startsWith("kshaya")?"single-complete-kshaya-day-review":reason==="para-upavasa-saptami-vedha-verified"?"viramitrodaya-hemadri-madanaratna-para-upavasa":reason==="vriddhi-shuddha-first-day-short-later-upavasa"?"viramitrodaya-shuddha-first-upavasa":"dharmasindhu-shukla-ashtami-para-conservative-review"):null,
   status:selectedDate?"date-selected-needs-source-approval":"manual-review",reason,publishable:false};
 }
 export function reviewAnnualMonthlyDurgashtami(annual){
