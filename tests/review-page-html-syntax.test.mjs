@@ -56,3 +56,8 @@ test("GitHub monthly preview uses exactly the Blogger renderer and shared styles
     assert.equal([...snippet.matchAll(re)].length,1,id+" Blogger mount");
   }
 });
+
+ test("GitHub daily navigation opens the local shared monthly page",()=>{
+  const html=readFileSync(resolve("index.html"),"utf8");
+  assert.match(html,/<a class="site-page-link" href="\.\/monthly-vrat-parv\.html">/);
+});
