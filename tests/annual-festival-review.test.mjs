@@ -1885,3 +1885,53 @@ test("monthly Darsha uses independent Aparahna cycles and distinguishes adhika, 
   console.log("MONTHLY_DARSHA="+JSON.stringify({year,cycles:rows.map(c=>({month:c.month,kind:c.monthKind,date:c.selectedDate,reason:c.reason})),standalone:standalone.selectedDate}));
  }
 });
+
+
+test("Purnima monthly cycles preserve general date, fasting day and adhika independently",async()=>{
+ const {reviewAnnualPurnima,purnimaCatalogueComponent}=await import("../scripts/annual-purnima-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const rows=report.purnimaReview;
+  assert.deepEqual(rows,reviewAnnualPurnima(annual));
+  assert.equal(rows.length,year===2030?12:13);
+  assert.ok(rows.every(c=>c.cycleId&&c.generalDate&&c.fastingDate&&!c.publishable));
+  assert.equal(new Set(rows.map(c=>c.cycleId)).size,rows.length);
+  const ash=rows.find(c=>c.month==="आषाढ़");
+  assert.equal(ash.generalDate,year===2030?"2030-07-15":"2031-07-04");
+  assert.equal(ash.fastingDate,year===2030?"2030-07-14":"2031-07-04");
+  const magh=rows.find(c=>c.month==="माघ");
+  assert.equal(magh.generalDate,year===2030?"2030-02-18":"2031-02-07");
+  assert.equal(magh.fastingDate,year===2030?"2030-02-17":"2031-02-07");
+  if(year===2031){
+   const bhadra=rows.filter(c=>c.month==="भाद्रपद");
+   assert.deepEqual(bhadra.map(c=>[c.monthKind,c.generalDate,c.fastingDate]),[["adhika","2031-09-01","2031-09-01"],["regular","2031-09-30","2031-09-30"]]);
+   assert.notEqual(bhadra[0].cycleId,bhadra[1].cycleId);
+  }
+  const ashVrat=report.decisions.find(c=>c.sourceTitle.includes("आषाढ़ पूर्णिमा व्रत"));
+  assert.equal(ashVrat.components.find(c=>c.title==="आषाढ़ पूर्णिमा व्रत").selectedDate,ash.fastingDate);
+  assert.equal(ashVrat.selectedDate,null);
+  assert.equal(purnimaCatalogueComponent({hinduTithi:"वैशाख शुक्ल पूर्णिमा"},"बुद्ध पूर्णिमा",rows),null);
+  assert.equal(purnimaCatalogueComponent({hinduTithi:"ज्येष्ठ शुक्ल पूर्णिमा"},"वट पूर्णिमा व्रत",rows),null);
+  assert.equal(purnimaCatalogueComponent({hinduTithi:"आश्विन शुक्ल पूर्णिमा"},"शरद पूर्णिमा",rows),null);
+  console.log("MONTHLY_PURNIMA="+JSON.stringify({year,cycles:rows.map(c=>({month:c.month,kind:c.monthKind,general:c.generalDate,fast:c.fastingDate,reason:c.fastingReason}))}));
+ }
+});
+
+test("Purnima cutoff and sunrise ambiguities are held rather than guessed",async()=>{
+ const {selectPurnimaCycle}=await import("../scripts/annual-purnima-evidence.mjs");
+ const byDate=new Map([["2030-01-01",{sunrise:"2030-01-01T01:00:00Z",sunset:"2030-01-01T11:00:00Z"}],["2030-01-02",{sunrise:"2030-01-02T01:00:00Z",sunset:"2030-01-02T11:00:00Z"}]]);
+ const w=(date,start,end)=>({date,start,end});
+ const row={monthKind:"regular",windows:[w("2030-01-01","2030-01-01T07:00:00Z","2030-01-02T01:00:00Z"),w("2030-01-02","2030-01-02T01:00:00Z","2030-01-02T02:00:00Z")]};
+ const result=selectPurnimaCycle(row,byDate);
+ assert.equal(result.generalDate,"2030-01-02");assert.equal(result.fastingDate,null);
+ assert.equal(result.fastingReason,"madhyahna-boundary-refinement-required");
+ const early=structuredClone(row);early.windows[0].start="2030-01-01T06:58:00Z";
+ assert.equal(selectPurnimaCycle(early,byDate).fastingDate,"2030-01-01");
+ const double=structuredClone(row);double.windows[0].start="2030-01-01T01:00:00Z";
+ assert.equal(selectPurnimaCycle(double,byDate).generalDate,null);
+ assert.equal(selectPurnimaCycle({...row,windows:[]},byDate).fastingDate,null);
+});
