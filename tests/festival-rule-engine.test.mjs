@@ -657,7 +657,7 @@ test("Krishna Manvadi uses fourth daylight fifth, keeps month hypotheses separat
   assert.equal(r.length,2); // printed-name and MCh tithi-only witnesses stay distinct
   const printed=r.filter(row=>row.hypothesis==="printed-amanta-converted");
   assert.equal(printed.length,1);
-  assert.ok(r.some(row=>row.hypothesis==="muhurta-chintamani-amanta-converted"));
+  assert.ok(r.some(row=>row.hypothesis==="muhurta-chintamani-shravana-source-normalized"));
   const [item]=printed;
   assert.equal(item.name,"इन्द्रसावर्णि");
   assert.equal(item.hypothesis,"printed-amanta-converted");

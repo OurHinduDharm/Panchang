@@ -23,21 +23,102 @@ function resolveManvadiCycles(days,slots,from,to,windowName) {
     .map(row => ({...row,contentKey:row.name+" मन्वादि तिथि"}));
 }
 
-// Tithi/month alternatives are deliberately distinct from Manu-name authority.
-// Matsya Purana 17.7–8 and Dharmasindhu II, Chaitra give Shravana Krishna
-// Ashtami plus Phalguna Amavasya. Muhurtachintamani 1.57 and its tika also
-// preserve Shravana Krishna Amavasya. Do not erase this textual disagreement.
-// The Taraprasad names below remain reference labels, not independently
-// established name-to-tithi assignments.
+// Primary-source witnesses expose a real Amavasya recension difference.
+// Dharmasindhu II, Chaitra (p. 8), Matsya Purana 17.6–8 in the Gita Press
+// reading, and Narada Purana Purvabhaga 25.54 read Phalguna Amavasya.
+// Narada Samhita 4.33 / Narada Purana 56.151 preserve Shravana Amavasya
+// after Janmashtami. Muhurtachintamani 1.57, Piyushadhara tika, explicitly
+// reads Narada's Nabhasya Ashtami by Krishnadi reckoning, but the following
+// Amavasya by Shukladi reckoning. Narada Samhita 4.81 also defines its lunar
+// month as ending at Amavasya. Thus the Shravana Amavasya witness normalizes
+// to Purnimanta Bhadrapada Amavasya; it is not an unresolved month candidate.
+// The tika quotes a Matsya Shravana-Amavasya variant too. The separate
+// Phalguna-Amavasya recension remains a distinct lunation, not erased by this.
+// The primary texts enumerate the 14 tithis but do not explicitly pair the
+// last two tithis with Deva/Indra-Savarni names. Those names remain unresolved.
+export const krishnaManvadiSourceWitnesses=Object.freeze([
+  Object.freeze({id:"dharmasindhu-phalguna-amavasya",source:"Dharmasindhu II, Chaitra, Manvadi-nirnaya, p. 8",
+    text:"फाल्गुनस्य पौर्णमास्यमावास्या च",sourceMonth:"फाल्गुन",
+    monthConvention:"Dharmasindhu states Shukladi is primary; Krishnaadi is regional",
+    normalizedPurnimantaMonth:"चैत्र",tithiIndex:29,reading:"phalguna-amavasya"}),
+  Object.freeze({id:"matsya-gita-press-phalguna-amavasya",source:"Matsya Purana 17.7–8, Gita Press reading",
+    text:"फाल्गुनस्य ह्यमावास्या",sourceMonth:"फाल्गुन",
+    monthConvention:"Shukladi reading in the cited edition",normalizedPurnimantaMonth:"चैत्र",
+    tithiIndex:29,reading:"phalguna-amavasya"}),
+  Object.freeze({id:"narada-purana-purvabhaga-phalguna-amavasya",source:"Narada Purana, Purvabhaga 25.54",
+    text:"फाल्गुनस्य त्वमावास्या",sourceMonth:"फाल्गुन",
+    monthConvention:"Shukladi inferred from the paired Shravana Krishna Ashtami reading, parallel to the Matsya Shukladi variant classified in Muhurta Chintamani tika",
+    normalizationStatus:"parallel-reading-inference-review-only",
+    normalizedPurnimantaMonth:"चैत्र",tithiIndex:29,reading:"phalguna-amavasya"}),
+  Object.freeze({id:"narada-samhita-shravana-amavasya",source:"Narada Samhita 4.33",
+    text:"श्रावणे मास्यमावास्या",sourceMonth:"श्रावण",
+    monthConvention:"Muhurta Chintamani tika treats the post-Janmashtami Amavasya as Shukladi",
+    normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:29,reading:"shravana-amavasya"}),
+  Object.freeze({id:"narada-purana-uttarabhaga-shravana-amavasya",source:"Narada Purana 56.151",
+    text:"श्रावणे मास्यमावास्या",sourceMonth:"श्रावण",
+    monthConvention:"Piyushadhara tika explicitly reads Narada's Amavasya by Shukladi reckoning; Narada Samhita 4.81 says lunar month ends at Amavasya",
+    normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:29,reading:"shravana-amavasya"}),
+  Object.freeze({id:"muhurta-chintamani-tika-matsya-variant",source:"Muhurta Chintamani 1.57, Piyushadhara tika, Matsya quotation",
+    text:"श्रावणस्य त्वमावास्या",sourceMonth:"श्रावण",
+    monthConvention:"tika identifies the Amavasya following Janmashtami",
+    normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:29,reading:"shravana-amavasya"}),
+  Object.freeze({id:"narada-matsya-ashtami-month-equivalence",source:"Muhurta Chintamani 1.57, Piyushadhara tika",
+    text:"नभस्येऽप्यसिताष्टमी / श्रावणस्याष्टमी कृष्णा",
+    sourceMonth:"नभस्य / श्रावण",monthConvention:"Krishnadi / Shukladi respectively",
+    normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:22,reading:"same-janmashtami-interval"})
+]);
+
+// Name traditions for the final two Manu ordinals. The tithi-to-ordinal
+// link is an inference from the ordered 14-item Manvadi list in the
+// Muhurta Chintamani Satika (which explicitly names Manu 1 and 2, then
+// enumerates the remaining tithis); it is NOT a direct Purana verse pairing.
+// Keep it review-only. Puranic name traditions themselves are explicit.
+export const krishnaManvadiNameTraditions=Object.freeze([
+  Object.freeze({
+    manuNumber:13,normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:29,
+    tithiDescription:"भाद्रपद कृष्ण अमावस्या",
+    candidateNames:Object.freeze([
+      Object.freeze({name:"रौच्य",reference:"Vishnu Purana 3.2.37",
+        text:"त्रयोदशो रौच्यनामा भविष्यति मुने मनुः"}),
+      Object.freeze({name:"देवसावर्णि",reference:"Bhagavata Purana 8.13.30",
+        text:"मनुस्त्रयोदशो भाव्यो देवसावर्णिरात्मवान्"})
+    ]),
+    // Same ordinal and normalized tithi; slash joins source-tradition names.
+    // It deliberately does not assert that the names are lexical synonyms.
+    displayName:"रौच्य / देवसावर्णि",
+    namePresentation:"same-ordinal-and-tithi-tradition-variants-not-synonym-claim",
+    ordinalEvidence:"Muhurta Chintamani Satika 1.57 tika: 14 Manvadi tithis; first two explicitly named; final pair listed as Shravana Krishna Amavasya then Ashtami.",
+    status:"ordinal-tithi-link-inference-review-only"
+  }),
+  Object.freeze({
+    manuNumber:14,normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:22,
+    tithiDescription:"भाद्रपद कृष्ण अष्टमी",
+    candidateNames:Object.freeze([
+      Object.freeze({name:"भौत्य",reference:"Vishnu Purana 3.2.42",
+        text:"भौत्यश्चतुर्दशश्चात्र मैत्रेय भविता मनुः"}),
+      Object.freeze({name:"इन्द्रसावर्णि",reference:"Bhagavata Purana 8.13.33",
+        text:"मनुर्वा इन्द्रसावर्णिश्चतुर्दशम एष्यति"})
+    ]),
+    // Same ordinal and normalized tithi; slash joins source-tradition names.
+    // It deliberately does not assert that the names are lexical synonyms.
+    displayName:"भौत्य / इन्द्रसावर्णि",
+    namePresentation:"same-ordinal-and-tithi-tradition-variants-not-synonym-claim",
+    ordinalEvidence:"Muhurta Chintamani Satika 1.57 tika: 14 Manvadi tithis; first two explicitly named; final pair listed as Shravana Krishna Amavasya then Ashtami.",
+    status:"ordinal-tithi-link-inference-review-only"
+  })
+]);
+
 export const krishnaManvadiHypotheses=Object.freeze([
   ["printed-amanta-converted","इन्द्रसावर्णि","भाद्रपद",22],
   ["printed-amanta-converted","देवसावर्णि","भाद्रपद",29],
   ["printed-already-purnimanta","इन्द्रसावर्णि","श्रावण",22],
   ["printed-already-purnimanta","देवसावर्णि","श्रावण",29],
-  ["muhurta-chintamani-amanta-converted","श्रावण कृष्ण अष्टमी मन्वादि","भाद्रपद",22],
-  ["muhurta-chintamani-amanta-converted","श्रावण कृष्ण अमावस्या मन्वादि","भाद्रपद",29],
-  ["dharmasindhu-alternate-amanta-assumption","अमावस्या मन्वादि","चैत्र",29],
-  ["dharmasindhu-text-direct","अमावस्या मन्वादि","फाल्गुन",29]
+  ["muhurta-chintamani-shravana-source-normalized","श्रावण कृष्ण अष्टमी मन्वादि","भाद्रपद",22],
+  ["muhurta-chintamani-shravana-source-normalized","श्रावण कृष्ण अमावस्या मन्वादि","भाद्रपद",29],
+  ["narada-shravana-shukladi-normalized","नारद श्रावण अमावस्या मन्वादि","भाद्रपद",29],
+  ["narada-phalguna-shukladi-normalized","नारद फाल्गुन अमावस्या मन्वादि","चैत्र",29],
+  ["dharmasindhu-shukladi-normalized","अमावस्या मन्वादि","चैत्र",29],
+  ["dharmasindhu-text-direct","अमावस्या मन्वादि","फाल्गुन",29],
 ].map(Object.freeze));
 
 export function reviewKrishnaManvadiCycles(days){
@@ -45,10 +126,16 @@ export function reviewKrishnaManvadiCycles(days){
     resolveManvadiCycles(days,[[name,month,index]],3/5,4/5,"aparahna").map(r=>{
       const {selectedDate,...evidence}=r;
       const printedName = hypothesis.startsWith("printed-");
+      const orderedNameMapping = ["printed-amanta-converted","muhurta-chintamani-shravana-source-normalized"].includes(hypothesis)
+        ? krishnaManvadiNameTraditions.find(item=>item.tithiIndex===index&&item.normalizedPurnimantaMonth===month)
+        : null;
       return {...evidence,hypothesis,
-        nameEvidenceStatus:printedName
-          ? "reference-name-not-independently-established"
-          : "tithi-and-month-reading-only",
+        nameEvidenceStatus:orderedNameMapping
+          ? "puranic-name-traditions-explicit; tithi-link-ordinal-inference-only"
+          : printedName
+            ? "reference-name-not-independently-established"
+            : "tithi-and-month-reading-only",
+        ...(orderedNameMapping ? {manuNameMapping:orderedNameMapping} : {}),
         windowPolicy:"dharmasindhu-fourth-fifth-daylight",
         candidateDate:selectedDate,selectedDate:null,
         status:"manual-review",autoApproved:false,publishable:false};

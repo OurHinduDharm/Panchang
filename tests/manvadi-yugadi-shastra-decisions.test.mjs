@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   krishnaManvadiHypotheses,
+  krishnaManvadiSourceWitnesses,
+  krishnaManvadiNameTraditions,
   yugadiSlots,
   yugadiShraddhaWindows
 } from "../manvadi-observances.mjs";
@@ -37,17 +39,74 @@ test("Magha Purnima Kali and Magha Amavasya Dvapara remain distinct kalpa readin
   assert.equal(yugadiSlots[3].scripturalNameEvidence.name,"द्वापरयुग");
 });
 
-test("Krishna Manvadi tithis follow independent Purana/nibandha witnesses; Manu names remain unresolved",()=>{
+test("Krishna Manvadi source-month hypotheses stay separate from Manu-name linkage evidence",()=>{
   const entries=krishnaManvadiHypotheses;
   assert.ok(entries.some(([source,name,month,index])=>
-    source==="muhurta-chintamani-amanta-converted"&&index===22&&month==="भाद्रपद"));
+    source==="muhurta-chintamani-shravana-source-normalized"&&index===22&&month==="भाद्रपद"));
   assert.ok(entries.some(([source,name,month,index])=>
-    source==="muhurta-chintamani-amanta-converted"&&index===29&&month==="भाद्रपद"));
+    source==="muhurta-chintamani-shravana-source-normalized"&&index===29&&month==="भाद्रपद"));
   assert.ok(entries.some(([source,name,month,index])=>
-    source==="dharmasindhu-alternate-amanta-assumption"&&index===29&&month==="चैत्र"));
+    source==="narada-shravana-shukladi-normalized"&&index===29&&month==="भाद्रपद"));
+  assert.ok(entries.some(([source,name,month,index])=>
+    source==="narada-phalguna-shukladi-normalized"&&index===29&&month==="चैत्र"));
+  assert.ok(entries.some(([source,name,month,index])=>
+    source==="dharmasindhu-shukladi-normalized"&&index===29&&month==="चैत्र"));
   assert.ok(entries.some(([source,name,month,index])=>
     source==="dharmasindhu-text-direct"&&index===29&&month==="फाल्गुन"));
   assert.ok(entries.some(([source])=>source==="printed-amanta-converted"));
+});
+
+test("Krishna Manvadi Amavasya disagreement is preserved as two primary-source readings",()=>{
+  const phalguna=krishnaManvadiSourceWitnesses.filter(row=>row.reading==="phalguna-amavasya");
+  const shravana=krishnaManvadiSourceWitnesses.filter(row=>row.reading==="shravana-amavasya");
+  assert.ok(phalguna.some(row=>row.source.startsWith("Dharmasindhu")));
+  assert.ok(phalguna.some(row=>row.source.startsWith("Matsya Purana")));
+  assert.ok(phalguna.some(row=>row.source.includes("Narada Purana, Purvabhaga")));
+  assert.ok(shravana.some(row=>row.source.startsWith("Narada Samhita")));
+  assert.ok(shravana.some(row=>row.source.includes("Narada Purana 56.151")));
+  assert.ok(shravana.some(row=>row.source.startsWith("Muhurta Chintamani")));
+  assert.ok(phalguna.every(row=>row.tithiIndex===29));
+  assert.ok(shravana.every(row=>row.tithiIndex===29));
+  const naradaPhalguna=phalguna.find(row=>row.id==="narada-purana-purvabhaga-phalguna-amavasya");
+  const naradaShravana=shravana.find(row=>row.id==="narada-purana-uttarabhaga-shravana-amavasya");
+  assert.equal(naradaPhalguna.normalizedPurnimantaMonth,"चैत्र");
+  assert.match(naradaPhalguna.monthConvention,/Shukladi inferred/);
+  assert.equal(naradaPhalguna.normalizationStatus,"parallel-reading-inference-review-only");
+  assert.equal(naradaShravana.normalizedPurnimantaMonth,"भाद्रपद");
+  assert.match(naradaShravana.monthConvention,/Shukladi reckoning/);
+  assert.ok(phalguna.some(row=>row.normalizedPurnimantaMonth==="चैत्र"));
+  assert.ok(shravana.some(row=>row.normalizedPurnimantaMonth==="भाद्रपद"));
+});
+
+test("Narada and Matsya month labels for Krishna Ashtami describe one Janmashtami interval",()=>{
+  const row=krishnaManvadiSourceWitnesses.find(
+    item=>item.id==="narada-matsya-ashtami-month-equivalence");
+  assert.equal(row.tithiIndex,22);
+  assert.equal(row.normalizedPurnimantaMonth,"भाद्रपद");
+  assert.match(row.text,/नभस्ये/);
+  assert.match(row.text,/श्रावणस्याष्टमी/);
+});
+
+test("13th/14th Manu names have explicit Purana traditions but only ordinal-inferred tithi links",()=>{
+  const [thirteenth,fourteenth]=krishnaManvadiNameTraditions;
+  assert.equal(thirteenth.manuNumber,13);
+  assert.equal(thirteenth.tithiIndex,29);
+  assert.deepEqual(thirteenth.candidateNames.map(row=>row.name),["रौच्य","देवसावर्णि"]);
+  assert.ok(thirteenth.candidateNames.some(row=>row.reference==="Vishnu Purana 3.2.37"));
+  assert.ok(thirteenth.candidateNames.some(row=>row.reference==="Bhagavata Purana 8.13.30"));
+  assert.equal(fourteenth.manuNumber,14);
+  assert.equal(fourteenth.tithiIndex,22);
+  assert.deepEqual(fourteenth.candidateNames.map(row=>row.name),["भौत्य","इन्द्रसावर्णि"]);
+  assert.ok(fourteenth.candidateNames.some(row=>row.reference==="Vishnu Purana 3.2.42"));
+  assert.ok(fourteenth.candidateNames.some(row=>row.reference==="Bhagavata Purana 8.13.33"));
+  assert.equal(thirteenth.normalizedPurnimantaMonth,fourteenth.normalizedPurnimantaMonth);
+  assert.equal(thirteenth.tithiDescription,"भाद्रपद कृष्ण अमावस्या");
+  assert.equal(fourteenth.tithiDescription,"भाद्रपद कृष्ण अष्टमी");
+  assert.equal(thirteenth.displayName,"रौच्य / देवसावर्णि");
+  assert.equal(fourteenth.displayName,"भौत्य / इन्द्रसावर्णि");
+  assert.ok(krishnaManvadiNameTraditions.every(row=>
+    row.namePresentation==="same-ordinal-and-tithi-tradition-variants-not-synonym-claim"));
+  assert.ok(krishnaManvadiNameTraditions.every(row=>row.status==="ordinal-tithi-link-inference-review-only"));
 });
 
 test("Yugadi shraddha uses the source's ghati intervals, separate from general tithi observance windows",()=>{
