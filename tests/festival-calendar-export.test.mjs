@@ -78,3 +78,14 @@ test("monthly download includes more major vratas than individual Google Calenda
  for(const item of items){assert.ok(content.includes("SUMMARY:"+item.title)); assert.equal(links.urlFor(item),"");}
  assert.equal((content.match(/BEGIN:VEVENT/g)||[]).length,items.length);
  });
+
+ test("monthly ICS includes Sankranti, Mahavidya, Siddhavidya and avatar jayantis across catalogue naming variants",()=>{
+ const items=[event("मकर संक्रांति / उत्तरायण","संक्रांति"),event("कर्क संक्रान्ति","पर्व"),event("ललिता जयंती — षोडशी महाविद्या","महाविद्या जयंती"),event("श्री तारा महाविद्या जयन्ती","जयंती"),event("विन्ध्यवासिनी जयंती","सिद्धविद्या जयंती"),event("श्री बाला सिद्धविद्या जयंती","जयंती"),event("कुब्जिका जयंती","जयंती"),event("पार्वती जयंती","देवी जयंती"),event("दक्षिणामूर्ति जयंती","देव जयंती"),event("परशुराम जयंती","जयंती"),event("श्री कूर्म अवतार जयन्ती","जयंती"),event("श्री हयग्रीव भगवान जयन्ती","जयंती"),event("श्री वामनावतार भगवान का प्राकट्य","जयंती"),event("मत्स्य जयंती / स्वायम्भुव मन्वादि तिथि","जयंती एवं मन्वादि"),event("बलराम जयंती","जयंती"),event("श्री बुद्ध अवतार जयंती (दशावतार परंपरा)","जयंती"),event("दत्तात्रेय जयंती","देव जयंती"),event("श्री अपराजिता सिद्धविद्या जयंती","जयंती")];
+ const excluded=[event("सूरदास जयंती","संत जयंती"),event("तैलंग स्वामी जयंती","जयंती"),event("वामन द्वादशी","अवतार-पर्व"),event("श्री तारा महाविद्या जयंती","जयंती","2027-12-31","needs-review"),event("ISKCON मत्स्य जयंती","अवतार जयंती")];
+ const links=createFestivalCalendarLinks();links.update(catalogue([...items,...excluded,items[0]]),2027,12);
+ const exported=approvedCalendarEvents(catalogue([...items,...excluded,items[0]]),2027,12);
+ assert.deepEqual(exported.map(e=>e.title),items.map(e=>e.title));
+ const content=links.monthlyDownload().content.replace(/\r\n /g,"");
+ for(const item of items){assert.ok(content.includes("SUMMARY:"+item.title),item.title);assert.equal(links.urlFor(item),"");}
+ assert.equal((content.match(/BEGIN:VEVENT/g)||[]).length,items.length);
+ });
