@@ -1116,3 +1116,29 @@ test("independent Ganga ephemeris 2026–2031 preserves uncertain precedence",as
   if(year===2031)assert.equal(result.half.length,2);
  }
 });
+
+test("Varalakshmi last Friday and Jivitputrika independent ritual and parana evidence, 2026–2031",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const expected=["2026-08-28","2027-08-13","2028-08-04","2029-08-24","2030-08-09","2031-08-01"];
+ for(const year of [2026,2027,2028,2029,2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json"),rows=reviewAnnualDaytimeObservances(annual);
+  const v=rows.find(c=>c.name==="varalakshmi"&&c.monthKind==="regular"),j=rows.find(c=>c.name==="jivitputrika"&&c.monthKind==="regular");
+  assert.ok(v&&j);
+  console.log("TWO_VRATA_REVIEW="+JSON.stringify({year,varalakshmi:v.varalakshmi,jivitputrika:j.jivitputrika}));
+  assert.equal(v.varalakshmi.candidateDate,expected[year-2026]);
+  assert.ok(j.jivitputrika.pradosh.length||j.jivitputrika.sunriseDates.length);
+  assert.ok([v,j].every(c=>c.selectedDate===null&&c.publishable===false));
+  for(const opt of j.jivitputrika.paranaOptions){
+   if(opt.parana)assert.ok(Date.parse(opt.parana.start)<Date.parse(opt.parana.end));
+  }
+  assert.equal(daytimeObservanceComponent({hinduTithi:"आश्विन कृष्ण अष्टमी"},"महालक्ष्मी व्रत समापन",rows),null);
+ }
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const annual=await read("ohd-annual-panchang-review-2031.json"),manifest=await read("reviews/observance-rule-mapping-2030.json");
+ const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year:2031});
+ for(const title of ["वरलक्ष्मी व्रत","जीवित्पुत्रिका व्रत (जिउतिया)"]){
+  const card=report.decisions.find(c=>c.sourceTitle===title);
+  assert.ok(card?.components?.length,title);assert.equal(card.selectedDate,null);
+ }
+});
