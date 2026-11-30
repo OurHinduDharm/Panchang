@@ -85,7 +85,7 @@ export const sourceConfirmedLunarSlots = [
   ["तारा महाविद्या जयंती", "चैत्र", 8, "https://www.drikpanchang.com/festivals/lunar-month/festivals-chaitra.html?lang=en"],
   ["आद्याकाली महाविद्या जयंती", "भाद्रपद", 22, "https://www.drikpanchang.com/festivals/month/festivals-september.html?year=2026"],
   ["विंध्यवासिनी जयंती", "भाद्रपद", 22, "https://www.drikpanchang.com/festivals/month/festivals-september.html?year=2026"],
-  ["बछबारस (वत्स द्वादशी)", "भाद्रपद", 26, "https://www.drikpanchang.com/festivals/bachha-baras/bachha-baras-dwadashi-date-time.html?year=2026"],
+  ["गोवत्स द्वादशी (बछबारस)", "भाद्रपद", 26, "https://www.drikpanchang.com/festivals/bachha-baras/bachha-baras-dwadashi-date-time.html?year=2026"],
   ["ललिता सप्तमी", "भाद्रपद", 6, "https://www.drikpanchang.com/festivals/month/festivals-september.html?year=2026"],
   ["दूर्वाष्टमी", "भाद्रपद", 7, "https://www.drikpanchang.com/festivals/month/festivals-september.html?year=2026"],
   ["दशावतार व्रत", "भाद्रपद", 9, "https://www.drikpanchang.com/festivals/month/festivals-september.html?year=2026"],
@@ -93,5 +93,5 @@ export const sourceConfirmedLunarSlots = [
   ["वैकुण्ठ चतुर्दशी", "कार्तिक", 13, "https://www.drikpanchang.com/festivals/vaikuntha-chaturdashi/vaikuntha-chaturdashi-date-time.html?year=2026"],
   // This is only the lunar slot; venue-specific Arunodaya in Kashi is
   // NOT obtained from the default observer, and must be resolved separately.
-  ["मणिकर्णिका स्नान", "कार्तिक", 13, "https://www.drikpanchang.com/vrats/vishweshwara-vrata/manikarnika-snan-date-time.html"],
+  ["मणिकर्णिका स्नान", "कार्तिक", 13, "https://www.drikpanchang.com/vrats/vishweshwara-vrata/vishweshwara-vrata-date-time.html"],
 ];
