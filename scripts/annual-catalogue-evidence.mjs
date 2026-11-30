@@ -82,7 +82,7 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
   const narakReview=reviewAnnualNarak(days);
   const navratriReview=reviewAnnualNavratri(days);
   const chandraDarshanReview=reviewAnnualChandraDarshan(annual,astronomy);
-  const autumnNightReview=reviewAnnualAutumnNights(annual);
+  const autumnNightReview=reviewAnnualAutumnNights(annual,astronomy);
   const shraddhaReview=reviewAnnualShraddha(annual);
   const dwitiyaNamaskaraReview=reviewAnnualDwitiyaNamaskara(annual,chandraDarshanReview);
   function bind(title,month,index,ruleId,occurrences,candidate) {
