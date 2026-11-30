@@ -46,7 +46,7 @@ test("Krishna Manvadi tithis follow independent Purana/nibandha witnesses; Manu 
   assert.ok(entries.some(([source,name,month,index])=>
     source==="dharmasindhu-alternate-amanta-assumption"&&index===29&&month==="चैत्र"));
   assert.ok(entries.some(([source,name,month,index])=>
-    source==="dharmasindhu-already-purnimanta"&&index===29&&month==="फाल्गुन"));
+    source==="dharmasindhu-text-direct"&&index===29&&month==="फाल्गुन"));
   assert.ok(entries.some(([source])=>source==="printed-amanta-converted"));
 });
 
