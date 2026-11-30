@@ -891,7 +891,10 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     assert.ok(cycles.some(r=>r.month==="भाद्रपद" && r.monthKind==="adhika"));
     // The formerly unresolved Shashthi kshaya has moved out of generic
     // lunar-slot evidence into the dedicated Panchami-conjunction rule.
-    assert.ok(cycles.some(r=>r.windows.length && r.sunriseDates.length===2 && r.selectedDate===null));
+    const vriddhi=review.monthlyDurgashtamiReview.find(r=>r.month==="ज्येष्ठ"&&r.monthKind==="regular");
+    assert.deepEqual(vriddhi.sunriseDates,["2031-05-29","2031-05-30"]);
+    assert.equal(vriddhi.selectedDate,null);
+    assert.equal(vriddhi.reason,"vriddhi-para-vs-full-day-precedence-review");
     const ksaya=review.monthlySkandaReview.find(r=>r.month==="आश्विन"&&r.monthKind==="regular");
     assert.ok(ksaya?.windows.length);
     assert.deepEqual(ksaya.sunriseDates,[]);
@@ -1992,4 +1995,64 @@ test("Skanda transition requires Panchami continuity and holds minute boundaries
  const edge=structuredClone(row);edge.windows[0].start=dates[0]+"T11:00:00Z";
  assert.equal(selectMonthlySkandaCycle(edge,byDate).reason,"sunrise-sunset-boundary-refinement-required");
  assert.equal(selectMonthlySkandaCycle({...row,windows:[]},byDate).selectedDate,null);
+});
+
+
+test("monthly Durgashtami conserves regular and adhika cycles, separates kshaya and holds disputed precedence",async()=>{
+ const {reviewAnnualMonthlyDurgashtami,monthlyDurgashtamiCatalogueComponent}=await import("../scripts/annual-monthly-durgashtami-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const rows=report.monthlyDurgashtamiReview;
+  assert.deepEqual(rows,reviewAnnualMonthlyDurgashtami(annual));
+  assert.equal(rows.length,13);
+  assert.ok(rows.every(c=>!c.publishable&&(!c.selectedDate||c.cycleId)));
+  const selected=rows.filter(c=>c.selectedDate);
+  assert.equal(new Set(selected.map(c=>c.cycleId)).size,selected.length);
+  if(year===2030){
+   const pausha=rows.filter(c=>c.month==="पौष");
+   assert.equal(pausha.length,2);
+   assert.deepEqual(pausha[0].sunriseDates,["2030-01-11","2030-01-12"]);
+   assert.equal(pausha[0].selectedDate,null);
+   assert.equal(pausha[1].selectedDate,null);
+   const ash=rows.find(c=>c.month==="आषाढ़");
+   assert.deepEqual(ash.sunriseDates,[]);
+   assert.equal(ash.selectedDate,"2030-07-08");
+   assert.equal(ash.reason,"kshaya-only-local-day-with-daylight");
+   const row=report.decisions.find(c=>c.sourceTitle.includes("मासिक दुर्गाष्टमी / गुप्त नवरात्र अष्टमी"));
+   assert.equal(row.components.find(c=>c.title==="मासिक दुर्गाष्टमी").selectedDate,"2030-07-08");
+   assert.equal(row.selectedDate,null);
+  }else{
+   const bhadra=rows.filter(c=>c.month==="भाद्रपद");
+   assert.deepEqual(bhadra.map(c=>[c.monthKind,c.selectedDate]),[["adhika","2031-08-26"],["regular","2031-09-24"]]);
+   const j=rows.find(c=>c.month==="ज्येष्ठ");
+   assert.deepEqual(j.candidateDates,["2031-05-29","2031-05-30"]);assert.equal(j.selectedDate,null);
+   const k=rows.find(c=>c.month==="कार्तिक");
+   assert.deepEqual(k.candidateDates,["2031-11-21","2031-11-22"]);
+   assert.equal(k.reason,"short-sunrise-morning-vedha-precedence-review");assert.equal(k.selectedDate,null);
+  }
+  assert.equal(monthlyDurgashtamiCatalogueComponent({hinduTithi:"आश्विन शुक्ल अष्टमी"},"दुर्गाष्टमी",rows),null);
+  assert.equal(monthlyDurgashtamiCatalogueComponent({hinduTithi:"भाद्रपद शुक्ल अष्टमी"},"राधाष्टमी",rows),null);
+  assert.equal(monthlyDurgashtamiCatalogueComponent({hinduTithi:"भाद्रपद कृष्ण अष्टमी"},"मासिक दुर्गाष्टमी",rows),null);
+  console.log("MONTHLY_DURGASHTAMI="+JSON.stringify({year,selected:selected.length,cycles:rows.map(c=>({month:c.month,kind:c.monthKind,date:c.selectedDate,reason:c.reason,candidateDates:c.candidateDates}))}));
+ }
+});
+
+test("monthly Durgashtami holds short or multiple sunrises and accepts sole complete kshaya day",async()=>{
+ const {selectMonthlyDurgashtamiCycle}=await import("../scripts/annual-monthly-durgashtami-evidence.mjs");
+ const a="2030-01-01",b="2030-01-02";
+ const byDate=new Map([a,b].map(date=>[date,{sunrise:date+"T01:00:00Z",sunset:date+"T11:00:00Z"}]));
+ const w=(date,start,end)=>({date,start,end});
+ const row={monthKind:"regular",windows:[w(a,a+"T05:00:00Z",b+"T01:00:00Z"),w(b,b+"T01:00:00Z",b+"T01:40:00Z")]};
+ assert.equal(selectMonthlyDurgashtamiCycle(row,byDate).selectedDate,null);
+ const long=structuredClone(row);long.windows[1].end=b+"T05:00:00Z";
+ assert.equal(selectMonthlyDurgashtamiCycle(long,byDate).selectedDate,b);
+ const twice=structuredClone(row);twice.windows[0].start=a+"T01:00:00Z";
+ assert.equal(selectMonthlyDurgashtamiCycle(twice,byDate).selectedDate,null);
+ const ksaya={...row,windows:[w(a,a+"T01:10:00Z",a+"T23:00:00Z")]};
+ assert.equal(selectMonthlyDurgashtamiCycle(ksaya,byDate).selectedDate,a);
+ assert.equal(selectMonthlyDurgashtamiCycle({...ksaya,windows:[]},byDate).selectedDate,null);
 });
