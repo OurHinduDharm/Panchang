@@ -47,9 +47,8 @@ export const krishnaManvadiSourceWitnesses=Object.freeze([
     tithiIndex:29,reading:"phalguna-amavasya"}),
   Object.freeze({id:"narada-purana-purvabhaga-phalguna-amavasya",source:"Narada Purana, Purvabhaga 25.54",
     text:"फाल्गुनस्य त्वमावास्या",sourceMonth:"फाल्गुन",
-    monthConvention:"edition's month convention not independently specified",
-    normalizedPurnimantaMonth:null,purnimantaMonthCandidates:Object.freeze(["चैत्र","फाल्गुन"]),
-    tithiIndex:29,reading:"phalguna-amavasya"}),
+    monthConvention:"Piyushadhara tika explicitly reads Narada's Amavasya by Shukladi reckoning",
+    normalizedPurnimantaMonth:"चैत्र",tithiIndex:29,reading:"phalguna-amavasya"}),
   Object.freeze({id:"narada-samhita-shravana-amavasya",source:"Narada Samhita 4.33",
     text:"श्रावणे मास्यमावास्या",sourceMonth:"श्रावण",
     monthConvention:"Muhurta Chintamani tika treats the post-Janmashtami Amavasya as Shukladi",
@@ -108,10 +107,9 @@ export const krishnaManvadiHypotheses=Object.freeze([
   ["muhurta-chintamani-shravana-source-normalized","श्रावण कृष्ण अष्टमी मन्वादि","भाद्रपद",22],
   ["muhurta-chintamani-shravana-source-normalized","श्रावण कृष्ण अमावस्या मन्वादि","भाद्रपद",29],
   ["narada-shravana-shukladi-normalized","नारद श्रावण अमावस्या मन्वादि","भाद्रपद",29],
+  ["narada-phalguna-shukladi-normalized","नारद फाल्गुन अमावस्या मन्वादि","चैत्र",29],
   ["dharmasindhu-shukladi-normalized","अमावस्या मन्वादि","चैत्र",29],
   ["dharmasindhu-text-direct","अमावस्या मन्वादि","फाल्गुन",29],
-  // Narada Purana month conventions are not established: do not calculate
-  // a single normalized candidate from these witnesses.
 ].map(Object.freeze));
 
 export function reviewKrishnaManvadiCycles(days){
