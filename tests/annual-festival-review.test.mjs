@@ -2196,3 +2196,38 @@ test("Ashtami vriddhi gives verified complete first day precedence over a short 
   assert.equal(selectMonthlyDurgashtamiCycle(gapped,byDate).selectedDate,null);
  }
 });
+
+
+test("adjacent-year monthly context resolves one physical Pausha Ashtami without duplicate ownership",async()=>{
+ const {reviewAdjacentMonthlyCycles}=await import("../scripts/annual-adjacent-monthly-cycles.mjs");
+ const read=async y=>JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+y+".json",import.meta.url),"utf8"));
+ const a=await read(2030),b=await read(2031);
+ const rawBefore=JSON.stringify([a.dailyPanchang.slice(-4),b.dailyPanchang.slice(0,4)]);
+ const left=reviewAdjacentMonthlyCycles(a,{next:b}),right=reviewAdjacentMonthlyCycles(b,{previous:a});
+ const x=left.boundaries.find(c=>c.side==="next"),y=right.boundaries.find(c=>c.side==="previous");
+ assert.equal(x.status,"context-validated-review-only");assert.equal(y.status,x.status);
+ const c=x.cycles.find(c=>c.ruleId==="monthly-durgashtami"),d=y.cycles.find(c=>c.ruleId==="monthly-durgashtami");
+ assert.ok(c.cycleId);assert.equal(c.cycleId,d.cycleId);
+ assert.equal(c.month,"पौष");assert.equal(c.monthKind,"regular");
+ assert.equal(c.reason,"vriddhi-shuddha-first-day-short-later-upavasa");
+ assert.deepEqual(c.windows.map(w=>w.date),["2030-12-30","2030-12-31","2031-01-01"]);
+ assert.equal(c.selections[0].selectedDate,"2030-12-31");
+ assert.equal(d.selections[0].selectedDate,null);
+ assert.equal(d.selections[0].calculatedDate,"2030-12-31");
+ assert.equal(d.selections[0].ownerYear,2030);
+ assert.equal(d.selections[0].status,"belongs-to-adjacent-year");
+ assert.ok([left,right,c,d,c.selections[0],d.selections[0]].every(v=>v.publishable===false));
+ assert.equal(left.boundaries[0].reason,"adjacent-year-data-unavailable");
+ assert.equal(right.boundaries[1].reason,"adjacent-year-data-unavailable");
+ const incompatible={...b,location:{...b.location,elevation:b.location.elevation+1}};
+ assert.equal(reviewAdjacentMonthlyCycles(a,{next:incompatible}).boundaries[1].reason,"incompatible-observer-or-calculation-provenance");
+ assert.equal(reviewAdjacentMonthlyCycles(a,{next:{...b,library:"different"}}).boundaries[1].reason,"incompatible-observer-or-calculation-provenance");
+ const missing={...b,dailyPanchang:b.dailyPanchang.slice(1)};
+ assert.equal(reviewAdjacentMonthlyCycles(a,{next:missing}).boundaries[1].reason,"invalid-adjacent-year-edge");
+ const wrongDate={...b,dailyPanchang:[{...b.dailyPanchang[0],date:"2031-01-02"},...b.dailyPanchang.slice(1)]};
+ assert.equal(reviewAdjacentMonthlyCycles(a,{next:wrongDate}).boundaries[1].reason,"invalid-adjacent-year-edge");
+ const gap={...a,dailyPanchang:[...a.dailyPanchang.slice(0,-1),{...a.dailyPanchang.at(-1),tithiIntervals:a.dailyPanchang.at(-1).tithiIntervals.map(t=>({...t,endTime:"2031-01-01T01:30:00.000Z"}))}]};
+ assert.equal(reviewAdjacentMonthlyCycles(gap,{next:b}).boundaries[1].reason,"incomplete-or-inconsistent-year-edge-partition");
+ assert.equal(JSON.stringify([a.dailyPanchang.slice(-4),b.dailyPanchang.slice(0,4)]),rawBefore);
+ console.log("ADJACENT_ASHTAMI="+JSON.stringify({cycleId:c.cycleId,previous:c.selections,next:d.selections}));
+});
