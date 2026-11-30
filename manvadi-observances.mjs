@@ -23,15 +23,19 @@ function resolveManvadiCycles(days,slots,from,to,windowName) {
     .map(row => ({...row,contentKey:row.name+" मन्वादि तिथि"}));
 }
 
-// Review distinct month/name hypotheses; the source uses Amanta labels in
-// some traditions. Do not transfer the name Devavarni to a disputed slot.
-// Dharmasindhu II Chaitra: fourth of five daylight parts, both regular and
-// intercalary cycles for Manvadi shraddha. No generic Udaya fallback.
+// Tithi/month alternatives are deliberately distinct from Manu-name authority.
+// Matsya Purana 17.7–8 and Dharmasindhu II, Chaitra give Shravana Krishna
+// Ashtami plus Phalguna Amavasya. Muhurtachintamani 1.57 and its tika also
+// preserve Shravana Krishna Amavasya. Do not erase this textual disagreement.
+// The Taraprasad names below remain reference labels, not independently
+// established name-to-tithi assignments.
 export const krishnaManvadiHypotheses=Object.freeze([
   ["printed-amanta-converted","इन्द्रसावर्णि","भाद्रपद",22],
   ["printed-amanta-converted","देवसावर्णि","भाद्रपद",29],
   ["printed-already-purnimanta","इन्द्रसावर्णि","श्रावण",22],
   ["printed-already-purnimanta","देवसावर्णि","श्रावण",29],
+  ["muhurta-chintamani-amanta-converted","श्रावण कृष्ण अष्टमी मन्वादि","भाद्रपद",22],
+  ["muhurta-chintamani-amanta-converted","श्रावण कृष्ण अमावस्या मन्वादि","भाद्रपद",29],
   ["dharmasindhu-amanta-converted","अमावस्या मन्वादि","चैत्र",29],
   ["dharmasindhu-already-purnimanta","अमावस्या मन्वादि","फाल्गुन",29]
 ].map(Object.freeze));
@@ -40,29 +44,92 @@ export function reviewKrishnaManvadiCycles(days){
   return krishnaManvadiHypotheses.flatMap(([hypothesis,name,month,index])=>
     resolveManvadiCycles(days,[[name,month,index]],3/5,4/5,"aparahna").map(r=>{
       const {selectedDate,...evidence}=r;
-      return {...evidence,hypothesis,windowPolicy:"dharmasindhu-fourth-fifth-daylight",
+      const printedName = hypothesis.startsWith("printed-");
+      return {...evidence,hypothesis,
+        nameEvidenceStatus:printedName
+          ? "reference-name-not-independently-established"
+          : "tithi-and-month-reading-only",
+        windowPolicy:"dharmasindhu-fourth-fifth-daylight",
         candidateDate:selectedDate,selectedDate:null,
         status:"manual-review",autoApproved:false,publishable:false};
     }));
 }
 
 
-// Stable lunar slots, not asserted historical Yuga names. The Purnimanta
-// convention is explicit; alternate literal Krishna labels stay diagnostic.
-// Both regular and intercalary cycles are retained for the shraddha context.
+// Stable lunar slots, not a claim that all Purana/kalpa traditions share one
+// name mapping. The directly attested Smarta/default mapping is separated from
+// the Taraprasad transcription; source-specific alternatives remain visible.
 export const yugadiSlots=Object.freeze([
-  Object.freeze({id:"vaishakha-shukla-tritiya",month:"वैशाख",index:2,existingName:"त्रेतायुग",printedName:"सत्ययुग"}),
-  Object.freeze({id:"kartika-shukla-navami",month:"कार्तिक",index:8,existingName:"सतयुग",printedName:"त्रेतायुग"}),
-  Object.freeze({id:"ashwina-krishna-trayodashi",month:"आश्विन",index:27,existingName:"कलियुग",printedName:"द्वापरयुग",literalMonth:"भाद्रपद"}),
-  Object.freeze({id:"phalguna-krishna-amavasya",month:"फाल्गुन",index:29,existingName:"द्वापरयुग",printedName:"कलियुग",literalMonth:"माघ"})
+  Object.freeze({
+    id:"vaishakha-shukla-tritiya",month:"वैशाख",index:2,
+    existingName:"त्रेतायुग",printedName:"सत्ययुग",
+    scripturalNameEvidence:{
+      name:"त्रेतायुग",
+      sources:[
+        {text:"वैशाखस्य तृतीया या शुक्ला त्रेतादिरुच्यते",reference:"Skanda Purana, Maheshvarakhanda, Kaumarikakhanda 5.122"},
+        {text:"त्रेतादिर्माधवे शुक्ला तृतीया",reference:"Muhurta Chintamani Satika, commentary on 1.57"}
+      ],
+      status:"explicit-source-agreement"
+    }
+  }),
+  Object.freeze({
+    id:"kartika-shukla-navami",month:"कार्तिक",index:8,
+    existingName:"सतयुग",printedName:"त्रेतायुग",
+    scripturalNameEvidence:{
+      name:"कृतयुग (सत्ययुग)",
+      sources:[
+        {text:"नवमी कार्तिके शुक्ला कृतादिः परिकीर्तिता",reference:"Skanda Purana, Maheshvarakhanda, Kaumarikakhanda 5.121"},
+        {text:"कार्तिक शुक्लनवमी चादिः कृतयुगस्य सा",reference:"Muhurta Chintamani Satika, commentary on 1.57"}
+      ],
+      status:"explicit-source-agreement"
+    }
+  }),
+  Object.freeze({
+    id:"ashwina-krishna-trayodashi",month:"आश्विन",index:27,
+    existingName:"कलियुग",printedName:"द्वापरयुग",literalMonth:"भाद्रपद",
+    scripturalNameEvidence:{
+      name:"कलियुग",
+      sourceMonth:"नभस्य / भाद्र",
+      normalizedPurnimantaMonth:"आश्विन",
+      sources:[
+        {text:"त्रयोदशी नभस्ये च कृष्णा सा हि कलेः स्मृता",reference:"Skanda Purana, Maheshvarakhanda, Kaumarikakhanda 5.123"},
+        {text:"कल्पादि स्यात् कृष्णपक्षे नभस्येव त्रयोदशी",reference:"Muhurta Chintamani Satika, commentary on 1.57, citing Narada"}
+      ],
+      status:"explicit-source-agreement"
+    }
+  }),
+  Object.freeze({
+    id:"phalguna-krishna-amavasya",month:"फाल्गुन",index:29,
+    existingName:"द्वापरयुग",printedName:"कलियुग",literalMonth:"माघ",
+    scripturalNameEvidence:{
+      name:"द्वापरयुग",
+      sourceMonth:"माघ",
+      normalizedPurnimantaMonth:"फाल्गुन",
+      sources:[
+        {text:"कृष्णा पञ्चदशी माघे द्वापरादिरुदीरिता",reference:"Muhurta Chintamani Satika, commentary on 1.57"},
+        {text:"दर्शे तु माघमासस्य प्रवृत्तं द्वापरं युगम्",reference:"Bhavishya Purana, quoted in Nirnayasindhu II, Vaishakha Yugadi discussion"}
+      ],
+      status:"supported-default-with-explicit-kalpa-variant"
+    }
+  })
 ]);
 
 export function reviewYugadiCycles(days){
-  // Smritichandrika, Shraddhakala, quotes Brahmapurana for Magha Purnima.
-  // This is an alternative to the fourth slot, not a fifth catalogue event.
+  // Smritichandrika, Shraddhakala, quotes a Brahmapurana reading for Kali
+  // on Magha Purnima. It is an alternative source tradition, not a fifth
+  // catalogue event and not silently merged with Magha Amavasya/Dvapara.
   const fullMoonVariant = {
     id:"magha-shukla-purnima", month:"माघ", index:14,
     source:"smritichandrika-brahmapurana", sourceName:"कलियुग",
+    sourceText:"पौर्णमास्यां तु घोरं कलियुगं स्मृतम्",
+    sourceReference:"Smritichandrika, Shraddhakanda, Shraddhakala, quoting Brahmapurana",
+    scripturalNameEvidence:{
+      name:"कलियुग",
+      sources:[
+        {text:"पौर्णमास्यां तु घोरं कलियुगं स्मृतम्",reference:"Brahmapurana, as quoted in Smritichandrika, Shraddhakala"}
+      ],
+      status:"alternative-kalpa-reading"
+    },
     alternativeTo:"phalguna-krishna-amavasya"
   };
   return [...yugadiSlots,fullMoonVariant].flatMap(slot=>{
@@ -72,9 +139,8 @@ export function reviewYugadiCycles(days){
       {from:.6,to:.8,id:"dharmasindhu-fourth-fifth-daylight"},
       {from:.5,to:1,id:"nirnayasindhu-half-day-aparahna-hypothesis"}
     ];
-    // Purusharthachintamani explicitly uses amanta for the two dark slots.
-    // Keep its shraddha evidence attached to the same cycle, without creating
-    // another festival card or changing the candidate of the other authority.
+    // Purusharthachintamani's special Yugadi-shraddha periods remain
+    // separate from the general tithi observance window.
     const shukla = slot.index < 15;
     const narrowCycles = resolveManvadiCycles(days, [[slot.id,slot.month,slot.index]],
       shukla ? 6/15 : 1/2, shukla ? 1/2 : 9/15, "yugadi-shraddha");
@@ -88,8 +154,8 @@ export function reviewYugadiCycles(days){
         decision = "later-of-two-covered-ritual-periods";
       }
       if (shukla && reason === "no-yugadi-shraddha-overlap") {
-        // Apply ubhayatra avyapti only when the tithi belongs to two
-        // consecutive local days, between their respective ritual periods.
+        // The later-day exception is source-supported for the Yugadi
+        // observance decision; require an actual adjacent-day tithi interval.
         const first = days.findIndex(day => day.date === cycle.firstEvidenceDate);
         const later = days[first+1];
         if (later?.tithis.some(row => row.index === slot.index)) {
@@ -106,8 +172,15 @@ export function reviewYugadiCycles(days){
           ...(monthConvention === "purnimanta-normalized" ? {
             purusharthachintamaniShraddha:narrowByCycle.get(r.firstEvidenceDate)
           } : {}),
-          ...(slot.source ? {source:slot.source,sourceName:slot.sourceName,alternativeTo:slot.alternativeTo}
-            : {namingAlternatives:{existingCatalogue:slot.existingName,printedReference:slot.printedName}}),
+          ...(slot.source ? {source:slot.source,sourceName:slot.sourceName,sourceText:slot.sourceText,
+            sourceReference:slot.sourceReference,alternativeTo:slot.alternativeTo}
+            : {namingAlternatives:{
+                existingCatalogue:slot.existingName,printedReference:slot.printedName,
+                scripturalName:slot.scripturalNameEvidence?.name??null,
+                scripturalSources:slot.scripturalNameEvidence?.sources??[],
+                scripturalStatus:slot.scripturalNameEvidence?.status??"unresolved"
+              }}),
+          ...(slot.scripturalNameEvidence ? {scripturalNameEvidence:slot.scripturalNameEvidence} : {}),
           candidateDate:selectedDate,selectedDate:null,status:"manual-review",autoApproved:false,publishable:false};
       })));
   });
