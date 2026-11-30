@@ -106,9 +106,13 @@ export function reviewAnnualShraddha(annual){
  const bharaniDates=[...new Set(bharaniWindows.map(w=>w.date))];
  const fullPaksha=eligible.length===15&&eligible.every(c=>c.windows.length)&&new Set(eligible.map(c=>c.index)).size===15;
  const missing=[...new Set(missingNakshatraDates)];
+ const bharaniDate=fullPaksha&&!missing.length&&bharaniDates.length===1?bharaniDates[0]:null;
+ // The nakshatra, not a fixed Panchami/Chaturthi, determines this rite.
+ // Dharmasindhu, Mahalaya and Shraddhe Bharanyadi Nakshatra.
  return {tithis,bharani:{windows:bharaniWindows,missingNakshatraDates:missing,completeRegularPaksha:fullPaksha,
-  ritualCandidateDate:fullPaksha&&!missing.length&&bharaniDates.length===1?bharaniDates[0]:null,
-  selectedDate:null,publishable:false,status:"manual-review",
+  ritualCandidateDate:bharaniDate,
+  selectedDate:bharaniDate,selectionBasis:bharaniDate?"dharmasindhu-bharani-aparahna":null,
+  publishable:false,status:bharaniDate?"date-selected-needs-source-approval":"manual-review",
   reason:!fullPaksha?"incomplete-regular-paksha":missing.length?"incomplete-nakshatra-coverage":bharaniDates.length===1?"unique-bharani-aparahna": "absent-or-multiple-bharani-aparahna"}};
 }
 
@@ -118,8 +122,15 @@ export function shraddhaCatalogueComponent(event,title,review){
  if(title==="पूर्णिमा श्राद्ध"&&label==="भाद्रपद शुक्ल पूर्णिमा")
   return evidence("purnima-shraddha-aparahna-review",review.tithis.filter(c=>c.index===14));
  if(!label.startsWith("आश्विन कृष्ण "))return null;
- if(["महा भरणी श्राद्ध","महाभरणी श्राद्ध","भरणी श्राद्ध"].includes(title)&&label.includes("भरणी नक्षत्र"))
-  return evidence("maha-bharani-aparahna-review",[review.bharani]);
+ if(["महा भरणी श्राद्ध","महाभरणी श्राद्ध","भरणी श्राद्ध"].includes(title)&&label.includes("भरणी नक्षत्र")){
+  const component=evidence("maha-bharani-aparahna-review",[review.bharani]);
+  if(review.bharani.selectedDate){
+   component.selectedDate=review.bharani.selectedDate;
+   component.selectionBasis=review.bharani.selectionBasis;
+   component.status="date-selected-needs-source-approval";
+  }
+  return component;
+ }
  const index=title==="पितृपक्ष प्रारम्भ"?15:title==="सर्वपितृ अमावस्या"?29:names.findIndex(n=>title===n+" श्राद्ध")+15;
  if(index<15||index>29||!label.includes(names[index-15]))return null;
  // Start card is tied only to the existing explicitly labelled Pratipada
@@ -132,6 +143,15 @@ export function shraddhaCatalogueComponent(event,title,review){
   if(regular.length===1&&regular[0].selectedDate){
    component.selectedDate=regular[0].selectedDate;
    component.selectionBasis=regular[0].selectionBasis;
+   component.status="date-selected-needs-source-approval";
+  }
+ }
+ if(title==="सर्वपितृ अमावस्या"&&index===29&&review.bharani.completeRegularPaksha){
+  const regular=component.occurrences.filter(c=>c.monthKind==="regular");
+  const row=regular.length===1?regular[0]:null;
+  if(row?.ritualCandidateDate&&["unique-aparahna","unique-full-aparahna","both-full-later-darsha-analogy","greater-aparahna-overlap"].includes(row.reason)){
+   component.selectedDate=row.ritualCandidateDate;
+   component.selectionBasis="dharmasindhu-mahalaya-darsha-amavasya-aparahna";
    component.status="date-selected-needs-source-approval";
   }
  }
