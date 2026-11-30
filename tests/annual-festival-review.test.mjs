@@ -610,7 +610,14 @@ test("2031 catalogue binds independent slots once and retains held components an
   assert.deepEqual(card.sourceContent,sourceMonths[7].events.find(e=>e.title===card.sourceTitle));
   assert.deepEqual(card.components.map(c=>c.ruleId),["varaha-jayanti-aparahna","shukla-manvadi-purvahna"]);
   assert.deepEqual(card.components[1].occurrences.map(o=>o.monthKind),["adhika","regular"]);
-  assert.ok(result.unmapped.some(row=>row.title==="भाई दूज / भ्रातृ द्वितीया"));
+  // Chaitra Bhratri Dwitiya now has independent lunar evidence, but
+  // must never inherit the Kartika Yama Dwitiya date decision.
+  const chaitraBhratri=find("भाई दूज / भ्रातृ द्वितीया");
+  assert.ok(chaitraBhratri);
+  assert.equal(chaitraBhratri.sourceHinduTithi,"चैत्र कृष्ण द्वितीया");
+  assert.equal(chaitraBhratri.selectedDate,null);
+  assert.equal(chaitraBhratri.publishable,false);
+  assert.deepEqual(chaitraBhratri.components.map(c=>c.ruleId),["catalogue-lunar-slot","catalogue-lunar-slot"]);
   assert.equal(result.inventory.sourceCardsAccountedFor,result.counts.sourceCards);
 });
 
