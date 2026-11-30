@@ -919,6 +919,7 @@ test("shraddha aparahna overlap uses local daylight and holds ties and absent ov
  assert.equal(reviewAparahnaOverlap(dates.map(d=>w(d,"01:00","03:00")),byDate).candidateDate,null);
  assert.equal(reviewAparahnaOverlap([],byDate).candidateDate,null);
 });
+import {normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
 test("Bharani requires complete, ordered nakshatra evidence",()=>{
  const t=s=>Date.parse("2031-09-01T"+s+":00Z");
  const row=(index,a,b)=>({index,startTime:new Date(t(a)).toISOString(),endTime:new Date(t(b)).toISOString()});
@@ -939,6 +940,10 @@ test("2030 and 2031 shraddha slots remain separate from unrelated combined obser
   const review=report.shraddhaReview;
   assert.ok(review.tithis.filter(c=>c.index>=15&&c.monthKind==="regular").length>=14);
   assert.ok(review.tithis.every(c=>c.selectedDate===null&&c.publishable===false));
+  assert.deepEqual(review.bharani.missingNakshatraDates,[]);
+  assert.equal(review.bharani.ritualCandidateDate,year===2030?"2030-09-16":"2031-10-03");
+  assert.equal(review.bharani.selectedDate,null);
+  assert.equal(review.bharani.publishable,false);
   for(const title of ["पितृपक्ष प्रारम्भ / प्रतिपदा श्राद्ध","अष्टमी श्राद्ध","महा भरणी श्राद्ध","सर्वपितृ अमावस्या / आश्विन अमावस्या / दर्श अमावस्या"]){
    const card=report.decisions.find(c=>c.sourceTitle===title);
    assert.ok(card,title);assert.equal(card.selectedDate,null);assert.ok(card.components.some(c=>/aparahna-review$/.test(c.ruleId)),title);
@@ -946,4 +951,19 @@ test("2030 and 2031 shraddha slots remain separate from unrelated combined obser
   assert.equal(shraddhaCatalogueComponent({hinduTithi:"चैत्र कृष्ण अष्टमी"},"अष्टमी श्राद्ध",review),null);
   console.log("SHRADDHA_REVIEW="+JSON.stringify({year,regularTithiCandidates:review.tithis.filter(c=>c.monthKind==="regular").map(c=>[c.index,c.ritualCandidateDate,c.reason]),bharani:review.bharani}));
  }
+});
+
+test("shared annual index normalization repairs only the scanner's exact offset, including wrap",()=>{
+ const row=(index,startTime,endTime)=>({index,startTime:"2031-10-08T"+startTime+":00Z",endTime:"2031-10-08T"+endTime+":00Z"});
+ const rows=[row(26,"01:00","08:00"),row(0,"08:01","09:00"),row(1,"09:02","10:00"),row(3,"10:01","11:00")];
+ const original=structuredClone(rows),normalized=normalizeAnnualIndexedIntervals(rows,27);
+ assert.equal(normalized[1].startTime,"2031-10-08T08:00:00.000Z");
+ assert.equal(normalized[2].startTime,rows[2].startTime);
+ assert.equal(normalized[3].startTime,rows[3].startTime);
+ assert.deepEqual(rows,original);
+ assert.deepEqual(normalizeAnnualIndexedIntervals(normalized,27),normalized);
+ assert.equal(normalizeAnnualIndexedIntervals([row(27,"01:00","08:00"),row(1,"08:01","09:00")],27)[1].startTime,"2031-10-08T08:01:00Z");
+ const start=Date.parse("2031-10-08T07:00:00Z"),end=Date.parse("2031-10-08T09:00:00Z");
+ assert.equal(completeNakshatraWindow(rows.slice(0,2),start,end),null);
+ assert.deepEqual(completeNakshatraWindow(normalized.slice(0,2),start,end).map(r=>r.index),[26,0]);
 });
