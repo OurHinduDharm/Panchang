@@ -2,12 +2,16 @@ name: Manvadi Yugadi independent evidence
 on:
   pull_request:
     paths:
+      - 'manvadi-observances.mjs'
       - 'scripts/review-manvadi-yugadi.mjs'
+      - 'tests/manvadi-yugadi-reference.test.mjs'
       - 'tests/manvadi-yugadi-window-evidence.test.mjs'
+      - 'tests/manvadi-yugadi-shastra-decisions.test.mjs'
       - 'data/references/taraprasad-2084-manvadi-yugadi.json'
       - 'data/ohd-annual-panchang-review-*.json'
       - 'festival-rule-engine.mjs'
       - 'festival-observance-*.mjs'
+      - 'research/manvadi-yugadi-*.md'
       - '.github/workflows/manvadi-yugadi-evidence.yml'
   workflow_dispatch:
 permissions:
@@ -20,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/manvadi-yugadi-reference.test.mjs tests/manvadi-yugadi-window-evidence.test.mjs
+      - run: node --test tests/manvadi-yugadi-reference.test.mjs tests/manvadi-yugadi-window-evidence.test.mjs tests/manvadi-yugadi-shastra-decisions.test.mjs
       - run: |
           mkdir -p artifacts/manvadi-yugadi
           node scripts/review-manvadi-yugadi.mjs 2030 > artifacts/manvadi-yugadi/2030.json
