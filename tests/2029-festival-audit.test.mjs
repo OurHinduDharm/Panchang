@@ -219,7 +219,7 @@ test("2029 Navratri days are independent from other same-tithi observances", () 
 });
 
 test("2029 approved saint jayantis are retained and explicitly excluded modern public figures stay omitted", () => {
-  assert.ok(has("2029-01-13", /लोहड़ी/));
+  assert.ok(!events.some(event => event.title === "लोहड़ी"));
   assert.ok(has("2029-04-14", /^तमिल नववर्ष \(पुथांडु\)$/));
   assert.ok(has("2029-01-14", /^पोंगल$/));
   assert.ok(has("2029-11-20", /^कार्तिगै दीपम$/));
@@ -362,12 +362,12 @@ test("2029 Pithoragarh Sharad Navratri combines Katyayani and Kalaratri on the S
 });
 
 
-test("2029 monthly catalog inventory contains 325 event cards with 31 November entries", () => {
+test("2029 monthly catalog inventory contains 324 event cards with 31 November entries", () => {
   let total = 0;
   for (let month = 1; month <= 12; month++) {
     const monthEvents = JSON.parse(readFileSync(join(folder, "2029-" + String(month).padStart(2, "0") + ".json"), "utf8")).events;
     total += monthEvents.length;
     if (month === 11) assert.equal(monthEvents.length, 31);
   }
-  assert.equal(total, 325);
+  assert.equal(total, 324);
 });

@@ -98,7 +98,7 @@ test("2030 Ekadashi cards follow the Smarta-only policy", () => {
 test("2030 important annual festivals and jayantis are represented", () => {
   assert.ok(has("2030-01-10", /श्री गुरु गोबिंद सिंह जयंती/));
   assert.ok(has("2030-01-15", /धर्मसावर्णि मन्वादि/));
-  assert.ok(has("2030-01-13", /लोहड़ी/));
+  assert.ok(!events.some(event => event.title === "लोहड़ी"));
   assert.ok(has("2030-01-15", /तैलंग स्वामी जयंती/));
   assert.ok(has("2030-02-18", /गुरु रविदास जयंती/));
   assert.ok(has("2030-02-23", /यशोदा जयंती/));
@@ -497,10 +497,7 @@ test("2030 October-November-December source audit covers same-tithi and annual o
     assert.equal(event.sourceName, undefined);
     assert.equal(event.sourceUrl, undefined);
   }
-  // Previous 351 cards, plus three from splitting one Vaishakha Tritiya
-  // composite into four distinct observances. Keep exact catalogue count.
-  // One additional card after splitting Mohini and Siddhilakshmi.
-  assert.equal(events.length, 355);
+  assert.equal(events.length, 354);
   assert.equal(events.filter(event => event.specialPunyaKaalProfile === "chaitra-krishna-trayodashi-shatabhisha").length, 1);
 
   // Every Pradosh observance must use the local sunset/tithi-overlap rule.

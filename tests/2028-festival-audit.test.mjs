@@ -85,7 +85,7 @@ test("2028 Pithoragarh-visible lunar eclipses retain local contact times", () =>
 test("2028 January to April retain source-checked regional and same-tithi observances", () => {
   const putrada = events.find(event => event.date === "2028-01-08" && /पुत्रदा एकादशी/.test(event.title || ""));
   assert.equal(putrada.title, "पौष पुत्रदा एकादशी / तैलंग स्वामी जयंती");
-  assert.ok(events.some(event => event.date === "2028-01-14" && /लोहड़ी/.test(event.title || "")));
+  assert.ok(!events.some(event => event.title === "लोहड़ी"));
   assert.equal(events.find(event => event.date === "2028-01-09" && /कूर्म द्वादशी/.test(event.title || "")).hinduTithi, "पौष शुक्ल द्वादशी");
 
   const ratha = events.find(event => event.date === "2028-02-03" && /रथ सप्तमी/.test(event.title || ""));
