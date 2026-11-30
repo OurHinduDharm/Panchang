@@ -908,3 +908,42 @@ test("Navratri evidence does not manufacture a Ghata window or carry a source-ye
   assert.equal(component.selectedDate,null);
   assert.equal(navratriCatalogueComponent({...event,hinduTithi:"आश्विन शुक्ल षष्ठी / सप्तमी व्याप्ति"},title,[]),null);
 });
+
+import {reviewAnnualShraddha,reviewAparahnaOverlap,completeNakshatraWindow,shraddhaCatalogueComponent} from "../scripts/annual-shraddha-evidence.mjs";
+test("shraddha aparahna overlap uses local daylight and holds ties and absent overlap",()=>{
+ const dates=["2031-09-01","2031-09-02"],byDate=new Map(dates.map(date=>[date,{sunrise:date+"T01:00:00Z",sunset:date+"T11:00:00Z"}]));
+ const w=(date,start,end)=>({date,start:date+"T"+start+":00Z",end:date+"T"+end+":00Z"});
+ assert.equal(reviewAparahnaOverlap([w(dates[0],"06:00","08:30"),w(dates[1],"08:00","10:00")],byDate).candidateDate,dates[0]);
+ assert.equal(reviewAparahnaOverlap(dates.map(d=>w(d,"07:00","08:00")),byDate).candidateDate,null);
+ assert.equal(reviewAparahnaOverlap(dates.map(d=>w(d,"06:00","09:30")),byDate).candidateDate,dates[1]);
+ assert.equal(reviewAparahnaOverlap(dates.map(d=>w(d,"01:00","03:00")),byDate).candidateDate,null);
+ assert.equal(reviewAparahnaOverlap([],byDate).candidateDate,null);
+});
+test("Bharani requires complete, ordered nakshatra evidence",()=>{
+ const t=s=>Date.parse("2031-09-01T"+s+":00Z");
+ const row=(index,a,b)=>({index,startTime:new Date(t(a)).toISOString(),endTime:new Date(t(b)).toISOString()});
+ const a=row(0,"06:00","08:00"),b=row(1,"08:00","10:00");
+ assert.deepEqual(completeNakshatraWindow([b,a,a],t("07:00"),t("09:00")).map(r=>r.index),[0,1]);
+ assert.equal(completeNakshatraWindow([a,row(1,"08:01","10:00")],t("07:00"),t("09:00")),null);
+ assert.equal(completeNakshatraWindow([a,row(2,"08:00","10:00")],t("07:00"),t("09:00")),null);
+ assert.equal(completeNakshatraWindow([a,row(1,"07:59","10:00")],t("07:00"),t("09:00")),null);
+});
+test("2030 and 2031 shraddha slots remain separate from unrelated combined observances",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const review=report.shraddhaReview;
+  assert.ok(review.tithis.filter(c=>c.index>=15&&c.monthKind==="regular").length>=14);
+  assert.ok(review.tithis.every(c=>c.selectedDate===null&&c.publishable===false));
+  for(const title of ["पितृपक्ष प्रारम्भ / प्रतिपदा श्राद्ध","अष्टमी श्राद्ध","महा भरणी श्राद्ध","सर्वपितृ अमावस्या / आश्विन अमावस्या / दर्श अमावस्या"]){
+   const card=report.decisions.find(c=>c.sourceTitle===title);
+   assert.ok(card,title);assert.equal(card.selectedDate,null);assert.ok(card.components.some(c=>/aparahna-review$/.test(c.ruleId)),title);
+  }
+  assert.equal(shraddhaCatalogueComponent({hinduTithi:"चैत्र कृष्ण अष्टमी"},"अष्टमी श्राद्ध",review),null);
+  console.log("SHRADDHA_REVIEW="+JSON.stringify({year,regularTithiCandidates:review.tithis.filter(c=>c.monthKind==="regular").map(c=>[c.index,c.ritualCandidateDate,c.reason]),bharani:review.bharani}));
+ }
+});
