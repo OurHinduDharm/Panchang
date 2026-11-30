@@ -28,8 +28,32 @@ export function validateAnnualInput(annual,year){
   if(!validYear(year)||annual?.year!==year||!Array.isArray(annual.dailyPanchang))throw new Error("Annual year or daily Panchang missing");
   const count=(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000;
   if(annual.dailyPanchang.length!==count||annual.dailyPanchang.some((day,i)=>day.date!==isoDay(year,i)||!Array.isArray(day.tithiIntervals)||!day.tithiIntervals.length||!Number.isFinite(Date.parse(day.sunrise))||!Number.isFinite(Date.parse(day.sunset))))throw new Error("Incomplete or nonconsecutive annual daily Panchang");
+  if(annual.dailyPanchang.some((day,i)=>!(Date.parse(day.sunrise)<Date.parse(day.sunset))||(i+1<count&&!(Date.parse(day.sunset)<Date.parse(annual.dailyPanchang[i+1].sunrise)))))throw new Error("Invalid or overlapping annual daylight intervals");
 }
 const recordKey=e=>e.date+"::"+e.title;
+// A mapped card may have only one of several independently named rites.
+// Keep legacy card-level totals, but expose exact evidence gaps separately.
+// A deliberate whole-title binding is not proof of each component's rule.
+export function auditCompositeEvidence(source,decisions){
+  const byKey=new Map(decisions.map(row=>[row.recordKey,row]));
+  const rows=source.filter(e=>/\s+\/\s+/.test(e.title)).map(event=>{
+    const decision=byKey.get(recordKey(event));
+    const titles=event.title.split(/\s+\/\s+/);
+    const bound=new Set((decision?.components??[]).map(c=>c.title));
+    const explicitComponentTitles=titles.filter(title=>bound.has(title));
+    const missingExplicitComponentTitles=titles.filter(title=>!bound.has(title));
+    const wholeCardBinding=bound.has(event.title);
+    const status=wholeCardBinding?"whole-card-binding":!missingExplicitComponentTitles.length?"all-explicit-components":
+      explicitComponentTitles.length?"partial-explicit-components":"no-explicit-components";
+    return {recordKey:recordKey(event),title:event.title,cardMapped:!!decision,wholeCardBinding,
+      explicitComponentTitles,missingExplicitComponentTitles,manifestRuleId:decision?.selector?.ruleId??null,status,publishable:false};
+  });
+  return {counts:{compositeCards:rows.length,wholeCardBindings:rows.filter(r=>r.wholeCardBinding).length,
+    allExplicitComponents:rows.filter(r=>r.status==="all-explicit-components").length,
+    partialExplicitComponents:rows.filter(r=>r.status==="partial-explicit-components").length,
+    noExplicitComponents:rows.filter(r=>r.status==="no-explicit-components").length},rows,
+    note:"Explicit component evidence only. A manifest selector or a whole-card binding is recorded separately; neither proves every named rite or grants publication approval."};
+}
 // Owner-selected source precedence for independently named Parashurama cards.
 // Never use one component's rule to approve a combined card.
 const parashuramaPolicyFor=(ruleId,title)=>ruleId==="parashurama-jayanti-pradosha-review"&&title==="परशुराम जयंती"
@@ -169,7 +193,7 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,ast
   const monthlyReview=Object.fromEntries(Array.from({length:12},(_,i)=>[year+"-"+String(i+1).padStart(2,"0"),[]]));
   for(const decision of decisions)if(decision.selectedDate&&monthlyReview[decision.selectedDate.slice(0,7)])monthlyReview[decision.selectedDate.slice(0,7)].push(decision);
   for(const rows of Object.values(monthlyReview))rows.sort((a,b)=>a.selectedDate.localeCompare(b.selectedDate)||a.recordKey.localeCompare(b.recordKey));
-  return {schemaVersion:1,year,sourceYear,status:"review-only-not-approved",publishable:false,location:annual.location??null,...reports,counts:{sourceCards:source.length,mapped:decisions.length,selected:decisions.filter(d=>d.selectedDate).length,unresolved:decisions.filter(d=>!d.selectedDate).length,unmapped:unmapped.length},monthlyReview,decisions,unmapped,comparison,
+  return {schemaVersion:1,year,sourceYear,status:"review-only-not-approved",publishable:false,location:annual.location??null,...reports,componentCoverage:auditCompositeEvidence(source,decisions),counts:{sourceCards:source.length,mapped:decisions.length,selected:decisions.filter(d=>d.selectedDate).length,unresolved:decisions.filter(d=>!d.selectedDate).length,unmapped:unmapped.length},monthlyReview,decisions,unmapped,comparison,
     mappingDiagnostics,inventory:{manifestMappings:manifest.mappings.length,matchedSourceMappings:manifestMatches,additionalComponentMappedCards:decisions.length-manifestMatches,staleOrAmbiguousMappings:mappingDiagnostics.length,compositeMappedCards:decisions.filter(d=>d.warnings?.includes("composite-card-requires-independent-component-decisions")).length,sourceCardsAccountedFor:decisions.length+unmapped.length},
     note:"Candidate dates only. Repeated or missing lunar observances, combined titles, weekday-dependent names, adhika months and special cases require independent review. Source-year coverage is not complete target-year coverage."};
 }
@@ -355,6 +379,6 @@ async function main(){
   const dir=resolve(root,outputDir);
   await mkdir(dir,{recursive:true});
   await writeFile(resolve(dir,year+"-from-"+sourceYear+".json"),JSON.stringify(output,null,2)+"\n");
-  console.log(JSON.stringify({year,sourceYear,...output.counts,status:output.status,inventory:output.inventory,comparison:output.comparison?.counts,recurringReview:output.recurringReview.counts,ruleCoverage:{sourceOccurrences:output.ruleCoverage.sourceOccurrences,distinctRuleSelectors:output.ruleCoverage.distinctRuleSelectors,additionalSelectors:output.ruleCoverage.additionalSelectors,additionalWithCandidate:output.ruleCoverage.additionalWithCandidate}}));
+  console.log(JSON.stringify({year,sourceYear,...output.counts,status:output.status,inventory:output.inventory,componentCoverage:output.componentCoverage.counts,comparison:output.comparison?.counts,recurringReview:output.recurringReview.counts,ruleCoverage:{sourceOccurrences:output.ruleCoverage.sourceOccurrences,distinctRuleSelectors:output.ruleCoverage.distinctRuleSelectors,additionalSelectors:output.ruleCoverage.additionalSelectors,additionalWithCandidate:output.ruleCoverage.additionalWithCandidate}}));
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{console.error(error);process.exitCode=1;});
