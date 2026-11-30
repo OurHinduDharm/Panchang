@@ -1250,3 +1250,39 @@ test("nine more catalogue cards retain independently measured slots and no ritua
   assert.equal(lookup({hinduTithi:"कार्तिक शुक्ल चतुर्दशी",title:"मणिकर्णिका स्नान"},"मणिकर्णिका स्नान"),null);
  }
 });
+
+test("Jaya Parvati start and completion preserve two lunar slots without assuming five civil days",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {sharedSlotEvidence}=await import("../scripts/annual-shared-slot-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const cases=[
+  ["जयापार्वती व्रत प्रारम्भ","आषाढ़ शुक्ल त्रयोदशी","जयापार्वती व्रत प्रारंभ","2027-07-16"],
+  ["जयापार्वती व्रत समापन","श्रावण कृष्ण तृतीया","जयापार्वती व्रत समाप्ति","2027-07-21"]
+ ];
+ const witness=await read("festivals/2027-07.json");
+ for(const [,label,oldTitle,date] of cases)
+  assert.ok(witness.events.some(e=>e.title===oldTitle&&e.date===date&&e.hinduTithi===label),oldTitle);
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const lookup=sharedSlotEvidence(annual);
+  for(const [title,label,,date] of cases){
+   const card=report.decisions.find(c=>c.sourceTitle===title);
+   assert.ok(card,title);
+   assert.equal(card.sourceHinduTithi,label);
+   assert.equal(card.selectedDate,null);
+   assert.equal(card.publishable,false);
+   const component=card.components.find(c=>c.title===title);
+   assert.equal(component.ruleId,"catalogue-lunar-slot");
+   assert.equal(component.catalogueWitness,date);
+   assert.ok(component.occurrences.length>0);
+   assert.equal(component.selectedDate,null);
+   assert.equal(component.publishable,false);
+   assert.ok(!report.unmapped.some(c=>c.title===title));
+   const other=cases.find(c=>c[0]!==title);
+   assert.equal(lookup({title,hinduTithi:other[1]},title),null);
+  }
+ }
+});
