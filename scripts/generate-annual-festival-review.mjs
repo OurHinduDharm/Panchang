@@ -234,9 +234,9 @@ export function auditAnnualDecisionBlockers(source, decisions, unmapped) {
       collect(component);
       if (component.ruleId === "source-confirmed-lunar-slot") add("lunar-slot-only-no-final-ritual-rule");
       if (Array.isArray(component.occurrences) && !component.occurrences.length) add("no-occurrences-in-target-year-evidence");
-      for (const occurrence of component.occurrences ?? []) {
+      for (const occurrence of Array.isArray(component.occurrences) ? component.occurrences : []) {
         collect(occurrence);
-        collect(occurrence.kashiArunodaya);
+        collect(occurrence?.kashiArunodaya);
       }
     }
     // An empty reason is a diagnostic gap, not evidence of a ritual conflict.
