@@ -174,7 +174,16 @@ export function reviewAnnualDarsha(annual){
   const uniqueKind=["regular","adhika"].includes(c.monthKind)&&
    cycles.filter(x=>x.month===c.month&&x.monthKind===c.monthKind).length===1;
   const selectedDate=uniqueKind&&darshaReasons.has(a.reason)?a.candidateDate:null;
-  return {...c,aparahna:a.overlaps,ritualCandidateDate:a.candidateDate,
+  // Dharmasindhu uddesha 24: in the absence of both Aparahnas,
+  // Madhava distinguishes earlier Sinivali for Sagni and later Kuhu
+  // for Niragni. Do not choose a household tradition implicitly.
+  const dates=[...new Set(c.windows.map(w=>w.date))].sort();
+  const traditionAlternatives=uniqueKind&&a.reason==="no-aparahna-tradition-dependent"&&dates.length===2&&
+    ms(dates[1])-ms(dates[0])===dayMs?[
+    {tradition:"sagni-madhava",date:dates[0],basis:"sinivali-purva"},
+    {tradition:"niragni-madhava",date:dates[1],basis:"kuhu-para"}
+   ]:[];
+  return {...c,aparahna:a.overlaps,ritualCandidateDate:a.candidateDate,traditionAlternatives,
    selectedDate,selectionBasis:selectedDate?"dharmasindhu-darsha-aparahna":null,
    status:selectedDate?"date-selected-needs-source-approval":"manual-review",
    reason:!c.windows.length?c.reason:!uniqueKind?"ambiguous-month-cycle":a.reason,publishable:false};
