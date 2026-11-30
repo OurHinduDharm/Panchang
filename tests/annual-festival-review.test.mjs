@@ -1528,3 +1528,30 @@ test("Manikarnika annual evidence uses Kashi observer and never approves a date"
   }
  }
 });
+
+test("regional Lohri and Kashi Bharat Milap are independent review-only candidates",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {createRequire}=await import("node:module");
+ const {annualCatalogueEvidence}=await import("../scripts/annual-catalogue-evidence.mjs");
+ const astronomy=createRequire(import.meta.url)("astronomy-engine");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year,astronomy});
+  const lohri=report.decisions.find(d=>d.sourceTitle==="लोहड़ी")?.components?.find(c=>c.title==="लोहड़ी");
+  assert.equal(lohri?.ruleId,"lohri-maghi-eve-review");
+  assert.equal(lohri.occurrences[0].candidateDate,year===2030?"2030-01-13":"2031-01-14");
+  assert.equal(lohri.selectedDate,null);
+  assert.equal(lohri.publishable,false);
+  const milap=report.decisions.find(d=>d.sourceTitle==="काशी भरत मिलाप")?.components?.find(c=>c.title==="काशी भरत मिलाप");
+  assert.equal(milap?.ruleId,"kashi-bharat-milap-ekadashi-review");
+  assert.equal(milap.selectedDate,null);
+  assert.equal(milap.publishable,false);
+  assert.ok(milap.occurrences.length>0);
+  assert.ok(milap.occurrences.every(c=>c.location.lat===25.3176&&c.publishable===false));
+  assert.ok(!report.unmapped.some(c=>["लोहड़ी","काशी भरत मिलाप"].includes(c.title)));
+  console.log("REGIONAL_OBSERVANCES="+JSON.stringify({year,lohri:lohri.occurrences,milap:milap.occurrences}));
+ }
+});
