@@ -170,6 +170,7 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,ast
     decisions.push({recordKey:key,sourceTitle:event.title,sourceHinduTithi:event.hinduTithi,
       sourceContent:event,components,ruleId:standalone?components[0].ruleId:null,
       selectedDate,calculatedCandidateDate:candidate,status:selectedDate?"date-selected-needs-source-approval":"manual-review",
+      ...(standalone&&components[0].selectionBasis?{selectionBasis:components[0].selectionBasis}:{}),
       warnings:[...(standalone?[]:["composite-card-requires-independent-component-decisions"]),...(boundary?["adjacent-year-context-required"]:[])],
       reviewStatus:"needs-review",publishable:false});
     mapped.add(key);
@@ -282,6 +283,12 @@ export function buildDecisionReadiness(source, decisions, blockers, year) {
     group.counts[status]=(group.counts[status]??0)+1;
     return row;
   }
+  function solarDetail(component) {
+    const o=component?.ruleId==="sankranti-punya-kala" && component.occurrences?.length===1 ? component.occurrences[0] : null;
+    return o?.reason==="existing-punya-kala-policy-needs-date-approval" &&
+      dateInYear(o.ingressDate)&&dateInYear(o.ritualCandidateDate)&&o.windows?.length
+      ? {ingressDate:o.ingressDate,ritualCandidateDate:o.ritualCandidateDate,windows:o.windows} : null;
+  }
   for (const event of source) {
     const key=recordKey(event),decision=rowsByKey.get(key),dynamic=dynamicByKey.get(key),first=rows.length;
     const titles=event.title.split(/\s+\/\s+/);
@@ -290,7 +297,7 @@ export function buildDecisionReadiness(source, decisions, blockers, year) {
     if(dynamic) {
       add(key,event.title,dynamic.route,"dynamic-integration");
     } else if(titles.length===1 && dateInYear(decision?.selectedDate)) {
-      add(key,event.title,decision.ruleId,"date-selected-review",[decision.selectedDate]);
+      add(key,event.title,decision.ruleId,"date-selected-review",[decision.selectedDate],solarDetail(whole)??{});
     } else if(titles.length>1 && whole) {
       // A whole-title alias or joint rule is not proof of independent rites.
       add(key,event.title,whole.ruleId,"whole-title-review",dateInYear(whole.selectedDate)?[whole.selectedDate]:[]);
@@ -304,21 +311,15 @@ export function buildDecisionReadiness(source, decisions, blockers, year) {
           }else add(key,title,null,"component-binding-review");
           continue;
         }
+        const solar=solarDetail(c);
         if(dateInYear(c.selectedDate)){
-          add(key,title,c.ruleId,"component-date-selected",[c.selectedDate]);
+          add(key,title,c.ruleId,"component-date-selected",[c.selectedDate],solar??{});
           continue;
         }
         const occurrences=Array.isArray(c.occurrences)?c.occurrences:[];
-        // Existing solar punya-kala calculation is usable as an independent
-        // component result. Civil ingress and ritual dates must stay distinct.
-        if(c.ruleId==="sankranti-punya-kala" && occurrences.length===1){
-          const o=occurrences[0];
-          if(o.reason==="existing-punya-kala-policy-needs-date-approval" &&
-             dateInYear(o.ingressDate)&&dateInYear(o.ritualCandidateDate)&&o.windows?.length){
-            add(key,title,c.ruleId,"existing-rule-integration-review",[o.ritualCandidateDate],
-              {ingressDate:o.ingressDate,ritualCandidateDate:o.ritualCandidateDate,windows:o.windows});
-            continue;
-          }
+        if(solar){
+          add(key,title,c.ruleId,"existing-rule-integration-review",[solar.ritualCandidateDate],solar);
+          continue;
         }
         const evidence=[c,...occurrences];
         const candidates=evidence.flatMap(o=>candidateFields.map(field=>o?.[field]).filter(dateInYear));
