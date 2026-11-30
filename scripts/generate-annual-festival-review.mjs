@@ -142,6 +142,74 @@ export function bindCompositeManifestComponent(event,decision) {
     bindingBasis:"explicit-named-manifest-component",publishable:false};
 }
 
+// A separate, review-only monthly calendar of independently selected rites.
+// Source-card content is intentionally not cloned to individual components.
+// Distinct dates stay distinct; unresolved siblings cannot erase a valid
+// component calculation or acquire that component's date.
+export function buildIndependentCompositeCalendar(decisions,year,days,edges=yearEdgeCycles(buildFestivalRuleContexts(days))){
+  const monthly=Object.fromEntries(Array.from({length:12},(_,i)=>[year+"-"+String(i+1).padStart(2,"0"),[]]));
+  const calendarDates=new Set(days.map(d=>d.date));
+  const standaloneKeys=new Set(decisions.filter(row=>row.selectedDate&&!row.sourceTitle.includes(" / "))
+    .map(row=>row.selectedDate+"::"+row.sourceTitle));
+  const proposed=[],held=[],plans=[];
+  for(const row of decisions){
+    const titles=row.sourceTitle.split(/\s+\/\s+/);
+    if(titles.length<2)continue;
+    const components=row.components??[];
+    // A whole-title alias is not evidence for splitting the constituent names.
+    if(components.some(c=>c.title===row.sourceTitle))continue;
+    const plan={recordKey:row.recordKey,sourceTitle:row.sourceTitle,components:[],publishable:false};
+    plans.push(plan);
+    for(const title of titles){
+      const matches=components.filter(c=>c.title===title);
+      const c=matches.length===1?matches[0]:null;
+      const date=c?.selectedDate;
+      const selector=c?.selector;
+      const warnings=c?.warnings??[];
+      const reason=matches.length!==1?"missing-or-ambiguous-component-binding":
+        !c.ruleId||!date?"component-date-not-selected":
+        !calendarDates.has(date)||!date.startsWith(year+"-")?"date-outside-target-year":
+        needsAdjacentYear(date,selector??{},edges,days)||warnings.includes("adjacent-year-context-required")?"adjacent-year-context-required":
+        warnings.includes("duplicate-target-date-title")||warnings.includes("vinayaka-textual-precedence-disagreement")?"component-conflict-held":null;
+      const item={recordKey:row.recordKey,sourceTitle:row.sourceTitle,title,ruleId:c?.ruleId??null,
+        selectedDate:reason?null:date??null,status:reason?"manual-review":"date-selected-needs-source-approval",
+        ...(reason?{reason}:{}),selectionBasis:c?.selectionBasis??null,publishable:false};
+      plan.components.push(item);
+      if(reason)held.push(item);else proposed.push(item);
+    }
+  }
+  const byDateTitle=new Map();
+  for(const item of proposed){
+    const key=item.selectedDate+"::"+item.title;
+    if(!byDateTitle.has(key))byDateTitle.set(key,[]);
+    byDateTitle.get(key).push(item);
+  }
+  const selected=[];
+  for(const [key,items] of byDateTitle){
+    if(items.length>1||standaloneKeys.has(key)){
+      for(const item of items){
+        item.selectedDate=null;item.status="manual-review";item.reason="duplicate-target-date-title";
+        held.push(item);
+      }
+    }else{
+      const item=items[0];
+      monthly[item.selectedDate.slice(0,7)].push(item);
+      selected.push(item);
+    }
+  }
+  for(const rows of Object.values(monthly))rows.sort((a,b)=>a.selectedDate.localeCompare(b.selectedDate)||a.title.localeCompare(b.title)||a.recordKey.localeCompare(b.recordKey));
+  for(const plan of plans){
+    const dates=[...new Set(plan.components.map(c=>c.selectedDate).filter(Boolean))].sort();
+    plan.status=plan.components.some(c=>!c.selectedDate)?"partial-or-held":dates.length===1?"all-components-same-day":"all-components-split-days";
+    plan.dateGroups=dates.map(date=>({date,titles:plan.components.filter(c=>c.selectedDate===date).map(c=>c.title)}));
+  }
+  return {year,status:"review-only-not-approved",publishable:false,monthly,plans,held,
+    counts:{selectedComponents:selected.length,heldComponents:held.length,
+      sameDayCards:plans.filter(p=>p.status==="all-components-same-day").length,
+      splitDayCards:plans.filter(p=>p.status==="all-components-split-days").length},
+    note:"Independent review entries only. No inherited description, article link, publication approval or parent card promotion."};
+}
+
 export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,astronomy=null,gangaEphemeris=null}){
   validateAnnualInput(annual,year);
   if(!validYear(manifest?.year)||!Array.isArray(manifest.mappings)||!Array.isArray(sourceMonths)||sourceMonths.length!==12)throw new Error("Missing explicit source mapping or complete source catalogue");
@@ -236,7 +304,7 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,ast
   for(const decision of decisions)if(decision.selectedDate&&monthlyReview[decision.selectedDate.slice(0,7)])monthlyReview[decision.selectedDate.slice(0,7)].push(decision);
   for(const rows of Object.values(monthlyReview))rows.sort((a,b)=>a.selectedDate.localeCompare(b.selectedDate)||a.recordKey.localeCompare(b.recordKey));
   const decisionBlockers=auditAnnualDecisionBlockers(source,decisions,unmapped);
-  return {schemaVersion:1,year,sourceYear,status:"review-only-not-approved",publishable:false,location:annual.location??null,...reports,componentCoverage:auditCompositeEvidence(source,decisions),decisionBlockers,decisionReadiness:buildDecisionReadiness(source,decisions,decisionBlockers,year),counts:{sourceCards:source.length,mapped:decisions.length,selected:decisions.filter(d=>d.selectedDate).length,unresolved:decisions.filter(d=>!d.selectedDate).length,unmapped:unmapped.length},monthlyReview,decisions,unmapped,comparison,
+  return {schemaVersion:1,year,sourceYear,status:"review-only-not-approved",publishable:false,location:annual.location??null,...reports,componentCoverage:auditCompositeEvidence(source,decisions),decisionBlockers,decisionReadiness:buildDecisionReadiness(source,decisions,decisionBlockers,year),independentCompositeCalendar:buildIndependentCompositeCalendar(decisions,year,annual.dailyPanchang,edges),counts:{sourceCards:source.length,mapped:decisions.length,selected:decisions.filter(d=>d.selectedDate).length,unresolved:decisions.filter(d=>!d.selectedDate).length,unmapped:unmapped.length},monthlyReview,decisions,unmapped,comparison,
     mappingDiagnostics,inventory:{manifestMappings:manifest.mappings.length,matchedSourceMappings:manifestMatches,additionalComponentMappedCards:decisions.length-manifestMatches,staleOrAmbiguousMappings:mappingDiagnostics.length,compositeMappedCards:decisions.filter(d=>d.warnings?.includes("composite-card-requires-independent-component-decisions")).length,sourceCardsAccountedFor:decisions.length+unmapped.length},
     note:"Candidate dates only. Repeated or missing lunar observances, combined titles, weekday-dependent names, adhika months and special cases require independent review. Source-year coverage is not complete target-year coverage."};
 }
