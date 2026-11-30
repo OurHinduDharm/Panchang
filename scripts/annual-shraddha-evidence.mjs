@@ -1,0 +1,116 @@
+// Dharmasindhu: Darsha shraddha decision (first pariccheda, uddesha 24),
+// and Mahal aya (second pariccheda), plus Bharani nakshatra for shraddha.
+// See research/pitri-paksha-aparahna.md. Offline evidence only.
+import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
+import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+const ms=Date.parse,iso=t=>new Date(t).toISOString();
+const names="प्रतिपदा द्वितीया तृतीया चतुर्थी पंचमी षष्ठी सप्तमी अष्टमी नवमी दशमी एकादशी द्वादशी त्रयोदशी चतुर्दशी अमावस्या".split(" ");
+const slots=[["purnima-shraddha","भाद्रपद",14],...names.map((n,i)=>["mahalaya-"+(15+i),"आश्विन",15+i])];
+const dayMs=86400000;
+function daylightWindow(d,from,to){
+ const a=ms(d?.sunrise),b=ms(d?.sunset);
+ return a<b?[Math.floor(a+(b-a)*from),Math.floor(a+(b-a)*to)]:null;
+}
+// Every positive-duration overlap counts. No fixed clock hours.
+export function reviewAparahnaOverlap(windows,byDate){
+ const held=reason=>({candidateDate:null,reason,overlaps:[]});
+ if(!windows.length)return held("complete-tithi-cycle-required");
+ const dates=[...new Set(windows.map(w=>w.date))].sort();
+ if(dates.some((d,i)=>i&&ms(d)-ms(dates[i-1])!==dayMs))return held("nonconsecutive-tithi-evidence");
+ const overlaps=[];
+ for(const date of dates){
+  const bounds=daylightWindow(byDate.get(date),3/5,4/5);
+  if(!bounds)return held("missing-local-daylight");
+  const intervals=windows.filter(w=>w.date===date).map(w=>[ms(w.start),ms(w.end)]).sort((a,b)=>a[0]-b[0]);
+  if(intervals.some(([a,b],i)=>!(a<b)||(i&&a<intervals[i-1][1])))return held("invalid-tithi-interval");
+  const [start,end]=bounds;
+  const parts=intervals.map(([a,b])=>[Math.max(a,start),Math.min(b,end)]).filter(([a,b])=>a<b);
+  const durationMs=parts.reduce((sum,[a,b])=>sum+b-a,0);
+  overlaps.push({date,aparahnaStart:iso(start),aparahnaEnd:iso(end),durationMs,full:durationMs===end-start,
+   windows:parts.map(([a,b])=>({start:iso(a),end:iso(b)}))});
+ }
+ const positive=overlaps.filter(o=>o.durationMs>0);
+ // On both days the full interval is a distinct source case. A complete
+ // window has precedence over partial. Equal partial or no overlap is
+ // not guessed: duration relative to previous tithi and tradition matter.
+ const full=positive.filter(o=>o.full);
+ let candidateDate=null,reason;
+ if(positive.length===1){candidateDate=positive[0].date;reason="unique-aparahna";}
+ else if(full.length===1){candidateDate=full[0].date;reason="unique-full-aparahna";}
+ else if(full.length===2&&positive.length===2){candidateDate=full[1].date;reason="both-full-later-darsha-analogy";}
+ else if(positive.length===2&&Math.abs(positive[0].durationMs-positive[1].durationMs)>60000){
+  candidateDate=positive.reduce((a,b)=>a.durationMs>b.durationMs?a:b).date;reason="greater-aparahna-overlap";
+ }else reason=positive.length===0?"no-aparahna-tradition-dependent":positive.length===2?"equal-or-minute-near-tie-needs-duration-and-source-review":"ambiguous-aparahna";
+ return {candidateDate,reason,overlaps};
+}
+
+// Require the complete nakshatra partition covering the ritual interval.
+// Duplicate identical rows are harmless; missing, conflicting, and non-
+// sequential rows are not repaired from an unrelated noon label.
+export function completeNakshatraWindow(rows,start,end){
+ if(!Array.isArray(rows)||!(start<end))return null;
+ const relevant=rows.map(r=>({index:r.index,start:ms(r.startTime),end:ms(r.endTime)}));
+ if(relevant.some(r=>!Number.isInteger(r.index)||r.index<0||r.index>26||!(r.start<r.end)))return null;
+ const clipped=[...new Map(relevant.filter(r=>r.start<end&&r.end>start)
+  .map(r=>({index:r.index,start:Math.max(start,r.start),end:Math.min(end,r.end)}))
+  .map(r=>[r.index+":"+r.start+":"+r.end,r])).values()].sort((a,b)=>a.start-b.start);
+ let cursor=start,previous=null;
+ for(const row of clipped){
+  if(row.start!==cursor||(previous!==null&&row.index!==previous&&row.index!==(previous+1)%27))return null;
+  cursor=row.end;previous=row.index;
+ }
+ return cursor===end?clipped:null;
+}
+
+export function reviewAnnualShraddha(annual){
+ const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+ const byDate=new Map(days.map(d=>[d.date,d]));
+ const cycles=reviewTithiWindowCycles(days,slots,(d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day");
+ const tithis=cycles.map(c=>{
+  const a=reviewAparahnaOverlap(c.windows,byDate);
+  return {...c,selectedDate:null,publishable:false,status:"manual-review",
+    aparahna:a.overlaps,ritualCandidateDate:c.monthKind==="regular"?a.candidateDate:null,
+    reason:c.monthKind==="adhika"?"adhika-mahalaya-excluded":!c.windows.length?c.reason:a.reason};
+ });
+ // Collect the actual intersections of Bharani, Aparahna and the
+ // verified regular Ashwin Krishna tithi intervals, not source dates.
+ const bharaniWindows=[],missingNakshatraDates=[];
+ const eligible=tithis.filter(c=>c.index>=15&&c.monthKind==="regular");
+ const dates=[...new Set(eligible.flatMap(c=>c.windows.map(w=>w.date)))].sort();
+ for(const date of dates){
+  const d=byDate.get(date),bounds=daylightWindow(d,3/5,4/5);
+  if(!bounds)continue;
+  const [start,end]=bounds;
+  // Only require coverage for the part actually inside the regular paksha.
+  const paksha=eligible.flatMap(c=>c.windows.filter(w=>w.date===date).map(w=>({index:c.index,start:Math.max(ms(w.start),start),end:Math.min(ms(w.end),end)}))).filter(w=>w.start<w.end);
+  if(!paksha.length)continue;
+  for(const tithi of paksha){
+   const partition=completeNakshatraWindow(d.nakshatraIntervals,tithi.start,tithi.end);
+   if(!partition){missingNakshatraDates.push(date);continue;}
+   for(const n of partition.filter(n=>n.index===1))bharaniWindows.push({date,tithiIndex:tithi.index,start:iso(n.start),end:iso(n.end)});
+  }
+ }
+ const bharaniDates=[...new Set(bharaniWindows.map(w=>w.date))];
+ const fullPaksha=eligible.length===15&&eligible.every(c=>c.windows.length)&&new Set(eligible.map(c=>c.index)).size===15;
+ const missing=[...new Set(missingNakshatraDates)];
+ return {tithis,bharani:{windows:bharaniWindows,missingNakshatraDates:missing,completeRegularPaksha:fullPaksha,
+  ritualCandidateDate:fullPaksha&&!missing.length&&bharaniDates.length===1?bharaniDates[0]:null,
+  selectedDate:null,publishable:false,status:"manual-review",
+  reason:!fullPaksha?"incomplete-regular-paksha":missing.length?"incomplete-nakshatra-coverage":bharaniDates.length===1?"unique-bharani-aparahna": "absent-or-multiple-bharani-aparahna"}};
+}
+
+export function shraddhaCatalogueComponent(event,title,review){
+ const label=String(event.hinduTithi??"");
+ const evidence=(ruleId,occurrences)=>({title,ruleId,occurrences,selectedDate:null,publishable:false});
+ if(title==="पूर्णिमा श्राद्ध"&&label==="भाद्रपद शुक्ल पूर्णिमा")
+  return evidence("purnima-shraddha-aparahna-review",review.tithis.filter(c=>c.index===14));
+ if(!label.startsWith("आश्विन कृष्ण "))return null;
+ if(["महा भरणी श्राद्ध","महाभरणी श्राद्ध","भरणी श्राद्ध"].includes(title)&&label.includes("भरणी नक्षत्र"))
+  return evidence("maha-bharani-aparahna-review",[review.bharani]);
+ const index=title==="पितृपक्ष प्रारम्भ"?15:title==="सर्वपितृ अमावस्या"?29:names.findIndex(n=>title===n+" श्राद्ध")+15;
+ if(index<15||index>29||!label.includes(names[index-15]))return null;
+ // Start card is tied only to the existing explicitly labelled Pratipada
+ // shraddha, not a claim that Purnima shraddha begins every tradition.
+ return evidence(index===29?"sarvapitri-amavasya-aparahna-review":"mahalaya-tithi-aparahna-review",review.tithis.filter(c=>c.index===index));
+}
