@@ -1842,7 +1842,25 @@ test("monthly Darsha uses independent Aparahna cycles and distinguishes adhika, 
   assert.ok(rows.every(c=>!c.publishable&&(!c.selectedDate||c.selectionBasis==="dharmasindhu-darsha-aparahna")));
   const selected=rows.filter(c=>c.selectedDate);
   assert.equal(new Set(selected.map(c=>c.selectedDate)).size,selected.length);
-  if(year===2031)assert.ok(rows.some(c=>c.month==="भाद्रपद"&&c.monthKind==="adhika"));
+  assert.ok(selected.every(c=>c.cycleId&&c.cycleStart&&c.cycleEnd));
+  assert.equal(new Set(selected.map(c=>c.cycleId)).size,selected.length);
+  if(year===2030){
+   const pausha=rows.filter(c=>c.month==="पौष"&&c.monthKind==="regular");
+   assert.deepEqual(pausha.map(c=>c.selectedDate),["2030-01-03","2030-12-24"]);
+   assert.notEqual(pausha[0].cycleId,pausha[1].cycleId);
+   const event={hinduTithi:"पौष कृष्ण अमावस्या",date:"2030-12-24"};
+   const dec=darshaCatalogueComponent(event,"दर्श अमावस्या",rows);
+   assert.equal(dec.selectedDate,"2030-12-24");
+   assert.equal(dec.selectedCycleId,pausha[1].cycleId);
+   assert.equal(darshaCatalogueComponent({...event,date:"2029-12-24"},"दर्श अमावस्या",rows).selectedDate,null);
+   assert.equal(darshaCatalogueComponent({...event,date:"2030-01-04"},"दर्श अमावस्या",rows).selectedDate,"2030-01-03");
+   assert.equal(selected.length,12);
+  }else{
+   const bhadra=rows.filter(c=>c.month==="भाद्रपद");
+   assert.deepEqual(bhadra.map(c=>[c.monthKind,c.selectedDate]),[["regular","2031-08-17"],["adhika","2031-09-16"]]);
+   assert.notEqual(bhadra[0].cycleId,bhadra[1].cycleId);
+   assert.equal(selected.length,12);
+  }
   const standalone=report.decisions.find(c=>c.sourceTitle==="दर्श अमावस्या");
   assert.ok(standalone?.components.some(c=>c.ruleId==="darsha-amavasya-aparahna-review"));
   if(year===2030){
