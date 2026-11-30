@@ -64,4 +64,8 @@ export const lunarSlots = [
   ["गोवर्धन पूजा", "कार्तिक", 0, "2027-10-30"],
   ["अन्नकूट", "कार्तिक", 0, "2027-10-30"],
   ["तुलसी विवाह", "कार्तिक", 11, "2027-11-11"],
+  // The beginning and completion are separate lunar-slot observations.
+  // Do not select the completion by adding a fixed number of civil days.
+  ["जयापार्वती व्रत प्रारम्भ", "आषाढ़", 12, "2027-07-16"],
+  ["जयापार्वती व्रत समापन", "श्रावण", 17, "2027-07-21"],
 ];
