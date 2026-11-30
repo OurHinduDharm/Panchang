@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   krishnaManvadiHypotheses,
+  krishnaManvadiSourceWitnesses,
   yugadiSlots,
   yugadiShraddhaWindows
 } from "../manvadi-observances.mjs";
@@ -40,14 +41,38 @@ test("Magha Purnima Kali and Magha Amavasya Dvapara remain distinct kalpa readin
 test("Krishna Manvadi tithis follow independent Purana/nibandha witnesses; Manu names remain unresolved",()=>{
   const entries=krishnaManvadiHypotheses;
   assert.ok(entries.some(([source,name,month,index])=>
-    source==="muhurta-chintamani-amanta-converted"&&index===22&&month==="भाद्रपद"));
+    source==="muhurta-chintamani-shravana-source-normalized"&&index===22&&month==="भाद्रपद"));
   assert.ok(entries.some(([source,name,month,index])=>
-    source==="muhurta-chintamani-amanta-converted"&&index===29&&month==="भाद्रपद"));
+    source==="muhurta-chintamani-shravana-source-normalized"&&index===29&&month==="भाद्रपद"));
   assert.ok(entries.some(([source,name,month,index])=>
-    source==="dharmasindhu-alternate-amanta-assumption"&&index===29&&month==="चैत्र"));
+    source==="dharmasindhu-shukladi-normalized"&&index===29&&month==="चैत्र"));
   assert.ok(entries.some(([source,name,month,index])=>
     source==="dharmasindhu-text-direct"&&index===29&&month==="फाल्गुन"));
   assert.ok(entries.some(([source])=>source==="printed-amanta-converted"));
+});
+
+test("Krishna Manvadi Amavasya disagreement is preserved as two primary-source readings",()=>{
+  const phalguna=krishnaManvadiSourceWitnesses.filter(row=>row.reading==="phalguna-amavasya");
+  const shravana=krishnaManvadiSourceWitnesses.filter(row=>row.reading==="shravana-amavasya");
+  assert.ok(phalguna.some(row=>row.source.startsWith("Dharmasindhu")));
+  assert.ok(phalguna.some(row=>row.source.startsWith("Matsya Purana")));
+  assert.ok(phalguna.some(row=>row.source.includes("Narada Purana, Purvabhaga")));
+  assert.ok(shravana.some(row=>row.source.startsWith("Narada Samhita")));
+  assert.ok(shravana.some(row=>row.source.includes("Narada Purana 56.151")));
+  assert.ok(shravana.some(row=>row.source.startsWith("Muhurta Chintamani")));
+  assert.ok(phalguna.every(row=>row.tithiIndex===29));
+  assert.ok(shravana.every(row=>row.tithiIndex===29));
+  assert.ok(phalguna.every(row=>row.normalizedPurnimantaMonth==="चैत्र"));
+  assert.ok(shravana.every(row=>row.normalizedPurnimantaMonth==="भाद्रपद"));
+});
+
+test("Narada and Matsya month labels for Krishna Ashtami describe one Janmashtami interval",()=>{
+  const row=krishnaManvadiSourceWitnesses.find(
+    item=>item.id==="narada-matsya-ashtami-month-equivalence");
+  assert.equal(row.tithiIndex,22);
+  assert.equal(row.normalizedPurnimantaMonth,"भाद्रपद");
+  assert.match(row.text,/नभस्ये/);
+  assert.match(row.text,/श्रावणस्याष्टमी/);
 });
 
 test("Yugadi shraddha uses the source's ghati intervals, separate from general tithi observance windows",()=>{
