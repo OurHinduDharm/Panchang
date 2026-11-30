@@ -76,7 +76,7 @@ export const krishnaManvadiSourceWitnesses=Object.freeze([
 export const krishnaManvadiNameTraditions=Object.freeze([
   Object.freeze({
     manuNumber:13,normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:29,
-    tithiDescription:"श्रावण कृष्ण अमावस्या",
+    tithiDescription:"भाद्रपद कृष्ण अमावस्या",
     candidateNames:Object.freeze([
       Object.freeze({name:"रौच्य",reference:"Vishnu Purana 3.2.37",
         text:"त्रयोदशो रौच्यनामा भविष्यति मुने मनुः"}),
@@ -88,7 +88,7 @@ export const krishnaManvadiNameTraditions=Object.freeze([
   }),
   Object.freeze({
     manuNumber:14,normalizedPurnimantaMonth:"भाद्रपद",tithiIndex:22,
-    tithiDescription:"श्रावण कृष्ण अष्टमी",
+    tithiDescription:"भाद्रपद कृष्ण अष्टमी",
     candidateNames:Object.freeze([
       Object.freeze({name:"भौत्य",reference:"Vishnu Purana 3.2.42",
         text:"भौत्यश्चतुर्दशश्चात्र मैत्रेय भविता मनुः"}),
