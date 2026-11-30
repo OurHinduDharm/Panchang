@@ -99,6 +99,13 @@ test("13th/14th Manu names have explicit Purana traditions but only ordinal-infe
   assert.deepEqual(fourteenth.candidateNames.map(row=>row.name),["भौत्य","इन्द्रसावर्णि"]);
   assert.ok(fourteenth.candidateNames.some(row=>row.reference==="Vishnu Purana 3.2.42"));
   assert.ok(fourteenth.candidateNames.some(row=>row.reference==="Bhagavata Purana 8.13.33"));
+  assert.equal(thirteenth.normalizedPurnimantaMonth,fourteenth.normalizedPurnimantaMonth);
+  assert.equal(thirteenth.tithiDescription,"भाद्रपद कृष्ण अमावस्या");
+  assert.equal(fourteenth.tithiDescription,"भाद्रपद कृष्ण अष्टमी");
+  assert.equal(thirteenth.displayName,"रौच्य / देवसावर्णि");
+  assert.equal(fourteenth.displayName,"भौत्य / इन्द्रसावर्णि");
+  assert.ok(krishnaManvadiNameTraditions.every(row=>
+    row.namePresentation==="same-ordinal-and-tithi-tradition-variants-not-synonym-claim"));
   assert.ok(krishnaManvadiNameTraditions.every(row=>row.status==="ordinal-tithi-link-inference-review-only"));
 });
 
