@@ -67,7 +67,8 @@ export const yugadiSlots=Object.freeze([
       name:"त्रेतायुग",
       sources:[
         {text:"वैशाखस्य तृतीया या शुक्ला त्रेतादिरुच्यते",reference:"Skanda Purana, Maheshvarakhanda, Kaumarikakhanda 5.122"},
-        {text:"त्रेतादिर्माधवे शुक्ला तृतीया",reference:"Muhurta Chintamani Satika, commentary on 1.57"}
+        {text:"त्रेतादिर्माधवे शुक्ला तृतीया",reference:"Muhurta Chintamani Satika, commentary on 1.57"},
+        {text:"चैत्रादिमाघवे शुक्ला तृतीया पुण्यसंज्ञिता",reference:"Narada Samhita, chapter 4, verse 30"}
       ],
       status:"explicit-source-agreement"
     }
@@ -79,7 +80,8 @@ export const yugadiSlots=Object.freeze([
       name:"कृतयुग (सत्ययुग)",
       sources:[
         {text:"नवमी कार्तिके शुक्ला कृतादिः परिकीर्तिता",reference:"Skanda Purana, Maheshvarakhanda, Kaumarikakhanda 5.121"},
-        {text:"कार्तिक शुक्लनवमी चादिः कृतयुगस्य सा",reference:"Muhurta Chintamani Satika, commentary on 1.57"}
+        {text:"कार्तिक शुक्लनवमी चादिः कृतयुगस्य सा",reference:"Muhurta Chintamani Satika, commentary on 1.57"},
+        {text:"कार्तिके शुक्लनवमी स्यादादिः कृतयुगस्य सा",reference:"Narada Samhita, chapter 4, verse 29"}
       ],
       status:"explicit-source-agreement"
     }
@@ -107,6 +109,7 @@ export const yugadiSlots=Object.freeze([
       normalizedPurnimantaMonth:"फाल्गुन",
       sources:[
         {text:"कृष्णा पञ्चदशी माघे द्वापरादिरुदीरिता",reference:"Muhurta Chintamani Satika, commentary on 1.57"},
+        {text:"कृष्णा पंचदशी माघे द्वापरादिकरी तु सा",reference:"Narada Samhita, chapter 4, verse 30"},
         {text:"दर्शे तु माघमासस्य प्रवृत्तं द्वापरं युगम्",reference:"Bhavishya Purana, quoted in Nirnayasindhu II, Vaishakha Yugadi discussion"}
       ],
       status:"supported-default-with-explicit-kalpa-variant"
@@ -142,8 +145,16 @@ export function reviewYugadiCycles(days){
     // Purusharthachintamani's special Yugadi-shraddha periods remain
     // separate from the general tithi observance window.
     const shukla = slot.index < 15;
+    // Purusharthachintamani, Vaishakha Tritiya: Gandharva–Kutupa–Rauhina
+    // are the three muhurta period. Dharmasindhu gives the corresponding
+    // 13th–16th ghatis (Shukla) and 16th–19th ghatis (Krishna), out of 30
+    // daylight ghatis. Keep this shraddha window independent of the broader
+    // observance's Purvahna/Aparahna selection window.
+    const shraddhaWindow = shukla
+      ? {from:13/30,to:16/30}
+      : {from:16/30,to:19/30};
     const narrowCycles = resolveManvadiCycles(days, [[slot.id,slot.month,slot.index]],
-      shukla ? 6/15 : 1/2, shukla ? 1/2 : 9/15, "yugadi-shraddha");
+      shraddhaWindow.from, shraddhaWindow.to, "yugadi-shraddha");
     const narrowByCycle = new Map(narrowCycles.map(cycle => {
       const {windows,reason} = cycle;
       let candidateDate = cycle.selectedDate;
