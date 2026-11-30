@@ -5,6 +5,7 @@ import {reviewAnnualShraddha,shraddhaCatalogueComponent,reviewAnnualDarsha,darsh
 import {reviewAnnualAutumnNights,autumnNightComponent} from "./annual-autumn-night-evidence.mjs";
 import {reviewAnnualDaytimeObservances,daytimeObservanceComponent} from "./annual-daytime-observance-evidence.mjs";
 import {sharedSlotEvidence} from "./annual-shared-slot-evidence.mjs";
+import {integrateAdjacentMonthlyCycles} from "./annual-adjacent-monthly-cycles.mjs";
 import {reviewAnnualPurnima,purnimaCatalogueComponent} from "./annual-purnima-evidence.mjs";
 import {reviewAnnualMonthlySkanda,monthlySkandaCatalogueComponent} from "./annual-monthly-skanda-evidence.mjs";
 import {reviewAnnualMahaAshtami,reviewAnnualMonthlyDurgashtami,monthlyDurgashtamiCatalogueComponent} from "./annual-monthly-durgashtami-evidence.mjs";
@@ -69,7 +70,7 @@ export function reviewAnnualVaruni(days,location=null){
     status:"review-only-not-approved",publishable:false,labels};
 }
 
-export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null,gangaEphemeris=null}) {
+export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null,gangaEphemeris=null,adjacentMonthlyCycleReview=null}) {
   const days = annual.dailyPanchang;
   const manvadi = resolveAnnualShuklaManvadi(days);
   const yama = resolveAnnualYamaDvitiya(days);
@@ -91,10 +92,10 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
   const daytimeObservanceReview=reviewAnnualDaytimeObservances(annual,gangaEphemeris);
   const autumnNightReview=reviewAnnualAutumnNights(annual,astronomy);
   const shraddhaReview=reviewAnnualShraddha(annual);
-  const darshaReview=reviewAnnualDarsha(annual);
-  const purnimaReview=reviewAnnualPurnima(annual);
-  const monthlySkandaReview=reviewAnnualMonthlySkanda(annual);
-  const monthlyDurgashtamiReview=reviewAnnualMonthlyDurgashtami(annual);
+  const darshaReview=integrateAdjacentMonthlyCycles(reviewAnnualDarsha(annual),adjacentMonthlyCycleReview,"darsha-amavasya");
+  const purnimaReview=integrateAdjacentMonthlyCycles(reviewAnnualPurnima(annual),adjacentMonthlyCycleReview,"purnima");
+  const monthlySkandaReview=integrateAdjacentMonthlyCycles(reviewAnnualMonthlySkanda(annual),adjacentMonthlyCycleReview,"monthly-skanda-shashthi");
+  const monthlyDurgashtamiReview=integrateAdjacentMonthlyCycles(reviewAnnualMonthlyDurgashtami(annual),adjacentMonthlyCycleReview,"monthly-durgashtami");
   const mahaAshtamiReview=reviewAnnualMahaAshtami(annual,monthlyDurgashtamiReview);
   const dwitiyaNamaskaraReview=reviewAnnualDwitiyaNamaskara(annual,chandraDarshanReview);
   function bind(title,month,index,ruleId,occurrences,candidate) {
