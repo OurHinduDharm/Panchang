@@ -333,7 +333,7 @@ export function buildDecisionReadiness(source, decisions, blockers, year) {
     }
     const tasks=rows.slice(first);
     const statuses=tasks.map(t=>t.status);
-    const status=statuses.every(s=>s==="date-selected-review")?"date-selected-review":
+    const status=dateInYear(decision?.selectedDate)?"date-selected-review":
       statuses.every(s=>s==="dynamic-integration")?"dynamic-integration":
       statuses.every(s=>["component-date-selected","existing-rule-integration-review"].includes(s))?"integration-review":
       statuses.every(s=>s==="component-binding-review")?"binding-review":
