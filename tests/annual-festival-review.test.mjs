@@ -1246,8 +1246,14 @@ test("nine more catalogue cards retain independently measured slots and no ritua
    }
    assert.ok(!report.unmapped.some(c=>c.title===title));
   }
-  // Differing Manikarnika dates/slots must not be conflated.
-  assert.equal(lookup({hinduTithi:"कार्तिक शुक्ल चतुर्दशी",title:"मणिकर्णिका स्नान"},"मणिकर्णिका स्नान"),null);
+  // Kartika Shukla Chaturdashi is supported as lunar geometry only;
+  // the Kashi Arunodaya bath decision must not be inferred from this observer.
+  const snan=lookup({hinduTithi:"कार्तिक शुक्ल चतुर्दशी",title:"मणिकर्णिका स्नान"},"मणिकर्णिका स्नान");
+  assert.equal(snan?.ruleId,"source-confirmed-lunar-slot");
+  assert.ok(snan.occurrences.length>0);
+  assert.equal(snan.selectedDate,null);
+  assert.equal(snan.publishable,false);
+  assert.equal(lookup({hinduTithi:"कार्तिक शुक्ल त्रयोदशी",title:"मणिकर्णिका स्नान"},"मणिकर्णिका स्नान"),null);
  }
 });
 
@@ -1405,5 +1411,83 @@ test("real annual reports expose remaining composite evidence without changing r
   assert.equal(target.status,"partial-explicit-components");
   assert.ok(result.decisions.every(row=>row.publishable===false));
   console.log("COMPOSITE_EVIDENCE="+JSON.stringify({year,...counts}));
+ }
+});
+
+test("remaining source-supported lunar slots retain unresolved ritual and calendar distinctions",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {sharedSlotEvidence}=await import("../scripts/annual-shared-slot-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const cases=[
+  ["श्री गुरु गोबिंद सिंह जयंती",["श्री गुरु गोबिंद सिंह जयंती"],2],
+  ["तारा महाविद्या जयंती",["तारा महाविद्या जयंती"],1],
+  ["आद्याकाली महाविद्या जयंती",["आद्याकाली महाविद्या जयंती"],1],
+  ["विंध्यवासिनी जयंती",["विंध्यवासिनी जयंती"],1],
+  ["गोवत्स द्वादशी (बछबारस)",["गोवत्स द्वादशी (बछबारस)"],1],
+  ["ललिता सप्तमी / दूर्वाष्टमी / ज्येष्ठा गौरी आवाहन",["ललिता सप्तमी","दूर्वाष्टमी"],1],
+  ["ज्येष्ठा गौरी विसर्जन / दशावतार व्रत",["दशावतार व्रत"],1],
+  ["महालक्ष्मी व्रत समापन",["महालक्ष्मी व्रत समापन"],1],
+  ["वैकुण्ठ चतुर्दशी / मणिकर्णिका स्नान",["वैकुण्ठ चतुर्दशी","मणिकर्णिका स्नान"],1]
+ ];
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const lookup=sharedSlotEvidence(annual);
+  for(const [title,names,count] of cases){
+   const cards=report.decisions.filter(c=>c.sourceTitle===title);
+   assert.equal(cards.length,count,title);
+   for(const card of cards){
+    assert.equal(card.selectedDate,null);
+    assert.equal(card.publishable,false);
+    for(const name of names){
+     const component=card.components.find(c=>c.title===name);
+     assert.equal(component?.ruleId,"source-confirmed-lunar-slot",name);
+     assert.ok(component.sourceWitness.startsWith("https://"));
+     if(name==="श्री गुरु गोबिंद सिंह जयंती"){
+      // Historical source cards are not a required civil-year occurrence count.
+      // Independent Pausha Saptami intervals: two cycles in 2030, none in 2031.
+      assert.equal(component.occurrences.length,year===2030?2:0);
+      if(year===2030){
+       const [jan,dec]=component.occurrences;
+       assert.deepEqual(jan.sunriseDates,["2030-01-10"]);
+       assert.equal(jan.vikramCandidateDate,"2030-01-10");
+       assert.equal(jan.vikramCandidateBasis,"unique-sunrise");
+       assert.equal(dec.vikramCandidateDate,"2030-12-30");
+       assert.equal(dec.vikramCandidateBasis,"kshaya-single-local-day");
+       assert.deepEqual(dec.sunriseDates,[]);
+       assert.ok(dec.windows.some(w=>w.date==="2030-12-30"));
+       assert.equal(dec.monthKind,"regular");
+       assert.equal(dec.publishable,false);
+      }
+     } else assert.ok(component.occurrences.length>0,name);
+     assert.equal(component.selectedDate,null);
+     assert.equal(component.publishable,false);
+     assert.equal(lookup({title,hinduTithi:"माघ शुक्ल प्रतिपदा"},name),null);
+    }
+   }
+   assert.ok(!report.unmapped.some(c=>c.title===title));
+  }
+  for(const title of ["ज्येष्ठा गौरी आवाहन","ज्येष्ठा गौरी विसर्जन"]){
+   assert.equal(lookup({title,hinduTithi:"भाद्रपद शुक्ल अष्टमी"},title),null);
+  }
+  for(const title of ["आंशिक सूर्यग्रहण","आंशिक चंद्रग्रहण","अगस्त्य अर्घ्य","मत्स्य द्वादशी"])
+   assert.ok(report.unmapped.some(c=>c.title===title));
+ }
+});
+
+// Multi-year dated witnesses are test expectations only, never runtime dates.
+test("Vikram Guru Gobind Jayanti cycles reproduce historical and future calendar witnesses",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {sharedSlotEvidence}=await import("../scripts/annual-shared-slot-evidence.mjs");
+ const expected={2026:[],2027:["2027-01-15"],2028:["2028-01-04","2028-12-23"],2029:[],2030:["2030-01-10","2030-12-30"],2031:[]};
+ const title="श्री गुरु गोबिंद सिंह जयंती";
+ for(const [year,dates] of Object.entries(expected)){
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url),"utf8"));
+  const result=sharedSlotEvidence(annual)({title,hinduTithi:"पौष शुक्ल सप्तमी"},title);
+  assert.equal(result.publishable,false);
+  assert.deepEqual(result.occurrences.map(x=>x.vikramCandidateDate),dates,year);
+  assert.ok(result.occurrences.every(x=>x.selectedDate===null&&x.publishable===false));
  }
 });

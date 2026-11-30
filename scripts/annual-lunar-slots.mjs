@@ -79,4 +79,19 @@ export const sourceConfirmedLunarSlots = [
   ["श्रीरामकृष्ण परमहंस जयंती", "फाल्गुन", 1, "https://www.drikpanchang.com/hindu-saints/ramakrishna/ramakrishna-paramahamsa-jayanti.html?year=2025"],
   ["महाराणा प्रताप जयंती", "ज्येष्ठ", 2, "https://www.maharanapratapsmaraksamiti.org/event/maharana-pratap-jayanti/"],
   ["मध्वाचार्य जयंती", "आश्विन", 9, "https://www.drikpanchang.com/hindu-saints/madhvacharya/madhvacharya-jayanti.html"],
+  // Source-supported lunar geometry only. Sikh calendar policy and
+  // the two Pausha occurrences remain separate questions for review.
+  ["श्री गुरु गोबिंद सिंह जयंती", "पौष", 6, "https://www.drikpanchang.com/calendars/indian/sikh-festivals/jayanti/guru-gobind-jayanti-date.html?year=2027"],
+  ["तारा महाविद्या जयंती", "चैत्र", 8, "https://www.drikpanchang.com/festivals/lunar-month/festivals-chaitra.html?lang=en"],
+  ["आद्याकाली महाविद्या जयंती", "भाद्रपद", 22, "https://www.drikpanchang.com/festivals/month/festivals-september.html?year=2026"],
+  ["विंध्यवासिनी जयंती", "भाद्रपद", 22, "https://www.drikpanchang.com/festivals/month/festivals-september.html?year=2026"],
+  ["गोवत्स द्वादशी (बछबारस)", "भाद्रपद", 26, "https://www.drikpanchang.com/festivals/bachha-baras/bachha-baras-dwadashi-date-time.html?year=2026"],
+  ["ललिता सप्तमी", "भाद्रपद", 6, "https://www.drikpanchang.com/festivals/month/festivals-september.html?year=2026"],
+  ["दूर्वाष्टमी", "भाद्रपद", 7, "https://www.drikpanchang.com/festivals/month/festivals-september.html?year=2026"],
+  ["दशावतार व्रत", "भाद्रपद", 9, "https://www.drikpanchang.com/festivals/month/festivals-september.html?year=2026"],
+  ["महालक्ष्मी व्रत समापन", "आश्विन", 22, "https://www.drikpanchang.com/festivals/lunar-month/festivals-ashwina.html"],
+  ["वैकुण्ठ चतुर्दशी", "कार्तिक", 13, "https://www.drikpanchang.com/festivals/vaikuntha-chaturdashi/vaikuntha-chaturdashi-date-time.html?year=2026"],
+  // This is only the lunar slot; venue-specific Arunodaya in Kashi is
+  // NOT obtained from the default observer, and must be resolved separately.
+  ["मणिकर्णिका स्नान", "कार्तिक", 13, "https://www.drikpanchang.com/vrats/vishweshwara-vrata/manikarnika-snan-date-time.html"],
 ];
