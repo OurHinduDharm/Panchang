@@ -1580,3 +1580,30 @@ test("Datia Swami nirvana uses Jyeshtha Shukla Ashtami evidence, independently o
   assert.ok(!report.unmapped.some(o=>o.title===title));
  }
 });
+
+test("Poddar Jayanti maps the lunar observance separately from the catalogue birth anniversary",async()=>{
+ const {sharedSlotEvidence}=await import("../scripts/annual-shared-slot-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const title="हनुमान प्रसाद पोद्दार जयंती";
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ const event=sourceMonths[8].events.find(e=>e.title===title);
+ assert.equal(event.date,"2030-09-17");
+ for(const [year,expected] of [[2026,"2026-10-07"],[2030,"2030-09-24"],[2031,"2031-10-13"]]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const lookup=sharedSlotEvidence(annual);
+  const component=lookup(event,title);
+  assert.equal(component.ruleId,"poddar-jayanti-ashwina-krishna-dwadashi-review");
+  assert.deepEqual(component.occurrences.filter(o=>o.monthKind==="regular").flatMap(o=>o.sunriseDates),[expected]);
+  assert.ok(component.occurrences.every(o=>o.index===26 && o.selectedDate===null && !o.publishable));
+  assert.equal(lookup({...event,hinduTithi:"आश्विन कृष्ण त्रयोदशी"},title),null);
+  assert.equal(lookup({...event,date:"1999-01-01"},title).occurrences,component.occurrences);
+  if(year===2026)continue;
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const card=report.decisions.find(o=>o.sourceTitle===title);
+  assert.ok(card?.components.some(o=>o.ruleId===component.ruleId));
+  assert.equal(card.selectedDate,null);
+  assert.equal(card.publishable,false);
+  assert.ok(!report.unmapped.some(o=>o.title===title));
+ }
+});

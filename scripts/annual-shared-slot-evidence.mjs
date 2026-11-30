@@ -50,6 +50,17 @@ export function sharedSlotEvidence(annual,astronomy=null) {
         calculationLocation:annual.location??null,observanceVenue:"श्री पीताम्बरा पीठ, दतिया"
       });
     }
+    // The 2024 Gita Vatika observance is explicitly reported on Dwadashi.
+    // The biography's birth reference to pradosha does not set a festival cutoff.
+    if (title==="हनुमान प्रसाद पोद्दार जयंती" && event.title===title &&
+        event.category==="संत-महापुरुष स्मृति" && (!label || label==="आश्विन कृष्ण द्वादशी")) {
+      return evidence("poddar-jayanti-ashwina-krishna-dwadashi-review",cycles("आश्विन",26),{
+        observanceSource:"https://hindbhaskar.in/Shri-Hanuman-Prasad-Poddar-jayanti",
+        organiserWitness:"https://www.youtube.com/watch?v=IaFVObNU2V4",
+        observanceVenue:"गीता वाटिका, गोरखपुर",
+        calculationLocation:annual.location??null
+      });
+    }
     // Nati Imli, Kashi: the organisers traditionally stage the meeting on
     // Papankusha Ekadashi, but the public programme can be changed.
     if(title==="काशी भरत मिलाप"&&event.title===title&&!label){
