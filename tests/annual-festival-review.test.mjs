@@ -967,3 +967,46 @@ test("shared annual index normalization repairs only the scanner's exact offset,
  assert.equal(completeNakshatraWindow(rows.slice(0,2),start,end),null);
  assert.deepEqual(completeNakshatraWindow(normalized.slice(0,2),start,end).map(r=>r.index),[26,0]);
 });
+
+import {reviewNightGeometry,reviewKojagaraPrecedence,reviewAnnualAutumnNights,autumnNightComponent} from "../scripts/annual-autumn-night-evidence.mjs";
+test("Kojagara preserves explicit later-day alternative and neither/both-night rule",()=>{
+ const windows=[{date:"2031-10-29"},{date:"2031-10-30"}];
+ const a=[windows[0]],b=[windows[1]];
+ assert.deepEqual(reviewKojagaraPrecedence(windows,{nishita:a,pradosh:b}),{candidateDate:windows[0].date,alternativeDate:windows[1].date,reason:"unique-nishita"});
+ assert.equal(reviewKojagaraPrecedence(windows,{nishita:windows,pradosh:[]}).candidateDate,windows[1].date);
+ assert.equal(reviewKojagaraPrecedence(windows,{nishita:[],pradosh:[]}).candidateDate,windows[1].date);
+ assert.equal(reviewKojagaraPrecedence(windows.slice(0,1),{nishita:[],pradosh:[]}).candidateDate,null);
+});
+test("Arunodaya is assigned to next morning, not preceding night",()=>{
+ const d={date:"2030-10-19",sunrise:"2030-10-19T01:00:00Z",sunset:"2030-10-19T12:00:00Z",nextSunrise:"2030-10-20T01:00:00Z"};
+ const result=reviewNightGeometry([{date:d.date,start:"2030-10-19T02:00:00Z",end:d.nextSunrise}],new Map([[d.date,d]]));
+ assert.equal(result.nishita[0].date,d.date);
+ assert.equal(result.arunodaya[0].date,"2030-10-20");
+ assert.equal(result.arunodaya[0].start,"2030-10-19T23:24:00.000Z");
+ assert.equal(result.sunrise.length,0);
+ assert.equal(reviewNightGeometry([{date:d.date,start:d.sunrise,end:d.nextSunrise}],new Map()),null);
+});
+test("autumn night festival components independently review 2030 and 2031",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const report=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const rows=report.autumnNightReview.filter(c=>c.monthKind==="regular");
+  const k=rows.find(c=>c.name==="kojagara"),a=rows.find(c=>c.name==="bahulashtami"),p=rows.find(c=>c.name==="kali-puja");
+  assert.equal(k.kojagara.candidateDate,year===2030?"2030-10-10":"2031-10-29");
+  assert.ok(a.ahoiPradoshCandidateDate);
+  assert.ok(a.radhaKundArunodayaCandidateDate||a.radhaKundSunriseFallbackDate);
+  assert.ok(p.kaliPujaNishitaCandidateDate);
+  if(year===2030){assert.equal(a.ahoiPradoshCandidateDate,"2030-10-19");assert.equal(p.kaliPujaNishitaCandidateDate,"2030-10-26");}
+  for(const title of ["कोजागरा पूजा / शरद पूर्णिमा","अहोई अष्टमी","राधाकुण्ड स्नान","काली पूजा"]){
+   const card=report.decisions.find(c=>c.sourceTitle===title);
+   assert.ok(card,title);assert.equal(card.selectedDate,null);assert.ok(card.components.length,title);
+  }
+  assert.ok(rows.every(c=>c.selectedDate===null&&c.publishable===false));
+  assert.equal(autumnNightComponent({hinduTithi:"कार्तिक कृष्ण चतुर्दशी"},"काली पूजा",rows),null);
+  console.log("AUTUMN_NIGHT_REVIEW="+JSON.stringify({year,kojagara:k.kojagara,sharadMoonlight:k.sharadMoonlightCandidateDate,ahoi:a.ahoiPradoshCandidateDate,radhaDawn:a.radhaKundArunodayaCandidateDate,radhaFallback:a.radhaKundSunriseFallbackDate,radhaNight:a.radhaKundNishitaEveningCandidateDate,kali:p.kaliPujaNishitaCandidateDate}));
+ }
+});
