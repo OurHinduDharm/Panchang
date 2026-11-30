@@ -30,9 +30,12 @@ export function selectRadhaKundSnan(tithi,days){
   if(x<y)dawns.push({...range(next.date,x,y),method:"arunodaya"});
  }
  const full=nights.filter(n=>n.full);
- const night=full.length===1?full[0]:full.length===0&&nights.length===1?nights[0]:null;
+ // Dual full Nishita: general Krishna Ashtami purvaviddha analogy,
+ // corroborated by customary reference; not a direct Radhakunda text.
+ const dualFull=full.length===2&&shift(full[0].date,1)===full[1].date;
+ const night=full.length===1?full[0]:dualFull?full[0]:full.length===0&&nights.length===1?nights[0]:null;
  const morning=dawns.length===1?dawns[0]:dawns.length===0&&sunrises.length===1?sunrises[0]:null;
- return {night,morning,nights,dawns,sunrises,reason:!night?"ambiguous-nishita":!morning?"ambiguous-morning":"distinct-venue-windows"};
+ return {night,morning,nights,dawns,sunrises,nightDecision:dualFull?"earlier-dual-full-krishna-ashtami-analogy":full.length===1?"unique-full-nishita":night?"unique-partial-nishita":null,reason:!night?"ambiguous-nishita":!morning?"ambiguous-morning":"distinct-venue-windows"};
 }
 // Live card adapter: the reviewed Gregorian date only bounds the search,
 // never selects the winning night. Validate the entire local tithi partition.
