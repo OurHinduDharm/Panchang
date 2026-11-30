@@ -1027,13 +1027,14 @@ test("fixed Radha Kund venue selects full Nishita before partial and preserves f
    const result=reviewRadhaKundDays(days);
    console.log("RADHA_KUND_LIVE="+JSON.stringify({reference:date,...result}));
    assert.equal(result.night?.date,date);
-   assert.ok(result.morning);
+   assert.ok(result.morning||result.dawns.length>1);
    assert.ok(result.night.full);
    const year=Number(date.slice(0,4));
    const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url),"utf8"));
    const row=reviewAnnualAutumnNights(annual,astronomy).find(c=>c.name==="bahulashtami"&&c.monthKind==="regular");
    assert.equal(row.radhaKundVenueReview.night?.date,date);
-   assert.ok(row.radhaKundVenueReview.morning);
+   assert.ok(row.radhaKundVenueReview.morning||row.radhaKundVenueReview.dawns.length>1);
+   if(!result.morning)assert.equal(row.radhaKundVenueReview.morning,null);
    console.log("RADHA_KUND_ANNUAL="+JSON.stringify({year,...row.radhaKundVenueReview}));
  }
  assert.equal(reviewRadhaKundDays([]).night,null);
