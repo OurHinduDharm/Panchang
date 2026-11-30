@@ -81,8 +81,26 @@ export function sharedSlotEvidence(annual) {
     if (fixed?.month===month && matches(fixed.index))
       return evidence("catalogue-lunar-slot",cycles(month,fixed.index),{catalogueWitness:fixed.reference});
     const sourced=sourceSlots.get(title);
-    if (sourced?.month===month && matches(sourced.index))
-      return evidence("source-confirmed-lunar-slot",cycles(month,sourced.index),{sourceWitness:sourced.source});
+    if (sourced?.month===month && matches(sourced.index)) {
+      let rows=cycles(month,sourced.index);
+      if(title==="श्री गुरु गोबिंद सिंह जयंती") {
+        // Vikram lunar tradition only. Unique sunrise takes precedence;
+        // a kshaya Saptami wholly between consecutive sunrises has one
+        // civil-day candidate. Ambiguity and incomplete cycles stay unresolved.
+        rows=rows.map(row=>{
+          const dates=[...new Set(row.windows.map(w=>w.date))];
+          const complete=row.monthKind==="regular" && dates.length>0;
+          const sunrise=row.sunriseDates;
+          const candidate=complete && sunrise.length===1 ? sunrise[0] :
+            complete && sunrise.length===0 && dates.length===1 ? dates[0] : null;
+          return {...row,vikramCandidateDate:candidate,
+            vikramCandidateBasis:!candidate ? "manual-review" :
+              sunrise.length===1 ? "unique-sunrise" : "kshaya-single-local-day",
+            selectedDate:null,publishable:false};
+        });
+      }
+      return evidence("source-confirmed-lunar-slot",rows,{sourceWitness:sourced.source});
+    }
     const monthly=new Map([[month+" पूर्णिमा",14],[month+" अमावस्या",29],["दर्श अमावस्या",29],
       ["मासिक स्कन्द षष्ठी",5],["मासिक दुर्गाष्टमी",7],["सोमवती अमावस्या",29],
       ["भानु सप्तमी",paksha==="कृष्ण"?21:6]]);
