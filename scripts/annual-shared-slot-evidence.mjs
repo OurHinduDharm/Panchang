@@ -39,6 +39,28 @@ export function sharedSlotEvidence(annual,astronomy=null) {
   return function component(event,title) {
     const label = event.hinduTithi ?? "";
     const evidence = (ruleId,occurrences,extra={}) => ({title,ruleId,occurrences,selectedDate:null,publishable:false,...extra});
+    // Nati Imli, Kashi: the organisers traditionally stage the meeting on
+    // Papankusha Ekadashi, but the public programme can be changed.
+    if(title==="काशी भरत मिलाप"&&event.title===title&&!label){
+      const rows=cycles("आश्विन",10).map(row=>{
+        const parts=row.windows??[], loc={name:"काशी, वाराणसी",lat:25.3176,lon:82.9739,elevation:0,elevationMethod:"standard-horizon-review"};
+        let dates=[],reason="complete-venue-ephemeris-required";
+        if(astronomy&&row.monthKind==="regular"&&parts.length&&parts.every((p,i)=>Date.parse(p.start)<Date.parse(p.end)&&(!i||Date.parse(parts[i-1].end)===Date.parse(p.start)))){
+          try {
+            const a=Date.parse(parts[0].start),b=Date.parse(parts.at(-1).end),observer=new astronomy.Observer(loc.lat,loc.lon,loc.elevation);
+            for(let d=new Date(a+330*60000).toISOString().slice(0,10),last=new Date(b+330*60000).toISOString().slice(0,10);d<=last;d=new Date(Date.parse(d)+86400000).toISOString().slice(0,10)){
+              const rise=astronomy.SearchRiseSet("Sun",observer,1,new Date(d+"T00:00:00+05:30"),1,0)?.date;
+              if(!rise||new Date(rise.getTime()+330*60000).toISOString().slice(0,10)!==d)throw new Error("invalid venue sunrise");
+              if(a<=rise.getTime()&&rise.getTime()<b)dates.push(d);
+            }
+            reason=dates.length===1?"unique-kashi-ekadashi-sunrise-organiser-review": "ambiguous-or-absent-sunrise";
+          } catch {dates=[];reason="venue-ephemeris-unavailable";}
+        }
+        return {...row,location:loc,kashiSunriseDates:dates,traditionalCandidateDate:dates.length===1?dates[0]:null,reason,selectedDate:null,publishable:false};
+      });
+      return evidence("kashi-bharat-milap-ekadashi-review",rows,{sourceWitness:"https://ignca.gov.in/coilnet/kv_0016.htm",
+        organiserExceptionWitness:"https://www.amarujala.com/amp/uttar-pradesh/jaunpur/first-time-date-bharat-milap-enactment-changed-staged-two-days-after-vijayadashami-ashtami-and-navami-2026-10-17?src=ampnext"});
+    }
     const ordinal = ordinals.indexOf(title.split(" ")[0]);
     const monday = title===ordinals[ordinal]+" श्रावण सोमवार";
     if (ordinal>=0 && (monday || title===ordinals[ordinal]+" मंगला गौरी व्रत") &&
