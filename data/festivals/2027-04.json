@@ -82,6 +82,20 @@
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-april.html?year=2027"
     },
     {
+      "date": "2027-04-06",
+      "dateLabel": "6 अप्रैल",
+      "title": "चैत्र कृष्ण अमावस्या मन्वादि",
+      "description": "धर्मसिन्धु, मत्स्यपुराण तथा स्मृतिमुक्ताफलम् के अनुसार फाल्गुन अमावस्या मन्वादि तिथि है। इस दिन श्राद्ध, तर्पण एवं दान का विशेष महत्त्व है। नारदसंहिता में श्रावण अमावस्या का भिन्न मत भी मिलता है।\n\nविष्णुपुराण (3.2.37) में तेरहवें मनु का नाम रौच्य और श्रीमद्भागवत महापुराण (8.13.30) में देवसावर्णि है। मुहूर्तचिन्तामणि के श्रावण-अमावस्या वाले भिन्न तिथि-पाठ से इनका क्रमाधारित संबंध माना जाता है; यहाँ ग्राह्य फाल्गुन अमावस्या से इनका प्रत्यक्ष नाम-तिथि संबंध सिद्ध नहीं है।\n\nइस चान्द्र मास की अमान्त संज्ञा फाल्गुन और इस तिथि की पूर्णिमान्त संज्ञा चैत्र है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "चैत्र कृष्ण अमावस्या",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "चैत्र कृष्ण अमावस्या मन्वादि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
+    },
+    {
       "date": "2027-04-07",
       "dateLabel": "7 अप्रैल",
       "title": "हिंदू नवसंवत्सर २०८४",
@@ -190,18 +204,6 @@
     {
       "date": "2027-04-09",
       "dateLabel": "9 अप्रैल",
-      "title": "स्वायम्भुव मन्वादि",
-      "description": "चैत्र शुक्ल तृतीया को स्वायम्भुव मन्वादि का स्मरण किया जाता है। मन्वन्तर-परंपरा के अनुसार भगवान विष्णु का पूजन, जप और दान करें।",
-      "category": "युग-मन्वादि",
-      "reviewStatus": "approved",
-      "showReviewStatus": false,
-      "hinduTithi": "चैत्र शुक्ल तृतीया",
-      "sourceName": "Drik Panchang — April 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-april.html?year=2027"
-    },
-    {
-      "date": "2027-04-09",
-      "dateLabel": "9 अप्रैल",
       "title": "चैत्र नवरात्र तृतीय — माँ चन्द्रघंटा",
       "description": "चैत्र नवरात्र के तीसरे दिन माँ चन्द्रघंटा की आराधना की जाती है। देवी का ध्यान, पूजन और मंत्र-जप करें। <a href=\"http://ourhindudharm.blogspot.com/2013/10/About-ChadraghantaMaa-On-Navaratri.html\" target=\"_blank\" rel=\"noopener noreferrer\">माँ चन्द्रघंटा की पूजा पढ़ें</a>",
       "category": "चैत्र नवरात्र",
@@ -212,6 +214,20 @@
       "hinduTithi": "चैत्र शुक्ल तृतीया",
       "sourceName": "Drik Panchang — April 2027 Hindu Festivals",
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-april.html?year=2027"
+    },
+    {
+      "date": "2027-04-09",
+      "dateLabel": "9 अप्रैल",
+      "title": "स्वायम्भुव मन्वादि तिथि",
+      "description": "चैत्र शुक्ल तृतीया पर स्वायम्भुव मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "चैत्र शुक्ल तृतीया",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "स्वायम्भुव मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2027-04-10",
@@ -517,14 +533,16 @@
     {
       "date": "2027-04-20",
       "dateLabel": "20 अप्रैल",
-      "title": "स्वरोचिष मन्वादि",
-      "description": "चैत्र शुक्ल पूर्णिमा को स्वरोचिष मन्वादि का स्मरण किया जाता है। मन्वन्तर-परंपरा के अनुसार भगवान विष्णु का पूजन, जप और दान करें।",
-      "category": "युग-मन्वादि",
+      "title": "स्वरोचिष मन्वादि तिथि",
+      "description": "चैत्र शुक्ल पूर्णिमा पर स्वरोचिष मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "चैत्र शुक्ल पूर्णिमा",
       "reviewStatus": "approved",
       "showReviewStatus": false,
-      "hinduTithi": "चैत्र शुक्ल पूर्णिमा",
-      "sourceName": "Drik Panchang — April 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-april.html?year=2027"
+      "manvadiSlot": "स्वरोचिष मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2027-04-21",

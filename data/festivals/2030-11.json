@@ -97,6 +97,20 @@
       "articleLabel": "प्रबोधिनी एकादशी पर तुलसी विवाह"
     },
     {
+      "date": "2030-11-06",
+      "dateLabel": "6 नवंबर",
+      "title": "तामस मन्वादि तिथि",
+      "description": "कार्तिक शुक्ल द्वादशी पर तामस मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "कार्तिक शुक्ल द्वादशी",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "तामस मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
+    },
+    {
       "date": "2030-11-07",
       "dateLabel": "7 नवंबर",
       "title": "गुरु प्रदोष व्रत / विश्वेश्वर व्रत",
@@ -147,6 +161,20 @@
       "sourceUrl": "https://www.drikpanchang.com/calendars/hindu/hinducalendar.html?year=2030",
       "articleUrl": "https://ourhindudharm.blogspot.com/p/aakash-deep-daan-vidhi.html",
       "articleLabel": "आकाशदीपदान की विधि पढ़ें"
+    },
+    {
+      "date": "2030-11-10",
+      "dateLabel": "10 नवंबर",
+      "title": "औत्तम मन्वादि तिथि",
+      "description": "कार्तिक शुक्ल पूर्णिमा पर औत्तम मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।\n\nनिर्णयसिन्धु में उद्धृत अनन्तभट्ट के मतानुसार उपवास के लिए पूर्व दिन (9 नवंबर) ग्राह्य है। अतः यदि इस मन्वादि पर उपवास करना हो तो उसी दिन करें। श्राद्ध एवं दान मन्वादि की प्रदर्शित तिथि पर करें।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "कार्तिक शुक्ल पूर्णिमा",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "औत्तम मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2030-11-13",

@@ -203,18 +203,6 @@
     {
       "date": "2027-02-13",
       "dateLabel": "13 फ़रवरी",
-      "title": "ब्रह्म सावर्णि मन्वादि",
-      "description": "ब्रह्म सावर्णि मन्वादि तिथि पर मन्वन्तर-परंपरा का स्मरण, भगवान विष्णु का पूजन, जप और दान किया जाता है।",
-      "category": "युग-मन्वादि",
-      "reviewStatus": "approved",
-      "showReviewStatus": false,
-      "hinduTithi": "माघ शुक्ल सप्तमी",
-      "sourceName": "Drik Panchang — February 13, 2027 Day Panchang",
-      "sourceUrl": "https://www.drikpanchang.com/panchang/day-panchang.html?date=13%2F02%2F2027"
-    },
-    {
-      "date": "2027-02-13",
-      "dateLabel": "13 फ़रवरी",
       "title": "माघ गुप्त नवरात्र सप्तमी — माँ कालरात्रि",
       "description": "माघ गुप्त नवरात्र के सातवें दिन माँ कालरात्रि की आराधना की जाती है। देवी का ध्यान कर मंत्र-जप और पूजन करें। <a href=\"http://ourhindudharm.blogspot.com/2013/10/About-KalratriMaa-On-Navratri.html\" target=\"_blank\" rel=\"noopener noreferrer\">माँ कालरात्रि की पूजा पढ़ें</a>",
       "category": "माघ गुप्त नवरात्र",
@@ -234,6 +222,20 @@
       "category": "संक्रांति",
       "reviewStatus": "approved",
       "showReviewStatus": false
+    },
+    {
+      "date": "2027-02-13",
+      "dateLabel": "13 फरवरी",
+      "title": "ब्रह्मसावर्णि मन्वादि तिथि",
+      "description": "माघ शुक्ल सप्तमी पर ब्रह्मसावर्णि मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "माघ शुक्ल सप्तमी",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "ब्रह्मसावर्णि मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2027-02-14",

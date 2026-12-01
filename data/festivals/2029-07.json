@@ -258,6 +258,20 @@
       "sourceUrl": "https://www.drikpanchang.com/navratri/ashadha-gupta-navratri-dates.html?year=2029"
     },
     {
+      "date": "2029-07-20",
+      "dateLabel": "20 जुलाई",
+      "title": "रैवत मन्वादि तिथि",
+      "description": "आषाढ़ शुक्ल दशमी पर रैवत मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "आषाढ़ शुक्ल दशमी",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "रैवत मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
+    },
+    {
       "date": "2029-07-21",
       "dateLabel": "21 जुलाई",
       "title": "देवशयनी एकादशी",
@@ -288,6 +302,20 @@
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "hinduTithi": "आषाढ़ पूर्णिमा"
+    },
+    {
+      "date": "2029-07-25",
+      "dateLabel": "25 जुलाई",
+      "title": "चाक्षुष मन्वादि तिथि",
+      "description": "आषाढ़ शुक्ल पूर्णिमा पर चाक्षुष मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "आषाढ़ शुक्ल पूर्णिमा",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "चाक्षुष मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2029-07-28",

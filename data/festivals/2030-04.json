@@ -34,6 +34,20 @@
       "sourceUrl": "https://www.drikpanchang.com/calendars/hindu/hinducalendar.html?year=2030"
     },
     {
+      "date": "2030-04-02",
+      "dateLabel": "2 अप्रैल",
+      "title": "चैत्र कृष्ण अमावस्या मन्वादि",
+      "description": "धर्मसिन्धु, मत्स्यपुराण तथा स्मृतिमुक्ताफलम् के अनुसार फाल्गुन अमावस्या मन्वादि तिथि है। इस दिन श्राद्ध, तर्पण एवं दान का विशेष महत्त्व है। नारदसंहिता में श्रावण अमावस्या का भिन्न मत भी मिलता है।\n\nविष्णुपुराण (3.2.37) में तेरहवें मनु का नाम रौच्य और श्रीमद्भागवत महापुराण (8.13.30) में देवसावर्णि है। मुहूर्तचिन्तामणि के श्रावण-अमावस्या वाले भिन्न तिथि-पाठ से इनका क्रमाधारित संबंध माना जाता है; यहाँ ग्राह्य फाल्गुन अमावस्या से इनका प्रत्यक्ष नाम-तिथि संबंध सिद्ध नहीं है।\n\nइस चान्द्र मास की अमान्त संज्ञा फाल्गुन और इस तिथि की पूर्णिमान्त संज्ञा चैत्र है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "चैत्र कृष्ण अमावस्या",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "चैत्र कृष्ण अमावस्या मन्वादि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
+    },
+    {
       "date": "2030-04-03",
       "dateLabel": "3 अप्रैल",
       "title": "हिंदू नववर्ष / युगादि / गुड़ी पड़वा / चैत्र नवरात्रि प्रारम्भ",
@@ -86,9 +100,9 @@
     {
       "date": "2030-04-05",
       "dateLabel": "5 अप्रैल",
-      "title": "मत्स्य जयंती / स्वायम्भुव मन्वादि तिथि",
-      "description": "मत्स्य जयंती पर भगवान विष्णु के प्रथम अवतार मत्स्य भगवान का पूजन और स्तुति की जाती है। स्वायम्भुव मन्वादि तिथि पर मनु का स्मरण तथा पितरों के निमित्त श्राद्ध-तर्पण किया जाता है।",
-      "category": "जयंती एवं मन्वादि",
+      "title": "मत्स्य जयंती",
+      "description": "मत्स्य जयंती पर भगवान विष्णु के प्रथम अवतार मत्स्य भगवान का पूजन और स्तुति की जाती है।",
+      "category": "जयंती",
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "hinduTithi": "चैत्र शुक्ल द्वितीया / तृतीया व्याप्ति",
@@ -133,6 +147,20 @@
       "showReviewStatus": false,
       "hinduTithi": "चैत्र शुक्ल चतुर्थी",
       "muhurtaRule": "vinayaka-chaturthi-madhyahna"
+    },
+    {
+      "date": "2030-04-06",
+      "dateLabel": "6 अप्रैल",
+      "title": "स्वायम्भुव मन्वादि तिथि",
+      "description": "चैत्र शुक्ल तृतीया पर स्वायम्भुव मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।\n\nनिर्णयसिन्धु में उद्धृत अनन्तभट्ट के मतानुसार उपवास के लिए पूर्व दिन (5 अप्रैल) ग्राह्य है। अतः यदि इस मन्वादि पर उपवास करना हो तो उसी दिन करें। श्राद्ध एवं दान मन्वादि की प्रदर्शित तिथि पर करें।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "चैत्र शुक्ल तृतीया",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "स्वायम्भुव मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2030-04-07",
@@ -346,15 +374,15 @@
       "date": "2030-04-18",
       "dateLabel": "18 अप्रैल",
       "title": "स्वरोचिष मन्वादि तिथि",
-      "description": "स्वरोचिष मन्वादि तिथि पर मनु का स्मरण तथा पितरों के निमित्त श्राद्ध-तर्पण की परंपरा है।",
+      "description": "चैत्र शुक्ल पूर्णिमा पर स्वरोचिष मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
       "category": "मन्वादि तिथि",
+      "hinduTithi": "चैत्र शुक्ल पूर्णिमा",
       "reviewStatus": "approved",
       "showReviewStatus": false,
-      "hinduTithi": "चैत्र शुक्ल पूर्णिमा",
-      "sourceName": "Drik Panchang — 2030 Hindu Calendar",
-      "sourceUrl": "https://www.drikpanchang.com/calendars/hindu/hinducalendar.html?year=2030",
-      "secondarySourceName": "Drik Panchang — 2030 April 18 Panchang",
-      "secondarySourceUrl": "https://www.drikpanchang.com/marathi/panchang/marathi-day-panchang.html?date=18%2F04%2F2030"
+      "manvadiSlot": "स्वरोचिष मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2030-04-21",

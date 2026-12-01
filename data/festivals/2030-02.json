@@ -149,18 +149,6 @@
     {
       "date": "2030-02-09",
       "dateLabel": "9 फ़रवरी",
-      "title": "ब्रह्मसावर्णि मन्वादि तिथि",
-      "description": "ब्रह्मसावर्णि मन्वादि तिथि पर मनु का स्मरण तथा पितरों के निमित्त श्राद्ध-तर्पण की परंपरा है।",
-      "category": "मन्वादि तिथि",
-      "reviewStatus": "approved",
-      "showReviewStatus": false,
-      "hinduTithi": "माघ शुक्ल सप्तमी",
-      "secondarySourceName": "Drik Panchang — Brahma Savarni Manvadi 2030",
-      "secondarySourceUrl": "https://www.drikpanchang.com/calendars/hindu/hinducalendar.html?year=2030"
-    },
-    {
-      "date": "2030-02-09",
-      "dateLabel": "9 फ़रवरी",
       "title": "माघ गुप्त नवरात्र सप्तमी — माँ कालरात्रि",
       "description": "माघ गुप्त नवरात्र के सातवें दिन माँ कालरात्रि की आराधना की जाती है। भय और संकटों से रक्षा की कामना से देवी का पूजन करें। <a href=\"http://ourhindudharm.blogspot.com/2013/10/About-KalratriMaa-On-Navaratri.html\" target=\"_blank\" rel=\"noopener noreferrer\">माँ कालरात्रि</a>",
       "category": "नवरात्रि",
@@ -169,6 +157,20 @@
       "hinduTithi": "माघ शुक्ल सप्तमी",
       "articleUrl": "http://ourhindudharm.blogspot.com/2013/10/About-KalratriMaa-On-Navaratri.html",
       "articleLabel": "माँ कालरात्रि"
+    },
+    {
+      "date": "2030-02-09",
+      "dateLabel": "9 फरवरी",
+      "title": "ब्रह्मसावर्णि मन्वादि तिथि",
+      "description": "माघ शुक्ल सप्तमी पर ब्रह्मसावर्णि मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "माघ शुक्ल सप्तमी",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "ब्रह्मसावर्णि मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2030-02-10",

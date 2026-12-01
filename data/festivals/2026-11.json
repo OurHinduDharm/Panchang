@@ -331,6 +331,20 @@
       "articleLabel": "प्रबोधिनी एकादशी पर तुलसी विवाह"
     },
     {
+      "date": "2026-11-21",
+      "dateLabel": "21 नवंबर",
+      "title": "तामस मन्वादि तिथि",
+      "description": "कार्तिक शुक्ल द्वादशी पर तामस मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "कार्तिक शुक्ल द्वादशी",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "तामस मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
+    },
+    {
       "date": "2026-11-22",
       "title": "रवि प्रदोष व्रत",
       "category": "व्रत",
@@ -377,6 +391,20 @@
       "articleUrl": "https://ourhindudharm.blogspot.com/p/aakash-deep-daan-vidhi.html",
       "articleLabel": "आकाशदीपदान की विधि पढ़ें",
       "muhurtaRule": "dev-deepawali-pradosh"
+    },
+    {
+      "date": "2026-11-24",
+      "dateLabel": "24 नवंबर",
+      "title": "औत्तम मन्वादि तिथि",
+      "description": "कार्तिक शुक्ल पूर्णिमा पर औत्तम मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "कार्तिक शुक्ल पूर्णिमा",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "औत्तम मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2026-11-27",

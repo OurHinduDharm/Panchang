@@ -14,7 +14,8 @@ import {buildVaruniCandidates} from "../special-punya-kaal.mjs";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {reviewExistingNightRituals,reviewAnnualBala,reviewAnnualHolika,reviewAnnualNarak,reviewAnnualNavratri,navratriCatalogueComponent} from "./annual-existing-ritual-evidence.mjs";
 import {reviewSaraswatiNakshatra,saraswatiCatalogueComponent} from "./annual-navratri-evidence.mjs";
-import {shuklaManvadi} from "../manvadi-observances.mjs";
+import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {krishnaManvadiShraddhaPreference,preferredKrishnaManvadiShraddha,shuklaManvadi} from "../manvadi-observances.mjs";
 import {resolveFestivalObservanceFromAnnualPanchang,resolveAnnualShuklaManvadi,resolveAnnualYamaDvitiya,reviewAnnualYugadi} from "../festival-rule-engine.mjs";
 import {buildAvatarComponentReview} from "./review-avatar-components.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
@@ -107,6 +108,14 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
     for (const title of [name+" मन्वादि तिथि",aliases.get(name)].filter(Boolean))
       bind(title,month+" शुक्ल",index,"shukla-manvadi-purvahna",rows,rows.length===1 && rows[0].monthKind==="regular" ? rows[0].shraddhaCandidateDate : null);
   }
+  // A published source occurrence identifies a lunar slot and month kind.
+  // Match the target lunation independently, including intercalary repeats.
+  const manvadiSlots=new Map(shuklaManvadi.map(([name])=>[name+" मन्वादि तिथि",{
+    ruleId:"shukla-manvadi-purvahna",rows:manvadi.filter(row=>row.name===name)
+  }]));
+  const krishna=preferredKrishnaManvadiShraddha(normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(days)));
+  for(const slot of krishnaManvadiShraddhaPreference)
+    manvadiSlots.set(slot.name,{ruleId:"manvadi-krishna-shraddha",rows:krishna.filter(row=>row.id===slot.id)});
   const matangi = tritiya.components.find(c=>c.id==="matangi-jayanti");
   bind("मातंगी महाविद्या जयंती","वैशाख शुक्ल",2,matangi.id,[matangi],matangi.candidateDate);
   bind("सिद्धिलक्ष्मी जयंती","वैशाख शुक्ल",10,"siddhilakshmi-jayanti",[siddhi],siddhi.candidateDate);
@@ -133,6 +142,15 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
     return typeof label==="string" && label.startsWith(month+" ") && label.includes(tithi);
   }
   function componentsFor(event) {
+    if(event.manvadiSlot){
+      const slot=manvadiSlots.get(event.manvadiSlot);
+      if(!slot||!["regular","adhika"].includes(event.manvadiMonthKind))return [];
+      const occurrences=slot.rows.filter(row=>row.monthKind===event.manvadiMonthKind);
+      const row=occurrences.length===1?occurrences[0]:null;
+      const selectedDate=row?.shraddhaCandidateDate??row?.candidateDate??null;
+      return [{title:event.title,ruleId:slot.ruleId,occurrences,selectedDate,
+        status:selectedDate?"date-selected-needs-source-approval":"manual-review",publishable:false}];
+    }
     const names = byName.has(event.title) ? [event.title] : event.title.split(/\s+\/\s+/);
     const avatar = avatarCards.get(event.date+"::"+event.title);
     return names.flatMap(title=>{

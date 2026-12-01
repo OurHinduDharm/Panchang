@@ -296,16 +296,18 @@
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-june.html?year=2027"
     },
     {
-      "date": "2027-06-18",
-      "dateLabel": "18 जून",
-      "title": "वैवस्वत मन्वादि",
-      "description": "ज्येष्ठ शुक्ल पूर्णिमा को वैवस्वत मन्वादि का स्मरण किया जाता है। मन्वन्तर-परंपरा के अनुसार भगवान विष्णु का पूजन, जप और दान करें।",
-      "category": "युग-मन्वादि",
+      "date": "2027-06-19",
+      "dateLabel": "19 जून",
+      "title": "वैवस्वत मन्वादि तिथि",
+      "description": "ज्येष्ठ शुक्ल पूर्णिमा पर वैवस्वत मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।\n\nनिर्णयसिन्धु में उद्धृत अनन्तभट्ट के मतानुसार उपवास के लिए पूर्व दिन (18 जून) ग्राह्य है। अतः यदि इस मन्वादि पर उपवास करना हो तो उसी दिन करें। श्राद्ध एवं दान मन्वादि की प्रदर्शित तिथि पर करें।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "ज्येष्ठ शुक्ल पूर्णिमा",
       "reviewStatus": "approved",
       "showReviewStatus": false,
-      "hinduTithi": "ज्येष्ठ शुक्ल पूर्णिमा",
-      "sourceName": "Drik Panchang — June 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-june.html?year=2027"
+      "manvadiSlot": "वैवस्वत मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2027-06-20",

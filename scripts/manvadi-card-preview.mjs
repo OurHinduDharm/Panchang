@@ -48,7 +48,7 @@ export function buildManvadiCardPreview({year,inventory,catalogue,sourceMonths=[
       ?"इस चान्द्र मास की अमान्त संज्ञा "+row.amantaMonthEvidence.label+" और इस तिथि की पूर्णिमान्त संज्ञा "+(row.purnimantaMonthKind==="adhika"?"अधिक ":"")+row.month+" है।":"";
     const event={date,dateLabel:label(date),title:displayTitle||t.title,
       description:[t.description,conversion,note].filter(Boolean).join("\n\n"),category:t.category,
-      hinduTithi,reviewStatus:"needs-review",showReviewStatus:true};
+      hinduTithi,manvadiSlot:key,manvadiMonthKind:row.monthKind,reviewStatus:"needs-review",showReviewStatus:true};
     for(const k of contentFields)if(t[k])event[k]=structuredClone(t[k]);
     cards.push({contentKey:key,ruleId,monthKind:row.monthKind,
       reviewStatus:"needs-review",publishable:false,event});

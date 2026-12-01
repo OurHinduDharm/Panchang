@@ -513,7 +513,7 @@ test("Manvadi decisions resolve standalone shared cards, including the 2028 Pith
   for (const row of result) assert.equal(master.templates.filter(t=>t.key===row.contentKey).length,1);
   const decision = result.find(row => row.name==="स्वायम्भुव");
   const march = await read("festivals/2028-03.json");
-  const cards = march.events.filter(row=>row.title==="स्वयंभुव मन्वादि");
+  const cards = march.events.filter(row=>row.title==="स्वायम्भुव मन्वादि तिथि");
   assert.equal(cards.length,1);
   assert.equal(cards[0].date,decision.selectedDate);
   assert.match(cards[0].description,/शुक्ल तृतीया/);

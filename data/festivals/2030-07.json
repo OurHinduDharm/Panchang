@@ -131,8 +131,8 @@
     {
       "date": "2030-07-10",
       "dateLabel": "10 जुलाई",
-      "title": "आषाढ़ गुप्त नवरात्र पारण एवं कलश विसर्जन / आशा दशमी व्रत / रैवत मन्वादि तिथि",
-      "description": "गुप्त नवरात्रि की साधना पूर्ण होने पर विधिपूर्वक हवन, कन्या-पूजन, व्रत-पारण और स्थापित कलश का विसर्जन करें। आशा दशमी पर देवी की आराधना तथा रैवत मन्वादि तिथि पर स्नान, जप और दान-पुण्य करें। <a href=\"https://ourhindudharm.blogspot.com/p/kalashvisarjan.html\" target=\"_blank\" rel=\"noopener noreferrer\">कलश-विसर्जन विधि</a>",
+      "title": "आषाढ़ गुप्त नवरात्र पारण एवं कलश विसर्जन / आशा दशमी व्रत",
+      "description": "गुप्त नवरात्रि की साधना पूर्ण होने पर विधिपूर्वक हवन, कन्या-पूजन, व्रत-पारण और स्थापित कलश का विसर्जन करें। आशा दशमी पर देवी की आराधना करें। <a href=\"https://ourhindudharm.blogspot.com/p/kalashvisarjan.html\" target=\"_blank\" rel=\"noopener noreferrer\">कलश-विसर्जन विधि</a>",
       "category": "नवरात्रि",
       "reviewStatus": "approved",
       "showReviewStatus": false,
@@ -141,6 +141,20 @@
       "articleLabel": "कलश-विसर्जन विधि",
       "sourceName": "Drik Panchang — जुलाई 2030 पर्व सूची",
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-july.html?year=2030"
+    },
+    {
+      "date": "2030-07-10",
+      "dateLabel": "10 जुलाई",
+      "title": "रैवत मन्वादि तिथि",
+      "description": "आषाढ़ शुक्ल दशमी पर रैवत मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "आषाढ़ शुक्ल दशमी",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "रैवत मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2030-07-11",
@@ -187,8 +201,8 @@
     {
       "date": "2030-07-14",
       "dateLabel": "14 जुलाई",
-      "title": "कोकिला व्रत / व्यास पूजा / आषाढ़ पूर्णिमा व्रत / चाक्षुष मन्वादि तिथि",
-      "description": "आषाढ़ शुक्ल पूर्णिमा की आरम्भिक व्याप्ति में कोकिला व्रत का पालन और भगवती सती-पार्वती का पूजन करें। चाक्षुष मन्वादि तिथि पर स्नान, जप, तर्पण और दान-पुण्य करें।",
+      "title": "कोकिला व्रत / व्यास पूजा / आषाढ़ पूर्णिमा व्रत",
+      "description": "आषाढ़ शुक्ल पूर्णिमा की आरम्भिक व्याप्ति में कोकिला व्रत का पालन और भगवती सती-पार्वती का पूजन करें।",
       "category": "व्रत एवं पर्व",
       "reviewStatus": "approved",
       "showReviewStatus": false,
@@ -209,6 +223,20 @@
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-july.html?year=2030",
       "secondarySourceName": "Drik Panchang — 2030 द्वादश सिद्धिविद्या जयंती कैलेंडर",
       "secondarySourceUrl": "https://www.drikpanchang.com/hindu-goddesses/siddhividya/siddhividya-jayanti-dates.html?year=2030"
+    },
+    {
+      "date": "2030-07-15",
+      "dateLabel": "15 जुलाई",
+      "title": "चाक्षुष मन्वादि तिथि",
+      "description": "आषाढ़ शुक्ल पूर्णिमा पर चाक्षुष मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।\n\nनिर्णयसिन्धु में उद्धृत अनन्तभट्ट के मतानुसार उपवास के लिए पूर्व दिन (14 जुलाई) ग्राह्य है। अतः यदि इस मन्वादि पर उपवास करना हो तो उसी दिन करें। श्राद्ध एवं दान मन्वादि की प्रदर्शित तिथि पर करें।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "आषाढ़ शुक्ल पूर्णिमा",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "चाक्षुष मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2030-07-16",
