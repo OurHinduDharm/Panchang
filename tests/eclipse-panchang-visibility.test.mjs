@@ -150,6 +150,38 @@ test("Grahan Panchang exposes 32 unique curated Indian city observers", () => {
   assert.notEqual(haridwar.id, 1270396);
 });
 
+test("all 32 preset cities persist and restore their exact observer profiles", async () => {
+  for (const city of tools.getPresetCities()) {
+    tools.rememberCity({
+      name: city.city + ", " + city.state + ", भारत",
+      city: city.city,
+      state: city.state,
+      lat: city.lat,
+      lon: city.lon,
+      elevation: city.elevation
+    });
+    assert.equal(storage.get("ohdEclipsePanchangCity"), "preset:" + city.id);
+    const restored = await tools.restoreRememberedCity();
+    assert.equal(restored.city, city.city);
+    assert.equal(restored.state, city.state);
+    assert.equal(restored.lat, city.lat);
+    assert.equal(restored.lon, city.lon);
+    assert.equal(restored.elevation, city.elevation);
+  }
+});
+
+test("nearby custom search result is not silently relabeled as a preset city", () => {
+  tools.rememberCity({
+    name: "स्थानीय कस्बा, उत्तराखंड, भारत",
+    city: "स्थानीय कस्बा",
+    state: "उत्तराखंड",
+    lat: 29.581,
+    lon: 80.218,
+    elevation: 1650
+  });
+  assert.equal(storage.get("ohdEclipsePanchangCity"), "स्थानीय कस्बा, उत्तराखंड, India");
+});
+
 test("selected city name persists without storing exact coordinates", async () => {
   const location = {
     name: "Pithoragarh, Uttarakhand, भारत",
