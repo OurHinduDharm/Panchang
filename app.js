@@ -3213,6 +3213,42 @@ async function selectCity(place){
   }
 }
 
+// Curated city picker: resolve the selected GeoNames record through the same
+// observer/time-zone path as a searched city, then persist only its public ID.
+const presetCitySelect = document.getElementById("presetCitySelect");
+presetCitySelect?.addEventListener("change", async () => {
+  const option = presetCitySelect.selectedOptions?.[0];
+  const id = presetCitySelect.value;
+  if (!id || !option) return;
+  presetCitySelect.disabled = true;
+  try {
+    const place = await findTaraPlace(id);
+    if (!place || !Number.isFinite(place.latitude) || !Number.isFinite(place.longitude)) {
+      throw new Error("PRESET_CITY_NOT_FOUND");
+    }
+    const cityLabel = option.dataset.city || place.city;
+    const stateLabel = option.dataset.state || place.admin1;
+    await selectCity({
+      name: cityLabel,
+      display_name: [cityLabel, stateLabel, "भारत"].filter(Boolean).join(", "),
+      lat: String(place.latitude),
+      lon: String(place.longitude),
+      address: {
+        city: place.city,
+        state: place.admin1,
+        country: "भारत",
+        country_code: "in"
+      }
+    });
+  } catch (error) {
+    console.error("Preset city selection failed:", error);
+    suggestions.textContent = "चुना हुआ शहर उपलब्ध नहीं है। कृपया नाम लिखकर खोजें।";
+  } finally {
+    presetCitySelect.value = "";
+    presetCitySelect.disabled = false;
+  }
+});
+
 /* =========================================================
    DEFAULT PITHORAGARH
    ========================================================= */
