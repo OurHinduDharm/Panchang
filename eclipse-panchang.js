@@ -704,7 +704,7 @@ function getEclipseTypeHindi(g) {
     var lat = Number(location.lat), lon = Number(location.lon);
     for (var i = 0; i < PRESET_CITIES.length; i++) {
       var city = PRESET_CITIES[i];
-      if (isFinite(lat) && isFinite(lon) && Math.abs(lat-city.lat)<0.02 && Math.abs(lon-city.lon)<0.02) return city;
+      if (isFinite(lat) && isFinite(lon) && Math.abs(lat-city.lat)<0.000001 && Math.abs(lon-city.lon)<0.000001) return city;
     }
     return null;
   }
