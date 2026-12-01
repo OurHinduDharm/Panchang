@@ -10,8 +10,34 @@ export const shuklaManvadi = Object.freeze([
   ["ब्रह्मसावर्णि","माघ",6], ["सावर्णि","फाल्गुन",14]
 ].map(Object.freeze));
 
+// Site policy: Manvadi is a dana/shraddha observance, not an upavasa.
+// Nirnayasindhu II, Vaishakha, Anantabhatta (danadau antima) and
+// Shraddhasangraha (shraddha included in dana); Dharmasindhu II, Chaitra
+// determines the specific local ritual windows. Keep this policy separate
+// from other rites sharing the tithi and from publication/source approval.
+export function selectManvadiShraddhaDate(row,windowName) {
+  const unresolved={shraddhaCandidateDate:null,shraddhaDecision:"unresolved",
+    shraddhaPolicy:"nirnayasindhu-dana-shraddha-later-day"};
+  if (!["purvahna","aparahna"].includes(windowName) ||
+      !["regular","adhika"].includes(row.monthKind) ||
+      !Array.isArray(row.windows)) return unresolved;
+  const windows=row.windows;
+  if (!windows.every(w=>typeof w.date==="string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(w.date) &&
+      Date.parse(w.start)<Date.parse(w.end))) return unresolved;
+  if (row.reason==="unique-"+windowName+"-overlap" && windows.length===1)
+    return {...unresolved,shraddhaCandidateDate:windows[0].date,
+      shraddhaDecision:"unique-covered-ritual-window"};
+  if (row.reason==="two-"+windowName+"-overlaps" && windows.length===2 &&
+      Date.parse(windows[1].date)-Date.parse(windows[0].date)===86400000)
+    return {...unresolved,shraddhaCandidateDate:windows[1].date,
+      shraddhaDecision:"later-of-two-covered-ritual-windows"};
+  return unresolved;
+}
+
 export function resolveShuklaManvadiCycles(days) {
-  return resolveManvadiCycles(days,shuklaManvadi,0,0.5,"purvahna");
+  return resolveManvadiCycles(days,shuklaManvadi,0,0.5,"purvahna")
+    .map(row=>({...row,...selectManvadiShraddhaDate(row,"purvahna")}));
 }
 
 function resolveManvadiCycles(days,slots,from,to,windowName) {
@@ -125,6 +151,7 @@ export function reviewKrishnaManvadiCycles(days){
   return krishnaManvadiHypotheses.flatMap(([hypothesis,name,month,index])=>
     resolveManvadiCycles(days,[[name,month,index]],3/5,4/5,"aparahna").map(r=>{
       const {selectedDate,...evidence}=r;
+      const shraddha=selectManvadiShraddhaDate(r,"aparahna");
       const printedName = hypothesis.startsWith("printed-");
       const orderedNameMapping = ["printed-amanta-converted","muhurta-chintamani-shravana-source-normalized"].includes(hypothesis)
         ? krishnaManvadiNameTraditions.find(item=>item.tithiIndex===index&&item.normalizedPurnimantaMonth===month)
@@ -137,7 +164,8 @@ export function reviewKrishnaManvadiCycles(days){
             : "tithi-and-month-reading-only",
         ...(orderedNameMapping ? {manuNameMapping:orderedNameMapping} : {}),
         windowPolicy:"dharmasindhu-fourth-fifth-daylight",
-        candidateDate:selectedDate,selectedDate:null,
+        ...shraddha,
+        candidateDate:shraddha.shraddhaCandidateDate,selectedDate:null,
         status:"manual-review",autoApproved:false,publishable:false};
     }));
 }
