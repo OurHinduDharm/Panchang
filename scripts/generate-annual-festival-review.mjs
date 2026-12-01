@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {preferredKrishnaManvadiShraddha} from "../manvadi-observances.mjs";
 // Review only: never write into data/festivals or approve a calculated date.
 import {createRequire} from "node:module";
 import {readFile, mkdir, writeFile} from "node:fs/promises";
@@ -28,6 +29,7 @@ export function buildAnnualManvadiInventory(dailyPanchang) {
     return {...evidence,candidateDate:row.shraddhaCandidateDate ?? null,selectedDate:null,autoApproved:false,publishable:false};
   });
   const krishna = reviewAnnualKrishnaManvadi(dailyPanchang);
+  const preferredKrishna = preferredKrishnaManvadiShraddha(krishna);
   const summarize = rows => ({
     total: rows.length,
     candidateDates: rows.filter(row => row.candidateDate).length,
@@ -42,7 +44,8 @@ export function buildAnnualManvadiInventory(dailyPanchang) {
     schemaVersion: 1,
     policy: "research-only; no auto-approval; candidate dates are not publication decisions",
     shukla: {counts: summarize(shukla), occurrences: shukla},
-    krishna: {counts: summarize(krishna), occurrences: krishna}
+    krishna: {counts: summarize(krishna), occurrences: krishna},
+    preferredKrishnaShraddha: {counts: summarize(preferredKrishna), occurrences: preferredKrishna}
   };
 }
 
