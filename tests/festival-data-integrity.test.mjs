@@ -219,3 +219,16 @@ test("2026 monthly review metadata matches each event's actual approval state", 
     }
   }
 });
+
+test("monthly festival event arrays remain in chronological date order", () => {
+  for (const file of files) {
+    const data = JSON.parse(readFileSync(join(folder, file), "utf8"));
+    for (let index = 1; index < data.events.length; index++) {
+      assert.ok(
+        data.events[index - 1].date <= data.events[index].date,
+        file + ": " + data.events[index].title + " (" + data.events[index].date +
+          ") follows a later-dated event " + data.events[index - 1].date
+      );
+    }
+  }
+});
