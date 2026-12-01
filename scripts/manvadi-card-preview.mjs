@@ -94,3 +94,85 @@ export function buildManvadiCardPreview({year,inventory,catalogue,sourceMonths=[
     legacyComponents:comparison.length,combinedLegacyComponents:comparison.filter(c=>c.combined).length},
     cards,held,comparison};
 }
+
+
+// Exact reviewed legacy component edits for the 2030 pilot only. These
+// strings identify historical wording, not dates or reusable lunar rules.
+// Keep all unrelated title components, links, dates and muhurta metadata.
+const combined2030=[
+  ["पौष पुत्रदा एकादशी / धर्मसावर्णि मन्वादि / तैलंग स्वामी जयंती",
+    " धर्मसावर्णि मन्वादि तिथि पर मन्वादि-श्राद्ध और पितृ-स्मरण का विधान भी माना जाता है।",""],
+  ["मत्स्य जयंती / स्वायम्भुव मन्वादि तिथि",
+    " स्वायम्भुव मन्वादि तिथि पर मनु का स्मरण तथा पितरों के निमित्त श्राद्ध-तर्पण किया जाता है।","", "जयंती"],
+  ["ज्येष्ठ पूर्णिमा / वट पूर्णिमा व्रत / मिथुन संक्रांति / बटुक भैरव जयंती / वैवस्वत मन्वादि तिथि",
+    "भगवान भैरव का पूजन करें तथा वैवस्वत मन्वादि तिथि पर दान-जप और पुण्यकर्म करें।","भगवान भैरव का पूजन करें।"],
+  ["आषाढ़ गुप्त नवरात्र पारण एवं कलश विसर्जन / आशा दशमी व्रत / रैवत मन्वादि तिथि",
+    "आशा दशमी पर देवी की आराधना तथा रैवत मन्वादि तिथि पर स्नान, जप और दान-पुण्य करें।","आशा दशमी पर देवी की आराधना करें।"],
+  ["कोकिला व्रत / व्यास पूजा / आषाढ़ पूर्णिमा व्रत / चाक्षुष मन्वादि तिथि",
+    " चाक्षुष मन्वादि तिथि पर स्नान, जप, तर्पण और दान-पुण्य करें।",""],
+  ["वराह जयंती / हरतालिका तीज / रुद्र सावर्णि मन्वादि तिथि",
+    " इस तिथि को रुद्र सावर्णि मन्वादि तिथि भी कहा गया है।",""],
+  ["महानवमी / माँ सिद्धिदात्री पूजन / दक्ष सावर्णि मन्वादि तिथि",
+    " इसी दिन दक्ष सावर्णि मन्वादि तिथि का स्मरण भी किया जाता है।",""]
+];
+const standalone2030=new Set(["ब्रह्मसावर्णि मन्वादि तिथि","सावर्णि मन्वादि तिथि","स्वरोचिष मन्वादि तिथि"]);
+
+/**
+ * Prepare the 12 amended 2030 month snapshots in memory, never on disk.
+ * Abort instead of partially replacing any changed or unknown legacy card.
+ * Only an independently approved release may promote these snapshots.
+ */
+export function reconcile2030ManvadiPreview({preview,sourceMonths}){
+  if(preview?.year!==2030||preview.status!=="needs-review"||preview.publishable!==false||
+    preview.held?.length!==0||preview.cards?.length!==14||!Array.isArray(sourceMonths)||sourceMonths.length!==12)
+    throw new Error("Complete 2030 Manvadi preview required");
+  const edits=new Map(combined2030.map(([title,oldText,newText,category])=>[title,{oldText,newText,category}]));
+  const touched=new Set(),removed=new Set(),months=structuredClone(sourceMonths);
+  const report=[];
+  for(const [i,month] of months.entries()){
+    if(month.year!==2030||month.month!==i+1||month.status!=="approved"||!Array.isArray(month.events))
+      throw new Error("Unexpected 2030 source month");
+    month.status="needs-review";
+    month.events=month.events.flatMap(event=>{
+      if(!String(event.title).includes("मन्वादि"))return [event];
+      if(event.reviewStatus!=="approved")throw new Error("Unexpected legacy review status");
+      const parts=event.title.split(/\s+\/\s+/);
+      const manvadi=parts.filter(t=>t.includes("मन्वादि"));
+      const candidate=preview.cards.filter(c=>normalize(c.contentKey)===normalize(manvadi[0]));
+      if(manvadi.length!==1||candidate.length!==1)throw new Error("Ambiguous legacy Manvadi: "+event.title);
+      if(parts.length===1){
+        if(!standalone2030.has(event.title)||removed.has(event.title)||event.articleUrl||event.secondaryArticleUrl||event.muhurtaRule||event.muhurtaRules)
+          throw new Error("Unexpected standalone card: "+event.title);
+        removed.add(event.title);
+        report.push({sourceTitle:event.title,sourceDate:event.date,manvadiDate:candidate[0].event.date,action:"replace-standalone"});
+        return [];
+      }
+      const edit=edits.get(event.title);
+      if(!edit||touched.has(event.title)||typeof event.description!=="string"||
+         event.description.split(edit.oldText).length!==2)
+        throw new Error("Unreviewed combined card or wording: "+event.title);
+      touched.add(event.title);
+      const updated={...event,title:parts.filter(t=>!t.includes("मन्वादि")).join(" / "),
+        description:event.description.replace(edit.oldText,edit.newText)};
+      if(edit.category)updated.category=edit.category;
+      report.push({sourceTitle:event.title,sourceDate:event.date,manvadiDate:candidate[0].event.date,
+        preservedTitle:updated.title,action:"split-combined"});
+      return [updated];
+    });
+  }
+  if(touched.size!==edits.size||removed.size!==standalone2030.size)
+    throw new Error("Incomplete legacy component reconciliation");
+  for(const card of preview.cards){
+    const event=structuredClone(card.event);
+    if(!validDate(event.date,2030)||event.reviewStatus!=="needs-review"||card.publishable!==false)
+      throw new Error("Unreviewed or invalid candidate");
+    const month=months[Number(event.date.slice(5,7))-1];
+    if(month.events.some(e=>e.date===event.date&&e.title===event.title))
+      throw new Error("Duplicate reconciled Manvadi card");
+    month.events.push(event);
+  }
+  for(const month of months)month.events.sort((a,b)=>a.date.localeCompare(b.date));
+  return {year:2030,status:"needs-review",publishable:false,
+    counts:{combined:touched.size,standaloneReplaced:removed.size,independentAdded:preview.cards.length},
+    report,months};
+}
