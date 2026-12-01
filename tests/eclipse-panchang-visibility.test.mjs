@@ -205,8 +205,8 @@ test("monthly discovery includes the adjacent IST year and skips a clipped last 
 });
 
 test("public eclipse contact labels use sparsha, madhya and moksha", () => {
-  assert.match(source, /प्रथम स्पर्श/);
-  assert.match(source, /'<p><strong>मध्य:<\\/strong><br>'/);
-  assert.match(source, /'<p><strong>मोक्ष:<\\/strong><br>'/);
-  assert.doesNotMatch(source, /अंतिम स्पर्श/);
+  assert.ok(source.includes("'<p><strong>प्रथम स्पर्श:</strong><br>'"));
+  assert.ok(source.includes("'<p><strong>मध्य:</strong><br>'"));
+  assert.ok(source.includes("'<p><strong>मोक्ष:</strong><br>'"));
+  assert.equal(source.includes("अंतिम स्पर्श"), false);
 });
