@@ -122,6 +122,7 @@ test("public eclipse card suppresses locally invisible and penumbral events", ()
       api,
       {city:"दिल्ली",state:"दिल्ली",name:"दिल्ली, दिल्ली, भारत"}
     );
+    assert.match(html, /गणना का स्थान:[\s\S]*दिल्ली/, "every eclipse card must identify its calculation city");
     if (subtype === "Penumbral") {
       assert.match(html, /उपच्छाया ग्रहण में सूतक/);
       assert.doesNotMatch(html, /प्रथम स्पर्श|पुण्य काल:|सूतक काल:/);

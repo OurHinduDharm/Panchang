@@ -1454,6 +1454,7 @@ function getHindiWeekday(date, tzOffsetMin) {
         border: 1px solid rgba(0,0,0,.13);
       }
       .ohd-eclipse-card h3 { margin-top: 0; }
+      .ohd-eclipse-card-location { margin: 5px 0 12px !important; font-size: .9em; font-weight: 600; opacity: .82; }
       .ohd-eclipse-card p { margin: 7px 0; }
 
       .ohd-eclipse-visibility-note {
@@ -1663,7 +1664,7 @@ function getHindiWeekday(date, tzOffsetMin) {
       '</div>',
 
       '<div class="ohd-eclipse-location-tools">',
-      '<label class="ohd-eclipse-city-field"><span>प्रमुख शहर चुनें (32 शहर)</span>',
+      '<label class="ohd-eclipse-city-field"><span>प्रमुख शहर चुनें (46 शहर)</span>',
       '<select id="ohd-eclipse-city-select" aria-label="शहर चुनें">',
       buildCityOptions(location),
       '</select></label>',
@@ -2609,6 +2610,14 @@ function renderLocalVisibilityDetails(visibility) {
       String(g.subtype || '').trim().toLowerCase() !== 'penumbral');
   }
 
+  function renderEclipseLocationLabel(location) {
+    var city = String(location && (location.city || location.name) || 'चयनित स्थान').trim();
+    var stateName = String(location && location.state || '').trim();
+    var place = [city, stateName].filter(Boolean).join(', ');
+    return '<p class="ohd-eclipse-card-location"><strong>📍 गणना का स्थान:</strong> ' +
+      esc(place || 'चयनित स्थान') + '</p>';
+  }
+
   function renderEclipseCard(
     item,
     observer,
@@ -2651,6 +2660,8 @@ var weekdayStr = getHindiWeekday(
   ' — ' +
   esc(getEclipseTypeHindi(g)) +
   '</h3>';
+
+    html += renderEclipseLocationLabel(location);
 
 
     if (
@@ -2742,14 +2753,14 @@ var weekdayStr = getHindiWeekday(
         if (String(g.subtype || '').trim().toLowerCase() === 'penumbral') {
           return '<div class="ohd-eclipse-card"><h3>' + esc(dateStr) +
             ' — ' + esc(getEclipseTypeHindi(g)) +
-            '</h3><p>उपच्छाया ग्रहण में सूतक एवं ग्रहण संबंधी धार्मिक नियम लागू नहीं होते।</p></div>';
+            '</h3>' + renderEclipseLocationLabel(location) + '<p>उपच्छाया ग्रहण में सूतक एवं ग्रहण संबंधी धार्मिक नियम लागू नहीं होते।</p></div>';
         }
         var invisibleCity = String(
           location && (location.city || location.name) || 'चयनित स्थान'
         ).trim();
         return '<div class="ohd-eclipse-card"><h3>' + esc(dateStr) +
           ' — ' + esc(getEclipseTypeHindi(g)) +
-          '</h3><p>' + esc(invisibleCity) +
+          '</h3>' + renderEclipseLocationLabel(location) + '<p>' + esc(invisibleCity) +
           ' में अदृश्य। सूतक मान्य नहीं है।</p></div>';
       }
  if (
