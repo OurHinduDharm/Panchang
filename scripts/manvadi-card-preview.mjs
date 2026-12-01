@@ -31,9 +31,11 @@ export function buildManvadiCardPreview({year,inventory,catalogue,sourceMonths=[
     if(!t||!t.description||!validDate(date,year)||!["regular","adhika"].includes(row.monthKind)){
       held.push({contentKey:key,reason:"missing-content-or-confirmed-date",candidateDate:date??null});return;
     }
-    const id=key+"::"+row.monthKind;
-    if(seen.has(id))throw new Error("Duplicate Manvadi occurrence: "+id);
-    seen.add(id);
+    // More than one normal lunation of the same named month can occur in a
+    // Gregorian year. Reject the same physical occurrence, not another date.
+    const unique=key+"::"+row.monthKind+"::"+row.firstEvidenceDate;
+    if(seen.has(unique))throw new Error("Duplicate Manvadi occurrence: "+unique);
+    seen.add(unique);
     let note="";
     if(row.upavasaNote){
       const prior=row.upavasaCandidateDate;
@@ -48,7 +50,7 @@ export function buildManvadiCardPreview({year,inventory,catalogue,sourceMonths=[
       description:[t.description,conversion,note].filter(Boolean).join("\n\n"),category:t.category,
       hinduTithi,reviewStatus:"needs-review",showReviewStatus:true};
     for(const k of contentFields)if(t[k])event[k]=structuredClone(t[k]);
-    cards.push({occurrenceId:id,contentKey:key,ruleId,monthKind:row.monthKind,
+    cards.push({contentKey:key,ruleId,monthKind:row.monthKind,
       reviewStatus:"needs-review",publishable:false,event});
   };
   for(const row of inventory.shukla.occurrences){
@@ -67,6 +69,15 @@ export function buildManvadiCardPreview({year,inventory,catalogue,sourceMonths=[
     add(row,slot.name,prefix+row.month+" "+slot.tithiLabel,row.name,"manvadi-krishna-shraddha");
   }
   cards.sort((a,b)=>a.event.date.localeCompare(b.event.date)||a.contentKey.localeCompare(b.contentKey,"hi"));
+  // Stable within-year ordinal distinguishes regular repeats without putting
+  // Gregorian dates into an observance identity. All annual inputs are sorted.
+  const ordinals=new Map();
+  for(const card of cards){
+    const base=card.contentKey+"::"+card.monthKind;
+    const ordinal=(ordinals.get(base)??0)+1;
+    ordinals.set(base,ordinal);
+    card.occurrenceId=base+"::"+ordinal;
+  }
   // Do not assign a combined legacy description/link to any new independent
   // card. Record exact component matches and leave unmatched names explicit.
   const comparison=[];
