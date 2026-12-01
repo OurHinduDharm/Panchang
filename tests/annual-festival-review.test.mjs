@@ -2073,11 +2073,79 @@ test("annual Manvadi inventory reports Shukla and Krishna candidates separately 
   assert.ok(report.krishna.occurrences.length>0,"Krishna inventory missing for "+year);
   assert.equal(report.shukla.counts.total,report.shukla.occurrences.length);
   assert.equal(report.krishna.counts.total,report.krishna.occurrences.length);
+  const preferred=report.preferredKrishnaShraddha.occurrences;
+  // Dates below are regression fixtures, not resolver inputs.
+  const expected={
+    2026:["2026-09-04","2026-03-18"],
+    2027:["2027-08-25","2027-04-06"],
+    2028:["2028-08-13","2028-03-25"],
+    2029:["2029-09-01","2029-03-14"],
+    2030:["2030-08-21","2030-04-02"],
+    2031:["2031-08-10","2031-03-22"]
+  }[year];
+  assert.equal(preferred.length,2);
+  assert.deepEqual(preferred.map(row=>row.candidateDate),expected);
+  assert.ok(!preferred.some(row=>["2029-04-13","2031-09-08"].includes(row.candidateDate)));
+  assert.equal(new Set(preferred.map(row=>row.id+"::"+row.monthKind)).size,preferred.length);
+  for(const row of preferred){
+    assert.equal(row.hypothesis,"actual-amanta-lunation");
+    const evidence=row.amantaMonthEvidence;
+    assert.equal(evidence.month,row.index===22?"श्रावण":"फाल्गुन");
+    assert.equal(evidence.monthKind,"regular");
+    assert.equal(row.monthKind,evidence.monthKind);
+    assert.equal(row.sourceMonth,evidence.label+" (अमान्त)");
+    const evidenceDay=annual.dailyPanchang.find(d=>d.date===evidence.evidenceDate);
+    assert.ok(evidenceDay);
+    assert.ok([evidenceDay.masa,evidenceDay.sunriseTithi?.masa].includes(evidence.label));
+    assert.equal(row.candidateDate,row.windows.at(-1).date);
+    assert.ok(row.candidateDate);
+    assert.equal(row.publishable,false);
+    assert.equal(row.selectedDate,null);
+    assert.match(row.description,/धर्मसिन्धु/);
+    assert.match(row.description,/श्राद्ध/);
+    assert.ok(row.description.includes(row.nameNote));
+    assert.match(row.nameNote,/विष्णुपुराण/);
+    assert.match(row.nameNote,/श्रीमद्भागवत/);
+    if(row.index===22){
+      assert.match(row.nameNote,/भौत्य/);
+      assert.match(row.nameNote,/इन्द्रसावर्णि/);
+      assert.match(row.nameNote,/सूची के|सूचीक्रम/);
+    }else{
+      assert.match(row.nameNote,/रौच्य/);
+      assert.match(row.nameNote,/देवसावर्णि/);
+      assert.match(row.nameNote,/फाल्गुन अमावस्या से इनका प्रत्यक्ष नाम-तिथि संबंध सिद्ध नहीं/);
+    }
+    assert.ok(row.scripturalReferences.length>=2);
+    assert.doesNotMatch(row.name,/देवसावर्णि|इन्द्रसावर्णि|रौच्य|भौत्य/);
+    assert.ok((row.index===22&&row.month==="भाद्रपद")||
+      (row.index===29&&row.month==="चैत्र"));
+  }
+
   assert.ok(report.shukla.occurrences.every(row=>row.publishable===false&&row.selectedDate===null));
   assert.ok(report.krishna.occurrences.every(row=>row.publishable===false&&row.selectedDate===null));
   assert.ok(report.shukla.occurrences.every(row=>
    ["date-selected-needs-source-approval","manual-review"].includes(row.status)));
   assert.ok(report.krishna.occurrences.every(row=>row.status==="manual-review"));
+  // Confirm the actual annual inputs, not just synthetic precedence cases.
+  const shuklaTwo=report.shukla.occurrences.filter(row=>row.reason==="two-purvahna-overlaps");
+  const krishnaTwo=report.krishna.occurrences.filter(row=>row.reason==="two-aparahna-overlaps");
+  assert.equal(shuklaTwo.length,({2026:6,2027:6,2028:4,2029:6,2030:3,2031:3})[year]);
+  assert.equal(krishnaTwo.length,({2026:0,2027:1,2028:2,2029:1,2030:1,2031:0})[year]);
+  for(const row of [...shuklaTwo,...krishnaTwo]){
+    assert.equal(row.windows.length,2);
+    assert.equal(row.candidateDate,row.windows[1].date);
+    assert.equal(row.shraddhaDecision,"later-of-two-covered-ritual-windows");
+    assert.equal(row.upavasaCandidateDate,row.windows[0].date);
+    assert.ok(row.upavasaNote.includes(row.windows[0].date));
+    assert.equal(row.selectedDate,null);
+    assert.equal(row.publishable,false);
+  }
+  for(const row of [...report.shukla.occurrences,...report.krishna.occurrences]){
+    if(row.reason.startsWith("unique-")) assert.equal(row.candidateDate,row.windows[0].date);
+    if(!["two-purvahna-overlaps","two-aparahna-overlaps"].includes(row.reason)) assert.equal(row.upavasaNote,null);
+    if(row.reason.startsWith("no-")||["incomplete-cycle","month-unconfirmed"].includes(row.reason))
+      assert.equal(row.candidateDate,null);
+  }
   console.log("ANNUAL_MANVADI_INVENTORY_"+year+"="+JSON.stringify({
    shukla:report.shukla.counts,
    shuklaRows:report.shukla.occurrences.map(row=>({
@@ -2268,4 +2336,73 @@ test("annual monthly integration admits only verified year-owned boundary dates"
  const raw=reviewAnnualMonthlyDurgashtami(a);
  assert.deepEqual(integrateAdjacentMonthlyCycles(raw,bad,"monthly-durgashtami"),raw);
  console.log("ADJACENT_MONTHLY_INTEGRATION="+JSON.stringify({year:2030,selectedDate:row.selectedDate,otherYearStatus:d.status,cycleId:c.cycleId}));
+});
+
+
+test("Manvadi monthly-card preview uses independent dates, shared descriptions and preserves historical cards",async()=>{
+ const {buildManvadiCardPreview,reconcile2030ManvadiPreview}=await import("../scripts/manvadi-card-preview.mjs");
+ const master=JSON.parse(await readFile(new URL("../data/festival-content-master.json",import.meta.url)));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>
+   readFile(new URL("../data/festivals/2030-"+String(i+1).padStart(2,"0")+".json",import.meta.url)).then(JSON.parse)));
+ const original=JSON.stringify(sourceMonths);
+ for(const year of [2026,2027,2028,2029,2030,2031]){
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url)));
+  const inventory=buildAnnualManvadiInventory(annual.dailyPanchang);
+  const preview=buildManvadiCardPreview({year,inventory,catalogue:master,sourceMonths});
+  assert.equal(preview.publishable,false);
+  assert.equal(preview.status,"needs-review");
+  assert.equal(preview.counts.cards,inventory.shukla.occurrences.length+inventory.preferredKrishnaShraddha.occurrences.length);
+  assert.equal(preview.counts.held,0);
+  assert.equal(new Set(preview.cards.map(c=>c.occurrenceId)).size,preview.cards.length);
+  assert.ok(preview.cards.every(c=>c.publishable===false&&c.event.reviewStatus==="needs-review"&&!c.event.calculationStatus));
+  assert.equal(preview.cards.filter(c=>c.ruleId==="manvadi-krishna-shraddha").length,2);
+  assert.ok(!preview.cards.some(c=>["2029-04-13","2031-09-08"].includes(c.event.date)&&c.ruleId==="manvadi-krishna-shraddha"));
+  assert.ok(preview.cards.filter(c=>c.ruleId==="manvadi-krishna-shraddha").every(c=>
+    c.event.description.includes("विष्णुपुराण")&&c.event.description.includes("श्रीमद्भागवत")&&c.event.description.includes("अमान्त संज्ञा")));
+  for(const row of inventory.shukla.occurrences){
+    const card=preview.cards.find(c=>c.contentKey===row.contentKey&&c.monthKind===row.monthKind&&c.event.date===row.candidateDate);
+    assert.equal(card.event.date,row.candidateDate);
+    if(row.upavasaNote){
+      assert.match(card.event.description,/यदि इस मन्वादि पर उपवास करना हो/);
+      assert.ok(!card.event.description.includes(row.upavasaCandidateDate));
+    }
+  }
+  if(year===2028){
+    const dharma=preview.cards.filter(c=>c.contentKey==="धर्मसावर्णि मन्वादि तिथि");
+    assert.deepEqual(dharma.map(c=>c.event.date),["2028-01-08","2028-12-27"]);
+    assert.deepEqual(dharma.map(c=>c.occurrenceId),["धर्मसावर्णि मन्वादि तिथि::regular::1","धर्मसावर्णि मन्वादि तिथि::regular::2"]);
+  }
+  assert.equal(preview.counts.legacyComponents,10);
+  assert.equal(preview.counts.combinedLegacyComponents,7);
+  if(year===2030){
+    const reconciled=reconcile2030ManvadiPreview({preview,sourceMonths});
+    assert.deepEqual(reconciled.counts,{combined:7,standaloneReplaced:3,independentAdded:14});
+    assert.equal(reconciled.publishable,false);
+    assert.ok(reconciled.months.every(m=>m.status==="needs-review"));
+    const oldEvents=sourceMonths.flatMap(m=>m.events),newEvents=reconciled.months.flatMap(m=>m.events);
+    assert.equal(newEvents.length,oldEvents.length+11);
+    for(const old of oldEvents.filter(e=>!e.title.includes("मन्वादि")))
+      assert.deepEqual(newEvents.find(e=>e.date===old.date&&e.title===old.title),old);
+    for(const item of reconciled.report.filter(x=>x.action==="split-combined")){
+      const old=oldEvents.find(e=>e.date===item.sourceDate&&e.title===item.sourceTitle);
+      const next=newEvents.find(e=>e.date===item.sourceDate&&e.title===item.preservedTitle);
+      assert.ok(next);
+      for(const key of Object.keys(old).filter(k=>!["title","description","category"].includes(k)))
+        assert.deepEqual(next[key],old[key]);
+      assert.ok(!next.description.includes("मन्वादि"));
+    }
+    assert.equal(newEvents.filter(e=>e.title.includes("मन्वादि")).length,14);
+    assert.ok(newEvents.filter(e=>e.title.includes("मन्वादि")).every(e=>e.reviewStatus==="needs-review"));
+    assert.equal(reconciled.report.find(x=>x.sourceTitle.startsWith("मत्स्य जयंती")).manvadiDate,"2030-04-06");
+    assert.equal(reconciled.report.find(x=>x.sourceTitle.startsWith("कोकिला व्रत")).manvadiDate,"2030-07-15");
+    const modified=structuredClone(sourceMonths);
+    modified[3].events.find(e=>e.title.startsWith("मत्स्य जयंती")).description="बदला हुआ विवरण";
+    assert.throws(()=>reconcile2030ManvadiPreview({preview,sourceMonths:modified}),/Unreviewed combined/);
+  }
+  assert.equal(JSON.stringify(sourceMonths),original);
+  assert.ok(preview.cards.every(c=>!c.event.title.includes(" / ")));
+  const reduced={...master,templates:master.templates.filter(t=>t.key!=="स्वायम्भुव मन्वादि तिथि")};
+  const held=buildManvadiCardPreview({year,inventory,catalogue:reduced});
+  assert.ok(held.held.some(c=>c.contentKey==="स्वायम्भुव मन्वादि तिथि"));
+ }
 });

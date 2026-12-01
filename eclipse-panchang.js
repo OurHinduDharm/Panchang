@@ -40,10 +40,269 @@
     name: 'पिथौरागढ़, उत्तराखंड, भारत',
     city: 'पिथौरागढ़',
     state: 'उत्तराखंड',
-    lat: 29.58,
-    lon: 80.22,
+    lat: 29.5828,
+    lon: 80.2182,
     elevation: 1650
   };
+
+  var PRESET_CITIES = [
+    {
+      "id": 1259503,
+      "city": "पिथौरागढ़",
+      "state": "उत्तराखंड",
+      "lat": 29.5828,
+      "lon": 80.2182,
+      "elevation": 1650
+    },
+    {
+      "id": 1278974,
+      "city": "अल्मोड़ा",
+      "state": "उत्तराखंड",
+      "lat": 29.59713,
+      "lon": 79.65911,
+      "elevation": 1600
+    },
+    {
+      "id": 1258637,
+      "city": "रामनगर (नैनीताल)",
+      "state": "उत्तराखंड",
+      "lat": 29.3925,
+      "lon": 79.1283,
+      "elevation": 364
+    },
+    {
+      "id": 1273294,
+      "city": "नई दिल्ली",
+      "state": "दिल्ली",
+      "lat": 28.6139,
+      "lon": 77.209,
+      "elevation": 216
+    },
+    {
+      "id": 1273313,
+      "city": "देहरादून",
+      "state": "उत्तराखंड",
+      "lat": 30.3165,
+      "lon": 78.0322,
+      "elevation": 640
+    },
+    {
+      "id": 1270351,
+      "city": "हरिद्वार",
+      "state": "उत्तराखंड",
+      "lat": 29.94791,
+      "lon": 78.16025,
+      "elevation": 295
+    },
+    {
+      "id": 1258128,
+      "city": "ऋषिकेश",
+      "state": "उत्तराखंड",
+      "lat": 30.10778,
+      "lon": 78.29255,
+      "elevation": 361
+    },
+    {
+      "id": 1270498,
+      "city": "हल्द्वानी",
+      "state": "उत्तराखंड",
+      "lat": 29.22254,
+      "lon": 79.5286,
+      "elevation": 447
+    },
+    {
+      "id": 1262117,
+      "city": "नैनीताल",
+      "state": "उत्तराखंड",
+      "lat": 29.39743,
+      "lon": 79.44686,
+      "elevation": 2077
+    },
+    {
+      "id": 1253405,
+      "city": "वाराणसी (काशी)",
+      "state": "उत्तर प्रदेश",
+      "lat": 25.31668,
+      "lon": 83.01041,
+      "elevation": 86
+    },
+    {
+      "id": 1278994,
+      "city": "प्रयागराज",
+      "state": "उत्तर प्रदेश",
+      "lat": 25.44478,
+      "lon": 81.84322,
+      "elevation": 99
+    },
+    {
+      "id": 1279259,
+      "city": "आगरा",
+      "state": "उत्तर प्रदेश",
+      "lat": 27.18333,
+      "lon": 78.01667,
+      "elevation": 166
+    },
+    {
+      "id": 1263364,
+      "city": "मथुरा",
+      "state": "उत्तर प्रदेश",
+      "lat": 27.5035,
+      "lon": 77.67215,
+      "elevation": 181
+    },
+    {
+      "id": 1264733,
+      "city": "लखनऊ",
+      "state": "उत्तर प्रदेश",
+      "lat": 26.83928,
+      "lon": 80.92313,
+      "elevation": 126
+    },
+    {
+      "id": 1269515,
+      "city": "जयपुर",
+      "state": "राजस्थान",
+      "lat": 26.91962,
+      "lon": 75.78781,
+      "elevation": 435
+    },
+    {
+      "id": 1274746,
+      "city": "चंडीगढ़",
+      "state": "चंडीगढ़",
+      "lat": 30.73629,
+      "lon": 76.7884,
+      "elevation": 351
+    },
+    {
+      "id": 1278710,
+      "city": "अमृतसर",
+      "state": "पंजाब",
+      "lat": 31.62234,
+      "lon": 74.87534,
+      "elevation": 244
+    },
+    {
+      "id": 1269321,
+      "city": "जम्मू",
+      "state": "जम्मू-कश्मीर",
+      "lat": 32.73528,
+      "lon": 74.86167,
+      "elevation": 357
+    },
+    {
+      "id": 1253914,
+      "city": "उज्जैन",
+      "state": "मध्य प्रदेश",
+      "lat": 23.18239,
+      "lon": 75.77643,
+      "elevation": 494
+    },
+    {
+      "id": 1275841,
+      "city": "भोपाल",
+      "state": "मध्य प्रदेश",
+      "lat": 23.25469,
+      "lon": 77.40289,
+      "elevation": 523
+    },
+    {
+      "id": 1269743,
+      "city": "इंदौर",
+      "state": "मध्य प्रदेश",
+      "lat": 22.71792,
+      "lon": 75.8333,
+      "elevation": 550
+    },
+    {
+      "id": 1279233,
+      "city": "अहमदाबाद",
+      "state": "गुजरात",
+      "lat": 23.02579,
+      "lon": 72.58727,
+      "elevation": 56
+    },
+    {
+      "id": 1275339,
+      "city": "मुंबई",
+      "state": "महाराष्ट्र",
+      "lat": 19.07283,
+      "lon": 72.88261,
+      "elevation": 8
+    },
+    {
+      "id": 1259229,
+      "city": "पुणे",
+      "state": "महाराष्ट्र",
+      "lat": 18.51957,
+      "lon": 73.85535,
+      "elevation": 554
+    },
+    {
+      "id": 1262180,
+      "city": "नागपुर",
+      "state": "महाराष्ट्र",
+      "lat": 21.14631,
+      "lon": 79.08491,
+      "elevation": 319
+    },
+    {
+      "id": 1275004,
+      "city": "कोलकाता",
+      "state": "पश्चिम बंगाल",
+      "lat": 22.56263,
+      "lon": 88.36304,
+      "elevation": 11
+    },
+    {
+      "id": 1260086,
+      "city": "पटना",
+      "state": "बिहार",
+      "lat": 25.59408,
+      "lon": 85.13563,
+      "elevation": 53
+    },
+    {
+      "id": 1275817,
+      "city": "भुवनेश्वर",
+      "state": "ओडिशा",
+      "lat": 20.27241,
+      "lon": 85.83385,
+      "elevation": 62
+    },
+    {
+      "id": 1269843,
+      "city": "हैदराबाद",
+      "state": "तेलंगाना",
+      "lat": 17.38405,
+      "lon": 78.45636,
+      "elevation": 515
+    },
+    {
+      "id": 1277333,
+      "city": "बेंगलुरु",
+      "state": "कर्नाटक",
+      "lat": 12.97194,
+      "lon": 77.59369,
+      "elevation": 920
+    },
+    {
+      "id": 1264527,
+      "city": "चेन्नई",
+      "state": "तमिलनाडु",
+      "lat": 13.08784,
+      "lon": 80.27847,
+      "elevation": 14
+    },
+    {
+      "id": 1254163,
+      "city": "तिरुवनंतपुरम",
+      "state": "केरल",
+      "lat": 8.4855,
+      "lon": 76.94924,
+      "elevation": 18
+    }
+  ];
 
   var TZ_OFFSET = 330;
   var YEAR_MIN = 2026;
@@ -395,7 +654,8 @@ function getEclipseTypeHindi(g) {
         window.localStorage.removeItem(SAVED_CITY_KEY);
         return;
       }
-      window.localStorage.setItem(SAVED_CITY_KEY, [city, stateName, 'India'].filter(Boolean).join(', '));
+      var preset = findPresetCity(location);
+      window.localStorage.setItem(SAVED_CITY_KEY, preset ? 'preset:' + preset.id : [city, stateName, 'India'].filter(Boolean).join(', '));
     } catch (e) {
       log('City preference could not be saved:', e);
     }
@@ -406,6 +666,10 @@ function getEclipseTypeHindi(g) {
     try { query = String(window.localStorage.getItem(SAVED_CITY_KEY) || '').trim(); }
     catch (e) { return null; }
     if (!query) return null;
+    if (query.indexOf('preset:') === 0) {
+      var presetLocation = getPresetCity(query.slice(7));
+      if (presetLocation) { saveLocation(presetLocation); return presetLocation; }
+    }
     try {
       var results = await searchLocation(query);
       if (!Array.isArray(results) || !results.length) return null;
@@ -435,6 +699,29 @@ function getEclipseTypeHindi(g) {
     });
   }
 
+  function findPresetCity(location) {
+    if (!location) return null;
+    var lat = Number(location.lat), lon = Number(location.lon);
+    for (var i = 0; i < PRESET_CITIES.length; i++) {
+      var city = PRESET_CITIES[i];
+      if (isFinite(lat) && isFinite(lon) && Math.abs(lat-city.lat)<0.000001 && Math.abs(lon-city.lon)<0.000001) return city;
+    }
+    return null;
+  }
+
+  function buildCityOptions(location) {
+    var selected = findPresetCity(location);
+    return '<option value="">32 प्रमुख शहरों में से चुनें</option>' + PRESET_CITIES.map(function(city) {
+      return '<option value="'+city.id+'"'+(selected && selected.id===city.id?' selected':'')+'>'+esc(city.city)+' — '+esc(city.state)+'</option>';
+    }).join('');
+  }
+
+  function getPresetCity(id) {
+    for (var i=0;i<PRESET_CITIES.length;i++) if (String(PRESET_CITIES[i].id)===String(id)) {
+      var c=PRESET_CITIES[i]; return normalizeLocation({name:c.city+', '+c.state+', भारत',city:c.city,state:c.state,lat:c.lat,lon:c.lon,elevation:c.elevation});
+    }
+    return null;
+  }
   function locationDisplayName(location) {
     if (!location) {
       return 'अपने शहर का नाम डालें';
@@ -1014,6 +1301,8 @@ function getHindiWeekday(date, tzOffsetMin) {
       .ohd-eclipse-location-tools {
         margin: 12px 0 18px;
       }
+      .ohd-eclipse-city-field { display:flex; flex-direction:column; gap:6px; max-width:440px; margin-bottom:10px; font-weight:700; }
+      .ohd-eclipse-city-field select { width:100%; min-width:0; padding:10px; border:1px solid rgba(0,0,0,.2); border-radius:7px; background:transparent; color:inherit; }
       .ohd-eclipse-location-search {
         display: flex;
         gap: 7px;
@@ -1262,6 +1551,10 @@ function getHindiWeekday(date, tzOffsetMin) {
       '</div>',
 
       '<div class="ohd-eclipse-location-tools">',
+      '<label class="ohd-eclipse-city-field"><span>प्रमुख शहर चुनें (32 शहर)</span>',
+      '<select id="ohd-eclipse-city-select" aria-label="शहर चुनें">',
+      buildCityOptions(location),
+      '</select></label>',
 
       '<div class="ohd-eclipse-location-search">',
       '<input',
@@ -1363,6 +1656,9 @@ function getHindiWeekday(date, tzOffsetMin) {
         String(location && (location.city || location.name) || 'चयनित स्थान') +
         ' के अक्षांश-देशांतर के आधार पर ग्रहण की गणना';
     }
+
+    var citySelect = app.querySelector('#ohd-eclipse-city-select');
+    if (citySelect) { var preset = findPresetCity(location); citySelect.value = preset ? String(preset.id) : ''; }
 
     /* Keep the search field synchronized with the active city. */
     var input = app.querySelector(
@@ -2723,6 +3019,14 @@ if (
         );
       }
 
+      var citySelect = ctl.container.querySelector('#ohd-eclipse-city-select');
+      if (citySelect) {
+        citySelect.addEventListener('change', function () {
+          var selectedCity = getPresetCity(citySelect.value);
+          if (selectedCity) saveAndRunLocation(selectedCity);
+        });
+      }
+
       var input = ctl.container.querySelector(
         '#ohd-eclipse-location-input'
       );
@@ -3188,7 +3492,12 @@ if (
     getEclipseDayPanchangs: getEclipseDayPanchangs,
     rememberCity: rememberCity,
     restoreRememberedCity: restoreRememberedCity,
-    getInitialLocation: getInitialLocation
+    getInitialLocation: getInitialLocation,
+    getPresetCities: function () {
+      return PRESET_CITIES.map(function (city) {
+        return { id: city.id, city: city.city, state: city.state, lat: city.lat, lon: city.lon, elevation: city.elevation };
+      });
+    }
   };
 
   window.initEclipsePanchang = initEclipsePanchang;

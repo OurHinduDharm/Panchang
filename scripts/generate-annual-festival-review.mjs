@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import {buildManvadiCardPreview,reconcile2030ManvadiPreview} from "./manvadi-card-preview.mjs";
+import {preferredKrishnaManvadiShraddha} from "../manvadi-observances.mjs";
 // Review only: never write into data/festivals or approve a calculated date.
 import {createRequire} from "node:module";
 import {readFile, mkdir, writeFile} from "node:fs/promises";
@@ -25,9 +27,11 @@ function trisprishaAlternatives(result){
 export function buildAnnualManvadiInventory(dailyPanchang) {
   const shukla = resolveAnnualShuklaManvadi(dailyPanchang).map(row => {
     const {selectedDate,...evidence} = row;
-    return {...evidence,candidateDate:selectedDate ?? null,selectedDate:null,autoApproved:false,publishable:false};
+    return {...evidence,candidateDate:row.shraddhaCandidateDate ?? null,selectedDate:null,autoApproved:false,publishable:false};
   });
   const krishna = reviewAnnualKrishnaManvadi(dailyPanchang);
+  const preferredKrishna = preferredKrishnaManvadiShraddha(
+    normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang)));
   const summarize = rows => ({
     total: rows.length,
     candidateDates: rows.filter(row => row.candidateDate).length,
@@ -42,7 +46,8 @@ export function buildAnnualManvadiInventory(dailyPanchang) {
     schemaVersion: 1,
     policy: "research-only; no auto-approval; candidate dates are not publication decisions",
     shukla: {counts: summarize(shukla), occurrences: shukla},
-    krishna: {counts: summarize(krishna), occurrences: krishna}
+    krishna: {counts: summarize(krishna), occurrences: krishna},
+    preferredKrishnaShraddha: {counts: summarize(preferredKrishna), occurrences: preferredKrishna}
   };
 }
 
@@ -666,6 +671,10 @@ async function main(){
   const manifests=await Promise.all(historicalYears.map(y=>read("data/reviews/observance-rule-mapping-"+y+".json")));
   output.ruleCoverage=buildRuleCoverageReview({annual,manifests,year,sourceYear});
   output.manvadiInventory=buildAnnualManvadiInventory(annual.dailyPanchang);
+  output.manvadiCardPreview=buildManvadiCardPreview({year,inventory:output.manvadiInventory,
+    catalogue:await read("data/festival-content-master.json"),sourceMonths});
+  if(year===2030&&sourceYear===2030)
+    output.manvadiMonthReconciliation=reconcile2030ManvadiPreview({preview:output.manvadiCardPreview,sourceMonths});
   output.krishnaManvadiReview=output.manvadiInventory.krishna.occurrences;
   output.narasimhaDwadashiTextReview=reviewAnnualNarasimhaDwadashi(annual.dailyPanchang);
   output.nirajanaMonthReview=reviewAnnualNirajana(annual.dailyPanchang);

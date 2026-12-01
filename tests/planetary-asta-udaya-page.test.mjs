@@ -84,6 +84,20 @@ test("main Panchang planetary card links to the annual reference page", () => {
   assert.match(source, /गुरु, शुक्र एवं अगस्त्य की वर्षवार सूची देखें/);
 });
 
+test("32-city selector uses the correct Haridwar GeoNames identity", () => {
+  const page = readFileSync(new URL("../planetary-asta-udaya.html", import.meta.url), "utf8");
+  const start = page.indexOf('<select id="city">');
+  const end = page.indexOf("</select>", start);
+  assert.ok(start >= 0 && end > start, "public city selector exists");
+  const selector = page.slice(start, end);
+  const options = [...selector.matchAll(/<option[^>]*value="([^"]*)"[^>]*>/g)];
+  const cityIds = options.map(match => match[1]).filter(Boolean);
+  assert.equal(cityIds.length, 32);
+  assert.equal(new Set(cityIds).size, 32);
+  assert.ok(selector.includes('value="geoname:1270351">हरिद्वार'));
+  assert.ok(!selector.includes("geoname:1270396"));
+});
+
 test("annual page keeps the public city calculator and removes legacy records UI", () => {
   const page = readFileSync(new URL("../planetary-asta-udaya.html", import.meta.url), "utf8");
   assert.ok(page.includes('id="city"'));

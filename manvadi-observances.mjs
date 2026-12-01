@@ -1,4 +1,4 @@
-import {reviewTithiWindowCycles} from "./festival-tithi-partitions.mjs";
+import {completeDay,reviewTithiWindowCycles} from "./festival-tithi-partitions.mjs";
 
 // Dharmasindhu II, Chaitra, Manvadi-nirnaya. The names identify catalogue
 // slots; only the month and zero-based tithi enter the calculation.
@@ -10,8 +10,39 @@ export const shuklaManvadi = Object.freeze([
   ["ब्रह्मसावर्णि","माघ",6], ["सावर्णि","फाल्गुन",14]
 ].map(Object.freeze));
 
+// Site policy: Manvadi is a dana/shraddha observance, not an upavasa.
+// Nirnayasindhu II, Vaishakha, Anantabhatta (danadau antima) and
+// Shraddhasangraha (shraddha included in dana); Dharmasindhu II, Chaitra
+// determines the specific local ritual windows. Keep this policy separate
+// from other rites sharing the tithi and from publication/source approval.
+export function selectManvadiShraddhaDate(row,windowName) {
+  const unresolved={shraddhaCandidateDate:null,shraddhaDecision:"unresolved",
+    shraddhaPolicy:"nirnayasindhu-dana-shraddha-later-day",
+    upavasaCandidateDate:null,upavasaNote:null};
+  if (!["purvahna","aparahna"].includes(windowName) ||
+      !["regular","adhika"].includes(row.monthKind) ||
+      !Array.isArray(row.windows)) return unresolved;
+  const windows=row.windows;
+  if (!windows.every(w=>typeof w.date==="string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(w.date) &&
+      Date.parse(w.start)<Date.parse(w.end))) return unresolved;
+  if (row.reason==="unique-"+windowName+"-overlap" && windows.length===1)
+    return {...unresolved,shraddhaCandidateDate:windows[0].date,
+      shraddhaDecision:"unique-covered-ritual-window"};
+  if (row.reason==="two-"+windowName+"-overlaps" && windows.length===2 &&
+      Date.parse(windows[1].date)-Date.parse(windows[0].date)===86400000)
+    return {...unresolved,shraddhaCandidateDate:windows[1].date,
+      shraddhaDecision:"later-of-two-covered-ritual-windows",
+      // Conditional earlier-date interpretation of Anantabhatta, not a
+      // general fasting resolver or an obligation to fast.
+      upavasaCandidateDate:windows[0].date,
+      upavasaNote:"निर्णयसिन्धु में उद्धृत अनन्तभट्ट के मतानुसार उपवास के लिए पूर्व दिन ("+windows[0].date+") ग्राह्य है। अतः यदि इस मन्वादि पर उपवास करना हो तो उसी दिन करें। श्राद्ध एवं दान मन्वादि की प्रदर्शित तिथि पर करें।"};
+  return unresolved;
+}
+
 export function resolveShuklaManvadiCycles(days) {
-  return resolveManvadiCycles(days,shuklaManvadi,0,0.5,"purvahna");
+  return resolveManvadiCycles(days,shuklaManvadi,0,0.5,"purvahna")
+    .map(row=>({...row,...selectManvadiShraddhaDate(row,"purvahna")}));
 }
 
 function resolveManvadiCycles(days,slots,from,to,windowName) {
@@ -125,6 +156,7 @@ export function reviewKrishnaManvadiCycles(days){
   return krishnaManvadiHypotheses.flatMap(([hypothesis,name,month,index])=>
     resolveManvadiCycles(days,[[name,month,index]],3/5,4/5,"aparahna").map(r=>{
       const {selectedDate,...evidence}=r;
+      const shraddha=selectManvadiShraddhaDate(r,"aparahna");
       const printedName = hypothesis.startsWith("printed-");
       const orderedNameMapping = ["printed-amanta-converted","muhurta-chintamani-shravana-source-normalized"].includes(hypothesis)
         ? krishnaManvadiNameTraditions.find(item=>item.tithiIndex===index&&item.normalizedPurnimantaMonth===month)
@@ -137,11 +169,104 @@ export function reviewKrishnaManvadiCycles(days){
             : "tithi-and-month-reading-only",
         ...(orderedNameMapping ? {manuNameMapping:orderedNameMapping} : {}),
         windowPolicy:"dharmasindhu-fourth-fifth-daylight",
-        candidateDate:selectedDate,selectedDate:null,
+        ...shraddha,
+        candidateDate:shraddha.shraddhaCandidateDate,selectedDate:null,
         status:"manual-review",autoApproved:false,publishable:false};
     }));
 }
 
+
+// Preferred shraddha recension for this site. Dharmasindhu I uses Shukladi
+// as its primary month convention; II Chaitra agrees with Matsya 17.7–8,
+// Smritichandrika Shraddhakala and Smritimuktaphala Manvadi-shraddha.
+// The Narada Shravana-Amavasya recension remains distinct review evidence.
+// Never transplant the disputed Manu ordinal/name from the alternate list.
+export const krishnaManvadiShraddhaPreference=Object.freeze([
+  Object.freeze({id:"bhadrapada-krishna-ashtami",hypothesis:"muhurta-chintamani-shravana-source-normalized",
+    month:"भाद्रपद",index:22,amantaMonth:"श्रावण",tithiLabel:"कृष्ण अष्टमी",sourceMonth:"श्रावण (अमान्त)",name:"भाद्रपद कृष्ण अष्टमी मन्वादि",
+    nameNote:"विष्णुपुराण (3.2.42) में चौदहवें मनु का नाम भौत्य और श्रीमद्भागवत महापुराण (8.13.33) में इन्द्रसावर्णि है। मुहूर्तचिन्तामणि की टीका में मन्वादि तिथियों के सूचीक्रम के आधार पर इस अष्टमी को चौदहवें मनु से जोड़ा जाता है; नाम और तिथि का प्रत्यक्ष संयुक्त विधान इन पुराण-वचनों में नहीं है।",
+    description:"धर्मसिन्धु तथा स्मृतिमुक्ताफलम् के मन्वादि-श्राद्ध प्रकरण में श्रावण कृष्ण अष्टमी का विधान है। इस दिन श्राद्ध, तर्पण एवं दान का विशेष महत्त्व है।",
+    scripturalReferences:Object.freeze(["धर्मसिन्धु, द्वितीय परिच्छेद, मन्वादि निर्णय","स्मृतिमुक्ताफलम्, मन्वादिश्राद्धानि","मुहूर्तचिन्तामणि, पीयूषधारा टीका 1.57"])}),
+  Object.freeze({id:"chaitra-krishna-amavasya",hypothesis:"dharmasindhu-shukladi-normalized",
+    month:"चैत्र",index:29,amantaMonth:"फाल्गुन",tithiLabel:"कृष्ण अमावस्या",sourceMonth:"फाल्गुन (अमान्त)",name:"चैत्र कृष्ण अमावस्या मन्वादि",
+    nameNote:"विष्णुपुराण (3.2.37) में तेरहवें मनु का नाम रौच्य और श्रीमद्भागवत महापुराण (8.13.30) में देवसावर्णि है। मुहूर्तचिन्तामणि के श्रावण-अमावस्या वाले भिन्न तिथि-पाठ से इनका क्रमाधारित संबंध माना जाता है; यहाँ ग्राह्य फाल्गुन अमावस्या से इनका प्रत्यक्ष नाम-तिथि संबंध सिद्ध नहीं है।",
+    description:"धर्मसिन्धु, मत्स्यपुराण तथा स्मृतिमुक्ताफलम् के अनुसार फाल्गुन अमावस्या मन्वादि तिथि है। इस दिन श्राद्ध, तर्पण एवं दान का विशेष महत्त्व है। नारदसंहिता में श्रावण अमावस्या का भिन्न मत भी मिलता है।",
+    scripturalReferences:Object.freeze(["धर्मसिन्धु, द्वितीय परिच्छेद, मन्वादि निर्णय","मत्स्यपुराण 17.7–8","स्मृतिमुक्ताफलम्, मन्वादिश्राद्धानि","नारदसंहिता 4.33 (भिन्न मत)"])})
+]);
+
+// A Krishna tithi's actual Amanta month is the label of the Shukla half
+// of the SAME lunation. Follow continuous normalized tithi partitions
+// backwards to its 29 -> 0 boundary. Interior Shukla samples avoid labels
+// taken at a civil day or month boundary. Never infer from a month-name
+// offset or from the adhika flag of the Krishna/Purnimanta half.
+export function actualAmantaMonthForKrishnaCycle(days,row) {
+  if(!Number.isInteger(row.index)||row.index<15||row.index>29)return null;
+  const first=days.findIndex(day=>day.date===row.firstEvidenceDate);
+  if(first<0)return null;
+  let nextPart=null;
+  const samples=new Map();
+  const finish=()=>{
+    if(samples.size!==1)return null;
+    const [label,evidenceDate]=samples.entries().next().value;
+    const adhika=label.startsWith("अधिक ");
+    return {month:adhika?label.slice("अधिक ".length):label,
+      monthKind:adhika?"adhika":"regular",label,evidenceDate};
+  };
+  for(let d=first;d>=0;d--){
+    const day=days[d],nextDay=days[d+1];
+    if(!nextDay||!completeDay(day,nextDay))return null;
+    const parts=day.tithis;
+    const last=d===first?parts.findIndex(part=>part.index===row.index):parts.length-1;
+    if(last<0)return null;
+    for(let k=last;k>=0;k--){
+      const part=parts[k];
+      const start=Date.parse(part.startTime),end=Date.parse(part.endTime);
+      if(nextPart){
+        if(end!==Date.parse(nextPart.startTime))return null;
+        if(part.index===29&&nextPart.index===0)return finish();
+        if(part.index!==nextPart.index&&part.index+1!==nextPart.index)return null;
+      }
+      if(part.index>=1&&part.index<=13){
+        const sunrise=Date.parse(day.sunrise),noon=Date.parse(day.date+"T06:30:00Z");
+        for(const [instant,label] of [[sunrise,day.sunriseMasa],[noon,day.masa]]){
+          if(start<=instant&&instant<end&&typeof label==="string"&&label.trim())
+            samples.set(label.trim(),day.date);
+        }
+      }
+      nextPart=part;
+    }
+  }
+  return null; // incomplete lunation, including a missing adjacent year
+}
+
+export function preferredKrishnaManvadiShraddha(days) {
+  // Discover all observed Purnimanta months, not only the usual normalized
+  // one: a true adhika source lunation can have another Krishna month label.
+  const months=[...new Set(days.flatMap(day=>[day.masa,day.sunriseMasa])
+    .filter(label=>typeof label==="string"&&label.trim())
+    .map(label=>label.trim().replace(/^अधिक /,"")))];
+  return krishnaManvadiShraddhaPreference.flatMap(slot=>
+    resolveManvadiCycles(days,months.map(month=>[slot.id,month,slot.index]),3/5,4/5,"aparahna")
+      .flatMap(row=>{
+        const amanta=actualAmantaMonthForKrishnaCycle(days,row);
+        if(amanta?.month!==slot.amantaMonth||!row.monthKind)return [];
+        const shraddha=selectManvadiShraddhaDate(row,"aparahna");
+        const purnimantaLabel=(row.monthKind==="adhika"?"अधिक ":"")+row.month;
+        const conversion="इस चान्द्र मास की अमान्त संज्ञा "+amanta.label+" और इस तिथि की पूर्णिमान्त संज्ञा "+purnimantaLabel+" है।";
+        return [{id:slot.id,name:purnimantaLabel+" "+slot.tithiLabel+" मन्वादि",
+          month:row.month,index:slot.index,monthKind:amanta.monthKind,
+          purnimantaMonthKind:row.monthKind,sourceMonth:amanta.label+" (अमान्त)",
+          amantaMonthEvidence:amanta,hypothesis:"actual-amanta-lunation",
+          description:[slot.description,conversion,slot.nameNote,shraddha.upavasaNote].filter(Boolean).join("\n\n"),
+          nameNote:slot.nameNote,scripturalReferences:slot.scripturalReferences,
+          upavasaCandidateDate:shraddha.upavasaCandidateDate,upavasaNote:shraddha.upavasaNote,
+          firstEvidenceDate:row.firstEvidenceDate,windows:row.windows,reason:row.reason,
+          candidateDate:shraddha.shraddhaCandidateDate,
+          sourcePolicy:"dharmasindhu-shraddha-preferred-shukladi-recension",
+          nameEvidenceStatus:"generic-manvadi-no-disputed-manu-name",
+          status:"manual-review",selectedDate:null,autoApproved:false,publishable:false}];
+      }));
+}
 
 // Stable lunar slots, not a claim that all Purana/kalpa traditions share one
 // name mapping. The directly attested Smarta/default mapping is separated from

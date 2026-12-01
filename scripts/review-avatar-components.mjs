@@ -23,7 +23,7 @@ export function buildAvatarComponentReview({annual,sourceMonths,year,manvadi=res
       }
       if(manvadiNames.has(title)){
         const occurrences=manvadi.filter(x=>x.name===manvadiNames.get(title));
-        return {title,occurrences,selectedDate:occurrences.length===1?occurrences[0].selectedDate:null,status:"manual-review",publishable:false};
+        return {title,occurrences,selectedDate:occurrences.length===1&&occurrences[0].monthKind==="regular"?occurrences[0].shraddhaCandidateDate:null,status:"manual-review",publishable:false};
       }
       return {title,selectedDate:null,status:"manual-review",reason:"independent-component-rule-required",publishable:false};
     });

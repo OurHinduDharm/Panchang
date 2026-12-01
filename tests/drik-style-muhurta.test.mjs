@@ -24,7 +24,15 @@ test("Sankashti moonrise is shown only when Krishna Chaturthi prevails", () => {
   });
   assert.equal(invalid.status, "reference");
   assert.equal(invalid.time.getTime(), day.moonrise.getTime());
-  assert.match(invalid.note, /चंद्रोदय से पहले समाप्त/);
+  assert.match(invalid.note, /चंद्रोदय के बाद आरम्भ/);
+
+  const endedBeforeMoonrise = getFestivalMuhurta(event, {
+    ...day,
+    tithis: [{ index: 18, startTime: "2027-04-15T17:00:00+05:30", endTime: "2027-04-15T20:00:00+05:30" }]
+  });
+  assert.equal(endedBeforeMoonrise.status, "reference");
+  assert.equal(endedBeforeMoonrise.time.getTime(), day.moonrise.getTime());
+  assert.match(endedBeforeMoonrise.note, /चंद्रोदय से पहले समाप्त/);
 });
 
 test("Pradosh muhurta is restricted to the local sunset window and Trayodashi", () => {
