@@ -1,4 +1,4 @@
-import {reviewTithiWindowCycles} from "./festival-tithi-partitions.mjs";
+import {completeDay,reviewTithiWindowCycles} from "./festival-tithi-partitions.mjs";
 
 // Dharmasindhu II, Chaitra, Manvadi-nirnaya. The names identify catalogue
 // slots; only the month and zero-based tithi enter the calculation.
@@ -183,30 +183,89 @@ export function reviewKrishnaManvadiCycles(days){
 // Never transplant the disputed Manu ordinal/name from the alternate list.
 export const krishnaManvadiShraddhaPreference=Object.freeze([
   Object.freeze({id:"bhadrapada-krishna-ashtami",hypothesis:"muhurta-chintamani-shravana-source-normalized",
-    month:"भाद्रपद",index:22,sourceMonth:"श्रावण (अमान्त)",name:"भाद्रपद कृष्ण अष्टमी मन्वादि",
+    month:"भाद्रपद",index:22,amantaMonth:"श्रावण",tithiLabel:"कृष्ण अष्टमी",sourceMonth:"श्रावण (अमान्त)",name:"भाद्रपद कृष्ण अष्टमी मन्वादि",
     nameNote:"विष्णुपुराण (3.2.42) में चौदहवें मनु का नाम भौत्य और श्रीमद्भागवत महापुराण (8.13.33) में इन्द्रसावर्णि है। मुहूर्तचिन्तामणि की टीका में मन्वादि तिथियों के सूचीक्रम के आधार पर इस अष्टमी को चौदहवें मनु से जोड़ा जाता है; नाम और तिथि का प्रत्यक्ष संयुक्त विधान इन पुराण-वचनों में नहीं है।",
-    description:"धर्मसिन्धु तथा स्मृतिमुक्ताफलम् के मन्वादि-श्राद्ध प्रकरण में श्रावण कृष्ण अष्टमी का विधान है। अमान्त श्रावण की यह तिथि पूर्णिमान्त गणना में भाद्रपद कृष्ण अष्टमी कहलाती है। इस दिन श्राद्ध, तर्पण एवं दान का विशेष महत्त्व है।",
+    description:"धर्मसिन्धु तथा स्मृतिमुक्ताफलम् के मन्वादि-श्राद्ध प्रकरण में श्रावण कृष्ण अष्टमी का विधान है। इस दिन श्राद्ध, तर्पण एवं दान का विशेष महत्त्व है।",
     scripturalReferences:Object.freeze(["धर्मसिन्धु, द्वितीय परिच्छेद, मन्वादि निर्णय","स्मृतिमुक्ताफलम्, मन्वादिश्राद्धानि","मुहूर्तचिन्तामणि, पीयूषधारा टीका 1.57"])}),
   Object.freeze({id:"chaitra-krishna-amavasya",hypothesis:"dharmasindhu-shukladi-normalized",
-    month:"चैत्र",index:29,sourceMonth:"फाल्गुन (अमान्त)",name:"चैत्र कृष्ण अमावस्या मन्वादि",
+    month:"चैत्र",index:29,amantaMonth:"फाल्गुन",tithiLabel:"कृष्ण अमावस्या",sourceMonth:"फाल्गुन (अमान्त)",name:"चैत्र कृष्ण अमावस्या मन्वादि",
     nameNote:"विष्णुपुराण (3.2.37) में तेरहवें मनु का नाम रौच्य और श्रीमद्भागवत महापुराण (8.13.30) में देवसावर्णि है। मुहूर्तचिन्तामणि के श्रावण-अमावस्या वाले भिन्न तिथि-पाठ से इनका क्रमाधारित संबंध माना जाता है; यहाँ ग्राह्य फाल्गुन अमावस्या से इनका प्रत्यक्ष नाम-तिथि संबंध सिद्ध नहीं है।",
-    description:"धर्मसिन्धु, मत्स्यपुराण तथा स्मृतिमुक्ताफलम् के अनुसार फाल्गुन अमावस्या मन्वादि तिथि है। अमान्त फाल्गुन की यह अमावस्या पूर्णिमान्त गणना में चैत्र कृष्ण अमावस्या कहलाती है। इस दिन श्राद्ध, तर्पण एवं दान का विशेष महत्त्व है। नारदसंहिता में श्रावण अमावस्या का भिन्न मत भी मिलता है।",
+    description:"धर्मसिन्धु, मत्स्यपुराण तथा स्मृतिमुक्ताफलम् के अनुसार फाल्गुन अमावस्या मन्वादि तिथि है। इस दिन श्राद्ध, तर्पण एवं दान का विशेष महत्त्व है। नारदसंहिता में श्रावण अमावस्या का भिन्न मत भी मिलता है।",
     scripturalReferences:Object.freeze(["धर्मसिन्धु, द्वितीय परिच्छेद, मन्वादि निर्णय","मत्स्यपुराण 17.7–8","स्मृतिमुक्ताफलम्, मन्वादिश्राद्धानि","नारदसंहिता 4.33 (भिन्न मत)"])})
 ]);
 
-export function preferredKrishnaManvadiShraddha(rows) {
-  return krishnaManvadiShraddhaPreference.flatMap(slot=>rows
-    .filter(row=>row.hypothesis===slot.hypothesis&&row.month===slot.month&&row.index===slot.index)
-    .map(row=>({id:slot.id,name:slot.name,month:slot.month,index:slot.index,
-      monthKind:row.monthKind,sourceMonth:slot.sourceMonth,hypothesis:slot.hypothesis,
-      description:[slot.description,slot.nameNote,row.upavasaNote].filter(Boolean).join("\n\n"),
-      nameNote:slot.nameNote,scripturalReferences:slot.scripturalReferences,
-      upavasaCandidateDate:row.upavasaCandidateDate??null,upavasaNote:row.upavasaNote??null,
-      firstEvidenceDate:row.firstEvidenceDate,windows:row.windows,reason:row.reason,
-      candidateDate:row.shraddhaCandidateDate??null,
-      sourcePolicy:"dharmasindhu-shraddha-preferred-shukladi-recension",
-      nameEvidenceStatus:"generic-manvadi-no-disputed-manu-name",
-      status:"manual-review",selectedDate:null,autoApproved:false,publishable:false})));
+// A Krishna tithi's actual Amanta month is the label of the Shukla half
+// of the SAME lunation. Follow continuous normalized tithi partitions
+// backwards to its 29 -> 0 boundary. Interior Shukla samples avoid labels
+// taken at a civil day or month boundary. Never infer from a month-name
+// offset or from the adhika flag of the Krishna/Purnimanta half.
+export function actualAmantaMonthForKrishnaCycle(days,row) {
+  if(!Number.isInteger(row.index)||row.index<15||row.index>29)return null;
+  const first=days.findIndex(day=>day.date===row.firstEvidenceDate);
+  if(first<0)return null;
+  let nextPart=null;
+  const samples=new Map();
+  const finish=()=>{
+    if(samples.size!==1)return null;
+    const [label,evidenceDate]=samples.entries().next().value;
+    const adhika=label.startsWith("अधिक ");
+    return {month:adhika?label.slice("अधिक ".length):label,
+      monthKind:adhika?"adhika":"regular",label,evidenceDate};
+  };
+  for(let d=first;d>=0;d--){
+    const day=days[d],nextDay=days[d+1];
+    if(!nextDay||!completeDay(day,nextDay))return null;
+    const parts=day.tithis;
+    const last=d===first?parts.findIndex(part=>part.index===row.index):parts.length-1;
+    if(last<0)return null;
+    for(let k=last;k>=0;k--){
+      const part=parts[k];
+      const start=Date.parse(part.startTime),end=Date.parse(part.endTime);
+      if(nextPart){
+        if(end!==Date.parse(nextPart.startTime))return null;
+        if(part.index===29&&nextPart.index===0)return finish();
+        if(part.index!==nextPart.index&&part.index+1!==nextPart.index)return null;
+      }
+      if(part.index>=1&&part.index<=13){
+        const sunrise=Date.parse(day.sunrise),noon=Date.parse(day.date+"T06:30:00Z");
+        for(const [instant,label] of [[sunrise,day.sunriseMasa],[noon,day.masa]]){
+          if(start<=instant&&instant<end&&typeof label==="string"&&label.trim())
+            samples.set(label.trim(),day.date);
+        }
+      }
+      nextPart=part;
+    }
+  }
+  return null; // incomplete lunation, including a missing adjacent year
+}
+
+export function preferredKrishnaManvadiShraddha(days) {
+  // Discover all observed Purnimanta months, not only the usual normalized
+  // one: a true adhika source lunation can have another Krishna month label.
+  const months=[...new Set(days.flatMap(day=>[day.masa,day.sunriseMasa])
+    .filter(label=>typeof label==="string"&&label.trim())
+    .map(label=>label.trim().replace(/^अधिक /,"")))];
+  return krishnaManvadiShraddhaPreference.flatMap(slot=>
+    resolveManvadiCycles(days,months.map(month=>[slot.id,month,slot.index]),3/5,4/5,"aparahna")
+      .flatMap(row=>{
+        const amanta=actualAmantaMonthForKrishnaCycle(days,row);
+        if(amanta?.month!==slot.amantaMonth||!row.monthKind)return [];
+        const shraddha=selectManvadiShraddhaDate(row,"aparahna");
+        const purnimantaLabel=(row.monthKind==="adhika"?"अधिक ":"")+row.month;
+        const conversion="इस चान्द्र मास की अमान्त संज्ञा "+amanta.label+" और इस तिथि की पूर्णिमान्त संज्ञा "+purnimantaLabel+" है।";
+        return [{id:slot.id,name:purnimantaLabel+" "+slot.tithiLabel+" मन्वादि",
+          month:row.month,index:slot.index,monthKind:amanta.monthKind,
+          purnimantaMonthKind:row.monthKind,sourceMonth:amanta.label+" (अमान्त)",
+          amantaMonthEvidence:amanta,hypothesis:"actual-amanta-lunation",
+          description:[slot.description,conversion,slot.nameNote,shraddha.upavasaNote].filter(Boolean).join("\n\n"),
+          nameNote:slot.nameNote,scripturalReferences:slot.scripturalReferences,
+          upavasaCandidateDate:shraddha.upavasaCandidateDate,upavasaNote:shraddha.upavasaNote,
+          firstEvidenceDate:row.firstEvidenceDate,windows:row.windows,reason:row.reason,
+          candidateDate:shraddha.shraddhaCandidateDate,
+          sourcePolicy:"dharmasindhu-shraddha-preferred-shukladi-recension",
+          nameEvidenceStatus:"generic-manvadi-no-disputed-manu-name",
+          status:"manual-review",selectedDate:null,autoApproved:false,publishable:false}];
+      }));
 }
 
 // Stable lunar slots, not a claim that all Purana/kalpa traditions share one
