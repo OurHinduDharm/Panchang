@@ -736,9 +736,14 @@ test("Chaitradi year boundary uses actual sunrise lunar month and paksha, not th
     ["2028-03-26",2084],["2028-03-27",2085]
   ]){
     const p=getPanchangam(new Date(date+"T12:00:00+05:30"),observer,opts);
-    assert.equal(sandbox.getSamvatParts(p,date).year,year,date);
+    const next=new Date(date+"T12:00:00+05:30");
+    next.setUTCDate(next.getUTCDate()+1);
+    const nextP=getPanchangam(next,observer,opts);
+    assert.equal(sandbox.getSamvatParts(p,date,nextP.sunrise).year,year,
+      date+" "+JSON.stringify({masa:p.masa,paksha:p.paksha,sunrise:p.sunrise,nextSunrise:nextP.sunrise,tithis:p.tithis}));
   }
   assert.equal(sandbox.getChaitradiVikramYear("2026-03-10","चैत्र","कृष्ण पक्ष"),2082);
+  assert.equal(sandbox.getChaitradiVikramYear("2026-03-19","चैत्र","कृष्ण पक्ष",true),2083);
   assert.equal(sandbox.getChaitradiVikramYear("2026-04-10","अधिक चैत्र","शुक्ल पक्ष"),2083);
   assert.equal(sandbox.getChaitradiVikramYear("2026-03-10","—","—"),null);
 });
