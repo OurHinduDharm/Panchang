@@ -1,0 +1,33 @@
+name: Manvadi monthly mobile preview
+on:
+  pull_request:
+    paths:
+      - "scripts/manvadi-card-preview.mjs"
+      - "scripts/generate-annual-festival-review.mjs"
+      - "manvadi-observances.mjs"
+      - "data/festival-content-master.json"
+      - "data/festivals/2030-*.json"
+      - "data/ohd-annual-panchang-review-2030.json"
+      - "monthly-vrat-parv-widget.js"
+      - "monthly-vrat-parv-widget.css"
+      - "monthly-vrat-parv.html"
+      - "docs/monthly-vrat-parv-blogger-snippet.html"
+      - "tests/manvadi-monthly-browser.mjs"
+      - ".github/workflows/manvadi-monthly-browser.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned calendar and browser test dependencies
+        run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19 esbuild@0.25.12 playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Test review-only and simulated approved Manvadi cards on both mobile entry points
+        run: node tests/manvadi-monthly-browser.mjs

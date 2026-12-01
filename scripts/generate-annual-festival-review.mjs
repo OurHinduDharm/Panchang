@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {buildManvadiCardPreview,reconcile2030ManvadiPreview} from "./manvadi-card-preview.mjs";
 import {preferredKrishnaManvadiShraddha} from "../manvadi-observances.mjs";
 // Review only: never write into data/festivals or approve a calculated date.
 import {createRequire} from "node:module";
@@ -670,6 +671,10 @@ async function main(){
   const manifests=await Promise.all(historicalYears.map(y=>read("data/reviews/observance-rule-mapping-"+y+".json")));
   output.ruleCoverage=buildRuleCoverageReview({annual,manifests,year,sourceYear});
   output.manvadiInventory=buildAnnualManvadiInventory(annual.dailyPanchang);
+  output.manvadiCardPreview=buildManvadiCardPreview({year,inventory:output.manvadiInventory,
+    catalogue:await read("data/festival-content-master.json"),sourceMonths});
+  if(year===2030&&sourceYear===2030)
+    output.manvadiMonthReconciliation=reconcile2030ManvadiPreview({preview:output.manvadiCardPreview,sourceMonths});
   output.krishnaManvadiReview=output.manvadiInventory.krishna.occurrences;
   output.narasimhaDwadashiTextReview=reviewAnnualNarasimhaDwadashi(annual.dailyPanchang);
   output.nirajanaMonthReview=reviewAnnualNirajana(annual.dailyPanchang);
