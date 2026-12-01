@@ -346,3 +346,27 @@ This audit is documentation-only. It does not change the festival engine, annual
 - Drik Panchang Manvadi 2031: https://www.drikpanchang.com/panchang/tithi/manvadi/manvadi-days.html?lang=en&year=2031
 
 **स्रोत-सीमा:** ऑनलाइन पंचांगों की तारीख़ें उनके अपने siddhānta, स्थान, timezone, मास-पद्धति और observance rules के अनुसार हैं। इस तालिका में प्रकाशित दिन को reference observation के रूप में रखा गया है, authority या अंतिम निर्णय के रूप में नहीं।
+
+### 10.4 पिथौरागढ़ के तिथि-अंतराल से अधिकमास/नियमित मास की जाँच
+
+अब दो अलग प्रकार के external data को अलग रखा गया है: (क) पिथौरागढ़ का स्थान-विशिष्ट सूर्योदय और पूर्णिमा-क्षण; (ख) 2029 की तृतीया का सटीक IST interval। Divine Nakshatra की पिथौरागढ़ पृष्ठ-तालिका Asia/Kolkata समय, 29.58°N, 80.21°E स्थान और स्थानीय sunrise बताती है। OHD वार्षिक JSON का स्थान 29.5828°N, 80.2182°E तथा 1650 m है। निर्देशांक बहुत निकट हैं, पर बिल्कुल समान नहीं; इसलिए तिथि-क्षण का minute-level मिलान और sunrise/overlap के छोटे अंतर को अलग-अलग पढ़ें। पूर्णिमा पृष्ठ पर मास-label amanta है; उसका उपयोग यहाँ खगोलीय पूर्णिमा-आवृत्ति पहचानने के लिए है, न कि अपने-आप OHD की मास-पद्धति या श्राद्ध-दिन तय करने के लिए।
+
+| वर्ष / occurrence | स्वतंत्र स्रोत का तिथि-अंतराल (IST) | OHD पिथौरागढ़ पूर्वाह्ण overlap | दो-दिवसीय overlap सूची 9.1 में? |
+|---|---|---|---|
+| 2026 अधिक ज्येष्ठ पूर्णिमा | 30 May 11:58 – 31 May 14:15 | 30 May 8.5 मि.; 31 May 416.7 मि. | हाँ |
+| 2026 नियमित ज्येष्ठ पूर्णिमा | 29 Jun 03:06 – 30 Jun 05:26 | 29 Jun 420.3 मि.; 30 Jun 13.9 मि. | हाँ |
+| 2029 अधिक चैत्र शुक्ल तृतीया | 17 Mar 14:43 – 18 Mar 17:14 | 18 Mar 361.5 मि. בלבד; 17 Mar पूर्वाह्ण overlap नहीं | नहीं—केवल एक दिन overlap |
+| 2029 नियमित चैत्र शुक्ल तृतीया | 16 Apr 07:47 – 17 Apr 09:49 | 16 Apr 261.4 मि.; 17 Apr 248.1 मि. | हाँ |
+| 2029 अधिक चैत्र पूर्णिमा | 29 Mar 11:52 – 30 Mar 07:56 | 29 Mar 21.8 मि.; 30 Mar 114.8 मि. | हाँ |
+| 2029 नियमित चैत्र पूर्णिमा | 27 Apr 19:55 – 28 Apr 16:06 | 28 Apr 396.7 मि. בלבד; 27 Apr पूर्वाह्ण overlap नहीं | नहीं—केवल एक दिन overlap |
+
+इससे दो निष्कर्ष निकलते हैं:
+
+1. 2026 की अधिक ज्येष्ठ और नियमित ज्येष्ठ पूर्णिमाएँ, तथा 2029 की अधिक चैत्र और नियमित चैत्र तृतीया/पूर्णिमा, अलग खगोलीय तिथि-अंतराल हैं। myPanchang और Drik की वार्षिक Manvadi सूचियों में दिखाई देने वाला एक-मास का अंतर इन अलग occurrences के अलग-अलग inclusion/labeling से समझ में आता है; इसे एक ही tithi interval की गणना-विसंगति कहना अब उचित नहीं।
+2. 2029 अधिक चैत्र स्वायम्भुव तृतीया और नियमित चैत्र स्वरोचिष पूर्णिमा के लिए OHD पिथौरागढ़ गणना में केवल एक दिन का पूर्वाह्ण overlap है। इसलिए वे दो-दिवसीय overlap table 9.1 में नहीं आते; यह सूची की सीमा है, annual JSON से event गायब होने का प्रमाण नहीं। दोनों unique-overlap candidates भी source approval pending रहेंगे।
+
+External tithi intervals और OHD annual JSON के प्रदर्शित आरम्भ-समय inspected examples में सामान्यतः एक मिनट के भीतर मिलते हैं; OHD overlap minutes अपने 1650 m स्थान-इनपुट और स्थानीय sunrise से निकले हैं। यह astronomy cross-check है, न कि यह प्रमाण कि किसी परंपरा में दोनों मासों के लिए कौन-सा Manvadi दिन प्रकाशित करना अनिवार्य है। Nirnayasindhu/Smritichandrika का “मासद्वयेऽपि” निर्देश अलग textual evidence है; उसका exact scope संबंधित स्रोत-पाठ और ritual context के साथ ही लागू रहेगा।
+
+अतिरिक्त संदर्भ:
+- Pithoragarh, Purnima/Amavasya 2026–2029 (स्थान-विशिष्ट sunrise सहित): https://divinenakshatra.com/place/in/pithoragarh/
+- 2029 सभी तृतीया के IST intervals (अधिक चैत्र तथा नियमित चैत्र दोनों): https://divinenakshatra.com/tithi/tritiya/2029/
