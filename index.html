@@ -600,6 +600,62 @@
     <button class="secondary" onclick="useMyLocation()">
       📍 मेरी वर्तमान स्थिति
     </button>
+    <div class="preset-city-picker">
+      <label for="presetCitySelect">या राज्य की राजधानी / प्रमुख शहर चुनें</label>
+      <select id="presetCitySelect" aria-label="राज्य की राजधानी या प्रमुख शहर चुनें">
+        <option value="">शहर चुनें...</option>
+        <optgroup label="राज्य राजधानियाँ">
+      <option value="1273313" data-city="देहरादून" data-state="उत्तराखंड" data-capital="true">देहरादून</option>
+      <option value="1264733" data-city="लखनऊ" data-state="उत्तर प्रदेश" data-capital="true">लखनऊ</option>
+      <option value="1269515" data-city="जयपुर" data-state="राजस्थान" data-capital="true">जयपुर</option>
+      <option value="1274746" data-city="चंडीगढ़" data-state="चंडीगढ़" data-capital="true">चंडीगढ़ — पंजाब / हरियाणा</option>
+      <option value="1275841" data-city="भोपाल" data-state="मध्य प्रदेश" data-capital="true">भोपाल</option>
+      <option value="1275339" data-city="मुंबई" data-state="महाराष्ट्र" data-capital="true">मुंबई</option>
+      <option value="1275004" data-city="कोलकाता" data-state="पश्चिम बंगाल" data-capital="true">कोलकाता</option>
+      <option value="1260086" data-city="पटना" data-state="बिहार" data-capital="true">पटना</option>
+      <option value="1275817" data-city="भुवनेश्वर" data-state="ओडिशा" data-capital="true">भुवनेश्वर</option>
+      <option value="1269843" data-city="हैदराबाद" data-state="तेलंगाना" data-capital="true">हैदराबाद</option>
+      <option value="1277333" data-city="बेंगलुरु" data-state="कर्नाटक" data-capital="true">बेंगलुरु</option>
+      <option value="1264527" data-city="चेन्नई" data-state="तमिलनाडु" data-capital="true">चेन्नई</option>
+      <option value="1254163" data-city="तिरुवनंतपुरम" data-state="केरल" data-capital="true">तिरुवनंतपुरम</option>
+      <option value="1269655" data-city="ईटानगर" data-state="अरुणाचल प्रदेश" data-capital="true">ईटानगर</option>
+      <option value="1272508" data-city="दिसपुर" data-state="असम" data-capital="true">दिसपुर</option>
+      <option value="1260607" data-city="पणजी" data-state="गोवा" data-capital="true">पणजी</option>
+      <option value="1271715" data-city="गांधीनगर" data-state="गुजरात" data-capital="true">गांधीनगर</option>
+      <option value="1256237" data-city="शिमला" data-state="हिमाचल प्रदेश" data-capital="true">शिमला</option>
+      <option value="1258526" data-city="राँची" data-state="झारखंड" data-capital="true">राँची</option>
+      <option value="1258980" data-city="रायपुर" data-state="छत्तीसगढ़" data-capital="true">रायपुर</option>
+      <option value="1269771" data-city="इंफाल" data-state="मणिपुर" data-capital="true">इंफाल</option>
+      <option value="1256523" data-city="शिलांग" data-state="मेघालय" data-capital="true">शिलांग</option>
+      <option value="1279186" data-city="आइजोल" data-state="मिजोरम" data-capital="true">आइजोल</option>
+      <option value="1266366" data-city="कोहिमा" data-state="नागालैंड" data-capital="true">कोहिमा</option>
+      <option value="1271631" data-city="गंगटोक" data-state="सिक्किम" data-capital="true">गंगटोक</option>
+      <option value="1279290" data-city="अगरतला" data-state="त्रिपुरा" data-capital="true">अगरतला</option>
+      <option value="12261477" data-city="अमरावती" data-state="आंध्र प्रदेश" data-capital="true">अमरावती</option>
+        </optgroup>
+        <optgroup label="अन्य प्रमुख शहर">
+      <option value="1259503" data-city="पिथौरागढ़" data-state="उत्तराखंड">पिथौरागढ़</option>
+      <option value="1278974" data-city="अल्मोड़ा" data-state="उत्तराखंड">अल्मोड़ा</option>
+      <option value="1258637" data-city="रामनगर (नैनीताल)" data-state="उत्तराखंड">रामनगर (नैनीताल)</option>
+      <option value="1273294" data-city="नई दिल्ली" data-state="दिल्ली">नई दिल्ली</option>
+      <option value="1270351" data-city="हरिद्वार" data-state="उत्तराखंड">हरिद्वार</option>
+      <option value="1258128" data-city="ऋषिकेश" data-state="उत्तराखंड">ऋषिकेश</option>
+      <option value="1270498" data-city="हल्द्वानी" data-state="उत्तराखंड">हल्द्वानी</option>
+      <option value="1262117" data-city="नैनीताल" data-state="उत्तराखंड">नैनीताल</option>
+      <option value="1253405" data-city="वाराणसी (काशी)" data-state="उत्तर प्रदेश">वाराणसी (काशी)</option>
+      <option value="1278994" data-city="प्रयागराज" data-state="उत्तर प्रदेश">प्रयागराज</option>
+      <option value="1279259" data-city="आगरा" data-state="उत्तर प्रदेश">आगरा</option>
+      <option value="1263364" data-city="मथुरा" data-state="उत्तर प्रदेश">मथुरा</option>
+      <option value="1278710" data-city="अमृतसर" data-state="पंजाब">अमृतसर</option>
+      <option value="1269321" data-city="जम्मू" data-state="जम्मू-कश्मीर">जम्मू</option>
+      <option value="1253914" data-city="उज्जैन" data-state="मध्य प्रदेश">उज्जैन</option>
+      <option value="1269743" data-city="इंदौर" data-state="मध्य प्रदेश">इंदौर</option>
+      <option value="1279233" data-city="अहमदाबाद" data-state="गुजरात">अहमदाबाद</option>
+      <option value="1259229" data-city="पुणे" data-state="महाराष्ट्र">पुणे</option>
+      <option value="1262180" data-city="नागपुर" data-state="महाराष्ट्र">नागपुर</option>
+        </optgroup>
+      </select>
+    </div>
     <div id="suggestions"></div>
     <div class="selected" id="selectedCity" style="display:none;"></div>
   </div>
