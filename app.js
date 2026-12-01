@@ -3202,7 +3202,7 @@ async function selectCity(place){
     publicCityShareAllowed = true;
     if (wasViewingPreviousLocationToday && !requestedDate) dateInput.value = todayString();
     rememberPublicCity(selectedLocation);
-    selectedCity.textContent = "✅ चुना गया स्थान: " + selectedLocation.name + " · " + selectedLocation.timeZone;
+    selectedCity.textContent = "✅ चुना गया स्थान: " + selectedLocation.name;
     calculatePanchang();
   } catch (error) {
     selectedLocation = null;
@@ -3353,7 +3353,7 @@ try{
   } else if(sharedLocation){
     selectedLocation = sharedLocation;
     selectedCity.style.display = "block";
-    selectedCity.textContent = "📍 साझा किए गए स्थान से: " + selectedLocation.name + " · " + selectedLocation.timeZone;
+    selectedCity.textContent = "📍 साझा किए गए स्थान से: " + selectedLocation.name;
   }else{
     selectedLocation = defaultPithoragarh;
     selectedCity.style.display = "block";
@@ -7306,7 +7306,7 @@ async function initializePanchang() {
     if (selectedLocation) {
       publishSelectedLocation();
       if (!isValidIsoDate(requestedDate)) dateInput.value = todayString();
-      selectedCity.textContent = "📍 " + selectedLocation.name + " · " + selectedLocation.timeZone;
+      selectedCity.textContent = "📍 " + selectedLocation.name;
     }
     calculatePanchang();
   } catch (error) {
