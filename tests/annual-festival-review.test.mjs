@@ -2074,13 +2074,30 @@ test("annual Manvadi inventory reports Shukla and Krishna candidates separately 
   assert.equal(report.shukla.counts.total,report.shukla.occurrences.length);
   assert.equal(report.krishna.counts.total,report.krishna.occurrences.length);
   const preferred=report.preferredKrishnaShraddha.occurrences;
-  assert.equal(preferred.length,year===2029||year===2031?3:2);
+  // Dates below are regression fixtures, not resolver inputs.
+  const expected={
+    2026:["2026-09-04","2026-03-18"],
+    2027:["2027-08-25","2027-04-06"],
+    2028:["2028-08-13","2028-03-25"],
+    2029:["2029-09-01","2029-03-14"],
+    2030:["2030-08-21","2030-04-02"],
+    2031:["2031-08-10","2031-03-22"]
+  }[year];
+  assert.equal(preferred.length,2);
+  assert.deepEqual(preferred.map(row=>row.candidateDate),expected);
+  assert.ok(!preferred.some(row=>["2029-04-13","2031-09-08"].includes(row.candidateDate)));
   assert.equal(new Set(preferred.map(row=>row.id+"::"+row.monthKind)).size,preferred.length);
   for(const row of preferred){
-    const source=report.krishna.occurrences.find(x=>x.hypothesis===row.hypothesis&&
-      x.index===row.index&&x.month===row.month&&x.monthKind===row.monthKind);
-    assert.ok(source);
-    assert.equal(row.candidateDate,source.shraddhaCandidateDate);
+    assert.equal(row.hypothesis,"actual-amanta-lunation");
+    const evidence=row.amantaMonthEvidence;
+    assert.equal(evidence.month,row.index===22?"श्रावण":"फाल्गुन");
+    assert.equal(evidence.monthKind,"regular");
+    assert.equal(row.monthKind,evidence.monthKind);
+    assert.equal(row.sourceMonth,evidence.label+" (अमान्त)");
+    const evidenceDay=annual.dailyPanchang.find(d=>d.date===evidence.evidenceDate);
+    assert.ok(evidenceDay);
+    assert.ok([evidenceDay.masa,evidenceDay.sunriseTithi?.masa].includes(evidence.label));
+    assert.equal(row.candidateDate,row.windows.at(-1).date);
     assert.ok(row.candidateDate);
     assert.equal(row.publishable,false);
     assert.equal(row.selectedDate,null);
