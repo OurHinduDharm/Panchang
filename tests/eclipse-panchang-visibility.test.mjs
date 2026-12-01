@@ -251,3 +251,10 @@ test("monthly discovery includes the adjacent IST year and skips a clipped last 
   assert.equal(scannedDays, 35);
   assert.deepEqual(candidates, [[29, "2026-12-31T06:30:00.000Z"]]);
 });
+
+test("public eclipse contact labels use sparsha, madhya and moksha", () => {
+  assert.ok(source.includes("'<p><strong>प्रथम स्पर्श:</strong><br>'"));
+  assert.ok(source.includes("'<p><strong>मध्य:</strong><br>'"));
+  assert.ok(source.includes("'<p><strong>मोक्ष:</strong><br>'"));
+  assert.equal(source.includes("अंतिम स्पर्श"), false);
+});
