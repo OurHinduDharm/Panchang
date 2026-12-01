@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  selectManvadiShraddhaDate,
+  actualAmantaMonthForKrishnaCycle,
+  preferredKrishnaManvadiShraddha,
   krishnaManvadiHypotheses,
   krishnaManvadiSourceWitnesses,
   krishnaManvadiNameTraditions,
@@ -175,4 +178,90 @@ test("a tithi at two consecutive sunrises (vriddhi) produces two intervals and n
   assert.equal(rows[0].selectedDate,null);
   assert.equal(rows[0].reason,"two-purvahna-overlaps");
   assert.deepEqual(rows[0].windows.map(window=>window.date),[d1,d2]);
+});
+
+
+test("Manvadi dana-shraddha selects the later covered day, not greater duration or upavasa precedence",()=>{
+  const early={date:"2030-04-05",start:"2030-04-05T01:00:00Z",end:"2030-04-05T06:00:00Z"};
+  const late={date:"2030-04-06",start:"2030-04-06T01:00:00Z",end:"2030-04-06T01:01:00Z"};
+  for(const window of ["purvahna","aparahna"]){
+    for(const monthKind of ["regular","adhika"]){
+      const base={monthKind,reason:"two-"+window+"-overlaps",windows:[early,late],
+        publishable:false,selectedDate:null};
+      const result=selectManvadiShraddhaDate(base,window);
+      assert.equal(result.shraddhaCandidateDate,late.date);
+      assert.equal(result.shraddhaDecision,"later-of-two-covered-ritual-windows");
+      assert.equal(result.upavasaCandidateDate,early.date);
+      assert.match(result.upavasaNote,/उपवास के लिए पूर्व दिन.*ग्राह्य है। अतः यदि इस मन्वादि पर उपवास करना हो/);
+      assert.ok(result.upavasaNote.includes(early.date));
+      assert.equal(base.selectedDate,null);
+      assert.equal(selectManvadiShraddhaDate({...base,windows:[early],reason:"unique-"+window+"-overlap"},window).upavasaNote,null);
+      assert.equal(base.publishable,false);
+      assert.equal(selectManvadiShraddhaDate({...base,windows:[early],
+        reason:"unique-"+window+"-overlap"},window).shraddhaCandidateDate,early.date);
+      assert.equal(selectManvadiShraddhaDate({...base,windows:[late],
+        reason:"unique-"+window+"-overlap"},window).shraddhaCandidateDate,late.date);
+      for(const invalid of [
+        {...base,reason:"incomplete-cycle"},
+        {...base,monthKind:null},
+        {...base,reason:"month-unconfirmed"},
+        {...base,reason:"no-"+window+"-overlap",windows:[]},
+        {...base,windows:[early,{...late,date:"2030-04-07"}]},
+        {...base,windows:[late,early]},
+        {...base,windows:[early,{...late,end:late.start}]}
+      ]) {
+        const pending=selectManvadiShraddhaDate(invalid,window);
+        assert.equal(pending.shraddhaCandidateDate,null);
+        assert.equal(pending.upavasaCandidateDate,null);
+        assert.equal(pending.upavasaNote,null);
+      }
+    }
+  }
+});
+
+
+// Synthetic continuous lunations, not a claim about Gregorian ephemerides.
+// Both halves of an intercalary Amanta month can carry the same Purnimanta
+// label; the regular source lunation's Krishna half can carry the next label.
+function amantaFixture(sourceMonth,nextMonth){
+  let date="2040-01-01";
+  const days=[];
+  function append(index,masa){
+    const next=nextDate(date);
+    days.push(day(date,[[index,at(date,0),at(next,0)]],masa));
+    date=next;
+  }
+  append(29,sourceMonth);
+  for(const [shukla,krishna] of [
+    ["अधिक "+sourceMonth,"अधिक "+sourceMonth],
+    [sourceMonth,nextMonth],
+    ["अधिक "+nextMonth,"अधिक "+nextMonth]
+  ]){
+    for(let index=0;index<30;index++)append(index,index<15?shukla:krishna);
+  }
+  append(0,nextMonth);
+  append(1,nextMonth);
+  return days;
+}
+
+test("actual Amanta source-month selection retains genuine adhika and regular occurrences, excludes adjacent false ones",()=>{
+  for(const [source,next,index,id] of [
+    ["श्रावण","भाद्रपद",22,"bhadrapada-krishna-ashtami"],
+    ["फाल्गुन","चैत्र",29,"chaitra-krishna-amavasya"]
+  ]){
+    const days=amantaFixture(source,next);
+    const rows=preferredKrishnaManvadiShraddha(days).filter(r=>r.id===id);
+    assert.equal(rows.length,2);
+    assert.deepEqual(rows.map(r=>r.monthKind),["adhika","regular"]);
+    assert.deepEqual(rows.map(r=>r.month),[source,next]);
+    assert.deepEqual(rows.map(r=>r.sourceMonth),["अधिक "+source+" (अमान्त)",source+" (अमान्त)"]);
+    assert.deepEqual(rows.map(r=>r.candidateDate),[days[1+index].date,days[31+index].date]);
+    assert.ok(rows.every(r=>!r.publishable&&r.selectedDate===null));
+    assert.ok(!rows.some(r=>r.candidateDate===days[61+index].date));
+    const missing=days.filter((_,i)=>i!==5);
+    assert.ok(!preferredKrishnaManvadiShraddha(missing).some(r=>r.id===id&&r.monthKind==="adhika"));
+    assert.equal(actualAmantaMonthForKrishnaCycle(days.slice(8),{index,firstEvidenceDate:days[1+index].date}),null);
+    const contradictory=days.map((d,i)=>i===5?{...d,masa:"अन्य मास",sunriseMasa:"अन्य मास"}:d);
+    assert.equal(actualAmantaMonthForKrishnaCycle(contradictory,{index,firstEvidenceDate:days[1+index].date}),null);
+  }
 });
