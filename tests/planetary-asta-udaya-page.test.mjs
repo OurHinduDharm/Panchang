@@ -86,14 +86,16 @@ test("main Panchang planetary card links to the annual reference page", () => {
 
 test("32-city selector uses the correct Haridwar GeoNames identity", () => {
   const page = readFileSync(new URL("../planetary-asta-udaya.html", import.meta.url), "utf8");
-  const selector = page.match(/<select id="city">([\\s\\S]*?)<\\/select>/)?.[1];
-  assert.ok(selector, "public city selector exists");
-  const options = [...selector.matchAll(/<option\\b[^>]*value="([^"]*)"[^>]*>/g)];
+  const start = page.indexOf('<select id="city">');
+  const end = page.indexOf("</select>", start);
+  assert.ok(start >= 0 && end > start, "public city selector exists");
+  const selector = page.slice(start, end);
+  const options = [...selector.matchAll(/<option[^>]*value="([^"]*)"[^>]*>/g)];
   const cityIds = options.map(match => match[1]).filter(Boolean);
   assert.equal(cityIds.length, 32);
   assert.equal(new Set(cityIds).size, 32);
-  assert.match(selector, /value="geoname:1270351">हरिद्वार<\\/option>/);
-  assert.doesNotMatch(selector, /geoname:1270396/);
+  assert.ok(selector.includes('value="geoname:1270351">हरिद्वार'));
+  assert.ok(!selector.includes("geoname:1270396"));
 });
 
 test("annual page keeps the public city calculator and removes legacy records UI", () => {
