@@ -17,7 +17,7 @@ test("public monthly renderers hide unavailable and internal muhurta statuses", 
     );
     assert.match(
       source,
-      /result\.status===["']reference["']&&result\.time/,
+      /else if\(result\.status===["']reference["']&&result\.time\)\{\s*detail\.textContent=["']संदर्भ समय: ["']/,
       file + " must display a reference time distinctly"
     );
     assert.doesNotMatch(

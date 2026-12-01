@@ -309,13 +309,19 @@ const rules = {
     });
     if (!moonrise || !chaturthi.length) return { label: "संकष्टी चतुर्थी — चंद्रोदय समय", status: "unavailable", message: "स्थानीय चंद्रोदय और कृष्ण चतुर्थी की वास्तविक अवधि उपलब्ध नहीं है।" };
     if (!chaturthi.some(item => item.start <= moonrise && item.end > moonrise)) {
-      // चंद्रोदय का वास्तविक समय फिर भी उपयोगी है। तिथि-व्याप्ति न होने पर
-      // समय छिपाने या आंतरिक निदान दिखाने के बजाय चंद्रोदय और स्थिति स्पष्ट करें।
+      // चंद्रोदय का वास्तविक समय उपयोगी संदर्भ है, लेकिन उसे व्रत-मुहूर्त न बताएं।
+      const endedBeforeMoonrise = chaturthi.every(item => item.end <= moonrise);
+      const beginsAfterMoonrise = chaturthi.every(item => item.start > moonrise);
+      const note = endedBeforeMoonrise
+        ? "कृष्ण चतुर्थी तिथि स्थानीय चंद्रोदय से पहले समाप्त हो चुकी है।"
+        : beginsAfterMoonrise
+          ? "कृष्ण चतुर्थी तिथि स्थानीय चंद्रोदय के बाद आरम्भ होती है।"
+          : "स्थानीय चंद्रोदय पर कृष्ण चतुर्थी की व्याप्ति नहीं है।";
       return {
         label: "स्थानीय चंद्रोदय समय",
         status: "reference",
         time: moonrise,
-        note: "कृष्ण चतुर्थी तिथि स्थानीय चंद्रोदय से पहले समाप्त हो जाती है।"
+        note
       };
     }
     return { label: "संकष्टी चतुर्थी — चंद्रोदय एवं पारण समय", status: "calculated", time: moonrise, note: "कृष्ण चतुर्थी की व्याप्ति में चंद्रदर्शन के बाद अर्घ्य देकर व्रत खोलें।" };
