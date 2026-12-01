@@ -104,7 +104,7 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
   for (const [name,month,index] of shuklaManvadi) {
     const rows = manvadi.filter(row=>row.name===name);
     for (const title of [name+" मन्वादि तिथि",aliases.get(name)].filter(Boolean))
-      bind(title,month+" शुक्ल",index,"shukla-manvadi-purvahna",rows,rows.length===1 && rows[0].monthKind==="regular" ? rows[0].selectedDate : null);
+      bind(title,month+" शुक्ल",index,"shukla-manvadi-purvahna",rows,rows.length===1 && rows[0].monthKind==="regular" ? rows[0].shraddhaCandidateDate : null);
   }
   const matangi = tritiya.components.find(c=>c.id==="matangi-jayanti");
   bind("मातंगी महाविद्या जयंती","वैशाख शुक्ल",2,matangi.id,[matangi],matangi.candidateDate);
