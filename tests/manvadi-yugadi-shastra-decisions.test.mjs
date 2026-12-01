@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   selectManvadiShraddhaDate,
+  actualAmantaMonthForKrishnaCycle,
+  preferredKrishnaManvadiShraddha,
   krishnaManvadiHypotheses,
   krishnaManvadiSourceWitnesses,
   krishnaManvadiNameTraditions,
@@ -214,5 +216,52 @@ test("Manvadi dana-shraddha selects the later covered day, not greater duration 
         assert.equal(pending.upavasaNote,null);
       }
     }
+  }
+});
+
+
+// Synthetic continuous lunations, not a claim about Gregorian ephemerides.
+// Both halves of an intercalary Amanta month can carry the same Purnimanta
+// label; the regular source lunation's Krishna half can carry the next label.
+function amantaFixture(sourceMonth,nextMonth){
+  let date="2040-01-01";
+  const days=[];
+  function append(index,masa){
+    const next=nextDate(date);
+    days.push(day(date,[[index,at(date,0),at(next,0)]],masa));
+    date=next;
+  }
+  append(29,sourceMonth);
+  for(const [shukla,krishna] of [
+    ["अधिक "+sourceMonth,"अधिक "+sourceMonth],
+    [sourceMonth,nextMonth],
+    ["अधिक "+nextMonth,"अधिक "+nextMonth]
+  ]){
+    for(let index=0;index<30;index++)append(index,index<15?shukla:krishna);
+  }
+  append(0,nextMonth);
+  append(1,nextMonth);
+  return days;
+}
+
+test("actual Amanta source-month selection retains genuine adhika and regular occurrences, excludes adjacent false ones",()=>{
+  for(const [source,next,index,id] of [
+    ["श्रावण","भाद्रपद",22,"bhadrapada-krishna-ashtami"],
+    ["फाल्गुन","चैत्र",29,"chaitra-krishna-amavasya"]
+  ]){
+    const days=amantaFixture(source,next);
+    const rows=preferredKrishnaManvadiShraddha(days).filter(r=>r.id===id);
+    assert.equal(rows.length,2);
+    assert.deepEqual(rows.map(r=>r.monthKind),["adhika","regular"]);
+    assert.deepEqual(rows.map(r=>r.month),[source,next]);
+    assert.deepEqual(rows.map(r=>r.sourceMonth),["अधिक "+source+" (अमान्त)",source+" (अमान्त)"]);
+    assert.deepEqual(rows.map(r=>r.candidateDate),[days[1+index].date,days[31+index].date]);
+    assert.ok(rows.every(r=>!r.publishable&&r.selectedDate===null));
+    assert.ok(!rows.some(r=>r.candidateDate===days[61+index].date));
+    const missing=days.filter((_,i)=>i!==5);
+    assert.ok(!preferredKrishnaManvadiShraddha(missing).some(r=>r.id===id&&r.monthKind==="adhika"));
+    assert.equal(actualAmantaMonthForKrishnaCycle(days.slice(8),{index,firstEvidenceDate:days[1+index].date}),null);
+    const contradictory=days.map((d,i)=>i===5?{...d,masa:"अन्य मास",sunriseMasa:"अन्य मास"}:d);
+    assert.equal(actualAmantaMonthForKrishnaCycle(contradictory,{index,firstEvidenceDate:days[1+index].date}),null);
   }
 });
