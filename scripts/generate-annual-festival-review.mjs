@@ -25,7 +25,7 @@ function trisprishaAlternatives(result){
 export function buildAnnualManvadiInventory(dailyPanchang) {
   const shukla = resolveAnnualShuklaManvadi(dailyPanchang).map(row => {
     const {selectedDate,...evidence} = row;
-    return {...evidence,candidateDate:selectedDate ?? null,selectedDate:null,autoApproved:false,publishable:false};
+    return {...evidence,candidateDate:row.shraddhaCandidateDate ?? null,selectedDate:null,autoApproved:false,publishable:false};
   });
   const krishna = reviewAnnualKrishnaManvadi(dailyPanchang);
   const summarize = rows => ({
