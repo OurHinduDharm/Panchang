@@ -17,7 +17,8 @@ export const shuklaManvadi = Object.freeze([
 // from other rites sharing the tithi and from publication/source approval.
 export function selectManvadiShraddhaDate(row,windowName) {
   const unresolved={shraddhaCandidateDate:null,shraddhaDecision:"unresolved",
-    shraddhaPolicy:"nirnayasindhu-dana-shraddha-later-day"};
+    shraddhaPolicy:"nirnayasindhu-dana-shraddha-later-day",
+    upavasaCandidateDate:null,upavasaNote:null};
   if (!["purvahna","aparahna"].includes(windowName) ||
       !["regular","adhika"].includes(row.monthKind) ||
       !Array.isArray(row.windows)) return unresolved;
@@ -31,7 +32,11 @@ export function selectManvadiShraddhaDate(row,windowName) {
   if (row.reason==="two-"+windowName+"-overlaps" && windows.length===2 &&
       Date.parse(windows[1].date)-Date.parse(windows[0].date)===86400000)
     return {...unresolved,shraddhaCandidateDate:windows[1].date,
-      shraddhaDecision:"later-of-two-covered-ritual-windows"};
+      shraddhaDecision:"later-of-two-covered-ritual-windows",
+      // Conditional earlier-date interpretation of Anantabhatta, not a
+      // general fasting resolver or an obligation to fast.
+      upavasaCandidateDate:windows[0].date,
+      upavasaNote:"निर्णयसिन्धु में उद्धृत अनन्तभट्ट के पूर्वतिथि-मतानुसार, यदि मन्वादि का उपवास करना हो तो पूर्व दिन ("+windows[0].date+") करें। श्राद्ध-दान उत्तर दिन करें।"};
   return unresolved;
 }
 
@@ -192,7 +197,8 @@ export function preferredKrishnaManvadiShraddha(rows) {
     .filter(row=>row.hypothesis===slot.hypothesis&&row.month===slot.month&&row.index===slot.index)
     .map(row=>({id:slot.id,name:slot.name,month:slot.month,index:slot.index,
       monthKind:row.monthKind,sourceMonth:slot.sourceMonth,hypothesis:slot.hypothesis,
-      description:slot.description,scripturalReferences:slot.scripturalReferences,
+      description:slot.description+(row.upavasaNote?" "+row.upavasaNote:""),scripturalReferences:slot.scripturalReferences,
+      upavasaCandidateDate:row.upavasaCandidateDate??null,upavasaNote:row.upavasaNote??null,
       firstEvidenceDate:row.firstEvidenceDate,windows:row.windows,reason:row.reason,
       candidateDate:row.shraddhaCandidateDate??null,
       sourcePolicy:"dharmasindhu-shraddha-preferred-shukladi-recension",
