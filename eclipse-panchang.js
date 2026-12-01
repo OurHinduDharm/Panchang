@@ -654,7 +654,8 @@ function getEclipseTypeHindi(g) {
         window.localStorage.removeItem(SAVED_CITY_KEY);
         return;
       }
-      var preset = findPresetCity(location);\n      window.localStorage.setItem(SAVED_CITY_KEY, preset ? 'preset:' + preset.id : [city, stateName, 'India'].filter(Boolean).join(', '));
+      var preset = findPresetCity(location);
+      window.localStorage.setItem(SAVED_CITY_KEY, preset ? 'preset:' + preset.id : [city, stateName, 'India'].filter(Boolean).join(', '));
     } catch (e) {
       log('City preference could not be saved:', e);
     }
@@ -665,6 +666,10 @@ function getEclipseTypeHindi(g) {
     try { query = String(window.localStorage.getItem(SAVED_CITY_KEY) || '').trim(); }
     catch (e) { return null; }
     if (!query) return null;
+    if (query.indexOf('preset:') === 0) {
+      var presetLocation = getPresetCity(query.slice(7));
+      if (presetLocation) { saveLocation(presetLocation); return presetLocation; }
+    }
     try {
       var results = await searchLocation(query);
       if (!Array.isArray(results) || !results.length) return null;
@@ -1296,6 +1301,8 @@ function getHindiWeekday(date, tzOffsetMin) {
       .ohd-eclipse-location-tools {
         margin: 12px 0 18px;
       }
+      .ohd-eclipse-city-field { display:flex; flex-direction:column; gap:6px; max-width:440px; margin-bottom:10px; font-weight:700; }
+      .ohd-eclipse-city-field select { width:100%; min-width:0; padding:10px; border:1px solid rgba(0,0,0,.2); border-radius:7px; background:transparent; color:inherit; }
       .ohd-eclipse-location-search {
         display: flex;
         gap: 7px;
@@ -1650,7 +1657,10 @@ function getHindiWeekday(date, tzOffsetMin) {
         ' के अक्षांश-देशांतर के आधार पर ग्रहण की गणना';
     }
 
-    var citySelect = app.querySelector('#ohd-eclipse-city-select');\n    if (citySelect) { var preset = findPresetCity(location); citySelect.value = preset ? String(preset.id) : ''; }\n\n    /* Keep the search field synchronized with the active city. */
+    var citySelect = app.querySelector('#ohd-eclipse-city-select');
+    if (citySelect) { var preset = findPresetCity(location); citySelect.value = preset ? String(preset.id) : ''; }
+
+    /* Keep the search field synchronized with the active city. */
     var input = app.querySelector(
       '#ohd-eclipse-location-input'
     );
@@ -3007,6 +3017,14 @@ if (
             }
           }
         );
+      }
+
+      var citySelect = ctl.container.querySelector('#ohd-eclipse-city-select');
+      if (citySelect) {
+        citySelect.addEventListener('change', function () {
+          var selectedCity = getPresetCity(citySelect.value);
+          if (selectedCity) saveAndRunLocation(selectedCity);
+        });
       }
 
       var input = ctl.container.querySelector(
