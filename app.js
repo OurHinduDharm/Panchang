@@ -3482,21 +3482,29 @@ const samvatsaraHindiMap = {
 
 const samvatsaraList = Object.values(samvatsaraHindiMap);
 
-function getSamvatParts(p) {
-  const s = p.samvat;
-
-  if (!s) {
-    return { year: null, name: null };
+// Chaitradi, Purnimanta year: Chaitra Krishna remains in the old year.
+function getChaitradiVikramYear(dateString, masaName, pakshaName){
+  if(typeof dateString !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return null;
+  const year = Number(dateString.slice(0,4));
+  const month = Number(dateString.slice(5,7));
+  if(month < 1 || month > 12) return null;
+  if(month <= 2) return year + 56;
+  if(month >= 5) return year + 57;
+  const masa = String(masaName || "").replace(/^अधिक\s+/, "");
+  if(["माघ","फाल्गुन"].includes(masa)) return year + 56;
+  if(masa === "चैत्र"){
+    if(pakshaName === "कृष्ण पक्ष") return year + 56;
+    if(pakshaName === "शुक्ल पक्ष") return year + 57;
+    return null;
   }
+  if(masa === "वैशाख" || masa === "ज्येष्ठ") return year + 57;
+  return null;
+}
 
-  const year = Number(s.vikram);
-
-  if (!Number.isFinite(year)) {
-    return {
-      year: s.vikram || null,
-      name: null
-    };
-  }
+function getSamvatParts(p, dateString) {
+  const year = getChaitradiVikramYear(dateString,
+    getMasaHindi(p?.masa), getSimpleHindi(p?.paksha, pakshaHindi));
+  if(year === null) return { year: null, name: null };
 
   /*
    * OurHinduDharm tradition fix:
@@ -3515,8 +3523,8 @@ function getSamvatParts(p) {
   };
 }
 
-function getSamvat(p) {
-  const parts = getSamvatParts(p);
+function getSamvat(p, dateString) {
+  const parts = getSamvatParts(p, dateString);
 
   if (!parts.year && !parts.name) {
     return "उपलब्ध नहीं";
@@ -5614,8 +5622,8 @@ function displayPanchang(
     ayanaHindi
   );
 
-  const samvat = getSamvat(p);
-  const samvatParts = getSamvatParts(p);
+  const samvat = getSamvat(p, dateInput.value);
+  const samvatParts = getSamvatParts(p, dateInput.value);
   const chaitradiEras = getChaitradiEraDetails(samvatParts.year);
 
   let primaryKarana = "";
@@ -5725,7 +5733,9 @@ const ghatiPal = getGhatiPal(
 
   /* Store context for Sankalp */
   currentSankalpContext = {
-    samvatParts: samvatParts,
+    samvatParts: isPreSunriseToday && previousPanchang
+      ? getSamvatParts(previousPanchang, addIsoCalendarDays(dateInput.value, -1))
+      : samvatParts,
     ayana: ayana,
     ritu: ritu,
     masa: masa,
