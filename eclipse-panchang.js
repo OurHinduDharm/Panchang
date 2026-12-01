@@ -2305,7 +2305,7 @@ var weekdayStr = getHindiWeekday(
 
   if (g.contact.lastContact) {
     html +=
-      '<p><strong>अंतिम स्पर्श:</strong><br>' +
+      '<p><strong>मोक्ष:</strong><br>' +
       esc(
         fmtDateTime(
           g.contact.lastContact,
