@@ -2768,6 +2768,28 @@ function getActiveSankalpElements(p, previousPanchang, referenceNow, isPreSunris
   };
 }
 
+// मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 4 — तिथि की पाँच संज्ञाएँ.
+function getTithiSanjna(name){
+  const index = tithiHindi.indexOf(name);
+  return index < 0 ? "" : ["नन्दा", "भद्रा", "जया", "रिक्ता", "पूर्णा"][index % 5];
+}
+
+// Fixed traditional units: 1 घटी = 24 minutes, 1 पल = 24 seconds.
+function formatPanchangDuration(start,end){
+  if(start == null || end == null || start === "" || end === "") return "—";
+  const ms = new Date(end).getTime() - new Date(start).getTime();
+  if(!Number.isFinite(ms) || ms <= 0) return "—";
+  const minutes = Math.round(ms / 60000);
+  const pal = Math.round(ms / 24000);
+  return `${Math.floor(minutes / 60)} घंटे ${minutes % 60} मिनट (लगभग ${Math.floor(pal / 60)} घटी ${pal % 60} पल)`;
+}
+
+// Same Chaitradi year convention as the displayed Vikram era; not the civil national calendar.
+function getChaitradiEraDetails(year){
+  if(!Number.isSafeInteger(year) || year < 135) return null;
+  return {shaka:year-135,kali:year+3044};
+}
+
 function getTithiName(value){
   if(
     typeof value === "object" &&
@@ -5552,7 +5574,8 @@ function displayPanchang(
     timeZone, weekday:"long", year:"numeric", month:"long", day:"numeric"
   }).format(date);
   const selectedDateObj = new Date(dateInput.value + "T12:00:00Z");
-  const isWednesday = selectedDateObj.getUTCDay() === 3;
+  const selectedWeekday = selectedDateObj.getUTCDay();
+  const isWednesday = selectedWeekday === 3;
 
   const paksha = getSimpleHindi(
     p.paksha,
@@ -5593,6 +5616,7 @@ function displayPanchang(
 
   const samvat = getSamvat(p);
   const samvatParts = getSamvatParts(p);
+  const chaitradiEras = getChaitradiEraDetails(samvatParts.year);
 
   let primaryKarana = "";
 
@@ -6264,6 +6288,7 @@ bhadraPartsHtml += `
         <div class="value">
           ${samvat}
         </div>
+        ${chaitradiEras ? `<div class="end-time">शक संवत् ${chaitradiEras.shaka} · कलियुगाब्द ${chaitradiEras.kali}<br>चैत्रादि वर्ष-गणना</div>` : ""}
       </div>
 
       <div class="card">
@@ -6291,8 +6316,9 @@ bhadraPartsHtml += `
         <div class="value">
           ${tithi}
         </div>
+        ${getTithiSanjna(tithi) ? `<div class="end-time">संज्ञा — ${getTithiSanjna(tithi)}</div>` : ""}
         ${getEndTimeText(p.tithiEndTime)}
-        ${renderNext(nextTithi)}
+        ${renderNext(nextTithi ? `${nextTithi}${getTithiSanjna(nextTithi) ? ` — ${getTithiSanjna(nextTithi)}` : ""}` : null)}
       </div>
 
       <div class="card">
@@ -6314,8 +6340,9 @@ bhadraPartsHtml += `
         <div class="value">
           ${nakshatra}
         </div>
+        ${getNakshatraSanjna(nakshatra) ? `<div class="end-time">संज्ञा — ${getNakshatraSanjna(nakshatra)}</div>` : ""}
         ${getEndTimeText(p.nakshatraEndTime)}
-        ${renderNext(nextNakshatra)}
+        ${renderNext(nextNakshatra ? `${nextNakshatra}${getNakshatraSanjna(nextNakshatra) ? ` — ${getNakshatraSanjna(nextNakshatra)}` : ""}` : null)}
       </div>
 
       <div class="card">
@@ -6363,6 +6390,7 @@ bhadraPartsHtml += `
           चंद्र राशि — ${getRashiHindi(p.moonRashi)}<br>
           सूर्य नक्षत्र — ${p.sunNakshatra ? getNakshatraName(p.sunNakshatra) : "—"}${sunNakshatraCharan ? ` (${sunNakshatraCharan})` : ""}
         </div>
+        <div class="end-time" style="margin-top:8px;"><a href="https://ourhindudharm.blogspot.com/p/janma-nakshatra.html">जन्म नक्षत्र, नामाक्षर एवं हिन्दू नाम जानें →</a></div>
       </div>
 
 <div class="card full sun-moon-time-card">
@@ -6385,6 +6413,7 @@ bhadraPartsHtml += `
       <b>${formatTime(p.moonset || nextMoonset)}</b>
     </div>
   </div>
+  <div class="end-time" style="line-height:1.7;margin-top:8px;">दिनमान — ${formatPanchangDuration(p.sunrise, p.sunset)}<br>रात्रिमान — ${formatPanchangDuration(p.sunset, nextSunrise)}</div>
 </div>
 
             <div class="card full">
@@ -6561,7 +6590,7 @@ bhadraPartsHtml += `
     </div>
     <div class="special-muhurta-item">
       <div class="label">⚠️ दुर्मुहूर्त</div>
-      <div class="time-row"><span>${getDurMuhurtaText(p, isWednesday, nextSunrise)}</span></div>
+      <div class="time-row"><span>${getDurMuhurtaText(p, selectedWeekday, nextSunrise)}</span></div>
     </div>
   </div>
 </div>
@@ -6974,87 +7003,27 @@ window.copySankalp = async function(){
 /* =========================================================
    HELPER FUNCTIONS
    ========================================================= */
-function getDurMuhurtaText(
-  p,
-  isWednesday,
-  nextSunriseTime
-){
-  const sunrise = new Date(p?.sunrise);
-  const sunset = new Date(p?.sunset);
-
-  if(
-    Number.isNaN(sunrise.getTime()) ||
-    Number.isNaN(sunset.getTime())
-  ){
-    return "—";
+function getDurMuhurtaText(p, weekday, nextSunriseTime){
+  // Daytime muhurtas are counted from local sunrise; Tuesday alone has
+  // a separate seventh nighttime muhurta. Wednesday is the eighth by day.
+  const dayOrdinals = [[14], [9,12], [4], [8], [6,12], [4,9], [1,2]];
+  if(!Number.isInteger(weekday) || weekday < 0 || weekday > 6 ||
+    p?.sunrise == null || p?.sunset == null) return "—";
+  const sunrise = new Date(p.sunrise).getTime();
+  const sunset = new Date(p.sunset).getTime();
+  if(!Number.isFinite(sunrise) || !Number.isFinite(sunset) || sunset <= sunrise) return "—";
+  const range = (start, length, ordinal) => formatTimeRange(
+    new Date(start + length * (ordinal - 1) / 15),
+    new Date(start + length * ordinal / 15)
+  );
+  const windows = dayOrdinals[weekday].map(n => range(sunrise, sunset - sunrise, n));
+  if(weekday === 2 && nextSunriseTime != null){
+    const nextSunrise = new Date(nextSunriseTime).getTime();
+    if(Number.isFinite(nextSunrise) && nextSunrise > sunset){
+      windows.push(range(sunset, nextSunrise - sunset, 7));
+    }
   }
-
-  if(!isWednesday){
-    return Array.isArray(p?.durMuhurta)
-      ? p.durMuhurta
-          .map(x =>
-            formatTimeRange(
-              x?.start,
-              x?.end
-            )
-          )
-          .join("<br>")
-      : "—";
-  }
-
-  const nextSunrise =
-    nextSunriseTime
-      ? new Date(nextSunriseTime)
-      : null;
-
-  if(
-    !nextSunrise ||
-    Number.isNaN(nextSunrise.getTime())
-  ){
-    return "—";
-  }
-
-  const dayMs =
-    sunset.getTime() -
-    sunrise.getTime();
-
-  const nightStart = sunset;
-
-  const nightMs =
-    nextSunrise.getTime() -
-    nightStart.getTime();
-
-  const firstStart = new Date(
-    sunrise.getTime() +
-    dayMs * (3/15)
-  );
-
-  const firstEnd = new Date(
-    sunrise.getTime() +
-    dayMs * (4/15)
-  );
-
-  const secondStart = new Date(
-    nightStart.getTime() +
-    nightMs * (6/15)
-  );
-
-  const secondEnd = new Date(
-    nightStart.getTime() +
-    nightMs * (7/15)
-  );
-
-  return (
-    formatTimeRange(
-      firstStart,
-      firstEnd
-    ) +
-    "<br>" +
-    formatTimeRange(
-      secondStart,
-      secondEnd
-    )
-  );
+  return windows.join("<br>");
 }
 
 function getEndTimeText(value){
