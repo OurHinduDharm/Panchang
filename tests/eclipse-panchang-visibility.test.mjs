@@ -134,6 +134,22 @@ test("public eclipse card suppresses locally invisible and penumbral events", ()
 });
 
 
+
+test("Grahan Panchang exposes 32 unique curated Indian city observers", () => {
+  const cities = tools.getPresetCities();
+  assert.equal(cities.length, 32);
+  assert.equal(new Set(cities.map(city => city.id)).size, 32);
+  assert.equal(new Set(cities.map(city => city.city)).size, 32);
+  for (const city of cities) {
+    assert.ok(Number.isFinite(city.lat) && Math.abs(city.lat) <= 90);
+    assert.ok(Number.isFinite(city.lon) && Math.abs(city.lon) <= 180);
+    assert.ok(Number.isFinite(city.elevation));
+  }
+  const haridwar = cities.find(city => city.city === "हरिद्वार");
+  assert.equal(haridwar.id, 1270351);
+  assert.notEqual(haridwar.id, 1270396);
+});
+
 test("selected city name persists without storing exact coordinates", async () => {
   const location = {
     name: "Pithoragarh, Uttarakhand, भारत",
@@ -145,17 +161,17 @@ test("selected city name persists without storing exact coordinates", async () =
   };
   tools.rememberCity(location);
   const saved = storage.get("ohdEclipsePanchangCity");
-  assert.equal(saved, "Pithoragarh, Uttarakhand, India");
+  assert.equal(saved, "preset:1259503");
   assert.doesNotMatch(saved, /29\.58|80\.22|1650/);
 });
 
 test("remembered city is geocoded again into a usable observer", async () => {
   const location = await tools.restoreRememberedCity();
-  assert.equal(location.city, "Pithoragarh");
-  assert.equal(location.state, "Uttarakhand");
-  assert.equal(location.lat, 29.58);
-  assert.equal(location.lon, 80.22);
-  assert.equal(location.elevation, 0);
+  assert.equal(location.city, "पिथौरागढ़");
+  assert.equal(location.state, "उत्तराखंड");
+  assert.equal(location.lat, 29.5828);
+  assert.equal(location.lon, 80.2182);
+  assert.equal(location.elevation, 1650);
 });
 
 test("GPS-only location does not leave a stale saved city", () => {
@@ -180,8 +196,8 @@ test("first-time Grahan Panchang visitor gets Pithoragarh as default", async () 
   const location = await freshSandbox.window.__OHDEclipsePanchangTools.getInitialLocation();
   assert.equal(location.city, "पिथौरागढ़");
   assert.equal(location.state, "उत्तराखंड");
-  assert.equal(location.lat, 29.58);
-  assert.equal(location.lon, 80.22);
+  assert.equal(location.lat, 29.5828);
+  assert.equal(location.lon, 80.2182);
   assert.equal(location.elevation, 1650);
 });
 
