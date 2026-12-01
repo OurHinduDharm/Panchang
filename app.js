@@ -5566,6 +5566,9 @@ function displayPanchang(
 
   const nakshatra =
     getNakshatraName(p.nakshatra);
+  const sunNakshatraCharan = [
+    "प्रथम चरण", "द्वितीय चरण", "तृतीय चरण", "चतुर्थ चरण"
+  ][Number(p.sunNakshatra?.pada) - 1] || "";
 
   const yoga = getYogaName(p.yoga);
 
@@ -6358,7 +6361,7 @@ bhadraPartsHtml += `
         <div class="value" style="font-size:14px;line-height:1.7;">
           सूर्य राशि — ${getRashiHindi(p.sunRashi)}<br>
           चंद्र राशि — ${getRashiHindi(p.moonRashi)}<br>
-          सूर्य नक्षत्र — ${p.sunNakshatra ? getNakshatraName(p.sunNakshatra) : "—"}${p.sunNakshatra?.pada ? ` (पाद ${p.sunNakshatra.pada})` : ""}
+          सूर्य नक्षत्र — ${p.sunNakshatra ? getNakshatraName(p.sunNakshatra) : "—"}${sunNakshatraCharan ? ` (${sunNakshatraCharan})` : ""}
         </div>
       </div>
 
