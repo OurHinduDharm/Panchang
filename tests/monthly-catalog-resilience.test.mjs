@@ -8,6 +8,7 @@ const approved={date:"2026-11-01",title:"स्वीकृत पर्व",rev
 const emptyNavratri=()=>Promise.resolve({events:[],recognized:false});
 const emptyEclipse=()=>Promise.resolve({events:[],failed:false});
 const result=data=>({ok:true,json:async()=>data});
+const catalogue=(events,month=11)=>({year:2026,month,status:"approved",events});
 
 function harness(source,overrides={}){
   const start=source.indexOf("  async function loadMonth(");
@@ -16,7 +17,7 @@ function harness(source,overrides={}){
   const draws=[],requests=[],focuses=[],exports=[];
   const yearSelect={value:"2026"},monthSelect={value:"11"},countEl={textContent:""};
   const config={
-    fetch:async()=>result({events:[approved]}),
+    fetch:async()=>result(catalogue([approved])),
     buildDynamicNavratriEvents:emptyNavratri,
     buildLocationEclipseEvents:emptyEclipse,
     buildSaraswatiNakshatraEvents:async()=>[],
@@ -81,7 +82,7 @@ for(const [name,source] of [["shared widget",widget]]){
     let calls=0;
     const h=harness(source,{fetch:(_url,opts)=>{
       if(++calls===1)return new Promise((_resolve,reject)=>opts.signal.addEventListener("abort",()=>reject(new DOMException("Aborted","AbortError")),{once:true}));
-      return Promise.resolve(result({events:[approved]}));
+      return Promise.resolve(result(catalogue([{...approved,date:"2026-12-01"}],12)));
     }});
     const first=h.load();
     h.monthSelect.value="12";
@@ -90,7 +91,7 @@ for(const [name,source] of [["shared widget",widget]]){
     assert.equal(h.requests[0].signal.aborted,true);
     assert.equal(h.requests[1].signal.aborted,false);
     assert.ok(h.draws.length>0);
-    assert.ok(h.draws.every(d=>d.month===12));
+    assert.ok(h.draws.every(d=>d.month===12&&d.events.every(e=>e.date.startsWith("2026-12-"))));
     assert.equal(h.exports.filter(e=>e.month!==undefined).length,1);
     assert.equal(h.exports.at(-1).month,12);
     assert.deepEqual(h.exports[0].events,[]);
@@ -134,4 +135,25 @@ test("shared festival devotional guidance is consistent and restricted to its ow
     assert.equal(guidance({category:"ग्रहण"}),"");
     assert.match(source,/punyaNote\.textContent=punyaGuidance/);
   }
+});
+
+
+test("wrong-month or wrong-year catalog never renders or exports under the requested heading",async()=>{
+  const dynamic={date:"2026-11-02",title:"गतिशील पर्व"};
+  for(const data of [catalogue([{...approved,date:"2026-12-01"}],12),{...catalogue([approved]),year:2027}]){
+    const h=harness(widget,{fetch:async()=>result(data),buildDynamicNavratriEvents:async()=>({events:[dynamic],recognized:true})});
+    await h.load();
+    assert.deepEqual(h.draws.map(d=>d.events),[[dynamic]]);
+    assert.ok(h.exports.every(e=>e.events.length===0));
+  }
+});
+
+test("invalid individual festival dates are excluded without losing valid cards or calendar exports",async()=>{
+  const valid={...approved,title:"एकादशी",category:"एकादशी"};
+  const invalid=[null,{...valid,date:"2026-11-31"},{...valid,date:"2026-12-01"},{...valid,date:"2026-11-1"},{...valid,title:"  "}];
+  const h=harness(widget,{fetch:async()=>result(catalogue([valid,...invalid]))});
+  await h.load();
+  assert.ok(h.draws.length>0);
+  assert.ok(h.draws.every(d=>d.events.length===1&&d.events[0]===valid));
+  assert.deepEqual(h.exports.at(-1).events,[valid]);
 });

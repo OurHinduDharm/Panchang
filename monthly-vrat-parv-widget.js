@@ -1709,7 +1709,19 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       if(!response.ok) throw new Error("not-found");
       var data=await response.json();
       if(token!==requestToken)return;
-      if(!data||!Array.isArray(data.events))throw new Error("Invalid monthly catalog");
+      if(!data||data.year!==year||data.month!==month||!Array.isArray(data.events))throw new Error("Invalid monthly catalog");
+      // Reject misplaced or impossible dates before either rendering or exporting.
+      // A corrupt entry must not hide the remaining valid month records.
+      var monthPrefix=year+"-"+String(month).padStart(2,"0")+"-";
+      var validEvents=data.events.filter(function(item){
+        if(!item||typeof item.date!=="string"||!item.date.startsWith(monthPrefix)||!/^\d{4}-\d{2}-\d{2}$/.test(item.date)||typeof item.title!=="string"||!item.title.trim())return false;
+        var instant=new Date(item.date+"T00:00:00Z");
+        return Number.isFinite(instant.getTime())&&instant.toISOString().slice(0,10)===item.date;
+      });
+      if(validEvents.length!==data.events.length){
+        console.warn("Invalid monthly festival entries omitted");
+        data=Object.assign({},data,{events:validEvents});
+      }
       if(!reviewMode)updateCalendarExport(data,year,month);
       var dwadashiYearPromise=fetchDwadashiYear(year,controller.signal);
       // पहले उपलब्ध मासिक सूची दिखाएँ; नवरात्रि की गतिशील गणना के दौरान
