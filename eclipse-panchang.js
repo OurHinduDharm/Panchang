@@ -40,8 +40,8 @@
     name: 'पिथौरागढ़, उत्तराखंड, भारत',
     city: 'पिथौरागढ़',
     state: 'उत्तराखंड',
-    lat: 29.58,
-    lon: 80.22,
+    lat: 29.5828,
+    lon: 80.2182,
     elevation: 1650
   };
 
@@ -704,7 +704,7 @@ function getEclipseTypeHindi(g) {
     var lat = Number(location.lat), lon = Number(location.lon);
     for (var i = 0; i < PRESET_CITIES.length; i++) {
       var city = PRESET_CITIES[i];
-      if (location.city === city.city || (isFinite(lat) && isFinite(lon) && Math.abs(lat-city.lat)<0.002 && Math.abs(lon-city.lon)<0.002)) return city;
+      if (isFinite(lat) && isFinite(lon) && Math.abs(lat-city.lat)<0.02 && Math.abs(lon-city.lon)<0.02) return city;
     }
     return null;
   }
