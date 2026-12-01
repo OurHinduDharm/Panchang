@@ -36,7 +36,7 @@ export function selectManvadiShraddhaDate(row,windowName) {
       // Conditional earlier-date interpretation of Anantabhatta, not a
       // general fasting resolver or an obligation to fast.
       upavasaCandidateDate:windows[0].date,
-      upavasaNote:"निर्णयसिन्धु में उद्धृत अनन्तभट्ट के पूर्वतिथि-मतानुसार, यदि मन्वादि का उपवास करना हो तो पूर्व दिन ("+windows[0].date+") करें। श्राद्ध-दान उत्तर दिन करें।"};
+      upavasaNote:"निर्णयसिन्धु में उद्धृत अनन्तभट्ट के मतानुसार उपवास के लिए पूर्व दिन ("+windows[0].date+") ग्राह्य है। अतः यदि इस मन्वादि पर उपवास करना हो तो उसी दिन करें। श्राद्ध एवं दान मन्वादि की प्रदर्शित तिथि पर करें।"};
   return unresolved;
 }
 
