@@ -10,7 +10,7 @@ import { chromium } from "playwright";
 const root = resolve(".");
 const origin = "https://calendar.test";
 const panchang = await build({
-  stdin: { contents: 'export { getPanchangam } from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export { Observer } from "astronomy-engine";', resolveDir: root },
+  stdin: { contents: 'export { getPanchangam } from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export { getAyanamsa } from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export { Observer } from "astronomy-engine";', resolveDir: root },
   bundle: true, write: false, platform: "browser", format: "esm",
   // The dependency uses CommonJS require; provide a synchronous ESM namespace shim.
   banner: { js: 'import * as sharedAstronomy from "https://esm.sh/astronomy-engine@2.1.19"; const require = name => { if (name === "https://esm.sh/astronomy-engine@2.1.19") return sharedAstronomy; throw new Error("Unexpected require: " + name); };' },
@@ -41,6 +41,13 @@ try {
 
       const headers = { "Access-Control-Allow-Origin": "*" };
       if (url.origin === "https://esm.sh" && pathname === "/@ishubhamx/panchangam-js@3.0.0") {
+        // Simulate an incomplete CDN export without altering bundle internals.
+        const body = staged === false
+          ? 'export { getPanchangam, Observer } from "https://esm.sh/ohd-test-full-panchang.mjs";'
+          : panchang.outputFiles[0].text;
+        return route.fulfill({ headers, contentType: "text/javascript", body });
+      }
+      if (url.origin === "https://esm.sh" && pathname === "/ohd-test-full-panchang.mjs") {
         return route.fulfill({ headers, contentType: "text/javascript", body: panchang.outputFiles[0].text });
       }
       if (url.origin === "https://esm.sh" && pathname === "/astronomy-engine@2.1.19") {
@@ -241,6 +248,21 @@ try {
     }
     assert.equal(await page.locator(".special-mahapata-guide").count(),staged?1:0);
     await page.goto(origin + "/index.html?date=2026-03-19");
+    const transitions = page.locator("[data-ohd-sidereal-transitions]");
+    await transitions.waitFor({state:"visible"});
+    const transitionOutput = transitions.locator("[data-ohd-sidereal-output]");
+    assert.equal(await transitionOutput.textContent(),"","calculation must remain lazy");
+    await transitions.locator("summary").click();
+    if(staged){
+      await transitionOutput.getByText(/सूर्योदय पर चंद्र नक्षत्र/).waitFor();
+      assert.match(await transitionOutput.innerText(),/चरण की समाप्ति/);
+      assert.match(await transitionOutput.innerText(),/चंद्र राशि परिवर्तन/);
+      assert.match(await transitionOutput.innerText(),/सूर्य राशि परिवर्तन/);
+      assert.doesNotMatch(await transitionOutput.innerText(),/उपलब्ध नहीं/);
+    }else{
+      await transitionOutput.getByText("परिवर्तन समय उपलब्ध नहीं है।",{exact:true}).waitFor();
+    }
+    await transitions.locator("summary").click();
     await page.locator(".special-punya-kaal-sentinel").last().scrollIntoViewIfNeeded();
     if(staged){
       const daily = await page.locator(".special-punya-kaal-card").innerText();
