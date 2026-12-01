@@ -171,6 +171,30 @@ export function reviewKrishnaManvadiCycles(days){
 }
 
 
+// Preferred shraddha recension for this site. Dharmasindhu I uses Shukladi
+// as its primary month convention; II Chaitra agrees with Matsya 17.7–8,
+// Smritichandrika Shraddhakala and Smritimuktaphala Manvadi-shraddha.
+// The Narada Shravana-Amavasya recension remains distinct review evidence.
+// Never transplant the disputed Manu ordinal/name from the alternate list.
+export const krishnaManvadiShraddhaPreference=Object.freeze([
+  Object.freeze({id:"bhadrapada-krishna-ashtami",hypothesis:"muhurta-chintamani-shravana-source-normalized",
+    month:"भाद्रपद",index:22,sourceMonth:"श्रावण (अमान्त)",name:"भाद्रपद कृष्ण अष्टमी मन्वादि"}),
+  Object.freeze({id:"chaitra-krishna-amavasya",hypothesis:"dharmasindhu-shukladi-normalized",
+    month:"चैत्र",index:29,sourceMonth:"फाल्गुन (अमान्त)",name:"चैत्र कृष्ण अमावस्या मन्वादि"})
+]);
+
+export function preferredKrishnaManvadiShraddha(rows) {
+  return krishnaManvadiShraddhaPreference.flatMap(slot=>rows
+    .filter(row=>row.hypothesis===slot.hypothesis&&row.month===slot.month&&row.index===slot.index)
+    .map(row=>({id:slot.id,name:slot.name,month:slot.month,index:slot.index,
+      monthKind:row.monthKind,sourceMonth:slot.sourceMonth,hypothesis:slot.hypothesis,
+      firstEvidenceDate:row.firstEvidenceDate,windows:row.windows,reason:row.reason,
+      candidateDate:row.shraddhaCandidateDate??null,
+      sourcePolicy:"dharmasindhu-shraddha-preferred-shukladi-recension",
+      nameEvidenceStatus:"generic-manvadi-no-disputed-manu-name",
+      status:"manual-review",selectedDate:null,autoApproved:false,publishable:false})));
+}
+
 // Stable lunar slots, not a claim that all Purana/kalpa traditions share one
 // name mapping. The directly attested Smarta/default mapping is separated from
 // the Taraprasad transcription; source-specific alternatives remain visible.
