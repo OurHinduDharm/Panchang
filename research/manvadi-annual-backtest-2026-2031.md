@@ -286,15 +286,15 @@ This audit is documentation-only. It does not change the festival engine, annual
 
 ## 10. बाहरी ऑनलाइन पंचांगों से बहुवर्षीय संदर्भ-जाँच (2025–2031)
 
-इस चरण में Chennai-स्थित myPanchang की वर्षवार Manvadi सूची 2025–2031 तक देखी गई। Drik Panchang की उपलब्ध वर्षवार सूचियाँ 2026, 2027, 2029, 2030 और 2031 के लिए भी cross-check की गईं; 2028 के लिए Drik के उपलब्ध मासिक पंचांग में कुछ संबंधित प्रविष्टियाँ देखी गईं। ये वेबसाइटें प्रकाशित observance-date देती हैं; वे अपने आप में हमारे शास्त्रीय निर्णय का प्रमाण नहीं हैं।
+इस चरण में myPanchang की वर्षवार Manvadi सूची 2025–2031 तक देखी गई। इन पृष्ठों के स्थान एक जैसे नहीं हैं: 2026 का बिना locid वाला default पृष्ठ Bangalore का है; 2025 तथा 2027–2031 के locid=1264527 पृष्ठ Chennai के हैं। Drik Panchang के उपलब्ध वर्ष-पृष्ठ भी अलग-अलग स्थानों के हैं—2026 New Delhi, 2027 Gudivada, 2029 Jalarpet; 2030 के लिए test subdomain वाला पृष्ठ मिला। 2028 के लिए Drik के उपलब्ध मासिक पंचांग में कुछ संबंधित प्रविष्टियाँ देखी गईं। इसलिए यह एक-location validation नहीं है। ये वेबसाइटें प्रकाशित observance-date देती हैं; वे अपने आप में हमारे शास्त्रीय निर्णय का प्रमाण नहीं हैं।
 
 ### 10.1 हमारे backtest में शामिल candidate घटनाओं का प्रकाशित तारीख़ से मिलान
 
 | वर्ष / candidate | हमारे annual JSON में तिथि-व्याप्ति | Drik Panchang प्रकाशित दिन | myPanchang प्रकाशित दिन | टिप्पणी |
 |---|---|---|---|---|
 | 2026 स्वरोचिष, चैत्र पूर्णिमा | 1–2 Apr | 1 Apr | 1 Apr | दोनों से मेल |
-| 2026 वैवस्वत, अधिक ज्येष्ठ पूर्णिमा | 30–31 May | 29 Jun (ज्येष्ठ पूर्णिमा) | 31 May (ज्येष्ठ पूर्णिमा) | दोनों साइटों में अधिक/निज ज्येष्ठ की पहचान/चयन अलग दिखता है; उच्च-प्राथमिकता जाँच |
-| 2026 वैवस्वत, नियमित ज्येष्ठ पूर्णिमा | 29–30 Jun | 29 Jun | 31 May (एक ही ज्येष्ठ पूर्णिमा सूचीबद्ध) | duplicate-month handling स्पष्ट नहीं; किसी एक को स्वतः सही न मानें |
+| 2026 वैवस्वत (अधिक ज्येष्ठ) | 30–31 May | — (Drik वार्षिक Manvadi सूची में अलग अधिकमास label नहीं; मासिक सूची में 31 May अधिक ज्येष्ठ पूर्णिमा है) | 31 May | ये अधिक ज्येष्ठ की अलग पूर्णिमा है; myPanchang 2026 का default पृष्ठ Bangalore है |
+| 2026 वैवस्वत (नियमित ज्येष्ठ) | 29–30 Jun | 29 Jun (Drik वार्षिक सूची, New Delhi) | — (retrieved myPanchang वार्षिक सूची में अलग नियमित occurrence नहीं) | यह अधिक ज्येष्ठ पूर्णिमा से अलग, लगभग एक मास बाद की वास्तविक पूर्णिमा है; इसे उसी तिथि की गणना-विसंगति न कहें |
 | 2026 रैवत, आषाढ़ शुक्ल दशमी | 23–24 Jul | 24 Jul | 24 Jul | प्रकाशित दिन interval के दूसरे दिन से मेल |
 | 2026 रुद्रसावर्णि, भाद्रपद शुक्ल तृतीया | 13–14 Sep | 13 Sep | 13 Sep | पहले दिन से मेल |
 | 2026 दक्षसावर्णि, आश्विन शुक्ल नवमी | 19–20 Oct | 20 Oct | 20 Oct | दूसरे दिन से मेल |
@@ -308,8 +308,10 @@ This audit is documentation-only. It does not change the festival engine, annual
 | 2028 तामस, कार्तिक द्वादशी | 29–30 Oct | — | 30 Oct | दूसरे दिन से मेल |
 | 2028 ब्रह्मसावर्णि, माघ सप्तमी | 2–3 Feb | — | 3 Feb | दूसरे दिन से मेल |
 | 2028 सावर्णि, फाल्गुन पूर्णिमा | 10–11 Mar | 10 Mar | 10 Mar | पहले दिन से मेल |
-| 2029 स्वायम्भुव, चैत्र तृतीया | 16–17 Apr | 17 Apr | 18 Mar | लगभग एक चान्द्रमास का अंतर; अधिक चैत्र/निज चैत्र month identity और site convention की जाँच आवश्यक |
-| 2029 स्वरोचिष, अधिक चैत्र पूर्णिमा | 29–30 Mar | 28 Apr (चैत्र पूर्णिमा) | 29 Mar (चैत्र पूर्णिमा) | लगभग एक चान्द्रमास का अंतर; उच्च-प्राथमिकता जाँच |
+| 2029 स्वायम्भुव (अधिक चैत्र) | 17–18 Mar | — (Drik 2029 वार्षिक Manvadi सूची में अलग अधिकमास entry नहीं) | 18 Mar | यह अधिक चैत्र की स्वतंत्र तृतीया है; OHD data में इसका पूर्वाह्ण overlap केवल 18 Mar को है |
+| 2029 स्वायम्भुव (नियमित चैत्र) | 16–17 Apr | 17 Apr (Drik वार्षिक सूची, Jalarpet) | — (retrieved myPanchang सूची में अलग नियमित entry नहीं) | यह अधिक चैत्र वाली तृतीया से अलग lunation है; दोनों को एक ही event का date-shift न मानें |
+| 2029 स्वरोचिष (अधिक चैत्र) | 29–30 Mar | — (Drik 2029 वार्षिक Manvadi सूची में अलग अधिकमास entry नहीं) | 29 Mar | अधिक चैत्र पूर्णिमा; Pithoragarh full-moon interval से स्वतंत्र cross-check |
+| 2029 स्वरोचिष (नियमित चैत्र) | 27–28 Apr | 28 Apr (Drik वार्षिक सूची, Jalarpet) | — (retrieved myPanchang सूची में अलग नियमित entry नहीं) | यह 29–30 Mar की अधिक चैत्र पूर्णिमा से अलग नियमित चैत्र पूर्णिमा है |
 | 2029 वैवस्वत, ज्येष्ठ पूर्णिमा | 25–26 Jun | 26 Jun | 26 Jun | मेल |
 | 2029 रुद्रसावर्णि, भाद्रपद तृतीया | 10–11 Sep | 10 Sep | 10 Sep | मेल |
 | 2029 औत्तम, कार्तिक पूर्णिमा | 20–21 Nov | 21 Nov | 21 Nov | मेल |
@@ -325,8 +327,8 @@ This audit is documentation-only. It does not change the festival engine, annual
 
 1. कई घटनाओं में प्रकाशित दिन हमारे तिथि-अंतराल के पहले या दूसरे दिन में से एक है। इसलिए केवल “तिथि दो दिनों में थी” कहना पर्याप्त नहीं; वास्तविक स्थानीय कर्मकाल और उस परंपरा का दिन-चयन नियम भी चाहिए।
 2. दोनों बाहरी पंचांगों में कुछ घटनाओं के लिए पहला दिन और कुछ में दूसरा दिन प्रकाशित है। यह तुलना किसी एक सार्वत्रिक “maximum overlap”, “later day” या “earlier day” नियम को सिद्ध नहीं करती।
-3. 2026 में ज्येष्ठ पूर्णिमा की दो संभावित मास-आवृत्तियों और 2029 में चैत्र के लगभग एक मास के अंतर वाले परिणामों को साधारण timezone shift नहीं मानना चाहिए। पहले अधिकमास/निजमास, अमान्त/पूर्णिमान्त नामकरण, tithi identity और source-specific observance rule को अलग-अलग जाँचना होगा।
-4. myPanchang की सूची स्वयं अपने स्थान (Chennai) और sunrise-to-sunrise date convention का उल्लेख करती है। Drik की कुछ retrieved pages अलग-अलग शहरों से हैं; अतः इसे समान-location numerical validation न कहें। जहाँ संभव हो, आगे एक ही स्थान—पिथौरागढ़ या निकटतम उपलब्ध city—पर दोनों स्रोतों की तारीख़ और तिथि-आरम्भ/समाप्ति पुनः लें।
+3. 2026 और 2029 के लगभग एक मास के अंतर वाले उदाहरणों में अलग-अलग अधिकमास तथा नियमित मास की वास्तविक तिथि-आवृत्तियाँ मौजूद हैं। इसलिए इन्हें एक ही तिथि के timezone-shift या एक ही lunation की परस्पर-विरोधी गणना के रूप में नहीं पढ़ना चाहिए। वर्षवार Manvadi सूचियाँ इन दो occurrences में से अलग-अलग को नामित करती दिखती हैं; जहाँ किसी सूची में दूसरी occurrence नहीं है, उसे स्वतः असंभव या गलत न मानें।
+4. myPanchang के स्थान URL के अनुसार 2026 Bangalore और 2025/2027–2031 Chennai हैं। Drik की 2026 New Delhi, 2027 Gudivada और 2029 Jalarpet जैसी अलग-अलग जगहों की सूचियाँ हैं। अतः प्रकाशित observance day का अंतर local sunrise और source-rule दोनों से प्रभावित हो सकता है; इसे समान-location numerical validation न कहें। अब पिथौरागढ़ के tithi intervals का एक अलग astronomical cross-check जोड़ा गया है, लेकिन वह अपने आप ritual-day selection का प्रमाण नहीं है।
 5. बाहरी तारीख़ से शास्त्रीय नियम सिद्ध नहीं होता। विशेषकर चैत्र तृतीया, अधिकमास की दो पूर्णिमाएँ, कृष्ण मन्वादि और दो-दिवसीय पूर्वाह्ण/अपराह्ण overlap अभी manual-review ही रहेंगे।
 6. यह reference comparison केवल शोध-स्तर पर है। इससे किसी candidate को approved/public date में promote नहीं किया गया।
 
@@ -341,7 +343,7 @@ This audit is documentation-only. It does not change the festival engine, annual
 - myPanchang Manvadi Tithi 2031: https://www.mypanchang.com/newsite/manvaditithi.php?locid=1264527&only=manvadi&yr=2031
 - Drik Panchang Manvadi 2026: https://www.drikpanchang.com/panchang/tithi/manvadi/manvadi-days.html?year=2026
 - Drik Panchang Manvadi 2027: https://www.drikpanchang.com/panchang/tithi/manvadi/manvadi-days.html?lang=en&year=2027
-- Drik Panchang Manvadi 2029: https://www.drikpanchang.com/panchang/tithi/manvadi/manvadi-days.html?lang=en&year=2029
+- Drik Panchang Manvadi 2029 (Jalarpet): https://www.drikpanchang.com/panchang/tithi/manvadi/manvadi-days.html?lang=en&year=2029
 - Drik Panchang Manvadi 2030: https://test.drikpanchang.com/panchang/tithi/manvadi/manvadi-days.html?year=2030
 - Drik Panchang Manvadi 2031: https://www.drikpanchang.com/panchang/tithi/manvadi/manvadi-days.html?lang=en&year=2031
 
