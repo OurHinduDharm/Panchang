@@ -553,3 +553,27 @@ Use a generic Manvadi title where a direct Manu-to-tithi link is not established
 The approved conditional fasting wording explains why the calculated earlier day is suitable: “निर्णयसिन्धु में उद्धृत अनन्तभट्ट के मतानुसार उपवास के लिए पूर्व दिन (...) ग्राह्य है। अतः यदि इस मन्वादि पर उपवास करना हो तो उसी दिन करें। श्राद्ध एवं दान मन्वादि की प्रदर्शित तिथि पर करें।” Show only on the validated two-day cases, not on every Manvadi.
 
 The latest before these name-description changes, `b81f2d803b011e645874070a0e5097b3de86a371`, passed all five workflows including CodeQL. The new description and annual regression assertions require their own exact-head checks. This remains review-only; no live cards or existing festival datasets were modified.
+
+## 18. Independent Codex review correction — actual Amanta lunation
+
+The maintainer supplied a direct Codex review of `66fed82d232448dadaa4ec8e107496a579f85313` against `c20e763d564d71da4c9bd5ea26770a85ed4ac79d`. Its P2 finding is accepted and supersedes section 16's count of 14 preferred occurrences. The former selection assigned a fixed Amanta source-month to rows matching the ordinary Purnimanta month; in an intercalary lunation that mapping fails.
+
+| Excluded former preferred candidate | Actual Amanta lunation | Evidence |
+| --- | --- | --- |
+| 2029-04-13 Amavasya | अधिक चैत्र | Shukla Pratipada on 2029-03-16 |
+| 2031-09-08 Krishna Ashtami | अधिक भाद्रपद | Shukla Pratipada on 2031-08-19 |
+
+The new preferred selector discovers Krishna cycles in all observed Purnimanta months, walks normalized continuous tithi partitions backward to the same lunation's 29→0 transition, and confirms a single consistent Shukla interior month label. The actual Amanta name and adhika status determine whether an occurrence belongs to the preferred source. The Purnimanta month/kind remains separate and supplies the display title. Missing, contradictory or discontinuous source evidence is not treated as a confirmed month. A truncated year boundary may require adjacent-year context.
+
+The corrected six-year regression requires these **12** preferred occurrences (fixtures only; not hardcoded in the resolver):
+
+| Year | Bhadrapada Krishna Ashtami | Chaitra Krishna Amavasya |
+| --- | --- | --- |
+| 2026 | 2026-09-04 | 2026-03-18 |
+| 2027 | 2027-08-25 | 2027-04-06 |
+| 2028 | 2028-08-13 | 2028-03-25 |
+| 2029 | 2029-09-01 | 2029-03-14 |
+| 2030 | 2030-08-21 | 2030-04-02 |
+| 2031 | 2031-08-10 | 2031-03-22 |
+
+Synthetic complete lunation fixtures additionally exercise a genuine adhika Shravana and Phalguna, their regular repeats, unrelated adjacent adhika months, missing days and contradictory month labels. The alternate Krishna source-hypothesis inventory remains diagnostic; its historical 67 rows and 33 total two-window cases are not a public festival count and are not changed by the preferred-selector correction. Existing shraddha/dana and conditional upavasa precedence, names, and nonpublication gates are retained. All five workflows passed on the correction head `69a86a665a0d5978f52dc18cc5e0d14a8a98ba9d`; the added synthetic tests and this documentation require latest-head CI and follow-up review. No live data changed.
