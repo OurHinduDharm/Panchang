@@ -123,6 +123,11 @@ const cityInput = document.getElementById("cityInput");
 const dateInput = document.getElementById("dateInput");
 const suggestions = document.getElementById("suggestions");
 const selectedCity = document.getElementById("selectedCity");
+
+// Localize the public label only; keep IANA identifiers for calculations.
+function displayLocationTimeZone(timeZone) {
+  return timeZone === "Asia/Kolkata" ? "भारतीय मानक समय (IST)" : timeZone;
+}
 const result = document.getElementById("result");
 
 /* TODAY */
@@ -3202,7 +3207,7 @@ async function selectCity(place){
     publicCityShareAllowed = true;
     if (wasViewingPreviousLocationToday && !requestedDate) dateInput.value = todayString();
     rememberPublicCity(selectedLocation);
-    selectedCity.textContent = "✅ चुना गया स्थान: " + selectedLocation.name + " · " + selectedLocation.timeZone;
+    selectedCity.textContent = "✅ चुना गया स्थान: " + selectedLocation.name + " · " + displayLocationTimeZone(selectedLocation.timeZone);
     calculatePanchang();
   } catch (error) {
     selectedLocation = null;
@@ -3353,7 +3358,7 @@ try{
   } else if(sharedLocation){
     selectedLocation = sharedLocation;
     selectedCity.style.display = "block";
-    selectedCity.textContent = "📍 साझा किए गए स्थान से: " + selectedLocation.name + " · " + selectedLocation.timeZone;
+    selectedCity.textContent = "📍 साझा किए गए स्थान से: " + selectedLocation.name + " · " + displayLocationTimeZone(selectedLocation.timeZone);
   }else{
     selectedLocation = defaultPithoragarh;
     selectedCity.style.display = "block";
@@ -7306,7 +7311,7 @@ async function initializePanchang() {
     if (selectedLocation) {
       publishSelectedLocation();
       if (!isValidIsoDate(requestedDate)) dateInput.value = todayString();
-      selectedCity.textContent = "📍 " + selectedLocation.name + " · " + selectedLocation.timeZone;
+      selectedCity.textContent = "📍 " + selectedLocation.name + " · " + displayLocationTimeZone(selectedLocation.timeZone);
     }
     calculatePanchang();
   } catch (error) {
