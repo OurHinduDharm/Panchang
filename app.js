@@ -2,7 +2,8 @@ import { resolveCityObserver } from "./panchang-city-observer.mjs";
 import { findTaraPlace } from "./annual-tara-place-search.mjs";
 import { locations as annualCityProfiles } from "./annual-tara-locations.mjs";
 import { buildPanchangEventUrl, clearPanchangLinkLocation, hasPanchangLinkLocation, readPanchangLinkLocation, validPanchangDate as isValidIsoDate } from "./panchang-event-links.mjs";
-import { getPanchangam, Observer, getAyanamsa } from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
+import { getPanchangam, Observer } from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
+import * as PanchangLibrary from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
 import { addIsoCalendarDays, getIsoDateInTimeZone, getTimeZoneOffsetForLocalDay, isValidTimeZone, zonedDateTimeToUtc } from "./location-timezone.mjs";
 import tzLookup from "./vendor/tz-lookup-11.8.0.mjs";
 import { getNightPraharWindows } from "./night-prahar.js";
@@ -2842,6 +2843,11 @@ function bindDailySiderealTransitions(p, nextSunrise){
     if(!details.open || rendered) return;
     rendered = true;
     try{
+      const getAyanamsa = PanchangLibrary.getAyanamsa;
+      if(typeof getAyanamsa !== "function"){
+        output.textContent = "परिवर्तन समय उपलब्ध नहीं है।";
+        return;
+      }
       const moonAt = ms => { const date = new Date(ms); return EclipticGeoMoon(date).lon - getAyanamsa(date); };
       const sunAt = ms => { const date = new Date(ms); return SunPosition(date).elon - getAyanamsa(date); };
       const data = calculateDailySiderealTransitions(p.sunrise,nextSunrise,moonAt,sunAt);
