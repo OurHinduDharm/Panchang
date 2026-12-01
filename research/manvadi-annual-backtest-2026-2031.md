@@ -407,7 +407,7 @@ External tithi intervals और OHD annual JSON के प्रदर्शि�
 
 **परिणाम:** 25/25 candidates के तिथि-अंतराल reference के minute-level interval से मेल खाते हैं। उपलब्ध reference times minute precision तक सीमित हैं; इसलिए यह कहना उचित नहीं कि 25×2 boundaries का seconds-level स्वतंत्र मिलान हुआ। यह समय-गणना और event-window identity का मजबूत cross-check है, लेकिन month-system interpretation या observance-day rule का प्रमाण नहीं।
 
-इस table में 2031 को शामिल नहीं किया गया, क्योंकि इस reference की तिथि-पृष्ठ श्रृंखला इस audit के समय 2030 तक उपलब्ध थी। 2031 के annual Manvadi observance-day cross-check Section 10.1 में यथावत है; exact interval cross-check pending रहेगा।
+इस table में 2031 को शामिल नहीं किया गया, क्योंकि Divine Nakshatra की इस तिथि-पृष्ठ श्रृंखला इस audit के समय 2030 तक उपलब्ध थी। 2031 के लिए अलग providers (Drik Panchang और Aethnivo) से उपलब्ध exact intervals नीचे Section 10.6 में अलग engine-comparison के रूप में रखे गए हैं; उन्हें 2026–2030 की 25/25 minute-display matching के साथ एक ही group में नहीं मिलाया गया है।
 
 स्रोत-पृष्ठ:
 - Pithoragarh location page: 2026–2029 पूर्णिमा और 2027 एकादशी के exact IST intervals तथा sunrise: https://divinenakshatra.com/place/in/pithoragarh/
@@ -418,4 +418,21 @@ External tithi intervals और OHD annual JSON के प्रदर्शि�
 - Saptami: 2028–2029: https://divinenakshatra.com/tithi/saptami/2028/ ; https://divinenakshatra.com/tithi/saptami/2029/
 - Purnima 2030: https://divinenakshatra.com/purnima/2030/
 
+### 10.6 2031: अलग providers से अतिरिक्त interval cross-check
+
+2031 के लिए Divinenakshatra series उपलब्ध नहीं थी, इसलिए Drik Panchang और Aethnivo के उपलब्ध पृष्ठों का अलग comparison किया गया। यह 2026–2030 के ऊपर दिए 25 candidates की उसी reference-series वाली गणना का हिस्सा नहीं है।
+
+| OHD candidate | Drik / अन्य reference interval (IST) | OHD annual JSON interval (IST, seconds) | निरीक्षण |
+|---|---|---|---|
+| धर्मसावर्णि — पौष शुक्ल एकादशी | Drik New Delhi: 3 Jan 10:52 – 4 Jan 13:19 | 3 Jan 10:53:10 – 4 Jan 13:20:11 | OHD दोनों boundaries पर लगभग 1 मिनट बाद; इसे exact match नहीं कहा गया |
+| स्वायम्भुव — चैत्र शुक्ल तृतीया | Drik New Delhi: 25 Mar 08:21 – 26 Mar 08:52 | 25 Mar 08:22:52 – 26 Mar 08:52:55 | आरम्भ लगभग 1 मिनट 52 सेकंड और समाप्ति लगभग 55 सेकंड बाद |
+| सावर्णि — फाल्गुन शुक्ल पूर्णिमा | Drik Noida: 8 Mar 09:54 – 9 Mar 09:58; Aethnivo New Delhi: 8 Mar 09:55 – 9 Mar 09:59 | 8 Mar 09:55:12 – 9 Mar 09:59:29 | OHD minute-display पर Aethnivo से मेल खाता है; Drik लगभग 1 मिनट पहले दिखाता है |
+
+**व्याख्या:** 2031 में providers के बीच छोटा लेकिन वास्तविक calculation/display अंतर दिख रहा है। चूँकि tithi instants खगोलीय Sun–Moon longitude interval हैं, केवल शहर का बदलना इस boundary-time अंतर का पर्याप्त स्पष्टीकरण नहीं है; शहर मुख्यतः local sunrise और observance-day निर्धारण को प्रभावित करता है। अलग ephemeris/model और minute display को ध्यान में रखते हुए इस अंतर को दर्ज रखा जाएगा, किसी एक provider को स्वतः सही नहीं माना जाएगा। 2031 के इन तीन candidates की observance dates भी शास्त्रीय rule review के बिना approve नहीं होंगी।
+
+स्रोत-पृष्ठ:
+- Drik Panchang, 2031 Shukla Tritiya (New Delhi): https://www.drikpanchang.com/panchang/tithi/daily/shukla-tritiya-date-time.html?time-format=12hour&year=2031
+- Drik Panchang, 2031 Ekadashi dates (New Delhi): https://www.drikpanchang.com/vrats/ekadashidates.html?time-format=24hour&year=2031
+- Drik Panchang, 2031 Purnima dates (Noida): https://www.drikpanchang.com/vrats/purnimasidates.html?time-format=24hour&year=2031
+- Aethnivo, 2031 Purnima intervals (New Delhi): https://aethnivo.com/calendar/2031/purnima/
 **पद्धति-सीमा:** ये tithi pages अमान्त मास-नाम के साथ सार्वभौम IST tithi instants देते हैं; स्थान-विशिष्ट sunrise/observance का निर्णय अलग है। Pithoragarh page स्थान 29.58°N, 80.21°E बताता है, जबकि OHD annual input 29.5828°N, 80.2182°E और 1650 m है। इसलिए tithi boundary comparison और Purvahna overlap calculation दो अलग जाँचें हैं। Source का अपना विवरण कहता है कि tithi boundary Sun/Moon longitude difference से निकाली जाती है और seconds display से हटाए जाते हैं; यह source-method metadata है, हमारी ओर से उसकी स्वतंत्र validation नहीं।
