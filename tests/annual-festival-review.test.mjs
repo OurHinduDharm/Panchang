@@ -2302,7 +2302,7 @@ test("adjacent-year monthly context resolves one physical Pausha Ashtami without
 
 
 test("Manvadi monthly-card preview uses independent dates, shared descriptions and preserves historical cards",async()=>{
- const {buildManvadiCardPreview}=await import("../scripts/manvadi-card-preview.mjs");
+ const {buildManvadiCardPreview,reconcile2030ManvadiPreview}=await import("../scripts/manvadi-card-preview.mjs");
  const master=JSON.parse(await readFile(new URL("../data/festival-content-master.json",import.meta.url)));
  const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>
    readFile(new URL("../data/festivals/2030-"+String(i+1).padStart(2,"0")+".json",import.meta.url)).then(JSON.parse)));
@@ -2336,6 +2336,31 @@ test("Manvadi monthly-card preview uses independent dates, shared descriptions a
   }
   assert.equal(preview.counts.legacyComponents,10);
   assert.equal(preview.counts.combinedLegacyComponents,7);
+  if(year===2030){
+    const reconciled=reconcile2030ManvadiPreview({preview,sourceMonths});
+    assert.deepEqual(reconciled.counts,{combined:7,standaloneReplaced:3,independentAdded:14});
+    assert.equal(reconciled.publishable,false);
+    assert.ok(reconciled.months.every(m=>m.status==="needs-review"));
+    const oldEvents=sourceMonths.flatMap(m=>m.events),newEvents=reconciled.months.flatMap(m=>m.events);
+    assert.equal(newEvents.length,oldEvents.length+11);
+    for(const old of oldEvents.filter(e=>!e.title.includes("मन्वादि")))
+      assert.deepEqual(newEvents.find(e=>e.date===old.date&&e.title===old.title),old);
+    for(const item of reconciled.report.filter(x=>x.action==="split-combined")){
+      const old=oldEvents.find(e=>e.date===item.sourceDate&&e.title===item.sourceTitle);
+      const next=newEvents.find(e=>e.date===item.sourceDate&&e.title===item.preservedTitle);
+      assert.ok(next);
+      for(const key of Object.keys(old).filter(k=>!["title","description","category"].includes(k)))
+        assert.deepEqual(next[key],old[key]);
+      assert.ok(!next.description.includes("मन्वादि"));
+    }
+    assert.equal(newEvents.filter(e=>e.title.includes("मन्वादि")).length,14);
+    assert.ok(newEvents.filter(e=>e.title.includes("मन्वादि")).every(e=>e.reviewStatus==="needs-review"));
+    assert.equal(reconciled.report.find(x=>x.sourceTitle.startsWith("मत्स्य जयंती")).manvadiDate,"2030-04-06");
+    assert.equal(reconciled.report.find(x=>x.sourceTitle.startsWith("कोकिला व्रत")).manvadiDate,"2030-07-15");
+    const modified=structuredClone(sourceMonths);
+    modified[3].events.find(e=>e.title.startsWith("मत्स्य जयंती")).description="बदला हुआ विवरण";
+    assert.throws(()=>reconcile2030ManvadiPreview({preview,sourceMonths:modified}),/Unreviewed combined/);
+  }
   assert.equal(JSON.stringify(sourceMonths),original);
   assert.ok(preview.cards.every(c=>!c.event.title.includes(" / ")));
   const reduced={...master,templates:master.templates.filter(t=>t.key!=="स्वायम्भुव मन्वादि तिथि")};
