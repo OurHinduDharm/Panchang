@@ -425,7 +425,7 @@ test("2030 October-November-December source audit covers same-tithi and annual o
   assert.equal(months[2].events.length, 32);
   assert.ok(at(months[2].events, "2030-03-31", /^वारुणी योग$/));
   assert.equal(months[8].events.length, 35);
-  assert.equal(oct.length, 44);
+  assert.equal(oct.length, 43); // Independent Krishna Padmanabha card removed by scope decision.
   assert.equal(nov.length, 28);
   assert.equal(dec.length, 26);
   assert.ok(at(dec, "2030-12-22", /^रूप-व्रत — द्वादशी प्रातः पूजन$/));
