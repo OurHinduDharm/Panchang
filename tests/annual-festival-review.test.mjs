@@ -2299,3 +2299,42 @@ test("adjacent-year monthly context resolves one physical Pausha Ashtami without
  assert.equal(JSON.stringify([a.dailyPanchang.slice(-4),b.dailyPanchang.slice(0,4)]),rawBefore);
  console.log("ADJACENT_ASHTAMI="+JSON.stringify({cycleId:c.cycleId,previous:c.selections,next:d.selections}));
 });
+
+
+test("Manvadi monthly-card preview uses independent dates, shared descriptions and preserves historical cards",async()=>{
+ const {buildManvadiCardPreview}=await import("../scripts/manvadi-card-preview.mjs");
+ const master=JSON.parse(await readFile(new URL("../data/festival-content-master.json",import.meta.url)));
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>
+   readFile(new URL("../data/festivals/2030-"+String(i+1).padStart(2,"0")+".json",import.meta.url)).then(JSON.parse)));
+ const original=JSON.stringify(sourceMonths);
+ for(const year of [2029,2030,2031]){
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url)));
+  const inventory=buildAnnualManvadiInventory(annual.dailyPanchang);
+  const preview=buildManvadiCardPreview({year,inventory,catalogue:master,sourceMonths});
+  assert.equal(preview.publishable,false);
+  assert.equal(preview.status,"needs-review");
+  assert.equal(preview.counts.cards,inventory.shukla.occurrences.length+inventory.preferredKrishnaShraddha.occurrences.length);
+  assert.equal(preview.counts.held,0);
+  assert.equal(new Set(preview.cards.map(c=>c.occurrenceId)).size,preview.cards.length);
+  assert.ok(preview.cards.every(c=>c.publishable===false&&c.event.reviewStatus==="needs-review"&&!c.event.calculationStatus));
+  assert.equal(preview.cards.filter(c=>c.ruleId==="manvadi-krishna-shraddha").length,2);
+  assert.ok(!preview.cards.some(c=>["2029-04-13","2031-09-08"].includes(c.event.date)&&c.ruleId==="manvadi-krishna-shraddha"));
+  assert.ok(preview.cards.filter(c=>c.ruleId==="manvadi-krishna-shraddha").every(c=>
+    c.event.description.includes("विष्णुपुराण")&&c.event.description.includes("श्रीमद्भागवत")&&c.event.description.includes("अमान्त संज्ञा")));
+  for(const row of inventory.shukla.occurrences){
+    const card=preview.cards.find(c=>c.contentKey===row.contentKey&&c.monthKind===row.monthKind);
+    assert.equal(card.event.date,row.candidateDate);
+    if(row.upavasaNote){
+      assert.match(card.event.description,/यदि इस मन्वादि पर उपवास करना हो/);
+      assert.ok(!card.event.description.includes(row.upavasaCandidateDate));
+    }
+  }
+  assert.equal(preview.counts.legacyComponents,10);
+  assert.equal(preview.counts.combinedLegacyComponents,7);
+  assert.equal(JSON.stringify(sourceMonths),original);
+  assert.ok(preview.cards.every(c=>!c.event.title.includes(" / ")));
+  const reduced={...master,templates:master.templates.filter(t=>t.key!=="स्वायम्भुव मन्वादि तिथि")};
+  const held=buildManvadiCardPreview({year,inventory,catalogue:reduced});
+  assert.ok(held.held.some(c=>c.contentKey==="स्वायम्भुव मन्वादि तिथि"));
+ }
+});
