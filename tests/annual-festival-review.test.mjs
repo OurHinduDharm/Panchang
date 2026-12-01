@@ -2078,6 +2078,23 @@ test("annual Manvadi inventory reports Shukla and Krishna candidates separately 
   assert.ok(report.shukla.occurrences.every(row=>
    ["date-selected-needs-source-approval","manual-review"].includes(row.status)));
   assert.ok(report.krishna.occurrences.every(row=>row.status==="manual-review"));
+  // Confirm the actual annual inputs, not just synthetic precedence cases.
+  const shuklaTwo=report.shukla.occurrences.filter(row=>row.reason==="two-purvahna-overlaps");
+  const krishnaTwo=report.krishna.occurrences.filter(row=>row.reason==="two-aparahna-overlaps");
+  assert.equal(shuklaTwo.length,({2026:6,2027:6,2028:4,2029:6,2030:3,2031:3})[year]);
+  assert.equal(krishnaTwo.length,({2026:0,2027:1,2028:2,2029:1,2030:1,2031:0})[year]);
+  for(const row of [...shuklaTwo,...krishnaTwo]){
+    assert.equal(row.windows.length,2);
+    assert.equal(row.candidateDate,row.windows[1].date);
+    assert.equal(row.shraddhaDecision,"later-of-two-covered-ritual-windows");
+    assert.equal(row.selectedDate,null);
+    assert.equal(row.publishable,false);
+  }
+  for(const row of [...report.shukla.occurrences,...report.krishna.occurrences]){
+    if(row.reason.startsWith("unique-")) assert.equal(row.candidateDate,row.windows[0].date);
+    if(row.reason.startsWith("no-")||["incomplete-cycle","month-unconfirmed"].includes(row.reason))
+      assert.equal(row.candidateDate,null);
+  }
   console.log("ANNUAL_MANVADI_INVENTORY_"+year+"="+JSON.stringify({
    shukla:report.shukla.counts,
    shuklaRows:report.shukla.occurrences.map(row=>({
