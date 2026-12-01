@@ -29,7 +29,8 @@ export function buildAnnualManvadiInventory(dailyPanchang) {
     return {...evidence,candidateDate:row.shraddhaCandidateDate ?? null,selectedDate:null,autoApproved:false,publishable:false};
   });
   const krishna = reviewAnnualKrishnaManvadi(dailyPanchang);
-  const preferredKrishna = preferredKrishnaManvadiShraddha(krishna);
+  const preferredKrishna = preferredKrishnaManvadiShraddha(
+    normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang)));
   const summarize = rows => ({
     total: rows.length,
     candidateDates: rows.filter(row => row.candidateDate).length,
