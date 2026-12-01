@@ -49,15 +49,15 @@
     {
       "id": 1259503,
       "city": "पिथौरागढ़",
-      "state": "Uttarakhand",
-      "lat": 29.58349,
-      "lon": 80.20947,
-      "elevation": 1586
+      "state": "उत्तराखंड",
+      "lat": 29.5828,
+      "lon": 80.2182,
+      "elevation": 1650
     },
     {
       "id": 1278974,
       "city": "अल्मोड़ा",
-      "state": "Uttarakhand",
+      "state": "उत्तराखंड",
       "lat": 29.59713,
       "lon": 79.65911,
       "elevation": 1600
@@ -65,7 +65,7 @@
     {
       "id": 1258637,
       "city": "रामनगर (नैनीताल)",
-      "state": "Uttarakhand",
+      "state": "उत्तराखंड",
       "lat": 29.3925,
       "lon": 79.1283,
       "elevation": 364
@@ -73,23 +73,23 @@
     {
       "id": 1273294,
       "city": "नई दिल्ली",
-      "state": "National Capital Territory of Delhi",
-      "lat": 28.65195,
-      "lon": 77.23149,
-      "elevation": 227
+      "state": "दिल्ली",
+      "lat": 28.6139,
+      "lon": 77.209,
+      "elevation": 216
     },
     {
       "id": 1273313,
       "city": "देहरादून",
-      "state": "Uttarakhand",
-      "lat": 30.32443,
-      "lon": 78.03392,
-      "elevation": 664
+      "state": "उत्तराखंड",
+      "lat": 30.3165,
+      "lon": 78.0322,
+      "elevation": 640
     },
     {
       "id": 1270351,
       "city": "हरिद्वार",
-      "state": "Uttarakhand",
+      "state": "उत्तराखंड",
       "lat": 29.94791,
       "lon": 78.16025,
       "elevation": 295
@@ -97,7 +97,7 @@
     {
       "id": 1258128,
       "city": "ऋषिकेश",
-      "state": "Uttarakhand",
+      "state": "उत्तराखंड",
       "lat": 30.10778,
       "lon": 78.29255,
       "elevation": 361
@@ -105,7 +105,7 @@
     {
       "id": 1270498,
       "city": "हल्द्वानी",
-      "state": "Uttarakhand",
+      "state": "उत्तराखंड",
       "lat": 29.22254,
       "lon": 79.5286,
       "elevation": 447
@@ -113,7 +113,7 @@
     {
       "id": 1262117,
       "city": "नैनीताल",
-      "state": "Uttarakhand",
+      "state": "उत्तराखंड",
       "lat": 29.39743,
       "lon": 79.44686,
       "elevation": 2077
@@ -121,7 +121,7 @@
     {
       "id": 1253405,
       "city": "वाराणसी (काशी)",
-      "state": "Uttar Pradesh",
+      "state": "उत्तर प्रदेश",
       "lat": 25.31668,
       "lon": 83.01041,
       "elevation": 86
@@ -129,7 +129,7 @@
     {
       "id": 1278994,
       "city": "प्रयागराज",
-      "state": "Uttar Pradesh",
+      "state": "उत्तर प्रदेश",
       "lat": 25.44478,
       "lon": 81.84322,
       "elevation": 99
@@ -137,7 +137,7 @@
     {
       "id": 1279259,
       "city": "आगरा",
-      "state": "Uttar Pradesh",
+      "state": "उत्तर प्रदेश",
       "lat": 27.18333,
       "lon": 78.01667,
       "elevation": 166
@@ -145,7 +145,7 @@
     {
       "id": 1263364,
       "city": "मथुरा",
-      "state": "Uttar Pradesh",
+      "state": "उत्तर प्रदेश",
       "lat": 27.5035,
       "lon": 77.67215,
       "elevation": 181
@@ -153,7 +153,7 @@
     {
       "id": 1264733,
       "city": "लखनऊ",
-      "state": "Uttar Pradesh",
+      "state": "उत्तर प्रदेश",
       "lat": 26.83928,
       "lon": 80.92313,
       "elevation": 126
@@ -161,7 +161,7 @@
     {
       "id": 1269515,
       "city": "जयपुर",
-      "state": "Rajasthan",
+      "state": "राजस्थान",
       "lat": 26.91962,
       "lon": 75.78781,
       "elevation": 435
@@ -169,7 +169,7 @@
     {
       "id": 1274746,
       "city": "चंडीगढ़",
-      "state": "Chandigarh",
+      "state": "चंडीगढ़",
       "lat": 30.73629,
       "lon": 76.7884,
       "elevation": 351
@@ -177,7 +177,7 @@
     {
       "id": 1278710,
       "city": "अमृतसर",
-      "state": "Punjab",
+      "state": "पंजाब",
       "lat": 31.62234,
       "lon": 74.87534,
       "elevation": 244
@@ -185,7 +185,7 @@
     {
       "id": 1269321,
       "city": "जम्मू",
-      "state": "Jammu and Kashmir",
+      "state": "जम्मू-कश्मीर",
       "lat": 32.73528,
       "lon": 74.86167,
       "elevation": 357
@@ -193,7 +193,7 @@
     {
       "id": 1253914,
       "city": "उज्जैन",
-      "state": "Madhya Pradesh",
+      "state": "मध्य प्रदेश",
       "lat": 23.18239,
       "lon": 75.77643,
       "elevation": 494
@@ -201,7 +201,7 @@
     {
       "id": 1275841,
       "city": "भोपाल",
-      "state": "Madhya Pradesh",
+      "state": "मध्य प्रदेश",
       "lat": 23.25469,
       "lon": 77.40289,
       "elevation": 523
@@ -209,7 +209,7 @@
     {
       "id": 1269743,
       "city": "इंदौर",
-      "state": "Madhya Pradesh",
+      "state": "मध्य प्रदेश",
       "lat": 22.71792,
       "lon": 75.8333,
       "elevation": 550
@@ -217,7 +217,7 @@
     {
       "id": 1279233,
       "city": "अहमदाबाद",
-      "state": "Gujarat",
+      "state": "गुजरात",
       "lat": 23.02579,
       "lon": 72.58727,
       "elevation": 56
@@ -225,7 +225,7 @@
     {
       "id": 1275339,
       "city": "मुंबई",
-      "state": "Maharashtra",
+      "state": "महाराष्ट्र",
       "lat": 19.07283,
       "lon": 72.88261,
       "elevation": 8
@@ -233,7 +233,7 @@
     {
       "id": 1259229,
       "city": "पुणे",
-      "state": "Maharashtra",
+      "state": "महाराष्ट्र",
       "lat": 18.51957,
       "lon": 73.85535,
       "elevation": 554
@@ -241,7 +241,7 @@
     {
       "id": 1262180,
       "city": "नागपुर",
-      "state": "Maharashtra",
+      "state": "महाराष्ट्र",
       "lat": 21.14631,
       "lon": 79.08491,
       "elevation": 319
@@ -249,7 +249,7 @@
     {
       "id": 1275004,
       "city": "कोलकाता",
-      "state": "West Bengal",
+      "state": "पश्चिम बंगाल",
       "lat": 22.56263,
       "lon": 88.36304,
       "elevation": 11
@@ -257,7 +257,7 @@
     {
       "id": 1260086,
       "city": "पटना",
-      "state": "Bihar",
+      "state": "बिहार",
       "lat": 25.59408,
       "lon": 85.13563,
       "elevation": 53
@@ -265,7 +265,7 @@
     {
       "id": 1275817,
       "city": "भुवनेश्वर",
-      "state": "Odisha",
+      "state": "ओडिशा",
       "lat": 20.27241,
       "lon": 85.83385,
       "elevation": 62
@@ -273,7 +273,7 @@
     {
       "id": 1269843,
       "city": "हैदराबाद",
-      "state": "Telangana",
+      "state": "तेलंगाना",
       "lat": 17.38405,
       "lon": 78.45636,
       "elevation": 515
@@ -281,7 +281,7 @@
     {
       "id": 1277333,
       "city": "बेंगलुरु",
-      "state": "Karnataka",
+      "state": "कर्नाटक",
       "lat": 12.97194,
       "lon": 77.59369,
       "elevation": 920
@@ -289,7 +289,7 @@
     {
       "id": 1264527,
       "city": "चेन्नई",
-      "state": "Tamil Nadu",
+      "state": "तमिलनाडु",
       "lat": 13.08784,
       "lon": 80.27847,
       "elevation": 14
@@ -297,7 +297,7 @@
     {
       "id": 1254163,
       "city": "तिरुवनंतपुरम",
-      "state": "Kerala",
+      "state": "केरल",
       "lat": 8.4855,
       "lon": 76.94924,
       "elevation": 18
