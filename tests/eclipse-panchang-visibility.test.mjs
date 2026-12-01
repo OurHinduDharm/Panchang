@@ -135,11 +135,11 @@ test("public eclipse card suppresses locally invisible and penumbral events", ()
 
 
 
-test("Grahan Panchang exposes 32 unique curated Indian city observers", () => {
+test("Grahan Panchang exposes 46 unique curated Indian city observers", () => {
   const cities = tools.getPresetCities();
-  assert.equal(cities.length, 32);
-  assert.equal(new Set(cities.map(city => city.id)).size, 32);
-  assert.equal(new Set(cities.map(city => city.city)).size, 32);
+  assert.equal(cities.length, 46);
+  assert.equal(new Set(cities.map(city => city.id)).size, 46);
+  assert.equal(new Set(cities.map(city => city.city)).size, 46);
   for (const city of cities) {
     assert.ok(Number.isFinite(city.lat) && Math.abs(city.lat) <= 90);
     assert.ok(Number.isFinite(city.lon) && Math.abs(city.lon) <= 180);
@@ -150,7 +150,14 @@ test("Grahan Panchang exposes 32 unique curated Indian city observers", () => {
   assert.notEqual(haridwar.id, 1270396);
 });
 
-test("all 32 preset cities persist and restore their exact observer profiles", async () => {
+
+test("all missing Indian state capitals are included as preset observers", () => {
+  const cities = tools.getPresetCities();
+  const expected = ["ईटानगर","दिसपुर","पणजी","गांधीनगर","शिमला","राँची","रायपुर","इंफाल","शिलांग","आइजोल","कोहिमा","गंगटोक","अगरतला","अमरावती"];
+  for (const city of expected) assert.ok(cities.some(item => item.city === city), city + " must be present");
+});
+
+test("all 46 preset cities persist and restore their exact observer profiles", async () => {
   for (const city of tools.getPresetCities()) {
     tools.rememberCity({
       name: city.city + ", " + city.state + ", भारत",
