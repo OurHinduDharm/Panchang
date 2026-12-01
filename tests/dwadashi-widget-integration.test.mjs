@@ -286,3 +286,79 @@ test("2026 Chaturmas keeps the final food restriction through Ekadashi and compl
   assert.equal(config.completionTithi, "कार्तिक शुक्ल द्वादशी");
   assert.ok(!/कार्तिक शुक्ल द्वादशी/.test(config.completionDetail));
 });
+
+
+test("annual Dwadashi enrichment rejects impossible dates and unobserved generic tithis", async () => {
+  const widget=await read("monthly-vrat-parv-widget.js");
+  const start=widget.indexOf("function mergeAnnualDwadashiEvents(data,annual,year,month){");
+  const end=widget.indexOf("\n  }",start)+4;
+  const merge=new Function("return ("+widget.slice(start,end)+")")();
+  const annual={
+  "status": "approved",
+  "year": 2030,
+  "tithiDates": [
+    {
+      "date": "2030-02-30",
+      "month": "फाल्गुन",
+      "paksha": "कृष्ण",
+      "observedAtSunrise": true
+    },
+    {
+      "date": "2030-02-10",
+      "month": "फाल्गुन",
+      "paksha": "शुक्ल",
+      "observedAtSunrise": false,
+      "observedAtNoon": false
+    },
+    {
+      "date": "2030-02-11",
+      "month": "फाल्गुन",
+      "paksha": "कृष्ण",
+      "observedAtNoon": true
+    }
+  ],
+  "tithis": [
+    {
+      "status": "approved",
+      "selectedDate": "2030-02-31",
+      "month": "फाल्गुन",
+      "paksha": "शुक्ल",
+      "displayNames": [
+        "अमान्य द्वादशी"
+      ]
+    },
+    {
+      "status": "needs-review",
+      "month": "फाल्गुन",
+      "paksha": "शुक्ल",
+      "observances": [
+        {
+          "id": "x",
+          "name": "अमान्य व्यक्तिगत द्वादशी"
+        },
+        {
+          "id": "y",
+          "name": "स्वीकृत द्वादशी"
+        }
+      ],
+      "observanceDateReviews": [
+        {
+          "observanceId": "x",
+          "selectedDate": "2030-02-30",
+          "reviewStatus": "approved"
+        },
+        {
+          "observanceId": "y",
+          "selectedDate": "2030-02-12",
+          "reviewStatus": "approved"
+        }
+      ]
+    }
+  ]
+};
+  const result=merge({events:[]},annual,2030,2).events;
+  assert.deepEqual(result.map(e=>[e.date,e.title]),[["2030-02-11","फाल्गुन कृष्ण द्वादशी"],["2030-02-12","स्वीकृत द्वादशी"]]);
+  const leap={status:"approved",year:2028,tithiDates:[{date:"2028-02-29",month:"फाल्गुन",paksha:"कृष्ण",observedAtNoon:true}],tithis:[]};
+  assert.equal(merge({events:[]},leap,2028,2).events[0].date,"2028-02-29");
+  assert.equal(merge({events:[]},leap,2028,3).events.length,0);
+});

@@ -1506,12 +1506,17 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
   function mergeAnnualDwadashiEvents(data,annual,year,month){
     if(!annual||annual.status!=="approved"||Number(annual.year)!==Number(year)||!Array.isArray(annual.tithis))return data;
     var events=Array.isArray(data.events)?data.events.slice():[];
+    function validAnnualDate(date){
+      if(typeof date!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number(date.slice(0,4))!==Number(year)||Number(date.slice(5,7))!==Number(month))return false;
+      var instant=new Date(date+"T00:00:00Z");
+      return Number.isFinite(instant.getTime())&&instant.toISOString().slice(0,10)===date;
+    }
     // वार्षिक पंचांग से सभी शुक्ल/कृष्ण द्वादशी की वास्तविक तिथि-उपस्थिति
     // मासिक सूची में जोड़ें; ये तिथि-सूचनाएँ व्रत-निर्णय का विकल्प नहीं हैं।
     (Array.isArray(annual.tithiDates)?annual.tithiDates:[]).forEach(function(item){
-      if(!item||!/^\d{4}-\d{2}-\d{2}$/.test(String(item.date||"")))return;
-      var date=String(item.date);
-      if(Number(date.slice(0,4))!==Number(year)||Number(date.slice(5,7))!==Number(month))return;
+      if(!item||!validAnnualDate(item.date))return;
+      if(item.observedAtSunrise!==true&&item.observedAtNoon!==true)return;
+      var date=item.date;
       var paksha=String(item.paksha||"");
       if(!/^(शुक्ल|कृष्ण)$/.test(paksha)||!item.month)return;
       var tithiLabel=String(item.month)+" "+paksha+" द्वादशी";
@@ -1535,9 +1540,8 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       });
     });
     annual.tithis.forEach(function(record){
-      if(!record||record.status!=="approved"||!record.selectedDate)return;
-      var date=String(record.selectedDate);
-      if(Number(date.slice(0,4))!==Number(year)||Number(date.slice(5,7))!==Number(month))return;
+      if(!record||record.status!=="approved"||!validAnnualDate(record.selectedDate))return;
+      var date=record.selectedDate;
       var names=(Array.isArray(record.displayNames)?record.displayNames:[])
         .map(function(name){return String(name||"").trim()}).filter(Boolean);
       if(!names.length&&Array.isArray(record.observances)){
@@ -1607,9 +1611,8 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
         .concat(Array.isArray(record.conditionalObservances)?record.conditionalObservances:[]);
       reviews.forEach(function(review){
         if(!review||review.reviewStatus!=="approved")return;
-        var date=String(review.selectedDate||"");
-        if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
-        if(Number(date.slice(0,4))!==Number(year)||Number(date.slice(5,7))!==Number(month))return;
+        if(!validAnnualDate(review.selectedDate))return;
+        var date=review.selectedDate;
         var observance=observances.find(function(item){
           return item&&String(item.id||"")===String(review.observanceId||"");
         });
