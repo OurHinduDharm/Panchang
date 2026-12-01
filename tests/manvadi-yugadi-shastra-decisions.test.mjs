@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  selectManvadiShraddhaDate,
   krishnaManvadiHypotheses,
   krishnaManvadiSourceWitnesses,
   krishnaManvadiNameTraditions,
@@ -175,4 +176,34 @@ test("a tithi at two consecutive sunrises (vriddhi) produces two intervals and n
   assert.equal(rows[0].selectedDate,null);
   assert.equal(rows[0].reason,"two-purvahna-overlaps");
   assert.deepEqual(rows[0].windows.map(window=>window.date),[d1,d2]);
+});
+
+
+test("Manvadi dana-shraddha selects the later covered day, not greater duration or upavasa precedence",()=>{
+  const early={date:"2030-04-05",start:"2030-04-05T01:00:00Z",end:"2030-04-05T06:00:00Z"};
+  const late={date:"2030-04-06",start:"2030-04-06T01:00:00Z",end:"2030-04-06T01:01:00Z"};
+  for(const window of ["purvahna","aparahna"]){
+    for(const monthKind of ["regular","adhika"]){
+      const base={monthKind,reason:"two-"+window+"-overlaps",windows:[early,late],
+        publishable:false,selectedDate:null};
+      const result=selectManvadiShraddhaDate(base,window);
+      assert.equal(result.shraddhaCandidateDate,late.date);
+      assert.equal(result.shraddhaDecision,"later-of-two-covered-ritual-windows");
+      assert.equal(base.selectedDate,null);
+      assert.equal(base.publishable,false);
+      assert.equal(selectManvadiShraddhaDate({...base,windows:[early],
+        reason:"unique-"+window+"-overlap"},window).shraddhaCandidateDate,early.date);
+      assert.equal(selectManvadiShraddhaDate({...base,windows:[late],
+        reason:"unique-"+window+"-overlap"},window).shraddhaCandidateDate,late.date);
+      for(const invalid of [
+        {...base,reason:"incomplete-cycle"},
+        {...base,monthKind:null},
+        {...base,reason:"month-unconfirmed"},
+        {...base,reason:"no-"+window+"-overlap",windows:[]},
+        {...base,windows:[early,{...late,date:"2030-04-07"}]},
+        {...base,windows:[late,early]},
+        {...base,windows:[early,{...late,end:late.start}]}
+      ]) assert.equal(selectManvadiShraddhaDate(invalid,window).shraddhaCandidateDate,null);
+    }
+  }
 });
