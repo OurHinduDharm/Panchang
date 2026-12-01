@@ -2301,6 +2301,44 @@ test("adjacent-year monthly context resolves one physical Pausha Ashtami without
 });
 
 
+test("annual monthly integration admits only verified year-owned boundary dates",async()=>{
+ const {reviewAdjacentMonthlyCycles,integrateAdjacentMonthlyCycles,hasVerifiedAdjacentSelection}=await import("../scripts/annual-adjacent-monthly-cycles.mjs");
+ const {reviewAnnualMonthlyDurgashtami}=await import("../scripts/annual-monthly-durgashtami-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const [a,b,manifest,sourceMonths]=await Promise.all([
+  read("ohd-annual-panchang-review-2030.json"),read("ohd-annual-panchang-review-2031.json"),
+  read("reviews/observance-rule-mapping-2030.json"),
+  Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")))
+ ]);
+ const old=buildAnnualFestivalReview({annual:a,manifest,sourceMonths,year:2030});
+ const left=buildAnnualFestivalReview({annual:a,manifest,sourceMonths,year:2030,adjacentYears:{next:b}});
+ const right=buildAnnualFestivalReview({annual:b,manifest,sourceMonths,year:2031,adjacentYears:{previous:a}});
+ const key="2030-12-31::मासिक दुर्गाष्टमी";
+ const row=left.decisions.find(x=>x.recordKey===key);
+ assert.equal(old.decisions.find(x=>x.recordKey===key).selectedDate,null);
+ assert.equal(row.selectedDate,"2030-12-31");
+ assert.equal(row.publishable,false);
+ assert.equal(hasVerifiedAdjacentSelection(row.components[0],row.selectedDate,2030),true);
+ assert.equal(hasVerifiedAdjacentSelection(row.components[0],row.selectedDate,2031),false);
+ assert.equal(hasVerifiedAdjacentSelection({...row.components[0],selectedCycleId:"fake"},row.selectedDate,2030),false);
+ assert.equal(left.monthlyReview["2030-12"].filter(x=>x.recordKey===key).length,1);
+ const other=right.decisions.find(x=>x.recordKey===key);
+ assert.equal(other.selectedDate,null);
+ const c=left.monthlyDurgashtamiReview.find(x=>x.adjacentYearContext);
+ const d=right.monthlyDurgashtamiReview.find(x=>x.adjacentYearContext);
+ assert.equal(c.cycleId,d.cycleId);assert.equal(d.selectedDate,null);
+ assert.equal(d.status,"belongs-to-adjacent-year");
+ assert.equal(left.monthlyDurgashtamiReview.filter(x=>x.selectedDate).length,13);
+ assert.equal(right.monthlyDurgashtamiReview.filter(x=>x.selectedDate).length,12);
+ assert.deepEqual(left.monthlyDurgashtamiReview.filter(x=>!x.adjacentYearContext),
+  old.monthlyDurgashtamiReview.filter(x=>x.cycleId));
+ const bad=reviewAdjacentMonthlyCycles(a,{next:{...b,location:{...b.location,elevation:b.location.elevation+1}}});
+ const raw=reviewAnnualMonthlyDurgashtami(a);
+ assert.deepEqual(integrateAdjacentMonthlyCycles(raw,bad,"monthly-durgashtami"),raw);
+ console.log("ADJACENT_MONTHLY_INTEGRATION="+JSON.stringify({year:2030,selectedDate:row.selectedDate,otherYearStatus:d.status,cycleId:c.cycleId}));
+});
+
+
 test("Manvadi monthly-card preview uses independent dates, shared descriptions and preserves historical cards",async()=>{
  const {buildManvadiCardPreview,reconcile2030ManvadiPreview}=await import("../scripts/manvadi-card-preview.mjs");
  const master=JSON.parse(await readFile(new URL("../data/festival-content-master.json",import.meta.url)));

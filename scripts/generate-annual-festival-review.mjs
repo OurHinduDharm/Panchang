@@ -9,7 +9,7 @@ import {fileURLToPath} from "node:url";
 import {reviewAnnualNarasimhaDwadashi,reviewAnnualNirajana,reviewAnnualKrishnaManvadi,resolveAnnualShuklaManvadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 
 import {annualCatalogueEvidence} from "./annual-catalogue-evidence.mjs";
-import {reviewAdjacentMonthlyCycles} from "./annual-adjacent-monthly-cycles.mjs";
+import {reviewAdjacentMonthlyCycles,hasVerifiedAdjacentSelection} from "./annual-adjacent-monthly-cycles.mjs";
 
 import {buildEkadashiTrisprishaReview} from "./review-ekadashi-trisprisha.mjs";
 import {resolveTrisprishaSourcePrecedence,normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
@@ -199,7 +199,7 @@ export function buildIndependentCompositeCalendar(decisions,year,days,edges=year
       const reason=matches.length!==1?"missing-or-ambiguous-component-binding":
         !c.ruleId||!date?"component-date-not-selected":
         !calendarDates.has(date)||!date.startsWith(year+"-")?"date-outside-target-year":
-        needsAdjacentYear(date,selector??{},edges,days)||warnings.includes("adjacent-year-context-required")?"adjacent-year-context-required":
+        (needsAdjacentYear(date,selector??{},edges,days)&&!hasVerifiedAdjacentSelection(c,date,year))||warnings.includes("adjacent-year-context-required")?"adjacent-year-context-required":
         warnings.includes("duplicate-target-date-title")||warnings.includes("vinayaka-textual-precedence-disagreement")?"component-conflict-held":null;
       const item={recordKey:row.recordKey,sourceTitle:row.sourceTitle,title,ruleId:c?.ruleId??null,
         selectedDate:reason?null:date??null,status:reason?"manual-review":"date-selected-needs-source-approval",
@@ -240,7 +240,7 @@ export function buildIndependentCompositeCalendar(decisions,year,days,edges=year
     note:"Independent review entries only. No inherited description, article link, publication approval or parent card promotion."};
 }
 
-export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,astronomy=null,gangaEphemeris=null}){
+export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,astronomy=null,gangaEphemeris=null,adjacentYears=null}){
   validateAnnualInput(annual,year);
   if(!validYear(manifest?.year)||!Array.isArray(manifest.mappings)||!Array.isArray(sourceMonths)||sourceMonths.length!==12)throw new Error("Missing explicit source mapping or complete source catalogue");
   const sourceYear=manifest.year;
@@ -289,7 +289,8 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,ast
       sourceContent:{title:event.title,description:event.description??"",category:event.category??"",articleUrl:event.articleUrl??"",articleLabel:event.articleLabel??"",secondaryArticleUrl:event.secondaryArticleUrl??"",secondaryArticleLabel:event.secondaryArticleLabel??""}});
   }
   const manifestMatches=decisions.length;
-  const {componentsFor,reports}=annualCatalogueEvidence({annual,sourceMonths,year,astronomy,gangaEphemeris});
+  const adjacentMonthlyCycleReview=adjacentYears?reviewAdjacentMonthlyCycles(annual,adjacentYears):null;
+  const {componentsFor,reports}=annualCatalogueEvidence({annual,sourceMonths,year,astronomy,gangaEphemeris,adjacentMonthlyCycleReview});
   const existing=new Map(decisions.map(row=>[row.recordKey,row]));
   for(const [key,rows] of byKey){
     if(rows.length!==1)continue;
@@ -310,7 +311,7 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,ast
       if(monthlySkanda){
         const date=monthlySkanda.selectedDate;
         const inYear=typeof date==="string"&&date.startsWith(year+"-");
-        const boundary=inYear&&needsAdjacentYear(date,row.selector,edges,annual.dailyPanchang);
+        const boundary=inYear&&needsAdjacentYear(date,row.selector,edges,annual.dailyPanchang)&&!hasVerifiedAdjacentSelection(monthlySkanda,date,year);
         row.manifestRuleId=row.ruleId;
         row.manifestWarnings=row.warnings;
         row.ruleId=monthlySkanda.ruleId;
@@ -324,7 +325,7 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,ast
     }
     const standalone=components.length===1 && components[0].title===event.title;
     const candidate=standalone ? components[0].selectedDate : null;
-    const boundary=candidate===annual.dailyPanchang[0].date || candidate===annual.dailyPanchang.at(-1).date;
+    const boundary=(candidate===annual.dailyPanchang[0].date || candidate===annual.dailyPanchang.at(-1).date)&&!hasVerifiedAdjacentSelection(components[0],candidate,year);
     const selectedDate=boundary ? null : candidate;
     decisions.push({recordKey:key,sourceTitle:event.title,sourceHinduTithi:event.hinduTithi,
       sourceContent:event,components,ruleId:standalone?components[0].ruleId:null,
@@ -354,7 +355,7 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,ast
   for(const decision of decisions)if(decision.selectedDate&&monthlyReview[decision.selectedDate.slice(0,7)])monthlyReview[decision.selectedDate.slice(0,7)].push(decision);
   for(const rows of Object.values(monthlyReview))rows.sort((a,b)=>a.selectedDate.localeCompare(b.selectedDate)||a.recordKey.localeCompare(b.recordKey));
   const decisionBlockers=auditAnnualDecisionBlockers(source,decisions,unmapped);
-  return {schemaVersion:1,year,sourceYear,status:"review-only-not-approved",publishable:false,location:annual.location??null,...reports,componentCoverage:auditCompositeEvidence(source,decisions),decisionBlockers,decisionReadiness:buildDecisionReadiness(source,decisions,decisionBlockers,year),independentCompositeCalendar:buildIndependentCompositeCalendar(decisions,year,annual.dailyPanchang,edges),counts:{sourceCards:source.length,mapped:decisions.length,selected:decisions.filter(d=>d.selectedDate).length,unresolved:decisions.filter(d=>!d.selectedDate).length,unmapped:unmapped.length},monthlyReview,decisions,unmapped,comparison,
+  return {schemaVersion:1,year,sourceYear,status:"review-only-not-approved",publishable:false,location:annual.location??null,...reports,...(adjacentMonthlyCycleReview?{adjacentMonthlyCycleReview}:{}),componentCoverage:auditCompositeEvidence(source,decisions),decisionBlockers,decisionReadiness:buildDecisionReadiness(source,decisions,decisionBlockers,year),independentCompositeCalendar:buildIndependentCompositeCalendar(decisions,year,annual.dailyPanchang,edges),counts:{sourceCards:source.length,mapped:decisions.length,selected:decisions.filter(d=>d.selectedDate).length,unresolved:decisions.filter(d=>!d.selectedDate).length,unmapped:unmapped.length},monthlyReview,decisions,unmapped,comparison,
     mappingDiagnostics,inventory:{manifestMappings:manifest.mappings.length,matchedSourceMappings:manifestMatches,additionalComponentMappedCards:decisions.length-manifestMatches,staleOrAmbiguousMappings:mappingDiagnostics.length,compositeMappedCards:decisions.filter(d=>d.warnings?.includes("composite-card-requires-independent-component-decisions")).length,sourceCardsAccountedFor:decisions.length+unmapped.length},
     note:"Candidate dates only. Repeated or missing lunar observances, combined titles, weekday-dependent names, adhika months and special cases require independent review. Source-year coverage is not complete target-year coverage."};
 }
@@ -657,7 +658,6 @@ async function main(){
   const astronomy=createRequire(import.meta.url)("astronomy-engine");
   const {getAyanamsa}=createRequire(import.meta.url)("@ishubhamx/panchangam-js");
   const gangaEphemeris={astronomy,ayanamsa:getAyanamsa};
-  const output=buildAnnualFestivalReview({annual,manifest,sourceMonths,year,astronomy,gangaEphemeris});
   // Optional neighboring exports supply real boundary context only.
   // Missing files are review blockers; malformed files are not ignored.
   const readAdjacent=async y=>{
@@ -665,7 +665,7 @@ async function main(){
     catch(error){if(error.code==="ENOENT")return null;throw error;}
   };
   const [previous,next]=await Promise.all([readAdjacent(year-1),readAdjacent(year+1)]);
-  output.adjacentMonthlyCycleReview=reviewAdjacentMonthlyCycles(annual,{previous,next});
+  const output=buildAnnualFestivalReview({annual,manifest,sourceMonths,year,astronomy,gangaEphemeris,adjacentYears:{previous,next}});
   // Historical manifests are evidence only. The annual target calculation is unchanged.
   const historicalYears=[...new Set([2026,2027,2028,2029,2030,sourceYear])];
   const manifests=await Promise.all(historicalYears.map(y=>read("data/reviews/observance-rule-mapping-"+y+".json")));
