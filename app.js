@@ -3483,7 +3483,7 @@ const samvatsaraHindiMap = {
 const samvatsaraList = Object.values(samvatsaraHindiMap);
 
 // Chaitradi, Purnimanta year: Chaitra Krishna remains in the old year.
-function getChaitradiVikramYear(dateString, masaName, pakshaName){
+function getChaitradiVikramYear(dateString, masaName, pakshaName, kshayaPratipada = false){
   if(typeof dateString !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return null;
   const year = Number(dateString.slice(0,4));
   const month = Number(dateString.slice(5,7));
@@ -3493,7 +3493,7 @@ function getChaitradiVikramYear(dateString, masaName, pakshaName){
   const masa = String(masaName || "").replace(/^अधिक\s+/, "");
   if(["माघ","फाल्गुन"].includes(masa)) return year + 56;
   if(masa === "चैत्र"){
-    if(pakshaName === "कृष्ण पक्ष") return year + 56;
+    if(pakshaName === "कृष्ण पक्ष") return year + (kshayaPratipada ? 57 : 56);
     if(pakshaName === "शुक्ल पक्ष") return year + 57;
     return null;
   }
@@ -3501,9 +3501,21 @@ function getChaitradiVikramYear(dateString, masaName, pakshaName){
   return null;
 }
 
-function getSamvatParts(p, dateString) {
+function getSamvatParts(p, dateString, nextSunrise) {
+  // A skipped Pratipada belongs to the day on which it begins when it
+  // touches neither sunrise (e.g. 19 March 2026). Do not promote ordinary
+  // Amavasya when Pratipada will be present at the following sunrise.
+  const sunriseMs = p?.sunrise == null ? NaN : new Date(p.sunrise).getTime();
+  const nextSunriseMs = nextSunrise == null ? NaN : new Date(nextSunrise).getTime();
+  const kshayaPratipada = Number.isFinite(sunriseMs) && nextSunriseMs > sunriseMs &&
+    Array.isArray(p?.tithis) && p.tithis.some(t => {
+      if(t?.index !== 0 || (t.startTime ?? t.start) == null || (t.endTime ?? t.end) == null) return false;
+      const start = new Date(t.startTime ?? t.start).getTime();
+      const end = new Date(t.endTime ?? t.end).getTime();
+      return start > sunriseMs && end > start && end <= nextSunriseMs;
+    });
   const year = getChaitradiVikramYear(dateString,
-    getMasaHindi(p?.masa), getSimpleHindi(p?.paksha, pakshaHindi));
+    getMasaHindi(p?.masa), getSimpleHindi(p?.paksha, pakshaHindi), kshayaPratipada);
   if(year === null) return { year: null, name: null };
 
   /*
@@ -3523,8 +3535,8 @@ function getSamvatParts(p, dateString) {
   };
 }
 
-function getSamvat(p, dateString) {
-  const parts = getSamvatParts(p, dateString);
+function getSamvat(p, dateString, nextSunrise) {
+  const parts = getSamvatParts(p, dateString, nextSunrise);
 
   if (!parts.year && !parts.name) {
     return "उपलब्ध नहीं";
@@ -5622,8 +5634,8 @@ function displayPanchang(
     ayanaHindi
   );
 
-  const samvat = getSamvat(p, dateInput.value);
-  const samvatParts = getSamvatParts(p, dateInput.value);
+  const samvat = getSamvat(p, dateInput.value, nextSunrise);
+  const samvatParts = getSamvatParts(p, dateInput.value, nextSunrise);
   const chaitradiEras = getChaitradiEraDetails(samvatParts.year);
 
   let primaryKarana = "";
@@ -5734,7 +5746,7 @@ const ghatiPal = getGhatiPal(
   /* Store context for Sankalp */
   currentSankalpContext = {
     samvatParts: isPreSunriseToday && previousPanchang
-      ? getSamvatParts(previousPanchang, addIsoCalendarDays(dateInput.value, -1))
+      ? getSamvatParts(previousPanchang, addIsoCalendarDays(dateInput.value, -1), p.sunrise)
       : samvatParts,
     ayana: ayana,
     ritu: ritu,
