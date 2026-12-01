@@ -187,8 +187,8 @@ test("selected city name persists without storing exact coordinates", async () =
     name: "Pithoragarh, Uttarakhand, भारत",
     city: "Pithoragarh",
     state: "Uttarakhand",
-    lat: 29.58,
-    lon: 80.22,
+    lat: 29.5828,
+    lon: 80.2182,
     elevation: 1650
   };
   tools.rememberCity(location);
