@@ -697,9 +697,10 @@ test("2030 Govatsa and Krishna Padmanabha have separate local evidence", async (
   assert.equal(morning.tithi, 26);
   assert.ok(morning.tithiStartTime < evening.sunset && morning.sunrise < morning.tithiEndTime);
   const month = JSON.parse(await readFile(new URL("../data/festivals/2030-10.json", import.meta.url)));
-  for (const rite of [govatsa, padmanabha]) {
-    assert.ok(month.events.some(event => event.title === rite.name && event.date === rite.selectedDate));
-  }
+  assert.ok(month.events.some(event => event.title === govatsa.name && event.date === govatsa.selectedDate));
+  // The archived calendrical name remains evidence, not a public independent vrata.
+  assert.equal(padmanabha.selectedDate, "2030-10-23");
+  assert.ok(!month.events.some(event => event.title === padmanabha.name));
 });
 
 test("the canonical Pithoragarh scan reproduces all 25 archived 2030 date sets and keeps the September rites independent", async () => {

@@ -69,7 +69,6 @@ test("2030 catalog keeps distinct same-date observances on separate cards", () =
     ["2030-02-24|फाल्गुन कृष्ण सप्तमी / अष्टमी", new Set(["भानु सप्तमी", "शबरी जयंती", "मासिक कालाष्टमी", "मासिक कृष्ण जन्माष्टमी"])],
     ["2030-03-26|चैत्र कृष्ण अष्टमी", new Set(["शीतला अष्टमी / बसोड़ा", "मासिक कालाष्टमी", "मासिक कृष्ण जन्माष्टमी"])],
     ["2030-09-19|आश्विन कृष्ण सप्तमी (अष्टमी व्याप्ति)", new Set(["मासिक कालाष्टमी", "मासिक कृष्ण जन्माष्टमी", "महालक्ष्मी व्रत समापन", "अष्टमी श्राद्ध"])],
-    ["2030-10-23|कार्तिक कृष्ण द्वादशी", new Set(["गोवत्स द्वादशी", "कृष्ण पद्मनाभ द्वादशी"])],
     ["2030-05-14|वैशाख शुक्ल द्वादशी (त्रिस्पर्शा)", new Set(["माधव-द्वादशी व्रत", "परशुराम-द्वादशी"])],
     ["2030-03-01|फाल्गुन कृष्ण द्वादशी", new Set(["कृष्ण भीष्म द्वादशी"])],
     ["2030-03-01|फाल्गुन कृष्ण त्रयोदशी", new Set(["शुक्र प्रदोष व्रत"])],
@@ -426,7 +425,7 @@ test("2030 October-November-December source audit covers same-tithi and annual o
   assert.equal(months[2].events.length, 32);
   assert.ok(at(months[2].events, "2030-03-31", /^वारुणी योग$/));
   assert.equal(months[8].events.length, 35);
-  assert.equal(oct.length, 44);
+  assert.equal(oct.length, 43); // Independent Krishna Padmanabha card removed by scope decision.
   assert.equal(nov.length, 28);
   assert.equal(dec.length, 26);
   assert.ok(at(dec, "2030-12-22", /^रूप-व्रत — द्वादशी प्रातः पूजन$/));
@@ -446,8 +445,7 @@ test("2030 October-November-December source audit covers same-tithi and annual o
   assert.equal(at(oct, "2030-10-19", /^मासिक कृष्ण जन्माष्टमी$/)?.muhurtaRule, "janmashtami-nishita");
   assert.equal(at(oct, "2030-10-23", /^गोवत्स द्वादशी$/)?.hinduTithi, "कार्तिक कृष्ण द्वादशी");
   assert.equal(at(oct, "2030-10-23", /^गोवत्स द्वादशी$/)?.muhurtaRule, "govatsa-dwadashi-pradosh-kala");
-  assert.equal(at(oct, "2030-10-23", /^कृष्ण पद्मनाभ द्वादशी$/)?.hinduTithi, "कार्तिक कृष्ण द्वादशी");
-  assert.equal(at(oct, "2030-10-23", /^कृष्ण पद्मनाभ द्वादशी$/)?.muhurtaRule, undefined);
+  assert.equal(at(oct, "2030-10-23", /^कृष्ण पद्मनाभ द्वादशी$/), undefined);
   assert.ok(at(oct, "2030-10-23", /^रमा एकादशी$/)?.hinduTithi === "कार्तिक कृष्ण एकादशी");
   assert.ok(at(oct, "2030-10-24", /यमदीपदान/));
   assert.ok(at(oct, "2030-10-25", /हनुमान पूजा/));
@@ -497,7 +495,7 @@ test("2030 October-November-December source audit covers same-tithi and annual o
     assert.equal(event.sourceName, undefined);
     assert.equal(event.sourceUrl, undefined);
   }
-  assert.equal(events.length, 354);
+  assert.equal(events.length, 353); // Krishna Padmanabha remains reference-only.
   assert.equal(events.filter(event => event.specialPunyaKaalProfile === "chaitra-krishna-trayodashi-shatabhisha").length, 1);
 
   // Every Pradosh observance must use the local sunset/tithi-overlap rule.

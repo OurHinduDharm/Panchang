@@ -858,3 +858,22 @@ test("Narasimha witnesses retain distinct tithi intervals even at kshaya and vri
   ]);
   assert.ok(rows.every(r=>r.selectedDate===null&&!r.publishable));
 });
+
+test("Krishna Padmanabha is a reference name, not a public independent vrata", async () => {
+  const {inPublicFestivalScope} = await import("../festival-public-scope.mjs");
+  for (const item of ["कृष्ण पद्मनाभ द्वादशी", "कृष्ण-पद्मनाभ द्वादशी",
+    {title:"कृष्ण–पद्मनाभ द्वादशी व्रत"}, {observanceId:"krishna-padmanabha"}]) {
+    assert.equal(inPublicFestivalScope(item), false);
+  }
+  for (const item of ["पद्मनाभ द्वादशी", "गोवत्स द्वादशी", "कार्तिक कृष्ण द्वादशी",
+    {title:"गोवत्स द्वादशी",description:"कृष्ण-पद्मनाभ द्वादशी नाम का संदर्भ"}]) {
+    assert.equal(inPublicFestivalScope(item), true);
+  }
+  const {readFile} = await import("node:fs/promises");
+  for (const year of [2027, 2030]) {
+    const data = JSON.parse(await readFile(new URL(`../data/festivals/${year}-10.json`, import.meta.url), "utf8"));
+    assert.ok(data.events.every(inPublicFestivalScope), "public October catalogue must respect scope");
+    assert.ok(data.events.some(e => e.title === "गोवत्स द्वादशी"));
+    assert.ok(data.events.some(e => /पद्मनाभ/.test(e.title) && /आश्विन शुक्ल/.test(e.hinduTithi || "")));
+  }
+});
