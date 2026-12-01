@@ -372,3 +372,50 @@ External tithi intervals और OHD annual JSON के प्रदर्शि�
 अतिरिक्त संदर्भ:
 - Pithoragarh, Purnima/Amavasya 2026–2029 (स्थान-विशिष्ट sunrise सहित): https://divinenakshatra.com/place/in/pithoragarh/
 - 2029 सभी तृतीया के IST intervals (अधिक चैत्र तथा नियमित चैत्र दोनों): https://divinenakshatra.com/tithi/tritiya/2029/
+
+### 10.5 2026–2030 के 25 शुक्ल candidates: पूरे तिथि-अंतराल का cross-check
+
+इस चरण में annual Manvadi backtest में दर्ज 2026–2030 के सभी 25 शुक्ल candidates के पूरे tithi-start और tithi-end को एक दूसरे online sky/tithi reference से मिलाया गया। OHD का full-precision `sunriseTithi.tithiStartTime` / `tithiEndTime` IST में बदला गया; reference site अपने tithi pages पर IST minute तक समय छापती है। नीचे OHD का समय seconds सहित है, जबकि reference interval minute तक है। जहाँ seconds अगले minute में जाते हैं, printed minute में एक मिनट का अंतर display rounding/truncation से हो सकता है; तुलना underlying boundary के स्तर पर की गई है।
+
+| वर्ष | OHD candidate | Reference interval (IST, minute display) | OHD annual JSON interval (IST, seconds) |
+|---|---|---|---|
+| 2026 | स्वरोचिष — चैत्र शुक्ल पूर्णिमा | 1 Apr 07:06 – 2 Apr 07:41 | 1 Apr 07:06:40 – 2 Apr 07:41:54 |
+| 2026 | वैवस्वत — अधिक ज्येष्ठ शुक्ल पूर्णिमा | 30 May 11:58 – 31 May 14:15 | 30 May 11:58:18 – 31 May 14:15:03 |
+| 2026 | वैवस्वत — नियमित ज्येष्ठ शुक्ल पूर्णिमा | 29 Jun 03:06 – 30 Jun 05:26 | 29 Jun 03:06:45 – 30 Jun 05:26:33 |
+| 2026 | रैवत — आषाढ़ शुक्ल दशमी | 23 Jul 07:03 – 24 Jul 09:13 | 23 Jul 07:03:43 – 24 Jul 09:13:09 |
+| 2026 | रुद्रसावर्णि — भाद्रपद शुक्ल तृतीया | 13 Sep 07:08 – 14 Sep 07:07 | 13 Sep 07:08:46 – 14 Sep 07:07:19 |
+| 2026 | दक्षसावर्णि — आश्विन शुक्ल नवमी | 19 Oct 10:52 – 20 Oct 12:50 | 19 Oct 10:52:08 – 20 Oct 12:50:46 |
+| 2027 | वैवस्वत — ज्येष्ठ शुक्ल पूर्णिमा | 18 Jun 04:35 – 19 Jun 06:14 | 18 Jun 04:35:08 – 19 Jun 06:14:17 |
+| 2027 | रैवत — आषाढ़ शुक्ल दशमी | 12 Jul 11:41 – 13 Jul 12:09 | 12 Jul 11:41:13 – 13 Jul 12:09:11 |
+| 2027 | दक्षसावर्णि — आश्विन शुक्ल नवमी | 8 Oct 06:28 – 9 Oct 09:02 | 8 Oct 06:27:55 – 9 Oct 09:02:20 |
+| 2027 | तामस — कार्तिक शुक्ल द्वादशी | 10 Nov 09:11 – 11 Nov 10:07 | 10 Nov 09:11:36 – 11 Nov 10:07:34 |
+| 2027 | औत्तम — कार्तिक शुक्ल पूर्णिमा | 13 Nov 09:55 – 14 Nov 08:55 | 13 Nov 09:55:37 – 14 Nov 08:55:46 |
+| 2027 | धर्मसावर्णि — पौष शुक्ल एकादशी | 18 Jan 10:27 – 19 Jan 07:49 | 18 Jan 10:27:27 – 19 Jan 07:49:52 |
+| 2028 | दक्षसावर्णि — आश्विन शुक्ल नवमी | 26 Sep 06:58 – 27 Sep 08:09 | 26 Sep 06:58:51 – 27 Sep 08:09:18 |
+| 2028 | तामस — कार्तिक शुक्ल द्वादशी | 29 Oct 06:21 – 30 Oct 08:51 | 29 Oct 06:21:18 – 30 Oct 08:51:23 |
+| 2028 | ब्रह्मसावर्णि — माघ शुक्ल सप्तमी | 2 Feb 11:13 – 3 Feb 12:21 | 2 Feb 11:13:10 – 3 Feb 12:21:51 |
+| 2028 | सावर्णि — फाल्गुन शुक्ल पूर्णिमा | 10 Mar 10:21 – 11 Mar 06:36 | 10 Mar 10:21:17 – 11 Mar 06:35:55 |
+| 2029 | स्वायम्भुव — नियमित चैत्र शुक्ल तृतीया | 16 Apr 07:47 – 17 Apr 09:49 | 16 Apr 07:47:44 – 17 Apr 09:49:07 |
+| 2029 | स्वरोचिष — अधिक चैत्र शुक्ल पूर्णिमा | 29 Mar 11:52 – 30 Mar 07:56 | 29 Mar 11:52:18 – 30 Mar 07:56:17 |
+| 2029 | वैवस्वत — ज्येष्ठ शुक्ल पूर्णिमा | 25 Jun 10:55 – 26 Jun 08:52 | 25 Jun 10:54:56 – 26 Jun 08:52:14 |
+| 2029 | रुद्रसावर्णि — भाद्रपद शुक्ल तृतीया | 10 Sep 09:32 – 11 Sep 06:09 | 10 Sep 09:32:22 – 11 Sep 06:09:14 |
+| 2029 | औत्तम — कार्तिक शुक्ल पूर्णिमा | 20 Nov 07:02 – 21 Nov 09:33 | 20 Nov 07:02:34 – 21 Nov 09:32:53 |
+| 2029 | ब्रह्मसावर्णि — माघ शुक्ल सप्तमी | 21 Jan 09:12 – 22 Jan 11:43 | 21 Jan 09:12:46 – 22 Jan 11:43:03 |
+| 2030 | स्वायम्भुव — चैत्र शुक्ल तृतीया | 5 Apr 07:27 – 6 Apr 09:56 | 5 Apr 07:27:50 – 6 Apr 09:55:54 |
+| 2030 | चाक्षुष — आषाढ़ शुक्ल पूर्णिमा | 14 Jul 10:47 – 15 Jul 07:41 | 14 Jul 10:47:46 – 15 Jul 07:41:51 |
+| 2030 | औत्तम — कार्तिक शुक्ल पूर्णिमा | 9 Nov 07:03 – 10 Nov 09:00 | 9 Nov 07:02:59 – 10 Nov 09:00:11 |
+
+**परिणाम:** 25/25 candidates के तिथि-अंतराल reference के minute-level interval से मेल खाते हैं। उपलब्ध reference times minute precision तक सीमित हैं; इसलिए यह कहना उचित नहीं कि 25×2 boundaries का seconds-level स्वतंत्र मिलान हुआ। यह समय-गणना और event-window identity का मजबूत cross-check है, लेकिन month-system interpretation या observance-day rule का प्रमाण नहीं।
+
+इस table में 2031 को शामिल नहीं किया गया, क्योंकि इस reference की तिथि-पृष्ठ श्रृंखला इस audit के समय 2030 तक उपलब्ध थी। 2031 के annual Manvadi observance-day cross-check Section 10.1 में यथावत है; exact interval cross-check pending रहेगा।
+
+स्रोत-पृष्ठ:
+- Pithoragarh location page: 2026–2029 पूर्णिमा और 2027 एकादशी के exact IST intervals तथा sunrise: https://divinenakshatra.com/place/in/pithoragarh/
+- Tritiya: 2026, 2029, 2030: https://divinenakshatra.com/tithi/tritiya/2026/ ; https://divinenakshatra.com/tithi/tritiya/2029/ ; https://divinenakshatra.com/tithi/tritiya/2030/
+- Dashami: 2026–2027: https://divinenakshatra.com/tithi/dashami/2026/ ; https://divinenakshatra.com/tithi/dashami/2027/
+- Navami: 2026–2029: https://divinenakshatra.com/tithi/navami/2026/ ; https://divinenakshatra.com/tithi/navami/2027/ ; https://divinenakshatra.com/tithi/navami/2028/ ; https://divinenakshatra.com/tithi/navami/2029/
+- Dwadashi: 2027–2028: https://divinenakshatra.com/tithi/dwadashi/2027/ ; https://divinenakshatra.com/tithi/dwadashi/2028/
+- Saptami: 2028–2029: https://divinenakshatra.com/tithi/saptami/2028/ ; https://divinenakshatra.com/tithi/saptami/2029/
+- Purnima 2030: https://divinenakshatra.com/purnima/2030/
+
+**पद्धति-सीमा:** ये tithi pages अमान्त मास-नाम के साथ सार्वभौम IST tithi instants देते हैं; स्थान-विशिष्ट sunrise/observance का निर्णय अलग है। Pithoragarh page स्थान 29.58°N, 80.21°E बताता है, जबकि OHD annual input 29.5828°N, 80.2182°E और 1650 m है। इसलिए tithi boundary comparison और Purvahna overlap calculation दो अलग जाँचें हैं। Source का अपना विवरण कहता है कि tithi boundary Sun/Moon longitude difference से निकाली जाती है और seconds display से हटाए जाते हैं; यह source-method metadata है, हमारी ओर से उसकी स्वतंत्र validation नहीं।
