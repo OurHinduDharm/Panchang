@@ -178,9 +178,13 @@ export function reviewKrishnaManvadiCycles(days){
 // Never transplant the disputed Manu ordinal/name from the alternate list.
 export const krishnaManvadiShraddhaPreference=Object.freeze([
   Object.freeze({id:"bhadrapada-krishna-ashtami",hypothesis:"muhurta-chintamani-shravana-source-normalized",
-    month:"भाद्रपद",index:22,sourceMonth:"श्रावण (अमान्त)",name:"भाद्रपद कृष्ण अष्टमी मन्वादि"}),
+    month:"भाद्रपद",index:22,sourceMonth:"श्रावण (अमान्त)",name:"भाद्रपद कृष्ण अष्टमी मन्वादि",
+    description:"धर्मसिन्धु तथा स्मृतिमुक्ताफलम् के मन्वादि-श्राद्ध प्रकरण में श्रावण कृष्ण अष्टमी का विधान है। अमान्त श्रावण की यह तिथि पूर्णिमान्त गणना में भाद्रपद कृष्ण अष्टमी कहलाती है। इस दिन श्राद्ध, तर्पण एवं दान का विशेष महत्त्व है।",
+    scripturalReferences:Object.freeze(["धर्मसिन्धु, द्वितीय परिच्छेद, मन्वादि निर्णय","स्मृतिमुक्ताफलम्, मन्वादिश्राद्धानि","मुहूर्तचिन्तामणि, पीयूषधारा टीका 1.57"])}),
   Object.freeze({id:"chaitra-krishna-amavasya",hypothesis:"dharmasindhu-shukladi-normalized",
-    month:"चैत्र",index:29,sourceMonth:"फाल्गुन (अमान्त)",name:"चैत्र कृष्ण अमावस्या मन्वादि"})
+    month:"चैत्र",index:29,sourceMonth:"फाल्गुन (अमान्त)",name:"चैत्र कृष्ण अमावस्या मन्वादि",
+    description:"धर्मसिन्धु, मत्स्यपुराण तथा स्मृतिमुक्ताफलम् के अनुसार फाल्गुन अमावस्या मन्वादि तिथि है। अमान्त फाल्गुन की यह अमावस्या पूर्णिमान्त गणना में चैत्र कृष्ण अमावस्या कहलाती है। इस दिन श्राद्ध, तर्पण एवं दान का विशेष महत्त्व है। नारदसंहिता में श्रावण अमावस्या का भिन्न मत भी मिलता है।",
+    scripturalReferences:Object.freeze(["धर्मसिन्धु, द्वितीय परिच्छेद, मन्वादि निर्णय","मत्स्यपुराण 17.7–8","स्मृतिमुक्ताफलम्, मन्वादिश्राद्धानि","नारदसंहिता 4.33 (भिन्न मत)"])})
 ]);
 
 export function preferredKrishnaManvadiShraddha(rows) {
@@ -188,6 +192,7 @@ export function preferredKrishnaManvadiShraddha(rows) {
     .filter(row=>row.hypothesis===slot.hypothesis&&row.month===slot.month&&row.index===slot.index)
     .map(row=>({id:slot.id,name:slot.name,month:slot.month,index:slot.index,
       monthKind:row.monthKind,sourceMonth:slot.sourceMonth,hypothesis:slot.hypothesis,
+      description:slot.description,scripturalReferences:slot.scripturalReferences,
       firstEvidenceDate:row.firstEvidenceDate,windows:row.windows,reason:row.reason,
       candidateDate:row.shraddhaCandidateDate??null,
       sourcePolicy:"dharmasindhu-shraddha-preferred-shukladi-recension",
