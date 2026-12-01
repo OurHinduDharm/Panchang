@@ -184,10 +184,12 @@ export function reviewKrishnaManvadiCycles(days){
 export const krishnaManvadiShraddhaPreference=Object.freeze([
   Object.freeze({id:"bhadrapada-krishna-ashtami",hypothesis:"muhurta-chintamani-shravana-source-normalized",
     month:"भाद्रपद",index:22,sourceMonth:"श्रावण (अमान्त)",name:"भाद्रपद कृष्ण अष्टमी मन्वादि",
+    nameNote:"विष्णुपुराण (3.2.42) में चौदहवें मनु का नाम भौत्य और श्रीमद्भागवत महापुराण (8.13.33) में इन्द्रसावर्णि है। मुहूर्तचिन्तामणि की टीका में मन्वादि तिथियों के सूचीक्रम के आधार पर इस अष्टमी को चौदहवें मनु से जोड़ा जाता है; नाम और तिथि का प्रत्यक्ष संयुक्त विधान इन पुराण-वचनों में नहीं है।",
     description:"धर्मसिन्धु तथा स्मृतिमुक्ताफलम् के मन्वादि-श्राद्ध प्रकरण में श्रावण कृष्ण अष्टमी का विधान है। अमान्त श्रावण की यह तिथि पूर्णिमान्त गणना में भाद्रपद कृष्ण अष्टमी कहलाती है। इस दिन श्राद्ध, तर्पण एवं दान का विशेष महत्त्व है।",
     scripturalReferences:Object.freeze(["धर्मसिन्धु, द्वितीय परिच्छेद, मन्वादि निर्णय","स्मृतिमुक्ताफलम्, मन्वादिश्राद्धानि","मुहूर्तचिन्तामणि, पीयूषधारा टीका 1.57"])}),
   Object.freeze({id:"chaitra-krishna-amavasya",hypothesis:"dharmasindhu-shukladi-normalized",
     month:"चैत्र",index:29,sourceMonth:"फाल्गुन (अमान्त)",name:"चैत्र कृष्ण अमावस्या मन्वादि",
+    nameNote:"विष्णुपुराण (3.2.37) में तेरहवें मनु का नाम रौच्य और श्रीमद्भागवत महापुराण (8.13.30) में देवसावर्णि है। मुहूर्तचिन्तामणि के श्रावण-अमावस्या वाले भिन्न तिथि-पाठ से इनका क्रमाधारित संबंध माना जाता है; यहाँ ग्राह्य फाल्गुन अमावस्या से इनका प्रत्यक्ष नाम-तिथि संबंध सिद्ध नहीं है।",
     description:"धर्मसिन्धु, मत्स्यपुराण तथा स्मृतिमुक्ताफलम् के अनुसार फाल्गुन अमावस्या मन्वादि तिथि है। अमान्त फाल्गुन की यह अमावस्या पूर्णिमान्त गणना में चैत्र कृष्ण अमावस्या कहलाती है। इस दिन श्राद्ध, तर्पण एवं दान का विशेष महत्त्व है। नारदसंहिता में श्रावण अमावस्या का भिन्न मत भी मिलता है।",
     scripturalReferences:Object.freeze(["धर्मसिन्धु, द्वितीय परिच्छेद, मन्वादि निर्णय","मत्स्यपुराण 17.7–8","स्मृतिमुक्ताफलम्, मन्वादिश्राद्धानि","नारदसंहिता 4.33 (भिन्न मत)"])})
 ]);
@@ -197,7 +199,8 @@ export function preferredKrishnaManvadiShraddha(rows) {
     .filter(row=>row.hypothesis===slot.hypothesis&&row.month===slot.month&&row.index===slot.index)
     .map(row=>({id:slot.id,name:slot.name,month:slot.month,index:slot.index,
       monthKind:row.monthKind,sourceMonth:slot.sourceMonth,hypothesis:slot.hypothesis,
-      description:slot.description+(row.upavasaNote?" "+row.upavasaNote:""),scripturalReferences:slot.scripturalReferences,
+      description:[slot.description,slot.nameNote,row.upavasaNote].filter(Boolean).join("\n\n"),
+      nameNote:slot.nameNote,scripturalReferences:slot.scripturalReferences,
       upavasaCandidateDate:row.upavasaCandidateDate??null,upavasaNote:row.upavasaNote??null,
       firstEvidenceDate:row.firstEvidenceDate,windows:row.windows,reason:row.reason,
       candidateDate:row.shraddhaCandidateDate??null,
