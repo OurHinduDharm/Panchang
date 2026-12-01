@@ -747,3 +747,51 @@ test("Chaitradi year boundary uses actual sunrise lunar month and paksha, not th
   assert.equal(sandbox.getChaitradiVikramYear("2026-04-10","अधिक चैत्र","शुक्ल पक्ष"),2083);
   assert.equal(sandbox.getChaitradiVikramYear("2026-03-10","—","—"),null);
 });
+
+
+test("sidereal transition search handles wrap, exact boundaries, no crossing and full daily phases", () => {
+  const sandbox={};
+  const i=source.indexOf("function siderealSector(");
+  const j=source.indexOf("function bindDailySiderealTransitions(",i);
+  assert.ok(i>=0&&j>i);
+  vm.runInNewContext(source.slice(i,j),sandbox);
+  const H=3600000,D=24*H;
+  assert.equal(sandbox.siderealSector(-1,108),107);
+  assert.equal(sandbox.siderealSector(360,108),0);
+  assert.equal(sandbox.siderealSector(30,12),1);
+  const wrap=sandbox.findNextSiderealBoundary(ms=>359+ms/H,0,2*H,108,H/4);
+  assert.equal(wrap.from,107);assert.equal(wrap.to,0);
+  assert.ok(Math.abs(wrap.time-H)<=1000);
+  assert.equal(sandbox.findNextSiderealBoundary(()=>1,0,H,108,H/4),null);
+  const fake=sandbox.calculateDailySiderealTransitions(new Date(0),new Date(D),ms=>1+ms/H*.55,ms=>15+ms/D);
+  assert.equal(fake.phaseEnds.length,5);
+  assert.ok(fake.phaseEnds.at(-1).time>=D);
+  assert.equal(fake.moonRashi.to,1);
+  assert.equal(fake.sunRashi.to,1);
+  assert.equal(sandbox.calculateDailySiderealTransitions(null,new Date(D),()=>1,()=>1),null);
+  assert.match(source,/data-ohd-sidereal-transitions/);
+  assert.match(source,/bindDailySiderealTransitions\(p, nextSunrise\);/);
+});
+
+test("real Sun/Moon sidereal transitions agree with Panchang nakshatra and cross exact angular boundaries", async () => {
+  const {getAyanamsa,getPanchangam,Observer}=await import("@ishubhamx/panchangam-js");
+  const {EclipticGeoMoon,SunPosition}=await import("astronomy-engine");
+  const sandbox={};
+  vm.runInNewContext(source.slice(source.indexOf("function siderealSector("),source.indexOf("function bindDailySiderealTransitions(")),sandbox);
+  const moonAt=ms=>EclipticGeoMoon(new Date(ms)).lon-getAyanamsa(new Date(ms));
+  const sunAt=ms=>SunPosition(new Date(ms)).elon-getAyanamsa(new Date(ms));
+  const observer=new Observer(29.5828,80.2182,1650);
+  const opts={timezoneOffset:330,calendarType:"purnimanta"};
+  for(const date of ["2026-12-02","2026-03-19","2027-01-14","2028-04-01"]){
+    const local=new Date(date+"T12:00:00+05:30");
+    const p=getPanchangam(local,observer,opts);
+    const next=getPanchangam(new Date(+local+86400000),observer,opts);
+    const d=sandbox.calculateDailySiderealTransitions(p.sunrise,next.sunrise,moonAt,sunAt);
+    assert.ok(d && d.phaseEnds.length>=2 && d.sunRashi && d.moonRashi && d.sunNakshatra,date);
+    assert.equal(Math.floor(d.moonPhase/4),p.nakshatra?.index ?? p.nakshatra,date);
+    for(const [e,at,divisions] of [...Array.from(d.phaseEnds,e=>[e,moonAt,108]),[d.moonRashi,moonAt,12],[d.sunRashi,sunAt,12],[d.sunNakshatra,sunAt,27]]){
+      assert.equal(sandbox.siderealSector(at(e.time),divisions),e.to);
+      assert.equal(sandbox.siderealSector(at(e.time-1001),divisions),e.from);
+    }
+  }
+});

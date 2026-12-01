@@ -3,13 +3,16 @@ import { findTaraPlace } from "./annual-tara-place-search.mjs";
 import { locations as annualCityProfiles } from "./annual-tara-locations.mjs";
 import { buildPanchangEventUrl, clearPanchangLinkLocation, hasPanchangLinkLocation, readPanchangLinkLocation, validPanchangDate as isValidIsoDate } from "./panchang-event-links.mjs";
 import { getPanchangam, Observer } from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
+import * as PanchangLibrary from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
 import { addIsoCalendarDays, getIsoDateInTimeZone, getTimeZoneOffsetForLocalDay, isValidTimeZone, zonedDateTimeToUtc } from "./location-timezone.mjs";
 import tzLookup from "./vendor/tz-lookup-11.8.0.mjs";
 import { getNightPraharWindows } from "./night-prahar.js";
 import {
   Body as AstroBody,
   Observer as AstroObserver,
-  SearchAltitude
+  SearchAltitude,
+  EclipticGeoMoon,
+  SunPosition
 } from "https://esm.sh/astronomy-engine@2.1.19";
 
 let selectedLocation = null;
@@ -2769,6 +2772,107 @@ function getActiveSankalpElements(p, previousPanchang, referenceNow, isPreSunris
 }
 
 // मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 4 — तिथि की पाँच संज्ञाएँ.
+// Direct geocentric sidereal longitude boundaries, using the same ayanamsa
+// convention as the daily Panchang; no interpolation of calendar dates.
+function siderealSector(longitude, divisions){
+  if(!Number.isFinite(longitude) || !Number.isInteger(divisions) || divisions < 1) throw new Error("Invalid longitude or sector count");
+  const normalized = ((longitude % 360) + 360) % 360;
+  return Math.min(divisions - 1, Math.floor(normalized / (360 / divisions)));
+}
+
+function findNextSiderealBoundary(longitudeAt, start, limit, divisions, step){
+  if(![start,limit,step].every(Number.isFinite) || limit <= start || step <= 0) return null;
+  const first = siderealSector(longitudeAt(start), divisions);
+  let lo = start;
+  while(lo < limit){
+    let hi = Math.min(limit, lo + step);
+    const index = siderealSector(longitudeAt(hi), divisions);
+    if(index === first){ lo = hi; continue; }
+    // A correctly bounded step for Sun/Moon cannot skip an entire sector.
+    if(index !== (first + 1) % divisions) throw new Error("Unexpected sidereal sector progression");
+    while(hi - lo > 1000){
+      const mid = Math.floor((lo + hi) / 2);
+      if(siderealSector(longitudeAt(mid), divisions) === first) lo = mid;
+      else hi = mid;
+    }
+    return {time:hi, from:first, to:index};
+  }
+  return null;
+}
+
+function calculateDailySiderealTransitions(sunrise, nextSunrise, moonAt, sunAt){
+  const start = sunrise == null ? NaN : new Date(sunrise).getTime();
+  const end = nextSunrise == null ? NaN : new Date(nextSunrise).getTime();
+  if(!Number.isFinite(start) || !Number.isFinite(end) || end <= start || end-start > 48*3600000) return null;
+  const hour = 3600000, day = 24*hour;
+  const moonPhase = siderealSector(moonAt(start),108);
+  const phaseEnds = [];
+  let cursor = start;
+  // Include all phase endings within the local Panchang day and the first
+  // actual phase ending beyond it. No sunrise-clipped fake ending.
+  for(let i=0;i<16;i++){
+    const e = findNextSiderealBoundary(moonAt,cursor,end+2*day,108,hour);
+    if(!e) break;
+    phaseEnds.push(e);
+    if(e.time >= end) break;
+    cursor = e.time;
+  }
+  return {
+    moonPhase, phaseEnds, end,
+    moonRashi: findNextSiderealBoundary(moonAt,start,start+4*day,12,3*hour),
+    sunRashi: findNextSiderealBoundary(sunAt,start,start+40*day,12,day),
+    sunNakshatra: findNextSiderealBoundary(sunAt,start,start+20*day,27,day)
+  };
+}
+
+function bindDailySiderealTransitions(p, nextSunrise){
+  const details = result.querySelector("[data-ohd-sidereal-transitions]");
+  if(!details) return;
+  const output = details.querySelector("[data-ohd-sidereal-output]");
+  if(!output) return;
+  const phases = ["प्रथम चरण","द्वितीय चरण","तृतीय चरण","चतुर्थ चरण"];
+  const phaseLabel = index => nakshatraHindi[Math.floor(index/4)] + " — " + phases[index%4];
+  const addLine = (label, value) => {
+    const line = document.createElement("div");
+    line.className = "end-time";
+    line.textContent = label + value;
+    output.appendChild(line);
+  };
+  let rendered = false;
+  details.addEventListener("toggle", () => {
+    if(!details.open || rendered) return;
+    rendered = true;
+    try{
+      const getAyanamsa = PanchangLibrary.getAyanamsa;
+      if(typeof getAyanamsa !== "function"){
+        output.textContent = "परिवर्तन समय उपलब्ध नहीं है।";
+        return;
+      }
+      const moonAt = ms => { const date = new Date(ms); return EclipticGeoMoon(date).lon - getAyanamsa(date); };
+      const sunAt = ms => { const date = new Date(ms); return SunPosition(date).elon - getAyanamsa(date); };
+      const data = calculateDailySiderealTransitions(p.sunrise,nextSunrise,moonAt,sunAt);
+      if(!data){output.textContent = "स्थानीय सूर्योदय की जानकारी उपलब्ध नहीं है।";return;}
+      addLine("सूर्योदय पर चंद्र नक्षत्र — ", phaseLabel(data.moonPhase));
+      for(const e of data.phaseEnds){
+        addLine(phaseLabel(e.from) + " की समाप्ति — ",formatDateTimeHindi(e.time));
+        if(e.time >= data.end) break;
+      }
+      if(!data.phaseEnds.length) addLine("चरण समाप्ति — ","उपलब्ध नहीं");
+      for(const [label,e,names] of [
+        ["चंद्र राशि परिवर्तन",data.moonRashi,rashiHindi],
+        ["सूर्य राशि परिवर्तन",data.sunRashi,rashiHindi],
+        ["सूर्य नक्षत्र परिवर्तन",data.sunNakshatra,nakshatraHindi]
+      ]){
+        addLine(label + " — ",e ? names[e.to] + ", " + formatDateTimeHindi(e.time) : "उपलब्ध नहीं");
+      }
+    }catch(error){
+      output.replaceChildren();
+      output.textContent = "परिवर्तन समय उपलब्ध नहीं है।";
+      console.warn("Sidereal transition calculation failed",error);
+    }
+  });
+}
+
 function getTithiSanjna(name){
   const index = tithiHindi.indexOf(name);
   return index < 0 ? "" : ["नन्दा", "भद्रा", "जया", "रिक्ता", "पूर्णा"][index % 5];
@@ -6414,6 +6518,11 @@ bhadraPartsHtml += `
           चंद्र राशि — ${getRashiHindi(p.moonRashi)}<br>
           सूर्य नक्षत्र — ${p.sunNakshatra ? getNakshatraName(p.sunNakshatra) : "—"}${sunNakshatraCharan ? ` (${sunNakshatraCharan})` : ""}
         </div>
+        <details data-ohd-sidereal-transitions style="margin-top:8px;">
+          <summary style="cursor:pointer;color:#7a2500;">चंद्र नक्षत्र के चरण एवं राशि परिवर्तन समय</summary>
+          <div data-ohd-sidereal-output style="line-height:1.8;" aria-live="polite"></div>
+          <div class="end-time">चरणों की समाप्ति सूर्योदय से अगले सूर्योदय तक तथा उसके बाद की पहली समाप्ति; राशि और सूर्य नक्षत्र का अगला परिवर्तन।</div>
+        </details>
         <div class="end-time" style="margin-top:8px;"><a href="https://ourhindudharm.blogspot.com/p/janma-nakshatra.html">जन्म नक्षत्र, नामाक्षर एवं हिन्दू नाम जानें →</a></div>
       </div>
 
@@ -6919,6 +7028,7 @@ bhadraPartsHtml += `
     </div>
   `;
 
+  bindDailySiderealTransitions(p, nextSunrise);
   renderSankalpControls();
   updateSankalpText();
   scheduleSpecialPunyaKaalMonthLink(dateInput.value);
