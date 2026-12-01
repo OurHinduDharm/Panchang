@@ -2086,6 +2086,18 @@ test("annual Manvadi inventory reports Shukla and Krishna candidates separately 
     assert.equal(row.selectedDate,null);
     assert.match(row.description,/धर्मसिन्धु/);
     assert.match(row.description,/श्राद्ध/);
+    assert.ok(row.description.includes(row.nameNote));
+    assert.match(row.nameNote,/विष्णुपुराण/);
+    assert.match(row.nameNote,/श्रीमद्भागवत/);
+    if(row.index===22){
+      assert.match(row.nameNote,/भौत्य/);
+      assert.match(row.nameNote,/इन्द्रसावर्णि/);
+      assert.match(row.nameNote,/सूची के|सूचीक्रम/);
+    }else{
+      assert.match(row.nameNote,/रौच्य/);
+      assert.match(row.nameNote,/देवसावर्णि/);
+      assert.match(row.nameNote,/फाल्गुन अमावस्या से इनका प्रत्यक्ष नाम-तिथि संबंध सिद्ध नहीं/);
+    }
     assert.ok(row.scripturalReferences.length>=2);
     assert.doesNotMatch(row.name,/देवसावर्णि|इन्द्रसावर्णि|रौच्य|भौत्य/);
     assert.ok((row.index===22&&row.month==="भाद्रपद")||
