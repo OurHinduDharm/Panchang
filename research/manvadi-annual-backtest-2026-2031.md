@@ -483,3 +483,37 @@ The true start is therefore 25 March 08:21:52.869 IST, not 08:22:52. Section 10.
 Viramitrodaya (वीरमित्रोदय), Samayaprakasha, tithi-sakalya discussion, quotes the Skanda Manvadi/Yugadi exception and explains that for acts prescribed in particular parts of daylight, the tithi must intersect the prescribed part. It explicitly recognizes the two-/three-part division when prescribed for the specific act; otherwise the five-part division applies. This independently supports the specific Dharmasindhu half-day definition rather than substituting the generic first fifth. [Text](https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/vIra-mitrodayaH/samaya-prakAshaH/) and [alternate transcription](https://sa.wikisource.org/wiki/वीरमित्रोदयः_-_समयप्रकाशः).
 
 The same discussion excepts Manvadi from ordinary full-tithi extension rules. Thus neither a sunrise-only fallback nor treating a zero-length boundary touch as positive overlap is supported by this passage. It does not supply a universal two-day precedence or a minimum duration for Manvadi. Nirnayasindhu's Anantabhatta passage still supports a labelled donation/shraddha later-day interpretation, while Smrityarthasara retains a sunrise-based Shukla alternative. The adjacent Akshaya Tritiya-specific later-day passage is not generalized. Darsha/Parvana Amavasya's maximum-overlap rules in Dharmasindhu I and Viramitrodaya must not be imported into Manvadi without explicit applicability. All public approvals remain unchanged; no engine edits or merge.
+
+## 13. Krishna overlap verification and bounded shraddha precedence (1 December 2026)
+
+Reviewed head: `3dd2d90d662c31c29fe2188f19b7cb1fdfac1f78`. Both PR workflows reported success on that head before this documentation update. This does not assert current-head CodeQL or Codex success.
+
+### 13.1 Independent arithmetic check
+
+Fetched the annual JSON blobs for 2027–2030, located the two local dates for each row in 9.2, and read the target Krishna tithi's sunriseTithi boundaries. For each day with sunrise S and sunset E, intersected the tithi interval with [S+0.6(E−S), S+0.8(E−S)]. Used full millisecond precision before rounding to 0.1 minute.
+
+| Source hypothesis (not an approved identity) | Normalized stored tithi start/end (IST; seconds truncated) | Recomputed earlier/later overlap (minutes) | Result |
+|---|---|---|---|
+| 2027 Phalguna Krishna Amavasya, literal | 7 Mar 13:46:45 – 8 Mar 14:59:24 | 124.4 / 88.8 | match |
+| 2028 Shravana Krishna Ashtami, literal printed hypothesis | 14 Jul 13:31:02 – 15 Jul 15:13:59 | 166.3 / 95.9 | match |
+| 2028 Phalguna Krishna Amavasya, literal | 24 Feb 13:26:54 – 25 Feb 16:07:17 | 136.6 / 136.9 | match |
+| 2029 Phalguna Krishna Amavasya, literal | 12 Feb 14:34:43 – 13 Feb 16:01:23 | 68.0 / 133.1 | match |
+| 2030 Shravana Krishna Amavasya, literal printed hypothesis | 29 Jul 15:45:11 – 30 Jul 16:40:51 | 35.1 / 163.0 | match |
+
+All five pairs reproduce section 9.2. Together with section 12, all 33 two-window rows are arithmetically confirmed against the stored OHD data. This does not validate the textual month identity, Manu name, or astronomical model independently.
+
+### 13.2 Direct linkage of the Manvadi and Yugadi discussions
+
+Nirnayasindhu (1949 Nirnayasagara fifth edition transcription), II, Chaitra Manvadi discussion explicitly rejects the indiscriminate Aparahna view of Kaladarsha and refers the reader to the later Yugadi discussion. In the latter, Anantabhatta's verse includes Manvadi by name; the author notes Shraddhasangraha's inclusion of shraddha in donation and agreement in Hemadri. Thus the ritual-specific later-day interpretation has a cross-reference within the same nibandha, not merely an analogy to Akshaya Tritiya. The alternative sunrise criterion in Smrityarthasara is expressly recorded. Dharmasindhu II, Chaitra, also treats Manvadi shraddha as obligatory and specifies distinct Shukla/Krishna windows. These are not assertions that every civil-date festival listing means shraddha.
+
+Sources:
+- [Nirnayasindhu II, Chaitra and Vaishakha](https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/kamalAkarabhaTTaH/nirNayasindhuH/) — Chaitra paragraph beginning चैत्र शुक्लतृतीयायां and Vaishakha paragraph containing Anantabhatta.
+- [Dharmasindhu II, Chaitra, p. 8](https://whm.cdsharma.in/dharma-nirnay?g=ds&p=8&t=path).
+
+### 13.3 Explicitly bounded research decision procedure
+
+The following is a diagnostic specification, not a production implementation or universal injunction. First resolve the source tradition, paksha, normalized month and tithi, and require complete chronological coverage. For each separate regular/adhika occurrence of a shraddha, obtain positive-overlap dates using the specific Dharmasindhu window. Exactly one valid day yields a diagnostic candidate. Exactly two adjacent valid days yield a later-day candidate **only under the named Anantabhatta/Shraddhasangraha interpretation**. No valid overlap, incomplete coverage, ambiguous source identity or unresolved competing ritual policy must remain open. Do not set a numerical minimum duration without textual evidence; do not substitute a maximum-overlap or sunrise-only fallback. The precedence of partial windows is interpretive, not stated as a modern numerical algorithm by the verse.
+
+Applying the latter-day interpretation conditionally to the five verified Krishna rows would select 8 Mar 2027, 15 Jul 2028, 25 Feb 2028, 13 Feb 2029, 30 Jul 2030 respectively. These are hypothetical selections, not five approved or distinct Manvadi festivals. In the two first rows, longer overlap would instead choose the first day. For the 28 Shukla rows this diagnostic chooses the second day each time; of the 26 existing Drik observations, 16 agree and 10 differ. No external provider rule is inferred, especially since reference city and ritual intent are not controlled. Keep all candidate dates nonpublishable. The separate unresolved Krishna text/month/name questions, a choice of ritual policy for the public card, and a source-supported treatment of no-overlap and very short partial windows still block production promotion.
+
+No engine or public data changes. Do not merge until the required latest-head checks/review and the user's release decision.
