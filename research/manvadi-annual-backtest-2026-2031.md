@@ -425,7 +425,7 @@ External tithi intervals और OHD annual JSON के प्रदर्शि�
 | OHD candidate | Drik / अन्य reference interval (IST) | OHD annual JSON interval (IST, seconds) | निरीक्षण |
 |---|---|---|---|
 | धर्मसावर्णि — पौष शुक्ल एकादशी | Drik New Delhi: 3 Jan 10:52 – 4 Jan 13:19 | 3 Jan 10:53:10 – 4 Jan 13:20:11 | OHD दोनों boundaries पर लगभग 1 मिनट बाद; इसे exact match नहीं कहा गया |
-| स्वायम्भुव — चैत्र शुक्ल तृतीया | Drik New Delhi: 25 Mar 08:21 – 26 Mar 08:52 | 25 Mar 08:22:52 – 26 Mar 08:52:55 | आरम्भ लगभग 1 मिनट 52 सेकंड और समाप्ति लगभग 55 सेकंड बाद |
+| स्वायम्भुव — चैत्र शुक्ल तृतीया | Drik New Delhi: 25 Mar 08:21 – 26 Mar 08:52 | 25 Mar 08:21:52 – 26 Mar 08:52:55 | प्रदर्शित Drik मिनट से आरम्भ लगभग 52 सेकंड और समाप्ति लगभग 55 सेकंड बाद; दोनों उसी प्रदर्शित मिनट में हैं |
 | सावर्णि — फाल्गुन शुक्ल पूर्णिमा | Drik Noida: 8 Mar 09:54 – 9 Mar 09:58; Aethnivo New Delhi: 8 Mar 09:55 – 9 Mar 09:59 | 8 Mar 09:55:12 – 9 Mar 09:59:29 | OHD minute-display पर Aethnivo से मेल खाता है; Drik लगभग 1 मिनट पहले दिखाता है |
 
 **व्याख्या:** 2031 में providers के बीच छोटा लेकिन वास्तविक calculation/display अंतर दिख रहा है। चूँकि tithi instants खगोलीय Sun–Moon longitude interval हैं, केवल शहर का बदलना इस boundary-time अंतर का पर्याप्त स्पष्टीकरण नहीं है; शहर मुख्यतः local sunrise और observance-day निर्धारण को प्रभावित करता है। अलग ephemeris/model और minute display को ध्यान में रखते हुए इस अंतर को दर्ज रखा जाएगा, किसी एक provider को स्वतः सही नहीं माना जाएगा। 2031 के इन तीन candidates की observance dates भी शास्त्रीय rule review के बिना approve नहीं होंगी।
@@ -461,6 +461,25 @@ From section 3 (28 two-Purvahna rows), Drik lists a date for 26 rows; 10 select 
 
 ### 11.4 Documentation consistency and outstanding gates
 
-- Section 9.1 lists 2031 Swāyambhuva Tritiya start as 08:21, whereas section 10.6 reports OHD 08:22:52 (08:21 is the Drik minute display). Recompute that row's overlap from the original full-precision annual JSON and local sunrise/sunset before using it for numerical regression. The existing two-window classification is not affected by a two-minute discrepancy.
+- Resolved: section 10.6 had quoted the raw noon scanner cursor (08:22:52) instead of the true transition (08:21:52), confirmed against the next day's sunriseTithi and the preceding Dvitiya end. Section 9.1's overlap values were already correct. See section 12.
 - The original printed source and the exact scope of Anantabhatta's precedence for partial overlaps still need independent verification. Do not infer a general minimum duration from the reference list.
 - No new public dates, names, festival code or data are approved here; retain manual-review, selectedDate:null and publishable:false for all unresolved rows. No merge until the required checks and latest-head review are complete.
+
+
+## 12. Independent annual-blob arithmetic verification (1 December 2026)
+
+All six original annual JSON blobs at the reviewed head were fetched (large-file Git blob retrieval when the contents endpoint returned no text). For each of the 28 rows in 9.1, the second day's sunriseTithi boundary and each day's actual sunrise/sunset were read. For 2026 regular Jyeshtha Purnima, the second day's start was null, so the same tithi's first-day sunrise record was used instead. No missing start was interpreted as zero. Each forenoon ends at (sunrise + sunset)/2; overlap is the positive intersection with the normalized tithi interval. All 28/28 pairs reproduced the reported overlaps to 0.1 minute. This is arithmetic validation against the stored research dataset, not a second ephemeris calculation.
+
+For 2031 Chaitra Shukla Tritiya, the annual blob `b8cbd8889257cb29dd2cbdfa1941f035970619af` records:
+- Previous Dvitiya end: 2031-03-25T02:51:52.858Z.
+- Next day's sunriseTithi start: 2031-03-25T02:51:52.869Z.
+- Raw previous-day noon scanner start: 2031-03-25T02:52:52.858Z (one-minute cursor).
+- End: 2031-03-26T03:22:55.602Z.
+
+The true start is therefore 25 March 08:21:52.869 IST, not 08:22:52. Section 10.6 is corrected; 233.6 / 166.0 minute overlaps and two-day status remain unchanged. This confirms the 2031 Drik minute-display match for this interval, without claiming seconds-level accuracy from a minute-resolution provider. The other two 2031 rows also reproduce the overlaps in 9.1.
+
+### Further textual corroboration, not a new universal tie-break
+
+Viramitrodaya (वीरमित्रोदय), Samayaprakasha, tithi-sakalya discussion, quotes the Skanda Manvadi/Yugadi exception and explains that for acts prescribed in particular parts of daylight, the tithi must intersect the prescribed part. It explicitly recognizes the two-/three-part division when prescribed for the specific act; otherwise the five-part division applies. This independently supports the specific Dharmasindhu half-day definition rather than substituting the generic first fifth. [Text](https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/vIra-mitrodayaH/samaya-prakAshaH/) and [alternate transcription](https://sa.wikisource.org/wiki/वीरमित्रोदयः_-_समयप्रकाशः).
+
+The same discussion excepts Manvadi from ordinary full-tithi extension rules. Thus neither a sunrise-only fallback nor treating a zero-length boundary touch as positive overlap is supported by this passage. It does not supply a universal two-day precedence or a minimum duration for Manvadi. Nirnayasindhu's Anantabhatta passage still supports a labelled donation/shraddha later-day interpretation, while Smrityarthasara retains a sunrise-based Shukla alternative. The adjacent Akshaya Tritiya-specific later-day passage is not generalized. Darsha/Parvana Amavasya's maximum-overlap rules in Dharmasindhu I and Viramitrodaya must not be imported into Manvadi without explicit applicability. All public approvals remain unchanged; no engine edits or merge.
