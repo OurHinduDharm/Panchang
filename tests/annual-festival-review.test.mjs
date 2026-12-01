@@ -2073,6 +2073,25 @@ test("annual Manvadi inventory reports Shukla and Krishna candidates separately 
   assert.ok(report.krishna.occurrences.length>0,"Krishna inventory missing for "+year);
   assert.equal(report.shukla.counts.total,report.shukla.occurrences.length);
   assert.equal(report.krishna.counts.total,report.krishna.occurrences.length);
+  const preferred=report.preferredKrishnaShraddha.occurrences;
+  assert.equal(preferred.length,year===2029||year===2031?3:2);
+  assert.equal(new Set(preferred.map(row=>row.id+"::"+row.monthKind)).size,preferred.length);
+  for(const row of preferred){
+    const source=report.krishna.occurrences.find(x=>x.hypothesis===row.hypothesis&&
+      x.index===row.index&&x.month===row.month&&x.monthKind===row.monthKind);
+    assert.ok(source);
+    assert.equal(row.candidateDate,source.shraddhaCandidateDate);
+    assert.ok(row.candidateDate);
+    assert.equal(row.publishable,false);
+    assert.equal(row.selectedDate,null);
+    assert.match(row.description,/धर्मसिन्धु/);
+    assert.match(row.description,/श्राद्ध/);
+    assert.ok(row.scripturalReferences.length>=2);
+    assert.doesNotMatch(row.name,/देवसावर्णि|इन्द्रसावर्णि|रौच्य|भौत्य/);
+    assert.ok((row.index===22&&row.month==="भाद्रपद")||
+      (row.index===29&&row.month==="चैत्र"));
+  }
+
   assert.ok(report.shukla.occurrences.every(row=>row.publishable===false&&row.selectedDate===null));
   assert.ok(report.krishna.occurrences.every(row=>row.publishable===false&&row.selectedDate===null));
   assert.ok(report.shukla.occurrences.every(row=>
