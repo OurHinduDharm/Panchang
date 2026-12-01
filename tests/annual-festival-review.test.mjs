@@ -2106,11 +2106,14 @@ test("annual Manvadi inventory reports Shukla and Krishna candidates separately 
     assert.equal(row.windows.length,2);
     assert.equal(row.candidateDate,row.windows[1].date);
     assert.equal(row.shraddhaDecision,"later-of-two-covered-ritual-windows");
+    assert.equal(row.upavasaCandidateDate,row.windows[0].date);
+    assert.ok(row.upavasaNote.includes(row.windows[0].date));
     assert.equal(row.selectedDate,null);
     assert.equal(row.publishable,false);
   }
   for(const row of [...report.shukla.occurrences,...report.krishna.occurrences]){
     if(row.reason.startsWith("unique-")) assert.equal(row.candidateDate,row.windows[0].date);
+    if(!["two-purvahna-overlaps","two-aparahna-overlaps"].includes(row.reason)) assert.equal(row.upavasaNote,null);
     if(row.reason.startsWith("no-")||["incomplete-cycle","month-unconfirmed"].includes(row.reason))
       assert.equal(row.candidateDate,null);
   }
