@@ -2307,7 +2307,7 @@ test("Manvadi monthly-card preview uses independent dates, shared descriptions a
  const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>
    readFile(new URL("../data/festivals/2030-"+String(i+1).padStart(2,"0")+".json",import.meta.url)).then(JSON.parse)));
  const original=JSON.stringify(sourceMonths);
- for(const year of [2029,2030,2031]){
+ for(const year of [2026,2027,2028,2029,2030,2031]){
   const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url)));
   const inventory=buildAnnualManvadiInventory(annual.dailyPanchang);
   const preview=buildManvadiCardPreview({year,inventory,catalogue:master,sourceMonths});
@@ -2322,12 +2322,17 @@ test("Manvadi monthly-card preview uses independent dates, shared descriptions a
   assert.ok(preview.cards.filter(c=>c.ruleId==="manvadi-krishna-shraddha").every(c=>
     c.event.description.includes("विष्णुपुराण")&&c.event.description.includes("श्रीमद्भागवत")&&c.event.description.includes("अमान्त संज्ञा")));
   for(const row of inventory.shukla.occurrences){
-    const card=preview.cards.find(c=>c.contentKey===row.contentKey&&c.monthKind===row.monthKind);
+    const card=preview.cards.find(c=>c.contentKey===row.contentKey&&c.monthKind===row.monthKind&&c.event.date===row.candidateDate);
     assert.equal(card.event.date,row.candidateDate);
     if(row.upavasaNote){
       assert.match(card.event.description,/यदि इस मन्वादि पर उपवास करना हो/);
       assert.ok(!card.event.description.includes(row.upavasaCandidateDate));
     }
+  }
+  if(year===2028){
+    const dharma=preview.cards.filter(c=>c.contentKey==="धर्मसावर्णि मन्वादि तिथि");
+    assert.deepEqual(dharma.map(c=>c.event.date),["2028-01-08","2028-12-27"]);
+    assert.deepEqual(dharma.map(c=>c.occurrenceId),["धर्मसावर्णि मन्वादि तिथि::regular::1","धर्मसावर्णि मन्वादि तिथि::regular::2"]);
   }
   assert.equal(preview.counts.legacyComponents,10);
   assert.equal(preview.counts.combinedLegacyComponents,7);
