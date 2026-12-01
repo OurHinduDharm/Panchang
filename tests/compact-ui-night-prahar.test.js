@@ -711,12 +711,34 @@ test("daily classical details: all tithi classes and complete nakshatra classifi
   assert.equal(sandbox.getChaitradiEraDetails(2083).kali,5127);
 });
 
-test("Chaitradi year boundary in the pinned Panchang library at Pithoragarh", async () => {
+test("Chaitradi year boundary uses actual sunrise lunar month and paksha, not the library era", async () => {
   const {getPanchangam,Observer}=await import("@ishubhamx/panchangam-js");
   const observer=new Observer(29.5828,80.2182,1650);
   const opts={timezoneOffset:330,calendarType:"purnimanta"};
-  for(const [date,year] of [["2026-03-18",2082],["2026-03-19",2083],["2026-12-02",2083]]){
-    const p=getPanchangam(new Date(date+"T12:00:00+05:30"),observer,opts);
-    assert.equal(Number(p.samvat.vikram),year,date);
+  const sandbox={};
+  const mapStart=source.indexOf("const pakshaHindi = {");
+  const mapEnd=source.indexOf("const rituHindi = {",mapStart);
+  vm.runInNewContext(source.slice(mapStart,mapEnd),sandbox);
+  for(const [start,end] of [
+    ["function getSimpleHindi(","function getRashiHindi("],
+    ["function getMasaHindi(","/* ========================================================="],
+    ["const samvatsaraHindiMap = {","/* ========================================================="]
+  ]){
+    const i=source.indexOf(start),j=source.indexOf(end,i+start.length);
+    assert.ok(i>=0&&j>i,start);
+    vm.runInNewContext(source.slice(i,j),sandbox);
   }
+  for(const [date,year] of [
+    ["2025-03-29",2081],["2025-03-30",2082],
+    ["2026-03-18",2082],["2026-03-19",2083],
+    ["2026-12-02",2083],["2027-01-01",2083],
+    ["2027-04-06",2083],["2027-04-07",2084],
+    ["2028-03-26",2084],["2028-03-27",2085]
+  ]){
+    const p=getPanchangam(new Date(date+"T12:00:00+05:30"),observer,opts);
+    assert.equal(sandbox.getSamvatParts(p,date).year,year,date);
+  }
+  assert.equal(sandbox.getChaitradiVikramYear("2026-03-10","चैत्र","कृष्ण पक्ष"),2082);
+  assert.equal(sandbox.getChaitradiVikramYear("2026-04-10","अधिक चैत्र","शुक्ल पक्ष"),2083);
+  assert.equal(sandbox.getChaitradiVikramYear("2026-03-10","—","—"),null);
 });
