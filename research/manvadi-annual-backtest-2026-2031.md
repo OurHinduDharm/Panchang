@@ -234,8 +234,8 @@ This audit is documentation-only. It does not change the festival engine, annual
 
 तिथि-अंतराल और प्रत्येक दिन का सूर्योदय, पूर्वाह्ण-काल तथा overlap:
 
-| वर्ष | मन्वादि | तिथि-अंतराल (IST) | पहला दिन : सूर्योदय; पूर्वाह्ण; overlap | दूसरा दिन : सूर्योदय; पूर्वाह्ण; overlap |
-| :-- | :-- | :-- | :-- | :-- |
+| वर्ष | मन्वादि | तिथि | तिथि-अंतराल (IST) | पहला दिन : सूर्योदय; पूर्वाह्ण; overlap | दूसरा दिन : सूर्योदय; पूर्वाह्ण; overlap |
+| :-- | :-- | :-- | :-- | :-- | :-- |
 | 2026 | स्वरोचिष | पूर्णिमा | 01 Apr 07:06–02 Apr 07:41 | 01 Apr सूर्योदय 05:59; पूर्वाह्ण 05:59–12:13; 306.6 मि. | 02 Apr सूर्योदय 05:58; पूर्वाह्ण 05:58–12:12; 103.6 मि. |
 | 2026 | वैवस्वत (अधिक ज्येष्ठ) | पूर्णिमा | 30 May 11:58–31 May 14:15 | 30 May सूर्योदय 05:10; पूर्वाह्ण 05:10–12:06; 8.5 मि. | 31 May सूर्योदय 05:10; पूर्वाह्ण 05:10–12:06; 416.7 मि. |
 | 2026 | वैवस्वत (नियमित ज्येष्ठ) | पूर्णिमा | 29 Jun 03:06–30 Jun 05:26 | 29 Jun सूर्योदय 05:12; पूर्वाह्ण 05:12–12:12; 420.3 मि. | 30 Jun सूर्योदय 05:12; पूर्वाह्ण 05:12–12:12; 13.9 मि. |
@@ -436,3 +436,31 @@ External tithi intervals और OHD annual JSON के प्रदर्शि�
 - Drik Panchang, 2031 Purnima dates (Noida): https://www.drikpanchang.com/vrats/purnimasidates.html?time-format=24hour&year=2031
 - Aethnivo, 2031 Purnima intervals (New Delhi): https://aethnivo.com/calendar/2031/purnima/
 **पद्धति-सीमा:** ये tithi pages अमान्त मास-नाम के साथ सार्वभौम IST tithi instants देते हैं; स्थान-विशिष्ट sunrise/observance का निर्णय अलग है। Pithoragarh page स्थान 29.58°N, 80.21°E बताता है, जबकि OHD annual input 29.5828°N, 80.2182°E और 1650 m है। इसलिए tithi boundary comparison और Purvahna overlap calculation दो अलग जाँचें हैं। Source का अपना विवरण कहता है कि tithi boundary Sun/Moon longitude difference से निकाली जाती है और seconds display से हटाए जाते हैं; यह source-method metadata है, हमारी ओर से उसकी स्वतंत्र validation नहीं।
+
+## 11. स्वतंत्र समीक्षा : कर्मभेद, अधिकमास और दो-दिवसीय चयन
+
+Reviewed head: `bd7fd5886902a5d75c8194e3a586130b372c64af`. This is a research-only textual review of the existing backtest, not a new astronomical calculation or a publication approval.
+
+### 11.1 कर्मभेद का प्रत्यक्ष पाठ
+
+निर्णयसिन्धु, द्वितीय परिच्छेद, वैशाख युगादि निर्णय में अनन्तभट्ट का उद्धरण मन्वादि को स्पष्ट रूप से सम्मिलित करता है: “सन्मुखा उपवासे स्युर्दानादावन्तिमाः स्मृताः।” इसके ठीक बाद श्राद्धसंग्रह द्वारा दानादि में श्राद्ध का समावेश बताया गया है और हेमाद्रि के समान मत का उल्लेख है। अतः उत्तरदिन का पक्ष केवल अक्षयतृतीया के विशिष्ट नियम पर निर्भर नहीं है। किन्तु इसी प्रसंग में स्मृत्यर्थसार का शुक्लपक्ष में उदयव्याप्ति वाला मत भी उद्धृत है। इसलिए उपवास, दान-श्राद्ध और सामान्य नामयुक्त पंचांग-दिवस को एक ही निर्णय समझना उचित नहीं। अनन्तभट्ट का कथन स्वयं दो पूर्वाह्णों के प्रतिच्छेद की न्यूनतम अवधि या हर सीमांत परिस्थिति की व्याख्या नहीं देता।
+
+- स्रोत: [निर्णयसिन्धु, वैशाख युगादि निर्णय](https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/kamalAkarabhaTTaH/nirNayasindhuH/) और [संस्कृत-मराठी प्रतिलिपि](https://www.transliteral.org/pages/z130524062039/view)।
+- स्मृतिचन्द्रिका, श्राद्धकाल, स्कन्दपुराण उद्धरण “तत्कालव्यापिनी तिथिः” मन्वादि में वास्तविक कर्मकाल-व्याप्ति को पुष्ट करता है। [मूल पाठ](https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/devaNaH_smRti-chandrikA/Text/shrAddham/06_shrAddhakAlAH/)।
+
+### 11.2 निर्णय की प्रस्तावित सीमा
+
+- धर्मसिन्धु II, चैत्र (पृ. 8): शुक्ल का प्रथम अर्धदिन, कृष्ण का चौथा पंचमांश। एक ही वैध overlap मिलने पर उसी दिन का diagnostic candidate रखना समर्थित है; स्रोत-पहचान, पूर्ण chronology और मास-निश्चय स्वतंत्र gates हैं।
+- दो पूर्ण/आंशिक overlap: अनन्तभट्ट का दान-श्राद्ध उत्तरदिन पक्ष एक स्पष्ट source-specific hypothesis है, सार्वत्रिक production tie-break नहीं। अक्षयतृतीया का अपना विशेष निर्णय अलग रहे। शून्य overlap में बिना प्रमाण उदयतिथि fallback नहीं।
+- अधिकमास: धर्मसिन्धु I, मलमासेवर्ज्यानि (पृ. 1), “युगादिमन्वादिश्राद्धानां मासद्वयेऽप्यावृत्तिः”; निर्णयसिन्धु II, चैत्र में भी मन्वादि-श्राद्ध दोनों मासों में स्पष्ट है। यह प्रश्न श्राद्ध के लिए निर्णीत है, न कि सामान्य उत्सव/उपवास के लिए। 2026 अधिक/शुद्ध ज्येष्ठ तथा 2029 अधिक/शुद्ध चैत्र की occurrences अलग रहें।
+- [धर्मसिन्धु I](https://whm.cdsharma.in/dharma-nirnay?g=ds&p=1&t=path), [धर्मसिन्धु II](https://whm.cdsharma.in/dharma-nirnay?g=ds&p=8&t=path)।
+
+### 11.3 Existing reference table: explicit counterexample count
+
+From section 3 (28 two-Purvahna rows), Drik lists a date for 26 rows; 10 select the first day and 16 the second, 2 have no separate Adhika entry. This is a count of the existing mixed-location table, not a new provider query. A blanket second-day rule fails 10 listed observations; a blanket first-day rule fails 16. 2026 Raivata (311.8 vs 228.7 minutes) selects the second in the existing reference table despite a longer first overlap. Maximum-duration selection is therefore not established either. These differences do not refute a specifically labelled shraddha tradition, because the providers' ritual intent and local windows are not controlled.
+
+### 11.4 Documentation consistency and outstanding gates
+
+- Section 9.1 lists 2031 Swāyambhuva Tritiya start as 08:21, whereas section 10.6 reports OHD 08:22:52 (08:21 is the Drik minute display). Recompute that row's overlap from the original full-precision annual JSON and local sunrise/sunset before using it for numerical regression. The existing two-window classification is not affected by a two-minute discrepancy.
+- The original printed source and the exact scope of Anantabhatta's precedence for partial overlaps still need independent verification. Do not infer a general minimum duration from the reference list.
+- No new public dates, names, festival code or data are approved here; retain manual-review, selectedDate:null and publishable:false for all unresolved rows. No merge until the required checks and latest-head review are complete.
