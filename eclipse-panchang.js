@@ -3492,7 +3492,12 @@ if (
     getEclipseDayPanchangs: getEclipseDayPanchangs,
     rememberCity: rememberCity,
     restoreRememberedCity: restoreRememberedCity,
-    getInitialLocation: getInitialLocation
+    getInitialLocation: getInitialLocation,
+    getPresetCities: function () {
+      return PRESET_CITIES.map(function (city) {
+        return { id: city.id, city: city.city, state: city.state, lat: city.lat, lon: city.lon, elevation: city.elevation };
+      });
+    }
   };
 
   window.initEclipsePanchang = initEclipsePanchang;
