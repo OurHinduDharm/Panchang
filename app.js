@@ -2768,6 +2768,28 @@ function getActiveSankalpElements(p, previousPanchang, referenceNow, isPreSunris
   };
 }
 
+// मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 4 — तिथि की पाँच संज्ञाएँ.
+function getTithiSanjna(name){
+  const index = tithiHindi.indexOf(name);
+  return index < 0 ? "" : ["नन्दा", "भद्रा", "जया", "रिक्ता", "पूर्णा"][index % 5];
+}
+
+// Fixed traditional units: 1 घटी = 24 minutes, 1 पल = 24 seconds.
+function formatPanchangDuration(start,end){
+  if(start == null || end == null || start === "" || end === "") return "—";
+  const ms = new Date(end).getTime() - new Date(start).getTime();
+  if(!Number.isFinite(ms) || ms <= 0) return "—";
+  const minutes = Math.round(ms / 60000);
+  const pal = Math.round(ms / 24000);
+  return `${Math.floor(minutes / 60)} घंटे ${minutes % 60} मिनट (लगभग ${Math.floor(pal / 60)} घटी ${pal % 60} पल)`;
+}
+
+// Same Chaitradi year convention as the displayed Vikram era; not the civil national calendar.
+function getChaitradiEraDetails(year){
+  if(!Number.isSafeInteger(year) || year < 135) return null;
+  return {shaka:year-135,kali:year+3044};
+}
+
 function getTithiName(value){
   if(
     typeof value === "object" &&
@@ -5590,6 +5612,7 @@ function displayPanchang(
 
   const samvat = getSamvat(p);
   const samvatParts = getSamvatParts(p);
+  const chaitradiEras = getChaitradiEraDetails(samvatParts.year);
 
   let primaryKarana = "";
 
@@ -6261,6 +6284,7 @@ bhadraPartsHtml += `
         <div class="value">
           ${samvat}
         </div>
+        ${chaitradiEras ? `<div class="end-time">शक संवत् ${chaitradiEras.shaka} · कलियुगाब्द ${chaitradiEras.kali}<br>चैत्रादि वर्ष-गणना</div>` : ""}
       </div>
 
       <div class="card">
@@ -6288,8 +6312,9 @@ bhadraPartsHtml += `
         <div class="value">
           ${tithi}
         </div>
+        ${getTithiSanjna(tithi) ? `<div class="end-time">संज्ञा — ${getTithiSanjna(tithi)}</div>` : ""}
         ${getEndTimeText(p.tithiEndTime)}
-        ${renderNext(nextTithi)}
+        ${renderNext(nextTithi ? `${nextTithi}${getTithiSanjna(nextTithi) ? ` — ${getTithiSanjna(nextTithi)}` : ""}` : null)}
       </div>
 
       <div class="card">
@@ -6311,8 +6336,9 @@ bhadraPartsHtml += `
         <div class="value">
           ${nakshatra}
         </div>
+        ${getNakshatraSanjna(nakshatra) ? `<div class="end-time">संज्ञा — ${getNakshatraSanjna(nakshatra)}</div>` : ""}
         ${getEndTimeText(p.nakshatraEndTime)}
-        ${renderNext(nextNakshatra)}
+        ${renderNext(nextNakshatra ? `${nextNakshatra}${getNakshatraSanjna(nextNakshatra) ? ` — ${getNakshatraSanjna(nextNakshatra)}` : ""}` : null)}
       </div>
 
       <div class="card">
@@ -6382,6 +6408,7 @@ bhadraPartsHtml += `
       <b>${formatTime(p.moonset || nextMoonset)}</b>
     </div>
   </div>
+  <div class="end-time" style="line-height:1.7;margin-top:8px;">दिनमान — ${formatPanchangDuration(p.sunrise, p.sunset)}<br>रात्रिमान — ${formatPanchangDuration(p.sunset, nextSunrise)}</div>
 </div>
 
             <div class="card full">
