@@ -14,11 +14,18 @@ function fold(line) {
   parts.push(current);
   return parts.join("\r\n");
 }
+// Explicit named observance components handle compound legacy categories.
+// Do not include incidental tithi mentions in daily Navratri or Shraddha cards.
+const namedComponents = item => String(item?.title || "").split(/\s+\/\s+/).map(s=>s.trim());
+const hasNamedEkadashi = item => namedComponents(item).some(part=>/एकादशी(?:\s+व्रत)?$/.test(part));
+const hasNamedLunarVrata = item => namedComponents(item).some(part=>
+  !/नवरात्र|श्राद्ध/.test(part) && /(?:एकादशी|पूर्णिमा|पूर्णमासी|अमावस्या|अमावास्या|अष्टमी|ाष्टमी|चतुर्थी)(?:\s+व्रत)?$/.test(part));
 // A deliberately compact public selection; expand only after review.
 export function isMajorFestival(item) {
   const title = String(item?.title || "");
   const category = String(item?.category || "").trim();
   if (/^(प्रमुख पर्व|एकादशी|पूर्णिमा|अमावस्या|संक्रांति|संक्रान्ति|सङ्क्रान्ति|श्रावण सोमवार|महाविद्या जय(?:ं|न्)ती|सिद्धविद्या जय(?:ं|न्)ती|अवतार जय(?:ं|न्)ती)$/.test(category)) return true;
+  if (hasNamedLunarVrata(item)) return true;
   // Catalogues use different labels across years; also recognize named observances.
   if (/संक्रां?ति|संक्रान्ति|सङ्क्रान्ति/.test(title)) return true;
   const isJayanti = /जय(?:ं|न्)ती|प्राकट्य/.test(title);
@@ -75,7 +82,7 @@ export function buildGoogleCalendarUrl(item) {
 export function isGoogleCalendarFestival(item) {
   const category = String(item?.category || "").trim();
   const title = String(item?.title || "");
-  return /^(प्रमुख पर्व|एकादशी)$/.test(category) ||
+  return /^(प्रमुख पर्व|एकादशी)$/.test(category) || hasNamedEkadashi(item) ||
     (!/मासिक/.test(title) && /नवरात्र(?:ि)?\s*(?:प्रारंभ|प्रारम्भ|आरंभ|आरम्भ)|घटस्थापना|राम\s*नवमी|महाशिवरात्रि|जन्माष्टमी|गणेश चतुर्थी|हनुमान जयंती|अक्षय तृतीया|करवा चौथ|अहोई अष्टमी|भाई दूज|नरक चतुर्दशी|वट सावित्री|हरतालिका तीज|वसंत पंचमी|बसंत पंचमी|गंगा दशहरा/.test(title));
 }
 export function createFestivalCalendarLinks(eventsEl) {

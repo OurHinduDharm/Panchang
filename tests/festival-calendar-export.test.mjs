@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {approvedCalendarEvents,buildFestivalIcs,isMajorFestival,buildGoogleCalendarUrl,createFestivalCalendarLinks} from "../festival-calendar-export.mjs";
 const event = (title,category="प्रमुख पर्व",date="2027-12-31",reviewStatus="approved") => ({title,category,date,reviewStatus});
 const catalogue = events => ({year:2027,month:12,status:"approved",events});
@@ -89,3 +90,29 @@ test("monthly download includes more major vratas than individual Google Calenda
  for(const item of items){assert.ok(content.includes("SUMMARY:"+item.title),item.title);assert.equal(links.urlFor(item),"");}
  assert.equal((content.match(/BEGIN:VEVENT/g)||[]).length,items.length);
  });
+
+
+test("real compound-category cards retain their named lunar observances in ICS",()=>{
+ const cases=[
+  [2026,3,"फाल्गुन पूर्णिमा"],[2026,4,"चैत्र पूर्णिमा"],[2026,6,"वट पूर्णिमा व्रत / ज्येष्ठ पूर्णिमा"],[2026,9,"भाद्रपद पूर्णिमा / पूर्णिमा श्राद्ध"],
+  [2030,3,"द्वापरादि तिथि (द्वापरयुग का आरंभ) / दर्श अमावस्या"],[2030,3,"छत्रपति शिवाजी महाराज जयंती / भालचन्द्र संकष्टी चतुर्थी"],[2030,3,"शीतला अष्टमी / बसोड़ा"],
+  [2030,5,"वैशाख अमावस्या / दर्श अमावस्या"],[2030,7,"हरियाली अमावस्या / श्रावण अमावस्या / दर्श अमावस्या / तृतीय मंगला गौरी व्रत"],
+  [2030,9,"सर्वपितृ अमावस्या / आश्विन अमावस्या / दर्श अमावस्या"],[2030,9,"कपर्दीश चतुर्थी / शारदीय नवरात्र तृतीया-चतुर्थी — माँ चन्द्रघंटा एवं कूष्माण्डा"],[2030,10,"वक्रतुण्ड संकष्टी चतुर्थी"],[2030,12,"गीता जयंती / मोक्षदा एकादशी"]
+ ];
+ for(const [year,month,title] of cases){
+  const data=JSON.parse(readFileSync(new URL(`../data/festivals/${year}-${String(month).padStart(2,"0")}.json`,import.meta.url),"utf8"));
+  const item=data.events.find(e=>e.title===title);
+  assert.ok(item,title);assert.equal(item.reviewStatus,"approved",title);
+  assert.ok(approvedCalendarEvents(data,year,month).some(e=>e.title===title),title);
+  const links=createFestivalCalendarLinks();links.update(data,year,month);
+  if(title.includes("मोक्षदा एकादशी"))assert.ok(links.urlFor(item),title);
+ }
+});
+
+test("named lunar fallback does not export incidental daily Navratri or Shraddha titles",()=>{
+ const daily=[event("गुप्त नवरात्र अष्टमी","नवरात्रि"),event("शारदीय नवरात्र चतुर्थी — माँ कूष्माण्डा","नवरात्रि"),event("अष्टमी श्राद्ध","श्राद्ध"),event("एकादशी पारण","पारण"),event("पूर्णिमा से पहले का व्रत","व्रत")];
+ assert.deepEqual(approvedCalendarEvents(catalogue(daily),2027,12),[]);
+ const first=event("शीतला अष्टमी / बसोड़ा","व्रत एवं पर्व");
+ const links=createFestivalCalendarLinks();links.update(catalogue([first,{...first,reviewStatus:"needs-review"}]),2027,12);
+ assert.equal(links.urlFor(first),"");assert.equal((links.monthlyDownload().content.match(/BEGIN:VEVENT/g)||[]).length,1);
+});
