@@ -3512,7 +3512,9 @@ function getSamvatParts(p, dateString, nextSunrise) {
       if(t?.index !== 0 || (t.startTime ?? t.start) == null || (t.endTime ?? t.end) == null) return false;
       const start = new Date(t.startTime ?? t.start).getTime();
       const end = new Date(t.endTime ?? t.end).getTime();
-      return start > sunriseMs && end > start && end <= nextSunriseMs;
+      // The library clips an ongoing interval at the next sunrise. Equality
+      // is therefore not proof of kshaya; require an actual earlier end.
+      return start > sunriseMs && end > start && end < nextSunriseMs;
     });
   const year = getChaitradiVikramYear(dateString,
     getMasaHindi(p?.masa), getSimpleHindi(p?.paksha, pakshaHindi), kshayaPratipada);
