@@ -134,28 +134,76 @@ test("public eclipse card suppresses locally invisible and penumbral events", ()
 });
 
 
+
+test("Grahan Panchang exposes 32 unique curated Indian city observers", () => {
+  const cities = tools.getPresetCities();
+  assert.equal(cities.length, 32);
+  assert.equal(new Set(cities.map(city => city.id)).size, 32);
+  assert.equal(new Set(cities.map(city => city.city)).size, 32);
+  for (const city of cities) {
+    assert.ok(Number.isFinite(city.lat) && Math.abs(city.lat) <= 90);
+    assert.ok(Number.isFinite(city.lon) && Math.abs(city.lon) <= 180);
+    assert.ok(Number.isFinite(city.elevation));
+  }
+  const haridwar = cities.find(city => city.city === "हरिद्वार");
+  assert.equal(haridwar.id, 1270351);
+  assert.notEqual(haridwar.id, 1270396);
+});
+
+test("all 32 preset cities persist and restore their exact observer profiles", async () => {
+  for (const city of tools.getPresetCities()) {
+    tools.rememberCity({
+      name: city.city + ", " + city.state + ", भारत",
+      city: city.city,
+      state: city.state,
+      lat: city.lat,
+      lon: city.lon,
+      elevation: city.elevation
+    });
+    assert.equal(storage.get("ohdEclipsePanchangCity"), "preset:" + city.id);
+    const restored = await tools.restoreRememberedCity();
+    assert.equal(restored.city, city.city);
+    assert.equal(restored.state, city.state);
+    assert.equal(restored.lat, city.lat);
+    assert.equal(restored.lon, city.lon);
+    assert.equal(restored.elevation, city.elevation);
+  }
+});
+
+test("nearby custom search result is not silently relabeled as a preset city", () => {
+  tools.rememberCity({
+    name: "स्थानीय कस्बा, उत्तराखंड, भारत",
+    city: "स्थानीय कस्बा",
+    state: "उत्तराखंड",
+    lat: 29.581,
+    lon: 80.218,
+    elevation: 1650
+  });
+  assert.equal(storage.get("ohdEclipsePanchangCity"), "स्थानीय कस्बा, उत्तराखंड, India");
+});
+
 test("selected city name persists without storing exact coordinates", async () => {
   const location = {
     name: "Pithoragarh, Uttarakhand, भारत",
     city: "Pithoragarh",
     state: "Uttarakhand",
-    lat: 29.58,
-    lon: 80.22,
+    lat: 29.5828,
+    lon: 80.2182,
     elevation: 1650
   };
   tools.rememberCity(location);
   const saved = storage.get("ohdEclipsePanchangCity");
-  assert.equal(saved, "Pithoragarh, Uttarakhand, India");
+  assert.equal(saved, "preset:1259503");
   assert.doesNotMatch(saved, /29\.58|80\.22|1650/);
 });
 
-test("remembered city is geocoded again into a usable observer", async () => {
+test("remembered preset city restores its standard observer profile", async () => {
   const location = await tools.restoreRememberedCity();
-  assert.equal(location.city, "Pithoragarh");
-  assert.equal(location.state, "Uttarakhand");
-  assert.equal(location.lat, 29.58);
-  assert.equal(location.lon, 80.22);
-  assert.equal(location.elevation, 0);
+  assert.equal(location.city, "पिथौरागढ़");
+  assert.equal(location.state, "उत्तराखंड");
+  assert.equal(location.lat, 29.5828);
+  assert.equal(location.lon, 80.2182);
+  assert.equal(location.elevation, 1650);
 });
 
 test("GPS-only location does not leave a stale saved city", () => {
@@ -180,8 +228,8 @@ test("first-time Grahan Panchang visitor gets Pithoragarh as default", async () 
   const location = await freshSandbox.window.__OHDEclipsePanchangTools.getInitialLocation();
   assert.equal(location.city, "पिथौरागढ़");
   assert.equal(location.state, "उत्तराखंड");
-  assert.equal(location.lat, 29.58);
-  assert.equal(location.lon, 80.22);
+  assert.equal(location.lat, 29.5828);
+  assert.equal(location.lon, 80.2182);
   assert.equal(location.elevation, 1650);
 });
 
