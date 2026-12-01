@@ -788,7 +788,7 @@ test("real Sun/Moon sidereal transitions agree with Panchang nakshatra and cross
     const next=getPanchangam(new Date(+local+86400000),observer,opts);
     const d=sandbox.calculateDailySiderealTransitions(p.sunrise,next.sunrise,moonAt,sunAt);
     assert.ok(d && d.phaseEnds.length>=2 && d.sunRashi && d.moonRashi && d.sunNakshatra,date);
-    assert.equal(Math.floor(d.moonPhase/4),p.nakshatra.index,date);
+    assert.equal(Math.floor(d.moonPhase/4),p.nakshatra?.index ?? p.nakshatra,date);
     for(const [e,at,divisions] of [...Array.from(d.phaseEnds,e=>[e,moonAt,108]),[d.moonRashi,moonAt,12],[d.sunRashi,sunAt,12],[d.sunNakshatra,sunAt,27]]){
       assert.equal(sandbox.siderealSector(at(e.time),divisions),e.to);
       assert.equal(sandbox.siderealSector(at(e.time-1001),divisions),e.from);
