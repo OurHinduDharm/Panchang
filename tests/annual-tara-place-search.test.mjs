@@ -50,7 +50,7 @@ test("short inputs skip loading and unknown cities produce no match", async () =
 test("major city dropdown uses distinct existing GeoNames observers", () => {
   const html = readFileSync(new URL("../planetary-asta-udaya.html", import.meta.url), "utf8");
   const ids = [...html.matchAll(/<option value="geoname:(\d+)">([^<]+)<\/option>/g)];
-  assert.equal(ids.length, 27);
+  assert.equal(ids.length, 41);
   assert.equal(new Set(ids.map(row => row[1])).size, ids.length);
   const rows = new Map(index.cities.map(row => [String(row[0]), row]));
   for (const [, id, label] of ids) {
