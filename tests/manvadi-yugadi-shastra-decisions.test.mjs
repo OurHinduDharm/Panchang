@@ -190,7 +190,7 @@ test("Manvadi dana-shraddha selects the later covered day, not greater duration 
       assert.equal(result.shraddhaCandidateDate,late.date);
       assert.equal(result.shraddhaDecision,"later-of-two-covered-ritual-windows");
       assert.equal(result.upavasaCandidateDate,early.date);
-      assert.match(result.upavasaNote,/यदि मन्वादि का उपवास करना हो/);
+      assert.match(result.upavasaNote,/उपवास के लिए पूर्व दिन.*ग्राह्य है। अतः यदि इस मन्वादि पर उपवास करना हो/);
       assert.ok(result.upavasaNote.includes(early.date));
       assert.equal(base.selectedDate,null);
       assert.equal(selectManvadiShraddhaDate({...base,windows:[early],reason:"unique-"+window+"-overlap"},window).upavasaNote,null);
