@@ -165,7 +165,7 @@ test("selected city name persists without storing exact coordinates", async () =
   assert.doesNotMatch(saved, /29\.58|80\.22|1650/);
 });
 
-test("remembered city is geocoded again into a usable observer", async () => {
+test("remembered preset city restores its standard observer profile", async () => {
   const location = await tools.restoreRememberedCity();
   assert.equal(location.city, "पिथौरागढ़");
   assert.equal(location.state, "उत्तराखंड");
