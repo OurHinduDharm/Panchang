@@ -669,3 +669,54 @@ test("Sandhya status shows the active window and next same-day Sandhya without s
   const unknownDate = sandbox.getSandhyaStatusInfo(p, { nightPrahar }, new Date("2026-10-13T11:55:00+05:30"));
   assert.equal(unknownDate, null);
 });
+
+
+test("daily Durmuhurta uses selected weekday including Tuesday night and Wednesday midday", () => {
+  const start = source.indexOf("function getDurMuhurtaText(");
+  const end = source.indexOf("function getEndTimeText(", start);
+  const sandbox = { formatTimeRange: (a,b) => a.toISOString().slice(11,16) + "–" + b.toISOString().slice(11,16) };
+  vm.runInNewContext(source.slice(start,end),sandbox);
+  const p = {"sunrise":"2026-12-02T06:00:00Z","sunset":"2026-12-02T18:00:00Z"};
+  const expected = ["16:24–17:12","12:24–13:12<br>14:48–15:36","08:24–09:12<br>22:48–23:36","11:36–12:24","10:00–10:48<br>14:48–15:36","08:24–09:12<br>12:24–13:12","06:00–06:48<br>06:48–07:36"];
+  for(let w=0;w<7;w++) assert.equal(sandbox.getDurMuhurtaText(p,w,"2026-12-03T06:00:00Z"),expected[w]);
+  assert.equal(sandbox.getDurMuhurtaText(p,2,null),"08:24–09:12");
+  assert.equal(sandbox.getDurMuhurtaText({},3,null),"—");
+  assert.match(source,/getDurMuhurtaText\(p, selectedWeekday, nextSunrise\)/);
+});
+
+test("daily classical details: all tithi classes and complete nakshatra classification", () => {
+  const sandbox = {};
+  const listStart=source.indexOf("const tithiHindi = [");
+  const listEnd=source.indexOf("const yogaHindi = [",listStart);
+  vm.runInNewContext(source.slice(listStart,listEnd),sandbox);
+  const groupStart=source.indexOf("const kalaShoolaGroups = {");
+  const groupEnd=source.indexOf("\n};",groupStart)+3;
+  vm.runInNewContext(source.slice(groupStart,groupEnd),sandbox);
+  const nStart=source.indexOf("function getNakshatraSanjna(");
+  const nEnd=source.indexOf("/*",nStart);
+  vm.runInNewContext(source.slice(nStart,nEnd),sandbox);
+  const hStart=source.indexOf("function getTithiSanjna(");
+  const hEnd=source.indexOf("function getTithiName(",hStart);
+  vm.runInNewContext(source.slice(hStart,hEnd),sandbox);
+  const tithis=vm.runInNewContext("tithiHindi",sandbox);
+  const nakshatras=vm.runInNewContext("nakshatraHindi",sandbox);
+  tithis.forEach((name,i)=>assert.equal(sandbox.getTithiSanjna(name),["नन्दा","भद्रा","जया","रिक्ता","पूर्णा"][i%5]));
+  nakshatras.forEach(name=>assert.ok(sandbox.getNakshatraSanjna(name)));
+  assert.equal(sandbox.getNakshatraSanjna("पूर्वाफाल्गुनी"),"उग्र");
+  assert.equal(sandbox.getNakshatraSanjna("उत्तराफाल्गुनी"),"ध्रुव");
+  assert.equal(sandbox.formatPanchangDuration("2026-12-02T06:47:00+05:30","2026-12-02T17:09:00+05:30"),"10 घंटे 22 मिनट (लगभग 25 घटी 55 पल)");
+  assert.equal(sandbox.formatPanchangDuration("2026-12-02T17:09:00+05:30","2026-12-03T06:48:00+05:30"),"13 घंटे 39 मिनट (लगभग 34 घटी 8 पल)");
+  assert.equal(sandbox.formatPanchangDuration(null,null),"—");
+  assert.equal(sandbox.getChaitradiEraDetails(2082).shaka,1947);
+  assert.equal(sandbox.getChaitradiEraDetails(2083).kali,5127);
+});
+
+test("Chaitradi year boundary in the pinned Panchang library at Pithoragarh", async () => {
+  const {getPanchangam,Observer}=await import("@ishubhamx/panchangam-js");
+  const observer=new Observer(29.5828,80.2182,1650);
+  const opts={timezoneOffset:330,calendarType:"purnimanta"};
+  for(const [date,year] of [["2026-03-18",2082],["2026-03-19",2083],["2026-12-02",2083]]){
+    const p=getPanchangam(new Date(date+"T12:00:00+05:30"),observer,opts);
+    assert.equal(Number(p.samvat.vikram),year,date);
+  }
+});
