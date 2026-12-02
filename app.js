@@ -2892,6 +2892,106 @@ function bindDailySiderealTransitions(p, nextSunrise){
   });
 }
 
+// Share one on-demand module request across cards and date changes.
+let shastriyaDetailsPromise;
+function loadShastriyaDetails(){
+  if(!shastriyaDetailsPromise){
+    shastriyaDetailsPromise = import("./panchang-shastriya-details.mjs").catch(error=>{
+      shastriyaDetailsPromise = undefined;
+      throw error;
+    });
+  }
+  return shastriyaDetailsPromise;
+}
+function renderShastriyaDisclosure(kind, name, sanjna){
+  if(!sanjna) return "";
+  return `<div style="margin-top:4px;font-size:13px;">संज्ञा — ${escapeHtmlAttr(sanjna)}
+    <button type="button" data-ohd-shastriya="${escapeHtmlAttr(kind)}" aria-haspopup="dialog" aria-label="${escapeHtmlAttr(sanjna)} का अर्थ जानें" style="display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:4px 6px;border:0;background:transparent;color:#7a2500;font:inherit;text-decoration:underline;cursor:pointer;">
+      <span aria-hidden="true">📖</span> अर्थ जानें
+    </button></div>`;
+}
+function bindShastriyaDetails(tithi, nakshatra, paksha){
+  for(const [kind,name] of [["tithi",tithi],["nakshatra",nakshatra]]){
+    const trigger = result.querySelector('[data-ohd-shastriya="'+kind+'"]');
+    if(!trigger) continue;
+    trigger.addEventListener("click", async ()=>{
+      if(document.getElementById("ohd-panchang-gyan")) return;
+      const dialog = document.createElement("dialog");
+      dialog.id = "ohd-panchang-gyan";
+      dialog.setAttribute("aria-labelledby","ohd-gyan-title");
+      dialog.style.cssText = "box-sizing:border-box;width:min(100%,520px);max-width:calc(100% - 16px);max-height:82vh;max-height:82dvh;margin:auto auto 0;padding:16px;border:1px solid #d6b47c;border-radius:16px 16px 0 0;background:#fff9ed;color:#3b2415;overflow:auto;overscroll-behavior:contain;font:15px/1.65 Arial,sans-serif;z-index:2147483647;";
+      const header = document.createElement("div");
+      header.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;";
+      const title = document.createElement("h2");
+      title.id = "ohd-gyan-title";
+      title.textContent = "📖 पंचांग ज्ञान";
+      title.style.cssText = "margin:0;color:#7a2500;font-size:19px;";
+      const close = document.createElement("button");
+      close.type = "button";
+      close.textContent = "बंद करें";
+      close.style.cssText = "min-height:44px;padding:6px 10px;border:1px solid #d6b47c;border-radius:8px;background:#fff;color:#7a2500;cursor:pointer;font:inherit;";
+      const subtitle = document.createElement("h3");
+      subtitle.textContent = kind === "tithi" ? paksha + " — " + name : name + " नक्षत्र";
+      subtitle.style.cssText = "margin:12px 0 8px;font-size:16px;color:#7a2500;";
+      const output = document.createElement("div");
+      output.setAttribute("data-ohd-shastriya-output","");
+      output.setAttribute("aria-live","polite");
+      output.textContent = "जानकारी लोड हो रही है…";
+      header.append(title,close);
+      dialog.append(header,subtitle,output);
+      document.body.appendChild(dialog);
+      const previousOverflow = document.body.style.overflow;
+      const cleanup = ()=>{
+        dialog.remove();
+        document.body.style.overflow = previousOverflow;
+        if(trigger.isConnected) trigger.focus({preventScroll:true});
+      };
+      dialog.addEventListener("close",cleanup,{once:true});
+      close.addEventListener("click",()=>dialog.close());
+      dialog.addEventListener("click",event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
+      try{dialog.showModal();document.body.style.overflow="hidden";close.focus();}
+      catch(error){cleanup();return;}
+      try{
+        const mod = await loadShastriyaDetails();
+        if(!dialog.isConnected || !dialog.open) return;
+        const data = mod.getShastriyaDetails(kind,name,paksha);
+        output.replaceChildren();
+        if(!data){output.textContent = "शास्त्रीय विवरण उपलब्ध नहीं है।";return;}
+        for(const [label,value] of data.rows){
+          const line = document.createElement("div");
+          line.style.marginBottom = "6px";
+          const labelNode = document.createElement("b");
+          labelNode.textContent = label + " — ";
+          line.append(labelNode,document.createTextNode(value));
+          output.appendChild(line);
+        }
+        const note = document.createElement("div");
+        note.style.cssText = "font-size:12px;margin-top:8px;";
+        note.textContent = data.caution;
+        output.appendChild(note);
+        const source = document.createElement("a");
+        source.href = data.url;
+        source.target = "_blank";
+        source.rel = "noopener noreferrer";
+        source.style.cssText = "display:block;font-size:12px;color:#7a2500;margin-top:6px;";
+        source.textContent = "प्रमाण — " + data.source;
+        output.appendChild(source);
+        if(data.extraSource){
+          const extra = document.createElement("a");
+          extra.href = data.extraSource.url;
+          extra.target = "_blank";
+          extra.rel = "noopener noreferrer";
+          extra.style.cssText = source.style.cssText;
+          extra.textContent = data.extraSource.label;
+          output.appendChild(extra);
+        }
+      }catch(error){
+        if(dialog.isConnected) output.textContent = "जानकारी नहीं खुल सकी। बंद करके पुनः खोलें।";
+      }
+    });
+  }
+}
+
 function getTithiSanjna(name){
   const index = tithiHindi.indexOf(name);
   return index < 0 ? "" : ["नन्दा", "भद्रा", "जया", "रिक्ता", "पूर्णा"][index % 5];
@@ -6463,7 +6563,7 @@ bhadraPartsHtml += `
         <div class="value">
           ${tithi}
         </div>
-        ${getTithiSanjna(tithi) ? `<div class="end-time">संज्ञा — ${getTithiSanjna(tithi)}</div>` : ""}
+        ${renderShastriyaDisclosure("tithi", tithi, getTithiSanjna(tithi))}
         ${getEndTimeText(p.tithiEndTime)}
         ${renderNext(nextTithi ? `${nextTithi}${getTithiSanjna(nextTithi) ? ` — ${getTithiSanjna(nextTithi)}` : ""}` : null)}
       </div>
@@ -6487,7 +6587,7 @@ bhadraPartsHtml += `
         <div class="value">
           ${nakshatra}
         </div>
-        ${getNakshatraSanjna(nakshatra) ? `<div class="end-time">संज्ञा — ${getNakshatraSanjna(nakshatra)}</div>` : ""}
+        ${renderShastriyaDisclosure("nakshatra", nakshatra, getNakshatraSanjna(nakshatra))}
         ${getEndTimeText(p.nakshatraEndTime)}
         ${renderNext(nextNakshatra ? `${nextNakshatra}${getNakshatraSanjna(nextNakshatra) ? ` — ${getNakshatraSanjna(nextNakshatra)}` : ""}` : null)}
         <details data-ohd-sidereal-transitions style="margin-top:8px;">
@@ -7055,6 +7155,7 @@ bhadraPartsHtml += `
   `;
 
   bindDailySiderealTransitions(p, nextSunrise);
+  bindShastriyaDetails(tithi, nakshatra, paksha);
   renderSankalpControls();
   updateSankalpText();
   scheduleSpecialPunyaKaalMonthLink(dateInput.value);

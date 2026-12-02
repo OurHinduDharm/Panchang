@@ -803,3 +803,30 @@ test("day and night duration belongs to Vedic clock; lunar phases and ingresses 
   assert.match(source,/renderNext\(nextNakshatra[^\n]*\n\s*<details data-ohd-sidereal-transitions/);
   assert.match(source,/सूर्य नक्षत्र — [^\n]*\n\s*<\/div>\s*<details data-ohd-sidereal-ingresses/);
 });
+
+
+test("on-demand Shastriya details cover both pakshas and all 27 nakshatras", async () => {
+  const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
+  const sandbox={};
+  vm.runInNewContext(source.slice(source.indexOf("const tithiHindi = ["),source.indexOf("const yogaHindi = [")),sandbox);
+  const names=vm.runInNewContext("tithiHindi",sandbox);
+  const stars=vm.runInNewContext("nakshatraHindi",sandbox);
+  for(let i=0;i<30;i++){
+    const data=getShastriyaDetails("tithi",names[i],i<15?"शुक्ल पक्ष":"कृष्ण पक्ष");
+    assert.ok(data?.rows.length>=4,names[i]);
+    assert.ok(data.source && data.caution);
+  }
+  assert.match(getShastriyaDetails("tithi","अमावस्या","कृष्ण पक्ष").rows[1][1],/पितर/);
+  assert.equal(getShastriyaDetails("tithi","पूर्णिमा","कृष्ण पक्ष"),null);
+  assert.equal(getShastriyaDetails("tithi","प्रतिपदा","शुक्ल पक्ष").rows[2][1],"अशुभ");
+  assert.equal(getShastriyaDetails("tithi","प्रतिपदा","कृष्ण पक्ष").rows[2][1],"शुभ");
+  for(const name of stars)assert.ok(getShastriyaDetails("nakshatra",name)?.rows.length===3,name);
+  assert.equal(getShastriyaDetails("nakshatra","रोहिणी").rows[1][1],"ध्रुव — स्थिर");
+  assert.match(getShastriyaDetails("tithi","नवमी","शुक्ल पक्ष").rows[0][1],/रिक्त अर्थात् खाली/);
+  assert.match(getShastriyaDetails("nakshatra","भरणी").rows[1][1],/उग्र — प्रबल/);
+  assert.ok(getShastriyaDetails("tithi","अमावस्या","कृष्ण पक्ष").extraSource);
+  assert.equal(getShastriyaDetails("nakshatra","अज्ञात"),null);
+  assert.match(source,/import\("\.\/panchang-shastriya-details\.mjs"\)/);
+  assert.doesNotMatch(source,/^import .*panchang-shastriya-details/m);
+  assert.match(source,/bindShastriyaDetails\(tithi, nakshatra, paksha\);/);
+});

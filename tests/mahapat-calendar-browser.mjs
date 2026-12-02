@@ -30,10 +30,12 @@ try {
   for (const staged of [true, false, "release"]) {
     const context = await browser.newContext({ viewport: {width: 390, height: 844}, timezoneId: "Asia/Kolkata" });
     let localRuntimeRequests=0;
+    let shastriyaRequests=0;
     await context.route("**/*", async route => {
       const url = new URL(route.request().url());
       let pathname = url.pathname;
       if(pathname.endsWith("/special-punya-kaal-runtime.mjs"))localRuntimeRequests++;
+      if(pathname.endsWith("/panchang-shastriya-details.mjs"))shastriyaRequests++;
       // Model a failed jsDelivr component and local ephemeris import on the
       // release Blogger host. The public Mahapata must still render.
       if(staged==="release"&&url.href.startsWith(bloggerCdn+"/monthly-special-punya-kaal.mjs"))return route.abort();
@@ -248,6 +250,26 @@ try {
     }
     assert.equal(await page.locator(".special-mahapata-guide").count(),staged?1:0);
     await page.goto(origin + "/index.html?date=2026-03-19");
+    const tithiDetail = page.locator('[data-ohd-shastriya="tithi"]');
+    const nakDetail = page.locator('[data-ohd-shastriya="nakshatra"]');
+    const knowledge = page.locator("#ohd-panchang-gyan");
+    await tithiDetail.waitFor({state:"visible"});
+    assert.equal(shastriyaRequests,0,"no Shastriya module before click");
+    assert.equal(await knowledge.count(),0,"no popup before click");
+    await tithiDetail.click();
+    await knowledge.getByText("देवता —",{exact:true}).waitFor();
+    assert.match(await knowledge.innerText(),/पंचांग ज्ञान/);
+    assert.match(await knowledge.innerText(),/संज्ञा व अर्थ/);
+    assert.equal(shastriyaRequests,1);
+    assert.ok(await knowledge.evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
+    await knowledge.getByRole("button",{name:"बंद करें"}).click();
+    await knowledge.waitFor({state:"detached"});
+    assert.ok(await tithiDetail.evaluate(el=>document.activeElement===el),"return keyboard focus");
+    await nakDetail.click();
+    await knowledge.getByText("कर्म-विचार —",{exact:true}).waitFor();
+    assert.equal(shastriyaRequests,1,"one module shared across two cards");
+    await page.keyboard.press("Escape");
+    await knowledge.waitFor({state:"detached"});
     const transitions = page.locator("[data-ohd-sidereal-transitions]");
     await transitions.waitFor({state:"visible"});
     const transitionOutput = transitions.locator("[data-ohd-sidereal-output]");
