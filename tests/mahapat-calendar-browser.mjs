@@ -254,15 +254,36 @@ try {
     assert.equal(await transitionOutput.textContent(),"","calculation must remain lazy");
     await transitions.locator("summary").click();
     if(staged){
-      await transitionOutput.getByText(/सूर्योदय पर चंद्र नक्षत्र/).waitFor();
-      assert.match(await transitionOutput.innerText(),/चरण की समाप्ति/);
-      assert.match(await transitionOutput.innerText(),/चंद्र राशि परिवर्तन/);
-      assert.match(await transitionOutput.innerText(),/सूर्य राशि परिवर्तन/);
+      await transitionOutput.getByText(/सूर्योदय पर:/).waitFor();
+      assert.match(await transitionOutput.innerText(),/चरण — .*तक/);
+      assert.doesNotMatch(await transitionOutput.innerText(),/राशि में प्रवेश/);
       assert.doesNotMatch(await transitionOutput.innerText(),/उपलब्ध नहीं/);
     }else{
       await transitionOutput.getByText("परिवर्तन समय उपलब्ध नहीं है।",{exact:true}).waitFor();
     }
     await transitions.locator("summary").click();
+    const ingresses = page.locator("[data-ohd-sidereal-ingresses]");
+    assert.equal(await ingresses.locator("[data-ohd-sidereal-output]").textContent(),"");
+    await ingresses.locator("summary").click();
+    const ingressOutput = ingresses.locator("[data-ohd-sidereal-output]");
+    if(staged){
+      await ingressOutput.getByText("चंद्र राशि का अगला परिवर्तन",{exact:true}).waitFor();
+      assert.match(await ingressOutput.innerText(),/राशि में प्रवेश/);
+      assert.match(await ingressOutput.innerText(),/सूर्य नक्षत्र का अगला परिवर्तन/);
+      assert.doesNotMatch(await ingressOutput.innerText(),/उपलब्ध नहीं/);
+    }else{
+      await ingressOutput.getByText("परिवर्तन समय उपलब्ध नहीं है।",{exact:true}).waitFor();
+    }
+    await ingresses.locator("summary").click();
+    const duration = page.locator("[data-ohd-day-night-duration]");
+    await duration.waitFor({state:"visible"});
+    assert.equal(await duration.count(),1);
+    assert.match(await duration.innerText(),/दिनमान.*घटी/);
+    assert.match(await duration.innerText(),/रात्रिमान.*घटी/);
+    assert.match(await duration.locator("..").innerText(),/वैदिक घड़ी/);
+    assert.equal(await page.locator(".sun-moon-time-card").getByText("दिनमान",{exact:true}).count(),0);
+    assert.match(await transitions.locator("..").innerText(),/नक्षत्र/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     await page.locator(".special-punya-kaal-sentinel").last().scrollIntoViewIfNeeded();
     if(staged){
       const daily = await page.locator(".special-punya-kaal-card").innerText();
