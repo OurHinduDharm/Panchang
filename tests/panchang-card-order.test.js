@@ -1,126 +1,47 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import vm from "node:vm";
 import test from "node:test";
+import { PANCHANG_CARD_KEYS,dailyCardKey,dailyCardOrder,normalizeDailyCardOrder,insertDailyCard } from "../panchang-card-order.mjs";
 
-test("Panchang cards are normalized into the intended stable order", () => {
-  const source = readFileSync(new URL("../extra-panchang.js", import.meta.url), "utf8");
-  const start = source.indexOf("function getPanchangResultsGrid() {");
-  const end = source.indexOf("/* =========================================\n   Main update", start);
-
-  assert.notEqual(start, -1, "results-grid helper must exist");
-  assert.notEqual(end, -1, "ordering helpers must end before the main update section");
-
-  const cards = [
-    { id: "horaCard", textContent: "🕐 होरा" },
-    { id: "samvat", textContent: "विक्रम संवत्" },
-    { id: "location", textContent: "📍 स्थान: Pithoragarh" },
-    { id: "bhadra", textContent: "🔴 भद्रा (विष्टि करण)" },
-    { id: "moonset", textContent: "🌙 चंद्रास्त" },
-    { id: "classicalYogasCard", textContent: "🌟 विशेष शुभ योग" },
-    { id: "brahma", textContent: "🌅 ब्रह्म मुहूर्त" },
-    { id: "planetRiseSetCard", textContent: "🌌 ग्रह उदय-अस्त" },
-    { id: "tithi", textContent: "तिथि" },
-    { id: "yatra", textContent: "🧭 यात्रा शूल विचार" },
-    { id: "sankalp", textContent: "🕉️ संकल्प" },
-    { id: "sunrise", textContent: "🌅 सूर्योदय" },
-    { id: "choghadiya", textContent: "🕐 दिन के चौघड़िया" },
-    { id: "prahar", textContent: "⏳ चयनित तिथि के प्रहर" },
-    { id: "shubhAshubh", textContent: "🕉️ शुभ-अशुभ समय" }
-  ];
-
-  const grid = {
-    children: [...cards],
-    appendChild(card) {
-      const currentIndex = this.children.indexOf(card);
-      if (currentIndex !== -1) this.children.splice(currentIndex, 1);
-      this.children.push(card);
-      return card;
-    },
-    insertBefore(card, reference) {
-      const currentIndex = this.children.indexOf(card);
-      if (currentIndex !== -1) this.children.splice(currentIndex, 1);
-      const referenceIndex = reference ? this.children.indexOf(reference) : -1;
-      if (referenceIndex === -1) this.children.push(card);
-      else this.children.splice(referenceIndex, 0, card);
-      return card;
-    }
-  };
-
-  const sandbox = {
-    document: {
-      querySelector(selector) {
-        assert.equal(selector, "#result > .grid");
-        return grid;
-      }
-    }
-  };
-
-  vm.runInNewContext(source.slice(start, end), sandbox);
-  sandbox.normalizePanchangCardOrder();
-
-  assert.deepEqual(
-    grid.children.map(card => card.id),
-    [
-      "location",
-      "moonset",
-      "sunrise",
-      "samvat",
-      "tithi",
-      "classicalYogasCard",
-      "shubhAshubh",
-      "brahma",
-      "yatra",
-      "choghadiya",
-      "horaCard",
-      "prahar",
-      "bhadra",
-      "sankalp",
-      "planetRiseSetCard"
-    ]
-  );
+function fakeGrid(children=[]){
+  return {children:[...children],moves:0,insertBefore(card,reference){
+    this.moves++;
+    const previous=this.children.indexOf(card);if(previous>=0)this.children.splice(previous,1);
+    const i=reference?this.children.indexOf(reference):-1;
+    if(i<0)this.children.push(card);else this.children.splice(i,0,card);
+  }};
+}
+const card=key=>({dataset:{ohdCard:key},textContent:"भद्रा सूर्योदय गौरी पल संकल्प"});
+test("every known daily card has stable order regardless of changing content",()=>{
+  const cards=PANCHANG_CARD_KEYS.map(card);
+  const grid=fakeGrid([...cards].reverse());
+  normalizeDailyCardOrder(grid);
+  assert.deepEqual(grid.children,cards);
+  const moves=grid.moves;
+  cards.forEach(c=>c.textContent="मंगलवार रिक्ता उग्र भद्रा सूर्यास्त");
+  normalizeDailyCardOrder(grid);
+  assert.equal(grid.moves,moves);
+  assert.deepEqual(grid.children,cards);
 });
-
-test("Extra Panchang placement helpers target the shared results grid", () => {
-  const source = readFileSync(new URL("../extra-panchang.js", import.meta.url), "utf8");
-  const start = source.indexOf("function getPanchangResultsGrid() {");
-  const end = source.indexOf("/* =========================================\n   Main update", start);
-  assert.notEqual(start, -1);
-  assert.notEqual(end, -1);
-
-  const grid = {
-    children: [],
-    appendChild(card) {
-      this.children.push(card);
-      return card;
-    }
-  };
-  const sandbox = {
-    document: {
-      querySelector(selector) {
-        assert.equal(selector, "#result > .grid");
-        return grid;
-      }
-    }
-  };
-
-  vm.runInNewContext(source.slice(start, end), sandbox);
-  const planet = { id: "planetRiseSetCard", textContent: "🌌 ग्रह उदय-अस्त" };
-  const hora = { id: "horaCard", textContent: "🕐 होरा" };
-  const yoga = { id: "classicalYogasCard", textContent: "🌟 विशेष शुभ योग" };
-
-  sandbox.placePlanetCard(planet);
-  sandbox.placeHoraCard(hora);
-  sandbox.placeClassicalYogaCard(yoga);
-
-  assert.deepEqual(grid.children.map(card => card.id), [
-    "planetRiseSetCard",
-    "horaCard",
-    "classicalYogasCard"
-  ]);
+test("late festivals, hora, planetary and mahapata cards insert in fixed slots",()=>{
+  const grid=fakeGrid(["tithi","vara","nakshatra","yoga","karana","sankalp","special-sentinel"].map(card));
+  for(const c of [{id:"planetRiseSetCard"},card("special-punya-kaal"),{id:"horaCard"},{id:"ohdHinduFestivalsCard"},card("upcoming-mahapata")])insertDailyCard(grid,c);
+  assert.deepEqual(grid.children.map(dailyCardKey),["tithi","vara","nakshatra","yoga","karana","festivals","hora","planet-rise-set","upcoming-mahapata","special-punya-kaal","sankalp","special-sentinel"]);
+  const moves=grid.moves;normalizeDailyCardOrder(grid);assert.equal(grid.moves,moves);
 });
-
-
+test("legacy heading fallback does not classify by description",()=>{
+  const tithi={textContent:"तिथि भद्रा सूर्योदय",querySelector:s=>s===".label"?{textContent:"तिथि"}:null};
+  assert.equal(dailyCardKey(tithi),"tithi");
+  assert.equal(dailyCardOrder(tithi),dailyCardOrder(card("tithi")));
+  assert.equal(dailyCardKey({textContent:"भद्रा सूर्योदय"}),null);
+});
+test("only the five limbs are numbered and all main cards have explicit identities",()=>{
+  const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+  const found=Array.from(source.matchAll(/data-ohd-limb-number="([1-5])"/g),m=>m[1]);
+  assert.deepEqual(found,["1","2","3","4","5"]);
+  for(const key of ["location","sun-moon-times","vedic-clock","samvat","masa","paksha","ritu","ayana","tithi","vara","nakshatra","yoga","karana","sun-moon-position","shubh-ashubh","special-muhurta","bhadra","yatra","night-prahar","sankalp"])assert.ok(source.includes('data-ohd-card="'+key+'"'),key);
+  for(const key of ["day-choghadiya","day-gowri","night-choghadiya","night-gowri"])assert.ok(source.includes('"'+key+'"'),key);
+});
 test("Planetary Asta/Udaya card links to the three-body annual page without external sources", () => {
   const source = readFileSync(new URL("../extra-panchang.js", import.meta.url), "utf8");
   const start = source.indexOf("function createPlanetCard(");
