@@ -2826,49 +2826,68 @@ function calculateDailySiderealTransitions(sunrise, nextSunrise, moonAt, sunAt){
 }
 
 function bindDailySiderealTransitions(p, nextSunrise){
-  const details = result.querySelector("[data-ohd-sidereal-transitions]");
-  if(!details) return;
-  const output = details.querySelector("[data-ohd-sidereal-output]");
-  if(!output) return;
   const phases = ["प्रथम चरण","द्वितीय चरण","तृतीय चरण","चतुर्थ चरण"];
   const phaseLabel = index => nakshatraHindi[Math.floor(index/4)] + " — " + phases[index%4];
-  const addLine = (label, value) => {
-    const line = document.createElement("div");
-    line.className = "end-time";
-    line.textContent = label + value;
-    output.appendChild(line);
-  };
-  let rendered = false;
-  details.addEventListener("toggle", () => {
-    if(!details.open || rendered) return;
-    rendered = true;
-    try{
-      const getAyanamsa = PanchangLibrary.getAyanamsa;
-      if(typeof getAyanamsa !== "function"){
+  let data;
+  function getData(){
+    if(data !== undefined) return data;
+    const getAyanamsa = PanchangLibrary.getAyanamsa;
+    if(typeof getAyanamsa !== "function") return (data = null);
+    const moonAt = ms => { const date = new Date(ms); return EclipticGeoMoon(date).lon - getAyanamsa(date); };
+    const sunAt = ms => { const date = new Date(ms); return SunPosition(date).elon - getAyanamsa(date); };
+    return (data = calculateDailySiderealTransitions(p.sunrise,nextSunrise,moonAt,sunAt));
+  }
+  function bind(selector, render){
+    const details = result.querySelector(selector);
+    if(!details) return;
+    const output = details.querySelector("[data-ohd-sidereal-output]");
+    if(!output) return;
+    let rendered = false;
+    details.addEventListener("toggle", () => {
+      if(!details.open || rendered) return;
+      rendered = true;
+      const addLine = (label, value, heading = false) => {
+        const line = document.createElement("div");
+        line.className = "end-time";
+        if(heading){line.style.fontWeight = "bold"; line.style.marginTop = "5px";}
+        line.textContent = label + value;
+        output.appendChild(line);
+      };
+      try{
+        const d = getData();
+        if(!d){output.textContent = "परिवर्तन समय उपलब्ध नहीं है।";return;}
+        render(d, addLine);
+      }catch(error){
+        output.replaceChildren();
         output.textContent = "परिवर्तन समय उपलब्ध नहीं है।";
-        return;
+        console.warn("Sidereal transition calculation failed",error);
       }
-      const moonAt = ms => { const date = new Date(ms); return EclipticGeoMoon(date).lon - getAyanamsa(date); };
-      const sunAt = ms => { const date = new Date(ms); return SunPosition(date).elon - getAyanamsa(date); };
-      const data = calculateDailySiderealTransitions(p.sunrise,nextSunrise,moonAt,sunAt);
-      if(!data){output.textContent = "स्थानीय सूर्योदय की जानकारी उपलब्ध नहीं है।";return;}
-      addLine("सूर्योदय पर चंद्र नक्षत्र — ", phaseLabel(data.moonPhase));
-      for(const e of data.phaseEnds){
-        addLine(phaseLabel(e.from) + " की समाप्ति — ",formatDateTimeHindi(e.time));
-        if(e.time >= data.end) break;
+    });
+  }
+  bind("[data-ohd-sidereal-transitions]", (d, addLine) => {
+    addLine("सूर्योदय पर: ", phaseLabel(d.moonPhase), true);
+    let previousNakshatra = -1;
+    for(const e of d.phaseEnds){
+      if(e.time >= d.end){
+        addLine("अगले सूर्योदय के बाद की पहली समाप्ति: ","",true);
       }
-      if(!data.phaseEnds.length) addLine("चरण समाप्ति — ","उपलब्ध नहीं");
-      for(const [label,e,names] of [
-        ["चंद्र राशि परिवर्तन",data.moonRashi,rashiHindi],
-        ["सूर्य राशि परिवर्तन",data.sunRashi,rashiHindi],
-        ["सूर्य नक्षत्र परिवर्तन",data.sunNakshatra,nakshatraHindi]
-      ]){
-        addLine(label + " — ",e ? names[e.to] + ", " + formatDateTimeHindi(e.time) : "उपलब्ध नहीं");
+      const index = Math.floor(e.from/4);
+      if(index !== previousNakshatra){
+        addLine(nakshatraHindi[index], "", true);
+        previousNakshatra = index;
       }
-    }catch(error){
-      output.replaceChildren();
-      output.textContent = "परिवर्तन समय उपलब्ध नहीं है।";
-      console.warn("Sidereal transition calculation failed",error);
+      addLine(phases[e.from%4] + " — ",formatDateTimeHindi(e.time) + " तक");
+    }
+    if(!d.phaseEnds.length) addLine("चरण समाप्ति — ","उपलब्ध नहीं");
+  });
+  bind("[data-ohd-sidereal-ingresses]", (d, addLine) => {
+    for(const [label,e,names,suffix] of [
+      ["चंद्र राशि",d.moonRashi,rashiHindi," राशि में प्रवेश"],
+      ["सूर्य राशि",d.sunRashi,rashiHindi," राशि में प्रवेश"],
+      ["सूर्य नक्षत्र",d.sunNakshatra,nakshatraHindi," नक्षत्र में प्रवेश"]
+    ]){
+      addLine(label + " का अगला परिवर्तन","",true);
+      addLine("",e ? names[e.to] + suffix + " — " + formatDateTimeHindi(e.time) : "उपलब्ध नहीं");
     }
   });
 }
@@ -6039,7 +6058,7 @@ const ghatiPal = getGhatiPal(
     </div>`;
   }else{
     ghatiHtml = `<div style="font-size:13px;color:#999;margin-bottom:10px;">
-      🕰️ घटी-पल (Dynamic) उपलब्ध नहीं
+      🕰️ वैदिक घड़ी — वर्तमान समय उपलब्ध नहीं
     </div>`;
   }
 
@@ -6471,6 +6490,10 @@ bhadraPartsHtml += `
         ${getNakshatraSanjna(nakshatra) ? `<div class="end-time">संज्ञा — ${getNakshatraSanjna(nakshatra)}</div>` : ""}
         ${getEndTimeText(p.nakshatraEndTime)}
         ${renderNext(nextNakshatra ? `${nextNakshatra}${getNakshatraSanjna(nextNakshatra) ? ` — ${getNakshatraSanjna(nextNakshatra)}` : ""}` : null)}
+        <details data-ohd-sidereal-transitions style="margin-top:8px;">
+          <summary style="cursor:pointer;color:#7a2500;">नक्षत्र के चरण देखें</summary>
+          <div data-ohd-sidereal-output style="line-height:1.65;overflow-wrap:anywhere;" aria-live="polite"></div>
+        </details>
       </div>
 
       <div class="card">
@@ -6518,10 +6541,9 @@ bhadraPartsHtml += `
           चंद्र राशि — ${getRashiHindi(p.moonRashi)}<br>
           सूर्य नक्षत्र — ${p.sunNakshatra ? getNakshatraName(p.sunNakshatra) : "—"}${sunNakshatraCharan ? ` (${sunNakshatraCharan})` : ""}
         </div>
-        <details data-ohd-sidereal-transitions style="margin-top:8px;">
-          <summary style="cursor:pointer;color:#7a2500;">चंद्र नक्षत्र के चरण एवं राशि परिवर्तन समय</summary>
-          <div data-ohd-sidereal-output style="line-height:1.8;" aria-live="polite"></div>
-          <div class="end-time">चरणों की समाप्ति सूर्योदय से अगले सूर्योदय तक तथा उसके बाद की पहली समाप्ति; राशि और सूर्य नक्षत्र का अगला परिवर्तन।</div>
+        <details data-ohd-sidereal-ingresses style="margin-top:8px;">
+          <summary style="cursor:pointer;color:#7a2500;">राशि एवं सूर्य नक्षत्र परिवर्तन देखें</summary>
+          <div data-ohd-sidereal-output style="line-height:1.65;overflow-wrap:anywhere;" aria-live="polite"></div>
         </details>
         <div class="end-time" style="margin-top:8px;"><a href="https://ourhindudharm.blogspot.com/p/janma-nakshatra.html">जन्म नक्षत्र, नामाक्षर एवं हिन्दू नाम जानें →</a></div>
       </div>
@@ -6546,7 +6568,7 @@ bhadraPartsHtml += `
       <b>${formatTime(p.moonset || nextMoonset)}</b>
     </div>
   </div>
-  <div class="end-time" style="line-height:1.7;margin-top:8px;">दिनमान — ${formatPanchangDuration(p.sunrise, p.sunset)}<br>रात्रिमान — ${formatPanchangDuration(p.sunset, nextSunrise)}</div>
+
 </div>
 
             <div class="card full">
@@ -6633,6 +6655,10 @@ bhadraPartsHtml += `
 
       <div class="card full">
         ${ghatiHtml}
+        <div data-ohd-day-night-duration style="font-size:13px;line-height:1.7;">
+          <div><b>दिनमान</b> — ${formatPanchangDuration(p.sunrise, p.sunset)}</div>
+          <div><b>रात्रिमान</b> — ${formatPanchangDuration(p.sunset, nextSunrise)}</div>
+        </div>
       </div>
 
             
