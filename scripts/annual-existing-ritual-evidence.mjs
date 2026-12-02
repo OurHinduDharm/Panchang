@@ -1,5 +1,6 @@
 // Offline review adapter: reuse the current muhurta rules, never auto-approve.
 import {getFestivalMuhurta} from "../festival-muhurta.js";
+import {resolveObservanceCandidates} from "../festival-observance-rules.mjs";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
@@ -88,6 +89,28 @@ export function reviewAnnualBala(dailyPanchang){
 const localDate = time => Number.isFinite(Date.parse(time))
   ? new Date(Date.parse(time)+330*60000).toISOString().slice(0,10) : null;
 const localDayWindow = (day,next) => [Date.parse(day.sunrise),Date.parse(next.sunrise)];
+
+// Dharmasindhu, Karaka Chaturthi: apply the Sankashti moonrise decision
+// to this vrata's own Kartika Krishna Chaturthi. Its evening puja is separate.
+export function reviewAnnualKarakaChaturthi(dailyPanchang) {
+  const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const byDate = new Map(days.map(day => [day.date, day]));
+  const cycles = reviewTithiWindowCycles(days, [["करवा चौथ", "कार्तिक", 18]], localDayWindow, "local-day");
+  return cycles.map(cycle => {
+    const held = {...cycle, selectedDate: null, status: "manual-review"};
+    if (cycle.monthKind === "adhika") return {...held, reason: "intercalary-month"};
+    if (cycle.monthKind !== "regular" || !cycle.windows.length) return held;
+    const contexts = cycle.windows.map(window => byDate.get(window.date));
+    const moonrises = contexts.map(day => ({date: day.date, moonrise: day.moonrise ?? null}));
+    if (!contexts.every(day => Date.parse(day.sunrise) <= Date.parse(day.moonrise) &&
+        Date.parse(day.moonrise) < Date.parse(day.nextSunrise) && localDate(day.moonrise) === day.date)) {
+      return {...held, moonrises, reason: "local-moonrise-evidence-required"};
+    }
+    const decision = resolveObservanceCandidates("sankashti-moonrise", contexts);
+    return {...held, moonrises, selectedDate: decision.selectedDate ?? null, status: decision.status,
+      reason: decision.selectionBasis ?? decision.warnings[0]};
+  });
+}
 const serializeWindows = result => result?.status==="calculated" && Array.isArray(result.windows)
   ? result.windows.map(w=>({label:w.label,start:w.start.toISOString(),end:w.end.toISOString()})) : [];
 
