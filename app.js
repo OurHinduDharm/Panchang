@@ -1,3 +1,4 @@
+import { normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 import { resolveCityObserver } from "./panchang-city-observer.mjs";
 import { findTaraPlace } from "./annual-tara-place-search.mjs";
 import { locations as annualCityProfiles } from "./annual-tara-locations.mjs";
@@ -967,7 +968,8 @@ function renderCollapsibleTimePeriods(
   title,
   referenceNow,
   displayNameFn,
-  currentItems = null
+  currentItems = null,
+  cardKey = ""
 ){
   const list =
     Array.isArray(items)
@@ -976,7 +978,7 @@ function renderCollapsibleTimePeriods(
 
   if(!list.length){
     return `
-      <div class="card full">
+      <div class="card full" data-ohd-card="${cardKey}">
         <div class="label">
           ${title}
         </div>
@@ -1130,7 +1132,7 @@ function renderCollapsibleTimePeriods(
       .join("");
 
   return `
-    <div class="card full">
+    <div class="card full" data-ohd-card="${cardKey}">
 
       <!-- वर्तमान काल हमेशा दिखाई देगा -->
       ${currentText}
@@ -5504,7 +5506,7 @@ async function appendSpecialPunyaKaalMonthLink(dateString,request){
     // Today's Mahapata is handled by the upcoming/active card. Never render
     // a second empty month-only card when there are no other actual events.
     if(!visible.length)return;
-    const card=document.createElement("section");card.className="card full special-punya-kaal-card";
+    const card=document.createElement("section");card.className="card full special-punya-kaal-card";card.dataset.ohdCard="special-punya-kaal";
     const heading=document.createElement("div");heading.className="label";heading.textContent="विशेष साधना काल एवं पुण्यकाल";card.appendChild(heading);
     visible.forEach(item=>{
       const detail=document.createElement("div");detail.className="value";
@@ -5532,7 +5534,7 @@ async function appendSpecialPunyaKaalMonthLink(dateString,request){
     }
     link.textContent="विशेष पुण्यकाल देखें →";
     card.appendChild(link);
-    resultGrid.appendChild(card);
+    insertDailyCard(resultGrid,card);
     syncSpecialPunyaKaalLinks(resultGrid);
   }catch(error){
     // Missing, incomplete or unapproved calculations must not create a public link.
@@ -5552,6 +5554,7 @@ function scheduleUpcomingMahapata(dateString, request, resultGrid){
   if(!current())return;
   const card=document.createElement("section");
   card.className="card full upcoming-mahapata-card";
+  card.dataset.ohdCard="upcoming-mahapata";
   // Attach only after an approved event is found; no empty card on an empty register.
   card.hidden=true;
   const render=async()=>{
@@ -5577,7 +5580,7 @@ function scheduleUpcomingMahapata(dateString, request, resultGrid){
       link.href=specialPunyaKaalMonthUrl(linkDate.slice(0,4),linkDate.slice(5,7),event);
       link.textContent="समय एवं धार्मिक महत्त्व देखें →";
       card.replaceChildren(heading,name,date,times,guidance,link);card.hidden=false;
-      if(!card.isConnected)resultGrid.appendChild(card);
+      if(!card.isConnected)insertDailyCard(resultGrid,card);
       syncSpecialPunyaKaalLinks(resultGrid);
       const midnight=Date.parse(dateString+"T00:00:00+05:30")+86400000;
       upcomingMahapataTimer=setTimeout(render,Math.max(50,Math.min(event.nextTransition,midnight)-now+25));
@@ -5595,7 +5598,8 @@ function scheduleSpecialPunyaKaalMonthLink(dateString){
   const sentinel=document.createElement("div");
   sentinel.className="special-punya-kaal-sentinel";
   sentinel.style.cssText="grid-column:1/-1;height:1px";
-  resultGrid.appendChild(sentinel);
+  sentinel.dataset.ohdCard="special-sentinel";
+  insertDailyCard(resultGrid,sentinel);
   const run=()=>{
     if(request!==specialPunyaKaalMonthRequest||!resultGrid.isConnected)return;
     appendSpecialPunyaKaalMonthLink(dateString,request);
@@ -6528,7 +6532,7 @@ bhadraPartsHtml += `
     </div>` : ""}
 
     <div class="grid">
-      <div class="card full">
+      <div class="card full" data-ohd-card="samvat">
         <div class="label">
           विक्रम संवत्
         </div>
@@ -6538,7 +6542,7 @@ bhadraPartsHtml += `
         ${chaitradiEras ? `<div class="end-time">शक संवत् ${chaitradiEras.shaka} · कलियुगाब्द ${chaitradiEras.kali}<br>चैत्रादि वर्ष-गणना</div>` : ""}
       </div>
 
-      <div class="card">
+      <div class="card" data-ohd-card="masa">
         <div class="label">
           मास
         </div>
@@ -6547,7 +6551,7 @@ bhadraPartsHtml += `
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-ohd-card="paksha">
         <div class="label">
           पक्ष
         </div>
@@ -6556,9 +6560,9 @@ bhadraPartsHtml += `
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-ohd-card="tithi">
         <div class="label">
-          तिथि
+          तिथि <span data-ohd-limb-number="1" style="float:right;font-size:11px;font-weight:normal;color:#8b6b39;" aria-label="पंचांग अंग १">१</span>
         </div>
         <div class="value">
           ${tithi}
@@ -6568,9 +6572,9 @@ bhadraPartsHtml += `
         ${renderNext(nextTithi ? `${nextTithi}${getTithiSanjna(nextTithi) ? ` — ${getTithiSanjna(nextTithi)}` : ""}` : null)}
       </div>
 
-      <div class="card">
+      <div class="card" data-ohd-card="vara">
         <div class="label">
-          वार
+          वार <span data-ohd-limb-number="2" style="float:right;font-size:11px;font-weight:normal;color:#8b6b39;" aria-label="पंचांग अंग २">२</span>
         </div>
         <div class="value">
           ${getVara(p)}
@@ -6580,9 +6584,9 @@ bhadraPartsHtml += `
           : ""}
       </div>
 
-      <div class="card">
+      <div class="card" data-ohd-card="nakshatra">
         <div class="label">
-          नक्षत्र
+          नक्षत्र <span data-ohd-limb-number="3" style="float:right;font-size:11px;font-weight:normal;color:#8b6b39;" aria-label="पंचांग अंग ३">३</span>
         </div>
         <div class="value">
           ${nakshatra}
@@ -6596,9 +6600,9 @@ bhadraPartsHtml += `
         </details>
       </div>
 
-      <div class="card">
+      <div class="card" data-ohd-card="yoga">
         <div class="label">
-          योग
+          योग <span data-ohd-limb-number="4" style="float:right;font-size:11px;font-weight:normal;color:#8b6b39;" aria-label="पंचांग अंग ४">४</span>
         </div>
         <div class="value">
           ${yoga}
@@ -6607,14 +6611,14 @@ bhadraPartsHtml += `
         ${renderNext(nextYoga)}
       </div>
 
-      <div class="card full">
+      <div class="card full" data-ohd-card="karana">
         <div class="label">
-          करण
+          करण <span data-ohd-limb-number="5" style="float:right;font-size:11px;font-weight:normal;color:#8b6b39;" aria-label="पंचांग अंग ५">५</span>
         </div>
         ${getKaranaList(p)}
       </div>
 
-      <div class="card">
+      <div class="card" data-ohd-card="ritu">
         <div class="label">
           ऋतु
         </div>
@@ -6623,7 +6627,7 @@ bhadraPartsHtml += `
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" data-ohd-card="ayana">
         <div class="label">
           अयन
         </div>
@@ -6632,7 +6636,7 @@ bhadraPartsHtml += `
         </div>
       </div>
 
-      <div class="card full">
+      <div class="card full" data-ohd-card="sun-moon-position">
         <div class="label">
           🌞 सूर्य व 🌙 चंद्र स्थिति
         </div>
@@ -6648,7 +6652,7 @@ bhadraPartsHtml += `
         <div class="end-time" style="margin-top:8px;"><a href="https://ourhindudharm.blogspot.com/p/janma-nakshatra.html">जन्म नक्षत्र, नामाक्षर एवं हिन्दू नाम जानें →</a></div>
       </div>
 
-<div class="card full sun-moon-time-card">
+<div class="card full sun-moon-time-card" data-ohd-card="sun-moon-times">
   <div class="label">🌅 सूर्य व 🌙 चंद्र समय</div>
   <div class="sun-moon-time-grid">
     <div class="sun-moon-time-item">
@@ -6671,7 +6675,7 @@ bhadraPartsHtml += `
 
 </div>
 
-            <div class="card full">
+            <div class="card full" data-ohd-card="shubh-ashubh">
         <div class="label">
           🕉️ शुभ-अशुभ समय
         </div>
@@ -6746,14 +6750,14 @@ bhadraPartsHtml += `
         </div>
       </div>
 
- <div class="card full">
+ <div class="card full" data-ohd-card="bhadra">
         <div class="label">
           🔴 भद्रा (विष्टि करण) — ${bhadraStatus}
         </div>
         ${bhadraPartsHtml}
       </div>
 
-      <div class="card full">
+      <div class="card full" data-ohd-card="vedic-clock">
         ${ghatiHtml}
         <div data-ohd-day-night-duration style="font-size:13px;line-height:1.7;">
           <div><b>दिनमान</b> — ${formatPanchangDuration(p.sunrise, p.sunset)}</div>
@@ -6780,13 +6784,13 @@ bhadraPartsHtml += `
           return names[item.name] ||
             item.name ||
             "—";
-        },
+        }, null, "day-choghadiya"
       )}
       ${renderCollapsibleTimePeriods(
   p.gowri?.day,
   "🌞 दिन का गौरी काल",
   referenceNow,
-  getGowriDisplay
+  getGowriDisplay, null, "day-gowri"
 )}
       ${renderCollapsibleTimePeriods(
         p.choghadiya?.night,
@@ -6807,16 +6811,16 @@ bhadraPartsHtml += `
             item.name ||
             "—";
         },
-        currentNightChoghadiya
+        currentNightChoghadiya, "night-choghadiya"
       )}
       ${renderCollapsibleTimePeriods(
   p.gowri?.night,
   "🌙 रात्रि का गौरी काल",
   referenceNow,
   getGowriDisplay,
-  currentNightGowri
+  currentNightGowri, "night-gowri"
 )}
-      <div class="card full">
+      <div class="card full" data-ohd-card="special-muhurta">
   <div class="label">🌄 विशेष मुहूर्त</div>
   <div class="special-muhurta-grid">
     <div class="special-muhurta-item">
@@ -6854,7 +6858,7 @@ bhadraPartsHtml += `
   </div>
 </div>
 
-<div class="card full">
+<div class="card full" data-ohd-card="night-prahar">
         <div class="label">
           🌙 रात्रि के प्रहर
         </div>
@@ -6862,7 +6866,7 @@ bhadraPartsHtml += `
       </div>
 
       
-<div class="card full">
+<div class="card full" data-ohd-card="yatra">
   <div class="label">
     🧭 यात्रा शूल विचार
   </div>
@@ -7121,7 +7125,7 @@ bhadraPartsHtml += `
 
 </div>
 
-      <div class="card full">
+      <div class="card full" data-ohd-card="location">
   <div class="label">
     📍 स्थान
   </div>
@@ -7130,7 +7134,7 @@ bhadraPartsHtml += `
         </div>
       </div>
 
-      <div id="sankalpGeneratorCard" class="card full">
+      <div id="sankalpGeneratorCard" class="card full" data-ohd-card="sankalp">
         <div class="label">
           🕉️ संकल्प जनरेटर
         </div>
@@ -7154,6 +7158,7 @@ bhadraPartsHtml += `
     </div>
   `;
 
+  normalizeDailyCardOrder(result.querySelector(".grid"));
   bindDailySiderealTransitions(p, nextSunrise);
   bindShastriyaDetails(tithi, nakshatra, paksha);
   renderSankalpControls();
