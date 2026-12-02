@@ -830,3 +830,17 @@ test("on-demand Shastriya details cover both pakshas and all 27 nakshatras", asy
   assert.doesNotMatch(source,/^import .*panchang-shastriya-details/m);
   assert.match(source,/bindShastriyaDetails\(tithi, nakshatra, paksha\);/);
 });
+
+test("Panchang Gyan uses a book icon without visible explanatory button text",()=>{
+  const sandbox={escapeHtmlAttr:s=>s};
+  const start=source.indexOf("function renderShastriyaDisclosure(");
+  const end=source.indexOf("function bindShastriyaDetails(",start);
+  vm.runInNewContext(source.slice(start,end),sandbox);
+  const html=sandbox.renderShastriyaDisclosure("tithi","नवमी","रिक्ता");
+  assert.match(html,/aria-label="रिक्ता का अर्थ जानें"/);
+  assert.match(html,/title="पंचांग ज्ञान"/);
+  assert.match(html,/<svg aria-hidden="true"/);
+  assert.doesNotMatch(html,/>\s*अर्थ जानें\s*</);
+  assert.match(html,/min-width:44px;min-height:44px/);
+  assert.equal(sandbox.renderShastriyaDisclosure("tithi","नवमी",""),"");
+});
