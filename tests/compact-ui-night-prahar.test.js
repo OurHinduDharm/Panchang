@@ -621,7 +621,7 @@ test("Sandhya and Tarpana phrases read naturally before the final verb", () => {
 });
 
 test("sun and moon rise/set times stay in a compact two-column card", () => {
-  assert.match(source, /<div class="card full sun-moon-time-card">/);
+  assert.match(source, /<div class="card full sun-moon-time-card" data-ohd-card="sun-moon-times">/);
   assert.match(source, /<div class="sun-moon-time-grid">/);
   for (const label of ["🌅 सूर्योदय", "🌇 सूर्यास्त", "🌙 चंद्रोदय", "🌙 चंद्रास्त"]) {
     assert.ok(source.includes(label), "missing solar/lunar time: " + label);
