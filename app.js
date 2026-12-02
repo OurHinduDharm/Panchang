@@ -2892,6 +2892,65 @@ function bindDailySiderealTransitions(p, nextSunrise){
   });
 }
 
+// Share one on-demand module request across cards and date changes.
+let shastriyaDetailsPromise;
+function loadShastriyaDetails(){
+  if(!shastriyaDetailsPromise){
+    shastriyaDetailsPromise = import("./panchang-shastriya-details.mjs").catch(error=>{
+      shastriyaDetailsPromise = undefined;
+      throw error;
+    });
+  }
+  return shastriyaDetailsPromise;
+}
+function renderShastriyaDisclosure(kind, name, sanjna){
+  if(!sanjna) return "";
+  return `<details data-ohd-shastriya="${escapeHtmlAttr(kind)}" style="margin-top:4px;">
+    <summary style="font-size:13px;cursor:pointer;color:#7a2500;overflow-wrap:anywhere;">संज्ञा — ${escapeHtmlAttr(sanjna)}</summary>
+    <div data-ohd-shastriya-output aria-live="polite" style="font-size:12px;line-height:1.65;overflow-wrap:anywhere;"></div>
+  </details>`;
+}
+function bindShastriyaDetails(tithi, nakshatra, paksha){
+  for(const [kind,name] of [["tithi",tithi],["nakshatra",nakshatra]]){
+    const details = result.querySelector('[data-ohd-shastriya="'+kind+'"]');
+    const output = details?.querySelector("[data-ohd-shastriya-output]");
+    if(!output) continue;
+    let loaded = false, loading = false;
+    details.addEventListener("toggle", async ()=>{
+      if(!details.open || loaded || loading) return;
+      loading = true;
+      output.textContent = "जानकारी लोड हो रही है…";
+      try{
+        const mod = await loadShastriyaDetails();
+        if(!details.isConnected) return;
+        const data = mod.getShastriyaDetails(kind,name,paksha);
+        output.replaceChildren();
+        if(!data){ output.textContent = "शास्त्रीय विवरण उपलब्ध नहीं है।"; loaded = true; return; }
+        for(const [label,value] of data.rows){
+          const line = document.createElement("div");
+          const title = document.createElement("b");
+          title.textContent = label + " — ";
+          line.append(title,document.createTextNode(value));
+          output.appendChild(line);
+        }
+        const note = document.createElement("div");
+        note.style.marginTop = "6px";
+        note.textContent = data.caution;
+        output.appendChild(note);
+        const source = document.createElement("a");
+        source.href = data.url;
+        source.target = "_blank";
+        source.rel = "noopener noreferrer";
+        source.textContent = "आधार — " + data.source;
+        output.appendChild(source);
+        loaded = true;
+      }catch(error){
+        if(details.isConnected) output.textContent = "जानकारी नहीं खुल सकी। पुनः खोलकर देखें।";
+      }finally{loading = false;}
+    });
+  }
+}
+
 function getTithiSanjna(name){
   const index = tithiHindi.indexOf(name);
   return index < 0 ? "" : ["नन्दा", "भद्रा", "जया", "रिक्ता", "पूर्णा"][index % 5];
@@ -6463,7 +6522,7 @@ bhadraPartsHtml += `
         <div class="value">
           ${tithi}
         </div>
-        ${getTithiSanjna(tithi) ? `<div class="end-time">संज्ञा — ${getTithiSanjna(tithi)}</div>` : ""}
+        ${renderShastriyaDisclosure("tithi", tithi, getTithiSanjna(tithi))}
         ${getEndTimeText(p.tithiEndTime)}
         ${renderNext(nextTithi ? `${nextTithi}${getTithiSanjna(nextTithi) ? ` — ${getTithiSanjna(nextTithi)}` : ""}` : null)}
       </div>
@@ -6487,7 +6546,7 @@ bhadraPartsHtml += `
         <div class="value">
           ${nakshatra}
         </div>
-        ${getNakshatraSanjna(nakshatra) ? `<div class="end-time">संज्ञा — ${getNakshatraSanjna(nakshatra)}</div>` : ""}
+        ${renderShastriyaDisclosure("nakshatra", nakshatra, getNakshatraSanjna(nakshatra))}
         ${getEndTimeText(p.nakshatraEndTime)}
         ${renderNext(nextNakshatra ? `${nextNakshatra}${getNakshatraSanjna(nextNakshatra) ? ` — ${getNakshatraSanjna(nextNakshatra)}` : ""}` : null)}
         <details data-ohd-sidereal-transitions style="margin-top:8px;">
@@ -7055,6 +7114,7 @@ bhadraPartsHtml += `
   `;
 
   bindDailySiderealTransitions(p, nextSunrise);
+  bindShastriyaDetails(tithi, nakshatra, paksha);
   renderSankalpControls();
   updateSankalpText();
   scheduleSpecialPunyaKaalMonthLink(dateInput.value);
