@@ -30,10 +30,12 @@ try {
   for (const staged of [true, false, "release"]) {
     const context = await browser.newContext({ viewport: {width: 390, height: 844}, timezoneId: "Asia/Kolkata" });
     let localRuntimeRequests=0;
+    let shastriyaRequests=0;
     await context.route("**/*", async route => {
       const url = new URL(route.request().url());
       let pathname = url.pathname;
       if(pathname.endsWith("/special-punya-kaal-runtime.mjs"))localRuntimeRequests++;
+      if(pathname.endsWith("/panchang-shastriya-details.mjs"))shastriyaRequests++;
       // Model a failed jsDelivr component and local ephemeris import on the
       // release Blogger host. The public Mahapata must still render.
       if(staged==="release"&&url.href.startsWith(bloggerCdn+"/monthly-special-punya-kaal.mjs"))return route.abort();
@@ -248,6 +250,19 @@ try {
     }
     assert.equal(await page.locator(".special-mahapata-guide").count(),staged?1:0);
     await page.goto(origin + "/index.html?date=2026-03-19");
+    const tithiDetail = page.locator('[data-ohd-shastriya="tithi"]');
+    const nakDetail = page.locator('[data-ohd-shastriya="nakshatra"]');
+    await tithiDetail.waitFor({state:"visible"});
+    assert.equal(shastriyaRequests,0,"no Shastriya module before click");
+    assert.equal(await tithiDetail.locator("[data-ohd-shastriya-output]").textContent(),"");
+    await tithiDetail.locator("summary").click();
+    await tithiDetail.getByText("देवता —",{exact:true}).waitFor();
+    assert.equal(shastriyaRequests,1);
+    await nakDetail.locator("summary").click();
+    await nakDetail.getByText("कर्म-विचार —",{exact:true}).waitFor();
+    assert.equal(shastriyaRequests,1,"one module shared across two cards");
+    await tithiDetail.locator("summary").click();
+    await nakDetail.locator("summary").click();
     const transitions = page.locator("[data-ohd-sidereal-transitions]");
     await transitions.waitFor({state:"visible"});
     const transitionOutput = transitions.locator("[data-ohd-sidereal-output]");
