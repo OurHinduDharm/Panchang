@@ -1,3 +1,4 @@
+import { dailyCardOrder, normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 // Load the independent classical-yoga engine here so Blogger, GitHub Pages,
 // and CDN consumers do not need a separate script tag.
 import "./ads-layout-print-safety.js";
@@ -1017,66 +1018,26 @@ function getPanchangResultsGrid() {
 function placePlanetCard(newCard) {
   const grid = getPanchangResultsGrid();
   if (!grid) return;
-  grid.appendChild(newCard);
+  insertDailyCard(grid,newCard);
 }
 
 function placeHoraCard(newCard) {
   const grid = getPanchangResultsGrid();
   if (!grid) return;
-  grid.appendChild(newCard);
+  insertDailyCard(grid,newCard);
 }
 
 function placeClassicalYogaCard(newCard) {
   const grid = getPanchangResultsGrid();
   if (!grid || !newCard) return;
-  grid.appendChild(newCard);
+  insertDailyCard(grid,newCard);
 }
 
 function getPanchangCardOrder(card) {
-  const id = card.id || "";
-  if (id === "sankalpGeneratorCard") return 99;
-  const content = (card.textContent || "").replace(/\s+/g, " ").trim();
-
-  if (id === "ohdHinduFestivalsCard") return 2.5;
-  if (id === "nivasCard") return 2.8;
-  if (id === "classicalYogasCard") return 3;
-  if (id === "planetRiseSetCard") return 11;
-  if (id === "horaCard") return 8;
-  if (/📍\s*स्थान/.test(content)) return 0;
-  if (/सूर्योदय|सूर्यास्त|चंद्रोदय|चन्द्रोदय|चंद्रास्त|चन्द्रास्त/.test(content)) return 1;
-  if (/शुभ-अशुभ समय/.test(content)) return 4;
-  if (/ब्रह्म मुहूर्त|प्रातः संध्या|मध्याह्न संध्या|विजय मुहूर्त|गोधूलि मुहूर्त|सायं संध्या|निशीथ काल|दुर्मुहूर्त/.test(content)) return 5;
-  if (/यात्रा शूल विचार|दिशाशूल|कालशूल/.test(content)) return 6;
-  if (/चौघड़िया|चौघडिया|गौरी काल|गौरी/.test(content)) return 7;
-  if (/चयनित तिथि के प्रहर/.test(content)) return 9;
-  if (/भद्रा|घटी|पल/.test(content)) return 9.5;
-  if (/संकल्प/.test(content)) return 10;
-  // विक्रम संवत्, मास, पक्ष, तिथि, वार आदि मुख्य पंचांग।
-  return 2;
+  return dailyCardOrder(card);
 }
-
 function normalizePanchangCardOrder() {
-  const grid = getPanchangResultsGrid();
-  if (!grid) return;
-
-  const current = [...grid.children];
-  const sorted = current
-    .map((element, index) => ({
-      element,
-      index,
-      order: getPanchangCardOrder(element)
-    }))
-    .sort((a, b) => a.order - b.order || a.index - b.index)
-    .map(item => item.element);
-
-  // Avoid moving every existing card on each refresh. Move only cards that
-  // are actually out of position; repeated appendChild() calls can disturb
-  // browser scroll anchoring on long, disclosure-heavy pages.
-  sorted.forEach((element, index) => {
-    if (grid.children[index] !== element) {
-      grid.insertBefore(element, grid.children[index] || null);
-    }
-  });
+  normalizeDailyCardOrder(getPanchangResultsGrid());
 }
 
 function replaceOrPlacePanchangCard(id, newCard) {
@@ -1093,7 +1054,7 @@ function replaceOrPlacePanchangCard(id, newCard) {
   }
 
   const grid = getPanchangResultsGrid();
-  if (grid) grid.appendChild(newCard);
+  if (grid) insertDailyCard(grid,newCard);
 }
 
 function capturePanchangDisclosureState() {

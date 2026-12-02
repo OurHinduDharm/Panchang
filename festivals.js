@@ -1,3 +1,4 @@
+import { insertDailyCard } from "./panchang-card-order.mjs";
 import {inPublicFestivalScope} from "./festival-public-scope.mjs";
 import { getTimeZoneOffsetForLocalDay, zonedDateTimeToUtc } from "./location-timezone.mjs";
 import { getPanchangam, Observer } from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
@@ -75,7 +76,7 @@ function renderFestivalCard(dateString, festivals, errorMessage = "") {
     card.appendChild(list);
   }
 
-  grid.appendChild(card);
+  insertDailyCard(grid,card);
 }
 
 let lastRenderKey = "";

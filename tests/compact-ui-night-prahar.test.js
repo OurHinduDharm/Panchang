@@ -621,7 +621,7 @@ test("Sandhya and Tarpana phrases read naturally before the final verb", () => {
 });
 
 test("sun and moon rise/set times stay in a compact two-column card", () => {
-  assert.match(source, /<div class="card full sun-moon-time-card">/);
+  assert.match(source, /<div class="card full sun-moon-time-card" data-ohd-card="sun-moon-times">/);
   assert.match(source, /<div class="sun-moon-time-grid">/);
   for (const label of ["🌅 सूर्योदय", "🌇 सूर्यास्त", "🌙 चंद्रोदय", "🌙 चंद्रास्त"]) {
     assert.ok(source.includes(label), "missing solar/lunar time: " + label);
@@ -829,4 +829,18 @@ test("on-demand Shastriya details cover both pakshas and all 27 nakshatras", asy
   assert.match(source,/import\("\.\/panchang-shastriya-details\.mjs"\)/);
   assert.doesNotMatch(source,/^import .*panchang-shastriya-details/m);
   assert.match(source,/bindShastriyaDetails\(tithi, nakshatra, paksha\);/);
+});
+
+test("Panchang Gyan uses a book icon without visible explanatory button text",()=>{
+  const sandbox={escapeHtmlAttr:s=>s};
+  const start=source.indexOf("function renderShastriyaDisclosure(");
+  const end=source.indexOf("function bindShastriyaDetails(",start);
+  vm.runInNewContext(source.slice(start,end),sandbox);
+  const html=sandbox.renderShastriyaDisclosure("tithi","नवमी","रिक्ता");
+  assert.match(html,/aria-label="रिक्ता का अर्थ जानें"/);
+  assert.match(html,/title="पंचांग ज्ञान"/);
+  assert.match(html,/<svg aria-hidden="true"/);
+  assert.doesNotMatch(html,/>\s*अर्थ जानें\s*</);
+  assert.match(html,/min-width:44px;min-height:44px/);
+  assert.equal(sandbox.renderShastriyaDisclosure("tithi","नवमी",""),"");
 });
