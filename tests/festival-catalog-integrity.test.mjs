@@ -77,3 +77,12 @@ test("accepts tithi-transition timings without requiring a muhurta rule", () => 
   data.events[0].timingType = "tithi-transition";
   assert.ok(!auditMonth(data, 2026, 6).some(x => x.code === "TIME_PROMISE_WITHOUT_RULE"));
 });
+
+test("scripture references and an actual clock time can occur on the same card", () => {
+  const data = base();
+  const event = data.events[0];
+  event.description = "विष्णुपुराण (3.2.37) और भागवत (8.13.30)।";
+  assert.deepEqual(auditMonth(data, 2026, 6), []);
+  event.description += " पूजा 08.30 बजे।";
+  assert.ok(auditMonth(data, 2026, 6).some(x => x.code === "TIME_PROMISE_WITHOUT_RULE"));
+});

@@ -161,18 +161,6 @@
       "muhurtaRule": "ekadashi-parana"
     },
     {
-      "date": "2027-01-18",
-      "dateLabel": "18 जनवरी",
-      "title": "धर्म सावर्णि मन्वादि",
-      "description": "धर्म सावर्णि मन्वादि तिथि पर मन्वन्तर-परंपरा का स्मरण, भगवान विष्णु का पूजन, जप और दान किया जाता है।",
-      "category": "युग-मन्वादि",
-      "reviewStatus": "approved",
-      "showReviewStatus": false,
-      "hinduTithi": "पौष शुक्ल एकादशी",
-      "sourceName": "Drik Panchang — January 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-january.html?year=2027"
-    },
-    {
       "date": "2027-01-19",
       "dateLabel": "19 जनवरी",
       "title": "कूर्म द्वादशी",
@@ -196,6 +184,20 @@
       "showReviewStatus": false,
       "articleUrl": "https://ourhindudharm.blogspot.com/2014/01/About-Tailang-SwamiJi-On-His-Jayanti.html",
       "articleLabel": "तैलंग स्वामी जयंती का महत्व पढ़ें"
+    },
+    {
+      "date": "2027-01-19",
+      "dateLabel": "19 जनवरी",
+      "title": "धर्मसावर्णि मन्वादि तिथि",
+      "description": "पौष शुक्ल एकादशी पर धर्मसावर्णि मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।\n\nनिर्णयसिन्धु में उद्धृत अनन्तभट्ट के मतानुसार उपवास के लिए पूर्व दिन (18 जनवरी) ग्राह्य है। अतः यदि इस मन्वादि पर उपवास करना हो तो उसी दिन करें। श्राद्ध एवं दान मन्वादि की प्रदर्शित तिथि पर करें।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "पौष शुक्ल एकादशी",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "धर्मसावर्णि मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2027-01-20",

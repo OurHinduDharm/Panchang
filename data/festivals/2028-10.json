@@ -42,7 +42,8 @@
       "category": "संत जयंती",
       "reviewStatus": "approved",
       "showReviewStatus": false,
-      "hinduTithi": "आश्विन शुक्ल पूर्णिमा"},
+      "hinduTithi": "आश्विन शुक्ल पूर्णिमा"
+    },
     {
       "date": "2028-10-03",
       "dateLabel": "3 अक्टूबर",
@@ -499,6 +500,20 @@
       "showReviewStatus": false,
       "hinduTithi": "कार्तिक शुक्ल पक्ष त्रयोदशी",
       "muhurtaRule": "pradosh-kala"
+    },
+    {
+      "date": "2028-10-30",
+      "dateLabel": "30 अक्टूबर",
+      "title": "तामस मन्वादि तिथि",
+      "description": "कार्तिक शुक्ल द्वादशी पर तामस मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।\n\nनिर्णयसिन्धु में उद्धृत अनन्तभट्ट के मतानुसार उपवास के लिए पूर्व दिन (29 अक्टूबर) ग्राह्य है। अतः यदि इस मन्वादि पर उपवास करना हो तो उसी दिन करें। श्राद्ध एवं दान मन्वादि की प्रदर्शित तिथि पर करें।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "कार्तिक शुक्ल द्वादशी",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "तामस मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2028-10-31",

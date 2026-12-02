@@ -3,17 +3,8 @@ import {readFile} from "node:fs/promises";
 import {resolve,extname,sep} from "node:path";
 import {build} from "esbuild";
 import {chromium} from "playwright";
-import {buildAnnualManvadiInventory} from "../scripts/generate-annual-festival-review.mjs";
-import {buildManvadiCardPreview,reconcile2030ManvadiPreview} from "../scripts/manvadi-card-preview.mjs";
 
 const root=resolve(".");
-const read=async path=>JSON.parse(await readFile(resolve(root,path),"utf8"));
-const annual=await read("data/ohd-annual-panchang-review-2030.json");
-const catalogue=await read("data/festival-content-master.json");
-const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("data/festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
-const preview=buildManvadiCardPreview({year:2030,inventory:buildAnnualManvadiInventory(annual.dailyPanchang),catalogue,sourceMonths});
-const staged=reconcile2030ManvadiPreview({preview,sourceMonths});
-assert.equal(staged.publishable,false);
 const origin="https://calendar.test";
 const bloggerCdn="https://cdn.jsdelivr.net/gh/OurHinduDharm/Panchang@main";
 const mime={".mjs":"text/javascript",".js":"text/javascript",".html":"text/html",".json":"application/json",".css":"text/css"};
@@ -42,15 +33,13 @@ try{
     if(pathname==="/p/masik-vrat-parv.html")pathname="/docs/monthly-vrat-parv-blogger-snippet.html";
     const month=pathname.match(/^\/data\/festivals\/2030-(\d{2})\.json$/);
     if(month){
-      const data=structuredClone(staged.months[Number(month[1])-1]);
-      // Test-only hypothetical approval. Neither production records nor
-      // the actual review artifact are modified.
-      if(approvedFixture){
-        data.status="approved";
-        for(const event of data.events){
-          if(event.reviewStatus==="needs-review"&&event.title.includes("मन्वादि")){
-            event.reviewStatus="approved";event.showReviewStatus=false;
-          }
+      const data=JSON.parse(await readFile(resolve(root,"."+pathname),"utf8"));
+      // The default case serves the actual public catalog. Exercise the
+      // widget's approval boundary by staging just these entries as pending.
+      if(!approvedFixture){
+        for(const event of data.events.filter(e=>e.manvadiSlot)){
+          event.reviewStatus="needs-review";
+          event.showReviewStatus=true;
         }
       }
       return route.fulfill({headers,contentType:"application/json",body:JSON.stringify(data)});

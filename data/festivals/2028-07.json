@@ -21,6 +21,20 @@
       "sourceUrl": "https://www.drikpanchang.com/navratri/ashadha-gupta-navratri-dates.html?time-format=24hour&year=2028"
     },
     {
+      "date": "2028-07-01",
+      "dateLabel": "1 जुलाई",
+      "title": "रैवत मन्वादि तिथि",
+      "description": "आषाढ़ शुक्ल दशमी पर रैवत मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "आषाढ़ शुक्ल दशमी",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "रैवत मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
+    },
+    {
       "date": "2028-07-02",
       "dateLabel": "2 जुलाई",
       "title": "देवशयनी एकादशी",
@@ -68,6 +82,20 @@
       "sourceUrl": "https://www.timeanddate.com/eclipse/in/india/pithoragarh?iso=20280706",
       "articleUrl": "https://ourhindudharm.blogspot.com/2022/10/About-Grahan-mantra-purashcharan.html",
       "articleLabel": "ग्रहण में मंत्र-पुरश्चरण का विधान पढ़ें"
+    },
+    {
+      "date": "2028-07-06",
+      "dateLabel": "6 जुलाई",
+      "title": "चाक्षुष मन्वादि तिथि",
+      "description": "आषाढ़ शुक्ल पूर्णिमा पर चाक्षुष मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "आषाढ़ शुक्ल पूर्णिमा",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "चाक्षुष मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2028-07-10",

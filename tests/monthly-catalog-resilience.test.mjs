@@ -117,7 +117,7 @@ test("shared festival devotional guidance is consistent and restricted to its ow
     const jan2026=JSON.parse(readFileSync(new URL("../data/festivals/2026-01.json",import.meta.url),"utf8"));
     const jan2027=JSON.parse(readFileSync(new URL("../data/festivals/2027-01.json",import.meta.url),"utf8"));
     const makar=jan2026.events.find(item=>item.title==="मकर संक्रांति / सूर्य उत्तरायण प्रारम्भ");
-    const dharma=jan2027.events.find(item=>item.title==="धर्म सावर्णि मन्वादि");
+    const dharma=jan2027.events.find(item=>item.title==="धर्मसावर्णि मन्वादि तिथि");
     assert.ok(makar&&dharma);
     assert.match(guidance(makar),/पुण्यकाल/);
     assert.match(guidance(dharma),/श्राद्ध/);

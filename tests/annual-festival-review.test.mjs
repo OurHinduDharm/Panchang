@@ -342,7 +342,7 @@ test("2030 avatar components resolve independently without promoting combined so
     const annual=await read("ohd-annual-panchang-review-"+year+".json");
     const review=buildAvatarComponentReview({annual,sourceMonths,year});
     assert.equal(review.cards.length,4);
-    assert.equal(review.counts.components,11);
+    assert.equal(review.counts.components,9);
     for(const card of review.cards){
       assert.equal(card.selectedDate,null);
       assert.equal(card.publishable,false);
@@ -605,11 +605,12 @@ test("2031 catalogue binds independent slots once and retains held components an
   assert.equal(find("भैया दूज / यम द्वितीया").selectedDate,"2031-11-16");
   assert.equal(find("मातंगी महाविद्या जयंती").selectedDate,"2031-04-24");
   assert.equal(find("सिद्धिलक्ष्मी जयंती").selectedDate,"2031-05-03");
-  const card=find("वराह जयंती / हरतालिका तीज / रुद्र सावर्णि मन्वादि तिथि");
+  const card=find("वराह जयंती / हरतालिका तीज");
   assert.equal(card.selectedDate,null);
   assert.deepEqual(card.sourceContent,sourceMonths[7].events.find(e=>e.title===card.sourceTitle));
-  assert.deepEqual(card.components.map(c=>c.ruleId),["varaha-jayanti-aparahna","shukla-manvadi-purvahna"]);
-  assert.deepEqual(card.components[1].occurrences.map(o=>o.monthKind),["adhika","regular"]);
+  assert.deepEqual(card.components.map(c=>c.ruleId),["varaha-jayanti-aparahna"]);
+  assert.equal(find("रुद्रसावर्णि मन्वादि तिथि").selectedDate,"2031-09-19");
+  assert.deepEqual(result.shuklaManvadi.filter(o=>o.name==="रुद्रसावर्णि").map(o=>o.monthKind),["adhika","regular"]);
   // Chaitra Bhratri Dwitiya now has independent lunar evidence, but
   // must never inherit the Kartika Yama Dwitiya date decision.
   const chaitraBhratri=find("भाई दूज / भ्रातृ द्वितीया");
@@ -823,8 +824,8 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     const annual=await read("ohd-annual-panchang-review-"+year+".json");
     const review=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
     const all=[...review.decisions,...review.unmapped];
-    assert.equal(all.length,353); // Public source inventory excludes the former Krishna Padmanabha card.
-    assert.equal(new Set(all.map(row=>row.recordKey)).size,353);
+    assert.equal(all.length,364); // Public source inventory excludes the former Krishna Padmanabha card.
+    assert.equal(new Set(all.map(row=>row.recordKey)).size,364);
     assert.ok(!all.some(row=>row.sourceTitle==="कृष्ण पद्मनाभ द्वादशी"));
     assert.ok(all.every(row=>row.publishable===false));
     const selected=review.decisions.filter(row=>row.selectedDate);
@@ -2345,6 +2346,12 @@ test("Manvadi monthly-card preview uses independent dates, shared descriptions a
  const master=JSON.parse(await readFile(new URL("../data/festival-content-master.json",import.meta.url)));
  const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>
    readFile(new URL("../data/festivals/2030-"+String(i+1).padStart(2,"0")+".json",import.meta.url)).then(JSON.parse)));
+ const old=JSON.parse(await readFile(new URL("./fixtures/manvadi-2030-before-release.json",import.meta.url)));
+ for(const month of sourceMonths){
+   const legacy=old.filter(e=>Number(e.date.slice(5,7))===month.month);
+   const splitTitles=new Set(legacy.map(e=>e.title.split(" / ").filter(t=>!t.includes("मन्वादि")).join(" / ")));
+   month.events=month.events.filter(e=>!e.manvadiSlot&&!splitTitles.has(e.title)).concat(legacy);
+ }
  const original=JSON.stringify(sourceMonths);
  for(const year of [2026,2027,2028,2029,2030,2031]){
   const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url)));
@@ -2406,4 +2413,46 @@ test("Manvadi monthly-card preview uses independent dates, shared descriptions a
   const held=buildManvadiCardPreview({year,inventory,catalogue:reduced});
   assert.ok(held.held.some(c=>c.contentKey==="स्वायम्भुव मन्वादि तिथि"));
  }
+});
+
+test("released Manvadi dates agree with lunar-phase crossings and the local rite window in all six years",async()=>{
+  const {SearchMoonPhase}=requireRadha(import.meta.url)("astronomy-engine");
+  const {buildManvadiCardPreview}=await import("../scripts/manvadi-card-preview.mjs");
+  const read=async path=>JSON.parse(await readFile(new URL("../data/"+path,import.meta.url)));
+  const catalogue=await read("festival-content-master.json");
+  const totals=[14,14,15,15,14,15];
+  for(let year=2026;year<=2031;year++){
+    const {dailyPanchang}=await read("ohd-annual-panchang-review-"+year+".json");
+    const inventory=buildAnnualManvadiInventory(dailyPanchang);
+    const rows=[...inventory.shukla.occurrences,...inventory.preferredKrishnaShraddha.occurrences];
+    assert.equal(rows.length,totals[year-2026]);
+    for(const row of rows){
+      // Solve the two Sun–Moon elongation crossings directly. The search
+      // starts before the observed cycle, independently of its selected day.
+      const searchStart=new Date(Date.parse(row.firstEvidenceDate)-3*86400000);
+      const start=SearchMoonPhase(row.index*12,searchStart,6).date;
+      const end=SearchMoonPhase((row.index+1)%30*12,start,3).date;
+      const covered=dailyPanchang.filter(day=>{
+        const sunrise=Date.parse(day.sunrise),length=Date.parse(day.sunset)-sunrise;
+        const from=row.index<15?0:3/5,to=row.index<15?1/2:4/5;
+        return sunrise+from*length<end && sunrise+to*length>start;
+      }).map(day=>day.date);
+      assert.deepEqual(row.windows.map(w=>w.date),covered);
+      assert.equal(row.candidateDate,covered.at(-1));
+      assert.equal(row.upavasaCandidateDate,covered.length===2?covered[0]:null);
+    }
+    if(year===2031)continue; // This complete-year catalog is not yet released.
+    const months=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/"+year+"-"+String(i+1).padStart(2,"0")+".json")));
+    const actual=months.flatMap(m=>m.events).filter(e=>/मन्वादि/.test(e.title));
+    const preview=buildManvadiCardPreview({year,inventory,catalogue});
+    assert.equal(actual.length,rows.length);
+    for(const card of preview.cards){
+      const matches=actual.filter(e=>e.manvadiSlot===card.contentKey && e.manvadiMonthKind===card.monthKind && e.date===card.event.date);
+      assert.equal(matches.length,1);
+      const [event]=matches;
+      for(const field of ["title","dateLabel","hinduTithi","description","category"])assert.equal(event[field],card.event[field]);
+      assert.equal(event.reviewStatus,"approved");
+      assert.equal(event.showReviewStatus,false);
+    }
+  }
 });

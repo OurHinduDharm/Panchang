@@ -294,14 +294,16 @@
     {
       "date": "2027-07-13",
       "dateLabel": "13 जुलाई",
-      "title": "रैवत मन्वादि",
-      "description": "आषाढ़ शुक्ल दशमी को रैवत मन्वादि का स्मरण किया जाता है। मन्वन्तर-परंपरा के अनुसार भगवान विष्णु का पूजन, जप और दान करें।",
-      "category": "युग-मन्वादि",
+      "title": "रैवत मन्वादि तिथि",
+      "description": "आषाढ़ शुक्ल दशमी पर रैवत मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।\n\nनिर्णयसिन्धु में उद्धृत अनन्तभट्ट के मतानुसार उपवास के लिए पूर्व दिन (12 जुलाई) ग्राह्य है। अतः यदि इस मन्वादि पर उपवास करना हो तो उसी दिन करें। श्राद्ध एवं दान मन्वादि की प्रदर्शित तिथि पर करें।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "आषाढ़ शुक्ल दशमी",
       "reviewStatus": "approved",
       "showReviewStatus": false,
-      "hinduTithi": "आषाढ़ शुक्ल दशमी",
-      "sourceName": "Drik Panchang — July 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-july.html?year=2027"
+      "manvadiSlot": "रैवत मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2027-07-14",
@@ -435,14 +437,16 @@
     {
       "date": "2027-07-18",
       "dateLabel": "18 जुलाई",
-      "title": "चाक्षुष मन्वादि",
-      "description": "आषाढ़ शुक्ल पूर्णिमा को चाक्षुष मन्वादि का स्मरण किया जाता है। मन्वन्तर-परंपरा के अनुसार भगवान विष्णु का पूजन, जप और दान करें।",
-      "category": "युग-मन्वादि",
+      "title": "चाक्षुष मन्वादि तिथि",
+      "description": "आषाढ़ शुक्ल पूर्णिमा पर चाक्षुष मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "आषाढ़ शुक्ल पूर्णिमा",
       "reviewStatus": "approved",
       "showReviewStatus": false,
-      "hinduTithi": "आषाढ़ शुक्ल पूर्णिमा",
-      "sourceName": "Drik Panchang — July 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-july.html?year=2027"
+      "manvadiSlot": "चाक्षुष मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2027-07-19",

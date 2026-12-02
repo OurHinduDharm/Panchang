@@ -85,8 +85,8 @@
     {
       "date": "2030-10-05",
       "dateLabel": "5 अक्टूबर",
-      "title": "महानवमी / माँ सिद्धिदात्री पूजन / दक्ष सावर्णि मन्वादि तिथि",
-      "description": "महानवमी पर माँ दुर्गा और माँ सिद्धिदात्री की पूजा, हवन तथा परंपरानुसार कन्या-पूजन किया जाता है। नवरात्रि की नवमी पर माँ सिद्धिदात्री का पूजन किया जाता है। इस दिन नवमी हवन और नवरात्रि-पारण की परंपरा भी है। <a href=\"http://ourhindudharm.blogspot.com/2013/10/About-Goddess-Siddhidaatri-On-MahaNavami-Of-Navratri.html\" target=\"_blank\" rel=\"noopener noreferrer\">माँ सिद्धिदात्री</a> इसी दिन दक्ष सावर्णि मन्वादि तिथि का स्मरण भी किया जाता है।",
+      "title": "महानवमी / माँ सिद्धिदात्री पूजन",
+      "description": "महानवमी पर माँ दुर्गा और माँ सिद्धिदात्री की पूजा, हवन तथा परंपरानुसार कन्या-पूजन किया जाता है। नवरात्रि की नवमी पर माँ सिद्धिदात्री का पूजन किया जाता है। इस दिन नवमी हवन और नवरात्रि-पारण की परंपरा भी है। <a href=\"http://ourhindudharm.blogspot.com/2013/10/About-Goddess-Siddhidaatri-On-MahaNavami-Of-Navratri.html\" target=\"_blank\" rel=\"noopener noreferrer\">माँ सिद्धिदात्री</a>",
       "category": "नवरात्रि",
       "reviewStatus": "approved",
       "showReviewStatus": false,
@@ -97,6 +97,20 @@
       "articleLabel": "माँ सिद्धिदात्री की आराधना",
       "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/navratrihavanvidhi.html",
       "secondaryArticleLabel": "नवमी हवन विधि"
+    },
+    {
+      "date": "2030-10-05",
+      "dateLabel": "5 अक्टूबर",
+      "title": "दक्षसावर्णि मन्वादि तिथि",
+      "description": "आश्विन शुक्ल नवमी पर दक्षसावर्णि मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "आश्विन शुक्ल नवमी",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "दक्षसावर्णि मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
     },
     {
       "date": "2030-10-06",
@@ -234,7 +248,8 @@
       "showReviewStatus": false,
       "hinduTithi": "आश्विन शुक्ल पूर्णिमा",
       "secondarySourceName": "Drik Panchang — 2030 Indian Calendar",
-      "secondarySourceUrl": "https://www.drikpanchang.com/calendars/indian/indiancalendar.html?lang=en&year=2030"},
+      "secondarySourceUrl": "https://www.drikpanchang.com/calendars/indian/indiancalendar.html?lang=en&year=2030"
+    },
     {
       "date": "2030-10-11",
       "dateLabel": "11 अक्टूबर",

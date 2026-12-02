@@ -62,13 +62,13 @@
     },
     {
       "date": "2030-01-15",
-      "title": "पौष पुत्रदा एकादशी / धर्मसावर्णि मन्वादि / तैलंग स्वामी जयंती",
+      "title": "पौष पुत्रदा एकादशी / तैलंग स्वामी जयंती",
       "hinduTithi": "पौष शुक्ल एकादशी",
       "observanceId": "ekadashi-smarta-udaya-2030-01-15",
       "ruleId": "ekadashi-smarta-udaya",
       "classification": "manual-review",
       "reason": "स्मार्त एकादशी candidate; लगातार सूर्योदय, वृद्धि/क्षय और संयुक्त पर्व-पहचान की समीक्षा आवश्यक। संयुक्त/विशेष तिथि होने से मूल interval का manual सत्यापन आवश्यक।",
-      "recordKey": "2030-01-15::पौष पुत्रदा एकादशी / धर्मसावर्णि मन्वादि / तैलंग स्वामी जयंती",
+      "recordKey": "2030-01-15::पौष पुत्रदा एकादशी / तैलंग स्वामी जयंती",
       "lunarMonth": "पौष",
       "paksha": "शुक्ल पक्ष",
       "targetTithiIndex": 10
@@ -1125,13 +1125,13 @@
     },
     {
       "date": "2030-10-05",
-      "title": "महानवमी / माँ सिद्धिदात्री पूजन / दक्ष सावर्णि मन्वादि तिथि",
+      "title": "महानवमी / माँ सिद्धिदात्री पूजन",
       "hinduTithi": "आश्विन शुक्ल नवमी",
       "observanceId": "navratri-navami-udaya-2030-10-05",
       "ruleId": "navratri-navami-udaya",
       "classification": "candidate-needs-source-approval",
       "reason": "नवरात्र नवमी candidate; अष्टमी-वेध और नवरात्रि-पारण नियम की समीक्षा आवश्यक।",
-      "recordKey": "2030-10-05::महानवमी / माँ सिद्धिदात्री पूजन / दक्ष सावर्णि मन्वादि तिथि",
+      "recordKey": "2030-10-05::महानवमी / माँ सिद्धिदात्री पूजन",
       "lunarMonth": "आश्विन",
       "paksha": "शुक्ल पक्ष",
       "targetTithiIndex": 8

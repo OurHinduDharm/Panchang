@@ -255,6 +255,20 @@
       "hinduTithi": "आश्विन शुक्ल नवमी"
     },
     {
+      "date": "2029-10-15",
+      "dateLabel": "15 अक्टूबर",
+      "title": "दक्षसावर्णि मन्वादि तिथि",
+      "description": "आश्विन शुक्ल नवमी पर दक्षसावर्णि मन्वादि का स्मरण किया जाता है। पूर्वाह्ण में पितरों के निमित्त पिण्डरहित श्राद्ध और तर्पण की परंपरा है।",
+      "category": "मन्वादि तिथि",
+      "hinduTithi": "आश्विन शुक्ल नवमी",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "manvadiSlot": "दक्षसावर्णि मन्वादि तिथि",
+      "manvadiMonthKind": "regular",
+      "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
+      "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
+    },
+    {
       "date": "2029-10-16",
       "dateLabel": "16 अक्टूबर",
       "title": "विजयादशमी / दशहरा",
@@ -356,7 +370,8 @@
       "category": "संत जयंती",
       "reviewStatus": "approved",
       "showReviewStatus": false,
-      "hinduTithi": "आश्विन शुक्ल पूर्णिमा"},
+      "hinduTithi": "आश्विन शुक्ल पूर्णिमा"
+    },
     {
       "date": "2029-10-22",
       "dateLabel": "22 अक्टूबर",

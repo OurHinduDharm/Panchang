@@ -45,7 +45,7 @@ export function auditMonth(data, expectedYear, expectedMonth) {
       if (!SUPPORTED_MUHURTA_RULES.has(ruleId)) add("error", "UNKNOWN_MUHURTA_RULE", label + ": " + ruleId);
     }
     const description = String(event.description || "");
-    const explicitClockTime = /(?:\b\d{1,2}[:.]\d{2}\b|\b\d{1,2}\s*(?:ए\s*एम|पी\s*एम|AM|PM)\b|\d{1,2}\s*से\s*\d{1,2})/i.test(description);
+    const explicitClockTime = /(?:(?<![\d.])\b\d{1,2}[:.]\d{2}\b(?!\.\d)|\b\d{1,2}\s*(?:ए\s*एम|पी\s*एम|AM|PM)\b|\d{1,2}\s*से\s*\d{1,2})/i.test(description);
     const explicitTimeClaim = /(?:मुहूर्त|शुभ समय|पारण का समय|पूजा का समय|पुण्यकाल).{0,45}(?:नीचे दिया|दिया गया|उपलब्ध है|देखें|यहाँ)/i.test(description);
     const nonMuhurtaTiming = ["eclipse-visibility", "tithi-transition"].includes(event.timingType);
     if ((explicitClockTime || explicitTimeClaim) && !event.muhurtaRule && !nonMuhurtaTiming) add("warning", "TIME_PROMISE_WITHOUT_RULE", label);
