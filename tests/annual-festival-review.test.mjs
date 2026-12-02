@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {completeKaranaEvidence,reviewNavratriGhata,navratriCatalogueComponent} from "../scripts/annual-existing-ritual-evidence.mjs";
+import {completeKaranaEvidence,reviewAnnualKarakaChaturthi,reviewNavratriGhata,navratriCatalogueComponent} from "../scripts/annual-existing-ritual-evidence.mjs";
 import {buildAnnualFestivalReview,validateAnnualInput,buildRuleCoverageReview,buildRecurringFestivalReview,buildAnnualManvadiInventory} from "../scripts/generate-annual-festival-review.mjs";
 const year=2031;
 const dailyPanchang=Array.from({length:365},(_,i)=>{
@@ -760,7 +760,6 @@ test("existing festival puja rules bind only their own lunar components",async()
   const annual=await read("ohd-annual-panchang-review-"+year+".json");
   const result=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
   const cases=[["काली चौदस","काली चौदस","kali-chaudas-nishita"],
-    ["करवा चौथ","करवा चौथ","karwa-chauth-puja"],
     ["दीपावली / लक्ष्मी-गणेश पूजन","लक्ष्मी-गणेश पूजन","diwali-lakshmi-puja"],
     ["वसंत पंचमी / श्री पंचमी / सरस्वती सिद्धविद्या जयंती","वसंत पंचमी","vasant-panchami-saraswati"]];
   for(const [title,component,ruleId] of cases){
@@ -773,6 +772,12 @@ test("existing festival puja rules bind only their own lunar components",async()
    assert.equal(row.publishable,false);
    assert.equal(row.selectedDate,null);
   }
+  const karwa=result.decisions.find(r=>r.sourceTitle==="करवा चौथ");
+  assert.equal(karwa.ruleId,"karaka-chaturthi-moonrise");
+  assert.equal(karwa.selectedDate,year===2030?"2030-10-15":"2031-11-02");
+  assert.equal(karwa.publishable,false);
+  assert.equal(karwa.sourceContent.muhurtaRule,"karwa-chauth-puja");
+  assert.ok(result.nightRitualReview.some(p=>p.ruleId==="karwa-chauth-puja"));
   const diwali=result.nightRitualReview.find(p=>p.ruleId==="diwali-lakshmi-puja");
   for(const r of diwali.occurrences.filter(r=>r.ritualWindowCandidateDate)){
    assert.ok(r.evaluations.find(e=>e.date===r.ritualWindowCandidateDate).windows.some(w=>w.label==="लक्ष्मी-गणेश पूजन — प्रदोष काल"||w.label==="प्रदोष काल — अमावस्या-व्याप्ति"));
@@ -783,6 +788,59 @@ test("existing festival puja rules bind only their own lunar components",async()
   assert.equal(result.inventory.sourceCardsAccountedFor,result.counts.sourceCards);
   console.log("PUJA_COMPONENT_REVIEW="+JSON.stringify({year,counts:result.counts,profiles:result.nightRitualReview.filter(p=>cases.some(c=>c[2]===p.ruleId)).map(p=>({title:p.title,candidates:p.occurrences.map(r=>r.ritualWindowCandidateDate)}))}));
  }
+});
+
+test("Karaka Chaturthi uses the local moonrise on the regular Kartika Krishna cycle",async()=>{
+ const dates=["2026-10-29","2027-10-18","2028-10-07","2029-10-26","2030-10-15","2031-11-02"];
+ for(const date of dates){
+  const year=date.slice(0,4);
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url)));
+  const cycles=reviewAnnualKarakaChaturthi(annual.dailyPanchang);
+  assert.equal(cycles.length,1);
+  const [cycle]=cycles;
+  assert.equal(cycle.selectedDate,date);
+  assert.equal(cycle.reason,"unique-karmakala-match");
+  assert.equal(cycle.publishable,false);
+ }
+});
+
+test("the Karaka alias is one rite and a Sankashti sibling keeps its own decision",async()=>{
+ const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2031.json",import.meta.url)));
+ const alias="करक चतुर्थी / करवा चौथ", mixed="कार्तिक कृष्ण चतुर्थी — करकचतुर्थी / वक्रतुण्ड संकष्टी";
+ const months=sourceMonths.map(month=>({...month,events:month.month===10?[alias,mixed].map(title=>({
+  date:"2030-10-15",title,hinduTithi:"कार्तिक कृष्ण चतुर्थी",muhurtaRule:"karwa-chauth-puja"
+ })):[]}));
+ const result=buildAnnualFestivalReview({annual,year:2031,manifest:{year:2030,mappings:[]},sourceMonths:months});
+ const whole=result.decisions.find(r=>r.sourceTitle===alias);
+ assert.equal(whole.selectedDate,"2031-11-02");
+ assert.deepEqual(whole.components.map(c=>c.title),[alias]);
+ const combined=result.decisions.find(r=>r.sourceTitle===mixed);
+ assert.equal(combined.selectedDate,null);
+ assert.deepEqual(combined.components.filter(c=>c.ruleId==="karaka-chaturthi-moonrise")
+   .map(c=>[c.title,c.selectedDate]),[["कार्तिक कृष्ण चतुर्थी — करकचतुर्थी","2031-11-02"]]);
+});
+
+test("Karaka Chaturthi handles both and neither moonrise and holds incomplete evidence",async()=>{
+ const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2030.json",import.meta.url)));
+ const days=annual.dailyPanchang.filter(d=>d.date>="2030-10-13"&&d.date<="2030-10-17");
+ const review=changes=>reviewAnnualKarakaChaturthi(days.map(d=>({...d,...changes[d.date]})))[0];
+ const first="2030-10-14",second="2030-10-15";
+ // The real Chaturthi spans Oct 14 15:39 UTC to Oct 15 18:07 UTC.
+ const both=review({[first]:{moonrise:first+"T16:00:00Z"}});
+ assert.equal(both.selectedDate,first);
+ assert.equal(both.reason,"dharmasindhu-both-moonrises-earlier-day");
+ const neither=review({[second]:{moonrise:second+"T18:15:00Z"}});
+ assert.equal(neither.selectedDate,second);
+ assert.equal(neither.reason,"dharmasindhu-neither-moonrise-later-day");
+ for(const moonrise of [null,"invalid",second+"T14:00:00Z"]){
+  assert.equal(review({[first]:{moonrise}}).selectedDate,null);
+ }
+ const incomplete=review({[first]:{tithiIntervals:days[1].tithiIntervals.slice(1)}});
+ assert.equal(incomplete.selectedDate,null);
+ const adhika=review(Object.fromEntries(days.map(d=>[d.date,{masa:"अधिक कार्तिक",
+   sunriseTithi:{...d.sunriseTithi,masa:"अधिक कार्तिक"}}])));
+ assert.equal(adhika.monthKind,"adhika");
+ assert.equal(adhika.selectedDate,null);
 });
 
 test("annual Bhairavashtami distinguishes a unique night from the reported two-partial-night opinion",async()=>{

@@ -12,7 +12,7 @@ import {reviewAnnualMahaAshtami,reviewAnnualMonthlyDurgashtami,monthlyDurgashtam
 import {getFestivalMuhurta} from "../festival-muhurta.js";
 import {buildVaruniCandidates} from "../special-punya-kaal.mjs";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
-import {reviewExistingNightRituals,reviewAnnualBala,reviewAnnualHolika,reviewAnnualNarak,reviewAnnualNavratri,navratriCatalogueComponent} from "./annual-existing-ritual-evidence.mjs";
+import {reviewExistingNightRituals,reviewAnnualKarakaChaturthi,reviewAnnualBala,reviewAnnualHolika,reviewAnnualNarak,reviewAnnualNavratri,navratriCatalogueComponent} from "./annual-existing-ritual-evidence.mjs";
 import {reviewSaraswatiNakshatra,saraswatiCatalogueComponent} from "./annual-navratri-evidence.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {krishnaManvadiShraddhaPreference,preferredKrishnaManvadiShraddha,shuklaManvadi} from "../manvadi-observances.mjs";
@@ -101,6 +101,11 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
   const dwitiyaNamaskaraReview=reviewAnnualDwitiyaNamaskara(annual,chandraDarshanReview);
   function bind(title,month,index,ruleId,occurrences,candidate) {
     byName.set(title,{month,index,component:{title,ruleId,occurrences,selectedDate:candidate??null,publishable:false}});
+  }
+  const karakaCycles = reviewAnnualKarakaChaturthi(days).filter(row => row.monthKind !== "adhika");
+  const karakaDate = karakaCycles.length === 1 ? karakaCycles[0].selectedDate : null;
+  for (const title of ["करवा चौथ", "करक चतुर्थी / करवा चौथ", "कार्तिक कृष्ण चतुर्थी — करकचतुर्थी"]) {
+    bind(title, "कार्तिक कृष्ण", 18, "karaka-chaturthi-moonrise", karakaCycles, karakaDate);
   }
   const aliases = new Map([["रुद्रसावर्णि","रुद्र सावर्णि मन्वादि तिथि"],["दक्षसावर्णि","दक्ष सावर्णि मन्वादि तिथि"],["धर्मसावर्णि","धर्मसावर्णि मन्वादि"]]);
   for (const [name,month,index] of shuklaManvadi) {
@@ -192,6 +197,8 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
       if(title==="नरक चतुर्दशी"&&sourceMatches(event,"कार्तिक कृष्ण",28)&&
           ["narak-chaturdashi-kshaya-abhyanga","narak-chaturdashi-abhyanga"].includes(event.muhurtaRule))
         return [{title,ruleId:"narak-chaturdashi-abhyanga-review",occurrences:narakReview,selectedDate:null,publishable:false}];
+      const binding = byName.get(title);
+      if (binding && sourceMatches(event,binding.month,binding.index)) return [binding.component];
       const profile=nightRitualReview.find(p=>p.title===title);
       if(profile && (!profile.requireCatalogueRule || event.muhurtaRule===profile.ruleId)){
         const month=profile.months.find(m=>sourceMatches(event,m+(profile.index>=15?" कृष्ण":" शुक्ल"),profile.index));
@@ -200,8 +207,6 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
       }
       if(title==="श्री बाला सिद्धविद्या जयंती"&&sourceMatches(event,"मार्गशीर्ष कृष्ण",28))
         return [{title,ruleId:"bala-jayanti-udaya-evidence",occurrences:balaReview,selectedDate:null,publishable:false}];
-      const binding = byName.get(title);
-      if (binding && sourceMatches(event,binding.month,binding.index)) return [binding.component];
       const match = avatar?.components.find(c=>c.title===title && c.selector && sourceMatches(event,c.selector.lunarMonth+" शुक्ल",c.selector.targetTithiIndex));
       if (match) return [{...match,ruleId:match.selector.ruleId}];
       const navratri=navratriCatalogueComponent(event,title,navratriReview);
