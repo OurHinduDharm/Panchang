@@ -795,3 +795,11 @@ test("real Sun/Moon sidereal transitions agree with Panchang nakshatra and cross
     }
   }
 });
+
+
+test("day and night duration belongs to Vedic clock; lunar phases and ingresses are separate", () => {
+  assert.match(source,/\$\{ghatiHtml\}\s*<div data-ohd-day-night-duration/);
+  assert.equal((source.match(/data-ohd-day-night-duration/g)||[]).length,1);
+  assert.match(source,/renderNext\(nextNakshatra[^\n]*\n\s*<details data-ohd-sidereal-transitions/);
+  assert.match(source,/सूर्य नक्षत्र — [^\n]*\n\s*<\/div>\s*<details data-ohd-sidereal-ingresses/);
+});
