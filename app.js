@@ -2908,8 +2908,8 @@ function loadShastriyaDetails(){
 function renderShastriyaDisclosure(kind, name, sanjna){
   if(!sanjna) return "";
   return `<div style="margin-top:4px;font-size:13px;">संज्ञा — ${escapeHtmlAttr(sanjna)}
-    <button type="button" data-ohd-shastriya="${escapeHtmlAttr(kind)}" aria-haspopup="dialog" aria-label="${escapeHtmlAttr(sanjna)} का अर्थ जानें" style="display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:4px 6px;border:0;background:transparent;color:#7a2500;font:inherit;text-decoration:underline;cursor:pointer;">
-      <span aria-hidden="true">📖</span> अर्थ जानें
+    <button type="button" data-ohd-shastriya="${escapeHtmlAttr(kind)}" aria-haspopup="dialog" aria-label="${escapeHtmlAttr(sanjna)} का अर्थ जानें" title="पंचांग ज्ञान" style="display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:44px;min-height:44px;padding:4px;border:0;background:transparent;color:#7a2500;font:inherit;cursor:pointer;">
+      <svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 3.8 5.5 3.8 2.5 5v14c3-1.2 6.5-1.2 9.5 1 3-2.2 6.5-2.2 9.5-1V5c-3-1.2-6.5-1.2-9.5 1Zm0 0v14"/></svg>
     </button></div>`;
 }
 function bindShastriyaDetails(tithi, nakshatra, paksha){
