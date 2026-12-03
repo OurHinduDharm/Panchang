@@ -107,8 +107,20 @@ test("pinned Panchang engine supplies actual Vishti tithi across adjacent local 
   if(!vishti||seen.has(+vishti.start))continue;
   seen.add(+vishti.start);
   const tithi=findBhadraTithi(sources,vishti);
-  assert.ok(tithi,"real Vishti must have matching complete tithi: "+vishti.start.toISOString());
+  assert.ok(tithi,"real Vishti must have matching complete tithi: "+JSON.stringify({vishti,sources:sources.map(p=>({tithi:p.tithi,tithiStartTime:p.tithiStartTime,tithiEndTime:p.tithiEndTime,tithis:p.tithis,karanas:p.karanas?.filter(k=>String(k.name).toLowerCase()==="vishti")}))}));
   assert.ok(+tithi.start<=+vishti.start+60000&&+tithi.end>=+vishti.end-60000);
  }
  assert.ok(seen.size>=3,"sample must exercise several physical Vishti cycles");
+});
+
+test("knowledge data is shared and describes both distinct Bhadrā methods",async()=>{
+ const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
+ const knowledge=getShastriyaDetails("bhadra","भद्रा",null);
+ assert.equal(knowledge.rows.length,5);
+ assert.ok(knowledge.rows[4][1].includes("नारदपुराण"));
+ assert.ok(knowledge.rows[4][1].includes("मुहूर्त चिन्तामणि"));
+ const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+ assert.ok(source.includes('renderShastriyaDisclosure("bhadra","भद्रा","भद्रा")'));
+ assert.ok(source.includes('import("./panchang-shastriya-details.mjs")'));
+ assert.ok(!source.split("\n").some(line=>line.startsWith("import ")&&line.includes("panchang-shastriya-details")));
 });
