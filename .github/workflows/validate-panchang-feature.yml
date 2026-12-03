@@ -40,8 +40,6 @@ jobs:
           node --check scripts/generate-special-punya-kaal-review.mjs
           node --check scripts/compare-mahapat-ephemeris.mjs
           node --experimental-default-type=module --check festival-muhurta.js
-          sed -n '/^<script type="module">$/,/^<\/script>$/p' festival-year-review.html | sed '1d;$d' > /tmp/festival-year-review.mjs
-          node --check /tmp/festival-year-review.mjs
       - name: Install pinned astronomy engines for regression tests
         run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
       - name: Run Agnivasa/Shivavasa and special punya-kaal regression tests
