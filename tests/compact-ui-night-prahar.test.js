@@ -1015,7 +1015,7 @@ test("shared Janma Nakshatra profiles, source verses and all daily links",async(
 test("one shared Hindu names JSON preserves all migrated records",async()=>{
  const {readFile}=await import("node:fs/promises");
  const names=JSON.parse(await readFile("data/hindu-baby-names.json","utf8"));
- assert.ok(Array.isArray(names)&&names.length>=785);
+ assert.ok(Array.isArray(names)&&names.length>=853);
  const keys=new Set();
  for(const n of names){
   assert.ok(n.name?.trim()&&["M","F"].includes(n.gender)&&n.letter?.trim()&&n.meaning?.trim());
@@ -1024,8 +1024,8 @@ test("one shared Hindu names JSON preserves all migrated records",async()=>{
   assert.ok(!keys.has(key),"duplicate "+key);keys.add(key);
  }
  for(const [name,gender,letter] of [["तूलिका","F","तू"],["चूड़ामणि","F","चू"],["नूतन","F","नू"]])assert.ok(names.some(n=>n.name===name&&n.gender===gender&&n.letter===letter));
- for(const [name,gender,letter] of [["अद्वैत","M","अ"],["अनन्या","F","अ"],["नोयोनिका","F","नो"],["येशा","F","ये"],["दोयेल","F","दो"],["गेहना","F","गे"],["डोना","F","डो"],["चिरायु","M","चि"],["दुर्वा","F","दु"]])assert.ok(names.some(n=>n.name===name&&n.gender===gender&&n.letter===letter));
- assert.ok(!names.some(n=>n.name==="लूणकरण"),"avoid rejected historical filler");
+ for(const [name,gender,letter] of [["अद्वैत","M","अ"],["अनन्या","F","अ"],["नोयोनिका","F","नो"],["दोयेल","F","दो"],["गेहना","F","गे"],["डोना","F","डो"],["चिरायु","M","चि"],["दूर्वा","F","दू"],["येल्लम्मा","F","ये"],["दोला","F","दो"],["मूकाम्बिका","F","मू"],["भैरवी","F","भै"],["लुम्बिनी","F","लु"],["व्योम","M","व्यो"]])assert.ok(names.some(n=>n.name===name&&n.gender===gender&&n.letter===letter));
+ assert.ok(!names.some(n=>["लूणकरण","येशा","दुर्वा"].includes(n.name)),"exclude rejected suggestions and corrected spelling");
  for(const name of ["कुमुद","कोमल","नूतन"])assert.equal(names.filter(n=>n.name===name).length,2);
  assert.ok(new Set(names.map(n=>n.letter)).size>=90);
 });
