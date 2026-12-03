@@ -844,3 +844,30 @@ test("Panchang Gyan uses a book icon without visible explanatory button text",()
   assert.match(html,/min-width:44px;min-height:44px/);
   assert.equal(sandbox.renderShastriyaDisclosure("tithi","नवमी",""),"");
 });
+
+test("Panchang Gyan covers all seven weekdays, 27 nitya yogas and 11 karanas",async()=>{
+ const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
+ const sandbox={};
+ vm.runInNewContext(source.slice(source.indexOf("const yogaHindi = ["),source.indexOf("const masaHindi = {")),sandbox);
+ const yogas=vm.runInNewContext("yogaHindi",sandbox);
+ const karanas=Object.values(vm.runInNewContext("karanaHindi",sandbox));
+ const weekdays=["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+ for(const [kind,names] of [["vara",weekdays],["yoga",yogas],["karana",karanas]]){
+  for(const name of names){
+   const data=getShastriyaDetails(kind,name);
+   assert.ok(data?.rows.length>=3,kind+" "+name);
+   assert.ok(data.source&&data.url&&data.caution);
+  }
+  assert.equal(getShastriyaDetails(kind,"अज्ञात"),null);
+ }
+ assert.equal(getShastriyaDetails("vara","गुरुवार").rows[1][1],"लघु");
+ assert.match(getShastriyaDetails("yoga","विष्कम्भ").rows[1][1],/3 घटी/);
+ assert.match(getShastriyaDetails("yoga","परिघ").rows[1][1],/पूर्वार्ध/);
+ assert.match(getShastriyaDetails("yoga","वैधृति").rows[1][1],/सम्पूर्ण/);
+ assert.match(getShastriyaDetails("yoga","प्रीति").rows[1][1],/विशेष त्याज्य अवधि नहीं/);
+ assert.equal(getShastriyaDetails("karana","तैतिल").rows[0][1],"अर्यमा");
+ assert.equal(getShastriyaDetails("karana","चतुष्पद").rows[1][1],"स्थिर करण");
+ assert.match(getShastriyaDetails("karana","विष्टि").rows[2][1],/परिहार/);
+ assert.match(source,/querySelectorAll\("\[data-ohd-shastriya\]"\)/);
+ for(const kind of ["vara","yoga","karana"])assert.ok(source.includes('renderShastriyaDisclosure("'+kind+'"'));
+});
