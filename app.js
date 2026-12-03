@@ -2563,7 +2563,7 @@ function renderShastriyaDisclosure(kind, name, sanjna){
       <svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 3.8 5.5 3.8 2.5 5v14c3-1.2 6.5-1.2 9.5 1 3-2.2 6.5-2.2 9.5-1V5c-3-1.2-6.5-1.2-9.5 1Zm0 0v14"/></svg>
     </button></${tag}>`;
 }
-function bindShastriyaDetails(tithi, nakshatra, paksha){
+function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
   for(const trigger of result.querySelectorAll("[data-ohd-shastriya]")){
     const kind=trigger.getAttribute("data-ohd-shastriya");
     const name=kind==="tithi"?tithi:kind==="nakshatra"?nakshatra:trigger.getAttribute("data-ohd-gyan-name");
@@ -2617,7 +2617,18 @@ function bindShastriyaDetails(tithi, nakshatra, paksha){
         const data = mod.getShastriyaDetails(kind,name,paksha);
         output.replaceChildren();
         if(!data){output.textContent = "शास्त्रीय विवरण उपलब्ध नहीं है।";return;}
-        for(const [label,value] of data.rows){
+        const rows=[...data.rows];
+        if(kind==="yoga"){
+          const vish=mod.getYogaVishGhati(name,{start:panchang?.yogaStartTime,end:panchang?.yogaEndTime,sunrise:panchang?.sunrise});
+          if(vish?.status==="calculated"){
+            rows.unshift(["सूर्योदय पर योग व्यतीत",vish.elapsedAtSunrise.toFixed(1)+"%"],
+              ["विष घटी (वर्ज्य काल)",formatDateTimeHindi(vish.start)+" से "+formatDateTimeHindi(vish.end)+" तक"],
+              ["सूर्योदय पर वर्ज्य काल",vish.endedAtSunrise?"समाप्त":"शेष"]);
+          }else if(vish?.status==="unavailable"){
+            rows.unshift(["विष घटी","सम्पूर्ण योग-अंतराल उपलब्ध नहीं है।"]);
+          }
+        }
+        for(const [label,value] of rows){
           const line = document.createElement("div");
           line.style.marginBottom = "6px";
           const labelNode = document.createElement("b");
@@ -6635,7 +6646,7 @@ praharHtml += `
 
   normalizeDailyCardOrder(result.querySelector(".grid"));
   bindDailySiderealTransitions(p, nextSunrise);
-  bindShastriyaDetails(tithi, nakshatra, paksha);
+  bindShastriyaDetails(tithi, nakshatra, paksha, p);
   renderSankalpControls();
   updateSankalpText();
   scheduleSpecialPunyaKaalMonthLink(dateInput.value);
