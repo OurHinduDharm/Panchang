@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>जन्म नक्षत्र, नामाक्षर और हिन्दू नामकोश | OurHinduDharm</title>
+</head>
+<body>
+<style>
+#ohdJanma, #ohdJanma * {box-sizing:border-box}
+#ohdJanma {max-width:760px;margin:0 auto;color:#432b1d;font:16px/1.7 Arial,"Noto Sans Devanagari",sans-serif;overflow-wrap:anywhere}
+#ohdJanma [hidden]{display:none!important}
+#ohdJanma h2,#ohdJanma h3{color:#842e09;line-height:1.45;margin:0 0 10px}
+#ohdJanma h2{font-size:23px} #ohdJanma h3{font-size:19px}
+#ohdJanma p{margin:8px 0 12px}
+#ohdJanma .jn-card{background:#fffaf0;border:1px solid #eacb9a;border-radius:13px;padding:15px;margin:14px 0}
+#ohdJanma .jn-head{text-align:center;background:linear-gradient(125deg,#fff4d7,#ffead3);padding:19px 12px;border:1px solid #edc18b;border-radius:14px}
+#ohdJanma .jn-brand{font-size:13px;color:#85562c;letter-spacing:.04em}
+#ohdJanma .jn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ohdJanma label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+#ohdJanma input,#ohdJanma select,#ohdJanma button{font:inherit;max-width:100%;min-width:0;width:100%;min-height:46px;border-radius:8px;padding:9px 10px}
+#ohdJanma input,#ohdJanma select{background:#fff;color:#432b1d;border:1px solid #cda87c}
+#ohdJanma button{background:#963d0c;color:#fff;border:1px solid #963d0c;font-weight:700;cursor:pointer;margin-top:12px}
+#ohdJanma button:disabled{opacity:.65;cursor:wait}
+#ohdJanma :focus-visible{outline:3px solid #b87b30;outline-offset:2px}
+#ohdJanma .jn-note{font-size:13px;color:#74563f}
+#ohdJanma .jn-result{text-align:center;background:#fff5db;border:1px solid #d9af67;border-radius:10px;padding:15px;margin-top:14px}
+#ohdJanma .jn-letter{font-size:40px;line-height:1.3;font-weight:700;color:#963d0c}
+#ohdJanma .jn-stat{background:#fff;border:1px solid #ead6b7;border-radius:8px;padding:8px;text-align:center}
+#ohdJanma .jn-stat small{display:block;color:#74563f}
+#ohdJanma .jn-stat strong{display:block;font-size:17px;color:#663009}
+#ohdJanma .jn-wide{grid-column:1/-1}
+#ohdJanma .jn-alert{background:#fff0d0;border-left:3px solid #a35c14;padding:8px;text-align:left;font-size:13px;margin-top:10px}
+#ohdJanma .jn-table-wrap{overflow-x:auto;margin-top:12px}
+#ohdJanma table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;background:#fff}
+#ohdJanma th,#ohdJanma td{padding:7px;border:1px solid #e5d3b7;text-align:center}
+#ohdJanma th{background:#f9e5bc;color:#663009}
+#ohdJanma td:first-child{text-align:left}
+#ohdJanma tr:nth-child(even){background:#fffaf0}
+#ohdJanma summary{cursor:pointer;font-weight:700;color:#842e09}
+#ohdJanma a{color:#903c0b;text-decoration:underline}
+#ohdJanma .jn-error{color:#9b2424;font-size:14px}
+@media(max-width:420px){#ohdJanma .jn-card{padding:12px}#ohdJanma .jn-grid{gap:8px}#ohdJanma input,#ohdJanma select{padding:7px 5px}#ohdJanma .jn-letter{font-size:34px}}
+
+#ohdJanma .jn-names-list{display:grid;gap:8px;margin-top:12px}
+#ohdJanma .jn-name-row{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #ead6b7;border-radius:8px;padding:10px;min-width:0}
+#ohdJanma .jn-name-row>div{flex:1;min-width:0}
+#ohdJanma .jn-name-row strong{color:#842e09;font-size:18px}
+#ohdJanma .jn-name-row button{width:auto;margin:0;min-height:40px;padding:5px 9px;font-size:13px;background:#fff;color:#963d0c}
+#ohdJanma .jn-letter-set{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+#ohdJanma .jn-letter-set button{width:auto;min-width:44px;min-height:44px;margin:0;background:#fff;color:#432b1d;border:1px solid #ead6b7;border-radius:6px;padding:3px 10px;font-weight:700}
+#ohdJanma .jn-letter-set button[aria-pressed="true"]{outline:2px solid #963d0c;outline-offset:1px}
+#ohdJanma .jn-letter-set button.jn-main-letter{background:#f6d69d;color:#432b1d;border-color:#c88b38}
+#ohdJanma .jn-letter-set .jn-main-letter{background:#f6d69d;border-color:#c88b38}
+</style>
+<div id="ohdJanma">
+  <div class="jn-head">
+    <div class="jn-brand">ॐ &#8226; OurHinduDharm</div>
+    <h2>जन&#2381;म नक&#2381;षत&#2381;र एव&#2306; न&#2366;म&#2366;क&#2381;षर</h2>
+    <p>जन&#2381;म र&#2366;श&#2367;, नक&#2381;षत&#2381;र क&#2366; चरण और न&#2366;मकरण ह&#2375;त&#2369; प&#2366;रम&#2381;पर&#2367;क न&#2366;म&#2366;क&#2381;षर ज&#2366;न&#2375;&#2306;&#2404;</p>
+  </div>
+  <p>ह&#2367;न&#2381;द&#2370; न&#2366;मकरण पर&#2306;पर&#2366; म&#2375;&#2306; जन&#2381;म क&#2375; समय च&#2306;द&#2381;रम&#2366; ज&#2367;स नक&#2381;षत&#2381;र और चरण म&#2375;&#2306; स&#2381;थ&#2367;त ह&#2379;त&#2366; ह&#2376;, उसक&#2375; अन&#2369;स&#2366;र न&#2366;म क&#2375; आरम&#2381;भ क&#2368; ध&#2381;वन&#2367; क&#2366; व&#2367;च&#2366;र क&#2367;य&#2366; ज&#2366;त&#2366; ह&#2376;&#2404; इस उपकरण स&#2375; जन&#2381;म क&#2368; त&#2366;र&#2368;ख और समय भरकर जन&#2381;म नक&#2381;षत&#2381;र, च&#2306;द&#2381;र र&#2366;श&#2367; तथ&#2366; न&#2366;म&#2366;क&#2381;षर ज&#2366;न सकत&#2375; ह&#2376;&#2306;&#2404; पर&#2367;ण&#2366;म क&#2375; आध&#2366;र पर प&#2369;त&#2381;र य&#2366; प&#2369;त&#2381;र&#2368; क&#2375; ल&#2367;ए प&#2366;रम&#2381;पर&#2367;क ह&#2367;न&#2381;द&#2370; न&#2366;म एव&#2306; उनक&#2375; स&#2306;क&#2381;ष&#2367;प&#2381;त अर&#2381;थ भ&#2368; ख&#2379;ज सकत&#2375; ह&#2376;&#2306;&#2404;</p>
+  <section class="jn-card">
+    <h3>🌙 जन&#2381;म व&#2367;वरण</h3>
+    <form id="jnForm">
+      <div class="jn-grid">
+        <div><label for="jnDate">जन&#2381;म त&#2367;थ&#2367;</label><input id="jnDate" type="date" min="1900-01-01" max="2100-12-31" required /></div>
+        <div><label for="jnTime">जन&#2381;म समय</label><input id="jnTime" type="time" step="60" required /></div>
+      </div>
+      <p class="jn-note">समय 24 घ&#2306;ट&#2375; क&#2375; अन&#2369;स&#2366;र भर&#2375;&#2306;&#2404; उद&#2366;हरण: स&#2369;बह 6:30 = 06:30, श&#2366;म 6:30 = 18:30&#2404; समय भ&#2366;रत&#2368;य म&#2366;नक समय (IST) म&#2375;&#2306; ह&#2379;न&#2366; च&#2366;ह&#2367;ए&#2404; व&#2367;द&#2375;श म&#2375;&#2306; जन&#2381;म ह&#2369;आ ह&#2379; त&#2379; पहल&#2375; समय क&#2379; IST म&#2375;&#2306; बदल&#2375;&#2306;&#2404;</p>
+      <button id="jnSubmit" type="submit">जन&#2381;म नक&#2381;षत&#2381;र एव&#2306; न&#2366;म&#2366;क&#2381;षर ज&#2366;न&#2375;&#2306;</button>
+    </form>
+    <div id="jnStatus" role="status" aria-live="polite" class="jn-note"></div>
+    <div id="jnResult" class="jn-result" hidden aria-live="polite">
+      <div class="jn-note">न&#2366;मकरण ह&#2375;त&#2369; प&#2366;रम&#2381;पर&#2367;क न&#2366;म&#2366;क&#2381;षर</div>
+      <div id="jnLetter" class="jn-letter"></div>
+      <div class="jn-grid">
+        <div class="jn-stat"><small>जन&#2381;म नक&#2381;षत&#2381;र</small><strong id="jnNak"></strong></div>
+        <div class="jn-stat"><small>नक&#2381;षत&#2381;र चरण</small><strong id="jnPada"></strong></div>
+        <div class="jn-stat"><small>जन&#2381;म र&#2366;श&#2367; (च&#2306;द&#2381;र र&#2366;श&#2367;)</small><strong id="jnRashi"></strong></div>
+        <div class="jn-stat"><small>न&#2367;रयन च&#2306;द&#2381;र द&#2375;श&#2366;&#2306;तर</small><strong id="jnLon"></strong></div>
+        <div class="jn-stat jn-wide"><small>गणन&#2366; क&#2366; जन&#2381;म समय (IST)</small><strong id="jnBirth"></strong></div>
+      </div>
+      <div id="jnWarning" class="jn-alert" hidden></div>
+      <button id="jnCopy" type="button">पर&#2367;ण&#2366;म क&#2377;प&#2368; कर&#2375;&#2306;</button>
+    </div>
+    <noscript>गणन&#2366; क&#2375; ल&#2367;ए JavaScript सक&#2381;षम कर&#2375;&#2306;&#2404; न&#2368;च&#2375; द&#2367;ए नक&#2381;षत&#2381;र और चरण स&#2375; न&#2366;म&#2366;क&#2381;षर च&#2369;नन&#2375; क&#2375; ल&#2367;ए भ&#2368; JavaScript आवश&#2381;यक ह&#2376;&#2404;</noscript>
+  </section>
+  <section class="jn-card" id="jnNamesCard" hidden>
+    <h3>🕉&#65039; श&#2367;श&#2369; क&#2375; ल&#2367;ए ह&#2367;न&#2381;द&#2370; न&#2366;म एव&#2306; अर&#2381;थ</h3>
+    <p id="jnNamesContext" class="jn-note"></p>
+    <div id="jnScopeLetters">
+    <div class="jn-note">जन&#2381;म नक&#2381;षत&#2381;र क&#2375; न&#2366;म&#2366;क&#2381;षर</div><div class="jn-letter-set" id="jnNakLetters"></div>
+    <div class="jn-note">जन&#2381;म र&#2366;श&#2367; क&#2375; न&#2366;म&#2366;क&#2381;षर</div><div class="jn-letter-set" id="jnRashiLetters"></div>
+    <p class="jn-note">क&#2367;स&#2368; अक&#2381;षर पर ट&#2376;प करक&#2375; उसक&#2375; न&#2366;म द&#2375;ख&#2375;&#2306;&#2404; म&#2369;ख&#2381;य अक&#2381;षर स&#2375; न&#2366;म न म&#2367;लन&#2375; पर अन&#2381;य अक&#2381;षर&#2379;&#2306; क&#2375; स&#2369;झ&#2366;व अलग स&#2375; द&#2367;ख&#2375;&#2306;ग&#2375;&#2404;</p>
+    </div>
+    <div class="jn-grid">
+      <div><label for="jnNameGender">न&#2366;म क&#2367;सक&#2375; ल&#2367;ए?</label><select id="jnNameGender"><option value="all">प&#2369;त&#2381;र एव&#2306; प&#2369;त&#2381;र&#2368;</option><option value="M">प&#2369;त&#2381;र</option><option value="F">प&#2369;त&#2381;र&#2368;</option></select></div>
+      <div><label for="jnNameScope">न&#2366;म&#2366;क&#2381;षर क&#2375; व&#2367;कल&#2381;प</label><select id="jnNameScope"><option value="pada">जन&#2381;म चरण</option><option value="nak">सम&#2381;प&#2370;र&#2381;ण जन&#2381;म नक&#2381;षत&#2381;र</option><option value="rashi">सम&#2381;प&#2370;र&#2381;ण जन&#2381;म र&#2366;श&#2367;</option><option value="all">सभी नाम</option></select></div>
+    </div>
+    <label for="jnNameSearch" style="margin-top:10px">न&#2366;म ख&#2379;ज&#2375;&#2306; (व&#2376;कल&#2381;प&#2367;क)</label><input id="jnNameSearch" type="search" placeholder="न&#2366;म य&#2366; अर&#2381;थ ल&#2367;ख&#2375;&#2306;" autocomplete="off" />
+    <p id="jnNamesCount" class="jn-note" role="status" aria-live="polite"></p>
+    <button id="jnClearLetter" type="button" hidden>च&#2369;न&#2366; ह&#2369;आ अक&#2381;षर हट&#2366;ए&#2305; &#8212; सभ&#2368; व&#2367;कल&#2381;प द&#2375;ख&#2375;&#2306;</button>
+    <button id="jnRetryNames" type="button" hidden>फिर प्रयास करें</button>
+    <div id="jnNamesList" class="jn-names-list"></div>
+    <button id="jnMoreNames" type="button" hidden>और न&#2366;म द&#2375;ख&#2375;&#2306;</button>
+    <p class="jn-note" id="jnNameCopyStatus" role="status"></p>
+    <p class="jn-note">ङ, ञ, ण ज&#2376;स&#2375; द&#2369;र&#2381;लभ आरम&#2381;भ&#2367;क वर&#2381;ण&#2379;&#2306; स&#2375; प&#2381;रचल&#2367;त न&#2366;म बह&#2369;त कम म&#2367;लत&#2375; ह&#2376;&#2306;&#2404; ऐस&#2368; स&#2381;थ&#2367;त&#2367; म&#2375;&#2306; नक&#2381;षत&#2381;र य&#2366; र&#2366;श&#2367; क&#2375; अन&#2381;य अक&#2381;षर, अथव&#2366; अलग व&#2381;य&#2366;वह&#2366;र&#2367;क न&#2366;म च&#2369;न सकत&#2375; ह&#2376;&#2306;&#2404; न&#2367;कट उच&#2381;च&#2366;रण क&#2375; न&#2366;म क&#2375;वल व&#2381;य&#2366;वह&#2366;र&#2367;क व&#2367;कल&#2381;प ह&#2376;&#2306;&#2404; म&#2369;ख&#2381;य जन&#2381;म चरण क&#2366; न&#2366;म&#2366;क&#2381;षर प&#2381;र&#2366;थम&#2367;क ह&#2376;&#2404; अन&#2381;य चरण य&#2366; र&#2366;श&#2367; क&#2375; न&#2366;म व&#2381;य&#2366;पक व&#2367;कल&#2381;प ह&#2376;&#2306;, म&#2369;ख&#2381;य न&#2366;म&#2366;क&#2381;षर क&#2375; सम&#2366;न नह&#2368;&#2306;&#2404; यह प&#2381;र&#2366;रम&#2381;भ&#2367;क न&#2366;म-स&#2306;ग&#2381;रह ह&#2376;; न&#2366;म क&#2375; अर&#2381;थ और क&#2369;लपर&#2306;पर&#2366; क&#2368; प&#2369;ष&#2381;ट&#2367; करक&#2375; चयन कर&#2375;&#2306;&#2404;</p>
+  </section>
+  <section class="jn-card">
+    <h3>नक&#2381;षत&#2381;र और चरण पहल&#2375; स&#2375; ज&#2366;नत&#2375; ह&#2376;&#2306;?</h3>
+    <div class="jn-grid">
+      <div><label for="jnManualNak">नक&#2381;षत&#2381;र</label><select id="jnManualNak"><option value="">नक&#2381;षत&#2381;र च&#2369;न&#2375;&#2306;</option></select></div>
+      <div><label for="jnManualPada">चरण</label><select id="jnManualPada"><option value="">चरण च&#2369;न&#2375;&#2306;</option><option value="0">प&#2381;रथम चरण</option><option value="1">द&#2381;व&#2367;त&#2368;य चरण</option><option value="2">त&#2371;त&#2368;य चरण</option><option value="3">चत&#2369;र&#2381;थ चरण</option></select></div>
+    </div>
+    <p id="jnManualResult" aria-live="polite" class="jn-note">नक&#2381;षत&#2381;र और चरण च&#2369;नन&#2375; पर न&#2366;म&#2366;क&#2381;षर द&#2367;ख&#2366;ई द&#2375;ग&#2366;&#2404;</p>
+    <button id="jnBrowseNames" type="button">सभी नाम खोजें</button>
+    <button id="jnManualNames" type="button" hidden>इस नक&#2381;षत&#2381;र क&#2375; अन&#2369;स&#2366;र न&#2366;म द&#2375;ख&#2375;&#2306;</button>
+    <details><summary>27 नक&#2381;षत&#2381;र&#2379;&#2306; क&#2375; 108 न&#2366;म&#2366;क&#2381;षर द&#2375;ख&#2375;&#2306;</summary>
+      <div class="jn-table-wrap"><table><thead><tr><th scope="col">नक&#2381;षत&#2381;र</th><th scope="col">प&#2381;रथम</th><th scope="col">द&#2381;व&#2367;त&#2368;य</th><th scope="col">त&#2371;त&#2368;य</th><th scope="col">चत&#2369;र&#2381;थ</th></tr></thead><tbody id="jnTable"></tbody></table></div>
+    </details>
+  </section>
+  <section class="jn-card">
+    <h3>जन&#2381;म नक&#2381;षत&#2381;र एव&#2306; न&#2366;म&#2366;क&#2381;षर क&#2366; महत&#2381;त&#2381;व</h3>
+    <p>न&#2367;रयन र&#2366;श&#2367;चक&#2381;र क&#2375; 360 अ&#2306;श&#2379;&#2306; क&#2379; 27 नक&#2381;षत&#2381;र&#2379;&#2306; म&#2375;&#2306; व&#2367;भ&#2366;ज&#2367;त क&#2367;य&#2366; ज&#2366;त&#2366; ह&#2376;&#2404; प&#2381;रत&#2381;य&#2375;क नक&#2381;षत&#2381;र क&#2366; व&#2367;स&#2381;त&#2366;र 13 अ&#2306;श 20 कल&#2366; तथ&#2366; प&#2381;रत&#2381;य&#2375;क चरण क&#2366; व&#2367;स&#2381;त&#2366;र 3 अ&#2306;श 20 कल&#2366; ह&#2379;त&#2366; ह&#2376;&#2404; इस प&#2381;रक&#2366;र क&#2369;ल 108 चरण ह&#2379;त&#2375; ह&#2376;&#2306;&#2404;</p>
+    <p>न&#2366;म&#2366;क&#2381;षर क&#2366; आशय न&#2366;म क&#2375; आरम&#2381;भ क&#2368; ध&#2381;वन&#2367; स&#2375; ह&#2376;&#2404; यह न&#2366;मकरण क&#2368; प&#2366;रम&#2381;पर&#2367;क सह&#2366;यत&#2366; ह&#2376;, अन&#2367;व&#2366;र&#2381;य ब&#2366;ध&#2381;यत&#2366; नह&#2368;&#2306;&#2404; क&#2369;लपर&#2306;पर&#2366;, ग&#2369;र&#2369;-न&#2367;र&#2381;द&#2375;श, न&#2366;म क&#2366; अर&#2381;थ और उच&#2381;च&#2366;रण भ&#2368; ध&#2381;य&#2366;न म&#2375;&#2306; रख&#2375;&#2306;&#2404; क&#2369;छ न&#2366;म&#2366;क&#2381;षर&#2379;&#2306; म&#2375;&#2306; प&#2381;र&#2366;द&#2375;श&#2367;क एव&#2306; ग&#2381;र&#2306;थगत भ&#2375;द म&#2367;लत&#2375; ह&#2376;&#2306;&#2404; ङ और ञ ज&#2376;स&#2368; ध&#2381;वन&#2367;य&#2379;&#2306; क&#2375; ल&#2367;ए अपन&#2368; पर&#2306;पर&#2366; क&#2375; ज&#2381;ञ&#2366;त&#2366; स&#2375; सल&#2366;ह ल&#2375;&#2306;&#2404;</p>
+    <h3>गणन&#2366; क&#2368; पद&#2381;धत&#2367;</h3>
+    <p>जन&#2381;म-क&#2381;षण म&#2375;&#2306; च&#2306;द&#2381;रम&#2366; क&#2375; भ&#2370;क&#2375;न&#2381;द&#2381;र&#2368;य न&#2367;रयन द&#2375;श&#2366;&#2306;तर क&#2368; गणन&#2366; च&#2367;त&#2381;र&#2366;पक&#2381;ष (ल&#2366;ह&#2367;ड&#2364;&#2368;) क&#2375; मध&#2381;यम अयन&#2366;&#2306;श और स&#2381;वत&#2306;त&#2381;र च&#2306;द&#2381;र-गणन&#2366; स&#2375; क&#2368; ज&#2366;त&#2368; ह&#2376;&#2404; भ&#2366;रत म&#2375;&#2306; सम&#2366;न IST जन&#2381;म-क&#2381;षण पर इस पद&#2381;धत&#2367; म&#2375;&#2306; जन&#2381;म नक&#2381;षत&#2381;र और च&#2306;द&#2381;र र&#2366;श&#2367; शहर क&#2375; अन&#2369;स&#2366;र नह&#2368;&#2306; बदलत&#2375;&#2404; स&#2370;र&#2381;य&#2379;दय य&#2366; जन&#2381;म लग&#2381;न क&#2368; गणन&#2366; यह&#2366;&#2305; नह&#2368;&#2306; क&#2368; ज&#2366;त&#2368;&#2404; यद&#2367; जन&#2381;म समय चरण-स&#2306;ध&#2367; क&#2375; न&#2367;कट ह&#2376;, त&#2379; समय क&#2368; श&#2369;द&#2381;धत&#2366; तथ&#2366; अयन&#2366;&#2306;श क&#2368; पद&#2381;धत&#2367; क&#2368; प&#2369;ष&#2381;ट&#2367; कर&#2375;&#2306;&#2404;</p>
+    <p class="jn-note">गणन&#2366; आपक&#2375; उपकरण पर ह&#2368; ह&#2379;त&#2368; ह&#2376;&#2404; जन&#2381;म व&#2367;वरण इस उपकरण द&#2381;व&#2366;र&#2366; क&#2367;स&#2368; सर&#2381;वर पर नह&#2368;&#2306; भ&#2375;ज&#2375; य&#2366; स&#2306;ग&#2381;रह&#2367;त क&#2367;ए ज&#2366;त&#2375;&#2404; चरण-स&#2306;ध&#2367; क&#2375; न&#2367;कट तथ&#2366; द&#2370;र क&#2375; भव&#2367;ष&#2381;य क&#2368; गणन&#2366; म&#2375;&#2306; खग&#2379;ल&#2368;य म&#2377;डल और समयम&#2366;न क&#2375; क&#2366;रण थ&#2379;ड&#2364;&#2366; अ&#2306;तर स&#2306;भव ह&#2376;&#2404;</p>
+  </section>
+  <section class="jn-card">
+    <h3>अन&#2381;य उपय&#2379;ग&#2368; प&#2306;च&#2366;&#2306;ग</h3>
+    <p><a href="https://ourhindudharm.blogspot.com/p/panchang-today.html">🕉&#65039; द&#2376;न&#2367;क ह&#2367;न&#2381;द&#2370; प&#2306;च&#2366;&#2306;ग</a></p>
+    <p><a href="https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html">🪔 म&#2366;स&#2367;क व&#2381;रत-पर&#2381;व एव&#2306; त&#2381;य&#2379;ह&#2366;र</a></p>
+    <p><a href="https://ourhindudharm.blogspot.com/p/grahan-panchang.html">🌘 ग&#2381;रहण प&#2306;च&#2366;&#2306;ग</a></p>
+  </section>
+</div>
+<script type="text/javascript">
+//<![CDATA[
+(function(){
+"use strict";
+const root = document.getElementById('ohdJanma');
+const $ = id => root.querySelector('#' + id);
+const rows = [
+ ['\u0905\u0936\u094d\u0935\u093f\u0928\u0940','\u091a\u0941','\u091a\u0947','\u091a\u094b','\u0932\u093e'],['\u092d\u0930\u0923\u0940','\u0932\u0940','\u0932\u0942','\u0932\u0947','\u0932\u094b'],
+ ['\u0915\u0943\u0924\u094d\u0924\u093f\u0915\u093e','\u0905','\u0908','\u0909','\u090f'],['\u0930\u094b\u0939\u093f\u0923\u0940','\u0913','\u0935\u093e','\u0935\u0940','\u0935\u0941'],
+ ['\u092e\u0943\u0917\u0936\u0940\u0930\u094d\u0937','\u0935\u0947','\u0935\u094b','\u0915\u093e','\u0915\u0940'],['\u0906\u0930\u094d\u0926\u094d\u0930\u093e','\u0915\u0941','\u0918','\u0919','\u091b'],
+ ['\u092a\u0941\u0928\u0930\u094d\u0935\u0938\u0941','\u0915\u0947','\u0915\u094b','\u0939\u093e','\u0939\u0940'],['\u092a\u0941\u0937\u094d\u092f','\u0939\u0941','\u0939\u0947','\u0939\u094b','\u0921\u093e'],
+ ['\u0906\u0936\u094d\u0932\u0947\u0937\u093e','\u0921\u0940','\u0921\u0942','\u0921\u0947','\u0921\u094b'],['\u092e\u0918\u093e','\u092e\u093e','\u092e\u0940','\u092e\u0942','\u092e\u0947'],
+ ['\u092a\u0942\u0930\u094d\u0935\u093e\u092b\u093e\u0932\u094d\u0917\u0941\u0928\u0940','\u092e\u094b','\u091f\u093e','\u091f\u0940','\u091f\u0942'],['\u0909\u0924\u094d\u0924\u0930\u093e\u092b\u093e\u0932\u094d\u0917\u0941\u0928\u0940','\u091f\u094b','\u092a\u093e','\u092a\u0940','\u092a\u0942'],
+ ['\u0939\u0938\u094d\u0924','\u092a\u0942','\u0937','\u0923','\u0920'],['\u091a\u093f\u0924\u094d\u0930\u093e','\u092a\u0947','\u092a\u094b','\u0930\u093e','\u0930\u0940'],
+ ['\u0938\u094d\u0935\u093e\u0924\u0940','\u0930\u0942','\u0930\u0947','\u0930\u094b','\u0924\u093e'],['\u0935\u093f\u0936\u093e\u0916\u093e','\u0924\u0940','\u0924\u0942','\u0924\u0947','\u0924\u094b'],
+ ['\u0905\u0928\u0941\u0930\u093e\u0927\u093e','\u0928\u093e','\u0928\u0940','\u0928\u0942','\u0928\u0947'],['\u091c\u094d\u092f\u0947\u0937\u094d\u0920\u093e','\u0928\u094b','\u092f\u093e','\u092f\u0940','\u092f\u0942'],
+ ['\u092e\u0942\u0932','\u092f\u0947','\u092f\u094b','\u092d\u093e','\u092d\u0940'],['\u092a\u0942\u0930\u094d\u0935\u093e\u0937\u093e\u0922\u093c\u093e','\u092d\u0942','\u0927\u093e','\u092b\u093e','\u0922\u093e'],
+ ['\u0909\u0924\u094d\u0924\u0930\u093e\u0937\u093e\u0922\u093c\u093e','\u092d\u0947','\u092d\u094b','\u091c\u093e','\u091c\u0940'],['\u0936\u094d\u0930\u0935\u0923','\u0916\u0940','\u0916\u0942','\u0916\u0947','\u0916\u094b'],
+ ['\u0927\u0928\u093f\u0937\u094d\u0920\u093e','\u0917\u093e','\u0917\u0940','\u0917\u0941','\u0917\u0947'],['\u0936\u0924\u092d\u093f\u0937\u093e','\u0917\u094b','\u0938\u093e','\u0938\u0940','\u0938\u0942'],
+ ['\u092a\u0942\u0930\u094d\u0935\u093e\u092d\u093e\u0926\u094d\u0930\u092a\u0926','\u0938\u0947','\u0938\u094b','\u0926\u093e','\u0926\u0940'],['\u0909\u0924\u094d\u0924\u0930\u093e\u092d\u093e\u0926\u094d\u0930\u092a\u0926','\u0926\u0942','\u0925','\u091d','\u091e'],
+ ['\u0930\u0947\u0935\u0924\u0940','\u0926\u0947','\u0926\u094b','\u091a','\u091a\u0940']
+];
+const rashis = ['\u092e\u0947\u0937','\u0935\u0943\u0937\u092d','\u092e\u093f\u0925\u0941\u0928','\u0915\u0930\u094d\u0915','\u0938\u093f\u0902\u0939','\u0915\u0928\u094d\u092f\u093e','\u0924\u0941\u0932\u093e','\u0935\u0943\u0936\u094d\u091a\u093f\u0915','\u0927\u0928\u0941','\u092e\u0915\u0930','\u0915\u0941\u092e\u094d\u092d','\u092e\u0940\u0928'];
+const padas = ['\u092a\u094d\u0930\u0925\u092e \u091a\u0930\u0923','\u0926\u094d\u0935\u093f\u0924\u0940\u092f \u091a\u0930\u0923','\u0924\u0943\u0924\u0940\u092f \u091a\u0930\u0923','\u091a\u0924\u0941\u0930\u094d\u0925 \u091a\u0930\u0923'];
+const fmt = new Intl.DateTimeFormat('hi-IN',{timeZone:'Asia/Kolkata',dateStyle:'long',timeStyle:'short'});
+let copyText = '';
+function classify(lon){
+ if(typeof lon !== 'number' || !Number.isFinite(lon)) throw Error('Invalid longitude');
+ const x = ((lon % 360) + 360) % 360;
+ const p = Math.min(107,Math.floor(x * 108 / 360));
+ const n = Math.floor(p / 4), k = p % 4;
+ return {lon:x,slot:p,nak:rows[n][0],pada:padas[k],letter:rows[n][k+1],rashi:rashis[Math.floor(p/9)]};
+}
+function parseBirth(date,time){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time)||date<'1900-01-01'||date>'2100-12-31') throw Error('Invalid date/time');
+ const instant = new Date(date+'T'+time+':00+05:30');
+ if(!Number.isFinite(instant.getTime())||new Date(instant.getTime()+330*60000).toISOString().slice(0,16)!==date+'T'+time) throw Error('Invalid date/time');
+ return instant;
+}
+// Lunar longitude: Jean Meeus, Astronomical Algorithms, 2nd ed., ch. 47, table 47.A.
+// Mean-equinox longitude minus mean Lahiri ayanamsa; independent of any runtime library.
+// Lahiri J2000 epoch: IAE 2019 / Swiss Ephemeris documentation (23\u00b051'25.5324").
+// Delta T approximations: Espenak/Meeus, 1900\u20132100; UTC used as approximation of UT1.
+const lunarTerms = [
+[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],
+[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],
+[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],
+[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],
+[2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],[4,-1,0,0,520],[1,0,-2,0,-487],
+[2,1,0,-2,-399],[0,0,2,-2,-381],[1,1,1,0,351],[3,0,-2,0,-340],[4,0,-3,0,330],[2,-1,2,0,327],[0,2,1,0,-323],[1,1,-1,0,299],[2,0,3,0,294]
+];
+const normDeg = x => ((x%360)+360)%360;
+const sinDeg = x => Math.sin(normDeg(x)*Math.PI/180);
+function deltaTSeconds(y){
+ let t;
+ if(y<1920){t=y-1900;return -2.79+1.494119*t-.0598939*t**2+.0061966*t**3-.000197*t**4;}
+ if(y<1941){t=y-1920;return 21.20+.84493*t-.076100*t**2+.0020936*t**3;}
+ if(y<1961){t=y-1950;return 29.07+.407*t-t**2/233+t**3/2547;}
+ if(y<1986){t=y-1975;return 45.45+1.067*t-t**2/260-t**3/718;}
+ if(y<2005){t=y-2000;return 63.86+.3345*t-.060374*t**2+.0017275*t**3+.000651814*t**4+.00002373599*t**5;}
+ if(y<2050){t=y-2000;return 62.92+.32217*t+.005589*t**2;}
+ t=(y-1820)/100;return -20+32*t*t-.5628*(2150-y);
+}
+function siderealMoonLongitude(date){
+ const y=date.getUTCFullYear()+(date.getUTCMonth()+.5)/12;
+ const T=(date.getTime()/86400000+2440587.5+deltaTSeconds(y)/86400-2451545)/36525;
+ const L=normDeg(218.3164477+481267.88123421*T-.0015786*T**2+T**3/538841-T**4/65194000);
+ const D=normDeg(297.8501921+445267.1114034*T-.0018819*T**2+T**3/545868-T**4/113065000);
+ const M=normDeg(357.5291092+35999.0502909*T-.0001536*T**2+T**3/24490000);
+ const P=normDeg(134.9633964+477198.8675055*T+.0087414*T**2+T**3/69699-T**4/14712000);
+ const F=normDeg(93.2720950+483202.0175233*T-.0036539*T**2-T**3/3526000+T**4/863310000);
+ const E=1-.002516*T-.0000074*T*T;
+ const A1=119.75+131.849*T,A2=53.09+479264.290*T;
+ let sum=3958*sinDeg(A1)+1962*sinDeg(L-F)+318*sinDeg(A2);
+ for(const [d,m,p,f,c] of lunarTerms)sum+=c*E**Math.abs(m)*sinDeg(d*D+m*M+p*P+f*F);
+ // IAU 2006 general precession in longitude, arcseconds; mean Lahiri approximation.
+ const ayan=23+51/60+25.5324/3600+(5028.796195*T+1.1054348*T**2+.00007964*T**3-.000023857*T**4-.0000000383*T**5)/3600;
+ return normDeg(L+sum/1e6-ayan);
+}
+
+function at(date){return classify(siderealMoonLongitude(date));}
+
+// Compact name data: lossless LZW over UTF-8, no network or external libraries.
+const cataloguePath = 'data/hindu-baby-names.json';
+const pagesUrl = 'https://ourhindudharm.github.io/Panchang/' + cataloguePath;
+const cdnUrl = 'https://cdn.jsdelivr.net/gh/OurHinduDharm/Panchang@main/' + cataloguePath;
+const primaryUrl = location.pathname.startsWith('/p/')
+ ? pagesUrl : new URL(cataloguePath, location.href).href;
+let babyNames = null, nameRequest = null, nameLoadFailed = false;
+
+function loadBabyNames(){
+ if(babyNames || nameRequest)return;
+ nameLoadFailed = false;
+ nameRequest = (async()=>{
+  for(const url of [primaryUrl, cdnUrl]){
+   try{
+    const response = await fetch(url, {signal:AbortSignal.timeout(6000)});
+    if(!response.ok)continue;
+    const entries = await response.json();
+    if(!Array.isArray(entries) || !entries.length || !entries.every(n=>
+     typeof n?.name==='string' && typeof n.letter==='string' &&
+     typeof n.meaning==='string' && ['M','F'].includes(n.gender)))continue;
+    babyNames = entries;
+    return;
+   }catch{ /* Try the other host if the request or JSON failed. */ }
+  }
+  nameLoadFailed = true;
+ })().finally(()=>{
+  nameRequest = null;
+  renderBabyNames();
+ });
+}
+const nameVariants = {"\u091a\u0941":["\u091a\u0942"],"\u091a\u0940":["\u091a\u093f"],"\u0932\u0942":["\u0932\u0941"],"\u0939\u0941":["\u0939\u0942"],"\u0935\u0941":["\u0935\u0942"],"\u092f\u0940":["\u092f\u093f"],"\u092f\u0942":["\u092f\u0941"],"\u0916\u0940":["\u0916\u093f"],"\u0916\u0942":["\u0916\u0941"],"\u0926\u0942":["\u0926\u0941"],"\u091f\u0942":["\u0924\u0942","\u0924\u0941"],"\u091f\u093e":["\u0924\u093e"],"\u091f\u0940":["\u0924\u0940","\u0924\u093f"],"\u091f\u094b":["\u0924\u094b"],"\u0921\u093e":["\u0926\u093e"],"\u0921\u0940":["\u0926\u0940","\u0926\u093f"],"\u0921\u0942":["\u0926\u0942","\u0926\u0941"],"\u0921\u0947":["\u0926\u0947"],"\u0921\u094b":["\u0926\u094b"],"\u0922\u093e":["\u0927\u093e"],"छ":["छा"],"झ":["झा","झी"],"थ":["था"],"ष":["षो","श"],"ठ":["ठा","था"]};
+const allLetters = rows.flatMap(row=>row.slice(1));
+let activeNameSlot = null, nameLimit = 16, selectedNameLetter = null;
+function nameScopeLetters(slot,scope){
+  if(!Number.isInteger(slot)||slot<0||slot>=108) return [];
+  if(scope==='nak') return rows[Math.floor(slot/4)].slice(1);
+  if(scope==='rashi') return [...new Set(allLetters.slice(Math.floor(slot/9)*9,Math.floor(slot/9)*9+9))];
+  return [allLetters[slot]];
+}
+function matchesName(n,gender,query){
+ return (gender==='all'||gender===n.gender) &&
+  (!query||n.name.normalize('NFC').includes(query)||n.meaning.normalize('NFC').includes(query));
+}
+function selectBabyNames(slot,scope,gender,query=''){
+  const letters=nameScopeLetters(slot,scope), q=query.trim().normalize('NFC');
+  return babyNames.filter(n=>(scope==='all'||letters.includes(n.letter)) && matchesName(n,gender,q))
+   .sort((a,b)=>(scope==='all'?0:letters.indexOf(a.letter)-letters.indexOf(b.letter)) ||
+    a.name.localeCompare(b.name,'hi'));
+}
+function resolveNameOptions(slot,scope,gender,query,letter=null){
+ const main=letter===null&&scope==='pada'?allLetters[slot]:letter;
+ if(main==='ण'){
+  const q=query.trim().normalize('NFC');
+  const alternatives=babyNames.filter(n=>n.name.startsWith('न') && matchesName(n,gender,q))
+   .sort((a,b)=>a.name.localeCompare(b.name,'hi'));
+  return {list:alternatives,fallback:'dental'};
+ }
+ const exact=selectBabyNames(slot,scope,gender,query);
+ const direct=letter===null?exact:exact.filter(n=>n.letter===letter);
+ if(direct.length||query.trim()||scope==='all')return {list:direct,fallback:null};
+ if(main&&nameVariants[main]){
+  const alt=babyNames.filter(n=>nameVariants[main].includes(n.letter)&&(gender==='all'||gender===n.gender));
+  if(alt.length)return {list:alt,fallback:'sound'};
+ }
+ // Clicking a rare letter must not suppress the broader alternatives.
+ const scopes=scope==='rashi'?['rashi','nak']:['nak','rashi'];
+ for(const alternative of scopes){
+  const list=selectBabyNames(slot,alternative,gender,query);
+  if(list.length)return {list,fallback:alternative};
+ }
+ return {list:direct,fallback:null};
+}
+function renderLetters(id,letters,main,scope){
+ const el=$(id);el.replaceChildren();
+ for(const letter of letters){
+  const b=document.createElement('button');b.type='button';b.textContent=letter;
+  if(letter===main)b.className='jn-main-letter';
+  b.setAttribute('aria-pressed',String(selectedNameLetter===letter&&$('jnNameScope').value===scope));
+  b.addEventListener('click',()=>{selectedNameLetter=letter;$('jnNameScope').value=scope;nameLimit=16;renderBabyNames();});el.append(b);
+ }
+}
+function renderBabyNames(){
+ if(activeNameSlot===null)return;
+ const scope=$('jnNameScope').value,gender=$('jnNameGender').value;
+ $('jnScopeLetters').hidden=activeNameSlot===-1;
+ const main=allLetters[activeNameSlot];
+ renderLetters('jnNakLetters',nameScopeLetters(activeNameSlot,'nak'),main,'nak');
+ renderLetters('jnRashiLetters',nameScopeLetters(activeNameSlot,'rashi'),main,'rashi');
+ $('jnClearLetter').hidden=selectedNameLetter===null;
+ const target=$('jnNamesList');target.replaceChildren();
+ $('jnRetryNames').hidden=!nameLoadFailed;
+ if(!babyNames){
+  $('jnNamesCount').textContent=nameLoadFailed?'नामकोश लोड नहीं हुआ।':'नामकोश लोड हो रहा है…';
+  $('jnMoreNames').hidden=true;
+  return;
+ }
+ const {list,fallback}=resolveNameOptions(activeNameSlot,scope,gender,$('jnNameSearch').value,selectedNameLetter);
+ const scopeLabels={pada:"\u091c\u0928\u094d\u092e \u091a\u0930\u0923",nak:"\u091c\u0928\u094d\u092e \u0928\u0915\u094d\u0937\u0924\u094d\u0930",rashi:"\u091c\u0928\u094d\u092e \u0930\u093e\u0936\u093f"};
+ const count=list.length?`${list.length} \u0928\u093e\u092e \u092e\u093f\u0932\u0947 \u2014 ${Math.min(nameLimit,list.length)} \u092a\u094d\u0930\u0926\u0930\u094d\u0936\u093f\u0924`:"\u0907\u0938 \u091a\u092f\u0928 \u092e\u0947\u0902 \u0915\u094b\u0908 \u0928\u093e\u092e \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u093e\u0964 \u0905\u0928\u094d\u092f \u0905\u0915\u094d\u0937\u0930 \u091a\u0941\u0928\u0947\u0902 \u092f\u093e \u0916\u094b\u091c \u0939\u091f\u093e\u090f\u0901\u0964";
+ const fallbackMessage=fallback==='dental'?'ण से कोई प्रमाणित नाम उपलब्ध नहीं है। न से शुरू होने वाले व्यावहारिक विकल्प। ':fallback?(fallback==='sound'?"\u0907\u0938 \u0928\u093e\u092e\u093e\u0915\u094d\u0937\u0930 \u0938\u0947 \u091a\u092f\u0928\u093f\u0924 \u0935\u0930\u094d\u0917 \u0915\u0947 \u0928\u093e\u092e \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0947\u0964 \u0928\u093f\u0915\u091f \u0909\u091a\u094d\u091a\u093e\u0930\u0923 \u0915\u0947 \u0935\u094d\u092f\u0935\u0939\u093e\u0930\u093f\u0915 \u0935\u093f\u0915\u0932\u094d\u092a (\u092e\u0942\u0932 \u091c\u0928\u094d\u092e\u093e\u0915\u094d\u0937\u0930 \u0928\u0939\u0940\u0902): ":"\u0907\u0938 \u0928\u093e\u092e\u093e\u0915\u094d\u0937\u0930 \u092f\u093e \u091a\u092f\u0928 \u0938\u0947 \u0928\u093e\u092e \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0947\u0964 \u0935\u0948\u0915\u0932\u094d\u092a\u093f\u0915 \u0938\u0941\u091d\u093e\u0935 \u2014 "+scopeLabels[fallback]+" \u0915\u0947 \u0905\u0928\u0941\u0938\u093e\u0930: "):'';
+ $('jnNamesCount').textContent=(selectedNameLetter!==null?selectedNameLetter+' \u2014 ':'')+fallbackMessage+count;
+ for(const item of list.slice(0,nameLimit)){
+  const row=document.createElement('div');row.className='jn-name-row';
+  const content=document.createElement('div'),title=document.createElement('strong'),sub=document.createElement('div'),meta=document.createElement('div');
+  title.textContent=item.name;sub.textContent=item.meaning;meta.className='jn-note';meta.textContent=(item.gender==='M'?'\u092a\u0941\u0924\u094d\u0930':'\u092a\u0941\u0924\u094d\u0930\u0940')+' \u00b7 '+item.letter;
+  if(item.category){
+   const categoryLabels={regional:'क्षेत्रीय',devotional:'देव-नाम',literary:'साहित्यिक',transliteration:'लिप्यन्तरण',nickname:'उपनाम'};
+   if(Object.hasOwn(categoryLabels,item.category))meta.textContent+=' · '+categoryLabels[item.category];
+  }
+  content.append(title,sub,meta);
+  const copy=document.createElement('button');copy.type='button';copy.textContent='\u0915\u0949\u092a\u0940';copy.setAttribute('aria-label',item.name+' \u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902');
+  copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(item.name);$('jnNameCopyStatus').textContent=item.name+' \u2014 \u0915\u0949\u092a\u0940 \u0939\u0941\u0906';}catch{$('jnNameCopyStatus').textContent='\u0915\u0949\u092a\u0940 \u0928\u0939\u0940\u0902 \u0939\u0941\u0906; \u0928\u093e\u092e \u0915\u094b \u091a\u0941\u0928\u0915\u0930 \u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902\u0964';}});
+  row.append(content,copy);target.append(row);
+ }
+ $('jnMoreNames').hidden=list.length<=nameLimit;
+}
+$('jnBrowseNames').addEventListener('click',()=>{
+ openBabyNames(-1);
+ $('jnNamesCard').scrollIntoView({block:'start',behavior:'smooth'});
+});
+function openBabyNames(slot){
+ if(!Number.isInteger(slot)||slot < -1||slot>=108)return;
+ const browsing=slot===-1;
+ $('jnNameScope').querySelectorAll('option').forEach(option=>{option.disabled=browsing&&option.value!=='all';});
+ activeNameSlot=slot;selectedNameLetter=null;nameLimit=16;
+ $('jnNameScope').value=browsing?'all':'pada';
+ $('jnNameSearch').value='';$('jnNameCopyStatus').textContent='';
+ const main=allLetters[slot];$('jnNamesContext').textContent=browsing?'सभी नाम':rows[Math.floor(slot/4)][0]+' \u2014 '+padas[slot%4]+' \u00b7 '+rashis[Math.floor(slot/9)]+' \u00b7 \u092e\u0941\u0916\u094d\u092f \u0928\u093e\u092e\u093e\u0915\u094d\u0937\u0930: '+main;
+ $('jnNamesCard').hidden=false;loadBabyNames();renderBabyNames();
+}
+$('jnRetryNames').addEventListener('click',()=>{loadBabyNames();renderBabyNames();});
+for(const id of ['jnNameGender','jnNameScope','jnNameSearch']) $(id).addEventListener(id==='jnNameSearch'?'input':'change',()=>{if(id==='jnNameScope')selectedNameLetter=null;nameLimit=16;renderBabyNames();});
+$('jnClearLetter').addEventListener('click',()=>{selectedNameLetter=null;nameLimit=16;renderBabyNames();});
+$('jnMoreNames').addEventListener('click',()=>{nameLimit+=16;renderBabyNames();});
+$('jnManualNames').addEventListener('click',()=>{
+ const a=$('jnManualNak').value,b=$('jnManualPada').value;if(a===''||b==='')return;
+ openBabyNames(Number(a)*4+Number(b));$('jnNamesCard').scrollIntoView({block:'start',behavior:'smooth'});
+});
+
+function manual(){
+ const a=$('jnManualNak').value,b=$('jnManualPada').value;
+ $('jnManualNames').hidden=a===''||b==='';
+ $('jnManualResult').textContent = a!==''&&b!=='' ? rows[Number(a)][0]+' \u2014 '+padas[Number(b)]+' \u2022 \u0928\u093e\u092e\u093e\u0915\u094d\u0937\u0930: '+rows[Number(a)][Number(b)+1] : '\u0928\u0915\u094d\u0937\u0924\u094d\u0930 \u0914\u0930 \u091a\u0930\u0923 \u091a\u0941\u0928\u0928\u0947 \u092a\u0930 \u0928\u093e\u092e\u093e\u0915\u094d\u0937\u0930 \u0926\u093f\u0916\u093e\u0908 \u0926\u0947\u0917\u093e\u0964';
+}
+rows.forEach((r,i)=>{
+ const o=document.createElement('option');o.value=String(i);o.textContent=r[0];$('jnManualNak').append(o);
+ const tr=document.createElement('tr');r.forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});$('jnTable').append(tr);
+});
+$('jnManualNak').addEventListener('change',manual);$('jnManualPada').addEventListener('change',manual);
+$('jnForm').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('jnSubmit'),status=$('jnStatus');
+ $('jnResult').hidden=true;$('jnNamesCard').hidden=true;activeNameSlot=null;copyText='';status.className='jn-note';
+ let instant;
+ try{instant=parseBirth($('jnDate').value,$('jnTime').value);}catch{status.textContent='\u0915\u0943\u092a\u092f\u093e 1900 \u0938\u0947 2100 \u0915\u0947 \u092c\u0940\u091a \u0938\u0939\u0940 \u091c\u0928\u094d\u092e \u0924\u093f\u0925\u093f \u0914\u0930 \u0938\u092e\u092f \u092d\u0930\u0947\u0902\u0964';status.className='jn-error';return;}
+ button.disabled=true;status.textContent='\u0917\u0923\u0928\u093e \u0939\u094b \u0930\u0939\u0940 \u0939\u0948\u2026';
+ try{
+  const r=at(instant);
+  const before=at(new Date(instant.getTime()-5*60000));
+  const after=at(new Date(instant.getTime()+5*60000));
+  $('jnLetter').textContent=r.letter;$('jnNak').textContent=r.nak;$('jnPada').textContent=r.pada;$('jnRashi').textContent=r.rashi;$('jnLon').textContent=r.lon.toFixed(2)+'\u00b0';$('jnBirth').textContent=fmt.format(instant);
+  const near=before.slot!==r.slot||after.slot!==r.slot;
+  $('jnWarning').hidden=!near;
+  $('jnWarning').textContent=near?'\u091c\u0928\u094d\u092e \u0938\u092e\u092f \u091a\u0930\u0923 \u092a\u0930\u093f\u0935\u0930\u094d\u0924\u0928 \u0915\u0947 \u0932\u0917\u092d\u0917 5 \u092e\u093f\u0928\u091f \u0915\u0947 \u092d\u0940\u0924\u0930 \u0939\u0948\u0964 5 \u092e\u093f\u0928\u091f \u092a\u0939\u0932\u0947: '+before.nak+' ('+before.pada+', '+before.letter+'); 5 \u092e\u093f\u0928\u091f \u092c\u093e\u0926: '+after.nak+' ('+after.pada+', '+after.letter+')\u0964 \u0938\u0939\u0940 \u091c\u0928\u094d\u092e \u0938\u092e\u092f \u0915\u0940 \u092a\u0941\u0937\u094d\u091f\u093f \u0915\u0930\u0947\u0902\u0964':'';
+  copyText=['OurHinduDharm \u2014 \u091c\u0928\u094d\u092e \u0928\u0915\u094d\u0937\u0924\u094d\u0930',fmt.format(instant)+' IST','\u0928\u0915\u094d\u0937\u0924\u094d\u0930: '+r.nak,'\u091a\u0930\u0923: '+r.pada,'\u091a\u0902\u0926\u094d\u0930 \u0930\u093e\u0936\u093f: '+r.rashi,'\u0928\u093e\u092e\u093e\u0915\u094d\u0937\u0930: '+r.letter,near?'\u091a\u0930\u0923-\u0938\u0902\u0927\u093f \u0915\u0947 \u0928\u093f\u0915\u091f; \u091c\u0928\u094d\u092e \u0938\u092e\u092f \u0915\u0940 \u092a\u0941\u0937\u094d\u091f\u093f \u0915\u0930\u0947\u0902\u0964':'','https://ourhindudharm.blogspot.com/p/janma-nakshatra.html'].filter(Boolean).join('\n');
+  $('jnResult').hidden=false;openBabyNames(r.slot);status.textContent='';$('jnCopy').textContent='\u092a\u0930\u093f\u0923\u093e\u092e \u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902';
+ }catch(err){status.className='jn-error';status.textContent='\u0917\u0923\u0928\u093e \u0909\u092a\u0932\u092c\u094d\u0927 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u0940\u0964 \u091c\u0928\u094d\u092e \u0924\u093f\u0925\u093f \u0914\u0930 \u0938\u092e\u092f \u091c\u093e\u0901\u091a\u0915\u0930 \u092a\u0941\u0928\u0903 \u092a\u094d\u0930\u092f\u093e\u0938 \u0915\u0930\u0947\u0902\u0964';console.error('OurHinduDharm Janma Nakshatra:',err);}
+ finally{button.disabled=false;}
+});
+$('jnCopy').addEventListener('click',async()=>{if(!copyText)return;try{await navigator.clipboard.writeText(copyText);$('jnCopy').textContent='\u2713 \u092a\u0930\u093f\u0923\u093e\u092e \u0915\u0949\u092a\u0940 \u0939\u0941\u0906';}catch{$('jnStatus').textContent='\u0915\u0949\u092a\u0940 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u0940\u0964 \u092a\u0930\u093f\u0923\u093e\u092e \u0915\u094b \u091a\u0941\u0928\u0915\u0930 \u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902\u0964';}});
+})();
+//]]>
+</script>
+</body>
+</html>

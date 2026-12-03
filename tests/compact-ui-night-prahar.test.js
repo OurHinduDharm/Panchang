@@ -1012,18 +1012,24 @@ test("shared Janma Nakshatra profiles, source verses and all daily links",async(
  }
  assert.equal(names.size,27);assert.equal(getJanmaNakshatraProfile(-1),null);assert.equal(getJanmaNakshatraProfile(27),null);
 });
-test("one shared Hindu names JSON preserves all migrated records",async()=>{
+test("shared Hindu names validate written labels, spelling and category",async()=>{
  const {readFile}=await import("node:fs/promises");
  const names=JSON.parse(await readFile("data/hindu-baby-names.json","utf8"));
- assert.ok(Array.isArray(names)&&names.length>=701);
+ assert.ok(Array.isArray(names)&&names.length>=870);
  const keys=new Set();
  for(const n of names){
   assert.ok(n.name?.trim()&&["M","F"].includes(n.gender)&&n.letter?.trim()&&n.meaning?.trim());
   assert.ok(n.name.normalize("NFC").startsWith(n.letter.normalize("NFC")),n.name);
+  assert.ok(!n.name.startsWith("ण"), n.name);
+  if(n.category!==undefined)assert.ok(["devotional","literary","nickname","regional","transliteration"].includes(n.category), n.name);
+  const firstVowelSign=/^[ािीुूृॄॅेैॉोौ]/u;
+  if(!["ङावांग","ञिमा"].includes(n.name))assert.doesNotMatch(n.name.slice(n.letter.length),firstVowelSign,n.name);
   const key=n.name.normalize("NFC")+"::"+n.gender;
   assert.ok(!keys.has(key),"duplicate "+key);keys.add(key);
  }
  for(const [name,gender,letter] of [["तूलिका","F","तू"],["चूड़ामणि","F","चू"],["नूतन","F","नू"]])assert.ok(names.some(n=>n.name===name&&n.gender===gender&&n.letter===letter));
- for(const name of ["कुमुद","कोमल","नूतन"])assert.equal(names.filter(n=>n.name===name).length,2);
+ for(const [name,gender,letter] of [["अद्वैत","M","अ"],["अनन्या","F","अ"],["नोयोनिका","F","नो"],["दोयेल","F","दो"],["गेहना","F","गे"],["डोना","F","डो"],["चिरायु","M","चि"],["दूर्वा","F","दू"],["येल्लम्मा","F","ये"],["दोला","F","दो"],["मूकाम्बिका","F","मू"],["भैरवी","F","भै"],["व्योम","M","व्यो"]])assert.ok(names.some(n=>n.name===name&&n.gender===gender&&n.letter===letter));
+ assert.ok(!names.some(n=>["लूणकरण","येशा","दुर्वा","लोकेंद्र","वीरेंद्र","तोषणी","चेतांश"].includes(n.name)),"exclude rejected suggestions and corrected spelling");
+ for(const name of ["कुमुद","कोमल","नूतन","टाशी"])assert.equal(names.filter(n=>n.name===name).length,2);
  assert.ok(new Set(names.map(n=>n.letter)).size>=90);
 });

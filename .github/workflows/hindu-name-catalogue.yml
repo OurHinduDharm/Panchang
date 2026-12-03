@@ -1,0 +1,27 @@
+name: Hindu name catalogue regressions
+
+on:
+  pull_request:
+    paths:
+      - 'janma-nakshatra.html'
+      - 'data/hindu-baby-names.json'
+      - 'tests/hindu-name-catalogue-browser.mjs'
+      - 'tests/compact-ui-night-prahar.test.js'
+      - '.github/workflows/hindu-name-catalogue.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  mobile-catalogue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.56.1 astronomy-engine@2.1.19 @ishubhamx/panchangam-js@3.0.0
+      - run: npx playwright install --with-deps chromium
+      - run: node --test tests/compact-ui-night-prahar.test.js
+      - run: node tests/hindu-name-catalogue-browser.mjs
