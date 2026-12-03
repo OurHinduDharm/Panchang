@@ -820,7 +820,7 @@ test("on-demand Shastriya details cover both pakshas and all 27 nakshatras", asy
   assert.equal(getShastriyaDetails("tithi","पूर्णिमा","कृष्ण पक्ष"),null);
   assert.equal(getShastriyaDetails("tithi","प्रतिपदा","शुक्ल पक्ष").rows[2][1],"अशुभ");
   assert.equal(getShastriyaDetails("tithi","प्रतिपदा","कृष्ण पक्ष").rows[2][1],"शुभ");
-  for(const name of stars)assert.ok(getShastriyaDetails("nakshatra",name)?.rows.length===3,name);
+  for(const name of stars)assert.ok(getShastriyaDetails("nakshatra",name)?.rows.length>=5,name);
   assert.equal(getShastriyaDetails("nakshatra","रोहिणी").rows[1][1],"ध्रुव — स्थिर");
   assert.match(getShastriyaDetails("tithi","नवमी","शुक्ल पक्ष").rows[0][1],/रिक्त अर्थात् खाली/);
   assert.match(getShastriyaDetails("nakshatra","भरणी").rows[1][1],/उग्र — प्रबल/);
@@ -890,19 +890,53 @@ test("Yoga Vish Ghati uses whole physical interval, not fixed 24-minute ghatis",
  assert.equal(getYogaVishGhati("विष्कम्भ",{...input,start:null}).status,"unavailable");
  assert.equal(getYogaVishGhati("विष्कम्भ",{...input,start:sunrise}).status,"unavailable");
  const click=source.indexOf('trigger.addEventListener("click", async ()=>{',source.indexOf("function bindShastriyaDetails("));
- const calculation=source.indexOf("mod.getYogaVishGhati(",click);
+ const calculation=source.indexOf("mod.getGyanInterval(",click);
  assert.ok(click>=0&&calculation>click);
 });
 
 test("Real Pithoragarh yoga bounds yield a finite Vish Ghati on 2 December 2026",async()=>{
- const {getPanchangam,Observer}=await import("@ishubhamx/panchangam-js");
- const {getYogaVishGhati}=await import("../panchang-shastriya-details.mjs");
+ const {getPanchangam,Observer,getAyanamsa}=await import("@ishubhamx/panchangam-js");
+ const {EclipticGeoMoon,SunPosition}=await import("astronomy-engine");
+ const {getYogaVishGhati,getGyanInterval}=await import("../panchang-shastriya-details.mjs");
  const p=getPanchangam(new Date("2026-12-02T06:30:00Z"),new Observer(29.5828,80.2182,1650),{timezoneOffset:330,calendarType:"purnimanta"});
- const row=getYogaVishGhati("विष्कम्भ",{start:p.yogaStartTime,end:p.yogaEndTime,sunrise:p.sunrise});
+ const full=getGyanInterval(p.sunrise,ms=>{const date=new Date(ms);return EclipticGeoMoon(date).lon+SunPosition(date).elon-2*getAyanamsa(date);},27,0);
+ assert.ok(full,"complete independently solved yoga interval");
+ const row=getYogaVishGhati("विष्कम्भ",full);
  assert.equal(typeof p.yoga==="object"?p.yoga.index:p.yoga,0);
  assert.equal(row.status,"calculated");
  assert.equal(row.endedAtSunrise,true);
  const referenceStart=Date.parse("2026-12-01T12:15:00+05:30"),referenceEnd=Date.parse("2026-12-01T13:22:00+05:30");
  assert.ok(Math.abs(+row.start-referenceStart)<15*60000,"computed start "+row.start.toISOString());
  assert.ok(Math.abs(+row.end-referenceEnd)<15*60000,"computed end "+row.end.toISOString());
+});
+
+test("full-sector solver and Nakshatra Vish Ghati use uncut physical boundaries",async()=>{
+ const {getGyanInterval,getNakshatraVishGhati,getGyanTone,getYogaVishGhati}=await import("../panchang-shastriya-details.mjs");
+ const hour=3600000,start=Date.parse("2026-12-19T16:00:00+05:30");
+ const longitude=t=>(t-start)/hour*(360/27)/23;
+ const full=getGyanInterval(new Date(start+15*hour),longitude,27,0);
+ assert.ok(full);assert.ok(Math.abs(+full.start-start)<=1000);
+ assert.ok(Math.abs(+full.end-start-23*hour)<=1000);
+ const row=getNakshatraVishGhati("अश्विनी",full);
+ assert.equal(row.offset,50);assert.equal(row.state,"upcoming");
+ assert.ok(Math.abs(+row.start-(+full.start+23*hour*50/60))<1000);
+ assert.equal(getGyanTone("nakshatra","अश्विनी",null,row).tone,"favorable");
+ assert.equal(getGyanTone("yoga","वैधृति",null,null).tone,"avoid");
+ assert.equal(getGyanTone("yoga","परिघ",null,getYogaVishGhati("परिघ",full)).tone,"mixed");
+ assert.equal(getGyanInterval(new Date(start+15*hour),longitude,27,1),null);
+ assert.equal(getNakshatraVishGhati("अश्विनी",{}).status,"unavailable");
+});
+test("Parigha half and Ashwini Vish Ghati match the December 20 reference approximately",async()=>{
+ const {getPanchangam,Observer,getAyanamsa}=await import("@ishubhamx/panchangam-js");
+ const {EclipticGeoMoon,SunPosition}=await import("astronomy-engine");
+ const {getGyanInterval,getYogaVishGhati,getNakshatraVishGhati}=await import("../panchang-shastriya-details.mjs");
+ const p=getPanchangam(new Date("2026-12-20T06:30:00Z"),new Observer(29.5828,80.2182,1650),{timezoneOffset:330,calendarType:"purnimanta"});
+ const moon=ms=>{const d=new Date(ms);return EclipticGeoMoon(d).lon-getAyanamsa(d);};
+ const yoga=ms=>{const d=new Date(ms);return moon(ms)+SunPosition(d).elon-getAyanamsa(d);};
+ const parigha=getYogaVishGhati("परिघ",getGyanInterval(p.sunrise,yoga,27,18)||{});
+ const ash=getNakshatraVishGhati("अश्विनी",getGyanInterval(p.sunrise,moon,27,0)||{});
+ assert.equal(parigha.status,"calculated");assert.equal(ash.status,"calculated");
+ for(const [actual,expected] of [[parigha.start,"2026-12-19T10:35:00+05:30"],[parigha.end,"2026-12-19T21:22:00+05:30"],[ash.start,"2026-12-20T11:29:00+05:30"],[ash.end,"2026-12-20T12:37:00+05:30"]]){
+  assert.ok(Math.abs(+actual-Date.parse(expected))<15*60000,"computed "+actual.toISOString()+" reference "+expected);
+ }
 });
