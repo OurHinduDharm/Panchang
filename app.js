@@ -6154,7 +6154,7 @@ praharHtml += `
   }
   // Keep all six physical limbs accessible, but only attach traditional
   // adverse-effect text to the portions where the defect actually applies.
-  let detailsHtml='<div style="font-weight:600;margin-bottom:7px;">भद्रा अंग-विभाग — नारदपुराण</div><div class="bhadra-parts">';
+  let detailsHtml='<div style="font-weight:600;margin-bottom:7px;">भद्रा अंग-विभाग</div><div style="font-size:11px;color:#777;margin-bottom:6px;">📖 नारदपुराण ५६.२२१–२२३</div><div class="bhadra-parts">';
   for(const part of bhadra.parts){
     const segments=bhadraPartDisplaySegments(part,bhadra.displayPeriods);
     for(const segment of segments){
@@ -6169,7 +6169,7 @@ praharHtml += `
       </div>`;
     }
   }
-  detailsHtml+='</div><div style="font-weight:600;margin:10px 0 6px;">तिथि-प्रहर अनुसार मुख-पुच्छ — मुहूर्त चिन्तामणि</div><div style="font-size:12px;line-height:1.5;margin-bottom:6px;">यह अलग प्रहर-आधारित निर्णय है; इसके समय अंग-विभाग के मुख और पुच्छ से भिन्न हो सकते हैं।</div>';
+  detailsHtml+='</div><div style="font-weight:600;margin:10px 0 6px;">तिथि-प्रहर अनुसार मुख-पुच्छ</div><div style="font-size:11px;color:#777;margin-bottom:6px;">📖 मुहूर्त चिन्तामणि, शुभाशुभ प्रकरण</div><div style="font-size:12px;line-height:1.5;margin-bottom:6px;">यह अलग प्रहर-आधारित निर्णय है; इसके समय अंग-विभाग के मुख और पुच्छ से भिन्न हो सकते हैं।</div>';
   for(const [name,part,prahar] of [["मुख",bhadra.mukha,bhadra.mukhaPrahar],["पुच्छ",bhadra.puccha,bhadra.pucchaPrahar]]){
     if(part)detailsHtml+=`<div class="time-row"><b>भद्रा ${name}</b><span>${interval(part.start,part.end)} ${prahar?`<small>— तिथि का ${prahar}वाँ प्रहर</small>`:""}</span></div>`;
   }
@@ -6177,7 +6177,7 @@ praharHtml += `
     <summary style="cursor:pointer;font-weight:600;">भद्रा अंग, मुख एवं पुच्छ का विवरण</summary>
     <div style="margin-top:8px;">${detailsHtml}</div>
   </details>
-  <div style="font-size:12px;color:#777;margin-top:9px;">📖 शास्त्रीय आधार: नारदपुराण, पूर्वभाग ५६.२२१–२२३ (अंग-विभाग); मुहूर्त चिन्तामणि, शुभाशुभ प्रकरण ४३–४५ (तिथि-प्रहर, परिहार एवं निवास)।</div>`;
+  <div style="font-size:12px;color:#777;margin-top:9px;">📖 परिहार एवं निवास — मुहूर्त चिन्तामणि ४४–४५</div>`;
  }else{
   bhadraPartsHtml='<div style="font-size:13px;color:#777;">भद्रा नहीं है</div>';
  }
