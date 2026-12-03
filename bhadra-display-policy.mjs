@@ -40,3 +40,49 @@ export function bhadraPartDisplaySegments(part,periods){
     return valid(x,y)?[{...p,start:new Date(x),end:new Date(y)}]:[];
   });
 }
+
+const bhadraHalves=new Map([[3,"उत्तरार्ध"],[7,"पूर्वार्ध"],[10,"उत्तरार्ध"],[14,"पूर्वार्ध"],[17,"उत्तरार्ध"],[21,"पूर्वार्ध"],[24,"उत्तरार्ध"],[28,"पूर्वार्ध"]]);
+const bounds=row=>[ms(row?.startTime??row?.start),ms(row?.endTime??row?.end)];
+// A sunrise-clipped row is not necessarily the full tithi. Combine
+// contiguous same-index rows across the neighbouring local Panchang days.
+export function mergeBhadraIntervals(rows){
+ const sorted=rows.filter(r=>valid(r.start,r.end)).sort((a,b)=>a.start-b.start||a.end-b.end);
+ const result=[];
+ for(const row of sorted){
+  const last=result.at(-1);
+  if(last&&last.index===row.index&&row.start<=last.end)last.end=Math.max(last.end,row.end);
+  else result.push({...row});
+ }
+ return result;
+}
+export function selectBhadraInterval(sources,dayStart,dayEnd,referenceNow){
+ const a=ms(dayStart),b=ms(dayEnd),now=ms(referenceNow);
+ if(!valid(a,b))return null;
+ const rows=mergeBhadraIntervals(sources.flatMap(p=>(p?.karanas??[]).filter(k=>String(k?.name??"").toLowerCase()==="vishti").map(k=>{
+  const [start,end]=bounds(k);return {start,end,index:0};
+ }))).filter(r=>r.start<b&&r.end>a);
+ const row=rows.find(r=>r.start<=now&&now<r.end)??rows.find(r=>r.start>now)??rows[0];
+ return row?{start:new Date(row.start),end:new Date(row.end)}:null;
+}
+export function findBhadraTithi(sources,vishti){
+ const a=ms(vishti?.start),b=ms(vishti?.end);
+ if(!valid(a,b))return null;
+ const rows=sources.flatMap(p=>{
+  if(!p)return [];
+  const intervals=(p.tithis??[]).map(t=>{const [start,end]=bounds(t);return {index:t.index,start,end};});
+  const index=typeof p.tithi==="object"?p.tithi?.index:p.tithi;
+  return [...intervals,{index,start:ms(p.tithiStartTime),end:ms(p.tithiEndTime)}];
+ }).filter(r=>Number.isInteger(r.index)&&r.index>=0&&r.index<30);
+ const candidates=mergeBhadraIntervals(rows).filter(r=>{
+  const half=bhadraHalves.get(r.index);
+  if(!half)return false;
+  const mid=(r.start+r.end)/2;
+  const [x,y]=half==="पूर्वार्ध"?[r.start,mid]:[mid,r.end];
+  // Only accept full evidence that the selected Vishti is the specified half
+  // of this tithi. Allow one minute for independently rounded endpoints.
+  return Math.abs(x-a)<=60000&&Math.abs(y-b)<=60000;
+ });
+ if(candidates.length!==1)return null;
+ const t=candidates[0];
+ return {index:t.index,start:new Date(t.start),end:new Date(t.end),half:bhadraHalves.get(t.index)};
+}
