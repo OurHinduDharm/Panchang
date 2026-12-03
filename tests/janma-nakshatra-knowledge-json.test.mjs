@@ -30,3 +30,13 @@ test("source-reviewed initial catalogue and future approved sections",()=>{
   for(const key of section.sourceKeys){assert.ok(data.sources[key]?.title);assert.equal(new URL(data.sources[key].url).protocol,"https:");}
  }
 });
+
+test("Vedic mantra excerpts cover all 27 profiles without conflating deity traditions",()=>{
+ const refs=["3.1.2.10–11","3.1.2.11","3.1.1.1","3.1.1.1–2","3.1.1.2–3","3.1.1.3–4","3.1.1.4","3.1.1.5","3.1.1.5–6","3.1.1.6–7","3.1.1.7–8","3.1.1.8","3.1.1.9","3.1.1.9–10","3.1.1.10–11","3.1.1.11–12","3.1.2.1","3.1.2.1–2","3.1.2.2–3","3.1.2.3–4","3.1.2.4","3.1.2.5–6","3.1.2.6–7","3.1.2.7–8","3.1.2.8","3.1.2.9","3.1.2.9–10"];
+ for(const [i,r] of data.records.entries()){
+  const section=r.sections.filter(s=>s.title==="वैदिक नक्षत्रसूक्त — मंत्रांश एवं भावार्थ");
+  assert.equal(section.length,1);const s=section[0];assert.equal(s.status,"approved");assert.ok(s.sourceKeys.includes("vedicNakshatra"));assert.equal(s.verses.length,1);assert.ok(s.verses[0].reference.includes(refs[i]));assert.ok(s.verses[0].sanskrit&&s.verses[0].meaning);assert.ok(s.paragraphs[0].includes("विस्वर"));
+ }
+ const section=i=>data.records[i].sections.find(s=>s.title==="वैदिक नक्षत्रसूक्त — मंत्रांश एवं भावार्थ");
+ assert.equal(data.records[10].deity,"भग");assert.equal(section(10).rows[1][1],"अर्यमा");assert.equal(data.records[11].deity,"अर्यमा");assert.equal(section(11).rows[1][1],"भग");assert.ok(data.commonSections.some(s=>s.title==="अभिजित — वैदिक मंत्रांश"&&s.verses[0].reference.includes("3.1.2.5")));
+});
