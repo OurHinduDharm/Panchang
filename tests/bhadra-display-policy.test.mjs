@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {bhadraDisplayPeriods,bhadraDisplayState,bhadraPartDisplaySegments,selectBhadraInterval,findBhadraTithi} from "../bhadra-display-policy.mjs";
+import {bhadraDisplayPeriods,bhadraDisplayState,bhadraPartDisplaySegments,selectBhadraInterval,findBhadraTithi,bhadraResidencePeriods,bhadraDisplayWithResidence} from "../bhadra-display-policy.mjs";
 const d=(time,day="2026-12-03")=>new Date(day+"T"+time+":00+05:30");
 const base={start:d("10:55"),end:d("23:03"),sunrise:d("06:50"),sunset:d("17:20"),
  previousSunset:d("17:20","2026-12-02"),nextSunrise:d("06:51","2026-12-04"),
@@ -73,4 +73,23 @@ test("unrelated or clipped tithi cannot supply a guessed prahara",()=>{
  assert.equal(findBhadraTithi([{tithis:[{index:7,startTime:d("08:00"),endTime:d("14:00")}]}],vishti),null);
  const result=findBhadraTithi([{tithis:[{index:7,startTime:d("08:00"),endTime:d("06:50","2026-12-04")}]},{tithis:[{index:7,startTime:d("06:50","2026-12-04"),endTime:d("08:00","2026-12-04")}]}],vishti);
  assert.equal(result.index,7);assert.equal(result.half,"पूर्वार्ध");
+});
+
+test("Moon sign ingress changes the residence and parihara at the same instant",()=>{
+ const ingress=d("16:00");
+ const moonAt=t=>90+(t-+ingress)/3600000*0.5;
+ const residences=bhadraResidencePeriods(base.start,base.end,moonAt);
+ assert.deepEqual(residences.map(r=>r.niwas),["स्वर्ग","मृत्युलोक"]);
+ assert.ok(Math.abs(+residences[1].start-+ingress)<=1000);
+ const periods=bhadraDisplayWithResidence({...base,bhadraHalf:"पूर्वार्ध"},residences);
+ assert.equal(bhadraDisplayState(periods,d("15:00")).state,"relief");
+ assert.equal(bhadraDisplayState(periods,d("16:30")).state,"avoid");
+ assert.equal(bhadraDisplayState(periods,d("18:30")).state,"relief");
+});
+test("lunar longitude wrap and missing ephemeris do not invent residence",()=>{
+ const ingress=d("16:00");
+ const periods=bhadraResidencePeriods(base.start,base.end,t=>360+(t-+ingress)/3600000*0.5);
+ assert.deepEqual(periods.map(r=>r.rashiIndex),[11,0]);
+ assert.deepEqual(bhadraResidencePeriods(base.start,base.end,()=>NaN),[]);
+ assert.equal(bhadraDisplayState(bhadraDisplayWithResidence({...base,bhadraHalf:"पूर्वार्ध"},[]),d("12:00")).state,"unknown");
 });
