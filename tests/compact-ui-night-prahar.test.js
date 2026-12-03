@@ -996,3 +996,26 @@ test("All 27 nakshatras have a source-specific directional classification",async
   assert.ok(data.additionalSources.some(s=>s.label.includes("२.९")));
  }
 });
+
+test("shared Janma Nakshatra profiles, source verses and all daily links",async()=>{
+ const {getJanmaNakshatraProfile}=await import("../janma-nakshatra-knowledge.mjs");
+ const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
+ const verse=[1,1,2,2,3,3,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,14,14];
+ const names=new Set();
+ for(let i=0;i<27;i++){
+  const p=getJanmaNakshatraProfile(i);
+  assert.equal(p.index,i);assert.equal(p.verse,verse[i]);assert.ok(p.deity&&p.dashaLord&&p.short&&p.detail&&p.source&&p.url);
+  names.add(p.name);
+  const info=getShastriyaDetails("nakshatra",p.name);
+  assert.ok(info,p.name);assert.equal(info.rows.find(r=>r[0]==="जन्मफल (परंपरागत)")[1],p.short);
+  assert.ok(info.additionalSources.some(s=>s.url.endsWith("?nakshatra="+(i+1)+"#jnProfileCard")));
+ }
+ assert.equal(names.size,27);assert.equal(getJanmaNakshatraProfile(-1),null);assert.equal(getJanmaNakshatraProfile(27),null);
+});
+test("one shared Hindu names JSON preserves all migrated records",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const names=JSON.parse(await readFile("data/hindu-baby-names.json","utf8"));
+ assert.ok(Array.isArray(names)&&names.length>=698);
+ for(const n of names)assert.ok(n.name?.trim()&&["M","F"].includes(n.gender)&&n.letter?.trim()&&typeof n.meaning==="string");
+ assert.ok(new Set(names.map(n=>n.letter)).size>=90);
+});
