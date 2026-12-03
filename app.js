@@ -2675,13 +2675,13 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
         source.style.cssText = "display:block;font-size:12px;color:#7a2500;margin-top:6px;";
         source.textContent = "📖 प्रमाण — " + data.source;
         output.appendChild(source);
-        if(data.extraSource){
+        for(const citation of [data.extraSource,...(data.additionalSources||[])].filter(Boolean)){
           const extra = document.createElement("a");
-          extra.href = data.extraSource.url;
+          extra.href = citation.url;
           extra.target = "_blank";
           extra.rel = "noopener noreferrer";
           extra.style.cssText = source.style.cssText;
-          extra.textContent = data.extraSource.label;
+          extra.textContent = "📖 "+citation.label;
           output.appendChild(extra);
         }
       }catch(error){
