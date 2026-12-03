@@ -75,11 +75,13 @@ export function findBhadraTithi(sources,vishti){
  const candidates=mergeBhadraIntervals(rows).filter(r=>{
   const half=bhadraHalves.get(r.index);
   if(!half)return false;
-  const mid=(r.start+r.end)/2;
-  const [x,y]=half==="पूर्वार्ध"?[r.start,mid]:[mid,r.end];
-  // Only accept full evidence that the selected Vishti is the specified half
-  // of this tithi. Allow one minute for independently rounded endpoints.
-  return Math.abs(x-a)<=60000&&Math.abs(y-b)<=60000;
+  // A karana spans six degrees of elongation, not exactly half the elapsed
+  // time of a tithi. Require the appropriate shared endpoint, containment
+  // and a plausible half-duration (not an incomplete/clipped tithi).
+  const tolerance=60000;
+  const fraction=(b-a)/(r.end-r.start);
+  const endpoint=half==="पूर्वार्ध"?Math.abs(r.start-a):Math.abs(r.end-b);
+  return endpoint<=tolerance&&a>=r.start-tolerance&&b<=r.end+tolerance&&fraction>=0.4&&fraction<=0.6;
  });
  if(candidates.length!==1)return null;
  const t=candidates[0];
