@@ -2618,7 +2618,7 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
         output.replaceChildren();
         if(!data){output.textContent = "शास्त्रीय विवरण उपलब्ध नहीं है।";return;}
         const rows=[...data.rows];
-        let interval;
+        let interval,gandanta;
         if(kind==="yoga"||kind==="nakshatra"||kind==="tithi"){
           const ayanamsa=PanchangLibrary.getAyanamsa;
           const index=kind==="yoga"?yogaHindi.indexOf(name):kind==="nakshatra"?nakshatraHindi.indexOf(name):tithiHindi.indexOf(name);
@@ -2635,11 +2635,16 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
               rows.splice(1,0,[label,formatDateTimeHindi(interval.start)+" से "+formatDateTimeHindi(interval.end)+" तक"],
                 ["सूर्योदय पर वर्ज्यता",kind==="yoga"?(interval.endedAtSunrise?"समाप्त":"शेष"):({active:"चल रही है",upcoming:"आगामी",ended:"समाप्त"}[interval.state])]);
             }else if(interval?.status==="unavailable")rows.push([label,"सम्पूर्ण अंतराल उपलब्ध नहीं है।"]);
+            if(kind==="nakshatra"){
+              gandanta=mod.getNakshatraGandanta(name,full||{});
+              if(gandanta?.status==="calculated")rows.splice(1,0,["नक्षत्र गण्डान्त (इस नक्षत्र का भाग)",formatDateTimeHindi(gandanta.start)+" से "+formatDateTimeHindi(gandanta.end)+" तक"],
+                ["गण्डान्त का प्रमाण","मुहूर्त चिन्तामणि, विवाह प्रकरण — गण्डान्त निर्णय (प्रमिताक्षरा टीका)।"]);
+            }
           }else if(full){
             rows.unshift(["सूर्योदय पर तिथि व्यतीत",((+full.sunrise-+full.start)/(+full.end-+full.start)*100).toFixed(1)+"%"]);
           }
         }
-        const tone=mod.getGyanTone(kind,name,paksha,interval);
+        const tone=gandanta?.state==="active"?{tone:"avoid",text:"सूर्योदय पर नक्षत्र गण्डान्त"}:mod.getGyanTone(kind,name,paksha,interval);
         const palette={favorable:["#28643c","#edf7e9"],avoid:["#a82020","#fce8e6"],mixed:["#86510c","#fff2da"],neutral:["#7a2500","#f7eddf"]};
         const [foreground,background]=palette[tone.tone]||palette.neutral;
         subtitle.style.color=foreground;
