@@ -1,3 +1,4 @@
+import { bhadraDisplayPeriods, bhadraDisplayState, bhadraPartDisplaySegments } from "./bhadra-display-policy.mjs";
 import { normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 import { resolveCityObserver } from "./panchang-city-observer.mjs";
 import { findTaraPlace } from "./annual-tara-place-search.mjs";
@@ -1973,15 +1974,11 @@ const sankalpState = {
    * उत्तरार्ध + दिन
    * पूर्वार्ध + रात्रि
    */
-  const specialParihara =
-    (
-      bhadraHalf === "उत्तरार्ध" &&
-      bhadraDayOverlap
-    ) ||
-    (
-      bhadraHalf === "पूर्वार्ध" &&
-      bhadraNightOverlap
-    );
+  const displayPeriods = bhadraDisplayPeriods({
+    start,end,niwas,bhadraHalf,sunrise,sunset,
+    previousSunset:previousSunsetDate,nextSunrise:nextSunriseDate
+  });
+  const specialParihara = displayPeriods.some(period => period.reason==="day-night");
 
   /*
    * शास्त्रीय फल
@@ -2060,6 +2057,7 @@ const sankalpState = {
      */
     specialParihara,
     pariharaText,
+    displayPeriods,
 
     /*
      * शास्त्रीय फल
@@ -2587,108 +2585,17 @@ function getGhatiPal(
   };
 }
  
- function getBhadraSuggestion(
-  bhadraDetails,
-  referenceNow
-){
-  if(!bhadraDetails || !bhadraDetails.available){
-    return null;
-  }
-
-  const niwas = bhadraDetails.niwas;
-
-  /* वर्तमान भद्रा अंग */
-  const activePart =
-    bhadraDetails.parts?.find(
-      part => part.isActive
-    );
-
-  /* =========================
-     चल रही भद्रा
-     ========================= */
-  if(bhadraDetails.isActive){
-
-    const partName =
-      activePart?.name || "";
-
-    if(niwas === "मृत्युलोक"){
-      return {
-        text:
-          `🔴 भद्रा चल रही है` +
-          `${partName ? ` — वर्तमान अंग: ${partName}` : ""}। ` +
-          `परंपरानुसार सामान्य शुभ एवं मांगलिक कार्यों का आरंभ इस समय टालना उचित है। ` +
-          `आवश्यक कार्य हो तो भद्रा के अंग और अन्य मुहूर्त भी देखें।`,
-        type:"avoid"
-      };
-    }
-
-    if(niwas === "स्वर्ग"){
-      return {
-        text:
-          `🟢 भद्रा चल रही है` +
-          `${partName ? ` — वर्तमान अंग: ${partName}` : ""}। ` +
-          `स्वर्गवासी भद्रा को पृथ्वी पर सामान्यतः शुभ फलदायिनी माना जाता है; ` +
-          `फिर भी विशेष मांगलिक कार्य के लिए अन्य मुहूर्त भी देखना उचित है।`,
-        type:"neutral"
-      };
-    }
-
-    if(niwas === "पाताल"){
-      return {
-        text:
-          `🟢 भद्रा चल रही है` +
-          `${partName ? ` — वर्तमान अंग: ${partName}` : ""}। ` +
-          `पातालवासी भद्रा को धनागम एवं शुभ फल से संबद्ध माना जाता है; ` +
-          `फिर भी विशेष मांगलिक कार्य के लिए संपूर्ण मुहूर्त देखना उचित है।`,
-        type:"neutral"
-      };
-    }
-
-    return null;
-  }
-
-  /* =========================
-     भद्रा प्रारंभ होने वाली है
-     ========================= */
-  if(
-    bhadraDetails.start &&
-    bhadraDetails.end &&
-    bhadraDetails.isActive === false &&
-  referenceNow &&
-  referenceNow < bhadraDetails.start
-  ){
-
-    if(niwas === "मृत्युलोक"){
-      return {
-        text:
-          `🔴 भद्रा प्रारंभ होने वाली है। ` +
-          `इसके आरंभ होने के बाद सामान्य शुभ एवं मांगलिक कार्यों का आरंभ टालना उचित है।`,
-        type:"avoid"
-      };
-    }
-
-    if(niwas === "स्वर्ग"){
-      return {
-        text:
-          `🟢 भद्रा प्रारंभ होने वाली है। ` +
-          `स्वर्गवासी भद्रा को पृथ्वी पर सामान्यतः शुभ फलदायिनी माना जाता है; ` +
-          `फिर भी विशेष मांगलिक कार्य के लिए सम्पूर्ण मुहूर्त देखना उचित है।`,
-        type:"neutral"
-      };
-    }
-
-    if(niwas === "पाताल"){
-      return {
-        text:
-          `🟢 भद्रा प्रारंभ होने वाली है। ` +
-          `पातालवासी भद्रा को धनागम एवं शुभ फल से संबद्ध माना जाता है; ` +
-          `फिर भी विशेष मांगलिक कार्य के लिए संपूर्ण मुहूर्त देखना उचित है।`,
-        type:"neutral"
-      };
-    }
-  }
-
-  return null;
+ function getBhadraSuggestion(bhadraDetails,referenceNow){
+  if(!bhadraDetails?.available||!referenceNow)return null;
+  const now=referenceNow.getTime();
+  if(now>=bhadraDetails.end.getTime())return null;
+  const display=bhadraDisplayState(bhadraDetails.displayPeriods,referenceNow);
+  const upcoming=now<bhadraDetails.start.getTime();
+  const prefix=upcoming?"आगामी भद्रा":"वर्तमान भद्रा";
+  if(display.state==="relief")return {type:"neutral",text:prefix+" में इस नियम के अनुसार पृथ्वी पर भद्रा-दोष का परिहार है। अन्य मुहूर्तों का विचार भी आवश्यक है।"};
+  if(display.state==="avoid")return {type:"avoid",text:prefix+" में सामान्य मांगलिक कार्यों का आरंभ टालना उचित माना जाता है।"};
+  if(display.state==="mixed")return {type:"neutral",text:"आगामी भद्रा में दोष और परिहार के समय अलग हैं; ऊपर दिए समय देखें।"};
+  return {type:"neutral",text:prefix+" का दोष-परिहार पूर्ण रूप से निर्धारित नहीं है।"};
 }
 
 /* =========================================================
@@ -6212,257 +6119,68 @@ praharHtml += `
 </div>
 `;
 
+ const bhadraDisplay = bhadra.available
+  ? bhadraDisplayState(bhadra.displayPeriods,referenceNow)
+  : {icon:"⚪",state:"unknown"};
  let bhadraPartsHtml = "";
-
-if(
-  bhadra.available &&
-  bhadra.parts
-){
-
-  bhadraPartsHtml = `<div>
-    <b>भद्रा अंग:</b>
-    <div class="bhadra-parts">`;
-
-   bhadra.parts.forEach(part => {
-const cls =
-  part.isActive
-    ? "bhadra-part active"
-    : "bhadra-part";
-
-const partBg =
-  part.isActive
-    ? "#c62828"
-    : "";
-
-const partColor =
-  part.isActive
-    ? "#ffffff"
-    : "#212121";
-
-const effectColor =
-  part.isActive
-    ? "#ffffff"
-    : "#555";
-
-const effect =
-  getPartEffect(part.name);
-
-bhadraPartsHtml += `
-  <div class="${cls}" style="
-    display:block;
-    margin-bottom:7px;
-    padding:7px 9px;
-    ${partBg ? `background:${partBg};` : ""}
-    color:${partColor};
-  ">
-    <div>
-      <b style="color:${partColor};">
-        ${part.name}
-      </b>
-      —
-      ${formatTime(part.start)}
-      से
-      ${formatTime(part.end)}
-      तक
-    </div>
-    ${
-      effect
-        ? `
-          <div style="
-            margin-top:4px;
-            font-size:11px;
-            line-height:1.5;
-            color:${effectColor};
-          ">
-            📜 ${effect.text}
-          </div>
-        `
-        : ""
-    }
-  </div>
-`;
-  });
-
-  bhadraPartsHtml += `
-    </div>
-  </div>`;
-
-  /*
-   * मुख
-   */
-  if(bhadra.mukha){
-
-    bhadraPartsHtml += `
-      <div class="time-row">
-        <b>🔴 भद्रा मुख</b>
-        <span>
-          ${formatTimeRange(
-            bhadra.mukha.start,
-            bhadra.mukha.end
-          )}
-          <small>
-            — ${bhadra.mukhaPrahar}वाँ प्रहर
-          </small>
-        </span>
-      </div>
-    `;
-  }
-
-  /*
-   * पुच्छ
-   */
-  if(bhadra.puccha){
-
-    bhadraPartsHtml += `
-      <div class="time-row">
-        <b>🟢 भद्रा पुच्छ</b>
-        <span>
-          ${formatTimeRange(
-            bhadra.puccha.start,
-            bhadra.puccha.end
-          )}
-          <small>
-            — ${bhadra.pucchaPrahar}वाँ प्रहर
-          </small>
-        </span>
-      </div>
-    `;
-  }
-
-  /*
-   * भद्रा किस तिथि-अर्ध से उत्पन्न हुई
-   */
-  if(bhadra.bhadraHalf){
-
-    bhadraPartsHtml += `
-      <div class="time-row">
-        <b>📖 भद्रा अर्ध</b>
-        <span>
-          ${bhadra.bhadraHalf}
-        </span>
-      </div>
-    `;
-  }
-
-   /*
-   * =========================================================
-   * भद्रा निवास + शास्त्रीय फल
-   * =========================================================
-   */
-  bhadraPartsHtml += `
-    <div>
-      <b>निवास स्थान:</b>
-      <span
-        class="bhadra-niwas"
-        style="background:${bhadra.niwasColor};"
-      >
-        ${bhadra.niwas}
-      </span>
-    </div>
-  `;
-
-  if(bhadra.shastriyaPhal){
-
-    bhadraPartsHtml += `
-      <div style="
-        margin-top:8px;
-        padding:8px 10px;
-        border-left:3px solid #8a6d3b;
-        border-radius:4px;
-        background:rgba(138,109,59,0.07);
-        font-size:12px;
-        line-height:1.55;
-      ">
-        <b>📜 शास्त्रीय फल:</b>
-        ${bhadra.shastriyaPhal}
-      </div>
-    `;
-
-  }
-
-  /*
-   * =========================================================
-   * विशेष भद्रा परिहार
-   * =========================================================
-   */
-  if(bhadra.specialParihara){
-
-    bhadraPartsHtml += `
-      <div style="
-        margin-top:8px;
-        padding:8px 10px;
-        border-left:3px solid #188038;
-        border-radius:4px;
-        background:rgba(24,128,56,0.07);
-        font-size:12px;
-        line-height:1.55;
-      ">
-        <b>🟢 विशेष भद्रा-परिहार:</b>
-        ${bhadra.pariharaText}
-      </div>
-    `;
-
-  }
-
-
-  /*
-   * =========================================================
-   * स्रोत
-   * =========================================================
-   */
-  bhadraPartsHtml += `
-    <div style="
-      font-size:12px;
-      color:#777;
-      margin-top:9px;
-    ">
-      📖 शास्त्रीय आधार:
-      मुहूर्त चिन्तामणि — (पीयूषधारा टीका)
-      शुभाशुभ प्रकरण, श्लोक ४४–४५
-    </div>
-  `;
-
-  /*
-   * स्रोत
-   */
-  bhadraPartsHtml += `
-    <div style="
-      font-size:12px;
-      color:#777;
-      margin-top:8px;
-    ">
-      📖 मुहूर्त मार्तण्ड
-    </div>
-  `;
-
-  /*
-   * मौजूदा suggestion
-   */
-  if(bhadraSuggestion){
-
-    const cls =
-      bhadraSuggestion.type === "avoid"
-        ? "bhadra-suggestion avoid"
-        : "bhadra-suggestion";
-
-    bhadraPartsHtml += `
-      <div class="${cls}">
-        💡 ${bhadraSuggestion.text}
-      </div>
-    `;
-  }
-
-}else{
-
+ if(bhadra.available && bhadra.parts){
+  const periodLabel={relief:"भद्रा-दोष का परिहार",avoid:"भद्रा-दोष का काल",unknown:"दोष-परिहार अनिर्धारित"};
+  const periodColor={relief:"#188038",avoid:"#b71c1c",unknown:"#777"};
+  const periodIcon={relief:"🟢",avoid:"🔴",unknown:"⚪"};
+  const interval=(start,end)=>{
+    const zone=selectedLocation?.timeZone || "Asia/Kolkata";
+    const dateKey=value=>getIsoDateInTimeZone(value,zone);
+    return dateKey(start)!==dateKey(end)
+      ? formatDateTimeHindi(start)+" से "+formatDateTimeHindi(end)+" तक"
+      : formatTimeRange(start,end);
+  };
   bhadraPartsHtml = `
-    <div style="
-      font-size:13px;
-      color:#777;
-    ">
-      भद्रा नहीं है
-    </div>
-  `;
-}
+    <div class="time-row"><b>भद्रा काल</b><span>${interval(bhadra.start,bhadra.end)}</span></div>
+    <div class="time-row"><b>निवास स्थान</b><span>${bhadra.niwas}</span></div>
+    <div class="time-row"><b>भद्रा अर्ध</b><span>${bhadra.bhadraHalf||"—"}</span></div>`;
+  for(const period of bhadra.displayPeriods){
+    const reason=period.reason==="day-night"
+      ? (bhadra.bhadraHalf==="उत्तरार्ध"?"उत्तरार्ध की भद्रा दिन में":"पूर्वार्ध की भद्रा रात्रि में")
+      : period.state==="relief"?"स्वर्ग/पाताल निवास के अनुसार पृथ्वी पर सामान्य भद्रा-दोष नहीं":period.state==="unknown"?"आवश्यक दिन-रात्रि या निवास जानकारी अपूर्ण":"मृत्युलोक निवास; सामान्य मांगलिक कार्यों में त्याज्य";
+    bhadraPartsHtml += `
+      <div style="margin:8px 0;padding:8px 10px;border-left:3px solid ${periodColor[period.state]};border-radius:4px;font-size:13px;line-height:1.55;">
+        <b style="color:${periodColor[period.state]}">${periodIcon[period.state]} ${periodLabel[period.state]}</b>
+        <div>${interval(period.start,period.end)}</div><div>${reason}।</div>
+      </div>`;
+  }
+  if(bhadraSuggestion){
+    const cls=bhadraSuggestion.type==="avoid"?"bhadra-suggestion avoid":"bhadra-suggestion";
+    bhadraPartsHtml+=`<div class="${cls}">💡 ${bhadraSuggestion.text}</div>`;
+  }
+  // Keep all six physical limbs accessible, but only attach traditional
+  // adverse-effect text to the portions where the defect actually applies.
+  let detailsHtml='<div class="bhadra-parts">';
+  for(const part of bhadra.parts){
+    const segments=bhadraPartDisplaySegments(part,bhadra.displayPeriods);
+    for(const segment of segments){
+      const active=!!(referenceNow&&referenceNow>=segment.start&&referenceNow<segment.end);
+      const adverse=segment.state==="avoid";
+      const effect=adverse?getPartEffect(part.name):null;
+      const bg=active?(adverse?"#c62828":segment.state==="relief"?"#188038":"#666"):"";
+      const color=active?"#fff":"inherit";
+      detailsHtml+=`<div class="bhadra-part" style="display:block;margin-bottom:7px;padding:7px 9px;${bg?"background:"+bg+";":""}color:${color};">
+        <div><b style="color:${color}">${part.name}</b> — ${interval(segment.start,segment.end)}</div>
+        ${effect?`<div style="margin-top:4px;font-size:11px;line-height:1.5;color:${active?"#fff":"inherit"};">📜 ${effect.text}</div>`:`<div style="font-size:11px;">${periodLabel[segment.state]}</div>`}
+      </div>`;
+    }
+  }
+  detailsHtml+='</div>';
+  for(const [name,part,prahar] of [["मुख",bhadra.mukha,bhadra.mukhaPrahar],["पुच्छ",bhadra.puccha,bhadra.pucchaPrahar]]){
+    if(part)detailsHtml+=`<div class="time-row"><b>भद्रा ${name}</b><span>${interval(part.start,part.end)} ${prahar?`<small>— ${prahar}वाँ प्रहर</small>`:""}</span></div>`;
+  }
+  bhadraPartsHtml+=`<details ${bhadraDisplay.showDetails?"open":""} style="margin-top:10px;">
+    <summary style="cursor:pointer;font-weight:600;">भद्रा अंग, मुख एवं पुच्छ का विवरण</summary>
+    <div style="margin-top:8px;">${detailsHtml}</div>
+  </details>
+  <div style="font-size:12px;color:#777;margin-top:9px;">📖 शास्त्रीय आधार: मुहूर्त चिन्तामणि (पीयूषधारा टीका), शुभाशुभ प्रकरण ४४–४५; मुहूर्त मार्तण्ड।</div>`;
+ }else{
+  bhadraPartsHtml='<div style="font-size:13px;color:#777;">भद्रा नहीं है</div>';
+ }
 
   let abhijitDisplay = "";
 
@@ -6752,7 +6470,7 @@ bhadraPartsHtml += `
 
  <div class="card full" data-ohd-card="bhadra">
         <div class="label">
-          🔴 भद्रा (विष्टि करण) — ${bhadraStatus}
+          ${bhadraDisplay.icon} भद्रा (विष्टि करण) — ${bhadraStatus}
         </div>
         ${bhadraPartsHtml}
       </div>
