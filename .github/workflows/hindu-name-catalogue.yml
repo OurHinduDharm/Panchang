@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save playwright@1.56.1 astronomy-engine@2.1.19
+      - run: npm install --no-save playwright@1.56.1 astronomy-engine@2.1.19 @ishubhamx/panchangam-js@3.0.0
       - run: npx playwright install --with-deps chromium
-      - run: node --test --test-name-pattern='shared Hindu names|shared Janma Nakshatra' tests/compact-ui-night-prahar.test.js
+      - run: node --test tests/compact-ui-night-prahar.test.js
       - run: node tests/hindu-name-catalogue-browser.mjs
