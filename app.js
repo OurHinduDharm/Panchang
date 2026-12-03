@@ -2556,16 +2556,18 @@ function loadShastriyaDetails(){
 }
 function renderShastriyaDisclosure(kind, name, sanjna){
   if(!sanjna) return "";
-  const isBhadra=kind==="bhadra";
-  return `<div style="margin-top:4px;font-size:13px;">${isBhadra?"":`संज्ञा — ${escapeHtmlAttr(sanjna)}`}
-    <button type="button" data-ohd-shastriya="${escapeHtmlAttr(kind)}" aria-haspopup="dialog" aria-label="${escapeHtmlAttr(sanjna)} का अर्थ जानें" title="पंचांग ज्ञान" style="display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:44px;min-height:44px;padding:4px;border:0;background:transparent;color:#7a2500;font:inherit;cursor:pointer;">
+  const showSanjna=kind==="tithi"||kind==="nakshatra";
+  const tag=showSanjna?"div":"span";
+  return `<${tag} style="${showSanjna?"margin-top:4px;":""}font-size:13px;">${showSanjna?`संज्ञा — ${escapeHtmlAttr(sanjna)}`:""}
+    <button type="button" data-ohd-shastriya="${escapeHtmlAttr(kind)}" data-ohd-gyan-name="${escapeHtmlAttr(name)}" aria-haspopup="dialog" aria-label="${escapeHtmlAttr(sanjna)} का अर्थ जानें" title="पंचांग ज्ञान" style="display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:44px;min-height:44px;padding:4px;border:0;background:transparent;color:#7a2500;font:inherit;cursor:pointer;">
       <svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 3.8 5.5 3.8 2.5 5v14c3-1.2 6.5-1.2 9.5 1 3-2.2 6.5-2.2 9.5-1V5c-3-1.2-6.5-1.2-9.5 1Zm0 0v14"/></svg>
-    </button></div>`;
+    </button></${tag}>`;
 }
 function bindShastriyaDetails(tithi, nakshatra, paksha){
-  for(const [kind,name] of [["tithi",tithi],["nakshatra",nakshatra],["bhadra","भद्रा"]]){
-    const trigger = result.querySelector('[data-ohd-shastriya="'+kind+'"]');
-    if(!trigger) continue;
+  for(const trigger of result.querySelectorAll("[data-ohd-shastriya]")){
+    const kind=trigger.getAttribute("data-ohd-shastriya");
+    const name=kind==="tithi"?tithi:kind==="nakshatra"?nakshatra:trigger.getAttribute("data-ohd-gyan-name");
+    if(!name)continue;
     trigger.addEventListener("click", async ()=>{
       if(document.getElementById("ohd-panchang-gyan")) return;
       const dialog = document.createElement("dialog");
@@ -2583,7 +2585,7 @@ function bindShastriyaDetails(tithi, nakshatra, paksha){
       close.textContent = "बंद करें";
       close.style.cssText = "min-height:44px;padding:6px 10px;border:1px solid #d6b47c;border-radius:8px;background:#fff;color:#7a2500;cursor:pointer;font:inherit;";
       const subtitle = document.createElement("h3");
-      subtitle.textContent = kind === "bhadra" ? "भद्रा (विष्टि करण)" : kind === "tithi" ? paksha + " — " + name : name + " नक्षत्र";
+      subtitle.textContent = kind === "bhadra" ? "भद्रा (विष्टि करण)" : kind === "tithi" ? paksha + " — " + name : kind === "vara" ? name : name + " " + ({nakshatra:"नक्षत्र",yoga:"योग",karana:"करण"}[kind]||"");
       subtitle.style.cssText = "margin:12px 0 8px;font-size:16px;color:#7a2500;";
       const output = document.createElement("div");
       output.setAttribute("data-ohd-shastriya-output","");
@@ -6049,7 +6051,7 @@ praharHtml += `
           वार <span data-ohd-limb-number="2" style="float:right;font-size:11px;font-weight:normal;color:#8b6b39;" aria-label="पंचांग अंग २">२</span>
         </div>
         <div class="value">
-          ${getVara(p)}
+          ${getVara(p)} ${renderShastriyaDisclosure("vara",getVara(p),getVara(p))}
         </div>
         ${isPreSunriseToday && previousPanchang
           ? `<div class="end-time">वर्तमान वार (सूर्योदय तक): ${vara}</div>`
@@ -6077,7 +6079,7 @@ praharHtml += `
           योग <span data-ohd-limb-number="4" style="float:right;font-size:11px;font-weight:normal;color:#8b6b39;" aria-label="पंचांग अंग ४">४</span>
         </div>
         <div class="value">
-          ${yoga}
+          ${yoga} ${renderShastriyaDisclosure("yoga",yoga,yoga)}
         </div>
         ${getEndTimeText(p.yogaEndTime)}
         ${renderNext(nextYoga)}
@@ -6792,7 +6794,7 @@ function getKaranaList(p){
 
           return `
             <div class="karana-item">
-              <b>${name}</b>
+              <span><b>${name}</b>${renderShastriyaDisclosure("karana",name,name)}</span>
               <span class="endtime">
                 ${formatDateTimeHindi(k.endTime)} तक
               </span>
