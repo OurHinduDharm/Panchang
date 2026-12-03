@@ -2556,13 +2556,14 @@ function loadShastriyaDetails(){
 }
 function renderShastriyaDisclosure(kind, name, sanjna){
   if(!sanjna) return "";
-  return `<div style="margin-top:4px;font-size:13px;">संज्ञा — ${escapeHtmlAttr(sanjna)}
+  const isBhadra=kind==="bhadra";
+  return `<div style="margin-top:4px;font-size:13px;">${isBhadra?"":`संज्ञा — ${escapeHtmlAttr(sanjna)}`}
     <button type="button" data-ohd-shastriya="${escapeHtmlAttr(kind)}" aria-haspopup="dialog" aria-label="${escapeHtmlAttr(sanjna)} का अर्थ जानें" title="पंचांग ज्ञान" style="display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:44px;min-height:44px;padding:4px;border:0;background:transparent;color:#7a2500;font:inherit;cursor:pointer;">
       <svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 3.8 5.5 3.8 2.5 5v14c3-1.2 6.5-1.2 9.5 1 3-2.2 6.5-2.2 9.5-1V5c-3-1.2-6.5-1.2-9.5 1Zm0 0v14"/></svg>
     </button></div>`;
 }
 function bindShastriyaDetails(tithi, nakshatra, paksha){
-  for(const [kind,name] of [["tithi",tithi],["nakshatra",nakshatra]]){
+  for(const [kind,name] of [["tithi",tithi],["nakshatra",nakshatra],["bhadra","भद्रा"]]){
     const trigger = result.querySelector('[data-ohd-shastriya="'+kind+'"]');
     if(!trigger) continue;
     trigger.addEventListener("click", async ()=>{
@@ -2582,7 +2583,7 @@ function bindShastriyaDetails(tithi, nakshatra, paksha){
       close.textContent = "बंद करें";
       close.style.cssText = "min-height:44px;padding:6px 10px;border:1px solid #d6b47c;border-radius:8px;background:#fff;color:#7a2500;cursor:pointer;font:inherit;";
       const subtitle = document.createElement("h3");
-      subtitle.textContent = kind === "tithi" ? paksha + " — " + name : name + " नक्षत्र";
+      subtitle.textContent = kind === "bhadra" ? "भद्रा (विष्टि करण)" : kind === "tithi" ? paksha + " — " + name : name + " नक्षत्र";
       subtitle.style.cssText = "margin:12px 0 8px;font-size:16px;color:#7a2500;";
       const output = document.createElement("div");
       output.setAttribute("data-ohd-shastriya-output","");
@@ -5418,7 +5419,8 @@ displayPanchang(
   referenceNow,
   nextMoonset,
   previousPanchang,
-  sankalpRashiPanchang
+  sankalpRashiPanchang,
+  nextPanchang
 );
 
     if (__ohdPerfEnabled) {
@@ -5465,7 +5467,8 @@ function displayPanchang(
   referenceNow,
   nextMoonset,
   previousPanchang,
-  sankalpRashiPanchang
+  sankalpRashiPanchang,
+  nextPanchang
 ){
   const timeZone = selectedLocation?.timeZone || "Asia/Kolkata";
   const date = zonedDateTimeToUtc(dateInput.value, 12, 0, timeZone);
@@ -6216,6 +6219,7 @@ praharHtml += `
  <div class="card full" data-ohd-card="bhadra">
         <div class="label">
           ${bhadraDisplay.icon} भद्रा (विष्टि करण) — ${bhadraStatus}
+          ${renderShastriyaDisclosure("bhadra","भद्रा","भद्रा")}
         </div>
         ${bhadraPartsHtml}
       </div>
