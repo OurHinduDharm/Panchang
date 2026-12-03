@@ -1,4 +1,4 @@
-import { bhadraDisplayPeriods, bhadraDisplayState, bhadraPartDisplaySegments, selectBhadraInterval, findBhadraTithi } from "./bhadra-display-policy.mjs";
+import { bhadraDisplayState, bhadraPartDisplaySegments, selectBhadraInterval, findBhadraTithi, bhadraResidencePeriods, bhadraDisplayWithResidence } from "./bhadra-display-policy.mjs";
 import { normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 import { resolveCityObserver } from "./panchang-city-observer.mjs";
 import { findTaraPlace } from "./annual-tara-place-search.mjs";
@@ -1279,7 +1279,7 @@ const sankalpState = {
    STAGE 3 HELPERS
    ========================================================= */
   function getBhadraDetails(
-  p, moonRashiIndex, referenceNow, nextSunrise, previousSunset, previousPanchang, nextPanchang
+  p, referenceNow, nextSunrise, previousSunset, previousPanchang, nextPanchang
 ){
   const sources=[previousPanchang,p,nextPanchang];
   const timeZone=selectedLocation?.timeZone||"Asia/Kolkata";
@@ -1474,8 +1474,7 @@ const sankalpState = {
    * ---------------------------------------------------------
    * वास्तविक तिथि का Start / End
    *
-   * Library के scalar tithiStartTime / tithiEndTime
-   * sunrise वाली तिथि की वास्तविक सीमा देते हैं।
+   * विष्टि से मेल खाती सम्पूर्ण तिथि का interval।
    * ---------------------------------------------------------
    */
   const tithiStart=actualTithi?.start??null;
@@ -1611,79 +1610,15 @@ const sankalpState = {
    * =========================================================
    */
 
-  let niwas = "—";
-  let niwasColor = "#95a5a6";
-
-  const isActiveOverall = !!(
-    referenceNow &&
-    referenceNow >= start &&
-    referenceNow < end
-  );
-
-  let rashiIndex = null;
-
-  if(
-    typeof moonRashiIndex === "number"
-  ){
-    rashiIndex =
-      moonRashiIndex + 1;
-  }
-  else if(
-    typeof p.moonRashi?.index === "number"
-  ){
-    rashiIndex =
-      p.moonRashi.index + 1;
-  }
-  else if(
-    typeof p.moonLongitude === "number"
-  ){
-    rashiIndex =
-      Math.floor(
-        p.moonLongitude / 30
-      ) + 1;
-  }
-
-  const swargaRashi = [
-    1,2,3,8
-  ];
-
-  const patalRashi = [
-    6,7,9,10
-  ];
-
-    if(
-    rashiIndex !== null &&
-    rashiIndex >= 1 &&
-    rashiIndex <= 12
-  ){
-    if(
-      swargaRashi.includes(
-        rashiIndex
-      )
-    ){
-
-      niwas = "स्वर्ग";
-      niwasColor = "#2ecc71";
-
-    }
-    else if(
-      patalRashi.includes(
-        rashiIndex
-      )
-    ){
-
-      niwas = "पाताल";
-      niwasColor = "#8e44ad";
-
-    }
-    else{
-
-      niwas = "मृत्युलोक";
-      niwasColor = "#e67e22";
-
-    }
-
-  }
+  const getAyanamsa=PanchangLibrary.getAyanamsa;
+  const moonAt=typeof getAyanamsa==="function"?ms=>{
+    const date=new Date(ms);
+    return EclipticGeoMoon(date).lon-getAyanamsa(date);
+  }:null;
+  const residences=bhadraResidencePeriods(start,end,moonAt);
+  const niwas=[...new Set(residences.map(row=>row.niwas))].join(" → ")||"—";
+  const niwasColor="#777";
+  const isActiveOverall=!!(referenceNow&&referenceNow>=start&&referenceNow<end);
 
   /*
    * =========================================================
@@ -1779,10 +1714,10 @@ const sankalpState = {
    * उत्तरार्ध + दिन
    * पूर्वार्ध + रात्रि
    */
-  const displayPeriods = bhadraDisplayPeriods({
+  const displayPeriods = bhadraDisplayWithResidence({
     start,end,niwas,bhadraHalf,sunrise,sunset,
     previousSunset:previousSunsetDate,nextSunrise:nextSunriseDate
-  });
+  },residences);
   const specialParihara = displayPeriods.some(period => period.reason==="day-night");
 
   /*
@@ -1863,6 +1798,7 @@ const sankalpState = {
     specialParihara,
     pariharaText,
     displayPeriods,
+    residences,
     tithiIndex,
 
     /*
@@ -5596,12 +5532,8 @@ function displayPanchang(
       "";
   }
 
-  const moonRashiIndex =
-    p.moonRashi?.index;
-
   const bhadra = getBhadraDetails(
   p,
-  moonRashiIndex,
   referenceNow,
   nextSunrise,
   previousSunset,
@@ -5947,6 +5879,9 @@ praharHtml += `
     <div class="time-row"><b>भद्रा काल</b><span>${interval(bhadra.start,bhadra.end)}</span></div>
     <div class="time-row"><b>निवास स्थान</b><span>${bhadra.niwas}</span></div>
     <div class="time-row"><b>भद्रा अर्ध</b><span>${bhadra.bhadraHalf||"—"}</span></div>`;
+  if(bhadra.residences.length>1)for(const residence of bhadra.residences){
+    bhadraPartsHtml+=`<div class="time-row"><b>${residence.niwas}</b><span>${interval(residence.start,residence.end)}</span></div>`;
+  }
   for(const period of bhadra.displayPeriods){
     const reason=period.reason==="day-night"
       ? (bhadra.bhadraHalf==="उत्तरार्ध"?"उत्तरार्ध की भद्रा दिन में":"पूर्वार्ध की भद्रा रात्रि में")
