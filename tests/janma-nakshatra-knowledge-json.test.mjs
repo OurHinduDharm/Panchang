@@ -41,13 +41,15 @@ test("Vedic mantra excerpts cover all 27 profiles without conflating deity tradi
  assert.equal(data.records[10].deity,"भग");assert.equal(section(10).rows[1][1],"अर्यमा");assert.equal(data.records[11].deity,"अर्यमा");assert.equal(section(11).rows[1][1],"भग");assert.ok(data.commonSections.some(s=>s.title==="अभिजित — वैदिक मंत्रांश"&&s.verses[0].reference.includes("3.1.2.5")));
 });
 
-test("Narada Purana is the primary tree witness for all 27; only three explicit scriptural alternatives",()=>{
+test("Narada Purana tree names, separate alternatives and plant identification for all 27",()=>{
  const names=["वृष","यमक","उडुम्बर","जम्बुक","खदिर","कृष्णप्लक्ष","वंश","पिप्पल","नाग","वट","पालाश","अक्ष","अरिष्ट","श्रीवृक्ष","अर्जुन","विकङ्कत","बकुल","विष्टि","सर्ज","वञ्जुल","पनस","अर्क","शमी","कदम्ब","चूत","पिचुमन्दक","मधु"];
- const alternatives={"0":"कारस्कर (कुचला)","1":"धात्री / आमलक (आँवला)","17":"सरल (चीड़)"};
+ const alternatives={1:"धात्री / आमलक (आँवला)",17:"सरल (चीड़)"};
  for(const [i,r] of data.records.entries()){
- const s=r.sections.filter(s=>s.title==="नक्षत्र वृक्ष — शास्त्रीय प्रमाण");assert.equal(s.length,1);assert.equal(s[0].status,"approved");assert.ok(s[0].sourceKeys.includes("naradiyaVriksha"));assert.equal(s[0].rows[1][1],names[i]);assert.equal(s[0].rows[2][1],"नारदपुराण 56."+(204+Math.floor(i/4)));if(alternatives[i]){assert.equal(s[0].rows[0][1],alternatives[i]);assert.ok(s[0].sourceKeys.includes("sharadaVriksha"));assert.equal(s[0].rows.length,4);}else assert.equal(s[0].rows.length,3);
+ const ss=r.sections.filter(s=>s.title==="नक्षत्र वृक्ष — शास्त्रीय प्रमाण");assert.equal(ss.length,1);const s=ss[0];assert.equal(s.status,"approved");assert.ok(s.sourceKeys.includes("naradiyaVriksha"));assert.equal(s.rows[1][1],names[i]);assert.equal(s.rows[2][1],"नारदपुराण 56."+(204+Math.floor(i/4)));assert.ok(s.paragraphs.some(p=>p.startsWith("पहचान: ")));assert.ok(s.sourceKeys.includes("botanyNames"));
+ if(alternatives[i]){assert.equal(s.rows[0][1],alternatives[i]);assert.ok(s.sourceKeys.includes("sharadaVriksha"));}else assert.ok(!s.rows.some(row=>row[0]==="वैकल्पिक ग्रंथ-मत का प्रमाण"));
+ if([5,6].includes(i))assert.ok(!s.rows.some(row=>row[0]==="प्रचलित वैज्ञानिक पहचान"));
  }
- assert.ok(!data.sources.vatikaBoard);assert.ok(data.commonSections.some(s=>s.title==="नक्षत्र वृक्ष का संरक्षण एवं पूजन"));
+ const tree=i=>data.records[i].sections.find(s=>s.title==="नक्षत्र वृक्ष — शास्त्रीय प्रमाण");assert.equal(tree(0).rows[0][1],"वृष (अडूसा / वासा)");assert.ok(tree(0).sourceKeys.includes("naradaSamhitaTree"));assert.ok(tree(15).rows[0][1].includes("कंटाई"));assert.ok(tree(19).rows[0][1].startsWith("अशोक (वञ्जुल"));assert.ok(!data.sources.vatikaBoard);
 });
 
 test("all 27 profiles have correct source-specific Vishaghati offsets and rotating nine Tara groups",()=>{
