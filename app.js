@@ -2556,16 +2556,18 @@ function loadShastriyaDetails(){
 }
 function renderShastriyaDisclosure(kind, name, sanjna){
   if(!sanjna) return "";
-  const isBhadra=kind==="bhadra";
-  return `<div style="margin-top:4px;font-size:13px;">${isBhadra?"":`संज्ञा — ${escapeHtmlAttr(sanjna)}`}
-    <button type="button" data-ohd-shastriya="${escapeHtmlAttr(kind)}" aria-haspopup="dialog" aria-label="${escapeHtmlAttr(sanjna)} का अर्थ जानें" title="पंचांग ज्ञान" style="display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:44px;min-height:44px;padding:4px;border:0;background:transparent;color:#7a2500;font:inherit;cursor:pointer;">
+  const showSanjna=kind==="tithi"||kind==="nakshatra";
+  const tag=showSanjna?"div":"span";
+  return `<${tag} style="${showSanjna?"margin-top:4px;":""}font-size:13px;">${showSanjna?`संज्ञा — ${escapeHtmlAttr(sanjna)}`:""}
+    <button type="button" data-ohd-shastriya="${escapeHtmlAttr(kind)}" data-ohd-gyan-name="${escapeHtmlAttr(name)}" aria-haspopup="dialog" aria-label="${escapeHtmlAttr(sanjna)} का अर्थ जानें" title="पंचांग ज्ञान" style="display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:44px;min-height:44px;padding:4px;border:0;background:transparent;color:#7a2500;font:inherit;cursor:pointer;">
       <svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 3.8 5.5 3.8 2.5 5v14c3-1.2 6.5-1.2 9.5 1 3-2.2 6.5-2.2 9.5-1V5c-3-1.2-6.5-1.2-9.5 1Zm0 0v14"/></svg>
-    </button></div>`;
+    </button></${tag}>`;
 }
-function bindShastriyaDetails(tithi, nakshatra, paksha){
-  for(const [kind,name] of [["tithi",tithi],["nakshatra",nakshatra],["bhadra","भद्रा"]]){
-    const trigger = result.querySelector('[data-ohd-shastriya="'+kind+'"]');
-    if(!trigger) continue;
+function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
+  for(const trigger of result.querySelectorAll("[data-ohd-shastriya]")){
+    const kind=trigger.getAttribute("data-ohd-shastriya");
+    const name=kind==="tithi"?tithi:kind==="nakshatra"?nakshatra:trigger.getAttribute("data-ohd-gyan-name");
+    if(!name)continue;
     trigger.addEventListener("click", async ()=>{
       if(document.getElementById("ohd-panchang-gyan")) return;
       const dialog = document.createElement("dialog");
@@ -2583,7 +2585,7 @@ function bindShastriyaDetails(tithi, nakshatra, paksha){
       close.textContent = "बंद करें";
       close.style.cssText = "min-height:44px;padding:6px 10px;border:1px solid #d6b47c;border-radius:8px;background:#fff;color:#7a2500;cursor:pointer;font:inherit;";
       const subtitle = document.createElement("h3");
-      subtitle.textContent = kind === "bhadra" ? "भद्रा (विष्टि करण)" : kind === "tithi" ? paksha + " — " + name : name + " नक्षत्र";
+      subtitle.textContent = kind === "bhadra" ? "भद्रा (विष्टि करण)" : kind === "tithi" ? paksha + " — " + name : kind === "vara" ? name : name + " " + ({nakshatra:"नक्षत्र",yoga:"योग",karana:"करण"}[kind]||"");
       subtitle.style.cssText = "margin:12px 0 8px;font-size:16px;color:#7a2500;";
       const output = document.createElement("div");
       output.setAttribute("data-ohd-shastriya-output","");
@@ -2615,7 +2617,46 @@ function bindShastriyaDetails(tithi, nakshatra, paksha){
         const data = mod.getShastriyaDetails(kind,name,paksha);
         output.replaceChildren();
         if(!data){output.textContent = "शास्त्रीय विवरण उपलब्ध नहीं है।";return;}
-        for(const [label,value] of data.rows){
+        const rows=[...data.rows];
+        let interval,gandanta;
+        if(kind==="yoga"||kind==="nakshatra"||kind==="tithi"){
+          const ayanamsa=PanchangLibrary.getAyanamsa;
+          const index=kind==="yoga"?yogaHindi.indexOf(name):kind==="nakshatra"?nakshatraHindi.indexOf(name):tithiHindi.indexOf(name);
+          const longitudeAt=typeof ayanamsa==="function"?ms=>{
+            const date=new Date(ms),moon=EclipticGeoMoon(date).lon,sun=SunPosition(date).elon;
+            return kind==="yoga"?moon+sun-2*ayanamsa(date):kind==="nakshatra"?moon-ayanamsa(date):moon-sun;
+          }:null;
+          const full=mod.getGyanInterval(panchang?.sunrise,longitudeAt,kind==="tithi"?30:27,index);
+          if(kind==="yoga"||kind==="nakshatra"){
+            interval=kind==="yoga"?mod.getYogaVishGhati(name,full||{}):mod.getNakshatraVishGhati(name,full||{});
+            if(Number.isFinite(interval?.elapsedAtSunrise))rows.unshift(["सूर्योदय पर व्यतीत",interval.elapsedAtSunrise.toFixed(1)+"%"]);
+            const label=kind==="yoga"?"योग-वर्ज्य काल":"विष घटी (वर्ज्य काल)";
+            if(interval?.status==="calculated"){
+              rows.splice(1,0,[label,formatDateTimeHindi(interval.start)+" से "+formatDateTimeHindi(interval.end)+" तक"],
+                ["सूर्योदय पर वर्ज्यता",kind==="yoga"?(interval.endedAtSunrise?"समाप्त":"शेष"):({active:"चल रही है",upcoming:"आगामी",ended:"समाप्त"}[interval.state])]);
+            }else if(interval?.status==="unavailable")rows.push([label,"सम्पूर्ण अंतराल उपलब्ध नहीं है।"]);
+            if(kind==="nakshatra"){
+              gandanta=mod.getNakshatraGandanta(name,full||{});
+              if(gandanta?.status==="calculated")rows.splice(1,0,["नक्षत्र गण्डान्त (इस नक्षत्र का भाग)",formatDateTimeHindi(gandanta.start)+" से "+formatDateTimeHindi(gandanta.end)+" तक"],
+                ["गण्डान्त का प्रमाण","मुहूर्त चिन्तामणि, विवाह प्रकरण — गण्डान्त निर्णय (प्रमिताक्षरा टीका)।"]);
+            }
+          }else if(full){
+            rows.unshift(["सूर्योदय पर तिथि व्यतीत",((+full.sunrise-+full.start)/(+full.end-+full.start)*100).toFixed(1)+"%"]);
+          }
+        }
+        const tone=gandanta?.state==="active"?{tone:"avoid",text:"सूर्योदय पर नक्षत्र गण्डान्त"}:mod.getGyanTone(kind,name,paksha,interval);
+        const palette={favorable:["#28643c","#edf7e9"],avoid:["#a82020","#fce8e6"],mixed:["#86510c","#fff2da"],neutral:["#7a2500","#f7eddf"]};
+        const [foreground,background]=palette[tone.tone]||palette.neutral;
+        subtitle.style.color=foreground;
+        subtitle.style.background=background;
+        subtitle.style.padding="8px 10px";
+        subtitle.style.borderRadius="8px";
+        const status=document.createElement("div");
+        status.setAttribute("data-ohd-gyan-tone",tone.tone);
+        status.style.cssText="font-size:12px;font-weight:600;margin-top:4px;";
+        status.textContent=tone.text;
+        subtitle.appendChild(status);
+        for(const [label,value] of rows){
           const line = document.createElement("div");
           line.style.marginBottom = "6px";
           const labelNode = document.createElement("b");
@@ -2632,15 +2673,15 @@ function bindShastriyaDetails(tithi, nakshatra, paksha){
         source.target = "_blank";
         source.rel = "noopener noreferrer";
         source.style.cssText = "display:block;font-size:12px;color:#7a2500;margin-top:6px;";
-        source.textContent = "प्रमाण — " + data.source;
+        source.textContent = "📖 प्रमाण — " + data.source;
         output.appendChild(source);
-        if(data.extraSource){
+        for(const citation of [data.extraSource,...(data.additionalSources||[])].filter(Boolean)){
           const extra = document.createElement("a");
-          extra.href = data.extraSource.url;
+          extra.href = citation.url;
           extra.target = "_blank";
           extra.rel = "noopener noreferrer";
           extra.style.cssText = source.style.cssText;
-          extra.textContent = data.extraSource.label;
+          extra.textContent = "📖 "+citation.label;
           output.appendChild(extra);
         }
       }catch(error){
@@ -6049,7 +6090,7 @@ praharHtml += `
           वार <span data-ohd-limb-number="2" style="float:right;font-size:11px;font-weight:normal;color:#8b6b39;" aria-label="पंचांग अंग २">२</span>
         </div>
         <div class="value">
-          ${getVara(p)}
+          ${getVara(p)} ${renderShastriyaDisclosure("vara",getVara(p),getVara(p))}
         </div>
         ${isPreSunriseToday && previousPanchang
           ? `<div class="end-time">वर्तमान वार (सूर्योदय तक): ${vara}</div>`
@@ -6077,7 +6118,7 @@ praharHtml += `
           योग <span data-ohd-limb-number="4" style="float:right;font-size:11px;font-weight:normal;color:#8b6b39;" aria-label="पंचांग अंग ४">४</span>
         </div>
         <div class="value">
-          ${yoga}
+          ${yoga} ${renderShastriyaDisclosure("yoga",yoga,yoga)}
         </div>
         ${getEndTimeText(p.yogaEndTime)}
         ${renderNext(nextYoga)}
@@ -6633,7 +6674,7 @@ praharHtml += `
 
   normalizeDailyCardOrder(result.querySelector(".grid"));
   bindDailySiderealTransitions(p, nextSunrise);
-  bindShastriyaDetails(tithi, nakshatra, paksha);
+  bindShastriyaDetails(tithi, nakshatra, paksha, p);
   renderSankalpControls();
   updateSankalpText();
   scheduleSpecialPunyaKaalMonthLink(dateInput.value);
@@ -6792,7 +6833,7 @@ function getKaranaList(p){
 
           return `
             <div class="karana-item">
-              <b>${name}</b>
+              <span><b>${name}</b>${renderShastriyaDisclosure("karana",name,name)}</span>
               <span class="endtime">
                 ${formatDateTimeHindi(k.endTime)} तक
               </span>

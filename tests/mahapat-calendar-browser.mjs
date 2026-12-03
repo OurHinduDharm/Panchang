@@ -282,6 +282,20 @@ try {
     await knowledge.getByRole("button",{name:"बंद करें"}).click();
     await knowledge.waitFor({state:"detached"});
     assert.ok(await bhadraDetail.evaluate(el=>document.activeElement===el));
+    for(const [kind,label] of [["vara","वाराधिपति —"],["yoga","अधिदेवता —"],["karana","अधिदेवता —"]]){
+      const buttons=page.locator('[data-ohd-shastriya="'+kind+'"]');
+      assert.ok(await buttons.count()>0,kind+" knowledge available");
+      for(const button of await buttons.all()){
+        const name=await button.getAttribute("data-ohd-gyan-name");
+        await button.click();
+        await knowledge.getByText(label,{exact:true}).waitFor();
+        assert.ok((await knowledge.locator("h3").innerText()).includes(name));
+        assert.equal(await knowledge.locator("[data-ohd-gyan-brand]").innerText(),"OurHinduDharm");
+        assert.equal(shastriyaRequests,1,"all limbs reuse the loaded knowledge module");
+        await knowledge.getByRole("button",{name:"बंद करें"}).click();
+        await knowledge.waitFor({state:"detached"});
+      }
+    }
     const transitions = page.locator("[data-ohd-sidereal-transitions]");
     await transitions.waitFor({state:"visible"});
     const transitionOutput = transitions.locator("[data-ohd-sidereal-output]");

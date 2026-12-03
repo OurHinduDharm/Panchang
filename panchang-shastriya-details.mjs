@@ -1,7 +1,7 @@
 // Static traditional muhurta guidance. Loaded only on explicit disclosure.
 // Text references: Muhurta Chintamani, Shubhashubha 2, 4;
 // Brihat Samhita, Nakshatra-karmaguna 4–11 and Tithi-karmaguna 2.
-// No ephemeris, percentages, or universal suitability claims.
+// Lazy static guidance and bounded interval calculations; no universal suitability claims.
 const tithis = ["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा"];
 const tithiDeities = ["अग्नि","ब्रह्मा","गौरी","गणेश","नाग","कार्तिकेय","सूर्य","शिव","दुर्गा","यम","विश्वेदेव","विष्णु","कामदेव","शिव","चंद्रमा"];
 const tithiClasses = ["नन्दा","भद्रा","जया","रिक्ता","पूर्णा"];
@@ -29,7 +29,159 @@ const starGroups = {
   "चर": ["गतिशील या चल","यात्रा तथा गतिशील प्रकृति के कार्य।",11]
 };
 const caution = "पूर्ण मुहूर्त-निर्णय के लिए अन्य पंचांग अंग और अपवाद भी देखें।";
+
+const naradaUrl="https://sa.wikisource.org/wiki/नारदपुराणम्-_पूर्वार्धः/अध्यायः_५६";
+const brihatKaranaUrl="https://sa.wikisource.org/wiki/बृहत्संहिता/अध्यायः_९९";
+const muhurtaUrl="https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1";
+const weekdays=[
+ ["रविवार","सूर्य","स्थिर","कठोर प्रकृति के कर्मों का विचार"],
+ ["सोमवार","चन्द्रमा","चर","सामान्य शुभ कर्मों में अनुकूल माना गया"],
+ ["मंगलवार","मंगल","क्रूर","कठोर प्रकृति के कर्मों का विचार"],
+ ["बुधवार","बुध","अखिल (सामान्य कर्म)","सामान्य शुभ कर्मों में अनुकूल माना गया"],
+ ["गुरुवार","बृहस्पति","लघु","सामान्य शुभ कर्मों में अनुकूल माना गया"],
+ ["शुक्रवार","शुक्र","मृदु","सामान्य शुभ कर्मों में अनुकूल माना गया"],
+ ["शनिवार","शनि","तीक्ष्ण","कठोर प्रकृति के कर्मों का विचार"]
+];
+const yogaNames=["विष्कम्भ","प्रीति","आयुष्मान","सौभाग्य","शोभन","अतिगण्ड","सुकर्मा","धृति","शूल","गण्ड","वृद्धि","ध्रुव","व्याघात","हर्षण","वज्र","सिद्धि","व्यतीपात","वरीयान","परिघ","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","इन्द्र","वैधृति"];
+// Narada Purana 56.211–213: deity order is source-specific.
+const yogaDeities=["यम","विश्वेदेव","चन्द्रमा","ब्रह्मा","बृहस्पति","चन्द्रमा","इन्द्र","जल","सर्प","अग्नि","सूर्य","पृथ्वी","रुद्र","ब्रह्मा","वरुण","गणेश","रुद्र","कुबेर","त्वष्टा","मित्र","कार्तिकेय","सावित्री","लक्ष्मी","गौरी","अश्विनीकुमार","पितर","अदिति"];
+const yogaAvoid=new Map([[0,3],[5,6],[8,5],[9,6],[12,9],[14,3]]);
+// On-demand elapsed-time fraction of the complete physical yoga interval.
+// The proportional convention is consistent with the owner's Drik sample
+// (2026-12-01 12:15 to 2026-12-02 10:32; 3/60 = 66.85 min).
+// Never anchor the vish-ghati to sunrise or a clipped day-list interval.
+// Full geocentric sector boundaries, computed only inside a disclosure.
+// A two-hour step cannot cross a whole lunar/nitya-yoga sector.
+export function getGyanInterval(anchor,longitudeAt,divisions,index){
+  const u=anchor==null?NaN:new Date(anchor).getTime();
+  if(!Number.isFinite(u)||typeof longitudeAt!=="function"||![27,30].includes(divisions)||!Number.isInteger(index)||index<0||index>=divisions)return null;
+  const sector=t=>{
+    const lon=longitudeAt(t);
+    if(!Number.isFinite(lon))throw Error("invalid longitude");
+    return Math.floor(((lon%360+360)%360)/(360/divisions));
+  };
+  try{
+    if(sector(u)!==index)return null;
+    const step=2*3600000,limit=36*3600000;
+    const crossing=direction=>{
+      let inside=u;
+      for(let n=1;n<=limit/step;n++){
+        let outside=u+direction*n*step;
+        const other=sector(outside);
+        if(other===index){inside=outside;continue;}
+        if(other!==(index+direction+divisions)%divisions)return null;
+        let lo=Math.min(inside,outside),hi=Math.max(inside,outside);
+        while(hi-lo>1000){
+          const mid=Math.floor((lo+hi)/2);
+          if((sector(mid)===index)===(direction===1))lo=mid;else hi=mid;
+        }
+        return hi;
+      }
+      return null;
+    };
+    const start=crossing(-1),end=crossing(1);
+    if(start==null||end==null||!(start<=u&&u<end)||end-start<12*3600000||end-start>36*3600000)return null;
+    return {start:new Date(start),end:new Date(end),sunrise:new Date(u)};
+  }catch{return null;}
+}
+function elapsedInterval({start,end,sunrise}={}){
+  const a=start==null?NaN:new Date(start).getTime(),b=end==null?NaN:new Date(end).getTime(),u=sunrise==null?NaN:new Date(sunrise).getTime();
+  if(!Number.isFinite(a)||!Number.isFinite(b)||b-a<12*3600000||b-a>36*3600000||!Number.isFinite(u)||u<a||u>=b)return null;
+  return {a,b,u,elapsedAtSunrise:(u-a)/(b-a)*100};
+}
+export function getYogaVishGhati(name,input={}){
+  const i=yogaNames.indexOf(name);
+  if(i<0)return null;
+  const fraction=yogaAvoid.has(i)?yogaAvoid.get(i)/60:i===18?0.5:[16,26].includes(i)?1:0;
+  const interval=elapsedInterval(input);
+  if(!fraction)return {status:"not-specified",elapsedAtSunrise:interval?.elapsedAtSunrise};
+  if(!interval)return {status:"unavailable"};
+  const {a,b,u,elapsedAtSunrise}=interval,limit=a+(b-a)*fraction;
+  return {status:"calculated",start:new Date(a),end:new Date(limit),yogaEnd:new Date(b),fraction,elapsedAtSunrise,endedAtSunrise:u>=limit};
+}
+// Muhurta Chintamani, Vivaha 49–51: 60-part bhabhoga, four-part Vishaghati.
+const starVishOffsets=[50,24,30,40,14,21,30,20,32,30,20,18,21,20,14,14,10,14,56,24,20,10,10,18,16,24,30];
+export function getNakshatraVishGhati(name,input={}){
+  const i=stars.findIndex(row=>row[0]===name),interval=elapsedInterval(input);
+  if(i<0)return null;
+  if(!interval)return {status:"unavailable"};
+  const {a,b,u,elapsedAtSunrise}=interval,offset=starVishOffsets[i],start=a+(b-a)*offset/60,end=a+(b-a)*(offset+4)/60;
+  return {status:"calculated",start:new Date(start),end:new Date(end),offset,elapsedAtSunrise,state:u<start?"upcoming":u>=end?"ended":"active"};
+}
+// Muhurta Chintamani, Vivaha, gandanta rule (verse 43 in Pramitakshara
+// edition): two ghatis at the end of Ashlesha/Jyeshtha/Revati, two
+// at the beginning of Magha/Mula/Ashwini. Scale to actual bhabhoga.
+export function getNakshatraGandanta(name,input={}){
+  const i=stars.findIndex(row=>row[0]===name);
+  const atStart=[0,9,18].includes(i),atEnd=[8,17,26].includes(i);
+  if(!atStart&&!atEnd)return null;
+  const interval=elapsedInterval(input);
+  if(!interval)return {status:"unavailable"};
+  const {a,b,u}=interval,d=(b-a)*2/60;
+  const start=atStart?a:b-d,end=atStart?a+d:b;
+  return {status:"calculated",start:new Date(start),end:new Date(end),state:u<start?"upcoming":u>=end?"ended":"active"};
+}
+export function getGyanTone(kind,name,paksha,interval){
+  if(kind==="yoga"){
+    const i=yogaNames.indexOf(name);
+    if([16,26].includes(i))return {tone:"avoid",text:"सम्पूर्ण योग वर्ज्य"};
+    if(yogaAvoid.has(i)||i===18)return interval?.status==="calculated"&&!interval.endedAtSunrise?{tone:"avoid",text:"सूर्योदय पर वर्ज्य काल"}:{tone:"mixed",text:interval?.endedAtSunrise?"निर्दिष्ट वर्ज्य काल समाप्त":"आंशिक वर्ज्यता"};
+    return i>=0?{tone:"favorable",text:"इन योग-वर्ज्यता नियमों में विशेष निषेध नहीं"}:{tone:"neutral",text:"योग का निर्णय उपलब्ध नहीं"};
+  }
+  if(kind==="nakshatra"){
+    if(interval?.state==="active")return {tone:"avoid",text:"सूर्योदय पर विष घटी"};
+    const nature=stars.find(r=>r[0]===name)?.[2];
+    return ["लघु","मृदु","ध्रुव"].includes(nature)?{tone:"favorable",text:"उक्त प्रकृति के कर्मों में अनुकूल"}:{tone:"mixed",text:"कर्म-विशेष के अनुसार विचार"};
+  }
+  return {tone:"neutral",text:"शास्त्रीय कर्म-विचार"};
+}
+
+const karanas=[
+ ["बव","इन्द्र","शुभ आरम्भ, चल एवं स्थिर कार्य तथा पुष्टि संबंधी कर्म।"],
+ ["बालव","ब्रह्मा","धार्मिक अनुष्ठान और द्विजहित के कार्य।"],
+ ["कौलव","मित्र","मैत्री, पारस्परिक प्रीति एवं संबंधों का विचार।"],
+ ["तैतिल","अर्यमा","सौभाग्य, आश्रय और गृह संबंधी कर्म।"],
+ ["गर","पृथ्वी","कृषि, बीज बोना एवं गृह संबंधी कर्म।"],
+ ["वणिज","श्री (लक्ष्मी)","व्यापार एवं स्थिर प्रकृति के कर्म।"],
+ ["विष्टि","यम","सामान्य मांगलिक आरम्भ में त्याज्य; भद्रा के विशेष परिहार अलग से देखें।"],
+ ["शकुनि","कलि","पौष्टिक कर्म, औषधि और मन्त्र संबंधी अनुष्ठान।"],
+ ["चतुष्पद","वृषभ","गोसेवा, पितृकर्म एवं राजकार्य।"],
+ ["नाग","सर्प","स्थावर एवं कठोर प्रकृति के कर्मों का विचार।"],
+ ["किंस्तुघ्न","मरुत् (वायु)","इष्टि, पुष्टि और मांगल्य संबंधी कर्म।"]
+];
+// Source-specific additions from the owner's historical daily Panchang notes.
+// Public names only: not a prescription of initiatory worship or mantra.
+const tithiNityas=["कामेश्वरी","भगमालिनी","नित्यक्लिन्ना","भेरुण्डा","वह्निवासिनी","महावज्रेश्वरी","शिवदूती","त्वरिता","कुलसुन्दरी","नित्या","नीलपताका","विजया","सर्वमङ्गला","ज्वालामालिनी","चित्रा"];
+const nityaNameSource={label:"नित्या-नाम — ब्रह्माण्डपुराण, ललितोपाख्यान ३.३७.३३–३५",url:"https://vishvasa.github.io/purANam/brahmANDa-purANam/sarva-prastutiH/3/37/"};
+const nityaOrderSource={label:"पक्षक्रम — नित्याषोडशिकार्णव, सेतुबन्ध टीका (तिथिनित्या-पूजन, श्लोक १२१ की व्याख्या)",url:"https://vishvasa.github.io/AgamaH_shaivaH/sampradAyaH/kaulaH_shAktaH/sampradAyaH/daxiNAmnAyaH_shrI-kulam/AgamaH/nityA-ShoDashikArNavaH/bhAskara-rAya-TIkA/8/"};
+const foodSource={label:"आहार-विधान — ब्रह्मवैवर्तपुराण, ब्रह्मखण्ड २७.२९–३५",url:"https://vishvasa.github.io/purANam_vaiShNavam/brahma-vaivarta-purANam/01/027/"};
+// Preserve Sanskrit food names where regional identification is uncertain.
+// Paraphrase the restriction only; do not assert causal disease/death claims.
+const tithiFood=["कूष्माण्ड (कुम्हड़ा) का त्याग","बृहती के सेवन पर हरि-स्मरण का उल्लेख","पटोल (परवल) का त्याग","मूलक (मूली) का त्याग","बिल्व (बेल) का त्याग","निम्ब (नीम) के पत्ते, फल या दातुन का त्याग","तालफल का त्याग","नारिकेल (नारियल) का त्याग","तुम्बी (लौकी) का त्याग","कलम्बिका शाक का त्याग","शिम्बी (सेम) का त्याग","पूतिका शाक का त्याग","वार्ताकी (बैंगन) का त्याग","माष (उड़द) का त्याग",null];
+const faceGroups=[
+ {name:"अधोमुख",indices:[1,2,8,9,10,15,18,19,24],work:"कूप, जलाशय तथा भूमि-खुदाई जैसे अधोमुखी कर्मों का विचार।"},
+ {name:"ऊर्ध्वमुख",indices:[3,5,7,11,20,21,22,23,25],work:"ऊँचाई की ओर होने वाले निर्माण, ध्वज आदि ऊर्ध्वमुखी कर्मों का विचार।"},
+ {name:"तिर्यङ्मुख",indices:[0,4,6,12,13,14,16,17,26],work:"वाहन, आवागमन तथा क्षैतिज गति वाले कर्मों का विचार।"}
+];
+const faceSource={label:"मुख-संज्ञा — मुहूर्त चिन्तामणि, नक्षत्र प्रकरण २.९ (सटीक पाठ)",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-2/verse-9"};
 export function getShastriyaDetails(kind, name, paksha){
+  if(kind==="vara"){
+    const row=weekdays.find(r=>r[0]===name);
+    if(!row)return null;
+    return {rows:[["वाराधिपति",row[1]],["संज्ञा",row[2]],["कर्म-विचार",row[3]+"।"],["वार का मान","पारंपरिक दैनिक पंचांग में स्थानीय सूर्योदय से अगले सूर्योदय तक।"]],caution,source:"नारदपुराण, पूर्वभाग ५६.१५६, १६१; वाराधिपति — सूर्यसिद्धान्त १२.७८–७९।",url:naradaUrl,extraSource:{label:"सूर्यसिद्धान्त १२.७८–७९",url:"https://sa.wikisource.org/wiki/सूर्यसिद्धान्तः/अध्यायः_१२"}};
+  }
+  if(kind==="yoga"){
+    const i=yogaNames.indexOf(name);
+    if(i<0)return null;
+    const restriction=yogaAvoid.has(i)?"आरम्भ की "+yogaAvoid.get(i)+" घटी शुभ कर्म में त्याज्य बताई गई हैं। समय वास्तविक योगमान के ६० भाग मानकर निकाला जाता है।":i===18?"पूर्वार्ध त्याज्य बताया गया है।":[16,26].includes(i)?"सामान्य शुभ एवं मांगलिक आरम्भ में सम्पूर्ण नित्ययोग त्याज्य माना गया है। पुण्यकर्म के पृथक विधान लागू होते हैं।":"इन उद्धृत श्लोकों में इस योग के लिए विशेष त्याज्य अवधि नहीं कही गई है।";
+    return {rows:[["अधिदेवता",yogaDeities[i]],["मुहूर्त-विचार",restriction],["गणना","सूर्य और चन्द्रमा के निरयन देशान्तर के योग में प्रत्येक १३°२०′ का एक नित्ययोग होता है; कुल २७ योग।"]],caution:caution+" नित्य व्यतीपात/वैधृति और महापात के गणितीय काल अलग हैं।",source:"नारदपुराण, पूर्वभाग ५६.२११–२१५; मुहूर्त चिन्तामणि १.३४–३५।",url:naradaUrl,extraSource:{label:"मुहूर्त चिन्तामणि १.३४–३५",url:muhurtaUrl}};
+  }
+  if(kind==="karana"){
+    const i=karanas.findIndex(r=>r[0]===name);
+    if(i<0)return null;
+    const row=karanas[i];
+    return {rows:[["अधिदेवता",row[1]],["संज्ञा",i<7?"चर करण":"स्थिर करण"],["कर्म-विचार",row[2]],["गणना","सूर्य-चन्द्र के देशान्तर में ६° की वृद्धि का काल एक करण है। कुल ११ नाम — ७ चर, ४ स्थिर।"]],caution,source:"बृहत्संहिता, करणगुणाध्याय ९९.१–५ (विकिस्रोत पाठ)।",url:brihatKaranaUrl};
+  }
   if(kind === "bhadra"){
     return {
       rows:[
@@ -58,13 +210,21 @@ export function getShastriyaDetails(kind, name, paksha){
       ["सिद्ध संयोग का वार",siddhaWeekdays[k] + " (अन्य दोषों का विचार भी आवश्यक)"]
     ];
     if(name === "अमावस्या") rows.push(["विशेष","पितृकर्म का पृथक विधान है।"]);
-    return {rows,caution,source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
+    const nitya=tithiNityas[paksha==="शुक्ल पक्ष"?i:14-i];
+    rows.push(["श्रीविद्या की तिथि-नित्या",nitya+" — इस श्रीविद्या परम्परा के पक्षक्रम में। विधिवत् उपासना गुरु-परम्परा के अनुसार।"]);
+    if(tithiFood[i])rows.push(["पारंपरिक आहार-विधान",tithiFood[i]+"। उक्त पुराण में वर्णित धार्मिक आचार; यह सार्वभौमिक स्वास्थ्य-निर्देश नहीं है।"]);
+
+    return {rows,caution,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[])],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
   }
   if(kind === "nakshatra"){
     const star = stars.find(s=>s[0]===name);
     if(!star) return null;
     const [nature,work,verse] = starGroups[star[2]];
-    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["कर्म-विचार",work]],caution,source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"};
+    const i=stars.indexOf(star);
+    const face=faceGroups.find(group=>group.indices.includes(i));
+    const counts=[3,3,6,5,3,1,4,3,5,5,2,2,5,1,1,4,4,3,11,2,2,3,4,100,2,2,32];
+    const shapes=["अश्वमुख","योनि","क्षुर","शकट","मृगमुख","मणि","गृह","बाण","चक्र","सभा भवन","मंच","शय्या","हस्त","मोती","प्रवाल","तोरण","बलि","कुण्डल","सिंहपुच्छ","गजदन्त","मंच","तीन पदचिह्न","मर्दल","वृत्त","मंच","युग्म","मर्दल"];
+    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["पारंपरिक आकृति",shapes[i]],["पारंपरिक तारा संख्या",String(counts[i])],["मुख-संज्ञा",face.name+" — "+face.work],["कर्म-विचार",work]],caution,additionalSources:[faceSource],extraSource:{label:"मुहूर्त चिन्तामणि, नक्षत्र प्रकरण ५७–५९; विवाह प्रकरण ४९–५१ (विष घटी)",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"};
   }
   return null;
 }
