@@ -40,3 +40,12 @@ test("Vedic mantra excerpts cover all 27 profiles without conflating deity tradi
  const section=i=>data.records[i].sections.find(s=>s.title==="वैदिक नक्षत्रसूक्त — मंत्रांश एवं भावार्थ");
  assert.equal(data.records[10].deity,"भग");assert.equal(section(10).rows[1][1],"अर्यमा");assert.equal(data.records[11].deity,"अर्यमा");assert.equal(section(11).rows[1][1],"भग");assert.ok(data.commonSections.some(s=>s.title==="अभिजित — वैदिक मंत्रांश"&&s.verses[0].reference.includes("3.1.2.5")));
 });
+
+test("institutional Nakshatra Vatika mapping covers all 27 without medical claims",()=>{
+ const names=["कुचिला (कुचला)","आँवला","गूलर","जामुन","खैर","शीशम","बाँस","पीपल","नागकेसर","बरगद","ढाक","पाकड़","रीठा","बेल","अर्जुन","कटाई","मौलश्री","चीड़","साल","जलवेतस","कटहल","मदार","छ्योंकर","कदम्ब","आम","नीम","महुआ"];
+ for(const [i,r] of data.records.entries()){
+ const sections=r.sections.filter(s=>s.title==="नक्षत्र वृक्ष — वाटिका परम्परा");assert.equal(sections.length,1);const s=sections[0];assert.equal(s.status,"approved");assert.deepEqual(s.sourceKeys,["vatikaBoard"]);assert.equal(s.rows[1][1],names[i]);assert.ok(s.rows[0][1]&&s.rows[2][1]);assert.ok(s.paragraphs[0].includes("क्षेत्रीय"));
+ }
+ assert.ok(data.records[0].sections.find(s=>s.title==="नक्षत्र वृक्ष — वाटिका परम्परा").paragraphs.some(p=>p.includes("विषैला")));
+ assert.ok(data.records[21].sections.find(s=>s.title==="नक्षत्र वृक्ष — वाटिका परम्परा").paragraphs.some(p=>p.includes("आँखों")));
+});
