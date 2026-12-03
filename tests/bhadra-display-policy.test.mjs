@@ -93,3 +93,22 @@ test("lunar longitude wrap and missing ephemeris do not invent residence",()=>{
  assert.deepEqual(bhadraResidencePeriods(base.start,base.end,()=>NaN),[]);
  assert.equal(bhadraDisplayState(bhadraDisplayWithResidence({...base,bhadraHalf:"पूर्वार्ध"},[]),d("12:00")).state,"unknown");
 });
+
+test("pinned Panchang engine supplies actual Vishti tithi across adjacent local days",async()=>{
+ const {getPanchangam,Observer}=await import("@ishubhamx/panchangam-js");
+ const observer=new Observer(29.5828,80.2182,1650);
+ const dateAt=i=>new Date(Date.UTC(2026,11,1+i,6,30));
+ const midnight=i=>new Date(Date.UTC(2026,11,1+i)-330*60000);
+ const rows=Array.from({length:17},(_,i)=>getPanchangam(dateAt(i-1),observer,{timezoneOffset:330,calendarType:"purnimanta"}));
+ const seen=new Set();
+ for(let i=0;i<15;i++){
+  const sources=rows.slice(i,i+3);
+  const vishti=selectBhadraInterval(sources,midnight(i),midnight(i+1),null);
+  if(!vishti||seen.has(+vishti.start))continue;
+  seen.add(+vishti.start);
+  const tithi=findBhadraTithi(sources,vishti);
+  assert.ok(tithi,"real Vishti must have matching complete tithi: "+vishti.start.toISOString());
+  assert.ok(+tithi.start<=+vishti.start+60000&&+tithi.end>=+vishti.end-60000);
+ }
+ assert.ok(seen.size>=3,"sample must exercise several physical Vishti cycles");
+});
