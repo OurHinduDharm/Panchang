@@ -149,6 +149,21 @@ const karanas=[
  ["नाग","सर्प","स्थावर एवं कठोर प्रकृति के कर्मों का विचार।"],
  ["किंस्तुघ्न","मरुत् (वायु)","इष्टि, पुष्टि और मांगल्य संबंधी कर्म।"]
 ];
+// Source-specific additions from the owner's historical daily Panchang notes.
+// Public names only: not a prescription of initiatory worship or mantra.
+const tithiNityas=["कामेश्वरी","भगमालिनी","नित्यक्लिन्ना","भेरुण्डा","वह्निवासिनी","महावज्रेश्वरी","शिवदूती","त्वरिता","कुलसुन्दरी","नित्या","नीलपताका","विजया","सर्वमङ्गला","ज्वालामालिनी","चित्रा"];
+const nityaNameSource={label:"नित्या-नाम — ब्रह्माण्डपुराण, ललितोपाख्यान ३.३७.३३–३५",url:"https://vishvasa.github.io/purANam/brahmANDa-purANam/sarva-prastutiH/3/37/"};
+const nityaOrderSource={label:"पक्षक्रम — नित्याषोडशिकार्णव, सेतुबन्ध टीका (तिथिनित्या-पूजन, श्लोक १२१ की व्याख्या)",url:"https://vishvasa.github.io/AgamaH_shaivaH/sampradAyaH/kaulaH_shAktaH/sampradAyaH/daxiNAmnAyaH_shrI-kulam/AgamaH/nityA-ShoDashikArNavaH/bhAskara-rAya-TIkA/8/"};
+const foodSource={label:"आहार-विधान — ब्रह्मवैवर्तपुराण, ब्रह्मखण्ड २७.२९–३५",url:"https://vishvasa.github.io/purANam_vaiShNavam/brahma-vaivarta-purANam/01/027/"};
+// Preserve Sanskrit food names where regional identification is uncertain.
+// Paraphrase the restriction only; do not assert causal disease/death claims.
+const tithiFood=["कूष्माण्ड (कुम्हड़ा) का त्याग","बृहती के सेवन पर हरि-स्मरण का उल्लेख","पटोल (परवल) का त्याग","मूलक (मूली) का त्याग","बिल्व (बेल) का त्याग","निम्ब (नीम) के पत्ते, फल या दातुन का त्याग","तालफल का त्याग","नारिकेल (नारियल) का त्याग","तुम्बी (लौकी) का त्याग","कलम्बिका शाक का त्याग","शिम्बी (सेम) का त्याग","पूतिका शाक का त्याग","वार्ताकी (बैंगन) का त्याग","माष (उड़द) का त्याग",null];
+const faceGroups=[
+ {name:"अधोमुख",indices:[1,2,8,9,10,15,18,19,24],work:"कूप, जलाशय तथा भूमि-खुदाई जैसे अधोमुखी कर्मों का विचार।"},
+ {name:"ऊर्ध्वमुख",indices:[3,5,7,11,20,21,22,23,25],work:"ऊँचाई की ओर होने वाले निर्माण, ध्वज आदि ऊर्ध्वमुखी कर्मों का विचार।"},
+ {name:"तिर्यङ्मुख",indices:[0,4,6,12,13,14,16,17,26],work:"वाहन, आवागमन तथा क्षैतिज गति वाले कर्मों का विचार।"}
+];
+const faceSource={label:"मुख-संज्ञा — मुहूर्त चिन्तामणि, नक्षत्र प्रकरण २.९ (सटीक पाठ)",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-2/verse-9"};
 export function getShastriyaDetails(kind, name, paksha){
   if(kind==="vara"){
     const row=weekdays.find(r=>r[0]===name);
@@ -195,16 +210,21 @@ export function getShastriyaDetails(kind, name, paksha){
       ["सिद्ध संयोग का वार",siddhaWeekdays[k] + " (अन्य दोषों का विचार भी आवश्यक)"]
     ];
     if(name === "अमावस्या") rows.push(["विशेष","पितृकर्म का पृथक विधान है।"]);
-    return {rows,caution,source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
+    const nitya=tithiNityas[paksha==="शुक्ल पक्ष"?i:14-i];
+    rows.push(["श्रीविद्या की तिथि-नित्या",nitya+" — इस श्रीविद्या परम्परा के पक्षक्रम में। विधिवत् उपासना गुरु-परम्परा के अनुसार।"]);
+    if(tithiFood[i])rows.push(["पारंपरिक आहार-विधान",tithiFood[i]+"। उक्त पुराण में वर्णित धार्मिक आचार; यह सार्वभौमिक स्वास्थ्य-निर्देश नहीं है।"]);
+
+    return {rows,caution,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[])],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
   }
   if(kind === "nakshatra"){
     const star = stars.find(s=>s[0]===name);
     if(!star) return null;
     const [nature,work,verse] = starGroups[star[2]];
     const i=stars.indexOf(star);
+    const face=faceGroups.find(group=>group.indices.includes(i));
     const counts=[3,3,6,5,3,1,4,3,5,5,2,2,5,1,1,4,4,3,11,2,2,3,4,100,2,2,32];
     const shapes=["अश्वमुख","योनि","क्षुर","शकट","मृगमुख","मणि","गृह","बाण","चक्र","सभा भवन","मंच","शय्या","हस्त","मोती","प्रवाल","तोरण","बलि","कुण्डल","सिंहपुच्छ","गजदन्त","मंच","तीन पदचिह्न","मर्दल","वृत्त","मंच","युग्म","मर्दल"];
-    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["पारंपरिक आकृति",shapes[i]],["पारंपरिक तारा संख्या",String(counts[i])],["कर्म-विचार",work]],caution,extraSource:{label:"मुहूर्त चिन्तामणि, नक्षत्र प्रकरण ५७–५९; विवाह प्रकरण ४९–५१ (विष घटी)",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"};
+    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["पारंपरिक आकृति",shapes[i]],["पारंपरिक तारा संख्या",String(counts[i])],["मुख-संज्ञा",face.name+" — "+face.work],["कर्म-विचार",work]],caution,additionalSources:[faceSource],extraSource:{label:"मुहूर्त चिन्तामणि, नक्षत्र प्रकरण ५७–५९; विवाह प्रकरण ४९–५१ (विष घटी)",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"};
   }
   return null;
 }
