@@ -258,6 +258,7 @@ try {
     assert.equal(await knowledge.count(),0,"no popup before click");
     await tithiDetail.click();
     await knowledge.getByText("देवता —",{exact:true}).waitFor();
+    assert.equal(await knowledge.locator("[data-ohd-gyan-brand]").innerText(),"OurHinduDharm");
     assert.match(await knowledge.innerText(),/पंचांग ज्ञान/);
     assert.match(await knowledge.innerText(),/संज्ञा व अर्थ/);
     assert.equal(shastriyaRequests,1);
@@ -273,6 +274,7 @@ try {
     const bhadraDetail=page.locator('[data-ohd-shastriya="bhadra"]');
     await bhadraDetail.click();
     await knowledge.getByText("क्या है? —",{exact:true}).waitFor();
+    assert.equal(await knowledge.locator("[data-ohd-gyan-brand]").innerText(),"OurHinduDharm");
     assert.match(await knowledge.innerText(),/विष्टि करण/);
     assert.match(await knowledge.innerText(),/नारदपुराण/);
     assert.match(await knowledge.innerText(),/मुहूर्त चिन्तामणि/);
