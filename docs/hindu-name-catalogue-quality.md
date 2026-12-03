@@ -56,3 +56,18 @@ Ten additions, with public usage or name-list evidence:
 - चेतांश (चे): https://lekhmarathi.com/ch-varun-mulanchi-nave/ (name-list evidence; actual-use corroboration in Hindi news, not linked here to avoid attaching unrelated personal allegations to a baby name).
 
 863 records, 855 distinct spellings; 98/107 distinct labels covered. Remaining empty exact labels: लू, वु, वो, ङ, डे, टू, ण, यी, ञ. No claim of full gender coverage or full lexical audit. All 863 entries passed exact written-prefix and normalized name/gender uniqueness checks before commit. No additional data files or HTML changes.
+
+
+## Final rare-label expansion (2026-12-03)
+
+Eight additional records under the owner's relaxed rare-label policy. These are not all Sanskrit/Hindu religious names; descriptions distinguish regional, literary and transliteration options. Sources:
+- डेबाशीष (M, डे): [IIT Kanpur faculty](https://iitk.ac.in/hindi/iitk-faculty).
+- वुंगजागिन (M, वु): [public usage](https://www.jagran.com/delhi/new-delhi-city-manipur-bjp-mla-vungzagin-valte-dies-in-medanta-hospital-40149867.html).
+- वोल्गा (F, वो): [PIB](https://www.pib.gov.in/PressReleasePage.aspx?PRID=1846401&lang=2&reg=48); pen name, not birth name.
+- ङावांग (M, ङ): [Devanagari transliteration](https://navnaam.com/name/ngawang), [scholarly name usage in Sanskrit](https://garudalife.in/ngawang-samten). Exact stored written label, not identical to every conventional Hindi spelling.
+- टूटू (M, टू): [film director's public name](https://hindi.filmibeat.com/celebs/tutu-sharma.html); nickname-style option.
+- लूना (F, लू): [Punjabi literary character](https://graamsetu.com/shiv-batalvis-luna-was-not-a-villain-but-the-torture-of-an-era/); literary, not proof of an Indian birth name.
+- ञिमा (F, ञ): [Devanagari variant](https://nepalnames.com/ne/names/ngim/), [weekday naming custom](https://amarnepal.com/topics/tibetan-buddhist-weekday-birth-names-of-nepal-sherpa-tamang-gurung). Actual Nyima usage is documented in Roman spelling; exact Devanagari personal-name usage is not independently confirmed. Treat as a transliteration option only.
+- यीशु (M, यी): [actor's public name in this spelling](https://bollyda.com/hi/star/jisshu-sengupta); variant of the public name Jisshu, not a claim of Sanskrit etymology.
+
+871 records, 863 distinct NFC spellings; 106/107 distinct existing labels now have an exact stored written prefix. Only ण remains empty. This is not a certification of exact phonetic or both-gender coverage. Do not fabricate a retroflex-ण initial name or relabel न names as ण. Keep existing separately labelled alternatives. Prefix/duplicate validation passed prior to data commit; CI/CodeQL and review remain necessary before merge.
