@@ -108,12 +108,25 @@ export function getNakshatraVishGhati(name,input={}){
   const {a,b,u,elapsedAtSunrise}=interval,offset=starVishOffsets[i],start=a+(b-a)*offset/60,end=a+(b-a)*(offset+4)/60;
   return {status:"calculated",start:new Date(start),end:new Date(end),offset,elapsedAtSunrise,state:u<start?"upcoming":u>=end?"ended":"active"};
 }
+// Muhurta Chintamani, Vivaha, gandanta rule (verse 43 in Pramitakshara
+// edition): two ghatis at the end of Ashlesha/Jyeshtha/Revati, two
+// at the beginning of Magha/Mula/Ashwini. Scale to actual bhabhoga.
+export function getNakshatraGandanta(name,input={}){
+  const i=stars.findIndex(row=>row[0]===name);
+  const atStart=[0,9,18].includes(i),atEnd=[8,17,26].includes(i);
+  if(!atStart&&!atEnd)return null;
+  const interval=elapsedInterval(input);
+  if(!interval)return {status:"unavailable"};
+  const {a,b,u}=interval,d=(b-a)*2/60;
+  const start=atStart?a:b-d,end=atStart?a+d:b;
+  return {status:"calculated",start:new Date(start),end:new Date(end),state:u<start?"upcoming":u>=end?"ended":"active"};
+}
 export function getGyanTone(kind,name,paksha,interval){
   if(kind==="yoga"){
     const i=yogaNames.indexOf(name);
     if([16,26].includes(i))return {tone:"avoid",text:"सम्पूर्ण योग वर्ज्य"};
     if(yogaAvoid.has(i)||i===18)return interval?.status==="calculated"&&!interval.endedAtSunrise?{tone:"avoid",text:"सूर्योदय पर वर्ज्य काल"}:{tone:"mixed",text:interval?.endedAtSunrise?"निर्दिष्ट वर्ज्य काल समाप्त":"आंशिक वर्ज्यता"};
-    return {tone:"favorable",text:"इन योग-वर्ज्यता नियमों में विशेष निषेध नहीं"};
+    return i>=0?{tone:"favorable",text:"इन योग-वर्ज्यता नियमों में विशेष निषेध नहीं"}:{tone:"neutral",text:"योग का निर्णय उपलब्ध नहीं"};
   }
   if(kind==="nakshatra"){
     if(interval?.state==="active")return {tone:"avoid",text:"सूर्योदय पर विष घटी"};
