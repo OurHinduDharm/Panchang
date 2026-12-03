@@ -258,6 +258,7 @@ try {
     assert.equal(await knowledge.count(),0,"no popup before click");
     await tithiDetail.click();
     await knowledge.getByText("देवता —",{exact:true}).waitFor();
+    assert.equal(await knowledge.locator("[data-ohd-gyan-brand]").innerText(),"OurHinduDharm");
     assert.match(await knowledge.innerText(),/पंचांग ज्ञान/);
     assert.match(await knowledge.innerText(),/संज्ञा व अर्थ/);
     assert.equal(shastriyaRequests,1);
@@ -270,6 +271,17 @@ try {
     assert.equal(shastriyaRequests,1,"one module shared across two cards");
     await page.keyboard.press("Escape");
     await knowledge.waitFor({state:"detached"});
+    const bhadraDetail=page.locator('[data-ohd-shastriya="bhadra"]');
+    await bhadraDetail.click();
+    await knowledge.getByText("क्या है? —",{exact:true}).waitFor();
+    assert.equal(await knowledge.locator("[data-ohd-gyan-brand]").innerText(),"OurHinduDharm");
+    assert.match(await knowledge.innerText(),/विष्टि करण/);
+    assert.match(await knowledge.innerText(),/नारदपुराण/);
+    assert.match(await knowledge.innerText(),/मुहूर्त चिन्तामणि/);
+    assert.equal(shastriyaRequests,1,"Bhadrā reuses the same lazy module");
+    await knowledge.getByRole("button",{name:"बंद करें"}).click();
+    await knowledge.waitFor({state:"detached"});
+    assert.ok(await bhadraDetail.evaluate(el=>document.activeElement===el));
     const transitions = page.locator("[data-ohd-sidereal-transitions]");
     await transitions.waitFor({state:"visible"});
     const transitionOutput = transitions.locator("[data-ohd-sidereal-output]");
