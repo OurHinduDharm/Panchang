@@ -101,10 +101,17 @@ async function checkCatalogue(url, { fallback = false, bloggerPreview = false } 
     assert.equal(await page.locator("#jnRashiLetters button").count(), 8);
     assert.equal(await requests.length, fallback ? 2 : 1, "only one successful catalogue request per page");
     const timing = await page.evaluate(catalogueUrl => ({
-      overflow: document.querySelector("#ohdJanma").scrollWidth - document.querySelector("#ohdJanma").clientWidth,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      namesOverflow: document.querySelector("#jnNamesList").scrollWidth - document.querySelector("#jnNamesList").clientWidth,
       resource: performance.getEntriesByName(catalogueUrl).map(r => ({ duration: Math.round(r.duration), bytes: r.transferSize })),
     }), catalogue.url());
-    assert.ok(timing.overflow <= 1, JSON.stringify(timing));
+    assert.ok(timing.overflow <= 1 && timing.namesOverflow <= 1, JSON.stringify(timing));
+    await page.locator("#jnDate").fill("2000-01-01");
+    await page.locator("#jnTime").fill("12:00");
+    await page.locator("#jnSubmit").click();
+    const result = await Promise.all(["#jnLetter", "#jnNak", "#jnPada", "#jnRashi", "#jnLon"]
+      .map(selector => page.locator(selector).innerText()));
+    assert.deepEqual(result, ["ता", "स्वाती", "चतुर्थ चरण", "तुला", "196.71°"]);
     assert.deepEqual(errors, []);
     console.log(url, catalogue.url(), timing);
   } finally {
