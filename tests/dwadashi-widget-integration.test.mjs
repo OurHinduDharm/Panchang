@@ -4,25 +4,14 @@ import { readFile } from "node:fs/promises";
 
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 
-test("annual review scans the Panchang engine at each local sunrise", async () => {
-  const html = await read("festival-year-review.html");
-  assert.match(html, /calendarType:"purnimanta"/);
-  assert.equal((html.match(/calendarType:"purnimanta"/g)||[]).length, 2);
-  assert.match(html, /buildAnnualDwadashiPackage/);
-  assert.match(html, /getPanchangam\(new Date\(dayRecord\.sunrise\),observer/);
-  assert.match(html, /const dwadashiScanDays=yearDays\+31/);
-  assert.match(html, /dwadashiDays\.push\(dayRecord\)/);
-  assert.match(html, /buildAnnualDwadashiPackage\(dwadashiDays,dwadashiRules/);
-  assert.match(html, /inScannedJanuary=chosen&&chosen\.startsWith\(String\(meta\.year\+1\)\+"-01-"\)/);
-  assert.match(html, /पंचांग संदर्भ तारीख़/);
-  assert.match(html, /sunriseTithi=\{/);
-  assert.match(html, /noonObservations/);
-  assert.match(html, /approveChLabel/);
-  assert.match(html, /downloadDwadashi/);
-  assert.match(html, /renderDwadashiReview/);
-  assert.match(html, /syncDwadashiPackageStatus/);
-  assert.match(html, /approveChLabel/);
-  assert.match(html, /dwadashiReview/);
+test("offline annual generator scans the local sunrise and includes the following January", async () => {
+  const source = await read("scripts/generate-annual-dwadashi-review.mjs");
+  assert.ok(source.includes('calendarType:"purnimanta"'));
+  assert.ok(source.includes("getPanchangam(new Date(day.sunrise), observer"));
+  assert.ok(source.includes("offset < yearDays + 31"));
+  assert.ok(source.includes("buildAnnualDwadashiPackage(allDwadashiDays, rules, location)"));
+  assert.ok(source.includes("resolveSamavedaAnnualDecision(annualDays)"));
+  assert.ok(source.includes("sunriseTithi"));
 });
 
 test("monthly Vrat-Parv widget only imports approved annual Dwadashi records", async () => {
@@ -193,37 +182,6 @@ test("monthly widget renders every individually approved 2030 Dwadashi observanc
   assert.equal(october.some(event => event.date === "2030-10-23" && /पद्मनाभ/.test(event.title || "")),false);
 });
 
-test("annual review package opens only when at least one real publishable record is approved", async () => {
-  const html = await read("festival-year-review.html");
-  const start = html.indexOf("function syncDwadashiPackageStatus(){");
-  const end = html.indexOf("\nfunction renderDwadashiReview", start);
-  assert.ok(start >= 0 && end > start);
-  const source = html.slice(start, end);
-  const sync = new Function("dwadashiPackage", source + "; syncDwadashiPackageStatus(); return dwadashiPackage.status;");
-  const individual = {
-    tithis:[{
-      status:"needs-review",selectedDate:null,
-      observances:[{id:"vamana"}],
-      observanceDateReviews:[{observanceId:"vamana",selectedDate:"2030-09-08",reviewStatus:"approved"}]
-    }],
-    chaturmas:{status:"needs-review",phases:[]}
-  };
-  assert.equal(sync(individual),"approved");
-  assert.equal(individual.tithis[0].status,"needs-review","package approval must not approve the parent tithi");
-  const pending = {
-    tithis:[{
-      status:"needs-review",observances:[{id:"vamana"}],
-      observanceDateReviews:[
-        {observanceId:"vamana",selectedDate:"2030-09-08",reviewStatus:"needs-review"},
-        {observanceId:"unknown",selectedDate:"2030-09-08",reviewStatus:"approved"},
-        {observanceId:"vamana",selectedDate:"2030-02-31",reviewStatus:"approved"}
-      ]
-    }],
-    chaturmas:{status:"needs-review",phases:[]}
-  };
-  assert.equal(sync(pending),"needs-review","pending, unmatched and invalid-date reviews must not open publication");
-});
-
 test("monthly widget publishes only individually approved observances from a needs-review parent", async () => {
   const widget = await read("monthly-vrat-parv-widget.js");
   const start = widget.indexOf("function mergeAnnualDwadashiEvents(data,annual,year,month){");
@@ -273,7 +231,7 @@ test("publication instructions keep unreviewed dates out of the live widgets", a
   assert.match(readme, /needs-review/);
   assert.match(readme, /udayavyapini-smarta-first-sunrise/);
   assert.match(readme, /अधिक मास/);
-  assert.match(readme, /स्वीकृति बॉक्स/);
+  assert.match(readme, /generate-annual-dwadashi-review\.mjs/);
 });
 
 test("2026 Chaturmas keeps the final food restriction through Ekadashi and completes on Dwadashi", async () => {
