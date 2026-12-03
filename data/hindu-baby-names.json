@@ -4206,27 +4206,471 @@
     "letter": "नू"
   },
   {
-    "name": "ठाकुरदास",
-    "gender": "M",
-    "meaning": "ठाकुर अर्थात् आराध्य देव के दास",
-    "letter": "ठ"
-  },
-  {
-    "name": "दूधनाथ",
-    "gender": "M",
-    "meaning": "पारंपरिक पुरुष नाम; हिन्दी साहित्य में प्रचलित",
-    "letter": "दू"
-  },
-  {
-    "name": "लूणकरण",
-    "gender": "M",
-    "meaning": "बीकानेर के ऐतिहासिक शासक का नाम",
-    "letter": "लू"
-  },
-  {
-    "name": "चुन्नी",
+    "name": "चेताली",
     "gender": "F",
-    "meaning": "पारंपरिक स्त्री नाम",
-    "letter": "चु"
+    "meaning": "प्रचलित स्त्री नाम",
+    "letter": "चे"
+  },
+  {
+    "name": "लीलामयी",
+    "gender": "F",
+    "meaning": "लीलाओं से परिपूर्ण",
+    "letter": "ली"
+  },
+  {
+    "name": "लोकेन्द्र",
+    "gender": "M",
+    "meaning": "लोक का अधिपति",
+    "letter": "लो"
+  },
+  {
+    "name": "अद्वैत",
+    "gender": "M",
+    "meaning": "अभेद; एकत्व",
+    "letter": "अ"
+  },
+  {
+    "name": "अर्णव",
+    "gender": "M",
+    "meaning": "समुद्र",
+    "letter": "अ"
+  },
+  {
+    "name": "अनघ",
+    "gender": "M",
+    "meaning": "निर्दोष",
+    "letter": "अ"
+  },
+  {
+    "name": "अनघा",
+    "gender": "F",
+    "meaning": "निर्दोष",
+    "letter": "अ"
+  },
+  {
+    "name": "अनन्या",
+    "gender": "F",
+    "meaning": "अद्वितीय",
+    "letter": "अ"
+  },
+  {
+    "name": "अक्षिता",
+    "gender": "F",
+    "meaning": "अक्षुण्ण",
+    "letter": "अ"
+  },
+  {
+    "name": "अर्पिता",
+    "gender": "F",
+    "meaning": "समर्पित",
+    "letter": "अ"
+  },
+  {
+    "name": "अभिराम",
+    "gender": "M",
+    "meaning": "मनोहर",
+    "letter": "अ"
+  },
+  {
+    "name": "अविरल",
+    "gender": "M",
+    "meaning": "निरन्तर",
+    "letter": "अ"
+  },
+  {
+    "name": "अद्वय",
+    "gender": "M",
+    "meaning": "द्वैत से रहित",
+    "letter": "अ"
+  },
+  {
+    "name": "अभिज्ञा",
+    "gender": "F",
+    "meaning": "ज्ञान; पहचान",
+    "letter": "अ"
+  },
+  {
+    "name": "अमर्त्य",
+    "gender": "M",
+    "meaning": "अमर",
+    "letter": "अ"
+  },
+  {
+    "name": "अन्विता",
+    "gender": "F",
+    "meaning": "सम्बद्ध; युक्त",
+    "letter": "अ"
+  },
+  {
+    "name": "ईशिका",
+    "gender": "F",
+    "meaning": "प्रचलित स्त्री नाम",
+    "letter": "ई"
+  },
+  {
+    "name": "उर्वी",
+    "gender": "F",
+    "meaning": "पृथ्वी",
+    "letter": "उ"
+  },
+  {
+    "name": "उदयन",
+    "gender": "M",
+    "meaning": "उदय; प्राचीन नाम",
+    "letter": "उ"
+  },
+  {
+    "name": "एकांश",
+    "gender": "M",
+    "meaning": "एक अंश",
+    "letter": "ए"
+  },
+  {
+    "name": "ओजस्वी",
+    "gender": "M",
+    "meaning": "तेजस्वी",
+    "letter": "ओ"
+  },
+  {
+    "name": "ओजस्वी",
+    "gender": "F",
+    "meaning": "तेजस्विनी",
+    "letter": "ओ"
+  },
+  {
+    "name": "वाग्मी",
+    "gender": "M",
+    "meaning": "वाक्पटु",
+    "letter": "वा"
+  },
+  {
+    "name": "वाग्देवी",
+    "gender": "F",
+    "meaning": "सरस्वती",
+    "letter": "वा"
+  },
+  {
+    "name": "वामिका",
+    "gender": "F",
+    "meaning": "प्रचलित स्त्री नाम",
+    "letter": "वा"
+  },
+  {
+    "name": "वीरांगना",
+    "gender": "F",
+    "meaning": "वीर स्त्री",
+    "letter": "वी"
+  },
+  {
+    "name": "वेदांशी",
+    "gender": "F",
+    "meaning": "वेद से जुड़ी",
+    "letter": "वे"
+  },
+  {
+    "name": "काव्य",
+    "gender": "M",
+    "meaning": "कविता; साहित्यिक रचना",
+    "letter": "का"
+  },
+  {
+    "name": "कारुण्य",
+    "gender": "M",
+    "meaning": "करुणा",
+    "letter": "का"
+  },
+  {
+    "name": "कीर्तना",
+    "gender": "F",
+    "meaning": "कीर्तन से सम्बद्ध",
+    "letter": "की"
+  },
+  {
+    "name": "कुन्दन",
+    "gender": "M",
+    "meaning": "परिष्कृत सोना",
+    "letter": "कु"
+  },
+  {
+    "name": "कुन्द",
+    "gender": "M",
+    "meaning": "श्वेत पुष्प",
+    "letter": "कु"
+  },
+  {
+    "name": "छंदा",
+    "gender": "F",
+    "meaning": "छन्द से सम्बद्ध",
+    "letter": "छ"
+  },
+  {
+    "name": "हारिका",
+    "gender": "F",
+    "meaning": "प्रचलित स्त्री नाम",
+    "letter": "हा"
+  },
+  {
+    "name": "हीर",
+    "gender": "F",
+    "meaning": "हीरा; रत्न",
+    "letter": "ही"
+  },
+  {
+    "name": "हेतल",
+    "gender": "F",
+    "meaning": "स्नेहपूर्ण",
+    "letter": "हे"
+  },
+  {
+    "name": "माहिका",
+    "gender": "F",
+    "meaning": "प्रचलित स्त्री नाम",
+    "letter": "मा"
+  },
+  {
+    "name": "मीत",
+    "gender": "F",
+    "meaning": "मित्र",
+    "letter": "मी"
+  },
+  {
+    "name": "मेधावी",
+    "gender": "F",
+    "meaning": "बुद्धिमती",
+    "letter": "मे"
+  },
+  {
+    "name": "मोक्षिता",
+    "gender": "F",
+    "meaning": "मोक्ष से सम्बद्ध प्रचलित नाम",
+    "letter": "मो"
+  },
+  {
+    "name": "मोहना",
+    "gender": "M",
+    "meaning": "मनोहर",
+    "letter": "मो"
+  },
+  {
+    "name": "पावन",
+    "gender": "M",
+    "meaning": "पवित्र",
+    "letter": "पा"
+  },
+  {
+    "name": "पीयूषा",
+    "gender": "F",
+    "meaning": "अमृत से सम्बद्ध",
+    "letter": "पी"
+  },
+  {
+    "name": "पेरुन्देवी",
+    "gender": "F",
+    "meaning": "तमिल परम्परा में देवी का नाम",
+    "letter": "पे"
+  },
+  {
+    "name": "राजवी",
+    "gender": "F",
+    "meaning": "प्रचलित स्त्री नाम",
+    "letter": "रा"
+  },
+  {
+    "name": "राघवी",
+    "gender": "F",
+    "meaning": "प्रचलित स्त्री नाम",
+    "letter": "रा"
+  },
+  {
+    "name": "तीर्था",
+    "gender": "F",
+    "meaning": "तीर्थ से सम्बद्ध",
+    "letter": "ती"
+  },
+  {
+    "name": "तेजस्वी",
+    "gender": "F",
+    "meaning": "तेज से युक्त",
+    "letter": "ते"
+  },
+  {
+    "name": "नीरव",
+    "gender": "M",
+    "meaning": "शान्त",
+    "letter": "नी"
+  },
+  {
+    "name": "नोयोनिका",
+    "gender": "F",
+    "meaning": "बांग्ला परम्परा का स्त्री नाम",
+    "letter": "नो"
+  },
+  {
+    "name": "येशा",
+    "gender": "F",
+    "meaning": "प्रचलित भारतीय स्त्री नाम",
+    "letter": "ये"
+  },
+  {
+    "name": "योग",
+    "gender": "M",
+    "meaning": "संयोग; योग",
+    "letter": "यो"
+  },
+  {
+    "name": "भामिनी",
+    "gender": "F",
+    "meaning": "कान्तिमती",
+    "letter": "भा"
+  },
+  {
+    "name": "फाल्गुन",
+    "gender": "M",
+    "meaning": "फाल्गुन मास का नाम",
+    "letter": "फा"
+  },
+  {
+    "name": "भोलानाथ",
+    "gender": "M",
+    "meaning": "भगवान शिव का नाम",
+    "letter": "भो"
+  },
+  {
+    "name": "जान्हवी",
+    "gender": "F",
+    "meaning": "गंगा",
+    "letter": "जा"
+  },
+  {
+    "name": "जीवंत",
+    "gender": "M",
+    "meaning": "जीवन्त",
+    "letter": "जी"
+  },
+  {
+    "name": "खेया",
+    "gender": "F",
+    "meaning": "बांग्ला नाम; नदी पार कराने वाली नाव",
+    "letter": "खे"
+  },
+  {
+    "name": "गाथा",
+    "gender": "F",
+    "meaning": "गीत; कथा",
+    "letter": "गा"
+  },
+  {
+    "name": "गानवी",
+    "gender": "F",
+    "meaning": "प्रचलित स्त्री नाम",
+    "letter": "गा"
+  },
+  {
+    "name": "गुनीत",
+    "gender": "M",
+    "meaning": "प्रचलित पुरुष नाम",
+    "letter": "गु"
+  },
+  {
+    "name": "गुंजन",
+    "gender": "M",
+    "meaning": "मधुर ध्वनि",
+    "letter": "गु"
+  },
+  {
+    "name": "साधिका",
+    "gender": "F",
+    "meaning": "साधना करने वाली",
+    "letter": "सा"
+  },
+  {
+    "name": "सारंग",
+    "gender": "M",
+    "meaning": "राग का नाम",
+    "letter": "सा"
+  },
+  {
+    "name": "सीरत",
+    "gender": "F",
+    "meaning": "स्वभाव; आचरण",
+    "letter": "सी"
+  },
+  {
+    "name": "सेतु",
+    "gender": "M",
+    "meaning": "पुल; जोड़ने वाला",
+    "letter": "से"
+  },
+  {
+    "name": "दीप्तांशु",
+    "gender": "M",
+    "meaning": "प्रकाशमान किरण",
+    "letter": "दी"
+  },
+  {
+    "name": "दीपांशी",
+    "gender": "F",
+    "meaning": "दीप से सम्बद्ध",
+    "letter": "दी"
+  },
+  {
+    "name": "दीपित",
+    "gender": "M",
+    "meaning": "प्रकाशित",
+    "letter": "दी"
+  },
+  {
+    "name": "झील",
+    "gender": "F",
+    "meaning": "सरोवर",
+    "letter": "झ"
+  },
+  {
+    "name": "देवांशु",
+    "gender": "M",
+    "meaning": "दैवी किरण",
+    "letter": "दे"
+  },
+  {
+    "name": "देशना",
+    "gender": "F",
+    "meaning": "उपदेश",
+    "letter": "दे"
+  },
+  {
+    "name": "चारु",
+    "gender": "F",
+    "meaning": "सुन्दर",
+    "letter": "च"
+  },
+  {
+    "name": "चन्द्रहास",
+    "gender": "M",
+    "meaning": "चन्द्रमा समान हास",
+    "letter": "च"
+  },
+  {
+    "name": "चाँदनी",
+    "gender": "F",
+    "meaning": "चन्द्रप्रकाश",
+    "letter": "च"
+  },
+  {
+    "name": "चैताली",
+    "gender": "F",
+    "meaning": "चैत्र मास से सम्बद्ध",
+    "letter": "च"
+  },
+  {
+    "name": "चिरायु",
+    "gender": "M",
+    "meaning": "दीर्घायु",
+    "letter": "चि"
+  },
+  {
+    "name": "चित्रांगदा",
+    "gender": "F",
+    "meaning": "महाभारत की पात्र",
+    "letter": "चि"
   }
 ]
