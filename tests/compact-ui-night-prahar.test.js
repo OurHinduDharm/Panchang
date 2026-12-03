@@ -828,7 +828,7 @@ test("on-demand Shastriya details cover both pakshas and all 27 nakshatras", asy
   assert.equal(getShastriyaDetails("nakshatra","अज्ञात"),null);
   assert.match(source,/import\("\.\/panchang-shastriya-details\.mjs"\)/);
   assert.doesNotMatch(source,/^import .*panchang-shastriya-details/m);
-  assert.match(source,/bindShastriyaDetails\(tithi, nakshatra, paksha\);/);
+  assert.match(source,/bindShastriyaDetails\(tithi, nakshatra, paksha, p\);/);
 });
 
 test("Panchang Gyan uses a book icon without visible explanatory button text",()=>{
@@ -870,4 +870,26 @@ test("Panchang Gyan covers all seven weekdays, 27 nitya yogas and 11 karanas",as
  assert.match(getShastriyaDetails("karana","विष्टि").rows[2][1],/परिहार/);
  assert.match(source,/querySelectorAll\("\[data-ohd-shastriya\]"\)/);
  for(const kind of ["vara","yoga","karana"])assert.ok(source.includes('renderShastriyaDisclosure("'+kind+'"'));
+});
+
+test("Yoga Vish Ghati uses whole physical interval, not fixed 24-minute ghatis",async()=>{
+ const {getYogaVishGhati}=await import("../panchang-shastriya-details.mjs");
+ const start=new Date("2026-12-01T12:15:00+05:30"),end=new Date("2026-12-02T10:32:00+05:30"),sunrise=new Date("2026-12-02T06:47:00+05:30");
+ const input={start,end,sunrise};
+ const result=getYogaVishGhati("विष्कम्भ",input);
+ assert.equal(result.status,"calculated");
+ assert.equal(+result.end-+start,4011000);
+ assert.equal(result.endedAtSunrise,true);
+ assert.equal(result.elapsedAtSunrise.toFixed(1),"83.2");
+ for(const [name,fraction] of [["वज्र",3/60],["शूल",5/60],["गण्ड",6/60],["अतिगण्ड",6/60],["व्याघात",9/60],["परिघ",0.5],["व्यतीपात",1],["वैधृति",1]]){
+   const row=getYogaVishGhati(name,input);
+   assert.equal(row.fraction,fraction);
+   assert.equal(+row.end,+new Date(+start+(+end-+start)*fraction));
+ }
+ assert.equal(getYogaVishGhati("प्रीति",input).status,"not-specified");
+ assert.equal(getYogaVishGhati("विष्कम्भ",{...input,start:null}).status,"unavailable");
+ assert.equal(getYogaVishGhati("विष्कम्भ",{...input,start:sunrise}).status,"unavailable");
+ const click=source.indexOf('trigger.addEventListener("click", async ()=>{',source.indexOf("function bindShastriyaDetails("));
+ const calculation=source.indexOf("mod.getYogaVishGhati(",click);
+ assert.ok(click>=0&&calculation>click);
 });
