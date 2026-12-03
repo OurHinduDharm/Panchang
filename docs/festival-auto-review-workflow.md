@@ -1,4 +1,6 @@
-# Festival auto-review workflow
+# Festival auto-review workflow — historical record
+
+**Retired development workflow (3 December 2026).** The owner has ended repeated annual manual review. The standalone auto-review classifier, report builder, their dedicated tests/workflow, and the 2026 pending-review diagnostic have been removed from the active checkout. The text below is retained solely for historical source provenance; its old approval policy and commands are no longer operational instructions. See PR #704 for the replacement direct-calculation migration. Real date calculation, festival detector, astronomical/muhurta regression tests, published data and source evidence remain intact.
 
 This is an isolated review aid. It does not change the live Blogger page, the monthly calendar data, festival dates, or the existing muhurta engine.
 
