@@ -1015,7 +1015,7 @@ test("shared Janma Nakshatra profiles, source verses and all daily links",async(
 test("one shared Hindu names JSON preserves all migrated records",async()=>{
  const {readFile}=await import("node:fs/promises");
  const names=JSON.parse(await readFile("data/hindu-baby-names.json","utf8"));
- assert.ok(Array.isArray(names)&&names.length>=701);
+ assert.ok(Array.isArray(names)&&names.length>=705);
  const keys=new Set();
  for(const n of names){
   assert.ok(n.name?.trim()&&["M","F"].includes(n.gender)&&n.letter?.trim()&&n.meaning?.trim());
@@ -1024,6 +1024,7 @@ test("one shared Hindu names JSON preserves all migrated records",async()=>{
   assert.ok(!keys.has(key),"duplicate "+key);keys.add(key);
  }
  for(const [name,gender,letter] of [["तूलिका","F","तू"],["चूड़ामणि","F","चू"],["नूतन","F","नू"]])assert.ok(names.some(n=>n.name===name&&n.gender===gender&&n.letter===letter));
+ for(const [name,gender,letter] of [["ठाकुरदास","M","ठ"],["दूधनाथ","M","दू"],["लूणकरण","M","लू"],["चुन्नी","F","चु"]])assert.ok(names.some(n=>n.name===name&&n.gender===gender&&n.letter===letter));
  for(const name of ["कुमुद","कोमल","नूतन"])assert.equal(names.filter(n=>n.name===name).length,2);
  assert.ok(new Set(names.map(n=>n.letter)).size>=90);
 });
