@@ -1,7 +1,7 @@
 // Static traditional muhurta guidance. Loaded only on explicit disclosure.
 // Text references: Muhurta Chintamani, Shubhashubha 2, 4;
 // Brihat Samhita, Nakshatra-karmaguna 4–11 and Tithi-karmaguna 2.
-// No ephemeris, percentages, or universal suitability claims.
+// Lazy static guidance and bounded interval calculations; no universal suitability claims.
 const tithis = ["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा"];
 const tithiDeities = ["अग्नि","ब्रह्मा","गौरी","गणेश","नाग","कार्तिकेय","सूर्य","शिव","दुर्गा","यम","विश्वेदेव","विष्णु","कामदेव","शिव","चंद्रमा"];
 const tithiClasses = ["नन्दा","भद्रा","जया","रिक्ता","पूर्णा"];
@@ -50,20 +50,77 @@ const yogaAvoid=new Map([[0,3],[5,6],[8,5],[9,6],[12,9],[14,3]]);
 // The proportional convention is consistent with the owner's Drik sample
 // (2026-12-01 12:15 to 2026-12-02 10:32; 3/60 = 66.85 min).
 // Never anchor the vish-ghati to sunrise or a clipped day-list interval.
-export function getYogaVishGhati(name,{start,end,sunrise}={}){
+// Full geocentric sector boundaries, computed only inside a disclosure.
+// A two-hour step cannot cross a whole lunar/nitya-yoga sector.
+export function getGyanInterval(anchor,longitudeAt,divisions,index){
+  const u=anchor==null?NaN:new Date(anchor).getTime();
+  if(!Number.isFinite(u)||typeof longitudeAt!=="function"||![27,30].includes(divisions)||!Number.isInteger(index)||index<0||index>=divisions)return null;
+  const sector=t=>{
+    const lon=longitudeAt(t);
+    if(!Number.isFinite(lon))throw Error("invalid longitude");
+    return Math.floor(((lon%360+360)%360)/(360/divisions));
+  };
+  try{
+    if(sector(u)!==index)return null;
+    const step=2*3600000,limit=36*3600000;
+    const crossing=direction=>{
+      let inside=u;
+      for(let n=1;n<=limit/step;n++){
+        let outside=u+direction*n*step;
+        const other=sector(outside);
+        if(other===index){inside=outside;continue;}
+        if(other!==(index+direction+divisions)%divisions)return null;
+        let lo=Math.min(inside,outside),hi=Math.max(inside,outside);
+        while(hi-lo>1000){
+          const mid=Math.floor((lo+hi)/2);
+          if((sector(mid)===index)===(direction===1))lo=mid;else hi=mid;
+        }
+        return hi;
+      }
+      return null;
+    };
+    const start=crossing(-1),end=crossing(1);
+    if(start==null||end==null||!(start<=u&&u<end)||end-start<12*3600000||end-start>36*3600000)return null;
+    return {start:new Date(start),end:new Date(end),sunrise:new Date(u)};
+  }catch{return null;}
+}
+function elapsedInterval({start,end,sunrise}={}){
+  const a=start==null?NaN:new Date(start).getTime(),b=end==null?NaN:new Date(end).getTime(),u=sunrise==null?NaN:new Date(sunrise).getTime();
+  if(!Number.isFinite(a)||!Number.isFinite(b)||b-a<12*3600000||b-a>36*3600000||!Number.isFinite(u)||u<a||u>=b)return null;
+  return {a,b,u,elapsedAtSunrise:(u-a)/(b-a)*100};
+}
+export function getYogaVishGhati(name,input={}){
   const i=yogaNames.indexOf(name);
   if(i<0)return null;
   const fraction=yogaAvoid.has(i)?yogaAvoid.get(i)/60:i===18?0.5:[16,26].includes(i)?1:0;
-  if(!fraction)return {status:"not-specified"};
-  const a=start==null?NaN:new Date(start).getTime();
-  const b=end==null?NaN:new Date(end).getTime();
-  const u=sunrise==null?NaN:new Date(sunrise).getTime();
-  if(!Number.isFinite(a)||!Number.isFinite(b)||b-a<12*3600000||b-a>36*3600000||
-    !Number.isFinite(u)||u<a||u>=b)return {status:"unavailable"};
-  const limit=a+(b-a)*fraction;
-  return {status:"calculated",start:new Date(a),end:new Date(limit),
-    yogaEnd:new Date(b),fraction,elapsedAtSunrise:(u-a)/(b-a)*100,
-    endedAtSunrise:u>=limit};
+  const interval=elapsedInterval(input);
+  if(!fraction)return {status:"not-specified",elapsedAtSunrise:interval?.elapsedAtSunrise};
+  if(!interval)return {status:"unavailable"};
+  const {a,b,u,elapsedAtSunrise}=interval,limit=a+(b-a)*fraction;
+  return {status:"calculated",start:new Date(a),end:new Date(limit),yogaEnd:new Date(b),fraction,elapsedAtSunrise,endedAtSunrise:u>=limit};
+}
+// Muhurta Chintamani, Vivaha 49–51: 60-part bhabhoga, four-part Vishaghati.
+const starVishOffsets=[50,24,30,40,14,21,30,20,32,30,20,18,21,20,14,14,10,14,56,24,20,10,10,18,16,24,30];
+export function getNakshatraVishGhati(name,input={}){
+  const i=stars.findIndex(row=>row[0]===name),interval=elapsedInterval(input);
+  if(i<0)return null;
+  if(!interval)return {status:"unavailable"};
+  const {a,b,u,elapsedAtSunrise}=interval,offset=starVishOffsets[i],start=a+(b-a)*offset/60,end=a+(b-a)*(offset+4)/60;
+  return {status:"calculated",start:new Date(start),end:new Date(end),offset,elapsedAtSunrise,state:u<start?"upcoming":u>=end?"ended":"active"};
+}
+export function getGyanTone(kind,name,paksha,interval){
+  if(kind==="yoga"){
+    const i=yogaNames.indexOf(name);
+    if([16,26].includes(i))return {tone:"avoid",text:"सम्पूर्ण योग वर्ज्य"};
+    if(yogaAvoid.has(i)||i===18)return interval?.status==="calculated"&&!interval.endedAtSunrise?{tone:"avoid",text:"सूर्योदय पर वर्ज्य काल"}:{tone:"mixed",text:interval?.endedAtSunrise?"निर्दिष्ट वर्ज्य काल समाप्त":"आंशिक वर्ज्यता"};
+    return {tone:"favorable",text:"इन योग-वर्ज्यता नियमों में विशेष निषेध नहीं"};
+  }
+  if(kind==="nakshatra"){
+    if(interval?.state==="active")return {tone:"avoid",text:"सूर्योदय पर विष घटी"};
+    const nature=stars.find(r=>r[0]===name)?.[2];
+    return ["लघु","मृदु","ध्रुव"].includes(nature)?{tone:"favorable",text:"उक्त प्रकृति के कर्मों में अनुकूल"}:{tone:"mixed",text:"कर्म-विशेष के अनुसार विचार"};
+  }
+  return {tone:"neutral",text:"शास्त्रीय कर्म-विचार"};
 }
 
 const karanas=[
@@ -131,7 +188,10 @@ export function getShastriyaDetails(kind, name, paksha){
     const star = stars.find(s=>s[0]===name);
     if(!star) return null;
     const [nature,work,verse] = starGroups[star[2]];
-    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["कर्म-विचार",work]],caution,source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"};
+    const i=stars.indexOf(star);
+    const counts=[3,3,6,5,3,1,4,3,5,5,2,2,5,1,1,4,4,3,11,2,2,3,4,100,2,2,32];
+    const shapes=["अश्वमुख","योनि","क्षुर","शकट","मृगमुख","मणि","गृह","बाण","चक्र","सभा भवन","मंच","शय्या","हस्त","मोती","प्रवाल","तोरण","बलि","कुण्डल","सिंहपुच्छ","गजदन्त","मंच","तीन पदचिह्न","मर्दल","वृत्त","मंच","युग्म","मर्दल"];
+    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["पारंपरिक आकृति",shapes[i]],["पारंपरिक तारा संख्या",String(counts[i])],["कर्म-विचार",work]],caution,extraSource:{label:"मुहूर्त चिन्तामणि, नक्षत्र प्रकरण ५७–५९; विवाह प्रकरण ४९–५१ (विष घटी)",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"};
   }
   return null;
 }
