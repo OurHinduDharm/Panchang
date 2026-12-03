@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {bhadraDisplayPeriods,bhadraDisplayState,bhadraPartDisplaySegments} from "../bhadra-display-policy.mjs";
+import {bhadraDisplayPeriods,bhadraDisplayState,bhadraPartDisplaySegments,selectBhadraInterval,findBhadraTithi} from "../bhadra-display-policy.mjs";
 const d=(time,day="2026-12-03")=>new Date(day+"T"+time+":00+05:30");
 const base={start:d("10:55"),end:d("23:03"),sunrise:d("06:50"),sunset:d("17:20"),
  previousSunset:d("17:20","2026-12-02"),nextSunrise:d("06:51","2026-12-04"),
@@ -54,4 +54,23 @@ test("daily card gates limb effects, advice and header on shared display policy"
  assert.ok(source.includes('bhadraDisplay.showDetails?"open":""'));
  assert.ok(source.includes('${bhadraDisplay.icon} भद्रा (विष्टि करण)'));
  assert.ok(source.includes("bhadraDisplayState(bhadraDetails.displayPeriods,referenceNow)"));
+});
+
+test("Vishti is detected even if the sunrise tithi is not a Bhadrā tithi",()=>{
+ const t0=d("08:00"),mid=d("20:00"),end=d("08:00","2026-12-04");
+ const p={tithi:2,tithis:[{index:3,startTime:t0,endTime:end}],karanas:[{name:"Vishti",startTime:mid,endTime:d("06:50","2026-12-04")}]};
+ const next={tithi:3,tithiStartTime:t0,tithiEndTime:end,karanas:[{name:"Vishti",startTime:d("06:50","2026-12-04"),endTime:end}]};
+ const sources=[null,p,next];
+ const vishti=selectBhadraInterval(sources,d("00:00"),d("00:00","2026-12-04"),null);
+ assert.equal(+vishti.start,+mid);assert.equal(+vishti.end,+end);
+ const t=findBhadraTithi(sources,vishti);
+ assert.equal(t.index,3);assert.equal(t.half,"उत्तरार्ध");
+ assert.equal(+t.start,+t0);assert.equal(+t.end,+end);
+});
+test("unrelated or clipped tithi cannot supply a guessed prahara",()=>{
+ const vishti={start:d("08:00"),end:d("20:00")};
+ assert.equal(findBhadraTithi([{tithi:2,tithiStartTime:d("00:00"),tithiEndTime:d("08:00")}],vishti),null);
+ assert.equal(findBhadraTithi([{tithis:[{index:7,startTime:d("08:00"),endTime:d("14:00")}]}],vishti),null);
+ const result=findBhadraTithi([{tithis:[{index:7,startTime:d("08:00"),endTime:d("06:50","2026-12-04")}]},{tithis:[{index:7,startTime:d("06:50","2026-12-04"),endTime:d("08:00","2026-12-04")}]}],vishti);
+ assert.equal(result.index,7);assert.equal(result.half,"पूर्वार्ध");
 });
