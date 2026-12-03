@@ -744,6 +744,17 @@ test("real source catalogue reuses night ritual and Bala evidence without public
    assert.ok(cards.length,title);
    assert.ok(cards.every(row=>row.components?.some(c=>c.title===title)&&row.publishable===false),title);
   }
+  const govatsa=result.decisions.find(row=>row.sourceTitle==="गोवत्स द्वादशी");
+  const govatsaDate=year===2030?"2030-10-23":"2031-11-11";
+  assert.equal(govatsa.selectedDate,govatsaDate);
+  assert.equal(govatsa.ruleId,"govatsa-dwadashi-pradosh-kala");
+  assert.equal(govatsa.publishable,false);
+  const [cycle]=result.nightRitualReview.find(p=>p.ruleId===govatsa.ruleId).occurrences;
+  assert.equal(cycle.evaluations.length,year===2030?1:2);
+  assert.deepEqual(cycle.evaluations.filter(day=>day.windows.length).map(day=>day.date),[govatsaDate]);
+  const bachhBaras=result.decisions.find(row=>row.sourceTitle==="गोवत्स द्वादशी (बछबारस)");
+  assert.equal(bachhBaras.selectedDate,null);
+  assert.ok(bachhBaras.components.every(c=>c.ruleId!==govatsa.ruleId));
   assert.ok(result.balaReview.every(row=>row.selectedDate===null&&row.publishable===false));
   if(year===2030)assert.deepEqual(result.comparison.differences.filter(d=>d.outcome==="different").map(d=>[d.recordKey,d.calculatedDate]),[["2030-08-05::मासिक स्कन्द षष्ठी","2030-08-04"]]);
   assert.equal(result.inventory.sourceCardsAccountedFor,result.counts.sourceCards);
@@ -788,6 +799,22 @@ test("existing festival puja rules bind only their own lunar components",async()
   assert.equal(result.inventory.sourceCardsAccountedFor,result.counts.sourceCards);
   console.log("PUJA_COMPONENT_REVIEW="+JSON.stringify({year,counts:result.counts,profiles:result.nightRitualReview.filter(p=>cases.some(c=>c[2]===p.ruleId)).map(p=>({title:p.title,candidates:p.occurrences.map(r=>r.ritualWindowCandidateDate)}))}));
  }
+});
+
+test("Govatsa stays under review without matching source metadata or complete tithi evidence",async()=>{
+ const read=async path=>JSON.parse(await readFile(new URL("../data/"+path,import.meta.url)));
+ const annual=await read("ohd-annual-panchang-review-2030.json");
+ const months=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const event=months[9].events.find(e=>e.title==="गोवत्स द्वादशी");
+ const run=(data,card)=>buildAnnualFestivalReview({annual:data,year:2030,
+   manifest:{year:2030,mappings:[]},sourceMonths:months.map(month=>({...month,events:month.month===10?[card]:[]}))}).decisions[0];
+ const unbound=run(annual,{...event,muhurtaRule:undefined});
+ assert.equal(unbound.selectedDate,null);
+ const broken={...annual,dailyPanchang:annual.dailyPanchang.map(d=>d.date===event.date?
+   {...d,tithiIntervals:d.tithiIntervals.slice(1)}:d)};
+ const incomplete=run(broken,event);
+ assert.equal(incomplete.selectedDate,null);
+ assert.equal(incomplete.publishable,false);
 });
 
 test("Karaka Chaturthi uses the local moonrise on the regular Kartika Krishna cycle",async()=>{

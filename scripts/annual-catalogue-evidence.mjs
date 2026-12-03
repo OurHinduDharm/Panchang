@@ -202,8 +202,16 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
       const profile=nightRitualReview.find(p=>p.title===title);
       if(profile && (!profile.requireCatalogueRule || event.muhurtaRule===profile.ruleId)){
         const month=profile.months.find(m=>sourceMatches(event,m+(profile.index>=15?" कृष्ण":" शुक्ल"),profile.index));
-        if(month)return [{title,ruleId:profile.ruleId,occurrences:profile.occurrences.filter(r=>r.month===month),
-          selectedDate:null,publishable:false}];
+        if(month){
+          const occurrences=profile.occurrences.filter(r=>r.month===month);
+          // The approved Kartika Govatsa rite uses Pradosha, not the whole night.
+          // Reuse the public muhurta's unique qualified day; don't guess a tie.
+          const regular=occurrences.filter(r=>r.monthKind!=="adhika");
+          const selectedDate=profile.ruleId==="govatsa-dwadashi-pradosh-kala" &&
+            event.muhurtaRule===profile.ruleId && regular.length===1 &&
+            regular[0].monthKind==="regular" ? regular[0].ritualWindowCandidateDate : null;
+          return [{title,ruleId:profile.ruleId,occurrences,selectedDate,publishable:false}];
+        }
       }
       if(title==="श्री बाला सिद्धविद्या जयंती"&&sourceMatches(event,"मार्गशीर्ष कृष्ण",28))
         return [{title,ruleId:"bala-jayanti-udaya-evidence",occurrences:balaReview,selectedDate:null,publishable:false}];
