@@ -46,6 +46,26 @@ const yogaNames=["विष्कम्भ","प्रीति","आयुष�
 // Narada Purana 56.211–213: deity order is source-specific.
 const yogaDeities=["यम","विश्वेदेव","चन्द्रमा","ब्रह्मा","बृहस्पति","चन्द्रमा","इन्द्र","जल","सर्प","अग्नि","सूर्य","पृथ्वी","रुद्र","ब्रह्मा","वरुण","गणेश","रुद्र","कुबेर","त्वष्टा","मित्र","कार्तिकेय","सावित्री","लक्ष्मी","गौरी","अश्विनीकुमार","पितर","अदिति"];
 const yogaAvoid=new Map([[0,3],[5,6],[8,5],[9,6],[12,9],[14,3]]);
+// On-demand elapsed-time fraction of the complete physical yoga interval.
+// The proportional convention is consistent with the owner's Drik sample
+// (2026-12-01 12:15 to 2026-12-02 10:32; 3/60 = 66.85 min).
+// Never anchor the vish-ghati to sunrise or a clipped day-list interval.
+export function getYogaVishGhati(name,{start,end,sunrise}={}){
+  const i=yogaNames.indexOf(name);
+  if(i<0)return null;
+  const fraction=yogaAvoid.has(i)?yogaAvoid.get(i)/60:i===18?0.5:[16,26].includes(i)?1:0;
+  if(!fraction)return {status:"not-specified"};
+  const a=start==null?NaN:new Date(start).getTime();
+  const b=end==null?NaN:new Date(end).getTime();
+  const u=sunrise==null?NaN:new Date(sunrise).getTime();
+  if(!Number.isFinite(a)||!Number.isFinite(b)||b-a<12*3600000||b-a>36*3600000||
+    !Number.isFinite(u)||u<a||u>=b)return {status:"unavailable"};
+  const limit=a+(b-a)*fraction;
+  return {status:"calculated",start:new Date(a),end:new Date(limit),
+    yogaEnd:new Date(b),fraction,elapsedAtSunrise:(u-a)/(b-a)*100,
+    endedAtSunrise:u>=limit};
+}
+
 const karanas=[
  ["बव","इन्द्र","शुभ आरम्भ, चल एवं स्थिर कार्य तथा पुष्टि संबंधी कर्म।"],
  ["बालव","ब्रह्मा","धार्मिक अनुष्ठान और द्विजहित के कार्य।"],
@@ -68,7 +88,7 @@ export function getShastriyaDetails(kind, name, paksha){
   if(kind==="yoga"){
     const i=yogaNames.indexOf(name);
     if(i<0)return null;
-    const restriction=yogaAvoid.has(i)?"आरम्भ की "+yogaAvoid.get(i)+" घटी (परंपरागत घटी = २४ मिनट) शुभ कर्म में त्याज्य बताई गई हैं।":i===18?"पूर्वार्ध त्याज्य बताया गया है।":[16,26].includes(i)?"सामान्य शुभ एवं मांगलिक आरम्भ में सम्पूर्ण नित्ययोग त्याज्य माना गया है। पुण्यकर्म के पृथक विधान लागू होते हैं।":"इन उद्धृत श्लोकों में इस योग के लिए विशेष त्याज्य अवधि नहीं कही गई है।";
+    const restriction=yogaAvoid.has(i)?"आरम्भ की "+yogaAvoid.get(i)+" घटी शुभ कर्म में त्याज्य बताई गई हैं। समय वास्तविक योगमान के ६० भाग मानकर निकाला जाता है।":i===18?"पूर्वार्ध त्याज्य बताया गया है।":[16,26].includes(i)?"सामान्य शुभ एवं मांगलिक आरम्भ में सम्पूर्ण नित्ययोग त्याज्य माना गया है। पुण्यकर्म के पृथक विधान लागू होते हैं।":"इन उद्धृत श्लोकों में इस योग के लिए विशेष त्याज्य अवधि नहीं कही गई है।";
     return {rows:[["अधिदेवता",yogaDeities[i]],["मुहूर्त-विचार",restriction],["गणना","सूर्य और चन्द्रमा के निरयन देशान्तर के योग में प्रत्येक १३°२०′ का एक नित्ययोग होता है; कुल २७ योग।"]],caution:caution+" नित्य व्यतीपात/वैधृति और महापात के गणितीय काल अलग हैं।",source:"नारदपुराण, पूर्वभाग ५६.२११–२१५; मुहूर्त चिन्तामणि १.३४–३५।",url:naradaUrl,extraSource:{label:"मुहूर्त चिन्तामणि १.३४–३५",url:muhurtaUrl}};
   }
   if(kind==="karana"){
