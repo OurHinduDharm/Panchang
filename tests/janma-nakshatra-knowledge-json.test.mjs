@@ -51,3 +51,14 @@ test("institutional Nakshatra Vatika mapping covers all 27 without medical claim
 });
 
 test("botanical nomenclature corrections retain institutional provenance",()=>{const tree=i=>data.records[i].sections.find(s=>s.title==="नक्षत्र वृक्ष — वाटिका परम्परा");assert.equal(tree(19).rows[2][1],"Salix tetrasperma");assert.ok(tree(19).sourceKeys.includes("kewWillow"));assert.equal(tree(8).rows[3][1],"Mesua ferrea var. ferrea");assert.ok(tree(8).sourceKeys.includes("kewMesua"));});
+
+test("all 27 profiles have correct source-specific Vishaghati offsets and rotating nine Tara groups",()=>{
+ const offsets=[50,24,30,40,14,21,30,20,32,30,20,18,21,20,14,14,10,14,56,24,20,10,10,18,16,24,30];
+ for(const [i,r] of data.records.entries()){
+  const v=r.sections.find(s=>s.title==="नक्षत्र विषघटी (वर्ज्य काल)");assert.equal(v.rows[0][1],offsets[i]+" घटी");assert.equal(v.rows[1][1],offsets[i]+" से "+(offsets[i]+4)+" घटी");
+  const tara=r.sections.find(s=>s.title==="जन्म नक्षत्र से नवतारा चक्र");assert.equal(tara.rows.length,9);
+  for(const [k,row] of tara.rows.entries())assert.deepEqual(row[1].split(" · "),[0,9,18].map(n=>data.records[(i+k+n)%27].name));
+  assert.equal(new Set(tara.rows.flatMap(row=>row[1].split(" · "))).size,27);
+  const g=r.sections.find(s=>s.title==="नक्षत्र गण्डान्त");assert.equal(Boolean(g),[0,8,9,17,18,26].includes(i));if(g)assert.equal(g.rows[1][1],[0,9,18].includes(i)?"0 से 2":"58 से 60");
+ }
+});
