@@ -137,3 +137,25 @@ test("direct annual path rejects unresolved, missing, changed and extra calculat
  assert.equal(run({automatic:{year,records:[row,{...row,occurrenceId:"extra"}]}}).annual,null);
  assert.equal(run({exceptions:{year,records:[exceptions.records[0]]}}).annual,null);
 });
+
+
+test("direct exceptions must match inventory content key and inherit shared content",()=>{
+ const input=directInputs();
+ input.catalogue.templates.push({key:"special",title:"विशेष पर्व",description:"साझा विवरण"},
+  {key:"other",title:"दूसरा पर्व",description:"दूसरा विवरण"});
+ input.inventory.records.push({occurrenceId:"b",mode:"exception",contentKey:"special"});
+ const row={occurrenceId:"b",contentKey:"special",date:"2031-02-04",reviewStatus:"approved",
+  publishable:true,reviewEvidence:"checked",decisionSource:"verified source",exceptionReason:"complex"};
+ const run=(records, schemaVersion=1)=>assembleCalculatedFestivalYear({...input,exceptions:{year,schemaVersion,records}});
+ const accepted=run([row]);
+ assert.equal(accepted.annual.eventCount,2);
+ assert.equal(accepted.annual.events.find(e=>e.title==="विशेष पर्व").description,"साझा विवरण");
+ input.catalogue.templates[1].description="नया साझा विवरण";
+ assert.equal(run([row]).annual.events.find(e=>e.title==="विशेष पर्व").description,"नया साझा विवरण");
+ assert.equal(run([{...row,contentKey:"other"}]).annual,null);
+ assert.equal(run([]).annual,null);
+ assert.equal(run([row],0).annual,null);
+ assert.equal(run([row,{...row,occurrenceId:"extra"}]).annual,null);
+ assert.equal(run([{...row,reviewStatus:"needs-review"}]).annual,null);
+ assert.throws(()=>run([{...row,description:"override"}]));
+});

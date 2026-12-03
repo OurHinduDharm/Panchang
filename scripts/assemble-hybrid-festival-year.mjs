@@ -145,9 +145,18 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
   }
   const expected=indexRecords(inventory.records,"calculated inventory");
   const calculated=indexRecords(automatic.records,"calculated occurrences");
+  const manual=indexRecords(exceptions.records,"calculated exceptions");
   const issues=[],records=[];
   for(const [id,slot] of expected){
-    if(slot.mode==="exception")continue;
+    if(slot.mode==="exception"){
+      const row=manual.get(id);
+      if(!row||exceptions.schemaVersion!==1||!templates.has(slot.contentKey)||
+        row.contentKey!==slot.contentKey||!inPublicFestivalScope(templates.get(slot.contentKey))||
+        !inPublicFestivalScope(slot)||!inPublicFestivalScope(row)){
+        issues.push({occurrenceId:id,reason:"exception-content-binding-missing-or-mismatched"});
+      }
+      continue;
+    }
     if(slot.mode!=="automatic")throw new Error("Unknown mode: "+id);
     const rule=bindings.get(slot.contentKey);
     const row=calculated.get(id);
@@ -170,7 +179,12 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
   }
   for(const [id] of calculated)if(!expected.has(id)||expected.get(id).mode!=="automatic")
     issues.push({occurrenceId:id,reason:"unexpected-occurrence"});
+  for(const [id] of manual)if(!expected.has(id)||expected.get(id).mode!=="exception")
+    issues.push({occurrenceId:id,reason:"unexpected-exception"});
   if(issues.length)return {annual:null,report:{year,status:"calculation-incomplete",issues}};
+  // The direct path only accepts compact exceptions keyed to shared content.
+  // The legacy hybrid path still accepts expanded exceptions for historical use.
+  const expandedExceptions=manual.size?expandCompactFestivalExceptions({year,exceptions,catalogue}):{year,records:[]};
   return assembleHybridFestivalYear({year,plan:{year,status:"approved",records:inventory.records},
-    automatic:{year,records},exceptions});
+    automatic:{year,records},exceptions:expandedExceptions});
 }
