@@ -2589,7 +2589,13 @@ function bindShastriyaDetails(tithi, nakshatra, paksha){
       output.setAttribute("data-ohd-shastriya-output","");
       output.setAttribute("aria-live","polite");
       output.textContent = "जानकारी लोड हो रही है…";
-      header.append(title,close);
+      const heading = document.createElement("div");
+      const brand = document.createElement("div");
+      brand.textContent = "OurHinduDharm";
+      brand.setAttribute("data-ohd-gyan-brand","");
+      brand.style.cssText = "font-size:12px;font-weight:700;color:#986225;line-height:1.4;letter-spacing:.15px;margin-bottom:3px;";
+      heading.append(brand,title);
+      header.append(heading,close);
       dialog.append(header,subtitle,output);
       document.body.appendChild(dialog);
       const previousOverflow = document.body.style.overflow;
