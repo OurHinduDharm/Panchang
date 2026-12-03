@@ -62,3 +62,14 @@ test("all 27 profiles have correct source-specific Vishaghati offsets and rotati
   const g=r.sections.find(s=>s.title==="नक्षत्र गण्डान्त");assert.equal(Boolean(g),[0,8,9,17,18,26].includes(i));if(g)assert.equal(g.rows[1][1],[0,9,18].includes(i)?"0 से 2":"58 से 60");
  }
 });
+
+test("birth-shanti and Abhukta Mula remain distinct from ordinary nakshatra profiles",()=>{
+ for(const [i,r] of data.records.entries()){
+ const sh=r.sections.filter(s=>s.title==="जन्म गण्डान्त — पारम्परिक शान्ति परिचय");
+ const ab=r.sections.filter(s=>s.title==="अभुक्तमूल — आचार्यों के भिन्न मत");
+ assert.equal(sh.length,[0,8,9,17,18,26].includes(i)?1:0);
+ assert.equal(ab.length,[17,18].includes(i)?1:0);
+ if(ab.length){assert.equal(ab[0].rows.length,5);assert.ok(ab[0].sourceKeys.includes("abhuktaMuhurta"));}
+ }
+ const common=data.commonSections.find(s=>s.title==="जन्म नक्षत्र शान्ति — समय के शास्त्रीय विकल्प");assert.ok(common.verses[0].reference.includes("93.4"));assert.ok(common.paragraphs[0].includes("27वें दिन"));
+});
