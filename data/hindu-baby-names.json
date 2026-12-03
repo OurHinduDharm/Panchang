@@ -4506,12 +4506,6 @@
     "letter": "नो"
   },
   {
-    "name": "येशा",
-    "gender": "F",
-    "meaning": "प्रचलित भारतीय स्त्री नाम",
-    "letter": "ये"
-  },
-  {
     "name": "योग",
     "gender": "M",
     "meaning": "संयोग; योग",
@@ -4692,12 +4686,6 @@
     "letter": "गे"
   },
   {
-    "name": "दुर्वा",
-    "gender": "F",
-    "meaning": "दूब; पूजा में प्रयुक्त पवित्र घास",
-    "letter": "दु"
-  },
-  {
     "name": "चेन्नकेशव",
     "gender": "M",
     "meaning": "विष्णु का दक्षिण भारतीय नाम",
@@ -4708,5 +4696,425 @@
     "gender": "F",
     "meaning": "सुगन्ध",
     "letter": "खु"
+  },
+  {
+    "name": "दूर्वा",
+    "gender": "F",
+    "meaning": "श्रीगणेश को अर्पित की जाने वाली पवित्र घास",
+    "letter": "दू"
+  },
+  {
+    "name": "दोला",
+    "gender": "F",
+    "meaning": "झूला; बंगाली स्त्री नाम",
+    "letter": "दो"
+  },
+  {
+    "name": "दोलन",
+    "gender": "F",
+    "meaning": "झूलना; लयबद्ध गति",
+    "letter": "दो"
+  },
+  {
+    "name": "मूकाम्बिका",
+    "gender": "F",
+    "meaning": "देवी मूकाम्बिका का नाम",
+    "letter": "मू"
+  },
+  {
+    "name": "मूर्ति",
+    "gender": "M",
+    "meaning": "साकार रूप; प्रतिमा",
+    "letter": "मू"
+  },
+  {
+    "name": "येल्लम्मा",
+    "gender": "F",
+    "meaning": "देवी रेणुका का प्रादेशिक नाम",
+    "letter": "ये"
+  },
+  {
+    "name": "चोक्कलिंगम",
+    "gender": "M",
+    "meaning": "तमिल परम्परा में शिव का नाम",
+    "letter": "चो"
+  },
+  {
+    "name": "हुलसी",
+    "gender": "F",
+    "meaning": "परम्परा में गोस्वामी तुलसीदास की माता का नाम",
+    "letter": "हु"
+  },
+  {
+    "name": "हुलास",
+    "gender": "M",
+    "meaning": "आनन्द; उमंग",
+    "letter": "हु"
+  },
+  {
+    "name": "तोरल",
+    "gender": "F",
+    "meaning": "गुजराती परम्परा का स्त्री नाम",
+    "letter": "तो"
+  },
+  {
+    "name": "तोषण",
+    "gender": "M",
+    "meaning": "प्रसन्न या सन्तुष्ट करना",
+    "letter": "तो"
+  },
+  {
+    "name": "तोषणी",
+    "gender": "F",
+    "meaning": "सन्तुष्ट करने वाली",
+    "letter": "तो"
+  },
+  {
+    "name": "लुम्बिनी",
+    "gender": "F",
+    "meaning": "भगवान बुद्ध की जन्मस्थली का नाम",
+    "letter": "लु"
+  },
+  {
+    "name": "लव",
+    "gender": "M",
+    "meaning": "श्रीराम के पुत्र का नाम",
+    "letter": "ल"
+  },
+  {
+    "name": "लक्ष्य",
+    "gender": "M",
+    "meaning": "ध्येय; उद्देश्य",
+    "letter": "ल"
+  },
+  {
+    "name": "ललित",
+    "gender": "M",
+    "meaning": "सुन्दर; मनोहर",
+    "letter": "ल"
+  },
+  {
+    "name": "ललिता",
+    "gender": "F",
+    "meaning": "देवी ललिता त्रिपुरसुन्दरी का नाम",
+    "letter": "ल"
+  },
+  {
+    "name": "वृन्दा",
+    "gender": "F",
+    "meaning": "तुलसी; देवी वृन्दा",
+    "letter": "वृ"
+  },
+  {
+    "name": "वृष्टि",
+    "gender": "F",
+    "meaning": "वर्षा",
+    "letter": "वृ"
+  },
+  {
+    "name": "व्योम",
+    "gender": "M",
+    "meaning": "आकाश",
+    "letter": "व्यो"
+  },
+  {
+    "name": "व्योमेश",
+    "gender": "M",
+    "meaning": "आकाश का स्वामी",
+    "letter": "व्यो"
+  },
+  {
+    "name": "दिविजा",
+    "gender": "F",
+    "meaning": "दिवि जन्म लेने वाली",
+    "letter": "दि"
+  },
+  {
+    "name": "देवांग",
+    "gender": "M",
+    "meaning": "देव का अंग",
+    "letter": "दे"
+  },
+  {
+    "name": "तन्मय",
+    "gender": "M",
+    "meaning": "तल्लीन; एकाग्र",
+    "letter": "त"
+  },
+  {
+    "name": "तन्वी",
+    "gender": "F",
+    "meaning": "कोमलांगी",
+    "letter": "त"
+  },
+  {
+    "name": "तिष्या",
+    "gender": "F",
+    "meaning": "तिष्य से सम्बद्ध नाम; पुष्य की प्राचीन संज्ञा तिष्य",
+    "letter": "ति"
+  },
+  {
+    "name": "नकुल",
+    "gender": "M",
+    "meaning": "महाभारत के पाण्डव का नाम",
+    "letter": "न"
+  },
+  {
+    "name": "निखिल",
+    "gender": "M",
+    "meaning": "सम्पूर्ण",
+    "letter": "नि"
+  },
+  {
+    "name": "निशान्त",
+    "gender": "M",
+    "meaning": "रात्रि का अन्त",
+    "letter": "नि"
+  },
+  {
+    "name": "निधि",
+    "gender": "F",
+    "meaning": "कोष; धन-संग्रह",
+    "letter": "नि"
+  },
+  {
+    "name": "निहारिका",
+    "gender": "F",
+    "meaning": "धुंध; निहार से सम्बद्ध",
+    "letter": "नि"
+  },
+  {
+    "name": "ध्रुव",
+    "gender": "M",
+    "meaning": "स्थिर; अटल; ध्रुव तारा",
+    "letter": "ध्रु"
+  },
+  {
+    "name": "धवल",
+    "gender": "M",
+    "meaning": "श्वेत; उज्ज्वल",
+    "letter": "ध"
+  },
+  {
+    "name": "धैर्य",
+    "gender": "M",
+    "meaning": "धीरता; धीरज",
+    "letter": "धै"
+  },
+  {
+    "name": "ध्वनि",
+    "gender": "F",
+    "meaning": "स्वर; नाद",
+    "letter": "ध्व"
+  },
+  {
+    "name": "ख्याति",
+    "gender": "F",
+    "meaning": "प्रसिद्धि; कीर्ति",
+    "letter": "ख्या"
+  },
+  {
+    "name": "दुर्जय",
+    "gender": "M",
+    "meaning": "जिसे जीतना कठिन हो",
+    "letter": "दु"
+  },
+  {
+    "name": "द्युति",
+    "gender": "F",
+    "meaning": "कान्ति; प्रकाश",
+    "letter": "द्यु"
+  },
+  {
+    "name": "चिन्तन",
+    "gender": "M",
+    "meaning": "मनन; विचार",
+    "letter": "चि"
+  },
+  {
+    "name": "चार्वी",
+    "gender": "F",
+    "meaning": "सुन्दरी",
+    "letter": "चा"
+  },
+  {
+    "name": "चारुलता",
+    "gender": "F",
+    "meaning": "सुन्दर लता",
+    "letter": "चा"
+  },
+  {
+    "name": "यश",
+    "gender": "M",
+    "meaning": "कीर्ति",
+    "letter": "य"
+  },
+  {
+    "name": "यशस्विनी",
+    "gender": "F",
+    "meaning": "यश से युक्त",
+    "letter": "य"
+  },
+  {
+    "name": "यशोदा",
+    "gender": "F",
+    "meaning": "श्रीकृष्ण की पालक माता",
+    "letter": "य"
+  },
+  {
+    "name": "यशवन्त",
+    "gender": "M",
+    "meaning": "यश से युक्त",
+    "letter": "य"
+  },
+  {
+    "name": "नवनीत",
+    "gender": "M",
+    "meaning": "ताजा माखन",
+    "letter": "न"
+  },
+  {
+    "name": "दैविक",
+    "gender": "M",
+    "meaning": "देवता अथवा दैव से सम्बद्ध",
+    "letter": "दै"
+  },
+  {
+    "name": "दक्ष",
+    "gender": "M",
+    "meaning": "कुशल; प्रजापति दक्ष का नाम",
+    "letter": "द"
+  },
+  {
+    "name": "दक्षा",
+    "gender": "F",
+    "meaning": "कुशल",
+    "letter": "द"
+  },
+  {
+    "name": "दक्षता",
+    "gender": "F",
+    "meaning": "योग्यता; निपुणता",
+    "letter": "द"
+  },
+  {
+    "name": "दर्शन",
+    "gender": "M",
+    "meaning": "देखना; दर्शन",
+    "letter": "द"
+  },
+  {
+    "name": "मुकुन्द",
+    "gender": "M",
+    "meaning": "भगवान विष्णु का नाम",
+    "letter": "मु"
+  },
+  {
+    "name": "मुकुल",
+    "gender": "M",
+    "meaning": "पुष्प की कली",
+    "letter": "मु"
+  },
+  {
+    "name": "मुक्ता",
+    "gender": "F",
+    "meaning": "मोती; मुक्त",
+    "letter": "मु"
+  },
+  {
+    "name": "मुदित",
+    "gender": "M",
+    "meaning": "प्रसन्न",
+    "letter": "मु"
+  },
+  {
+    "name": "मुरली",
+    "gender": "M",
+    "meaning": "बाँसुरी",
+    "letter": "मु"
+  },
+  {
+    "name": "मृणालिनी",
+    "gender": "F",
+    "meaning": "कमलिनी",
+    "letter": "मृ"
+  },
+  {
+    "name": "हर्षिता",
+    "gender": "F",
+    "meaning": "प्रसन्न",
+    "letter": "ह"
+  },
+  {
+    "name": "हर्षवर्धन",
+    "gender": "M",
+    "meaning": "हर्ष बढ़ाने वाला",
+    "letter": "ह"
+  },
+  {
+    "name": "हंसिनी",
+    "gender": "F",
+    "meaning": "मादा हंस",
+    "letter": "ह"
+  },
+  {
+    "name": "भैरवी",
+    "gender": "F",
+    "meaning": "दशमहाविद्या में एक; राग",
+    "letter": "भै"
+  },
+  {
+    "name": "भैरव",
+    "gender": "M",
+    "meaning": "भगवान शिव का रूप",
+    "letter": "भै"
+  },
+  {
+    "name": "भद्रा",
+    "gender": "F",
+    "meaning": "मंगलमयी",
+    "letter": "भ"
+  },
+  {
+    "name": "उदिता",
+    "gender": "F",
+    "meaning": "उदय हुई",
+    "letter": "उ"
+  },
+  {
+    "name": "प्रेरणा",
+    "gender": "F",
+    "meaning": "प्रोत्साहन; स्फूर्ति",
+    "letter": "प्रे"
+  },
+  {
+    "name": "प्रेमलता",
+    "gender": "F",
+    "meaning": "प्रेम की लता",
+    "letter": "प्रे"
+  },
+  {
+    "name": "पौलोमी",
+    "gender": "F",
+    "meaning": "पुलोमा की पुत्री; इन्द्राणी",
+    "letter": "पौ"
+  },
+  {
+    "name": "युवान",
+    "gender": "M",
+    "meaning": "युवा; तरुण",
+    "letter": "यु"
+  },
+  {
+    "name": "युक्ता",
+    "gender": "F",
+    "meaning": "युक्त; जुड़ी हुई",
+    "letter": "यु"
+  },
+  {
+    "name": "युगान्धर",
+    "gender": "M",
+    "meaning": "युग को धारण करने वाला",
+    "letter": "यु"
   }
 ]
