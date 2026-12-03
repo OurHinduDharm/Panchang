@@ -893,3 +893,16 @@ test("Yoga Vish Ghati uses whole physical interval, not fixed 24-minute ghatis",
  const calculation=source.indexOf("mod.getYogaVishGhati(",click);
  assert.ok(click>=0&&calculation>click);
 });
+
+test("Real Pithoragarh yoga bounds yield a finite Vish Ghati on 2 December 2026",async()=>{
+ const {getPanchangam,Observer}=await import("@ishubhamx/panchangam-js");
+ const {getYogaVishGhati}=await import("../panchang-shastriya-details.mjs");
+ const p=getPanchangam(new Date("2026-12-02T06:30:00Z"),new Observer(29.5828,80.2182,1650),{timezoneOffset:330,calendarType:"purnimanta"});
+ const row=getYogaVishGhati("विष्कम्भ",{start:p.yogaStartTime,end:p.yogaEndTime,sunrise:p.sunrise});
+ assert.equal(typeof p.yoga==="object"?p.yoga.index:p.yoga,0);
+ assert.equal(row.status,"calculated");
+ assert.equal(row.endedAtSunrise,true);
+ const referenceStart=Date.parse("2026-12-01T12:15:00+05:30"),referenceEnd=Date.parse("2026-12-01T13:22:00+05:30");
+ assert.ok(Math.abs(+row.start-referenceStart)<15*60000,"computed start "+row.start.toISOString());
+ assert.ok(Math.abs(+row.end-referenceEnd)<15*60000,"computed end "+row.end.toISOString());
+});
