@@ -41,16 +41,14 @@ test("Vedic mantra excerpts cover all 27 profiles without conflating deity tradi
  assert.equal(data.records[10].deity,"भग");assert.equal(section(10).rows[1][1],"अर्यमा");assert.equal(data.records[11].deity,"अर्यमा");assert.equal(section(11).rows[1][1],"भग");assert.ok(data.commonSections.some(s=>s.title==="अभिजित — वैदिक मंत्रांश"&&s.verses[0].reference.includes("3.1.2.5")));
 });
 
-test("institutional Nakshatra Vatika mapping covers all 27 without medical claims",()=>{
- const names=["कुचिला (कुचला)","आँवला","गूलर","जामुन","खैर","शीशम","बाँस","पीपल","नागकेसर","बरगद","ढाक","पाकड़","रीठा","बेल","अर्जुन","कटाई","मौलश्री","चीड़","साल","जलवेतस","कटहल","मदार","छ्योंकर","कदम्ब","आम","नीम","महुआ"];
+test("Narada Purana is the primary tree witness for all 27; only three explicit scriptural alternatives",()=>{
+ const names=["वृष","यमक","उडुम्बर","जम्बुक","खदिर","कृष्णप्लक्ष","वंश","पिप्पल","नाग","वट","पालाश","अक्ष","अरिष्ट","श्रीवृक्ष","अर्जुन","विकङ्कत","बकुल","विष्टि","सर्ज","वञ्जुल","पनस","अर्क","शमी","कदम्ब","चूत","पिचुमन्दक","मधु"];
+ const alternatives={"0":"कारस्कर (कुचला)","1":"धात्री / आमलक (आँवला)","17":"सरल (चीड़)"};
  for(const [i,r] of data.records.entries()){
- const sections=r.sections.filter(s=>s.title==="नक्षत्र वृक्ष — वाटिका परम्परा");assert.equal(sections.length,1);const s=sections[0];assert.equal(s.status,"approved");assert.ok(s.sourceKeys.includes("vatikaBoard"));assert.equal(s.rows[1][1],names[i]);assert.ok(s.rows[0][1]&&s.rows[2][1]);assert.ok(s.paragraphs[0].includes("क्षेत्रीय"));
+ const s=r.sections.filter(s=>s.title==="नक्षत्र वृक्ष — शास्त्रीय प्रमाण");assert.equal(s.length,1);assert.equal(s[0].status,"approved");assert.ok(s[0].sourceKeys.includes("naradiyaVriksha"));assert.equal(s[0].rows[1][1],names[i]);assert.equal(s[0].rows[2][1],"नारदपुराण 56."+(204+Math.floor(i/4)));if(alternatives[i]){assert.equal(s[0].rows[0][1],alternatives[i]);assert.ok(s[0].sourceKeys.includes("sharadaVriksha"));assert.equal(s[0].rows.length,4);}else assert.equal(s[0].rows.length,3);
  }
- assert.ok(data.records[0].sections.find(s=>s.title==="नक्षत्र वृक्ष — वाटिका परम्परा").paragraphs.some(p=>p.includes("विषैला")));
- assert.ok(data.records[21].sections.find(s=>s.title==="नक्षत्र वृक्ष — वाटिका परम्परा").paragraphs.some(p=>p.includes("आँखों")));
+ assert.ok(!data.sources.vatikaBoard);assert.ok(data.commonSections.some(s=>s.title==="नक्षत्र वृक्ष का संरक्षण एवं पूजन"));
 });
-
-test("botanical nomenclature corrections retain institutional provenance",()=>{const tree=i=>data.records[i].sections.find(s=>s.title==="नक्षत्र वृक्ष — वाटिका परम्परा");assert.equal(tree(19).rows[2][1],"Salix tetrasperma");assert.ok(tree(19).sourceKeys.includes("kewWillow"));assert.equal(tree(8).rows[3][1],"Mesua ferrea var. ferrea");assert.ok(tree(8).sourceKeys.includes("kewMesua"));});
 
 test("all 27 profiles have correct source-specific Vishaghati offsets and rotating nine Tara groups",()=>{
  const offsets=[50,24,30,40,14,21,30,20,32,30,20,18,21,20,14,14,10,14,56,24,20,10,10,18,16,24,30];
