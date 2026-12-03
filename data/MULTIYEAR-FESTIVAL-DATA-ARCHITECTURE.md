@@ -2,6 +2,37 @@
 
 Status: draft tooling; single annual exceptions-file policy for 2031 onward; not connected to the live Blogger widget or main Panchang.
 
+## Current owner policy — 3 December 2026 (supersedes annual review gates below)
+
+The festival review system was a development tool, not a permanent annual
+publication workflow. Do not require a fresh manual review or approval of
+every recurrence of a settled rule. New festivals are added on the owner's
+request, with a permanent content key, rule and source decision; they are
+not a mandatory backlog to complete before ordinary festivals are calculated.
+
+- Maintain one shared content master and permanent versioned rule bindings.
+- Enumerate target-year occurrences independently, including year seams,
+  adhika months and recurring lunar cycles; never copy the preceding year's
+  Gregorian dates or card count.
+- Use the direct calculation assembly entry point
+  `assembleCalculatedFestivalYear` with the independently enumerated
+  inventory and successful rule outputs. Its public approval compatibility
+  marker is generated, not manually renewed per year.
+- Genuine unsupported calculations, missing inputs, changed rule versions and
+  unresolved exceptions remain calculation failures, not proof of a missing
+  shastric rule. Never publish a guessed date. Keep only genuine difficult
+  annual exceptions in the existing single exception file.
+- Preserve the historical reference records, rule tests and legacy published
+  cards during migration. Retire annual review reports, preview pages and
+  review-only CI steps from the normal workflow only after their production
+  dependencies are replaced. Keep technical regression tests and security CI.
+- The new assembly entry point is a migration foundation: the real permanent
+  bindings, independent occurrence generator and public reader must be wired
+  before deleting the legacy review path or publishing 2031.
+
+The sections below describe the previous migration design for historical
+context; where inconsistent, this owner policy takes precedence.
+
 ## Data layout target
 
 - `data/festival-catalog.json`: stable festival IDs, Hindi names, reusable descriptions, article links, category/tradition and reviewed rule IDs.
