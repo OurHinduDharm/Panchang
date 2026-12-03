@@ -1,4 +1,5 @@
 import {getJanmaNakshatraProfile} from "./janma-nakshatra-knowledge.mjs";
+export {getJanmaNakshatraProfile};
 // Static traditional muhurta guidance. Loaded only on explicit disclosure.
 // Text references: Muhurta Chintamani, Shubhashubha 2, 4;
 // Brihat Samhita, Nakshatra-karmaguna 4–11 and Tithi-karmaguna 2.
