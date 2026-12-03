@@ -1,0 +1,1837 @@
+{
+  "schemaVersion": 1,
+  "language": "hi",
+  "status": "source-review-required",
+  "sources": {
+    "jataka": {
+      "title": "वराहमिहिर, बृहज्जातक, ऋक्षशीलाध्याय 16",
+      "url": "https://sa.wikisource.org/wiki/बृहज्जातकम्/अध्यायः_१६",
+      "parallel": "https://sanskritdocuments.org/doc_z_misc_sociology_astrology/brihajjAtakam.html",
+      "note": "प्राचीन मूल संस्कृत; पाठभेदों में विकिस्रोत पाठ मुख्य, अश्विनी में सुभगो समानान्तर पाठ से। विराम-चिह्न व संधि-वर्तनी सामान्यीकृत।"
+    },
+    "samhita": {
+      "title": "बृहत्संहिता, नक्षत्रकर्मगुणाध्याय 97.1–11 (अन्य संस्करण 98)",
+      "url": "https://sa.wikisource.org/wiki/बृहत्संहिता/अध्यायः_९७"
+    },
+    "muhurta": {
+      "title": "मुहूर्तचिन्तामणि, विवाह प्रकरण 25–26 (योनि), 29 (गण), 34 (नाड़ी)",
+      "url": "https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"
+    },
+    "shape": {
+      "title": "मुहूर्तचिन्तामणि, नक्षत्र प्रकरण (आकृति); वर्तमान पंचांग ज्ञान में प्रयुक्त पाठ",
+      "url": "https://www.santkosh.com/hi/library/books/muhurta-chintamani/chapter-2"
+    }
+  },
+  "caution": "ये पारम्परिक ज्योतिषीय वर्णन हैं, वैज्ञानिक व्यक्तित्व, स्वास्थ्य या भविष्य का निश्चित आकलन नहीं। गण, योनि, नाड़ी केवल पारम्परिक विवाह-विचार के घटक हैं; सामाजिक जाति नहीं।",
+  "records": [
+    {
+      "index": 0,
+      "name": "अश्विनी",
+      "deity": "अश्विनीकुमार",
+      "dashaLord": "केतु",
+      "dashaYears": 7,
+      "short": "बुद्धि, दक्षता और सौन्दर्यप्रियता",
+      "birth": {
+        "verse": 1,
+        "sanskrit": "प्रियभूषणः सुरूपः सुभगो दक्षोऽश्विनीषु मतिमांश्च ।\nकृतनिश्चयसत्यारुग् दक्षः सुखितश्च भरणीषु ॥१॥",
+        "meaning": "आभूषण प्रिय, सुन्दर, सौभाग्यवान, दक्ष और बुद्धिमान होने का वर्णन है। सौन्दर्यबोध तथा कार्यकुशलता इस वर्णन के मुख्य विषय हैं।",
+        "source": "jataka"
+      },
+      "startArcmin": 0,
+      "endArcmin": 800,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "चु",
+          "startArcmin": 0,
+          "endArcmin": 200,
+          "rashi": "मेष",
+          "navamsha": "मेष"
+        },
+        {
+          "pada": 2,
+          "letter": "चे",
+          "startArcmin": 200,
+          "endArcmin": 400,
+          "rashi": "मेष",
+          "navamsha": "वृषभ"
+        },
+        {
+          "pada": 3,
+          "letter": "चो",
+          "startArcmin": 400,
+          "endArcmin": 600,
+          "rashi": "मेष",
+          "navamsha": "मिथुन"
+        },
+        {
+          "pada": 4,
+          "letter": "ला",
+          "startArcmin": 600,
+          "endArcmin": 800,
+          "rashi": "मेष",
+          "navamsha": "कर्क"
+        }
+      ],
+      "traditional": {
+        "nature": "लघु",
+        "work": "विद्या, कला, शिल्प, व्यापार और आभूषण",
+        "workVerse": 9,
+        "starCount": 3,
+        "shape": "अश्वमुख",
+        "gana": "देव",
+        "yoni": "अश्व",
+        "nadi": "आदि"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "भरणी",
+      "deity": "यम",
+      "dashaLord": "शुक्र",
+      "dashaYears": 20,
+      "short": "दृढ़ निश्चय, सत्यनिष्ठा और दक्षता",
+      "birth": {
+        "verse": 1,
+        "sanskrit": "प्रियभूषणः सुरूपः सुभगो दक्षोऽश्विनीषु मतिमांश्च ।\nकृतनिश्चयसत्यारुग् दक्षः सुखितश्च भरणीषु ॥१॥",
+        "meaning": "दृढ़ निश्चय, सत्य बोलना, कार्यकुशलता और सुख का उल्लेख है। संकल्प के साथ सत्यनिष्ठा को महत्त्व दिया गया है।",
+        "source": "jataka"
+      },
+      "startArcmin": 800,
+      "endArcmin": 1600,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "ली",
+          "startArcmin": 800,
+          "endArcmin": 1000,
+          "rashi": "मेष",
+          "navamsha": "सिंह"
+        },
+        {
+          "pada": 2,
+          "letter": "लू",
+          "startArcmin": 1000,
+          "endArcmin": 1200,
+          "rashi": "मेष",
+          "navamsha": "कन्या"
+        },
+        {
+          "pada": 3,
+          "letter": "ले",
+          "startArcmin": 1200,
+          "endArcmin": 1400,
+          "rashi": "मेष",
+          "navamsha": "तुला"
+        },
+        {
+          "pada": 4,
+          "letter": "लो",
+          "startArcmin": 1400,
+          "endArcmin": 1600,
+          "rashi": "मेष",
+          "navamsha": "वृश्चिक"
+        }
+      ],
+      "traditional": {
+        "nature": "उग्र",
+        "work": "कठोर कर्मों का परम्परागत वर्ग; सामान्य शुभ कार्य के लिए अलग विचार",
+        "workVerse": 8,
+        "starCount": 3,
+        "shape": "योनि",
+        "gana": "मनुष्य",
+        "yoni": "गज",
+        "nadi": "मध्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 2,
+      "name": "कृत्तिका",
+      "deity": "अग्नि",
+      "dashaLord": "सूर्य",
+      "dashaYears": 6,
+      "short": "तेजस्विता और प्रसिद्धि",
+      "birth": {
+        "verse": 2,
+        "sanskrit": "बहुभुक् परदाररतस्तेजस्वी कृत्तिकासु विख्यातः ।\nरोहिण्यां सत्यशुचिः प्रियंवदः स्थिरमतिः सुरूपश्च ॥२॥",
+        "meaning": "अधिक भोजन की रुचि, तेज और प्रसिद्धि का वर्णन है। परदारासक्ति का उल्लेख भी है; इसे किसी व्यक्ति पर आरोप न माना जाए।",
+        "source": "jataka"
+      },
+      "startArcmin": 1600,
+      "endArcmin": 2400,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "अ",
+          "startArcmin": 1600,
+          "endArcmin": 1800,
+          "rashi": "मेष",
+          "navamsha": "धनु"
+        },
+        {
+          "pada": 2,
+          "letter": "ई",
+          "startArcmin": 1800,
+          "endArcmin": 2000,
+          "rashi": "वृषभ",
+          "navamsha": "मकर"
+        },
+        {
+          "pada": 3,
+          "letter": "उ",
+          "startArcmin": 2000,
+          "endArcmin": 2200,
+          "rashi": "वृषभ",
+          "navamsha": "कुम्भ"
+        },
+        {
+          "pada": 4,
+          "letter": "ए",
+          "startArcmin": 2200,
+          "endArcmin": 2400,
+          "rashi": "वृषभ",
+          "navamsha": "मीन"
+        }
+      ],
+      "traditional": {
+        "nature": "मिश्र",
+        "work": "मृदु और तीक्ष्ण कर्मों का मिश्र वर्ग",
+        "workVerse": 11,
+        "starCount": 6,
+        "shape": "क्षुर",
+        "gana": "राक्षस",
+        "yoni": "मेष",
+        "nadi": "अन्त्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 3,
+      "name": "रोहिणी",
+      "deity": "ब्रह्मा",
+      "dashaLord": "चन्द्रमा",
+      "dashaYears": 10,
+      "short": "सत्य, शुचिता और स्थिर बुद्धि",
+      "birth": {
+        "verse": 2,
+        "sanskrit": "बहुभुक् परदाररतस्तेजस्वी कृत्तिकासु विख्यातः ।\nरोहिण्यां सत्यशुचिः प्रियंवदः स्थिरमतिः सुरूपश्च ॥२॥",
+        "meaning": "सत्य, शुचिता, मधुर वाणी, स्थिर बुद्धि और सुन्दर रूप का उल्लेख है।",
+        "source": "jataka"
+      },
+      "startArcmin": 2400,
+      "endArcmin": 3200,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "ओ",
+          "startArcmin": 2400,
+          "endArcmin": 2600,
+          "rashi": "वृषभ",
+          "navamsha": "मेष"
+        },
+        {
+          "pada": 2,
+          "letter": "वा",
+          "startArcmin": 2600,
+          "endArcmin": 2800,
+          "rashi": "वृषभ",
+          "navamsha": "वृषभ"
+        },
+        {
+          "pada": 3,
+          "letter": "वी",
+          "startArcmin": 2800,
+          "endArcmin": 3000,
+          "rashi": "वृषभ",
+          "navamsha": "मिथुन"
+        },
+        {
+          "pada": 4,
+          "letter": "वु",
+          "startArcmin": 3000,
+          "endArcmin": 3200,
+          "rashi": "वृषभ",
+          "navamsha": "कर्क"
+        }
+      ],
+      "traditional": {
+        "nature": "ध्रुव",
+        "work": "स्थिर कार्य, शान्ति, वृक्षारोपण और बीजारोपण",
+        "workVerse": 6,
+        "starCount": 5,
+        "shape": "शकट",
+        "gana": "मनुष्य",
+        "yoni": "सर्प",
+        "nadi": "अन्त्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 4,
+      "name": "मृगशीर्ष",
+      "deity": "सोम",
+      "dashaLord": "मंगल",
+      "dashaYears": 7,
+      "short": "चतुराई, उत्साह और चंचलता",
+      "birth": {
+        "verse": 3,
+        "sanskrit": "चपलश्चतुरो भीरुः पटुरुत्साही धनी मृगे भोगी ।\nशठगर्वितः कृतघ्नो हिंस्रः पापश्च रौद्रर्क्षे ॥३॥",
+        "meaning": "चपलता, चतुराई, भय, पटुता, उत्साह, धन और सुख-साधनों में रुचि का वर्णन है।",
+        "source": "jataka"
+      },
+      "startArcmin": 3200,
+      "endArcmin": 4000,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "वे",
+          "startArcmin": 3200,
+          "endArcmin": 3400,
+          "rashi": "वृषभ",
+          "navamsha": "सिंह"
+        },
+        {
+          "pada": 2,
+          "letter": "वो",
+          "startArcmin": 3400,
+          "endArcmin": 3600,
+          "rashi": "वृषभ",
+          "navamsha": "कन्या"
+        },
+        {
+          "pada": 3,
+          "letter": "का",
+          "startArcmin": 3600,
+          "endArcmin": 3800,
+          "rashi": "मिथुन",
+          "navamsha": "तुला"
+        },
+        {
+          "pada": 4,
+          "letter": "की",
+          "startArcmin": 3800,
+          "endArcmin": 4000,
+          "rashi": "मिथुन",
+          "navamsha": "वृश्चिक"
+        }
+      ],
+      "traditional": {
+        "nature": "मृदु",
+        "work": "मैत्री, वस्त्र, आभूषण और मांगलिक गीत",
+        "workVerse": 10,
+        "starCount": 3,
+        "shape": "मृगमुख",
+        "gana": "देव",
+        "yoni": "सर्प",
+        "nadi": "मध्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 5,
+      "name": "आर्द्रा",
+      "deity": "रुद्र",
+      "dashaLord": "राहु",
+      "dashaYears": 18,
+      "short": "उग्रता और अभिमान का पारंपरिक वर्णन",
+      "birth": {
+        "verse": 3,
+        "sanskrit": "चपलश्चतुरो भीरुः पटुरुत्साही धनी मृगे भोगी ।\nशठगर्वितः कृतघ्नो हिंस्रः पापश्च रौद्रर्क्षे ॥३॥",
+        "meaning": "मूल पाठ में छल, गर्व, अकृतज्ञता, हिंसा और अनुचित आचरण जैसे कठोर विशेषण हैं। ये प्राचीन फलित के कथन हैं, किसी व्यक्ति का चरित्र-निर्णय नहीं।",
+        "source": "jataka"
+      },
+      "startArcmin": 4000,
+      "endArcmin": 4800,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "कु",
+          "startArcmin": 4000,
+          "endArcmin": 4200,
+          "rashi": "मिथुन",
+          "navamsha": "धनु"
+        },
+        {
+          "pada": 2,
+          "letter": "घ",
+          "startArcmin": 4200,
+          "endArcmin": 4400,
+          "rashi": "मिथुन",
+          "navamsha": "मकर"
+        },
+        {
+          "pada": 3,
+          "letter": "ङ",
+          "startArcmin": 4400,
+          "endArcmin": 4600,
+          "rashi": "मिथुन",
+          "navamsha": "कुम्भ"
+        },
+        {
+          "pada": 4,
+          "letter": "छ",
+          "startArcmin": 4600,
+          "endArcmin": 4800,
+          "rashi": "मिथुन",
+          "navamsha": "मीन"
+        }
+      ],
+      "traditional": {
+        "nature": "तीक्ष्ण",
+        "work": "तीक्ष्ण कर्मों का परम्परागत वर्ग; सामान्य शुभ कार्य के लिए अलग मुहूर्त विचार",
+        "workVerse": 7,
+        "starCount": 1,
+        "shape": "मणि",
+        "gana": "मनुष्य",
+        "yoni": "श्वान",
+        "nadi": "आदि"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 6,
+      "name": "पुनर्वसु",
+      "deity": "अदिति",
+      "dashaLord": "बृहस्पति",
+      "dashaYears": 16,
+      "short": "संयम, सरलता और संतोष",
+      "birth": {
+        "verse": 4,
+        "sanskrit": "दान्तः सुखी सुशीलो दुर्मेधा रोगभाक् पिपासुश्च ।\nअल्पेन च सन्तुष्टः पुनर्वसौ जायते मनुजः ॥४॥",
+        "meaning": "इन्द्रिय-संयम, सुख, सुशीलता और थोड़े में संतोष का वर्णन है। बुद्धि और शारीरिक अवस्था पर भी प्रतिकूल कथन हैं; उनसे स्वास्थ्य का निष्कर्ष नहीं निकाला जा सकता।",
+        "source": "jataka"
+      },
+      "startArcmin": 4800,
+      "endArcmin": 5600,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "के",
+          "startArcmin": 4800,
+          "endArcmin": 5000,
+          "rashi": "मिथुन",
+          "navamsha": "मेष"
+        },
+        {
+          "pada": 2,
+          "letter": "को",
+          "startArcmin": 5000,
+          "endArcmin": 5200,
+          "rashi": "मिथुन",
+          "navamsha": "वृषभ"
+        },
+        {
+          "pada": 3,
+          "letter": "हा",
+          "startArcmin": 5200,
+          "endArcmin": 5400,
+          "rashi": "मिथुन",
+          "navamsha": "मिथुन"
+        },
+        {
+          "pada": 4,
+          "letter": "ही",
+          "startArcmin": 5400,
+          "endArcmin": 5600,
+          "rashi": "कर्क",
+          "navamsha": "कर्क"
+        }
+      ],
+      "traditional": {
+        "nature": "चर",
+        "work": "यात्रा और गतिशील कार्य",
+        "workVerse": 11,
+        "starCount": 4,
+        "shape": "गृह",
+        "gana": "देव",
+        "yoni": "मार्जार",
+        "nadi": "आदि"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 7,
+      "name": "पुष्य",
+      "deity": "बृहस्पति",
+      "dashaLord": "शनि",
+      "dashaYears": 19,
+      "short": "शान्त स्वभाव और विद्वत्ता",
+      "birth": {
+        "verse": 5,
+        "sanskrit": "शान्तात्मा सुभगः पण्डितो धनी धनसम्भृतः पुष्ये ।\nशठसर्वभक्षपापः कृतघ्नः धूर्तश्च भौजङ्गे ॥५॥",
+        "meaning": "शान्त चित्त, सौभाग्य, विद्वत्ता और धन-सम्पन्नता का वर्णन है। ज्ञान और शान्ति इस कथन के प्रमुख विषय हैं।",
+        "source": "jataka"
+      },
+      "startArcmin": 5600,
+      "endArcmin": 6400,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "हु",
+          "startArcmin": 5600,
+          "endArcmin": 5800,
+          "rashi": "कर्क",
+          "navamsha": "सिंह"
+        },
+        {
+          "pada": 2,
+          "letter": "हे",
+          "startArcmin": 5800,
+          "endArcmin": 6000,
+          "rashi": "कर्क",
+          "navamsha": "कन्या"
+        },
+        {
+          "pada": 3,
+          "letter": "हो",
+          "startArcmin": 6000,
+          "endArcmin": 6200,
+          "rashi": "कर्क",
+          "navamsha": "तुला"
+        },
+        {
+          "pada": 4,
+          "letter": "डा",
+          "startArcmin": 6200,
+          "endArcmin": 6400,
+          "rashi": "कर्क",
+          "navamsha": "वृश्चिक"
+        }
+      ],
+      "traditional": {
+        "nature": "लघु",
+        "work": "विद्या, कला, शिल्प, व्यापार और आभूषण",
+        "workVerse": 9,
+        "starCount": 3,
+        "shape": "बाण",
+        "gana": "देव",
+        "yoni": "मेष",
+        "nadi": "मध्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 8,
+      "name": "आश्लेषा",
+      "deity": "सर्प",
+      "dashaLord": "बुध",
+      "dashaYears": 17,
+      "short": "कपट और चालाकी का पारंपरिक वर्णन",
+      "birth": {
+        "verse": 5,
+        "sanskrit": "शान्तात्मा सुभगः पण्डितो धनी धनसम्भृतः पुष्ये ।\nशठसर्वभक्षपापः कृतघ्नः धूर्तश्च भौजङ्गे ॥५॥",
+        "meaning": "मूल पाठ में छल, कृतघ्नता, सर्वभक्षता और अनुचित व्यवहार के कठोर विशेषण आते हैं। इन्हें जन्मजात दोष का प्रमाण न समझें।",
+        "source": "jataka"
+      },
+      "startArcmin": 6400,
+      "endArcmin": 7200,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "डी",
+          "startArcmin": 6400,
+          "endArcmin": 6600,
+          "rashi": "कर्क",
+          "navamsha": "धनु"
+        },
+        {
+          "pada": 2,
+          "letter": "डू",
+          "startArcmin": 6600,
+          "endArcmin": 6800,
+          "rashi": "कर्क",
+          "navamsha": "मकर"
+        },
+        {
+          "pada": 3,
+          "letter": "डे",
+          "startArcmin": 6800,
+          "endArcmin": 7000,
+          "rashi": "कर्क",
+          "navamsha": "कुम्भ"
+        },
+        {
+          "pada": 4,
+          "letter": "डो",
+          "startArcmin": 7000,
+          "endArcmin": 7200,
+          "rashi": "कर्क",
+          "navamsha": "मीन"
+        }
+      ],
+      "traditional": {
+        "nature": "तीक्ष्ण",
+        "work": "तीक्ष्ण कर्मों का परम्परागत वर्ग; सामान्य शुभ कार्य के लिए अलग मुहूर्त विचार",
+        "workVerse": 7,
+        "starCount": 5,
+        "shape": "चक्र",
+        "gana": "राक्षस",
+        "yoni": "मार्जार",
+        "nadi": "अन्त्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 9,
+      "name": "मघा",
+      "deity": "पितृगण",
+      "dashaLord": "केतु",
+      "dashaYears": 7,
+      "short": "उद्यम, सम्पन्नता और देव-पितृभक्ति",
+      "birth": {
+        "verse": 6,
+        "sanskrit": "बहुभृत्यधनो भोगी सुरपितृभक्तो महोद्यमः पित्र्ये ।\nप्रियवाग्दाता द्युतिमानटनो नृपसेवको भाग्ये ॥६॥",
+        "meaning": "अनेक सेवक, धन, सुख-साधन, देव-पितृभक्ति और बड़े कार्यों के उत्साह का वर्णन है।",
+        "source": "jataka"
+      },
+      "startArcmin": 7200,
+      "endArcmin": 8000,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "मा",
+          "startArcmin": 7200,
+          "endArcmin": 7400,
+          "rashi": "सिंह",
+          "navamsha": "मेष"
+        },
+        {
+          "pada": 2,
+          "letter": "मी",
+          "startArcmin": 7400,
+          "endArcmin": 7600,
+          "rashi": "सिंह",
+          "navamsha": "वृषभ"
+        },
+        {
+          "pada": 3,
+          "letter": "मू",
+          "startArcmin": 7600,
+          "endArcmin": 7800,
+          "rashi": "सिंह",
+          "navamsha": "मिथुन"
+        },
+        {
+          "pada": 4,
+          "letter": "मे",
+          "startArcmin": 7800,
+          "endArcmin": 8000,
+          "rashi": "सिंह",
+          "navamsha": "कर्क"
+        }
+      ],
+      "traditional": {
+        "nature": "उग्र",
+        "work": "कठोर कर्मों का परम्परागत वर्ग; सामान्य शुभ कार्य के लिए अलग विचार",
+        "workVerse": 8,
+        "starCount": 5,
+        "shape": "सभा भवन",
+        "gana": "राक्षस",
+        "yoni": "मूषक",
+        "nadi": "अन्त्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 10,
+      "name": "पूर्वाफाल्गुनी",
+      "deity": "भग",
+      "dashaLord": "शुक्र",
+      "dashaYears": 20,
+      "short": "प्रिय वाणी, दानशीलता और भ्रमण",
+      "birth": {
+        "verse": 6,
+        "sanskrit": "बहुभृत्यधनो भोगी सुरपितृभक्तो महोद्यमः पित्र्ये ।\nप्रियवाग्दाता द्युतिमानटनो नृपसेवको भाग्ये ॥६॥",
+        "meaning": "मधुर वाणी, दानशीलता, तेज, भ्रमण और राजसेवा का उल्लेख है।",
+        "source": "jataka"
+      },
+      "startArcmin": 8000,
+      "endArcmin": 8800,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "मो",
+          "startArcmin": 8000,
+          "endArcmin": 8200,
+          "rashi": "सिंह",
+          "navamsha": "सिंह"
+        },
+        {
+          "pada": 2,
+          "letter": "टा",
+          "startArcmin": 8200,
+          "endArcmin": 8400,
+          "rashi": "सिंह",
+          "navamsha": "कन्या"
+        },
+        {
+          "pada": 3,
+          "letter": "टी",
+          "startArcmin": 8400,
+          "endArcmin": 8600,
+          "rashi": "सिंह",
+          "navamsha": "तुला"
+        },
+        {
+          "pada": 4,
+          "letter": "टू",
+          "startArcmin": 8600,
+          "endArcmin": 8800,
+          "rashi": "सिंह",
+          "navamsha": "वृश्चिक"
+        }
+      ],
+      "traditional": {
+        "nature": "उग्र",
+        "work": "कठोर कर्मों का परम्परागत वर्ग; सामान्य शुभ कार्य के लिए अलग विचार",
+        "workVerse": 8,
+        "starCount": 2,
+        "shape": "मंच",
+        "gana": "मनुष्य",
+        "yoni": "मूषक",
+        "nadi": "मध्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 11,
+      "name": "उत्तराफाल्गुनी",
+      "deity": "अर्यमा",
+      "dashaLord": "सूर्य",
+      "dashaYears": 6,
+      "short": "विद्या से धनार्जन और सुख",
+      "birth": {
+        "verse": 7,
+        "sanskrit": "सुभगो विद्याप्तधनो भोगी सुखभाग् द्वितीयफाल्गुन्याम् ।\nउत्साही धृष्टः पानपोऽघृणी तस्करो हस्ते ॥७॥",
+        "meaning": "सौभाग्य, विद्या से धन, सुख-साधनों और प्रसन्नता का वर्णन है।",
+        "source": "jataka"
+      },
+      "startArcmin": 8800,
+      "endArcmin": 9600,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "टो",
+          "startArcmin": 8800,
+          "endArcmin": 9000,
+          "rashi": "सिंह",
+          "navamsha": "धनु"
+        },
+        {
+          "pada": 2,
+          "letter": "पा",
+          "startArcmin": 9000,
+          "endArcmin": 9200,
+          "rashi": "कन्या",
+          "navamsha": "मकर"
+        },
+        {
+          "pada": 3,
+          "letter": "पी",
+          "startArcmin": 9200,
+          "endArcmin": 9400,
+          "rashi": "कन्या",
+          "navamsha": "कुम्भ"
+        },
+        {
+          "pada": 4,
+          "letter": "पू",
+          "startArcmin": 9400,
+          "endArcmin": 9600,
+          "rashi": "कन्या",
+          "navamsha": "मीन"
+        }
+      ],
+      "traditional": {
+        "nature": "ध्रुव",
+        "work": "स्थिर कार्य, शान्ति, वृक्षारोपण और बीजारोपण",
+        "workVerse": 6,
+        "starCount": 2,
+        "shape": "शय्या",
+        "gana": "मनुष्य",
+        "yoni": "गौ",
+        "nadi": "आदि"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 12,
+      "name": "हस्त",
+      "deity": "सविता",
+      "dashaLord": "चन्द्रमा",
+      "dashaYears": 10,
+      "short": "उत्साह और निर्भीकता",
+      "birth": {
+        "verse": 7,
+        "sanskrit": "सुभगो विद्याप्तधनो भोगी सुखभाग् द्वितीयफाल्गुन्याम् ।\nउत्साही धृष्टः पानपोऽघृणी तस्करो हस्ते ॥७॥",
+        "meaning": "उत्साह और निर्भीकता के साथ धृष्टता, मद्यपान, निर्दयता और चोरी का उल्लेख है। यह किसी वास्तविक व्यक्ति के व्यवहार का प्रमाण नहीं।",
+        "source": "jataka"
+      },
+      "startArcmin": 9600,
+      "endArcmin": 10400,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "पू",
+          "startArcmin": 9600,
+          "endArcmin": 9800,
+          "rashi": "कन्या",
+          "navamsha": "मेष"
+        },
+        {
+          "pada": 2,
+          "letter": "ष",
+          "startArcmin": 9800,
+          "endArcmin": 10000,
+          "rashi": "कन्या",
+          "navamsha": "वृषभ"
+        },
+        {
+          "pada": 3,
+          "letter": "ण",
+          "startArcmin": 10000,
+          "endArcmin": 10200,
+          "rashi": "कन्या",
+          "navamsha": "मिथुन"
+        },
+        {
+          "pada": 4,
+          "letter": "ठ",
+          "startArcmin": 10200,
+          "endArcmin": 10400,
+          "rashi": "कन्या",
+          "navamsha": "कर्क"
+        }
+      ],
+      "traditional": {
+        "nature": "लघु",
+        "work": "विद्या, कला, शिल्प, व्यापार और आभूषण",
+        "workVerse": 9,
+        "starCount": 5,
+        "shape": "हस्त",
+        "gana": "देव",
+        "yoni": "महिष",
+        "nadi": "आदि"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 13,
+      "name": "चित्रा",
+      "deity": "त्वष्टा",
+      "dashaLord": "मंगल",
+      "dashaYears": 7,
+      "short": "सौन्दर्य और साज-सज्जा में रुचि",
+      "birth": {
+        "verse": 8,
+        "sanskrit": "चित्राम्बरमाल्यधरः सुलोचनाङ्गश्च भवति चित्रायाम् ।\nदान्तो वणिक् कृपालुः प्रियवाग्धर्माश्रितः स्वातौ ॥८॥",
+        "meaning": "रंगीन वस्त्र, मालाएँ और सुन्दर नेत्र-अंगों का उल्लेख है। साज-सज्जा और सौन्दर्य इस वर्णन के विषय हैं।",
+        "source": "jataka"
+      },
+      "startArcmin": 10400,
+      "endArcmin": 11200,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "पे",
+          "startArcmin": 10400,
+          "endArcmin": 10600,
+          "rashi": "कन्या",
+          "navamsha": "सिंह"
+        },
+        {
+          "pada": 2,
+          "letter": "पो",
+          "startArcmin": 10600,
+          "endArcmin": 10800,
+          "rashi": "कन्या",
+          "navamsha": "कन्या"
+        },
+        {
+          "pada": 3,
+          "letter": "रा",
+          "startArcmin": 10800,
+          "endArcmin": 11000,
+          "rashi": "तुला",
+          "navamsha": "तुला"
+        },
+        {
+          "pada": 4,
+          "letter": "री",
+          "startArcmin": 11000,
+          "endArcmin": 11200,
+          "rashi": "तुला",
+          "navamsha": "वृश्चिक"
+        }
+      ],
+      "traditional": {
+        "nature": "मृदु",
+        "work": "मैत्री, वस्त्र, आभूषण और मांगलिक गीत",
+        "workVerse": 10,
+        "starCount": 1,
+        "shape": "मोती",
+        "gana": "राक्षस",
+        "yoni": "व्याघ्र",
+        "nadi": "मध्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 14,
+      "name": "स्वाती",
+      "deity": "वायु",
+      "dashaLord": "राहु",
+      "dashaYears": 18,
+      "short": "संयम, व्यापार-कौशल और दयालुता",
+      "birth": {
+        "verse": 8,
+        "sanskrit": "चित्राम्बरमाल्यधरः सुलोचनाङ्गश्च भवति चित्रायाम् ।\nदान्तो वणिक् कृपालुः प्रियवाग्धर्माश्रितः स्वातौ ॥८॥",
+        "meaning": "संयम, व्यापार, दयालुता, प्रिय वाणी और धर्म का उल्लेख है।",
+        "source": "jataka"
+      },
+      "startArcmin": 11200,
+      "endArcmin": 12000,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "रू",
+          "startArcmin": 11200,
+          "endArcmin": 11400,
+          "rashi": "तुला",
+          "navamsha": "धनु"
+        },
+        {
+          "pada": 2,
+          "letter": "रे",
+          "startArcmin": 11400,
+          "endArcmin": 11600,
+          "rashi": "तुला",
+          "navamsha": "मकर"
+        },
+        {
+          "pada": 3,
+          "letter": "रो",
+          "startArcmin": 11600,
+          "endArcmin": 11800,
+          "rashi": "तुला",
+          "navamsha": "कुम्भ"
+        },
+        {
+          "pada": 4,
+          "letter": "ता",
+          "startArcmin": 11800,
+          "endArcmin": 12000,
+          "rashi": "तुला",
+          "navamsha": "मीन"
+        }
+      ],
+      "traditional": {
+        "nature": "चर",
+        "work": "यात्रा और गतिशील कार्य",
+        "workVerse": 11,
+        "starCount": 1,
+        "shape": "प्रवाल",
+        "gana": "देव",
+        "yoni": "महिष",
+        "nadi": "अन्त्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 15,
+      "name": "विशाखा",
+      "deity": "इन्द्राग्नि",
+      "dashaLord": "बृहस्पति",
+      "dashaYears": 16,
+      "short": "तेज और वाक्पटुता",
+      "birth": {
+        "verse": 9,
+        "sanskrit": "ईर्ष्युर्लुब्धो द्युतिमान् वचनपटुः कलहकृद्विशाखासु ।\nआढ्यो विदेशवासी क्षुधालुरटनोऽनुराधासु ॥९॥",
+        "meaning": "तेज और वाक्पटुता के साथ ईर्ष्या, लोभ और विवाद का उल्लेख है।",
+        "source": "jataka"
+      },
+      "startArcmin": 12000,
+      "endArcmin": 12800,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "ती",
+          "startArcmin": 12000,
+          "endArcmin": 12200,
+          "rashi": "तुला",
+          "navamsha": "मेष"
+        },
+        {
+          "pada": 2,
+          "letter": "तू",
+          "startArcmin": 12200,
+          "endArcmin": 12400,
+          "rashi": "तुला",
+          "navamsha": "वृषभ"
+        },
+        {
+          "pada": 3,
+          "letter": "ते",
+          "startArcmin": 12400,
+          "endArcmin": 12600,
+          "rashi": "तुला",
+          "navamsha": "मिथुन"
+        },
+        {
+          "pada": 4,
+          "letter": "तो",
+          "startArcmin": 12600,
+          "endArcmin": 12800,
+          "rashi": "वृश्चिक",
+          "navamsha": "कर्क"
+        }
+      ],
+      "traditional": {
+        "nature": "मिश्र",
+        "work": "मृदु और तीक्ष्ण कर्मों का मिश्र वर्ग",
+        "workVerse": 11,
+        "starCount": 4,
+        "shape": "तोरण",
+        "gana": "राक्षस",
+        "yoni": "व्याघ्र",
+        "nadi": "अन्त्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 16,
+      "name": "अनुराधा",
+      "deity": "मित्र",
+      "dashaLord": "शनि",
+      "dashaYears": 19,
+      "short": "सम्पन्नता और यात्रा की प्रवृत्ति",
+      "birth": {
+        "verse": 9,
+        "sanskrit": "ईर्ष्युर्लुब्धो द्युतिमान् वचनपटुः कलहकृद्विशाखासु ।\nआढ्यो विदेशवासी क्षुधालुरटनोऽनुराधासु ॥९॥",
+        "meaning": "सम्पन्नता, विदेशवास, भ्रमण और भूख का वर्णन है।",
+        "source": "jataka"
+      },
+      "startArcmin": 12800,
+      "endArcmin": 13600,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "ना",
+          "startArcmin": 12800,
+          "endArcmin": 13000,
+          "rashi": "वृश्चिक",
+          "navamsha": "सिंह"
+        },
+        {
+          "pada": 2,
+          "letter": "नी",
+          "startArcmin": 13000,
+          "endArcmin": 13200,
+          "rashi": "वृश्चिक",
+          "navamsha": "कन्या"
+        },
+        {
+          "pada": 3,
+          "letter": "नू",
+          "startArcmin": 13200,
+          "endArcmin": 13400,
+          "rashi": "वृश्चिक",
+          "navamsha": "तुला"
+        },
+        {
+          "pada": 4,
+          "letter": "ने",
+          "startArcmin": 13400,
+          "endArcmin": 13600,
+          "rashi": "वृश्चिक",
+          "navamsha": "वृश्चिक"
+        }
+      ],
+      "traditional": {
+        "nature": "मृदु",
+        "work": "मैत्री, वस्त्र, आभूषण और मांगलिक गीत",
+        "workVerse": 10,
+        "starCount": 4,
+        "shape": "बलि",
+        "gana": "देव",
+        "yoni": "मृग",
+        "nadi": "मध्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 17,
+      "name": "ज्येष्ठा",
+      "deity": "इन्द्र",
+      "dashaLord": "बुध",
+      "dashaYears": 17,
+      "short": "संतोष, धर्माचरण और प्रखर स्वभाव",
+      "birth": {
+        "verse": 10,
+        "sanskrit": "ज्येष्ठासु न बहुमित्रः सन्तुष्टो धर्मकृत्प्रचुरकोपः ।\nमूले मानी धनवान् सुखी न हिंस्रः स्थिरो भोगी ॥१०॥",
+        "meaning": "कम मित्र, संतोष, धर्माचरण और अधिक क्रोध का उल्लेख है।",
+        "source": "jataka"
+      },
+      "startArcmin": 13600,
+      "endArcmin": 14400,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "नो",
+          "startArcmin": 13600,
+          "endArcmin": 13800,
+          "rashi": "वृश्चिक",
+          "navamsha": "धनु"
+        },
+        {
+          "pada": 2,
+          "letter": "या",
+          "startArcmin": 13800,
+          "endArcmin": 14000,
+          "rashi": "वृश्चिक",
+          "navamsha": "मकर"
+        },
+        {
+          "pada": 3,
+          "letter": "यी",
+          "startArcmin": 14000,
+          "endArcmin": 14200,
+          "rashi": "वृश्चिक",
+          "navamsha": "कुम्भ"
+        },
+        {
+          "pada": 4,
+          "letter": "यू",
+          "startArcmin": 14200,
+          "endArcmin": 14400,
+          "rashi": "वृश्चिक",
+          "navamsha": "मीन"
+        }
+      ],
+      "traditional": {
+        "nature": "तीक्ष्ण",
+        "work": "तीक्ष्ण कर्मों का परम्परागत वर्ग; सामान्य शुभ कार्य के लिए अलग मुहूर्त विचार",
+        "workVerse": 7,
+        "starCount": 3,
+        "shape": "कुण्डल",
+        "gana": "राक्षस",
+        "yoni": "मृग",
+        "nadi": "आदि"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 18,
+      "name": "मूल",
+      "deity": "निर्ऋति",
+      "dashaLord": "केतु",
+      "dashaYears": 7,
+      "short": "स्वाभिमान, स्थिरता और सुख",
+      "birth": {
+        "verse": 10,
+        "sanskrit": "ज्येष्ठासु न बहुमित्रः सन्तुष्टो धर्मकृत्प्रचुरकोपः ।\nमूले मानी धनवान् सुखी न हिंस्रः स्थिरो भोगी ॥१०॥",
+        "meaning": "स्वाभिमान, धन, सुख, अहिंसा, स्थिरता और सुख-साधनों का वर्णन है।",
+        "source": "jataka"
+      },
+      "startArcmin": 14400,
+      "endArcmin": 15200,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "ये",
+          "startArcmin": 14400,
+          "endArcmin": 14600,
+          "rashi": "धनु",
+          "navamsha": "मेष"
+        },
+        {
+          "pada": 2,
+          "letter": "यो",
+          "startArcmin": 14600,
+          "endArcmin": 14800,
+          "rashi": "धनु",
+          "navamsha": "वृषभ"
+        },
+        {
+          "pada": 3,
+          "letter": "भा",
+          "startArcmin": 14800,
+          "endArcmin": 15000,
+          "rashi": "धनु",
+          "navamsha": "मिथुन"
+        },
+        {
+          "pada": 4,
+          "letter": "भी",
+          "startArcmin": 15000,
+          "endArcmin": 15200,
+          "rashi": "धनु",
+          "navamsha": "कर्क"
+        }
+      ],
+      "traditional": {
+        "nature": "तीक्ष्ण",
+        "work": "तीक्ष्ण कर्मों का परम्परागत वर्ग; सामान्य शुभ कार्य के लिए अलग मुहूर्त विचार",
+        "workVerse": 7,
+        "starCount": 11,
+        "shape": "सिंहपुच्छ",
+        "gana": "राक्षस",
+        "yoni": "श्वान",
+        "nadi": "आदि"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 19,
+      "name": "पूर्वाषाढ़ा",
+      "deity": "आपः (जल देवता)",
+      "dashaLord": "शुक्र",
+      "dashaYears": 20,
+      "short": "स्वाभिमान और दृढ़ मैत्री",
+      "birth": {
+        "verse": 11,
+        "sanskrit": "इष्टानन्दकलत्रो मानी दृढसौहृदश्च जलदैवे ।\nवैश्वे विनीतधार्मिकबहुमित्रकृतज्ञसुभगश्च ॥११॥",
+        "meaning": "प्रिय जीवनसाथी से आनन्द, मानभावना और दृढ़ मित्रता का उल्लेख है।",
+        "source": "jataka"
+      },
+      "startArcmin": 15200,
+      "endArcmin": 16000,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "भू",
+          "startArcmin": 15200,
+          "endArcmin": 15400,
+          "rashi": "धनु",
+          "navamsha": "सिंह"
+        },
+        {
+          "pada": 2,
+          "letter": "धा",
+          "startArcmin": 15400,
+          "endArcmin": 15600,
+          "rashi": "धनु",
+          "navamsha": "कन्या"
+        },
+        {
+          "pada": 3,
+          "letter": "फा",
+          "startArcmin": 15600,
+          "endArcmin": 15800,
+          "rashi": "धनु",
+          "navamsha": "तुला"
+        },
+        {
+          "pada": 4,
+          "letter": "ढा",
+          "startArcmin": 15800,
+          "endArcmin": 16000,
+          "rashi": "धनु",
+          "navamsha": "वृश्चिक"
+        }
+      ],
+      "traditional": {
+        "nature": "उग्र",
+        "work": "कठोर कर्मों का परम्परागत वर्ग; सामान्य शुभ कार्य के लिए अलग विचार",
+        "workVerse": 8,
+        "starCount": 2,
+        "shape": "गजदन्त",
+        "gana": "मनुष्य",
+        "yoni": "वानर",
+        "nadi": "मध्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 20,
+      "name": "उत्तराषाढ़ा",
+      "deity": "विश्वेदेव",
+      "dashaLord": "सूर्य",
+      "dashaYears": 6,
+      "short": "विनय, धर्म और कृतज्ञता",
+      "birth": {
+        "verse": 11,
+        "sanskrit": "इष्टानन्दकलत्रो मानी दृढसौहृदश्च जलदैवे ।\nवैश्वे विनीतधार्मिकबहुमित्रकृतज्ञसुभगश्च ॥११॥",
+        "meaning": "विनय, धर्म, अनेक मित्र, कृतज्ञता और सौभाग्य का वर्णन है।",
+        "source": "jataka"
+      },
+      "startArcmin": 16000,
+      "endArcmin": 16800,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "भे",
+          "startArcmin": 16000,
+          "endArcmin": 16200,
+          "rashi": "धनु",
+          "navamsha": "धनु"
+        },
+        {
+          "pada": 2,
+          "letter": "भो",
+          "startArcmin": 16200,
+          "endArcmin": 16400,
+          "rashi": "मकर",
+          "navamsha": "मकर"
+        },
+        {
+          "pada": 3,
+          "letter": "जा",
+          "startArcmin": 16400,
+          "endArcmin": 16600,
+          "rashi": "मकर",
+          "navamsha": "कुम्भ"
+        },
+        {
+          "pada": 4,
+          "letter": "जी",
+          "startArcmin": 16600,
+          "endArcmin": 16800,
+          "rashi": "मकर",
+          "navamsha": "मीन"
+        }
+      ],
+      "traditional": {
+        "nature": "ध्रुव",
+        "work": "स्थिर कार्य, शान्ति, वृक्षारोपण और बीजारोपण",
+        "workVerse": 6,
+        "starCount": 2,
+        "shape": "मंच",
+        "gana": "मनुष्य",
+        "yoni": "नकुल",
+        "nadi": "अन्त्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 21,
+      "name": "श्रवण",
+      "deity": "विष्णु",
+      "dashaLord": "चन्द्रमा",
+      "dashaYears": 10,
+      "short": "विद्या, उदारता और यश",
+      "birth": {
+        "verse": 12,
+        "sanskrit": "श्रीमाञ्छ्रवणे श्रुतवानुदारदारो धनान्वितः ख्यातः ।\nदाता आढ्यः शूरो गीतप्रियो धनिष्ठासु धनलुब्धः ॥१२॥",
+        "meaning": "समृद्धि, श्रुतज्ञान, उदार जीवनसाथी, धन और प्रसिद्धि का उल्लेख है।",
+        "source": "jataka"
+      },
+      "startArcmin": 16800,
+      "endArcmin": 17600,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "खी",
+          "startArcmin": 16800,
+          "endArcmin": 17000,
+          "rashi": "मकर",
+          "navamsha": "मेष"
+        },
+        {
+          "pada": 2,
+          "letter": "खू",
+          "startArcmin": 17000,
+          "endArcmin": 17200,
+          "rashi": "मकर",
+          "navamsha": "वृषभ"
+        },
+        {
+          "pada": 3,
+          "letter": "खे",
+          "startArcmin": 17200,
+          "endArcmin": 17400,
+          "rashi": "मकर",
+          "navamsha": "मिथुन"
+        },
+        {
+          "pada": 4,
+          "letter": "खो",
+          "startArcmin": 17400,
+          "endArcmin": 17600,
+          "rashi": "मकर",
+          "navamsha": "कर्क"
+        }
+      ],
+      "traditional": {
+        "nature": "चर",
+        "work": "यात्रा और गतिशील कार्य",
+        "workVerse": 11,
+        "starCount": 3,
+        "shape": "तीन पदचिह्न",
+        "gana": "देव",
+        "yoni": "वानर",
+        "nadi": "अन्त्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 22,
+      "name": "धनिष्ठा",
+      "deity": "वसु",
+      "dashaLord": "मंगल",
+      "dashaYears": 7,
+      "short": "दान, साहस और संगीतप्रियता",
+      "birth": {
+        "verse": 12,
+        "sanskrit": "श्रीमाञ्छ्रवणे श्रुतवानुदारदारो धनान्वितः ख्यातः ।\nदाता आढ्यः शूरो गीतप्रियो धनिष्ठासु धनलुब्धः ॥१२॥",
+        "meaning": "दान, सम्पन्नता, वीरता और संगीतप्रियता के साथ धनलिप्सा का वर्णन है।",
+        "source": "jataka"
+      },
+      "startArcmin": 17600,
+      "endArcmin": 18400,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "गा",
+          "startArcmin": 17600,
+          "endArcmin": 17800,
+          "rashi": "मकर",
+          "navamsha": "सिंह"
+        },
+        {
+          "pada": 2,
+          "letter": "गी",
+          "startArcmin": 17800,
+          "endArcmin": 18000,
+          "rashi": "मकर",
+          "navamsha": "कन्या"
+        },
+        {
+          "pada": 3,
+          "letter": "गु",
+          "startArcmin": 18000,
+          "endArcmin": 18200,
+          "rashi": "कुम्भ",
+          "navamsha": "तुला"
+        },
+        {
+          "pada": 4,
+          "letter": "गे",
+          "startArcmin": 18200,
+          "endArcmin": 18400,
+          "rashi": "कुम्भ",
+          "navamsha": "वृश्चिक"
+        }
+      ],
+      "traditional": {
+        "nature": "चर",
+        "work": "यात्रा और गतिशील कार्य",
+        "workVerse": 11,
+        "starCount": 4,
+        "shape": "मर्दल",
+        "gana": "राक्षस",
+        "yoni": "सिंह",
+        "nadi": "मध्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 23,
+      "name": "शतभिषा",
+      "deity": "वरुण",
+      "dashaLord": "राहु",
+      "dashaYears": 18,
+      "short": "स्पष्ट वाणी और साहस",
+      "birth": {
+        "verse": 13,
+        "sanskrit": "स्फुटवाग्व्यसनी रिपुहा साहसिकः शतभिषजि दुर्ग्राह्यः ।\nभाद्रपदासूद्विग्नः स्त्रीजितधनी पटुरदाता च ॥१३॥",
+        "meaning": "स्पष्ट वाणी, व्यसन, शत्रु-विजय, साहस और कठिन स्वभाव का उल्लेख है; इससे किसी व्यक्ति में व्यसन की पहचान नहीं की जा सकती।",
+        "source": "jataka"
+      },
+      "startArcmin": 18400,
+      "endArcmin": 19200,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "गो",
+          "startArcmin": 18400,
+          "endArcmin": 18600,
+          "rashi": "कुम्भ",
+          "navamsha": "धनु"
+        },
+        {
+          "pada": 2,
+          "letter": "सा",
+          "startArcmin": 18600,
+          "endArcmin": 18800,
+          "rashi": "कुम्भ",
+          "navamsha": "मकर"
+        },
+        {
+          "pada": 3,
+          "letter": "सी",
+          "startArcmin": 18800,
+          "endArcmin": 19000,
+          "rashi": "कुम्भ",
+          "navamsha": "कुम्भ"
+        },
+        {
+          "pada": 4,
+          "letter": "सू",
+          "startArcmin": 19000,
+          "endArcmin": 19200,
+          "rashi": "कुम्भ",
+          "navamsha": "मीन"
+        }
+      ],
+      "traditional": {
+        "nature": "चर",
+        "work": "यात्रा और गतिशील कार्य",
+        "workVerse": 11,
+        "starCount": 100,
+        "shape": "वृत्त",
+        "gana": "राक्षस",
+        "yoni": "अश्व",
+        "nadi": "आदि"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 24,
+      "name": "पूर्वाभाद्रपद",
+      "deity": "अजैकपाद",
+      "dashaLord": "बृहस्पति",
+      "dashaYears": 16,
+      "short": "दक्षता और धन का उल्लेख",
+      "birth": {
+        "verse": 13,
+        "sanskrit": "स्फुटवाग्व्यसनी रिपुहा साहसिकः शतभिषजि दुर्ग्राह्यः ।\nभाद्रपदासूद्विग्नः स्त्रीजितधनी पटुरदाता च ॥१३॥",
+        "meaning": "उद्विग्नता, स्त्री के प्रभाव में रहना, धन, पटुता और दान न करने का वर्णन है। संबंधों की भाषा ऐतिहासिक सामाजिक संदर्भ की है।",
+        "source": "jataka"
+      },
+      "startArcmin": 19200,
+      "endArcmin": 20000,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "से",
+          "startArcmin": 19200,
+          "endArcmin": 19400,
+          "rashi": "कुम्भ",
+          "navamsha": "मेष"
+        },
+        {
+          "pada": 2,
+          "letter": "सो",
+          "startArcmin": 19400,
+          "endArcmin": 19600,
+          "rashi": "कुम्भ",
+          "navamsha": "वृषभ"
+        },
+        {
+          "pada": 3,
+          "letter": "दा",
+          "startArcmin": 19600,
+          "endArcmin": 19800,
+          "rashi": "कुम्भ",
+          "navamsha": "मिथुन"
+        },
+        {
+          "pada": 4,
+          "letter": "दी",
+          "startArcmin": 19800,
+          "endArcmin": 20000,
+          "rashi": "मीन",
+          "navamsha": "कर्क"
+        }
+      ],
+      "traditional": {
+        "nature": "उग्र",
+        "work": "कठोर कर्मों का परम्परागत वर्ग; सामान्य शुभ कार्य के लिए अलग विचार",
+        "workVerse": 8,
+        "starCount": 2,
+        "shape": "मंच",
+        "gana": "मनुष्य",
+        "yoni": "सिंह",
+        "nadi": "आदि"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 25,
+      "name": "उत्तराभाद्रपद",
+      "deity": "अहिर्बुध्न्य",
+      "dashaLord": "शनि",
+      "dashaYears": 19,
+      "short": "वाक्पटुता, सुख और धर्माचरण",
+      "birth": {
+        "verse": 14,
+        "sanskrit": "वक्ता सुखी प्रजावान् जितशत्रुर्धार्मिको द्वितीयासु ।\nसम्पूर्णाङ्गः सुभगः शूरः शुचिरर्थवान् पौण्णे ॥१४॥",
+        "meaning": "वाक्पटुता, सुख, संतान, शत्रु-विजय और धर्म का उल्लेख है।",
+        "source": "jataka"
+      },
+      "startArcmin": 20000,
+      "endArcmin": 20800,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "दू",
+          "startArcmin": 20000,
+          "endArcmin": 20200,
+          "rashi": "मीन",
+          "navamsha": "सिंह"
+        },
+        {
+          "pada": 2,
+          "letter": "थ",
+          "startArcmin": 20200,
+          "endArcmin": 20400,
+          "rashi": "मीन",
+          "navamsha": "कन्या"
+        },
+        {
+          "pada": 3,
+          "letter": "झ",
+          "startArcmin": 20400,
+          "endArcmin": 20600,
+          "rashi": "मीन",
+          "navamsha": "तुला"
+        },
+        {
+          "pada": 4,
+          "letter": "ञ",
+          "startArcmin": 20600,
+          "endArcmin": 20800,
+          "rashi": "मीन",
+          "navamsha": "वृश्चिक"
+        }
+      ],
+      "traditional": {
+        "nature": "ध्रुव",
+        "work": "स्थिर कार्य, शान्ति, वृक्षारोपण और बीजारोपण",
+        "workVerse": 6,
+        "starCount": 2,
+        "shape": "युग्म",
+        "gana": "मनुष्य",
+        "yoni": "गौ",
+        "nadi": "मध्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    },
+    {
+      "index": 26,
+      "name": "रेवती",
+      "deity": "पूषा",
+      "dashaLord": "बुध",
+      "dashaYears": 17,
+      "short": "साहस, शुचिता और सौभाग्य",
+      "birth": {
+        "verse": 14,
+        "sanskrit": "वक्ता सुखी प्रजावान् जितशत्रुर्धार्मिको द्वितीयासु ।\nसम्पूर्णाङ्गः सुभगः शूरः शुचिरर्थवान् पौण्णे ॥१४॥",
+        "meaning": "पूर्ण अंग, सौभाग्य, वीरता, शुचिता और धन का वर्णन है।",
+        "source": "jataka"
+      },
+      "startArcmin": 20800,
+      "endArcmin": 21600,
+      "padas": [
+        {
+          "pada": 1,
+          "letter": "दे",
+          "startArcmin": 20800,
+          "endArcmin": 21000,
+          "rashi": "मीन",
+          "navamsha": "धनु"
+        },
+        {
+          "pada": 2,
+          "letter": "दो",
+          "startArcmin": 21000,
+          "endArcmin": 21200,
+          "rashi": "मीन",
+          "navamsha": "मकर"
+        },
+        {
+          "pada": 3,
+          "letter": "च",
+          "startArcmin": 21200,
+          "endArcmin": 21400,
+          "rashi": "मीन",
+          "navamsha": "कुम्भ"
+        },
+        {
+          "pada": 4,
+          "letter": "ची",
+          "startArcmin": 21400,
+          "endArcmin": 21600,
+          "rashi": "मीन",
+          "navamsha": "मीन"
+        }
+      ],
+      "traditional": {
+        "nature": "मृदु",
+        "work": "मैत्री, वस्त्र, आभूषण और मांगलिक गीत",
+        "workVerse": 10,
+        "starCount": 32,
+        "shape": "मर्दल",
+        "gana": "देव",
+        "yoni": "गज",
+        "nadi": "अन्त्य"
+      },
+      "pendingFields": [
+        "नक्षत्र मन्त्र",
+        "नक्षत्र वृक्ष",
+        "गुण",
+        "पुरुषार्थ",
+        "चरणफल"
+      ]
+    }
+  ]
+}
