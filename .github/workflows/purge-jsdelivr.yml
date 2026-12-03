@@ -11,6 +11,7 @@ on:
       - 'festival-filter.js'
       - 'nivas.js'
       - 'data/hindu-baby-names.json'
+      - '.github/workflows/purge-jsdelivr.yml'
 
 permissions:
   contents: read
@@ -27,4 +28,4 @@ jobs:
           curl -X POST "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/festivals.js"
           curl -X POST "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/festival-filter.js"
           curl -X POST "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/nivas.js"
-          curl --fail-with-body --retry 3 -X POST "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/data/hindu-baby-names.json"
+          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/data/hindu-baby-names.json"
