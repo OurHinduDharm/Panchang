@@ -2618,16 +2618,39 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
         output.replaceChildren();
         if(!data){output.textContent = "शास्त्रीय विवरण उपलब्ध नहीं है।";return;}
         const rows=[...data.rows];
-        if(kind==="yoga"){
-          const vish=mod.getYogaVishGhati(name,{start:panchang?.yogaStartTime,end:panchang?.yogaEndTime,sunrise:panchang?.sunrise});
-          if(vish?.status==="calculated"){
-            rows.unshift(["सूर्योदय पर योग व्यतीत",vish.elapsedAtSunrise.toFixed(1)+"%"],
-              ["विष घटी (वर्ज्य काल)",formatDateTimeHindi(vish.start)+" से "+formatDateTimeHindi(vish.end)+" तक"],
-              ["सूर्योदय पर वर्ज्य काल",vish.endedAtSunrise?"समाप्त":"शेष"]);
-          }else if(vish?.status==="unavailable"){
-            rows.unshift(["विष घटी","सम्पूर्ण योग-अंतराल उपलब्ध नहीं है।"]);
+        let interval;
+        if(kind==="yoga"||kind==="nakshatra"||kind==="tithi"){
+          const ayanamsa=PanchangLibrary.getAyanamsa;
+          const index=kind==="yoga"?yogaHindi.indexOf(name):kind==="nakshatra"?nakshatraHindi.indexOf(name):tithiHindi.indexOf(name);
+          const longitudeAt=typeof ayanamsa==="function"?ms=>{
+            const date=new Date(ms),moon=EclipticGeoMoon(date).lon,sun=SunPosition(date).elon;
+            return kind==="yoga"?moon+sun-2*ayanamsa(date):kind==="nakshatra"?moon-ayanamsa(date):moon-sun;
+          }:null;
+          const full=mod.getGyanInterval(panchang?.sunrise,longitudeAt,kind==="tithi"?30:27,index);
+          if(kind==="yoga"||kind==="nakshatra"){
+            interval=kind==="yoga"?mod.getYogaVishGhati(name,full||{}):mod.getNakshatraVishGhati(name,full||{});
+            if(Number.isFinite(interval?.elapsedAtSunrise))rows.unshift(["सूर्योदय पर व्यतीत",interval.elapsedAtSunrise.toFixed(1)+"%"]);
+            const label=kind==="yoga"?"योग-वर्ज्य काल":"विष घटी (वर्ज्य काल)";
+            if(interval?.status==="calculated"){
+              rows.splice(1,0,[label,formatDateTimeHindi(interval.start)+" से "+formatDateTimeHindi(interval.end)+" तक"],
+                ["सूर्योदय पर वर्ज्यता",kind==="yoga"?(interval.endedAtSunrise?"समाप्त":"शेष"):({active:"चल रही है",upcoming:"आगामी",ended:"समाप्त"}[interval.state])]);
+            }else if(interval?.status==="unavailable")rows.push([label,"सम्पूर्ण अंतराल उपलब्ध नहीं है।"]);
+          }else if(full){
+            rows.unshift(["सूर्योदय पर तिथि व्यतीत",((+full.sunrise-+full.start)/(+full.end-+full.start)*100).toFixed(1)+"%"]);
           }
         }
+        const tone=mod.getGyanTone(kind,name,paksha,interval);
+        const palette={favorable:["#28643c","#edf7e9"],avoid:["#a82020","#fce8e6"],mixed:["#86510c","#fff2da"],neutral:["#7a2500","#f7eddf"]};
+        const [foreground,background]=palette[tone.tone]||palette.neutral;
+        subtitle.style.color=foreground;
+        subtitle.style.background=background;
+        subtitle.style.padding="8px 10px";
+        subtitle.style.borderRadius="8px";
+        const status=document.createElement("div");
+        status.setAttribute("data-ohd-gyan-tone",tone.tone);
+        status.style.cssText="font-size:12px;font-weight:600;margin-top:4px;";
+        status.textContent=tone.text;
+        subtitle.appendChild(status);
         for(const [label,value] of rows){
           const line = document.createElement("div");
           line.style.marginBottom = "6px";
@@ -2645,7 +2668,7 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
         source.target = "_blank";
         source.rel = "noopener noreferrer";
         source.style.cssText = "display:block;font-size:12px;color:#7a2500;margin-top:6px;";
-        source.textContent = "प्रमाण — " + data.source;
+        source.textContent = "📖 प्रमाण — " + data.source;
         output.appendChild(source);
         if(data.extraSource){
           const extra = document.createElement("a");
