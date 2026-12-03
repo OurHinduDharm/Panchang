@@ -1,6 +1,5 @@
 // Display policy for Vishti: apply the existing day/night parihara convention
-// only over the corresponding local interval. Do not change karana geometry,
-// limb boundaries, mukha/puccha or the existing residence calculation.
+// only over the corresponding local interval. Keep both limb methods distinct.
 const ms=value=>value==null?NaN:new Date(value).getTime();
 const valid=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&a<b;
 export function bhadraDisplayPeriods({start,end,niwas,bhadraHalf,sunrise,sunset,previousSunset,nextSunrise}={}){
@@ -85,4 +84,42 @@ export function findBhadraTithi(sources,vishti){
  if(candidates.length!==1)return null;
  const t=candidates[0];
  return {index:t.index,start:new Date(t.start),end:new Date(t.end),half:bhadraHalves.get(t.index)};
+}
+
+// The Moon advances through a 30-degree sidereal sign over roughly two days;
+// a three-hour bracket cannot skip a sign. Bisect each actual crossing to 1 s.
+export function bhadraResidencePeriods(start,end,longitudeAt){
+ const a=ms(start),b=ms(end);
+ if(!valid(a,b)||typeof longitudeAt!=="function")return [];
+ const sector=t=>{
+  const value=longitudeAt(t);
+  if(!Number.isFinite(value))throw Error("Moon longitude unavailable");
+  return Math.floor(((value%360+360)%360)/30);
+ };
+ const residence=i=>[0,1,2,7].includes(i)?"स्वर्ग":[5,6,8,9].includes(i)?"पाताल":"मृत्युलोक";
+ try{
+  const periods=[];let cursor=a,index=sector(a),lo=a;
+  while(lo<b){
+   let hi=Math.min(b,lo+3*3600000);
+   const next=sector(hi);
+   if(next===index){lo=hi;continue;}
+   if(next!==(index+1)%12)throw Error("Unexpected lunar sign progression");
+   while(hi-lo>1000){
+    const mid=Math.floor((lo+hi)/2);
+    if(sector(mid)===index)lo=mid;else hi=mid;
+   }
+   if(hi>cursor)periods.push({start:new Date(cursor),end:new Date(hi),niwas:residence(index),rashiIndex:index});
+   cursor=hi;lo=hi;index=next;
+  }
+  if(cursor<b)periods.push({start:new Date(cursor),end:new Date(b),niwas:residence(index),rashiIndex:index});
+  return periods;
+ }catch{return [];}
+}
+export function bhadraDisplayWithResidence(input,residences){
+ const a=ms(input.start),b=ms(input.end);
+ const rows=residences??[];
+ // No solar/residence evidence may silently inherit an unrelated sunrise sign.
+ const covered=rows.length&&ms(rows[0].start)===a&&ms(rows.at(-1).end)===b&&rows.every((r,i)=>valid(ms(r.start),ms(r.end))&&(!i||ms(rows[i-1].end)===ms(r.start)));
+ if(!covered)return bhadraDisplayPeriods({...input,niwas:"—"});
+ return rows.flatMap(r=>bhadraDisplayPeriods({...input,start:r.start,end:r.end,niwas:r.niwas}).map(p=>({...p,niwas:r.niwas})));
 }
