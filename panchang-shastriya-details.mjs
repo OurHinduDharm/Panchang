@@ -1,3 +1,4 @@
+import {getJanmaNakshatraProfile} from "./janma-nakshatra-knowledge.mjs";
 // Static traditional muhurta guidance. Loaded only on explicit disclosure.
 // Text references: Muhurta Chintamani, Shubhashubha 2, 4;
 // Brihat Samhita, Nakshatra-karmaguna 4–11 and Tithi-karmaguna 2.
@@ -222,9 +223,10 @@ export function getShastriyaDetails(kind, name, paksha){
     const [nature,work,verse] = starGroups[star[2]];
     const i=stars.indexOf(star);
     const face=faceGroups.find(group=>group.indices.includes(i));
+    const janma=getJanmaNakshatraProfile(i);
     const counts=[3,3,6,5,3,1,4,3,5,5,2,2,5,1,1,4,4,3,11,2,2,3,4,100,2,2,32];
     const shapes=["अश्वमुख","योनि","क्षुर","शकट","मृगमुख","मणि","गृह","बाण","चक्र","सभा भवन","मंच","शय्या","हस्त","मोती","प्रवाल","तोरण","बलि","कुण्डल","सिंहपुच्छ","गजदन्त","मंच","तीन पदचिह्न","मर्दल","वृत्त","मंच","युग्म","मर्दल"];
-    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["पारंपरिक आकृति",shapes[i]],["पारंपरिक तारा संख्या",String(counts[i])],["मुख-संज्ञा",face.name+" — "+face.work],["कर्म-विचार",work]],caution,additionalSources:[faceSource],extraSource:{label:"मुहूर्त चिन्तामणि, नक्षत्र प्रकरण ५७–५९; विवाह प्रकरण ४९–५१ (विष घटी)",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"};
+    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["पारंपरिक आकृति",shapes[i]],["पारंपरिक तारा संख्या",String(counts[i])],["मुख-संज्ञा",face.name+" — "+face.work],["कर्म-विचार",work],...(janma?[["जन्मफल (परंपरागत)",janma.short]]:[])],caution:caution+" जन्मफल व्यक्ति के चरित्र या भविष्य का निश्चित निर्णय नहीं है।",additionalSources:[faceSource,...(janma?[{label:"जन्मफल — "+janma.source,url:janma.url},{label:"विस्तृत जन्मफल, नामाक्षर एवं हिन्दू नाम देखें",url:"https://ourhindudharm.blogspot.com/p/janma-nakshatra.html?nakshatra="+(i+1)+"#jnProfileCard"}]:[])],extraSource:{label:"मुहूर्त चिन्तामणि, नक्षत्र प्रकरण ५७–५९; विवाह प्रकरण ४९–५१ (विष घटी)",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"};
   }
   return null;
 }
