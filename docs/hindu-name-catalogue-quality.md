@@ -11,11 +11,21 @@ The existing 698 entries were migrated, not individually audited. New entries mu
 No private citizen records are used. These three additions do not certify the entire inherited database. Prefer quality and true rarity over fabricated coverage.
 
 
-## Second expansion: rare naming syllables
+## Curated expansion (owner feedback)
 
-- ठाकुरदास (M, ठ): [IGNOU author catalogue](https://egyankosh.ac.in/handle/123456789/85666/simple-search?filtername=author&filterquery=%E0%A4%A0%E0%A4%BE%E0%A4%95%E0%A5%81%E0%A4%B0%E0%A4%A6%E0%A4%BE%E0%A4%B8&filtertype=equals). The compound means a servant/devotee of the Lord (ठाकुर + दास).
-- दूधनाथ (M, दू): [Hindwi author profile](https://www.hindwi.org/poets/doodhnath-singh/profile). Use the documented traditional name, without guessing a lexical derivation.
-- लूणकरण (M, लू): [Bikaner historical account](https://bharatdiscovery.org/india/%E0%A4%AC%E0%A5%80%E0%A4%95%E0%A4%BE%E0%A4%A8%E0%A5%87%E0%A4%B0_%E0%A4%B0%E0%A4%BF%E0%A4%AF%E0%A4%BE%E0%A4%B8%E0%A4%A4). Historical name; no speculative meaning.
-- चुन्नी (F, चु): [published public-use example](https://chetnamanch.com/national/national/trending-news-videos-of-aata-chakki-wali-didi-are-breaking-trends-she-has-gained-a-following-of-lakhs-with-the-sound-of-the-chakki). Traditional feminine name; no speculative meaning.
+The proposed historical/nickname entries ठाकुरदास, दूधनाथ, लूणकरण and चुन्नी were withdrawn before merge. Instead, 84 names were added to the previously merged 701-entry catalogue. Prefer recognizable devotional, meaningful Sanskrit and established regional names suited to present-day naming. Do not distort spelling or fabricate an etymology merely to fill a rare syllable. For uncertain meanings, use a conservative description rather than an unsupported religious or lexical claim.
 
-Audit against the existing Blogger v2 108-pada naming table: 107 distinct labels (पू occurs twice). Of those, exact stored label coverage increased from 87 to 90. Remaining 17 labels without an exact stored record: खो, गे, ङ, ची, ञ, टा, टू, डी, डे, ढा, ण, दो, नो, यी, ये, वु, वो. This is a label-coverage check, not a pronunciation certification. Do not treat fallback suggestions as exact labels. The inherited catalogue is still not fully verified. No change to the astronomical calculation or naming conventions.
+Selected corroboration for regional/less common choices:
+- येशा: [public usage in Hindi](https://www.aajtak.in/entertainment/television/story/tv-actress-yesha-rughani-secretly-engaged-to-director-alia-priyanka-stylist-tmovb-dskc-2459149-2026-02-05).
+- नोयोनिका: [public name usage](https://www.ni24live.com/fashion-news/preview-hyderabad-based-gaurang-shah-showcases-gulaal-for-lakme-fashion-week-9524).
+- खेया: [Bengali name and meaning](https://purohit.io/hi/baby-names/name/kheya).
+- दोयेल: [name usage](https://www.aajtak.in/west-bengal/story/burdwan-major-accident-averted-thanks-to-incorrect-directions-from-google-maps-lcltm-rptc-2413042-2025-12-15), [Bengali name meaning](https://starlightnames.com/hi/names/doyel/).
+- डोना: [PIB cultural programme](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2100752&lang=2&reg=3); no unsupported etymology.
+- गेहना: [attested spelling](https://www.kidpaw.com/names/gehna); related to गहना.
+- दुर्वा: [established Marathi name in cultural usage](https://www.marathi.tv/show-serials/durva/).
+- चेन्नकेशव: [traditional name listing](https://purohit.io/hi/baby-names/boy/starting-with/c).
+- चिरायु: [lexical meaning](https://bharatdiscovery.org/india/भारतीय_नाम).
+
+These examples corroborate selected additions; the remaining new and inherited entries have not each undergone an independent source audit. The regression checks catalogue structure, NFC name/gender uniqueness, written prefix and selected records, not popularity or etymology.
+
+Current catalogue: 785 entries, 777 distinct written names. Of the 107 distinct naming labels in the existing Blogger v2 table, 91 have at least one exact stored label. The 16 unfilled labels are लू, वु, वो, ङ, डी, डे, टा, टू, ण, ठ, यी, ढा, खो, दू, ञ, ची. This is a stored-label check, not a pronunciation or gender coverage certification. Existing labelled fallback to other syllables must not be mistaken for an exact match. No change to birth calculations.
