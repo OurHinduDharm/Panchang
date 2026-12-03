@@ -37,3 +37,22 @@ The supplied HTML is a candidate list, not verified evidence. Do not import its 
 Independent corroboration for selected entries: [दूर्वा lexical definition](https://vishwakosh.marathi.gov.in/18566/), [दूर्वा as a feminine name](https://www.bachpan.com/hi/baby-names/durva), [दोला public usage](https://www.worldarchery.sport/news/98755/23-november-2007-interview-dola-banerjee-ind), [दोला meaning](https://www.hindwi.org/hindi-dictionary/meaning-of-dolaa), [दोलन usage](https://www.imdb.com/name/nm2133802/), [दोलन meaning](https://www.hindwi.org/hindi-dictionary/meaning-of-dolan), [मूकाम्बिका liturgical text](https://sanskritdocuments.org/doc_devii/mUkAmbikAsahasranAmAvaliH.html), [येल्लम्मा deity](https://www.prod.incredibleindia.gov.in/content/incredible-india-v2/hi/destinations/belgaum/yellamma-devi-temple.html), [चोक्कलिंगम usage](https://www.dainikprabhat.com/municipal-corporations-ward-formation-objections-appointment-of-chokkalingam), [हुलसी literary tradition](https://hi.wikisource.org/wiki/कवितावली/तुलसीदास_की_जीवनी), [हुलास usage and meaning](https://mondonomo.ai/forename/हुलास), [तोरल usage](https://timesofindia.indiatimes.com/tv/news/hindi/my-mom-identified-my-acting-skills-toral-rasputra/articleshow/71926806.cms), [तोषण and तोषणी lexical notes](https://sanskritvardhan.in/names/toshan). Sources corroborate selected entries, not a complete independent audit of all 70 additions. Uncertain candidates (e.g. disputed transliterations of ङ/ञ) remain excluded from this batch. No private voter or ration records used.
 
 Latest structural audit: 853 entries, 845 distinct spellings; 92/107 existing naming labels have at least one exact stored label. Missing: लू, वु, वो, ङ, डी, डे, टा, टू, ण, ठ, यी, ढा, खो, ञ, ची. No claim of full coverage or individually verified meanings.
+
+
+## Revised owner policy — attested rare names (2026-12-03)
+
+Actual personal-name usage is sufficient for scarce syllables; a dictionary etymology is not mandatory. Traditional, regional and modern names are acceptable. Prefer strong candidates where available; reserve less common names for gaps. Use a descriptive note rather than invent a meaning. No inference about the religion of a name bearer. Keep the previously excluded लूणकरण and येशा excluded pending specific approval.
+
+Ten additions, with public usage or name-list evidence:
+- ठाकुरदास (ठ): https://kavitakosh.org/kk/ठाकुरदास_सिद्ध
+- ढाल बहादुर (ढा): https://morang.nepalpost.gov.np/pages/former-postmasters-1297813917/
+- खोमन (खो): https://www.amarujala.com/video/chhattisgarh/balod/balods-son-brings-glory-to-the-nation-khoman-sahu-without-his-fathers-shadow-cracked-the-aiims-norcet-exam-while-farming-balod-news-c-1-1-noi1492-4324038-2026-05-26
+- टाशी (टा): https://www.joharlive.com/news/ten-day-ice-hockey-training-camp-for-the-first-time-in-kaja-from-december-20/ (regional compound given-name usage; pronunciation may vary).
+- डीना (डी): https://ndtv.in/television/actress-deana-dia-latest-love-song-arziyaan-released-on-you-tube-3837948
+- चीनू (ची): https://www.sahityarachana.org/author/cheenu-giri-goswami
+- चीना (ची): https://www.filminewsfront.in/2022/09/28/dazzling-maven-ms-plus-size-india-pageant-held/
+- दूधनाथ (दू): https://www.hindwi.org/poets/doodhnath-singh/profile
+- लाखन (ला): https://hindi.oneindia.com/news/jaipur/rajasthan-bhagat-singh-of-bharatpur-whose-aim-is-to-save-lives-has-so-far-saved-2500-lives-702708.html (article ID 702708; actual spelling verified in search result).
+- चेतांश (चे): https://lekhmarathi.com/ch-varun-mulanchi-nave/ (name-list evidence; actual-use corroboration in Hindi news, not linked here to avoid attaching unrelated personal allegations to a baby name).
+
+863 records, 855 distinct spellings; 98/107 distinct labels covered. Remaining empty exact labels: लू, वु, वो, ङ, डे, टू, ण, यी, ञ. No claim of full gender coverage or full lexical audit. All 863 entries passed exact written-prefix and normalized name/gender uniqueness checks before commit. No additional data files or HTML changes.
