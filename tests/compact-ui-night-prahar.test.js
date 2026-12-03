@@ -940,3 +940,18 @@ test("Parigha half and Ashwini Vish Ghati match the December 20 reference approx
   assert.ok(Math.abs(+actual-Date.parse(expected))<15*60000,"computed "+actual.toISOString()+" reference "+expected);
  }
 });
+
+test("Gandanta is limited to the indicated beginning or ending of six nakshatras",async()=>{
+ const {getNakshatraGandanta}=await import("../panchang-shastriya-details.mjs");
+ const start=new Date("2026-12-19T16:00:00+05:30"),end=new Date(+start+24*3600000),sunrise=new Date(+start+3600000);
+ for(const name of ["अश्विनी","मघा","मूल"]){
+  const g=getNakshatraGandanta(name,{start,end,sunrise});
+  assert.equal(+g.start,+start);assert.equal(+g.end,+start+48*60000);assert.equal(g.state,"ended");
+ }
+ for(const name of ["आश्लेषा","ज्येष्ठा","रेवती"]){
+  const g=getNakshatraGandanta(name,{start,end,sunrise});
+  assert.equal(+g.start,+end-48*60000);assert.equal(+g.end,+end);assert.equal(g.state,"upcoming");
+ }
+ assert.equal(getNakshatraGandanta("भरणी",{start,end,sunrise}),null);
+ assert.equal(getNakshatraGandanta("अश्विनी",{}).status,"unavailable");
+});
