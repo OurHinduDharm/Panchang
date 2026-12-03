@@ -936,7 +936,17 @@ test("Parigha half and Ashwini Vish Ghati match the December 20 reference approx
  const parigha=getYogaVishGhati("परिघ",getGyanInterval(p.sunrise,yoga,27,18)||{});
  const ash=getNakshatraVishGhati("अश्विनी",getGyanInterval(p.sunrise,moon,27,0)||{});
  assert.equal(parigha.status,"calculated");assert.equal(ash.status,"calculated");
- for(const [actual,expected] of [[parigha.start,"2026-12-19T10:35:00+05:30"],[parigha.end,"2026-12-19T21:22:00+05:30"],[ash.start,"2026-12-20T11:29:00+05:30"],[ash.end,"2026-12-20T12:37:00+05:30"]]){
+ // Ashwini start differs from the screenshot by one proportional ghati:
+ // Muhurta Chintamani 6.49–51 explicitly gives 50 through 54, not 51 through 54.
+ // Assert the independently solved 50/60 and 54/60 boundaries. Preserve the
+ // screenshot mismatch as an explicit regression, not an adjusted constant.
+ const fullAsh=getGyanInterval(p.sunrise,moon,27,0);
+ assert.ok(fullAsh);
+ assert.ok(Math.abs(+ash.start-(+fullAsh.start+(+fullAsh.end-+fullAsh.start)*50/60))<=1);
+ assert.ok(Math.abs(+ash.end-(+fullAsh.start+(+fullAsh.end-+fullAsh.start)*54/60))<=1);
+ assert.ok(Math.abs(+ash.start-Date.parse("2026-12-20T11:06:00+05:30"))<2*60000);
+ assert.ok(Math.abs(+ash.start-Date.parse("2026-12-20T11:29:00+05:30"))>15*60000);
+ for(const [actual,expected] of [[parigha.start,"2026-12-19T10:35:00+05:30"],[parigha.end,"2026-12-19T21:22:00+05:30"],[ash.end,"2026-12-20T12:37:00+05:30"]]){
   assert.ok(Math.abs(+actual-Date.parse(expected))<15*60000,"computed "+actual.toISOString()+" reference "+expected);
  }
 });
@@ -954,4 +964,35 @@ test("Gandanta is limited to the indicated beginning or ending of six nakshatras
  }
  assert.equal(getNakshatraGandanta("भरणी",{start,end,sunrise}),null);
  assert.equal(getNakshatraGandanta("अश्विनी",{}).status,"unavailable");
+});
+
+test("Tithi Nityas reverse by paksha, with independent name and order citations",async()=>{
+ const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
+ const names=["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी"];
+ const nityas=["कामेश्वरी","भगमालिनी","नित्यक्लिन्ना","भेरुण्डा","वह्निवासिनी","महावज्रेश्वरी","शिवदूती","त्वरिता","कुलसुन्दरी","नित्या","नीलपताका","विजया","सर्वमङ्गला","ज्वालामालिनी","चित्रा"];
+ for(const [paksha,last] of [["शुक्ल पक्ष","पूर्णिमा"],["कृष्ण पक्ष","अमावस्या"]]){
+  [...names,last].forEach((name,i)=>{
+   const data=getShastriyaDetails("tithi",name,paksha);
+   assert.equal(data.rows.find(r=>r[0]==="श्रीविद्या की तिथि-नित्या")[1].split(" — ")[0],nityas[paksha==="शुक्ल पक्ष"?i:14-i]);
+   assert.ok(data.additionalSources.some(s=>s.label.includes("ललितोपाख्यान")));
+   assert.ok(data.additionalSources.some(s=>s.label.includes("सेतुबन्ध")));
+   const food=data.rows.find(r=>r[0]==="पारंपरिक आहार-विधान");
+   if(i<14){assert.ok(food?.[1].includes("धार्मिक आचार"));assert.ok(data.additionalSources.some(s=>s.label.includes("ब्रह्मवैवर्तपुराण")));}
+   else assert.equal(food,undefined);
+  });
+ }
+});
+test("All 27 nakshatras have a source-specific directional classification",async()=>{
+ const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
+ const expected={
+  अधोमुख:["भरणी","कृत्तिका","आश्लेषा","मघा","पूर्वाफाल्गुनी","विशाखा","मूल","पूर्वाषाढ़ा","पूर्वाभाद्रपद"],
+  ऊर्ध्वमुख:["रोहिणी","आर्द्रा","पुष्य","उत्तराफाल्गुनी","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","उत्तराभाद्रपद"],
+  तिर्यङ्मुख:["अश्विनी","मृगशीर्ष","पुनर्वसु","हस्त","चित्रा","स्वाती","अनुराधा","ज्येष्ठा","रेवती"]
+ };
+ assert.equal(new Set(Object.values(expected).flat()).size,27);
+ for(const [direction,names] of Object.entries(expected))for(const name of names){
+  const data=getShastriyaDetails("nakshatra",name);
+  assert.equal(data.rows.find(r=>r[0]==="मुख-संज्ञा")[1].split(" — ")[0],direction);
+  assert.ok(data.additionalSources.some(s=>s.label.includes("२.९")));
+ }
 });
