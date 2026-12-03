@@ -1,4 +1,4 @@
-import { bhadraDisplayPeriods, bhadraDisplayState, bhadraPartDisplaySegments } from "./bhadra-display-policy.mjs";
+import { bhadraDisplayPeriods, bhadraDisplayState, bhadraPartDisplaySegments, selectBhadraInterval, findBhadraTithi } from "./bhadra-display-policy.mjs";
 import { normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 import { resolveCityObserver } from "./panchang-city-observer.mjs";
 import { findTaraPlace } from "./annual-tara-place-search.mjs";
@@ -1279,207 +1279,19 @@ const sankalpState = {
    STAGE 3 HELPERS
    ========================================================= */
   function getBhadraDetails(
-  p,
-  moonRashiIndex,
-  referenceNow,
-  nextSunrise,
-  previousSunset
+  p, moonRashiIndex, referenceNow, nextSunrise, previousSunset, previousPanchang, nextPanchang
 ){
-  /*
-   * =========================================================
-   * भद्रा / विष्टि करण
-   *
-   * शास्त्रीय आधार:
-   * मुहूर्त चिन्तामणि — भद्रा विचार
-   *
-   * भद्रा केवल इन 8 तिथियों पर:
-   *
-   * शुक्ल:
-   * 4, 8, 11, 15
-   *
-   * कृष्ण:
-   * 3, 7, 10, 14
-   *
-   * 0-based tithiIndex:
-   * शुक्ल = 3, 7, 10, 14
-   * कृष्ण = 17, 21, 24, 28
-   * =========================================================
-   */
-
-  /*
-   * ---------------------------------------------------------
-   * तिथि index निकालना
-   * ---------------------------------------------------------
-   */
-  let tithiIndex = p.tithi;
-
-  if(
-    typeof tithiIndex === "object" &&
-    tithiIndex !== null
-  ){
-    tithiIndex =
-      tithiIndex.index ??
-      tithiIndex.number ??
-      tithiIndex.value;
-  }
-
-  /*
-   * ---------------------------------------------------------
-   * पक्ष निकालना
-   * ---------------------------------------------------------
-   */
-  const pakshaValue =
-    typeof p.paksha === "object" &&
-    p.paksha !== null
-      ? (
-          p.paksha.name ??
-          p.paksha.value
-        )
-      : p.paksha;
-
-  const pakshaText =
-    String(pakshaValue || "")
-      .toLowerCase();
-
-  const pakshaKey =
-    pakshaText.includes("shukla")
-      ? "Shukla"
-      : (
-          pakshaText.includes("krishna") ||
-          pakshaText.includes("kṛṣṇa")
-        )
-          ? "Krishna"
-          : null;
-
-  /*
-   * ---------------------------------------------------------
-   * STRICT BHADRA TITHI GUARD
-   * ---------------------------------------------------------
-   */
-  const validBhadraTithis = [
-    3, 7, 10, 14,
-    17, 21, 24, 28
-  ];
-
-  if(
-    !validBhadraTithis.includes(
-      tithiIndex
-    )
-  ){
-    return {
-      available:false,
-      reason:"Non-Bhadra Tithi"
-    };
-  }
-
-  /*
-   * ---------------------------------------------------------
-   * भद्रा पूर्वार्ध / उत्तरार्ध
-   * ---------------------------------------------------------
-   */
-  let bhadraHalf = null;
-
-  if(pakshaKey === "Shukla"){
-
-    if(
-      [3,10].includes(tithiIndex)
-    ){
-      bhadraHalf = "उत्तरार्ध";
-    }
-    else if(
-      [7,14].includes(tithiIndex)
-    ){
-      bhadraHalf = "पूर्वार्ध";
-    }
-
-  }
-  else if(pakshaKey === "Krishna"){
-
-    if(
-      [17,24].includes(tithiIndex)
-    ){
-      bhadraHalf = "उत्तरार्ध";
-    }
-    else if(
-      [21,28].includes(tithiIndex)
-    ){
-      bhadraHalf = "पूर्वार्ध";
-    }
-
-  }
-
-  /*
-   * ---------------------------------------------------------
-   * केवल Vishti करण खोजें
-   * ---------------------------------------------------------
-   */
-  const vishtiCandidates =
-    (p.karanas || [])
-      .filter(
-        k =>
-          k &&
-          String(k.name || "")
-            .toLowerCase() === "vishti"
-      )
-      .map(k => ({
-        raw:k,
-        start:new Date(k.startTime),
-        end:new Date(k.endTime)
-      }))
-      .filter(k =>
-        !isNaN(k.start.getTime()) &&
-        !isNaN(k.end.getTime()) &&
-        k.end > k.start
-      );
-
-  /*
-   * आज की तारीख पर यदि अभी Vishti चल रही है
-   * तो उसे प्राथमिकता।
-   */
-  let vishtiKarana = null;
-
-  if(referenceNow){
-
-    vishtiKarana =
-      vishtiCandidates.find(
-        k =>
-          referenceNow >= k.start &&
-          referenceNow < k.end
-      ) || null;
-
-  }
-
-  /*
-   * अन्यथा चयनित civil date से संबंधित Vishti लें।
-   */
-  if(!vishtiKarana){
-
-    const timeZone = selectedLocation?.timeZone || "Asia/Kolkata";
-    const selectedDayStart = zonedDateTimeToUtc(dateInput.value, 0, 0, timeZone);
-    const selectedDayEnd = zonedDateTimeToUtc(addIsoCalendarDays(dateInput.value, 1), 0, 0, timeZone);
-
-    vishtiKarana =
-      vishtiCandidates.find(
-        k =>
-          k.start < selectedDayEnd &&
-          k.end > selectedDayStart
-      ) || null;
-  }
-
-  if(!vishtiKarana){
-
-    return {
-      available:false,
-      reason:"Vishti not found"
-    };
-
-  }
-
-  const start =
-    vishtiKarana.start;
-
-  const end =
-    vishtiKarana.end;
+  const sources=[previousPanchang,p,nextPanchang];
+  const timeZone=selectedLocation?.timeZone||"Asia/Kolkata";
+  const dayStartCivil=zonedDateTimeToUtc(dateInput.value,0,0,timeZone);
+  const dayEndCivil=zonedDateTimeToUtc(addIsoCalendarDays(dateInput.value,1),0,0,timeZone);
+  const vishti=selectBhadraInterval(sources,dayStartCivil,dayEndCivil,referenceNow);
+  if(!vishti)return {available:false,reason:"Vishti not found"};
+  const {start,end}=vishti;
+  const actualTithi=findBhadraTithi(sources,vishti);
+  const tithiIndex=actualTithi?.index??null;
+  const pakshaKey=tithiIndex===null?null:tithiIndex<15?"Shukla":"Krishna";
+  const bhadraHalf=actualTithi?.half??null;
 
   const totalMs =
     end.getTime() -
@@ -1666,15 +1478,8 @@ const sankalpState = {
    * sunrise वाली तिथि की वास्तविक सीमा देते हैं।
    * ---------------------------------------------------------
    */
-  const tithiStart =
-    p.tithiStartTime
-      ? new Date(p.tithiStartTime)
-      : null;
-
-  const tithiEnd =
-    p.tithiEndTime
-      ? new Date(p.tithiEndTime)
-      : null;
+  const tithiStart=actualTithi?.start??null;
+  const tithiEnd=actualTithi?.end??null;
 
   if(
     praharRule &&
@@ -2058,6 +1863,7 @@ const sankalpState = {
     specialParihara,
     pariharaText,
     displayPeriods,
+    tithiIndex,
 
     /*
      * शास्त्रीय फल
@@ -5591,10 +5397,11 @@ function calculatePanchang(){
     }
 let nextSunrise = null;
 let nextMoonset = null;
+let nextPanchang = null;
 
 try{
   const nextDate = zonedDateTimeToUtc(addIsoCalendarDays(dateInput.value, 1), 12, 0, timeZone);
-      const nextPanchang = __ohdTimedPanchang("next date",
+      nextPanchang = __ohdTimedPanchang("next date",
         nextDate, observer,
         { timezoneOffset:getTimeZoneOffsetForLocalDay(nextDate, timeZone), calendarType:"purnimanta" }
       );
@@ -5797,7 +5604,9 @@ function displayPanchang(
   moonRashiIndex,
   referenceNow,
   nextSunrise,
-  previousSunset
+  previousSunset,
+  previousPanchang,
+  nextPanchang
 );
 
 window.__bhadraTest = bhadra;
@@ -6173,6 +5982,7 @@ praharHtml += `
   for(const [name,part,prahar] of [["मुख",bhadra.mukha,bhadra.mukhaPrahar],["पुच्छ",bhadra.puccha,bhadra.pucchaPrahar]]){
     if(part)detailsHtml+=`<div class="time-row"><b>भद्रा ${name}</b><span>${interval(part.start,part.end)} ${prahar?`<small>— तिथि का ${prahar}वाँ प्रहर</small>`:""}</span></div>`;
   }
+  if(!bhadra.mukha||!bhadra.puccha)detailsHtml+='<div style="font-size:12px;">सम्पूर्ण तिथि-अंतराल उपलब्ध नहीं है; प्रहर-आधारित समय नहीं दिखाया गया।</div>';
   bhadraPartsHtml+=`<details ${bhadraDisplay.showDetails?"open":""} style="margin-top:10px;">
     <summary style="cursor:pointer;font-weight:600;">भद्रा अंग, मुख एवं पुच्छ का विवरण</summary>
     <div style="margin-top:8px;">${detailsHtml}</div>
