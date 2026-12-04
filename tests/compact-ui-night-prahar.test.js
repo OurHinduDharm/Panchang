@@ -1121,9 +1121,11 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
  assert.equal(new Set(shuklaTithi.map(group=>group.id)).size,shuklaTithi.length);
  const amavasya=getShastriyaSourceGroups(getShastriyaDetails("tithi","अमावस्या","कृष्ण पक्ष"));
  assert.deepEqual(amavasya.map(group=>group.id),[
-  "muhurta-chintamani","brihat-samhita","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana","smriti-chandrika","nirnaya-sindhu","padma-purana","linga-purana"
+  "muhurta-chintamani","brihat-samhita","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana","smriti-chandrika","nirnaya-sindhu","linga-purana"
  ]);
  assert.equal(new Set(amavasya.map(group=>group.id)).size,amavasya.length);
+ const dvadashi=getShastriyaSourceGroups(getShastriyaDetails("tithi","द्वादशी","शुक्ल पक्ष"));
+ assert.ok(dvadashi.some(group=>group.id==="padma-purana"),"Padma Purana citation belongs to Dvadashi, not Amavasya");
 });
 
 test("Panchang Gyan deduplicates identical citations even when they come from different links",async()=>{
