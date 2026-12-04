@@ -1262,7 +1262,9 @@ if(
 
   const classicalYogaCard =
     createClassicalYogaCard(
-      classicalYogaDetails
+      classicalYogaDetails,
+      selectedDate,
+      location
     );
   __ohdPerfMark("classical yoga calculation and card");
 
@@ -1660,7 +1662,7 @@ function openClassicalYogaKnowledge(item, section, trigger){
   }
 }
 
-function createClassicalYogaCard(details) {
+function createClassicalYogaCard(details, selectedDate, location) {
   const card = document.createElement("div");
   card.className = "card full";
   card.id = "classicalYogasCard";
@@ -1680,13 +1682,24 @@ function createClassicalYogaCard(details) {
       .map(item => [item.name, item])
   );
 
-  const renderRows = items => items.map(item => {
+  const day = selectedDate || getSelectedDate();
+  const timeZone = location?.timeZone || getLocation()?.timeZone || "Asia/Kolkata";
+  const isToday = day === getIsoDateInTimeZone(new Date(), timeZone);
+  const now = Date.now();
+  const currentIntervals = new Map();
+  const renderRows = (items, section) => items.map(item => {
     const dotClass = item.category === "शुभ"
       ? "is-auspicious"
       : item.category === "अशुभ"
         ? "is-inauspicious"
         : "is-neutral";
     const intervals = Array.isArray(item.intervals) ? item.intervals : [];
+    const active = isToday && intervals.some(interval => {
+      const start = new Date(interval.start).getTime();
+      const end = new Date(interval.end).getTime();
+      return Number.isFinite(start) && Number.isFinite(end) && start <= now && now < end;
+    });
+    if(active) currentIntervals.set(section + "|" + item.name,true);
     const timeText = item.unavailable
       ? "गणना उपलब्ध नहीं"
       : intervals.map(interval =>
@@ -1698,8 +1711,10 @@ function createClassicalYogaCard(details) {
         <b class="classical-yoga-name">
           <span class="classical-yoga-dot ${dotClass}" aria-hidden="true">●</span>
           <span>${item.name}</span>
+          ${active ? '<span class="classical-yoga-current" style="font-size:11px;color:#188038;font-weight:700;margin-left:5px;">अभी चल रहा है</span>' : ""}
         </b>
-        <span>${timeText}</span>
+        <span class="classical-yoga-time">${timeText}</span>
+        <button type="button" class="classical-yoga-gyan" data-yoga-knowledge="${item.name}" data-yoga-section="${section}" aria-label="${item.name} का पंचांग ज्ञान पढ़ें" title="पंचांग ज्ञान">📖</button>
       </div>
     `;
   }).join("");
@@ -1724,13 +1739,13 @@ function createClassicalYogaCard(details) {
     sections.push(`<section class="classical-yoga-section"><div class="label">🌟 शास्त्रीय योग</div><div class="time-row"><span>${sectionUnavailable}</span></div></section>`);
   } else {
     if (primaryItems.length) {
-      sections.push(`<section class="classical-yoga-section"><div class="label">🌟 विशेष शुभ योग 🌟</div>${renderRows(primaryItems)}</section>`);
+      sections.push(`<section class="classical-yoga-section"><div class="label">🌟 विशेष शुभ योग 🌟</div>${renderRows(primaryItems,"विशेष शुभ योग")}</section>`);
     }
     if (anandadiItems.length) {
-      sections.push(`<section class="classical-yoga-section"><div class="label">🌼 आनन्दादि योग</div>${renderRows(anandadiItems)}</section>`);
+      sections.push(`<section class="classical-yoga-section"><div class="label">🌼 आनन्दादि योग</div>${renderRows(anandadiItems,"आनन्दादि योग")}</section>`);
     }
     if (otherItems.length) {
-      sections.push(`<details class="classical-yoga-details"><summary><span class="classical-yoga-toggle-arrow" aria-hidden="true">▼</span><span>अन्य शास्त्रीय योग (<span style="color:#188038;">शुभ</span>-<span style="color:#d93025;">अशुभ</span>)</span></summary>${renderRows(otherItems)}</details>`);
+      sections.push(`<details class="classical-yoga-details"><summary><span class="classical-yoga-toggle-arrow" aria-hidden="true">▼</span><span>अन्य शास्त्रीय योग (<span style="color:#188038;">शुभ</span>-<span style="color:#d93025;">अशुभ</span>)</span></summary>${renderRows(otherItems,"अन्य शास्त्रीय योग")}</details>`);
     }
   }
 
@@ -1739,9 +1754,26 @@ function createClassicalYogaCard(details) {
   card.innerHTML = `
     ${sections.join("")}
     <div class="yatra-note">
-      स्रोत: मुहूर्त्तचिन्तामणि — दैवज्ञ राम। योगों का समय चयनित स्थानीय सूर्योदय से अगले सूर्योदय तक सीमित है।
+      स्रोत: मुहूर्त्तचिन्तामणि — दैवज्ञ राम। योगों का समय चयनित स्थानीय सूर्योदय से अगले सूर्योदय तक सीमित है। वर्तमान समय का योग हरे संकेत से दिखाया जाता है।
     </div>
   `;
+
+  const itemByKey = new Map();
+  for(const [section,items] of [
+    ["विशेष शुभ योग",primaryItems],
+    ["आनन्दादि योग",anandadiItems],
+    ["अन्य शास्त्रीय योग",otherItems]
+  ]){
+    for(const item of items) itemByKey.set(section + "|" + item.name,item);
+  }
+  for(const trigger of card.querySelectorAll("[data-yoga-knowledge]")){
+    trigger.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;padding:3px;border:0;border-radius:8px;background:transparent;color:#7a2500;font-size:18px;cursor:pointer;flex:0 0 auto;";
+    trigger.addEventListener("click",()=>{
+      const key=trigger.getAttribute("data-yoga-section")+"|"+trigger.getAttribute("data-yoga-knowledge");
+      const item=itemByKey.get(key);
+      if(item) openClassicalYogaKnowledge(item,trigger.getAttribute("data-yoga-section"),trigger);
+    });
+  }
 
   return card;
 }
