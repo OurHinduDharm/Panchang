@@ -669,9 +669,17 @@ export function resolveSmartaEkadashiKshaya(days,index){
       dwadashi:{start:dw[0].startTime,end:dwNext[0].endTime}}};
 }
 
-export function buildRecurringFestivalReview({annual,year}){
+export function buildRecurringFestivalReview({annual,year,adjacentYears=null}){
   validateAnnualInput(annual,year);
-  const days=annual.dailyPanchang;
+  // Reuse the existing observer, provenance and complete-partition
+  // seam validation. Only verified neighbors contribute four days.
+  const seamReview=adjacentYears?reviewAdjacentMonthlyCycles(annual,adjacentYears):null;
+  const verified=side=>seamReview?.boundaries.some(b=>b.side===side&&b.status==="context-validated-review-only");
+  const before=verified("previous")?adjacentYears.previous.dailyPanchang.slice(-4):[];
+  const after=verified("next")?adjacentYears.next.dailyPanchang.slice(0,4):[];
+  const days=[...before,...annual.dailyPanchang,...after];
+  const belongs=date=>typeof date==="string"&&date.startsWith(year+"-");
+  const adjacentYearOccurrences=[];
   const contexts=buildFestivalRuleContexts(days);
   const normalized=normalizeAnnualTrisprishaPartitions(contexts);
   const rules=[
@@ -688,7 +696,7 @@ export function buildRecurringFestivalReview({annual,year}){
       if(last&&last.end===i-1)last.end=i;
       else groups.push({start:i,end:i});
     }
-    const occurrences=groups.map(({start,end})=>{
+    const occurrences=groups.filter(({start,end})=>days.slice(start,end+1).some(d=>belongs(d.date))).map(({start,end})=>{
       const first=days[start].date,last=days[end].date;
       const boundary=start===0||end===days.length-1;
       // Include neighbouring days for sunrise/previous-tithi evidence.
@@ -745,7 +753,31 @@ export function buildRecurringFestivalReview({annual,year}){
         ...(trisprishaAlternatives(result).length?{trisprishaAlternatives:trisprishaAlternatives(result)}:{}),
         publishable:false};
     });
-    return {ruleId,targetTithiIndex,occurrences,counts:{cycles:occurrences.length,selected:occurrences.filter(o=>o.selectedDate).length,unresolved:occurrences.filter(o=>!o.selectedDate).length}};
+    // A physical cycle belongs to the civil year of its selected ritual
+    // day, not the year in which the first sunrise partition touches it.
+    // Retain outside-year decisions for auditing, never as held cards.
+    const owned=occurrences.filter(o=>{
+      if(o.selectedDate&&!belongs(o.selectedDate)){
+        adjacentYearOccurrences.push({...o,ruleId,targetTithiIndex,ownerYear:Number(o.selectedDate.slice(0,4)),status:"belongs-to-adjacent-year"});
+        return false;
+      }
+      return true;
+    });
+    // Named-card identity must use the same padded physical evidence.
+    // Ordinary interior cycles keep the existing annual name resolver.
+    if(before.length||after.length){
+      const months="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
+      if([10,25,18].includes(targetTithiIndex)){
+        const candidates=reviewTithiWindowCycles(normalized,months.map(month=>["named-recurring",month,targetTithiIndex]),
+          (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day");
+        for(const o of owned.filter(o=>!belongs(o.firstEvidenceDate)||!belongs(o.lastEvidenceDate)||
+          o.firstEvidenceDate===year+"-01-01"||o.lastEvidenceDate===year+"-12-31")){
+          const matches=candidates.filter(c=>c.firstEvidenceDate===o.firstEvidenceDate&&c.windows.length&&["regular","adhika"].includes(c.monthKind));
+          o.adjacentLunarCycle=matches.length===1?matches[0]:null;
+        }
+      }
+    }
+    return {ruleId,targetTithiIndex,occurrences:owned,counts:{cycles:owned.length,selected:owned.filter(o=>o.selectedDate).length,unresolved:owned.filter(o=>!o.selectedDate).length}};
   });
   // Route the same physical Chaturdashi cycle exactly once. A confirmed
   // regular Phalguna cycle is Maha, never an additional monthly card.
@@ -760,7 +792,7 @@ export function buildRecurringFestivalReview({annual,year}){
     series.push({ruleId:"mahashivaratri-nishita",targetTithiIndex:28,occurrences:maha,counts:summarize(maha)});
     if(unclassified.length)series.push({ruleId:"shivaratri-cycle-identity-review",targetTithiIndex:28,occurrences:unclassified,counts:summarize(unclassified)});
   }
-  return {status:"review-only-not-approved",year,publishable:false,series,counts:{cycles:series.reduce((n,r)=>n+r.counts.cycles,0),selected:series.reduce((n,r)=>n+r.counts.selected,0),unresolved:series.reduce((n,r)=>n+r.counts.unresolved,0)},note:"Independent recurring-tithi candidate cycles, including intercalary months. Month names, special observance exceptions, source approval and calendar-year boundary cases must be reviewed before creating public cards."};
+  return {status:"review-only-not-approved",year,publishable:false,series,adjacentYearOccurrences,adjacentYearContext:seamReview?.boundaries.map(({side,neighborYear,status,reason})=>({side,neighborYear,status,reason}))??[],counts:{cycles:series.reduce((n,r)=>n+r.counts.cycles,0),selected:series.reduce((n,r)=>n+r.counts.selected,0),unresolved:series.reduce((n,r)=>n+r.counts.unresolved,0)},note:"Independent recurring-tithi candidate cycles, including intercalary months. Month names, special observance exceptions, source approval and calendar-year boundary cases must be reviewed before creating public cards."};
 }
 /**
  * Assemble the existing target-year calculations into one non-public draft.
@@ -926,7 +958,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
       const provenance={kind:"target-year-recurring-review",ruleId:series.ruleId,cycleId};
       const matches=namedCycles.filter(row=>row.index===index&&row.firstEvidenceDate===c.firstEvidenceDate&&
         ["regular","adhika"].includes(row.monthKind)&&row.windows.length);
-      const cycle=matches.length===1?matches[0]:null;
+      const cycle=Object.hasOwn(c,"adjacentLunarCycle")?c.adjacentLunarCycle:matches.length===1?matches[0]:null;
       if(!cycle){
         held.push({...provenance,reason:"missing-or-ambiguous-lunar-cycle-identity"});continue;
       }
@@ -1043,12 +1075,12 @@ async function main(){
   output.manvadiInventory=buildAnnualManvadiInventory(annual.dailyPanchang);
   const catalogue=await read("data/festival-content-master.json");
   output.manvadiCardPreview=buildManvadiCardPreview({year,inventory:output.manvadiInventory,catalogue,sourceMonths});
+  output.recurringReview=buildRecurringFestivalReview({annual,year,adjacentYears:{previous,next}});
   output.unifiedFestivalDraft=buildUnifiedFestivalDraft({year,dailyPanchang:annual.dailyPanchang,catalogue,astronomy,
     review:output,manvadiPreview:output.manvadiCardPreview});
   output.krishnaManvadiReview=output.manvadiInventory.krishna.occurrences;
   output.narasimhaDwadashiTextReview=reviewAnnualNarasimhaDwadashi(annual.dailyPanchang);
   output.nirajanaMonthReview=reviewAnnualNirajana(annual.dailyPanchang);
-  output.recurringReview=buildRecurringFestivalReview({annual,year});
   output.ekadashiTrisprishaReview=buildEkadashiTrisprishaReview(annual);
   const shivaratriDays=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
   const shivaratriCycles=[];
