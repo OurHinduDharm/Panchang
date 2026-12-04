@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
+import {getShastriyaDetails} from "../panchang-shastriya-details.mjs";
 
 const app=await readFile(new URL("../app.js",import.meta.url),"utf8");
 const order=await readFile(new URL("../panchang-card-order.mjs",import.meta.url),"utf8");
@@ -57,4 +58,16 @@ test("upcoming Sankranti card is ordered and monthly page keeps its existing cal
   assert.match(muhurta,/षडशीति मुख संक्रान्ति/);
   assert.match(muhurta,/स्नान-दान का पुण्यकाल/);
   assert.match(muhurta,/महापुण्यकाल/);
+});
+
+
+test("Amavasya meat restriction states the source scope and its consecrated-meat qualification",()=>{
+  const details=getShastriyaDetails("tithi","अमावस्या","कृष्ण पक्ष");
+  assert.ok(details);
+  const row=details.rows.find(([label])=>label==="आहार-वर्ज्यता");
+  assert.ok(row);
+  assert.match(row[1],/गृहस्थों के लिए अमावस्या को मांस अभक्ष्य है/);
+  assert.match(row[1],/१\.२७\.३५/);
+  assert.match(row[1],/अन्य दिनों के प्रोक्षित मांस का पृथक उल्लेख/);
+  assert.ok(details.additionalSources.some(source=>/ब्रह्मवैवर्तपुराण/.test(source.label)));
 });
