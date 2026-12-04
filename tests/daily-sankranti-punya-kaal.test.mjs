@@ -37,7 +37,7 @@ test("Sankranti astronomical and punya-kaal calculations run only after the Panc
   assert.match(calculation,/addRow\("तुलसी-दल चयन","संक्रान्ति पर तुलसी न तोड़ें।"\)/);
   assert.match(calculation,/addRow\("बिल्वपत्र चयन","संक्रान्ति पर बिल्वपत्र न तोड़ें।"\)/);
   assert.match(calculation,/निर्णयसिन्धु, तृतीय परिच्छेद, तुलसीग्रहणम्/);
-  assert.match(calculation,/लिङ्गपुराण \(प्रचलित बिल्वपत्र-निषेध श्लोक; अध्याय\/श्लोक संख्या की पुष्टि शेष\)/);
+  assert.match(calculation,/लिङ्गपुराण से संबद्ध प्रचलित बिल्वपत्र-निषेध श्लोक/);
   assert.match(calculation,/resultData\.status!=="calculated"/);
   const scheduler=app.slice(end,app.indexOf("function calculatePanchang()",end));
   assert.match(scheduler,/brand\.textContent="OurHinduDharm"/);
