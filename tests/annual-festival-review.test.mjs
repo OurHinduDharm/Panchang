@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {completeKaranaEvidence,reviewAnnualKarakaChaturthi,reviewNavratriGhata,navratriCatalogueComponent} from "../scripts/annual-existing-ritual-evidence.mjs";
-import {buildAnnualFestivalReview,validateAnnualInput,buildRuleCoverageReview,buildRecurringFestivalReview,buildAnnualManvadiInventory} from "../scripts/generate-annual-festival-review.mjs";
+import {buildAnnualFestivalReview,validateAnnualInput,buildRuleCoverageReview,buildRecurringFestivalReview,buildAnnualManvadiInventory,buildUnifiedFestivalDraft} from "../scripts/generate-annual-festival-review.mjs";
 const year=2031;
 const dailyPanchang=Array.from({length:365},(_,i)=>{
   const date=new Date(Date.UTC(year,0,i+1)).toISOString().slice(0,10);
@@ -2568,4 +2568,36 @@ test("released Manvadi dates agree with lunar-phase crossings and the local rite
       assert.equal(event.showReviewStatus,false);
     }
   }
+});
+
+test("unified 2030–2031 draft reuses verified rules and preserves the public release gate",async()=>{
+ const {createRequire}=await import("node:module");
+ const astronomy=createRequire(import.meta.url)("astronomy-engine");
+ const {buildManvadiCardPreview}=await import("../scripts/manvadi-card-preview.mjs");
+ const read=async path=>JSON.parse(await readFile(new URL("../data/"+path,import.meta.url)));
+ const catalogue=await read("festival-content-master.json");
+ const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ for(const year of [2030,2031]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const review=buildAnnualFestivalReview({annual,manifest,sourceMonths,year,astronomy});
+  const manvadiPreview=buildManvadiCardPreview({year,inventory:buildAnnualManvadiInventory(annual.dailyPanchang),catalogue,sourceMonths});
+  const input={year,dailyPanchang:annual.dailyPanchang,catalogue,astronomy,review,manvadiPreview};
+  const draft=buildUnifiedFestivalDraft(input);
+  const records=Object.values(draft.monthly).flat();
+  assert.equal(draft.counts.permanentSelected,20);
+  assert.equal(draft.counts.manvadiSelected,year===2030?14:15);
+  assert.ok(draft.counts.otherSelectedReview>0);
+  assert.equal(records.length,draft.counts.draftEntries);
+  assert.equal(new Set(records.map(r=>r.event.date+"::"+r.event.title)).size,records.length);
+  assert.ok(records.every(r=>r.publishable===false&&r.event.reviewStatus==="needs-review"&&r.event.date.startsWith(year+"-")));
+  assert.equal(draft.publishable,false);
+  assert.equal(draft.completeYear,false);
+  for(const card of manvadiPreview.cards)assert.ok(records.some(r=>r.event.date===card.event.date&&r.event.title===card.event.title&&r.event.description===card.event.description));
+  const noVenue=buildUnifiedFestivalDraft({...input,astronomy:undefined,review:{...review,decisions:[...review.decisions,
+    {sourceTitle:"राधाकुण्ड स्नान",selectedDate:year+"-10-01",recordKey:"synthetic-legacy",sourceContent:{title:"राधाकुण्ड स्नान",description:"Test only"}}]}});
+  assert.ok(noVenue.held.some(r=>r.contentKey==="राधाकुण्ड स्नान"&&r.reason==="calculation-unresolved"));
+  assert.ok(!Object.values(noVenue.monthly).flat().some(r=>r.event.title==="राधाकुण्ड स्नान"));
+  console.log("UNIFIED_FESTIVAL_DRAFT="+JSON.stringify({year,...draft.counts}));
+ }
 });
