@@ -238,3 +238,21 @@ test("permanent Kartika Govatsa binding uses the unique Pradosha and excludes Bh
     assert.ok(!input.inventory.records.some(row => row.contentKey === "बछ बारस गोवत्स द्वादशी"));
   }
 });
+
+test("permanent Karaka binding calculates the fast independently of the Sankashti card and puja rule", async () => {
+  const catalogue = await sharedFestivalCatalogue();
+  for (const [year, date] of [[2030, "2030-10-15"], [2031, "2031-11-02"]]) {
+    const {dailyPanchang} = await targetFestivalPanchanga(year);
+    const input = calculateBoundFestivalOccurrences({year, dailyPanchang, catalogue});
+    const {annual} = assembleBoundFestivalBatch(input);
+    const event = annual.events.find(event => event.title === "करवा चौथ");
+    assert.equal(event.date, date);
+    assert.equal(event.muhurtaRule, "karwa-chauth-puja");
+    assert.ok(!annual.events.some(event => event.title.includes("वक्रतुण्ड संकष्टी")));
+
+    const missingMoonrise = dailyPanchang.map(day => day.date === date ? {...day, moonrise: null} : day);
+    const incomplete = calculateBoundFestivalOccurrences({year, dailyPanchang: missingMoonrise, catalogue});
+    assert.equal(incomplete.automatic.records.find(row => row.contentKey === "करवा चौथ").calculationStatus, "unresolved");
+    assert.equal(assembleBoundFestivalBatch(incomplete).annual, null);
+  }
+});

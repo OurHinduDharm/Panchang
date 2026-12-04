@@ -5,7 +5,7 @@
 import {resolveAnnualYamaDvitiya} from "../festival-rule-engine.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 
-import {GOVATSA_RULE_ID, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
+import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
 
 const rules = [
   {
@@ -28,6 +28,18 @@ const rules = [
     calculate({dailyPanchang}) {
       const [profile] = reviewExistingNightRituals(dailyPanchang, GOVATSA_RULE_ID);
       return {date: selectGovatsaPradoshaDay(profile.occurrences), evidence: "Unique local Pradosha window in regular Kartika"};
+    }
+  },
+  {
+    contentKey: "करवा चौथ",
+    ruleId: "karaka-chaturthi-moonrise",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु, करकचतुर्थी; research/manvadi-release-2026-2031.md; PR #701",
+    hinduTithi: "कार्तिक कृष्ण चतुर्थी",
+    calculate({dailyPanchang}) {
+      const cycles = reviewAnnualKarakaChaturthi(dailyPanchang).filter(row => row.monthKind !== "adhika");
+      const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
+      return {date: cycle?.selectedDate, evidence: cycle?.reason};
     }
   }
 ];
