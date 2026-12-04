@@ -1,5 +1,6 @@
 import {readFile} from "node:fs/promises";
-import {assembleBoundFestivalBatch, assembleSeasonalFestivalBatch, calculateBoundFestivalOccurrences} from "../scripts/calculate-bound-festival-occurrences.mjs";
+import {createRequire} from "node:module";
+import {assembleBoundFestivalBatch, assembleSeasonalFestivalBatch, calculateBoundFestivalOccurrences, calculateSeasonalFestivalOccurrences} from "../scripts/calculate-bound-festival-occurrences.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {assembleCalculatedFestivalYear,assembleHybridFestivalYear,getHybridFestivalMonth,expandCompactFestivalExceptions,expandCompactAutomaticFestivalRecords} from "../scripts/assemble-hybrid-festival-year.mjs";
@@ -339,12 +340,15 @@ test("permanent Trayodashi Shraddha uses the ordinary Mahalaya rule in 2026–20
   ]);
 });
 
-async function assertSeasonalDates(title, dates, options = {}) {
+const seasonalRequire = createRequire(import.meta.url);
+
+async function assertSeasonalDates(title, dates) {
+  const astronomy = seasonalRequire("astronomy-engine");
   const catalogue = await sharedFestivalCatalogue();
   for (const date of dates) {
     const year = Number(date.slice(0, 4));
     const {dailyPanchang} = await targetFestivalPanchanga(year);
-    const batch = assembleSeasonalFestivalBatch({year, dailyPanchang, catalogue, ...options});
+    const batch = assembleSeasonalFestivalBatch({year, dailyPanchang, catalogue, astronomy});
     assert.ok(batch.events, JSON.stringify(batch.report.issues));
     assert.equal(batch.events.find(event => event.title === title)?.date, date, year + " " + title);
   }
@@ -401,5 +405,24 @@ test("Bind Vikata Sankashti to the existing complete moonrise decision in 2026�
 test("Bind the first Shravana Somvar to the regular month weekday rule in 2026–2031", async () => {
   await assertSeasonalDates("प्रथम श्रावण सोमवार", [
     "2026-08-03", "2027-07-19", "2028-07-10", "2029-07-30", "2030-07-22", "2031-07-07"
+  ]);
+});
+
+
+test("ten seasonal rules keep the venue-bound Radha Kund calculation incomplete without venue ephemeris", async () => {
+  const year = 2031;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  const input = calculateSeasonalFestivalOccurrences({year, dailyPanchang, catalogue});
+  assert.equal(input.ruleBindings.length, 10);
+  assert.equal(new Set(input.ruleBindings.map(binding => binding.ruleId)).size, 10);
+  const unresolved = input.automatic.records.filter(record => record.calculationStatus === "unresolved");
+  assert.deepEqual(unresolved.map(record => record.contentKey), ["राधाकुण्ड स्नान"]);
+  assert.equal(assembleSeasonalFestivalBatch({year, dailyPanchang, catalogue}).events, null);
+});
+
+test("Bind Radha Kund Snan to the approved venue Nishita decision in 2026–2031", async () => {
+  await assertSeasonalDates("राधाकुण्ड स्नान", [
+    "2026-11-01", "2027-10-22", "2028-10-11", "2029-10-30", "2030-10-19", "2031-11-06"
   ]);
 });

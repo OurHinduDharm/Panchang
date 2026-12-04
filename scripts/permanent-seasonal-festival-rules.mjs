@@ -1,5 +1,6 @@
 // Each binding carries a source decision and delegates to the existing
 // local Panchanga resolver. An unresolved calculation stays unresolved.
+import {reviewAnnualAutumnNights} from "./annual-autumn-night-evidence.mjs";
 import {selectShravanaWeekday} from "./annual-shared-slot-evidence.mjs";
 import {reviewAnnualKrishnaChaturthiMoonrise} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
@@ -120,6 +121,20 @@ export const seasonalFestivalRules = [
     calculate({dailyPanchang}) {
       const occurrence = selectShravanaWeekday(dailyPanchang, "सोमवार", 1);
       return {date: occurrence?.date, evidence: "First Monday in the complete regular Purnimanta Shravana month"};
+    }
+  },
+  {
+    contentKey: "राधाकुण्ड स्नान",
+    ruleId: "radha-kund-venue-nishita",
+    ruleVersion: "1",
+    source: "स्वीकृत ब्रज निशीथ स्नान परम्परा; research/autumn-night-observances.md",
+    hinduTithi: "कार्तिक कृष्ण अष्टमी",
+    calculate({dailyPanchang, astronomy}) {
+      const cycles = reviewAnnualAutumnNights({dailyPanchang}, astronomy)
+        .filter(row => row.name === "bahulashtami" && row.monthKind !== "adhika");
+      const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
+      const venue = cycle?.radhaKundVenueReview;
+      return {date: venue?.night?.date, evidence: venue?.nightDecision};
     }
   }
 ];
