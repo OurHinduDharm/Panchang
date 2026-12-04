@@ -5469,7 +5469,9 @@ async function scheduleUpcomingSankrantiCard(dateString,observer){
     const date=document.createElement("div");date.style.cssText="font-size:13px;margin-top:3px;";
     date.textContent=formatSankrantiDate(event.date,selectedLocation.timeZone||"Asia/Kolkata");
     const button=document.createElement("button");button.type="button";
-    button.textContent="📖 पंचांग ज्ञान";
+    button.textContent="📖";
+    button.setAttribute("aria-label","पंचांग ज्ञान");
+    button.title="पंचांग ज्ञान";
     button.setAttribute("aria-haspopup","dialog");
     button.style.cssText="margin-top:9px;min-height:40px;padding:7px 12px;border:1px solid #d6b47c;border-radius:8px;background:#fff9ed;color:#7a2500;font:inherit;font-weight:600;cursor:pointer;";
     button.addEventListener("click",()=>{
