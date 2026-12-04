@@ -379,3 +379,9 @@ test("Bind Meena Sankranti when ingress and punya kala agree in 2026–2031", as
     "2026-03-15", "2027-03-15", "2028-03-14", "2029-03-14", "2030-03-15", "2031-03-15"
   ]);
 });
+
+test("Bind Varalakshmi Vrat to the verified Shravana Friday rule in 2026–2031", async () => {
+  await assertSeasonalDates("वरलक्ष्मी व्रत", [
+    "2026-08-28", "2027-08-13", "2028-08-04", "2029-08-24", "2030-08-09", "2031-08-01"
+  ]);
+});

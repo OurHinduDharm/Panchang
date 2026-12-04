@@ -1,5 +1,6 @@
 // Each binding carries a source decision and delegates to the existing
 // local Panchanga resolver. An unresolved calculation stays unresolved.
+import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
 import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
 import {resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
@@ -67,6 +68,21 @@ export const seasonalFestivalRules = [
       return row?.ingressDate && row.ingressDate === row.ritualCandidateDate
         ? {date: row.ingressDate, evidence: "Local ingress and punya kala share the same date"}
         : {};
+    }
+  },
+  {
+    contentKey: "वरलक्ष्मी व्रत",
+    ruleId: "bhavishyottara-varalakshmi-friday",
+    ruleVersion: "1",
+    source: "व्रतनिर्णयकल्पवल्ली में भविष्योत्तर उद्धरण; research/varalakshmi-jivitputrika.md",
+    hinduTithi: "श्रावण शुक्ल पक्ष",
+    calculate({dailyPanchang}) {
+      const cycles = reviewAnnualDaytimeObservances({dailyPanchang}).filter(row => row.name === "varalakshmi");
+      const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
+      const purnimaEnd = Date.parse(cycle?.windows.at(-1)?.end);
+      const nearFridaySunrise = dailyPanchang.some(day => day.weekday === "शुक्रवार" &&
+        Math.abs(Date.parse(day.sunrise) - purnimaEnd) <= 60000);
+      return nearFridaySunrise ? {} : {date: cycle?.varalakshmi.candidateDate, evidence: cycle?.varalakshmi.reason};
     }
   }
 ];
