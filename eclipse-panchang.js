@@ -2618,6 +2618,84 @@ function renderLocalVisibilityDetails(visibility) {
       esc(place || 'चयनित स्थान') + '</p>';
   }
 
+
+  // Nirnayasindhu, Grahana-nirnaya; Muhurta Ganapati 13.30:
+  // Count from the natal Moon sign TO the eclipsed luminary's sign, inclusively.
+  var ECLIPSE_RASHIS = ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या',
+    'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुम्भ', 'मीन'];
+
+  function eclipseRashiPhala(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= 12) return null;
+    var result = { favorable: [], medium: [], unfavorable: [] };
+    ECLIPSE_RASHIS.forEach(function (name, natal) {
+      var distance = (index - natal + 12) % 12 + 1;
+      var category = [3, 6, 10, 11].indexOf(distance) >= 0 ? 'favorable' :
+        [2, 5, 7, 9].indexOf(distance) >= 0 ? 'medium' : 'unfavorable';
+      result[category].push(name);
+    });
+    return result;
+  }
+
+  function getEclipseZodiac(g, api) {
+    var peak = g && g.contact && g.contact.peak;
+    if (!peak || !toDate(peak)) return null;
+    var body = g.type === 'Surya Grahan' ? 'Sun' :
+      g.type === 'Chandra Grahan' ? 'Moon' : null;
+    var position = resolveFunction(api, 'getPlanetaryPosition');
+    var ayanamsa = resolveFunction(api, 'getAyanamsa');
+    if (!body || !position || !ayanamsa) return null;
+    function at(value) {
+      if (!value) return null;
+      var date = toDate(value);
+      if (!date || !Number.isFinite(date.getTime())) return null;
+      var ayan = ayanamsa(date);
+      if (!Number.isFinite(ayan)) return null;
+      var p = position(body, date, ayan);
+      if (!p || !Number.isFinite(p.longitude)) return null;
+      var lon = ((p.longitude % 360) + 360) % 360;
+      return { rashi: Math.floor(lon / 30), nakshatra: Math.floor(lon * 27 / 360) };
+    }
+    try {
+      var middle = at(peak);
+      if (!middle) return null;
+      var first = at(g.contact.firstContact);
+      var last = at(g.contact.lastContact);
+      var nakshatraNames = Object.keys(NAKSHATRA_MAP);
+      return {
+        rashi: middle.rashi,
+        name: ECLIPSE_RASHIS[middle.rashi],
+        nakshatra: NAKSHATRA_MAP[nakshatraNames[middle.nakshatra]],
+        boundaryChange: !!((first && first.rashi !== middle.rashi) ||
+          (last && last.rashi !== middle.rashi)),
+        phala: eclipseRashiPhala(middle.rashi)
+      };
+    } catch (error) {
+      logErr('Eclipse zodiac calculation failed:', error);
+      return null;
+    }
+  }
+
+  function renderEclipseZodiac(g, api) {
+    var zodiac = getEclipseZodiac(g, api);
+    if (!zodiac) return '';
+    var phala = zodiac.phala;
+    var html = '<section class="ohd-eclipse-zodiac" style="margin-top:12px;padding:12px;border:1px solid #d7b994;border-radius:8px">' +
+      '<h4>ग्रहण की राशि एवं जन्मराशि के अनुसार फल</h4>' +
+      '<p><strong>ग्रहण राशि:</strong> ' + esc(zodiac.name) + '</p>' +
+      '<p><strong>ग्रहण नक्षत्र:</strong> ' + esc(zodiac.nakshatra) + '</p>' +
+      '<p><small>ग्रहण के मध्य की निरयन भूकेन्द्रीय स्थिति के अनुसार। फल जन्मकालीन चन्द्र राशि से हैं।</small></p>';
+    if (zodiac.boundaryChange) {
+      html += '<p><small>ग्रहणकाल में राशि परिवर्तन है; नीचे दिया वर्गीकरण ग्रहण के मध्य की राशि पर आधारित है।</small></p>';
+    }
+    html += '<p><strong>शुभ (अनुकूल):</strong> ' + esc(phala.favorable.join(', ')) + '</p>' +
+      '<p><strong>मध्यम:</strong> ' + esc(phala.medium.join(', ')) + '</p>' +
+      '<p><strong>अशुभ (प्रतिकूल):</strong> ' + esc(phala.unfavorable.join(', ')) + '</p>' +
+      '<p>जन्मराशि अथवा जन्मनक्षत्र में ग्रहण होने पर परम्परा में ग्रहणशान्ति का विधान है।</p>' +
+      '<p><a href="' + esc(PURASHCHARANA_URL) + '">ग्रहण पीड़ाहर स्तोत्र एवं मन्त्र पुरश्चरण</a></p>' +
+      '<p><small>आधार: निर्णयसिन्धु — ग्रहणनिर्णय; मुहूर्त गणपति 13.30; मत्स्यपुराण 67.2; शान्तिकुसुमाकर — उपरागशान्ति।</small></p></section>';
+    return html;
+  }
+
   function renderEclipseCard(
     item,
     observer,
@@ -2812,6 +2890,7 @@ if (
       html += renderVisibility(visibility, location);
       html += renderLocalVisibilityDetails(visibility);
       html += renderPanchangDetails(dayPanchang, eclipseDate);
+      html += renderEclipseZodiac(g, api);
 
 
     } catch (e) {
@@ -3611,6 +3690,9 @@ if (
     discoverEclipses: discoverEclipses,
     getLocalVisibility: getLocalVisibility,
     renderEclipseCard: renderEclipseCard,
+    getEclipseZodiac: getEclipseZodiac,
+    eclipseRashiPhala: eclipseRashiPhala,
+    renderEclipseZodiac: renderEclipseZodiac,
     isEclipseRitualApplicable: isEclipseRitualApplicable,
     getEclipseDayPanchangs: getEclipseDayPanchangs,
     rememberCity: rememberCity,
