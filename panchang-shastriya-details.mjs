@@ -260,8 +260,12 @@ export function getShastriyaDetails(kind, name, paksha){
   if(kind==="yoga"){
     const i=yogaNames.indexOf(name);
     if(i<0)return null;
-    const restriction=yogaAvoid.has(i)?"आरम्भ की "+yogaAvoid.get(i)+" घटी शुभ कर्म में त्याज्य बताई गई हैं। समय वास्तविक योगमान के ६० भाग मानकर निकाला जाता है।":i===18?"पूर्वार्ध त्याज्य बताया गया है।":[16,26].includes(i)?"सामान्य शुभ एवं मांगलिक आरम्भ में सम्पूर्ण नित्ययोग त्याज्य माना गया है। पुण्यकर्म के पृथक विधान लागू होते हैं।":"इन उद्धृत श्लोकों में इस योग के लिए विशेष त्याज्य अवधि नहीं कही गई है।";
-    return {rows:[["अधिदेवता",yogaDeities[i]],["मुहूर्त-विचार",restriction],["गणना","सूर्य और चन्द्रमा के निरयन देशान्तर के योग में प्रत्येक १३°२०′ का एक नित्ययोग होता है; कुल २७ योग।"]],caution:caution+" नित्य व्यतीपात/वैधृति और महापात के गणितीय काल अलग हैं।",source:"नारदपुराण, पूर्वभाग ५६.२११–२१५; मुहूर्त चिन्तामणि १.३४–३५।",url:naradaUrl,extraSource:{label:"मुहूर्त चिन्तामणि १.३४–३५",url:muhurtaUrl}};
+    const restriction=yogaAvoid.has(i)?"आरम्भ की "+yogaAvoid.get(i)+" घटी शुभ कर्म में त्याज्य बताई गई हैं। समय वास्तविक योगमान के ६० भाग मानकर निकाला जाता है।":i===18?"पूर्वार्ध त्याज्य बताया गया है।":[16,26].includes(i)?"सामान्य शुभ एवं मांगलिक आरम्भ में सम्पूर्ण नित्ययोग त्याज्य माना गया है। पुण्यकर्म के पृथक विधान लागू होते हैं।":null;
+    const rows=[["अधिदेवता",yogaDeities[i]]];
+    if(restriction)rows.push(["मुहूर्त-विचार",restriction]);
+    else rows.push(["योग-वर्ज्यता","इन योग-वर्ज्यता नियमों में विशेष निषेध नहीं।"]);
+    rows.push(["गणना","सूर्य-चन्द्र के निरयन योग से २७ नित्ययोग निर्धारित होते हैं।"]);
+    return {rows,caution:caution+" नित्य व्यतीपात/वैधृति और महापात के गणितीय काल अलग हैं।",source:"नारदपुराण, पूर्वभाग ५६.२११–२१५; मुहूर्त चिन्तामणि १.३४–३५।",url:naradaUrl,extraSource:{label:"मुहूर्त चिन्तामणि १.३४–३५",url:muhurtaUrl}};
   }
   if(kind==="karana"){
     const i=karanas.findIndex(r=>r[0]===name);
@@ -298,8 +302,8 @@ export function getShastriyaDetails(kind, name, paksha){
     ];
     if(name === "अमावस्या") rows.push(["विशेष","पितृकर्म का पृथक विधान है।"]);
     const nitya=tithiNityas[paksha==="शुक्ल पक्ष"?i:14-i];
-    rows.push(["श्रीविद्या की तिथि-नित्या",nitya+" — इस श्रीविद्या परम्परा के पक्षक्रम में। विधिवत् उपासना गुरु-परम्परा के अनुसार।"]);
-    if(tithiFood[i])rows.push(["पारंपरिक आहार-विधान",tithiFood[i]+"। उक्त पुराण में वर्णित धार्मिक आचार; यह सार्वभौमिक स्वास्थ्य-निर्देश नहीं है।"]);
+    rows.push(["श्रीविद्या की तिथि-नित्या",nitya+" — श्रीविद्या परम्परा के दीक्षित साधक इस दिन इनकी आराधना करते हैं।"]);
+    if(tithiFood[i])rows.push(["आहार-वर्ज्यता","शास्त्रानुसार इस तिथि को "+tithiFood[i].replace(/ का त्याग$/u,"")+" का सेवन वर्जित माना गया है।"]);
 
     return {rows,caution,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[])],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
   }
