@@ -86,10 +86,7 @@ compactPanchangStyles.textContent = `
 .special-punya-kaal-card .value{font-size:13px;line-height:1.55}
 .special-punya-kaal-card a{display:inline-block;margin-top:7px;color:#8c4810;font-weight:700;text-decoration:none}
 .special-punya-kaal-card .warning{margin-top:7px;padding:7px;border-radius:7px;background:#fff2df;color:#80501f;font-size:12px}
-.sankranti-punya-kaal-card{grid-column:1/-1}
-.sankranti-punya-kaal-card .time-row{display:flex;justify-content:space-between;gap:10px;line-height:1.55;padding:3px 0}
-.sankranti-punya-kaal-card .time-row b{font-weight:700}
-.sankranti-punya-kaal-card .end-time{margin-top:6px;font-size:11px;color:#777}
+.sankranti-upcoming-card{grid-column:1/-1}
 
 #result > .grid > .card { box-sizing:border-box; min-width:0; margin:0; padding:10px; overflow-wrap:anywhere; }
 #result > .grid > .card.full { grid-column:1 / -1; }
