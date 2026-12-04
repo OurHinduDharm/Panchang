@@ -3,6 +3,7 @@ import {buildManvadiCardPreview} from "./manvadi-card-preview.mjs";
 import {calculatePermanentFestivalOccurrences} from "./calculate-bound-festival-occurrences.mjs";
 import {getPermanentManvadiBindings} from "./permanent-festival-rule-bindings.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
+import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 import {preferredKrishnaManvadiShraddha} from "../manvadi-observances.mjs";
 // Review only: never write into data/festivals or approve a calculated date.
 import {createRequire} from "node:module";
@@ -770,10 +771,72 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
         reason:c.warnings?.[0]??c.status});
     }
   }
+  // Exact Purnimanta names from the existing 2030 manifest and adhika
+  // catalogue. The month belongs to the physical tithi cycle, not the
+  // selected day's noon label or an old Gregorian date.
+  const months="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
+  const shuklaNames=["कामदा एकादशी","मोहिनी एकादशी","निर्जला एकादशी","देवशयनी एकादशी","श्रावण पुत्रदा एकादशी","पार्श्व परिवर्तिनी एकादशी","पापांकुशा एकादशी","देवउठनी एकादशी","मोक्षदा एकादशी","पौष पुत्रदा एकादशी","जया एकादशी","आमलकी एकादशी"];
+  const krishnaNames=["पापमोचनी एकादशी","वरुथिनी एकादशी","अपरा एकादशी","योगिनी एकादशी","कामिका एकादशी","अजा एकादशी","इंदिरा एकादशी","रमा एकादशी व्रत","उत्पन्ना एकादशी","सफला एकादशी","षट्तिला एकादशी","विजया एकादशी"];
+  const sankashtiNames=["भालचन्द्र संकष्टी चतुर्थी","विकट संकष्टी चतुर्थी","एकदन्त संकष्टी चतुर्थी","कृष्णपिङ्गल संकष्टी चतुर्थी","गजानन संकष्टी चतुर्थी","हेरम्ब संकष्टी चतुर्थी","विघ्नराज संकष्टी चतुर्थी","वक्रतुण्ड संकष्टी चतुर्थी","गणाधिप संकष्टी चतुर्थी","संकष्टी चतुर्थी","संकट चौथ","द्विजप्रिय संकष्टी चतुर्थी"];
+  const namedSeriesIds=new Set(["ekadashi-smarta-udaya","sankashti-moonrise"]);
+  const normalizedDays=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const namedCycles=reviewTithiWindowCycles(normalizedDays,
+    [10,25,18].flatMap(index=>months.map(month=>["named-recurring",month,index])),
+    (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day");
+  // Copy only exact standalone content when the shared catalogue is missing
+  // that key. The historical date plays no part in choosing the occurrence.
+  const standaloneContent = key => {
+    const matches=review.decisions.filter(r=>r.sourceTitle===key&&r.sourceContent?.title===key&&r.sourceContent.description);
+    return matches.length===1?matches[0].sourceContent:null;
+  };
+  for(const series of recurring.series.filter(s=>namedSeriesIds.has(s.ruleId))){
+    const index=series.targetTithiIndex;
+    const names=index===10?shuklaNames:index===25?krishnaNames:sankashtiNames;
+    for(const c of series.occurrences){
+      const cycleId=String(index)+":"+c.firstEvidenceDate;
+      const provenance={kind:"target-year-recurring-review",ruleId:series.ruleId,cycleId};
+      const matches=namedCycles.filter(row=>row.index===index&&row.firstEvidenceDate===c.firstEvidenceDate&&
+        ["regular","adhika"].includes(row.monthKind)&&row.windows.length);
+      const cycle=matches.length===1?matches[0]:null;
+      if(!cycle){
+        held.push({...provenance,reason:"missing-or-ambiguous-lunar-cycle-identity"});continue;
+      }
+      const contentKey=cycle.monthKind==="adhika"?(index===10?"पद्मिनी एकादशी":index===25?"परमा एकादशी":"विभुवन संकष्टी चतुर्थी"):names[months.indexOf(cycle.month)];
+      const source=templates.get(contentKey)??standaloneContent(contentKey);
+      const title=source?.title??contentKey;
+      const date=c.selectedDate;
+      if(contentKey==="विकट संकष्टी चतुर्थी"){
+        // The previously established special permanent binding takes
+        // precedence. Record agreement without creating another fast.
+        const permanentRow=permanent.automatic.records.find(r=>r.contentKey===contentKey);
+        const existing=byDateTitle.get(date+"::"+title);
+        if(date&&permanentRow?.selectedDate===date&&existing)existing.evidence.push({...provenance,contentKey});
+        else held.push({...provenance,contentKey,title,candidateDate:date??null,reason:"recurring-vikata-not-confirmed-by-permanent-rule"});
+        continue;
+      }
+      if(!source||!validDate(date)||!cycle.windows.some(w=>w.date===date)){
+        held.push({...provenance,contentKey,title,candidateDate:date??null,reason:!source?"missing-independent-recurring-content":c.warnings?.[0]??"recurring-date-unresolved"});
+        continue;
+      }
+      const hinduTithi=(cycle.monthKind==="adhika"?"अधिक ":"")+cycle.month+(index===10?" शुक्ल एकादशी":index===25?" कृष्ण एकादशी":" कृष्ण चतुर्थी");
+      add({...copyDisplay(source),date,hinduTithi},{...provenance,contentKey},true);
+    }
+  }
+  // A selected legacy row in these series is evidence, not a second
+  // independently enumerated fast. Alias spelling must not duplicate it.
+  const attachNamedLegacy = row => {
+    if(!namedSeriesIds.has(row.ruleId))return false;
+    const matches=[...byDateTitle.values()].filter(record=>record.event.date===row.selectedDate&&
+      record.evidence.some(e=>e.ruleId===row.ruleId));
+    if(matches.length===1)matches[0].evidence.push({kind:"legacy-named-cycle-review",recordKey:row.recordKey,ruleId:row.ruleId,sourceTitle:row.sourceTitle??row.title});
+    else held.push({kind:"legacy-named-cycle-review",recordKey:row.recordKey,ruleId:row.ruleId,title:row.sourceTitle??row.title,candidateDate:row.selectedDate,reason:"legacy-named-cycle-not-uniquely-confirmed"});
+    return true;
+  };
   // Standalone selected dates can reuse the existing card's display text.
   // A combined historical card may not lend its text to one component.
   for (const row of review.decisions) {
     if (!row.selectedDate || (!row.singleObservanceAlias && /\s+\/\s+/.test(row.sourceTitle))) continue;
+    if(attachNamedLegacy(row))continue;
     const provenance = {kind:"legacy-selected-review",recordKey:row.recordKey,ruleId:row.ruleId};
     const source = row.sourceContent;
     if (!source || source.title !== row.sourceTitle) {
@@ -783,6 +846,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   }
   // Independent composite candidates use only unique, exact shared titles.
   for (const row of Object.values(review.independentCompositeCalendar.monthly).flat()) {
+    if(attachNamedLegacy(row))continue;
     const provenance = {kind:"independent-component-review",recordKey:row.recordKey,ruleId:row.ruleId};
     const matches = templatesByTitle.get(row.title) ?? [];
     if (matches.length !== 1) {
