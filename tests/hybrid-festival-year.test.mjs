@@ -159,3 +159,12 @@ test("direct exceptions must match inventory content key and inherit shared cont
  assert.equal(run([{...row,reviewStatus:"needs-review"}]).annual,null);
  assert.throws(()=>run([{...row,description:"override"}]));
 });
+
+test("direct calculations reject excluded tradition even when projection drops its metadata",()=>{
+ for(const target of ["template","slot","binding","row"]){
+  const input=directInputs();
+  const object={template:input.catalogue.templates[0],slot:input.inventory.records[0],binding:input.ruleBindings[0],row:input.automatic.records[0]}[target];
+  object.tradition="ISKCON";
+  assert.equal(assembleCalculatedFestivalYear(input).annual,null,target);
+ }
+});
