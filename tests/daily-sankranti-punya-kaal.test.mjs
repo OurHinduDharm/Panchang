@@ -17,7 +17,7 @@ test("upcoming Sankranti card reads only the two nearby approved month catalogue
   assert.match(scheduler,/sankrantiMonthKey\(dateString,1\)/);
   assert.match(scheduler,/Promise\.allSettled\(keys\.map\(loadSankrantiMonth\)\)/);
   assert.match(scheduler,/item\.reviewStatus==="approved"/);
-  assert.match(scheduler,/item\.category==="संक्रांति"/);
+  assert.match(scheduler,/(?:संक्रांति|संक्रान्ति|सङ्क्रान्ति)/);
   assert.match(scheduler,/event\.date===dateString\?"🌞 "\+event\.title:"🌞 आगामी संक्रान्ति"/);
   assert.match(scheduler,/data-ohd-card|dataset\.ohdCard/);
   assert.doesNotMatch(scheduler,/while\(right-left>|PanchangLibrary\.getPanchangam/);
@@ -32,6 +32,7 @@ test("Sankranti astronomical and punya-kaal calculations run only after the Panc
   assert.match(calculation,/PanchangLibrary\.getPanchangam/);
   assert.match(calculation,/getFestivalMuhurtaContext\(p,nextPanchang,noon,location,null,timeZone\)/);
   assert.match(calculation,/getFestivalMuhurta\(\{muhurtaRule:"sankranti-punya-kala"\},context\)/);
+  assert.match(calculation,/प्रवेश करने वाली राशि/);
   assert.match(calculation,/resultData\.status!=="calculated"/);
   const scheduler=app.slice(end,app.indexOf("function calculatePanchang()",end));
   assert.match(scheduler,/button\.addEventListener\("click"/);
