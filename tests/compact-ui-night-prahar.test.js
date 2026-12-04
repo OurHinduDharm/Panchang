@@ -831,6 +831,16 @@ test("on-demand Shastriya details cover both pakshas and all 27 nakshatras", asy
   assert.match(source,/bindShastriyaDetails\(tithi, nakshatra, paksha, p\);/);
 });
 
+test("Panchang page explains the book icon before the Panchang controls",()=>{
+ const page=readFileSync(new URL("../index.html",import.meta.url),"utf8");
+ const header=page.indexOf('<div class="header">');
+ const hint=page.indexOf('class="panchang-gyan-hint"');
+ const search=page.indexOf('<div class="searchbox">');
+ assert.ok(header>=0&&hint>header&&search>hint,"the instruction must appear immediately after the title and before the controls");
+ assert.match(page,/पंचांग ज्ञान:[\s\S]*?पुस्तक-चिह्न पर टैप करें/);
+ assert.match(page,/role="note"/);
+});
+
 test("Panchang Gyan uses a book icon without visible explanatory button text",()=>{
   const sandbox={escapeHtmlAttr:s=>s};
   const start=source.indexOf("function renderShastriyaDisclosure(");
