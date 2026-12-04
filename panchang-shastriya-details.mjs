@@ -264,7 +264,7 @@ export function getShastriyaDetails(kind, name, paksha){
     const rows=[["अधिदेवता",yogaDeities[i]]];
     if(restriction)rows.push(["मुहूर्त-विचार",restriction]);
     else rows.push(["योग-वर्ज्यता","इन योग-वर्ज्यता नियमों में विशेष निषेध नहीं।"]);
-    rows.push(["गणना","सूर्य-चन्द्र के निरयन योग से २७ नित्ययोग निर्धारित होते हैं।"]);
+
     return {rows,caution:caution+" नित्य व्यतीपात/वैधृति और महापात के गणितीय काल अलग हैं।",source:"नारदपुराण, पूर्वभाग ५६.२११–२१५; मुहूर्त चिन्तामणि १.३४–३५।",url:naradaUrl,extraSource:{label:"मुहूर्त चिन्तामणि १.३४–३५",url:muhurtaUrl}};
   }
   if(kind==="karana"){
