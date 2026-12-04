@@ -923,6 +923,71 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
         cycleId:c.cycleId??c.firstEvidenceDate,reason:c.selectionBasis??c.reason});
     }
   }
+  // The existing annual evidence enumerates the physical lunar cycles.
+  // Separate general Purnima, Purnima fasting and Darsha shraddha; a
+  // combined historical card cannot supply the date or copy of a rite.
+  // Reuse exact standalone content where possible; the small generic
+  // descriptions below are rite-specific, never a combined festival text.
+  const independentLunarAdd=({title,contentKey,date,hinduTithi,ruleId,cycleId,reason,fallback})=>{
+    reserve(title);
+    const provenance={kind:"target-year-recurring-review",contentKey,ruleId,cycleId,selectionBasis:reason??null};
+    const source=templates.get(contentKey)??fallback;
+    if(!source||!validDate(date)){
+      held.push({...provenance,title,reason:!source?"missing-independent-lunar-content":reason??"lunar-cycle-unresolved"});
+      return null;
+    }
+    add({...copyDisplay(source),title,date,hinduTithi},provenance,true);
+    return byDateTitle.get(date+"::"+title)??null;
+  };
+  for(const c of review.purnimaReview??[]){
+    if(c.status==="belongs-to-adjacent-year")continue;
+    const prefix=(c.monthKind==="adhika"?"अधिक ":"")+(c.month??"");
+    const title=prefix+" पूर्णिमा";
+    const cycleId=c.cycleId??c.firstEvidenceDate;
+    const generalOutside=c.adjacentYearContext?.selections?.some(s=>s.field==="generalDate"&&s.status==="belongs-to-adjacent-year");
+    const fastingOutside=c.adjacentYearContext?.selections?.some(s=>s.field==="fastingDate"&&s.status==="belongs-to-adjacent-year");
+    const identified=!!c.cycleId&&["regular","adhika"].includes(c.monthKind)&&!!c.month;
+    const common={cycleId,hinduTithi:prefix+" शुक्ल पूर्णिमा"};
+    const general=generalOutside?null:independentLunarAdd({...common,title,contentKey:title,date:identified?c.generalDate:null,
+      ruleId:"purnima-general-udaya-review",reason:c.generalReason,
+      fallback:{title,category:"पूर्णिमा",description:"पूर्णिमा पर स्नान, दान, जप और चंद्र-पूजन की परंपरा है।"}});
+    if(fastingOutside)continue;
+    const fastTitle=title+" व्रत";
+    reserve(fastTitle);
+    if(general&&c.fastingDate===c.generalDate){
+      general.evidence.push({kind:"target-year-recurring-review",contentKey:fastTitle,ruleId:"purnima-vrat-madhyahna-review",cycleId,selectionBasis:c.fastingReason});
+    }else{
+      independentLunarAdd({...common,title:fastTitle,contentKey:fastTitle,date:identified?c.fastingDate:null,
+        ruleId:"purnima-vrat-madhyahna-review",reason:c.fastingReason,
+        fallback:{title:fastTitle,category:"व्रत",description:"पूर्णिमा व्रत का दिन पूर्णिमा की तिथि-व्याप्ति के अनुसार निर्धारित होता है।"}});
+    }
+  }
+  for(const c of review.darshaReview??[]){
+    if(c.status==="belongs-to-adjacent-year")continue;
+    const prefix=(c.monthKind==="adhika"?"अधिक ":"")+(c.month??"");
+    const title=c.monthKind==="adhika"?"अधिक दर्श अमावस्या":"दर्श अमावस्या";
+    independentLunarAdd({title,contentKey:title,date:c.cycleId&&["regular","adhika"].includes(c.monthKind)?c.selectedDate:null,
+      hinduTithi:prefix+" कृष्ण अमावस्या",ruleId:"darsha-amavasya-aparahna-review",cycleId:c.cycleId??c.firstEvidenceDate,reason:c.reason,
+      fallback:{title,category:"अमावस्या",description:"अमावस्या की व्याप्ति में दर्श अमावस्या का श्राद्ध, तर्पण और दान किया जाता है।"}});
+  }
+  // The common death-tithi Mahalaya rule is already implemented for
+  // Pratipada through Trayodashi. The permanently bound subset retains
+  // precedence. Special Purnima and Chaturdashi shraddhas are excluded.
+  const deathTithis="प्रतिपदा द्वितीया तृतीया चतुर्थी पंचमी षष्ठी सप्तमी अष्टमी नवमी दशमी एकादशी द्वादशी त्रयोदशी".split(" ");
+  const boundKeys=new Set(permanent.automatic.records.map(r=>r.contentKey));
+  const shraddhaCopy=templates.get("चतुर्थी श्राद्ध");
+  for(let i=0;i<deathTithis.length;i++){
+    const tithi=deathTithis[i],title=tithi+" श्राद्ध";
+    if(boundKeys.has(title))continue;
+    const rows=(review.shraddhaReview?.tithis??[]).filter(c=>c.index===i+15&&c.monthKind==="regular");
+    if(!review.shraddhaReview)continue;
+    const c=rows.length===1?rows[0]:null;
+    const fallback=shraddhaCopy?{...copyDisplay(shraddhaCopy),title,
+      description:"पितृपक्ष की आश्विन कृष्ण "+tithi+" पर जिन पितरों का निधन "+tithi+" तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।"}:null;
+    independentLunarAdd({title,contentKey:title,date:c?.selectedDate??null,hinduTithi:"आश्विन कृष्ण "+tithi,
+      ruleId:"mahalaya-tithi-aparahna-review",cycleId:c?.firstEvidenceDate??"death-tithi-"+(i+15),
+      reason:c?.reason??"missing-or-ambiguous-regular-mahalaya-cycle",fallback});
+  }
   const pradoshaNames=["रवि","सोम","भौम","बुध","गुरु","शुक्र","शनि"].map(n=>n+" प्रदोष व्रत");
   for(const title of [...pradoshaNames,"प्रदोष व्रत"])reserve(title);
   for(const series of recurring.series.filter(s=>s.ruleId==="pradosh-trayodashi")){
@@ -1045,11 +1110,27 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
     else held.push({kind:"legacy-named-cycle-review",recordKey:row.recordKey,ruleId:row.ruleId,title:row.sourceTitle??row.title,candidateDate:row.selectedDate,reason:"legacy-named-cycle-not-uniquely-confirmed"});
     return true;
   };
+  const independentLunarRules=new Set(["purnima-general-udaya-review","purnima-vrat-madhyahna-review","darsha-amavasya-aparahna-review","mahalaya-tithi-aparahna-review"]);
+  const attachIndependentLunarLegacy=row=>{
+    if(!independentLunarRules.has(row.ruleId))return false;
+    const title=row.sourceTitle??row.title;
+    const matches=[...byDateTitle.values()].filter(r=>r.event.date===row.selectedDate&&
+      r.evidence.some(e=>e.ruleId===row.ruleId&&(e.contentKey===title||r.event.title===title)));
+    if(matches.length===1){
+      matches[0].evidence.push({kind:"legacy-independent-lunar-review",recordKey:row.recordKey,ruleId:row.ruleId,sourceTitle:title});
+      return true;
+    }
+    // Already permanent shraddha bindings use more specific rule IDs;
+    // retain their existing legacy path rather than adding a new card.
+    if(row.ruleId==="mahalaya-tithi-aparahna-review"&&boundKeys.has(title))return false;
+    held.push({kind:"legacy-independent-lunar-review",recordKey:row.recordKey,ruleId:row.ruleId,title,candidateDate:row.selectedDate,reason:"legacy-lunar-date-or-identity-not-confirmed"});
+    return true;
+  };
   // Standalone selected dates can reuse the existing card's display text.
   // A combined historical card may not lend its text to one component.
   for (const row of review.decisions) {
     if (!row.selectedDate || (!row.singleObservanceAlias && /\s+\/\s+/.test(row.sourceTitle))) continue;
-    if(attachMahaLegacy(row)||attachNamedLegacy(row))continue;
+    if(attachMahaLegacy(row)||attachNamedLegacy(row)||attachIndependentLunarLegacy(row))continue;
     const provenance = {kind:"legacy-selected-review",recordKey:row.recordKey,ruleId:row.ruleId};
     const source = row.sourceContent;
     if (!source || source.title !== row.sourceTitle) {
@@ -1059,7 +1140,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   }
   // Independent composite candidates use only unique, exact shared titles.
   for (const row of Object.values(review.independentCompositeCalendar.monthly).flat()) {
-    if(attachMahaLegacy(row)||attachNamedLegacy(row))continue;
+    if(attachMahaLegacy(row)||attachNamedLegacy(row)||attachIndependentLunarLegacy(row))continue;
     const provenance = {kind:"independent-component-review",recordKey:row.recordKey,ruleId:row.ruleId};
     const matches = templatesByTitle.get(row.title) ?? [];
     if (matches.length !== 1) {

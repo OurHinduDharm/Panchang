@@ -2635,6 +2635,37 @@ test("unified 2030–2031 draft reuses verified rules and preserves the public r
     assert.equal(adhikaShiva[0].event.date,"2031-09-14");
     assert.equal(adhikaShiva[0].event.hinduTithi,"अधिक भाद्रपद कृष्ण चतुर्दशी");
   }
+  // Every physical lunar cycle contributes its selected rite(s) or a
+  // precise held record, regardless of historical composite card count.
+  const byRule=id=>records.flatMap(r=>r.evidence.filter(e=>e.kind==="target-year-recurring-review"&&e.ruleId===id).map(e=>({event:r.event,...e})));
+  const verifyCycle=(c,field,ruleId)=>{
+    const cycleId=c.cycleId??c.firstEvidenceDate;
+    const found=byRule(ruleId).filter(e=>e.cycleId===cycleId);
+    const held=draft.held.filter(e=>e.kind==="target-year-recurring-review"&&e.ruleId===ruleId&&e.cycleId===cycleId);
+    assert.equal(found.length+held.length,1,ruleId+" "+cycleId);
+    if(c[field])assert.equal(found[0]?.event.date,c[field]);
+    else assert.equal(held.length,1);
+  };
+  for(const c of review.purnimaReview){
+    verifyCycle(c,"generalDate","purnima-general-udaya-review");
+    verifyCycle(c,"fastingDate","purnima-vrat-madhyahna-review");
+    if(c.generalDate&&c.generalDate===c.fastingDate){
+      const e=byRule("purnima-general-udaya-review").find(e=>e.cycleId===c.cycleId);
+      const f=byRule("purnima-vrat-madhyahna-review").find(e=>e.cycleId===c.cycleId);
+      assert.equal(e.event.title,f.event.title);
+    }
+  }
+  for(const c of review.darshaReview)verifyCycle(c,"selectedDate","darsha-amavasya-aparahna-review");
+  const shraddha=byRule("mahalaya-tithi-aparahna-review");
+  for(const [index,tithi] of [[15,"प्रतिपदा"],[16,"द्वितीया"],[17,"तृतीया"],[20,"षष्ठी"],[21,"सप्तमी"],[22,"अष्टमी"],[23,"नवमी"],[24,"दशमी"]]){
+    const title=tithi+" श्राद्ध",cycle=review.shraddhaReview.tithis.find(c=>c.index===index&&c.monthKind==="regular");
+    const matching=shraddha.filter(e=>e.event.title===title);
+    if(cycle?.selectedDate){
+      assert.equal(matching.length,1);
+      assert.equal(matching[0].event.date,cycle.selectedDate);
+    }else assert.ok(draft.held.some(e=>e.ruleId==="mahalaya-tithi-aparahna-review"&&e.title===title));
+  }
+  console.log("INDEPENDENT_LUNAR_INTEGRATION="+JSON.stringify({year,purnima:byRule("purnima-general-udaya-review").length,fasting:byRule("purnima-vrat-madhyahna-review").length,darsha:byRule("darsha-amavasya-aparahna-review").length,additionalShraddha:shraddha.length,total:draft.counts.draftEntries}));
   assert.equal(draft.counts.draftEntries,draft.counts.permanentSelected+draft.counts.manvadiSelected+draft.counts.recurringSelectedReview+draft.counts.otherSelectedReview);
   const namedRules=new Set(["ekadashi-smarta-udaya","sankashti-moonrise"]);
   const namedEvidence=records.flatMap(record=>record.evidence.filter(e=>e.kind==="target-year-recurring-review"&&namedRules.has(e.ruleId)).map(e=>({...e,event:record.event})));
