@@ -1,6 +1,6 @@
 import {readFile} from "node:fs/promises";
 import {createRequire} from "node:module";
-import {assembleBoundFestivalBatch, assembleSeasonalFestivalBatch, calculateBoundFestivalOccurrences, calculateSeasonalFestivalOccurrences} from "../scripts/calculate-bound-festival-occurrences.mjs";
+import {assembleBoundFestivalBatch, assembleSeasonalFestivalBatch, calculateBoundFestivalOccurrences, calculateSeasonalFestivalOccurrences, calculatePermanentFestivalOccurrences, auditPermanentFestivalCoverage, assemblePermanentFestivalBatch} from "../scripts/calculate-bound-festival-occurrences.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {assembleCalculatedFestivalYear,assembleHybridFestivalYear,getHybridFestivalMonth,expandCompactFestivalExceptions,expandCompactAutomaticFestivalRecords} from "../scripts/assemble-hybrid-festival-year.mjs";
@@ -489,4 +489,53 @@ test("permanent lunar bindings retain unresolved decisions when a neighboring ti
     assert.equal(record.calculationStatus, "unresolved", contentKey);
     assert.equal(record.selectedDate, undefined, contentKey);
   }
+});
+
+test("unified permanent batch preserves every independently calculated rule in 2026–2031", async () => {
+  const catalogue = await sharedFestivalCatalogue();
+  const astronomy = seasonalRequire("astronomy-engine");
+  for (let year = 2026; year <= 2031; year++) {
+    const {dailyPanchang} = await targetFestivalPanchanga(year);
+    const input = {year, dailyPanchang, catalogue, astronomy};
+    const bound = calculateBoundFestivalOccurrences(input);
+    const seasonal = calculateSeasonalFestivalOccurrences(input);
+    const combined = calculatePermanentFestivalOccurrences(input);
+    for (const field of ["inventory", "automatic"]) {
+      assert.deepEqual(combined[field].records, [...bound[field].records, ...seasonal[field].records]);
+    }
+    assert.deepEqual(combined.ruleBindings, [...bound.ruleBindings, ...seasonal.ruleBindings]);
+    assert.deepEqual(combined.catalogue.templates, [...bound.catalogue.templates, ...seasonal.catalogue.templates]);
+    assert.equal(new Set(combined.inventory.records.map(row => row.occurrenceId)).size, 20);
+    const audit = auditPermanentFestivalCoverage(input);
+    assert.deepEqual(audit.counts, {expected:20, selected:20, unresolved:0});
+    assert.equal(audit.completeYear, false);
+    assert.equal(audit.publishable, false);
+    assert.ok(audit.catalogueKeysOutsideBatch.length > 0);
+    assert.ok(!audit.selected.some(row => audit.catalogueKeysOutsideBatch.includes(row.contentKey)));
+    const batch = assemblePermanentFestivalBatch(input);
+    assert.equal(batch.events?.length, 20, JSON.stringify(batch.report.issues));
+    assert.equal(getHybridFestivalMonth(batch, year, 11), null);
+    if (year >= 2030) console.log("PERMANENT_FESTIVAL_COVERAGE=" + JSON.stringify({
+      year, counts:audit.counts, selected:audit.selected, unresolved:audit.unresolved,
+      catalogueKeysOutsideBatch:audit.catalogueKeysOutsideBatch.length
+    }));
+  }
+});
+
+test("unified permanent coverage does not silently drop unresolved venue or tithi evidence", async () => {
+  const year = 2031;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  const input = {year, dailyPanchang, catalogue};
+  const audit = auditPermanentFestivalCoverage(input);
+  assert.deepEqual(audit.counts, {expected:20, selected:19, unresolved:1});
+  assert.deepEqual(audit.unresolved.map(row => row.contentKey), ["राधाकुण्ड स्नान"]);
+  assert.equal(assemblePermanentFestivalBatch(input).events, null);
+  const missingTithis = dailyPanchang.map(day => day.date === "2031-11-16" ? {...day, tithiIntervals: []} : day);
+  const incomplete = auditPermanentFestivalCoverage({...input, dailyPanchang:missingTithis});
+  assert.equal(incomplete.counts.expected, 20);
+  assert.ok(incomplete.unresolved.some(row => row.contentKey === "भाई दूज"));
+  assert.ok(incomplete.unresolved.some(row => row.contentKey === "राधाकुण्ड स्नान"));
+  assert.equal(incomplete.counts.selected + incomplete.counts.unresolved, 20);
+  assert.equal(assemblePermanentFestivalBatch({...input, dailyPanchang:missingTithis}).events, null);
 });
