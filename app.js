@@ -86,6 +86,10 @@ compactPanchangStyles.textContent = `
 .special-punya-kaal-card .value{font-size:13px;line-height:1.55}
 .special-punya-kaal-card a{display:inline-block;margin-top:7px;color:#8c4810;font-weight:700;text-decoration:none}
 .special-punya-kaal-card .warning{margin-top:7px;padding:7px;border-radius:7px;background:#fff2df;color:#80501f;font-size:12px}
+.sankranti-punya-kaal-card{grid-column:1/-1}
+.sankranti-punya-kaal-card .time-row{display:flex;justify-content:space-between;gap:10px;line-height:1.55;padding:3px 0}
+.sankranti-punya-kaal-card .time-row b{font-weight:700}
+.sankranti-punya-kaal-card .end-time{margin-top:6px;font-size:11px;color:#777}
 
 #result > .grid > .card { box-sizing:border-box; min-width:0; margin:0; padding:10px; overflow-wrap:anywhere; }
 #result > .grid > .card.full { grid-column:1 / -1; }
@@ -5333,6 +5337,103 @@ function scheduleSpecialPunyaKaalMonthLink(dateString){
   }
 }
 
+let dailySankrantiPunyaKaalRequest=0;
+function dailySunRashiIndex(panchang){
+  const sun=panchang?.planetaryPositions?.sun;
+  let raw=sun?.rashiIndex??sun?.signIndex??sun?.rashi??sun?.sign??
+    panchang?.sunRashi?.index??panchang?.sunRashi?.rashiIndex??panchang?.sunRashi?.name;
+  if(raw&&typeof raw==="object")raw=raw.index??raw.number??raw.value??raw.name??raw.label;
+  if(typeof raw==="number"&&Number.isInteger(raw)&&raw>=0&&raw<=11)return raw;
+  const name=String(raw??"").normalize("NFC").toLocaleLowerCase("hi");
+  const names=[[/mesha|मेष|aries/,0],[/vrishabha|वृषभ|taurus/,1],[/mithuna|मिथुन|gemini/,2],
+    [/karka|कर्क|cancer/,3],[/simha|सिंह|leo/,4],[/kanya|कन्या|virgo/,5],
+    [/tula|तुला|libra/,6],[/vrishchika|वृश्चिक|scorpio/,7],[/dhanu|धनु|sagittarius/,8],
+    [/makara|मकर|capricorn/,9],[/kumbha|कुम्भ|कुंभ|aquarius/,10],[/meena|मीन|pisces/,11]];
+  for(const [pattern,index] of names)if(pattern.test(name))return index;
+  const numeric=Number(raw);
+  return Number.isInteger(numeric)&&numeric>=0&&numeric<=11?numeric:null;
+}
+async function scheduleDailySankrantiPunyaKaal(dateString,p,previousPanchang,nextPanchang,observer){
+  const request=++dailySankrantiPunyaKaalRequest;
+  const grid=result.querySelector(".grid");
+  if(!grid||!selectedLocation||!previousPanchang||!nextPanchang)return;
+  const timeZone=selectedLocation.timeZone||"Asia/Kolkata";
+  const previousSign=dailySunRashiIndex(previousPanchang);
+  const currentSign=dailySunRashiIndex(p);
+  const nextSign=dailySunRashiIndex(nextPanchang);
+  // Only inspect the Sun's ingress on a day adjacent to a sign transition.
+  // Ordinary dates therefore incur no extra ephemeris calls.
+  const targetSign=previousSign!==null&&currentSign!==null&&previousSign!==currentSign
+    ?currentSign
+    :currentSign!==null&&nextSign!==null&&currentSign!==nextSign?nextSign:null;
+  if(targetSign===null)return;
+  try{
+    const dayStart=zonedDateTimeToUtc(dateString,0,0,timeZone).getTime();
+    const start=dayStart-36*60*60*1000,end=dayStart+36*60*60*1000;
+    const signAt=milliseconds=>{
+      const instant=new Date(milliseconds);
+      const offset=getTimeZoneOffsetForLocalDay(instant,timeZone);
+      const sample=PanchangLibrary.getPanchangam(instant,observer,{timezoneOffset:offset,calendarType:"purnimanta"});
+      return dailySunRashiIndex(sample);
+    };
+    const first=signAt(start),last=signAt(end);
+    if(first===null||last!==targetSign||first===targetSign)return;
+    let left=start,right=end;
+    while(right-left>30000){
+      const middle=Math.floor((left+right)/2);
+      const sign=signAt(middle);
+      if(sign===null)return;
+      if(sign===targetSign)right=middle;else left=middle;
+    }
+    const ingress=new Date(right);
+    if(getIsoDateInTimeZone(ingress,timeZone)!==dateString||request!==dailySankrantiPunyaKaalRequest||
+       !grid.isConnected||dateInput.value!==dateString)return;
+    const module=await import("./festival-muhurta.js");
+    if(request!==dailySankrantiPunyaKaalRequest||!grid.isConnected||dateInput.value!==dateString)return;
+    const selectedNoon=zonedDateTimeToUtc(dateString,12,0,timeZone);
+    const context=module.getFestivalMuhurtaContext(p,nextPanchang,selectedNoon,selectedLocation,null,timeZone);
+    context.sankrantiMoment=ingress;
+    context.sankrantiRashiIndex=targetSign;
+    const resultData=module.getFestivalMuhurta({muhurtaRule:"sankranti-punya-kala"},context);
+    if(!resultData||resultData.status!=="calculated"||!Array.isArray(resultData.windows)||!resultData.windows.length)return;
+    const card=document.createElement("section");
+    card.className="card full sankranti-punya-kaal-card";
+    card.dataset.ohdCard="sankranti-punya-kaal";
+    const heading=document.createElement("div");
+    heading.className="label";
+    heading.textContent="🌞 संक्रान्ति पुण्यकाल";
+    card.appendChild(heading);
+    const ingressRow=document.createElement("div");
+    ingressRow.className="time-row";
+    const ingressLabel=document.createElement("b");
+    ingressLabel.textContent="सूर्य का राशि-प्रवेश";
+    const ingressTime=document.createElement("span");
+    ingressTime.textContent=module.formatFestivalMuhurtaTime(ingress,timeZone);
+    ingressRow.append(ingressLabel,ingressTime);
+    card.appendChild(ingressRow);
+    resultData.windows.forEach(windowItem=>{
+      const row=document.createElement("div");
+      row.className="time-row";
+      const label=document.createElement("b");
+      label.textContent=windowItem.label||"पुण्यकाल";
+      const time=document.createElement("span");
+      time.textContent=module.formatFestivalMuhurtaTime(windowItem.start,timeZone)+" – "+
+        module.formatFestivalMuhurtaTime(windowItem.end,timeZone);
+      row.append(label,time);
+      card.appendChild(row);
+    });
+    const location=document.createElement("div");
+    location.className="end-time";
+    location.textContent="स्थान: "+selectedLocation.name;
+    card.appendChild(location);
+    if(request===dailySankrantiPunyaKaalRequest&&grid.isConnected&&dateInput.value===dateString){
+      insertDailyCard(grid,card);
+    }
+  }catch(error){
+    console.warn("Daily Sankranti punya-kaal unavailable:",error);
+  }
+}
+
 function calculatePanchang(){
   cancelSpecialPunyaKaalWork();
   const __ohdPerfEnabled = new URLSearchParams(window.location.search).get("perf") === "1";
@@ -5485,6 +5586,7 @@ displayPanchang(
   sankalpRashiPanchang,
   nextPanchang
 );
+    scheduleDailySankrantiPunyaKaal(dateInput.value,p,previousPanchang,nextPanchang,observer);
 
     if (__ohdPerfEnabled) {
       const report = {
