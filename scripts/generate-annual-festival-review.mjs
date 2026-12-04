@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 import {buildManvadiCardPreview} from "./manvadi-card-preview.mjs";
+import {calculatePermanentFestivalOccurrences} from "./calculate-bound-festival-occurrences.mjs";
+import {getPermanentManvadiBindings} from "./permanent-festival-rule-bindings.mjs";
+import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {preferredKrishnaManvadiShraddha} from "../manvadi-observances.mjs";
 // Review only: never write into data/festivals or approve a calculated date.
 import {createRequire} from "node:module";
@@ -654,6 +657,101 @@ export function buildRecurringFestivalReview({annual,year}){
   }
   return {status:"review-only-not-approved",year,publishable:false,series,counts:{cycles:series.reduce((n,r)=>n+r.counts.cycles,0),selected:series.reduce((n,r)=>n+r.counts.selected,0),unresolved:series.reduce((n,r)=>n+r.counts.unresolved,0)},note:"Independent recurring-tithi candidate cycles, including intercalary months. Month names, special observance exceptions, source approval and calendar-year boundary cases must be reviewed before creating public cards."};
 }
+/**
+ * Assemble the existing target-year calculations into one non-public draft.
+ * Exact identities only: no promotion of a legacy candidate to a permanent
+ * rule, no guessed name equivalence, and no carry-forward of Gregorian dates.
+ */
+export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astronomy, review, manvadiPreview}) {
+  if (review?.year !== year || manvadiPreview?.year !== year || !Array.isArray(catalogue?.templates))
+    throw new Error("Unified festival draft requires matching target-year inputs");
+  const permanent = calculatePermanentFestivalOccurrences({year, dailyPanchang, catalogue, astronomy});
+  const manvadiBindings = new Map(getPermanentManvadiBindings(catalogue).map(row => [row.contentKey, row]));
+  const templates = new Map(catalogue.templates.map(t => [t.key, t]));
+  const templatesByTitle = new Map();
+  for (const t of catalogue.templates) {
+    const rows = templatesByTitle.get(t.title) ?? [];
+    rows.push(t);
+    templatesByTitle.set(t.title, rows);
+  }
+  const monthly = Object.fromEntries(Array.from({length:12}, (_, i) => [year + "-" + String(i+1).padStart(2,"0"), []]));
+  const byDateTitle = new Map(), permanentDatesByTitle = new Map(), held = [];
+  const validDate = date => typeof date === "string" && Object.hasOwn(monthly,date.slice(0,7)) &&
+    /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) &&
+    new Date(date+"T00:00:00Z").toISOString().slice(0,10) === date;
+  const displayFields = ["title","description","category","articleUrl","articleLabel","secondaryArticleUrl","secondaryArticleLabel","muhurtaRule","muhurtaRules"];
+  const copyDisplay = source => Object.fromEntries(displayFields.filter(k => Object.hasOwn(source,k)).map(k => [k,structuredClone(source[k])]));
+  const add = (event, provenance, authoritative = false) => {
+    if (!validDate(event?.date) || !event.title || !event.description || !inPublicFestivalScope(event)) {
+      held.push({...provenance, title:event?.title ?? null, reason:"missing-valid-date-or-public-content"});
+      return;
+    }
+    const key = event.date + "::" + event.title;
+    if (authoritative) {
+      const dates = permanentDatesByTitle.get(event.title) ?? new Set();
+      dates.add(event.date); permanentDatesByTitle.set(event.title,dates);
+    } else if (permanentDatesByTitle.has(event.title) && !permanentDatesByTitle.get(event.title).has(event.date)) {
+      held.push({...provenance,title:event.title,candidateDate:event.date,reason:"legacy-date-differs-from-permanent-calculation"});
+      return;
+    }
+    const existing = byDateTitle.get(key);
+    if (existing) {
+      if (authoritative) throw new Error("Duplicate independent calculated occurrence: " + key);
+      existing.evidence.push(provenance); return;
+    }
+    const record = {event:{...event,reviewStatus:"needs-review",showReviewStatus:true},evidence:[provenance],publishable:false};
+    byDateTitle.set(key, record); monthly[event.date.slice(0,7)].push(record);
+  };
+  for (const row of permanent.automatic.records) {
+    const title = templates.get(row.contentKey)?.title;
+    if (title && !permanentDatesByTitle.has(title)) permanentDatesByTitle.set(title,new Set());
+    const provenance = {kind:"permanent-rule",contentKey:row.contentKey,ruleId:row.ruleId,ruleVersion:row.ruleVersion,occurrenceId:row.occurrenceId};
+    if (row.calculationStatus !== "selected") {
+      held.push({...provenance,reason:"calculation-unresolved"}); continue;
+    }
+    add({...copyDisplay(templates.get(row.contentKey)),date:row.selectedDate,hinduTithi:row.hinduTithi},provenance,true);
+  }
+  for (const card of manvadiPreview.cards) {
+    const binding = manvadiBindings.get(card.contentKey);
+    if (!binding || card.ruleId !== binding.ruleId) throw new Error("Unknown Manvadi rule binding: " + card.contentKey);
+    add(structuredClone(card.event),{kind:"verified-manvadi-policy",contentKey:card.contentKey,ruleId:binding.ruleId,
+      ruleVersion:binding.ruleVersion,occurrenceId:card.occurrenceId},true);
+  }
+  for (const row of manvadiPreview.held) held.push({...row,kind:"manvadi",reason:row.reason ?? "manvadi-unresolved"});
+  // Standalone selected dates can reuse the existing card's display text.
+  // A combined historical card may not lend its text to one component.
+  for (const row of review.decisions) {
+    if (!row.selectedDate || (!row.singleObservanceAlias && /\s+\/\s+/.test(row.sourceTitle))) continue;
+    const provenance = {kind:"legacy-selected-review",recordKey:row.recordKey,ruleId:row.ruleId};
+    const source = row.sourceContent;
+    if (!source || source.title !== row.sourceTitle) {
+      held.push({...provenance,title:row.sourceTitle,reason:"missing-exact-standalone-content"}); continue;
+    }
+    add({...copyDisplay(source),date:row.selectedDate},provenance);
+  }
+  // Independent composite candidates use only unique, exact shared titles.
+  for (const row of Object.values(review.independentCompositeCalendar.monthly).flat()) {
+    const provenance = {kind:"independent-component-review",recordKey:row.recordKey,ruleId:row.ruleId};
+    const matches = templatesByTitle.get(row.title) ?? [];
+    if (matches.length !== 1) {
+      held.push({...provenance,title:row.title,candidateDate:row.selectedDate,reason:"missing-or-ambiguous-independent-content"}); continue;
+    }
+    add({...copyDisplay(matches[0]),date:row.selectedDate},provenance);
+  }
+  for (const records of Object.values(monthly)) records.sort((a,b)=>a.event.date.localeCompare(b.event.date)||a.event.title.localeCompare(b.event.title,"hi"));
+  const records = [...byDateTitle.values()];
+  // Legacy readiness rows describe historical cards/components, not target
+  // occurrence counts. Keep them visible even if a similarly named rule exists.
+  const remainingLegacyTasks = review.decisionReadiness.components.filter(row =>
+    !["date-selected-review","component-date-selected"].includes(row.status));
+  return {year,status:"calculated-draft-not-public",publishable:false,completeYear:false,monthly,held,remainingLegacyTasks,
+    counts:{draftEntries:records.length,permanentSelected:records.filter(r=>r.evidence[0].kind==="permanent-rule").length,
+      manvadiSelected:records.filter(r=>r.evidence[0].kind==="verified-manvadi-policy").length,
+      otherSelectedReview:records.filter(r=>["legacy-selected-review","independent-component-review"].includes(r.evidence[0].kind)).length,
+      held:held.length,remainingLegacyTasks:remainingLegacyTasks.length},
+    note:"Selected review entries are not publication decisions. Legacy tasks may overlap with permanent rules and cannot be treated as a count of remaining target-year festivals."};
+}
+
 async function main(){
   const args=process.argv.slice(2);
   const year=Number(args.find(x=>x.startsWith("--year="))?.slice(7)||2031);
@@ -683,8 +781,10 @@ async function main(){
   const manifests=await Promise.all(historicalYears.map(y=>read("data/reviews/observance-rule-mapping-"+y+".json")));
   output.ruleCoverage=buildRuleCoverageReview({annual,manifests,year,sourceYear});
   output.manvadiInventory=buildAnnualManvadiInventory(annual.dailyPanchang);
-  output.manvadiCardPreview=buildManvadiCardPreview({year,inventory:output.manvadiInventory,
-    catalogue:await read("data/festival-content-master.json"),sourceMonths});
+  const catalogue=await read("data/festival-content-master.json");
+  output.manvadiCardPreview=buildManvadiCardPreview({year,inventory:output.manvadiInventory,catalogue,sourceMonths});
+  output.unifiedFestivalDraft=buildUnifiedFestivalDraft({year,dailyPanchang:annual.dailyPanchang,catalogue,astronomy,
+    review:output,manvadiPreview:output.manvadiCardPreview});
   output.krishnaManvadiReview=output.manvadiInventory.krishna.occurrences;
   output.narasimhaDwadashiTextReview=reviewAnnualNarasimhaDwadashi(annual.dailyPanchang);
   output.nirajanaMonthReview=reviewAnnualNirajana(annual.dailyPanchang);
@@ -714,6 +814,6 @@ async function main(){
   const dir=resolve(root,outputDir);
   await mkdir(dir,{recursive:true});
   await writeFile(resolve(dir,year+"-from-"+sourceYear+".json"),JSON.stringify(output,null,2)+"\n");
-  console.log(JSON.stringify({year,sourceYear,...output.counts,status:output.status,inventory:output.inventory,componentCoverage:output.componentCoverage.counts,decisionBlockers:output.decisionBlockers.counts,decisionReadiness:{cardCounts:output.decisionReadiness.cardCounts,componentCounts:output.decisionReadiness.componentCounts,ruleGroupCount:output.decisionReadiness.ruleGroupCount},blockerReasons:output.decisionBlockers.byReason.map(({reason,count})=>({reason,count})),comparison:output.comparison?.counts,recurringReview:output.recurringReview.counts,ruleCoverage:{sourceOccurrences:output.ruleCoverage.sourceOccurrences,distinctRuleSelectors:output.ruleCoverage.distinctRuleSelectors,additionalSelectors:output.ruleCoverage.additionalSelectors,additionalWithCandidate:output.ruleCoverage.additionalWithCandidate}}));
+  console.log(JSON.stringify({year,sourceYear,...output.counts,unifiedDraft:output.unifiedFestivalDraft.counts,status:output.status,inventory:output.inventory,componentCoverage:output.componentCoverage.counts,decisionBlockers:output.decisionBlockers.counts,decisionReadiness:{cardCounts:output.decisionReadiness.cardCounts,componentCounts:output.decisionReadiness.componentCounts,ruleGroupCount:output.decisionReadiness.ruleGroupCount},blockerReasons:output.decisionBlockers.byReason.map(({reason,count})=>({reason,count})),comparison:output.comparison?.counts,recurringReview:output.recurringReview.counts,ruleCoverage:{sourceOccurrences:output.ruleCoverage.sourceOccurrences,distinctRuleSelectors:output.ruleCoverage.distinctRuleSelectors,additionalSelectors:output.ruleCoverage.additionalSelectors,additionalWithCandidate:output.ruleCoverage.additionalWithCandidate}}));
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{console.error(error);process.exitCode=1;});
