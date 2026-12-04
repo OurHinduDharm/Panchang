@@ -25,11 +25,11 @@ jobs:
     steps:
       - name: Purge jsDelivr cache
         run: |
-          curl -X POST "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/app.js"
-          curl -X POST "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/extra-panchang.js"
-          curl -X POST "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/festivals.js"
-          curl -X POST "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/festival-filter.js"
-          curl -X POST "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/nivas.js"
-          curl -X POST "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/panchang-shastriya-details.mjs"
-          curl -X POST "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/janma-nakshatra-knowledge.mjs"
+          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/app.js"
+          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/extra-panchang.js"
+          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/festivals.js"
+          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/festival-filter.js"
+          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/nivas.js"
+          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/panchang-shastriya-details.mjs"
+          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/janma-nakshatra-knowledge.mjs"
           curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/data/hindu-baby-names.json"
