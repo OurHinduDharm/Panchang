@@ -198,12 +198,17 @@
     "vedicFullDraft": {
       "title": "तैत्तिरीय ब्राह्मण 3.1.1–2, नक्षत्रेष्टि — पूर्ण नक्षत्रवार मूल पाठ",
       "url": "https://vaidhikadharma.org/taittiriya-brahmana/ashtaka-3/prapathaka-1/",
-      "note": "तृतीयाष्टक, प्रथम प्रपाठक, अनुवाक 1–2 के स्वरयुक्त डिजिटल पाठ से आठ पदों वाले प्रत्येक नक्षत्र खण्ड का मिलान (निरन्तर कण्डिका 1–23)। स्वतंत्र मुद्रित स्वरयुक्त साक्ष्य और हिन्दी भावार्थ शेष; Draft अप्रकाशित। स्थानीय और निरन्तर कण्डिका संख्या अलग रखी गई हैं।"
+      "note": "तृतीयाष्टक, प्रथम प्रपाठक, अनुवाक 1–2 के स्वरयुक्त डिजिटल पाठ से आठ पदों वाले प्रत्येक नक्षत्र खण्ड का मिलान (निरन्तर कण्डिका 1–23)। स्वतंत्र मुद्रित स्वरयुक्त साक्ष्य और हिन्दी भावार्थ शेष; Draft अप्रकाशित। स्थानीय और निरन्तर कण्डिका संख्या अलग रखी गई हैं। नौ नक्षत्र-खण्डों में समानान्तर स्वरयुक्त ई-पाठ के चयनित पाठभेद भी अलग दर्ज हैं।"
     },
     "jatakaParijataPrint": {
       "title": "जातकपारिजात, नवम अध्याय 84–90, 94–96; वि. सुब्रह्मण्य शास्त्री सम्पादित 1932 संस्करण का रंजन पुनर्मुद्रण, पृ. 626–632",
       "url": "https://astrofoxx.wordpress.com/wp-content/uploads/2018/11/jataka-parijata-vol-2.pdf",
       "note": "पृष्ठ 626–632 की स्कैन छवियों में मूल संस्कृत की समीक्षा। PDF का खण्ड II, शून्य-आधारित पृष्ठ 309–315। डिजिटल संस्कृत प्रतिलिपि में एक श्लोक अतिरिक्त होने से यहाँ संख्या एक कम है। हिन्दी भावार्थ स्वतंत्र है; मुद्रित अंग्रेजी अनुवाद का पुनरुत्पादन नहीं। मूल के मध्य पद तथा कुछ पाठभेद समीक्षा में हैं।"
+    },
+    "vedicAccentParallel": {
+      "title": "तैत्तिरीय ब्राह्मण, तृतीयाष्टक 3.1.1–2 — स्वरयुक्त समानान्तर डिजिटल पाठ",
+      "url": "https://sanskritdocuments.org/doc_veda/taittirIyabrAhmaNam.html",
+      "note": "निरन्तर कण्डिका 1–23; स्थानीय कण्डिका 3.1.1.1–12 और 3.1.2.1–11। यह समानान्तर ई-पाठ है, स्वतंत्र मुद्रित संस्करण नहीं। दो ई-पाठों में पद-विभाजन, अनुस्वार-लेखन और स्वर-संकेत के अन्तर दर्ज हैं; किसी को स्वतः पाठदोष नहीं कहा गया है।"
     }
   },
   "caution": "जन्मफल एवं कर्मविधान उद्धृत शास्त्रों के मतानुसार हैं।",
@@ -556,7 +561,8 @@
           "status": "draft",
           "sourceKeys": [
             "vedicFullDraft",
-            "vedicNakshatra"
+            "vedicNakshatra",
+            "vedicAccentParallel"
           ],
           "verses": [
             {
@@ -576,7 +582,18 @@
             "remaining": [
               "स्वतंत्र स्वरयुक्त मुद्रित संस्करण से मिलान",
               "पूर्ण हिन्दी भावार्थ"
-            ]
+            ],
+            "parallelWitness": {
+              "sourceKey": "vedicAccentParallel",
+              "status": "selected-variant-compared",
+              "variants": [
+                {
+                  "reference": "तैत्तिरीय ब्राह्मण 3.1.2.10",
+                  "baseReading": "शुभ॒ङ्गमि॑ष्ठौ",
+                  "parallelReading": "शुभं॒ गमि॑ष्ठौ"
+                }
+              ]
+            }
           }
         }
       ]
@@ -2165,7 +2182,8 @@
           "status": "draft",
           "sourceKeys": [
             "vedicFullDraft",
-            "vedicNakshatra"
+            "vedicNakshatra",
+            "vedicAccentParallel"
           ],
           "verses": [
             {
@@ -2185,7 +2203,18 @@
             "remaining": [
               "स्वतंत्र स्वरयुक्त मुद्रित संस्करण से मिलान",
               "पूर्ण हिन्दी भावार्थ"
-            ]
+            ],
+            "parallelWitness": {
+              "sourceKey": "vedicAccentParallel",
+              "status": "selected-variant-compared",
+              "variants": [
+                {
+                  "reference": "तैत्तिरीय ब्राह्मण 3.1.1.3",
+                  "baseReading": "प्रथ॑मा न एति",
+                  "parallelReading": "प्रथ॑मान एति"
+                }
+              ]
+            }
           }
         }
       ]
@@ -2803,7 +2832,8 @@
           "status": "draft",
           "sourceKeys": [
             "vedicFullDraft",
-            "vedicNakshatra"
+            "vedicNakshatra",
+            "vedicAccentParallel"
           ],
           "verses": [
             {
@@ -2823,7 +2853,18 @@
             "remaining": [
               "स्वतंत्र स्वरयुक्त मुद्रित संस्करण से मिलान",
               "पूर्ण हिन्दी भावार्थ"
-            ]
+            ],
+            "parallelWitness": {
+              "sourceKey": "vedicAccentParallel",
+              "status": "selected-variant-compared",
+              "variants": [
+                {
+                  "reference": "तैत्तिरीय ब्राह्मण 3.1.1.5",
+                  "baseReading": "दि॒शोऽनु॒",
+                  "parallelReading": "दिशो नु॒"
+                }
+              ]
+            }
           }
         }
       ]
@@ -3538,7 +3579,8 @@
           "status": "draft",
           "sourceKeys": [
             "vedicFullDraft",
-            "vedicNakshatra"
+            "vedicNakshatra",
+            "vedicAccentParallel"
           ],
           "verses": [
             {
@@ -3558,7 +3600,18 @@
             "remaining": [
               "स्वतंत्र स्वरयुक्त मुद्रित संस्करण से मिलान",
               "पूर्ण हिन्दी भावार्थ"
-            ]
+            ],
+            "parallelWitness": {
+              "sourceKey": "vedicAccentParallel",
+              "status": "selected-variant-compared",
+              "variants": [
+                {
+                  "reference": "तैत्तिरीय ब्राह्मण 3.1.1.7",
+                  "baseReading": "याꣴश्च॑",
+                  "parallelReading": "याग्श्च॑"
+                }
+              ]
+            }
           }
         }
       ]
@@ -6619,7 +6672,8 @@
           "status": "draft",
           "sourceKeys": [
             "vedicFullDraft",
-            "vedicNakshatra"
+            "vedicNakshatra",
+            "vedicAccentParallel"
           ],
           "verses": [
             {
@@ -6639,7 +6693,18 @@
             "remaining": [
               "स्वतंत्र स्वरयुक्त मुद्रित संस्करण से मिलान",
               "पूर्ण हिन्दी भावार्थ"
-            ]
+            ],
+            "parallelWitness": {
+              "sourceKey": "vedicAccentParallel",
+              "status": "selected-variant-compared",
+              "variants": [
+                {
+                  "reference": "तैत्तिरीय ब्राह्मण 3.1.2.2",
+                  "baseReading": "निर्ऋ॑तिः",
+                  "parallelReading": "निरृ॑तिः"
+                }
+              ]
+            }
           }
         }
       ]
@@ -6945,7 +7010,8 @@
           "status": "draft",
           "sourceKeys": [
             "vedicFullDraft",
-            "vedicNakshatra"
+            "vedicNakshatra",
+            "vedicAccentParallel"
           ],
           "verses": [
             {
@@ -6965,7 +7031,18 @@
             "remaining": [
               "स्वतंत्र स्वरयुक्त मुद्रित संस्करण से मिलान",
               "पूर्ण हिन्दी भावार्थ"
-            ]
+            ],
+            "parallelWitness": {
+              "sourceKey": "vedicAccentParallel",
+              "status": "selected-variant-compared",
+              "variants": [
+                {
+                  "reference": "तैत्तिरीय ब्राह्मण 3.1.2.3",
+                  "baseReading": "शꣴ स्यो॒ना",
+                  "parallelReading": "श२ꣳ स्यो॒ना"
+                }
+              ]
+            }
           }
         }
       ]
@@ -7910,7 +7987,8 @@
           "status": "draft",
           "sourceKeys": [
             "vedicFullDraft",
-            "vedicNakshatra"
+            "vedicNakshatra",
+            "vedicAccentParallel"
           ],
           "verses": [
             {
@@ -7930,7 +8008,18 @@
             "remaining": [
               "स्वतंत्र स्वरयुक्त मुद्रित संस्करण से मिलान",
               "पूर्ण हिन्दी भावार्थ"
-            ]
+            ],
+            "parallelWitness": {
+              "sourceKey": "vedicAccentParallel",
+              "status": "selected-variant-compared",
+              "variants": [
+                {
+                  "reference": "तैत्तिरीय ब्राह्मण 3.1.2.6",
+                  "baseReading": "म॒मृतꣴ॑",
+                  "parallelReading": "म॒मृतग्ग्॑"
+                }
+              ]
+            }
           }
         }
       ]
@@ -8232,7 +8321,8 @@
           "status": "draft",
           "sourceKeys": [
             "vedicFullDraft",
-            "vedicNakshatra"
+            "vedicNakshatra",
+            "vedicAccentParallel"
           ],
           "verses": [
             {
@@ -8252,7 +8342,18 @@
             "remaining": [
               "स्वतंत्र स्वरयुक्त मुद्रित संस्करण से मिलान",
               "पूर्ण हिन्दी भावार्थ"
-            ]
+            ],
+            "parallelWitness": {
+              "sourceKey": "vedicAccentParallel",
+              "status": "selected-variant-compared",
+              "variants": [
+                {
+                  "reference": "तैत्तिरीय ब्राह्मण 3.1.2.7",
+                  "baseReading": "तन्नो॒ विश्वे॑",
+                  "parallelReading": "तं नो॒ विश्वे॑"
+                }
+              ]
+            }
           }
         }
       ]
@@ -9408,7 +9509,8 @@
       "status": "draft",
       "sourceKeys": [
         "vedicFullDraft",
-        "vedicNakshatra"
+        "vedicNakshatra",
+        "vedicAccentParallel"
       ],
       "verses": [
         {
@@ -9425,7 +9527,18 @@
         "remaining": [
           "स्वतंत्र स्वरयुक्त मुद्रित संस्करण से मिलान",
           "पूर्ण हिन्दी भावार्थ"
-        ]
+        ],
+        "parallelWitness": {
+          "sourceKey": "vedicAccentParallel",
+          "status": "selected-variant-compared",
+          "variants": [
+            {
+              "reference": "तैत्तिरीय ब्राह्मण 3.1.2.5",
+              "baseReading": "तन्नो॑ दे॒वासो॒",
+              "parallelReading": "तं नो॑ दे॒वासो॒"
+            }
+          ]
+        }
       },
       "paragraphs": [
         "पूर्ण पाठ का एक स्वरयुक्त डिजिटल साक्ष्य से पद-मिलान किया गया है; स्वतंत्र मुद्रित पाठ और पूर्ण भावार्थ शेष हैं।"
