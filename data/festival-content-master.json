@@ -3469,6 +3469,72 @@
       "secondaryArticleUrl": "",
       "secondaryArticleLabel": "",
       "muhurtaRule": ""
+    },
+    {
+      "key": "रथ सप्तमी / सूर्य जयंती",
+      "title": "रथ सप्तमी / सूर्य जयंती",
+      "category": "पर्व",
+      "description": "माघ शुक्ल सप्तमी पर सूर्यदेव की उपासना, प्रातः स्नान, अर्घ्य, आदित्य-हृदय स्तोत्र और दान की परंपरा है।",
+      "articleUrl": "",
+      "articleLabel": "",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "नाग पंचमी",
+      "title": "नाग पंचमी",
+      "category": "प्रमुख पर्व",
+      "description": "श्रावण शुक्ल पंचमी को नागदेवता का पूजन, नाग-चित्र पर दूध/अक्षत अर्पण और सर्पों के प्रति श्रद्धा व्यक्त करने की परंपरा है।",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/08/About-NagPanchami.html",
+      "articleLabel": "नाग पंचमी का महत्व पढ़ें",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "वराह अवतार जयंती",
+      "title": "वराह अवतार जयंती",
+      "category": "अवतार जयंती",
+      "description": "भाद्रपद शुक्ल तृतीया को भगवान विष्णु के वराह अवतार का प्राकट्य-स्मरण और पूजन किया जाता है। वराहावतार की कथा, विष्णु-मंत्र-जप और स्तोत्र-पाठ करें।",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Lord-Varah-On-ShreeVarahJayanti.html",
+      "articleLabel": "वराह अवतार जयंती का महत्व पढ़ें",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "परशुराम जयंती",
+      "title": "परशुराम जयंती",
+      "category": "अवतार जयंती",
+      "description": "वैशाख शुक्ल तृतीया को भगवान विष्णु के छठे अवतार भगवान परशुराम का प्राकट्य-दिवस मनाया जाता है। इस दिन भगवान परशुराम का पूजन, मंत्र-जप और धर्मरक्षा के उनके आदर्शों का स्मरण किया जाता है।",
+      "articleUrl": "https://ourhindudharm.blogspot.com/2014/05/About-Lord-Parshuram-On-Parashuraam-jayanti.html",
+      "articleLabel": "परशुराम जयंती की महिमा पढ़ें",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "प्रथम श्रावण सोमवार",
+      "title": "प्रथम श्रावण सोमवार",
+      "category": "व्रत",
+      "description": "श्रावण मास के प्रथम सोमवार पर भगवान शिव का अभिषेक, बिल्वपत्र अर्पण और शिवमंत्र-जप करें।",
+      "articleUrl": "",
+      "articleLabel": "",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "राधाकुण्ड स्नान",
+      "title": "राधाकुण्ड स्नान",
+      "category": "स्नान",
+      "description": "अहोई अष्टमी के अवसर पर ब्रज में राधाकुण्ड स्नान का विशेष महत्त्व माना जाता है। श्रद्धालु राधाकुण्ड में स्नान और पूजन करते हैं।",
+      "articleUrl": "",
+      "articleLabel": "",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
     }
   ],
   "events": [

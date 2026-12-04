@@ -1,0 +1,152 @@
+// Each binding carries a source decision and delegates to the existing
+// local Panchanga resolver. An unresolved calculation stays unresolved.
+import {reviewAnnualAutumnNights} from "./annual-autumn-night-evidence.mjs";
+import {selectShravanaWeekday} from "./annual-shared-slot-evidence.mjs";
+import {reviewAnnualKrishnaChaturthiMoonrise} from "./annual-existing-ritual-evidence.mjs";
+import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
+import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
+import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
+import {buildFestivalRuleContexts, resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
+import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+
+function annualTithiDecision(observance) {
+  return ({year, dailyPanchang}) => {
+    const {ruleId, lunarMonth, targetTithiIndex} = observance;
+    const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+    // Validate the whole interval before a resolver can interpret a missing
+    // neighboring day as absence of tithi at that day's ritual time.
+    const cycles = reviewTithiWindowCycles(days, [[ruleId, lunarMonth, targetTithiIndex]],
+      (day, next) => [Date.parse(day.sunrise), Date.parse(next.sunrise)], "local-day")
+      .filter(cycle => cycle.monthKind !== "adhika");
+    if (cycles.length !== 1 || cycles[0].monthKind !== "regular" || !cycles[0].windows.length) return {};
+
+    const result = resolveFestivalObservanceFromAnnualPanchang({
+      id: observance.ruleId, dateType: "tithi", paksha: "शुक्ल पक्ष", monthKind: "regular", ...observance
+    }, year, dailyPanchang);
+    return {date: result.selectedDate, evidence: result.selectionBasis ?? result.warnings?.[0]};
+  };
+}
+
+export const seasonalFestivalRules = [
+  {
+    contentKey: "रथ सप्तमी / सूर्य जयंती",
+    ruleId: "dharmasindhu-ratha-saptami-arunodaya",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु, माघ शुक्ल सप्तमी; मौजूदा अरुणोदय एवं क्षय नियम",
+    hinduTithi: "माघ शुक्ल सप्तमी",
+    calculate: annualTithiDecision({
+      ruleId: "ratha-saptami-review", lunarMonth: "माघ", targetTithiIndex: 6
+    })
+  },
+  {
+    contentKey: "नाग पंचमी",
+    ruleId: "dharmasindhu-nag-panchami",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु पृ. 44 और निर्णयसिन्धु पृ. 164, पंचमीनिर्णय; मौजूदा नाग पंचमी व्रत नियम",
+    hinduTithi: "श्रावण शुक्ल पंचमी",
+    calculate: annualTithiDecision({
+      ruleId: "nag-panchami-special-review", lunarMonth: "श्रावण", targetTithiIndex: 4
+    })
+  },
+  {
+    contentKey: "श्री मातंगी महाविद्या जयन्ती",
+    ruleId: "matangi-jayanti-regular-udaya",
+    ruleVersion: "1",
+    source: "स्वामी की अनुमोदित सामान्य तिथि नीति; research/matangi-jayanti-window-review.md",
+    hinduTithi: "वैशाख शुक्ल तृतीया",
+    calculate({year, dailyPanchang}) {
+      const {components} = buildVaishakhaTritiyaComponentReview({year, dailyPanchang});
+      const matangi = components.find(component => component.id === "matangi-jayanti");
+      return {date: matangi?.candidateDate, evidence: matangi?.reason};
+    }
+  },
+  {
+    contentKey: "वराह अवतार जयंती",
+    ruleId: "varaha-jayanti-aparahna",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु एवं निर्णयसिन्धु, दशावतार जयंती; scripts/review-avatar-components.mjs",
+    hinduTithi: "भाद्रपद शुक्ल तृतीया",
+    calculate: annualTithiDecision({
+      ruleId: "varaha-jayanti-aparahna", lunarMonth: "भाद्रपद", targetTithiIndex: 2
+    })
+  },
+  {
+    contentKey: "मीन संक्रांति",
+    ruleId: "sankranti-punya-kala",
+    ruleVersion: "1",
+    source: "मौजूदा संक्रान्ति पुण्यकाल नियम; scripts/annual-catalogue-evidence.mjs",
+    hinduTithi: "सूर्य का मीन राशि में प्रवेश",
+    calculate({dailyPanchang}) {
+      const row = reviewAnnualSankranti(dailyPanchang).find(item => item.rashi === "मीन");
+      return row?.ingressDate && row.ingressDate === row.ritualCandidateDate
+        ? {date: row.ingressDate, evidence: "Local ingress and punya kala share the same date"}
+        : {};
+    }
+  },
+  {
+    contentKey: "वरलक्ष्मी व्रत",
+    ruleId: "bhavishyottara-varalakshmi-friday",
+    ruleVersion: "1",
+    source: "व्रतनिर्णयकल्पवल्ली में भविष्योत्तर उद्धरण; research/varalakshmi-jivitputrika.md",
+    hinduTithi: "श्रावण शुक्ल पक्ष",
+    calculate({dailyPanchang}) {
+      const cycles = reviewAnnualDaytimeObservances({dailyPanchang}).filter(row => row.name === "varalakshmi");
+      const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
+      const purnimaEnd = Date.parse(cycle?.windows.at(-1)?.end);
+      const nearFridaySunrise = dailyPanchang.some(day =>
+        new Date(day.date + "T12:00:00Z").getUTCDay() === 5 &&
+        Math.abs(Date.parse(day.sunrise) - purnimaEnd) <= 60000);
+      return nearFridaySunrise ? {} : {date: cycle?.varalakshmi.candidateDate, evidence: cycle?.varalakshmi.reason};
+    }
+  },
+  {
+    contentKey: "परशुराम जयंती",
+    ruleId: "dharmasindhu-parashurama-first-yama",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु प्रथम याम की स्वतंत्र परशुराम जयंती नीति, PR #592; research/vaishakha-tritiya-component-review.md",
+    hinduTithi: "वैशाख शुक्ल तृतीया",
+    calculate: annualTithiDecision({
+      ruleId: "parashurama-jayanti-pradosha-review", lunarMonth: "वैशाख", targetTithiIndex: 2,
+      parashuramaSourcePolicy: "dharmasindhu-first-yama"
+    })
+  },
+  {
+    contentKey: "विकट संकष्टी चतुर्थी",
+    ruleId: "dharmasindhu-vikata-sankashti-moonrise",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु, चतुर्थीनिर्णय उद्देश 10; research/sankashti-moonrise-exception-2030.md",
+    hinduTithi: "वैशाख कृष्ण चतुर्थी",
+    calculate({dailyPanchang}) {
+      const cycles = reviewAnnualKrishnaChaturthiMoonrise(dailyPanchang, "विकट संकष्टी चतुर्थी", "वैशाख")
+        .filter(row => row.monthKind !== "adhika");
+      const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
+      return {date: cycle?.selectedDate, evidence: cycle?.reason};
+    }
+  },
+  {
+    contentKey: "प्रथम श्रावण सोमवार",
+    ruleId: "shravana-month-weekday",
+    ruleVersion: "1",
+    source: "स्वीकृत पूर्णिमान्त श्रावण सोमवार कार्ड; scripts/annual-shared-slot-evidence.mjs",
+    hinduTithi: "पूर्णिमान्त श्रावण का प्रथम सोमवार",
+    calculate({dailyPanchang}) {
+      const occurrence = selectShravanaWeekday(dailyPanchang, "सोमवार", 1);
+      return {date: occurrence?.date, evidence: "First Monday in the complete regular Purnimanta Shravana month"};
+    }
+  },
+  {
+    contentKey: "राधाकुण्ड स्नान",
+    ruleId: "radha-kund-venue-nishita",
+    ruleVersion: "1",
+    source: "स्वीकृत ब्रज निशीथ स्नान परम्परा; research/autumn-night-observances.md",
+    hinduTithi: "कार्तिक कृष्ण अष्टमी",
+    calculate({dailyPanchang, astronomy}) {
+      const cycles = reviewAnnualAutumnNights({dailyPanchang}, astronomy)
+        .filter(row => row.name === "bahulashtami" && row.monthKind !== "adhika");
+      const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
+      const venue = cycle?.radhaKundVenueReview;
+      return {date: venue?.night?.date, evidence: venue?.nightDecision};
+    }
+  }
+];

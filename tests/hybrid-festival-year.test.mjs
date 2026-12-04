@@ -1,5 +1,6 @@
 import {readFile} from "node:fs/promises";
-import {assembleBoundFestivalBatch, calculateBoundFestivalOccurrences} from "../scripts/calculate-bound-festival-occurrences.mjs";
+import {createRequire} from "node:module";
+import {assembleBoundFestivalBatch, assembleSeasonalFestivalBatch, calculateBoundFestivalOccurrences, calculateSeasonalFestivalOccurrences} from "../scripts/calculate-bound-festival-occurrences.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {assembleCalculatedFestivalYear,assembleHybridFestivalYear,getHybridFestivalMonth,expandCompactFestivalExceptions,expandCompactAutomaticFestivalRecords} from "../scripts/assemble-hybrid-festival-year.mjs";
@@ -337,4 +338,155 @@ test("permanent Trayodashi Shraddha uses the ordinary Mahalaya rule in 2026–20
   await assertMahalayaDates("त्रयोदशी श्राद्ध", [
     "2026-10-08", "2027-09-28", "2028-09-16", "2029-10-05", "2030-09-25", "2031-10-13"
   ]);
+});
+
+const seasonalRequire = createRequire(import.meta.url);
+
+async function assertSeasonalDates(title, dates) {
+  const astronomy = seasonalRequire("astronomy-engine");
+  const catalogue = await sharedFestivalCatalogue();
+  for (const date of dates) {
+    const year = Number(date.slice(0, 4));
+    const {dailyPanchang} = await targetFestivalPanchanga(year);
+    const batch = assembleSeasonalFestivalBatch({year, dailyPanchang, catalogue, astronomy});
+    assert.ok(batch.events, JSON.stringify(batch.report.issues));
+    assert.equal(batch.events.find(event => event.title === title)?.date, date, year + " " + title);
+  }
+}
+
+test("permanent Ratha Saptami uses the existing Arunodaya rule in 2026–2031", async () => {
+  await assertSeasonalDates("रथ सप्तमी / सूर्य जयंती", [
+    "2026-01-25", "2027-02-13", "2028-02-03", "2029-01-22", "2030-02-09", "2031-01-29"
+  ]);
+});
+
+test("Bind Shravana Nag Panchami to the existing muhurta precedence in 2026–2031", async () => {
+  await assertSeasonalDates("नाग पंचमी", [
+    "2026-08-17", "2027-08-06", "2028-07-26", "2029-08-14", "2030-08-04", "2031-07-24"
+  ]);
+});
+
+test("Bind Matangi Jayanti to the owner-selected regular sunrise rule in 2026–2031", async () => {
+  await assertSeasonalDates("श्री मातंगी महाविद्या जयन्ती", [
+    "2026-04-20", "2027-05-09", "2028-04-27", "2029-05-16", "2030-05-05", "2031-04-24"
+  ]);
+});
+
+test("Bind independent Varaha Jayanti to the existing Aparahna decision in 2026–2031", async () => {
+  await assertSeasonalDates("वराह अवतार जयंती", [
+    "2026-09-13", "2027-09-03", "2028-08-22", "2029-09-10", "2030-08-31", "2031-09-19"
+  ]);
+});
+
+test("Bind Meena Sankranti when ingress and punya kala agree in 2026–2031", async () => {
+  await assertSeasonalDates("मीन संक्रांति", [
+    "2026-03-15", "2027-03-15", "2028-03-14", "2029-03-14", "2030-03-15", "2031-03-15"
+  ]);
+});
+
+test("Bind Varalakshmi Vrat to the verified Shravana Friday rule in 2026–2031", async () => {
+  await assertSeasonalDates("वरलक्ष्मी व्रत", [
+    "2026-08-28", "2027-08-13", "2028-08-04", "2029-08-24", "2030-08-09", "2031-08-01"
+  ]);
+});
+
+test("Bind standalone Parashurama Jayanti to the Dharmasindhu first yama in 2026–2031", async () => {
+  await assertSeasonalDates("परशुराम जयंती", [
+    "2026-04-19", "2027-05-08", "2028-04-27", "2029-05-16", "2030-05-05", "2031-04-24"
+  ]);
+});
+
+test("Bind Vikata Sankashti to the existing complete moonrise decision in 2026–2031", async () => {
+  await assertSeasonalDates("विकट संकष्टी चतुर्थी", [
+    "2026-04-05", "2027-04-24", "2028-04-12", "2029-05-01", "2030-04-21", "2031-04-10"
+  ]);
+});
+
+test("Bind the first Shravana Somvar to the regular month weekday rule in 2026–2031", async () => {
+  await assertSeasonalDates("प्रथम श्रावण सोमवार", [
+    "2026-08-03", "2027-07-19", "2028-07-10", "2029-07-30", "2030-07-22", "2031-07-07"
+  ]);
+});
+
+
+test("ten seasonal rules keep the venue-bound Radha Kund calculation incomplete without venue ephemeris", async () => {
+  const year = 2031;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  const input = calculateSeasonalFestivalOccurrences({year, dailyPanchang, catalogue});
+  assert.equal(input.ruleBindings.length, 10);
+  assert.equal(new Set(input.ruleBindings.map(binding => binding.ruleId)).size, 10);
+  const unresolved = input.automatic.records.filter(record => record.calculationStatus === "unresolved");
+  assert.deepEqual(unresolved.map(record => record.contentKey), ["राधाकुण्ड स्नान"]);
+  assert.equal(assembleSeasonalFestivalBatch({year, dailyPanchang, catalogue}).events, null);
+});
+
+test("Bind Radha Kund Snan to the approved venue Nishita decision in 2026–2031", async () => {
+  await assertSeasonalDates("राधाकुण्ड स्नान", [
+    "2026-11-01", "2027-10-22", "2028-10-11", "2029-10-30", "2030-10-19", "2031-11-06"
+  ]);
+});
+
+test("first Shravana Monday requires an evidenced Purnimanta start and end", async () => {
+  const year = 2027;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  const calculate = days => calculateSeasonalFestivalOccurrences({year, dailyPanchang: days, catalogue})
+    .automatic.records.find(record => record.contentKey === "प्रथम श्रावण सोमवार");
+
+  const firstDay = "2027-07-19";
+  const missingStart = dailyPanchang.map(day => day.date === firstDay
+    ? {...day, sunriseTithi: {...day.sunriseTithi, masa: "आषाढ़"}} : day);
+  const missingEnd = dailyPanchang.map(day => day.date === "2027-08-17"
+    ? {...day, sunriseTithi: {...day.sunriseTithi, masa: "भाद्रपद"}} : day);
+  const adhikaOnly = dailyPanchang.map(day => day.sunriseTithi?.masa === "श्रावण"
+    ? {...day, sunriseTithi: {...day.sunriseTithi, masa: "अधिक श्रावण"}} : day);
+  for (const days of [missingStart, missingEnd, adhikaOnly]) {
+    assert.equal(calculate(days).calculationStatus, "unresolved");
+  }
+
+  const missingWeekday = dailyPanchang.map(day => day.date === firstDay ? {...day, weekday: null} : day);
+  assert.equal(calculate(missingWeekday).selectedDate, firstDay);
+});
+
+test("Varalakshmi holds a Friday sunrise cutoff even without weekday metadata", async () => {
+  const year = 2026;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  const date = "2026-08-28";
+  const calculate = days => calculateSeasonalFestivalOccurrences({year, dailyPanchang: days, catalogue})
+    .automatic.records.find(record => record.contentKey === "वरलक्ष्मी व्रत");
+  const withPurnimaAfterSunrise = ms => dailyPanchang.map(day => {
+    if (day.date !== date) return day;
+    const end = new Date(Date.parse(day.sunrise) + ms).toISOString();
+    const [purnima, pratipada] = day.tithiIntervals;
+    return {...day, weekday: null, sunriseTithi: {...day.sunriseTithi, tithiEndTime: end},
+      tithiIntervals: [{...purnima, endTime: end}, {...pratipada, startTime: end}]};
+  });
+
+  assert.equal(calculate(withPurnimaAfterSunrise(30000)).calculationStatus, "unresolved");
+  assert.equal(calculate(withPurnimaAfterSunrise(60000)).calculationStatus, "unresolved");
+  assert.equal(calculate(withPurnimaAfterSunrise(61000)).selectedDate, date);
+
+  const adhikaOnly = dailyPanchang.map(day => day.sunriseTithi?.masa === "श्रावण"
+    ? {...day, masa: "अधिक श्रावण", sunriseTithi: {...day.sunriseTithi, masa: "अधिक श्रावण"}} : day);
+  assert.equal(calculate(adhikaOnly).calculationStatus, "unresolved");
+});
+
+test("permanent lunar bindings retain unresolved decisions when a neighboring tithi partition is missing", async () => {
+  const year = 2030;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  for (const [contentKey, missingDate] of [
+    ["रथ सप्तमी / सूर्य जयंती", "2030-02-10"],
+    ["नाग पंचमी", "2030-08-03"],
+    ["वराह अवतार जयंती", "2030-08-30"],
+    ["परशुराम जयंती", "2030-05-06"]
+  ]) {
+    const incomplete = dailyPanchang.map(day => day.date === missingDate ? {...day, tithiIntervals: []} : day);
+    const {automatic} = calculateSeasonalFestivalOccurrences({year, catalogue, dailyPanchang: incomplete});
+    const record = automatic.records.find(row => row.contentKey === contentKey);
+    assert.equal(record.calculationStatus, "unresolved", contentKey);
+    assert.equal(record.selectedDate, undefined, contentKey);
+  }
 });

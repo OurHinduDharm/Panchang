@@ -3,7 +3,7 @@
 import {createRequire} from "node:module";
 import {buildFestivalRuleContexts, reviewAnnualNarasimhaDwadashi, reviewAnnualNirajana} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {completeDay,nextIndex,reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 import {reviewVinayakaCycle} from "../vinayaka-madhyahna-review.mjs";
 import {lunarSlots,sourceConfirmedLunarSlots} from "./annual-lunar-slots.mjs";
 import {reviewManikarnikaAnnualCycle} from "./manikarnika-arunodaya-review.mjs";
@@ -17,6 +17,33 @@ const aliases = new Map([
   ["वराह-द्वादशी व्रत","वराह-द्वादशी"]
 ]);
 const ordinals = ["प्रथम","द्वितीय","तृतीय","चतुर्थ","पंचम"];
+
+function crossesPurnima(day, next) {
+  if (!day || !next || !completeDay(day, next)) return false;
+  const before = day.tithis.at(-1)?.index;
+  const after = next.tithis[0];
+  // A kshaya Pratipada can put Krishna Dvitiya at the next sunrise.
+  return day.tithis.some(tithi => tithi.index === 14) &&
+    [15, 16].includes(after?.index) &&
+    Date.parse(after.startTime) === Date.parse(next.sunrise) &&
+    (before === after.index || nextIndex(before) === after.index);
+}
+
+export function selectShravanaWeekday(dailyPanchang, weekday, ordinal) {
+  const monthDays = dailyPanchang.filter(day => day.sunriseTithi?.masa === "श्रावण");
+  const continuous = monthDays.length >= 28 && monthDays.length <= 31 &&
+    monthDays.every((day, index) => !index || Date.parse(day.date) - Date.parse(monthDays[index - 1].date) === 86400000);
+  if (!continuous) return null;
+
+  const first = dailyPanchang.indexOf(monthDays[0]);
+  const last = dailyPanchang.indexOf(monthDays.at(-1));
+  const boundaries = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang.slice(Math.max(0, first - 1), last + 2)));
+  if (first < 1 || last + 1 >= dailyPanchang.length || !crossesPurnima(boundaries[0], boundaries[1]) ||
+      !crossesPurnima(boundaries.at(-2), boundaries.at(-1))) return null;
+
+  const weekdays = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
+  return monthDays.filter(day => weekdays[new Date(day.date + "T12:00:00Z").getUTCDay()] === weekday)[ordinal - 1] ?? null;
+}
 
 export function sharedSlotEvidence(annual,astronomy=null) {
   const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
@@ -88,10 +115,7 @@ export function sharedSlotEvidence(annual,astronomy=null) {
     if (ordinal>=0 && (monday || title===ordinals[ordinal]+" मंगला गौरी व्रत") &&
         (label.startsWith("श्रावण ") || event.title.includes("श्रावण मासारम्भ (पूर्णिमान्त)"))) {
       const weekday = monday ? "सोमवार" : "मंगलवार";
-      const monthDays = annual.dailyPanchang.filter(d=>d.sunriseTithi?.masa==="श्रावण");
-      const continuous = monthDays.length>=28 && monthDays.length<=31 &&
-        monthDays.every((d,i)=>!i || Date.parse(d.date)-Date.parse(monthDays[i-1].date)===86400000);
-      const occurrence = continuous && monthDays.filter(d=>d.weekday===weekday)[ordinal];
+      const occurrence = selectShravanaWeekday(annual.dailyPanchang, weekday, ordinal + 1);
       return evidence("shravana-month-weekday",occurrence?[{date:occurrence.date,weekday,ordinal:ordinal+1}]:[],
         {selectedDate:occurrence?.date??null});
     }
