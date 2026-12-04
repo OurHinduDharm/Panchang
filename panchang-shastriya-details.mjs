@@ -303,7 +303,10 @@ export function getShastriyaDetails(kind, name, paksha){
     if(name === "अमावस्या") rows.push(["विशेष","पितृकर्म का पृथक विधान है।"]);
     const nitya=tithiNityas[paksha==="शुक्ल पक्ष"?i:14-i];
     rows.push(["श्रीविद्या की तिथि-नित्या",nitya+" — श्रीविद्या परम्परा के दीक्षित साधक इस दिन इनकी आराधना करते हैं।"]);
-    if(tithiFood[i])rows.push(["आहार-वर्ज्यता","शास्त्रानुसार इस तिथि को "+tithiFood[i].replace(/ का त्याग$/u,"")+" का सेवन वर्जित माना गया है।"]);
+    if(tithiFood[i]){
+      if(i===1)rows.push(["आहार-विधान","इस तिथि पर बृहती के सेवन के साथ हरि-स्मरण का उल्लेख है।"]);
+      else rows.push(["आहार-वर्ज्यता","शास्त्रानुसार इस तिथि को "+tithiFood[i].replace(/ का त्याग$/u,"")+" का सेवन वर्जित माना गया है।"]);
+    }
 
     return {rows,caution,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[])],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
   }
