@@ -1,5 +1,5 @@
 import {readFile} from "node:fs/promises";
-import {calculateBoundFestivalOccurrences} from "../scripts/calculate-bound-festival-occurrences.mjs";
+import {assembleBoundFestivalBatch, calculateBoundFestivalOccurrences} from "../scripts/calculate-bound-festival-occurrences.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {assembleCalculatedFestivalYear,assembleHybridFestivalYear,getHybridFestivalMonth,expandCompactFestivalExceptions,expandCompactAutomaticFestivalRecords} from "../scripts/assemble-hybrid-festival-year.mjs";
@@ -194,9 +194,6 @@ test("fourteen permanent Manvadi bindings match the actual shared catalogue with
 const readFestivalFixture = async path => JSON.parse(await readFile(new URL("../" + path, import.meta.url)));
 const sharedFestivalCatalogue = () => readFestivalFixture("data/festival-content-master.json");
 const targetFestivalPanchanga = year => readFestivalFixture("data/ohd-annual-panchang-review-" + year + ".json");
-const assembleBoundFestivalBatch = input => assembleCalculatedFestivalYear({
-  ...input, exceptions: {year: input.year, schemaVersion: 1, records: []}
-});
 
 test("permanent Yama Dvitiya binding calculates target years without annual approval", async () => {
   const catalogue = await sharedFestivalCatalogue();
@@ -207,8 +204,8 @@ test("permanent Yama Dvitiya binding calculates target years without annual appr
     const slot = input.inventory.records.find(row => row.contentKey === "भाई दूज");
     assert.equal(slot.ruleId, "dharmasindhu-yama-dvitiya");
     assert.equal(input.automatic.records.find(row => row.occurrenceId === slot.occurrenceId).selectedDate, date);
-    const {annual} = assembleBoundFestivalBatch(input);
-    assert.equal(annual.events.find(event => event.title === "भाई दूज").date, date);
+    const {events} = assembleBoundFestivalBatch({year, dailyPanchang, catalogue});
+    assert.equal(events.find(event => event.title === "भाई दूज").date, date);
   }
 });
 
@@ -221,8 +218,8 @@ test("permanent binding keeps missing tithi evidence visible to the assembler", 
   const input = calculateBoundFestivalOccurrences({year, dailyPanchang: missingTithis, catalogue});
   const slot = input.inventory.records.find(row => row.contentKey === "भाई दूज");
   assert.equal(input.automatic.records.find(row => row.occurrenceId === slot.occurrenceId).calculationStatus, "unresolved");
-  const {annual, report} = assembleBoundFestivalBatch(input);
-  assert.equal(annual, null);
+  const {events, report} = assembleBoundFestivalBatch({year, dailyPanchang: missingTithis, catalogue});
+  assert.equal(events, null);
   assert.ok(report.issues.some(row => row.occurrenceId === slot.occurrenceId));
 });
 
@@ -231,8 +228,8 @@ test("permanent Kartika Govatsa binding uses the unique Pradosha and excludes Bh
   for (const [year, date] of [[2030, "2030-10-23"], [2031, "2031-11-11"]]) {
     const {dailyPanchang} = await targetFestivalPanchanga(year);
     const input = calculateBoundFestivalOccurrences({year, dailyPanchang, catalogue});
-    const {annual} = assembleBoundFestivalBatch(input);
-    const event = annual.events.find(event => event.title === "गोवत्स द्वादशी व्रत");
+    const {events} = assembleBoundFestivalBatch({year, dailyPanchang, catalogue});
+    const event = events.find(event => event.title === "गोवत्स द्वादशी व्रत");
     assert.equal(event.date, date);
     assert.equal(event.muhurtaRule, "govatsa-dwadashi-pradosh-kala");
     assert.ok(!input.inventory.records.some(row => row.contentKey === "बछ बारस गोवत्स द्वादशी"));
@@ -243,16 +240,26 @@ test("permanent Karaka binding calculates the fast independently of the Sankasht
   const catalogue = await sharedFestivalCatalogue();
   for (const [year, date] of [[2030, "2030-10-15"], [2031, "2031-11-02"]]) {
     const {dailyPanchang} = await targetFestivalPanchanga(year);
-    const input = calculateBoundFestivalOccurrences({year, dailyPanchang, catalogue});
-    const {annual} = assembleBoundFestivalBatch(input);
-    const event = annual.events.find(event => event.title === "करवा चौथ");
+    const {events} = assembleBoundFestivalBatch({year, dailyPanchang, catalogue});
+    const event = events.find(event => event.title === "करवा चौथ");
     assert.equal(event.date, date);
     assert.equal(event.muhurtaRule, "karwa-chauth-puja");
-    assert.ok(!annual.events.some(event => event.title.includes("वक्रतुण्ड संकष्टी")));
+    assert.ok(!events.some(event => event.title.includes("वक्रतुण्ड संकष्टी")));
 
     const missingMoonrise = dailyPanchang.map(day => day.date === date ? {...day, moonrise: null} : day);
     const incomplete = calculateBoundFestivalOccurrences({year, dailyPanchang: missingMoonrise, catalogue});
     assert.equal(incomplete.automatic.records.find(row => row.contentKey === "करवा चौथ").calculationStatus, "unresolved");
-    assert.equal(assembleBoundFestivalBatch(incomplete).annual, null);
+    assert.equal(assembleBoundFestivalBatch({year, dailyPanchang: missingMoonrise, catalogue}).events, null);
   }
+});
+
+test("the permanent batch cannot be served as a complete public year", async () => {
+  const year = 2031;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  const batch = assembleBoundFestivalBatch({year, dailyPanchang, catalogue});
+  assert.deepEqual(batch.events.map(event => event.title), ["करवा चौथ", "गोवत्स द्वादशी व्रत", "भाई दूज"]);
+  assert.equal(getHybridFestivalMonth(batch, year, 11), null);
+  const missing = {...catalogue, templates: catalogue.templates.filter(card => card.key !== "भाई दूज")};
+  assert.throws(() => assembleBoundFestivalBatch({year, dailyPanchang, catalogue: missing}), /भाई दूज/);
 });

@@ -4,7 +4,7 @@
  */
 import {resolveAnnualYamaDvitiya} from "../festival-rule-engine.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
-
+import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
 
 const rules = [
@@ -47,8 +47,11 @@ const rules = [
 function hasCompleteCalendar(year, days) {
   const start = Date.UTC(year, 0, 1);
   const dayMs = 86400000;
-  return Array.isArray(days) && days.length === (Date.UTC(year + 1, 0, 1) - start) / dayMs &&
-    days.every((day, index) => day?.date === new Date(start + index * dayMs).toISOString().slice(0, 10));
+  if (!Array.isArray(days) || days.length !== (Date.UTC(year + 1, 0, 1) - start) / dayMs) return false;
+  for (const [index, day] of days.entries()) {
+    if (day?.date !== new Date(start + index * dayMs).toISOString().slice(0, 10)) return false;
+  }
+  return true;
 }
 
 export function calculateBoundFestivalOccurrences({year, dailyPanchang, catalogue}) {
@@ -76,10 +79,21 @@ export function calculateBoundFestivalOccurrences({year, dailyPanchang, catalogu
     const identity = {occurrenceId, contentKey, ruleId, ruleVersion};
     ruleBindings.push({contentKey, ruleId, ruleVersion, source});
     inventory.records.push({...identity, mode: "automatic"});
-    const {date, evidence} = calculate({year, dailyPanchang});
+    const {date, evidence} = calculate({dailyPanchang});
     automatic.records.push(date
       ? {...identity, date, selectedDate: date, hinduTithi, calculationStatus: "selected", calculationEvidence: evidence}
       : {...identity, calculationStatus: "unresolved"});
   }
   return {year, inventory, automatic, ruleBindings, catalogue: {...catalogue, templates: boundTemplates}};
+}
+
+
+// Expose the validated batch without the complete-year shape used by the
+// public monthly reader. The inventory can also join other batches later.
+export function assembleBoundFestivalBatch({year, dailyPanchang, catalogue}) {
+  const input = calculateBoundFestivalOccurrences({year, dailyPanchang, catalogue});
+  const {annual, report} = assembleCalculatedFestivalYear({
+    ...input, exceptions: {year, schemaVersion: 1, records: []}
+  });
+  return {events: annual?.events ?? null, report};
 }
