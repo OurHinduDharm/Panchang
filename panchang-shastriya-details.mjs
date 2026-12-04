@@ -186,7 +186,7 @@ function sourceUrlMatchesWork(url,workId){
   if(!url)return false;
   const value=String(url).toLocaleLowerCase("en");
   const checks={
-    "muhurta-chintamani":/muhUrtachintAmaNiH|muhurta-chintamani/u,
+    "muhurta-chintamani":/muhurtachintamani|muhurta-chintamani/u,
     "narada-purana":/नारदपुराण|naradapurana/u,
     "surya-siddhanta":/सूर्यसिद्धान्त|suryasiddhanta/u,
     "brihat-samhita":/बृहत्संहिता|brihat-samhita/u,
@@ -201,7 +201,7 @@ function sourceUrlMatchesWork(url,workId){
 function sourceUrlPriority(url,workId){
   if(!url)return 0;
   if(workId==="muhurta-chintamani"){
-    if(/vishvasa\.github\.io.*muhUrtachintAmaNiH/u.test(url))return 30;
+    if(/vishvasa\.github\.io.*muhurtachintamani/iu.test(url))return 30;
     if(/vedicpupil\.in.*muhurta-chintamani/u.test(url))return 20;
   }
   return 10;
@@ -219,7 +219,8 @@ export function getShastriyaSourceGroups(data){
   const addWorkFragment=(label,url,continuationWork=null)=>{
     const text=String(label||"").trim();
     if(!text)return continuationWork;
-    const work=SHASTRIYA_SOURCE_WORKS.find(item=>item.match.test(text))||continuationWork;
+    const namedWork=SHASTRIYA_SOURCE_WORKS.find(item=>item.match.test(text));
+    const work=namedWork||continuationWork||SHASTRIYA_SOURCE_WORKS.find(item=>sourceUrlMatchesWork(url,item.id));
     const known=Boolean(work);
     const id=work?.id||(url?"url:"+String(url):"text:"+normalizeCitationText(text));
     const title=work?.title||(url?"अन्य ग्रंथ-संदर्भ":text.split(/[—–-]/u)[0].trim());
