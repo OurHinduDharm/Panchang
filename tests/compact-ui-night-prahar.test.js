@@ -1029,7 +1029,7 @@ test("Tithi Nityas reverse by paksha, with independent name and order citations"
    const food=data.rows.find(r=>r[0]==="आहार-वर्ज्यता"||r[0]==="आहार-विधान");
    const tithiFoodExpected=["कूष्माण्ड (कुम्हड़ा) का सेवन निषिद्ध।","बृहती","पटोल (परवल) का सेवन निषिद्ध।","मूलक (मूली) का सेवन निषिद्ध।","बिल्व (बेल) का सेवन निषिद्ध।","निम्ब (नीम) का सेवन निषिद्ध।","तालफल का सेवन निषिद्ध।","नारिकेल (नारियल) का सेवन निषिद्ध।","तुम्बी (लौकी) का सेवन निषिद्ध।","कलम्बिका शाक का सेवन निषिद्ध।","शिम्बी (सेम) का सेवन निषिद्ध।","पूतिका शाक का सेवन निषिद्ध।","वार्ताकी (बैंगन) का सेवन निषिद्ध।","माष (उड़द) का सेवन निषिद्ध।","मांस का सेवन निषिद्ध।"];
    if(i===1){assert.equal(food?.[0],"आहार-विधान");assert.equal(food[1],"बृहती सेवन के साथ हरि-स्मरण।");}
-   else {assert.equal(food?.[0],"आहार-वर्ज्यता");assert.equal(food[1],tithiFoodExpected[i]);}
+   else {assert.equal(food?.[0],"आहार-वर्ज्यता");if(i===14){assert.equal(food[1],"ब्रह्मवैवर्तपुराण १.२७.३५ के अनुसार गृहस्थों के लिए अमावस्या को मांस अभक्ष्य है। अगले श्लोक (१.२७.३६) में अन्य दिनों के प्रोक्षित मांस का पृथक उल्लेख है।");}else{assert.equal(food[1],tithiFoodExpected[i]);}}
    const foodCitation=data.additionalSources.find(s=>s.label.includes("ब्रह्मवैवर्तपुराण"));
    assert.ok(foodCitation);
    assert.doesNotMatch(foodCitation.label,/ब्राह्मण|गृहस्थ-विधान/);
