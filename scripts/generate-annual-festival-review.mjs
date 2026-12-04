@@ -703,6 +703,8 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
     byDateTitle.set(key, record); monthly[event.date.slice(0,7)].push(record);
   };
   for (const row of permanent.automatic.records) {
+    const title = templates.get(row.contentKey)?.title;
+    if (title && !permanentDatesByTitle.has(title)) permanentDatesByTitle.set(title,new Set());
     const provenance = {kind:"permanent-rule",contentKey:row.contentKey,ruleId:row.ruleId,ruleVersion:row.ruleVersion,occurrenceId:row.occurrenceId};
     if (row.calculationStatus !== "selected") {
       held.push({...provenance,reason:"calculation-unresolved"}); continue;
