@@ -122,6 +122,18 @@ try {
         assert.equal(await section.locator(".special-kaal-card .special-kaal-verse").count(),0);
         assert.equal(await section.locator(".special-kaal-middle").count(),3);
         assert.equal(await section.locator(".special-kaal-duration").count(),3);
+        assert.equal(await section.locator("#specialPunyaKaalDetails > summary").innerText(),"इस महीने — विशेष साधना काल");
+        const guide=section.locator(".special-mahapata-guide");
+        const verse=guide.locator(".special-kaal-verse");
+        assert.equal(await guide.evaluate(el=>el.open),false);
+        assert.equal(await verse.isVisible(),false);
+        await guide.locator("summary").click();
+        assert.equal(await guide.evaluate(el=>el.open),true);
+        assert.equal(await verse.isVisible(),true);
+        await guide.locator("summary").click();
+        assert.equal(await guide.evaluate(el=>el.open),false);
+        assert.equal(await verse.isVisible(),false);
+        assert.equal(await section.locator(".special-kaal-card:visible").count(),3);
       }
       await assertNovemberMahapata();
       // No hash, no scroll, no functioning local ephemeris, and a failed CDN
@@ -131,6 +143,7 @@ try {
       await page.locator("#monthSelect").selectOption("12");
       await page.locator("#specialPunyaKaalContent").getByText(/स्पर्श की तिथि .*दिसंबर|स्पर्श की तिथि .*दिसम्बर/).first().waitFor({state:"visible"});
       assert.equal(await page.locator(".special-mahapata-guide").count(),1);
+      assert.equal(await page.locator(".special-mahapata-guide").evaluate(el=>el.open),false);
       // The exact old mobile URL must still focus after a deliberately slow
       // December catalogue load; the new query also works without a fragment.
       await page.route("**/data/festivals/2026-12.json",async route=>{
