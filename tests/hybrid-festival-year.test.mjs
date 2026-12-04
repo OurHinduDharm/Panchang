@@ -314,3 +314,27 @@ test("permanent Dwadashi Shraddha selects regular Mahalaya Aparahna in 2026–20
   assert.equal(dwadashi.calculationStatus, "unresolved");
   assert.equal(dwadashi.selectedDate, undefined);
 });
+
+test("permanent Chaturthi Shraddha uses the ordinary Mahalaya rule in 2026–2031", async () => {
+  await assertMahalayaDates("चतुर्थी श्राद्ध", [
+    "2026-09-30", "2027-09-19", "2028-09-07", "2029-09-26", "2030-09-15", "2031-10-04"
+  ]);
+});
+
+test("permanent Panchami Shraddha uses the ordinary Mahalaya rule in 2026–2031", async () => {
+  await assertMahalayaDates("पंचमी श्राद्ध", [
+    "2026-09-30", "2027-09-20", "2028-09-09", "2029-09-27", "2030-09-16", "2031-10-05"
+  ]);
+});
+
+test("permanent Ekadashi Shraddha uses the ordinary Mahalaya rule in 2026–2031", async () => {
+  await assertMahalayaDates("एकादशी श्राद्ध", [
+    "2026-10-06", "2027-09-26", "2028-09-15", "2029-10-03", "2030-09-23", "2031-10-11"
+  ]);
+});
+
+test("permanent Trayodashi Shraddha uses the ordinary Mahalaya rule in 2026–2031", async () => {
+  await assertMahalayaDates("त्रयोदशी श्राद्ध", [
+    "2026-10-08", "2027-09-28", "2028-09-16", "2029-10-05", "2030-09-25", "2031-10-13"
+  ]);
+});
