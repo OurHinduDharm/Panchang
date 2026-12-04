@@ -159,6 +159,12 @@ const nityaOrderSource={label:"पक्षक्रम — नित्या�
 const foodSource={label:"आहार-विधान — ब्रह्मवैवर्तपुराण, ब्रह्मखण्ड २७.२१, २९–३५ (ब्राह्मण एवं गृहस्थ-विधान)",url:"https://vishvasa.github.io/purANam_vaiShNavam/brahma-vaivarta-purANam/01/027/"};
 const dantunSource={label:"दन्तकाष्ठ-वर्ज्यता — स्मृतिचन्द्रिका, आह्निक, दन्तधावनविधि",url:"https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/devaNaH_smRti-chandrikA/Text/Ahnikam/01_shaucham/05_dantadhAvanavidhiH/"};
 const dantunTithis=new Set([0,5,7,8,13,14]);
+const tulsiTithis=new Set(["द्वादशी","अमावस्या","पूर्णिमा"]);
+const bilvaTithis=new Set(["चतुर्थी","अष्टमी","नवमी","चतुर्दशी","अमावस्या"]);
+const tulsiWeekdays=new Set(["रविवार","मंगलवार","शुक्रवार"]);
+const tulsiSource={label:"तुलसीग्रहणम् — निर्णयसिन्धु, तृतीय परिच्छेद (पूर्वार्ध)",url:"https://whm.cdsharma.in/dharma-nirnay?g=ns&p=49&t=path"};
+const padmaTulsiSource={label:"द्वादशी में तुलसी-दल चयन — पद्मपुराण, उत्तरखण्ड १०५.२५",url:"https://sa.wikisource.org/wiki/पद्मपुराणम्/खण्डः_६_(उत्तरखण्डः)/अध्यायः_१०५"};
+const bilvaSource={label:"बिल्वपत्र-चयन — लिङ्गपुराण (प्रचलित श्लोक; अध्याय/श्लोक संख्या की पुष्टि शेष)",url:"https://sa.wikisource.org/wiki/लिङ्गपुराणम्"};
 // Short display labels; retain Sanskrit names where regional identification is uncertain.
 // The source passage is framed as Brahmin dietary guidance; 27.35 explicitly mentions householders.
 const tithiFood=["कूष्माण्ड (कुम्हड़ा)","बृहती","पटोल (परवल)","मूलक (मूली)","बिल्व (बेल)","निम्ब (नीम)","तालफल","नारिकेल (नारियल)","तुम्बी (लौकी)","कलम्बिका शाक","शिम्बी (सेम)","पूतिका शाक","वार्ताकी (बैंगन)","माष (उड़द)","मांस (गृहस्थ-विधान)"];
@@ -179,6 +185,9 @@ const SHASTRIYA_SOURCE_WORKS = [
   {id:"nityashodashikarnava",title:"नित्याषोडशिकार्णव",match:/नित्याषोडशिकार्णव/u,defaultUrl:"https://vishvasa.github.io/AgamaH_shaivaH/sampradAyaH/kaulaH_shAktaH/sampradAyaH/daxiNAmnAyaH_shrI-kulam/AgamaH/nityA-ShoDashikArNavaH/bhAskara-rAya-TIkA/8/"},
   {id:"brahma-vaivarta-purana",title:"ब्रह्मवैवर्तपुराण",match:/ब्रह्मवैवर्त\s*पुराण|ब्रह्मवैवर्तपुराण/u,defaultUrl:"https://vishvasa.github.io/purANam_vaiShNavam/brahma-vaivarta-purANam/01/027/"},
   {id:"smriti-chandrika",title:"स्मृतिचन्द्रिका",match:/स्मृति\s*चन्द्रिका|स्मृतिचन्द्रिका/u,defaultUrl:"https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/devaNaH_smRti-chandrikA/Text/Ahnikam/01_shaucham/05_dantadhAvanavidhiH/"},
+  {id:"nirnaya-sindhu",title:"निर्णयसिन्धु",match:/निर्णय\s*सिन्धु|निर्णयसिन्धु/u,defaultUrl:"https://whm.cdsharma.in/dharma-nirnay?g=ns&p=49&t=path"},
+  {id:"padma-purana",title:"पद्मपुराण",match:/पद्म\s*पुराण|पद्मपुराण/u,defaultUrl:"https://sa.wikisource.org/wiki/पद्मपुराणम्/खण्डः_६_(उत्तरखण्डः)/अध्यायः_१०५"},
+  {id:"linga-purana",title:"लिङ्गपुराण",match:/लिङ्ग\s*पुराण|लिङ्गपुराण/u,defaultUrl:"https://sa.wikisource.org/wiki/लिङ्गपुराणम्"},
   {id:"ourhindudharm",title:"OurHinduDharm — संबंधित आंतरिक पृष्ठ",match:/OurHinduDharm/u,defaultUrl:null,kind:"internal"}
 ];
 
@@ -198,6 +207,9 @@ function sourceUrlMatchesWork(url,workId){
     "nityashodashikarnava":/nitya-shodashikarnava|nityashodashikarnava/u,
     "brahma-vaivarta-purana":/brahma-vaivarta-purANam|brahma-vaivarta-purana/u,
     "smriti-chandrika":/smRti-chandrikA|smriti-chandrika/u,
+    "nirnaya-sindhu":/dharma-nirnay|nirnaya-sindhu|निर्णयसिन्धु/u,
+    "padma-purana":/पद्मपुराणम्|padma-purana/u,
+    "linga-purana":/लिङ्गपुराणम्|linga-purana/u,
     "ourhindudharm":/ourhindudharm\.blogspot\.com/u
   };
   return Boolean(checks[workId]?.test(value));
@@ -261,7 +273,9 @@ export function getShastriyaDetails(kind, name, paksha){
     if(!row)return null;
     const rows=[["वाराधिपति",row[1]],["संज्ञा",row[2]],["कर्म-विचार",row[3]+"।"],["वार का मान","पारंपरिक दैनिक पंचांग में स्थानीय सूर्योदय से अगले सूर्योदय तक।"]];
     if(name==="रविवार")rows.push(["दातुन-वर्ज्यता","रविवार को दन्तकाष्ठ वर्जित।"]);
-    return {rows,caution,source:"नारदपुराण, पूर्वभाग ५६.१५६, १६१; वाराधिपति — सूर्यसिद्धान्त १२.७८–७९।",url:naradaUrl,extraSource:{label:"सूर्यसिद्धान्त १२.७८–७९",url:"https://sa.wikisource.org/wiki/सूर्यसिद्धान्तः/अध्यायः_१२"},...(name==="रविवार"?{additionalSources:[dantunSource]}:{})};
+    if(tulsiWeekdays.has(name))rows.push(["तुलसी-दल चयन",name+" को तुलसी न तोड़ें।"]);
+    if(name==="सोमवार")rows.push(["बिल्वपत्र चयन","सोमवार को बिल्वपत्र न तोड़ें।"]);
+    return {rows,caution,source:"नारदपुराण, पूर्वभाग ५६.१५६, १६१; वाराधिपति — सूर्यसिद्धान्त १२.७८–७९।",url:naradaUrl,extraSource:{label:"सूर्यसिद्धान्त १२.७८–७९",url:"https://sa.wikisource.org/wiki/सूर्यसिद्धान्तः/अध्यायः_१२"},additionalSources:[...(name==="रविवार"?[dantunSource]:[]),...(tulsiWeekdays.has(name)?[tulsiSource]:[]),...(name==="सोमवार"?[bilvaSource]:[])]};
   }
   if(kind==="yoga"){
     const i=yogaNames.indexOf(name);
@@ -270,7 +284,8 @@ export function getShastriyaDetails(kind, name, paksha){
     const rows=[["अधिदेवता",yogaDeities[i]]];
     if(restriction)rows.push(["मुहूर्त-विचार",restriction]);
     else rows.push(["योग-वर्ज्यता","इन योग-वर्ज्यता नियमों में विशेष निषेध नहीं।"]);
-    return {rows,caution:caution+" नित्य व्यतीपात/वैधृति और महापात के गणितीय काल अलग हैं।",source:"नारदपुराण, पूर्वभाग ५६.२११–२१५; मुहूर्त चिन्तामणि १.३४–३५।",url:naradaUrl,extraSource:{label:"मुहूर्त चिन्तामणि १.३४–३५",url:muhurtaUrl}};
+    if([16,26].includes(i))rows.push(["तुलसी-दल चयन","व्यतीपात/वैधृति योग में तुलसी न तोड़ें।"]);
+    return {rows,caution:caution+" नित्य व्यतीपात/वैधृति और महापात के गणितीय काल अलग हैं।",source:"नारदपुराण, पूर्वभाग ५६.२११–२१५; मुहूर्त चिन्तामणि १.३४–३५।",url:naradaUrl,extraSource:{label:"मुहूर्त चिन्तामणि १.३४–३५",url:muhurtaUrl},...([16,26].includes(i)?{additionalSources:[tulsiSource]}:{})};
   }
   if(kind==="karana"){
     const i=karanas.findIndex(r=>r[0]===name);
@@ -313,8 +328,17 @@ export function getShastriyaDetails(kind, name, paksha){
       else rows.push(["आहार-वर्ज्यता",tithiFood[i]+" का सेवन निषिद्ध।"]);
     }
     if(dantunTithis.has(i))rows.push(["दातुन-वर्ज्यता","दन्तकाष्ठ वर्जित।"]);
+    const leafSources=[];
+    if(tulsiTithis.has(name)){
+      rows.push(["तुलसी-दल चयन","इस तिथि को तुलसी न तोड़ें।"]);
+      leafSources.push(tulsiSource,...(name==="द्वादशी"?[padmaTulsiSource]:[]));
+    }
+    if(bilvaTithis.has(name)){
+      rows.push(["बिल्वपत्र चयन","इस तिथि को बिल्वपत्र न तोड़ें।"]);
+      leafSources.push(bilvaSource);
+    }
 
-    return {rows,caution,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[]),...(dantunTithis.has(i)?[dantunSource]:[])],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
+    return {rows,caution,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[]),...(dantunTithis.has(i)?[dantunSource]:[]),...leafSources],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
   }
   if(kind === "nakshatra"){
     const star = stars.find(s=>s[0]===name);
