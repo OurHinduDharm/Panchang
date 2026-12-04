@@ -6,6 +6,7 @@ import {resolveAnnualYamaDvitiya} from "../festival-rule-engine.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
+import {reviewAnnualShraddha, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
 
 const rules = [
   {
@@ -41,6 +42,39 @@ const rules = [
       const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
       return {date: cycle?.selectedDate, evidence: cycle?.reason};
     }
+  },
+  {
+    contentKey: "महा भरणी श्राद्ध",
+    ruleId: "dharmasindhu-bharani-aparahna",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु, महालय और श्राद्धे भरण्यादि नक्षत्र; research/pitri-paksha-aparahna.md",
+    hinduTithi: "आश्विन कृष्ण पक्ष — भरणी नक्षत्र",
+    calculate({mahalaya}) {
+      return {date: mahalaya.bharani.selectedDate, evidence: mahalaya.bharani.reason};
+    }
+  },
+  {
+    contentKey: "सर्वपितृ अमावस्या",
+    ruleId: "dharmasindhu-mahalaya-darsha-amavasya-aparahna",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु, अथ महालय और दर्श-निर्णय; research/pitri-paksha-aparahna.md",
+    hinduTithi: "आश्विन कृष्ण अमावस्या",
+    calculate({mahalaya}) {
+      const cycle = selectSarvapitriAparahna(mahalaya);
+      return {date: cycle?.ritualCandidateDate, evidence: cycle?.reason};
+    }
+  },
+  {
+    contentKey: "द्वादशी श्राद्ध",
+    ruleId: "dharmasindhu-mahalaya-darsha-aparahna",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु, मृततिथौ सकृन्महालय और दर्श-निर्णय; research/pitri-paksha-aparahna.md",
+    hinduTithi: "आश्विन कृष्ण द्वादशी",
+    calculate({mahalaya}) {
+      const cycles = mahalaya.tithis.filter(cycle => cycle.index === 26 && cycle.monthKind !== "adhika");
+      const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
+      return {date: cycle?.selectedDate, evidence: cycle?.reason};
+    }
   }
 ];
 
@@ -61,6 +95,7 @@ export function calculateBoundFestivalOccurrences({year, dailyPanchang, catalogu
   if (!hasCompleteCalendar(year, dailyPanchang)) {
     throw new Error("A complete, consecutive target-year Panchanga is required");
   }
+  const mahalaya = reviewAnnualShraddha({dailyPanchang});
   const inventory = {year, records: []};
   const automatic = {year, records: []};
   const ruleBindings = [];
@@ -79,7 +114,7 @@ export function calculateBoundFestivalOccurrences({year, dailyPanchang, catalogu
     const identity = {occurrenceId, contentKey, ruleId, ruleVersion};
     ruleBindings.push({contentKey, ruleId, ruleVersion, source});
     inventory.records.push({...identity, mode: "automatic"});
-    const {date, evidence} = calculate({dailyPanchang});
+    const {date, evidence} = calculate({dailyPanchang, mahalaya});
     automatic.records.push(date
       ? {...identity, date, selectedDate: date, hinduTithi, calculationStatus: "selected", calculationEvidence: evidence}
       : {...identity, calculationStatus: "unresolved"});

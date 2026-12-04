@@ -2261,6 +2261,39 @@
       "muhurtaRule": ""
     },
     {
+      "key": "महा भरणी श्राद्ध",
+      "title": "महा भरणी श्राद्ध",
+      "category": "श्राद्ध",
+      "description": "पितृपक्ष में भरणी नक्षत्र के संयोग से महा भरणी श्राद्ध का विशेष महत्व माना जाता है। इस दिन पितरों के निमित्त तर्पण, पिंडदान और श्राद्ध किया जाता है।",
+      "articleUrl": "",
+      "articleLabel": "",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "द्वादशी श्राद्ध",
+      "title": "द्वादशी श्राद्ध",
+      "category": "श्राद्ध",
+      "description": "पितृपक्ष की आश्विन कृष्ण द्वादशी पर जिन पितरों का निधन द्वादशी तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है। <a href=\"http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html\" target=\"_blank\" rel=\"noopener noreferrer\">श्राद्ध और पितृपक्ष का महत्व पढ़ें</a> <a href=\"https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html\" target=\"_blank\" rel=\"noopener noreferrer\">पितृ तर्पण विधि पढ़ें</a>",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "सर्वपितृ अमावस्या",
+      "title": "सर्वपितृ अमावस्या",
+      "category": "श्राद्ध",
+      "description": "सर्वपितृ अमावस्या पर पितरों के निमित्त श्राद्ध और तर्पण की परंपरा है। <a href=\"https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html\" target=\"_blank\" rel=\"noopener noreferrer\">पितृ तर्पण विधि</a>। <a href=\"https://ourhindudharm.blogspot.com/p/pitri-visarjan.html\" target=\"_blank\" rel=\"noopener noreferrer\">पितृ विसर्जन विधि</a>।",
+      "articleUrl": "https://ourhindudharm.blogspot.com/p/pitri-visarjan.html",
+      "articleLabel": "पितृ विसर्जन विधि",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि",
+      "muhurtaRule": ""
+    },
+    {
       "key": "भाद्रपद पूर्णिमा पूर्णिमा श्राद्ध",
       "title": "भाद्रपद पूर्णिमा / पूर्णिमा श्राद्ध",
       "category": "पूर्णिमा / श्राद्ध",

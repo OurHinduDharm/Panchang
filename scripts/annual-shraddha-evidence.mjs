@@ -116,6 +116,15 @@ export function reviewAnnualShraddha(annual){
   reason:!fullPaksha?"incomplete-regular-paksha":missing.length?"incomplete-nakshatra-coverage":bharaniDates.length===1?"unique-bharani-aparahna": "absent-or-multiple-bharani-aparahna"}};
 }
 
+export function selectSarvapitriAparahna(review) {
+ if (!review.bharani.completeRegularPaksha) return null;
+ const regular = review.tithis.filter(c => c.index === 29 && c.monthKind === "regular");
+ const row = regular.length === 1 ? regular[0] : null;
+ return row?.ritualCandidateDate &&
+  ["unique-aparahna","unique-full-aparahna","both-full-later-darsha-analogy","greater-aparahna-overlap"].includes(row.reason)
+  ? row : null;
+}
+
 export function shraddhaCatalogueComponent(event,title,review){
  const label=String(event.hinduTithi??"");
  const evidence=(ruleId,occurrences)=>({title,ruleId,occurrences,selectedDate:null,publishable:false});
@@ -146,10 +155,9 @@ export function shraddhaCatalogueComponent(event,title,review){
    component.status="date-selected-needs-source-approval";
   }
  }
- if(title==="सर्वपितृ अमावस्या"&&index===29&&review.bharani.completeRegularPaksha){
-  const regular=component.occurrences.filter(c=>c.monthKind==="regular");
-  const row=regular.length===1?regular[0]:null;
-  if(row?.ritualCandidateDate&&["unique-aparahna","unique-full-aparahna","both-full-later-darsha-analogy","greater-aparahna-overlap"].includes(row.reason)){
+ if(title==="सर्वपितृ अमावस्या"&&index===29){
+  const row=selectSarvapitriAparahna(review);
+  if(row){
    component.selectedDate=row.ritualCandidateDate;
    component.selectionBasis="dharmasindhu-mahalaya-darsha-amavasya-aparahna";
    component.status="date-selected-needs-source-approval";

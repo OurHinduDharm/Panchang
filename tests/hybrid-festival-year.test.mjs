@@ -258,8 +258,59 @@ test("the permanent batch cannot be served as a complete public year", async () 
   const catalogue = await sharedFestivalCatalogue();
   const {dailyPanchang} = await targetFestivalPanchanga(year);
   const batch = assembleBoundFestivalBatch({year, dailyPanchang, catalogue});
-  assert.deepEqual(batch.events.map(event => event.title), ["करवा चौथ", "गोवत्स द्वादशी व्रत", "भाई दूज"]);
+  const {inventory} = calculateBoundFestivalOccurrences({year, dailyPanchang, catalogue});
+  assert.equal(batch.events.length, inventory.records.length);
   assert.equal(getHybridFestivalMonth(batch, year, 11), null);
   const missing = {...catalogue, templates: catalogue.templates.filter(card => card.key !== "भाई दूज")};
   assert.throws(() => assembleBoundFestivalBatch({year, dailyPanchang, catalogue: missing}), /भाई दूज/);
+});
+
+async function assertMahalayaDates(title, dates) {
+  const catalogue = await sharedFestivalCatalogue();
+  for (const date of dates) {
+    const year = Number(date.slice(0, 4));
+    const {dailyPanchang} = await targetFestivalPanchanga(year);
+    const batch = assembleBoundFestivalBatch({year, dailyPanchang, catalogue});
+    assert.equal(batch.events?.find(event => event.title === title)?.date, date, year + " " + title);
+  }
+}
+
+test("permanent Maha Bharani selects the local Bharani Aparahna in 2026–2031", async () => {
+  await assertMahalayaDates("महा भरणी श्राद्ध", [
+    "2026-09-29", "2027-09-20", "2028-09-09", "2029-09-26", "2030-09-16", "2031-10-03"
+  ]);
+  const year = 2031;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  const incomplete = dailyPanchang.map(day => day.date === "2031-10-03" ? {...day, nakshatraIntervals: []} : day);
+  const {inventory, automatic} = calculateBoundFestivalOccurrences({year, dailyPanchang: incomplete, catalogue});
+  const slot = inventory.records.find(row => row.contentKey === "महा भरणी श्राद्ध");
+  assert.equal(automatic.records.find(row => row.occurrenceId === slot.occurrenceId).calculationStatus, "unresolved");
+  assert.equal(assembleBoundFestivalBatch({year, dailyPanchang: incomplete, catalogue}).events, null);
+});
+
+test("permanent Sarvapitri selects its own Amavasya Aparahna in 2026–2031", async () => {
+  await assertMahalayaDates("सर्वपितृ अमावस्या", [
+    "2026-10-10", "2027-09-29", "2028-09-18", "2029-10-07", "2030-09-27", "2031-10-15"
+  ]);
+  const year = 2031;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  const incomplete = dailyPanchang.map(day => day.date === "2031-10-14" ? {...day, tithiIntervals: []} : day);
+  const {automatic} = calculateBoundFestivalOccurrences({year, dailyPanchang: incomplete, catalogue});
+  assert.equal(automatic.records.find(row => row.contentKey === "सर्वपितृ अमावस्या").calculationStatus, "unresolved");
+});
+
+test("permanent Dwadashi Shraddha selects regular Mahalaya Aparahna in 2026–2031", async () => {
+  await assertMahalayaDates("द्वादशी श्राद्ध", [
+    "2026-10-07", "2027-09-27", "2028-09-15", "2029-10-04", "2030-09-24", "2031-10-12"
+  ]);
+  const year = 2031;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  const incomplete = dailyPanchang.map(day => day.date === "2031-10-12" ? {...day, tithiIntervals: []} : day);
+  const {automatic} = calculateBoundFestivalOccurrences({year, dailyPanchang: incomplete, catalogue});
+  const dwadashi = automatic.records.find(row => row.contentKey === "द्वादशी श्राद्ध");
+  assert.equal(dwadashi.calculationStatus, "unresolved");
+  assert.equal(dwadashi.selectedDate, undefined);
 });
