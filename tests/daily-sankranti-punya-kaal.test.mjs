@@ -40,6 +40,10 @@ test("Sankranti astronomical and punya-kaal calculations run only after the Panc
   assert.match(calculation,/लिङ्गपुराण \(प्रचलित बिल्वपत्र-निषेध श्लोक; अध्याय\/श्लोक संख्या की पुष्टि शेष\)/);
   assert.match(calculation,/resultData\.status!=="calculated"/);
   const scheduler=app.slice(end,app.indexOf("function calculatePanchang()",end));
+  assert.match(scheduler,/brand\.textContent="OurHinduDharm"/);
+  assert.match(scheduler,/brand\.setAttribute\("data-ohd-gyan-brand",""\)/);
+  assert.match(scheduler,/heading\.append\(brand,title\)/);
+  assert.match(scheduler,/header\.append\(heading,close\)/);
   assert.match(scheduler,/button\.addEventListener\("click"/);
   assert.match(scheduler,/calculateSankrantiDetails\(event,dateString,observer,selectedLocation,output,request\)/);
   assert.match(scheduler,/dialog\.showModal\(\)[\s\S]*calculateSankrantiDetails/);
