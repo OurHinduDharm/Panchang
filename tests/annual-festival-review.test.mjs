@@ -535,7 +535,9 @@ test("one regular Phalguna Chaturdashi cycle routes only to Maha Shivaratri",()=
   assert.equal(maha.occurrences.length,1);
   assert.equal(maha.occurrences[0].firstEvidenceDate,"2031-02-19");
   assert.equal(maha.occurrences[0].suppressStandaloneMonthlyCard,true);
-  assert.equal(maha.occurrences[0].selectedDate,null);
+  assert.equal(maha.occurrences[0].selectedDate,"2031-02-19");
+  assert.equal(maha.occurrences[0].selectionBasis,"unique-full-nishita");
+  assert.equal(maha.occurrences[0].sourcePolicy,"dharmasindhu-maha-nishita-precedence");
   assert.equal(maha.occurrences[0].publishable,false);
   assert.deepEqual(monthly.occurrences.map(o=>o.firstEvidenceDate),["2031-03-20"]);
   assert.deepEqual(pending.occurrences.map(o=>o.firstEvidenceDate),["2031-04-20"]);
@@ -2603,6 +2605,12 @@ test("unified 2030–2031 draft reuses verified rules and preserves the public r
   const shivaratri=independent.filter(r=>r.evidence[0].ruleId==="masik-shivaratri-nishita");
   assert.deepEqual(shivaratri.map(r=>r.event.date).sort(),recurring.series.filter(s=>s.ruleId==="masik-shivaratri-nishita").flatMap(s=>s.occurrences).map(c=>c.selectedDate).filter(Boolean).sort());
   assert.ok(!shivaratri.some(r=>recurring.series.filter(s=>s.ruleId==="mahashivaratri-nishita").flatMap(s=>s.occurrences).some(c=>c.firstEvidenceDate===r.evidence[0].cycleId)));
+  const mahaCycles=recurring.series.filter(s=>s.ruleId==="mahashivaratri-nishita").flatMap(s=>s.occurrences);
+  const mahaCards=records.filter(r=>r.event.title.includes("महाशिवरात्रि"));
+  assert.deepEqual(mahaCards.map(r=>r.event.date).sort(),mahaCycles.map(c=>c.selectedDate).filter(Boolean).sort());
+  assert.ok(mahaCards.every(r=>r.evidence[0].ruleId==="mahashivaratri-nishita"&&r.publishable===false));
+  assert.ok(mahaCycles.filter(c=>!c.selectedDate).every(c=>draft.held.some(h=>h.ruleId==="mahashivaratri-nishita"&&h.cycleId===c.firstEvidenceDate)));
+
   assert.equal(draft.counts.draftEntries,draft.counts.permanentSelected+draft.counts.manvadiSelected+draft.counts.recurringSelectedReview+draft.counts.otherSelectedReview);
   const namedRules=new Set(["ekadashi-smarta-udaya","sankashti-moonrise"]);
   const namedEvidence=records.flatMap(record=>record.evidence.filter(e=>e.kind==="target-year-recurring-review"&&namedRules.has(e.ruleId)).map(e=>({...e,event:record.event})));
@@ -2634,4 +2642,26 @@ test("unified 2030–2031 draft reuses verified rules and preserves the public r
   assert.ok(!Object.values(noVenue.monthly).flat().some(r=>r.event.title==="राधाकुण्ड स्नान"));
   console.log("UNIFIED_FESTIVAL_DRAFT="+JSON.stringify({year,...draft.counts}));
  }
+});
+
+test("Maha Shivaratri annual routing preserves the complete source decision in 2026–2031",async()=>{
+ const {reviewShivaratriSourcePrecedence}=await import("../shivaratri-nishita-review.mjs");
+ const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+ const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+ const dates=[];
+ for(const year of [2026,2027,2028,2029,2030,2031]){
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url)));
+  const report=buildRecurringFestivalReview({annual,year});
+  const maha=report.series.find(s=>s.ruleId==="mahashivaratri-nishita");
+  assert.equal(maha.occurrences.length,1);
+  const [cycle]=maha.occurrences;
+  const normalized=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+  const source=reviewShivaratriSourcePrecedence(normalized.filter(d=>d.date>=cycle.firstEvidenceDate&&d.date<=cycle.lastEvidenceDate));
+  assert.equal(cycle.selectedDate,source.sourceCandidateDate);
+  assert.equal(cycle.publishable,false);
+  assert.ok(!report.series.find(s=>s.ruleId==="masik-shivaratri-nishita").occurrences.some(c=>c.firstEvidenceDate===cycle.firstEvidenceDate));
+  dates.push({year,date:cycle.selectedDate,reason:cycle.selectionBasis,warnings:cycle.warnings});
+ }
+ assert.ok(dates.filter(d=>d.date).length>=4,"Expected real complete Maha source decisions");
+ console.log("MAHA_SHIVARATRI_SOURCE_DECISIONS="+JSON.stringify(dates));
 });
