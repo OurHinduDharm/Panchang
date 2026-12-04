@@ -5428,6 +5428,7 @@ async function calculateSankrantiDetails(event,dateString,observer,location,outp
       row.append(strong,span);output.appendChild(row);
     };
     addRow("संक्रान्ति का प्रकार",resultData.sankrantiType||"");
+    addRow("प्रवेश करने वाली राशि",sankrantiRashiNames[targetSign]);
     addRow("सूर्य का राशि-प्रवेश",module.formatFestivalMuhurtaTime(ingress,timeZone));
     addRow("संक्रमण का समय",resultData.ingressPeriod||"");
     addRow("पुण्यकाल का गणना-विधान",resultData.ghatiDescription||"");
