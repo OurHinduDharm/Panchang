@@ -718,6 +718,58 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
       ruleVersion:binding.ruleVersion,occurrenceId:card.occurrenceId},true);
   }
   for (const row of manvadiPreview.held) held.push({...row,kind:"manvadi",reason:row.reason ?? "manvadi-unresolved"});
+  // Independently enumerate monthly observances and selected Pradosha cycles.
+  // The existing target-year reviews determine the dates; the shared
+  // catalogue supplies copy. These are still review entries, not permanent
+  // approvals. Never let a source-year recurrence override a held cycle.
+  const recurring = review.recurringReview ?? buildRecurringFestivalReview({annual:{year,dailyPanchang},year});
+  const reserve = title => {
+    if (!permanentDatesByTitle.has(title)) permanentDatesByTitle.set(title,new Set());
+  };
+  const recurringAdd = ({title,contentKey,date,hinduTithi,ruleId,cycleId,reason}) => {
+    const provenance={kind:"target-year-recurring-review",contentKey,ruleId,cycleId,selectionBasis:reason??null};
+    const source=templates.get(contentKey);
+    if (!source || !validDate(date)) {
+      held.push({...provenance,title,reason:!source?"missing-recurring-content":reason??"recurring-cycle-unresolved"});
+      return;
+    }
+    add({...copyDisplay(source),title,date,...(hinduTithi?{hinduTithi}:{})},provenance,true);
+  };
+  for (const [title,tithi,ruleId,cycles] of [
+    ["मासिक दुर्गाष्टमी","अष्टमी","monthly-durgashtami-shukla-para-review",review.monthlyDurgashtamiReview],
+    ["मासिक स्कन्द षष्ठी","षष्ठी","monthly-skanda-panchami-shashthi-review",review.monthlySkandaReview]
+  ]) {
+    reserve(title);reserve("अधिक "+title);
+    for (const c of cycles??[]) {
+      if(c.status==="belongs-to-adjacent-year")continue;
+      const prefix=c.monthKind==="adhika"?"अधिक ":"";
+      recurringAdd({title:prefix+title,contentKey:title,date:c.selectedDate,
+        hinduTithi:c.month?prefix+c.month+" शुक्ल "+tithi:undefined,ruleId,
+        cycleId:c.cycleId??c.firstEvidenceDate,reason:c.selectionBasis??c.reason});
+    }
+  }
+  const pradoshaNames=["रवि","सोम","भौम","बुध","गुरु","शुक्र","शनि"].map(n=>n+" प्रदोष व्रत");
+  for(const title of [...pradoshaNames,"प्रदोष व्रत"])reserve(title);
+  for(const series of recurring.series.filter(s=>s.ruleId==="pradosh-trayodashi")){
+    for(const c of series.occurrences){
+      const date=c.selectedDate;
+      const title=validDate(date)?pradoshaNames[new Date(date+"T12:00:00Z").getUTCDay()]:"प्रदोष व्रत";
+      recurringAdd({title,contentKey:title,date,
+        hinduTithi:(series.targetTithiIndex===12?"शुक्ल":"कृष्ण")+" त्रयोदशी",
+        ruleId:series.ruleId,cycleId:String(series.targetTithiIndex)+":"+c.firstEvidenceDate,
+        reason:c.warnings?.[0]??c.status});
+    }
+  }
+  // An ordinary monthly Shivaratri cycle must already be distinguished
+  // from Maha Shivaratri by the existing recurring review.
+  reserve("मासिक शिवरात्रि");reserve("मासिक शिवरात्रि व्रत");
+  for(const series of recurring.series.filter(s=>s.ruleId==="masik-shivaratri-nishita")){
+    for(const c of series.occurrences){
+      recurringAdd({title:"मासिक शिवरात्रि",contentKey:"मासिक शिवरात्रि",date:c.selectedDate,
+        hinduTithi:"कृष्ण चतुर्दशी",ruleId:series.ruleId,cycleId:c.firstEvidenceDate,
+        reason:c.warnings?.[0]??c.status});
+    }
+  }
   // Standalone selected dates can reuse the existing card's display text.
   // A combined historical card may not lend its text to one component.
   for (const row of review.decisions) {
@@ -747,6 +799,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   return {year,status:"calculated-draft-not-public",publishable:false,completeYear:false,monthly,held,remainingLegacyTasks,
     counts:{draftEntries:records.length,permanentSelected:records.filter(r=>r.evidence[0].kind==="permanent-rule").length,
       manvadiSelected:records.filter(r=>r.evidence[0].kind==="verified-manvadi-policy").length,
+      recurringSelectedReview:records.filter(r=>r.evidence[0].kind==="target-year-recurring-review").length,
       otherSelectedReview:records.filter(r=>["legacy-selected-review","independent-component-review"].includes(r.evidence[0].kind)).length,
       held:held.length,remainingLegacyTasks:remainingLegacyTasks.length},
     note:"Selected review entries are not publication decisions. Legacy tasks may overlap with permanent rules and cannot be treated as a count of remaining target-year festivals."};
