@@ -373,3 +373,9 @@ test("Bind independent Varaha Jayanti to the existing Aparahna decision in 2026�
     "2026-09-13", "2027-09-03", "2028-08-22", "2029-09-10", "2030-08-31", "2031-09-19"
   ]);
 });
+
+test("Bind Meena Sankranti when ingress and punya kala agree in 2026–2031", async () => {
+  await assertSeasonalDates("मीन संक्रांति", [
+    "2026-03-15", "2027-03-15", "2028-03-14", "2029-03-14", "2030-03-15", "2031-03-15"
+  ]);
+});

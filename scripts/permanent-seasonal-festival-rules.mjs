@@ -1,5 +1,6 @@
 // Each binding carries a source decision and delegates to the existing
 // local Panchanga resolver. An unresolved calculation stays unresolved.
+import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
 import {resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 
@@ -54,5 +55,18 @@ export const seasonalFestivalRules = [
     calculate: annualTithiDecision({
       ruleId: "varaha-jayanti-aparahna", lunarMonth: "भाद्रपद", targetTithiIndex: 2
     })
+  },
+  {
+    contentKey: "मीन संक्रांति",
+    ruleId: "sankranti-punya-kala",
+    ruleVersion: "1",
+    source: "मौजूदा संक्रान्ति पुण्यकाल नियम; scripts/annual-catalogue-evidence.mjs",
+    hinduTithi: "सूर्य का मीन राशि में प्रवेश",
+    calculate({dailyPanchang}) {
+      const row = reviewAnnualSankranti(dailyPanchang).find(item => item.rashi === "मीन");
+      return row?.ingressDate && row.ingressDate === row.ritualCandidateDate
+        ? {date: row.ingressDate, evidence: "Local ingress and punya kala share the same date"}
+        : {};
+    }
   }
 ];
