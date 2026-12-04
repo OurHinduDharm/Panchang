@@ -8,6 +8,21 @@ import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mj
 import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualShraddha, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
 
+function mahalayaDeathTithiRule(tithi, index) {
+  return {
+    contentKey: tithi + " श्राद्ध",
+    ruleId: "dharmasindhu-mahalaya-darsha-aparahna",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु, मृततिथौ सकृन्महालय और दर्श-निर्णय; research/pitri-paksha-aparahna.md",
+    hinduTithi: "आश्विन कृष्ण " + tithi,
+    calculate({mahalaya}) {
+      const cycles = mahalaya.tithis.filter(cycle => cycle.index === index && cycle.monthKind !== "adhika");
+      const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
+      return {date: cycle?.selectedDate, evidence: cycle?.reason};
+    }
+  };
+}
+
 const rules = [
   {
     contentKey: "भाई दूज",
@@ -64,18 +79,8 @@ const rules = [
       return {date: cycle?.ritualCandidateDate, evidence: cycle?.reason};
     }
   },
-  {
-    contentKey: "द्वादशी श्राद्ध",
-    ruleId: "dharmasindhu-mahalaya-darsha-aparahna",
-    ruleVersion: "1",
-    source: "धर्मसिन्धु, मृततिथौ सकृन्महालय और दर्श-निर्णय; research/pitri-paksha-aparahna.md",
-    hinduTithi: "आश्विन कृष्ण द्वादशी",
-    calculate({mahalaya}) {
-      const cycles = mahalaya.tithis.filter(cycle => cycle.index === 26 && cycle.monthKind !== "adhika");
-      const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
-      return {date: cycle?.selectedDate, evidence: cycle?.reason};
-    }
-  }
+  mahalayaDeathTithiRule("चतुर्थी", 18),
+  mahalayaDeathTithiRule("द्वादशी", 26)
 ];
 
 function hasCompleteCalendar(year, days) {
