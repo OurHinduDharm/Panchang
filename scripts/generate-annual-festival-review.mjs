@@ -805,7 +805,7 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
     // Ordinary interior cycles keep the existing annual name resolver.
     if(before.length||after.length){
       const months="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
-      if([10,25,18].includes(targetTithiIndex)){
+      if([10,25,18,3].includes(targetTithiIndex)){
         const candidates=reviewTithiWindowCycles(normalized,months.map(month=>["named-recurring",month,targetTithiIndex]),
           (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day");
         for(const o of owned.filter(o=>!belongs(o.firstEvidenceDate)||!belongs(o.lastEvidenceDate)||
@@ -988,6 +988,54 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
       ruleId:"mahalaya-tithi-aparahna-review",cycleId:c?.firstEvidenceDate??"death-tithi-"+(i+15),
       reason:c?.reason??"missing-or-ambiguous-regular-mahalaya-cycle",fallback});
   }
+  // Solar ingress and its prescribed punya day are separate fields.
+  // Reuse the existing approved Meena binding and the same-day
+  // source agreement already used by the annual catalogue adapter.
+  const solarTitles=new Map();
+  for(const c of review.sankrantiReview??[]){
+    const name=c.rashi;
+    const key=name==="मकर"?"मकर संक्रांति सूर्य उत्तरायण प्रारम्भ":name==="मेष"?"मेष संक्रांति सौर नववर्ष":name==="कर्क"?"कर्क संक्रान्ति":name+" संक्रांति";
+    const source=templates.get(key);
+    const title=source?.title??name+" संक्रांति";
+    const aliases=[name,...(name==="कुम्भ"?["कुंभ"]:name==="मीन"?["मीना"]:[])].flatMap(n=>[n+" संक्रांति",n+" संक्रान्ति"]);
+    for(const alias of [...aliases,title]){solarTitles.set(alias,key);reserve(alias);}
+    if(boundKeys.has(key))continue;
+    const agreed=c.ingressDate&&c.ingressDate===c.ritualCandidateDate&&c.windows?.length&&c.reason==="existing-punya-kala-policy-needs-date-approval";
+    const provenance={kind:"target-year-recurring-review",contentKey:key,ruleId:"sankranti-punya-kala",cycleId:"solar-"+c.index,
+      ingressDate:c.ingressDate,ritualCandidateDate:c.ritualCandidateDate,
+      selectionBasis:agreed?"existing-sankranti-ingress-and-punya-day-agree":null};
+    if(!source||!agreed||!validDate(c.ingressDate)){
+      held.push({...provenance,title,reason:!source?"missing-sankranti-content":c.reason==="existing-punya-kala-policy-needs-date-approval"?"distinct-ingress-and-punya-day-policy-required":c.reason});
+      continue;
+    }
+    add({...copyDisplay(source),title,date:c.ingressDate,hinduTithi:"सूर्य का "+name+" राशि में प्रवेश",muhurtaRule:"sankranti-punya-kala"},provenance,true);
+  }
+  // Ordinary monthly Vinayaka is not Siddhivinayaka/Ganesha Jayanti.
+  // Establish the physical lunar month from the same complete interval
+  // evidence as named recurring fasts. Never transfer a generic decision
+  // to the Bhadrapada special festival.
+  const vinayakaMonths="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
+  const vinayakaDays=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const vinayakaCycles=reviewTithiWindowCycles(vinayakaDays,vinayakaMonths.map(month=>["monthly-vinayaka",month,3]),
+    (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day");
+  const vinayakaTitle="विनायक चतुर्थी";
+  reserve(vinayakaTitle);reserve("अधिक "+vinayakaTitle);
+  for(const series of recurring.series.filter(s=>s.ruleId==="vinayaka-chaturthi-madhyahna")){
+    for(const c of series.occurrences){
+      const matches=vinayakaCycles.filter(row=>row.firstEvidenceDate===c.firstEvidenceDate&&["regular","adhika"].includes(row.monthKind)&&row.windows.length);
+      const cycle=Object.hasOwn(c,"adjacentLunarCycle")?c.adjacentLunarCycle:matches.length===1?matches[0]:null;
+      const cycleId=c.firstEvidenceDate;
+      if(cycle?.month==="भाद्रपद"&&cycle.monthKind==="regular"){
+        held.push({kind:"target-year-recurring-review",contentKey:"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती",title:"श्री गणेश चतुर्थी",ruleId:series.ruleId,cycleId,reason:"special-bhadrapada-ganesha-rule-required"});
+        continue;
+      }
+      const title=(cycle?.monthKind==="adhika"?"अधिक ":"")+vinayakaTitle;
+      independentLunarAdd({title,contentKey:vinayakaTitle,date:cycle&&cycle.windows.some(w=>w.date===c.selectedDate)?c.selectedDate:null,
+        hinduTithi:(cycle?.monthKind==="adhika"?"अधिक ":"")+(cycle?.month??"")+" शुक्ल चतुर्थी",
+        ruleId:series.ruleId,cycleId,reason:!cycle?"missing-or-ambiguous-lunar-cycle-identity":c.selectionBasis??c.warnings?.[0]??c.status,
+        fallback:{title:vinayakaTitle,category:"व्रत",description:"शुक्ल पक्ष की चतुर्थी को भगवान गणेश की पूजा और व्रत किया जाता है।",muhurtaRule:"vinayaka-chaturthi-madhyahna"}});
+    }
+  }
   const pradoshaNames=["रवि","सोम","भौम","बुध","गुरु","शुक्र","शनि"].map(n=>n+" प्रदोष व्रत");
   for(const title of [...pradoshaNames,"प्रदोष व्रत"])reserve(title);
   for(const series of recurring.series.filter(s=>s.ruleId==="pradosh-trayodashi")){
@@ -1111,6 +1159,17 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
     return true;
   };
   const independentLunarRules=new Set(["purnima-general-udaya-review","purnima-vrat-madhyahna-review","darsha-amavasya-aparahna-review","mahalaya-tithi-aparahna-review"]);
+  const attachSolarOrVinayakaLegacy=row=>{
+    const title=row.sourceTitle??row.title;
+    const solarKey=row.ruleId==="sankranti-punya-kala"?solarTitles.get(title):null;
+    const ordinaryVinayaka=row.ruleId==="vinayaka-chaturthi-madhyahna"&&[vinayakaTitle,"अधिक "+vinayakaTitle].includes(title);
+    if(!solarKey&&!ordinaryVinayaka)return false;
+    const matches=[...byDateTitle.values()].filter(r=>r.event.date===row.selectedDate&&
+      r.evidence.some(e=>e.ruleId===row.ruleId&&(solarKey?e.contentKey===solarKey:r.event.title===title)));
+    if(matches.length===1)matches[0].evidence.push({kind:"legacy-solar-or-vinayaka-review",recordKey:row.recordKey,ruleId:row.ruleId,sourceTitle:title});
+    else held.push({kind:"legacy-solar-or-vinayaka-review",recordKey:row.recordKey,ruleId:row.ruleId,title,candidateDate:row.selectedDate,reason:"independent-date-or-identity-not-confirmed"});
+    return true;
+  };
   const attachIndependentLunarLegacy=row=>{
     if(!independentLunarRules.has(row.ruleId))return false;
     const title=row.sourceTitle??row.title;
@@ -1130,7 +1189,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   // A combined historical card may not lend its text to one component.
   for (const row of review.decisions) {
     if (!row.selectedDate || (!row.singleObservanceAlias && /\s+\/\s+/.test(row.sourceTitle))) continue;
-    if(attachMahaLegacy(row)||attachNamedLegacy(row)||attachIndependentLunarLegacy(row))continue;
+    if(attachMahaLegacy(row)||attachNamedLegacy(row)||attachIndependentLunarLegacy(row)||attachSolarOrVinayakaLegacy(row))continue;
     const provenance = {kind:"legacy-selected-review",recordKey:row.recordKey,ruleId:row.ruleId};
     const source = row.sourceContent;
     if (!source || source.title !== row.sourceTitle) {
@@ -1140,7 +1199,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   }
   // Independent composite candidates use only unique, exact shared titles.
   for (const row of Object.values(review.independentCompositeCalendar.monthly).flat()) {
-    if(attachMahaLegacy(row)||attachNamedLegacy(row)||attachIndependentLunarLegacy(row))continue;
+    if(attachMahaLegacy(row)||attachNamedLegacy(row)||attachIndependentLunarLegacy(row)||attachSolarOrVinayakaLegacy(row))continue;
     const provenance = {kind:"independent-component-review",recordKey:row.recordKey,ruleId:row.ruleId};
     const matches = templatesByTitle.get(row.title) ?? [];
     if (matches.length !== 1) {
