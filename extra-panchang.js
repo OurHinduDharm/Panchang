@@ -1576,12 +1576,41 @@ const CLASSICAL_YOGA_KNOWLEDGE = {
   }
 };
 
+const ANANDADI_NAME_MEANINGS = {
+  "आनन्द":"प्रसन्नता और सुख",
+  "कालदण्ड":"काल का दण्ड; कठोर दण्ड का संकेत",
+  "धूम्र":"धुआँ; अस्पष्टता का संकेत",
+  "धाता":"धारण और पालन करने वाला",
+  "सौम्य":"शांत, कोमल और मंगलकारी",
+  "केतु":"ध्वज या विशिष्ट चिह्न",
+  "श्रीवत्स":"भगवान विष्णु के वक्षस्थल का शुभ चिह्न",
+  "वज्र":"वज्र; कठोर और प्रबल शक्ति",
+  "मुद्गर":"मुगदर या भारी हथौड़ा",
+  "छत्र":"छाया और संरक्षण",
+  "मित्र":"मित्रता और सहयोग",
+  "मानस":"मन और मानसिक स्थिति",
+  "पद्म":"कमल",
+  "उत्पात":"उपद्रव या अशुभ घटना",
+  "मृत्यु":"मृत्यु",
+  "सिद्धि":"कार्य की सफलता या प्राप्ति",
+  "शुभ":"मंगल और कल्याण",
+  "अमृत":"अमृत; जीवनदायी तत्व",
+  "मुसल":"अनाज कूटने का मूसल",
+  "गद":"गदा",
+  "मातंग":"हाथी",
+  "राक्षस":"राक्षस; प्रतिकूल शक्ति",
+  "चर":"चलायमान या गतिशील",
+  "सुस्थिर":"दृढ़ और स्थिर",
+  "प्रवर्धमान":"बढ़ता हुआ या उन्नति करता हुआ"
+};
+
 function classicalYogaKnowledgeFor(item, section){
   if(section === "आनन्दादि योग"){
     const auspicious = item.category === "शुभ";
     return {
       heading:"आनन्दादि योग",
       basis:"वार और नक्षत्र के संयोग से २८ आनन्दादि योगों में से वर्तमान योग निर्धारित होता है।",
+      nameMeaning:ANANDADI_NAME_MEANINGS[item.name] || "इस नाम का निश्चित सरल अर्थ यहाँ नहीं दिया गया है।",
       meaning:auspicious
         ? "मुहूर्त्तचिन्तामणि के अनुसार आनन्दादि योग अपने नाम के अनुसार फल देते हैं। इस नाम का संकेत शुभ माना गया है।"
         : "मुहूर्त्तचिन्तामणि के अनुसार आनन्दादि योग अपने नाम के अनुसार फल देते हैं। इस नाम का संकेत प्रतिकूल माना गया है।",
@@ -1630,7 +1659,7 @@ function openClassicalYogaKnowledge(item, section, trigger){
   status.textContent = (item.category || "शास्त्रीय") + " • " + info.heading;
   status.style.cssText = "font-weight:700;color:" + (item.category === "अशुभ" ? "#b42318" : item.category === "शुभ" ? "#188038" : "#76552d") + ";margin-bottom:10px;";
   body.append(status);
-  for(const [label,value] of [["गणना का आधार",info.basis],["शास्त्रीय जानकारी",info.meaning],["ध्यान देने योग्य",info.note],["ग्रंथ-संदर्भ",info.source]]){
+  for(const [label,value] of [["गणना का आधार",info.basis],...(info.nameMeaning?[["नाम का संकेत",info.nameMeaning]]:[]),["शास्त्रीय जानकारी",info.meaning],["ध्यान देने योग्य",info.note],["ग्रंथ-संदर्भ",info.source]]){
     const block = document.createElement("section");
     block.style.cssText = "margin-top:11px;";
     const h = document.createElement("b"); h.textContent = label;
