@@ -1,5 +1,6 @@
 // Each binding carries a source decision and delegates to the existing
 // local Panchanga resolver. An unresolved calculation stays unresolved.
+import {selectShravanaWeekday} from "./annual-shared-slot-evidence.mjs";
 import {reviewAnnualKrishnaChaturthiMoonrise} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
 import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
@@ -108,6 +109,17 @@ export const seasonalFestivalRules = [
         .filter(row => row.monthKind !== "adhika");
       const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
       return {date: cycle?.selectedDate, evidence: cycle?.reason};
+    }
+  },
+  {
+    contentKey: "प्रथम श्रावण सोमवार",
+    ruleId: "shravana-month-weekday",
+    ruleVersion: "1",
+    source: "स्वीकृत पूर्णिमान्त श्रावण सोमवार कार्ड; scripts/annual-shared-slot-evidence.mjs",
+    hinduTithi: "पूर्णिमान्त श्रावण का प्रथम सोमवार",
+    calculate({dailyPanchang}) {
+      const occurrence = selectShravanaWeekday(dailyPanchang, "सोमवार", 1);
+      return {date: occurrence?.date, evidence: "First Monday in the complete regular Purnimanta Shravana month"};
     }
   }
 ];

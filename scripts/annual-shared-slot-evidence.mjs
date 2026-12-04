@@ -18,6 +18,13 @@ const aliases = new Map([
 ]);
 const ordinals = ["प्रथम","द्वितीय","तृतीय","चतुर्थ","पंचम"];
 
+export function selectShravanaWeekday(dailyPanchang, weekday, ordinal) {
+  const monthDays = dailyPanchang.filter(day => day.sunriseTithi?.masa === "श्रावण");
+  const continuous = monthDays.length >= 28 && monthDays.length <= 31 &&
+    monthDays.every((day, index) => !index || Date.parse(day.date) - Date.parse(monthDays[index - 1].date) === 86400000);
+  return continuous ? monthDays.filter(day => day.weekday === weekday)[ordinal - 1] ?? null : null;
+}
+
 export function sharedSlotEvidence(annual,astronomy=null) {
   const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
   const raw = new Map(annual.dailyPanchang.map(day => [day.date,day]));
@@ -88,10 +95,7 @@ export function sharedSlotEvidence(annual,astronomy=null) {
     if (ordinal>=0 && (monday || title===ordinals[ordinal]+" मंगला गौरी व्रत") &&
         (label.startsWith("श्रावण ") || event.title.includes("श्रावण मासारम्भ (पूर्णिमान्त)"))) {
       const weekday = monday ? "सोमवार" : "मंगलवार";
-      const monthDays = annual.dailyPanchang.filter(d=>d.sunriseTithi?.masa==="श्रावण");
-      const continuous = monthDays.length>=28 && monthDays.length<=31 &&
-        monthDays.every((d,i)=>!i || Date.parse(d.date)-Date.parse(monthDays[i-1].date)===86400000);
-      const occurrence = continuous && monthDays.filter(d=>d.weekday===weekday)[ordinal];
+      const occurrence = selectShravanaWeekday(annual.dailyPanchang, weekday, ordinal + 1);
       return evidence("shravana-month-weekday",occurrence?[{date:occurrence.date,weekday,ordinal:ordinal+1}]:[],
         {selectedDate:occurrence?.date??null});
     }

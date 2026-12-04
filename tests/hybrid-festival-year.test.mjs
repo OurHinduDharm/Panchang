@@ -397,3 +397,9 @@ test("Bind Vikata Sankashti to the existing complete moonrise decision in 2026�
     "2026-04-05", "2027-04-24", "2028-04-12", "2029-05-01", "2030-04-21", "2031-04-10"
   ]);
 });
+
+test("Bind the first Shravana Somvar to the regular month weekday rule in 2026–2031", async () => {
+  await assertSeasonalDates("प्रथम श्रावण सोमवार", [
+    "2026-08-03", "2027-07-19", "2028-07-10", "2029-07-30", "2030-07-22", "2031-07-07"
+  ]);
+});
