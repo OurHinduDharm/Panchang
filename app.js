@@ -5375,7 +5375,6 @@ function formatSankrantiDate(dateString,timeZone){
 }
 async function calculateSankrantiDetails(event,dateString,observer,location,output,request){
   output.textContent="सूर्य के राशि-प्रवेश और पुण्यकाल की गणना की जा रही है…";
-  output.textContent="सूर्य के राशि-प्रवेश और पुण्यकाल की गणना की जा रही है…";
   try{
     const timeZone=location.timeZone||"Asia/Kolkata";
     const targetSign=sankrantiTargetRashi(event.title);
