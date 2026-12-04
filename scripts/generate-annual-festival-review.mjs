@@ -629,6 +629,46 @@ export function resolvePradoshaTwoDayPrecedence(days,index){
   return hold(Math.abs(delta)<=60000?"pradosha-minute-near-tie-refinement-required":"earlier-partial-pradosha-ritual-sufficiency-unconfirmed",evidence);
 }
 
+// Dharmasindhu I, Ekadashi-nirnaya, Madhava's Smarta decision:
+// https://whm.cdsharma.in/dharma-nirnay?g=ds&p=3&t=path
+// "अनुभयाधिक्यवती विद्धा": a sunrise-viddha Ekadashi lost between
+// sunrises, with no Dwadashi increase, remains the Smarta fast day.
+// This is a date-only rule, not the Vaishnava decision or a parana policy.
+// Require actual Dashami -> Ekadashi -> Dwadashi transitions and the
+// following Trayodashi sunrise before deciding the no-increase case.
+export function resolveSmartaEkadashiKshaya(days,index){
+  const hold=reason=>({selectedDate:null,reason,evidence:[]});
+  if(![10,25].includes(index)||!Array.isArray(days)||days.length!==3)
+    return hold("three-ekadashi-kshaya-sunrises-required");
+  const [a,b,c]=days;
+  if(!a||!b||!c||!Array.isArray(a.tithis)||!Array.isArray(b.tithis)||!Array.isArray(c.tithis)||
+     !completeDay(a,b)||!completeDay(b,c)||!c.tithis.length)
+    return hold("incomplete-ekadashi-kshaya-partitions");
+  const seq=[a,b,c].map(d=>d.tithis[0]?.index);
+  if(seq.join(",")!==[index-1,index+1,index+2].join(",")||
+    Date.parse(c.tithis[0].startTime)!==Date.parse(c.sunrise)||
+    !(Date.parse(c.tithis[0].endTime)>Date.parse(c.sunrise)))
+    return hold("ekadashi-kshaya-without-dwadashi-vriddhi-not-confirmed");
+  const ek=a.tithis.filter(t=>t.index===index);
+  const dw=a.tithis.filter(t=>t.index===index+1);
+  const dwNext=b.tithis.filter(t=>t.index===index+1);
+  const tr=b.tithis.filter(t=>t.index===index+2);
+  if(a.tithis.length!==3||b.tithis.length!==2||ek.length!==1||dw.length!==1||
+     dwNext.length!==1||tr.length!==1||
+     !(Date.parse(a.sunrise)<Date.parse(ek[0].startTime)&&
+       Date.parse(ek[0].startTime)<Date.parse(ek[0].endTime)&&
+       Date.parse(ek[0].endTime)<Date.parse(b.sunrise))||
+     Date.parse(dw[0].startTime)!==Date.parse(ek[0].endTime)||
+     Date.parse(dw[0].endTime)!==Date.parse(dwNext[0].startTime)||
+     Date.parse(dwNext[0].endTime)!==Date.parse(tr[0].startTime)||
+     Date.parse(tr[0].endTime)!==Date.parse(c.sunrise))
+    return hold("complete-dashami-ekadashi-dwadashi-trayodashi-required");
+  return {selectedDate:a.date,reason:"dharmasindhu-smarta-ekadashi-kshaya-no-dwadashi-vriddhi",
+    evidence:{sunriseSequence:seq,sunriseDates:days.map(d=>d.date),
+      ekadashi:{start:ek[0].startTime,end:ek[0].endTime},
+      dwadashi:{start:dw[0].startTime,end:dwNext[0].endTime}}};
+}
+
 export function buildRecurringFestivalReview({annual,year}){
   validateAnnualInput(annual,year);
   const days=annual.dailyPanchang;
@@ -681,8 +721,13 @@ export function buildRecurringFestivalReview({annual,year}){
         }
       }
       const result=resolveFestivalObservanceFromAnnualPanchang({id:ruleId+"-"+targetTithiIndex+"-"+first,dateType:"tithi",ruleId,targetTithiIndex,monthKind:"any"},year,slice);
-      const precedence=!boundary&&result.warnings?.includes("multiple-days-cover-karmakala-explicit-shastriya-tie-break-required")
+      let precedence=!boundary&&result.warnings?.includes("multiple-days-cover-karmakala-explicit-shastriya-tie-break-required")
         ?ruleId==="pradosh-trayodashi"?resolvePradoshaTwoDayPrecedence(normalized.slice(start,end+1),targetTithiIndex):monthlyShivaDecision:null;
+      if(!boundary&&ruleId==="ekadashi-smarta-udaya"&&start===end&&
+        result.warnings?.includes("no-candidate-day-covers-the-required-karmakala")&&start+2<normalized.length){
+        const decision=resolveSmartaEkadashiKshaya(normalized.slice(start,start+3),targetTithiIndex);
+        if(decision.selectedDate)precedence=decision;
+      }
       const candidate=precedence?.selectedDate??result.selectedDate??null;
       // The legacy rule is a diagnostic candidate, not a resolution of
       // competing source interpretations. Never select a disputed cycle.
