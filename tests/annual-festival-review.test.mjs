@@ -528,6 +528,7 @@ test("one regular Phalguna Chaturdashi cycle routes only to Maha Shivaratri",()=
   setCycle("2031-02-19","फाल्गुन");
   setCycle("2031-03-20","चैत्र");
   setCycle("2031-04-20","अधिक फाल्गुन");
+  setCycle("2031-05-20","अधिक अज्ञात");
   const report=buildRecurringFestivalReview({annual:custom,year});
   const maha=report.series.find(s=>s.ruleId==="mahashivaratri-nishita");
   const monthly=report.series.find(s=>s.ruleId==="masik-shivaratri-nishita");
@@ -539,8 +540,25 @@ test("one regular Phalguna Chaturdashi cycle routes only to Maha Shivaratri",()=
   assert.equal(maha.occurrences[0].selectionBasis,"unique-full-nishita");
   assert.equal(maha.occurrences[0].sourcePolicy,"dharmasindhu-maha-nishita-precedence");
   assert.equal(maha.occurrences[0].publishable,false);
-  assert.deepEqual(monthly.occurrences.map(o=>o.firstEvidenceDate),["2031-03-20"]);
-  assert.deepEqual(pending.occurrences.map(o=>o.firstEvidenceDate),["2031-04-20"]);
+  assert.deepEqual(monthly.occurrences.map(o=>o.firstEvidenceDate),["2031-03-20","2031-04-20"]);
+  assert.equal(monthly.occurrences[1].calendarMonthEvidence,"अधिक फाल्गुन");
+  // The synthetic cycle has a full first Nishitha and partial second.
+  // Identity is confirmed, but the monthly unequal-window policy remains
+  // unresolved; the Maha full-over-partial policy must not leak here.
+  assert.equal(monthly.occurrences[1].selectedDate,null);
+  assert.ok(monthly.occurrences[1].warnings.includes("multiple-days-cover-karmakala-explicit-shastriya-tie-break-required"));
+  // Independently exercise a unique monthly Nishitha in the same adhika
+  // month: end before the second night's Nishitha begins.
+  const next=custom.dailyPanchang.find(d=>d.date==="2031-04-21");
+  next.tithiIntervals[0].endTime="2031-04-21T17:00:00Z";
+  next.tithiIntervals[1].startTime="2031-04-21T17:00:00Z";
+  const unique=buildRecurringFestivalReview({annual:custom,year}).series
+    .find(s=>s.ruleId==="masik-shivaratri-nishita").occurrences
+    .find(c=>c.firstEvidenceDate==="2031-04-20");
+  assert.equal(unique.selectedDate,"2031-04-20");
+  assert.equal(unique.calendarMonthEvidence,"अधिक फाल्गुन");
+  assert.equal(unique.publishable,false);
+  assert.deepEqual(pending.occurrences.map(o=>o.firstEvidenceDate),["2031-05-20"]);
   assert.equal(pending.occurrences[0].selectedDate,null);
   assert.equal(pending.occurrences[0].publishable,false);
   const all=[...maha.occurrences,...monthly.occurrences,...pending.occurrences];
@@ -2611,6 +2629,12 @@ test("unified 2030–2031 draft reuses verified rules and preserves the public r
   assert.ok(mahaCards.every(r=>r.evidence[0].ruleId==="mahashivaratri-nishita"&&r.publishable===false));
   assert.ok(mahaCycles.filter(c=>!c.selectedDate).every(c=>draft.held.some(h=>h.ruleId==="mahashivaratri-nishita"&&h.cycleId===c.firstEvidenceDate)));
 
+  if(year===2031){
+    const adhikaShiva=shivaratri.filter(r=>r.event.hinduTithi?.startsWith("अधिक "));
+    assert.equal(adhikaShiva.length,1);
+    assert.equal(adhikaShiva[0].event.date,"2031-09-14");
+    assert.equal(adhikaShiva[0].event.hinduTithi,"अधिक भाद्रपद कृष्ण चतुर्दशी");
+  }
   assert.equal(draft.counts.draftEntries,draft.counts.permanentSelected+draft.counts.manvadiSelected+draft.counts.recurringSelectedReview+draft.counts.otherSelectedReview);
   const namedRules=new Set(["ekadashi-smarta-udaya","sankashti-moonrise"]);
   const namedEvidence=records.flatMap(record=>record.evidence.filter(e=>e.kind==="target-year-recurring-review"&&namedRules.has(e.ruleId)).map(e=>({...e,event:record.event})));
@@ -2720,4 +2744,22 @@ test("Smarta Ekadashi kshaya without Dwadashi vriddhi uses the actual tithi day,
   assert.equal(resolveSmartaEkadashiKshaya(cycle.slice(0,2),10).selectedDate,null);
  }
  console.log("EKADASHI_KSHAYA_2031="+JSON.stringify({counts:result.counts,dates:result.series.filter(s=>s.ruleId==="ekadashi-smarta-udaya").flatMap(s=>s.occurrences.filter(c=>c.selectionBasis==="dharmasindhu-smarta-ekadashi-kshaya-no-dwadashi-vriddhi").map(c=>c.selectedDate))}));
+});
+
+test("Adhika monthly Shivaratri is independently enumerated in real 2026 and 2031 cycles",async()=>{
+ const dates=[];
+ for(const [year,date] of [[2026,"2026-06-13"],[2031,"2031-09-14"]]){
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url)));
+  const report=buildRecurringFestivalReview({annual,year});
+  const monthly=report.series.find(s=>s.ruleId==="masik-shivaratri-nishita").occurrences;
+  const adhika=monthly.filter(c=>c.calendarMonthEvidence?.startsWith("अधिक "));
+  assert.equal(adhika.length,1);
+  assert.equal(adhika[0].selectedDate,date);
+  assert.equal(adhika[0].publishable,false);
+  const maha=report.series.find(s=>s.ruleId==="mahashivaratri-nishita").occurrences;
+  assert.equal(maha.length,1);
+  assert.ok(!maha.some(c=>c.firstEvidenceDate===adhika[0].firstEvidenceDate));
+  dates.push({year,date:adhika[0].selectedDate,month:adhika[0].calendarMonthEvidence,counts:report.counts});
+ }
+ console.log("ADHIKA_SHIVARATRI="+JSON.stringify(dates));
 });

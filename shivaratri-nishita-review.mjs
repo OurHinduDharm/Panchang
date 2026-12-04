@@ -63,8 +63,17 @@ export function reviewShivaratriSourcePrecedence(days){
   }
   if(targetMonths.size!==1)return {...base,sourceReason:"target-lunar-month-unconfirmed"};
   const month=[...targetMonths][0];
-  if(!["चैत्र","वैशाख","ज्येष्ठ","आषाढ़","श्रावण","भाद्रपद","आश्विन","कार्तिक","मार्गशीर्ष","पौष","माघ","फाल्गुन"].includes(month))
-    return {...base,sourceMonth:month,sourceReason:"regular-month-required-for-this-source-review"};
+  const regularMonths=["चैत्र","वैशाख","ज्येष्ठ","आषाढ़","श्रावण","भाद्रपद","आश्विन","कार्तिक","मार्गशीर्ष","पौष","माघ","फाल्गुन"];
+  // A monthly observance is not limited to the twelve ordinary months.
+  // Accept only an explicitly witnessed adhika lunar month. This does
+  // not turn adhika Phalguna into Maha Shivaratri, nor transfer the Maha
+  // precedence to monthly fasts.
+  const adhika=month.startsWith("अधिक ")&&regularMonths.includes(month.slice("अधिक ".length));
+  if(!regularMonths.includes(month)&&!adhika)
+    return {...base,sourceMonth:month,sourceReason:"recognized-lunar-month-required"};
+  if(adhika)
+    return {...base,sourceMonth:month,sourceScope:"monthly-adhika",cycleRuleId:"masik-shivaratri-nishita",
+      suppressStandaloneMonthlyCard:false,sourceReason:"adhika-monthly-identity-confirmed"};
   const scope=month==="फाल्गुन"?"maha-shivaratri":"monthly-comparison";
   const result={...base,sourceScope:scope,sourcePolicy:"dharmasindhu-maha-nishita-precedence",
     cycleRuleId:scope==="maha-shivaratri"?"mahashivaratri-nishita":"masik-shivaratri-nishita",

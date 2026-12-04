@@ -693,9 +693,10 @@ export function buildRecurringFestivalReview({annual,year}){
       const boundary=start===0||end===days.length-1;
       // Include neighbouring days for sunrise/previous-tithi evidence.
       const slice=days.slice(Math.max(0,start-1),Math.min(days.length,end+2));
-      let monthlyShivaDecision=null;
+      let monthlyShivaDecision=null, monthlyShivaMonth=null;
       if(ruleId==="masik-shivaratri-nishita"){
         const review=reviewShivaratriSourcePrecedence(normalized.slice(start,end+1));
+        monthlyShivaMonth=review.sourceMonth??null;
         // Dharmasindhu I, Chaturdashi-nirnaya (20th uddesha) explicitly
         // supports the later monthly date when both Nishithas are covered.
         // Limit this to both FULL windows; do not import the Maha fallback.
@@ -737,7 +738,7 @@ export function buildRecurringFestivalReview({annual,year}){
       const selectedDate=!boundary&&!disputed&&candidate&&candidate>=first&&candidate<=last?candidate:null;
       return {firstEvidenceDate:first,lastEvidenceDate:last,calculatedCandidateDate:candidate,selectedDate,
         status:boundary||disputed?"manual-review":selectedDate&&precedence?.selectedDate?"date-selected-needs-source-approval":result.status,
-        calendarMonthEvidence:selectedDate?days.find(d=>d.date===selectedDate)?.masa??null:null,
+        calendarMonthEvidence:monthlyShivaMonth??(selectedDate?days.find(d=>d.date===selectedDate)?.masa??null:null),
         ...(precedence?{selectionBasis:precedence.selectedDate?precedence.reason:null,sourcePrecedence:precedence}:{}),
         warnings:[...(precedence?[precedence.reason]:result.warnings??[]),...(boundary?["adjacent-year-context-required"]:[]),...(disputed?["vinayaka-textual-precedence-disagreement"]:[])],
         ...(vinayaka?{vinayakaSourceReview:{reason:vinayaka.reason,sourceCandidateDate:vinayaka.sourceCandidateDate,purusharthaCandidateDate:vinayaka.purusharthaCandidateDate,textualDisagreement:vinayaka.textualDisagreement}}:{}),
@@ -866,12 +867,15 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   }
   // An ordinary monthly Shivaratri cycle must already be distinguished
   // from Maha Shivaratri by the existing recurring review.
-  reserve("मासिक शिवरात्रि");reserve("मासिक शिवरात्रि व्रत");
+  reserve("मासिक शिवरात्रि");reserve("मासिक शिवरात्रि व्रत");reserve("अधिक मासिक शिवरात्रि");reserve("अधिक मासिक शिवरात्रि व्रत");
   for(const series of recurring.series.filter(s=>s.ruleId==="masik-shivaratri-nishita")){
     for(const c of series.occurrences){
+      const month=c.calendarMonthEvidence;
+      // Keep the established card title and identify adhika in its
+      // actual lunar-tithi label, as in the published 2026 catalogue.
       recurringAdd({title:"मासिक शिवरात्रि",contentKey:"मासिक शिवरात्रि",date:c.selectedDate,
-        hinduTithi:"कृष्ण चतुर्दशी",ruleId:series.ruleId,cycleId:c.firstEvidenceDate,
-        reason:c.warnings?.[0]??c.status});
+        hinduTithi:month?month+" कृष्ण चतुर्दशी":"कृष्ण चतुर्दशी",ruleId:series.ruleId,cycleId:c.firstEvidenceDate,
+        reason:c.selectionBasis??c.warnings?.[0]??c.status});
     }
   }
   // Maha is one distinct observance; retain the existing shared title and
