@@ -2792,3 +2792,46 @@ test("Recurring annual seam only accepts compatible complete evidence and owns e
  assert.equal(gap.adjacentYearContext.find(x=>x.side==="next").reason,"invalid-adjacent-year-edge");
  assert.deepEqual(gap.series,base.series);
 });
+
+test("Explicit recurring source policies resolve the two real 2031 disagreements without suppressing alternatives",async()=>{
+ const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2031.json",import.meta.url)));
+ const review=decisionPolicy=>buildRecurringFestivalReview({annual,year:2031,decisionPolicy});
+ const find=(report,ruleId,date)=>report.series.filter(s=>s.ruleId===ruleId).flatMap(s=>s.occurrences).find(o=>o.firstEvidenceDate===date);
+ const base=review({});
+ const earlier=review({trisprishaTradition:"smarta-householder",monthlyVinayakaSource:"dharmasindhu"});
+ const later=review({trisprishaTradition:"smarta-mumukshu",monthlyVinayakaSource:"purusharthachintamani"});
+ const eka=r=>find(r,"ekadashi-smarta-udaya","2031-02-17");
+ const vina=r=>find(r,"vinayaka-chaturthi-madhyahna","2031-06-23");
+ assert.equal(eka(base).selectedDate,null);
+ assert.equal(vina(base).selectedDate,null);
+ for(const [report,tradition] of [[earlier,"smarta-householder"],[later,"smarta-mumukshu"]]){
+   const row=eka(report);
+   const expected=eka(base).trisprishaAlternatives[0].alternatives.find(a=>a.tradition===tradition);
+   assert.ok(expected.selectedDate);
+   assert.equal(row.selectedDate,expected.selectedDate);
+   assert.equal(row.paranaRequiresReview,true);
+   assert.equal(row.appliedPolicy.value,tradition);
+   assert.deepEqual(row.trisprishaAlternatives,eka(base).trisprishaAlternatives);
+   assert.equal(row.publishable,false);
+ }
+ assert.notEqual(eka(earlier).selectedDate,eka(later).selectedDate);
+ assert.equal(vina(earlier).selectedDate,vina(base).vinayakaSourceReview.sourceCandidateDate);
+ assert.equal(vina(later).selectedDate,vina(base).vinayakaSourceReview.purusharthaCandidateDate);
+ assert.ok(vina(earlier).selectedDate&&vina(later).selectedDate);
+ assert.notEqual(vina(earlier).selectedDate,vina(later).selectedDate);
+ for(const report of [earlier,later]){
+  assert.equal(vina(report).appliedPolicy.month,"आषाढ़");
+  assert.equal(vina(report).publishable,false);
+  assert.equal(vina(report).vinayakaSourceReview.textualDisagreement,true);
+  assert.equal(report.counts.unresolved,base.counts.unresolved-2);
+ }
+ assert.throws(()=>review({trisprishaTradition:"vaishnava"}),/Explicit Smarta/);
+ assert.throws(()=>review({monthlyVinayakaSource:"guess"}),/Unknown monthly/);
+ const changed=structuredClone(annual);
+ for(const d of changed.dailyPanchang.filter(d=>["2031-06-23","2031-06-24"].includes(d.date))){
+  d.masa="भाद्रपद"; if(d.sunriseTithi)d.sunriseTithi.masa="भाद्रपद";
+ }
+ const special=buildRecurringFestivalReview({annual:changed,year:2031,decisionPolicy:{monthlyVinayakaSource:"dharmasindhu"}});
+ assert.equal(vina(special).selectedDate,null);
+ console.log("EXPLICIT_RECURRING_POLICIES_2031="+JSON.stringify({default:base.counts,earlier:earlier.counts,later:later.counts,ekadashi:[eka(earlier).selectedDate,eka(later).selectedDate],vinayaka:[vina(earlier).selectedDate,vina(later).selectedDate]}));
+});

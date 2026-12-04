@@ -669,8 +669,15 @@ export function resolveSmartaEkadashiKshaya(days,index){
       dwadashi:{start:dw[0].startTime,end:dwNext[0].endTime}}};
 }
 
-export function buildRecurringFestivalReview({annual,year,adjacentYears=null}){
+// Policy choices are explicit and scoped to already researched exceptions.
+// No personal eligibility or universal tradition is inferred.
+export function buildRecurringFestivalReview({annual,year,adjacentYears=null,decisionPolicy={}}){
   validateAnnualInput(annual,year);
+  const {trisprishaTradition=null,monthlyVinayakaSource=null}=decisionPolicy;
+  if(trisprishaTradition!==null&&!["smarta-householder","smarta-mumukshu"].includes(trisprishaTradition))
+    throw Error("Explicit Smarta Trisprisha tradition required");
+  if(monthlyVinayakaSource!==null&&!["dharmasindhu","purusharthachintamani"].includes(monthlyVinayakaSource))
+    throw Error("Unknown monthly Vinayaka source policy");
   // Reuse the existing observer, provenance and complete-partition
   // seam validation. Only verified neighbors contribute four days.
   const seamReview=adjacentYears?reviewAdjacentMonthlyCycles(annual,adjacentYears):null;
@@ -737,12 +744,42 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null}){
         const decision=resolveSmartaEkadashiKshaya(normalized.slice(start,start+3),targetTithiIndex);
         if(decision.selectedDate)precedence=decision;
       }
-      const candidate=precedence?.selectedDate??result.selectedDate??null;
-      // The legacy rule is a diagnostic candidate, not a resolution of
-      // competing source interpretations. Never select a disputed cycle.
+      const alternatives=trisprishaAlternatives(result);
+      let appliedPolicy=null,paranaRequiresReview=false;
+      if(!boundary&&ruleId==="ekadashi-smarta-udaya"&&trisprishaTradition&&
+         alternatives.length===1&&result.warnings?.includes("trisprisha-dwadashi-ksaya-explicit-tradition-and-complete-cycle-required")){
+        const choice=alternatives[0].alternatives.find(a=>a.tradition===trisprishaTradition);
+        if(choice?.selectedDate&&choice.selectedDate>=first&&choice.selectedDate<=last){
+          precedence={selectedDate:choice.selectedDate,reason:choice.selectionBasis,evidence:choice.precedence};
+          appliedPolicy={kind:"trisprisha-tradition",value:trisprishaTradition};
+          paranaRequiresReview=true;
+        }
+      }
       const vinayaka=ruleId==="vinayaka-chaturthi-madhyahna"
         ?reviewVinayakaCycle(normalized.slice(start,end+1)):null;
-      const disputed=vinayaka?.textualDisagreement===true;
+      let disputed=vinayaka?.textualDisagreement===true;
+      if(!boundary&&disputed&&monthlyVinayakaSource){
+        // Witness month identity inside this very tithi. Do not extend
+        // a monthly source choice to Bhadrapada Siddhivinayaka or adhika.
+        const months=new Set();
+        for(const day of normalized.slice(start,end+1)){
+          const noon=Date.parse(day.date+"T06:30:00Z");
+          for(const t of day.tithis.filter(t=>t.index===3)){
+            if(Date.parse(t.startTime)<=noon&&noon<Date.parse(t.endTime)&&day.masa)months.add(day.masa);
+            if(Date.parse(t.startTime)===Date.parse(day.sunrise)&&day.sunriseMasa)months.add(day.sunriseMasa);
+          }
+        }
+        const month=[...months][0];
+        if(months.size===1&&"चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ").includes(month)){
+          const date=monthlyVinayakaSource==="dharmasindhu"?vinayaka.sourceCandidateDate:vinayaka.purusharthaCandidateDate;
+          if(date&&vinayaka.evidence.some(e=>e.date===date)){
+            precedence={selectedDate:date,reason:monthlyVinayakaSource==="dharmasindhu"?vinayaka.sourceReason:vinayaka.purusharthaReason,evidence:vinayaka.evidence};
+            appliedPolicy={kind:"monthly-vinayaka-source",value:monthlyVinayakaSource,month};
+            disputed=false;
+          }
+        }
+      }
+      const candidate=precedence?.selectedDate??result.selectedDate??null;
       const selectedDate=!boundary&&!disputed&&candidate&&candidate>=first&&candidate<=last?candidate:null;
       return {firstEvidenceDate:first,lastEvidenceDate:last,calculatedCandidateDate:candidate,selectedDate,
         status:boundary||disputed?"manual-review":selectedDate&&precedence?.selectedDate?"date-selected-needs-source-approval":result.status,
@@ -750,7 +787,8 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null}){
         ...(precedence?{selectionBasis:precedence.selectedDate?precedence.reason:null,sourcePrecedence:precedence}:{}),
         warnings:[...(precedence?[precedence.reason]:result.warnings??[]),...(boundary?["adjacent-year-context-required"]:[]),...(disputed?["vinayaka-textual-precedence-disagreement"]:[])],
         ...(vinayaka?{vinayakaSourceReview:{reason:vinayaka.reason,sourceCandidateDate:vinayaka.sourceCandidateDate,purusharthaCandidateDate:vinayaka.purusharthaCandidateDate,textualDisagreement:vinayaka.textualDisagreement}}:{}),
-        ...(trisprishaAlternatives(result).length?{trisprishaAlternatives:trisprishaAlternatives(result)}:{}),
+        ...(alternatives.length?{trisprishaAlternatives:alternatives}:{}),
+        ...(appliedPolicy?{appliedPolicy,paranaRequiresReview}:{}),
         publishable:false};
     });
     // A physical cycle belongs to the civil year of its selected ritual
@@ -792,7 +830,7 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null}){
     series.push({ruleId:"mahashivaratri-nishita",targetTithiIndex:28,occurrences:maha,counts:summarize(maha)});
     if(unclassified.length)series.push({ruleId:"shivaratri-cycle-identity-review",targetTithiIndex:28,occurrences:unclassified,counts:summarize(unclassified)});
   }
-  return {status:"review-only-not-approved",year,publishable:false,series,adjacentYearOccurrences,adjacentYearContext:seamReview?.boundaries.map(({side,neighborYear,status,reason})=>({side,neighborYear,status,reason}))??[],counts:{cycles:series.reduce((n,r)=>n+r.counts.cycles,0),selected:series.reduce((n,r)=>n+r.counts.selected,0),unresolved:series.reduce((n,r)=>n+r.counts.unresolved,0)},note:"Independent recurring-tithi candidate cycles, including intercalary months. Month names, special observance exceptions, source approval and calendar-year boundary cases must be reviewed before creating public cards."};
+  return {status:"review-only-not-approved",year,publishable:false,decisionPolicy:{trisprishaTradition,monthlyVinayakaSource},series,adjacentYearOccurrences,adjacentYearContext:seamReview?.boundaries.map(({side,neighborYear,status,reason})=>({side,neighborYear,status,reason}))??[],counts:{cycles:series.reduce((n,r)=>n+r.counts.cycles,0),selected:series.reduce((n,r)=>n+r.counts.selected,0),unresolved:series.reduce((n,r)=>n+r.counts.unresolved,0)},note:"Independent recurring-tithi candidate cycles, including intercalary months. Month names, special observance exceptions, source approval and calendar-year boundary cases must be reviewed before creating public cards."};
 }
 /**
  * Assemble the existing target-year calculations into one non-public draft.
@@ -955,7 +993,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
     const names=index===10?shuklaNames:index===25?krishnaNames:sankashtiNames;
     for(const c of series.occurrences){
       const cycleId=String(index)+":"+c.firstEvidenceDate;
-      const provenance={kind:"target-year-recurring-review",ruleId:series.ruleId,cycleId};
+      const provenance={kind:"target-year-recurring-review",ruleId:series.ruleId,cycleId,...(c.appliedPolicy?{appliedPolicy:c.appliedPolicy,paranaRequiresReview:c.paranaRequiresReview}: {})};
       const matches=namedCycles.filter(row=>row.index===index&&row.firstEvidenceDate===c.firstEvidenceDate&&
         ["regular","adhika"].includes(row.monthKind)&&row.windows.length);
       const cycle=Object.hasOwn(c,"adjacentLunarCycle")?c.adjacentLunarCycle:matches.length===1?matches[0]:null;
@@ -980,7 +1018,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
         continue;
       }
       const hinduTithi=(cycle.monthKind==="adhika"?"अधिक ":"")+cycle.month+(index===10?" शुक्ल एकादशी":index===25?" कृष्ण एकादशी":" कृष्ण चतुर्थी");
-      add({...copyDisplay(source),date,hinduTithi,muhurtaRule:source.muhurtaRule || (index===18?"sankashti-chaturthi-moonrise":"ekadashi-parana")},{...provenance,contentKey},true);
+      add({...copyDisplay(source),date,hinduTithi,muhurtaRule:c.paranaRequiresReview?"":source.muhurtaRule || (index===18?"sankashti-chaturthi-moonrise":"ekadashi-parana"),...(c.paranaRequiresReview?{muhurtaRules:[]}: {})},{...provenance,contentKey},true);
     }
   }
   // A selected legacy row in these series is evidence, not a second
@@ -1078,7 +1116,10 @@ async function main(){
   output.manvadiInventory=buildAnnualManvadiInventory(annual.dailyPanchang);
   const catalogue=await read("data/festival-content-master.json");
   output.manvadiCardPreview=buildManvadiCardPreview({year,inventory:output.manvadiInventory,catalogue,sourceMonths});
-  output.recurringReview=buildRecurringFestivalReview({annual,year,adjacentYears:{previous,next}});
+  const decisionPolicy={
+    trisprishaTradition:args.find(x=>x.startsWith("--trisprisha-tradition="))?.slice("--trisprisha-tradition=".length)??null,
+    monthlyVinayakaSource:args.find(x=>x.startsWith("--monthly-vinayaka-source="))?.slice("--monthly-vinayaka-source=".length)??null};
+  output.recurringReview=buildRecurringFestivalReview({annual,year,adjacentYears:{previous,next},decisionPolicy});
   output.unifiedFestivalDraft=buildUnifiedFestivalDraft({year,dailyPanchang:annual.dailyPanchang,catalogue,astronomy,
     review:output,manvadiPreview:output.manvadiCardPreview});
   output.krishnaManvadiReview=output.manvadiInventory.krishna.occurrences;
