@@ -6,8 +6,7 @@ import {resolveAnnualYamaDvitiya} from "../festival-rule-engine.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
-
-import {reviewAnnualShraddha} from "./annual-shraddha-evidence.mjs";
+import {reviewAnnualShraddha, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
 
 const rules = [
   {
@@ -52,6 +51,17 @@ const rules = [
     hinduTithi: "आश्विन कृष्ण पक्ष — भरणी नक्षत्र",
     calculate({mahalaya}) {
       return {date: mahalaya.bharani.selectedDate, evidence: mahalaya.bharani.reason};
+    }
+  },
+  {
+    contentKey: "सर्वपितृ अमावस्या",
+    ruleId: "dharmasindhu-mahalaya-darsha-amavasya-aparahna",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु, अथ महालय और दर्श-निर्णय; research/pitri-paksha-aparahna.md",
+    hinduTithi: "आश्विन कृष्ण अमावस्या",
+    calculate({mahalaya}) {
+      const cycle = selectSarvapitriAparahna(mahalaya);
+      return {date: cycle?.ritualCandidateDate, evidence: cycle?.reason};
     }
   }
 ];

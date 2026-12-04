@@ -288,3 +288,15 @@ test("permanent Maha Bharani selects the local Bharani Aparahna in 2026–2031",
   assert.equal(automatic.records.find(row => row.occurrenceId === slot.occurrenceId).calculationStatus, "unresolved");
   assert.equal(assembleBoundFestivalBatch({year, dailyPanchang: incomplete, catalogue}).events, null);
 });
+
+test("permanent Sarvapitri selects its own Amavasya Aparahna in 2026–2031", async () => {
+  await assertMahalayaDates("सर्वपितृ अमावस्या", [
+    "2026-10-10", "2027-09-29", "2028-09-18", "2029-10-07", "2030-09-27", "2031-10-15"
+  ]);
+  const year = 2031;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  const incomplete = dailyPanchang.map(day => day.date === "2031-10-14" ? {...day, tithiIntervals: []} : day);
+  const {automatic} = calculateBoundFestivalOccurrences({year, dailyPanchang: incomplete, catalogue});
+  assert.equal(automatic.records.find(row => row.contentKey === "सर्वपितृ अमावस्या").calculationStatus, "unresolved");
+});
