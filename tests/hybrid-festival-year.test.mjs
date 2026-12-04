@@ -225,3 +225,16 @@ test("permanent binding keeps missing tithi evidence visible to the assembler", 
   assert.equal(annual, null);
   assert.ok(report.issues.some(row => row.occurrenceId === slot.occurrenceId));
 });
+
+test("permanent Kartika Govatsa binding uses the unique Pradosha and excludes Bhadrapada Bachh Baras", async () => {
+  const catalogue = await sharedFestivalCatalogue();
+  for (const [year, date] of [[2030, "2030-10-23"], [2031, "2031-11-11"]]) {
+    const {dailyPanchang} = await targetFestivalPanchanga(year);
+    const input = calculateBoundFestivalOccurrences({year, dailyPanchang, catalogue});
+    const {annual} = assembleBoundFestivalBatch(input);
+    const event = annual.events.find(event => event.title === "गोवत्स द्वादशी व्रत");
+    assert.equal(event.date, date);
+    assert.equal(event.muhurtaRule, "govatsa-dwadashi-pradosh-kala");
+    assert.ok(!input.inventory.records.some(row => row.contentKey === "बछ बारस गोवत्स द्वादशी"));
+  }
+});

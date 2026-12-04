@@ -5,6 +5,8 @@
 import {resolveAnnualYamaDvitiya} from "../festival-rule-engine.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 
+import {GOVATSA_RULE_ID, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
+
 const rules = [
   {
     contentKey: "भाई दूज",
@@ -15,6 +17,17 @@ const rules = [
     calculate({dailyPanchang}) {
       const result = resolveAnnualYamaDvitiya(dailyPanchang);
       return {date: result.selectedDate, evidence: "Regular Kartika Dvitiya; local Aparahna precedence"};
+    }
+  },
+  {
+    contentKey: "गोवत्स द्वादशी व्रत",
+    ruleId: GOVATSA_RULE_ID,
+    ruleVersion: "1",
+    source: "कार्तिक कृष्ण गोवत्स प्रदोष निर्णय; data/references/ohd-dwadashi-2030-review.json; PR #702",
+    hinduTithi: "कार्तिक कृष्ण द्वादशी",
+    calculate({dailyPanchang}) {
+      const [profile] = reviewExistingNightRituals(dailyPanchang, GOVATSA_RULE_ID);
+      return {date: selectGovatsaPradoshaDay(profile.occurrences), evidence: "Unique local Pradosha window in regular Kartika"};
     }
   }
 ];
