@@ -968,6 +968,89 @@ ${currentText}
    Tithi index from the library is 0–29; formulas use 1–30.
    ========================================= */
 
+
+function getNivasaKnowledge(kind){
+  if(kind === "agni"){
+    return {
+      title:"अग्निवास का विचार",
+      basis:"तिथि संख्या में १ जोड़कर वार संख्या जोड़ें (रविवार १ से शनिवार ७ तक)। योग को ४ से भाग देने पर शेष ० या ३ में पृथ्वी, १ में आकाश और २ में पाताल का अग्निवास माना जाता है।",
+      meaning:"यह विचार विशेषतः काम्य हवन के मुहूर्त में उपयोगी है। पृथ्वी-वास को अनुकूल तथा आकाश और पाताल-वास को प्रतिकूल माना गया है।",
+      exceptions:"मुहूर्त्तचिन्तामणि के अनुसार उपनयन-विवाह आदि संस्कारों तथा नित्य-नैमित्तिक कर्मों में अग्निवास-विचार नहीं किया जाता। अतः दैनिक नित्य होम या आवश्यक संस्कार के हवन को केवल अग्निवास के आधार पर रोकना उचित नहीं।",
+      source:"मुहूर्त्तचिन्तामणि, नक्षत्रप्रकरण २.३६ — “उपनयनविवाहादौ त्वग्निवासविचारो न” (पीयूषधारा-टीका)"
+    };
+  }
+  return {
+    title:"शिववास का विचार",
+    basis:"तिथि संख्या को २ से गुणा करके उसमें ५ जोड़ें और ७ से भाग दें। शेष १ से ६ तथा ० के अनुसार क्रमशः कैलाश, गौरी-सान्निध्य, वृषभारूढ़, सभा, भोजन, क्रीड़ा और श्मशान का शिववास माना जाता है।",
+    meaning:"शिववास का विचार मुख्यतः किसी विशेष फल की कामना से किए जाने वाले रुद्राभिषेक, हवन या अन्य विशेष अनुष्ठान के मुहूर्त में किया जाता है। नित्य आराधना और निष्काम शिवपूजा पर इसे निषेध के रूप में लागू नहीं करना चाहिए। सोमवार की नियमित शिव-पूजा, शिवरात्रि (महाशिवरात्रि एवं मासिक शिवरात्रि), प्रदोष-व्रत तथा नित्य शिव-अर्चना प्रतिकूल शिववास के कारण निषिद्ध नहीं होती।",
+    exceptions:"प्रचलित परिहार-वचन में श्रावण मास, अधिकमास, सूर्य के आर्द्रा नक्षत्र में रहने, कुछ योगों/तिथियों, सोमवार, ब्रह्ममुहूर्त, प्रदोष, अभिजित् मुहूर्त, शिवरात्रि आदि पर्वों, उत्सवों, नैमित्तिक कर्मों और नित्य आराधना के अवसरों पर शिववास-विचार न करने को कहा गया है। इसका सीधा अर्थ है कि सोमवार की सामान्य पूजा, महाशिवरात्रि/मासिक शिवरात्रि, प्रदोष-व्रत और नित्य शिव-अर्चना पर शिववास का निषेध लागू नहीं किया जाएगा।",
+    exceptionVerse:"श्रावणेऽधिकमासे च आर्द्रायाश्च गते रवौ।\nशिवभेन्दुगते योगे, शुक्ले च व्यतिपातके॥\nहरानङ्गहरीणाञ्च तिथिषु करणे चतुष्पदे।\nसोमवारे शुभे ब्राह्मे प्रदोषाख्येऽभिजित्क्षणे॥\nशिवरात्र्यादि पर्वेषु उत्सवेषु निमित्तके।\nनित्याराधनकाले च शिववासं न चिन्तयेत्॥",
+    source:"शिववास-परिहार का प्रचलित संस्कृत वचन, जो आधुनिक कर्मकाण्डीय संकलनों में उद्धृत मिलता है। इसका निश्चित मूल ग्रंथ, अध्याय और श्लोक-संख्या अभी किसी उपलब्ध प्राथमिक संस्करण से पुष्ट नहीं हुई है; अतः इसे निर्णयसिन्धु, शिवपुराण या मेरुतन्त्र का प्रमाण न समझें।"
+  };
+}
+
+function openNivasaKnowledge(kind, trigger){
+  const info = getNivasaKnowledge(kind);
+  const dialog = document.createElement("dialog");
+  dialog.setAttribute("aria-labelledby","ohd-nivasa-knowledge-title");
+  dialog.style.cssText = "width:min(92vw,520px);max-height:82vh;overflow:auto;border:1px solid #ead9c4;border-radius:16px;padding:0;color:#3b2415;background:#fffdf9;box-shadow:0 18px 60px rgba(0,0,0,.25);";
+  const header = document.createElement("div");
+  header.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 16px 10px;border-bottom:1px solid #eee2d4;";
+  const heading = document.createElement("div");
+  const brand = document.createElement("div");
+  brand.textContent = "OurHinduDharm";
+  brand.style.cssText = "font-size:12px;font-weight:700;color:#986225;margin-bottom:3px;";
+  const title = document.createElement("h2");
+  title.id = "ohd-nivasa-knowledge-title";
+  title.textContent = info.title;
+  title.style.cssText = "font-size:19px;line-height:1.35;margin:0;";
+  heading.append(brand,title);
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "×";
+  close.setAttribute("aria-label","बंद करें");
+  close.style.cssText = "border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:#6b4a2b;padding:0 4px;";
+  header.append(heading,close);
+  const body = document.createElement("div");
+  body.style.cssText = "padding:14px 16px 18px;line-height:1.65;font-size:14px;";
+  for(const [label,value] of [
+    ["गणना का आधार",info.basis],
+    ["इसका उपयोग",info.meaning],
+    ["कब विचार नहीं किया जाता",info.exceptions],
+    ...(info.exceptionVerse ? [["प्रचलित परिहार-वचन",info.exceptionVerse]] : []),
+    ["ग्रंथ-संदर्भ",info.source]
+  ]){
+    const block = document.createElement("section");
+    block.style.cssText = "margin-top:11px;";
+    const h = document.createElement("b"); h.textContent = label;
+    const p = document.createElement("p"); p.textContent = value; p.style.cssText = "margin:3px 0 0;";
+    block.append(h,p); body.append(block);
+  }
+  dialog.append(header,body);
+  document.body.append(dialog);
+  const previousOverflow = document.body.style.overflow;
+  const cleanup = () => {
+    dialog.remove();
+    document.body.style.overflow = previousOverflow;
+    if(trigger?.isConnected) trigger.focus({preventScroll:true});
+  };
+  dialog.addEventListener("close",cleanup,{once:true});
+  close.addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("click",event=>{
+    if(event.target === dialog){
+      const r=dialog.getBoundingClientRect();
+      if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom) dialog.close();
+    }
+  });
+  try{
+    dialog.showModal();
+    document.body.style.overflow="hidden";
+    close.focus();
+  }catch(error){
+    cleanup();
+  }
+}
+
 function createNivasCard(tithiIndex, selectedDate) {
   const card = document.createElement("section");
   card.className = "card full";
@@ -993,12 +1076,18 @@ function createNivasCard(tithiIndex, selectedDate) {
     <div class="time-row">
       <b>अग्निवास</b>
       <span>${result.agni.name} — ${result.agni.note}</span>
+      <button type="button" class="nivas-gyan" data-nivasa-knowledge="agni" aria-label="अग्निवास का पंचांग ज्ञान पढ़ें" title="पंचांग ज्ञान">📖</button>
     </div>
     <div class="time-row">
       <b>शिववास</b>
       <span>${result.shiva.name} — ${result.shiva.note}</span>
+      <button type="button" class="nivas-gyan" data-nivasa-knowledge="shiva" aria-label="शिववास का पंचांग ज्ञान पढ़ें" title="पंचांग ज्ञान">📖</button>
     </div>
   `;
+  for(const trigger of card.querySelectorAll("[data-nivasa-knowledge]")){
+    trigger.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;padding:3px;border:0;border-radius:8px;background:transparent;color:#7a2500;font-size:18px;cursor:pointer;flex:0 0 auto;";
+    trigger.addEventListener("click",()=>openNivasaKnowledge(trigger.getAttribute("data-nivasa-knowledge"),trigger));
+  }
   return card;
 }
 
