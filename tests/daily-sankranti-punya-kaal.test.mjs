@@ -12,7 +12,7 @@ test("upcoming Sankranti card reads only the two nearby approved month catalogue
   const end=app.indexOf("function calculatePanchang()",start);
   assert.ok(start>=0&&end>start,"upcoming Sankranti scheduler must exist before Panchang calculation");
   const scheduler=app.slice(start,end);
-  assert.match(app,/function dailySunRashiIndex\(panchang\)/);
+  assert.match(app,/function dailySunRashiIndex\(p\)/);
   assert.match(scheduler,/sankrantiMonthKey\(dateString,0\)/);
   assert.match(scheduler,/sankrantiMonthKey\(dateString,1\)/);
   assert.match(scheduler,/Promise\.allSettled\(keys\.map\(loadSankrantiMonth\)\)/);
