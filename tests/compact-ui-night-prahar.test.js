@@ -984,7 +984,7 @@ test("Tithi Nityas reverse by paksha, with independent name and order citations"
    const food=data.rows.find(r=>r[0]==="आहार-वर्ज्यता"||r[0]==="आहार-विधान");
    if(i===1){assert.equal(food?.[0],"आहार-विधान");assert.equal(food[1],"बृहती सेवन के साथ हरि-स्मरण।");}
    else if(i===5){assert.equal(food?.[0],"आहार-वर्ज्यता");assert.match(food[1],/ब्राह्मण-विधान.*नीम/);}
-   else if(i===14){assert.equal(food?.[0],"आहार-वर्ज्यता");assert.equal(food[1],"गृहस्थ-विधान: मांस सेवन वर्जित.");}
+   else if(i===14){assert.equal(food?.[0],"आहार-वर्ज्यता");assert.equal(food[1],"गृहस्थ-विधान: मांस सेवन वर्जित।");}
    else {assert.equal(food?.[0],"आहार-वर्ज्यता");assert.match(food[1],/ब्राह्मण-विधान: .* सेवन वर्जित/);}
    assert.ok(data.additionalSources.some(s=>s.label.includes("ब्रह्मवैवर्तपुराण")));
    const dantun=data.rows.find(r=>r[0]==="दातुन-वर्ज्यता");
