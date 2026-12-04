@@ -1469,6 +1469,197 @@ function formatClassicalYogaIntervals(details, name) {
   ).join("<br>");
 }
 
+const CLASSICAL_YOGA_KNOWLEDGE = {
+  "अमृत सिद्धि योग": {
+    basis:"विशिष्ट वार और नक्षत्र के संयोग से बनता है।",
+    meaning:"मुहूर्त-परम्परा में इसे शुभ कार्यारम्भ के लिए अनुकूल योग माना गया है।",
+    note:"अन्य मुहूर्त-दोष और कार्य-विशेष के नियमों का विचार फिर भी आवश्यक है।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  },
+  "सर्वार्थ सिद्धि योग": {
+    basis:"विशिष्ट वार और नक्षत्र के संयोग से बनता है।",
+    meaning:"नाम के अनुसार कार्यसिद्धि का सूचक एक शुभ योग माना जाता है।",
+    note:"यह अपने-आप में प्रत्येक कार्य के लिए पूर्ण मुहूर्त की गारंटी नहीं है।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  },
+  "रवि योग": {
+    basis:"सूर्य और चन्द्रमा के नक्षत्रों की निश्चित पारस्परिक स्थिति से इसकी गणना होती है।",
+    meaning:"मुहूर्त-परम्परा में इसे सामान्यतः शुभ और बाधा-शमनकारी योग माना जाता है।",
+    note:"रवि पुष्य योग इससे अलग योग है। दोनों को एक न समझें।",
+    source:"मुहूर्त-परम्परा"
+  },
+  "रवि पुष्य योग": {
+    basis:"रविवार के दिन पुष्य नक्षत्र का संयोग।",
+    meaning:"पुष्य नक्षत्र और रविवार के संयोग को विशेष शुभ माना जाता है; खरीद, संग्रह और शुभ आरम्भ के मुहूर्त में इसका उल्लेख मिलता है।",
+    note:"कार्य-विशेष के निषेध और अन्य मुहूर्त तत्व भी देखें।",
+    source:"मुहूर्त-परम्परा"
+  },
+  "गुरु पुष्य योग": {
+    basis:"गुरुवार के दिन पुष्य नक्षत्र का संयोग।",
+    meaning:"पुष्य नक्षत्र और गुरुवार का संयोग विशेष शुभ माना जाता है।",
+    note:"कार्य-विशेष के निषेध और अन्य मुहूर्त तत्व भी देखें।",
+    source:"मुहूर्त-परम्परा"
+  },
+  "द्विपुष्कर योग": {
+    basis:"निर्दिष्ट वार, तिथि और नक्षत्र—तीनों का एक साथ संयोग होने पर बनता है।",
+    meaning:"परम्परा में इस योग में किए गए कुछ कार्यों के दोहराव या द्विगुणित फल का विचार किया जाता है।",
+    note:"हर कार्य को इस योग में करना उचित नहीं; जिस कार्य की पुनरावृत्ति वांछित न हो, उसमें विशेष सावधानी रखें।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  },
+  "त्रिपुष्कर योग": {
+    basis:"निर्दिष्ट वार, तिथि और नक्षत्र—तीनों का एक साथ संयोग होने पर बनता है।",
+    meaning:"परम्परा में इस योग में किए गए कुछ कार्यों के तीन बार दोहराव या त्रिगुणित फल का विचार किया जाता है।",
+    note:"हर कार्य के लिए इसे शुभ न मानें; कार्य का स्वरूप देखकर मुहूर्त चुनें।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  },
+  "सिद्धा तिथि-वार योग": {
+    basis:"वार और तिथि की संज्ञा के विशेष संयोग से बनता है।",
+    meaning:"यह शुभ तिथि-वार संयोग है, जिसे मुहूर्त विचार में अनुकूल माना जाता है।",
+    note:"सिर्फ योग देखकर मुहूर्त निश्चित न करें।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  },
+  "मृत्यु योग": {
+    basis:"वार और तिथि-संज्ञा के विशेष संयोग से बनता है।",
+    meaning:"इसे अशुभ संयोग मानकर शुभ कार्यों के मुहूर्त में विचार किया जाता है।",
+    note:"यह पंचांग का मुहूर्त-विचार है, किसी व्यक्ति के जीवन या मृत्यु की भविष्यवाणी नहीं।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  },
+  "दग्ध योग — तिथि-वार": {
+    basis:"विशिष्ट वार और तिथि के संयोग से बनता है।",
+    meaning:"दग्ध अर्थात् बाधित या प्रतिकूल माने जाने वाले संयोगों में इसकी गणना होती है।",
+    note:"शुभ कार्य चुनते समय इस अवधि का विचार करें।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  },
+  "विषाख्य योग": {
+    basis:"विशिष्ट वार और तिथि के संयोग से इसकी गणना होती है।",
+    meaning:"मुहूर्त-परम्परा में इसे प्रतिकूल योगों में गिना जाता है।",
+    note:"शुभ कार्यों के लिए अन्य अनुकूल समय देखना उचित है।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  },
+  "हुताशन योग": {
+    basis:"विशिष्ट वार और तिथि के संयोग से बनता है।",
+    meaning:"हुताशन अग्नि का नाम है; इस संज्ञा वाला योग अशुभ मुहूर्त-विचार में रखा गया है।",
+    note:"शुभ कार्यों के लिए अन्य अनुकूल समय देखना उचित है।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  },
+  "क्रकच योग": {
+    basis:"विशिष्ट वार और तिथि के संयोग से बनता है।",
+    meaning:"क्रकच का अर्थ आरी है; इसे प्रतिकूल योगों में गिना जाता है।",
+    note:"शुभ कार्यों के लिए अन्य अनुकूल समय देखना उचित है।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  },
+  "संवर्तक योग": {
+    basis:"विशिष्ट वार और तिथि के संयोग से बनता है।",
+    meaning:"मुहूर्त-परम्परा में इसे शुभ कार्यों के लिए बाधक योग माना गया है।",
+    note:"शुभ कार्यों के लिए अन्य अनुकूल समय देखना उचित है।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  },
+  "दग्ध योग — नक्षत्र-वार": {
+    basis:"विशिष्ट वार और नक्षत्र के संयोग से बनता है।",
+    meaning:"दग्ध संज्ञा वाला यह संयोग मुहूर्त विचार में प्रतिकूल माना जाता है।",
+    note:"शुभ कार्यों के लिए अन्य अनुकूल समय देखना उचित है।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  },
+  "यमघंट योग": {
+    basis:"विशिष्ट वार और नक्षत्र के संयोग से बनता है।",
+    meaning:"इसे अशुभ योगों में रखकर शुभ कार्यों के मुहूर्त में विचार किया जाता है।",
+    note:"यह योग-गणना है; इसे यमघण्ट नामक दिनमान के कालखंड से अलग समझें।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  },
+  "निन्दित योग": {
+    basis:"विशिष्ट तिथि, वार और नक्षत्र—तीनों के संयोग से बनता है।",
+    meaning:"नाम के अनुसार निन्दित अर्थात् त्याज्य संयोग; शुभ कार्यों के लिए प्रतिकूल माना गया है।",
+    note:"इसका निर्णय केवल तीनों अंगों के एक साथ मिलने पर होता है।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  }
+};
+
+function classicalYogaKnowledgeFor(item, section){
+  if(section === "आनन्दादि योग"){
+    const auspicious = item.category === "शुभ";
+    return {
+      heading:"आनन्दादि योग",
+      basis:"वार और नक्षत्र के संयोग से २८ आनन्दादि योगों में से वर्तमान योग निर्धारित होता है।",
+      meaning:auspicious
+        ? "मुहूर्त्तचिन्तामणि के अनुसार आनन्दादि योग अपने नाम के अनुसार फल देते हैं। इस नाम का संकेत शुभ माना गया है।"
+        : "मुहूर्त्तचिन्तामणि के अनुसार आनन्दादि योग अपने नाम के अनुसार फल देते हैं। इस नाम का संकेत प्रतिकूल माना गया है।",
+      note:"यह योग वार-नक्षत्र आधारित है; इसे पंचांग के नित्य योग से अलग समझें। शुभ कार्य का पूरा मुहूर्त अन्य अंगों को देखकर ही तय करें।",
+      source:"मुहूर्त्तचिन्तामणि १.२३–२५"
+    };
+  }
+  return CLASSICAL_YOGA_KNOWLEDGE[item.name] || {
+    heading:"शास्त्रीय योग",
+    basis:"इस योग की गणना पंचांग के निर्दिष्ट अंगों के संयोग से की जाती है।",
+    meaning:item.category === "शुभ"
+      ? "इसे शुभ योगों में रखा गया है।"
+      : item.category === "अशुभ"
+        ? "इसे अशुभ योगों में रखा गया है।"
+        : "इस योग का फल कार्य और मुहूर्त-परम्परा के अनुसार विचारणीय है।",
+    note:"किसी एक योग के आधार पर अकेले मुहूर्त निश्चित न करें।",
+    source:"मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+  };
+}
+
+function openClassicalYogaKnowledge(item, section, trigger){
+  const info = classicalYogaKnowledgeFor(item, section);
+  const dialog = document.createElement("dialog");
+  dialog.setAttribute("aria-labelledby","ohd-classical-yoga-title");
+  dialog.style.cssText = "width:min(92vw,520px);max-height:82vh;overflow:auto;border:1px solid #ead9c4;border-radius:16px;padding:0;color:#3b2415;background:#fffdf9;box-shadow:0 18px 60px rgba(0,0,0,.25);";
+  const header = document.createElement("div");
+  header.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 16px 10px;border-bottom:1px solid #eee2d4;";
+  const heading = document.createElement("div");
+  const brand = document.createElement("div");
+  brand.textContent = "OurHinduDharm";
+  brand.style.cssText = "font-size:12px;font-weight:700;color:#986225;margin-bottom:3px;";
+  const title = document.createElement("h2");
+  title.id = "ohd-classical-yoga-title";
+  title.textContent = item.name;
+  title.style.cssText = "font-size:19px;line-height:1.35;margin:0;";
+  heading.append(brand,title);
+  const close = document.createElement("button");
+  close.type = "button";
+  close.textContent = "×";
+  close.setAttribute("aria-label","बंद करें");
+  close.style.cssText = "border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:#6b4a2b;padding:0 4px;";
+  header.append(heading,close);
+  const body = document.createElement("div");
+  body.style.cssText = "padding:14px 16px 18px;line-height:1.65;font-size:14px;";
+  const status = document.createElement("div");
+  status.textContent = (item.category || "शास्त्रीय") + " • " + info.heading;
+  status.style.cssText = "font-weight:700;color:" + (item.category === "अशुभ" ? "#b42318" : item.category === "शुभ" ? "#188038" : "#76552d") + ";margin-bottom:10px;";
+  body.append(status);
+  for(const [label,value] of [["गणना का आधार",info.basis],["शास्त्रीय जानकारी",info.meaning],["ध्यान देने योग्य",info.note],["ग्रंथ-संदर्भ",info.source]]){
+    const block = document.createElement("section");
+    block.style.cssText = "margin-top:11px;";
+    const h = document.createElement("b"); h.textContent = label;
+    const p = document.createElement("p"); p.textContent = value; p.style.cssText = "margin:3px 0 0;";
+    block.append(h,p); body.append(block);
+  }
+  dialog.append(header,body);
+  document.body.append(dialog);
+  const previousOverflow = document.body.style.overflow;
+  const cleanup = () => {
+    dialog.remove();
+    document.body.style.overflow = previousOverflow;
+    if(trigger?.isConnected) trigger.focus({preventScroll:true});
+  };
+  dialog.addEventListener("close",cleanup,{once:true});
+  close.addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("click",event=>{
+    if(event.target === dialog){
+      const r=dialog.getBoundingClientRect();
+      if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom) dialog.close();
+    }
+  });
+  try{
+    dialog.showModal();
+    document.body.style.overflow="hidden";
+    close.focus();
+  }catch(error){
+    cleanup();
+  }
+}
+
 function createClassicalYogaCard(details) {
   const card = document.createElement("div");
   card.className = "card full";
