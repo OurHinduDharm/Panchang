@@ -861,6 +861,9 @@ test("Panchang Gyan covers all seven weekdays, 27 nitya yogas and 11 karanas",as
   assert.equal(getShastriyaDetails(kind,"अज्ञात"),null);
  }
  assert.equal(getShastriyaDetails("vara","गुरुवार").rows[1][1],"लघु");
+ const sunday=getShastriyaDetails("vara","रविवार");
+ assert.equal(sunday.rows.find(r=>r[0]==="दातुन-वर्ज्यता")?.[1],"रविवार को दन्तकाष्ठ वर्जित।");
+ assert.ok(sunday.additionalSources.some(s=>s.label.includes("स्मृतिचन्द्रिका")));
  assert.match(getShastriyaDetails("yoga","विष्कम्भ").rows[1][1],/3 घटी/);
  assert.match(getShastriyaDetails("yoga","परिघ").rows[1][1],/पूर्वार्ध/);
  assert.match(getShastriyaDetails("yoga","वैधृति").rows[1][1],/सम्पूर्ण/);
@@ -982,11 +985,14 @@ test("Tithi Nityas reverse by paksha, with independent name and order citations"
    assert.ok(data.additionalSources.some(s=>s.label.includes("ललितोपाख्यान")));
    assert.ok(data.additionalSources.some(s=>s.label.includes("सेतुबन्ध")));
    const food=data.rows.find(r=>r[0]==="आहार-वर्ज्यता"||r[0]==="आहार-विधान");
-   if(i===1){assert.equal(food?.[0],"आहार-विधान");assert.match(food[1],/बृहती.*हरि-स्मरण/);}
-   else if(i===5){assert.equal(food?.[0],"आहार-वर्ज्यता");assert.match(food[1],/निम्ब.*दातुन का उपयोग वर्जित/);}
-   else if(i<14){assert.equal(food?.[0],"आहार-वर्ज्यता");assert.match(food[1],/शास्त्रानुसार इस तिथि को .* का सेवन वर्जित माना गया है/);}
-   else assert.equal(food,undefined);
-   if(i<14)assert.ok(data.additionalSources.some(s=>s.label.includes("ब्रह्मवैवर्तपुराण")));
+   if(i===1){assert.equal(food?.[0],"आहार-विधान");assert.equal(food[1],"बृहती सेवन के साथ हरि-स्मरण।");}
+   else if(i===5){assert.equal(food?.[0],"आहार-वर्ज्यता");assert.match(food[1],/ब्राह्मण-विधान.*नीम/);}
+   else if(i===14){assert.equal(food?.[0],"आहार-वर्ज्यता");assert.equal(food[1],"गृहस्थ-विधान: मांस सेवन वर्जित।");}
+   else {assert.equal(food?.[0],"आहार-वर्ज्यता");assert.match(food[1],/ब्राह्मण-विधान: .* सेवन वर्जित/);}
+   assert.ok(data.additionalSources.some(s=>s.label.includes("ब्रह्मवैवर्तपुराण")));
+   const dantun=data.rows.find(r=>r[0]==="दातुन-वर्ज्यता");
+   if([0,5,7,8,13,14].includes(i)){assert.equal(dantun?.[1],"दन्तकाष्ठ वर्जित।");assert.ok(data.additionalSources.some(s=>s.label.includes("स्मृतिचन्द्रिका")));}
+   else assert.equal(dantun,undefined);
   });
  }
 });
@@ -1068,6 +1074,8 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
  assert.deepEqual(yoga.map(group=>group.id),["narada-purana","muhurta-chintamani"]);
  const vara=getShastriyaSourceGroups(getShastriyaDetails("vara","गुरुवार"));
  assert.deepEqual(vara.map(group=>group.id),["narada-purana","surya-siddhanta"]);
+ const sundayVara=getShastriyaSourceGroups(getShastriyaDetails("vara","रविवार"));
+ assert.ok(sundayVara.some(group=>group.id==="smriti-chandrika"));
  const bhadra=getShastriyaSourceGroups(getShastriyaDetails("bhadra","विष्टि"));
  assert.deepEqual(bhadra.map(group=>group.id),["muhurta-chintamani","narada-purana"]);
  const karana=getShastriyaSourceGroups(getShastriyaDetails("karana","बव"));
@@ -1075,12 +1083,12 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
 
  const shuklaTithi=getShastriyaSourceGroups(getShastriyaDetails("tithi","प्रतिपदा","शुक्ल पक्ष"));
  assert.deepEqual(shuklaTithi.map(group=>group.id),[
-  "muhurta-chintamani","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana"
+  "muhurta-chintamani","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana","smriti-chandrika"
  ]);
  assert.equal(new Set(shuklaTithi.map(group=>group.id)).size,shuklaTithi.length);
  const amavasya=getShastriyaSourceGroups(getShastriyaDetails("tithi","अमावस्या","कृष्ण पक्ष"));
  assert.deepEqual(amavasya.map(group=>group.id),[
-  "muhurta-chintamani","brihat-samhita","brahmanda-purana","nityashodashikarnava"
+  "muhurta-chintamani","brihat-samhita","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana","smriti-chandrika"
  ]);
  assert.equal(new Set(amavasya.map(group=>group.id)).size,amavasya.length);
 });
