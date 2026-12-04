@@ -817,6 +817,34 @@ test("Govatsa stays under review without matching source metadata or complete ti
  assert.equal(incomplete.publishable,false);
 });
 
+test("Parivartini and Parshva are one exact Smarta card, but distinct rites stay separate",async()=>{
+ const read=async path=>JSON.parse(await readFile(new URL("../data/"+path,import.meta.url)));
+ const months=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
+ const manifest=await read("reviews/observance-rule-mapping-2030.json");
+ const title="परिवर्तिनी / पार्श्व एकादशी (स्मार्त)";
+ for(const [year,date] of [[2030,"2030-09-08"],[2031,"2031-09-27"]]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const run=sourceMonths=>buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
+  const result=run(months);
+  const row=result.decisions.find(x=>x.sourceTitle===title);
+  assert.equal(row.singleObservanceAlias,true);
+  assert.equal(row.selectedDate,date);
+  assert.equal(row.publishable,false);
+  assert.ok(!result.componentCoverage.rows.some(x=>x.recordKey===row.recordKey));
+  const units=result.decisionReadiness.components.filter(x=>x.recordKey===row.recordKey);
+  assert.equal(units.length,1);
+  assert.equal(units[0].title,title);
+  assert.ok(result.decisions.some(r=>r.sourceTitle.startsWith("देवोत्थानी एकादशी (स्मार्त) /")&&
+    r.selectedDate===null&&r.warnings.includes("composite-card-requires-independent-component-decisions")));
+  if(year===2030){
+   const altered=months.map(m=>({...m,events:m.events.map(e=>e.title===title?{...e,muhurtaRule:null}:e)}));
+   const held=run(altered).decisions.find(x=>x.sourceTitle===title);
+   assert.equal(held.singleObservanceAlias,undefined);
+   assert.equal(held.selectedDate,null);
+  }
+ }
+});
+
 test("Karaka Chaturthi uses the local moonrise on the regular Kartika Krishna cycle",async()=>{
  const dates=["2026-10-29","2027-10-18","2028-10-07","2029-10-26","2030-10-15","2031-11-02"];
  for(const date of dates){

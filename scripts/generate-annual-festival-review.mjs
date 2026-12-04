@@ -66,7 +66,7 @@ const recordKey=e=>e.date+"::"+e.title;
 // A deliberate whole-title binding is not proof of each component's rule.
 export function auditCompositeEvidence(source,decisions){
   const byKey=new Map(decisions.map(row=>[row.recordKey,row]));
-  const rows=source.filter(e=>/\s+\/\s+/.test(e.title)).map(event=>{
+  const rows=source.filter(e=>/\s+\/\s+/.test(e.title)&&!byKey.get(recordKey(e))?.singleObservanceAlias).map(event=>{
     const decision=byKey.get(recordKey(event));
     const titles=event.title.split(/\s+\/\s+/);
     const bound=new Set((decision?.components??[]).map(c=>c.title));
@@ -133,6 +133,16 @@ function needsAdjacentYear(date,selector,edges,days){
   return (selector.targetTithiIndices??[selector.targetTithiIndex]).some(index=>edges.get(date)?.has(index));
 }
 
+// This exact reviewed title names a single Smarta rite, not two rites.
+function isParivartiniAlias(event,selector) {
+  return event.title==="परिवर्तिनी / पार्श्व एकादशी (स्मार्त)" &&
+    event.hinduTithi==="भाद्रपद शुक्ल एकादशी / द्वादशी व्याप्ति" &&
+    event.muhurtaRule==="ekadashi-parana" && selector.ruleId==="ekadashi-smarta-udaya" &&
+    selector.lunarMonth==="भाद्रपद" && selector.paksha==="शुक्ल पक्ष" &&
+    selector.targetTithiIndex===10 && (selector.monthKind==null||selector.monthKind==="regular") &&
+    (!selector.targetTithiIndices||(selector.targetTithiIndices.length===1&&selector.targetTithiIndices[0]===10));
+}
+
 // An explicit historical manifest selector belongs to a named rite, not to
 // the entire composite card. Reuse the already evaluated result only for
 // exact known names and matching lunar selectors; never copy a sibling date.
@@ -146,7 +156,7 @@ const compositeManifestProfiles = new Map([
 ]);
 export function bindCompositeManifestComponent(event,decision) {
   const titles=event.title.split(/\s+\/\s+/);
-  if(titles.length<2||!decision?.selector||decision.selectedDate)return null;
+  if(titles.length<2||!decision?.selector||decision.selectedDate||decision.singleObservanceAlias)return null;
   const selector=decision.selector;
   const matches=titles.filter(title=>{
     const profile=compositeManifestProfiles.get(title);
@@ -179,12 +189,12 @@ export function bindCompositeManifestComponent(event,decision) {
 export function buildIndependentCompositeCalendar(decisions,year,days,edges=yearEdgeCycles(buildFestivalRuleContexts(days))){
   const monthly=Object.fromEntries(Array.from({length:12},(_,i)=>[year+"-"+String(i+1).padStart(2,"0"),[]]));
   const calendarDates=new Set(days.map(d=>d.date));
-  const standaloneKeys=new Set(decisions.filter(row=>row.selectedDate&&!row.sourceTitle.includes(" / "))
+  const standaloneKeys=new Set(decisions.filter(row=>row.selectedDate&&(row.singleObservanceAlias||!row.sourceTitle.includes(" / ")))
     .map(row=>row.selectedDate+"::"+row.sourceTitle));
   const proposed=[],held=[],plans=[];
   for(const row of decisions){
     const titles=row.sourceTitle.split(/\s+\/\s+/);
-    if(titles.length<2)continue;
+    if(titles.length<2||row.singleObservanceAlias)continue;
     const components=row.components??[];
     // A whole-title alias is not evidence for splitting the constituent names.
     if(components.some(c=>c.title===row.sourceTitle))continue;
@@ -275,10 +285,12 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,ast
     // Some slash titles are synonyms, but synonym equivalence requires explicit
     // review, not automatic string inference. Preserve the candidate as evidence.
     const alternatives=trisprishaAlternatives(result);
-    const composite=/\s+\/\s+/.test(event.title);
+    const singleObservanceAlias=isParivartiniAlias(event,descriptor);
+    const composite=!singleObservanceAlias&&/\s+\/\s+/.test(event.title);
     const vinayakaConflict=vinayakaConflictEvidence(vinayakaIndex,mapping.ruleId,result);
     decisions.push({recordKey:mapping.recordKey,sourceTitle:event.title,sourceHinduTithi:event.hinduTithi??null,sourceClassification:mapping.classification,sourceReason:mapping.reason,
       ruleId:mapping.ruleId,selector:descriptor,calculatedCandidateDate:inYear?date:null,
+      ...(singleObservanceAlias?{singleObservanceAlias:true}:{}),
       selectedDate:inYear&&!boundary&&!composite&&!vinayakaConflict?date:null,status:boundary||composite||vinayakaConflict?"manual-review":result.status,
       warnings:[...(result.warnings||[]),...(boundary?["adjacent-year-context-required"]:[]),...(composite?["composite-card-requires-independent-component-decisions"]:[]),...(vinayakaConflict?["vinayaka-textual-precedence-disagreement"]:[])],
       ...(vinayakaConflict?{vinayakaSourceReview:vinayakaConflict}:{}),
@@ -451,7 +463,7 @@ export function buildDecisionReadiness(source, decisions, blockers, year) {
   }
   for (const event of source) {
     const key=recordKey(event),decision=rowsByKey.get(key),dynamic=dynamicByKey.get(key),first=rows.length;
-    const titles=event.title.split(/\s+\/\s+/);
+    const titles=decision?.singleObservanceAlias?[event.title]:event.title.split(/\s+\/\s+/);
     const components=decision?.components??[];
     const whole=components.find(c=>c.title===event.title);
     if(dynamic) {
