@@ -1712,9 +1712,9 @@ function createClassicalYogaCard(details, selectedDate, location) {
           <span class="classical-yoga-dot ${dotClass}" aria-hidden="true">●</span>
           <span>${item.name}</span>
           ${active ? '<span class="classical-yoga-current" style="font-size:11px;color:#188038;font-weight:700;margin-left:5px;">अभी चल रहा है</span>' : ""}
+          <button type="button" class="classical-yoga-gyan" data-yoga-knowledge="${item.name}" data-yoga-section="${section}" aria-label="${item.name} का पंचांग ज्ञान पढ़ें" title="पंचांग ज्ञान">📖</button>
         </b>
         <span class="classical-yoga-time">${timeText}</span>
-        <button type="button" class="classical-yoga-gyan" data-yoga-knowledge="${item.name}" data-yoga-section="${section}" aria-label="${item.name} का पंचांग ज्ञान पढ़ें" title="पंचांग ज्ञान">📖</button>
       </div>
     `;
   }).join("");
