@@ -73,3 +73,5 @@ test("birth-shanti and Abhukta Mula remain distinct from ordinary nakshatra prof
  }
  const common=data.commonSections.find(s=>s.title==="जन्म नक्षत्र शान्ति — समय के शास्त्रीय विकल्प");assert.ok(common.verses[0].reference.includes("93.4"));assert.ok(common.paragraphs[0].includes("27वें दिन"));
 });
+
+test("Jataka Parijata selected birth verses stay distinct from Brihat Jataka in all 27 profiles",()=>{for(const [i,r] of data.records.entries()){const sections=r.sections.filter(s=>s.title==="जातकपारिजात — अतिरिक्त जन्मफल");assert.equal(sections.length,1);const s=sections[0];assert.equal(s.status,"approved");assert.ok(s.sourceKeys.includes("jatakaParijata"));assert.ok(s.verses[0].reference.includes("9."+(85+Math.floor(i/4))+" "));assert.ok(s.verses[0].sanskrit&&s.verses[0].meaning);assert.equal(r.birth.source,"jataka");assert.ok(s.paragraphs[0].includes("पृथक"));}});
