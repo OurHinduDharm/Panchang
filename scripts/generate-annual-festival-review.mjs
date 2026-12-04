@@ -1114,7 +1114,18 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
         held.push({...provenance,reason:"missing-or-ambiguous-lunar-cycle-identity"});continue;
       }
       const contentKey=cycle.monthKind==="adhika"?(index===10?"पद्मिनी एकादशी":index===25?"परमा एकादशी":"विभुवन संकष्टी चतुर्थी"):names[months.indexOf(cycle.month)];
-      const source=templates.get(contentKey)??standaloneContent(contentKey);
+      // These exact names are already identified by the established
+      // month/paksha table. Only the standalone text is missing in some
+      // historical composite cards. Reuse the generic approved rite
+      // text, not another festival's specific description or dates.
+      const fallbackKeys=new Set(["देवशयनी एकादशी","पौष पुत्रदा एकादशी","सफला एकादशी","हेरम्ब संकष्टी चतुर्थी","वक्रतुण्ड संकष्टी चतुर्थी"]);
+      const generic=templates.get(index===18?"एकदन्त संकष्टी चतुर्थी":"जया एकादशी");
+      const fallback=fallbackKeys.has(contentKey)&&generic?{
+        title:contentKey,category:generic.category,
+        description:index===18?"संकष्टी चतुर्थी पर भगवान गणेश का व्रत और पूजन किया जाता है। चन्द्रोदय के समय कृष्ण चतुर्थी की व्याप्ति के अनुसार चन्द्रमा को अर्घ्य देकर व्रत खोला जाता है।":"एकादशी पर भगवान विष्णु की उपासना, व्रत, जप और दान की परंपरा है। व्रत-पारण द्वादशी की व्याप्ति और हरिवासर के नियम के अनुसार किया जाता है।",
+        muhurtaRule:index===18?"sankashti-chaturthi-moonrise":"ekadashi-parana"
+      }:null;
+      const source=templates.get(contentKey)??standaloneContent(contentKey)??fallback;
       const title=source?.title??contentKey;
       const date=c.selectedDate;
       if(contentKey==="विकट संकष्टी चतुर्थी"){
