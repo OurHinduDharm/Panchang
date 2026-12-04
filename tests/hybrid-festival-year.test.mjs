@@ -385,3 +385,9 @@ test("Bind Varalakshmi Vrat to the verified Shravana Friday rule in 2026–2031"
     "2026-08-28", "2027-08-13", "2028-08-04", "2029-08-24", "2030-08-09", "2031-08-01"
   ]);
 });
+
+test("Bind standalone Parashurama Jayanti to the Dharmasindhu first yama in 2026–2031", async () => {
+  await assertSeasonalDates("परशुराम जयंती", [
+    "2026-04-19", "2027-05-08", "2028-04-27", "2029-05-16", "2030-05-05", "2031-04-24"
+  ]);
+});

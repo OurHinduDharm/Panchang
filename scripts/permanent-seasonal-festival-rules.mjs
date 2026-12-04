@@ -84,5 +84,16 @@ export const seasonalFestivalRules = [
         Math.abs(Date.parse(day.sunrise) - purnimaEnd) <= 60000);
       return nearFridaySunrise ? {} : {date: cycle?.varalakshmi.candidateDate, evidence: cycle?.varalakshmi.reason};
     }
+  },
+  {
+    contentKey: "परशुराम जयंती",
+    ruleId: "dharmasindhu-parashurama-first-yama",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु प्रथम याम की स्वतंत्र परशुराम जयंती नीति, PR #592; research/vaishakha-tritiya-component-review.md",
+    hinduTithi: "वैशाख शुक्ल तृतीया",
+    calculate: annualTithiDecision({
+      ruleId: "parashurama-jayanti-pradosha-review", lunarMonth: "वैशाख", targetTithiIndex: 2,
+      parashuramaSourcePolicy: "dharmasindhu-first-yama"
+    })
   }
 ];
