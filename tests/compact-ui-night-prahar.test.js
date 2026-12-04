@@ -846,7 +846,7 @@ test("Panchang Gyan uses a book icon without visible explanatory button text",()
 });
 
 test("Panchang Gyan covers all seven weekdays, 27 nitya yogas and 11 karanas",async()=>{
- const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
+ const {getShastriyaDetails,getShastriyaSourceGroups}=await import("../panchang-shastriya-details.mjs");
  const sandbox={};
  vm.runInNewContext(source.slice(source.indexOf("const yogaHindi = ["),source.indexOf("const masaHindi = {")),sandbox);
  const yogas=vm.runInNewContext("yogaHindi",sandbox);
@@ -1116,7 +1116,7 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
  }
  const amavasya=getShastriyaSourceGroups(getShastriyaDetails("tithi","अमावस्या","कृष्ण पक्ष"));
  assert.deepEqual(amavasya.map(group=>group.id),[
-  "muhurta-chintamani","brihat-samhita","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana","smriti-chandrika"
+  "muhurta-chintamani","brihat-samhita","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana","smriti-chandrika","nirnaya-sindhu","padma-purana","linga-purana"
  ]);
  assert.equal(new Set(amavasya.map(group=>group.id)).size,amavasya.length);
 });
