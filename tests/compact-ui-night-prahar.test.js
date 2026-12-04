@@ -983,6 +983,7 @@ test("Tithi Nityas reverse by paksha, with independent name and order citations"
    assert.ok(data.additionalSources.some(s=>s.label.includes("सेतुबन्ध")));
    const food=data.rows.find(r=>r[0]==="आहार-वर्ज्यता"||r[0]==="आहार-विधान");
    if(i===1){assert.equal(food?.[0],"आहार-विधान");assert.match(food[1],/बृहती.*हरि-स्मरण/);}
+   else if(i===5){assert.equal(food?.[0],"आहार-वर्ज्यता");assert.match(food[1],/निम्ब.*दातुन का उपयोग वर्जित/);}
    else if(i<14){assert.equal(food?.[0],"आहार-वर्ज्यता");assert.match(food[1],/शास्त्रानुसार इस तिथि को .* का सेवन वर्जित माना गया है/);}
    else assert.equal(food,undefined);
    if(i<14)assert.ok(data.additionalSources.some(s=>s.label.includes("ब्रह्मवैवर्तपुराण")));
