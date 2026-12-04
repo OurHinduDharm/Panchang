@@ -5336,10 +5336,9 @@ function scheduleSpecialPunyaKaalMonthLink(dateString){
 
 let upcomingSankrantiRequest=0;
 const sankrantiCatalogCache=new Map();
-function dailySunRashiIndex(panchang){
-  const sun=panchang?.planetaryPositions?.sun;
-  let raw=sun?.rashiIndex??sun?.signIndex??sun?.rashiName??sun?.signName??sun?.rashi??sun?.sign??
-    panchang?.sunRashi?.index??panchang?.sunRashi?.rashiIndex??panchang?.sunRashi?.name;
+function dailySunRashiIndex(p){
+  const sun=p&&p.planetaryPositions&&p.planetaryPositions.sun;
+  let raw=sun&&(sun.rashiName??sun.signName??sun.rashi??sun.rashiIndex??sun.sign);
   if(raw&&typeof raw==="object")raw=raw.index??raw.number??raw.value??raw.name??raw.label;
   if(typeof raw==="number"&&Number.isInteger(raw)&&raw>=0&&raw<=11)return raw;
   const name=String(raw??"").normalize("NFC").toLocaleLowerCase("hi");
@@ -5348,9 +5347,7 @@ function dailySunRashiIndex(panchang){
     [/tula|तुला|libra/,6],[/vrishchika|वृश्चिक|scorpio/,7],[/dhanu|धनु|sagittarius/,8],
     [/makara|मकर|capricorn/,9],[/kumbha|कुम्भ|कुंभ|aquarius/,10],[/meena|मीन|pisces/,11]];
   for(const [pattern,index] of names)if(pattern.test(name))return index;
-  if(raw===null||raw===undefined||raw==="")return null;
-  const numeric=Number(raw);
-  return Number.isInteger(numeric)&&numeric>=0&&numeric<=11?numeric:null;
+  return null;
 }
 const sankrantiRashiNames=["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
 function sankrantiTargetRashi(title){
