@@ -96,6 +96,13 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
   });
   var specialPunyaKaalRequest=0;
   var lastRenderKey=null;
+  // Preserve the reader's last choice within this page, even across empty months.
+  let mahapataGuideOpen=false;
+  function clearSpecialContent(content){
+    const guide=content.querySelector(".special-mahapata-guide");
+    if(guide)mahapataGuideOpen=guide.open;
+    content.replaceChildren();
+  }
   var specialDateTimeFormatter=new Intl.DateTimeFormat("hi-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hourCycle:"h23",numberingSystem:"latn"});
   var specialDateFormatter=new Intl.DateTimeFormat("hi-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"long",year:"numeric"});
   var specialPunyaKaalApprovalPromise=import("./special-punya-kaal-public-approval.mjs");
@@ -117,7 +124,7 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
     var renderKey=JSON.stringify(approved);
     if(renderKey===lastRenderKey)return;
     lastRenderKey=renderKey;
-    content.replaceChildren();
+    clearSpecialContent(content);
     section.hidden=!approved.length;
     if(!approved.length)return;
     if(approved.some(item=>item.isMahapata)){
@@ -157,6 +164,7 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
 
     if(approved.some(item=>item.isMahapata)){
       var guide=document.createElement("details");guide.className="special-mahapata-guide";
+      guide.open=mahapataGuideOpen;
       var heading=document.createElement("summary");heading.textContent="महापात का धार्मिक महत्त्व";guide.appendChild(heading);
       var guidance=document.createElement("p");
       guidance.className="special-kaal-guidance";
@@ -201,7 +209,7 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
     var token=++specialPunyaKaalRequest;
     lastRenderKey=null;
     document.getElementById("special-punya-kaal").hidden=true;
-    document.getElementById("specialPunyaKaalContent").replaceChildren();
+    clearSpecialContent(document.getElementById("specialPunyaKaalContent"));
     // Varuni-family dates are included in the ordinary monthly catalogue.
     // Never load the local ephemeris from the special calendar.
     loadSpecialPunyaKaal(year,month,token,layoutReady);

@@ -140,10 +140,20 @@ try {
       // import. The real Blogger entry point should still display the month.
       await page.goto(origin+"/p/masik-vrat-parv.html?year=2026&month=11");
       await assertNovemberMahapata();
+      await page.locator(".special-mahapata-guide > summary").click();
+      assert.equal(await page.locator(".special-kaal-verse").isVisible(),true);
       await page.locator("#monthSelect").selectOption("12");
       await page.locator("#specialPunyaKaalContent").getByText(/स्पर्श की तिथि .*दिसंबर|स्पर्श की तिथि .*दिसम्बर/).first().waitFor({state:"visible"});
       assert.equal(await page.locator(".special-mahapata-guide").count(),1);
-      assert.equal(await page.locator(".special-mahapata-guide").evaluate(el=>el.open),false);
+      await page.locator(".special-mahapata-guide").waitFor({state:"visible"});
+      assert.equal(await page.locator(".special-mahapata-guide").evaluate(el=>el.open),true);
+      assert.equal(await page.locator(".special-kaal-verse").isVisible(),true);
+      await page.locator(".special-mahapata-guide > summary").click();
+      await page.locator("#monthSelect").selectOption("11");
+      await assertNovemberMahapata();
+      await page.locator(".special-mahapata-guide > summary").click();
+      await page.reload();
+      await assertNovemberMahapata();
       // The exact old mobile URL must still focus after a deliberately slow
       // December catalogue load; the new query also works without a fragment.
       await page.route("**/data/festivals/2026-12.json",async route=>{
