@@ -987,6 +987,9 @@ test("Tithi Nityas reverse by paksha, with independent name and order citations"
    else if(i===14){assert.equal(food?.[0],"आहार-वर्ज्यता");assert.equal(food[1],"गृहस्थ-विधान: मांस सेवन वर्जित.");}
    else {assert.equal(food?.[0],"आहार-वर्ज्यता");assert.match(food[1],/ब्राह्मण-विधान: .* सेवन वर्जित/);}
    assert.ok(data.additionalSources.some(s=>s.label.includes("ब्रह्मवैवर्तपुराण")));
+   const dantun=data.rows.find(r=>r[0]==="दातुन-वर्ज्यता");
+   if([0,5,7,8,13,14].includes(i)){assert.equal(dantun?.[1],"दन्तकाष्ठ वर्जित।");assert.ok(data.additionalSources.some(s=>s.label.includes("स्मृतिचन्द्रिका")));}
+   else assert.equal(dantun,undefined);
   });
  }
 });
@@ -1080,7 +1083,7 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
  assert.equal(new Set(shuklaTithi.map(group=>group.id)).size,shuklaTithi.length);
  const amavasya=getShastriyaSourceGroups(getShastriyaDetails("tithi","अमावस्या","कृष्ण पक्ष"));
  assert.deepEqual(amavasya.map(group=>group.id),[
-  "muhurta-chintamani","brihat-samhita","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana"
+  "muhurta-chintamani","brihat-samhita","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana","smriti-chandrika"
  ]);
  assert.equal(new Set(amavasya.map(group=>group.id)).size,amavasya.length);
 });
