@@ -5472,16 +5472,14 @@ async function scheduleUpcomingSankrantiCard(dateString,observer){
       close.style.cssText="min-height:44px;padding:6px 10px;border:1px solid #d6b47c;border-radius:8px;background:#fff;color:#7a2500;cursor:pointer;font:inherit;";
       const subtitle=document.createElement("h3");subtitle.textContent=event.title+" — "+formatSankrantiDate(event.date,selectedLocation.timeZone||"Asia/Kolkata");
       subtitle.style.cssText="margin:12px 0 8px;font-size:16px;color:#7a2500;";
-      const output=document.createElement("div");output.textContent="गणना शुरू करने के लिए नीचे दबाएँ।";
-      const calculate=document.createElement("button");calculate.type="button";calculate.textContent="राशि-प्रवेश एवं पुण्यकाल की गणना करें";
-      calculate.style.cssText="min-height:44px;margin:8px 0;padding:8px 12px;border:0;border-radius:8px;background:#7a2500;color:#fff;font:inherit;font-weight:600;cursor:pointer;";
+      const output=document.createElement("div");output.textContent="गणना शुरू की जा रही है…";
       const previousOverflow=document.body.style.overflow;
       const cleanup=()=>{dialog.remove();document.body.style.overflow=previousOverflow;if(button.isConnected)button.focus({preventScroll:true});};
-      header.append(title,close);dialog.append(header,subtitle,calculate,output);document.body.appendChild(dialog);
+      header.append(title,close);dialog.append(header,subtitle,output);document.body.appendChild(dialog);
       dialog.addEventListener("close",cleanup,{once:true});close.addEventListener("click",()=>dialog.close());
       dialog.addEventListener("click",event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
       try{dialog.showModal();document.body.style.overflow="hidden";close.focus();}catch(error){cleanup();return;}
-      calculate.addEventListener("click",()=>calculateSankrantiDetails(event,dateString,observer,selectedLocation,output,calculate,request));
+      calculateSankrantiDetails(event,dateString,observer,selectedLocation,output,button,request);
     });
     card.append(heading,name,date,button);
     if(request===upcomingSankrantiRequest&&grid.isConnected&&dateInput.value===dateString)insertDailyCard(grid,card);
