@@ -855,7 +855,7 @@ test("Panchang Gyan covers all seven weekdays, 27 nitya yogas and 11 karanas",as
  for(const [kind,names] of [["vara",weekdays],["yoga",yogas],["karana",karanas]]){
   for(const name of names){
    const data=getShastriyaDetails(kind,name);
-   assert.ok(data?.rows.length>=3,kind+" "+name);
+   assert.ok(data?.rows.length>=(kind==="yoga"?2:3),kind+" "+name);
    assert.ok(data.source&&data.url&&data.caution);
   }
   assert.equal(getShastriyaDetails(kind,"अज्ञात"),null);
@@ -864,7 +864,12 @@ test("Panchang Gyan covers all seven weekdays, 27 nitya yogas and 11 karanas",as
  assert.match(getShastriyaDetails("yoga","विष्कम्भ").rows[1][1],/3 घटी/);
  assert.match(getShastriyaDetails("yoga","परिघ").rows[1][1],/पूर्वार्ध/);
  assert.match(getShastriyaDetails("yoga","वैधृति").rows[1][1],/सम्पूर्ण/);
- assert.match(getShastriyaDetails("yoga","प्रीति").rows[1][1],/विशेष त्याज्य अवधि नहीं/);
+ assert.match(getShastriyaDetails("yoga","प्रीति").rows[1][1],/विशेष निषेध नहीं/);
+ const ayushman=getShastriyaDetails("yoga","आयुष्मान");
+ assert.equal(ayushman.rows[0][0],"अधिदेवता");
+ assert.equal(ayushman.rows[0][1],"चन्द्रमा");
+ assert.deepEqual(ayushman.rows[1],["योग-वर्ज्यता","इन योग-वर्ज्यता नियमों में विशेष निषेध नहीं।"]);
+ assert.ok(!ayushman.rows.some(row=>row[0]==="मुहूर्त-विचार"));
  assert.equal(getShastriyaDetails("karana","तैतिल").rows[0][1],"अर्यमा");
  assert.equal(getShastriyaDetails("karana","चतुष्पद").rows[1][1],"स्थिर करण");
  assert.match(getShastriyaDetails("karana","विष्टि").rows[2][1],/परिहार/);
@@ -976,9 +981,11 @@ test("Tithi Nityas reverse by paksha, with independent name and order citations"
    assert.equal(data.rows.find(r=>r[0]==="श्रीविद्या की तिथि-नित्या")[1].split(" — ")[0],nityas[paksha==="शुक्ल पक्ष"?i:14-i]);
    assert.ok(data.additionalSources.some(s=>s.label.includes("ललितोपाख्यान")));
    assert.ok(data.additionalSources.some(s=>s.label.includes("सेतुबन्ध")));
-   const food=data.rows.find(r=>r[0]==="पारंपरिक आहार-विधान");
-   if(i<14){assert.ok(food?.[1].includes("धार्मिक आचार"));assert.ok(data.additionalSources.some(s=>s.label.includes("ब्रह्मवैवर्तपुराण")));}
+   const food=data.rows.find(r=>r[0]==="आहार-वर्ज्यता"||r[0]==="आहार-विधान");
+   if(i===1){assert.equal(food?.[0],"आहार-विधान");assert.match(food[1],/बृहती.*हरि-स्मरण/);}
+   else if(i<14){assert.equal(food?.[0],"आहार-वर्ज्यता");assert.match(food[1],/शास्त्रानुसार इस तिथि को .* का सेवन वर्जित माना गया है/);}
    else assert.equal(food,undefined);
+   if(i<14)assert.ok(data.additionalSources.some(s=>s.label.includes("ब्रह्मवैवर्तपुराण")));
   });
  }
 });
