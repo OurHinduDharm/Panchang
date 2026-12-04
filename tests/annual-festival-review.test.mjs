@@ -542,7 +542,22 @@ test("one regular Phalguna Chaturdashi cycle routes only to Maha Shivaratri",()=
   assert.equal(maha.occurrences[0].publishable,false);
   assert.deepEqual(monthly.occurrences.map(o=>o.firstEvidenceDate),["2031-03-20","2031-04-20"]);
   assert.equal(monthly.occurrences[1].calendarMonthEvidence,"अधिक फाल्गुन");
-  assert.equal(monthly.occurrences[1].selectedDate,"2031-04-20");
+  // The synthetic cycle has a full first Nishitha and partial second.
+  // Identity is confirmed, but the monthly unequal-window policy remains
+  // unresolved; the Maha full-over-partial policy must not leak here.
+  assert.equal(monthly.occurrences[1].selectedDate,null);
+  assert.ok(monthly.occurrences[1].warnings.includes("multiple-days-cover-karmakala-explicit-shastriya-tie-break-required"));
+  // Independently exercise a unique monthly Nishitha in the same adhika
+  // month: end before the second night's Nishitha begins.
+  const next=custom.dailyPanchang.find(d=>d.date==="2031-04-21");
+  next.tithiIntervals[0].endTime="2031-04-21T17:00:00Z";
+  next.tithiIntervals[1].startTime="2031-04-21T17:00:00Z";
+  const unique=buildRecurringFestivalReview({annual:custom,year}).series
+    .find(s=>s.ruleId==="masik-shivaratri-nishita").occurrences
+    .find(c=>c.firstEvidenceDate==="2031-04-20");
+  assert.equal(unique.selectedDate,"2031-04-20");
+  assert.equal(unique.calendarMonthEvidence,"अधिक फाल्गुन");
+  assert.equal(unique.publishable,false);
   assert.deepEqual(pending.occurrences.map(o=>o.firstEvidenceDate),["2031-05-20"]);
   assert.equal(pending.occurrences[0].selectedDate,null);
   assert.equal(pending.occurrences[0].publishable,false);
