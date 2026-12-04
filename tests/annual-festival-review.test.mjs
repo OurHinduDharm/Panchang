@@ -2763,3 +2763,32 @@ test("Adhika monthly Shivaratri is independently enumerated in real 2026 and 203
  }
  console.log("ADHIKA_SHIVARATRI="+JSON.stringify(dates));
 });
+
+test("Recurring annual seam only accepts compatible complete evidence and owns each selected civil day once",async()=>{
+ const read=async y=>JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+y+".json",import.meta.url)));
+ const a=await read(2030),b=await read(2031);
+ const left=buildRecurringFestivalReview({annual:a,year:2030,adjacentYears:{next:b}});
+ const right=buildRecurringFestivalReview({annual:b,year:2031,adjacentYears:{previous:a}});
+ assert.equal(left.adjacentYearContext.find(x=>x.side==="next").status,"context-validated-review-only");
+ assert.equal(right.adjacentYearContext.find(x=>x.side==="previous").status,"context-validated-review-only");
+ for(const report of [left,right]){
+   const rows=report.series.flatMap(s=>s.occurrences);
+   assert.ok(rows.every(c=>!c.selectedDate||c.selectedDate.startsWith(report.year+"-")));
+   assert.equal(rows.length,report.counts.cycles);
+   assert.equal(rows.filter(c=>!c.selectedDate).length,report.counts.unresolved);
+   for(const c of report.adjacentYearOccurrences){
+     assert.notEqual(c.ownerYear,report.year);
+     assert.equal(c.status,"belongs-to-adjacent-year");
+     assert.equal(c.publishable,false);
+   }
+ }
+ const incompatible={...b,location:{...b.location,elevation:b.location.elevation+1}};
+ const bad=buildRecurringFestivalReview({annual:a,year:2030,adjacentYears:{next:incompatible}});
+ assert.equal(bad.adjacentYearContext.find(x=>x.side==="next").reason,"incompatible-observer-or-calculation-provenance");
+ const base=buildRecurringFestivalReview({annual:a,year:2030});
+ assert.deepEqual(bad.series,base.series);
+ const damaged=structuredClone(b);damaged.dailyPanchang[0].tithiIntervals=[];
+ const gap=buildRecurringFestivalReview({annual:a,year:2030,adjacentYears:{next:damaged}});
+ assert.equal(gap.adjacentYearContext.find(x=>x.side==="next").reason,"invalid-adjacent-year-edge");
+ assert.deepEqual(gap.series,base.series);
+});
