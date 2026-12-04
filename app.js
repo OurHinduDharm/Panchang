@@ -5455,7 +5455,8 @@ async function scheduleUpcomingSankrantiCard(dateString,observer){
   if(!grid||!selectedLocation||!dateString)return;
   try{
     const keys=[sankrantiMonthKey(dateString,0),sankrantiMonthKey(dateString,1)];
-    const catalogues=await Promise.all(keys.map(loadSankrantiMonth));
+    const monthResults=await Promise.allSettled(keys.map(loadSankrantiMonth));
+    const catalogues=monthResults.filter(item=>item.status==="fulfilled").map(item=>item.value);
     if(request!==upcomingSankrantiRequest||!grid.isConnected||dateInput.value!==dateString)return;
     const events=catalogues.flatMap(catalog=>catalog?.status==="approved"&&Array.isArray(catalog.events)?catalog.events:[])
       .filter(item=>item&&item.reviewStatus==="approved"&&item.category==="संक्रांति"&&
