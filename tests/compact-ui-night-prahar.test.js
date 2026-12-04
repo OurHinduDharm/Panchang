@@ -1078,7 +1078,7 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
 
  const shuklaTithi=getShastriyaSourceGroups(getShastriyaDetails("tithi","प्रतिपदा","शुक्ल पक्ष"));
  assert.deepEqual(shuklaTithi.map(group=>group.id),[
-  "muhurta-chintamani","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana"
+  "muhurta-chintamani","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana","smriti-chandrika"
  ]);
  assert.equal(new Set(shuklaTithi.map(group=>group.id)).size,shuklaTithi.length);
  const amavasya=getShastriyaSourceGroups(getShastriyaDetails("tithi","अमावस्या","कृष्ण पक्ष"));
