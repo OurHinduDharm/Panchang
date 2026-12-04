@@ -179,5 +179,10 @@ test("daily Mahapata URL carries exact target across Blogger query rewriting and
 test("monthly Mahapata religious significance is a native closed disclosure",()=>{
  assert.match(component,/var guide=document\.createElement\("details"\);guide\.className="special-mahapata-guide"/);
  assert.match(component,/var heading=document\.createElement\("summary"\)/);
+ assert.match(component,/let mahapataGuideOpen=false;/);
+ assert.match(component,/if\(guide\)mahapataGuideOpen=guide\.open;/);
+ assert.match(component,/guide\.open=mahapataGuideOpen;/);
+ assert.match(component,/clearSpecialContent\(content\);/);
+ assert.match(component,/clearSpecialContent\(document\.getElementById\("specialPunyaKaalContent"\)\);/);
  assert.doesNotMatch(component,/guide\.open\s*=\s*true|guide\.setAttribute\("open"/);
 });
