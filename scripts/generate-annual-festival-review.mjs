@@ -786,7 +786,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   // never duplicate the regular Phalguna cycle as a monthly fast.
   const mahaKey="महाशिवरात्रि मासिक शिवरात्रि व्रत";
   const mahaTitle=templates.get(mahaKey)?.title;
-  const mahaAliases=new Set(["महाशिवरात्रि","महाशिवरात्रि व्रत","महाशिवरात्रि / मासिक शिवरात्रि व्रत",mahaTitle]);
+  const mahaAliases=new Set(["महाशिवरात्रि","महाशिवरात्रि व्रत","महाशिवरात्रि / मासिक शिवरात्रि","महाशिवरात्रि / मासिक शिवरात्रि व्रत",mahaTitle]);
   for(const title of mahaAliases)if(title)reserve(title);
   for(const series of recurring.series.filter(s=>s.ruleId==="mahashivaratri-nishita")){
     for(const c of series.occurrences){
