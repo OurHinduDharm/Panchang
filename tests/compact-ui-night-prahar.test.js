@@ -846,7 +846,7 @@ test("Panchang Gyan uses a book icon without visible explanatory button text",()
 });
 
 test("Panchang Gyan covers all seven weekdays, 27 nitya yogas and 11 karanas",async()=>{
- const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
+ const {getShastriyaDetails,getShastriyaSourceGroups}=await import("../panchang-shastriya-details.mjs");
  const sandbox={};
  vm.runInNewContext(source.slice(source.indexOf("const yogaHindi = ["),source.indexOf("const masaHindi = {")),sandbox);
  const yogas=vm.runInNewContext("yogaHindi",sandbox);
@@ -861,6 +861,14 @@ test("Panchang Gyan covers all seven weekdays, 27 nitya yogas and 11 karanas",as
   assert.equal(getShastriyaDetails(kind,"अज्ञात"),null);
  }
  assert.equal(getShastriyaDetails("vara","गुरुवार").rows[1][1],"लघु");
+ const monday=getShastriyaDetails("vara","सोमवार");
+ assert.equal(monday.rows.find(r=>r[0]==="बिल्वपत्र चयन")?.[1],"सोमवार को बिल्वपत्र न तोड़ें।");
+ assert.ok(getShastriyaSourceGroups(monday).some(g=>g.id==="linga-purana"));
+ for(const day of ["रविवार","मंगलवार","शुक्रवार"]){
+  const data=getShastriyaDetails("vara",day);
+  assert.equal(data.rows.find(r=>r[0]==="तुलसी-दल चयन")?.[1],day+" को तुलसी न तोड़ें।");
+  assert.ok(getShastriyaSourceGroups(data).some(g=>g.id==="nirnaya-sindhu"));
+ }
  const sunday=getShastriyaDetails("vara","रविवार");
  assert.equal(sunday.rows.find(r=>r[0]==="दातुन-वर्ज्यता")?.[1],"रविवार को दन्तकाष्ठ वर्जित।");
  assert.ok(sunday.additionalSources.some(s=>s.label.includes("स्मृतिचन्द्रिका")));
@@ -1070,6 +1078,11 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
  assert.equal(groups.filter(group=>group.url===muhurta.url&&group.id!=="muhurta-chintamani").length,0);
  assert.equal(byId.get("ourhindudharm").kind,"internal","OurHinduDharm's own page must not be presented as a shastriya proof");
 
+ for(const name of ["व्यतीपात","वैधृति"]){
+  const data=getShastriyaDetails("yoga",name);
+  assert.equal(data.rows.find(r=>r[0]==="तुलसी-दल चयन")?.[1],"व्यतीपात/वैधृति योग में तुलसी न तोड़ें।");
+  assert.ok(getShastriyaSourceGroups(data).some(g=>g.id==="nirnaya-sindhu"));
+ }
  const yoga=getShastriyaSourceGroups(getShastriyaDetails("yoga","विष्कम्भ"));
  assert.deepEqual(yoga.map(group=>group.id),["narada-purana","muhurta-chintamani"]);
  const vara=getShastriyaSourceGroups(getShastriyaDetails("vara","गुरुवार"));
@@ -1086,9 +1099,24 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
   "muhurta-chintamani","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana","smriti-chandrika"
  ]);
  assert.equal(new Set(shuklaTithi.map(group=>group.id)).size,shuklaTithi.length);
+ for(const [name,paksha,expected] of [
+  ["द्वादशी","शुक्ल पक्ष",["तुलसी-दल चयन"]],
+  ["पूर्णिमा","शुक्ल पक्ष",["तुलसी-दल चयन"]],
+  ["अमावस्या","कृष्ण पक्ष",["तुलसी-दल चयन","बिल्वपत्र चयन"]],
+  ["चतुर्थी","शुक्ल पक्ष",["बिल्वपत्र चयन"]],
+  ["अष्टमी","कृष्ण पक्ष",["बिल्वपत्र चयन"]],
+  ["नवमी","शुक्ल पक्ष",["बिल्वपत्र चयन"]],
+  ["चतुर्दशी","कृष्ण पक्ष",["बिल्वपत्र चयन"]]
+ ]){
+  const data=getShastriyaDetails("tithi",name,paksha);
+  for(const label of expected)assert.ok(data.rows.some(r=>r[0]===label),name+" should include "+label);
+  const groups=getShastriyaSourceGroups(data);
+  if(expected.includes("तुलसी-दल चयन"))assert.ok(groups.some(g=>g.id==="nirnaya-sindhu"),name+" should cite Nirnaya Sindhu");
+  if(expected.includes("बिल्वपत्र चयन"))assert.ok(groups.some(g=>g.id==="linga-purana"),name+" should cite Linga Purana");
+ }
  const amavasya=getShastriyaSourceGroups(getShastriyaDetails("tithi","अमावस्या","कृष्ण पक्ष"));
  assert.deepEqual(amavasya.map(group=>group.id),[
-  "muhurta-chintamani","brihat-samhita","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana","smriti-chandrika"
+  "muhurta-chintamani","brihat-samhita","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana","smriti-chandrika","nirnaya-sindhu","padma-purana","linga-purana"
  ]);
  assert.equal(new Set(amavasya.map(group=>group.id)).size,amavasya.length);
 });
