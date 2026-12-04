@@ -26,7 +26,8 @@ test("monthly section uses the selected year/month from its navigation URL", () 
 });
 
 test("monthly special section uses the approved practice-focused title", () => {
-  assert.match(monthly, /विशेष साधना काल एवं पुण्यकाल/);
+  assert.match(monthly, /इस महीने — विशेष साधना काल/);
+  assert.match(component, /इस महीने — विशेष साधना काल/);
   assert.doesNotMatch(monthly, /विशेष पुण्यकाल एवं धार्मिक साधना/);
 });
 
@@ -172,4 +173,11 @@ test("daily Mahapata URL carries exact target across Blogger query rewriting and
     assert.match(host,/specialCalendar\(year,month,layoutReady\)/);
     assert.match(host,/finally\{\s*finishSpecialLayout\(\);/);
   }
+});
+
+
+test("monthly Mahapata religious significance is a native closed disclosure",()=>{
+ assert.match(component,/var guide=document\.createElement\("details"\);guide\.className="special-mahapata-guide"/);
+ assert.match(component,/var heading=document\.createElement\("summary"\)/);
+ assert.doesNotMatch(component,/guide\.open\s*=\s*true|guide\.setAttribute\("open"/);
 });
