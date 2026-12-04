@@ -3,9 +3,9 @@
 export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, monthSelect, eventsEl) {
   if (!document.getElementById("special-punya-kaal")) {
     eventsEl.insertAdjacentHTML("afterend", `<div id="special-punya-kaal-sentinel" class="special-punya-kaal-sentinel" aria-hidden="true"></div>
-<section id="special-punya-kaal" class="special-calendar" aria-label="विशेष साधना काल एवं पुण्यकाल" hidden>
+<section id="special-punya-kaal" class="special-calendar" aria-label="इस महीने — विशेष साधना काल" hidden>
   <details id="specialPunyaKaalDetails" open>
-    <summary>विशेष साधना काल एवं पुण्यकाल</summary>
+    <summary>इस महीने — विशेष साधना काल</summary>
     <div id="specialPunyaKaalContent" class="special-calendar-content"></div>
   </details>
 </section>`);
@@ -14,6 +14,11 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
   if(!document.getElementById("special-punya-kaal-sentinel")){
     document.getElementById("special-punya-kaal").insertAdjacentHTML("beforebegin", '<div id="special-punya-kaal-sentinel" class="special-punya-kaal-sentinel" aria-hidden="true"></div>');
   }
+  // Normalize pre-existing markup too, including older Blogger snippets.
+  const specialSection=document.getElementById("special-punya-kaal");
+  specialSection.setAttribute("aria-label","इस महीने — विशेष साधना काल");
+  const specialHeading=document.getElementById("specialPunyaKaalDetails")?.querySelector("summary");
+  if(specialHeading)specialHeading.textContent="इस महीने — विशेष साधना काल";
   // Keep old fragment links and query-only links working. A bounded landing
   // correction handles late Blogger headers/ads/fonts, never a user's scroll.
   const params=new URLSearchParams(window.location.search);
@@ -151,8 +156,8 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
     });
 
     if(approved.some(item=>item.isMahapata)){
-      var guide=document.createElement("aside");guide.className="special-mahapata-guide";
-      var heading=document.createElement("h3");heading.textContent="महापात का धार्मिक महत्त्व";guide.appendChild(heading);
+      var guide=document.createElement("details");guide.className="special-mahapata-guide";
+      var heading=document.createElement("summary");heading.textContent="महापात का धार्मिक महत्त्व";guide.appendChild(heading);
       var guidance=document.createElement("p");
       guidance.className="special-kaal-guidance";
       guidance.textContent="महापात काल में विवाहादि मांगलिक कार्य वर्जित माने गए हैं, किन्तु स्नान, दान, जप, तप एवं होम का विशेष महत्त्व है। इस पुण्यकाल में साधक अपनी श्रद्धा एवं रुचि के अनुसार किसी भी देवी-देवता की स्तोत्रात्मक उपासना भी कर सकते हैं।";
