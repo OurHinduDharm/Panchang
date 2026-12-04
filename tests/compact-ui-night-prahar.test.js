@@ -855,6 +855,38 @@ test("Panchang Gyan uses a book icon without visible explanatory button text",()
   assert.equal(sandbox.renderShastriyaDisclosure("tithi","नवमी",""),"");
 });
 
+test("Tulsi and Bilva leaf-plucking restrictions appear on the relevant tithi, weekday and yoga",async()=>{
+ const {getShastriyaDetails,getShastriyaSourceGroups}=await import("../panchang-shastriya-details.mjs");
+ const monday=getShastriyaDetails("vara","सोमवार");
+ assert.equal(monday.rows.find(r=>r[0]==="बिल्वपत्र चयन")?.[1],"सोमवार को बिल्वपत्र न तोड़ें।");
+ assert.ok(getShastriyaSourceGroups(monday).some(g=>g.id==="linga-purana"));
+ for(const day of ["रविवार","मंगलवार","शुक्रवार"]){
+  const data=getShastriyaDetails("vara",day);
+  assert.equal(data.rows.find(r=>r[0]==="तुलसी-दल चयन")?.[1],day+" को तुलसी न तोड़ें।");
+  assert.ok(getShastriyaSourceGroups(data).some(g=>g.id==="nirnaya-sindhu"));
+ }
+ for(const name of ["व्यतीपात","वैधृति"]){
+  const data=getShastriyaDetails("yoga",name);
+  assert.equal(data.rows.find(r=>r[0]==="तुलसी-दल चयन")?.[1],"व्यतीपात/वैधृति योग में तुलसी न तोड़ें।");
+  assert.ok(getShastriyaSourceGroups(data).some(g=>g.id==="nirnaya-sindhu"));
+ }
+ for(const [name,paksha,expected] of [
+  ["द्वादशी","शुक्ल पक्ष",["तुलसी-दल चयन"]],
+  ["पूर्णिमा","शुक्ल पक्ष",["तुलसी-दल चयन"]],
+  ["अमावस्या","कृष्ण पक्ष",["तुलसी-दल चयन","बिल्वपत्र चयन"]],
+  ["चतुर्थी","शुक्ल पक्ष",["बिल्वपत्र चयन"]],
+  ["अष्टमी","कृष्ण पक्ष",["बिल्वपत्र चयन"]],
+  ["नवमी","शुक्ल पक्ष",["बिल्वपत्र चयन"]],
+  ["चतुर्दशी","कृष्ण पक्ष",["बिल्वपत्र चयन"]]
+ ]){
+  const data=getShastriyaDetails("tithi",name,paksha);
+  for(const label of expected)assert.ok(data.rows.some(r=>r[0]===label),name+" should include "+label);
+  const groups=getShastriyaSourceGroups(data);
+  if(expected.includes("तुलसी-दल चयन"))assert.ok(groups.some(g=>g.id==="nirnaya-sindhu"),name+" should cite Nirnaya Sindhu");
+  if(expected.includes("बिल्वपत्र चयन"))assert.ok(groups.some(g=>g.id==="linga-purana"),name+" should cite Linga Purana");
+ }
+});
+
 test("Panchang Gyan covers all seven weekdays, 27 nitya yogas and 11 karanas",async()=>{
  const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
  const sandbox={};
@@ -1099,9 +1131,11 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
  assert.equal(new Set(shuklaTithi.map(group=>group.id)).size,shuklaTithi.length);
  const amavasya=getShastriyaSourceGroups(getShastriyaDetails("tithi","अमावस्या","कृष्ण पक्ष"));
  assert.deepEqual(amavasya.map(group=>group.id),[
-  "muhurta-chintamani","brihat-samhita","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana","smriti-chandrika"
+  "muhurta-chintamani","brihat-samhita","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana","smriti-chandrika","nirnaya-sindhu","linga-purana"
  ]);
  assert.equal(new Set(amavasya.map(group=>group.id)).size,amavasya.length);
+ const dvadashi=getShastriyaSourceGroups(getShastriyaDetails("tithi","द्वादशी","शुक्ल पक्ष"));
+ assert.ok(dvadashi.some(group=>group.id==="padma-purana"),"Padma Purana citation belongs to Dvadashi, not Amavasya");
 });
 
 test("Panchang Gyan deduplicates identical citations even when they come from different links",async()=>{

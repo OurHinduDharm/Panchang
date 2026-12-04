@@ -33,6 +33,10 @@ test("Sankranti astronomical and punya-kaal calculations run only after the Panc
   assert.match(calculation,/getFestivalMuhurtaContext\(p,nextPanchang,noon,location,null,timeZone\)/);
   assert.match(calculation,/getFestivalMuhurta\(\{muhurtaRule:"sankranti-punya-kala"\},context\)/);
   assert.match(calculation,/प्रवेश करने वाली राशि/);
+  assert.match(calculation,/addRow\("तुलसी-दल चयन","संक्रान्ति पर तुलसी न तोड़ें।"\)/);
+  assert.match(calculation,/addRow\("बिल्वपत्र चयन","संक्रान्ति पर बिल्वपत्र न तोड़ें।"\)/);
+  assert.match(calculation,/निर्णयसिन्धु, तृतीय परिच्छेद, तुलसीग्रहणम्/);
+  assert.match(calculation,/लिङ्गपुराण \(प्रचलित बिल्वपत्र-निषेध श्लोक/);
   assert.match(calculation,/resultData\.status!=="calculated"/);
   const scheduler=app.slice(end,app.indexOf("function calculatePanchang()",end));
   assert.match(scheduler,/button\.addEventListener\("click"/);

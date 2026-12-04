@@ -5428,11 +5428,16 @@ async function calculateSankrantiDetails(event,dateString,observer,location,outp
     if(targetSign===9)addRow("अयन परिवर्तन","उत्तरायण प्रारम्भ");
     if(targetSign===3)addRow("अयन परिवर्तन","दक्षिणायन प्रारम्भ");
     if(ingressDate!==event.date)addRow("राशि-प्रवेश की स्थानीय तिथि",formatSankrantiDate(ingressDate,timeZone));
+    addRow("तुलसी-दल चयन","संक्रान्ति पर तुलसी न तोड़ें।");
+    addRow("बिल्वपत्र चयन","संक्रान्ति पर बिल्वपत्र न तोड़ें।");
     resultData.windows.forEach(item=>addRow(item.label||"पुण्यकाल",
       module.formatFestivalMuhurtaTime(item.start,timeZone)+" – "+module.formatFestivalMuhurtaTime(item.end,timeZone)));
     const locationLine=document.createElement("p");locationLine.style.cssText="font-size:12px;color:#66513e;margin:10px 0 0;";
     locationLine.textContent="स्थान: "+(location.name||"चुना हुआ स्थान")+" · समय स्थानीय है। पुण्यकाल की घटी स्थानीय दिनमान के अनुसार निर्धारित है।";
     output.appendChild(locationLine);
+    const sourceLine=document.createElement("p");sourceLine.style.cssText="font-size:12px;color:#66513e;margin:8px 0 0;line-height:1.5;";
+    sourceLine.textContent="शास्त्रीय संदर्भ: निर्णयसिन्धु, तृतीय परिच्छेद, तुलसीग्रहणम्; लिङ्गपुराण (प्रचलित बिल्वपत्र-निषेध श्लोक; अध्याय/श्लोक संख्या की पुष्टि शेष)।";
+    output.appendChild(sourceLine);
   }catch(error){
     if(request===upcomingSankrantiRequest&&output.isConnected){
       output.textContent=error?.message||"विस्तृत गणना उपलब्ध नहीं हो सकी।";
