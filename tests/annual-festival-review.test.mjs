@@ -2687,6 +2687,33 @@ test("unified 2030–2031 draft reuses verified rules and preserves the public r
   assert.ok(!vinayaka.some(e=>e.event.hinduTithi==="भाद्रपद शुक्ल चतुर्थी"));
   assert.equal(vinayakaHeld.filter(e=>e.reason==="special-bhadrapada-ganesha-rule-required").length,1);
   console.log("ANNUAL_SOLAR_VINAYAKA_INTEGRATION="+JSON.stringify({year,solar:solar.length,solarHeld:11-solar.length,vinayaka:vinayaka.length,vinayakaHeld:vinayakaHeld.length,total:draft.counts.draftEntries}));
+  const {selectShravanaWeekday}=await import("../scripts/annual-shared-slot-evidence.mjs");
+  const ordinals=["प्रथम","द्वितीय","तृतीय","चतुर्थ","पंचम"];
+  const weekdays=[];
+  for(const [weekday,suffix] of [["सोमवार","श्रावण सोमवार"],["मंगलवार","मंगला गौरी व्रत"]]){
+    for(let i=0;i<ordinals.length;i++){
+      const title=ordinals[i]+" "+suffix;
+      const expected=selectShravanaWeekday(annual.dailyPanchang,weekday,i+1);
+      const matches=records.filter(r=>r.event.title===title);
+      assert.equal(matches.length,expected?1:0,title);
+      if(expected){
+        assert.equal(matches[0].event.date,expected.date);
+        assert.equal(matches[0].publishable,false);
+        assert.ok(matches[0].evidence.some(e=>e.ruleId==="shravana-month-weekday"));
+        weekdays.push({title,date:expected.date});
+      }else assert.ok(!draft.held.some(e=>e.kind==="target-year-recurring-review"&&e.title===title));
+    }
+  }
+  assert.ok(weekdays.length>=8&&weekdays.length<=10);
+  const coverage=draft.catalogueIdentityCoverage;
+  const allKeys=[...coverage.selectedKeys,...coverage.heldOnlyKeys,...coverage.outsideCurrentDraftKeys];
+  assert.equal(new Set(allKeys).size,allKeys.length);
+  assert.deepEqual(allKeys.sort(),catalogue.templates.map(t=>t.key).sort());
+  assert.equal(coverage.completeYear,false);
+  assert.equal(coverage.counts.total,allKeys.length);
+  assert.ok(coverage.selectedKeys.includes("प्रथम श्रावण सोमवार"));
+  assert.ok(coverage.outsideCurrentDraftKeys.length>0);
+  console.log("SHRAVANA_AND_CATALOGUE_COVERAGE="+JSON.stringify({year,weekdays,coverage:coverage.counts,total:draft.counts.draftEntries}));
   assert.equal(draft.counts.draftEntries,draft.counts.permanentSelected+draft.counts.manvadiSelected+draft.counts.recurringSelectedReview+draft.counts.otherSelectedReview);
   const namedRules=new Set(["ekadashi-smarta-udaya","sankashti-moonrise"]);
   const namedEvidence=records.flatMap(record=>record.evidence.filter(e=>e.kind==="target-year-recurring-review"&&namedRules.has(e.ruleId)).map(e=>({...e,event:record.event})));
