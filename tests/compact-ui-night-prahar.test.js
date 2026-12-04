@@ -837,7 +837,7 @@ test("Panchang page explains the book icon before the Panchang controls",()=>{
  const hint=page.indexOf('class="panchang-gyan-hint"');
  const search=page.indexOf('<div class="searchbox">');
  assert.ok(header>=0&&hint>header&&search>hint,"the instruction must appear immediately after the title and before the controls");
- assert.match(page,/पंचांग ज्ञान:[\\s\\S]*?पुस्तक-चिह्न पर टैप करें/);
+ assert.match(page,/पंचांग ज्ञान:[\s\S]*?पुस्तक-चिह्न पर टैप करें/);
  assert.match(page,/role="note"/);
 });
 
