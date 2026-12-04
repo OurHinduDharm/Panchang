@@ -1668,6 +1668,10 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
 
   let specialCalendar;
   async function scheduleSpecialPunyaKaal(year,month,layoutReady){
+    // Hide the previous month's cards immediately; the dynamic import below
+    // yields, and stale Mahapata dates must not remain visible during navigation.
+    const existingSection=document.getElementById("special-punya-kaal");
+    if(existingSection)existingSection.hidden=true;
     try{
       const {createMonthlySpecialCalendar}=await import("./monthly-special-punya-kaal.mjs").catch(()=>import("https://ourhindudharm.github.io/Panchang/monthly-special-punya-kaal.mjs"));
       if(Number(yearSelect.value)!==year||Number(monthSelect.value)!==month)return;
