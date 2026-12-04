@@ -16,7 +16,7 @@ test("daily Sankranti card reuses the shared Sankranti punya-kaal rule",()=>{
   assert.match(scheduler,/getFestivalMuhurta\(\{muhurtaRule:"sankranti-punya-kala"\},context\)/);
   assert.match(scheduler,/getIsoDateInTimeZone\(ingress,timeZone\)!==dateString/);
   assert.match(scheduler,/resultData\.status!=="calculated"/);
-  assert.match(scheduler,/data-ohd-card/);
+  assert.match(scheduler,/card\.dataset\.ohdCard/);
   assert.match(app,/scheduleDailySankrantiPunyaKaal\(dateInput\.value,p,previousPanchang,nextPanchang,observer\)/);
 });
 
