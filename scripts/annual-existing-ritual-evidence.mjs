@@ -97,12 +97,12 @@ const localDate = time => Number.isFinite(Date.parse(time))
   ? new Date(Date.parse(time)+330*60000).toISOString().slice(0,10) : null;
 const localDayWindow = (day,next) => [Date.parse(day.sunrise),Date.parse(next.sunrise)];
 
-// Dharmasindhu, Karaka Chaturthi: apply the Sankashti moonrise decision
-// to this vrata's own Kartika Krishna Chaturthi. Its evening puja is separate.
-export function reviewAnnualKarakaChaturthi(dailyPanchang) {
+// Dharmasindhu's moonrise selection applies to the named Krishna
+// Chaturthi cycle. Its selection does not set the separate puja time.
+export function reviewAnnualKrishnaChaturthiMoonrise(dailyPanchang, title, month) {
   const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
   const byDate = new Map(days.map(day => [day.date, day]));
-  const cycles = reviewTithiWindowCycles(days, [["करवा चौथ", "कार्तिक", 18]], localDayWindow, "local-day");
+  const cycles = reviewTithiWindowCycles(days, [[title, month, 18]], localDayWindow, "local-day");
   return cycles.map(cycle => {
     const held = {...cycle, selectedDate: null, status: "manual-review"};
     if (cycle.monthKind === "adhika") return {...held, reason: "intercalary-month"};
@@ -118,6 +118,10 @@ export function reviewAnnualKarakaChaturthi(dailyPanchang) {
       reason: decision.selectionBasis ?? decision.warnings[0]};
   });
 }
+export function reviewAnnualKarakaChaturthi(dailyPanchang) {
+  return reviewAnnualKrishnaChaturthiMoonrise(dailyPanchang, "करवा चौथ", "कार्तिक");
+}
+
 const serializeWindows = result => result?.status==="calculated" && Array.isArray(result.windows)
   ? result.windows.map(w=>({label:w.label,start:w.start.toISOString(),end:w.end.toISOString()})) : [];
 

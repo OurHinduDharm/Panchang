@@ -391,3 +391,9 @@ test("Bind standalone Parashurama Jayanti to the Dharmasindhu first yama in 2026
     "2026-04-19", "2027-05-08", "2028-04-27", "2029-05-16", "2030-05-05", "2031-04-24"
   ]);
 });
+
+test("Bind Vikata Sankashti to the existing complete moonrise decision in 2026–2031", async () => {
+  await assertSeasonalDates("विकट संकष्टी चतुर्थी", [
+    "2026-04-05", "2027-04-24", "2028-04-12", "2029-05-01", "2030-04-21", "2031-04-10"
+  ]);
+});

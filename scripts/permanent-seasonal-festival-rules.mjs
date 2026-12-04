@@ -1,5 +1,6 @@
 // Each binding carries a source decision and delegates to the existing
 // local Panchanga resolver. An unresolved calculation stays unresolved.
+import {reviewAnnualKrishnaChaturthiMoonrise} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
 import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
@@ -95,5 +96,18 @@ export const seasonalFestivalRules = [
       ruleId: "parashurama-jayanti-pradosha-review", lunarMonth: "वैशाख", targetTithiIndex: 2,
       parashuramaSourcePolicy: "dharmasindhu-first-yama"
     })
+  },
+  {
+    contentKey: "विकट संकष्टी चतुर्थी",
+    ruleId: "dharmasindhu-vikata-sankashti-moonrise",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु, चतुर्थीनिर्णय उद्देश 10; research/sankashti-moonrise-exception-2030.md",
+    hinduTithi: "वैशाख कृष्ण चतुर्थी",
+    calculate({dailyPanchang}) {
+      const cycles = reviewAnnualKrishnaChaturthiMoonrise(dailyPanchang, "विकट संकष्टी चतुर्थी", "वैशाख")
+        .filter(row => row.monthKind !== "adhika");
+      const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
+      return {date: cycle?.selectedDate, evidence: cycle?.reason};
+    }
   }
 ];
