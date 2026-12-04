@@ -188,3 +188,25 @@ test("fourteen permanent Manvadi bindings match the actual shared catalogue with
  bindings[0].selector.month="changed";
  assert.equal(getPermanentManvadiBindings(catalogue)[0].selector.month,"चैत्र");
 });
+
+test("direct Manvadi inventory enumerates actual 2030 and 2031 cycles without copying historical cards",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {enumerateManvadiOccurrences}=await import("../scripts/direct-manvadi-occurrence-inventory.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const catalogue=await read("festival-content-master.json");
+ for(const [year,count,daksha] of [[2030,14,"2030-10-05"],[2031,15,"2031-10-24"]]){
+  const annual=await read("ohd-annual-panchang-review-"+year+".json");
+  const result=enumerateManvadiOccurrences({year,dailyPanchang:annual.dailyPanchang,catalogue});
+  assert.equal(result.publishable,false);
+  assert.equal(result.status,"incomplete");
+  assert.ok(result.issues.some(x=>x.reason==="missing-adjacent-context"));
+  assert.equal(result.automatic.records.length,count);
+  assert.equal(result.automatic.records.find(x=>x.contentKey==="दक्षसावर्णि मन्वादि तिथि").date,daksha);
+  assert.equal(result.ruleBindings.length,14);
+  assert.ok(result.automatic.records.every(r=>r.date.startsWith(year+"-")&&r.date===r.selectedDate&&r.calculationEvidence));
+  assert.equal(result.evidence.filter(x=>x.monthKind==="adhika").length,year===2031?1:0);
+  const broken=enumerateManvadiOccurrences({year,catalogue,dailyPanchang:annual.dailyPanchang.filter(d=>d.date!==daksha)});
+  assert.ok(broken.issues.some(x=>x.date===daksha&&x.reason==="missing-target-day"));
+  assert.equal(broken.publishable,false);
+ }
+});
