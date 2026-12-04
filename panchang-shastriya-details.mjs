@@ -156,7 +156,7 @@ const karanas=[
 const tithiNityas=["कामेश्वरी","भगमालिनी","नित्यक्लिन्ना","भेरुण्डा","वह्निवासिनी","महावज्रेश्वरी","शिवदूती","त्वरिता","कुलसुन्दरी","नित्या","नीलपताका","विजया","सर्वमङ्गला","ज्वालामालिनी","चित्रा"];
 const nityaNameSource={label:"नित्या-नाम — ब्रह्माण्डपुराण, ललितोपाख्यान ३.३७.३३–३५",url:"https://vishvasa.github.io/purANam/brahmANDa-purANam/sarva-prastutiH/3/37/"};
 const nityaOrderSource={label:"पक्षक्रम — नित्याषोडशिकार्णव, सेतुबन्ध टीका (तिथिनित्या-पूजन, श्लोक १२१ की व्याख्या)",url:"https://vishvasa.github.io/AgamaH_shaivaH/sampradAyaH/kaulaH_shAktaH/sampradAyaH/daxiNAmnAyaH_shrI-kulam/AgamaH/nityA-ShoDashikArNavaH/bhAskara-rAya-TIkA/8/"};
-const foodSource={label:"आहार-वर्ज्यता — ब्रह्मवैवर्तपुराण, ब्रह्मखण्ड २७.२१, २९–३५",url:"https://vishvasa.github.io/purANam_vaiShNavam/brahma-vaivarta-purANam/01/027/"};
+const foodSource={label:"आहार-वर्ज्यता — ब्रह्मवैवर्तपुराण, ब्रह्मखण्ड २७.२१, २९–३६",url:"https://vishvasa.github.io/purANam_vaiShNavam/brahma-vaivarta-purANam/01/027/"};
 const dantunSource={label:"दन्तकाष्ठ-वर्ज्यता — स्मृतिचन्द्रिका, आह्निक, दन्तधावनविधि",url:"https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/devaNaH_smRti-chandrikA/Text/Ahnikam/01_shaucham/05_dantadhAvanavidhiH/"};
 const dantunTithis=new Set([0,5,7,8,13,14]);
 const tulsiTithis=new Set(["द्वादशी","अमावस्या","पूर्णिमा"]);
@@ -164,9 +164,9 @@ const bilvaTithis=new Set(["चतुर्थी","अष्टमी","नव�
 const tulsiWeekdays=new Set(["रविवार","मंगलवार","शुक्रवार"]);
 const tulsiSource={label:"तुलसीग्रहणम् — निर्णयसिन्धु, तृतीय परिच्छेद (पूर्वार्ध)",url:"https://whm.cdsharma.in/dharma-nirnay?g=ns&p=49&t=path"};
 const padmaTulsiSource={label:"द्वादशी में तुलसी-दल चयन — पद्मपुराण, उत्तरखण्ड १०५.२५",url:"https://sa.wikisource.org/wiki/पद्मपुराणम्/खण्डः_६_(उत्तरखण्डः)/अध्यायः_१०५"};
-const bilvaSource={label:"बिल्वपत्र-चयन — लिङ्गपुराण (प्रचलित श्लोक; अध्याय/श्लोक संख्या की पुष्टि शेष)",url:"https://sa.wikisource.org/wiki/लिङ्गपुराणम्"};
+const bilvaSource={label:"लिङ्गपुराण",url:null}
 // Short display labels; retain Sanskrit names where regional identification is uncertain.
-// The source passage is framed as Brahmin dietary guidance; 27.35 explicitly mentions householders.
+// The source passage is framed as Brahmin dietary guidance; 27.35 explicitly says meat is inedible for householders on the fifteenth tithi, and 27.36 separately mentions consecrated meat on other days.
 const tithiFood=["कूष्माण्ड (कुम्हड़ा)","बृहती","पटोल (परवल)","मूलक (मूली)","बिल्व (बेल)","निम्ब (नीम)","तालफल","नारिकेल (नारियल)","तुम्बी (लौकी)","कलम्बिका शाक","शिम्बी (सेम)","पूतिका शाक","वार्ताकी (बैंगन)","माष (उड़द)","मांस"];
 const faceGroups=[
  {name:"अधोमुख",indices:[1,2,8,9,10,15,18,19,24],work:"कूप, जलाशय तथा भूमि-खुदाई जैसे अधोमुखी कर्मों का विचार।"},
@@ -187,7 +187,7 @@ const SHASTRIYA_SOURCE_WORKS = [
   {id:"smriti-chandrika",title:"स्मृतिचन्द्रिका",match:/स्मृति\s*चन्द्रिका|स्मृतिचन्द्रिका/u,defaultUrl:"https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/devaNaH_smRti-chandrikA/Text/Ahnikam/01_shaucham/05_dantadhAvanavidhiH/"},
   {id:"nirnaya-sindhu",title:"निर्णयसिन्धु",match:/निर्णय\s*सिन्धु|निर्णयसिन्धु/u,defaultUrl:"https://whm.cdsharma.in/dharma-nirnay?g=ns&p=49&t=path"},
   {id:"padma-purana",title:"पद्मपुराण",match:/पद्म\s*पुराण|पद्मपुराण/u,defaultUrl:"https://sa.wikisource.org/wiki/पद्मपुराणम्/खण्डः_६_(उत्तरखण्डः)/अध्यायः_१०५"},
-  {id:"linga-purana",title:"लिङ्गपुराण",match:/लिङ्ग\s*पुराण|लिङ्गपुराण/u,defaultUrl:"https://sa.wikisource.org/wiki/लिङ्गपुराणम्"},
+  {id:"linga-purana",title:"लिङ्गपुराण",match:/लिङ्ग\s*पुराण|लिङ्गपुराण/u,defaultUrl:null},
   {id:"ourhindudharm",title:"OurHinduDharm — संबंधित आंतरिक पृष्ठ",match:/OurHinduDharm/u,defaultUrl:null,kind:"internal"}
 ];
 
@@ -325,6 +325,7 @@ export function getShastriyaDetails(kind, name, paksha){
     rows.push(["श्रीविद्या की तिथि-नित्या",nitya+" — श्रीविद्या परम्परा के दीक्षित साधक इस दिन इनकी आराधना करते हैं।"]);
     if(tithiFood[i]){
       if(i===1)rows.push(["आहार-विधान","बृहती सेवन के साथ हरि-स्मरण।"]);
+      else if(i===14)rows.push(["आहार-वर्ज्यता","ब्रह्मवैवर्तपुराण १.२७.३५ के अनुसार गृहस्थों के लिए अमावस्या को मांस अभक्ष्य है। अगले श्लोक (१.२७.३६) में अन्य दिनों के प्रोक्षित मांस का पृथक उल्लेख है।"]);
       else rows.push(["आहार-वर्ज्यता",tithiFood[i]+" का सेवन निषिद्ध।"]);
     }
     if(dantunTithis.has(i))rows.push(["दातुन-वर्ज्यता","दन्तकाष्ठ वर्जित।"]);

@@ -5436,7 +5436,7 @@ async function calculateSankrantiDetails(event,dateString,observer,location,outp
     locationLine.textContent="स्थान: "+(location.name||"चुना हुआ स्थान")+" · समय स्थानीय है। पुण्यकाल की घटी स्थानीय दिनमान के अनुसार निर्धारित है।";
     output.appendChild(locationLine);
     const sourceLine=document.createElement("p");sourceLine.style.cssText="font-size:12px;color:#66513e;margin:8px 0 0;line-height:1.5;";
-    sourceLine.textContent="शास्त्रीय संदर्भ: निर्णयसिन्धु, तृतीय परिच्छेद, तुलसीग्रहणम्; लिङ्गपुराण (प्रचलित बिल्वपत्र-निषेध श्लोक; अध्याय/श्लोक संख्या की पुष्टि शेष)।";
+    sourceLine.textContent="शास्त्रीय संदर्भ: निर्णयसिन्धु, तृतीय परिच्छेद, तुलसीग्रहणम्; लिङ्गपुराण";
     output.appendChild(sourceLine);
   }catch(error){
     if(request===upcomingSankrantiRequest&&output.isConnected){
@@ -5469,7 +5469,9 @@ async function scheduleUpcomingSankrantiCard(dateString,observer){
     const date=document.createElement("div");date.style.cssText="font-size:13px;margin-top:3px;";
     date.textContent=formatSankrantiDate(event.date,selectedLocation.timeZone||"Asia/Kolkata");
     const button=document.createElement("button");button.type="button";
-    button.textContent="📖 पंचांग ज्ञान";
+    button.textContent="📖";
+    button.setAttribute("aria-label","पंचांग ज्ञान");
+    button.title="पंचांग ज्ञान";
     button.setAttribute("aria-haspopup","dialog");
     button.style.cssText="margin-top:9px;min-height:40px;padding:7px 12px;border:1px solid #d6b47c;border-radius:8px;background:#fff9ed;color:#7a2500;font:inherit;font-weight:600;cursor:pointer;";
     button.addEventListener("click",()=>{
@@ -5478,8 +5480,13 @@ async function scheduleUpcomingSankrantiCard(dateString,observer){
       dialog.setAttribute("aria-labelledby","ohd-sankranti-gyan-title");
       dialog.style.cssText="box-sizing:border-box;width:min(100%,520px);max-width:calc(100% - 16px);max-height:82vh;max-height:82dvh;margin:auto auto 0;padding:16px;border:1px solid #d6b47c;border-radius:16px 16px 0 0;background:#fff9ed;color:#3b2415;overflow:auto;overscroll-behavior:contain;font:15px/1.65 Arial,sans-serif;z-index:2147483647;";
       const header=document.createElement("div");header.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:12px;";
+      const heading=document.createElement("div");
+      const brand=document.createElement("div");brand.textContent="OurHinduDharm";
+      brand.setAttribute("data-ohd-gyan-brand","");
+      brand.style.cssText="font-size:12px;font-weight:700;color:#986225;line-height:1.4;letter-spacing:.15px;margin-bottom:3px;";
       const title=document.createElement("h2");title.id="ohd-sankranti-gyan-title";title.textContent="📖 पंचांग ज्ञान";
       title.style.cssText="margin:0;color:#7a2500;font-size:19px;";
+      heading.append(brand,title);
       const close=document.createElement("button");close.type="button";close.textContent="बंद करें";
       close.style.cssText="min-height:44px;padding:6px 10px;border:1px solid #d6b47c;border-radius:8px;background:#fff;color:#7a2500;cursor:pointer;font:inherit;";
       const subtitle=document.createElement("h3");subtitle.textContent=event.title+" — "+formatSankrantiDate(event.date,selectedLocation.timeZone||"Asia/Kolkata");
@@ -5487,7 +5494,7 @@ async function scheduleUpcomingSankrantiCard(dateString,observer){
       const output=document.createElement("div");output.textContent="गणना शुरू की जा रही है…";
       const previousOverflow=document.body.style.overflow;
       const cleanup=()=>{dialog.remove();document.body.style.overflow=previousOverflow;if(button.isConnected)button.focus({preventScroll:true});};
-      header.append(title,close);dialog.append(header,subtitle,output);document.body.appendChild(dialog);
+      header.append(heading,close);dialog.append(header,subtitle,output);document.body.appendChild(dialog);
       dialog.addEventListener("close",cleanup,{once:true});close.addEventListener("click",()=>dialog.close());
       dialog.addEventListener("click",event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
       try{dialog.showModal();document.body.style.overflow="hidden";close.focus();}catch(error){cleanup();return;}

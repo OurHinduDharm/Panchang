@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
+import {getShastriyaDetails} from "../panchang-shastriya-details.mjs";
 
 const app=await readFile(new URL("../app.js",import.meta.url),"utf8");
 const order=await readFile(new URL("../panchang-card-order.mjs",import.meta.url),"utf8");
@@ -18,6 +19,10 @@ test("upcoming Sankranti card reads only the two nearby approved month catalogue
   assert.match(scheduler,/Promise\.allSettled\(keys\.map\(loadSankrantiMonth\)\)/);
   assert.match(scheduler,/item\.reviewStatus==="approved"/);
   assert.match(scheduler,/(?:संक्रांति|संक्रान्ति|सङ्क्रान्ति)/);
+  assert.match(scheduler,/button\.textContent="📖"/);
+  assert.match(scheduler,/button\.setAttribute\("aria-label","पंचांग ज्ञान"\)/);
+  assert.match(scheduler,/button\.title="पंचांग ज्ञान"/);
+  assert.doesNotMatch(scheduler,/button\.textContent="📖 पंचांग ज्ञान"/);
   assert.match(scheduler,/event\.date===dateString\?"🌞 "\+event\.title:"🌞 आगामी संक्रान्ति"/);
   assert.match(scheduler,/data-ohd-card|dataset\.ohdCard/);
   assert.doesNotMatch(scheduler,/while\(right-left>|PanchangLibrary\.getPanchangam/);
@@ -36,9 +41,13 @@ test("Sankranti astronomical and punya-kaal calculations run only after the Panc
   assert.match(calculation,/addRow\("तुलसी-दल चयन","संक्रान्ति पर तुलसी न तोड़ें।"\)/);
   assert.match(calculation,/addRow\("बिल्वपत्र चयन","संक्रान्ति पर बिल्वपत्र न तोड़ें।"\)/);
   assert.match(calculation,/निर्णयसिन्धु, तृतीय परिच्छेद, तुलसीग्रहणम्/);
-  assert.match(calculation,/लिङ्गपुराण \(प्रचलित बिल्वपत्र-निषेध श्लोक/);
+  assert.match(calculation,/लिङ्गपुराण/);
   assert.match(calculation,/resultData\.status!=="calculated"/);
   const scheduler=app.slice(end,app.indexOf("function calculatePanchang()",end));
+  assert.match(scheduler,/brand\.textContent="OurHinduDharm"/);
+  assert.match(scheduler,/brand\.setAttribute\("data-ohd-gyan-brand",""\)/);
+  assert.match(scheduler,/heading\.append\(brand,title\)/);
+  assert.match(scheduler,/header\.append\(heading,close\)/);
   assert.match(scheduler,/button\.addEventListener\("click"/);
   assert.match(scheduler,/calculateSankrantiDetails\(event,dateString,observer,selectedLocation,output,request\)/);
   assert.match(scheduler,/dialog\.showModal\(\)[\s\S]*calculateSankrantiDetails/);
@@ -57,4 +66,16 @@ test("upcoming Sankranti card is ordered and monthly page keeps its existing cal
   assert.match(muhurta,/षडशीति मुख संक्रान्ति/);
   assert.match(muhurta,/स्नान-दान का पुण्यकाल/);
   assert.match(muhurta,/महापुण्यकाल/);
+});
+
+
+test("Amavasya meat restriction states the source scope and its consecrated-meat qualification",()=>{
+  const details=getShastriyaDetails("tithi","अमावस्या","कृष्ण पक्ष");
+  assert.ok(details);
+  const row=details.rows.find(([label])=>label==="आहार-वर्ज्यता");
+  assert.ok(row);
+  assert.match(row[1],/गृहस्थों के लिए अमावस्या को मांस अभक्ष्य है/);
+  assert.match(row[1],/१\.२७\.३५/);
+  assert.match(row[1],/अन्य दिनों के प्रोक्षित मांस का पृथक उल्लेख/);
+  assert.ok(details.additionalSources.some(source=>/ब्रह्मवैवर्तपुराण/.test(source.label)));
 });
