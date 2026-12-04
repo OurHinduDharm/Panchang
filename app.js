@@ -5411,12 +5411,17 @@ async function calculateSankrantiDetails(event,dateString,observer,location,outp
       const span=document.createElement("span");span.textContent=value;span.style.textAlign="right";
       row.append(strong,span);output.appendChild(row);
     };
+    addRow("संक्रान्ति का प्रकार",resultData.sankrantiType||"");
     addRow("सूर्य का राशि-प्रवेश",module.formatFestivalMuhurtaTime(ingress,timeZone));
+    addRow("संक्रमण का समय",resultData.ingressPeriod||"");
+    addRow("पुण्यकाल का गणना-विधान",resultData.ghatiDescription||"");
+    if(targetSign===9)addRow("अयन परिवर्तन","उत्तरायण प्रारम्भ");
+    if(targetSign===3)addRow("अयन परिवर्तन","दक्षिणायन प्रारम्भ");
     if(ingressDate!==event.date)addRow("राशि-प्रवेश की स्थानीय तिथि",formatSankrantiDate(ingressDate,timeZone));
     resultData.windows.forEach(item=>addRow(item.label||"पुण्यकाल",
       module.formatFestivalMuhurtaTime(item.start,timeZone)+" – "+module.formatFestivalMuhurtaTime(item.end,timeZone)));
     const locationLine=document.createElement("p");locationLine.style.cssText="font-size:12px;color:#66513e;margin:10px 0 0;";
-    locationLine.textContent="स्थान: "+(location.name||"चुना हुआ स्थान")+" · समय स्थानीय है।";
+    locationLine.textContent="स्थान: "+(location.name||"चुना हुआ स्थान")+" · समय स्थानीय है। पुण्यकाल की घटी स्थानीय दिनमान के अनुसार निर्धारित है।";
     output.appendChild(locationLine);
     button.textContent="गणना पुनः करें";
   }catch(error){
