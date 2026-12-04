@@ -105,6 +105,10 @@ function calculateFestivalOccurrences(input, bindings, prepare) {
   if (!hasCompleteCalendar(year, dailyPanchang)) {
     throw new Error("A complete, consecutive target-year Panchanga is required");
   }
+  const keys = bindings.map(binding => binding.contentKey);
+  if (new Set(keys).size !== keys.length) {
+    throw new Error("Duplicate permanent festival content binding");
+  }
   const context = prepare(input);
   const inventory = {year, records: []};
   const automatic = {year, records: []};
@@ -159,4 +163,38 @@ export function assembleBoundFestivalBatch(input) {
 
 export function assembleSeasonalFestivalBatch(input) {
   return assembleFestivalBatch(calculateSeasonalFestivalOccurrences(input));
+}
+
+/**
+ * Unified scoped calculation of the currently wired annual single-occurrence
+ * rules. Manvadi and other recurring rules need independent multi-slot
+ * enumeration and are intentionally not inferred from this batch.
+ */
+export function calculatePermanentFestivalOccurrences(input) {
+  return calculateFestivalOccurrences(input, [...rules, ...seasonalFestivalRules], context => ({
+    ...context, mahalaya: reviewAnnualShraddha({dailyPanchang: context.dailyPanchang})
+  }));
+}
+
+/** A diagnostic inventory, not a claim of complete annual coverage. */
+export function auditPermanentFestivalCoverage(input) {
+  const result = calculatePermanentFestivalOccurrences(input);
+  const bound = new Set(result.ruleBindings.map(row => row.contentKey));
+  const selected = result.automatic.records.filter(row => row.calculationStatus === "selected");
+  const unresolved = result.automatic.records.filter(row => row.calculationStatus === "unresolved");
+  return {
+    year: result.year,
+    scope: "wired-single-occurrence-rules",
+    completeYear: false,
+    publishable: false,
+    counts: {expected: result.inventory.records.length, selected: selected.length, unresolved: unresolved.length},
+    selected: selected.map(row => ({contentKey: row.contentKey, ruleId: row.ruleId, date: row.selectedDate})),
+    unresolved: unresolved.map(row => ({contentKey: row.contentKey, ruleId: row.ruleId})),
+    catalogueKeysOutsideBatch: input.catalogue.templates.filter(template =>
+      inPublicFestivalScope(template) && !bound.has(template.key)).map(template => template.key)
+  };
+}
+
+export function assemblePermanentFestivalBatch(input) {
+  return assembleFestivalBatch(calculatePermanentFestivalOccurrences(input));
 }
