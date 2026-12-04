@@ -5,11 +5,12 @@ import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 const MONTHS=["चैत्र","वैशाख","ज्येष्ठ","आषाढ़","श्रावण","भाद्रपद","आश्विन","कार्तिक","मार्गशीर्ष","पौष","माघ","फाल्गुन"];
+export const GOVATSA_RULE_ID = "govatsa-dwadashi-pradosh-kala";
 const PROFILES=[
  {title:"मासिक कालाष्टमी",ruleId:"kalashtami-pradosh",index:22,months:MONTHS,excludeRegular:"मार्गशीर्ष"},
  {title:"कालभैरव जयंती",ruleId:"kalashtami-pradosh",index:22,months:["मार्गशीर्ष"],annualBhairava:true},
  {title:"मासिक कृष्ण जन्माष्टमी",ruleId:"janmashtami-nishita",index:22,months:MONTHS,excludeRegular:"भाद्रपद"},
- {title:"गोवत्स द्वादशी",ruleId:"govatsa-dwadashi-pradosh-kala",index:26,months:["कार्तिक"]},
+ {title:"गोवत्स द्वादशी",ruleId:GOVATSA_RULE_ID,index:26,months:["कार्तिक"]},
  {title:"देव दीपावली",ruleId:"dev-deepawali-pradosh",index:14,months:["कार्तिक"]},
  {title:"धनतेरस",ruleId:"dhanteras-muhurta",index:27,months:["कार्तिक"],requireCatalogueRule:true,
   pujaLabels:["मुख्य धनतेरस पूजन — प्रदोष काल","मुख्य धनतेरस पूजन — वृषभ स्थिर लग्न"]},
@@ -37,13 +38,13 @@ function reviewBhairavaNight(row, byDate) {
     publishable:false
   };
 }
-export function reviewExistingNightRituals(dailyPanchang){
+export function reviewExistingNightRituals(dailyPanchang,ruleId=null){
  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
  const byDate=new Map(days.map(d=>[d.date,d]));
  const night=(day,next)=>[Date.parse(day.sunset),Date.parse(next.sunrise)];
  const daylight=(day)=>[Date.parse(day.sunrise),Date.parse(day.sunset)];
  const cache=new Map();
- return PROFILES.map(profile=>{
+ return PROFILES.filter(profile=>!ruleId||profile.ruleId===ruleId).map(profile=>{
   const occurrences=profile.months.flatMap(month=>{
    const key=month+":"+profile.index+":"+(profile.daylight?"day":"night");
    if(!cache.has(key))cache.set(key,reviewTithiWindowCycles(days,[[month,month,profile.index]],profile.daylight?daylight:night,profile.daylight?"daylight":"night"));
@@ -75,6 +76,12 @@ export function reviewExistingNightRituals(dailyPanchang){
   return {...profile,occurrences,publishable:false};
  });
 }
+export function selectGovatsaPradoshaDay(occurrences) {
+  const regular = occurrences.filter(row => row.monthKind !== "adhika");
+  return regular.length === 1 && regular[0].monthKind === "regular"
+    ? regular[0].ritualWindowCandidateDate : null;
+}
+
 export function reviewAnnualBala(dailyPanchang){
  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
  const byDate=new Map(days.map(d=>[d.date,d]));

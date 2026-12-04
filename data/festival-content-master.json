@@ -2646,6 +2646,17 @@
       "muhurtaRule": "karwa-chauth-puja"
     },
     {
+      "key": "करवा चौथ",
+      "title": "करवा चौथ",
+      "category": "व्रत-पर्व",
+      "description": "<a href=\"http://ourhindudharm.blogspot.com/2014/10/About-KarwaChauth.html\" target=\"_blank\" rel=\"noopener noreferrer\">करवा चौथ व्रत</a> विवाहित महिलाएँ पति के मंगल और दीर्घायु की कामना से रखती हैं। चंद्रमा को अर्घ्य देकर व्रत खोलें। चंद्र-दर्शन और अर्घ्य का स्थानीय समय स्थान के अनुसार बदलता है।",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2014/10/About-KarwaChauth.html",
+      "articleLabel": "करवा चौथ व्रत-विधि",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": "karwa-chauth-puja"
+    },
+    {
       "key": "अहोई अष्टमी",
       "title": "अहोई अष्टमी",
       "category": "व्रत",
@@ -2676,7 +2687,7 @@
       "articleLabel": "गोवत्स द्वादशी व्रत",
       "secondaryArticleUrl": "",
       "secondaryArticleLabel": "",
-      "muhurtaRule": ""
+      "muhurtaRule": "govatsa-dwadashi-pradosh-kala"
     },
     {
       "key": "रमा एकादशी व्रत",

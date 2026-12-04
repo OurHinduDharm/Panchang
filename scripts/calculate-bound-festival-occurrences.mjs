@@ -1,0 +1,99 @@
+/**
+ * Produce the occurrence inventory and decisions for this batch of settled
+ * rules. The results are inputs to assembleCalculatedFestivalYear.
+ */
+import {resolveAnnualYamaDvitiya} from "../festival-rule-engine.mjs";
+import {inPublicFestivalScope} from "../festival-public-scope.mjs";
+import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
+import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
+
+const rules = [
+  {
+    contentKey: "भाई दूज",
+    ruleId: "dharmasindhu-yama-dvitiya",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु, कार्तिक कृत्य, यमद्वितीया; research/yama-dvitiya-annual-rule.md",
+    hinduTithi: "कार्तिक शुक्ल द्वितीया",
+    calculate({dailyPanchang}) {
+      const result = resolveAnnualYamaDvitiya(dailyPanchang);
+      return {date: result.selectedDate, evidence: "Regular Kartika Dvitiya; local Aparahna precedence"};
+    }
+  },
+  {
+    contentKey: "गोवत्स द्वादशी व्रत",
+    ruleId: GOVATSA_RULE_ID,
+    ruleVersion: "1",
+    source: "कार्तिक कृष्ण गोवत्स प्रदोष निर्णय; data/references/ohd-dwadashi-2030-review.json; PR #702",
+    hinduTithi: "कार्तिक कृष्ण द्वादशी",
+    calculate({dailyPanchang}) {
+      const [profile] = reviewExistingNightRituals(dailyPanchang, GOVATSA_RULE_ID);
+      return {date: selectGovatsaPradoshaDay(profile.occurrences), evidence: "Unique local Pradosha window in regular Kartika"};
+    }
+  },
+  {
+    contentKey: "करवा चौथ",
+    ruleId: "karaka-chaturthi-moonrise",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु, करकचतुर्थी; research/manvadi-release-2026-2031.md; PR #701",
+    hinduTithi: "कार्तिक कृष्ण चतुर्थी",
+    calculate({dailyPanchang}) {
+      const cycles = reviewAnnualKarakaChaturthi(dailyPanchang).filter(row => row.monthKind !== "adhika");
+      const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
+      return {date: cycle?.selectedDate, evidence: cycle?.reason};
+    }
+  }
+];
+
+function hasCompleteCalendar(year, days) {
+  const start = Date.UTC(year, 0, 1);
+  const dayMs = 86400000;
+  if (!Array.isArray(days) || days.length !== (Date.UTC(year + 1, 0, 1) - start) / dayMs) return false;
+  for (const [index, day] of days.entries()) {
+    if (day?.date !== new Date(start + index * dayMs).toISOString().slice(0, 10)) return false;
+  }
+  return true;
+}
+
+export function calculateBoundFestivalOccurrences({year, dailyPanchang, catalogue}) {
+  if (!Number.isInteger(year) || year < 1900 || year > 2200 || !Array.isArray(catalogue?.templates)) {
+    throw new Error("A supported year and shared festival catalogue are required");
+  }
+  if (!hasCompleteCalendar(year, dailyPanchang)) {
+    throw new Error("A complete, consecutive target-year Panchanga is required");
+  }
+  const inventory = {year, records: []};
+  const automatic = {year, records: []};
+  const ruleBindings = [];
+  const boundTemplates = [];
+  for (const {contentKey, ruleId, ruleVersion, source, hinduTithi, calculate} of rules) {
+    const templates = catalogue.templates.filter(template => template?.key === contentKey);
+    if (templates.length !== 1 || templates[0].title !== contentKey ||
+        typeof templates[0].description !== "string" || !templates[0].description.trim() ||
+        !inPublicFestivalScope(templates[0])) {
+      throw new Error("Missing or changed festival content: " + contentKey);
+    }
+    boundTemplates.push(templates[0]);
+    // Each binding describes one regular seasonal lunar slot. Retain its
+    // inventory entry even if the tithi or ritual-window evidence is missing.
+    const occurrenceId = [year, ruleId, contentKey].join(":");
+    const identity = {occurrenceId, contentKey, ruleId, ruleVersion};
+    ruleBindings.push({contentKey, ruleId, ruleVersion, source});
+    inventory.records.push({...identity, mode: "automatic"});
+    const {date, evidence} = calculate({dailyPanchang});
+    automatic.records.push(date
+      ? {...identity, date, selectedDate: date, hinduTithi, calculationStatus: "selected", calculationEvidence: evidence}
+      : {...identity, calculationStatus: "unresolved"});
+  }
+  return {year, inventory, automatic, ruleBindings, catalogue: {...catalogue, templates: boundTemplates}};
+}
+
+
+// Expose the validated batch without the complete-year shape used by the
+// public monthly reader. The inventory can also join other batches later.
+export function assembleBoundFestivalBatch({year, dailyPanchang, catalogue}) {
+  const input = calculateBoundFestivalOccurrences({year, dailyPanchang, catalogue});
+  const {annual, report} = assembleCalculatedFestivalYear({
+    ...input, exceptions: {year, schemaVersion: 1, records: []}
+  });
+  return {events: annual?.events ?? null, report};
+}

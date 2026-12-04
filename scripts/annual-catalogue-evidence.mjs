@@ -12,7 +12,7 @@ import {reviewAnnualMahaAshtami,reviewAnnualMonthlyDurgashtami,monthlyDurgashtam
 import {getFestivalMuhurta} from "../festival-muhurta.js";
 import {buildVaruniCandidates} from "../special-punya-kaal.mjs";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
-import {reviewExistingNightRituals,reviewAnnualKarakaChaturthi,reviewAnnualBala,reviewAnnualHolika,reviewAnnualNarak,reviewAnnualNavratri,navratriCatalogueComponent} from "./annual-existing-ritual-evidence.mjs";
+import {GOVATSA_RULE_ID,selectGovatsaPradoshaDay,reviewExistingNightRituals,reviewAnnualKarakaChaturthi,reviewAnnualBala,reviewAnnualHolika,reviewAnnualNarak,reviewAnnualNavratri,navratriCatalogueComponent} from "./annual-existing-ritual-evidence.mjs";
 import {reviewSaraswatiNakshatra,saraswatiCatalogueComponent} from "./annual-navratri-evidence.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {krishnaManvadiShraddhaPreference,preferredKrishnaManvadiShraddha,shuklaManvadi} from "../manvadi-observances.mjs";
@@ -206,10 +206,8 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
           const occurrences=profile.occurrences.filter(r=>r.month===month);
           // The approved Kartika Govatsa rite uses Pradosha, not the whole night.
           // Reuse the public muhurta's unique qualified day; don't guess a tie.
-          const regular=occurrences.filter(r=>r.monthKind!=="adhika");
-          const selectedDate=profile.ruleId==="govatsa-dwadashi-pradosh-kala" &&
-            event.muhurtaRule===profile.ruleId && regular.length===1 &&
-            regular[0].monthKind==="regular" ? regular[0].ritualWindowCandidateDate : null;
+          const selectedDate=profile.ruleId===GOVATSA_RULE_ID && event.muhurtaRule===profile.ruleId
+            ? selectGovatsaPradoshaDay(occurrences) : null;
           return [{title,ruleId:profile.ruleId,occurrences,selectedDate,publishable:false}];
         }
       }
