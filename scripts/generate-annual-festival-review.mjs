@@ -1110,11 +1110,27 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
     else held.push({kind:"legacy-named-cycle-review",recordKey:row.recordKey,ruleId:row.ruleId,title:row.sourceTitle??row.title,candidateDate:row.selectedDate,reason:"legacy-named-cycle-not-uniquely-confirmed"});
     return true;
   };
+  const independentLunarRules=new Set(["purnima-general-udaya-review","purnima-vrat-madhyahna-review","darsha-amavasya-aparahna-review","mahalaya-tithi-aparahna-review"]);
+  const attachIndependentLunarLegacy=row=>{
+    if(!independentLunarRules.has(row.ruleId))return false;
+    const title=row.sourceTitle??row.title;
+    const matches=[...byDateTitle.values()].filter(r=>r.event.date===row.selectedDate&&
+      r.evidence.some(e=>e.ruleId===row.ruleId&&(e.contentKey===title||r.event.title===title)));
+    if(matches.length===1){
+      matches[0].evidence.push({kind:"legacy-independent-lunar-review",recordKey:row.recordKey,ruleId:row.ruleId,sourceTitle:title});
+      return true;
+    }
+    // Already permanent shraddha bindings use more specific rule IDs;
+    // retain their existing legacy path rather than adding a new card.
+    if(row.ruleId==="mahalaya-tithi-aparahna-review"&&boundKeys.has(title))return false;
+    held.push({kind:"legacy-independent-lunar-review",recordKey:row.recordKey,ruleId:row.ruleId,title,candidateDate:row.selectedDate,reason:"legacy-lunar-date-or-identity-not-confirmed"});
+    return true;
+  };
   // Standalone selected dates can reuse the existing card's display text.
   // A combined historical card may not lend its text to one component.
   for (const row of review.decisions) {
     if (!row.selectedDate || (!row.singleObservanceAlias && /\s+\/\s+/.test(row.sourceTitle))) continue;
-    if(attachMahaLegacy(row)||attachNamedLegacy(row))continue;
+    if(attachMahaLegacy(row)||attachNamedLegacy(row)||attachIndependentLunarLegacy(row))continue;
     const provenance = {kind:"legacy-selected-review",recordKey:row.recordKey,ruleId:row.ruleId};
     const source = row.sourceContent;
     if (!source || source.title !== row.sourceTitle) {
@@ -1124,7 +1140,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   }
   // Independent composite candidates use only unique, exact shared titles.
   for (const row of Object.values(review.independentCompositeCalendar.monthly).flat()) {
-    if(attachMahaLegacy(row)||attachNamedLegacy(row))continue;
+    if(attachMahaLegacy(row)||attachNamedLegacy(row)||attachIndependentLunarLegacy(row))continue;
     const provenance = {kind:"independent-component-review",recordKey:row.recordKey,ruleId:row.ruleId};
     const matches = templatesByTitle.get(row.title) ?? [];
     if (matches.length !== 1) {
