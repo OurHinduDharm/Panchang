@@ -190,9 +190,9 @@ function sourceUrlMatchesWork(url,workId){
     "narada-purana":/नारदपुराण|naradapurana/u,
     "surya-siddhanta":/सूर्यसिद्धान्त|suryasiddhanta/u,
     "brihat-samhita":/बृहत्संहिता|brihat-samhita/u,
-    "brihat-jataka":/बृहज्जातकम्|brihajjAtakam|brihajjataka/u,
+    "brihat-jataka":/बृहज्जातकम्|brihajjatakam/u,
     "brahmanda-purana":/brahmANDa-purANam|brahmanda-purana/u,
-    "nityashodashikarnava":/nityA-ShoDashikArNavaH|nityashodashikarnava/u,
+    "nityashodashikarnava":/nitya-shodashikarnava|nityashodashikarnava/u,
     "brahma-vaivarta-purana":/brahma-vaivarta-purANam|brahma-vaivarta-purana/u,
     "ourhindudharm":/ourhindudharm\.blogspot\.com/u
   };
