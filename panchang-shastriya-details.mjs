@@ -157,6 +157,8 @@ const tithiNityas=["कामेश्वरी","भगमालिनी","न
 const nityaNameSource={label:"नित्या-नाम — ब्रह्माण्डपुराण, ललितोपाख्यान ३.३७.३३–३५",url:"https://vishvasa.github.io/purANam/brahmANDa-purANam/sarva-prastutiH/3/37/"};
 const nityaOrderSource={label:"पक्षक्रम — नित्याषोडशिकार्णव, सेतुबन्ध टीका (तिथिनित्या-पूजन, श्लोक १२१ की व्याख्या)",url:"https://vishvasa.github.io/AgamaH_shaivaH/sampradAyaH/kaulaH_shAktaH/sampradAyaH/daxiNAmnAyaH_shrI-kulam/AgamaH/nityA-ShoDashikArNavaH/bhAskara-rAya-TIkA/8/"};
 const foodSource={label:"आहार-विधान — ब्रह्मवैवर्तपुराण, ब्रह्मखण्ड २७.२१, २९–३५ (ब्राह्मण एवं गृहस्थ-विधान)",url:"https://vishvasa.github.io/purANam_vaiShNavam/brahma-vaivarta-purANam/01/027/"};
+const dantunSource={label:"दन्तकाष्ठ-वर्ज्यता — स्मृतिचन्द्रिका, आह्निक, दन्तधावनविधि",url:"https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/devaNaH_smRti-chandrikA/Text/Ahnikam/01_shaucham/05_dantadhAvanavidhiH/"};
+const dantunTithis=new Set([0,5,7,8,13,14]);
 // Short display labels; retain Sanskrit names where regional identification is uncertain.
 // The source passage is framed as Brahmin dietary guidance; 27.35 explicitly mentions householders.
 const tithiFood=["कूष्माण्ड (कुम्हड़ा)","बृहती","पटोल (परवल)","मूलक (मूली)","बिल्व (बेल)","निम्ब (नीम)","तालफल","नारिकेल (नारियल)","तुम्बी (लौकी)","कलम्बिका शाक","शिम्बी (सेम)","पूतिका शाक","वार्ताकी (बैंगन)","माष (उड़द)","मांस (गृहस्थ-विधान)"];
@@ -176,6 +178,7 @@ const SHASTRIYA_SOURCE_WORKS = [
   {id:"brahmanda-purana",title:"ब्रह्माण्डपुराण",match:/ब्रह्माण्ड\s*पुराण|ब्रह्माण्डपुराण/u,defaultUrl:"https://vishvasa.github.io/purANam/brahmANDa-purANam/sarva-prastutiH/3/37/"},
   {id:"nityashodashikarnava",title:"नित्याषोडशिकार्णव",match:/नित्याषोडशिकार्णव/u,defaultUrl:"https://vishvasa.github.io/AgamaH_shaivaH/sampradAyaH/kaulaH_shAktaH/sampradAyaH/daxiNAmnAyaH_shrI-kulam/AgamaH/nityA-ShoDashikArNavaH/bhAskara-rAya-TIkA/8/"},
   {id:"brahma-vaivarta-purana",title:"ब्रह्मवैवर्तपुराण",match:/ब्रह्मवैवर्त\s*पुराण|ब्रह्मवैवर्तपुराण/u,defaultUrl:"https://vishvasa.github.io/purANam_vaiShNavam/brahma-vaivarta-purANam/01/027/"},
+  {id:"smriti-chandrika",title:"स्मृतिचन्द्रिका",match:/स्मृति\s*चन्द्रिका|स्मृतिचन्द्रिका/u,defaultUrl:"https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/devaNaH_smRti-chandrikA/Text/Ahnikam/01_shaucham/05_dantadhAvanavidhiH/"},
   {id:"ourhindudharm",title:"OurHinduDharm — संबंधित आंतरिक पृष्ठ",match:/OurHinduDharm/u,defaultUrl:null,kind:"internal"}
 ];
 
@@ -194,6 +197,7 @@ function sourceUrlMatchesWork(url,workId){
     "brahmanda-purana":/brahmANDa-purANam|brahmanda-purana/u,
     "nityashodashikarnava":/nitya-shodashikarnava|nityashodashikarnava/u,
     "brahma-vaivarta-purana":/brahma-vaivarta-purANam|brahma-vaivarta-purana/u,
+    "smriti-chandrika":/smRti-chandrikA|smriti-chandrika/u,
     "ourhindudharm":/ourhindudharm\.blogspot\.com/u
   };
   return Boolean(checks[workId]?.test(value));
@@ -308,8 +312,9 @@ export function getShastriyaDetails(kind, name, paksha){
       else if(i===5)rows.push(["आहार-वर्ज्यता","ब्राह्मण-विधान: नीम-पत्ते/फल सेवन वर्जित।"]);
       else rows.push(["आहार-वर्ज्यता","ब्राह्मण-विधान: "+tithiFood[i]+" सेवन वर्जित।"]);
     }
+    if(dantunTithis.has(i))rows.push(["दातुन-वर्ज्यता","दन्तकाष्ठ वर्जित।"]);
 
-    return {rows,caution,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[])],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
+    return {rows,caution,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[]),...(dantunTithis.has(i)?[dantunSource]:[])],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
   }
   if(kind === "nakshatra"){
     const star = stars.find(s=>s[0]===name);
