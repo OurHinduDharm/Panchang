@@ -1,5 +1,5 @@
 // One explicit order for all daily cards, independent of text and render timing.
-export const PANCHANG_CARD_KEYS = Object.freeze(["location","sun-moon-times","vedic-clock","samvat","masa","paksha","ritu","ayana","tithi","vara","nakshatra","yoga","karana","sun-moon-position","festivals","nivas","classical-yogas","shubh-ashubh","special-muhurta","bhadra","yatra","day-choghadiya","day-gowri","night-choghadiya","night-gowri","hora","night-prahar","planet-rise-set","upcoming-mahapata","special-punya-kaal","sankalp","special-sentinel"]);
+export const PANCHANG_CARD_KEYS = Object.freeze(["location","sun-moon-times","vedic-clock","samvat","masa","paksha","ritu","ayana","tithi","vara","nakshatra","yoga","karana","sun-moon-position","festivals","nivas","classical-yogas","shubh-ashubh","special-muhurta","sankranti-upcoming","bhadra","yatra","day-choghadiya","day-gowri","night-choghadiya","night-gowri","hora","night-prahar","planet-rise-set","upcoming-mahapata","special-punya-kaal","sankalp","special-sentinel"]);
 const rank = new Map(PANCHANG_CARD_KEYS.map((key,i)=>[key,i]));
 const idKeys = Object.freeze({ohdHinduFestivalsCard:"festivals",nivasCard:"nivas",classicalYogasCard:"classical-yogas",horaCard:"hora",planetRiseSetCard:"planet-rise-set",sankalpGeneratorCard:"sankalp"});
 // Exact heading fallback supports an older cached app.js during CDN rollout.

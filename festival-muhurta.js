@@ -1453,6 +1453,14 @@ const rules = {
     const nextSunrise = validDate(context.nextSunrise);
     const nextSunset = validDate(context.nextSunset);
     const rashi = Number(context.sankrantiRashiIndex);
+    const sankrantiType = rashi === 0 || rashi === 6 ? "विषुव संक्रान्ति"
+      : rashi === 3 || rashi === 9 ? "अयन संक्रान्ति"
+      : [1, 4, 7, 10].includes(rashi) ? "विष्णुपदी संक्रान्ति"
+      : "षडशीति मुख संक्रान्ति";
+    const ghatiDescription = rashi === 0 || rashi === 6 ? "10 घटी पूर्व और 10 घटी पश्चात"
+      : rashi === 3 || rashi === 9 ? "40 घटी पश्चात"
+      : [1, 4, 7, 10].includes(rashi) ? "16 घटी पूर्व"
+      : "16 घटी पश्चात";
     if (!moment || !sunrise || !sunset || !nextSunrise || sunset <= sunrise || nextSunrise <= sunset || !Number.isInteger(rashi) || rashi < 0 || rashi > 11) {
       return { label: "संक्रांति पुण्यकाल", status: "unavailable", message: "इस संक्रांति का स्थानीय संक्रमण-क्षण और दिनमान उपलब्ध नहीं है; समय नहीं दिखाया जा रहा है।" };
     }
@@ -1509,7 +1517,9 @@ const rules = {
     const punya = interval(start, end, "स्नान-दान का पुण्यकाल");
     if (!punya) return { label: "संक्रांति पुण्यकाल", status: "unavailable", message: "स्थानीय दिनमान में पुण्यकाल की मान्य अवधि उपलब्ध नहीं हुई।" };
     const mahaPunya = interval(mahaStart, mahaEnd, "महापुण्यकाल");
-    return { label: "संक्रांति पुण्यकाल", status: "calculated", date: moment, dateLabel: formatDateLabel(moment, context.timeZone), windows: mahaPunya ? [punya, mahaPunya] : [punya] };
+    const ingressPeriod = moment < sunrise ? "सूर्योदय से पूर्व" : moment >= sunset ? "सूर्यास्त के बाद" : "दिन में";
+    return { label: "संक्रांति पुण्यकाल", status: "calculated", date: moment, dateLabel: formatDateLabel(moment, context.timeZone),
+      sankrantiType, ghatiDescription, ingressPeriod, windows: mahaPunya ? [punya, mahaPunya] : [punya] };
   },
 
   "dev-deepawali-pradosh"(context) {

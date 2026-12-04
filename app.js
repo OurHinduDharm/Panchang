@@ -86,6 +86,7 @@ compactPanchangStyles.textContent = `
 .special-punya-kaal-card .value{font-size:13px;line-height:1.55}
 .special-punya-kaal-card a{display:inline-block;margin-top:7px;color:#8c4810;font-weight:700;text-decoration:none}
 .special-punya-kaal-card .warning{margin-top:7px;padding:7px;border-radius:7px;background:#fff2df;color:#80501f;font-size:12px}
+.sankranti-upcoming-card{grid-column:1/-1}
 
 #result > .grid > .card { box-sizing:border-box; min-width:0; margin:0; padding:10px; overflow-wrap:anywhere; }
 #result > .grid > .card.full { grid-column:1 / -1; }
@@ -5333,6 +5334,167 @@ function scheduleSpecialPunyaKaalMonthLink(dateString){
   }
 }
 
+let upcomingSankrantiRequest=0;
+const sankrantiCatalogCache=new Map();
+function dailySunRashiIndex(p){
+  const sun=p&&p.planetaryPositions&&p.planetaryPositions.sun;
+  let raw=sun&&(sun.rashiName??sun.signName??sun.rashi??sun.rashiIndex??sun.sign);
+  if(raw&&typeof raw==="object")raw=raw.index??raw.number??raw.value??raw.name??raw.label;
+  if(typeof raw==="number"&&Number.isInteger(raw)&&raw>=0&&raw<=11)return raw;
+  const name=String(raw??"").normalize("NFC").toLocaleLowerCase("hi");
+  const names=[[/mesha|मेष|aries/,0],[/vrishabha|वृषभ|taurus/,1],[/mithuna|मिथुन|gemini/,2],
+    [/karka|कर्क|cancer/,3],[/simha|सिंह|leo/,4],[/kanya|कन्या|virgo/,5],
+    [/tula|तुला|libra/,6],[/vrishchika|वृश्चिक|scorpio/,7],[/dhanu|धनु|sagittarius/,8],
+    [/makara|मकर|capricorn/,9],[/kumbha|कुम्भ|कुंभ|aquarius/,10],[/meena|मीन|pisces/,11]];
+  for(const [pattern,index] of names)if(pattern.test(name))return index;
+  return null;
+}
+const sankrantiRashiNames=["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
+function sankrantiTargetRashi(title){
+  const value=String(title||"").normalize("NFC");
+  const names=[/मेष/,/वृषभ/,/मिथुन/,/कर्क/,/सिंह/,/कन्या/,/तुला/,/वृश्चिक/,/धनु/,/मकर/,/कुम्भ|कुंभ/,/मीन/];
+  return names.findIndex(pattern=>pattern.test(value));
+}
+function sankrantiMonthKey(dateString,offset){
+  const [year,month]=dateString.split("-").map(Number);
+  const date=new Date(Date.UTC(year,month-1+offset,1));
+  return date.getUTCFullYear()+"-"+String(date.getUTCMonth()+1).padStart(2,"0");
+}
+async function loadSankrantiMonth(key){
+  if(!sankrantiCatalogCache.has(key)){
+    const request=fetch(new URL("./data/festivals/"+key+".json",import.meta.url),{cache:"force-cache"})
+      .then(response=>{if(!response.ok)throw new Error("Sankranti catalogue HTTP "+response.status);return response.json();})
+      .catch(error=>{sankrantiCatalogCache.delete(key);throw error;});
+    sankrantiCatalogCache.set(key,request);
+  }
+  return sankrantiCatalogCache.get(key);
+}
+function formatSankrantiDate(dateString,timeZone){
+  const date=zonedDateTimeToUtc(dateString,12,0,timeZone);
+  return new Intl.DateTimeFormat("hi-IN",{timeZone,day:"numeric",month:"long",year:"numeric"}).format(date);
+}
+async function calculateSankrantiDetails(event,dateString,observer,location,output,request){
+  output.textContent="सूर्य के राशि-प्रवेश और पुण्यकाल की गणना की जा रही है…";
+  try{
+    const timeZone=location.timeZone||"Asia/Kolkata";
+    const targetSign=sankrantiTargetRashi(event.title);
+    if(targetSign<0)throw new Error("संक्रान्ति की राशि का नाम उपलब्ध नहीं है");
+    const dayStart=zonedDateTimeToUtc(event.date,0,0,timeZone).getTime();
+    const start=dayStart-36*60*60*1000,end=dayStart+36*60*60*1000;
+    const signAt=milliseconds=>{
+      const instant=new Date(milliseconds);
+      const offset=getTimeZoneOffsetForLocalDay(instant,timeZone);
+      const sample=PanchangLibrary.getPanchangam(instant,observer,{timezoneOffset:offset,calendarType:"purnimanta"});
+      return dailySunRashiIndex(sample);
+    };
+    const first=signAt(start),last=signAt(end);
+    if(first===null||last!==targetSign||first===targetSign)throw new Error("इस संक्रान्ति का राशि-प्रवेश समय उपलब्ध नहीं हो सका");
+    let left=start,right=end;
+    while(right-left>30000){
+      const middle=Math.floor((left+right)/2);
+      const sign=signAt(middle);
+      if(sign===null)throw new Error("राशि-प्रवेश की गणना अधूरी रही");
+      if(sign===targetSign)right=middle;else left=middle;
+    }
+    const ingress=new Date(right);
+    const ingressDate=getIsoDateInTimeZone(ingress,timeZone);
+    const nextDate=addIsoCalendarDays(ingressDate,1);
+    const noon=zonedDateTimeToUtc(ingressDate,12,0,timeZone);
+    const nextNoon=zonedDateTimeToUtc(nextDate,12,0,timeZone);
+    const offset=getTimeZoneOffsetForLocalDay(noon,timeZone);
+    const nextOffset=getTimeZoneOffsetForLocalDay(nextNoon,timeZone);
+    const p=PanchangLibrary.getPanchangam(noon,observer,{timezoneOffset:offset,calendarType:"purnimanta"});
+    const nextPanchang=PanchangLibrary.getPanchangam(nextNoon,observer,{timezoneOffset:nextOffset,calendarType:"purnimanta"});
+    const module=await import("./festival-muhurta.js");
+    if(request!==upcomingSankrantiRequest||!output.isConnected)return;
+    const context=module.getFestivalMuhurtaContext(p,nextPanchang,noon,location,null,timeZone);
+    context.sankrantiMoment=ingress;
+    context.sankrantiRashiIndex=targetSign;
+    const resultData=module.getFestivalMuhurta({muhurtaRule:"sankranti-punya-kala"},context);
+    if(!resultData||resultData.status!=="calculated"||!Array.isArray(resultData.windows)||!resultData.windows.length)
+      throw new Error("इस स्थान के लिए पुण्यकाल की गणना उपलब्ध नहीं है");
+    output.replaceChildren();
+    const addRow=(label,value)=>{
+      const row=document.createElement("div");row.style.cssText="display:flex;justify-content:space-between;gap:12px;margin:7px 0;line-height:1.55;";
+      const strong=document.createElement("b");strong.textContent=label;
+      const span=document.createElement("span");span.textContent=value;span.style.textAlign="right";
+      row.append(strong,span);output.appendChild(row);
+    };
+    addRow("संक्रान्ति का प्रकार",resultData.sankrantiType||"");
+    addRow("प्रवेश करने वाली राशि",sankrantiRashiNames[targetSign]);
+    addRow("सूर्य का राशि-प्रवेश",module.formatFestivalMuhurtaTime(ingress,timeZone));
+    addRow("संक्रमण का समय",resultData.ingressPeriod||"");
+    addRow("पुण्यकाल का गणना-विधान",resultData.ghatiDescription||"");
+    if(targetSign===9)addRow("अयन परिवर्तन","उत्तरायण प्रारम्भ");
+    if(targetSign===3)addRow("अयन परिवर्तन","दक्षिणायन प्रारम्भ");
+    if(ingressDate!==event.date)addRow("राशि-प्रवेश की स्थानीय तिथि",formatSankrantiDate(ingressDate,timeZone));
+    resultData.windows.forEach(item=>addRow(item.label||"पुण्यकाल",
+      module.formatFestivalMuhurtaTime(item.start,timeZone)+" – "+module.formatFestivalMuhurtaTime(item.end,timeZone)));
+    const locationLine=document.createElement("p");locationLine.style.cssText="font-size:12px;color:#66513e;margin:10px 0 0;";
+    locationLine.textContent="स्थान: "+(location.name||"चुना हुआ स्थान")+" · समय स्थानीय है। पुण्यकाल की घटी स्थानीय दिनमान के अनुसार निर्धारित है।";
+    output.appendChild(locationLine);
+  }catch(error){
+    if(request===upcomingSankrantiRequest&&output.isConnected){
+      output.textContent=error?.message||"विस्तृत गणना उपलब्ध नहीं हो सकी।";
+    }
+  }
+}
+async function scheduleUpcomingSankrantiCard(dateString,observer){
+  const request=++upcomingSankrantiRequest;
+  const grid=result.querySelector(".grid");
+  if(!grid||!selectedLocation||!dateString)return;
+  try{
+    const keys=[sankrantiMonthKey(dateString,0),sankrantiMonthKey(dateString,1)];
+    const monthResults=await Promise.allSettled(keys.map(loadSankrantiMonth));
+    const catalogues=monthResults.filter(item=>item.status==="fulfilled").map(item=>item.value);
+    if(request!==upcomingSankrantiRequest||!grid.isConnected||dateInput.value!==dateString)return;
+    const events=catalogues.flatMap(catalog=>catalog?.status==="approved"&&Array.isArray(catalog.events)?catalog.events:[])
+      .filter(item=>item&&item.reviewStatus==="approved"&&/(?:संक्रांति|संक्रान्ति|सङ्क्रान्ति)/.test(String(item.category||"")+" "+String(item.title||""))&&
+        /^\d{4}-\d{2}-\d{2}$/.test(item.date||"")&&item.date>=dateString&&sankrantiTargetRashi(item.title)>=0)
+      .sort((a,b)=>a.date.localeCompare(b.date));
+    const event=events[0];
+    if(!event)return;
+    const card=document.createElement("section");
+    card.className="card full sankranti-upcoming-card";
+    card.dataset.ohdCard="sankranti-upcoming";
+    const heading=document.createElement("div");heading.className="label";
+    heading.textContent=event.date===dateString?"🌞 "+event.title:"🌞 आगामी संक्रान्ति";
+    const name=document.createElement("div");name.style.cssText="font-size:14px;font-weight:700;margin-top:5px;color:#63320f;";
+    name.textContent=event.title;
+    const date=document.createElement("div");date.style.cssText="font-size:13px;margin-top:3px;";
+    date.textContent=formatSankrantiDate(event.date,selectedLocation.timeZone||"Asia/Kolkata");
+    const button=document.createElement("button");button.type="button";
+    button.textContent="📖 पंचांग ज्ञान";
+    button.setAttribute("aria-haspopup","dialog");
+    button.style.cssText="margin-top:9px;min-height:40px;padding:7px 12px;border:1px solid #d6b47c;border-radius:8px;background:#fff9ed;color:#7a2500;font:inherit;font-weight:600;cursor:pointer;";
+    button.addEventListener("click",()=>{
+      if(document.getElementById("ohd-sankranti-gyan"))return;
+      const dialog=document.createElement("dialog");dialog.id="ohd-sankranti-gyan";
+      dialog.setAttribute("aria-labelledby","ohd-sankranti-gyan-title");
+      dialog.style.cssText="box-sizing:border-box;width:min(100%,520px);max-width:calc(100% - 16px);max-height:82vh;max-height:82dvh;margin:auto auto 0;padding:16px;border:1px solid #d6b47c;border-radius:16px 16px 0 0;background:#fff9ed;color:#3b2415;overflow:auto;overscroll-behavior:contain;font:15px/1.65 Arial,sans-serif;z-index:2147483647;";
+      const header=document.createElement("div");header.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:12px;";
+      const title=document.createElement("h2");title.id="ohd-sankranti-gyan-title";title.textContent="📖 पंचांग ज्ञान";
+      title.style.cssText="margin:0;color:#7a2500;font-size:19px;";
+      const close=document.createElement("button");close.type="button";close.textContent="बंद करें";
+      close.style.cssText="min-height:44px;padding:6px 10px;border:1px solid #d6b47c;border-radius:8px;background:#fff;color:#7a2500;cursor:pointer;font:inherit;";
+      const subtitle=document.createElement("h3");subtitle.textContent=event.title+" — "+formatSankrantiDate(event.date,selectedLocation.timeZone||"Asia/Kolkata");
+      subtitle.style.cssText="margin:12px 0 8px;font-size:16px;color:#7a2500;";
+      const output=document.createElement("div");output.textContent="गणना शुरू की जा रही है…";
+      const previousOverflow=document.body.style.overflow;
+      const cleanup=()=>{dialog.remove();document.body.style.overflow=previousOverflow;if(button.isConnected)button.focus({preventScroll:true});};
+      header.append(title,close);dialog.append(header,subtitle,output);document.body.appendChild(dialog);
+      dialog.addEventListener("close",cleanup,{once:true});close.addEventListener("click",()=>dialog.close());
+      dialog.addEventListener("click",event=>{if(event.target===dialog){const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();}});
+      try{dialog.showModal();document.body.style.overflow="hidden";close.focus();}catch(error){cleanup();return;}
+      calculateSankrantiDetails(event,dateString,observer,selectedLocation,output,request);
+    });
+    card.append(heading,name,date,button);
+    if(request===upcomingSankrantiRequest&&grid.isConnected&&dateInput.value===dateString)insertDailyCard(grid,card);
+  }catch(error){
+    console.warn("Upcoming Sankranti card unavailable:",error);
+  }
+}
+
 function calculatePanchang(){
   cancelSpecialPunyaKaalWork();
   const __ohdPerfEnabled = new URLSearchParams(window.location.search).get("perf") === "1";
@@ -5485,6 +5647,7 @@ displayPanchang(
   sankalpRashiPanchang,
   nextPanchang
 );
+    scheduleUpcomingSankrantiCard(dateInput.value,observer);
 
     if (__ohdPerfEnabled) {
       const report = {
