@@ -71,5 +71,7 @@ test("birth-shanti and Abhukta Mula remain distinct from ordinary nakshatra prof
  assert.equal(ab.length,[17,18].includes(i)?1:0);
  if(ab.length){assert.equal(ab[0].rows.length,5);assert.ok(ab[0].sourceKeys.includes("abhuktaMuhurta"));}
  }
- const common=data.commonSections.find(s=>s.title==="जन्म नक्षत्र शान्ति — समय के शास्त्रीय विकल्प");assert.ok(common.verses[0].reference.includes("93.4"));assert.ok(common.paragraphs[0].includes("27वें दिन"));
+ const common=data.commonSections.find(s=>s.title==="जन्म नक्षत्र शान्ति — समय के शास्त्रीय विकल्प");assert.ok(common.verses[0].reference.includes("93.4"));assert.deepEqual(common.paragraphs,[]);assert.match(common.verses[0].meaning,/बारहवें दिन.*आठवें वर्ष/);
 });
+
+test("published source text is concise, with no repeated advisory paragraph before Shanti verse",()=>{const s=data.commonSections.find(x=>x.title==="जन्म नक्षत्र शान्ति — समय के शास्त्रीय विकल्प");assert.deepEqual(s.paragraphs,[]);assert.match(s.verses[0].meaning,/बारहवें दिन.*आठवें वर्ष/);const text=[...data.records.map(x=>x.birth.meaning),...[...data.records.flatMap(x=>x.sections),...data.commonSections].filter(x=>x.status==="approved").flatMap(x=>[...(x.paragraphs||[]),...(x.verses||[]).map(v=>v.meaning)])].join("\n");assert.doesNotMatch(text,/वैज्ञानिक गारंटी|फल की गारंटी|शिशु की सामान्य देखभाल|यह पृष्ठ कोई व्यक्तिगत शान्ति|स्वास्थ्य का निष्कर्ष|किसी व्यक्ति पर आरोप|परिवार यदि धार्मिक शान्ति/);});
