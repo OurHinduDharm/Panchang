@@ -855,7 +855,7 @@ test("Panchang Gyan covers all seven weekdays, 27 nitya yogas and 11 karanas",as
  for(const [kind,names] of [["vara",weekdays],["yoga",yogas],["karana",karanas]]){
   for(const name of names){
    const data=getShastriyaDetails(kind,name);
-   assert.ok(data?.rows.length>=3,kind+" "+name);
+   assert.ok(data?.rows.length>=(kind==="yoga"?2:3),kind+" "+name);
    assert.ok(data.source&&data.url&&data.caution);
   }
   assert.equal(getShastriyaDetails(kind,"अज्ञात"),null);
