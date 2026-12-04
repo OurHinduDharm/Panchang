@@ -472,3 +472,21 @@ test("Varalakshmi holds a Friday sunrise cutoff even without weekday metadata", 
     ? {...day, masa: "अधिक श्रावण", sunriseTithi: {...day.sunriseTithi, masa: "अधिक श्रावण"}} : day);
   assert.equal(calculate(adhikaOnly).calculationStatus, "unresolved");
 });
+
+test("permanent lunar bindings retain unresolved decisions when a neighboring tithi partition is missing", async () => {
+  const year = 2030;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  for (const [contentKey, missingDate] of [
+    ["रथ सप्तमी / सूर्य जयंती", "2030-02-10"],
+    ["नाग पंचमी", "2030-08-03"],
+    ["वराह अवतार जयंती", "2030-08-30"],
+    ["परशुराम जयंती", "2030-05-06"]
+  ]) {
+    const incomplete = dailyPanchang.map(day => day.date === missingDate ? {...day, tithiIntervals: []} : day);
+    const {automatic} = calculateSeasonalFestivalOccurrences({year, catalogue, dailyPanchang: incomplete});
+    const record = automatic.records.find(row => row.contentKey === contentKey);
+    assert.equal(record.calculationStatus, "unresolved", contentKey);
+    assert.equal(record.selectedDate, undefined, contentKey);
+  }
+});

@@ -6,10 +6,21 @@ import {reviewAnnualKrishnaChaturthiMoonrise} from "./annual-existing-ritual-evi
 import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
 import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
-import {resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
+import {buildFestivalRuleContexts, resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
+import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 
 function annualTithiDecision(observance) {
   return ({year, dailyPanchang}) => {
+    const {ruleId, lunarMonth, targetTithiIndex} = observance;
+    const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+    // Validate the whole interval before a resolver can interpret a missing
+    // neighboring day as absence of tithi at that day's ritual time.
+    const cycles = reviewTithiWindowCycles(days, [[ruleId, lunarMonth, targetTithiIndex]],
+      (day, next) => [Date.parse(day.sunrise), Date.parse(next.sunrise)], "local-day")
+      .filter(cycle => cycle.monthKind !== "adhika");
+    if (cycles.length !== 1 || cycles[0].monthKind !== "regular" || !cycles[0].windows.length) return {};
+
     const result = resolveFestivalObservanceFromAnnualPanchang({
       id: observance.ruleId, dateType: "tithi", paksha: "शुक्ल पक्ष", monthKind: "regular", ...observance
     }, year, dailyPanchang);
