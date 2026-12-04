@@ -1066,7 +1066,10 @@ async function main(){
     try{return await read(resolve(root,annualDir,"ohd-annual-panchang-review-"+y+".json"));}
     catch(error){if(error.code==="ENOENT")return null;throw error;}
   };
-  const [previous,next]=await Promise.all([readAdjacent(year-1),readAdjacent(year+1)]);
+  // An explicit next-year review file can come from the existing generator
+  // without adding research JSON to the public repository.
+  const nextAnnualPath=args.find(x=>x.startsWith("--next-annual="))?.slice("--next-annual=".length);
+  const [previous,next]=await Promise.all([readAdjacent(year-1),nextAnnualPath?read(nextAnnualPath):readAdjacent(year+1)]);
   const output=buildAnnualFestivalReview({annual,manifest,sourceMonths,year,astronomy,gangaEphemeris,adjacentYears:{previous,next}});
   // Historical manifests are evidence only. The annual target calculation is unchanged.
   const historicalYears=[...new Set([2026,2027,2028,2029,2030,sourceYear])];
