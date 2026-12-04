@@ -33,7 +33,8 @@ test("Sankranti astronomical and punya-kaal calculations run only after the Panc
   assert.match(calculation,/resultData\.status!=="calculated"/);
   const scheduler=app.slice(end,app.indexOf("function calculatePanchang()",end));
   assert.match(scheduler,/button\.addEventListener\("click"/);
-  assert.match(scheduler,/calculateSankrantiDetails\(event,dateString,observer,selectedLocation,output,calculate,request\)/);
+  assert.match(scheduler,/calculateSankrantiDetails\(event,dateString,observer,selectedLocation,output,button,request\)/);
+  assert.match(scheduler,/dialog\.showModal\(\)[\s\S]*calculateSankrantiDetails/);
 });
 
 test("upcoming Sankranti card is ordered and monthly page keeps its existing calculated display",()=>{
