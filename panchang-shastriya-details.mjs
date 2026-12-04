@@ -259,7 +259,9 @@ export function getShastriyaDetails(kind, name, paksha){
   if(kind==="vara"){
     const row=weekdays.find(r=>r[0]===name);
     if(!row)return null;
-    return {rows:[["वाराधिपति",row[1]],["संज्ञा",row[2]],["कर्म-विचार",row[3]+"।"],["वार का मान","पारंपरिक दैनिक पंचांग में स्थानीय सूर्योदय से अगले सूर्योदय तक।"]],caution,source:"नारदपुराण, पूर्वभाग ५६.१५६, १६१; वाराधिपति — सूर्यसिद्धान्त १२.७८–७९।",url:naradaUrl,extraSource:{label:"सूर्यसिद्धान्त १२.७८–७९",url:"https://sa.wikisource.org/wiki/सूर्यसिद्धान्तः/अध्यायः_१२"}};
+    const rows=[["वाराधिपति",row[1]],["संज्ञा",row[2]],["कर्म-विचार",row[3]+"।"],["वार का मान","पारंपरिक दैनिक पंचांग में स्थानीय सूर्योदय से अगले सूर्योदय तक।"]];
+    if(name==="रविवार")rows.push(["दातुन-वर्ज्यता","रविवार को दन्तकाष्ठ वर्जित।"]);
+    return {rows,caution,source:"नारदपुराण, पूर्वभाग ५६.१५६, १६१; वाराधिपति — सूर्यसिद्धान्त १२.७८–७९।",url:naradaUrl,extraSource:{label:"सूर्यसिद्धान्त १२.७८–७९",url:"https://sa.wikisource.org/wiki/सूर्यसिद्धान्तः/अध्यायः_१२"},...(name==="रविवार"?{additionalSources:[dantunSource]}:{})};
   }
   if(kind==="yoga"){
     const i=yogaNames.indexOf(name);
