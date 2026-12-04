@@ -355,3 +355,9 @@ test("permanent Ratha Saptami uses the existing Arunodaya rule in 2026–2031", 
     "2026-01-25", "2027-02-13", "2028-02-03", "2029-01-22", "2030-02-09", "2031-01-29"
   ]);
 });
+
+test("Bind Shravana Nag Panchami to the existing muhurta precedence in 2026–2031", async () => {
+  await assertSeasonalDates("नाग पंचमी", [
+    "2026-08-17", "2027-08-06", "2028-07-26", "2029-08-14", "2030-08-04", "2031-07-24"
+  ]);
+});

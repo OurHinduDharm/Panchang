@@ -21,5 +21,15 @@ export const seasonalFestivalRules = [
     calculate: annualTithiDecision({
       ruleId: "ratha-saptami-review", lunarMonth: "माघ", targetTithiIndex: 6
     })
+  },
+  {
+    contentKey: "नाग पंचमी",
+    ruleId: "dharmasindhu-nag-panchami",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु पृ. 44 और निर्णयसिन्धु पृ. 164, पंचमीनिर्णय; मौजूदा नाग पंचमी व्रत नियम",
+    hinduTithi: "श्रावण शुक्ल पंचमी",
+    calculate: annualTithiDecision({
+      ruleId: "nag-panchami-special-review", lunarMonth: "श्रावण", targetTithiIndex: 4
+    })
   }
 ];
