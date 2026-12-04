@@ -156,7 +156,7 @@ const karanas=[
 const tithiNityas=["कामेश्वरी","भगमालिनी","नित्यक्लिन्ना","भेरुण्डा","वह्निवासिनी","महावज्रेश्वरी","शिवदूती","त्वरिता","कुलसुन्दरी","नित्या","नीलपताका","विजया","सर्वमङ्गला","ज्वालामालिनी","चित्रा"];
 const nityaNameSource={label:"नित्या-नाम — ब्रह्माण्डपुराण, ललितोपाख्यान ३.३७.३३–३५",url:"https://vishvasa.github.io/purANam/brahmANDa-purANam/sarva-prastutiH/3/37/"};
 const nityaOrderSource={label:"पक्षक्रम — नित्याषोडशिकार्णव, सेतुबन्ध टीका (तिथिनित्या-पूजन, श्लोक १२१ की व्याख्या)",url:"https://vishvasa.github.io/AgamaH_shaivaH/sampradAyaH/kaulaH_shAktaH/sampradAyaH/daxiNAmnAyaH_shrI-kulam/AgamaH/nityA-ShoDashikArNavaH/bhAskara-rAya-TIkA/8/"};
-const foodSource={label:"आहार-विधान — ब्रह्मवैवर्तपुराण, ब्रह्मखण्ड २७.२१, २९–३५ (ब्राह्मण एवं गृहस्थ-विधान)",url:"https://vishvasa.github.io/purANam_vaiShNavam/brahma-vaivarta-purANam/01/027/"};
+const foodSource={label:"आहार-वर्ज्यता — ब्रह्मवैवर्तपुराण, ब्रह्मखण्ड २७.२१, २९–३५",url:"https://vishvasa.github.io/purANam_vaiShNavam/brahma-vaivarta-purANam/01/027/"};
 const dantunSource={label:"दन्तकाष्ठ-वर्ज्यता — स्मृतिचन्द्रिका, आह्निक, दन्तधावनविधि",url:"https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/devaNaH_smRti-chandrikA/Text/Ahnikam/01_shaucham/05_dantadhAvanavidhiH/"};
 const dantunTithis=new Set([0,5,7,8,13,14]);
 // Short display labels; retain Sanskrit names where regional identification is uncertain.
