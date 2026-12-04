@@ -15,6 +15,7 @@ test("upcoming Sankranti card reads only the two nearby approved month catalogue
   assert.match(app,/function dailySunRashiIndex\(panchang\)/);
   assert.match(scheduler,/sankrantiMonthKey\(dateString,0\)/);
   assert.match(scheduler,/sankrantiMonthKey\(dateString,1\)/);
+  assert.match(scheduler,/Promise\.allSettled\(keys\.map\(loadSankrantiMonth\)\)/);
   assert.match(scheduler,/item\.reviewStatus==="approved"/);
   assert.match(scheduler,/item\.category==="संक्रांति"/);
   assert.match(scheduler,/event\.date===dateString\?"🌞 "\+event\.title:"🌞 आगामी संक्रान्ति"/);
