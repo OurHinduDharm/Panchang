@@ -83,7 +83,8 @@ export const seasonalFestivalRules = [
       const cycles = reviewAnnualDaytimeObservances({dailyPanchang}).filter(row => row.name === "varalakshmi");
       const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
       const purnimaEnd = Date.parse(cycle?.windows.at(-1)?.end);
-      const nearFridaySunrise = dailyPanchang.some(day => day.weekday === "शुक्रवार" &&
+      const nearFridaySunrise = dailyPanchang.some(day =>
+        new Date(day.date + "T12:00:00Z").getUTCDay() === 5 &&
         Math.abs(Date.parse(day.sunrise) - purnimaEnd) <= 60000);
       return nearFridaySunrise ? {} : {date: cycle?.varalakshmi.candidateDate, evidence: cycle?.varalakshmi.reason};
     }

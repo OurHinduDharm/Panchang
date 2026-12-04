@@ -448,3 +448,27 @@ test("first Shravana Monday requires an evidenced Purnimanta start and end", asy
   const missingWeekday = dailyPanchang.map(day => day.date === firstDay ? {...day, weekday: null} : day);
   assert.equal(calculate(missingWeekday).selectedDate, firstDay);
 });
+
+test("Varalakshmi holds a Friday sunrise cutoff even without weekday metadata", async () => {
+  const year = 2026;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  const date = "2026-08-28";
+  const calculate = days => calculateSeasonalFestivalOccurrences({year, dailyPanchang: days, catalogue})
+    .automatic.records.find(record => record.contentKey === "वरलक्ष्मी व्रत");
+  const withPurnimaAfterSunrise = ms => dailyPanchang.map(day => {
+    if (day.date !== date) return day;
+    const end = new Date(Date.parse(day.sunrise) + ms).toISOString();
+    const [purnima, pratipada] = day.tithiIntervals;
+    return {...day, weekday: null, sunriseTithi: {...day.sunriseTithi, tithiEndTime: end},
+      tithiIntervals: [{...purnima, endTime: end}, {...pratipada, startTime: end}]};
+  });
+
+  assert.equal(calculate(withPurnimaAfterSunrise(30000)).calculationStatus, "unresolved");
+  assert.equal(calculate(withPurnimaAfterSunrise(60000)).calculationStatus, "unresolved");
+  assert.equal(calculate(withPurnimaAfterSunrise(61000)).selectedDate, date);
+
+  const adhikaOnly = dailyPanchang.map(day => day.sunriseTithi?.masa === "श्रावण"
+    ? {...day, masa: "अधिक श्रावण", sunriseTithi: {...day.sunriseTithi, masa: "अधिक श्रावण"}} : day);
+  assert.equal(calculate(adhikaOnly).calculationStatus, "unresolved");
+});
