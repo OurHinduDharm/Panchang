@@ -13,6 +13,7 @@ import {fileURLToPath} from "node:url";
 import {reviewAnnualNarasimhaDwadashi,reviewAnnualNirajana,reviewAnnualKrishnaManvadi,resolveAnnualShuklaManvadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 
 import {annualCatalogueEvidence} from "./annual-catalogue-evidence.mjs";
+import {selectShravanaWeekday} from "./annual-shared-slot-evidence.mjs";
 import {reviewAdjacentMonthlyCycles,hasVerifiedAdjacentSelection} from "./annual-adjacent-monthly-cycles.mjs";
 
 import {buildEkadashiTrisprishaReview} from "./review-ekadashi-trisprisha.mjs";
@@ -988,6 +989,29 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
       ruleId:"mahalaya-tithi-aparahna-review",cycleId:c?.firstEvidenceDate??"death-tithi-"+(i+15),
       reason:c?.reason??"missing-or-ambiguous-regular-mahalaya-cycle",fallback});
   }
+  // Enumerate weekdays only after the existing selector proves the
+  // complete regular Purnimanta month, including its two boundaries.
+  // A fifth Monday/Tuesday may legitimately be absent, not unresolved.
+  const ordinals=["प्रथम","द्वितीय","तृतीय","चतुर्थ","पंचम"];
+  const weekdayTitles=new Set();
+  const shravanaComplete=!!selectShravanaWeekday(dailyPanchang,"सोमवार",1);
+  for(const [weekday,suffix,category,description] of [
+    ["सोमवार","श्रावण सोमवार","व्रत","श्रावण सोमवार पर भगवान शिव का अभिषेक, बिल्वपत्र अर्पण और शिवमंत्र-जप करें।"],
+    ["मंगलवार","मंगला गौरी व्रत","व्रत","श्रावण के मंगलवार को माता मंगला गौरी का पूजन, व्रत-कथा, दीपदान और जप करें।"]
+  ]){
+    for(let i=0;i<ordinals.length;i++){
+      const title=ordinals[i]+" "+suffix;
+      weekdayTitles.add(title);reserve(title);
+      if(boundKeys.has(title))continue;
+      const row=shravanaComplete?selectShravanaWeekday(dailyPanchang,weekday,i+1):null;
+      if(shravanaComplete&&!row)continue;
+      independentLunarAdd({title,contentKey:title,date:row?.date??null,
+        hinduTithi:row?.sunriseTithi?.tithi&&row.sunriseTithi.paksha?"श्रावण "+row.sunriseTithi.paksha.replace(" पक्ष","")+" "+row.sunriseTithi.tithi:"पूर्णिमान्त श्रावण का "+ordinals[i]+" "+weekday,
+        ruleId:"shravana-month-weekday",cycleId:weekday+"-"+(i+1),
+        reason:row?"complete-regular-purnimanta-shravana-weekday":"incomplete-regular-shravana-month",
+        fallback:{title,category,description}});
+    }
+  }
   // Solar ingress and its prescribed punya day are separate fields.
   // Reuse the existing approved Meena binding and the same-day
   // source agreement already used by the annual catalogue adapter.
@@ -1173,8 +1197,9 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   const attachSolarOrVinayakaLegacy=row=>{
     const title=row.sourceTitle??row.title;
     const solarKey=row.ruleId==="sankranti-punya-kala"?solarTitles.get(title):null;
+    const weekdayMatch=row.ruleId==="shravana-month-weekday"&&weekdayTitles.has(title);
     const ordinaryVinayaka=row.ruleId==="vinayaka-chaturthi-madhyahna"&&[vinayakaTitle,"अधिक "+vinayakaTitle].includes(title);
-    if(!solarKey&&!ordinaryVinayaka)return false;
+    if(!solarKey&&!ordinaryVinayaka&&!weekdayMatch)return false;
     const matches=[...byDateTitle.values()].filter(r=>r.event.date===row.selectedDate&&
       r.evidence.some(e=>e.ruleId===row.ruleId&&(solarKey?e.contentKey===solarKey:r.event.title===title)));
     if(matches.length===1)matches[0].evidence.push({kind:"legacy-solar-or-vinayaka-review",recordKey:row.recordKey,ruleId:row.ruleId,sourceTitle:title});
@@ -1220,11 +1245,39 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   }
   for (const records of Object.values(monthly)) records.sort((a,b)=>a.event.date.localeCompare(b.event.date)||a.event.title.localeCompare(b.event.title,"hi"));
   const records = [...byDateTitle.values()];
+  // Catalogue identity coverage is not a count of target-year dates.
+  // Use exact shared keys or unique exact whole titles, never guess
+  // aliases or consider one component proof of an entire combined card.
+  const selectedKeys=new Set(),heldKeys=new Set();
+  const exactKey=(key,title)=>{
+    if(templates.has(key))return key;
+    const matches=templatesByTitle.get(title)??[];
+    return matches.length===1?matches[0].key:null;
+  };
+  for(const r of records){
+    const key=exactKey(null,r.event.title);
+    if(key)selectedKeys.add(key);
+    for(const e of r.evidence){
+      const k=exactKey(e.contentKey,null);
+      if(k)selectedKeys.add(k);
+    }
+  }
+  for(const h of held){
+    const k=exactKey(h.contentKey,h.title);
+    if(k)heldKeys.add(k);
+  }
+  const catalogueIdentityCoverage={scope:"exact-shared-catalogue-identities-not-occurrences",completeYear:false,
+    selectedKeys:[...selectedKeys].sort(),
+    heldOnlyKeys:[...heldKeys].filter(k=>!selectedKeys.has(k)).sort(),
+    outsideCurrentDraftKeys:[...templates.keys()].filter(k=>!selectedKeys.has(k)&&!heldKeys.has(k)).sort(),
+    note:"Outside keys may be aliases, composite content, conditional rites, or unwired rules. They are not a missing-festival count."};
+  catalogueIdentityCoverage.counts={total:templates.size,selected:catalogueIdentityCoverage.selectedKeys.length,
+    heldOnly:catalogueIdentityCoverage.heldOnlyKeys.length,outside:catalogueIdentityCoverage.outsideCurrentDraftKeys.length};
   // Legacy readiness rows describe historical cards/components, not target
   // occurrence counts. Keep them visible even if a similarly named rule exists.
   const remainingLegacyTasks = review.decisionReadiness.components.filter(row =>
     !["date-selected-review","component-date-selected"].includes(row.status));
-  return {year,status:"calculated-draft-not-public",publishable:false,completeYear:false,monthly,held,remainingLegacyTasks,
+  return {year,status:"calculated-draft-not-public",publishable:false,completeYear:false,monthly,held,remainingLegacyTasks,catalogueIdentityCoverage,
     counts:{draftEntries:records.length,permanentSelected:records.filter(r=>r.evidence[0].kind==="permanent-rule").length,
       manvadiSelected:records.filter(r=>r.evidence[0].kind==="verified-manvadi-policy").length,
       recurringSelectedReview:records.filter(r=>r.evidence[0].kind==="target-year-recurring-review").length,
@@ -1301,6 +1354,6 @@ async function main(){
   const dir=resolve(root,outputDir);
   await mkdir(dir,{recursive:true});
   await writeFile(resolve(dir,year+"-from-"+sourceYear+".json"),JSON.stringify(output,null,2)+"\n");
-  console.log(JSON.stringify({year,sourceYear,...output.counts,unifiedDraft:output.unifiedFestivalDraft.counts,status:output.status,inventory:output.inventory,componentCoverage:output.componentCoverage.counts,decisionBlockers:output.decisionBlockers.counts,decisionReadiness:{cardCounts:output.decisionReadiness.cardCounts,componentCounts:output.decisionReadiness.componentCounts,ruleGroupCount:output.decisionReadiness.ruleGroupCount},blockerReasons:output.decisionBlockers.byReason.map(({reason,count})=>({reason,count})),comparison:output.comparison?.counts,recurringReview:output.recurringReview.counts,ruleCoverage:{sourceOccurrences:output.ruleCoverage.sourceOccurrences,distinctRuleSelectors:output.ruleCoverage.distinctRuleSelectors,additionalSelectors:output.ruleCoverage.additionalSelectors,additionalWithCandidate:output.ruleCoverage.additionalWithCandidate}}));
+  console.log(JSON.stringify({year,sourceYear,...output.counts,unifiedDraft:output.unifiedFestivalDraft.counts,catalogueIdentityCoverage:output.unifiedFestivalDraft.catalogueIdentityCoverage.counts,status:output.status,inventory:output.inventory,componentCoverage:output.componentCoverage.counts,decisionBlockers:output.decisionBlockers.counts,decisionReadiness:{cardCounts:output.decisionReadiness.cardCounts,componentCounts:output.decisionReadiness.componentCounts,ruleGroupCount:output.decisionReadiness.ruleGroupCount},blockerReasons:output.decisionBlockers.byReason.map(({reason,count})=>({reason,count})),comparison:output.comparison?.counts,recurringReview:output.recurringReview.counts,ruleCoverage:{sourceOccurrences:output.ruleCoverage.sourceOccurrences,distinctRuleSelectors:output.ruleCoverage.distinctRuleSelectors,additionalSelectors:output.ruleCoverage.additionalSelectors,additionalWithCandidate:output.ruleCoverage.additionalWithCandidate}}));
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{console.error(error);process.exitCode=1;});
