@@ -266,3 +266,68 @@ test("public eclipse contact labels use sparsha, madhya and moksha", () => {
   assert.ok(source.includes("'<p><strong>मोक्ष:</strong><br>'"));
   assert.equal(source.includes("अंतिम स्पर्श"), false);
 });
+
+
+test("all 144 eclipse/natal sign pairs count inclusively from natal sign", () => {
+  const names = ["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
+  const expected = ["unfavorable","medium","favorable","unfavorable","medium","favorable",
+    "medium","unfavorable","medium","favorable","favorable","unfavorable"];
+  for (let eclipse = 0; eclipse < 12; eclipse++) {
+    const phala = tools.eclipseRashiPhala(eclipse);
+    for (const category of ["favorable","medium","unfavorable"]) assert.equal(phala[category].length, 4);
+    for (let natal = 0; natal < 12; natal++) {
+      assert.ok(phala[expected[(eclipse - natal + 12) % 12]].includes(names[natal]));
+    }
+  }
+  assert.equal(tools.eclipseRashiPhala(12), null);
+  assert.equal(tools.eclipseRashiPhala(null), null);
+});
+
+test("eclipsed luminary uses exact contact peak, shared ayanamsa and sidereal longitude", () => {
+  const peak = d("2026-03-03T11:00:00Z");
+  const calls = [];
+  const api = {module:{
+    getAyanamsa: date => {assert.equal(date.getTime(), peak.getTime()); return 24;},
+    getPlanetaryPosition: (body, date, ayanamsa) => {
+      calls.push(body);
+      assert.equal(date.getTime(), peak.getTime());
+      assert.equal(ayanamsa, 24);
+      return {longitude: body === "Sun" ? 300 : 120};
+    }
+  }};
+  const solar = tools.getEclipseZodiac({type:"Surya Grahan", contact:{peak}}, api);
+  const lunar = tools.getEclipseZodiac({type:"Chandra Grahan", contact:{peak}}, api);
+  assert.deepEqual(calls, ["Sun","Moon"]);
+  assert.equal(solar.name,"कुम्भ");
+  assert.equal(lunar.name,"सिंह");
+  assert.equal(lunar.nakshatra,"मघा");
+  assert.ok(lunar.phala.unfavorable.includes("सिंह"));
+  assert.match(tools.renderEclipseZodiac({type:"Chandra Grahan",contact:{peak}},api), /ग्रहण राशि:<\/strong> सिंह/);
+});
+
+test("zodiac reports sign change during contacts and never invents unavailable data", () => {
+  const firstContact = d("2026-03-03T10:00:00Z");
+  const peak = d("2026-03-03T11:00:00Z");
+  const lastContact = d("2026-03-03T12:00:00Z");
+  const g = {type:"Chandra Grahan",contact:{firstContact,peak,lastContact}};
+  const api = {getAyanamsa:()=>24,getPlanetaryPosition:(_,date)=>({longitude:date.getTime() < peak.getTime() ? 359.9 : 0})};
+  const zodiac = tools.getEclipseZodiac(g,api);
+  assert.equal(zodiac.name,"मेष");
+  assert.equal(zodiac.boundaryChange,true);
+  assert.match(tools.renderEclipseZodiac(g,api), /ग्रहणकाल में राशि परिवर्तन/);
+  assert.equal(tools.getEclipseZodiac(g,{}),null);
+  assert.equal(tools.getEclipseZodiac({type:"Chandra Grahan",contact:{}},api),null);
+  assert.equal(tools.getEclipseZodiac(g,{...api,getPlanetaryPosition:()=>({longitude:NaN})}),null);
+  assert.equal(tools.renderEclipseZodiac(g,{}),"");
+});
+
+test("invisible and penumbral cards do not display personal eclipse phala", () => {
+  const peak = d("2026-03-03T11:00:00Z");
+  const api = {getPanchangam:()=>({}),getAyanamsa:()=>24,getPlanetaryPosition:()=>({longitude:120})};
+  for (const subtype of ["Partial","Penumbral"]) {
+    const html = tools.renderEclipseCard(
+      {date:peak,grahan:{type:"Chandra Grahan",subtype,isVisible:false,contact:{peak,firstContact:d("2026-03-03T10:00:00Z"),lastContact:d("2026-03-03T12:00:00Z")}}},
+      {}, api, {city:"दिल्ली"});
+    assert.doesNotMatch(html,/ग्रहण राशि:|जन्मराशि के अनुसार फल/);
+  }
+});
