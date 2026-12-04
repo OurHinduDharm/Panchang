@@ -361,3 +361,9 @@ test("Bind Shravana Nag Panchami to the existing muhurta precedence in 2026–20
     "2026-08-17", "2027-08-06", "2028-07-26", "2029-08-14", "2030-08-04", "2031-07-24"
   ]);
 });
+
+test("Bind Matangi Jayanti to the owner-selected regular sunrise rule in 2026–2031", async () => {
+  await assertSeasonalDates("श्री मातंगी महाविद्या जयन्ती", [
+    "2026-04-20", "2027-05-09", "2028-04-27", "2029-05-16", "2030-05-05", "2031-04-24"
+  ]);
+});

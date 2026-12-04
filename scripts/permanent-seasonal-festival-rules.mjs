@@ -1,5 +1,6 @@
 // Each binding carries a source decision and delegates to the existing
 // local Panchanga resolver. An unresolved calculation stays unresolved.
+import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
 import {resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 
 function annualTithiDecision(observance) {
@@ -31,5 +32,17 @@ export const seasonalFestivalRules = [
     calculate: annualTithiDecision({
       ruleId: "nag-panchami-special-review", lunarMonth: "श्रावण", targetTithiIndex: 4
     })
+  },
+  {
+    contentKey: "श्री मातंगी महाविद्या जयन्ती",
+    ruleId: "matangi-jayanti-regular-udaya",
+    ruleVersion: "1",
+    source: "स्वामी की अनुमोदित सामान्य तिथि नीति; research/matangi-jayanti-window-review.md",
+    hinduTithi: "वैशाख शुक्ल तृतीया",
+    calculate({year, dailyPanchang}) {
+      const {components} = buildVaishakhaTritiyaComponentReview({year, dailyPanchang});
+      const matangi = components.find(component => component.id === "matangi-jayanti");
+      return {date: matangi?.candidateDate, evidence: matangi?.reason};
+    }
   }
 ];
