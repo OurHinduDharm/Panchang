@@ -2604,6 +2604,23 @@ test("unified 2030–2031 draft reuses verified rules and preserves the public r
   assert.deepEqual(shivaratri.map(r=>r.event.date).sort(),recurring.series.filter(s=>s.ruleId==="masik-shivaratri-nishita").flatMap(s=>s.occurrences).map(c=>c.selectedDate).filter(Boolean).sort());
   assert.ok(!shivaratri.some(r=>recurring.series.filter(s=>s.ruleId==="mahashivaratri-nishita").flatMap(s=>s.occurrences).some(c=>c.firstEvidenceDate===r.evidence[0].cycleId)));
   assert.equal(draft.counts.draftEntries,draft.counts.permanentSelected+draft.counts.manvadiSelected+draft.counts.recurringSelectedReview+draft.counts.otherSelectedReview);
+  const namedRules=new Set(["ekadashi-smarta-udaya","sankashti-moonrise"]);
+  const namedEvidence=records.flatMap(record=>record.evidence.filter(e=>e.kind==="target-year-recurring-review"&&namedRules.has(e.ruleId)).map(e=>({...e,event:record.event})));
+  const namedHeld=draft.held.filter(e=>e.kind==="target-year-recurring-review"&&namedRules.has(e.ruleId));
+  const expectedNamed=recurring.series.filter(s=>namedRules.has(s.ruleId)).flatMap(s=>s.occurrences.map(c=>String(s.targetTithiIndex)+":"+c.firstEvidenceDate));
+  assert.deepEqual([...namedEvidence,...namedHeld].map(e=>e.cycleId).sort(),expectedNamed.sort());
+  assert.equal(new Set(namedEvidence.map(e=>e.cycleId)).size,namedEvidence.length);
+  assert.ok(namedEvidence.some(e=>e.contentKey==="जया एकादशी"));
+  assert.ok(namedEvidence.some(e=>e.contentKey==="एकदन्त संकष्टी चतुर्थी"));
+  assert.ok(namedEvidence.every(e=>e.event.date===records.find(r=>r.evidence.some(p=>p.cycleId===e.cycleId&&p.ruleId===e.ruleId))?.event.date));
+  assert.equal(records.filter(r=>r.event.title==="विकट संकष्टी चतुर्थी").length,1);
+  assert.ok(!records.some(r=>r.evidence[0].kind==="legacy-selected-review"&&namedRules.has(r.evidence[0].ruleId)));
+  if(year===2031){
+   for(const key of ["पद्मिनी एकादशी","परमा एकादशी","विभुवन संकष्टी चतुर्थी"]){
+    assert.ok([...namedEvidence,...namedHeld].some(e=>e.contentKey===key),"Adhika occurrence not identified: "+key);
+   }
+  }
+
 
   assert.equal(records.length,draft.counts.draftEntries);
   assert.equal(new Set(records.map(r=>r.event.date+"::"+r.event.title)).size,records.length);
