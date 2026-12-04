@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {completeKaranaEvidence,reviewAnnualKarakaChaturthi,reviewNavratriGhata,navratriCatalogueComponent} from "../scripts/annual-existing-ritual-evidence.mjs";
-import {buildAnnualFestivalReview,validateAnnualInput,buildRuleCoverageReview,buildRecurringFestivalReview,buildAnnualManvadiInventory,buildUnifiedFestivalDraft} from "../scripts/generate-annual-festival-review.mjs";
+import {buildAnnualFestivalReview,validateAnnualInput,buildRuleCoverageReview,buildRecurringFestivalReview,buildAnnualManvadiInventory,buildUnifiedFestivalDraft,resolvePradoshaTwoDayPrecedence} from "../scripts/generate-annual-festival-review.mjs";
 const year=2031;
 const dailyPanchang=Array.from({length:365},(_,i)=>{
   const date=new Date(Date.UTC(year,0,i+1)).toISOString().slice(0,10);
@@ -2664,4 +2664,32 @@ test("Maha Shivaratri annual routing preserves the complete source decision in 2
  }
  assert.ok(dates.filter(d=>d.date).length>=4,"Expected real complete Maha source decisions");
  console.log("MAHA_SHIVARATRI_SOURCE_DECISIONS="+JSON.stringify(dates));
+});
+
+test("Dharmasindhu Pradosha precedence and monthly Nishitha resolve real 2031 cycles without date overrides",async()=>{
+ const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2031.json",import.meta.url)));
+ const result=buildRecurringFestivalReview({annual,year:2031});
+ const pradosha=result.series.filter(s=>s.ruleId==="pradosh-trayodashi").flatMap(s=>s.occurrences);
+ const jan=pradosha.find(c=>c.firstEvidenceDate==="2031-01-05");
+ const sep=pradosha.find(c=>c.firstEvidenceDate==="2031-09-13");
+ const dec=pradosha.find(c=>c.firstEvidenceDate==="2031-12-25");
+ assert.equal(jan.selectedDate,"2031-01-05");
+ assert.equal(jan.selectionBasis,"dharmasindhu-earlier-full-pradosha-sufficient");
+ assert.equal(sep.selectedDate,"2031-09-14");
+ assert.equal(sep.selectionBasis,"dharmasindhu-later-full-pradosha");
+ assert.equal(dec.selectedDate,null);
+ assert.equal(dec.sourcePrecedence.reason,"earlier-partial-pradosha-ritual-sufficiency-unconfirmed");
+ const shiva=result.series.find(s=>s.ruleId==="masik-shivaratri-nishita").occurrences.find(c=>c.firstEvidenceDate==="2031-06-17");
+ assert.equal(shiva.selectedDate,"2031-06-18");
+ assert.equal(shiva.selectionBasis,"dharmasindhu-monthly-both-full-nishita-later");
+ assert.ok([jan,sep,dec,shiva].every(c=>c.publishable===false));
+ const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+ const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+ const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+ const pair=days.filter(d=>["2031-01-05","2031-01-06"].includes(d.date));
+ assert.equal(resolvePradoshaTwoDayPrecedence(pair,12).selectedDate,"2031-01-05");
+ const broken=structuredClone(pair);broken[0].tithis=[];
+ assert.equal(resolvePradoshaTwoDayPrecedence(broken,12).selectedDate,null);
+ console.log("RECURRING_SOURCE_PRECEDENCE_2031="+JSON.stringify({counts:result.counts,decisions:[jan,sep,dec,shiva].map(c=>({date:c.selectedDate,basis:c.selectionBasis??null,warnings:c.warnings})),
+ unresolved:result.series.flatMap(s=>s.occurrences.filter(c=>!c.selectedDate).map(c=>({ruleId:s.ruleId,firstEvidenceDate:c.firstEvidenceDate,warnings:c.warnings})))}));
 });

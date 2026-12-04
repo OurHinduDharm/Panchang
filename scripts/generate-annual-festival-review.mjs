@@ -3,7 +3,7 @@ import {buildManvadiCardPreview} from "./manvadi-card-preview.mjs";
 import {calculatePermanentFestivalOccurrences} from "./calculate-bound-festival-occurrences.mjs";
 import {getPermanentManvadiBindings} from "./permanent-festival-rule-bindings.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
-import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,completeDay} from "../festival-tithi-partitions.mjs";
 import {preferredKrishnaManvadiShraddha} from "../manvadi-observances.mjs";
 // Review only: never write into data/festivals or approve a calculated date.
 import {createRequire} from "node:module";
@@ -591,6 +591,44 @@ export function buildRuleCoverageReview({annual,manifests,year,sourceYear}){
 }
 // Enumerate each recurring tithi cycle independently, not each old calendar card.
 // Candidate evidence only: the source title, weekday and ritual approval are separate.
+// Dharmasindhu I, Trayodashi-nirnaya, uddesha 19:
+// https://whm.cdsharma.in/dharma-nirnay?g=ds&p=4&t=path
+// Equal coverage favors the later day. The earlier greater-coverage day
+// requires enough time for worship and food. A complete three-muhurta
+// window satisfies the geometry; do not invent a partial-window minimum.
+// Require normalized, complete consecutive sunrise partitions and one
+// bounded continuous Trayodashi. A minute-near partial tie stays held.
+export function resolvePradoshaTwoDayPrecedence(days,index){
+  const hold=(reason,evidence=[])=>({selectedDate:null,reason,evidence});
+  if(![12,27].includes(index)||!Array.isArray(days)||days.length!==2)return hold("two-trayodashi-days-required");
+  const [a,b]=days;
+  if(Date.parse(b.date)-Date.parse(a.date)!==86400000||
+    !completeDay(a,b)||!completeDay(b,{date:new Date(Date.parse(b.date)+86400000).toISOString().slice(0,10),sunrise:b.nextSunrise}))
+    return hold("incomplete-pradosha-partitions");
+  const parts=days.flatMap(d=>d.tithis.filter(t=>t.index===index).map(t=>[Date.parse(t.startTime),Date.parse(t.endTime)]));
+  if(!parts.length||parts[0][0]<=Date.parse(a.sunrise)||parts.at(-1)[1]>=Date.parse(b.nextSunrise)||
+    parts.some((p,i)=>!(p[0]<p[1])||(i>0&&p[0]!==parts[i-1][1])))
+    return hold("complete-single-trayodashi-required");
+  const start=parts[0][0],end=parts.at(-1)[1];
+  const evidence=days.map(d=>{
+    const sunset=Date.parse(d.sunset),next=Date.parse(d.nextSunrise);
+    const finish=Math.floor(sunset+(next-sunset)/5);
+    const coverageMs=Math.max(0,Math.min(end,finish)-Math.max(start,sunset));
+    return {date:d.date,coverageMs,windowMs:finish-sunset,full:coverageMs===finish-sunset};
+  });
+  if(evidence.some(e=>!Number.isFinite(e.windowMs)||e.windowMs<=0||e.coverageMs<=0))
+    return hold("both-pradosha-overlaps-required",evidence);
+  const [first,later]=evidence;
+  const pick=(day,reason)=>({selectedDate:day.date,reason,evidence});
+  if(first.full&&later.full)return pick(later,"dharmasindhu-both-full-pradosha-later");
+  if(first.full)return pick(first,"dharmasindhu-earlier-full-pradosha-sufficient");
+  if(later.full)return pick(later,"dharmasindhu-later-full-pradosha");
+  const delta=later.coverageMs-first.coverageMs;
+  if(delta===0)return pick(later,"dharmasindhu-equal-pradosha-later");
+  if(delta>60000)return pick(later,"dharmasindhu-later-greater-pradosha");
+  return hold(Math.abs(delta)<=60000?"pradosha-minute-near-tie-refinement-required":"earlier-partial-pradosha-ritual-sufficiency-unconfirmed",evidence);
+}
+
 export function buildRecurringFestivalReview({annual,year}){
   validateAnnualInput(annual,year);
   const days=annual.dailyPanchang;
@@ -615,8 +653,14 @@ export function buildRecurringFestivalReview({annual,year}){
       const boundary=start===0||end===days.length-1;
       // Include neighbouring days for sunrise/previous-tithi evidence.
       const slice=days.slice(Math.max(0,start-1),Math.min(days.length,end+2));
+      let monthlyShivaDecision=null;
       if(ruleId==="masik-shivaratri-nishita"){
         const review=reviewShivaratriSourcePrecedence(normalized.slice(start,end+1));
+        // Dharmasindhu I, Chaturdashi-nirnaya (20th uddesha) explicitly
+        // supports the later monthly date when both Nishithas are covered.
+        // Limit this to both FULL windows; do not import the Maha fallback.
+        if(!boundary&&review.cycleRuleId==="masik-shivaratri-nishita"&&review.evidence.length===2&&review.evidence.every(e=>e.fullNishita))
+          monthlyShivaDecision={selectedDate:review.evidence[1].date,reason:"dharmasindhu-monthly-both-full-nishita-later",evidence:review.evidence};
         if(review.cycleRuleId!=="masik-shivaratri-nishita"||boundary){
           // The already documented Dharmasindhu Maha-Shivaratri decision
           // is distinct from the monthly comparison policy. Do not erase
@@ -637,7 +681,9 @@ export function buildRecurringFestivalReview({annual,year}){
         }
       }
       const result=resolveFestivalObservanceFromAnnualPanchang({id:ruleId+"-"+targetTithiIndex+"-"+first,dateType:"tithi",ruleId,targetTithiIndex,monthKind:"any"},year,slice);
-      const candidate=result.selectedDate??null;
+      const precedence=!boundary&&result.warnings?.includes("multiple-days-cover-karmakala-explicit-shastriya-tie-break-required")
+        ?ruleId==="pradosh-trayodashi"?resolvePradoshaTwoDayPrecedence(normalized.slice(start,end+1),targetTithiIndex):monthlyShivaDecision:null;
+      const candidate=precedence?.selectedDate??result.selectedDate??null;
       // The legacy rule is a diagnostic candidate, not a resolution of
       // competing source interpretations. Never select a disputed cycle.
       const vinayaka=ruleId==="vinayaka-chaturthi-madhyahna"
@@ -645,9 +691,10 @@ export function buildRecurringFestivalReview({annual,year}){
       const disputed=vinayaka?.textualDisagreement===true;
       const selectedDate=!boundary&&!disputed&&candidate&&candidate>=first&&candidate<=last?candidate:null;
       return {firstEvidenceDate:first,lastEvidenceDate:last,calculatedCandidateDate:candidate,selectedDate,
-        status:boundary||disputed?"manual-review":result.status,
+        status:boundary||disputed?"manual-review":selectedDate&&precedence?.selectedDate?"date-selected-needs-source-approval":result.status,
         calendarMonthEvidence:selectedDate?days.find(d=>d.date===selectedDate)?.masa??null:null,
-        warnings:[...(result.warnings??[]),...(boundary?["adjacent-year-context-required"]:[]),...(disputed?["vinayaka-textual-precedence-disagreement"]:[])],
+        ...(precedence?{selectionBasis:precedence.selectedDate?precedence.reason:null,sourcePrecedence:precedence}:{}),
+        warnings:[...(precedence?[precedence.reason]:result.warnings??[]),...(boundary?["adjacent-year-context-required"]:[]),...(disputed?["vinayaka-textual-precedence-disagreement"]:[])],
         ...(vinayaka?{vinayakaSourceReview:{reason:vinayaka.reason,sourceCandidateDate:vinayaka.sourceCandidateDate,purusharthaCandidateDate:vinayaka.purusharthaCandidateDate,textualDisagreement:vinayaka.textualDisagreement}}:{}),
         ...(trisprishaAlternatives(result).length?{trisprishaAlternatives:trisprishaAlternatives(result)}:{}),
         publishable:false};
