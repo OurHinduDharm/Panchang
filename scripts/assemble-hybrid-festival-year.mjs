@@ -124,3 +124,70 @@ export function getHybridFestivalMonth(result,year,month){
   return {schemaVersion:1,year,month,monthName:monthNames[month-1],status:"approved",
     events:annual.events.filter(e=>e.date.startsWith(prefix)).map(e=>structuredClone(e))};
 }
+
+// Production calculation path: permanent, versioned rule bindings replace
+// per-year review approval. The occurrence inventory must come from independent
+// target-year enumeration, not last year's cards. Legacy review assembly above
+// remains available only for historical diagnostics and migration.
+export function assembleCalculatedFestivalYear({year,inventory,automatic,exceptions,catalogue,ruleBindings}){
+  if(!validYear(year)||inventory?.year!==year||automatic?.year!==year||exceptions?.year!==year||
+    !Array.isArray(catalogue?.templates)||!Array.isArray(ruleBindings))throw new Error("Invalid direct annual calculation inputs");
+  const templates=new Map();
+  for(const template of catalogue.templates){
+    if(!text(template?.key)||templates.has(template.key)||!text(template.title)||!text(template.description))throw new Error("Invalid or duplicate shared content key");
+    templates.set(template.key,template);
+  }
+  const bindings=new Map();
+  for(const binding of ruleBindings){
+    if(!templates.has(binding?.contentKey)||bindings.has(binding.contentKey)||!text(binding.ruleId)||
+      !text(binding.ruleVersion)||!text(binding.source))throw new Error("Invalid or duplicate permanent rule binding");
+    bindings.set(binding.contentKey,binding);
+  }
+  const expected=indexRecords(inventory.records,"calculated inventory");
+  const calculated=indexRecords(automatic.records,"calculated occurrences");
+  const manual=indexRecords(exceptions.records,"calculated exceptions");
+  const issues=[],records=[];
+  for(const [id,slot] of expected){
+    if(slot.mode==="exception"){
+      const row=manual.get(id);
+      if(!row||exceptions.schemaVersion!==1||!templates.has(slot.contentKey)||
+        row.contentKey!==slot.contentKey||!inPublicFestivalScope(templates.get(slot.contentKey))||
+        !inPublicFestivalScope(slot)||!inPublicFestivalScope(row)){
+        issues.push({occurrenceId:id,reason:"exception-content-binding-missing-or-mismatched"});
+      }
+      continue;
+    }
+    if(slot.mode!=="automatic")throw new Error("Unknown mode: "+id);
+    const rule=bindings.get(slot.contentKey);
+    const row=calculated.get(id);
+    if(!rule||slot.ruleId!==rule.ruleId||slot.ruleVersion!==rule.ruleVersion){
+      issues.push({occurrenceId:id,reason:"permanent-rule-binding-missing-or-changed"});continue;
+    }
+    if(!row){issues.push({occurrenceId:id,reason:"missing-occurrence"});continue;}
+    if(row.contentKey!==slot.contentKey||row.ruleId!==rule.ruleId||row.ruleVersion!==rule.ruleVersion||
+      row.calculationStatus!=="selected"||!text(row.calculationEvidence)||!validDate(row.date,year)||
+      row.selectedDate!==row.date||row.publishable===false||!inPublicFestivalScope(row)){
+      issues.push({occurrenceId:id,reason:"calculation-incomplete-or-binding-mismatch"});continue;
+    }
+    const template=templates.get(slot.contentKey);
+    if(!inPublicFestivalScope(template)||!inPublicFestivalScope(slot)||!inPublicFestivalScope(rule)){
+      issues.push({occurrenceId:id,reason:"outside-public-catalogue-scope"});continue;
+    }
+    const event=Object.fromEntries(CONTENT_FIELDS.filter(k=>Object.hasOwn(template,k)).map(k=>[k,structuredClone(template[k])]));
+    for(const k of DATE_FIELDS)if(Object.hasOwn(row,k))event[k]=structuredClone(row[k]);
+    // Compatibility marker for the existing public renderer; no manual
+    // occurrence approval is requested. The source is the permanent binding.
+    records.push({occurrenceId:id,ruleId:rule.ruleId,ruleVersion:rule.ruleVersion,
+      reviewStatus:"approved",publishable:true,reviewEvidence:rule.source+"; "+row.calculationEvidence,event});
+  }
+  for(const [id] of calculated)if(!expected.has(id)||expected.get(id).mode!=="automatic")
+    issues.push({occurrenceId:id,reason:"unexpected-occurrence"});
+  for(const [id] of manual)if(!expected.has(id)||expected.get(id).mode!=="exception")
+    issues.push({occurrenceId:id,reason:"unexpected-exception"});
+  if(issues.length)return {annual:null,report:{year,status:"calculation-incomplete",issues}};
+  // The direct path only accepts compact exceptions keyed to shared content.
+  // The legacy hybrid path still accepts expanded exceptions for historical use.
+  const expandedExceptions=manual.size?expandCompactFestivalExceptions({year,exceptions,catalogue}):{year,records:[]};
+  return assembleHybridFestivalYear({year,plan:{year,status:"approved",records:inventory.records},
+    automatic:{year,records},exceptions:expandedExceptions});
+}

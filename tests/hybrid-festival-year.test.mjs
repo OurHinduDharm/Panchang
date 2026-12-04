@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {assembleHybridFestivalYear,getHybridFestivalMonth,expandCompactFestivalExceptions,expandCompactAutomaticFestivalRecords} from "../scripts/assemble-hybrid-festival-year.mjs";
+import {assembleCalculatedFestivalYear,assembleHybridFestivalYear,getHybridFestivalMonth,expandCompactFestivalExceptions,expandCompactAutomaticFestivalRecords} from "../scripts/assemble-hybrid-festival-year.mjs";
 const year=2031;
 const plan={year,status:"approved",records:[{occurrenceId:"a",mode:"automatic"},{occurrenceId:"b",mode:"exception"}]};
 const automatic={year,records:[{occurrenceId:"a",reviewStatus:"approved",publishable:true,ruleId:"rule",ruleVersion:"1",reviewEvidence:"checked",event:{date:"2031-02-03",title:"मासिक व्रत",description:"पुराना विवरण",articleUrl:"https://example.com/article",muhurtaRule:"existing-rule",diagnostics:"internal"}}]};
@@ -103,4 +103,68 @@ test("both automatic and exception cards inherit edited text without changing ap
  const unapproved={...auto,records:[{...auto.records[0],autoApproved:true}]};
  assert.equal(build({automatic:expandCompactAutomaticFestivalRecords({year,automatic:unapproved,catalogue}),exceptions:expandCompactFestivalExceptions({year,exceptions:manual,catalogue})}).annual,null);
  assert.throws(()=>expandCompactAutomaticFestivalRecords({year,automatic:{...auto,records:[{...auto.records[0],title:"duplicate copy"}]},catalogue}));
+});
+
+const directInputs=()=>{
+ const contentKey="stable-a",ruleId="verified-rule",ruleVersion="1";
+ const binding={contentKey,ruleId,ruleVersion,source:"permanent source decision"};
+ const slot={occurrenceId:"a",mode:"automatic",contentKey,ruleId,ruleVersion};
+ const record={occurrenceId:"a",contentKey,ruleId,ruleVersion,date:"2031-02-03",selectedDate:"2031-02-03",calculationStatus:"selected",calculationEvidence:"complete local ritual window"};
+ return {year,inventory:{year,records:[slot]},automatic:{year,records:[record]},exceptions:{year,records:[]},
+  catalogue:{templates:[{key:contentKey,title:"मासिक व्रत",description:"साझा विवरण",articleUrl:"https://example.com/article"}]},ruleBindings:[binding]};
+};
+test("permanent rule bindings assemble a new year without annual approval markers",()=>{
+ const input=directInputs();
+ const result=assembleCalculatedFestivalYear(input);
+ assert.equal(result.report.status,"approved");
+ assert.equal(result.annual.eventCount,1);
+ assert.equal(result.annual.events[0].description,"साझा विवरण");
+ assert.equal(result.annual.events[0].showReviewStatus,false);
+ assert.equal(getHybridFestivalMonth(result,2031,2).events.length,1);
+ assert.equal(input.automatic.records[0].reviewStatus,undefined);
+ assert.equal(input.inventory.status,undefined);
+});
+test("direct annual path rejects unresolved, missing, changed and extra calculations",()=>{
+ const input=directInputs(),row=input.automatic.records[0];
+ const run=change=>assembleCalculatedFestivalYear({...input,...change});
+ assert.equal(run({ruleBindings:[]}).annual,null);
+ assert.equal(run({ruleBindings:[{...input.ruleBindings[0],ruleVersion:"2"}]}).annual,null);
+ for(const change of [{calculationStatus:"manual-review"},{publishable:false},{selectedDate:"2031-02-04"},
+  {calculationEvidence:""},{contentKey:"wrong"},{date:"2030-02-03"}]){
+  assert.equal(run({automatic:{year,records:[{...row,...change}]}}).annual,null);
+ }
+ assert.equal(run({automatic:{year,records:[]}}).annual,null);
+ assert.equal(run({automatic:{year,records:[row,{...row,occurrenceId:"extra"}]}}).annual,null);
+ assert.equal(run({exceptions:{year,records:[exceptions.records[0]]}}).annual,null);
+});
+
+
+test("direct exceptions must match inventory content key and inherit shared content",()=>{
+ const input=directInputs();
+ input.catalogue.templates.push({key:"special",title:"विशेष पर्व",description:"साझा विवरण"},
+  {key:"other",title:"दूसरा पर्व",description:"दूसरा विवरण"});
+ input.inventory.records.push({occurrenceId:"b",mode:"exception",contentKey:"special"});
+ const row={occurrenceId:"b",contentKey:"special",date:"2031-02-04",reviewStatus:"approved",
+  publishable:true,reviewEvidence:"checked",decisionSource:"verified source",exceptionReason:"complex"};
+ const run=(records, schemaVersion=1)=>assembleCalculatedFestivalYear({...input,exceptions:{year,schemaVersion,records}});
+ const accepted=run([row]);
+ assert.equal(accepted.annual.eventCount,2);
+ assert.equal(accepted.annual.events.find(e=>e.title==="विशेष पर्व").description,"साझा विवरण");
+ input.catalogue.templates[1].description="नया साझा विवरण";
+ assert.equal(run([row]).annual.events.find(e=>e.title==="विशेष पर्व").description,"नया साझा विवरण");
+ assert.equal(run([{...row,contentKey:"other"}]).annual,null);
+ assert.equal(run([]).annual,null);
+ assert.equal(run([row],0).annual,null);
+ assert.equal(run([row,{...row,occurrenceId:"extra"}]).annual,null);
+ assert.equal(run([{...row,reviewStatus:"needs-review"}]).annual,null);
+ assert.throws(()=>run([{...row,description:"override"}]));
+});
+
+test("direct calculations reject excluded tradition even when projection drops its metadata",()=>{
+ for(const target of ["template","slot","binding","row"]){
+  const input=directInputs();
+  const object={template:input.catalogue.templates[0],slot:input.inventory.records[0],binding:input.ruleBindings[0],row:input.automatic.records[0]}[target];
+  object.tradition="ISKCON";
+  assert.equal(assembleCalculatedFestivalYear(input).annual,null,target);
+ }
 });
