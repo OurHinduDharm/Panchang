@@ -5436,7 +5436,7 @@ async function calculateSankrantiDetails(event,dateString,observer,location,outp
     locationLine.textContent="स्थान: "+(location.name||"चुना हुआ स्थान")+" · समय स्थानीय है। पुण्यकाल की घटी स्थानीय दिनमान के अनुसार निर्धारित है।";
     output.appendChild(locationLine);
     const sourceLine=document.createElement("p");sourceLine.style.cssText="font-size:12px;color:#66513e;margin:8px 0 0;line-height:1.5;";
-    sourceLine.textContent="शास्त्रीय संदर्भ: निर्णयसिन्धु, तृतीय परिच्छेद, तुलसीग्रहणम्; लिङ्गपुराण से संबद्ध प्रचलित बिल्वपत्र-निषेध श्लोक।";
+    sourceLine.textContent="शास्त्रीय संदर्भ: निर्णयसिन्धु, तृतीय परिच्छेद, तुलसीग्रहणम्; लिङ्गपुराण";
     output.appendChild(sourceLine);
   }catch(error){
     if(request===upcomingSankrantiRequest&&output.isConnected){
