@@ -63,6 +63,18 @@ const rules = [
       const cycle = selectSarvapitriAparahna(mahalaya);
       return {date: cycle?.ritualCandidateDate, evidence: cycle?.reason};
     }
+  },
+  {
+    contentKey: "द्वादशी श्राद्ध",
+    ruleId: "dharmasindhu-mahalaya-darsha-aparahna",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु, मृततिथौ सकृन्महालय और दर्श-निर्णय; research/pitri-paksha-aparahna.md",
+    hinduTithi: "आश्विन कृष्ण द्वादशी",
+    calculate({mahalaya}) {
+      const cycles = mahalaya.tithis.filter(cycle => cycle.index === 26 && cycle.monthKind !== "adhika");
+      const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
+      return {date: cycle?.selectedDate, evidence: cycle?.reason};
+    }
   }
 ];
 

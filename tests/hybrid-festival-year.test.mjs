@@ -300,3 +300,17 @@ test("permanent Sarvapitri selects its own Amavasya Aparahna in 2026–2031", as
   const {automatic} = calculateBoundFestivalOccurrences({year, dailyPanchang: incomplete, catalogue});
   assert.equal(automatic.records.find(row => row.contentKey === "सर्वपितृ अमावस्या").calculationStatus, "unresolved");
 });
+
+test("permanent Dwadashi Shraddha selects regular Mahalaya Aparahna in 2026–2031", async () => {
+  await assertMahalayaDates("द्वादशी श्राद्ध", [
+    "2026-10-07", "2027-09-27", "2028-09-15", "2029-10-04", "2030-09-24", "2031-10-12"
+  ]);
+  const year = 2031;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  const incomplete = dailyPanchang.map(day => day.date === "2031-10-12" ? {...day, tithiIntervals: []} : day);
+  const {automatic} = calculateBoundFestivalOccurrences({year, dailyPanchang: incomplete, catalogue});
+  const dwadashi = automatic.records.find(row => row.contentKey === "द्वादशी श्राद्ध");
+  assert.equal(dwadashi.calculationStatus, "unresolved");
+  assert.equal(dwadashi.selectedDate, undefined);
+});
