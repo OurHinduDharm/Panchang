@@ -19,6 +19,10 @@ test("upcoming Sankranti card reads only the two nearby approved month catalogue
   assert.match(scheduler,/Promise\.allSettled\(keys\.map\(loadSankrantiMonth\)\)/);
   assert.match(scheduler,/item\.reviewStatus==="approved"/);
   assert.match(scheduler,/(?:संक्रांति|संक्रान्ति|सङ्क्रान्ति)/);
+  assert.match(scheduler,/button\.textContent="📖"/);
+  assert.match(scheduler,/button\.setAttribute\("aria-label","पंचांग ज्ञान"\)/);
+  assert.match(scheduler,/button\.title="पंचांग ज्ञान"/);
+  assert.doesNotMatch(scheduler,/button\.textContent="📖 पंचांग ज्ञान"/);
   assert.match(scheduler,/event\.date===dateString\?"🌞 "\+event\.title:"🌞 आगामी संक्रान्ति"/);
   assert.match(scheduler,/data-ohd-card|dataset\.ohdCard/);
   assert.doesNotMatch(scheduler,/while\(right-left>|PanchangLibrary\.getPanchangam/);
