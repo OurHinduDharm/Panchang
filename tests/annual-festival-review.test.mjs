@@ -2588,6 +2588,23 @@ test("unified 2030–2031 draft reuses verified rules and preserves the public r
   assert.equal(draft.counts.permanentSelected,20);
   assert.equal(draft.counts.manvadiSelected,year===2030?14:15);
   assert.ok(draft.counts.otherSelectedReview>0);
+  const recurring=buildRecurringFestivalReview({annual,year});
+  const independent=records.filter(r=>r.evidence[0].kind==="target-year-recurring-review");
+  assert.equal(independent.length,draft.counts.recurringSelectedReview);
+  for(const [title,cycles] of [["मासिक दुर्गाष्टमी",review.monthlyDurgashtamiReview],["मासिक स्कन्द षष्ठी",review.monthlySkandaReview]]){
+   const expected=cycles.filter(c=>c.selectedDate?.startsWith(year+"-")&&c.status!=="belongs-to-adjacent-year");
+   const actual=independent.filter(r=>r.evidence[0].contentKey===title);
+   assert.deepEqual(actual.map(r=>r.event.date).sort(),expected.map(c=>c.selectedDate).sort());
+   assert.ok(expected.every(c=>actual.some(r=>r.event.date===c.selectedDate&&r.event.title===(c.monthKind==="adhika"?"अधिक ":"")+title)));
+  }
+  const pradosha=independent.filter(r=>r.evidence[0].ruleId==="pradosh-trayodashi");
+  assert.deepEqual(pradosha.map(r=>r.event.date).sort(),recurring.series.filter(s=>s.ruleId==="pradosh-trayodashi").flatMap(s=>s.occurrences).map(c=>c.selectedDate).filter(Boolean).sort());
+  assert.ok(pradosha.every(r=>r.event.title===["रवि","सोम","भौम","बुध","गुरु","शुक्र","शनि"][new Date(r.event.date+"T12:00:00Z").getUTCDay()]+" प्रदोष व्रत"));
+  const shivaratri=independent.filter(r=>r.evidence[0].ruleId==="masik-shivaratri-nishita");
+  assert.deepEqual(shivaratri.map(r=>r.event.date).sort(),recurring.series.filter(s=>s.ruleId==="masik-shivaratri-nishita").flatMap(s=>s.occurrences).map(c=>c.selectedDate).filter(Boolean).sort());
+  assert.ok(!shivaratri.some(r=>recurring.series.filter(s=>s.ruleId==="mahashivaratri-nishita").flatMap(s=>s.occurrences).some(c=>c.firstEvidenceDate===r.evidence[0].cycleId)));
+  assert.equal(draft.counts.draftEntries,draft.counts.permanentSelected+draft.counts.manvadiSelected+draft.counts.recurringSelectedReview+draft.counts.otherSelectedReview);
+
   assert.equal(records.length,draft.counts.draftEntries);
   assert.equal(new Set(records.map(r=>r.event.date+"::"+r.event.title)).size,records.length);
   assert.ok(records.every(r=>r.publishable===false&&r.event.reviewStatus==="needs-review"&&r.event.date.startsWith(year+"-")));
