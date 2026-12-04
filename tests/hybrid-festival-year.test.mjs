@@ -1,3 +1,5 @@
+import {readFile} from "node:fs/promises";
+import {calculateBoundFestivalOccurrences} from "../scripts/calculate-bound-festival-occurrences.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {assembleCalculatedFestivalYear,assembleHybridFestivalYear,getHybridFestivalMonth,expandCompactFestivalExceptions,expandCompactAutomaticFestivalRecords} from "../scripts/assemble-hybrid-festival-year.mjs";
@@ -187,4 +189,39 @@ test("fourteen permanent Manvadi bindings match the actual shared catalogue with
  assert.throws(()=>getPermanentManvadiBindings({...catalogue,templates:catalogue.templates.map(t=>t===template?{...t,title:"changed"}:t)}));
  bindings[0].selector.month="changed";
  assert.equal(getPermanentManvadiBindings(catalogue)[0].selector.month,"चैत्र");
+});
+
+const readFestivalFixture = async path => JSON.parse(await readFile(new URL("../" + path, import.meta.url)));
+const sharedFestivalCatalogue = () => readFestivalFixture("data/festival-content-master.json");
+const targetFestivalPanchanga = year => readFestivalFixture("data/ohd-annual-panchang-review-" + year + ".json");
+const assembleBoundFestivalBatch = input => assembleCalculatedFestivalYear({
+  ...input, exceptions: {year: input.year, schemaVersion: 1, records: []}
+});
+
+test("permanent Yama Dvitiya binding calculates target years without annual approval", async () => {
+  const catalogue = await sharedFestivalCatalogue();
+  for (const date of ["2026-11-11", "2030-10-28", "2031-11-16"]) {
+    const year = Number(date.slice(0, 4));
+    const {dailyPanchang} = await targetFestivalPanchanga(year);
+    const input = calculateBoundFestivalOccurrences({year, dailyPanchang, catalogue});
+    const slot = input.inventory.records.find(row => row.contentKey === "भाई दूज");
+    assert.equal(slot.ruleId, "dharmasindhu-yama-dvitiya");
+    assert.equal(input.automatic.records.find(row => row.occurrenceId === slot.occurrenceId).selectedDate, date);
+    const {annual} = assembleBoundFestivalBatch(input);
+    assert.equal(annual.events.find(event => event.title === "भाई दूज").date, date);
+  }
+});
+
+test("permanent binding keeps missing tithi evidence visible to the assembler", async () => {
+  const year = 2031;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  assert.throws(() => calculateBoundFestivalOccurrences({year, dailyPanchang: dailyPanchang.slice(1), catalogue}), /consecutive/);
+  const missingTithis = dailyPanchang.map(day => day.date === "2031-11-16" ? {...day, tithiIntervals: []} : day);
+  const input = calculateBoundFestivalOccurrences({year, dailyPanchang: missingTithis, catalogue});
+  const slot = input.inventory.records.find(row => row.contentKey === "भाई दूज");
+  assert.equal(input.automatic.records.find(row => row.occurrenceId === slot.occurrenceId).calculationStatus, "unresolved");
+  const {annual, report} = assembleBoundFestivalBatch(input);
+  assert.equal(annual, null);
+  assert.ok(report.issues.some(row => row.occurrenceId === slot.occurrenceId));
 });
