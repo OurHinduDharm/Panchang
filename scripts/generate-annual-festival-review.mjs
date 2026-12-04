@@ -618,10 +618,21 @@ export function buildRecurringFestivalReview({annual,year}){
       if(ruleId==="masik-shivaratri-nishita"){
         const review=reviewShivaratriSourcePrecedence(normalized.slice(start,end+1));
         if(review.cycleRuleId!=="masik-shivaratri-nishita"||boundary){
-          return {firstEvidenceDate:first,lastEvidenceDate:last,calculatedCandidateDate:boundary?null:review.sourceCandidateDate,
-            selectedDate:null,status:"manual-review",calendarMonthEvidence:review.sourceMonth??null,
+          // The already documented Dharmasindhu Maha-Shivaratri decision
+          // is distinct from the monthly comparison policy. Do not erase
+          // a definite source decision merely because this is Maha.
+          const maha=review.cycleRuleId==="mahashivaratri-nishita";
+          const candidate=boundary?null:review.sourceCandidateDate;
+          const selectedDate=maha&&candidate&&candidate>=first&&candidate<=last&&
+            review.sourcePolicy==="dharmasindhu-maha-nishita-precedence"&&
+            review.evidence.some(e=>e.date===candidate)?candidate:null;
+          return {firstEvidenceDate:first,lastEvidenceDate:last,calculatedCandidateDate:candidate,
+            selectedDate,status:selectedDate?"date-selected-needs-source-approval":"manual-review",calendarMonthEvidence:review.sourceMonth??null,
             cycleRuleId:review.cycleRuleId,suppressStandaloneMonthlyCard:true,
-            warnings:[review.cycleRuleId==="mahashivaratri-nishita"?"maha-shivaratri-replaces-monthly-card":"shivaratri-cycle-identity-needs-review",
+            selectionBasis:selectedDate?review.sourceReason:null,sourcePolicy:review.sourcePolicy??null,
+            warnings:[maha?"maha-shivaratri-replaces-monthly-card":"shivaratri-cycle-identity-needs-review",
+              ...(!selectedDate&&review.sourceReason?[review.sourceReason]:[]),
+              ...(!selectedDate&&!review.sourceReason&&review.reason?[review.reason]:[]),
               ...(boundary?["adjacent-year-context-required"]:[])],publishable:false};
         }
       }
@@ -771,6 +782,28 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
         reason:c.warnings?.[0]??c.status});
     }
   }
+  // Maha is one distinct observance; retain the existing shared title and
+  // never duplicate the regular Phalguna cycle as a monthly fast.
+  const mahaKey="महाशिवरात्रि मासिक शिवरात्रि व्रत";
+  const mahaTitle=templates.get(mahaKey)?.title;
+  const mahaAliases=new Set(["महाशिवरात्रि","महाशिवरात्रि व्रत","महाशिवरात्रि / मासिक शिवरात्रि व्रत",mahaTitle]);
+  for(const title of mahaAliases)if(title)reserve(title);
+  for(const series of recurring.series.filter(s=>s.ruleId==="mahashivaratri-nishita")){
+    for(const c of series.occurrences){
+      recurringAdd({title:mahaTitle??"महाशिवरात्रि",contentKey:mahaKey,date:c.selectedDate,
+        hinduTithi:"फाल्गुन कृष्ण चतुर्दशी",ruleId:series.ruleId,cycleId:c.firstEvidenceDate,
+        reason:c.selectionBasis??c.warnings?.at(-1)??c.status});
+    }
+  }
+  const attachMahaLegacy=row=>{
+    const title=row.sourceTitle??row.title;
+    if(!mahaAliases.has(title))return false;
+    const match=byDateTitle.get(row.selectedDate+"::"+mahaTitle);
+    const provenance={kind:"legacy-maha-shivaratri-review",recordKey:row.recordKey,ruleId:row.ruleId,sourceTitle:title};
+    if(match)match.evidence.push(provenance);
+    else held.push({...provenance,candidateDate:row.selectedDate,reason:"legacy-maha-date-not-confirmed"});
+    return true;
+  };
   // Exact Purnimanta names from the existing 2030 manifest and adhika
   // catalogue. The month belongs to the physical tithi cycle, not the
   // selected day's noon label or an old Gregorian date.
@@ -850,7 +883,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   // A combined historical card may not lend its text to one component.
   for (const row of review.decisions) {
     if (!row.selectedDate || (!row.singleObservanceAlias && /\s+\/\s+/.test(row.sourceTitle))) continue;
-    if(attachNamedLegacy(row))continue;
+    if(attachMahaLegacy(row)||attachNamedLegacy(row))continue;
     const provenance = {kind:"legacy-selected-review",recordKey:row.recordKey,ruleId:row.ruleId};
     const source = row.sourceContent;
     if (!source || source.title !== row.sourceTitle) {
@@ -860,7 +893,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   }
   // Independent composite candidates use only unique, exact shared titles.
   for (const row of Object.values(review.independentCompositeCalendar.monthly).flat()) {
-    if(attachNamedLegacy(row))continue;
+    if(attachMahaLegacy(row)||attachNamedLegacy(row))continue;
     const provenance = {kind:"independent-component-review",recordKey:row.recordKey,ruleId:row.ruleId};
     const matches = templatesByTitle.get(row.title) ?? [];
     if (matches.length !== 1) {
