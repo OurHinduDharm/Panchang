@@ -110,6 +110,32 @@ jobs:
         run: node scripts/generate-annual-festival-review.mjs --year=2030 --source-year=2030
       - name: Generate 2031 review-only calendar candidates
         run: node scripts/generate-annual-festival-review.mjs --year=2031 --source-year=2030
+      - name: Validate actual 2031–2032 recurring year seam
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import {readFileSync} from "node:fs";
+          import {generateYear} from "./scripts/generate-annual-dwadashi-review.mjs";
+          import {buildRecurringFestivalReview} from "./scripts/generate-annual-festival-review.mjs";
+          const a=JSON.parse(readFileSync("data/ohd-annual-panchang-review-2031.json","utf8"));
+          const b=(await generateYear(2032)).annualReview;
+          const left=buildRecurringFestivalReview({annual:a,year:2031,adjacentYears:{next:b}});
+          const right=buildRecurringFestivalReview({annual:b,year:2032,adjacentYears:{previous:a}});
+          assert.equal(left.adjacentYearContext.find(x=>x.side==="next").status,"context-validated-review-only");
+          assert.equal(right.adjacentYearContext.find(x=>x.side==="previous").status,"context-validated-review-only");
+          const series=report=>report.series.find(s=>s.ruleId==="sankashti-moonrise").occurrences;
+          const cross=c=>c.firstEvidenceDate==="2031-12-31";
+          const owned=[...series(left),...series(right)].filter(cross);
+          assert.equal(owned.length,1);
+          assert.ok(owned[0].selectedDate);
+          const owner=Number(owned[0].selectedDate.slice(0,4));
+          assert.ok([2031,2032].includes(owner));
+          const other=owner===2031?right:left;
+          assert.ok(other.adjacentYearOccurrences.some(c=>cross(c)&&c.ownerYear===owner&&c.ruleId==="sankashti-moonrise"&&c.selectedDate===owned[0].selectedDate));
+          assert.equal(owned[0].publishable,false);
+          assert.ok(owned[0].adjacentLunarCycle?.windows.some(w=>w.date===owned[0].selectedDate));
+          console.log("RECURRING_2031_2032_SEAM="+JSON.stringify({owner,date:owned[0].selectedDate,month:owned[0].adjacentLunarCycle.month,counts2031:left.counts,counts2032:right.counts}));
+          NODE
       - name: Measure real annual review and month calculation cost
         run: node scripts/benchmark-hybrid-festival-year.mjs
       - name: Upload annual review output
