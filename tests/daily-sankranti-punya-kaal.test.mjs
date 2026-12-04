@@ -7,21 +7,37 @@ const order=await readFile(new URL("../panchang-card-order.mjs",import.meta.url)
 const monthly=await readFile(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
 const muhurta=await readFile(new URL("../festival-muhurta.js",import.meta.url),"utf8");
 
-test("daily Sankranti card reuses the shared Sankranti punya-kaal rule",()=>{
-  const start=app.indexOf("async function scheduleDailySankrantiPunyaKaal");
+test("upcoming Sankranti card reads only the two nearby approved month catalogues",()=>{
+  const start=app.indexOf("async function scheduleUpcomingSankrantiCard");
   const end=app.indexOf("function calculatePanchang()",start);
-  assert.ok(start>=0&&end>start,"daily Sankranti scheduler must exist before Panchang calculation");
+  assert.ok(start>=0&&end>start,"upcoming Sankranti scheduler must exist before Panchang calculation");
   const scheduler=app.slice(start,end);
-  assert.match(scheduler,/getFestivalMuhurtaContext\(p,nextPanchang,selectedNoon,selectedLocation,null,timeZone\)/);
-  assert.match(scheduler,/getFestivalMuhurta\(\{muhurtaRule:"sankranti-punya-kala"\},context\)/);
-  assert.match(scheduler,/getIsoDateInTimeZone\(ingress,timeZone\)!==dateString/);
-  assert.match(scheduler,/resultData\.status!=="calculated"/);
-  assert.match(scheduler,/card\.dataset\.ohdCard/);
-  assert.match(app,/scheduleDailySankrantiPunyaKaal\(dateInput\.value,p,previousPanchang,nextPanchang,observer\)/);
+  assert.match(scheduler,/sankrantiMonthKey\(dateString,0\)/);
+  assert.match(scheduler,/sankrantiMonthKey\(dateString,1\)/);
+  assert.match(scheduler,/item\.reviewStatus==="approved"/);
+  assert.match(scheduler,/item\.category==="संक्रांति"/);
+  assert.match(scheduler,/event\.date===dateString\?"🌞 "\+event\.title:"🌞 आगामी संक्रान्ति"/);
+  assert.match(scheduler,/data-ohd-card|dataset\.ohdCard/);
+  assert.doesNotMatch(scheduler,/while\(right-left>|PanchangLibrary\.getPanchangam/);
+  assert.match(app,/scheduleUpcomingSankrantiCard\(dateInput\.value,observer\)/);
 });
 
-test("daily Sankranti card is ordered and monthly page keeps its existing calculated display",()=>{
-  assert.match(order,/"sankranti-punya-kaal"/);
+test("Sankranti astronomical and punya-kaal calculations run only after the Panchang Gyan button is clicked",()=>{
+  const start=app.indexOf("async function calculateSankrantiDetails");
+  const end=app.indexOf("async function scheduleUpcomingSankrantiCard",start);
+  assert.ok(start>=0&&end>start);
+  const calculation=app.slice(start,end);
+  assert.match(calculation,/PanchangLibrary\.getPanchangam/);
+  assert.match(calculation,/getFestivalMuhurtaContext\(p,nextPanchang,noon,location,null,timeZone\)/);
+  assert.match(calculation,/getFestivalMuhurta\(\{muhurtaRule:"sankranti-punya-kala"\},context\)/);
+  assert.match(calculation,/resultData\.status!=="calculated"/);
+  const scheduler=app.slice(end,app.indexOf("function calculatePanchang()",end));
+  assert.match(scheduler,/button\.addEventListener\("click"/);
+  assert.match(scheduler,/calculateSankrantiDetails\(event,dateString,observer,selectedLocation,output,calculate,request\)/);
+});
+
+test("upcoming Sankranti card is ordered and monthly page keeps its existing calculated display",()=>{
+  assert.match(order,/"sankranti-upcoming"/);
   assert.match(monthly,/ruleIds=\["sankranti-punya-kala"\]/);
   assert.match(monthly,/findSankrantiMoment\(values,item,dateIso\)/);
   assert.match(monthly,/context\.sankrantiRashiIndex=getSankrantiRashiIndex\(item\)/);
