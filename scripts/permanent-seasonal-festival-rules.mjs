@@ -44,5 +44,15 @@ export const seasonalFestivalRules = [
       const matangi = components.find(component => component.id === "matangi-jayanti");
       return {date: matangi?.candidateDate, evidence: matangi?.reason};
     }
+  },
+  {
+    contentKey: "वराह अवतार जयंती",
+    ruleId: "varaha-jayanti-aparahna",
+    ruleVersion: "1",
+    source: "धर्मसिन्धु एवं निर्णयसिन्धु, दशावतार जयंती; scripts/review-avatar-components.mjs",
+    hinduTithi: "भाद्रपद शुक्ल तृतीया",
+    calculate: annualTithiDecision({
+      ruleId: "varaha-jayanti-aparahna", lunarMonth: "भाद्रपद", targetTithiIndex: 2
+    })
   }
 ];

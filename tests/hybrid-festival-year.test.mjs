@@ -367,3 +367,9 @@ test("Bind Matangi Jayanti to the owner-selected regular sunrise rule in 2026–
     "2026-04-20", "2027-05-09", "2028-04-27", "2029-05-16", "2030-05-05", "2031-04-24"
   ]);
 });
+
+test("Bind independent Varaha Jayanti to the existing Aparahna decision in 2026–2031", async () => {
+  await assertSeasonalDates("वराह अवतार जयंती", [
+    "2026-09-13", "2027-09-03", "2028-08-22", "2029-09-10", "2030-08-31", "2031-09-19"
+  ]);
+});
