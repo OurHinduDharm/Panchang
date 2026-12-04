@@ -41,13 +41,35 @@ test("Vedic mantra excerpts cover all 27 profiles without conflating deity tradi
  assert.equal(data.records[10].deity,"भग");assert.equal(section(10).rows[1][1],"अर्यमा");assert.equal(data.records[11].deity,"अर्यमा");assert.equal(section(11).rows[1][1],"भग");assert.ok(data.commonSections.some(s=>s.title==="अभिजित — वैदिक मंत्रांश"&&s.verses[0].reference.includes("3.1.2.5")));
 });
 
-test("institutional Nakshatra Vatika mapping covers all 27 without medical claims",()=>{
- const names=["कुचिला (कुचला)","आँवला","गूलर","जामुन","खैर","शीशम","बाँस","पीपल","नागकेसर","बरगद","ढाक","पाकड़","रीठा","बेल","अर्जुन","कटाई","मौलश्री","चीड़","साल","जलवेतस","कटहल","मदार","छ्योंकर","कदम्ब","आम","नीम","महुआ"];
+test("Narada Purana tree names, separate alternatives and plant identification for all 27",()=>{
+ const names=["वृष","यमक","उडुम्बर","जम्बुक","खदिर","कृष्णप्लक्ष","वंश","पिप्पल","नाग","वट","पालाश","अक्ष","अरिष्ट","श्रीवृक्ष","अर्जुन","विकङ्कत","बकुल","विष्टि","सर्ज","वञ्जुल","पनस","अर्क","शमी","कदम्ब","चूत","पिचुमन्दक","मधु"];
+ const alternatives={1:"धात्री / आमलक (आँवला)",17:"सरल (चीड़)"};
  for(const [i,r] of data.records.entries()){
- const sections=r.sections.filter(s=>s.title==="नक्षत्र वृक्ष — वाटिका परम्परा");assert.equal(sections.length,1);const s=sections[0];assert.equal(s.status,"approved");assert.ok(s.sourceKeys.includes("vatikaBoard"));assert.equal(s.rows[1][1],names[i]);assert.ok(s.rows[0][1]&&s.rows[2][1]);assert.ok(s.paragraphs[0].includes("क्षेत्रीय"));
+ const ss=r.sections.filter(s=>s.title==="नक्षत्र वृक्ष — शास्त्रीय प्रमाण");assert.equal(ss.length,1);const s=ss[0];assert.equal(s.status,"approved");assert.ok(s.sourceKeys.includes("naradiyaVriksha"));assert.equal(s.rows[1][1],names[i]);assert.equal(s.rows[2][1],"नारदपुराण 56."+(204+Math.floor(i/4)));assert.ok(s.paragraphs.some(p=>p.startsWith("पहचान: ")));assert.ok(s.sourceKeys.includes("botanyNames"));
+ if(alternatives[i]){assert.equal(s.rows[0][1],alternatives[i]);assert.ok(s.sourceKeys.includes("sharadaVriksha"));}else assert.ok(!s.rows.some(row=>row[0]==="वैकल्पिक ग्रंथ-मत का प्रमाण"));
+ if([5,6].includes(i))assert.ok(!s.rows.some(row=>row[0]==="प्रचलित वैज्ञानिक पहचान"));
  }
- assert.ok(data.records[0].sections.find(s=>s.title==="नक्षत्र वृक्ष — वाटिका परम्परा").paragraphs.some(p=>p.includes("विषैला")));
- assert.ok(data.records[21].sections.find(s=>s.title==="नक्षत्र वृक्ष — वाटिका परम्परा").paragraphs.some(p=>p.includes("आँखों")));
+ const tree=i=>data.records[i].sections.find(s=>s.title==="नक्षत्र वृक्ष — शास्त्रीय प्रमाण");assert.equal(tree(0).rows[0][1],"वृष (अडूसा / वासा)");assert.ok(tree(0).sourceKeys.includes("naradaSamhitaTree"));assert.ok(tree(15).rows[0][1].includes("कंटाई"));assert.ok(tree(19).rows[0][1].startsWith("अशोक (वञ्जुल"));assert.ok(!data.sources.vatikaBoard);
 });
 
-test("botanical nomenclature corrections retain institutional provenance",()=>{const tree=i=>data.records[i].sections.find(s=>s.title==="नक्षत्र वृक्ष — वाटिका परम्परा");assert.equal(tree(19).rows[2][1],"Salix tetrasperma");assert.ok(tree(19).sourceKeys.includes("kewWillow"));assert.equal(tree(8).rows[3][1],"Mesua ferrea var. ferrea");assert.ok(tree(8).sourceKeys.includes("kewMesua"));});
+test("all 27 profiles have correct source-specific Vishaghati offsets and rotating nine Tara groups",()=>{
+ const offsets=[50,24,30,40,14,21,30,20,32,30,20,18,21,20,14,14,10,14,56,24,20,10,10,18,16,24,30];
+ for(const [i,r] of data.records.entries()){
+  const v=r.sections.find(s=>s.title==="नक्षत्र विषघटी (वर्ज्य काल)");assert.equal(v.rows[0][1],offsets[i]+" घटी");assert.equal(v.rows[1][1],offsets[i]+" से "+(offsets[i]+4)+" घटी");
+  const tara=r.sections.find(s=>s.title==="जन्म नक्षत्र से नवतारा चक्र");assert.equal(tara.rows.length,9);
+  for(const [k,row] of tara.rows.entries())assert.deepEqual(row[1].split(" · "),[0,9,18].map(n=>data.records[(i+k+n)%27].name));
+  assert.equal(new Set(tara.rows.flatMap(row=>row[1].split(" · "))).size,27);
+  const g=r.sections.find(s=>s.title==="नक्षत्र गण्डान्त");assert.equal(Boolean(g),[0,8,9,17,18,26].includes(i));if(g)assert.equal(g.rows[1][1],[0,9,18].includes(i)?"0 से 2":"58 से 60");
+ }
+});
+
+test("birth-shanti and Abhukta Mula remain distinct from ordinary nakshatra profiles",()=>{
+ for(const [i,r] of data.records.entries()){
+ const sh=r.sections.filter(s=>s.title==="जन्म गण्डान्त — पारम्परिक शान्ति परिचय");
+ const ab=r.sections.filter(s=>s.title==="अभुक्तमूल — आचार्यों के भिन्न मत");
+ assert.equal(sh.length,[0,8,9,17,18,26].includes(i)?1:0);
+ assert.equal(ab.length,[17,18].includes(i)?1:0);
+ if(ab.length){assert.equal(ab[0].rows.length,5);assert.ok(ab[0].sourceKeys.includes("abhuktaMuhurta"));}
+ }
+ const common=data.commonSections.find(s=>s.title==="जन्म नक्षत्र शान्ति — समय के शास्त्रीय विकल्प");assert.ok(common.verses[0].reference.includes("93.4"));assert.ok(common.paragraphs[0].includes("27वें दिन"));
+});
