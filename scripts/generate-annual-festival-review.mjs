@@ -819,7 +819,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
         continue;
       }
       const hinduTithi=(cycle.monthKind==="adhika"?"अधिक ":"")+cycle.month+(index===10?" शुक्ल एकादशी":index===25?" कृष्ण एकादशी":" कृष्ण चतुर्थी");
-      add({...copyDisplay(source),date,hinduTithi},{...provenance,contentKey},true);
+      add({...copyDisplay(source),date,hinduTithi,muhurtaRule:source.muhurtaRule || (index===18?"sankashti-chaturthi-moonrise":"ekadashi-parana")},{...provenance,contentKey},true);
     }
   }
   // A selected legacy row in these series is evidence, not a second
