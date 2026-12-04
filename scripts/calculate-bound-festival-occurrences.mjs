@@ -81,6 +81,7 @@ const rules = [
   },
   mahalayaDeathTithiRule("चतुर्थी", 18),
   mahalayaDeathTithiRule("पंचमी", 19),
+  mahalayaDeathTithiRule("एकादशी", 25),
   mahalayaDeathTithiRule("द्वादशी", 26)
 ];
 
