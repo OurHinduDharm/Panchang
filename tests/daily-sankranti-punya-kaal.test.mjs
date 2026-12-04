@@ -43,6 +43,10 @@ test("upcoming Sankranti card is ordered and monthly page keeps its existing cal
   assert.match(monthly,/context\.sankrantiRashiIndex=getSankrantiRashiIndex\(item\)/);
   assert.match(monthly,/getFestivalMuhurta\(ruleItem,context\)/);
   assert.match(muhurta,/"sankranti-punya-kala"\(context\)/);
+  assert.match(muhurta,/sankrantiType, ghatiDescription, ingressPeriod/);
+  assert.match(muhurta,/विषुव संक्रान्ति/);
+  assert.match(muhurta,/विष्णुपदी संक्रान्ति/);
+  assert.match(muhurta,/षडशीति मुख संक्रान्ति/);
   assert.match(muhurta,/स्नान-दान का पुण्यकाल/);
   assert.match(muhurta,/महापुण्यकाल/);
 });
