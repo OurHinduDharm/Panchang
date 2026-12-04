@@ -2666,6 +2666,27 @@ test("unified 2030–2031 draft reuses verified rules and preserves the public r
     }else assert.ok(draft.held.some(e=>e.ruleId==="mahalaya-tithi-aparahna-review"&&e.title===title));
   }
   console.log("INDEPENDENT_LUNAR_INTEGRATION="+JSON.stringify({year,purnima:byRule("purnima-general-udaya-review").length,fasting:byRule("purnima-vrat-madhyahna-review").length,darsha:byRule("darsha-amavasya-aparahna-review").length,additionalShraddha:shraddha.length,total:draft.counts.draftEntries}));
+  const solar=records.flatMap(r=>r.evidence.filter(e=>e.kind==="target-year-recurring-review"&&e.ruleId==="sankranti-punya-kala").map(e=>({event:r.event,...e})));
+  assert.equal(review.sankrantiReview.length,12);
+  for(const cycle of review.sankrantiReview.filter(c=>c.rashi!=="मीन")){
+    const found=solar.filter(e=>e.cycleId==="solar-"+cycle.index);
+    const held=draft.held.filter(e=>e.kind==="target-year-recurring-review"&&e.ruleId==="sankranti-punya-kala"&&e.cycleId==="solar-"+cycle.index);
+    assert.equal(found.length+held.length,1);
+    if(found.length){
+      assert.equal(found[0].event.date,cycle.ingressDate);
+      assert.equal(found[0].event.date,cycle.ritualCandidateDate);
+      assert.equal(found[0].event.muhurtaRule,"sankranti-punya-kala");
+    }
+  }
+  const vinayaka=byRule("vinayaka-chaturthi-madhyahna");
+  const vinayakaSeries=recurring.series.find(s=>s.ruleId==="vinayaka-chaturthi-madhyahna").occurrences;
+  const vinayakaHeld=draft.held.filter(e=>e.kind==="target-year-recurring-review"&&e.ruleId==="vinayaka-chaturthi-madhyahna");
+  assert.deepEqual([...vinayaka,...vinayakaHeld].map(e=>e.cycleId).sort(),vinayakaSeries.map(c=>c.firstEvidenceDate).sort());
+  assert.ok(vinayaka.length>=8);
+  assert.ok(vinayaka.every(e=>e.event.muhurtaRule==="vinayaka-chaturthi-madhyahna"&&e.event.date===vinayakaSeries.find(c=>c.firstEvidenceDate===e.cycleId)?.selectedDate));
+  assert.ok(!vinayaka.some(e=>e.event.hinduTithi==="भाद्रपद शुक्ल चतुर्थी"));
+  assert.equal(vinayakaHeld.filter(e=>e.reason==="special-bhadrapada-ganesha-rule-required").length,1);
+  console.log("ANNUAL_SOLAR_VINAYAKA_INTEGRATION="+JSON.stringify({year,solar:solar.length,solarHeld:11-solar.length,vinayaka:vinayaka.length,vinayakaHeld:vinayakaHeld.length,total:draft.counts.draftEntries}));
   assert.equal(draft.counts.draftEntries,draft.counts.permanentSelected+draft.counts.manvadiSelected+draft.counts.recurringSelectedReview+draft.counts.otherSelectedReview);
   const namedRules=new Set(["ekadashi-smarta-udaya","sankashti-moonrise"]);
   const namedEvidence=records.flatMap(record=>record.evidence.filter(e=>e.kind==="target-year-recurring-review"&&namedRules.has(e.ruleId)).map(e=>({...e,event:record.event})));
