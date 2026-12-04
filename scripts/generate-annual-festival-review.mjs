@@ -826,8 +826,22 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   // independently enumerated fast. Alias spelling must not duplicate it.
   const attachNamedLegacy = row => {
     if(!namedSeriesIds.has(row.ruleId))return false;
+    const sourceTitle=(row.sourceTitle??row.title??"").replace(/ \(स्मार्त\)$/,"");
+    const aliases=new Map([
+      ["षटतिला एकादशी","षट्तिला एकादशी"],
+      ["इन्दिरा एकादशी","इंदिरा एकादशी"],
+      ["रमा एकादशी","रमा एकादशी व्रत"],
+      ["परिवर्तिनी / पार्श्व एकादशी","पार्श्व परिवर्तिनी एकादशी"],
+      ["परिवर्तिनी एकादशी","पार्श्व परिवर्तिनी एकादशी"],
+      ["पार्श्व एकादशी","पार्श्व परिवर्तिनी एकादशी"],
+      ["देवोत्थानी एकादशी","देवउठनी एकादशी"],
+      ["प्रबोधिनी एकादशी","देवउठनी एकादशी"],
+      ["संकट चौथ / लम्बोदर संकष्टी चतुर्थी","संकट चौथ"],
+      ["लम्बोदर संकष्टी चतुर्थी","संकट चौथ"]
+    ]);
+    const key=aliases.get(sourceTitle)??sourceTitle;
     const matches=[...byDateTitle.values()].filter(record=>record.event.date===row.selectedDate&&
-      record.evidence.some(e=>e.ruleId===row.ruleId));
+      record.evidence.some(e=>e.ruleId===row.ruleId&&(e.contentKey===key||record.event.title===sourceTitle)));
     if(matches.length===1)matches[0].evidence.push({kind:"legacy-named-cycle-review",recordKey:row.recordKey,ruleId:row.ruleId,sourceTitle:row.sourceTitle??row.title});
     else held.push({kind:"legacy-named-cycle-review",recordKey:row.recordKey,ruleId:row.ruleId,title:row.sourceTitle??row.title,candidateDate:row.selectedDate,reason:"legacy-named-cycle-not-uniquely-confirmed"});
     return true;
