@@ -2668,21 +2668,37 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
         note.style.cssText = "font-size:12px;margin-top:8px;";
         note.textContent = data.caution;
         output.appendChild(note);
-        const source = document.createElement("a");
-        source.href = data.url;
-        source.target = "_blank";
-        source.rel = "noopener noreferrer";
-        source.style.cssText = "display:block;font-size:12px;color:#7a2500;margin-top:6px;";
-        source.textContent = "📖 प्रमाण — " + data.source;
-        output.appendChild(source);
-        for(const citation of [data.extraSource,...(data.additionalSources||[])].filter(Boolean)){
-          const extra = document.createElement("a");
-          extra.href = citation.url;
-          extra.target = "_blank";
-          extra.rel = "noopener noreferrer";
-          extra.style.cssText = source.style.cssText;
-          extra.textContent = "📖 "+citation.label;
-          output.appendChild(extra);
+        const sourcesHeading = document.createElement("div");
+        sourcesHeading.textContent = "शास्त्रीय प्रमाण-स्रोत";
+        sourcesHeading.style.cssText = "font-size:12px;font-weight:700;color:#7a2500;margin-top:10px;";
+        output.appendChild(sourcesHeading);
+        for(const citation of mod.getShastriyaSourceGroups(data)){
+          const group = document.createElement("div");
+          group.style.cssText = "margin-top:6px;font-size:12px;";
+          const sourceLabel = citation.kind === "internal" ? "🔗 " : "📖 ";
+          if(citation.url){
+            const link = document.createElement("a");
+            link.href = citation.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.style.cssText = "color:#7a2500;font-weight:600;";
+            link.textContent = sourceLabel + citation.title;
+            group.appendChild(link);
+          }else{
+            const title = document.createElement("span");
+            title.style.cssText = "color:#7a2500;font-weight:600;";
+            title.textContent = sourceLabel + citation.title;
+            group.appendChild(title);
+          }
+          if(citation.references?.length){
+            const references = document.createElement("div");
+            references.style.cssText = "color:#66513e;margin-top:2px;line-height:1.5;";
+            references.textContent = citation.kind === "internal"
+              ? citation.references.join(" · ")
+              : "संदर्भ: " + citation.references.join(" · ");
+            group.appendChild(references);
+          }
+          output.appendChild(group);
         }
       }catch(error){
         if(dialog.isConnected) output.textContent = "जानकारी नहीं खुल सकी। बंद करके पुनः खोलें।";

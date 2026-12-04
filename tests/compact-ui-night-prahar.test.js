@@ -1033,3 +1033,71 @@ test("shared Hindu names validate written labels, spelling and category",async()
  for(const name of ["कुमुद","कोमल","नूतन","टाशी"])assert.equal(names.filter(n=>n.name===name).length,2);
  assert.ok(new Set(names.map(n=>n.letter)).size>=90);
 });
+
+
+test("Panchang Gyan groups citations by classical work and removes duplicate work links",async()=>{
+ const {getShastriyaDetails,getShastriyaSourceGroups}=await import("../panchang-shastriya-details.mjs");
+ const nak=getShastriyaDetails("nakshatra","अश्विनी");
+ const groups=getShastriyaSourceGroups(nak);
+ const byId=new Map(groups.map(group=>[group.id,group]));
+ assert.equal(groups.length,4,"Brihat Samhita, one Muhurta Chintamani group, Brihat Jataka and the OHD internal page");
+ assert.ok(byId.has("brihat-samhita"));
+ assert.ok(byId.has("muhurta-chintamani"));
+ assert.ok(byId.has("brihat-jataka"));
+ assert.ok(byId.has("ourhindudharm"));
+ const muhurta=byId.get("muhurta-chintamani");
+ assert.equal(muhurta.title,"मुहूर्त चिन्तामणि");
+ assert.equal(muhurta.references.length,3,"face, nakshatra section and Vish Ghati citations stay as text inside one book group");
+ assert.match(muhurta.references.join(" "),/नक्षत्र प्रकरण २\.९/);
+ assert.match(muhurta.references.join(" "),/नक्षत्र प्रकरण ५७–५९/);
+ assert.match(muhurta.references.join(" "),/विवाह प्रकरण ४९–५१/);
+ assert.match(muhurta.url,/vishvasa\.github\.io.*muhUrtachintAmaNiH/);
+ assert.equal(groups.filter(group=>group.id==="muhurta-chintamani").length,1);
+ assert.equal(groups.filter(group=>group.url===muhurta.url&&group.id!=="muhurta-chintamani").length,0);
+ assert.equal(byId.get("ourhindudharm").kind,"internal","OurHinduDharm's own page must not be presented as a shastriya proof");
+
+ const yoga=getShastriyaSourceGroups(getShastriyaDetails("yoga","विष्कम्भ"));
+ assert.deepEqual(yoga.map(group=>group.id),["narada-purana","muhurta-chintamani"]);
+ const vara=getShastriyaSourceGroups(getShastriyaDetails("vara","गुरुवार"));
+ assert.deepEqual(vara.map(group=>group.id),["narada-purana","surya-siddhanta"]);
+ const bhadra=getShastriyaSourceGroups(getShastriyaDetails("bhadra","विष्टि"));
+ assert.deepEqual(bhadra.map(group=>group.id),["muhurta-chintamani","narada-purana"]);
+ const karana=getShastriyaSourceGroups(getShastriyaDetails("karana","बव"));
+ assert.deepEqual(karana.map(group=>group.id),["brihat-samhita"]);
+
+ const shuklaTithi=getShastriyaSourceGroups(getShastriyaDetails("tithi","प्रतिपदा","शुक्ल पक्ष"));
+ assert.deepEqual(shuklaTithi.map(group=>group.id),[
+  "muhurta-chintamani","brahmanda-purana","nityashodashikarnava","brahma-vaivarta-purana"
+ ]);
+ assert.equal(new Set(shuklaTithi.map(group=>group.id)).size,shuklaTithi.length);
+ const amavasya=getShastriyaSourceGroups(getShastriyaDetails("tithi","अमावस्या","कृष्ण पक्ष"));
+ assert.deepEqual(amavasya.map(group=>group.id),[
+  "muhurta-chintamani","brihat-samhita","brahmanda-purana","nityashodashikarnava"
+ ]);
+ assert.equal(new Set(amavasya.map(group=>group.id)).size,amavasya.length);
+});
+
+test("Panchang Gyan deduplicates identical citations even when they come from different links",async()=>{
+ const {getShastriyaSourceGroups}=await import("../panchang-shastriya-details.mjs");
+ const citation="मुहूर्त चिन्तामणि, नक्षत्र प्रकरण २.९";
+ const groups=getShastriyaSourceGroups({
+  source:citation+"; मुहूर्त चिन्तामणि, विवाह प्रकरण ४९–५१",
+  url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-2/verse-9",
+  extraSource:{label:citation,url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},
+  additionalSources:[
+   {label:citation,url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-2/verse-9"},
+   {label:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"}
+  ]
+ });
+ assert.equal(groups.length,2);
+ const muhurta=groups.find(group=>group.id==="muhurta-chintamani");
+ assert.equal(muhurta.references.length,2,"same citation must not repeat, different chapters must remain");
+ assert.equal(muhurta.url,"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/");
+ assert.equal(groups.find(group=>group.id==="brihat-samhita").references.length,1);
+});
+
+test("Panchang Gyan renderer uses grouped sources, not one anchor per citation record",()=>{
+ assert.match(source,/mod\.getShastriyaSourceGroups\(data\)/);
+ assert.match(source,/शास्त्रीय प्रमाण-स्रोत/);
+ assert.ok(!source.includes("for(const citation of [data.extraSource"),"legacy per-citation renderer must be removed");
+});
