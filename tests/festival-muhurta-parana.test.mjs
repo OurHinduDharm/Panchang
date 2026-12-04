@@ -840,6 +840,9 @@ test("Sankranti Punya Kala follows sign-specific ghatis measured from local day 
     nextSunset: date("2026-04-15T18:00:00+05:30")
   });
   assert.equal(result.status, "calculated");
+  assert.equal(result.sankrantiType, "विषुव संक्रान्ति");
+  assert.equal(result.ghatiDescription, "10 घटी पूर्व और 10 घटी पश्चात");
+  assert.equal(result.ingressPeriod, "दिन में");
   assert.equal(result.windows[0].start.toISOString(), date("2026-04-14T08:00:00+05:30").toISOString());
   assert.equal(result.windows[0].end.toISOString(), date("2026-04-14T16:00:00+05:30").toISOString());
   assert.equal(result.windows[1].start.toISOString(), date("2026-04-14T10:00:00+05:30").toISOString());
