@@ -1088,5 +1088,5 @@ test("Panchang Gyan deduplicates identical citations even when they come from di
 test("Panchang Gyan renderer uses grouped sources, not one anchor per citation record",()=>{
  assert.match(source,/mod\.getShastriyaSourceGroups\(data\)/);
  assert.match(source,/शास्त्रीय प्रमाण-स्रोत/);
- assert.doesNotMatch(source,/for\\(const citation of \\[data\\.extraSource/);
+ assert.ok(!source.includes("for(const citation of [data.extraSource"),"legacy per-citation renderer must be removed");
 });
