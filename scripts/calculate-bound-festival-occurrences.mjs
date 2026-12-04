@@ -7,6 +7,7 @@ import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualShraddha, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
+import {seasonalFestivalRules} from "./permanent-seasonal-festival-rules.mjs";
 
 function mahalayaDeathTithiRule(tithi, index) {
   return {
@@ -96,33 +97,34 @@ function hasCompleteCalendar(year, days) {
   return true;
 }
 
-export function calculateBoundFestivalOccurrences({year, dailyPanchang, catalogue}) {
+function calculateFestivalOccurrences(input, bindings, prepare) {
+  const {year, dailyPanchang, catalogue} = input;
   if (!Number.isInteger(year) || year < 1900 || year > 2200 || !Array.isArray(catalogue?.templates)) {
     throw new Error("A supported year and shared festival catalogue are required");
   }
   if (!hasCompleteCalendar(year, dailyPanchang)) {
     throw new Error("A complete, consecutive target-year Panchanga is required");
   }
-  const mahalaya = reviewAnnualShraddha({dailyPanchang});
+  const context = prepare(input);
   const inventory = {year, records: []};
   const automatic = {year, records: []};
   const ruleBindings = [];
   const boundTemplates = [];
-  for (const {contentKey, ruleId, ruleVersion, source, hinduTithi, calculate} of rules) {
+  for (const {contentKey, title = contentKey, ruleId, ruleVersion, source, hinduTithi, calculate} of bindings) {
     const templates = catalogue.templates.filter(template => template?.key === contentKey);
-    if (templates.length !== 1 || templates[0].title !== contentKey ||
+    if (templates.length !== 1 || templates[0].title !== title ||
         typeof templates[0].description !== "string" || !templates[0].description.trim() ||
         !inPublicFestivalScope(templates[0])) {
       throw new Error("Missing or changed festival content: " + contentKey);
     }
     boundTemplates.push(templates[0]);
-    // Each binding describes one regular seasonal lunar slot. Retain its
+    // Each binding describes one annual occurrence. Retain its
     // inventory entry even if the tithi or ritual-window evidence is missing.
     const occurrenceId = [year, ruleId, contentKey].join(":");
     const identity = {occurrenceId, contentKey, ruleId, ruleVersion};
     ruleBindings.push({contentKey, ruleId, ruleVersion, source});
     inventory.records.push({...identity, mode: "automatic"});
-    const {date, evidence} = calculate({dailyPanchang, mahalaya});
+    const {date, evidence} = calculate(context);
     automatic.records.push(date
       ? {...identity, date, selectedDate: date, hinduTithi, calculationStatus: "selected", calculationEvidence: evidence}
       : {...identity, calculationStatus: "unresolved"});
@@ -131,12 +133,30 @@ export function calculateBoundFestivalOccurrences({year, dailyPanchang, catalogu
 }
 
 
-// Expose the validated batch without the complete-year shape used by the
-// public monthly reader. The inventory can also join other batches later.
-export function assembleBoundFestivalBatch({year, dailyPanchang, catalogue}) {
-  const input = calculateBoundFestivalOccurrences({year, dailyPanchang, catalogue});
+export function calculateBoundFestivalOccurrences(input) {
+  return calculateFestivalOccurrences(input, rules, ({dailyPanchang}) => ({
+    dailyPanchang, mahalaya: reviewAnnualShraddha({dailyPanchang})
+  }));
+}
+
+export function calculateSeasonalFestivalOccurrences(input) {
+  return calculateFestivalOccurrences(input, seasonalFestivalRules, context => context);
+}
+
+// Keep this scoped result separate from the complete-year shape used by
+// the public monthly reader.
+function assembleFestivalBatch(input) {
+  const {year} = input;
   const {annual, report} = assembleCalculatedFestivalYear({
     ...input, exceptions: {year, schemaVersion: 1, records: []}
   });
   return {events: annual?.events ?? null, report};
+}
+
+export function assembleBoundFestivalBatch(input) {
+  return assembleFestivalBatch(calculateBoundFestivalOccurrences(input));
+}
+
+export function assembleSeasonalFestivalBatch(input) {
+  return assembleFestivalBatch(calculateSeasonalFestivalOccurrences(input));
 }

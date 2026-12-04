@@ -1,5 +1,5 @@
 import {readFile} from "node:fs/promises";
-import {assembleBoundFestivalBatch, calculateBoundFestivalOccurrences} from "../scripts/calculate-bound-festival-occurrences.mjs";
+import {assembleBoundFestivalBatch, assembleSeasonalFestivalBatch, calculateBoundFestivalOccurrences} from "../scripts/calculate-bound-festival-occurrences.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {assembleCalculatedFestivalYear,assembleHybridFestivalYear,getHybridFestivalMonth,expandCompactFestivalExceptions,expandCompactAutomaticFestivalRecords} from "../scripts/assemble-hybrid-festival-year.mjs";
@@ -336,5 +336,22 @@ test("permanent Ekadashi Shraddha uses the ordinary Mahalaya rule in 2026–2031
 test("permanent Trayodashi Shraddha uses the ordinary Mahalaya rule in 2026–2031", async () => {
   await assertMahalayaDates("त्रयोदशी श्राद्ध", [
     "2026-10-08", "2027-09-28", "2028-09-16", "2029-10-05", "2030-09-25", "2031-10-13"
+  ]);
+});
+
+async function assertSeasonalDates(title, dates, options = {}) {
+  const catalogue = await sharedFestivalCatalogue();
+  for (const date of dates) {
+    const year = Number(date.slice(0, 4));
+    const {dailyPanchang} = await targetFestivalPanchanga(year);
+    const batch = assembleSeasonalFestivalBatch({year, dailyPanchang, catalogue, ...options});
+    assert.ok(batch.events, JSON.stringify(batch.report.issues));
+    assert.equal(batch.events.find(event => event.title === title)?.date, date, year + " " + title);
+  }
+}
+
+test("permanent Ratha Saptami uses the existing Arunodaya rule in 2026–2031", async () => {
+  await assertSeasonalDates("रथ सप्तमी / सूर्य जयंती", [
+    "2026-01-25", "2027-02-13", "2028-02-03", "2029-01-22", "2030-02-09", "2031-01-29"
   ]);
 });
