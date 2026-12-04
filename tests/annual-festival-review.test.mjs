@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {completeKaranaEvidence,reviewAnnualKarakaChaturthi,reviewNavratriGhata,navratriCatalogueComponent} from "../scripts/annual-existing-ritual-evidence.mjs";
-import {buildAnnualFestivalReview,validateAnnualInput,buildRuleCoverageReview,buildRecurringFestivalReview,buildAnnualManvadiInventory,buildUnifiedFestivalDraft,resolvePradoshaTwoDayPrecedence} from "../scripts/generate-annual-festival-review.mjs";
+import {buildAnnualFestivalReview,validateAnnualInput,buildRuleCoverageReview,buildRecurringFestivalReview,buildAnnualManvadiInventory,buildUnifiedFestivalDraft,resolvePradoshaTwoDayPrecedence,resolveSmartaEkadashiKshaya} from "../scripts/generate-annual-festival-review.mjs";
 const year=2031;
 const dailyPanchang=Array.from({length:365},(_,i)=>{
   const date=new Date(Date.UTC(year,0,i+1)).toISOString().slice(0,10);
@@ -2692,4 +2692,32 @@ test("Dharmasindhu Pradosha precedence and monthly Nishitha resolve real 2031 cy
  assert.equal(resolvePradoshaTwoDayPrecedence(broken,12).selectedDate,null);
  console.log("RECURRING_SOURCE_PRECEDENCE_2031="+JSON.stringify({counts:result.counts,decisions:[jan,sep,dec,shiva].map(c=>({date:c.selectedDate,basis:c.selectionBasis??null,warnings:c.warnings})),
  unresolved:result.series.flatMap(s=>s.occurrences.filter(c=>!c.selectedDate).map(c=>({ruleId:s.ruleId,firstEvidenceDate:c.firstEvidenceDate,warnings:c.warnings})))}));
+});
+
+test("Smarta Ekadashi kshaya without Dwadashi vriddhi uses the actual tithi day, not a hardcoded date",async()=>{
+ const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+ const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+ const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2031.json",import.meta.url)));
+ const normalized=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+ const result=buildRecurringFestivalReview({annual,year:2031});
+ for(const date of ["2031-06-01","2031-08-28"]){
+  const i=normalized.findIndex(d=>d.date===date);
+  const cycle=normalized.slice(i,i+3);
+  const decision=resolveSmartaEkadashiKshaya(cycle,10);
+  assert.equal(decision.selectedDate,date);
+  assert.equal(decision.reason,"dharmasindhu-smarta-ekadashi-kshaya-no-dwadashi-vriddhi");
+  assert.deepEqual(decision.evidence.sunriseSequence,[9,11,12]);
+  const row=result.series.find(s=>s.ruleId==="ekadashi-smarta-udaya"&&s.targetTithiIndex===10).occurrences.find(o=>o.firstEvidenceDate===date);
+  assert.equal(row.selectedDate,date);
+  assert.equal(row.selectionBasis,decision.reason);
+  assert.equal(row.publishable,false);
+  const increased=structuredClone(cycle);
+  increased[2].tithis[0].index=11;
+  assert.equal(resolveSmartaEkadashiKshaya(increased,10).selectedDate,null);
+  const broken=structuredClone(cycle);
+  broken[0].tithis[1].startTime=new Date(Date.parse(broken[0].tithis[1].startTime)+120000).toISOString();
+  assert.equal(resolveSmartaEkadashiKshaya(broken,10).selectedDate,null);
+  assert.equal(resolveSmartaEkadashiKshaya(cycle.slice(0,2),10).selectedDate,null);
+ }
+ console.log("EKADASHI_KSHAYA_2031="+JSON.stringify({counts:result.counts,dates:result.series.filter(s=>s.ruleId==="ekadashi-smarta-udaya").flatMap(s=>s.occurrences.filter(c=>c.selectionBasis==="dharmasindhu-smarta-ekadashi-kshaya-no-dwadashi-vriddhi").map(c=>c.selectedDate))}));
 });
