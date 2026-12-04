@@ -5460,7 +5460,7 @@ async function scheduleUpcomingSankrantiCard(dateString,observer){
     const catalogues=monthResults.filter(item=>item.status==="fulfilled").map(item=>item.value);
     if(request!==upcomingSankrantiRequest||!grid.isConnected||dateInput.value!==dateString)return;
     const events=catalogues.flatMap(catalog=>catalog?.status==="approved"&&Array.isArray(catalog.events)?catalog.events:[])
-      .filter(item=>item&&item.reviewStatus==="approved"&&item.category==="संक्रांति"&&
+      .filter(item=>item&&item.reviewStatus==="approved"&&/(?:संक्रांति|संक्रान्ति|सङ्क्रान्ति)/.test(String(item.category||"")+" "+String(item.title||""))&&
         /^\d{4}-\d{2}-\d{2}$/.test(item.date||"")&&item.date>=dateString&&sankrantiTargetRashi(item.title)>=0)
       .sort((a,b)=>a.date.localeCompare(b.date));
     const event=events[0];
