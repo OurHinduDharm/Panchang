@@ -164,7 +164,7 @@ const bilvaTithis=new Set(["चतुर्थी","अष्टमी","नव�
 const tulsiWeekdays=new Set(["रविवार","मंगलवार","शुक्रवार"]);
 const tulsiSource={label:"तुलसीग्रहणम् — निर्णयसिन्धु, तृतीय परिच्छेद (पूर्वार्ध)",url:"https://whm.cdsharma.in/dharma-nirnay?g=ns&p=49&t=path"};
 const padmaTulsiSource={label:"द्वादशी में तुलसी-दल चयन — पद्मपुराण, उत्तरखण्ड १०५.२५",url:"https://sa.wikisource.org/wiki/पद्मपुराणम्/खण्डः_६_(उत्तरखण्डः)/अध्यायः_१०५"};
-const bilvaSource={label:"बिल्वपत्र-चयन — लिङ्गपुराण (प्रचलित श्लोक; अध्याय/श्लोक संख्या की पुष्टि शेष)",url:"https://sa.wikisource.org/wiki/लिङ्गपुराणम्"};
+const bilvaSource={label:"बिल्वपत्र-चयन — लिङ्गपुराण-उद्धृत प्रचलित पाठ: “अमारिक्तासु संक्रान्त्यामष्टम्यामिन्दुवासरे । बिल्वपत्रं न च छिन्द्याच्छिन्द्याच्चेन्नरकं व्रजेत् ॥” (मूल अध्याय/श्लोक क्रमांक अपुष्ट)",url:"https://sa.wikisource.org/wiki/लिङ्गपुराणम्"};
 // Short display labels; retain Sanskrit names where regional identification is uncertain.
 // The source passage is framed as Brahmin dietary guidance; 27.35 explicitly says meat is inedible for householders on the fifteenth tithi, and 27.36 separately mentions consecrated meat on other days.
 const tithiFood=["कूष्माण्ड (कुम्हड़ा)","बृहती","पटोल (परवल)","मूलक (मूली)","बिल्व (बेल)","निम्ब (नीम)","तालफल","नारिकेल (नारियल)","तुम्बी (लौकी)","कलम्बिका शाक","शिम्बी (सेम)","पूतिका शाक","वार्ताकी (बैंगन)","माष (उड़द)","मांस"];
