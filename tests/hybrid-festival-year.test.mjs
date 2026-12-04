@@ -332,3 +332,9 @@ test("permanent Ekadashi Shraddha uses the ordinary Mahalaya rule in 2026–2031
     "2026-10-06", "2027-09-26", "2028-09-15", "2029-10-03", "2030-09-23", "2031-10-11"
   ]);
 });
+
+test("permanent Trayodashi Shraddha uses the ordinary Mahalaya rule in 2026–2031", async () => {
+  await assertMahalayaDates("त्रयोदशी श्राद्ध", [
+    "2026-10-08", "2027-09-28", "2028-09-16", "2029-10-05", "2030-09-25", "2031-10-13"
+  ]);
+});
