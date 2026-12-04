@@ -166,6 +166,90 @@ const faceGroups=[
  {name:"तिर्यङ्मुख",indices:[0,4,6,12,13,14,16,17,26],work:"वाहन, आवागमन तथा क्षैतिज गति वाले कर्मों का विचार।"}
 ];
 const faceSource={label:"मुख-संज्ञा — मुहूर्त चिन्तामणि, नक्षत्र प्रकरण २.९ (सटीक पाठ)",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-2/verse-9"};
+
+const SHASTRIYA_SOURCE_WORKS = [
+  {id:"muhurta-chintamani",title:"मुहूर्त चिन्तामणि",match:/मुहूर्त\s*चिन्तामणि|मुहूर्तचिन्तामणि/u,defaultUrl:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},
+  {id:"narada-purana",title:"नारदपुराण",match:/नारद\s*पुराण|नारदपुराण/u,defaultUrl:naradaUrl},
+  {id:"surya-siddhanta",title:"सूर्यसिद्धान्त",match:/सूर्य\s*सिद्धान्त|सूर्यसिद्धान्त/u,defaultUrl:"https://sa.wikisource.org/wiki/सूर्यसिद्धान्तः/अध्यायः_१२"},
+  {id:"brihat-samhita",title:"बृहत्संहिता",match:/बृहत्\s*संहिता|बृहत्संहिता/u,defaultUrl:null},
+  {id:"brihat-jataka",title:"बृहज्जातक",match:/बृहज्जातक/u,defaultUrl:"https://sa.wikisource.org/wiki/बृहज्जातकम्/अध्यायः_१६"},
+  {id:"brahmanda-purana",title:"ब्रह्माण्डपुराण",match:/ब्रह्माण्ड\s*पुराण|ब्रह्माण्डपुराण/u,defaultUrl:"https://vishvasa.github.io/purANam/brahmANDa-purANam/sarva-prastutiH/3/37/"},
+  {id:"nityashodashikarnava",title:"नित्याषोडशिकार्णव",match:/नित्याषोडशिकार्णव/u,defaultUrl:"https://vishvasa.github.io/AgamaH_shaivaH/sampradAyaH/kaulaH_shAktaH/sampradAyaH/daxiNAmnAyaH_shrI-kulam/AgamaH/nityA-ShoDashikArNavaH/bhAskara-rAya-TIkA/8/"},
+  {id:"brahma-vaivarta-purana",title:"ब्रह्मवैवर्तपुराण",match:/ब्रह्मवैवर्त\s*पुराण|ब्रह्मवैवर्तपुराण/u,defaultUrl:"https://vishvasa.github.io/purANam_vaiShNavam/brahma-vaivarta-purANam/01/027/"},
+  {id:"ourhindudharm",title:"OurHinduDharm — संबंधित आंतरिक पृष्ठ",match:/OurHinduDharm/u,defaultUrl:null,kind:"internal"}
+];
+
+function normalizeCitationText(value){
+  return String(value||"").normalize("NFC").replace(/\s+/gu," ").replace(/[\s।,;:]+$/gu,"").trim().toLocaleLowerCase("hi");
+}
+function sourceUrlMatchesWork(url,workId){
+  if(!url)return false;
+  const value=String(url).toLocaleLowerCase("en");
+  const checks={
+    "muhurta-chintamani":/muhUrtachintAmaNiH|muhurta-chintamani/u,
+    "narada-purana":/नारदपुराण|naradapurana/u,
+    "surya-siddhanta":/सूर्यसिद्धान्त|suryasiddhanta/u,
+    "brihat-samhita":/बृहत्संहिता|brihat-samhita/u,
+    "brihat-jataka":/बृहज्जातकम्|brihajjAtakam|brihajjataka/u,
+    "brahmanda-purana":/brahmANDa-purANam|brahmanda-purana/u,
+    "nityashodashikarnava":/nityA-ShoDashikArNavaH|nityashodashikarnava/u,
+    "brahma-vaivarta-purana":/brahma-vaivarta-purANam|brahma-vaivarta-purana/u,
+    "ourhindudharm":/ourhindudharm\.blogspot\.com/u
+  };
+  return Boolean(checks[workId]?.test(value));
+}
+function sourceUrlPriority(url,workId){
+  if(!url)return 0;
+  if(workId==="muhurta-chintamani"){
+    if(/vishvasa\.github\.io.*muhUrtachintAmaNiH/u.test(url))return 30;
+    if(/vedicpupil\.in.*muhurta-chintamani/u.test(url))return 20;
+  }
+  return 10;
+}
+
+/**
+ * Render citations once per named work, not once per URL.
+ * Distinct chapter/verse references remain visible inside the work group.
+ * The first recognized work claims continuation fragments until another work
+ * is named explicitly; this supports compact labels such as "Work A; chapter X".
+ */
+export function getShastriyaSourceGroups(data){
+  if(!data||typeof data!=="object")return [];
+  const groups=new Map();
+  const addWorkFragment=(label,url,continuationWork=null)=>{
+    const text=String(label||"").trim();
+    if(!text)return continuationWork;
+    const work=SHASTRIYA_SOURCE_WORKS.find(item=>item.match.test(text))||continuationWork;
+    const known=Boolean(work);
+    const id=work?.id||(url?"url:"+String(url):"text:"+normalizeCitationText(text));
+    const title=work?.title||(url?"अन्य ग्रंथ-संदर्भ":text.split(/[—–-]/u)[0].trim());
+    const matchForUrl=known?sourceUrlMatchesWork(url,work.id):Boolean(url);
+    let group=groups.get(id);
+    if(!group){
+      group={id,title,url:work?.defaultUrl||null,kind:work?.kind||"text",references:[],_urlPriority:0,_seen:new Set()};
+      groups.set(id,group);
+    }
+    const key=normalizeCitationText(text);
+    if(key&&!group._seen.has(key)){group._seen.add(key);group.references.push(text);}
+    if(matchForUrl){
+      const priority=sourceUrlPriority(url,work?.id);
+      if(priority>group._urlPriority){group.url=url;group._urlPriority=priority;}
+      else if(!group.url){group.url=url;}
+    }
+    return work||continuationWork||null;
+  };
+  const addCitation=(label,url)=>{
+    const pieces=String(label||"").split(/\s*;\s*/u).map(part=>part.trim()).filter(Boolean);
+    let continuation=null;
+    for(const piece of pieces)continuation=addWorkFragment(piece,url,continuation);
+  };
+  addCitation(data.source,data.url);
+  if(data.extraSource)addCitation(data.extraSource.label,data.extraSource.url);
+  for(const item of Array.isArray(data.additionalSources)?data.additionalSources:[]){
+    if(item)addCitation(item.label,item.url);
+  }
+  return [...groups.values()].map(({_urlPriority,_seen,...group})=>group);
+}
 export function getShastriyaDetails(kind, name, paksha){
   if(kind==="vara"){
     const row=weekdays.find(r=>r[0]===name);
