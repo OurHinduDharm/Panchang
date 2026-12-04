@@ -27,6 +27,8 @@ test("Shivavasa exceptions are clearly scoped without inventing a primary text l
   const shiva = source.slice(start, end);
   assert.match(shiva, /नित्य आराधना और निष्काम शिवपूजा/);
   assert.match(shiva, /शिवरात्रि, प्रदोष तथा अन्य शिव-पर्वों/);
-  assert.match(shiva, /निश्चित मूल ग्रंथ-अध्याय\/श्लोक अभी पुष्ट नहीं है/);
-  assert.doesNotMatch(shiva, /निर्णयसिन्धु [०-९]+\.[०-९]+|शिवपुराण [०-९]+\.[०-९]+/);
+  assert.match(shiva, /नित्याराधनकाले च शिववासं न चिन्तयेत्/);
+  assert.match(shiva, /श्रावणेऽधिकमासे च आर्द्रायाश्च गते रवौ/);
+  assert.match(shiva, /निश्चित मूल ग्रंथ, अध्याय और श्लोक-संख्या अभी किसी उपलब्ध प्राथमिक संस्करण से पुष्ट नहीं हुई है/);
+  assert.doesNotMatch(shiva, /निर्णयसिन्धु [०-९]+\.[०-९]+|शिवपुराण [०-९]+\.[०-९]+|मेरुतन्त्र का प्रमाण/);
 });
