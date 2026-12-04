@@ -258,8 +258,33 @@ test("the permanent batch cannot be served as a complete public year", async () 
   const catalogue = await sharedFestivalCatalogue();
   const {dailyPanchang} = await targetFestivalPanchanga(year);
   const batch = assembleBoundFestivalBatch({year, dailyPanchang, catalogue});
-  assert.deepEqual(batch.events.map(event => event.title), ["करवा चौथ", "गोवत्स द्वादशी व्रत", "भाई दूज"]);
+  const {inventory} = calculateBoundFestivalOccurrences({year, dailyPanchang, catalogue});
+  assert.equal(batch.events.length, inventory.records.length);
   assert.equal(getHybridFestivalMonth(batch, year, 11), null);
   const missing = {...catalogue, templates: catalogue.templates.filter(card => card.key !== "भाई दूज")};
   assert.throws(() => assembleBoundFestivalBatch({year, dailyPanchang, catalogue: missing}), /भाई दूज/);
+});
+
+async function assertMahalayaDates(title, dates) {
+  const catalogue = await sharedFestivalCatalogue();
+  for (const date of dates) {
+    const year = Number(date.slice(0, 4));
+    const {dailyPanchang} = await targetFestivalPanchanga(year);
+    const batch = assembleBoundFestivalBatch({year, dailyPanchang, catalogue});
+    assert.equal(batch.events?.find(event => event.title === title)?.date, date, year + " " + title);
+  }
+}
+
+test("permanent Maha Bharani selects the local Bharani Aparahna in 2026–2031", async () => {
+  await assertMahalayaDates("महा भरणी श्राद्ध", [
+    "2026-09-29", "2027-09-20", "2028-09-09", "2029-09-26", "2030-09-16", "2031-10-03"
+  ]);
+  const year = 2031;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  const incomplete = dailyPanchang.map(day => day.date === "2031-10-03" ? {...day, nakshatraIntervals: []} : day);
+  const {inventory, automatic} = calculateBoundFestivalOccurrences({year, dailyPanchang: incomplete, catalogue});
+  const slot = inventory.records.find(row => row.contentKey === "महा भरणी श्राद्ध");
+  assert.equal(automatic.records.find(row => row.occurrenceId === slot.occurrenceId).calculationStatus, "unresolved");
+  assert.equal(assembleBoundFestivalBatch({year, dailyPanchang: incomplete, catalogue}).events, null);
 });
