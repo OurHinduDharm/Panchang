@@ -426,3 +426,25 @@ test("Bind Radha Kund Snan to the approved venue Nishita decision in 2026–2031
     "2026-11-01", "2027-10-22", "2028-10-11", "2029-10-30", "2030-10-19", "2031-11-06"
   ]);
 });
+
+test("first Shravana Monday requires an evidenced Purnimanta start and end", async () => {
+  const year = 2027;
+  const catalogue = await sharedFestivalCatalogue();
+  const {dailyPanchang} = await targetFestivalPanchanga(year);
+  const calculate = days => calculateSeasonalFestivalOccurrences({year, dailyPanchang: days, catalogue})
+    .automatic.records.find(record => record.contentKey === "प्रथम श्रावण सोमवार");
+
+  const firstDay = "2027-07-19";
+  const missingStart = dailyPanchang.map(day => day.date === firstDay
+    ? {...day, sunriseTithi: {...day.sunriseTithi, masa: "आषाढ़"}} : day);
+  const missingEnd = dailyPanchang.map(day => day.date === "2027-08-17"
+    ? {...day, sunriseTithi: {...day.sunriseTithi, masa: "भाद्रपद"}} : day);
+  const adhikaOnly = dailyPanchang.map(day => day.sunriseTithi?.masa === "श्रावण"
+    ? {...day, sunriseTithi: {...day.sunriseTithi, masa: "अधिक श्रावण"}} : day);
+  for (const days of [missingStart, missingEnd, adhikaOnly]) {
+    assert.equal(calculate(days).calculationStatus, "unresolved");
+  }
+
+  const missingWeekday = dailyPanchang.map(day => day.date === firstDay ? {...day, weekday: null} : day);
+  assert.equal(calculate(missingWeekday).selectedDate, firstDay);
+});
