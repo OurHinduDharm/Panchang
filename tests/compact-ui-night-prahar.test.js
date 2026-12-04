@@ -1047,8 +1047,9 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
  assert.ok(byId.has("ourhindudharm"));
  const muhurta=byId.get("muhurta-chintamani");
  assert.equal(muhurta.title,"मुहूर्त चिन्तामणि");
- assert.equal(muhurta.references.length,2,"Nakshatra face and Vish Ghati citations stay as text inside one book group");
+ assert.equal(muhurta.references.length,3,"face, nakshatra section and Vish Ghati citations stay as text inside one book group");
  assert.match(muhurta.references.join(" "),/नक्षत्र प्रकरण २\.९/);
+ assert.match(muhurta.references.join(" "),/नक्षत्र प्रकरण ५७–५९/);
  assert.match(muhurta.references.join(" "),/विवाह प्रकरण ४९–५१/);
  assert.match(muhurta.url,/vishvasa\.github\.io.*muhUrtachintAmaNiH/);
  assert.equal(groups.filter(group=>group.id==="muhurta-chintamani").length,1);
