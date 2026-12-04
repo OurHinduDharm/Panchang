@@ -170,6 +170,9 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
       issues.push({occurrenceId:id,reason:"calculation-incomplete-or-binding-mismatch"});continue;
     }
     const template=templates.get(slot.contentKey);
+    if(!inPublicFestivalScope(template)||!inPublicFestivalScope(slot)||!inPublicFestivalScope(rule)){
+      issues.push({occurrenceId:id,reason:"outside-public-catalogue-scope"});continue;
+    }
     const event=Object.fromEntries(CONTENT_FIELDS.filter(k=>Object.hasOwn(template,k)).map(k=>[k,structuredClone(template[k])]));
     for(const k of DATE_FIELDS)if(Object.hasOwn(row,k))event[k]=structuredClone(row[k]);
     // Compatibility marker for the existing public renderer; no manual
