@@ -859,7 +859,9 @@ test("Tulsi and Bilva leaf-plucking restrictions appear on the relevant tithi, w
  const {getShastriyaDetails,getShastriyaSourceGroups}=await import("../panchang-shastriya-details.mjs");
  const monday=getShastriyaDetails("vara","सोमवार");
  assert.equal(monday.rows.find(r=>r[0]==="बिल्वपत्र चयन")?.[1],"सोमवार को बिल्वपत्र न तोड़ें।");
- const bilvaGroups=getShastriyaSourceGroups(monday);\n assert.ok(bilvaGroups.some(g=>g.id==="linga-purana"));\n assert.equal(bilvaGroups.find(g=>g.id==="linga-purana")?.url,null,"unverified broad index must not be linked");
+ const bilvaGroups=getShastriyaSourceGroups(monday);
+ assert.ok(bilvaGroups.some(g=>g.id==="linga-purana"));
+ assert.equal(bilvaGroups.find(g=>g.id==="linga-purana")?.url,null,"unverified broad index must not be linked");
  for(const day of ["रविवार","मंगलवार","शुक्रवार"]){
   const data=getShastriyaDetails("vara",day);
   assert.equal(data.rows.find(r=>r[0]==="तुलसी-दल चयन")?.[1],day+" को तुलसी न तोड़ें।");
