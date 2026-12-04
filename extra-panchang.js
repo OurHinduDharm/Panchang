@@ -1686,7 +1686,6 @@ function createClassicalYogaCard(details, selectedDate, location) {
   const timeZone = location?.timeZone || getLocation()?.timeZone || "Asia/Kolkata";
   const isToday = day === getIsoDateInTimeZone(new Date(), timeZone);
   const now = Date.now();
-  const currentIntervals = new Map();
   const renderRows = (items, section) => items.map(item => {
     const dotClass = item.category === "शुभ"
       ? "is-auspicious"
@@ -1699,7 +1698,6 @@ function createClassicalYogaCard(details, selectedDate, location) {
       const end = new Date(interval.end).getTime();
       return Number.isFinite(start) && Number.isFinite(end) && start <= now && now < end;
     });
-    if(active) currentIntervals.set(section + "|" + item.name,true);
     const timeText = item.unavailable
       ? "गणना उपलब्ध नहीं"
       : intervals.map(interval =>
