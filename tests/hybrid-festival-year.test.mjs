@@ -168,3 +168,23 @@ test("direct calculations reject excluded tradition even when projection drops i
   assert.equal(assembleCalculatedFestivalYear(input).annual,null,target);
  }
 });
+
+test("fourteen permanent Manvadi bindings match the actual shared catalogue without yearly approvals",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const {getPermanentManvadiBindings}=await import("../scripts/permanent-festival-rule-bindings.mjs");
+ const catalogue=JSON.parse(await readFile(new URL("../data/festival-content-master.json",import.meta.url),"utf8"));
+ const bindings=getPermanentManvadiBindings(catalogue);
+ assert.equal(bindings.length,14);
+ assert.equal(new Set(bindings.map(b=>b.contentKey)).size,14);
+ assert.equal(bindings.filter(b=>b.selector.window==="purvahna").length,12);
+ assert.deepEqual(bindings.filter(b=>b.selector.window==="aparahna").map(b=>b.selector.amantaMonth),["श्रावण","फाल्गुन"]);
+ assert.ok(bindings.every(b=>b.selector.monthKind==="both"&&b.source&&b.ruleVersion==="1"&&!Object.hasOwn(b,"date")&&!Object.hasOwn(b,"year")));
+ const daksha=bindings.find(b=>b.contentKey==="दक्षसावर्णि मन्वादि तिथि");
+ assert.equal(daksha.selector.month,"आश्विन");assert.equal(daksha.selector.tithiIndex,8);
+ const template=catalogue.templates.find(t=>t.key===daksha.contentKey);
+ assert.throws(()=>getPermanentManvadiBindings({...catalogue,templates:catalogue.templates.filter(t=>t!==template)}));
+ assert.throws(()=>getPermanentManvadiBindings({...catalogue,templates:[...catalogue.templates,template]}));
+ assert.throws(()=>getPermanentManvadiBindings({...catalogue,templates:catalogue.templates.map(t=>t===template?{...t,title:"changed"}:t)}));
+ bindings[0].selector.month="changed";
+ assert.equal(getPermanentManvadiBindings(catalogue)[0].selector.month,"चैत्र");
+});
