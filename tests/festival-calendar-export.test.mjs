@@ -116,3 +116,15 @@ test("named lunar fallback does not export incidental daily Navratri or Shraddha
  const links=createFestivalCalendarLinks();links.update(catalogue([first,{...first,reviewStatus:"needs-review"}]),2027,12);
  assert.equal(links.urlFor(first),"");assert.equal((links.monthlyDownload().content.match(/BEGIN:VEVENT/g)||[]).length,1);
 });
+
+test("monthly ICS includes approved Ashtami in a pipe-separated published title",()=>{
+ const data=JSON.parse(readFileSync(new URL("../data/festivals/2026-09.json",import.meta.url),"utf8"));
+ const title="राधाष्टमी | श्री राधा जयन्ती";
+ const row=data.events.find(item=>item.title===title);
+ assert.equal(row?.reviewStatus,"approved");
+ const exported=approvedCalendarEvents(data,2026,9).filter(item=>item.title===title);
+ assert.equal(exported.length,1);
+ const calendar=buildFestivalIcs(exported).replace(/\r\n /g,"");
+ assert.ok(calendar.includes("SUMMARY:"+title));
+ assert.equal(isMajorFestival(event("एकादशी श्राद्ध | पितृतर्पण","श्राद्ध")),false);
+});
