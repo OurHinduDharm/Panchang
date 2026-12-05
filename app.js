@@ -3200,6 +3200,13 @@ async function performCitySearch(){
 
 window.searchCity = debounce(performCitySearch, 500);
 
+// An edited query invalidates both pending results and displayed options.
+cityInput.addEventListener("input", () => {
+  citySearchAbortController?.abort();
+  citySearchAbortController = null;
+  suggestions.innerHTML = "";
+});
+
 /* =========================================================
    SELECT CITY (stores state & city for Sankalp)
    ========================================================= */

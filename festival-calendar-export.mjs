@@ -16,7 +16,7 @@ function fold(line) {
 }
 // Explicit named observance components handle compound legacy categories.
 // Do not include incidental tithi mentions in daily Navratri or Shraddha cards.
-const namedComponents = item => String(item?.title || "").split(/\s+\/\s+/).map(s=>s.trim());
+const namedComponents = item => String(item?.title || "").split(/\s+[\/|]\s+/).map(s=>s.trim());
 const hasNamedEkadashi = item => namedComponents(item).some(part=>/एकादशी(?:\s+व्रत)?$/.test(part));
 const hasNamedLunarVrata = item => namedComponents(item).some(part=>
   !/नवरात्र|श्राद्ध/.test(part) && /(?:एकादशी|पूर्णिमा|पूर्णमासी|अमावस्या|अमावास्या|अष्टमी|ाष्टमी|चतुर्थी)(?:\s+व्रत)?$/.test(part));

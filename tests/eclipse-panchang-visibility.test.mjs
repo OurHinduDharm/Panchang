@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
 
-const source = await readFile(new URL("../eclipse-panchang.js", import.meta.url), "utf8");
+const source = await readFile(process.env.PANCHANG_ECLIPSE_FIXTURE || new URL("../eclipse-panchang.js", import.meta.url), "utf8");
 const storage = new Map();
 const sandbox = {
   window: {
@@ -331,3 +331,20 @@ test("invisible and penumbral cards do not display personal eclipse phala", () =
     assert.doesNotMatch(html,/ग्रहण राशि:|जन्मराशि के अनुसार फल/);
   }
 });
+
+for (const [type, rise, set] of [["Surya Grahan", "sunrise", "sunset"], ["Chandra Grahan", "moonrise", "moonset"]]) {
+  test(type+" visibility does not bridge a missing earlier setting", () => {
+    const eclipse=(first,last)=>({type,contact:{firstContact:d(first),lastContact:d(last)}});
+    const days=[
+      {[rise]:d("2030-06-01T06:00:00Z")},
+      {[rise]:d("2030-06-02T06:00:00Z"),[set]:d("2030-06-02T18:00:00Z")}
+    ];
+    const gap=tools.getLocalVisibility(eclipse("2030-06-01T23:00:00Z","2030-06-02T02:00:00Z"),days);
+    assert.equal(gap.localVisible,false);
+    assert.equal(gap.visibleDuration,0);
+    const next=tools.getLocalVisibility(eclipse("2030-06-02T05:00:00Z","2030-06-02T07:00:00Z"),days);
+    assert.equal(next.localVisible,true);
+    assert.equal(next.grastodaya,true);
+    assert.equal(next.visibleStart.toISOString(),"2030-06-02T06:00:00.000Z");
+  });
+}

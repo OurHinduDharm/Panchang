@@ -113,6 +113,21 @@ try{
     await search.fill("2030-04-06");
     await manu.waitFor({state:"visible"});
     await matsya.waitFor({state:"hidden"});
+    const adDisplays=await matsya.evaluate(el=>{
+      const mockAd=document.createElement("div");
+      mockAd.className="google-auto-placed";
+      el.appendChild(mockAd);
+      try {
+        const hidden=getComputedStyle(el).display;
+        el.hidden=false;
+        const visible=getComputedStyle(el).display;
+        return {hidden,visible};
+      } finally {
+        el.hidden=true;
+        mockAd.remove();
+      }
+    });
+    assert.deepEqual(adDisplays,{hidden:"none",visible:"grid"},"auto ads must not break the festival filter");
     await search.fill("");
     await matsya.waitFor({state:"visible"});
     await page.locator("#monthSelect").selectOption("07");
