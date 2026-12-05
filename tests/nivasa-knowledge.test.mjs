@@ -21,17 +21,17 @@ test("Agnivasa exceptions cite Muhurta Chintamani 2.36 and distinguish nitya/nai
   assert.match(agni, /उपनयनविवाहादौ त्वग्निवासविचारो न/);
 });
 
-test("Shivavasa exceptions are clearly scoped without inventing a primary text locator", () => {
+test("Shivavasa retains traditional guidance without an unverified verse or source", () => {
   const start = source.indexOf('title:"शिववास का विचार"');
   const end = source.indexOf('\n  };', start);
   const shiva = source.slice(start, end);
   assert.match(shiva, /नित्य आराधना और निष्काम शिवपूजा/);
   assert.match(shiva, /शिवजी के निमित्त किए जाने वाले व्रतों में, व्रत-विधान के अंग के रूप में निर्धारित पूजा, रुद्राभिषेक एवं अन्य अनुष्ठानों के लिए भी प्रतिकूल शिववास के कारण निषेध नहीं माना जाता/);
-  assert.match(shiva, /सोमवार की सामान्य पूजा, महाशिवरात्रि\/मासिक शिवरात्रि, प्रदोष-व्रत और नित्य शिव-अर्चना/);
+  assert.match(shiva, /सोमवार की नियमित शिव-पूजा/);
+  assert.match(shiva, /परंपरागत व्यवहार/);
   assert.match(shiva, /प्रदोष/);
   assert.match(shiva, /शिवरात्रि आदि पर्वों/);
-  assert.match(shiva, /नित्याराधनकाले च शिववासं न चिन्तयेत्/);
-  assert.match(shiva, /श्रावणेऽधिकमासे च आर्द्रायाश्च गते रवौ/);
-  assert.match(shiva, /निश्चित मूल ग्रंथ, अध्याय और श्लोक-संख्या अभी किसी उपलब्ध प्राथमिक संस्करण से पुष्ट नहीं हुई है/);
+  assert.doesNotMatch(shiva, /exceptionVerse\s*:|source\s*:|प्रचलित परिहार-वचन|निश्चित मूल ग्रंथ/);
+  assert.ok(source.includes('...(info.source ? [["ग्रंथ-संदर्भ",info.source]] : [])'));
   assert.doesNotMatch(shiva, /निर्णयसिन्धु [०-९]+\.[०-९]+|शिवपुराण [०-९]+\.[०-९]+|मेरुतन्त्र [०-९]+\.[०-९]+/);
 });
