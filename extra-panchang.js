@@ -567,7 +567,17 @@ function createPlanetCard(data, dailyEvents = {}) {
 }
 
 function horaLiveKey(details, date){
-  return JSON.stringify([date, details.available, details.current?.start?.getTime() ?? null]);
+  return JSON.stringify([date, details.available, details.current?.start?.getTime() ?? null, details.current?.end?.getTime() ?? null]);
+}
+
+// The interval is already known after a full or boundary refresh. Avoid
+// recomputing the 24 Horas on clock ticks inside this half-open interval.
+function rememberHoraLiveState(card, details, date){
+  card.dataset.ohdHoraState = horaLiveKey(details, date);
+  card.dataset.ohdHoraActive = details.current ? "1" : "0";
+  card.dataset.ohdHoraDate = date;
+  card.dataset.ohdHoraFrom = details.current ? String(details.current.start.getTime()) : "";
+  card.dataset.ohdHoraUntil = details.current ? String(details.current.end.getTime()) : "";
 }
 
 function refreshHoraCardInPlace(details, date){
@@ -595,8 +605,7 @@ function refreshHoraCardInPlace(details, date){
       }
     });
   }
-  card.dataset.ohdHoraState = key;
-  card.dataset.ohdHoraActive = details.current ? "1" : "0";
+  rememberHoraLiveState(card, details, date);
 }
 
 function formatHoraCalendarDate(isoDate, includeWeekday = false) {
@@ -1374,8 +1383,7 @@ if(
     createHoraCard(
       horaDetails
     );
-  horaCard.dataset.ohdHoraState = horaLiveKey(horaDetails, selectedDate);
-  horaCard.dataset.ohdHoraActive = horaDetails.current ? "1" : "0";
+  rememberHoraLiveState(horaCard, horaDetails, selectedDate);
   __ohdPerfMark("hora calculations and card");
 
   const classicalYogaDetails =
@@ -1995,11 +2003,21 @@ function initExtraPanchang() {
     if (document.hidden) return;
     const selectedDate = getSelectedDate();
     if (!selectedDate) return;
-    const localToday = getIsoDateInTimeZone(new Date(), getLocation()?.timeZone || "Asia/Kolkata");
+    const now = new Date();
+    const localToday = getIsoDateInTimeZone(now, getLocation()?.timeZone || "Asia/Kolkata");
     // The full extra-card update is only for date/location changes. On a
     // clock tick refresh Hora alone; clear a stale current label at midnight.
     const card = document.getElementById("horaCard");
-    if (selectedDate === localToday || card?.dataset.ohdHoraActive === "1") {
+    if (selectedDate === localToday) {
+      const data = card?.dataset;
+      if(data?.ohdHoraActive === "1" && data.ohdHoraDate === selectedDate &&
+        data.ohdHoraFrom && data.ohdHoraUntil){
+        const start = Number(data.ohdHoraFrom), end = Number(data.ohdHoraUntil);
+        if(Number.isFinite(start) && Number.isFinite(end) &&
+          start <= now.getTime() && now.getTime() < end) return;
+      }
+      updatePlanetRiseSet(true);
+    } else if(card?.dataset.ohdHoraActive === "1") {
       updatePlanetRiseSet(true);
     }
   }
