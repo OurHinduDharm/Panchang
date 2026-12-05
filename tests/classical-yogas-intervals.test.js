@@ -213,3 +213,37 @@ test("Anandadi tyajya crosses midnight without restarting and clips at next sunr
   assert.equal(result.periods[0].end.toISOString(),"2026-10-10T20:00:00.000Z");
   assert.equal(result.periods[0].remaining.end.getTime(),end);
 });
+
+
+test("Panchang Gyan timeline renders proportional red and green with explicit times", () => {
+  const extra = fs.readFileSync("extra-panchang.js","utf8");
+  const from = extra.indexOf("function createClassicalYogaTyajyaTimeline(");
+  const to = extra.indexOf("function openClassicalYogaKnowledge(",from);
+  assert.ok(from >= 0 && to > from);
+  const ctx = {
+    document:{createElement(tag){return {
+      tag,style:{},children:[],attributes:{},
+      append(...children){this.children.push(...children);},
+      setAttribute(key,value){this.attributes[key]=value;}
+    };}},
+    formatClassicalYogaDateTime(value){return new Date(value).toISOString();}
+  };
+  vm.runInNewContext(extra.slice(from,to),ctx);
+  const start = new Date(base), boundary = new Date(base+3600000), end = new Date(base+4*3600000);
+  const partial = ctx.createClassicalYogaTyajyaTimeline({start,end:boundary,remaining:{start:boundary,end}});
+  const bar = partial.children[1];
+  assert.equal(bar.attributes["aria-hidden"],"true");
+  assert.equal(bar.children.length,2);
+  assert.match(bar.children[0].style.cssText,/25%;background:#b42318/);
+  assert.match(bar.children[1].style.cssText,/background:#188038/);
+  assert.equal(partial.children[2].children[1].children[0].textContent,"त्याज्य समय");
+  assert.equal(partial.children[3].children[1].children[0].textContent,"इस योग के दोष से मुक्त शेष समय");
+  assert.equal(partial.children[3].children[1].children[1].textContent,boundary.toISOString()+" से "+end.toISOString()+" तक");
+  const full = ctx.createClassicalYogaTyajyaTimeline({start,end:boundary,remaining:null});
+  assert.equal(full.children[1].children.length,1);
+  assert.match(full.children[1].children[0].style.cssText,/100%;background:#b42318/);
+  assert.equal(full.children.length,3);
+  assert.equal(ctx.createClassicalYogaTyajyaTimeline({start,end:start,remaining:null}),null);
+  assert.match(extra,/tyajyaPeriods:rule\.periods/);
+  assert.match(extra,/body\.append\(timeline\)/);
+});
