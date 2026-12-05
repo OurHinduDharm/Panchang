@@ -1682,13 +1682,7 @@ function classicalYogaKnowledgeFor(item, section){
       const meaning = rule.ghati === null
         ? "शुभ कार्यारम्भ में इस योग की सम्पूर्ण अवधि त्याज्य है।"
         : "शुभ कर्मों में इस योग की आरम्भिक " + rule.ghati + " घटी (" + rule.ghati*24 + " मिनट) त्याज्य हैं।";
-      const timings = rule.periods.map(period => {
-        const format = interval => formatClassicalYogaDateTime(interval.start) + " से " + formatClassicalYogaDateTime(interval.end);
-        return "त्याज्य समय: " + format(period) + (period.remaining
-          ? "। इस योग के दोष से मुक्त शेष समय: " + format(period.remaining) + "।"
-          : "। इस अवधि में त्याज्य समय के बाद कोई शेष समय नहीं है।");
-      });
-      return {heading:section,meaning,timings,travel,travelSource:travel ? ANANDADI_TRAVEL_SOURCE : null,source:item.name === "चर" ? "ज्योतिःसारसागर — मुहूर्त्तचिन्तामणि १.२६ की टीका में उद्धृत" : "मुहूर्त्तचिन्तामणि १.२६"};
+      return {heading:section,meaning,tyajyaPeriods:rule.periods,travel,travelSource:travel ? ANANDADI_TRAVEL_SOURCE : null,source:item.name === "चर" ? "ज्योतिःसारसागर — मुहूर्त्तचिन्तामणि १.२६ की टीका में उद्धृत" : "मुहूर्त्तचिन्तामणि १.२६"};
     }
     return {heading:section,travel,travelSource:travel ? ANANDADI_TRAVEL_SOURCE : null,meaning:item.name === "मित्र" ? "मित्रता और सौहार्द का सूचक फल (नामानुसार)।" : null,source:item.name === "मित्र" ? "मुहूर्त्तचिन्तामणि १.२३–२४" : null};
   }
@@ -1701,6 +1695,56 @@ function classicalYogaDisplayCategory(item,section){
     if(rule && rule.ghati !== null) return "आंशिक त्याज्य";
   }
   return item.category || "शास्त्रीय";
+}
+
+// The green segment means only freedom from this particular yoga's tyajya
+// interval, not a certification of the complete muhurta.
+function createClassicalYogaTyajyaTimeline(period){
+  const start = new Date(period.start).getTime();
+  const boundary = new Date(period.end).getTime();
+  const end = period.remaining ? new Date(period.remaining.end).getTime() : boundary;
+  if(![start,boundary,end].every(Number.isFinite) || boundary <= start || end < boundary) return null;
+  if(period.remaining && new Date(period.remaining.start).getTime() !== boundary) return null;
+
+  const block = document.createElement("section");
+  block.className = "classical-yoga-tyajya-timeline";
+  block.style.cssText = "margin-top:12px;";
+  const title = document.createElement("b");
+  title.textContent = "चयनित दिन का समय";
+  const bar = document.createElement("div");
+  bar.setAttribute("aria-hidden","true");
+  bar.style.cssText = "display:flex;width:100%;height:14px;overflow:hidden;border-radius:7px;background:#ead9c4;margin:8px 0;";
+  const red = document.createElement("span");
+  red.style.cssText = "min-width:0;flex:0 0 " + ((boundary-start)/(end-start)*100) + "%;background:#b42318;";
+  bar.append(red);
+  if(end > boundary){
+    const green = document.createElement("span");
+    green.style.cssText = "min-width:0;flex:1;background:#188038;";
+    bar.append(green);
+  }
+
+  const addLegend = (label,from,to,color) => {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:baseline;gap:7px;margin-top:6px;line-height:1.5;";
+    const dot = document.createElement("span");
+    dot.setAttribute("aria-hidden","true");
+    dot.style.cssText = "display:inline-block;flex:0 0 9px;height:9px;border-radius:50%;background:" + color + ";";
+    const text = document.createElement("div");
+    const heading = document.createElement("b");
+    heading.textContent = label;
+    heading.style.cssText = "display:block;color:" + color + ";";
+    const times = document.createElement("span");
+    times.textContent = formatClassicalYogaDateTime(from) + " से " + formatClassicalYogaDateTime(to) + " तक";
+    text.append(heading,times);
+    row.append(dot,text);
+    block.append(row);
+  };
+  block.append(title,bar);
+  addLegend("त्याज्य समय",start,boundary,"#b42318");
+  if(end > boundary){
+    addLegend("इस योग के दोष से मुक्त शेष समय",boundary,end,"#188038");
+  }
+  return block;
 }
 
 function openClassicalYogaKnowledge(item, section, trigger){
@@ -1732,7 +1776,14 @@ function openClassicalYogaKnowledge(item, section, trigger){
   status.textContent = displayCategory + " • " + info.heading;
   status.style.cssText = "font-weight:700;color:" + (displayCategory === "अशुभ" ? "#b42318" : displayCategory === "शुभ" ? "#188038" : "#76552d") + ";margin-bottom:10px;";
   body.append(status);
-  for(const [label,value] of [["शास्त्रीय विधान एवं उपयोग",info.meaning],...(info.timings || []).map(value=>["चयनित दिन का समय",value]),["विशेष निषेध / मत",info.note],["यात्रा में फल",info.travel],["ग्रंथ-संदर्भ",[info.source,info.travelSource].filter(Boolean).join("। ")]]){
+  for(const [label,value] of [["शास्त्रीय विधान एवं उपयोग",info.meaning],["tyajya-timeline",info.tyajyaPeriods],["विशेष निषेध / मत",info.note],["यात्रा में फल",info.travel],["ग्रंथ-संदर्भ",[info.source,info.travelSource].filter(Boolean).join("। ")]]){
+    if(label === "tyajya-timeline"){
+      for(const period of value || []){
+        const timeline = createClassicalYogaTyajyaTimeline(period);
+        if(timeline) body.append(timeline);
+      }
+      continue;
+    }
     if(!value) continue;
     const block = document.createElement("section");
     block.style.cssText = "margin-top:11px;";
