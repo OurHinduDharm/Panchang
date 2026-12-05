@@ -17,6 +17,8 @@ on:
       - "scripts/annual-catalogue-evidence.mjs"
       - "scripts/annual-adjacent-monthly-cycles.mjs"
       - "scripts/annual-shared-slot-evidence.mjs"
+      - "scripts/calculate-direct-shravana-weekdays.mjs"
+      - "tests/direct-shravana-coverage.test.mjs"
       - "scripts/annual-lunar-slots.mjs"
       - "data/dwadashi-vrata-rules.json"
       - "scripts/annual-existing-ritual-evidence.mjs"
@@ -73,6 +75,8 @@ on:
       - "scripts/annual-catalogue-evidence.mjs"
       - "scripts/annual-adjacent-monthly-cycles.mjs"
       - "scripts/annual-shared-slot-evidence.mjs"
+      - "scripts/calculate-direct-shravana-weekdays.mjs"
+      - "tests/direct-shravana-coverage.test.mjs"
       - "scripts/annual-lunar-slots.mjs"
       - "data/dwadashi-vrata-rules.json"
       - "scripts/annual-existing-ritual-evidence.mjs"
@@ -123,7 +127,7 @@ jobs:
       - name: Install pinned Panchanga and crescent ephemeris engines
         run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
       - name: Run year-independent festival rule engine tests
-        run: node --test tests/festival-rule-engine.test.mjs tests/festival-observance-rules.test.mjs tests/annual-festival-review.test.mjs tests/hybrid-festival-year.test.mjs tests/chandra-darshan-evidence.test.mjs
+        run: node --test tests/festival-rule-engine.test.mjs tests/festival-observance-rules.test.mjs tests/annual-festival-review.test.mjs tests/hybrid-festival-year.test.mjs tests/chandra-darshan-evidence.test.mjs tests/direct-shravana-coverage.test.mjs
       - name: Compare 2030 calculated candidates with the reviewed calendar
         run: node scripts/generate-annual-festival-review.mjs --year=2030 --source-year=2030
       - name: Validate actual 2031–2032 recurring year seam

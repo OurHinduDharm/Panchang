@@ -29,7 +29,7 @@ function crossesPurnima(day, next) {
     (before === after.index || nextIndex(before) === after.index);
 }
 
-export function selectShravanaWeekday(dailyPanchang, weekday, ordinal) {
+export function regularShravanaDays(dailyPanchang) {
   const monthDays = dailyPanchang.filter(day => day.sunriseTithi?.masa === "श्रावण");
   const continuous = monthDays.length >= 28 && monthDays.length <= 31 &&
     monthDays.every((day, index) => !index || Date.parse(day.date) - Date.parse(monthDays[index - 1].date) === 86400000);
@@ -41,8 +41,13 @@ export function selectShravanaWeekday(dailyPanchang, weekday, ordinal) {
   if (first < 1 || last + 1 >= dailyPanchang.length || !crossesPurnima(boundaries[0], boundaries[1]) ||
       !crossesPurnima(boundaries.at(-2), boundaries.at(-1))) return null;
 
+  return monthDays;
+}
+
+export function selectShravanaWeekday(dailyPanchang, weekday, ordinal) {
+  const monthDays = regularShravanaDays(dailyPanchang);
   const weekdays = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
-  return monthDays.filter(day => weekdays[new Date(day.date + "T12:00:00Z").getUTCDay()] === weekday)[ordinal - 1] ?? null;
+  return monthDays?.filter(day => weekdays[new Date(day.date + "T12:00:00Z").getUTCDay()] === weekday)[ordinal - 1] ?? null;
 }
 
 export function sharedSlotEvidence(annual,astronomy=null) {

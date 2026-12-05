@@ -120,16 +120,41 @@ export function getHybridFestivalMonth(result,year,month){
   if(result?.report?.status!=="approved"||annual?.status!=="approved"||annual.year!==year||
     !Array.isArray(annual.events)||!annual.events.length||annual.eventCount!==annual.events.length||
     annual.events.some(e=>!validDate(e?.date,year)||e.reviewStatus!=="approved"))return null;
+  if(annual.calculationCoverage==="scoped" ||
+    (annual.calculationCoverage==="independently-matched"&&!hasEveryMonth(annual.events)))return null;
   const prefix=year+"-"+String(month).padStart(2,"0")+"-";
   return {schemaVersion:1,year,month,monthName:monthNames[month-1],status:"approved",
     events:annual.events.filter(e=>e.date.startsWith(prefix)).map(e=>structuredClone(e))};
+}
+
+const hasEveryMonth=events=>new Set(events.map(event=>event.date.slice(5,7))).size===12;
+
+function matchIndependentAnnualInventory(year,inventory,independentInventory,expected){
+  if(independentInventory?.year!==year||independentInventory===inventory||
+    independentInventory.records===inventory.records){
+    return [{reason:"independent-annual-inventory-required"}];
+  }
+  const independent=indexRecords(independentInventory.records,"independent annual inventory");
+  if(!independent.size)return [{reason:"independent-annual-inventory-empty"}];
+  const issues=[];
+  for(const [id,reference] of independent){
+    const candidate=expected.get(id);
+    if(!candidate){
+      issues.push({occurrenceId:id,reason:"missing-independently-expected-occurrence"});continue;
+    }
+    if(["mode","contentKey","ruleId","ruleVersion"].some(key=>candidate[key]!==reference[key]))
+      issues.push({occurrenceId:id,reason:"independent-occurrence-binding-mismatch"});
+  }
+  for(const [id] of expected)if(!independent.has(id))
+    issues.push({occurrenceId:id,reason:"occurrence-outside-independent-inventory"});
+  return issues;
 }
 
 // Production calculation path: permanent, versioned rule bindings replace
 // per-year review approval. The occurrence inventory must come from independent
 // target-year enumeration, not last year's cards. Legacy review assembly above
 // remains available only for historical diagnostics and migration.
-export function assembleCalculatedFestivalYear({year,inventory,automatic,exceptions,catalogue,ruleBindings}){
+export function assembleCalculatedFestivalYear({year,inventory,automatic,exceptions,catalogue,ruleBindings,independentInventory}){
   if(!validYear(year)||inventory?.year!==year||automatic?.year!==year||exceptions?.year!==year||
     !Array.isArray(catalogue?.templates)||!Array.isArray(ruleBindings))throw new Error("Invalid direct annual calculation inputs");
   const templates=new Map();
@@ -146,7 +171,12 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
   const expected=indexRecords(inventory.records,"calculated inventory");
   const calculated=indexRecords(automatic.records,"calculated occurrences");
   const manual=indexRecords(exceptions.records,"calculated exceptions");
-  const issues=[],records=[];
+  // Without a reference enumeration, assemble for diagnostics only. The
+  // independent inventory must come from the target-year cycle enumerator,
+  // not a copy or projection of the proposed inventory or its output.
+  const releaseCheck=independentInventory!==undefined;
+  const issues=releaseCheck?matchIndependentAnnualInventory(year,inventory,independentInventory,expected):[];
+  const records=[];
   for(const [id,slot] of expected){
     if(slot.mode==="exception"){
       const row=manual.get(id);
@@ -188,6 +218,12 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
   // The direct path only accepts compact exceptions keyed to shared content.
   // The legacy hybrid path still accepts expanded exceptions for historical use.
   const expandedExceptions=manual.size?expandCompactFestivalExceptions({year,exceptions,catalogue}):{year,records:[]};
-  return assembleHybridFestivalYear({year,plan:{year,status:"approved",records:inventory.records},
+  const result=assembleHybridFestivalYear({year,plan:{year,status:"approved",records:inventory.records},
     automatic:{year,records},exceptions:expandedExceptions});
+  if(!result.annual)return result;
+  if(releaseCheck&&!hasEveryMonth(result.annual.events)){
+    return {annual:null,report:{year,status:"calculation-incomplete",issues:[{reason:"annual-month-coverage-incomplete"}]}};
+  }
+  result.annual.calculationCoverage=releaseCheck?"independently-matched":"scoped";
+  return result;
 }
