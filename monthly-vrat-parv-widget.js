@@ -11,7 +11,7 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
   // Blogger page editor may drop or ignore a stylesheet link in the page body.
   // Ensure the shared stylesheet is attached even when the HTML link is stripped.
   var cssHref=new URL("./monthly-vrat-parv-widget.css",import.meta.url).href;
-  if(!Array.from(document.styleSheets).some(function(sheet){try{return sheet.href===cssHref;}catch(_){return false;}})){
+  if(!Array.from(document.querySelectorAll('link[rel~="stylesheet"]')).some(function(link){return link.href===cssHref;}) && !Array.from(document.styleSheets).some(function(sheet){try{return sheet.href===cssHref;}catch(_){return false;}})){
     var cssLink=document.createElement("link");
     cssLink.rel="stylesheet";cssLink.href=cssHref;document.head.appendChild(cssLink);
   }
@@ -350,12 +350,18 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
   // ग्रहण-पंचांग के उसी सत्यापित discovery/visibility module का उपयोग करें।
   // केवल चुने हुए स्थान पर वास्तव में दृश्य ग्रहण ही मासिक सूची में जोड़ा जाएगा।
   var locationEclipseCalculationFailed=false;
-  var eclipseToolsPromise=import("https://ourhindudharm.github.io/Panchang/eclipse-panchang.js").then(function(){
-    var tools=window.__OHDEclipsePanchangTools||null;
-    return tools;
-  }).catch(function(error){
-    console.warn("Eclipse visibility module unavailable:",error);return null;
-  });
+  var eclipseToolsPromise;
+  function loadEclipseTools(){
+    if(!eclipseToolsPromise){
+      eclipseToolsPromise=import("https://ourhindudharm.github.io/Panchang/eclipse-panchang.js").then(function(){
+        return window.__OHDEclipsePanchangTools||null;
+      }).catch(function(error){
+        eclipseToolsPromise=undefined;
+        console.warn("Eclipse visibility module unavailable:",error);return null;
+      });
+    }
+    return eclipseToolsPromise;
+  }
   var locationEclipseCache=new Map();
   function istDateKey(value,timeZone){
     var date=value instanceof Date?value:new Date(value);
@@ -384,7 +390,7 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       return locationEclipseCache.get(cacheKey);
     }
     var task=(async function(){
-      var tools=await eclipseToolsPromise;
+      var tools=await (eclipseToolsPromise||loadEclipseTools());
       if(!tools||typeof tools.discoverEclipses!=="function"||
          typeof tools.getLocalVisibility!=="function"||
          typeof tools.getEclipseDayPanchangs!=="function"){
