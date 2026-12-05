@@ -19,6 +19,8 @@ import {
 
 let selectedLocation = null;
 let currentSankalpContext = null;
+let liveTimePeriodContext = null;
+let liveTimePeriodTimer = null;
 
 /* =========================================================
    YATRA SHULA — UI STYLES
@@ -961,6 +963,141 @@ const gowriHindi = {
 }
 
 
+// Live selection uses absolute instants; the end belongs to the next slot.
+function findActiveTimePeriod(items, now){
+  if(!now || !Number.isFinite(now.getTime()) || !Array.isArray(items)) return null;
+  const instant = now.getTime();
+  return items.find(item => {
+    if(item?.startTime == null || item?.endTime == null) return false;
+    const start = new Date(item.startTime).getTime();
+    const end = new Date(item.endTime).getTime();
+    return Number.isFinite(start) && Number.isFinite(end) &&
+      start <= instant && instant < end;
+  }) || null;
+}
+
+function getChoghadiyaDisplay(item){
+  const names = {
+    Shubh:"🟢शुभ", Rog:"🔴रोग", Udveg:"🔴उद्वेग", Chal:"🟢चल",
+    Labh:"🟢लाभ", Amrit:"🟢अमृत", Kaal:"🔴काल"
+  };
+  return names[item.name] || item.name || "—";
+}
+
+function createTimePeriodContext(p, previousPanchang, date, location, referenceNow){
+  const timeZone = location.timeZone || "Asia/Kolkata";
+  const previousDate = addIsoCalendarDays(date, -1);
+  const previousNightDateText = new Intl.DateTimeFormat("hi-IN", {
+    timeZone, weekday:"long", year:"numeric", month:"long", day:"numeric"
+  }).format(zonedDateTimeToUtc(previousDate, 12, 0, timeZone));
+  const specs = [
+    {key:"day-choghadiya", title:"🕐 दिन के चौघड़िया", list:p.choghadiya?.day, display:getChoghadiyaDisplay},
+    {key:"day-gowri", title:"🌞 दिन का गौरी काल", list:p.gowri?.day, display:getGowriDisplay},
+    {key:"night-choghadiya", title:"🌙 रात्रि के चौघड़िया", list:p.choghadiya?.night,
+      previous:previousPanchang?.choghadiya?.night || [], night:true, display:getChoghadiyaDisplay},
+    {key:"night-gowri", title:"🌙 रात्रि का गौरी काल", list:p.gowri?.night,
+      previous:previousPanchang?.gowri?.night || [], night:true, display:getGowriDisplay}
+  ];
+  return {date, location, timeZone, sunrise:p.sunrise, previousNightDateText,
+    followToday:!!referenceNow, specs, states:new Map()};
+}
+
+function getTimePeriodState(context, spec, now){
+  const sunrise = context.sunrise == null ? NaN : new Date(context.sunrise).getTime();
+  const previousNight = !!(spec.night && now && Number.isFinite(sunrise) && now.getTime() < sunrise);
+  const items = previousNight ? spec.previous : spec.list;
+  return {items, current:findActiveTimePeriod(items, now), live:!!now, previousNight};
+}
+
+function renderTimePeriodSpec(context, spec, state, now){
+  return renderCollapsibleTimePeriods(spec.list, spec.title, now, spec.display,
+    state.items, spec.key, state.previousNight ? context.previousNightDateText : "");
+}
+
+function initialTimePeriodMarkup(context, now){
+  return context.specs.map(spec => {
+    const state = getTimePeriodState(context, spec, now);
+    context.states.set(spec.key, state);
+    return renderTimePeriodSpec(context, spec, state, now);
+  }).join("");
+}
+
+function stopLiveTimePeriods(){
+  clearTimeout(liveTimePeriodTimer);
+  liveTimePeriodTimer = null;
+  liveTimePeriodContext = null;
+}
+
+function scheduleLiveTimePeriods(){
+  clearTimeout(liveTimePeriodTimer);
+  liveTimePeriodTimer = null;
+  const context = liveTimePeriodContext;
+  if(!context || document.hidden) return;
+  const now = new Date();
+  // Recheck the wall clock at least every 30 seconds; wake at the exact
+  // known interval boundary or local midnight when it is closer.
+  let delay = 30000;
+  const consider = value => {
+    if(value == null) return;
+    const instant = new Date(value).getTime();
+    if(Number.isFinite(instant) && instant > now.getTime()){
+      delay = Math.min(delay, instant - now.getTime() + 20);
+    }
+  };
+  if(context.date === getIsoDateInTimeZone(now, context.timeZone)){
+    consider(context.sunrise);
+    consider(zonedDateTimeToUtc(addIsoCalendarDays(context.date, 1), 0, 0, context.timeZone));
+    for(const spec of context.specs){
+      for(const item of [...(spec.list || []), ...(spec.previous || [])]){
+        consider(item.startTime);
+        consider(item.endTime);
+      }
+    }
+  }
+  liveTimePeriodTimer = setTimeout(refreshLiveTimePeriods, Math.max(20, delay));
+}
+
+function refreshLiveTimePeriods(){
+  clearTimeout(liveTimePeriodTimer);
+  liveTimePeriodTimer = null;
+  const context = liveTimePeriodContext;
+  if(!context || document.hidden || context.location !== selectedLocation ||
+    context.date !== dateInput.value) return;
+  const now = new Date();
+  const localToday = getIsoDateInTimeZone(now, context.timeZone);
+  if(context.followToday && localToday > context.date){
+    // A page left on today follows the new civil date. Explicitly selected
+    // past/future dates do not jump; recalculate only on the date rollover.
+    dateInput.value = localToday;
+    syncDateToUrl();
+    calculatePanchang();
+    return;
+  }
+  const referenceNow = localToday === context.date ? now : null;
+  if(referenceNow) context.followToday = true;
+  for(const spec of context.specs){
+    const state = getTimePeriodState(context, spec, referenceNow);
+    const prior = context.states.get(spec.key);
+    if(prior && prior.current === state.current && prior.live === state.live &&
+      prior.previousNight === state.previousNight) continue;
+    const card = result.querySelector('[data-ohd-card="' + spec.key + '"]');
+    if(!card) continue;
+    const details = card.querySelector("details");
+    const wasOpen = !!details?.open;
+    const restoreFocus = card.contains(document.activeElement);
+    const template = document.createElement("template");
+    template.innerHTML = renderTimePeriodSpec(context, spec, state, referenceNow).trim();
+    const replacement = template.content.firstElementChild;
+    if(!replacement) continue;
+    const nextDetails = replacement.querySelector("details");
+    if(nextDetails) nextDetails.open = wasOpen;
+    card.replaceWith(replacement);
+    if(restoreFocus) replacement.querySelector("summary")?.focus({preventScroll:true});
+    context.states.set(spec.key, state);
+  }
+  scheduleLiveTimePeriods();
+}
+
 /* =========================================================
    COLLAPSIBLE TIME PERIODS
    चौघड़िया / गौरी काल
@@ -1003,25 +1140,7 @@ function renderCollapsibleTimePeriods(
   const currentList =
     Array.isArray(currentItems) ? currentItems : list;
 
-  const current =
-    referenceNow
-      ? currentList.find(item => {
-
-          const start =
-            new Date(item.startTime);
-
-          const end =
-            new Date(item.endTime);
-
-          return (
-            !Number.isNaN(start.getTime()) &&
-            !Number.isNaN(end.getTime()) &&
-            referenceNow >= start &&
-            referenceNow < end
-          );
-
-        })
-      : null;
+  const current = findActiveTimePeriod(currentList, referenceNow);
 
   /*
    * वर्तमान item का नाम
@@ -5559,6 +5678,7 @@ async function scheduleUpcomingSankrantiCard(dateString,observer){
 }
 
 function calculatePanchang(){
+  stopLiveTimePeriods();
   cancelSpecialPunyaKaalWork();
   const __ohdPerfEnabled = new URLSearchParams(window.location.search).get("perf") === "1";
   const __ohdPerfStart = performance.now();
@@ -5888,18 +6008,8 @@ const ghatiPal = getGhatiPal(
     isPreSunriseToday
   );
 
-  const previousNightDateText = isPreSunriseToday
-    ? new Intl.DateTimeFormat("hi-IN", {
-        timeZone, weekday:"long", year:"numeric", month:"long", day:"numeric"
-      }).format(zonedDateTimeToUtc(addIsoCalendarDays(dateInput.value, -1), 12, 0, timeZone))
-    : "";
+  const timePeriodContext = createTimePeriodContext(p, previousPanchang, dateInput.value, selectedLocation, referenceNow);
 
-  const currentNightChoghadiya =
-    isPreSunriseToday ? (previousPanchang?.choghadiya?.night || []) : (p.choghadiya?.night || []);
-
-  const currentNightGowri =
-    isPreSunriseToday ? (previousPanchang?.gowri?.night || []) : (p.gowri?.night || []);
- 
   const bhadraSuggestion =
   getBhadraSuggestion(
     bhadra,
@@ -6528,60 +6638,7 @@ praharHtml += `
       </div>
 
             
-       ${renderCollapsibleTimePeriods(
-        p.choghadiya?.day,
-        "🕐 दिन के चौघड़िया",
-        referenceNow,
-        item => {
-          const names = {
-            Shubh:"🟢शुभ",
-            Rog:"🔴रोग",
-            Udveg:"🔴उद्वेग",
-            Chal:"🟢चल",
-            Labh:"🟢लाभ",
-            Amrit:"🟢अमृत",
-            Kaal:"🔴काल"
-          };
-
-          return names[item.name] ||
-            item.name ||
-            "—";
-        }, null, "day-choghadiya"
-      )}
-      ${renderCollapsibleTimePeriods(
-  p.gowri?.day,
-  "🌞 दिन का गौरी काल",
-  referenceNow,
-  getGowriDisplay, null, "day-gowri"
-)}
-      ${renderCollapsibleTimePeriods(
-        p.choghadiya?.night,
-        "🌙 रात्रि के चौघड़िया",
-        referenceNow,
-        item => {
-          const names = {
-            Shubh:"🟢शुभ",
-            Rog:"🔴रोग",
-            Udveg:"🔴उद्वेग",
-            Chal:"🟢चल",
-            Labh:"🟢लाभ",
-            Amrit:"🟢अमृत",
-            Kaal:"🔴काल"
-          };
-
-          return names[item.name] ||
-            item.name ||
-            "—";
-        },
-        currentNightChoghadiya, "night-choghadiya", previousNightDateText
-      )}
-      ${renderCollapsibleTimePeriods(
-  p.gowri?.night,
-  "🌙 रात्रि का गौरी काल",
-  referenceNow,
-  getGowriDisplay,
-  currentNightGowri, "night-gowri", previousNightDateText
-)}
+       ${initialTimePeriodMarkup(timePeriodContext, referenceNow)}
       <div class="card full" data-ohd-card="special-muhurta">
   <div class="label">🌄 विशेष मुहूर्त</div>
   <div class="special-muhurta-grid">
@@ -6921,6 +6978,8 @@ praharHtml += `
   `;
 
   normalizeDailyCardOrder(result.querySelector(".grid"));
+  liveTimePeriodContext = timePeriodContext;
+  scheduleLiveTimePeriods();
   bindDailySiderealTransitions(p, nextSunrise);
   bindShastriyaDetails(tithi, nakshatra, paksha, p);
   renderSankalpControls();
@@ -7314,4 +7373,11 @@ async function initializePanchang() {
     console.warn("Initial location timezone lookup failed:", error);
   }
 }
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden){
+    clearTimeout(liveTimePeriodTimer);
+    liveTimePeriodTimer = null;
+  }else refreshLiveTimePeriods();
+});
+window.addEventListener("pageshow", refreshLiveTimePeriods);
 void initializePanchang();
