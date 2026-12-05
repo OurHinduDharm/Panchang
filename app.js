@@ -2619,7 +2619,7 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
         output.replaceChildren();
         if(!data){output.textContent = "शास्त्रीय विवरण उपलब्ध नहीं है।";return;}
         const rows=[...data.rows];
-        let interval,gandanta;
+        let interval,gandanta,gyanFullInterval;
         if(kind==="yoga"||kind==="nakshatra"||kind==="tithi"){
           const ayanamsa=PanchangLibrary.getAyanamsa;
           const index=kind==="yoga"?yogaHindi.indexOf(name):kind==="nakshatra"?nakshatraHindi.indexOf(name):tithiHindi.indexOf(name);
@@ -2628,6 +2628,7 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
             return kind==="yoga"?moon+sun-2*ayanamsa(date):kind==="nakshatra"?moon-ayanamsa(date):moon-sun;
           }:null;
           const full=mod.getGyanInterval(panchang?.sunrise,longitudeAt,kind==="tithi"?30:27,index);
+          gyanFullInterval=full;
           if(kind==="yoga"||kind==="nakshatra"){
             interval=kind==="yoga"?mod.getYogaVishGhati(name,full||{}):mod.getNakshatraVishGhati(name,full||{});
             if(Number.isFinite(interval?.elapsedAtSunrise))rows.unshift(["सूर्योदय पर व्यतीत",interval.elapsedAtSunrise.toFixed(1)+"%"]);
@@ -2657,7 +2658,10 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
         status.style.cssText="font-size:12px;font-weight:600;margin-top:4px;";
         status.textContent=tone.text;
         subtitle.appendChild(status);
+        const varjyaTimeline=(kind==="yoga"||kind==="nakshatra")?createGyanVarjyaTimeline(kind,gyanFullInterval,interval):null;
+        if(varjyaTimeline) output.appendChild(varjyaTimeline);
         for(const [label,value] of rows){
+          if(varjyaTimeline && label===(kind==="yoga"?"योग-वर्ज्य काल":"विष घटी (वर्ज्य काल)")) continue;
           const line = document.createElement("div");
           line.style.marginBottom = "6px";
           const labelNode = document.createElement("b");
@@ -2706,6 +2710,47 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
       }
     });
   }
+}
+
+// Visualise the already calculated prohibition against the full ang interval.
+// The green segments describe this prohibition only, not a complete muhurta.
+function getGyanVarjyaSegments(full, interval){
+  if(!full || interval?.status !== "calculated") return [];
+  const [a,b,x,y]=[full.start,full.end,interval.start,interval.end].map(v=>v == null ? NaN : new Date(v).getTime());
+  if(![a,b,x,y].every(Number.isFinite) || !(a<=x && x<y && y<=b)) return [];
+  return [[a,x,false],[x,y,true],[y,b,false]].filter(([start,end])=>end>start)
+    .map(([start,end,avoid])=>({start,end,avoid,percent:(end-start)/(b-a)*100}));
+}
+
+function createGyanVarjyaTimeline(kind,full,interval){
+  const segments=getGyanVarjyaSegments(full,interval);
+  if(!segments.length) return null;
+  const block=document.createElement("section");
+  block.setAttribute("data-ohd-gyan-varjya-timeline",kind);
+  block.style.cssText="margin:10px 0 14px;";
+  const bar=document.createElement("div");
+  bar.setAttribute("aria-hidden","true");
+  bar.style.cssText="display:flex;width:100%;height:14px;overflow:hidden;border-radius:7px;margin:8px 0;";
+  const freeLabel=kind==="nakshatra"?"विषघटी से मुक्त समय":"इस योग के वर्ज्य काल से मुक्त समय";
+  for(const segment of segments){
+    const color=segment.avoid?"#b42318":"#188038";
+    const part=document.createElement("span");
+    part.style.cssText="min-width:0;flex:0 0 "+segment.percent+"%;background:"+color+";";
+    bar.append(part);
+  }
+  block.append(bar);
+  for(const segment of segments){
+    const line=document.createElement("div");
+    line.style.cssText="margin:5px 0;font-size:13px;line-height:1.5;";
+    const label=document.createElement("b");
+    label.style.cssText="display:block;color:"+(segment.avoid?"#b42318":"#188038")+";";
+    label.textContent=segment.avoid?(kind==="nakshatra"?"विषघटी (वर्ज्य काल)":"योग-वर्ज्य काल"):freeLabel;
+    const time=document.createElement("span");
+    time.textContent=formatDateTimeHindi(new Date(segment.start))+" से "+formatDateTimeHindi(new Date(segment.end))+" तक";
+    line.append(label,time);
+    block.append(line);
+  }
+  return block;
 }
 
 function getTithiSanjna(name){
