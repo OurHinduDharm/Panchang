@@ -618,6 +618,14 @@ test("direct Manvadi batch preserves independent ritual dates, display and year 
       assert.equal(result.status,"incomplete");
       assert.equal(result.events,null);
       assert.ok(result.issues.some(x=>x.reason==="missing-adjacent-context"));
+    }else if(year===2028||year===2029){
+      // The archived 2028-12-03 tithi partition stops 31.422 seconds
+      // before the next sunrise. It also falls in 2029's required
+      // previous-year padding. Preserve the calculated candidates but
+      // do not certify an incomplete input or invent a missing interval.
+      assert.equal(result.status,"incomplete");
+      assert.equal(result.events,null);
+      assert.deepEqual(result.issues,[{date:"2028-12-03",reason:"incomplete-or-inconsistent-tithi-partition"}]);
     }else{
       assert.equal(result.status,"calculated",JSON.stringify(result.issues));
       assert.equal(result.events.length,preview.cards.length);
