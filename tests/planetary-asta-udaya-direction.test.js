@@ -20,7 +20,7 @@ test("daily Sun and Moon rise/set remain sourced from the Panchang calculation",
 
 function snapshotHarness(compute) {
   const start=source.indexOf("const extraSnapshotCache = new Map();");
-  const end=source.indexOf("function updatePlanetRiseSet()",start);
+  const end=source.indexOf("function updatePlanetRiseSet(",start);
   assert.ok(start>=0&&end>start);
   return new Function("getPanchangam",source.slice(start,end)+
     "\nreturn {memoExtraSnapshot,extraPanchangAt,cacheSize:()=>extraSnapshotCache.size};")(compute);
@@ -80,11 +80,16 @@ test("periodic refresh pauses in hidden tabs and resumes when visible",()=>{
   const start=source.indexOf("  function refreshCurrentHora(){");
   const end=source.indexOf("  setInterval(refreshCurrentHora",start);
   assert.ok(start>=0&&end>start);
-  const doc={hidden:true};
-  let calls=0;
+  const card={dataset:{ohdHoraActive:"1"}};
+  const doc={hidden:true,getElementById:()=>card};
+  let selectedDate="2026-11-27", localToday=selectedDate;
+  const calls=[];
   const run=new Function("document","getSelectedDate","getIsoDateInTimeZone","getLocation","updatePlanetRiseSet",
-    source.slice(start,end)+"\nreturn refreshCurrentHora;")(doc,()=>"2026-11-27",()=>"2026-11-27",()=>snapshotLocation,()=>calls++);
-  run();assert.equal(calls,0);
-  doc.hidden=false;run();assert.equal(calls,1);
+    source.slice(start,end)+"\nreturn refreshCurrentHora;")(doc,()=>selectedDate,()=>localToday,()=>snapshotLocation,(horaOnly)=>calls.push(horaOnly));
+  run();assert.deepEqual(calls,[]);
+  doc.hidden=false;run();assert.deepEqual(calls,[true]);
+  localToday="2026-11-28";run();assert.deepEqual(calls,[true,true]);
+  card.dataset.ohdHoraActive="0";run();assert.deepEqual(calls,[true,true]);
+  selectedDate="2026-11-28";run();assert.deepEqual(calls,[true,true,true]);
   assert.match(source,/document\.addEventListener\("visibilitychange", refreshCurrentHora\)/);
 });

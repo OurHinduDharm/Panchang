@@ -80,3 +80,83 @@ test("production Panchang uses a dedicated annual-model worker rather than a fix
   assert.ok(source.includes("daily-tara-planet-worker.mjs"));
   assert.doesNotMatch(source, /loadDrikPlanetaryReferenceData|getDrikPlanetaryReference/);
 });
+
+
+function verifyLiveTimePeriods(source, assert){
+  const start=source.indexOf("function findActiveTimePeriod(");
+  const end=source.indexOf("/* =========================================================\n   SANKALP STATE",start);
+  assert.ok(start>=0 && end>start);
+  const location={timeZone:"Asia/Kolkata"};
+  const previous=[
+    {name:"Chal",startTime:"2026-12-05T23:59:00+05:30",endTime:"2026-12-06T01:42:00+05:30"},
+    {name:"Labh",startTime:"2026-12-06T01:42:00+05:30",endTime:"2026-12-06T06:45:00+05:30"}
+  ];
+  const day=[{name:"Shubh",startTime:"2026-12-06T06:45:00+05:30",endTime:"2026-12-06T17:15:00+05:30"}];
+  const night=[{name:"Rog",startTime:day[0].endTime,endTime:"2026-12-07T06:45:00+05:30"}];
+  const p={sunrise:day[0].startTime,choghadiya:{day,night},gowri:{day,night}};
+  const prev={choghadiya:{night:previous},gowri:{night:previous}};
+  let clock=new Date("2026-12-06T01:40:00+05:30"), replacements=0, delay=0;
+  const cards=new Map();
+  for(const key of ["day-choghadiya","day-gowri","night-choghadiya","night-gowri"]){
+    const card={open:true,rows:[{dataset:{ohdPeriodIndex:"0"},style:{}}]};
+    card.panel={replaceWith(next){replacements++;card.html=next.html;}};
+    card.querySelector=()=>card.panel;card.querySelectorAll=()=>card.rows;
+    cards.set(key,card);
+  }
+  const document={hidden:false,createElement(){
+    let html="";
+    return {content:{querySelector(){return {html};}},set innerHTML(value){html=value;}};
+  }};
+  const getIsoDateInTimeZone=(date,tz)=>new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
+  const addIsoCalendarDays=(date,n)=>{const d=new Date(date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
+  const zonedDateTimeToUtc=(date,hour,minute)=>new Date(date+"T"+String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0")+":00+05:30");
+  const dateInput={value:"2026-12-06"};
+  class ClockDate extends Date{constructor(...args){super(...(args.length?args:[clock.getTime()]));}}
+  const env={Date:ClockDate,Intl,Map,document,selectedLocation:location,dateInput,getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,
+    getGowriDisplay:item=>item.name,formatTimeRange:(a,b)=>a+" — "+b,
+    result:{querySelector(selector){return cards.get(selector.split('"')[1]);}},
+    setTimeout:(_fn,ms)=>{delay=ms;return 1;},clearTimeout:()=>{},
+    calculatePanchang:()=>{throw Error("clock tick must not recalculate Panchang");},
+    syncDateToUrl:()=>{throw Error("clock tick must not change selected date");}};
+  const api=Function(...Object.keys(env),"let liveTimePeriodContext=null,liveTimePeriodTimer=null;\n"+source.slice(start,end)+"\nreturn {findActiveTimePeriod,createTimePeriodContext,initialTimePeriodMarkup,refreshLiveTimePeriods,scheduleLiveTimePeriods,setContext(value){liveTimePeriodContext=value;}};")(...Object.values(env));
+  const context=api.createTimePeriodContext(p,prev,dateInput.value,location,clock);
+  api.setContext(context);
+  assert.ok(api.initialTimePeriodMarkup(context,clock).includes("शनिवार, 5 दिसंबर 2026 की रात्रि"));
+  assert.equal(api.findActiveTimePeriod(previous,new Date(previous[0].endTime)),previous[1]);
+  assert.equal(api.findActiveTimePeriod([{startTime:null,endTime:previous[0].endTime}],clock),null);
+  api.scheduleLiveTimePeriods();assert.ok(delay<=30000);
+  clock=new Date("2026-12-06T02:20:00+05:30");api.refreshLiveTimePeriods();
+  assert.equal(replacements,2);
+  for(const key of ["night-choghadiya","night-gowri"]){
+    assert.ok(cards.get(key).html.includes(previous[1].startTime));assert.ok(cards.get(key).open);
+  }
+  api.refreshLiveTimePeriods();assert.equal(replacements,2);
+  document.hidden=true;clock=new Date(day[0].startTime);api.refreshLiveTimePeriods();assert.equal(replacements,2);
+  document.hidden=false;api.refreshLiveTimePeriods();
+  assert.equal(context.states.get("day-choghadiya").current,day[0]);
+  assert.equal(context.states.get("night-gowri").current,null);
+  assert.equal(cards.get("day-choghadiya").rows[0].style.fontWeight,"600");
+  clock=new Date(night[0].startTime);api.refreshLiveTimePeriods();
+  assert.equal(context.states.get("night-choghadiya").current,night[0]);
+  clock=new Date("2026-12-07T00:00:00+05:30");api.refreshLiveTimePeriods();
+  assert.equal(context.states.get("night-choghadiya").current,null);
+  assert.equal(dateInput.value,"2026-12-06");
+}
+
+test("live Choghadiya and Gowri update only their current panels across period boundaries",()=>{
+  verifyLiveTimePeriods(sourceForLiveTest(),assert);
+});
+function sourceForLiveTest(){return readFileSync(new URL("../app.js",import.meta.url),"utf8");}
+
+test("automatic Hora refresh is isolated from the other extra cards",()=>{
+  const source=readFileSync(new URL("../extra-panchang.js",import.meta.url),"utf8");
+  const start=source.indexOf("if(horaOnly){");
+  assert.ok(start>=0 && start<source.indexOf("const classicalYogaDetails =",start));
+  assert.match(source.slice(start,start+130),/refreshHoraCardInPlace\(horaDetails, selectedDate\);\s*return;/);
+  const refresh=source.slice(source.indexOf("function refreshCurrentHora()"));
+  assert.match(refresh,/updatePlanetRiseSet\(true\)/);
+  const patch=source.slice(source.indexOf("function refreshHoraCardInPlace"),source.indexOf("function formatHoraCalendarDate"));
+  assert.match(patch,/if\(card.dataset.ohdHoraState === key\) return;/);
+  assert.match(patch,/panel.replaceWith\(nextPanel\)/);
+  assert.doesNotMatch(patch,/card.replaceWith|scrollTo|scrollIntoView/);
+});

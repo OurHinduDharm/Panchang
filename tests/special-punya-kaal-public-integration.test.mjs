@@ -138,7 +138,9 @@ test("pre-sunrise travel directions use one effective weekday, including safe li
   assert.deepEqual(unknown.safeDirections,[]);
   assert.match(daily,/yatraShoola\.safeDirections\.map/);
   assert.match(daily,/वर्तमान वार \(सूर्योदय तक\)/);
-  assert.match(daily,/पिछले दिन की रात्रि/);
+  assert.match(daily,/previousNightDateText\} की रात्रि/);
+  assert.match(daily,/const previousDate = addIsoCalendarDays\(date, -1\)/);
+  assert.doesNotMatch(daily,/पिछले दिन की रात्रि/);
 });
 
 test("special calendar skips heavy local imports when no approved local result is possible",()=>{
@@ -154,7 +156,7 @@ test("daily recalculation disconnects stale visibility observers and cancels obs
   const harness=setup(assert);
   harness.cancel();harness.cancel();
   assert.deepEqual(harness.state(),[6,1,1,null,null]);
-  assert.match(daily,/function calculatePanchang\(\)\{\s*cancelSpecialPunyaKaalWork\(\);/);
+  assert.match(daily,/function calculatePanchang\(\)\{\s*stopLiveTimePeriods\(\);\s*cancelSpecialPunyaKaalWork\(\);/);
 });
 
 
