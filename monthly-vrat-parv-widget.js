@@ -1269,9 +1269,14 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     var cards=Array.from(eventsEl.querySelectorAll(".event"));
     var visible=0,total=cards.length;
     // Civil-date searches match the card date, not dates quoted in the description.
-    var dateOnly=/^\d{4} \d{1,2} \d{1,2}$/.test(query)||months.some(function(month){return new RegExp("^\\d{1,2} "+month+"(?: \\d{4})?$").test(query);});
+    var isoQuery=query.match(/^(\d{4}) (\d{1,2}) (\d{1,2})$/);
+    var dayQuery=query.match(/^(\d{1,2}) (\S+)(?: (\d{4}))?$/);
+    var monthIndex=dayQuery?months.indexOf(dayQuery[2]):-1;
     cards.forEach(function(card){
-      var hide=Boolean(query)&&!(dateOnly?card.dataset.dateSearch.includes(query):card.dataset.search.includes(query)||card.dataset.dateSearch.includes(query));
+      var parts=card.dataset.date.split("-").map(Number);
+      var matchesDate=isoQuery?parts[0]===Number(isoQuery[1])&&parts[1]===Number(isoQuery[2])&&parts[2]===Number(isoQuery[3])
+        :monthIndex>=0?parts[1]===monthIndex+1&&parts[2]===Number(dayQuery[1])&&(!dayQuery[3]||parts[0]===Number(dayQuery[3])):false;
+      var hide=Boolean(query)&&!((isoQuery||monthIndex>=0)?matchesDate:card.dataset.search.includes(query)||card.dataset.dateSearch.includes(query));
       if(card.hidden!==hide)card.hidden=hide;
       if(!hide)visible++;
     });
