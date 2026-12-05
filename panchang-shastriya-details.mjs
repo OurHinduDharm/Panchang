@@ -133,7 +133,10 @@ export function getGyanTone(kind,name,paksha,interval){
   if(kind==="nakshatra"){
     if(interval?.state==="active")return {tone:"avoid",text:"सूर्योदय पर विष घटी"};
     const nature=stars.find(r=>r[0]===name)?.[2];
-    return ["लघु","मृदु","ध्रुव"].includes(nature)?{tone:"favorable",text:"उक्त प्रकृति के कर्मों में अनुकूल"}:{tone:"mixed",text:"कर्म-विशेष के अनुसार विचार"};
+    const labels={"लघु":"लघु","मृदु":"मृदु (कोमल)","ध्रुव":"ध्रुव (स्थिर)","चर":"चर","उग्र":"उग्र","तीक्ष्ण":"तीक्ष्ण","मिश्र":"मिश्र"};
+    if(!nature)return {tone:"mixed",text:"कर्म-विशेष के अनुसार विचार"};
+    const label=labels[nature];
+    return ["लघु","मृदु","ध्रुव"].includes(nature)?{tone:"favorable",text:label+" प्रकृति के कर्मों में अनुकूल"}:{tone:"mixed",text:label+" प्रकृति के कर्मों का विचार करें"};
   }
   return {tone:"neutral",text:"शास्त्रीय कर्म-विचार"};
 }
