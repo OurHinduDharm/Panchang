@@ -37,6 +37,8 @@ on:
       - "scripts/calculate-direct-manvadi-batch.mjs"
       - "scripts/calculate-direct-monthly-vrata-batch.mjs"
       - "scripts/calculate-direct-pradosha-shivaratri.mjs"
+      - "scripts/calculate-direct-named-vrata-batch.mjs"
+      - "scripts/named-recurring-content.mjs"
       - "scripts/annual-monthly-durgashtami-evidence.mjs"
       - "scripts/annual-monthly-skanda-evidence.mjs"
       - "scripts/permanent-festival-rule-bindings.mjs"
@@ -93,6 +95,8 @@ on:
       - "scripts/calculate-direct-manvadi-batch.mjs"
       - "scripts/calculate-direct-monthly-vrata-batch.mjs"
       - "scripts/calculate-direct-pradosha-shivaratri.mjs"
+      - "scripts/calculate-direct-named-vrata-batch.mjs"
+      - "scripts/named-recurring-content.mjs"
       - "scripts/annual-monthly-durgashtami-evidence.mjs"
       - "scripts/annual-monthly-skanda-evidence.mjs"
       - "scripts/permanent-festival-rule-bindings.mjs"
@@ -177,6 +181,16 @@ jobs:
           assert.equal(shiva.publishable,false);
           assert.equal(shiva.excludedMaha.length,1);
           console.log("DIRECT_PRADOSHA_SHIVA_2031="+JSON.stringify({status:shiva.status,expected:shiva.inventory.records.length,selected:shiva.automatic.records.filter(r=>r.calculationStatus==="selected").length,issues:shiva.issues}));
+          const {calculateDirectNamedVrataBatch}=await import("./scripts/calculate-direct-named-vrata-batch.mjs");
+          const named=calculateDirectNamedVrataBatch({annual:a,previous,next:b,catalogue});
+          assert.ok(!named.issues.some(x=>x.side||x.reason==="physical-cycle-inventory-mismatch"),JSON.stringify(named.issues));
+          assert.equal(named.publishable,false);
+          assert.equal(named.reservedVikata.length,1);
+          assert.ok(named.inventory.records.some(r=>r.contentKey==="पद्मिनी एकादशी"));
+          assert.ok(named.inventory.records.some(r=>r.contentKey==="परमा एकादशी"));
+          assert.ok(named.inventory.records.some(r=>r.contentKey==="विभुवन संकष्टी चतुर्थी"));
+          console.log("DIRECT_NAMED_2031="+JSON.stringify({status:named.status,expected:named.inventory.records.length,selected:named.automatic.records.filter(r=>r.calculationStatus==="selected").length,issues:named.issues}));
+
 
 
 

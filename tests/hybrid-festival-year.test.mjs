@@ -792,3 +792,56 @@ test("direct Pradosha and ordinary Shivaratri preserve selected dates and physic
   assert.ok(bad.issues.some(r=>r.side==="next"));
   assert.equal(bad.events,null);
 });
+
+
+test("direct named recurring fasts retain month identity, scope and existing source decisions",async()=>{
+ const {calculateDirectNamedVrataBatch}=await import("../scripts/calculate-direct-named-vrata-batch.mjs");
+ const {namedRecurringContentKey}=await import("../scripts/named-recurring-content.mjs");
+ const {buildRecurringFestivalReview}=await import("../scripts/generate-annual-festival-review.mjs");
+ assert.equal(namedRecurringContentKey(10,"भाद्रपद","adhika"),"पद्मिनी एकादशी");
+ assert.equal(namedRecurringContentKey(25,"भाद्रपद","adhika"),"परमा एकादशी");
+ assert.equal(namedRecurringContentKey(18,"भाद्रपद","adhika"),"विभुवन संकष्टी चतुर्थी");
+ assert.equal(namedRecurringContentKey(18,"वैशाख","regular"),"विकट संकष्टी चतुर्थी");
+ assert.equal(namedRecurringContentKey(18,"unknown","regular"),null);
+ const catalogue=await sharedFestivalCatalogue(),original=structuredClone(catalogue),years=new Map();
+ for(let year=2026;year<=2031;year++)years.set(year,await targetFestivalPanchanga(year));
+ for(const [year,annual] of years){
+  const previous=years.get(year-1),next=years.get(year+1);
+  const batch=calculateDirectNamedVrataBatch({annual,previous,next,catalogue});
+  const reference=buildRecurringFestivalReview({annual,year,adjacentYears:{previous,next}});
+  assert.equal(batch.publishable,false);assert.equal(batch.completeYear,false);
+  assert.equal(getHybridFestivalMonth(batch,year,1),null);
+  assert.equal(batch.inventory.records.length,batch.automatic.records.length);
+  assert.ok(!batch.issues.some(r=>r.reason==="physical-cycle-inventory-mismatch"),JSON.stringify(batch.issues));
+  assert.equal(new Set(batch.inventory.records.map(r=>r.occurrenceId)).size,batch.inventory.records.length);
+  assert.equal(batch.reservedVikata.length,1);
+  assert.ok(!batch.automatic.records.some(r=>r.contentKey==="विकट संकष्टी चतुर्थी"));
+  for(const r of batch.automatic.records.filter(r=>r.calculationStatus==="selected")){
+   const index=Number(r.occurrenceId.split("::")[1]),first=r.occurrenceId.split("::")[2];
+   const c=reference.series.find(s=>s.ruleId===r.ruleId&&s.targetTithiIndex===index).occurrences.find(c=>c.firstEvidenceDate===first);
+   assert.equal(r.date,c.selectedDate);assert.equal(c.paranaRequiresReview===true,false);
+   const ev=JSON.parse(r.calculationEvidence);
+   assert.equal(r.contentKey,namedRecurringContentKey(index,ev.month,ev.monthKind));
+  }
+  if(batch.issues.length)assert.equal(batch.events,null);
+  else assert.equal(batch.events.length,batch.inventory.records.length);
+  console.log("DIRECT_NAMED_VRATA="+JSON.stringify({year,expected:batch.inventory.records.length,selected:batch.automatic.records.filter(r=>r.calculationStatus==="selected").length,unidentified:batch.unidentified.length,reservedVikata:batch.reservedVikata.length,issues:batch.issues}));
+ }
+ assert.deepEqual(catalogue,original);
+});
+
+test("named recurring content rejects excluded exact cards and reports invalid shared sources before fallback",async()=>{
+ const {calculateDirectNamedVrataBatch}=await import("../scripts/calculate-direct-named-vrata-batch.mjs");
+ const catalogue=await sharedFestivalCatalogue(),annual=await targetFestivalPanchanga(2030);
+ const run=templates=>calculateDirectNamedVrataBatch({annual,catalogue:{...catalogue,templates}});
+ for(const key of ["जया एकादशी","एकदन्त संकष्टी चतुर्थी"]){
+  const excluded=catalogue.templates.map(t=>t.key===key?{...t,tradition:"ISKCON"}:t);
+  assert.throws(()=>run(excluded),{message:"Invalid named recurring content: "+key});
+ }
+ const explicit="देवशयनी एकादशी";
+ const noExact=catalogue.templates.filter(t=>t.key!==explicit);
+ assert.throws(()=>run([...noExact,{key:explicit,title:explicit,description:"साझा विवरण",tradition:"ISKCON"}]),
+  {message:"Invalid named recurring content: "+explicit});
+ const noGeneric=noExact.filter(t=>t.key!=="जया एकादशी");
+ assert.throws(()=>run(noGeneric),{message:"Missing named recurring content: "+explicit+" (shared source unavailable: जया एकादशी)"});
+});

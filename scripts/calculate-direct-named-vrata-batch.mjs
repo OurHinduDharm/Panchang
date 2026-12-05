@@ -1,0 +1,98 @@
+// Scoped named recurring fasts: existing Smarta and moonrise decisions.
+// No implicit Trisprisha tradition choice or new Parana prescription.
+import {buildRecurringFestivalReview} from "./generate-annual-festival-review.mjs";
+import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
+import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {completeDay,nextIndex,reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {inPublicFestivalScope} from "../festival-public-scope.mjs";
+import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
+import {months,namedRecurringContentKey,namedRecurringFallback} from "./named-recurring-content.mjs";
+const ms=Date.parse,dayMs=86400000,iso=t=>new Date(t).toISOString().slice(0,10);
+export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,catalogue}){
+ const year=annual?.year,start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
+ if(!Number.isInteger(year)||year<1901||year>2199||!Array.isArray(annual.dailyPanchang)||
+ annual.dailyPanchang.length!==(end-start)/dayMs||annual.dailyPanchang.some((d,i)=>d?.date!==iso(start+i*dayMs)))
+ throw Error("Complete consecutive target-year Panchanga required");
+ if(!Array.isArray(catalogue?.templates))throw Error("Shared catalogue required");
+ const byKey=new Map();
+ for(const t of catalogue.templates){
+  if(!t?.key||byKey.has(t.key))throw Error("Duplicate or missing catalogue key");
+  byKey.set(t.key,t);
+ }
+ const requested=[10,25,18].flatMap(index=>{
+  const keys=new Set([...months.map(m=>namedRecurringContentKey(index,m,"regular")),namedRecurringContentKey(index,months[0],"adhika")]);
+  // Existing single-occurrence permanent Vikata binding owns this rite.
+  keys.delete("विकट संकष्टी चतुर्थी");
+  return [...keys].map(key=>({key,index}));
+ });
+ const validSource=source=>typeof source?.description==="string"&&source.description.trim()&&
+  typeof source.title==="string"&&source.title.trim()&&inPublicFestivalScope(source);
+ // Check exact sources before deriving any other card from a shared template.
+ // Report the blocked source itself, not the first card to use its fallback.
+ for(const {key} of requested){
+  if(byKey.has(key)&&!validSource(byKey.get(key)))throw Error("Invalid named recurring content: "+key);
+ }
+ const templates=[],ruleBindings=[];
+ for(const {key,index} of requested){
+  const genericKey=index===18?"एकदन्त संकष्टी चतुर्थी":"जया एकादशी";
+  const generic=byKey.get(genericKey);
+  const source=byKey.get(key)??(validSource(generic)?namedRecurringFallback(key,index,generic):null);
+  if(!validSource(source))throw Error("Missing named recurring content: "+key+
+   (generic?"":" (shared source unavailable: "+genericKey+")"));
+  templates.push({...source,key,muhurtaRule:source.muhurtaRule||(index===18?"sankashti-chaturthi-moonrise":"ekadashi-parana")});
+  ruleBindings.push({contentKey:key,ruleId:index===18?"sankashti-moonrise":"ekadashi-smarta-udaya",ruleVersion:"1",
+   source:index===18?"Existing Purnimanta named Sankashti and local moonrise policy":"Existing Purnimanta named Smarta Ekadashi and source precedence; unresolved Trisprisha held"});
+ }
+ const recurring=buildRecurringFestivalReview({annual,year,adjacentYears:{previous,next}});
+ const issues=recurring.adjacentYearContext.filter(b=>b.status!=="context-validated-review-only").map(b=>({side:b.side,reason:b.reason}));
+ const verified=side=>recurring.adjacentYearContext.some(b=>b.side===side&&b.status==="context-validated-review-only");
+ const raw=[...(verified("previous")?previous.dailyPanchang.slice(-4):[]),...annual.dailyPanchang,...(verified("next")?next.dailyPanchang.slice(0,4):[])];
+ const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(raw));
+ const belongs=d=>typeof d==="string"&&d.startsWith(year+"-");
+ for(let i=0;i<days.length-1;i++){
+  const d=days[i],n=days[i+1],last=d.tithis.at(-1)?.index;
+  if(!completeDay(d,n)||![last,nextIndex(last)].includes(n.tithis[0]?.index))issues.push({date:d.date,reason:"incomplete-or-inconsistent-tithi-partition"});
+ }
+ const cycles=reviewTithiWindowCycles(days,[10,25,18].flatMap(index=>months.map(m=>["named-recurring",m,index])),(d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day");
+ const inventory={year,records:[]},automatic={year,records:[]},reservedVikata=[],unidentified=[];
+ const relevant=recurring.series.filter(s=>["ekadashi-smarta-udaya","sankashti-moonrise"].includes(s.ruleId));
+ for(const s of relevant)for(const c of s.occurrences){
+  const index=s.targetTithiIndex;
+  const matches=cycles.filter(r=>r.index===index&&r.firstEvidenceDate===c.firstEvidenceDate&&r.windows.length&&["regular","adhika"].includes(r.monthKind));
+  const cycle=matches.length===1?matches[0]:null,key=cycle&&namedRecurringContentKey(index,cycle.month,cycle.monthKind);
+  const occurrenceId=s.ruleId+"::"+index+"::"+c.firstEvidenceDate;
+  if(!key){unidentified.push({occurrenceId,index,firstEvidenceDate:c.firstEvidenceDate});issues.push({occurrenceId,reason:"missing-or-ambiguous-lunar-cycle-identity"});continue;}
+  if(key==="विकट संकष्टी चतुर्थी"){reservedVikata.push({occurrenceId,firstEvidenceDate:c.firstEvidenceDate,date:c.selectedDate,contentKey:key});continue;}
+  const identity={occurrenceId,contentKey:key,ruleId:s.ruleId,ruleVersion:"1"};
+  inventory.records.push({...identity,mode:"automatic"});
+  if(!belongs(c.selectedDate)||!cycle.windows.some(w=>w.date===c.selectedDate)||c.paranaRequiresReview){
+   automatic.records.push({...identity,calculationStatus:"unresolved"});
+   issues.push({occurrenceId,reason:c.paranaRequiresReview?"parana-requires-review":c.warnings?.[0]??"recurring-date-unresolved"});continue;
+  }
+  automatic.records.push({...identity,date:c.selectedDate,selectedDate:c.selectedDate,calculationStatus:"selected",
+   hinduTithi:(cycle.monthKind==="adhika"?"अधिक ":"")+cycle.month+(index===10?" शुक्ल एकादशी":index===25?" कृष्ण एकादशी":" कृष्ण चतुर्थी"),
+   calculationEvidence:JSON.stringify({index,month:cycle.month,monthKind:cycle.monthKind,windows:cycle.windows,reason:c.selectionBasis??c.warnings?.[0]??c.status})});
+ }
+ const adjacentOccurrences=recurring.adjacentYearOccurrences.filter(c=>[10,25,18].includes(c.targetTithiIndex));
+ for(const index of [10,25,18]){
+  const groups=[];
+  for(let i=0;i<days.length;i++){
+   if(!days[i].tithis.some(t=>t.index===index))continue;
+   if(groups.at(-1)?.end===i-1)groups.at(-1).end=i;else groups.push({start:i,end:i});
+  }
+  const expected=groups.filter(g=>days.slice(g.start,g.end+1).some(d=>belongs(d.date))).map(g=>days[g.start].date).sort();
+  const observed=[...inventory.records.filter(r=>r.occurrenceId.includes("::"+index+"::")).map(r=>r.occurrenceId.split("::").at(-1)),
+   ...unidentified.filter(r=>r.index===index).map(r=>r.firstEvidenceDate),
+   ...adjacentOccurrences.filter(r=>r.targetTithiIndex===index).map(r=>r.firstEvidenceDate),
+   ...(index===18?reservedVikata.map(r=>r.firstEvidenceDate):[])].sort();
+  if(JSON.stringify(expected)!==JSON.stringify(observed))issues.push({targetTithiIndex:index,reason:"physical-cycle-inventory-mismatch"});
+ }
+ const scopedCatalogue={...catalogue,templates};
+ let events=null;
+ if(!issues.length){
+  const result=assembleCalculatedFestivalYear({year,inventory,automatic,catalogue:scopedCatalogue,ruleBindings,exceptions:{year,schemaVersion:1,records:[]}});
+  if(result.annual)events=result.annual.events;else issues.push(...result.report.issues);
+ }
+ return {year,scope:"named-ekadashi-sankashti-except-vikata",completeYear:false,publishable:false,status:issues.length?"incomplete":"calculated",
+  inventory,automatic,ruleBindings,catalogue:scopedCatalogue,issues,unidentified,reservedVikata,adjacentOccurrences,events};
+}
