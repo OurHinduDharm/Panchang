@@ -26,6 +26,7 @@ test("Shivavasa retains traditional guidance without an unverified verse or sour
   const end = source.indexOf('\n  };', start);
   const shiva = source.slice(start, end);
   assert.match(shiva, /नित्य आराधना और निष्काम शिवपूजा/);
+  assert.match(shiva, /नैमित्तिक कर्म/);
   assert.match(shiva, /शिव-व्रत के अंगरूप विहित पूजा, रुद्राभिषेक एवं अन्य अनुष्ठान भी इससे वर्जित नहीं होते/);
   assert.match(shiva, /सोमवार/);
   assert.match(shiva, /परंपरागत व्यवहार/);
