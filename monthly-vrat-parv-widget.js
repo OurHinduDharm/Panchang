@@ -93,6 +93,17 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
   var locationInput=document.getElementById("locationInput");
   var locationSearchBtn=document.getElementById("locationSearchBtn");
   var locationStatus=document.getElementById("locationStatus");
+  var locationClearBtn=locationInput.parentElement.querySelector(".location-clear");
+  if(!locationClearBtn){
+    locationClearBtn=document.createElement("button");
+    locationClearBtn.type="button";locationClearBtn.className="location-clear";
+    locationClearBtn.textContent="×";locationClearBtn.setAttribute("aria-label","स्थान खोज मिटाएँ");
+    locationClearBtn.addEventListener("click",function(){
+      locationInput.value="";locationInput.dispatchEvent(new Event("input",{bubbles:true}));locationInput.focus();
+    });
+    locationInput.parentElement.appendChild(locationClearBtn);
+  }
+  function syncLocationClear(){locationClearBtn.hidden=!locationInput.value;}
   var locationSuggestions=document.getElementById("locationSuggestions");
   if(!locationSuggestions && locationStatus){
     locationSuggestions=document.createElement("div");
@@ -141,13 +152,19 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     if(!Number.isFinite(date.getTime()))return "";
     return new Intl.DateTimeFormat("hi-IN",Object.assign({timeZone:getLocationTimeZone()},options||{})).format(date);
   }
-  function syncLocationUI(){
+  function syncLocationStatus(){
     var location=getLocalLocation();
     var heightNote=location.elevationStatus==="unknown"?" · ऊँचाई अज्ञात; समुद्र-तल आधार":"";
     locationStatus.textContent="मुहूर्त की गणना का स्थान: "+location.name+" · समय क्षेत्र: "+location.timeZone+heightNote;
+  }
+  function syncLocationUI(){
+    syncLocationStatus();
+    var location=getLocalLocation();
     if(!locationInput.value) locationInput.value=location.city||location.name||"";
+    syncLocationClear();
   }
   var locationSearchGeneration=0;
+  var locationSearchController=null;
   var locationSelectionGeneration=0;
   function parseSearchCoordinate(raw,limit){
     if(typeof raw!=="number"&&(typeof raw!=="string"||!raw.trim()))return NaN;
@@ -156,6 +173,7 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
   }
   async function searchLocation(){
     var searchGeneration=++locationSearchGeneration;
+    if(locationSearchController){locationSearchController.abort();locationSearchController=null;}
     ++locationSelectionGeneration;
     var query=locationInput.value.trim();
     if(query.length<2){
@@ -165,13 +183,16 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       locationSuggestions.replaceChildren();
       return;
     }
+    var controller=new AbortController();
+    locationSearchController=controller;
+    var searchTimeout=setTimeout(function(){controller.abort();},12000);
     locationSearchBtn.disabled=true;
     locationSearchBtn.textContent="खोज रहे हैं…";
     locationStatus.textContent="स्थान खोजा जा रहा है…";
     locationSuggestions.replaceChildren();
     try{
       var url="https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=hi&q="+encodeURIComponent(query);
-      var response=await fetch(url,{headers:{"Accept":"application/json"}});
+      var response=await fetch(url,{headers:{"Accept":"application/json"},signal:controller.signal});
       if(!response.ok) throw new Error("HTTP_"+response.status);
       var places=await response.json();
       if(searchGeneration!==locationSearchGeneration)return;
@@ -227,6 +248,8 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       console.warn("Location search failed:",error);
       locationStatus.textContent="स्थान खोजने में समस्या हुई। कृपया थोड़ी देर बाद पुनः प्रयास करें।";
     }finally{
+      clearTimeout(searchTimeout);
+      if(locationSearchController===controller)locationSearchController=null;
       if(searchGeneration===locationSearchGeneration){
         locationSearchBtn.disabled=false;
         locationSearchBtn.textContent="खोजें";
@@ -1154,6 +1177,7 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       .replace(/<[^>]*>/g," ")
       .replace(/&nbsp;|&#160;/gi," ")
       .normalize("NFC")
+      .replace(/[०-९]/g,function(d){return String(d.charCodeAt(0)-0x0966);})
       .toLocaleLowerCase("hi")
       .replace(/[\s\u200b\u200c\u200d]+/g," ")
       .replace(/[।॥,;:()\[\]{}·—–-]+/g," ")
@@ -1356,15 +1380,16 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       var monthName=document.createElement("span");
       monthName.className="month-name";
       monthName.textContent=Number.isNaN(dateObj.getTime())?"":months[dateObj.getUTCMonth()];
-      monthName.style.cssText="display:block;font-size:10px;line-height:1.3;overflow-wrap:normal;word-break:keep-all";
+
       date.appendChild(monthName);
       var small=document.createElement("small");
       small.className="weekday";
       small.textContent=Number.isNaN(dateObj.getTime())?"":["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"][dateObj.getUTCDay()];
-      small.style.cssText="font-size:10px;line-height:1.3;overflow-wrap:normal;word-break:keep-all";
+
       date.appendChild(small);card.appendChild(date);
 
-      card.dataset.search=normalizeSearch([item.title,item.hinduTithi,item.description,item.category].join(" "));
+      var dateSearch=Number.isNaN(dateObj.getTime())?"":[item.date,dateObj.getUTCDate()+" "+monthName.textContent+" "+year,String(dateObj.getUTCDate()).padStart(2,"0")+" "+monthName.textContent].join(" ");
+      card.dataset.search=normalizeSearch([item.title,item.hinduTithi,item.description,item.category,dateSearch].join(" "));
       card.dataset.category=String(item.category||"");
       var content=document.createElement("div");content.className="content";
       var title=document.createElement("div");title.className="title";title.textContent=item.title||"व्रत-पर्व";
@@ -1899,6 +1924,13 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     loadMonth();
   }
   locationSearchBtn.addEventListener("click",searchLocation);
+  locationInput.addEventListener("input",function(){
+    ++locationSearchGeneration;
+    if(locationSearchController){locationSearchController.abort();locationSearchController=null;}
+    locationSuggestions.replaceChildren();
+    locationSearchBtn.disabled=false;locationSearchBtn.textContent="खोजें";
+    syncLocationClear();syncLocationStatus();
+  });
   locationInput.addEventListener("keydown",function(event){
     if(event.key==="Enter"){event.preventDefault();searchLocation();}
   });
