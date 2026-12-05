@@ -1123,6 +1123,8 @@ function getClassicalYogas(
 const OHN_ANANDADI_TYAJYA_GHATI = Object.freeze({
   "धूम्र":1, "काण":2, "मुसल":2, "पद्म":4, "लुम्बक":4,
   "ध्वाङ्क्ष":5, "वज्र":5, "मुद्गर":5, "गद":7,
+  // Additional Jyotihsarasagara rule cited in the commentary on 1.26.
+  "चर":3,
   "राक्षस":null, "मृत्यु":null, "उत्पात":null, "कालदण्ड":null
 });
 
