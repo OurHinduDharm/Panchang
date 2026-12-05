@@ -132,3 +132,49 @@ test("special yoga calculation is owned by Extra Panchang, not app.js", () => {
   assert.match(extraSource, /engine\.buildSunNakshatraSegments/);
   assert.match(extraSource, /classicalYogasCard/);
 });
+
+
+test("Anandadi tyajya uses actual interval start and 24 minutes per ghati", () => {
+  const tyajya = sandbox.window.OHDPanchangClassicalYogas.anandadiTyajya;
+  const start = base;
+  const end = start + 4 * 60 * 60000;
+  const result = tyajya("वज्र", [{start:new Date(start),end:new Date(end)}]);
+  assert.equal(result.ghati,5);
+  assert.equal(result.periods[0].start.getTime(),start);
+  assert.equal(result.periods[0].end.getTime(),start + 120 * 60000);
+  assert.equal(result.periods[0].remaining.start.getTime(),start + 120 * 60000);
+  assert.equal(result.periods[0].remaining.end.getTime(),end);
+});
+
+test("tyajya intervals are clipped to actual yoga end, including sunrise boundary", () => {
+  const tyajya = sandbox.window.OHDPanchangClassicalYogas.anandadiTyajya;
+  const end = base + 10 * 60000;
+  const periods = tyajya("पद्म", [{start:new Date(base),end:new Date(end)}]).periods;
+  assert.equal(periods[0].end.getTime(),end);
+  assert.equal(periods[0].remaining,null);
+  for(const name of ["राक्षस","मृत्यु","उत्पात","कालदण्ड"]){
+    const rule = tyajya(name,[{start:new Date(base),end:new Date(end)}]);
+    assert.equal(rule.ghati,null);
+    assert.equal(rule.periods[0].end.getTime(),end);
+    assert.equal(rule.periods[0].remaining,null);
+  }
+});
+
+test("all specified partial tyajya ghatis match Muhurta Chintamani 1.26", () => {
+  const tyajya = sandbox.window.OHDPanchangClassicalYogas.anandadiTyajya;
+  for(const [name,ghati] of Object.entries({"धूम्र":1,"काण":2,"मुसल":2,"पद्म":4,"लुम्बक":4,"ध्वाङ्क्ष":5,"वज्र":5,"मुद्गर":5,"गद":7})){
+    assert.equal(tyajya(name,[]).ghati,ghati);
+  }
+  assert.equal(tyajya("आनन्द",[]),null);
+  assert.equal(tyajya("चर",[]),null);
+});
+
+test("separate yoga intervals get separate windows and never mutate input", () => {
+  const tyajya = sandbox.window.OHDPanchangClassicalYogas.anandadiTyajya;
+  const a = {start:new Date(base),end:new Date(base+60*60000)};
+  const b = {start:new Date(base+120*60000),end:new Date(base+180*60000)};
+  const rule = tyajya("धूम्र",[a,b]);
+  assert.equal(rule.periods.length,2);
+  assert.equal(rule.periods[1].end.getTime(),base+144*60000);
+  assert.equal(a.end.getTime(),base+60*60000);
+});
