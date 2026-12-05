@@ -286,6 +286,9 @@ try {
     assert.match(await knowledge.innerText(),/संज्ञा व अर्थ/);
     assert.equal(shastriyaRequests,1);
     assert.ok(await knowledge.evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
+    assert.equal(await knowledge.evaluate(el=>getComputedStyle(el).fontSize),"16px");
+    assert.equal(await knowledge.locator("h2").evaluate(el=>getComputedStyle(el).fontSize),"20px");
+    assert.equal(await knowledge.locator("h3").evaluate(el=>getComputedStyle(el).fontSize),"18px");
     await knowledge.getByRole("button",{name:"बंद करें"}).click();
     await knowledge.waitFor({state:"detached"});
     assert.ok(await tithiDetail.evaluate(el=>document.activeElement===el),"return keyboard focus");
