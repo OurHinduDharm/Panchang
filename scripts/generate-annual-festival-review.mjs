@@ -878,6 +878,17 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
     const record = {event:{...event,reviewStatus:"needs-review",showReviewStatus:true},evidence:[provenance],publishable:false};
     byDateTitle.set(key, record); monthly[event.date.slice(0,7)].push(record);
   };
+  // Scope can be expressed in fields not copied to the visitor card.
+  // Reject on the full source, before projecting its display fields.
+  const allowSource = (source, fields, provenance) => {
+    if (inPublicFestivalScope(source)) return true;
+    held.push({...provenance,title:fields.title??source?.title??null,
+      ...(fields.date?{candidateDate:fields.date}:{}),reason:"outside-public-catalogue-scope"});
+    return false;
+  };
+  const addFromContent = (source, fields, provenance, authoritative = false) => {
+    if (allowSource(source,fields,provenance)) add({...copyDisplay(source),...fields},provenance,authoritative);
+  };
   for (const row of permanent.automatic.records) {
     const title = templates.get(row.contentKey)?.title;
     if (title && !permanentDatesByTitle.has(title)) permanentDatesByTitle.set(title,new Set());
@@ -885,13 +896,14 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
     if (row.calculationStatus !== "selected") {
       held.push({...provenance,reason:"calculation-unresolved"}); continue;
     }
-    add({...copyDisplay(templates.get(row.contentKey)),date:row.selectedDate,hinduTithi:row.hinduTithi},provenance,true);
+    addFromContent(templates.get(row.contentKey),{date:row.selectedDate,hinduTithi:row.hinduTithi},provenance,true);
   }
   for (const card of manvadiPreview.cards) {
     const binding = manvadiBindings.get(card.contentKey);
     if (!binding || card.ruleId !== binding.ruleId) throw new Error("Unknown Manvadi rule binding: " + card.contentKey);
-    add(structuredClone(card.event),{kind:"verified-manvadi-policy",contentKey:card.contentKey,ruleId:binding.ruleId,
-      ruleVersion:binding.ruleVersion,occurrenceId:card.occurrenceId},true);
+    const provenance={kind:"verified-manvadi-policy",contentKey:card.contentKey,ruleId:binding.ruleId,
+      ruleVersion:binding.ruleVersion,occurrenceId:card.occurrenceId};
+    if (allowSource(templates.get(card.contentKey),card.event,provenance)) add(structuredClone(card.event),provenance,true);
   }
   for (const row of manvadiPreview.held) held.push({...row,kind:"manvadi",reason:row.reason ?? "manvadi-unresolved"});
   // Independently enumerate monthly observances and selected Pradosha cycles.
@@ -909,7 +921,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
       held.push({...provenance,title,reason:!source?"missing-recurring-content":reason??"recurring-cycle-unresolved"});
       return;
     }
-    add({...copyDisplay(source),title,date,...(hinduTithi?{hinduTithi}:{})},provenance,true);
+    addFromContent(source,{title,date,...(hinduTithi?{hinduTithi}:{})},provenance,true);
   };
   for (const [title,tithi,ruleId,cycles] of [
     ["मासिक दुर्गाष्टमी","अष्टमी","monthly-durgashtami-shukla-para-review",review.monthlyDurgashtamiReview],
@@ -937,7 +949,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
       held.push({...provenance,title,reason:!source?"missing-independent-lunar-content":reason??"lunar-cycle-unresolved"});
       return null;
     }
-    add({...copyDisplay(source),title,date,hinduTithi},provenance,true);
+    addFromContent(source,{title,date,hinduTithi},provenance,true);
     return byDateTitle.get(date+"::"+title)??null;
   };
   for(const c of review.purnimaReview??[]){
@@ -983,7 +995,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
     const rows=(review.shraddhaReview?.tithis??[]).filter(c=>c.index===i+15&&c.monthKind==="regular");
     if(!review.shraddhaReview)continue;
     const c=rows.length===1?rows[0]:null;
-    const fallback=shraddhaCopy?{...copyDisplay(shraddhaCopy),title,
+    const fallback=inPublicFestivalScope(shraddhaCopy)?{...copyDisplay(shraddhaCopy),title,
       description:"पितृपक्ष की आश्विन कृष्ण "+tithi+" पर जिन पितरों का निधन "+tithi+" तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।"}:null;
     independentLunarAdd({title,contentKey:title,date:c?.selectedDate??null,hinduTithi:"आश्विन कृष्ण "+tithi,
       ruleId:"mahalaya-tithi-aparahna-review",cycleId:c?.firstEvidenceDate??"death-tithi-"+(i+15),
@@ -1032,7 +1044,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
       held.push({...provenance,title,reason:!source?"missing-sankranti-content":c.reason==="existing-punya-kala-policy-needs-date-approval"?"distinct-ingress-and-punya-day-policy-required":c.reason});
       continue;
     }
-    add({...copyDisplay(source),title,date:c.ingressDate,hinduTithi:"सूर्य का "+name+" राशि में प्रवेश",muhurtaRule:"sankranti-punya-kala"},provenance,true);
+    addFromContent(source,{title,date:c.ingressDate,hinduTithi:"सूर्य का "+name+" राशि में प्रवेश",muhurtaRule:"sankranti-punya-kala"},provenance,true);
   }
   // Ordinary monthly Vinayaka is not Siddhivinayaka/Ganesha Jayanti.
   // Establish the physical lunar month from the same complete interval
@@ -1166,7 +1178,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
         continue;
       }
       const hinduTithi=(cycle.monthKind==="adhika"?"अधिक ":"")+cycle.month+(index===10?" शुक्ल एकादशी":index===25?" कृष्ण एकादशी":" कृष्ण चतुर्थी");
-      add({...copyDisplay(source),date,hinduTithi,muhurtaRule:c.paranaRequiresReview?"":source.muhurtaRule || (index===18?"sankashti-chaturthi-moonrise":"ekadashi-parana"),...(c.paranaRequiresReview?{muhurtaRules:[]}: {})},{...provenance,contentKey},true);
+      addFromContent(source,{date,hinduTithi,muhurtaRule:c.paranaRequiresReview?"":source.muhurtaRule || (index===18?"sankashti-chaturthi-moonrise":"ekadashi-parana"),...(c.paranaRequiresReview?{muhurtaRules:[]}: {})},{...provenance,contentKey},true);
     }
   }
   // A selected legacy row in these series is evidence, not a second
@@ -1231,7 +1243,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
     if (!source || source.title !== row.sourceTitle) {
       held.push({...provenance,title:row.sourceTitle,reason:"missing-exact-standalone-content"}); continue;
     }
-    add({...copyDisplay(source),date:row.selectedDate},provenance);
+    addFromContent(source,{date:row.selectedDate},provenance);
   }
   // Independent composite candidates use only unique, exact shared titles.
   for (const row of Object.values(review.independentCompositeCalendar.monthly).flat()) {
@@ -1241,7 +1253,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
     if (matches.length !== 1) {
       held.push({...provenance,title:row.title,candidateDate:row.selectedDate,reason:"missing-or-ambiguous-independent-content"}); continue;
     }
-    add({...copyDisplay(matches[0]),date:row.selectedDate},provenance);
+    addFromContent(matches[0],{date:row.selectedDate},provenance);
   }
   for (const records of Object.values(monthly)) records.sort((a,b)=>a.event.date.localeCompare(b.event.date)||a.event.title.localeCompare(b.event.title,"hi"));
   const records = [...byDateTitle.values()];
