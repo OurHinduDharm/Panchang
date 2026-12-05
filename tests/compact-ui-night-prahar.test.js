@@ -1170,3 +1170,26 @@ test("Panchang Gyan renderer uses grouped sources, not one anchor per citation r
  assert.match(source,/शास्त्रीय प्रमाण-स्रोत/);
  assert.ok(!source.includes("for(const citation of [data.extraSource"),"legacy per-citation renderer must be removed");
 });
+
+test("Panchang Gyan names the nature of all 27 nakshatras explicitly",async()=>{
+ const {getGyanTone}=await import("../panchang-shastriya-details.mjs");
+ const groups=[
+  ["लघु","favorable",["अश्विनी","पुष्य","हस्त"]],
+  ["मृदु (कोमल)","favorable",["मृगशीर्ष","चित्रा","अनुराधा","रेवती"]],
+  ["ध्रुव (स्थिर)","favorable",["रोहिणी","उत्तराफाल्गुनी","उत्तराषाढ़ा","उत्तराभाद्रपद"]],
+  ["चर","mixed",["पुनर्वसु","स्वाती","श्रवण","धनिष्ठा","शतभिषा"]],
+  ["उग्र","mixed",["भरणी","मघा","पूर्वाफाल्गुनी","पूर्वाषाढ़ा","पूर्वाभाद्रपद"]],
+  ["तीक्ष्ण","mixed",["आर्द्रा","आश्लेषा","ज्येष्ठा","मूल"]],
+  ["मिश्र","mixed",["कृत्तिका","विशाखा"]]
+ ];
+ assert.equal(new Set(groups.flatMap(group=>group[2])).size,27);
+ for(const [label,tone,names] of groups){
+  for(const name of names){
+   const expected={tone,text:label+(tone==="favorable"?" प्रकृति के कर्मों में अनुकूल":" प्रकृति के कर्मों का विचार करें")};
+   assert.deepEqual(getGyanTone("nakshatra",name,null,null),expected);
+   assert.deepEqual(getGyanTone("nakshatra",name,null,{state:"ended"}),expected);
+   assert.deepEqual(getGyanTone("nakshatra",name,null,{state:"active"}),{tone:"avoid",text:"सूर्योदय पर विष घटी"});
+  }
+ }
+ assert.deepEqual(getGyanTone("nakshatra","अज्ञात",null,null),{tone:"mixed",text:"कर्म-विशेष के अनुसार विचार"});
+});
