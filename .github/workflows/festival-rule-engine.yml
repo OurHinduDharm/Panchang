@@ -32,6 +32,9 @@ on:
       - "scripts/review-avatar-components.mjs"
       - "tests/annual-festival-review.test.mjs"
       - "scripts/assemble-hybrid-festival-year.mjs"
+      - "scripts/calculate-direct-manvadi-batch.mjs"
+      - "scripts/permanent-festival-rule-bindings.mjs"
+      - "scripts/manvadi-card-preview.mjs"
       - "scripts/calculate-bound-festival-occurrences.mjs"
       - "scripts/permanent-seasonal-festival-rules.mjs"
       - "tests/hybrid-festival-year.test.mjs"
@@ -79,6 +82,9 @@ on:
       - "scripts/review-avatar-components.mjs"
       - "tests/annual-festival-review.test.mjs"
       - "scripts/assemble-hybrid-festival-year.mjs"
+      - "scripts/calculate-direct-manvadi-batch.mjs"
+      - "scripts/permanent-festival-rule-bindings.mjs"
+      - "scripts/manvadi-card-preview.mjs"
       - "scripts/calculate-bound-festival-occurrences.mjs"
       - "scripts/permanent-seasonal-festival-rules.mjs"
       - "tests/hybrid-festival-year.test.mjs"
@@ -135,6 +141,16 @@ jobs:
           assert.equal(owned[0].publishable,false);
           assert.ok(owned[0].adjacentLunarCycle?.windows.some(w=>w.date===owned[0].selectedDate));
           console.log("RECURRING_2031_2032_SEAM="+JSON.stringify({owner,date:owned[0].selectedDate,month:owned[0].adjacentLunarCycle.month,counts2031:left.counts,counts2032:right.counts}));
+          const {calculateDirectManvadiBatch}=await import("./scripts/calculate-direct-manvadi-batch.mjs");
+          const previous=JSON.parse(readFileSync("data/ohd-annual-panchang-review-2030.json","utf8"));
+          const catalogue=JSON.parse(readFileSync("data/festival-content-master.json","utf8"));
+          const manvadi=calculateDirectManvadiBatch({annual:a,previous,next:b,catalogue});
+          assert.equal(manvadi.status,"calculated",JSON.stringify(manvadi.issues));
+          assert.equal(manvadi.events.length,15);
+          assert.equal(manvadi.events.filter(e=>e.manvadiMonthKind==="adhika").length,1);
+          assert.equal(manvadi.events.find(e=>e.manvadiSlot==="दक्षसावर्णि मन्वादि तिथि").date,"2031-10-24");
+          console.log("DIRECT_MANVADI_2031_SEAM="+JSON.stringify({status:manvadi.status,events:manvadi.events.length,issues:manvadi.issues.length}));
+
           NODE
       - name: Generate 2031 review-only calendar candidates
         run: node scripts/generate-annual-festival-review.mjs --year=2031 --source-year=2030 --next-annual=artifacts/annual-review/ohd-annual-panchang-review-2032.json
