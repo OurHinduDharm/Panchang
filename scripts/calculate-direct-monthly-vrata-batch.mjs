@@ -1,0 +1,99 @@
+// Scoped recurring calculation; no historical festival-date mapping.
+// The existing selected-case policies are reused, not widened. Unresolved
+// Shukla Ashtami precedence and incomplete physical cycles remain held.
+import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
+import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {completeDay,nextIndex} from "../festival-tithi-partitions.mjs";
+import {inPublicFestivalScope} from "../festival-public-scope.mjs";
+import {reviewAnnualMonthlyDurgashtami} from "./annual-monthly-durgashtami-evidence.mjs";
+import {reviewAnnualMonthlySkanda} from "./annual-monthly-skanda-evidence.mjs";
+import {reviewAdjacentMonthlyCycles} from "./annual-adjacent-monthly-cycles.mjs";
+import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
+const ms=Date.parse,dayMs=86400000;
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const rules=[
+ {title:"मासिक दुर्गाष्टमी",index:7,tithi:"अष्टमी",ruleId:"monthly-durgashtami-shukla-para-review",
+  source:"धर्मसिन्धु I, उद्देश 14; निर्णयसिन्धु I, अष्टमी; वीरमित्रोदय सामान्यतिथिनिर्णय; existing conservative selected-case policy (unresolved cases held)",review:reviewAnnualMonthlyDurgashtami},
+ {title:"मासिक स्कन्द षष्ठी",index:5,tithi:"षष्ठी",ruleId:"monthly-skanda-panchami-shashthi-review",
+  source:"धर्मसिन्धु I, उद्देश 11–12; existing documented Panchami–Shashthi daylight conjunction policy",review:reviewAnnualMonthlySkanda}
+];
+export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null,catalogue}){
+ const year=annual?.year,start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
+ if(!Number.isInteger(year)||year<1901||year>2199||!Array.isArray(annual.dailyPanchang)||
+   annual.dailyPanchang.length!==(end-start)/dayMs||
+   annual.dailyPanchang.some((d,i)=>d?.date!==iso(start+i*dayMs)))
+   throw new Error("Complete consecutive target-year Panchanga required");
+ if(!Array.isArray(catalogue?.templates))throw new Error("Shared festival catalogue required");
+ const templates=[],ruleBindings=[],issues=[],inventory={year,records:[]},automatic={year,records:[]};
+ for(const rule of rules){
+  const base=catalogue.templates.filter(t=>t.key===rule.title);
+  if(base.length!==1||base[0].title!==rule.title||!base[0].description?.trim()||!inPublicFestivalScope(base[0]))
+   throw new Error("Invalid monthly content binding: "+rule.title);
+  for(const title of [rule.title,"अधिक "+rule.title]){
+   const exact=catalogue.templates.filter(t=>t.key===title);
+   if(exact.length>1)throw new Error("Duplicate monthly content binding: "+title);
+   const template=exact[0]??{...base[0],key:title,title};
+   if(template.title!==title||!template.description?.trim()||!inPublicFestivalScope(template))
+    throw new Error("Invalid monthly content binding: "+title);
+   templates.push(template);
+   ruleBindings.push({contentKey:title,ruleId:rule.ruleId,ruleVersion:"1",source:rule.source});
+  }
+ }
+ const seam=reviewAdjacentMonthlyCycles(annual,{previous,next});
+ const verified=side=>seam.boundaries.some(b=>b.side===side&&b.status==="context-validated-review-only");
+ for(const b of seam.boundaries)if(b.status!=="context-validated-review-only")issues.push({side:b.side,reason:b.reason});
+ const raw=[...(verified("previous")?previous.dailyPanchang.slice(-4):[]),
+  ...annual.dailyPanchang,...(verified("next")?next.dailyPanchang.slice(0,4):[])];
+ const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(raw));
+ const belongs=d=>typeof d==="string"&&d.startsWith(year+"-");
+ for(let i=0;i<days.length-1;i++){
+  const d=days[i],n=days[i+1];
+  if(!completeDay(d,n)||![d.tithis.at(-1)?.index,nextIndex(d.tithis.at(-1)?.index)].includes(n.tithis[0]?.index))
+   issues.push({date:d.date,reason:"incomplete-or-inconsistent-tithi-partition"});
+ }
+ const adjacentOccurrences=[];
+ for(const rule of rules){
+  const cycles=rule.review({...annual,dailyPanchang:raw});
+  // Independently count physical occurrences of the index, even if a
+  // month label was missing and the named-cycle selector returned no row.
+  const groups=[];
+  for(let i=0;i<days.length;i++){
+   if(!days[i].tithis.some(t=>t.index===rule.index))continue;
+   if(groups.at(-1)?.end===i-1)groups.at(-1).end=i;
+   else groups.push({start:i,end:i});
+  }
+  for(const g of groups){
+   const dates=days.slice(g.start,g.end+1).map(d=>d.date);
+   if(!dates.some(belongs))continue;
+   const first=dates[0],matches=cycles.filter(c=>c.firstEvidenceDate===first);
+   const c=matches.length===1?matches[0]:null;
+   const selected=c?.selectedDate;
+   if(selected&&c.cycleId&&dates.includes(selected)&&!belongs(selected)){
+    adjacentOccurrences.push({ruleId:rule.ruleId,cycleId:c.cycleId,selectedDate:selected,ownerYear:Number(selected.slice(0,4))});
+    continue;
+   }
+   const contentKey=(c?.monthKind==="adhika"?"अधिक ":"")+rule.title;
+   const occurrenceId=rule.ruleId+"::"+(c?.cycleId??first);
+   const identity={occurrenceId,contentKey,ruleId:rule.ruleId,ruleVersion:"1"};
+   inventory.records.push({...identity,mode:"automatic"});
+   if(!c?.cycleId||!["regular","adhika"].includes(c.monthKind)||!belongs(selected)||
+      !dates.includes(selected)||!c.selectionBasis){
+    const reason=matches.length!==1?"missing-or-ambiguous-cycle-identity":c.reason??"unresolved-cycle";
+    automatic.records.push({...identity,calculationStatus:"unresolved"});
+    issues.push({occurrenceId,reason});continue;
+   }
+   automatic.records.push({...identity,date:selected,selectedDate:selected,calculationStatus:"selected",
+    hinduTithi:(c.monthKind==="adhika"?"अधिक ":"")+c.month+" शुक्ल "+rule.tithi,
+    calculationEvidence:JSON.stringify({cycleId:c.cycleId,windows:c.windows,reason:c.reason,selectionBasis:c.selectionBasis})});
+  }
+ }
+ const scopedCatalogue={...catalogue,templates};
+ let events=null;
+ if(!issues.length){
+  const result=assembleCalculatedFestivalYear({year,inventory,automatic,exceptions:{year,schemaVersion:1,records:[]},
+   catalogue:scopedCatalogue,ruleBindings});
+  if(result.annual)events=result.annual.events;else issues.push(...result.report.issues);
+ }
+ return {year,scope:"monthly-durgashtami-skanda-only",completeYear:false,publishable:false,
+  status:issues.length?"incomplete":"calculated",inventory,automatic,ruleBindings,catalogue:scopedCatalogue,adjacentOccurrences,issues,events};
+}
