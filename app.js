@@ -999,7 +999,7 @@ function createTimePeriodContext(p, previousPanchang, date, location, referenceN
       previous:previousPanchang?.gowri?.night || [], night:true, display:getGowriDisplay}
   ];
   return {date, location, timeZone, sunrise:p.sunrise, previousNightDateText,
-    followToday:!!referenceNow, specs, states:new Map()};
+    specs, states:new Map()};
 }
 
 function getTimePeriodState(context, spec, now){
@@ -1044,7 +1044,9 @@ function scheduleLiveTimePeriods(){
       delay = Math.min(delay, instant - now.getTime() + 20);
     }
   };
-  if(context.date === getIsoDateInTimeZone(now, context.timeZone)){
+  const localToday = getIsoDateInTimeZone(now, context.timeZone);
+  if(context.date < localToday) return;
+  if(context.date === localToday){
     consider(context.sunrise);
     consider(zonedDateTimeToUtc(addIsoCalendarDays(context.date, 1), 0, 0, context.timeZone));
     for(const spec of context.specs){
@@ -1065,16 +1067,8 @@ function refreshLiveTimePeriods(){
     context.date !== dateInput.value) return;
   const now = new Date();
   const localToday = getIsoDateInTimeZone(now, context.timeZone);
-  if(context.followToday && localToday > context.date){
-    // A page left on today follows the new civil date. Explicitly selected
-    // past/future dates do not jump; recalculate only on the date rollover.
-    dateInput.value = localToday;
-    syncDateToUrl();
-    calculatePanchang();
-    return;
-  }
+  // Keep the reader-selected date fixed; never reload the page at midnight.
   const referenceNow = localToday === context.date ? now : null;
-  if(referenceNow) context.followToday = true;
   for(const spec of context.specs){
     const state = getTimePeriodState(context, spec, referenceNow);
     const prior = context.states.get(spec.key);
@@ -1082,17 +1076,18 @@ function refreshLiveTimePeriods(){
       prior.previousNight === state.previousNight) continue;
     const card = result.querySelector('[data-ohd-card="' + spec.key + '"]');
     if(!card) continue;
-    const details = card.querySelector("details");
-    const wasOpen = !!details?.open;
-    const restoreFocus = card.contains(document.activeElement);
+    const panel = card.querySelector("[data-ohd-current-period]");
+    if(!panel) continue;
     const template = document.createElement("template");
     template.innerHTML = renderTimePeriodSpec(context, spec, state, referenceNow).trim();
-    const replacement = template.content.firstElementChild;
-    if(!replacement) continue;
-    const nextDetails = replacement.querySelector("details");
-    if(nextDetails) nextDetails.open = wasOpen;
-    card.replaceWith(replacement);
-    if(restoreFocus) replacement.querySelector("summary")?.focus({preventScroll:true});
+    const nextPanel = template.content.querySelector("[data-ohd-current-period]");
+    if(!nextPanel) continue;
+    // Keep the card, its details, focus and scroll anchor in place.
+    panel.replaceWith(nextPanel);
+    const activeIndex = Array.isArray(spec.list) ? spec.list.indexOf(state.current) : -1;
+    for(const row of card.querySelectorAll("[data-ohd-period-index]")){
+      row.style.fontWeight = Number(row.dataset.ohdPeriodIndex) === activeIndex ? "600" : "";
+    }
     context.states.set(spec.key, state);
   }
   scheduleLiveTimePeriods();
@@ -1185,7 +1180,7 @@ function renderCollapsibleTimePeriods(
   const currentText =
     current
       ? `
-        <div style="
+        <div data-ohd-current-period style="
           margin:0 0 7px 0;
           padding:7px 9px;
           border-radius:7px;
@@ -1208,7 +1203,7 @@ function renderCollapsibleTimePeriods(
         </div>
       `
       : `
-        <div style="
+        <div data-ohd-current-period style="
           margin:0 0 7px 0;
           padding:6px 9px;
           border-radius:6px;
@@ -1228,13 +1223,13 @@ function renderCollapsibleTimePeriods(
    */
   const allRows =
     list
-      .map(item => {
+      .map((item, index) => {
 
         const isCurrent =
           current === item;
 
         return `
-          <div class="time-row"
+          <div class="time-row" data-ohd-period-index="${index}"
             ${isCurrent
               ? `style="font-weight:600;"`
               : ""
