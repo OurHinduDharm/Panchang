@@ -917,7 +917,7 @@ test("Panchang Gyan covers all seven weekdays, 27 nitya yogas and 11 karanas",as
  assert.match(getShastriyaDetails("yoga","विष्कम्भ").rows[1][1],/3 घटी/);
  assert.match(getShastriyaDetails("yoga","परिघ").rows[1][1],/पूर्वार्ध/);
  assert.match(getShastriyaDetails("yoga","वैधृति").rows[1][1],/सम्पूर्ण/);
- assert.match(getShastriyaDetails("yoga","प्रीति").rows[1][1],/विशेष निषेध नहीं/);
+ assert.deepEqual(getShastriyaDetails("yoga","प्रीति").rows[1],["मुहूर्त-विचार","प्रीति योग सामान्य शुभ मुहूर्त में स्वीकार्य है (योग की दृष्टि से)।"]);
  const ayushman=getShastriyaDetails("yoga","आयुष्मान");
  assert.equal(ayushman.rows[0][0],"अधिदेवता");
  assert.equal(ayushman.rows[0][1],"चन्द्रमा");
@@ -1129,7 +1129,9 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
  const bhadra=getShastriyaSourceGroups(getShastriyaDetails("bhadra","विष्टि"));
  assert.deepEqual(bhadra.map(group=>group.id),["muhurta-chintamani","narada-purana"]);
  const karana=getShastriyaSourceGroups(getShastriyaDetails("karana","बव"));
- assert.deepEqual(karana.map(group=>group.id),["brihat-samhita"]);
+ assert.deepEqual(karana.map(group=>group.id),["brihat-samhita","narada-purana"]);
+ assert.match(karana.find(group=>group.id==="narada-purana").references.join(" "),/५६\.२२०–२२३/);
+ assert.equal(new Set(karana.map(group=>group.id)).size,karana.length);
 
  const shuklaTithi=getShastriyaSourceGroups(getShastriyaDetails("tithi","प्रतिपदा","शुक्ल पक्ष"));
  assert.deepEqual(shuklaTithi.map(group=>group.id),[
