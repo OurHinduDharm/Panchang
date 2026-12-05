@@ -386,7 +386,6 @@ import {inPublicFestivalScope} from "./festival-public-scope.mjs";
       #ohd-festival-widget *{box-sizing:border-box}
       #ohd-festival-widget .ohd-fw-head{padding:12px 14px;border-radius:12px 12px 0 0;background:linear-gradient(130deg,#fff1d9,#fffaf1);border:1px solid #eadcc8}
       #ohd-festival-widget .ohd-fw-title{margin:0;font-size:1.1em;line-height:1.4}
-      #ohd-festival-widget .ohd-fw-sub{margin-top:3px;font-size:.8em;color:#87562b}
       #ohd-festival-widget .ohd-fw-list{padding:7px 10px;border:1px solid #eadcc8;border-top:0;border-radius:0 0 12px 12px;background:#fff}
       #ohd-festival-widget .ohd-fw-item{display:flex;gap:9px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #f0e7dc;min-width:0}
       /* Keep injected Auto Ads on a separate full-width grid row; preserve date/content columns. */
@@ -462,7 +461,6 @@ import {inPublicFestivalScope} from "./festival-public-scope.mjs";
 
     const head = element("div", "ohd-fw-head");
     head.appendChild(element("h3", "ohd-fw-title", "🪔 आगामी व्रत-पर्व-त्यौहार"));
-    head.appendChild(element("div", "ohd-fw-sub", "सूची ऑटो अपडेट होगी"));
     mount.appendChild(head);
 
     const list = element("div", "ohd-fw-list");
