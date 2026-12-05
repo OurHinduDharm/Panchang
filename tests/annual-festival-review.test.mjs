@@ -2744,6 +2744,14 @@ test("unified 2030–2031 draft reuses verified rules and preserves the public r
   assert.equal(draft.publishable,false);
   assert.equal(draft.completeYear,false);
   for(const card of manvadiPreview.cards)assert.ok(records.some(r=>r.event.date===card.event.date&&r.event.title===card.event.title&&r.event.description===card.event.description));
+  if(year===2030){
+   const key="मासिक स्कन्द षष्ठी";
+   assert.ok(records.some(r=>r.evidence[0].contentKey===key));
+   const blockedCatalogue={...catalogue,templates:catalogue.templates.map(t=>t.key===key?{...t,tradition:"ISKCON"}:t)};
+   const scoped=buildUnifiedFestivalDraft({...input,catalogue:blockedCatalogue});
+   assert.ok(scoped.held.some(r=>r.contentKey===key&&r.reason==="outside-public-catalogue-scope"));
+   assert.ok(!Object.values(scoped.monthly).flat().some(r=>r.evidence.some(e=>e.contentKey===key)));
+  }
   const noVenue=buildUnifiedFestivalDraft({...input,astronomy:undefined,review:{...review,decisions:[...review.decisions,
     {sourceTitle:"राधाकुण्ड स्नान",selectedDate:year+"-10-01",recordKey:"synthetic-legacy",sourceContent:{title:"राधाकुण्ड स्नान",description:"Test only"}}]}});
   assert.ok(noVenue.held.some(r=>r.contentKey==="राधाकुण्ड स्नान"&&r.reason==="calculation-unresolved"));
