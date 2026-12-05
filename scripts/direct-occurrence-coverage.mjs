@@ -13,7 +13,7 @@ const recurringRules = new Map([
   [7, "monthly-durgashtami-shukla-para-review"],
   [10, "ekadashi-smarta-udaya"], [25, "ekadashi-smarta-udaya"],
   [18, "sankashti-moonrise"], [12, "pradosh-trayodashi"], [27, "pradosh-trayodashi"],
-  [28, "masik-shivaratri-nishita"]
+  [28, "masik-shivaratri-nishita"], [29, "darsha-amavasya-aparahna"]
 ]);
 
 function physicalTithis(days) {
@@ -77,9 +77,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({firstEvidenceDate: first, targetTithiIndex: index, reason: "missing-independent-month-evidence"});
       let contentKey;
       let id = [rule, index, first].join("::");
-      if (index === 5 || index === 7) {
+      if ([5, 7, 29].includes(index)) {
         id = rule + "::" + c.start + "/" + c.end;
-        if (label) contentKey = (kind === "adhika" ? "अधिक " : "") + (index === 5 ? "मासिक स्कन्द षष्ठी" : "मासिक दुर्गाष्टमी");
+        if (label) contentKey = (kind === "adhika" ? "अधिक " : "") + (index === 5 ? "मासिक स्कन्द षष्ठी" : index === 7 ? "मासिक दुर्गाष्टमी" : "दर्श अमावस्या");
       } else if ([10, 25, 18].includes(index) && label) {
         contentKey = namedRecurringContentKey(index, month, kind);
       } else if (index === 28 && label === "फाल्गुन") {
