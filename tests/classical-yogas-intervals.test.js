@@ -178,3 +178,38 @@ test("separate yoga intervals get separate windows and never mutate input", () =
   assert.equal(rule.periods[1].end.getTime(),base+144*60000);
   assert.equal(a.end.getTime(),base+60*60000);
 });
+
+
+test("Anandadi at sunrise starts with new local weekday, not previous nakshatra start", () => {
+  const engine = sandbox.window.OHDPanchangClassicalYogas;
+  // Sunday, Bharani is Kaladanda; Krittika is Dhumra.
+  const sunrise = Date.parse("2026-10-11T00:30:00Z");
+  const nextSunrise = sunrise + 86400000;
+  const transition = sunrise + 3 * 3600000;
+  const day = engine.getClassicalYogas({
+    sunrise:new Date(sunrise),
+    nakshatras:[
+      interval(sunrise-5*3600000,transition,1),
+      interval(transition,nextSunrise+3600000,2)
+    ], tithis:[]
+  },{selectedDate:"2026-10-11",nextSunrise:new Date(nextSunrise)});
+  const first = day.anandadi.find(x=>x.name==="कालदण्ड");
+  const second = day.anandadi.find(x=>x.name==="धूम्र");
+  assert.equal(first.intervals[0].start.getTime(),sunrise);
+  const firstRule = engine.anandadiTyajya(first.name,first.intervals);
+  assert.equal(firstRule.periods[0].end.getTime(),transition);
+  const secondRule = engine.anandadiTyajya(second.name,second.intervals);
+  assert.equal(secondRule.periods[0].start.getTime(),transition);
+  assert.equal(secondRule.periods[0].end.getTime(),transition+24*60000);
+  assert.equal(secondRule.periods[0].remaining.end.getTime(),nextSunrise);
+});
+
+test("Anandadi tyajya crosses midnight without restarting and clips at next sunrise", () => {
+  const engine = sandbox.window.OHDPanchangClassicalYogas;
+  // 23:30 IST through 04:30 IST the next date.
+  const start = Date.parse("2026-10-10T18:00:00Z");
+  const end = start + 5*3600000;
+  const result = engine.anandadiTyajya("वज्र",[{start:new Date(start),end:new Date(end)}]);
+  assert.equal(result.periods[0].end.toISOString(),"2026-10-10T20:00:00.000Z");
+  assert.equal(result.periods[0].remaining.end.getTime(),end);
+});
