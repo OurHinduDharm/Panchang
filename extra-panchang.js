@@ -1693,6 +1693,7 @@ function classicalYogaDisplayCategory(item,section){
   if(item.unavailable) return "गणना उपलब्ध नहीं";
   if(section === "आनन्दादि योग"){
     const rule = window.OHDPanchangClassicalYogas?.anandadiTyajya?.(item.name,item.intervals);
+    if(rule && rule.periods.length && rule.periods.every(period => !period.remaining)) return "अशुभ";
     if(rule && rule.ghati !== null) return "आंशिक त्याज्य";
   }
   return item.category || "शास्त्रीय";
