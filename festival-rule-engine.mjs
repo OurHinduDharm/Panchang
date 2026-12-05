@@ -301,7 +301,11 @@ export function resolveFestivalObservanceFromAnnualPanchang(observance, year, da
     return {...fail(evidence.status,observance,evidence.warnings),...evidence,
       ruleType:"tithi",ruleVersion:profile.ruleVersion};
   }
-  const candidateContexts = ruleContexts.filter(context => {
+  // An annual scanner transition can straddle sunset inside the first yama.
+  // Restore its documented one-minute cursor offset before testing coverage.
+  const candidateSource = profile.id === "parashurama-jayanti-pradosha-review"
+    ? normalizeAnnualTrisprishaPartitions(ruleContexts) : ruleContexts;
+  const candidateContexts = candidateSource.filter(context => {
     const rawMonth = String(context.masa ?? "").trim();
     const normalizedMonth = rawMonth.replace(/^अधिक\s+/, "").trim();
     // Ordinary named festivals must not silently match an intercalary month.

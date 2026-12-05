@@ -39,6 +39,19 @@ not a mandatory backlog to complete before ordinary festivals are calculated.
 The sections below describe the previous migration design for historical
 context; where inconsistent, this owner policy takes precedence.
 
+## Offline direct-scope composition
+
+`scripts/calculate-direct-annual-scope.mjs` combines the permanent rules
+(including regular Shravana weekdays), Manvadi, monthly Durga Ashtami and
+Skanda Shashthi, named Ekadashi and Sankashti, Pradosha, monthly Shivaratri
+and Maha Shivaratri. Vikata keeps its permanent binding. For the registered
+scopes, the independent check walks the physical tithi intervals, the regular
+Shravana weeks and the once-yearly contracts, including unresolved cycles.
+It reconciles civil-year transfers and checks combined occurrence and card
+identity. The catalogue keys outside these bindings can include composite
+and alternative card titles. Their count does not measure missing occurrences.
+The combined result is offline only.
+
 ## Data layout target
 
 - `data/festival-catalog.json`: stable festival IDs, Hindi names, reusable descriptions, article links, category/tradition and reviewed rule IDs.

@@ -240,10 +240,18 @@ export function calculateAdditionalMahalayaOccurrences(input) {
     }));
 }
 
+// Settled one-per-year contracts. Ordinal Shravana weekdays have a separate
+// physical-week enumerator, including the first Monday.
+const permanentRules = [...rules, ...seasonalFestivalRules, ...additionalMahalayaRules];
+export function enumeratePermanentAnnualSlots(year) {
+  return permanentRules.filter(rule => rule.contentKey !== "प्रथम श्रावण सोमवार")
+    .map(({ruleId, contentKey}) => [year, ruleId, contentKey].join(":"));
+}
+
 /** Scoped direct assembly of 28 single-occurrence bindings, not a full year. */
 export function calculateExtendedPermanentFestivalOccurrences(input) {
   return calculateFestivalOccurrences({...input, catalogue: withAdditionalMahalayaContent(input.catalogue)},
-    [...rules, ...seasonalFestivalRules, ...additionalMahalayaRules], context => ({
+    permanentRules, context => ({
       ...context, mahalaya: reviewAnnualShraddha({dailyPanchang: context.dailyPanchang})
     }));
 }
