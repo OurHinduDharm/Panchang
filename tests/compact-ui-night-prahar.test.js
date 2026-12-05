@@ -921,7 +921,7 @@ test("Panchang Gyan covers all seven weekdays, 27 nitya yogas and 11 karanas",as
  const ayushman=getShastriyaDetails("yoga","आयुष्मान");
  assert.equal(ayushman.rows[0][0],"अधिदेवता");
  assert.equal(ayushman.rows[0][1],"चन्द्रमा");
- assert.deepEqual(ayushman.rows[1],["योग-वर्ज्यता","इन योग-वर्ज्यता नियमों में विशेष निषेध नहीं।"]);
+ assert.deepEqual(ayushman.rows[1],["योग-वर्ज्यता","शुभ कर्मों के आरम्भ में आयुष्मान योग का विशेष निषेध नहीं है।"]);
  assert.ok(!ayushman.rows.some(row=>row[0]==="मुहूर्त-विचार"));
  assert.equal(getShastriyaDetails("karana","तैतिल").rows[0][1],"अर्यमा");
  assert.equal(getShastriyaDetails("karana","चतुष्पद").rows[1][1],"स्थिर करण");
@@ -1192,4 +1192,24 @@ test("Panchang Gyan names the nature of all 27 nakshatras explicitly",async()=>{
   }
  }
  assert.deepEqual(getGyanTone("nakshatra","अज्ञात",null,null),{tone:"mixed",text:"कर्म-विशेष के अनुसार विचार"});
+});
+
+test("Panchang Gyan explicitly names unrestricted yogas in both summary and details",async()=>{
+ const {getGyanTone,getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
+ const unrestricted=["प्रीति","आयुष्मान","सौभाग्य","शोभन","सुकर्मा","धृति","वृद्धि","ध्रुव","हर्षण","सिद्धि","वरीयान","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","इन्द्र"];
+ for(const name of unrestricted){
+  const message="शुभ कर्मों के आरम्भ में "+name+" योग का विशेष निषेध नहीं है।";
+  assert.deepEqual(getGyanTone("yoga",name,null,null),{tone:"favorable",text:message});
+  assert.deepEqual(getShastriyaDetails("yoga",name).rows[1],["योग-वर्ज्यता",message]);
+ }
+ for(const name of ["विष्कम्भ","अतिगण्ड","शूल","गण्ड","व्याघात","वज्र","परिघ"]){
+  assert.equal(getGyanTone("yoga",name,null,null).tone,"mixed");
+  assert.equal(getGyanTone("yoga",name,null,{status:"calculated",endedAtSunrise:false}).tone,"avoid");
+  assert.equal(getShastriyaDetails("yoga",name).rows[1][0],"मुहूर्त-विचार");
+ }
+ for(const name of ["व्यतीपात","वैधृति"]){
+  assert.equal(getGyanTone("yoga",name,null,null).tone,"avoid");
+  assert.equal(getShastriyaDetails("yoga",name).rows[1][0],"मुहूर्त-विचार");
+ }
+ assert.equal(getGyanTone("yoga","अज्ञात",null,null).tone,"neutral");
 });
