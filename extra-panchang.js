@@ -1726,11 +1726,12 @@ function createClassicalYogaTyajyaTimeline(period){
 
   const addLegend = (label,from,to,color) => {
     const row = document.createElement("div");
-    row.style.cssText = "display:flex;align-items:baseline;gap:7px;margin-top:6px;line-height:1.5;";
+    row.style.cssText = "display:flex;align-items:baseline;gap:7px;margin-top:6px;line-height:1.6;font-size:15px;";
     const dot = document.createElement("span");
     dot.setAttribute("aria-hidden","true");
     dot.style.cssText = "display:inline-block;flex:0 0 9px;height:9px;border-radius:50%;background:" + color + ";";
     const text = document.createElement("div");
+    text.style.cssText = "min-width:0;overflow-wrap:anywhere;";
     const heading = document.createElement("b");
     heading.textContent = label;
     heading.style.cssText = "display:block;color:" + color + ";";
@@ -1752,7 +1753,7 @@ function openClassicalYogaKnowledge(item, section, trigger){
   const info = classicalYogaKnowledgeFor(item, section);
   const dialog = document.createElement("dialog");
   dialog.setAttribute("aria-labelledby","ohd-classical-yoga-title");
-  dialog.style.cssText = "width:min(92vw,520px);max-height:82vh;overflow:auto;border:1px solid #ead9c4;border-radius:16px;padding:0;color:#3b2415;background:#fffdf9;box-shadow:0 18px 60px rgba(0,0,0,.25);";
+  dialog.style.cssText = "box-sizing:border-box;width:min(92vw,520px);max-height:82vh;max-height:82dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #ead9c4;border-radius:16px;padding:0;color:#3b2415;background:#fffdf9;box-shadow:0 18px 60px rgba(0,0,0,.25);";
   const header = document.createElement("div");
   header.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 16px 10px;border-bottom:1px solid #eee2d4;";
   const heading = document.createElement("div");
@@ -1762,16 +1763,16 @@ function openClassicalYogaKnowledge(item, section, trigger){
   const title = document.createElement("h2");
   title.id = "ohd-classical-yoga-title";
   title.textContent = item.name;
-  title.style.cssText = "font-size:19px;line-height:1.35;margin:0;";
+  title.style.cssText = "font-size:20px;line-height:1.4;margin:0;";
   heading.append(brand,title);
   const close = document.createElement("button");
   close.type = "button";
   close.textContent = "×";
   close.setAttribute("aria-label","बंद करें");
-  close.style.cssText = "border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:#6b4a2b;padding:0 4px;";
+  close.style.cssText = "border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:#6b4a2b;padding:0 4px;min-width:44px;min-height:44px;flex:0 0 auto;";
   header.append(heading,close);
   const body = document.createElement("div");
-  body.style.cssText = "padding:14px 16px 18px;line-height:1.65;font-size:14px;";
+  body.style.cssText = "padding:14px 16px 18px;line-height:1.7;font-size:16px;overflow-wrap:anywhere;";
   const status = document.createElement("div");
   const displayCategory = classicalYogaDisplayCategory(item,section);
   status.textContent = displayCategory + " • " + info.heading;
@@ -1787,7 +1788,7 @@ function openClassicalYogaKnowledge(item, section, trigger){
     }
     if(!value) continue;
     const block = document.createElement("section");
-    block.style.cssText = "margin-top:11px;";
+    block.style.cssText = label === "ग्रंथ-संदर्भ" ? "margin-top:11px;font-size:13px;line-height:1.6;" : "margin-top:11px;";
     const h = document.createElement("b"); h.textContent = label;
     const p = document.createElement("p"); p.textContent = value; p.style.cssText = "margin:3px 0 0;";
     block.append(h,p); body.append(block);
