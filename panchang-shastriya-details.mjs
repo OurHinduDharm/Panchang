@@ -202,7 +202,7 @@ const bilvaSource={label:"लिङ्गपुराण",url:null}
 // Kalambika: eFlora of India and the food-context Hindi translation identify water spinach;
 // Kew MPNS also records other name usages, so the display explicitly says प्रचलित पहचान.
 // The source passage is framed as Brahmin dietary guidance; 27.35 explicitly says meat is inedible for householders on the fifteenth tithi, and 27.36 separately mentions consecrated meat on other days.
-const tithiFood=["कूष्माण्ड (कुम्हड़ा)","बृहती (वनभाँटा, बड़ी कटेरी — Solanum anguivi)","पटोल (परवल)","मूलक (मूली)","बिल्व (बेल)","निम्ब (नीम)","तालफल (ताड़ का फल — Borassus flabellifer)","नारिकेल (नारियल)","तुम्बी (लौकी)","कलम्बिका शाक (प्रचलित पहचान: कलमी/करमी साग — Ipomoea aquatica)","शिम्बी (सेम — Lablab purpureus)","पूतिका शाक (पोई साग — Basella alba)","वार्ताकी (बैंगन)","माष (उड़द)","मांस"];
+const tithiFood=["कूष्माण्ड (कुम्हड़ा)","बृहती (वनभाँटा, बड़ी कटेरी — Solanum anguivi)","पटोल (परवल)","मूलक (मूली)","बिल्व (बेल)","निम्ब (नीम)","तालफल (ताड़ का फल — Borassus flabellifer)","नारिकेल (नारियल)","तुम्बी (लौकी)","कलम्बिका शाक (प्रचलित पहचान: कलमी/करमी साग — Ipomoea aquatica)","शिम्बी (सेम — Lablab purpureus)","पूतिका शाक (पोई साग, Malabar Spinach — Basella alba)","वार्ताकी (बैंगन)","माष (उड़द)","मांस"];
 const faceGroups=[
  {name:"अधोमुख",indices:[1,2,8,9,10,15,18,19,24],work:"कूप, जलाशय तथा भूमि-खुदाई जैसे अधोमुखी कर्मों का विचार।"},
  {name:"ऊर्ध्वमुख",indices:[3,5,7,11,20,21,22,23,25],work:"ऊँचाई की ओर होने वाले निर्माण, ध्वज आदि ऊर्ध्वमुखी कर्मों का विचार।"},
