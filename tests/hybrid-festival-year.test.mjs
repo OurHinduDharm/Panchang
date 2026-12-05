@@ -593,3 +593,50 @@ test("eight remaining ordinary Mahalaya tithis join direct permanent calculation
   const changed={...catalogue,templates:[...catalogue.templates,{key:"प्रतिपदा श्राद्ध",title:"changed",description:"invalid"}]};
   assert.throws(()=>calculateAdditionalMahalayaOccurrences({year,dailyPanchang,catalogue:changed}),/प्रतिपदा श्राद्ध/);
 });
+
+
+test("direct Manvadi batch preserves independent ritual dates, display and year boundaries",async()=>{
+  const {calculateDirectManvadiBatch}=await import("../scripts/calculate-direct-manvadi-batch.mjs");
+  const {buildAnnualManvadiInventory}=await import("../scripts/generate-annual-festival-review.mjs");
+  const {buildManvadiCardPreview}=await import("../scripts/manvadi-card-preview.mjs");
+  const catalogue=await sharedFestivalCatalogue();
+  const years=new Map();
+  for(let year=2026;year<=2031;year++)years.set(year,await targetFestivalPanchanga(year));
+  for(const [year,annual] of years){
+    const input={annual,previous:years.get(year-1),next:years.get(year+1),catalogue};
+    const result=calculateDirectManvadiBatch(input);
+    assert.equal(result.ruleBindings.length,14);
+    assert.equal(result.publishable,false);
+    assert.equal(result.completeYear,false);
+    assert.equal(getHybridFestivalMonth(result,year,10),null);
+    const selected=result.automatic.records.filter(r=>r.calculationStatus==="selected");
+    const preview=buildManvadiCardPreview({year,catalogue,inventory:buildAnnualManvadiInventory(annual.dailyPanchang)});
+    const compare=rows=>rows.map(r=>r.contentKey+"::"+r.date).sort();
+    assert.deepEqual(compare(selected),compare(preview.cards.map(c=>({contentKey:c.contentKey,date:c.event.date}))),String(year));
+    assert.equal(new Set(result.inventory.records.map(r=>r.occurrenceId)).size,result.inventory.records.length);
+    if(year===2026||year===2031){
+      assert.equal(result.status,"incomplete");
+      assert.equal(result.events,null);
+      assert.ok(result.issues.some(x=>x.reason==="missing-adjacent-context"));
+    }else{
+      assert.equal(result.status,"calculated",JSON.stringify(result.issues));
+      assert.equal(result.events.length,preview.cards.length);
+      for(const card of preview.cards){
+        const event=result.events.find(e=>e.date===card.event.date&&e.manvadiSlot===card.contentKey);
+        for(const key of ["title","description","hinduTithi","manvadiMonthKind","articleUrl","muhurtaRule"]){
+          if(card.event[key]!==undefined)assert.deepEqual(event?.[key],card.event[key],key+" "+year);
+        }
+      }
+    }
+    if(year===2028)assert.deepEqual(selected.filter(r=>r.contentKey==="धर्मसावर्णि मन्वादि तिथि").map(r=>r.date).sort(),["2028-01-08","2028-12-27"]);
+    if(year===2031)assert.equal(selected.length,15);
+    console.log("DIRECT_MANVADI_BATCH="+JSON.stringify({year,status:result.status,selected:selected.length,issues:result.issues.length}));
+  }
+  const annual=years.get(2030),previous=years.get(2029),next=years.get(2031);
+  const broken=calculateDirectManvadiBatch({annual:{...annual,dailyPanchang:annual.dailyPanchang.filter(d=>d.date!=="2030-10-05")},previous,next,catalogue});
+  assert.equal(broken.events,null);
+  assert.ok(broken.issues.some(x=>x.date==="2030-10-05"&&x.reason==="missing-target-day"));
+  const wrong=calculateDirectManvadiBatch({annual,previous,next:{...next,location:{...next.location,elevation:next.location.elevation+1}},catalogue});
+  assert.equal(wrong.events,null);
+  assert.ok(wrong.issues.some(x=>x.side==="next"&&x.reason==="incompatible-adjacent-context"));
+});
