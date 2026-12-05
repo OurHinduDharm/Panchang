@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {months,namedRecurringContentKey,namedRecurringFallback} from "./named-recurring-content.mjs";
 import {buildManvadiCardPreview} from "./manvadi-card-preview.mjs";
 import {calculatePermanentFestivalOccurrences} from "./calculate-bound-festival-occurrences.mjs";
 import {getPermanentManvadiBindings} from "./permanent-festival-rule-bindings.mjs";
@@ -1110,10 +1111,6 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   // Exact Purnimanta names from the existing 2030 manifest and adhika
   // catalogue. The month belongs to the physical tithi cycle, not the
   // selected day's noon label or an old Gregorian date.
-  const months="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
-  const shuklaNames=["कामदा एकादशी","मोहिनी एकादशी","निर्जला एकादशी","देवशयनी एकादशी","श्रावण पुत्रदा एकादशी","पार्श्व परिवर्तिनी एकादशी","पापांकुशा एकादशी","देवउठनी एकादशी","मोक्षदा एकादशी","पौष पुत्रदा एकादशी","जया एकादशी","आमलकी एकादशी"];
-  const krishnaNames=["पापमोचनी एकादशी","वरुथिनी एकादशी","अपरा एकादशी","योगिनी एकादशी","कामिका एकादशी","अजा एकादशी","इंदिरा एकादशी","रमा एकादशी व्रत","उत्पन्ना एकादशी","सफला एकादशी","षट्तिला एकादशी","विजया एकादशी"];
-  const sankashtiNames=["भालचन्द्र संकष्टी चतुर्थी","विकट संकष्टी चतुर्थी","एकदन्त संकष्टी चतुर्थी","कृष्णपिङ्गल संकष्टी चतुर्थी","गजानन संकष्टी चतुर्थी","हेरम्ब संकष्टी चतुर्थी","विघ्नराज संकष्टी चतुर्थी","वक्रतुण्ड संकष्टी चतुर्थी","गणाधिप संकष्टी चतुर्थी","संकष्टी चतुर्थी","संकट चौथ","द्विजप्रिय संकष्टी चतुर्थी"];
   const namedSeriesIds=new Set(["ekadashi-smarta-udaya","sankashti-moonrise"]);
   const normalizedDays=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
   const namedCycles=reviewTithiWindowCycles(normalizedDays,
@@ -1127,7 +1124,6 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   };
   for(const series of recurring.series.filter(s=>namedSeriesIds.has(s.ruleId))){
     const index=series.targetTithiIndex;
-    const names=index===10?shuklaNames:index===25?krishnaNames:sankashtiNames;
     for(const c of series.occurrences){
       const cycleId=String(index)+":"+c.firstEvidenceDate;
       const provenance={kind:"target-year-recurring-review",ruleId:series.ruleId,cycleId,...(c.appliedPolicy?{appliedPolicy:c.appliedPolicy,paranaRequiresReview:c.paranaRequiresReview}: {})};
@@ -1137,18 +1133,13 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
       if(!cycle){
         held.push({...provenance,reason:"missing-or-ambiguous-lunar-cycle-identity"});continue;
       }
-      const contentKey=cycle.monthKind==="adhika"?(index===10?"पद्मिनी एकादशी":index===25?"परमा एकादशी":"विभुवन संकष्टी चतुर्थी"):names[months.indexOf(cycle.month)];
+      const contentKey=namedRecurringContentKey(index,cycle.month,cycle.monthKind);
       // These exact names are already identified by the established
       // month/paksha table. Only the standalone text is missing in some
       // historical composite cards. Reuse the generic approved rite
       // text, not another festival's specific description or dates.
-      const fallbackKeys=new Set(["देवशयनी एकादशी","पौष पुत्रदा एकादशी","सफला एकादशी","हेरम्ब संकष्टी चतुर्थी","वक्रतुण्ड संकष्टी चतुर्थी"]);
       const generic=templates.get(index===18?"एकदन्त संकष्टी चतुर्थी":"जया एकादशी");
-      const fallback=fallbackKeys.has(contentKey)&&generic?{
-        title:contentKey,category:generic.category,
-        description:index===18?"संकष्टी चतुर्थी पर भगवान गणेश का व्रत और पूजन किया जाता है। चन्द्रोदय के समय कृष्ण चतुर्थी की व्याप्ति के अनुसार चन्द्रमा को अर्घ्य देकर व्रत खोला जाता है।":"एकादशी पर भगवान विष्णु की उपासना, व्रत, जप और दान की परंपरा है। व्रत-पारण द्वादशी की व्याप्ति और हरिवासर के नियम के अनुसार किया जाता है।",
-        muhurtaRule:index===18?"sankashti-chaturthi-moonrise":"ekadashi-parana"
-      }:null;
+      const fallback=namedRecurringFallback(contentKey,index,generic);
       const source=templates.get(contentKey)??standaloneContent(contentKey)??fallback;
       const title=source?.title??contentKey;
       const date=c.selectedDate;
