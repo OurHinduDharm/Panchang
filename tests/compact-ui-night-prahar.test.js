@@ -1130,7 +1130,7 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
  assert.deepEqual(bhadra.map(group=>group.id),["muhurta-chintamani","narada-purana"]);
  const karana=getShastriyaSourceGroups(getShastriyaDetails("karana","बव"));
  assert.deepEqual(karana.map(group=>group.id),["brihat-samhita","narada-purana"]);
- assert.match(karana.find(group=>group.id==="narada-purana").references.join(" "),/५६\.२२०–२२३/);
+ assert.match(karana.find(group=>group.id==="narada-purana").references.join(" "),/५६\.२२०$/);
  assert.equal(new Set(karana.map(group=>group.id)).size,karana.length);
 
  const shuklaTithi=getShastriyaSourceGroups(getShastriyaDetails("tithi","प्रतिपदा","शुक्ल पक्ष"));
@@ -1241,4 +1241,22 @@ test("Panchang Gyan gives classical work-specific suitability for all weekdays a
  assert.equal(getGyanTone("tithi","चतुर्थी","शुक्ल पक्ष").tone,"mixed");
  assert.equal(getGyanTone("tithi","अमावस्या","शुक्ल पक्ष").tone,"neutral");
  assert.match(getGyanTone("tithi","अमावस्या","कृष्ण पक्ष").text,/पितृकर्म/);
+});
+
+test("Panchang Gyan displays only relevant additional Karana citations and Mahapata note",async()=>{
+ const {getShastriyaDetails,getShastriyaSourceGroups}=await import("../panchang-shastriya-details.mjs");
+ for(const name of ["बव","बालव","कौलव","तैतिल","गर","वणिज"]){
+  const group=getShastriyaSourceGroups(getShastriyaDetails("karana",name)).find(g=>g.id==="narada-purana");
+  assert.equal(group.references.length,1);
+  assert.match(group.references[0],/५६\.२२०$/);
+ }
+ const vishti=getShastriyaSourceGroups(getShastriyaDetails("karana","विष्टि")).find(g=>g.id==="narada-purana");
+ assert.match(vishti.references[0],/५६\.२२१$/);
+ for(const name of ["शकुनि","चतुष्पद","नाग","किंस्तुघ्न"]){
+  assert.deepEqual(getShastriyaSourceGroups(getShastriyaDetails("karana",name)).map(g=>g.id),["brihat-samhita"]);
+ }
+ for(const name of ["सौभाग्य","प्रीति","विष्कम्भ","परिघ"])assert.doesNotMatch(getShastriyaDetails("yoga",name).caution,/महापात/);
+ for(const name of ["व्यतीपात","वैधृति"])assert.match(getShastriyaDetails("yoga",name).caution,/महापात/);
+ const bhadra=getShastriyaSourceGroups(getShastriyaDetails("bhadra","विष्टि")).find(g=>g.id==="narada-purana");
+ assert.match(bhadra.references.join(" "),/५६\.२२१–२२३/);
 });
