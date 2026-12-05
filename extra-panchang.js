@@ -1690,6 +1690,7 @@ function classicalYogaKnowledgeFor(item, section){
 }
 
 function classicalYogaDisplayCategory(item,section){
+  if(item.unavailable) return "गणना उपलब्ध नहीं";
   if(section === "आनन्दादि योग"){
     const rule = window.OHDPanchangClassicalYogas?.anandadiTyajya?.(item.name,item.intervals);
     if(rule && rule.ghati !== null) return "आंशिक त्याज्य";
@@ -1774,7 +1775,7 @@ function openClassicalYogaKnowledge(item, section, trigger){
   const status = document.createElement("div");
   const displayCategory = classicalYogaDisplayCategory(item,section);
   status.textContent = displayCategory + " • " + info.heading;
-  status.style.cssText = "font-weight:700;color:" + (displayCategory === "अशुभ" ? "#b42318" : displayCategory === "शुभ" ? "#188038" : "#76552d") + ";margin-bottom:10px;";
+  status.style.cssText = "font-weight:700;color:" + (displayCategory === "अशुभ" ? "#b42318" : displayCategory === "शुभ" ? "#188038" : displayCategory === "आंशिक त्याज्य" ? "#b45309" : "#666") + ";margin-bottom:10px;";
   body.append(status);
   for(const [label,value] of [["शास्त्रीय विधान एवं उपयोग",info.meaning],["tyajya-timeline",info.tyajyaPeriods],["विशेष निषेध / मत",info.note],["यात्रा में फल",info.travel],["ग्रंथ-संदर्भ",[info.source,info.travelSource].filter(Boolean).join("। ")]]){
     if(label === "tyajya-timeline"){
@@ -1862,9 +1863,9 @@ function createClassicalYogaCard(details, selectedDate, location) {
     return `
       <div class="time-row">
         <b class="classical-yoga-name">
-          <span class="classical-yoga-dot ${dotClass}" aria-hidden="true">●</span>
+          <span class="classical-yoga-dot ${dotClass}" ${displayCategory === "आंशिक त्याज्य" ? 'style="color:#b45309"' : ""} aria-hidden="true">●</span>
           <span>${item.name}${displayCategory === "आंशिक त्याज्य" ? " (आंशिक त्याज्य)" : ""}</span>
-          ${active ? '<span class="classical-yoga-current" style="font-size:11px;color:#188038;font-weight:700;margin-left:5px;">अभी चल रहा है</span>' : ""}
+          ${active ? '<span class="classical-yoga-current" style="font-size:11px;color:#76552d;font-weight:700;margin-left:5px;">अभी चल रहा है</span>' : ""}
           <button type="button" class="classical-yoga-gyan" data-yoga-knowledge="${item.name}" data-yoga-section="${section}" aria-label="${item.name} का पंचांग ज्ञान पढ़ें" title="पंचांग ज्ञान">📖</button>
         </b>
         <span class="classical-yoga-time">${timeText}</span>
