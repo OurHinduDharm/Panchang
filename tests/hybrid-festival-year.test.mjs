@@ -670,3 +670,52 @@ test("annual scanner tail recovery needs independent sunrise evidence, not a gen
     console.log("ANNUAL_SCANNER_TAIL_RECOVERED="+JSON.stringify({date,gap,index:tail.index}));
   }
 });
+
+
+test("direct recurring Ashtami and Skanda inventory preserves all physical cycles and existing selections",async()=>{
+  const {calculateDirectMonthlyVrataBatch}=await import("../scripts/calculate-direct-monthly-vrata-batch.mjs");
+  const {reviewAnnualMonthlyDurgashtami}=await import("../scripts/annual-monthly-durgashtami-evidence.mjs");
+  const {reviewAnnualMonthlySkanda}=await import("../scripts/annual-monthly-skanda-evidence.mjs");
+  const catalogue=await sharedFestivalCatalogue();
+  const original=structuredClone(catalogue),years=new Map();
+  for(let year=2026;year<=2031;year++)years.set(year,await targetFestivalPanchanga(year));
+  for(const [year,annual] of years){
+    const result=calculateDirectMonthlyVrataBatch({annual,previous:years.get(year-1),next:years.get(year+1),catalogue});
+    assert.equal(result.publishable,false);
+    assert.equal(result.completeYear,false);
+    assert.equal(getHybridFestivalMonth(result,year,8),null);
+    assert.equal(result.ruleBindings.length,4);
+    assert.equal(result.inventory.records.length,result.automatic.records.length);
+    assert.equal(new Set(result.inventory.records.map(r=>r.occurrenceId)).size,result.inventory.records.length);
+    for(const [id,review] of [["monthly-durgashtami-shukla-para-review",reviewAnnualMonthlyDurgashtami],
+      ["monthly-skanda-panchami-shashthi-review",reviewAnnualMonthlySkanda]]){
+      const rows=result.automatic.records.filter(r=>r.ruleId===id);
+      const selected=rows.filter(r=>r.calculationStatus==="selected");
+      assert.ok(rows.length>=11&&rows.length<=14,year+" "+id);
+      assert.equal(new Set(selected.map(r=>r.date)).size,selected.length);
+      for(const c of review(annual).filter(c=>c.selectedDate&&!c.firstEvidenceDate.startsWith(year+"-01-0")&&
+         c.firstEvidenceDate<year+"-12-27")){
+        const record=selected.find(r=>r.date===c.selectedDate);
+        assert.ok(record,year+" "+id+" "+c.selectedDate);
+        assert.equal(record.contentKey.startsWith("अधिक "),c.monthKind==="adhika");
+        assert.ok(record.calculationEvidence);
+      }
+      if(year===2030&&id.includes("skanda"))
+        assert.deepEqual(selected.filter(r=>r.hinduTithi.startsWith("पौष ")).map(r=>r.date),["2030-01-09","2030-12-29"]);
+      if(year===2031&&id.includes("skanda"))
+        assert.deepEqual(selected.filter(r=>r.hinduTithi.includes("भाद्रपद ")).map(r=>r.date),["2031-08-23","2031-09-22"]);
+      console.log("DIRECT_MONTHLY_VRATA="+JSON.stringify({year,id,expected:rows.length,selected:selected.length,held:rows.length-selected.length}));
+    }
+    if(result.issues.length)assert.equal(result.events,null);
+    else assert.equal(result.events.length,result.inventory.records.length);
+    if(year===2026||year===2031)assert.ok(result.issues.some(r=>r.reason==="adjacent-year-data-unavailable"));
+  }
+  assert.deepEqual(catalogue,original);
+  const annual=years.get(2030),previous=years.get(2029),next=years.get(2031);
+  const excluded={...catalogue,templates:catalogue.templates.map(t=>t.key==="मासिक स्कन्द षष्ठी"?{...t,tradition:"ISKCON"}:t)};
+  assert.throws(()=>calculateDirectMonthlyVrataBatch({annual,previous,next,catalogue:excluded}),/मासिक स्कन्द षष्ठी/);
+  const bad=calculateDirectMonthlyVrataBatch({annual,previous,next:{...next,location:{...next.location,elevation:next.location.elevation+1}},catalogue});
+  assert.ok(bad.issues.some(r=>r.side==="next"&&r.reason==="incompatible-observer-or-calculation-provenance"));
+  assert.equal(bad.events,null);
+  assert.throws(()=>calculateDirectMonthlyVrataBatch({annual:{...annual,dailyPanchang:annual.dailyPanchang.slice(1)},previous,next,catalogue}),/consecutive/);
+});
