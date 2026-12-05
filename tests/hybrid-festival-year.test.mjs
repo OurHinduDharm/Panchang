@@ -794,7 +794,20 @@ test("direct named recurring fasts retain month identity, scope and existing sou
   console.log("DIRECT_NAMED_VRATA="+JSON.stringify({year,expected:batch.inventory.records.length,selected:batch.automatic.records.filter(r=>r.calculationStatus==="selected").length,unidentified:batch.unidentified.length,reservedVikata:batch.reservedVikata.length,issues:batch.issues}));
  }
  assert.deepEqual(catalogue,original);
- const annual=years.get(2030),previous=years.get(2029),next=years.get(2031);
- const excluded={...catalogue,templates:catalogue.templates.map(t=>t.key==="जया एकादशी"?{...t,tradition:"ISKCON"}:t)};
- assert.throws(()=>calculateDirectNamedVrataBatch({annual,previous,next,catalogue:excluded}),/जया एकादशी/);
+});
+
+test("named recurring content rejects excluded exact cards and reports invalid shared sources before fallback",async()=>{
+ const {calculateDirectNamedVrataBatch}=await import("../scripts/calculate-direct-named-vrata-batch.mjs");
+ const catalogue=await sharedFestivalCatalogue(),annual=await targetFestivalPanchanga(2030);
+ const run=templates=>calculateDirectNamedVrataBatch({annual,catalogue:{...catalogue,templates}});
+ for(const key of ["जया एकादशी","एकदन्त संकष्टी चतुर्थी"]){
+  const excluded=catalogue.templates.map(t=>t.key===key?{...t,tradition:"ISKCON"}:t);
+  assert.throws(()=>run(excluded),{message:"Invalid named recurring content: "+key});
+ }
+ const explicit="देवशयनी एकादशी";
+ const noExact=catalogue.templates.filter(t=>t.key!==explicit);
+ assert.throws(()=>run([...noExact,{key:explicit,title:explicit,description:"साझा विवरण",tradition:"ISKCON"}]),
+  {message:"Invalid named recurring content: "+explicit});
+ const noGeneric=noExact.filter(t=>t.key!=="जया एकादशी");
+ assert.throws(()=>run(noGeneric),{message:"Missing named recurring content: "+explicit+" (shared source unavailable: जया एकादशी)"});
 });

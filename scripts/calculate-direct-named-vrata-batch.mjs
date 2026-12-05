@@ -19,19 +19,29 @@ export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,c
   if(!t?.key||byKey.has(t.key))throw Error("Duplicate or missing catalogue key");
   byKey.set(t.key,t);
  }
- const templates=[],ruleBindings=[];
- for(const index of [10,25,18]){
+ const requested=[10,25,18].flatMap(index=>{
   const keys=new Set([...months.map(m=>namedRecurringContentKey(index,m,"regular")),namedRecurringContentKey(index,months[0],"adhika")]);
-  for(const key of keys){
-   // Existing single-occurrence permanent Vikata binding owns this rite.
-   if(key==="विकट संकष्टी चतुर्थी")continue;
-   const generic=byKey.get(index===18?"एकदन्त संकष्टी चतुर्थी":"जया एकादशी");
-   const source=byKey.get(key)??(inPublicFestivalScope(generic)?namedRecurringFallback(key,index,generic):null);
-   if(!source?.description?.trim()||!source.title||!inPublicFestivalScope(source))throw Error("Invalid named recurring content: "+key);
-   templates.push({...source,key,muhurtaRule:source.muhurtaRule||(index===18?"sankashti-chaturthi-moonrise":"ekadashi-parana")});
-   ruleBindings.push({contentKey:key,ruleId:index===18?"sankashti-moonrise":"ekadashi-smarta-udaya",ruleVersion:"1",
-    source:index===18?"Existing Purnimanta named Sankashti and local moonrise policy":"Existing Purnimanta named Smarta Ekadashi and source precedence; unresolved Trisprisha held"});
-  }
+  // Existing single-occurrence permanent Vikata binding owns this rite.
+  keys.delete("विकट संकष्टी चतुर्थी");
+  return [...keys].map(key=>({key,index}));
+ });
+ const validSource=source=>typeof source?.description==="string"&&source.description.trim()&&
+  typeof source.title==="string"&&source.title.trim()&&inPublicFestivalScope(source);
+ // Check exact sources before deriving any other card from a shared template.
+ // Report the blocked source itself, not the first card to use its fallback.
+ for(const {key} of requested){
+  if(byKey.has(key)&&!validSource(byKey.get(key)))throw Error("Invalid named recurring content: "+key);
+ }
+ const templates=[],ruleBindings=[];
+ for(const {key,index} of requested){
+  const genericKey=index===18?"एकदन्त संकष्टी चतुर्थी":"जया एकादशी";
+  const generic=byKey.get(genericKey);
+  const source=byKey.get(key)??(validSource(generic)?namedRecurringFallback(key,index,generic):null);
+  if(!validSource(source))throw Error("Missing named recurring content: "+key+
+   (generic?"":" (shared source unavailable: "+genericKey+")"));
+  templates.push({...source,key,muhurtaRule:source.muhurtaRule||(index===18?"sankashti-chaturthi-moonrise":"ekadashi-parana")});
+  ruleBindings.push({contentKey:key,ruleId:index===18?"sankashti-moonrise":"ekadashi-smarta-udaya",ruleVersion:"1",
+   source:index===18?"Existing Purnimanta named Sankashti and local moonrise policy":"Existing Purnimanta named Smarta Ekadashi and source precedence; unresolved Trisprisha held"});
  }
  const recurring=buildRecurringFestivalReview({annual,year,adjacentYears:{previous,next}});
  const issues=recurring.adjacentYearContext.filter(b=>b.status!=="context-validated-review-only").map(b=>({side:b.side,reason:b.reason}));
