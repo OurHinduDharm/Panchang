@@ -11,7 +11,7 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
   // Blogger page editor may drop or ignore a stylesheet link in the page body.
   // Ensure the shared stylesheet is attached even when the HTML link is stripped.
   var cssHref=new URL("./monthly-vrat-parv-widget.css",import.meta.url).href;
-  if(!Array.from(document.styleSheets).some(function(sheet){try{return sheet.href===cssHref;}catch(_){return false;}})){
+  if(!Array.from(document.querySelectorAll('link[rel~="stylesheet"]')).some(function(link){return link.href===cssHref;}) && !Array.from(document.styleSheets).some(function(sheet){try{return sheet.href===cssHref;}catch(_){return false;}})){
     var cssLink=document.createElement("link");
     cssLink.rel="stylesheet";cssLink.href=cssHref;document.head.appendChild(cssLink);
   }
@@ -93,6 +93,21 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
   var locationInput=document.getElementById("locationInput");
   var locationSearchBtn=document.getElementById("locationSearchBtn");
   var locationStatus=document.getElementById("locationStatus");
+  var locationClearBtn=locationInput.parentElement.querySelector(".location-clear");
+  if(!locationClearBtn){
+    locationClearBtn=document.createElement("button");
+    locationClearBtn.type="button";locationClearBtn.className="location-clear";
+    locationClearBtn.textContent="×";locationClearBtn.setAttribute("aria-label","स्थान खोज मिटाएँ");
+    locationClearBtn.addEventListener("click",function(){
+      locationInput.value="";locationInput.dispatchEvent(new Event("input",{bubbles:true}));locationInput.focus();
+    });
+    locationInput.parentElement.appendChild(locationClearBtn);
+  }
+  function syncLocationClear(){
+    var show=Boolean(locationInput.value);
+    locationClearBtn.hidden=!show;
+    locationClearBtn.style.display=show?"grid":"none";
+  }
   var locationSuggestions=document.getElementById("locationSuggestions");
   if(!locationSuggestions && locationStatus){
     locationSuggestions=document.createElement("div");
@@ -141,13 +156,19 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     if(!Number.isFinite(date.getTime()))return "";
     return new Intl.DateTimeFormat("hi-IN",Object.assign({timeZone:getLocationTimeZone()},options||{})).format(date);
   }
-  function syncLocationUI(){
+  function syncLocationStatus(){
     var location=getLocalLocation();
     var heightNote=location.elevationStatus==="unknown"?" · ऊँचाई अज्ञात; समुद्र-तल आधार":"";
     locationStatus.textContent="मुहूर्त की गणना का स्थान: "+location.name+" · समय क्षेत्र: "+location.timeZone+heightNote;
+  }
+  function syncLocationUI(){
+    syncLocationStatus();
+    var location=getLocalLocation();
     if(!locationInput.value) locationInput.value=location.city||location.name||"";
+    syncLocationClear();
   }
   var locationSearchGeneration=0;
+  var locationSearchController=null;
   var locationSelectionGeneration=0;
   function parseSearchCoordinate(raw,limit){
     if(typeof raw!=="number"&&(typeof raw!=="string"||!raw.trim()))return NaN;
@@ -156,6 +177,7 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
   }
   async function searchLocation(){
     var searchGeneration=++locationSearchGeneration;
+    if(locationSearchController){locationSearchController.abort();locationSearchController=null;}
     ++locationSelectionGeneration;
     var query=locationInput.value.trim();
     if(query.length<2){
@@ -165,13 +187,16 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       locationSuggestions.replaceChildren();
       return;
     }
+    var controller=new AbortController();
+    locationSearchController=controller;
+    var searchTimeout=setTimeout(function(){controller.abort();},12000);
     locationSearchBtn.disabled=true;
     locationSearchBtn.textContent="खोज रहे हैं…";
     locationStatus.textContent="स्थान खोजा जा रहा है…";
     locationSuggestions.replaceChildren();
     try{
       var url="https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=hi&q="+encodeURIComponent(query);
-      var response=await fetch(url,{headers:{"Accept":"application/json"}});
+      var response=await fetch(url,{headers:{"Accept":"application/json"},signal:controller.signal});
       if(!response.ok) throw new Error("HTTP_"+response.status);
       var places=await response.json();
       if(searchGeneration!==locationSearchGeneration)return;
@@ -227,6 +252,8 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       console.warn("Location search failed:",error);
       locationStatus.textContent="स्थान खोजने में समस्या हुई। कृपया थोड़ी देर बाद पुनः प्रयास करें।";
     }finally{
+      clearTimeout(searchTimeout);
+      if(locationSearchController===controller)locationSearchController=null;
       if(searchGeneration===locationSearchGeneration){
         locationSearchBtn.disabled=false;
         locationSearchBtn.textContent="खोजें";
@@ -327,12 +354,18 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
   // ग्रहण-पंचांग के उसी सत्यापित discovery/visibility module का उपयोग करें।
   // केवल चुने हुए स्थान पर वास्तव में दृश्य ग्रहण ही मासिक सूची में जोड़ा जाएगा।
   var locationEclipseCalculationFailed=false;
-  var eclipseToolsPromise=import("https://ourhindudharm.github.io/Panchang/eclipse-panchang.js").then(function(){
-    var tools=window.__OHDEclipsePanchangTools||null;
-    return tools;
-  }).catch(function(error){
-    console.warn("Eclipse visibility module unavailable:",error);return null;
-  });
+  var eclipseToolsPromise;
+  function loadEclipseTools(){
+    if(!eclipseToolsPromise){
+      eclipseToolsPromise=import("https://ourhindudharm.github.io/Panchang/eclipse-panchang.js").then(function(){
+        return window.__OHDEclipsePanchangTools||null;
+      }).catch(function(error){
+        eclipseToolsPromise=undefined;
+        console.warn("Eclipse visibility module unavailable:",error);return null;
+      });
+    }
+    return eclipseToolsPromise;
+  }
   var locationEclipseCache=new Map();
   function istDateKey(value,timeZone){
     var date=value instanceof Date?value:new Date(value);
@@ -361,7 +394,7 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       return locationEclipseCache.get(cacheKey);
     }
     var task=(async function(){
-      var tools=await eclipseToolsPromise;
+      var tools=await (eclipseToolsPromise||loadEclipseTools());
       if(!tools||typeof tools.discoverEclipses!=="function"||
          typeof tools.getLocalVisibility!=="function"||
          typeof tools.getEclipseDayPanchangs!=="function"){
@@ -1154,6 +1187,7 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       .replace(/<[^>]*>/g," ")
       .replace(/&nbsp;|&#160;/gi," ")
       .normalize("NFC")
+      .replace(/[०-९]/g,function(d){return String(d.charCodeAt(0)-0x0966);})
       .toLocaleLowerCase("hi")
       .replace(/[\s\u200b\u200c\u200d]+/g," ")
       .replace(/[।॥,;:()\[\]{}·—–-]+/g," ")
@@ -1234,8 +1268,15 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     var query=normalizeSearch(searchInput.value);
     var cards=Array.from(eventsEl.querySelectorAll(".event"));
     var visible=0,total=cards.length;
+    // Civil-date searches match the card date, not dates quoted in the description.
+    var isoQuery=query.match(/^(\d{4}) (\d{1,2}) (\d{1,2})$/);
+    var dayQuery=query.match(/^(\d{1,2}) (\S+)(?: (\d{4}))?$/);
+    var monthIndex=dayQuery?months.indexOf(dayQuery[2]):-1;
     cards.forEach(function(card){
-      var hide=Boolean(query)&&!card.dataset.search.includes(query);
+      var parts=card.dataset.date.split("-").map(Number);
+      var matchesDate=isoQuery?parts[0]===Number(isoQuery[1])&&parts[1]===Number(isoQuery[2])&&parts[2]===Number(isoQuery[3])
+        :monthIndex>=0?parts[1]===monthIndex+1&&parts[2]===Number(dayQuery[1])&&(!dayQuery[3]||parts[0]===Number(dayQuery[3])):false;
+      var hide=Boolean(query)&&!((isoQuery||monthIndex>=0)?matchesDate:card.dataset.search.includes(query)||card.dataset.dateSearch.includes(query));
       if(card.hidden!==hide)card.hidden=hide;
       if(!hide)visible++;
     });
@@ -1356,14 +1397,16 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       var monthName=document.createElement("span");
       monthName.className="month-name";
       monthName.textContent=Number.isNaN(dateObj.getTime())?"":months[dateObj.getUTCMonth()];
-      monthName.style.cssText="display:block;font-size:10px;line-height:1.3;overflow-wrap:normal;word-break:keep-all";
+
       date.appendChild(monthName);
       var small=document.createElement("small");
       small.className="weekday";
       small.textContent=Number.isNaN(dateObj.getTime())?"":["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"][dateObj.getUTCDay()];
-      small.style.cssText="font-size:10px;line-height:1.3;overflow-wrap:normal;word-break:keep-all";
+
       date.appendChild(small);card.appendChild(date);
 
+      var dateSearch=Number.isNaN(dateObj.getTime())?"":[item.date,dateObj.getUTCDate()+" "+monthName.textContent+" "+year,String(dateObj.getUTCDate()).padStart(2,"0")+" "+monthName.textContent].join(" ");
+      card.dataset.dateSearch=normalizeSearch(dateSearch);
       card.dataset.search=normalizeSearch([item.title,item.hinduTithi,item.description,item.category].join(" "));
       card.dataset.category=String(item.category||"");
       var content=document.createElement("div");content.className="content";
@@ -1899,6 +1942,13 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     loadMonth();
   }
   locationSearchBtn.addEventListener("click",searchLocation);
+  locationInput.addEventListener("input",function(){
+    ++locationSearchGeneration;
+    if(locationSearchController){locationSearchController.abort();locationSearchController=null;}
+    locationSuggestions.replaceChildren();
+    locationSearchBtn.disabled=false;locationSearchBtn.textContent="खोजें";
+    syncLocationClear();syncLocationStatus();
+  });
   locationInput.addEventListener("keydown",function(event){
     if(event.key==="Enter"){event.preventDefault();searchLocation();}
   });
