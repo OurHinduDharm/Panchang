@@ -820,7 +820,8 @@ test("on-demand Shastriya details cover both pakshas and all 27 nakshatras", asy
   for(let i=0;i<30;i++){
     const data=getShastriyaDetails("tithi",names[i],i<15?"शुक्ल पक्ष":"कृष्ण पक्ष");
     assert.ok(data?.rows.length>=4,names[i]);
-    assert.ok(data.source && data.caution);
+    assert.ok(data.source);
+    assert.equal(data.caution,undefined);
   }
   assert.match(getShastriyaDetails("tithi","अमावस्या","कृष्ण पक्ष").rows[1][1],/पितर/);
   assert.equal(getShastriyaDetails("tithi","पूर्णिमा","कृष्ण पक्ष"),null);
@@ -906,7 +907,8 @@ test("Panchang Gyan covers all seven weekdays, 27 nitya yogas and 11 karanas",as
   for(const name of names){
    const data=getShastriyaDetails(kind,name);
    assert.ok(data?.rows.length>=(kind==="yoga"?2:3),kind+" "+name);
-   assert.ok(data.source&&data.url&&data.caution);
+   assert.ok(data.source&&data.url);
+   if(kind!=="yoga"||!["व्यतीपात","वैधृति"].includes(name))assert.equal(data.caution,undefined);
   }
   assert.equal(getShastriyaDetails(kind,"अज्ञात"),null);
  }
@@ -1255,8 +1257,15 @@ test("Panchang Gyan displays only relevant additional Karana citations and Mahap
  for(const name of ["शकुनि","चतुष्पद","नाग","किंस्तुघ्न"]){
   assert.deepEqual(getShastriyaSourceGroups(getShastriyaDetails("karana",name)).map(g=>g.id),["brihat-samhita"]);
  }
- for(const name of ["सौभाग्य","प्रीति","विष्कम्भ","परिघ"])assert.doesNotMatch(getShastriyaDetails("yoga",name).caution,/महापात/);
+ for(const name of ["सौभाग्य","प्रीति","विष्कम्भ","परिघ"])assert.equal(getShastriyaDetails("yoga",name).caution,undefined);
  for(const name of ["व्यतीपात","वैधृति"])assert.match(getShastriyaDetails("yoga",name).caution,/महापात/);
  const bhadra=getShastriyaSourceGroups(getShastriyaDetails("bhadra","विष्टि")).find(g=>g.id==="narada-purana");
  assert.match(bhadra.references.join(" "),/५६\.२२१–२२३/);
+});
+
+
+test("Panchang Gyan only renders nonempty optional notes and citations", () => {
+  assert.match(source,/if\(data\.caution\)\{/);
+  assert.match(source,/if\(citations\.length\)\{/);
+  assert.doesNotMatch(source,/पूर्ण मुहूर्त-निर्णय के लिए अन्य पंचांग अंग/);
 });
