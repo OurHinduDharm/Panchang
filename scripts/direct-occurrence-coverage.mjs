@@ -106,18 +106,45 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   const vikata = [year, "dharmasindhu-vikata-sankashti-moonrise", "विकट संकष्टी चतुर्थी"].join(":");
   if (!expected.get(vikata)?.first) issues.push({occurrenceId: vikata, reason: "missing-independent-vikata-cycle"});
   for (const id of carries.keys()) issues.push({occurrenceId: id, reason: "unmatched-adjacent-occurrence"});
-  const slots = new Map(calculation.inventory.records.map(row => [row.occurrenceId, row]));
-  const results = new Map(calculation.automatic.records.map(row => [row.occurrenceId, row]));
+  // Do not let Map silently discard duplicate rows. Both the plan and the
+  // output must contain exactly one row per independently enumerated cycle.
+  function indexRows(records, kind) {
+    const index = new Map();
+    for (const row of records) {
+      const occurrenceId = row?.occurrenceId;
+      if (typeof occurrenceId !== "string" || !occurrenceId.trim()) {
+        issues.push({reason: "missing-scoped-" + kind + "-id"});
+      } else if (index.has(occurrenceId)) {
+        issues.push({occurrenceId, reason: "duplicate-scoped-" + kind + "-id"});
+      } else index.set(occurrenceId, row);
+    }
+    return index;
+  }
+  const slots = indexRows(calculation.inventory.records, "inventory");
+  const results = indexRows(calculation.automatic.records, "calculation");
   for (const [id, ref] of expected) {
     const slot = slots.get(id), result = results.get(id);
     if (!slot || !result) issues.push({occurrenceId: id, reason: "missing-independently-expected-occurrence"});
     else if (ref.contentKey && ref.contentKey !== slot.contentKey)
       issues.push({occurrenceId: id, reason: "independent-content-mismatch"});
-    else if (result.calculationStatus === "selected" &&
-        ((ref.first && (result.date < ref.first || result.date > ref.last)) || (ref.date && result.date !== ref.date)))
-      issues.push({occurrenceId: id, reason: "date-outside-independent-occurrence"});
+    else if (slot.mode !== "automatic" || ["contentKey", "ruleId", "ruleVersion"].some(key => slot[key] !== result[key]))
+      issues.push({occurrenceId: id, reason: "independent-calculation-binding-mismatch"});
+    else if (!["selected", "unresolved"].includes(result.calculationStatus))
+      issues.push({occurrenceId: id, reason: "invalid-scoped-calculation-status"});
+    else if (result.calculationStatus === "selected") {
+      const {date, selectedDate} = result;
+      const instant = Date.parse(date + "T00:00:00Z");
+      if (typeof date !== "string" || !date.startsWith(year + "-") ||
+          !Number.isFinite(instant) || new Date(instant).toISOString().slice(0, 10) !== date ||
+          selectedDate !== date)
+        issues.push({occurrenceId: id, reason: "invalid-scoped-calculation-date"});
+      else if ((ref.first && (date < ref.first || date > ref.last)) || (ref.date && date !== ref.date))
+        issues.push({occurrenceId: id, reason: "date-outside-independent-occurrence"});
+    }
   }
   for (const id of slots.keys()) if (!expected.has(id))
     issues.push({occurrenceId: id, reason: "unexpected-scoped-occurrence"});
+  for (const id of results.keys()) if (!expected.has(id))
+    issues.push({occurrenceId: id, reason: "unexpected-scoped-calculation"});
   return {expected: expected.size, issues};
 }

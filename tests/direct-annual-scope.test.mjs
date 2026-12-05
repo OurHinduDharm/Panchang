@@ -74,6 +74,28 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
           data.inventory.records.find(row => row.contentKey === key).occurrenceId));
       }
     }
+    if (year === 2031) {
+      // The independent check must validate both streams, including held
+      // records, rather than let Map collapse duplicates or ignore extras.
+      const selected = data.automatic.records.find(row => row.calculationStatus === "selected");
+      const held = data.automatic.records.find(row => row.calculationStatus === "unresolved");
+      const slot = data.inventory.records.find(row => row.occurrenceId === selected.occurrenceId);
+      const replace = (rows, id, fields) => rows.map(row => row.occurrenceId === id ? {...row, ...fields} : row);
+      const check = (inventory, automatic, occurrenceId, reason) => {
+        const audit = auditDirectOccurrenceCoverage(input, {inventory:{records:inventory}, automatic:{records:automatic}},
+          result.adjacentOccurrences);
+        assert.ok(audit.issues.some(issue => issue.occurrenceId === occurrenceId && issue.reason === reason),
+          JSON.stringify({occurrenceId, reason, actual:audit.issues}));
+      };
+      const inv = data.inventory.records, auto = data.automatic.records;
+      check([...inv, slot], auto, slot.occurrenceId, "duplicate-scoped-inventory-id");
+      check(inv, [...auto, selected], selected.occurrenceId, "duplicate-scoped-calculation-id");
+      check(inv, [...auto, {...selected, occurrenceId:"orphan"}], "orphan", "unexpected-scoped-calculation");
+      check(inv, replace(auto, held.occurrenceId, {ruleVersion:"wrong"}),
+        held.occurrenceId, "independent-calculation-binding-mismatch");
+      check(inv, replace(auto, selected.occurrenceId, {selectedDate:"2032-01-01"}),
+        selected.occurrenceId, "invalid-scoped-calculation-date");
+    }
     if (year === 2032) {
       const row = data.automatic.records.find(r => r.contentKey === "परशुराम जयंती");
       assert.equal(row.date, "2032-05-12");
