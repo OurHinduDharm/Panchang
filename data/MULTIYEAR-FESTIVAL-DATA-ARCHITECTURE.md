@@ -43,7 +43,7 @@ context; where inconsistent, this owner policy takes precedence.
 
 `scripts/calculate-direct-annual-scope.mjs` combines the permanent rules
 (including regular Shravana weekdays), Manvadi, monthly Durga Ashtami and
-Skanda Shashthi, named Ekadashi and Sankashti, Pradosha, monthly Shivaratri
+Skanda Shashthi, Darsha Amavasya, named Ekadashi and Sankashti, Pradosha, monthly Shivaratri
 and Maha Shivaratri. Vikata keeps its permanent binding. For the registered
 scopes, the independent check walks the physical tithi intervals, the regular
 Shravana weeks and the once-yearly contracts, including unresolved cycles.

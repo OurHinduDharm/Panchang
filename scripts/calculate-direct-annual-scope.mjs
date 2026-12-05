@@ -96,7 +96,7 @@ export function calculateDirectAnnualScope(input) {
   const year = annual.year;
   const permanent = calculateExtendedPermanentWithShravana({year, dailyPanchang: annual.dailyPanchang, catalogue, astronomy});
   const manvadi = calculateDirectManvadiBatch(input);
-  const monthly = calculateDirectMonthlyVrataBatch(input);
+  const monthly = calculateDirectMonthlyVrataBatch({...input, includeDarsha: true});
   const shiva = calculateDirectPradoshaShivaratriBatch({...input, includeMahashivaratri: true});
   const named = calculateDirectNamedVrataBatch(input);
   const batches = [

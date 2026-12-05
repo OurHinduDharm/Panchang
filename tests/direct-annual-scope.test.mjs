@@ -41,10 +41,23 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     }
     transfers.push(...result.adjacentOccurrences);
     if (year >= 2030) {
-      const totals = {2030: 149, 2031: 147, 2032: 148};
+      const totals = {2030: 162, 2031: 159, 2032: 160};
+      const darsha = data.automatic.records.filter(row => row.ruleId === "darsha-amavasya-aparahna");
+      assert.equal(darsha.length, year === 2030 ? 13 : 12);
+      const pendingDarsha = result.issues.find(row => row.contentKey === "दर्श अमावस्या");
+      if (year === 2031) {
+        assert.equal(pendingDarsha, undefined);
+        const adhika = darsha.filter(row => row.contentKey === "अधिक दर्श अमावस्या");
+        assert.deepEqual(adhika.map(row => row.date), ["2031-09-16"]);
+      } else {
+        assert.equal(pendingDarsha.reason, "no-aparahna-tradition-dependent");
+        assert.deepEqual(pendingDarsha.traditionAlternatives.map(row => row.tradition), ["sagni-madhava", "niragni-madhava"]);
+        assert.equal(darsha.find(row => row.occurrenceId === pendingDarsha.occurrenceId).date, undefined);
+      }
+      if (year === 2030) assert.equal(darsha.filter(row => row.hinduTithi?.startsWith("पौष ")).length, 2);
       assert.equal(result.coverage.expected, totals[year]);
       const held = data.automatic.records.filter(row => row.calculationStatus !== "selected");
-      assert.equal(held.length, 2);
+      assert.equal(held.length, year === 2031 ? 2 : 3);
       assert.deepEqual(held.map(r => r.occurrenceId).sort(), result.issues.map(i => i.occurrenceId).sort());
       console.log(JSON.stringify({year, independentlyExpected: result.coverage.expected,
         held: result.issues, catalogueKeysOutsideBindings: result.catalogueOutsideBindings.length}));
@@ -53,7 +66,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       for (const key of ["पद्मिनी एकादशी", "परमा एकादशी", "विभुवन संकष्टी चतुर्थी"])
         assert.ok(data.automatic.records.some(row => row.contentKey === key && row.date));
       // Dropping the same rite from the plan and its decisions used to pass a self-comparison.
-      for (const key of ["गोवत्स द्वादशी व्रत", "पद्मिनी एकादशी", "दक्षसावर्णि मन्वादि तिथि"]) {
+      for (const key of ["गोवत्स द्वादशी व्रत", "पद्मिनी एकादशी", "दक्षसावर्णि मन्वादि तिथि", "अधिक दर्श अमावस्या"]) {
         const omit = rows => rows.filter(row => row.contentKey !== key);
         const partial = {inventory: {records: omit(data.inventory.records)}, automatic: {records: omit(data.automatic.records)}};
         const audit = auditDirectOccurrenceCoverage(input, partial, result.adjacentOccurrences);

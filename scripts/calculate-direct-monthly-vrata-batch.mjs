@@ -6,6 +6,7 @@ import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {completeDay,nextIndex} from "../festival-tithi-partitions.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {reviewAnnualMonthlyDurgashtami} from "./annual-monthly-durgashtami-evidence.mjs";
+import {reviewAnnualDarsha} from "./annual-shraddha-evidence.mjs";
 import {reviewAnnualMonthlySkanda} from "./annual-monthly-skanda-evidence.mjs";
 import {reviewAdjacentMonthlyCycles} from "./annual-adjacent-monthly-cycles.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
@@ -17,7 +18,15 @@ const rules=[
  {title:"मासिक स्कन्द षष्ठी",index:5,tithi:"षष्ठी",ruleId:"monthly-skanda-panchami-shashthi-review",
   source:"धर्मसिन्धु I, उद्देश 11–12; existing documented Panchami–Shashthi daylight conjunction policy",review:reviewAnnualMonthlySkanda}
 ];
-export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null,catalogue}){
+const darshaRule={
+ title:"दर्श अमावस्या", index:29, paksha:"कृष्ण", tithi:"अमावस्या",
+ ruleId:"darsha-amavasya-aparahna", review:reviewAnnualDarsha,
+ source:"धर्मसिन्धु I, उद्देश 24; existing Darsha Aparahna policy; no implicit household tradition",
+ // Reuse the standalone wording already used in the unified annual draft.
+ fallback:{key:"दर्श अमावस्या",title:"दर्श अमावस्या",category:"अमावस्या",
+ description:"अमावस्या की व्याप्ति में दर्श अमावस्या का श्राद्ध, तर्पण और दान किया जाता है।"}
+};
+export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null,catalogue,includeDarsha=false}){
  const year=annual?.year,start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
  if(!Number.isInteger(year)||year<1901||year>2199||!Array.isArray(annual.dailyPanchang)||
    annual.dailyPanchang.length!==(end-start)/dayMs||
@@ -25,14 +34,16 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
    throw new Error("Complete consecutive target-year Panchanga required");
  if(!Array.isArray(catalogue?.templates))throw new Error("Shared festival catalogue required");
  const templates=[],ruleBindings=[],issues=[],inventory={year,records:[]},automatic={year,records:[]};
- for(const rule of rules){
+ const activeRules=includeDarsha?[...rules,darshaRule]:rules;
+ for(const rule of activeRules){
   const base=catalogue.templates.filter(t=>t.key===rule.title);
-  if(base.length!==1||base[0].title!==rule.title||!base[0].description?.trim()||!inPublicFestivalScope(base[0]))
+  const source=base[0]??rule.fallback;
+  if(base.length>1||source?.title!==rule.title||!source.description?.trim()||!inPublicFestivalScope(source))
    throw new Error("Invalid monthly content binding: "+rule.title);
   for(const title of [rule.title,"अधिक "+rule.title]){
    const exact=catalogue.templates.filter(t=>t.key===title);
    if(exact.length>1)throw new Error("Duplicate monthly content binding: "+title);
-   const template=exact[0]??{...base[0],key:title,title};
+   const template=exact[0]??{...source,key:title,title};
    if(template.title!==title||!template.description?.trim()||!inPublicFestivalScope(template))
     throw new Error("Invalid monthly content binding: "+title);
    templates.push(template);
@@ -52,7 +63,7 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
    issues.push({date:d.date,reason:"incomplete-or-inconsistent-tithi-partition"});
  }
  const adjacentOccurrences=[];
- for(const rule of rules){
+ for(const rule of activeRules){
   const cycles=rule.review({...annual,dailyPanchang:raw});
   // Independently count physical occurrences of the index, even if a
   // month label was missing and the named-cycle selector returned no row.
@@ -80,10 +91,10 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
       !dates.includes(selected)||!c.selectionBasis){
     const reason=matches.length!==1?"missing-or-ambiguous-cycle-identity":c.reason??"unresolved-cycle";
     automatic.records.push({...identity,calculationStatus:"unresolved"});
-    issues.push({occurrenceId,reason});continue;
+    issues.push({occurrenceId,reason,...(c?.traditionAlternatives?.length&&{traditionAlternatives:c.traditionAlternatives})});continue;
    }
    automatic.records.push({...identity,date:selected,selectedDate:selected,calculationStatus:"selected",
-    hinduTithi:(c.monthKind==="adhika"?"अधिक ":"")+c.month+" शुक्ल "+rule.tithi,
+    hinduTithi:(c.monthKind==="adhika"?"अधिक ":"")+c.month+" "+(rule.paksha??"शुक्ल")+" "+rule.tithi,
     calculationEvidence:JSON.stringify({cycleId:c.cycleId,windows:c.windows,reason:c.reason,selectionBasis:c.selectionBasis})});
   }
  }
@@ -94,6 +105,6 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
    catalogue:scopedCatalogue,ruleBindings});
   if(result.annual)events=result.annual.events;else issues.push(...result.report.issues);
  }
- return {year,scope:"monthly-durgashtami-skanda-only",completeYear:false,publishable:false,
+ return {year,scope:includeDarsha?"monthly-durgashtami-skanda-darsha":"monthly-durgashtami-skanda-only",completeYear:false,publishable:false,
   status:issues.length?"incomplete":"calculated",inventory,automatic,ruleBindings,catalogue:scopedCatalogue,adjacentOccurrences,issues,events};
 }
