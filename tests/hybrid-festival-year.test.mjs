@@ -719,3 +719,42 @@ test("direct recurring Ashtami and Skanda inventory preserves all physical cycle
   assert.equal(bad.events,null);
   assert.throws(()=>calculateDirectMonthlyVrataBatch({annual:{...annual,dailyPanchang:annual.dailyPanchang.slice(1)},previous,next,catalogue}),/consecutive/);
 });
+
+
+test("direct Pradosha and ordinary Shivaratri preserve selected dates and physical cycle ownership",async()=>{
+  const {calculateDirectPradoshaShivaratriBatch}=await import("../scripts/calculate-direct-pradosha-shivaratri.mjs");
+  const {buildRecurringFestivalReview}=await import("../scripts/generate-annual-festival-review.mjs");
+  const catalogue=await sharedFestivalCatalogue(),years=new Map();
+  for(let year=2026;year<=2031;year++)years.set(year,await targetFestivalPanchanga(year));
+  const original=structuredClone(catalogue);
+  for(const [year,annual] of years){
+    const previous=years.get(year-1),next=years.get(year+1);
+    const result=calculateDirectPradoshaShivaratriBatch({annual,previous,next,catalogue});
+    const reference=buildRecurringFestivalReview({annual,year,adjacentYears:{previous,next}});
+    assert.equal(result.publishable,false);
+    assert.equal(result.completeYear,false);
+    assert.equal(getHybridFestivalMonth(result,year,1),null);
+    assert.equal(result.inventory.records.length,result.automatic.records.length);
+    assert.equal(new Set(result.inventory.records.map(r=>r.occurrenceId)).size,result.inventory.records.length);
+    assert.ok(!result.issues.some(r=>r.reason==="physical-cycle-inventory-mismatch"),JSON.stringify(result.issues));
+    for(const id of ["pradosh-trayodashi","masik-shivaratri-nishita"]){
+      const actual=result.automatic.records.filter(r=>r.ruleId===id&&r.calculationStatus==="selected");
+      const expected=reference.series.filter(s=>s.ruleId===id).flatMap(s=>s.occurrences).map(c=>c.selectedDate).filter(Boolean).sort();
+      assert.deepEqual(actual.map(r=>r.date).sort(),expected,year+" "+id);
+      for(const row of actual){
+        assert.ok(row.calculationEvidence);
+        if(id==="pradosh-trayodashi")assert.equal(row.contentKey,["रवि","सोम","भौम","बुध","गुरु","शुक्र","शनि"][new Date(row.date+"T12:00:00Z").getUTCDay()]+" प्रदोष व्रत");
+        else assert.equal(row.contentKey,"मासिक शिवरात्रि");
+      }
+      console.log("DIRECT_PRADOSHA_SHIVA="+JSON.stringify({year,id,selected:actual.length,held:result.automatic.records.filter(r=>r.ruleId===id&&r.calculationStatus==="unresolved").length}));
+    }
+    assert.deepEqual(result.excludedMaha.map(c=>c.firstEvidenceDate),reference.series.filter(s=>s.ruleId==="mahashivaratri-nishita").flatMap(s=>s.occurrences).map(c=>c.firstEvidenceDate));
+    if(result.issues.length)assert.equal(result.events,null);
+    else assert.equal(result.events.length,result.inventory.records.length);
+  }
+  assert.deepEqual(catalogue,original);
+  const annual=years.get(2030),previous=years.get(2029),next=years.get(2031);
+  const bad=calculateDirectPradoshaShivaratriBatch({annual,previous,next:{...next,location:{...next.location,elevation:next.location.elevation+1}},catalogue});
+  assert.ok(bad.issues.some(r=>r.side==="next"));
+  assert.equal(bad.events,null);
+});
