@@ -196,9 +196,13 @@ const tulsiWeekdays=new Set(["रविवार","मंगलवार","श�
 const tulsiSource={label:"तुलसीग्रहणम् — निर्णयसिन्धु, तृतीय परिच्छेद (पूर्वार्ध)",url:"https://whm.cdsharma.in/dharma-nirnay?g=ns&p=49&t=path"};
 const padmaTulsiSource={label:"द्वादशी में तुलसी-दल चयन — पद्मपुराण, उत्तरखण्ड १०५.२५",url:"https://sa.wikisource.org/wiki/पद्मपुराणम्/खण्डः_६_(उत्तरखण्डः)/अध्यायः_१०५"};
 const bilvaSource={label:"लिङ्गपुराण",url:null}
-// Short display labels; retain Sanskrit names where regional identification is uncertain.
+// Short display labels; retain Sanskrit names. Botanical names are modern identifications, not part of the Purana verse.
+// Brihati, Shimbi and Putika: Kew MPNS (Solanum anguivi, Lablab purpureus, Basella alba).
+// Tala: IISc India Trees Portal (Borassus flabellifer).
+// Kalambika: eFlora of India and the food-context Hindi translation identify water spinach;
+// Kew MPNS also records other name usages, so the display explicitly says प्रचलित पहचान.
 // The source passage is framed as Brahmin dietary guidance; 27.35 explicitly says meat is inedible for householders on the fifteenth tithi, and 27.36 separately mentions consecrated meat on other days.
-const tithiFood=["कूष्माण्ड (कुम्हड़ा)","बृहती","पटोल (परवल)","मूलक (मूली)","बिल्व (बेल)","निम्ब (नीम)","तालफल","नारिकेल (नारियल)","तुम्बी (लौकी)","कलम्बिका शाक","शिम्बी (सेम)","पूतिका शाक","वार्ताकी (बैंगन)","माष (उड़द)","मांस"];
+const tithiFood=["कूष्माण्ड (कुम्हड़ा)","बृहती (वनभाँटा, बड़ी कटेरी — Solanum anguivi)","पटोल (परवल)","मूलक (मूली)","बिल्व (बेल)","निम्ब (नीम)","तालफल (ताड़ का फल — Borassus flabellifer)","नारिकेल (नारियल)","तुम्बी (लौकी)","कलम्बिका शाक (प्रचलित पहचान: कलमी/करमी साग — Ipomoea aquatica)","शिम्बी (सेम — Lablab purpureus)","पूतिका शाक (पोई साग — Basella alba)","वार्ताकी (बैंगन)","माष (उड़द)","मांस"];
 const faceGroups=[
  {name:"अधोमुख",indices:[1,2,8,9,10,15,18,19,24],work:"कूप, जलाशय तथा भूमि-खुदाई जैसे अधोमुखी कर्मों का विचार।"},
  {name:"ऊर्ध्वमुख",indices:[3,5,7,11,20,21,22,23,25],work:"ऊँचाई की ओर होने वाले निर्माण, ध्वज आदि ऊर्ध्वमुखी कर्मों का विचार।"},
@@ -354,7 +358,7 @@ export function getShastriyaDetails(kind, name, paksha){
     const nitya=tithiNityas[paksha==="शुक्ल पक्ष"?i:14-i];
     rows.push(["श्रीविद्या की तिथि-नित्या",nitya+" — श्रीविद्या परम्परा के दीक्षित साधक इस दिन इनकी आराधना करते हैं।"]);
     if(tithiFood[i]){
-      if(i===1)rows.push(["आहार-विधान","बृहती सेवन के साथ हरि-स्मरण।"]);
+      if(i===1)rows.push(["आहार-विधान",tithiFood[i]+" के सेवन के साथ हरि-स्मरण।"]);
       else if(i===14)rows.push(["आहार-वर्ज्यता","ब्रह्मवैवर्तपुराण १.२७.३५ के अनुसार गृहस्थों के लिए अमावस्या को मांस अभक्ष्य है। अगले श्लोक (१.२७.३६) में अन्य दिनों के प्रोक्षित मांस का पृथक उल्लेख है।"]);
       else rows.push(["आहार-वर्ज्यता",tithiFood[i]+" का सेवन निषिद्ध।"]);
     }
