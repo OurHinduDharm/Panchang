@@ -2665,15 +2665,20 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
           line.append(labelNode,document.createTextNode(value));
           output.appendChild(line);
         }
-        const note = document.createElement("div");
-        note.style.cssText = "font-size:12px;margin-top:8px;";
-        note.textContent = data.caution;
-        output.appendChild(note);
-        const sourcesHeading = document.createElement("div");
-        sourcesHeading.textContent = "शास्त्रीय प्रमाण-स्रोत";
-        sourcesHeading.style.cssText = "font-size:12px;font-weight:700;color:#7a2500;margin-top:10px;";
-        output.appendChild(sourcesHeading);
-        for(const citation of mod.getShastriyaSourceGroups(data)){
+        if(data.caution){
+          const note = document.createElement("div");
+          note.style.cssText = "font-size:12px;margin-top:8px;";
+          note.textContent = data.caution;
+          output.appendChild(note);
+        }
+        const citations = mod.getShastriyaSourceGroups(data);
+        if(citations.length){
+          const sourcesHeading = document.createElement("div");
+          sourcesHeading.textContent = "शास्त्रीय प्रमाण-स्रोत";
+          sourcesHeading.style.cssText = "font-size:12px;font-weight:700;color:#7a2500;margin-top:10px;";
+          output.appendChild(sourcesHeading);
+        }
+        for(const citation of citations){
           const group = document.createElement("div");
           group.style.cssText = "margin-top:6px;font-size:12px;";
           const sourceLabel = citation.kind === "internal" ? "🔗 " : "📖 ";
