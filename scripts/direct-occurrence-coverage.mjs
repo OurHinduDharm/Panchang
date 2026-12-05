@@ -1,0 +1,123 @@
+// Enumerate the registered scopes from normalized astronomical partitions and
+// fixed rule contracts before comparing them with the proposed annual rows.
+import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
+import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {actualAmantaMonthForKrishnaCycle} from "../manvadi-observances.mjs";
+import {enumeratePermanentAnnualSlots} from "./calculate-bound-festival-occurrences.mjs";
+import {enumerateShravanaWeekdayInventory} from "./calculate-direct-shravana-weekdays.mjs";
+import {getPermanentManvadiBindings} from "./permanent-festival-rule-bindings.mjs";
+import {namedRecurringContentKey} from "./named-recurring-content.mjs";
+
+const recurringRules = new Map([
+  [5, "monthly-skanda-panchami-shashthi-review"],
+  [7, "monthly-durgashtami-shukla-para-review"],
+  [10, "ekadashi-smarta-udaya"], [25, "ekadashi-smarta-udaya"],
+  [18, "sankashti-moonrise"], [12, "pradosh-trayodashi"], [27, "pradosh-trayodashi"],
+  [28, "masik-shivaratri-nishita"]
+]);
+
+function physicalTithis(days) {
+  const cycles = [];
+  for (const day of days) {
+    for (const part of day.tithis) {
+      let cycle = cycles.at(-1);
+      if (!cycle || cycle.index !== part.index || cycle.end !== part.startTime) {
+        cycle = {index: part.index, first: day.date, start: part.startTime, months: new Set()};
+        cycles.push(cycle);
+      }
+      cycle.end = part.endTime;
+      cycle.last = day.date;
+      for (const [instant, label] of [[day.sunrise, day.sunriseMasa], [day.date + "T06:30:00Z", day.masa]]) {
+        if (label && Date.parse(part.startTime) <= Date.parse(instant) && Date.parse(instant) < Date.parse(part.endTime))
+          cycle.months.add(label);
+      }
+    }
+  }
+  return cycles;
+}
+
+export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue}, calculation, adjacentOccurrences) {
+  const {year, dailyPanchang} = annual;
+  const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts([
+    ...previous.dailyPanchang.slice(-40), ...dailyPanchang, ...next.dailyPanchang.slice(0, 40)
+  ]));
+  const annualSlots = enumeratePermanentAnnualSlots(year);
+  const shravana = enumerateShravanaWeekdayInventory({year, dailyPanchang});
+  const expected = new Map(annualSlots.map(id => [id, {}]));
+  const issues = [];
+  if (!shravana) return {expected: null, issues: [{reason: "incomplete-regular-shravana-month"}]};
+  for (const row of shravana.records) expected.set(row.occurrenceId, {contentKey: row.contentKey, date: row.expectedDate});
+  const manvadi = getPermanentManvadiBindings(catalogue);
+  const carries = new Map();
+  for (const row of adjacentOccurrences) {
+    const id = row.cycleId ? row.ruleId + "::" + row.cycleId
+      : [row.ruleId, row.targetTithiIndex, row.firstEvidenceDate].join("::");
+    if (carries.has(id)) issues.push({occurrenceId: id, reason: "duplicate-adjacent-occurrence"});
+    carries.set(id, row);
+  }
+  function expect(id, cycle, contentKey) {
+    const carry = carries.get(id);
+    if (carry && carry.selectedDate >= cycle.first && carry.selectedDate <= cycle.last &&
+        !carry.selectedDate.startsWith(year + "-") && carry.ownerYear === Number(carry.selectedDate.slice(0, 4))) {
+      carries.delete(id);
+      return;
+    }
+    if (expected.has(id)) issues.push({occurrenceId: id, reason: "duplicate-independent-occurrence"});
+    expected.set(id, {contentKey, first: cycle.first, last: cycle.last});
+  }
+  const cycles = physicalTithis(days).filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  for (const c of cycles) {
+    const {index, first} = c;
+    const label = c.months.size === 1 ? [...c.months][0] : null;
+    const month = label?.replace(/^अधिक /, "");
+    const kind = label?.startsWith("अधिक ") ? "adhika" : "regular";
+    let rule = recurringRules.get(index);
+    if (rule) {
+      if (!label && ![12, 27].includes(index))
+        issues.push({firstEvidenceDate: first, targetTithiIndex: index, reason: "missing-independent-month-evidence"});
+      let contentKey;
+      let id = [rule, index, first].join("::");
+      if (index === 5 || index === 7) {
+        id = rule + "::" + c.start + "/" + c.end;
+        if (label) contentKey = (kind === "adhika" ? "अधिक " : "") + (index === 5 ? "मासिक स्कन्द षष्ठी" : "मासिक दुर्गाष्टमी");
+      } else if ([10, 25, 18].includes(index) && label) {
+        contentKey = namedRecurringContentKey(index, month, kind);
+      } else if (index === 28 && label === "फाल्गुन") {
+        rule = "mahashivaratri-nishita";
+        id = [rule, index, first].join("::");
+        contentKey = "महाशिवरात्रि मासिक शिवरात्रि व्रत";
+      }
+      if (contentKey === "विकट संकष्टी चतुर्थी") {
+        // This physical cycle is owned by the permanent, once-yearly rule.
+        const permanentId = [year, "dharmasindhu-vikata-sankashti-moonrise", contentKey].join(":");
+        if (expected.get(permanentId)?.first) issues.push({occurrenceId: permanentId, reason: "duplicate-vikata-cycle"});
+        expected.set(permanentId, {contentKey, first, last: c.last});
+      } else expect(id, c, contentKey);
+    }
+    for (const binding of manvadi.filter(b => b.selector.tithiIndex === index)) {
+      const selector = binding.selector;
+      const actualMonth = selector.amantaMonth
+        ? actualAmantaMonthForKrishnaCycle(days, {firstEvidenceDate: first, index})?.month : month;
+      if (!actualMonth) issues.push({firstEvidenceDate: first, contentKey: binding.contentKey, reason: "missing-independent-month-evidence"});
+      if (actualMonth === (selector.amantaMonth ?? selector.month))
+        expect(binding.contentKey + "::" + first, c, binding.contentKey);
+    }
+  }
+  const vikata = [year, "dharmasindhu-vikata-sankashti-moonrise", "विकट संकष्टी चतुर्थी"].join(":");
+  if (!expected.get(vikata)?.first) issues.push({occurrenceId: vikata, reason: "missing-independent-vikata-cycle"});
+  for (const id of carries.keys()) issues.push({occurrenceId: id, reason: "unmatched-adjacent-occurrence"});
+  const slots = new Map(calculation.inventory.records.map(row => [row.occurrenceId, row]));
+  const results = new Map(calculation.automatic.records.map(row => [row.occurrenceId, row]));
+  for (const [id, ref] of expected) {
+    const slot = slots.get(id), result = results.get(id);
+    if (!slot || !result) issues.push({occurrenceId: id, reason: "missing-independently-expected-occurrence"});
+    else if (ref.contentKey && ref.contentKey !== slot.contentKey)
+      issues.push({occurrenceId: id, reason: "independent-content-mismatch"});
+    else if (result.calculationStatus === "selected" &&
+        ((ref.first && (result.date < ref.first || result.date > ref.last)) || (ref.date && result.date !== ref.date)))
+      issues.push({occurrenceId: id, reason: "date-outside-independent-occurrence"});
+  }
+  for (const id of slots.keys()) if (!expected.has(id))
+    issues.push({occurrenceId: id, reason: "unexpected-scoped-occurrence"});
+  return {expected: expected.size, issues};
+}

@@ -51,7 +51,7 @@ test("all 12 calculation-checked Sankashti dates are present once as approved re
     const file = path.join(process.cwd(), "data", "festivals", "2026-" + month + ".json");
     const data = JSON.parse(fs.readFileSync(file, "utf8"));
     const matches = (data.events || []).filter(item =>
-      item.date === isoDate && /संकष्टी|सकट|करकचतुर्थी/i.test(String(item.title || ""))
+      item.date === isoDate && (item.title === "संकट चौथ" || /संकष्टी|सकट|करकचतुर्थी/i.test(String(item.title || "")))
     );
     assert.equal(matches.length, 1, isoDate + " must have exactly one Sankashti record");
     assert.equal(matches[0].reviewStatus, "approved", isoDate + " must be approved");
