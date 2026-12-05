@@ -39,6 +39,17 @@ not a mandatory backlog to complete before ordinary festivals are calculated.
 The sections below describe the previous migration design for historical
 context; where inconsistent, this owner policy takes precedence.
 
+## Offline direct-scope composition
+
+`scripts/calculate-direct-annual-scope.mjs` combines the permanent rules
+(including regular Shravana weekdays), Manvadi, monthly Durga Ashtami and
+Skanda Shashthi, and ordinary Pradosha/Shivaratri. It checks duplicate
+ownership, occurrence IDs, and selected date/title collisions without
+rendering or approving an annual calendar. Unresolved entries, separate-rule
+reservations and unconnected scopes are reported separately. This is not an
+independently verified inventory of all public festival families, and the
+legacy public year index is not changed.
+
 ## Data layout target
 
 - `data/festival-catalog.json`: stable festival IDs, Hindi names, reusable descriptions, article links, category/tradition and reviewed rule IDs.

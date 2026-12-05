@@ -34,6 +34,8 @@ on:
       - "scripts/review-avatar-components.mjs"
       - "tests/annual-festival-review.test.mjs"
       - "scripts/assemble-hybrid-festival-year.mjs"
+      - "scripts/calculate-direct-annual-scope.mjs"
+      - "tests/direct-annual-scope.test.mjs"
       - "scripts/calculate-direct-manvadi-batch.mjs"
       - "scripts/calculate-direct-monthly-vrata-batch.mjs"
       - "scripts/calculate-direct-pradosha-shivaratri.mjs"
@@ -90,6 +92,8 @@ on:
       - "scripts/review-avatar-components.mjs"
       - "tests/annual-festival-review.test.mjs"
       - "scripts/assemble-hybrid-festival-year.mjs"
+      - "scripts/calculate-direct-annual-scope.mjs"
+      - "tests/direct-annual-scope.test.mjs"
       - "scripts/calculate-direct-manvadi-batch.mjs"
       - "scripts/calculate-direct-monthly-vrata-batch.mjs"
       - "scripts/calculate-direct-pradosha-shivaratri.mjs"
@@ -124,6 +128,8 @@ jobs:
         run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
       - name: Run year-independent festival rule engine tests
         run: node --test tests/festival-rule-engine.test.mjs tests/festival-observance-rules.test.mjs tests/annual-festival-review.test.mjs tests/hybrid-festival-year.test.mjs tests/chandra-darshan-evidence.test.mjs tests/direct-shravana-coverage.test.mjs
+      - name: Check combined direct annual scopes without enabling publication
+        run: node --test tests/direct-annual-scope.test.mjs
       - name: Compare 2030 calculated candidates with the reviewed calendar
         run: node scripts/generate-annual-festival-review.mjs --year=2030 --source-year=2030
       - name: Validate actual 2031–2032 recurring year seam
