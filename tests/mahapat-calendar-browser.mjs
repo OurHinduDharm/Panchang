@@ -305,10 +305,18 @@ try {
       assert.ok(segments.every(segment=>segment.width>0));
       const total=segments.reduce((sum,segment)=>sum+segment.width,0);
       assert.ok(Math.abs(segments[1].width/total-4/60)<0.005,"Vishaghati proportion must use actual full nakshatra duration");
-      await page.setViewportSize({width:320,height:700});
-      assert.ok(await knowledge.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"knowledge must not scroll horizontally on 320px");
-      assert.ok(await vishTimeline.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-      await page.setViewportSize({width:390,height:844});
+      const originalTimes=await vishTimeline.innerText();
+      const indicator=vishTimeline.locator('div[aria-hidden="true"]');
+      for(const viewport of [{width:320,height:700},{width:844,height:390},{width:390,height:844}]){
+        await page.setViewportSize(viewport);
+        assert.ok(await knowledge.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"knowledge must fit "+viewport.width+"px");
+        assert.ok(await vishTimeline.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        const dimensions=await indicator.evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,parent:el.parentElement.clientWidth,red:el.children[1].getBoundingClientRect().width}));
+        assert.ok(dimensions.width>0&&dimensions.width<=220.5&&dimensions.width<=dimensions.parent,"compact indicator must fit viewport");
+        assert.ok(Math.abs(dimensions.height-8)<0.5,"indicator must remain thin");
+        assert.ok(Math.abs(dimensions.red/dimensions.width-4/60)<0.005,"rotation must preserve Vishaghati proportion");
+        assert.equal(await vishTimeline.innerText(),originalTimes,"rotation must preserve the selected times");
+      }
     }else{
       assert.equal(await vishTimeline.count(),0,"do not draw an uncalculated Vishaghati");
     }
