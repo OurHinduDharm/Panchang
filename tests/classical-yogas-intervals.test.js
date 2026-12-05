@@ -247,3 +247,19 @@ test("Panchang Gyan timeline renders proportional red and green with explicit ti
   assert.match(extra,/tyajyaPeriods:rule\.periods/);
   assert.match(extra,/body\.append\(timeline\)/);
 });
+
+
+test("short Anandadi intervals are wholly tyajya rather than partially favorable",()=>{
+  const extra=fs.readFileSync("extra-panchang.js","utf8");
+  const from=extra.indexOf("function classicalYogaDisplayCategory(");
+  const to=extra.indexOf("function createClassicalYogaTyajyaTimeline(",from);
+  assert.ok(from>=0&&to>from);
+  const ctx={window:sandbox.window};
+  vm.runInNewContext(extra.slice(from,to),ctx);
+  const classify=(name,minutes,category="शुभ")=>ctx.classicalYogaDisplayCategory({name,category,intervals:[{start:new Date(base),end:new Date(base+minutes*60000)}]},"आनन्दादि योग");
+  assert.equal(classify("पद्म",96),"अशुभ");
+  assert.equal(classify("पद्म",97),"आंशिक त्याज्य");
+  assert.equal(classify("वज्र",30,"अशुभ"),"अशुभ");
+  assert.equal(classify("आनन्द",30),"शुभ");
+  assert.equal(classify("कालदण्ड",180,"अशुभ"),"अशुभ");
+});
