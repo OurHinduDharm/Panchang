@@ -1618,20 +1618,20 @@ const CLASSICAL_YOGA_KNOWLEDGE = {
     "source": "मुहूर्त्तचिन्तामणि १.४१"
   },
   "विषाख्य योग": {
-    "meaning": "नए शुभ कर्म का आरम्भ इस अवधि में टालें।",
-    "source": "मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+    "meaning": "विशेषकर यात्रा का आरम्भ टालें। चन्द्रमा अनुकूल हो अथवा पहला प्रहर बीत जाए तो दोष नहीं मानने के आचार्य-मत भी हैं।",
+    "source": "मुहूर्त्तचिन्तामणि १.८–९, ४१"
   },
   "हुताशन योग": {
-    "meaning": "नए शुभ कर्म का आरम्भ इस अवधि में टालें।",
-    "source": "मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+    "meaning": "विशेषकर यात्रा का आरम्भ टालें। चन्द्रमा अनुकूल हो अथवा पहला प्रहर बीत जाए तो दोष नहीं मानने के आचार्य-मत भी हैं।",
+    "source": "मुहूर्त्तचिन्तामणि १.८–९, ४१"
   },
   "संवर्तक योग": {
     "meaning": "नए शुभ कर्म का आरम्भ इस अवधि में टालें।",
     "source": "मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
   },
   "यमघंट योग": {
-    "meaning": "शुभ कार्यारम्भ में इस वार-नक्षत्र संयोग का त्याग करें।",
-    "source": "मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
+    "meaning": "शुभ कार्यों में त्याज्य; यात्रा प्रारम्भ करने में विशेष रूप से वर्जित।",
+    "source": "मुहूर्त्तचिन्तामणि १.९"
   },
   "निन्दित योग": {
     "meaning": "इन तीनों अंगों (तिथि, वार और नक्षत्र) का एक साथ संयोग शुभ कर्मों में त्याज्य है।",
@@ -1639,8 +1639,44 @@ const CLASSICAL_YOGA_KNOWLEDGE = {
   }
 };
 
+// Travel-specific fruits; not general auspicious-work permissions. Variant labels
+// प्रजापति, ध्वज, मुद्र, लम्बक, स्थिर and वर्धमान are matched by their sequence.
+// The printed twelfth name differs; do not infer a travel fruit for मित्र.
+const ANANDADI_TRAVEL_FRUITS = {
+  "आनन्द": "सुख",
+  "कालदण्ड": "नाश",
+  "धूम्र": "ताप",
+  "धाता": "सौभाग्य",
+  "सौम्य": "सौख्य",
+  "ध्वाङ्क्ष": "दुःख",
+  "केतु": "लाभ",
+  "श्रीवत्स": "सुख",
+  "वज्र": "क्षय",
+  "मुद्गर": "दुःख",
+  "छत्र": "सुख",
+  "मानस": "सौभाग्य",
+  "पद्म": "धन",
+  "लुम्बक": "धनहानि",
+  "उत्पात": "रोग",
+  "मृत्यु": "नाश",
+  "काण": "क्लेश",
+  "सिद्धि": "कार्यसिद्धि",
+  "शुभ": "मंगल",
+  "अमृत": "सुख",
+  "मुसल": "व्यय",
+  "गद": "नाश",
+  "मातंग": "लाभ",
+  "राक्षस": "कलह",
+  "चर": "सिद्धि",
+  "सुस्थिर": "लाभ",
+  "प्रवर्धमान": "सुख"
+};
+const ANANDADI_TRAVEL_SOURCE = "श्रीमदुत्तरादिमठ पंचांग २०२६–२७, प्रयाणमुहूर्त, पृष्ठ ६५";
+
 function classicalYogaKnowledgeFor(item, section){
   if(section === "आनन्दादि योग"){
+    const fruit = ANANDADI_TRAVEL_FRUITS[item.name];
+    const travel = fruit ? "यात्रा में " + fruit + " का फल कहा गया है।" : null;
     const rule = window.OHDPanchangClassicalYogas?.anandadiTyajya?.(item.name,item.intervals);
     if(rule){
       const meaning = rule.ghati === null
@@ -1652,9 +1688,9 @@ function classicalYogaKnowledgeFor(item, section){
           ? "। इस योग के दोष से मुक्त शेष समय: " + format(period.remaining) + "।"
           : "। इस अवधि में त्याज्य समय के बाद कोई शेष समय नहीं है।");
       });
-      return {heading:section,meaning,timings,source:item.name === "चर" ? "ज्योतिःसारसागर — मुहूर्त्तचिन्तामणि १.२६ की टीका में उद्धृत" : "मुहूर्त्तचिन्तामणि १.२६"};
+      return {heading:section,meaning,timings,travel,travelSource:travel ? ANANDADI_TRAVEL_SOURCE : null,source:item.name === "चर" ? "ज्योतिःसारसागर — मुहूर्त्तचिन्तामणि १.२६ की टीका में उद्धृत" : "मुहूर्त्तचिन्तामणि १.२६"};
     }
-    return {heading:section,meaning:"शुभ कार्यों में इस योग का फल नाम के अनुरूप माना गया है।",source:"मुहूर्त्तचिन्तामणि १.२३–२५"};
+    return {heading:section,travel,travelSource:travel ? ANANDADI_TRAVEL_SOURCE : null,meaning:item.name === "मित्र" ? "मित्रता और सौहार्द का सूचक फल (नामानुसार)।" : null,source:item.name === "मित्र" ? "मुहूर्त्तचिन्तामणि १.२३–२४" : null};
   }
   return {...(CLASSICAL_YOGA_KNOWLEDGE[item.name] || {}),heading:"शास्त्रीय योग"};
 }
@@ -1696,7 +1732,7 @@ function openClassicalYogaKnowledge(item, section, trigger){
   status.textContent = displayCategory + " • " + info.heading;
   status.style.cssText = "font-weight:700;color:" + (displayCategory === "अशुभ" ? "#b42318" : displayCategory === "शुभ" ? "#188038" : "#76552d") + ";margin-bottom:10px;";
   body.append(status);
-  for(const [label,value] of [["शास्त्रीय विधान एवं उपयोग",info.meaning],...(info.timings || []).map(value=>["चयनित दिन का समय",value]),["विशेष निषेध / मत",info.note],["ग्रंथ-संदर्भ",info.source]]){
+  for(const [label,value] of [["शास्त्रीय विधान एवं उपयोग",info.meaning],...(info.timings || []).map(value=>["चयनित दिन का समय",value]),["विशेष निषेध / मत",info.note],["यात्रा में फल",info.travel],["ग्रंथ-संदर्भ",[info.source,info.travelSource].filter(Boolean).join("। ")]]){
     if(!value) continue;
     const block = document.createElement("section");
     block.style.cssText = "margin-top:11px;";
