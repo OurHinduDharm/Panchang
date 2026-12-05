@@ -16,8 +16,14 @@ not a mandatory backlog to complete before ordinary festivals are calculated.
   Gregorian dates or card count.
 - Use the direct calculation assembly entry point
   `assembleCalculatedFestivalYear` with the independently enumerated
-  inventory and successful rule outputs. Its public approval compatibility
-  marker is generated, not manually renewed per year.
+  inventory and successful rule outputs. For release, pass a separate
+  `independentInventory` from the complete target-year enumeration; the
+  assembler requires matching occurrence IDs, content, modes and rule versions
+  and cards in all twelve months. Without it the result is scoped diagnostics
+  only, and the monthly reader rejects it. Matching inventories alone do not
+  prove the enumerator covers every public festival family. No current batch
+  supplies complete-year release evidence, and the live widget/index remain
+  unchanged. The public approval marker is generated, not manually renewed.
 - Genuine unsupported calculations, missing inputs, changed rule versions and
   unresolved exceptions remain calculation failures, not proof of a missing
   shastric rule. Never publish a guessed date. Keep only genuine difficult
