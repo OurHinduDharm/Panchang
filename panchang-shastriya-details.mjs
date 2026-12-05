@@ -317,13 +317,13 @@ export function getShastriyaDetails(kind, name, paksha){
     if(restriction)rows.push(["मुहूर्त-विचार",restriction]);
     else rows.push(["मुहूर्त-विचार",yogaAccepted(name)]);
     if([16,26].includes(i))rows.push(["तुलसी-दल चयन","व्यतीपात/वैधृति योग में तुलसी न तोड़ें।"]);
-    return {rows,caution:caution+" नित्य व्यतीपात/वैधृति और महापात के गणितीय काल अलग हैं।",source:"नारदपुराण, पूर्वभाग ५६.२११–२१५; मुहूर्त चिन्तामणि १.३४–३५।",url:naradaUrl,extraSource:{label:"मुहूर्त चिन्तामणि १.३४–३५",url:muhurtaUrl},...([16,26].includes(i)?{additionalSources:[tulsiSource]}:{})};
+    return {rows,caution:caution+([16,26].includes(i)?" नित्य व्यतीपात/वैधृति और महापात के गणितीय काल अलग हैं।":""),source:"नारदपुराण, पूर्वभाग ५६.२११–२१५; मुहूर्त चिन्तामणि १.३४–३५।",url:naradaUrl,extraSource:{label:"मुहूर्त चिन्तामणि १.३४–३५",url:muhurtaUrl},...([16,26].includes(i)?{additionalSources:[tulsiSource]}:{})};
   }
   if(kind==="karana"){
     const i=karanas.findIndex(r=>r[0]===name);
     if(i<0)return null;
     const row=karanas[i];
-    return {rows:[["अधिदेवता",row[1]],["संज्ञा",i<7?"चर करण":"स्थिर करण"],["कर्म-विचार",row[2]],["गणना","सूर्य-चन्द्र के देशान्तर में ६° की वृद्धि का काल एक करण है। कुल ११ नाम — ७ चर, ४ स्थिर।"]],caution,source:"बृहत्संहिता, करणगुणाध्याय ९९.१–५ (विकिस्रोत पाठ)।",url:brihatKaranaUrl,extraSource:{label:"नारदपुराण, पूर्वभाग ५६.२२०–२२३",url:naradaUrl}};
+    return {rows:[["अधिदेवता",row[1]],["संज्ञा",i<7?"चर करण":"स्थिर करण"],["कर्म-विचार",row[2]],["गणना","सूर्य-चन्द्र के देशान्तर में ६° की वृद्धि का काल एक करण है। कुल ११ नाम — ७ चर, ४ स्थिर।"]],caution,source:"बृहत्संहिता, करणगुणाध्याय ९९.१–५ (विकिस्रोत पाठ)।",url:brihatKaranaUrl,...(i<=6?{extraSource:{label:"नारदपुराण, पूर्वभाग ५६."+(i<6?"२२०":"२२१"),url:naradaUrl}}:{})};
   }
   if(kind === "bhadra"){
     return {
