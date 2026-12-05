@@ -566,6 +566,39 @@ function createPlanetCard(data, dailyEvents = {}) {
   return card;
 }
 
+function horaLiveKey(details, date){
+  return JSON.stringify([date, details.available, details.current?.start?.getTime() ?? null]);
+}
+
+function refreshHoraCardInPlace(details, date){
+  const card = document.getElementById("horaCard");
+  if(!card) return;
+  const key = horaLiveKey(details, date);
+  if(card.dataset.ohdHoraState === key) return;
+  const panel = card.querySelector("[data-ohd-current-hora]");
+  const fresh = createHoraCard(details);
+  const nextPanel = fresh.querySelector("[data-ohd-current-hora]");
+  if(!panel || !nextPanel) return;
+  panel.replaceWith(nextPanel);
+  // Update only the emphasis and number labels, not the open disclosure.
+  const rows = card.querySelectorAll("details .time-row");
+  const nextRows = fresh.querySelectorAll("details .time-row");
+  if(rows.length === nextRows.length){
+    rows.forEach((row,index)=>{
+      const next = nextRows[index];
+      row.style.fontWeight = next.style.fontWeight;
+      row.style.borderRadius = next.style.borderRadius;
+      const label = row.querySelector("b");
+      const nextLabel = next.querySelector("b");
+      if(label && nextLabel && label.textContent !== nextLabel.textContent){
+        label.textContent = nextLabel.textContent;
+      }
+    });
+  }
+  card.dataset.ohdHoraState = key;
+  card.dataset.ohdHoraActive = details.current ? "1" : "0";
+}
+
 function formatHoraCalendarDate(isoDate, includeWeekday = false) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(isoDate || ""))) return "";
   const [year, month, day] = isoDate.split("-").map(Number);
@@ -631,7 +664,7 @@ function createHoraCard(
   const currentText =
     current
       ? `
-        <div style="
+        <div data-ohd-current-hora style="
           margin:0 0 8px 0;
           padding:8px 10px;
           border-radius:7px;
@@ -668,7 +701,7 @@ function createHoraCard(
         </div>
       `
       : `
-        <div style="
+        <div data-ohd-current-hora style="
           margin:0 0 8px 0;
           padding:6px 9px;
           border-radius:6px;
@@ -1204,7 +1237,7 @@ function extraPanchangAt(instant, location, observer, timezoneOffset) {
     () => getPanchangam(instant, observer, {timezoneOffset}), validExtraPanchangSnapshot);
 }
 
-function updatePlanetRiseSet() {
+function updatePlanetRiseSet(horaOnly = false) {
   const __ohdPerfEnabled = new URLSearchParams(window.location.search).get("perf") === "1";
   const __ohdPerfStart = performance.now();
   let __ohdPerfLast = __ohdPerfStart;
@@ -1220,7 +1253,7 @@ function updatePlanetRiseSet() {
   };
 
   // Preserve reader-opened sections when the cards are refreshed.
-  const disclosureState = capturePanchangDisclosureState();
+  const disclosureState = horaOnly ? null : capturePanchangDisclosureState();
 
   const location =
     getLocation();
@@ -1333,10 +1366,16 @@ if(
   }
 }
 
+  if(horaOnly){
+    refreshHoraCardInPlace(horaDetails, selectedDate);
+    return;
+  }
   const horaCard =
     createHoraCard(
       horaDetails
     );
+  horaCard.dataset.ohdHoraState = horaLiveKey(horaDetails, selectedDate);
+  horaCard.dataset.ohdHoraActive = horaDetails.current ? "1" : "0";
   __ohdPerfMark("hora calculations and card");
 
   const classicalYogaDetails =
@@ -1957,7 +1996,12 @@ function initExtraPanchang() {
     const selectedDate = getSelectedDate();
     if (!selectedDate) return;
     const localToday = getIsoDateInTimeZone(new Date(), getLocation()?.timeZone || "Asia/Kolkata");
-    if (selectedDate === localToday) updatePlanetRiseSet();
+    // The full extra-card update is only for date/location changes. On a
+    // clock tick refresh Hora alone; clear a stale current label at midnight.
+    const card = document.getElementById("horaCard");
+    if (selectedDate === localToday || card?.dataset.ohdHoraActive === "1") {
+      updatePlanetRiseSet(true);
+    }
   }
   setInterval(refreshCurrentHora, 30000);
   // A background tab need not calculate; immediately catch up when visible.
