@@ -539,3 +539,57 @@ test("unified permanent coverage does not silently drop unresolved venue or tith
   assert.equal(incomplete.counts.selected + incomplete.counts.unresolved, 20);
   assert.equal(assemblePermanentFestivalBatch({...input, dailyPanchang:missingTithis}).events, null);
 });
+
+
+test("eight remaining ordinary Mahalaya tithis join direct permanent calculation in 2026–2031", async () => {
+  const {calculateAdditionalMahalayaOccurrences,calculateExtendedPermanentFestivalOccurrences,assembleExtendedPermanentFestivalBatch} =
+    await import("../scripts/calculate-bound-festival-occurrences.mjs");
+  const {reviewAnnualShraddha} = await import("../scripts/annual-shraddha-evidence.mjs");
+  const catalogue = await sharedFestivalCatalogue();
+  const originalCatalogue = structuredClone(catalogue);
+  const astronomy = seasonalRequire("astronomy-engine");
+  const slots = [[15,"प्रतिपदा"],[16,"द्वितीया"],[17,"तृतीया"],[20,"षष्ठी"],[21,"सप्तमी"],[22,"अष्टमी"],[23,"नवमी"],[24,"दशमी"]];
+  let selectedTotal = 0;
+  for (let year = 2026; year <= 2031; year++) {
+    const {dailyPanchang} = await targetFestivalPanchanga(year);
+    const input = {year,dailyPanchang,catalogue,astronomy};
+    const review = reviewAnnualShraddha({dailyPanchang});
+    const extra = calculateAdditionalMahalayaOccurrences(input);
+    const old = calculatePermanentFestivalOccurrences(input);
+    const combined = calculateExtendedPermanentFestivalOccurrences(input);
+    assert.equal(extra.inventory.records.length,8);
+    assert.equal(combined.inventory.records.length,28);
+    assert.equal(new Set(combined.inventory.records.map(r=>r.occurrenceId)).size,28);
+    for (const field of ["inventory","automatic"])
+      assert.deepEqual(combined[field].records,[...old[field].records,...extra[field].records]);
+    assert.deepEqual(combined.ruleBindings,[...old.ruleBindings,...extra.ruleBindings]);
+    for (const [index,tithi] of slots) {
+      const key=tithi+" श्राद्ध";
+      const row=extra.automatic.records.find(r=>r.contentKey===key);
+      const cycles=review.tithis.filter(c=>c.index===index&&c.monthKind!=="adhika");
+      const date=cycles.length===1&&cycles[0].monthKind==="regular"?cycles[0].selectedDate:null;
+      assert.ok(row,key);
+      assert.equal(row.selectedDate,date||undefined,year+" "+key);
+      assert.equal(row.calculationStatus,date?"selected":"unresolved");
+      assert.equal(row.ruleId,"dharmasindhu-mahalaya-darsha-aparahna");
+      if (date) {
+        selectedTotal++;
+        assert.equal(row.hinduTithi,"आश्विन कृष्ण "+tithi);
+      }
+    }
+    assert.deepEqual(catalogue,originalCatalogue);
+    assert.ok(!extra.ruleBindings.some(r=>/पूर्णिमा|चतुर्दशी|अमावस्या/.test(r.contentKey)));
+    const batch=assembleExtendedPermanentFestivalBatch(input);
+    if(combined.automatic.records.every(r=>r.calculationStatus==="selected"))
+      assert.equal(batch.events?.length,28);
+    else assert.equal(batch.events,null);
+    assert.equal(getHybridFestivalMonth(batch,year,9),null);
+    console.log("EXTENDED_PERMANENT_MAHALAYA="+JSON.stringify({year,expected:28,selected:combined.automatic.records.filter(r=>r.calculationStatus==="selected").length}));
+  }
+  assert.ok(selectedTotal>0);
+  const year=2031;
+  const {dailyPanchang}=await targetFestivalPanchanga(year);
+  assert.throws(()=>calculateAdditionalMahalayaOccurrences({year,dailyPanchang:dailyPanchang.slice(1),catalogue}),/consecutive/);
+  const changed={...catalogue,templates:[...catalogue.templates,{key:"प्रतिपदा श्राद्ध",title:"changed",description:"invalid"}]};
+  assert.throws(()=>calculateAdditionalMahalayaOccurrences({year,dailyPanchang,catalogue:changed}),/प्रतिपदा श्राद्ध/);
+});
