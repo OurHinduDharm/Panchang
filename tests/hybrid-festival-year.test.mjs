@@ -123,10 +123,44 @@ test("permanent rule bindings assemble a new year without annual approval marker
  assert.equal(result.annual.eventCount,1);
  assert.equal(result.annual.events[0].description,"साझा विवरण");
  assert.equal(result.annual.events[0].showReviewStatus,false);
- assert.equal(getHybridFestivalMonth(result,2031,2).events.length,1);
+ assert.equal(result.annual.calculationCoverage,"scoped");
+ assert.equal(getHybridFestivalMonth(result,2031,2),null);
  assert.equal(input.automatic.records[0].reviewStatus,undefined);
  assert.equal(input.inventory.status,undefined);
 });
+test("direct annual reader requires independent agreement and a card in all twelve months",()=>{
+ const input=directInputs();
+ const {mode,contentKey,ruleId,ruleVersion}=input.inventory.records[0];
+ // This synthetic reference is enumerated from its calendar, never its candidate rows.
+ const independentInventory={year,records:Array.from({length:12},(_,i)=>
+  ({occurrenceId:"cycle-"+(i+1),mode,contentKey,ruleId,ruleVersion}))};
+ const row=input.automatic.records[0];
+ input.inventory.records=Array.from({length:12},(_,i)=>
+  ({occurrenceId:"cycle-"+(i+1),mode,contentKey,ruleId,ruleVersion}));
+ input.automatic.records=input.inventory.records.map(({occurrenceId},i)=>{
+  const date=year+"-"+String(i+1).padStart(2,"0")+"-03";
+  return {...row,occurrenceId,date,selectedDate:date};
+ });
+ const run=(reference=independentInventory)=>assembleCalculatedFestivalYear({...input,independentInventory:reference});
+ assert.equal(getHybridFestivalMonth(run(input.inventory),year,1),null);
+ assert.equal(run({...independentInventory,year:2032}).annual,null);
+ assert.throws(()=>run({...independentInventory,records:[...independentInventory.records,independentInventory.records[0]]}),/duplicate occurrence ID/);
+ const full=run();
+ assert.equal(full.annual.calculationCoverage,"independently-matched");
+ assert.equal(getHybridFestivalMonth(full,year,1).events[0].date,"2031-01-03");
+ assert.equal(getHybridFestivalMonth(full,year,12).events[0].date,"2031-12-03");
+ const changed=structuredClone(independentInventory);
+ changed.records[0].ruleVersion="2";
+ assert.ok(run(changed).report.issues.some(issue=>issue.reason==="independent-occurrence-binding-mismatch"));
+ const cancelled=input.inventory.records.shift(), output=input.automatic.records.shift();
+ assert.deepEqual(run().report.issues,[{occurrenceId:cancelled.occurrenceId,reason:"missing-independently-expected-occurrence"}]);
+ const incomplete={year,records:independentInventory.records.slice(1)};
+ assert.deepEqual(run(incomplete).report.issues,[{reason:"annual-month-coverage-incomplete"}]);
+ input.inventory.records.unshift(cancelled);
+ input.automatic.records.unshift(output);
+ assert.deepEqual(run(incomplete).report.issues,[{occurrenceId:cancelled.occurrenceId,reason:"occurrence-outside-independent-inventory"}]);
+});
+
 test("direct annual path rejects unresolved, missing, changed and extra calculations",()=>{
  const input=directInputs(),row=input.automatic.records[0];
  const run=change=>assembleCalculatedFestivalYear({...input,...change});
