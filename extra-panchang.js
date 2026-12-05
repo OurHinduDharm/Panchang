@@ -1008,15 +1008,15 @@ function getNivasaKnowledge(kind){
       title:"अग्निवास का विचार",
       basis:"तिथि संख्या में १ जोड़कर वार संख्या जोड़ें (रविवार १ से शनिवार ७ तक)। योग को ४ से भाग देने पर शेष ० या ३ में पृथ्वी, १ में आकाश और २ में पाताल का अग्निवास माना जाता है।",
       meaning:"यह विचार विशेषतः काम्य हवन के मुहूर्त में उपयोगी है। पृथ्वी-वास को अनुकूल तथा आकाश और पाताल-वास को प्रतिकूल माना गया है।",
-      exceptions:"मुहूर्त्तचिन्तामणि के अनुसार उपनयन-विवाह आदि संस्कारों तथा नित्य-नैमित्तिक कर्मों में अग्निवास-विचार नहीं किया जाता। अतः दैनिक नित्य होम या आवश्यक संस्कार के हवन को केवल अग्निवास के आधार पर रोकना उचित नहीं।",
+      exceptions:"उपनयन-विवाह आदि संस्कारों तथा नित्य-नैमित्तिक कर्मों में अग्निवास-विचार नहीं किया जाता।",
       source:"मुहूर्त्तचिन्तामणि, नक्षत्रप्रकरण २.३६ — “उपनयनविवाहादौ त्वग्निवासविचारो न” (पीयूषधारा-टीका)"
     };
   }
   return {
     title:"शिववास का विचार",
     basis:"तिथि संख्या को २ से गुणा करके उसमें ५ जोड़ें और ७ से भाग दें। शेष १ से ६ तथा ० के अनुसार क्रमशः कैलाश, गौरी-सान्निध्य, वृषभारूढ़, सभा, भोजन, क्रीड़ा और श्मशान का शिववास माना जाता है।",
-    meaning:"शिववास का विचार मुख्यतः किसी विशेष फल की कामना से किए जाने वाले रुद्राभिषेक, हवन या अन्य विशेष अनुष्ठान के मुहूर्त में किया जाता है। नित्य आराधना और निष्काम शिवपूजा पर इसे निषेध के रूप में लागू नहीं करना चाहिए। सोमवार की नियमित शिव-पूजा, शिवरात्रि (महाशिवरात्रि एवं मासिक शिवरात्रि), प्रदोष-व्रत तथा नित्य शिव-अर्चना प्रतिकूल शिववास के कारण निषिद्ध नहीं होती। शिवजी के निमित्त किए जाने वाले व्रतों में, व्रत-विधान के अंग के रूप में निर्धारित पूजा, रुद्राभिषेक एवं अन्य अनुष्ठानों के लिए भी प्रतिकूल शिववास के कारण निषेध नहीं माना जाता।",
-    exceptions:"परंपरागत व्यवहार में श्रावण मास, अधिकमास, सोमवार, ब्रह्ममुहूर्त, प्रदोष, अभिजित् मुहूर्त, शिवरात्रि आदि पर्वों, उत्सवों और नित्य-नैमित्तिक शिवपूजा में शिववास का विचार नहीं किया जाता।"
+    meaning:"काम्य रुद्राभिषेक, हवन एवं अन्य विशेष शिव-अनुष्ठानों के मुहूर्त में शिववास का विचार किया जाता है।",
+    exceptions:"परंपरागत व्यवहार में श्रावण, अधिकमास, सोमवार, ब्रह्ममुहूर्त, प्रदोष, अभिजित् मुहूर्त, महाशिवरात्रि एवं मासिक शिवरात्रि, उत्सव, नित्य आराधना और निष्काम शिवपूजा में शिववास का विचार नहीं किया जाता। शिव-व्रत के अंगरूप विहित पूजा, रुद्राभिषेक एवं अन्य अनुष्ठान भी इससे वर्जित नहीं होते।"
   };
 }
 
@@ -1024,7 +1024,7 @@ function openNivasaKnowledge(kind, trigger){
   const info = getNivasaKnowledge(kind);
   const dialog = document.createElement("dialog");
   dialog.setAttribute("aria-labelledby","ohd-nivasa-knowledge-title");
-  dialog.style.cssText = "width:min(92vw,520px);max-height:82vh;overflow:auto;border:1px solid #ead9c4;border-radius:16px;padding:0;color:#3b2415;background:#fffdf9;box-shadow:0 18px 60px rgba(0,0,0,.25);";
+  dialog.style.cssText = "box-sizing:border-box;width:min(92vw,520px);max-height:82vh;max-height:82dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #ead9c4;border-radius:16px;padding:0;color:#3b2415;background:#fffdf9;box-shadow:0 18px 60px rgba(0,0,0,.25);";
   const header = document.createElement("div");
   header.style.cssText = "display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 16px 10px;border-bottom:1px solid #eee2d4;";
   const heading = document.createElement("div");
@@ -1034,16 +1034,16 @@ function openNivasaKnowledge(kind, trigger){
   const title = document.createElement("h2");
   title.id = "ohd-nivasa-knowledge-title";
   title.textContent = info.title;
-  title.style.cssText = "font-size:19px;line-height:1.35;margin:0;";
+  title.style.cssText = "font-size:20px;line-height:1.4;margin:0;";
   heading.append(brand,title);
   const close = document.createElement("button");
   close.type = "button";
   close.textContent = "×";
   close.setAttribute("aria-label","बंद करें");
-  close.style.cssText = "border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:#6b4a2b;padding:0 4px;";
+  close.style.cssText = "border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:#6b4a2b;padding:0 4px;min-width:44px;min-height:44px;flex:0 0 auto;";
   header.append(heading,close);
   const body = document.createElement("div");
-  body.style.cssText = "padding:14px 16px 18px;line-height:1.65;font-size:14px;";
+  body.style.cssText = "padding:14px 16px 18px;line-height:1.7;font-size:16px;overflow-wrap:anywhere;";
   for(const [label,value] of [
     ["गणना का आधार",info.basis],
     ["इसका उपयोग",info.meaning],
@@ -1051,7 +1051,7 @@ function openNivasaKnowledge(kind, trigger){
     ...(info.source ? [["ग्रंथ-संदर्भ",info.source]] : [])
   ]){
     const block = document.createElement("section");
-    block.style.cssText = "margin-top:11px;";
+    block.style.cssText = label === "ग्रंथ-संदर्भ" ? "margin-top:11px;font-size:13px;line-height:1.6;" : "margin-top:11px;";
     const h = document.createElement("b"); h.textContent = label;
     const p = document.createElement("p"); p.textContent = value; p.style.cssText = "margin:3px 0 0;";
     block.append(h,p); body.append(block);
