@@ -21,18 +21,37 @@ import {buildAvatarComponentReview} from "./review-avatar-components.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
 import {buildSiddhilakshmiReview} from "./review-siddhilakshmi-jayanti.mjs";
 
-const RASHI_NAMES=["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
+import {findAnnualSolarIngress} from "./annual-solar-ingress.mjs";
+
+export const RASHI_NAMES=["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
 const IST_DATE=t=>new Date(t+330*60000).toISOString().slice(0,10);
 const validTime=t=>typeof t==="string"&&Number.isFinite(Date.parse(t));
 
-// Annual export stores ingress moments separately from the sunrise-day label.
-// Reuse those moments and the existing punya-kala engine, not old card dates.
-export function reviewAnnualSankranti(days){
-  const moments=[...new Set(days.flatMap(d=>Array.isArray(d.sankrantiTimes)?d.sankrantiTimes.filter(validTime).map(t=>new Date(t).toISOString()):[]))];
+export function sankrantiContentKey(rashi) {
+  if (rashi === "मकर") return "मकर संक्रांति सूर्य उत्तरायण प्रारम्भ";
+  if (rashi === "मेष") return "मेष संक्रांति सौर नववर्ष";
+  return rashi + (rashi === "कर्क" ? " संक्रान्ति" : " संक्रांति");
+}
+
+// Recalculate real annual inputs from sunrise sign changes, including older
+// exports whose stored ingress search used noon as the bracket. The evidence
+// adapter can also consume a supplied series of moments without recomputing it.
+export function reviewAnnualSankranti(days, {fromEphemeris = false} = {}){
+  const moments = fromEphemeris ? [] : [...new Set(days.flatMap(d => (d.sankrantiTimes ?? [])
+    .filter(validTime).map(t => new Date(t).toISOString())))];
   const byDate=new Map(days.map((d,i)=>[d.date,i]));
   return RASHI_NAMES.map((rashi,index)=>{
-    const transitions=days.flatMap((d,i)=>i>0&&d.sunRashiIndex===index&&days[i-1].sunRashiIndex===(index+11)%12&&Date.parse(d.date)-Date.parse(days[i-1].date)===86400000?[{before:days[i-1].date,after:d.date}]:[]);
-    const candidates=transitions.flatMap(pair=>moments.filter(t=>Date.parse(t)>Date.parse(pair.before+"T06:30:00Z")&&Date.parse(t)<=Date.parse(pair.after+"T06:30:00Z")).map(moment=>({moment,...pair})));
+    const transitions=[], candidates=[];
+    for(let i=1;i<days.length;i++){
+      const previous=days[i-1],current=days[i];
+      if(current.sunRashiIndex!==index || previous.sunRashiIndex!==(index+11)%12 ||
+          Date.parse(current.date)-Date.parse(previous.date)!==86400000) continue;
+      const pair={before:previous.date,after:current.date};
+      transitions.push(pair);
+      const times=fromEphemeris ? [findAnnualSolarIngress(previous,current)].filter(Boolean)
+        : moments.filter(t=>Date.parse(t)>Date.parse(previous.sunrise)&&Date.parse(t)<=Date.parse(current.sunrise));
+      for(const moment of times) candidates.push({moment,...pair});
+    }
     const evidence=candidates.length===1&&transitions.length===1?candidates[0]:null;
     let windows=[],ritualDate=null,ingressDate=null;
     if(evidence){
@@ -81,7 +100,7 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
   const avatars = buildAvatarComponentReview({annual,sourceMonths,year,manvadi});
   const sharedComponent = sharedSlotEvidence(annual,astronomy);
   const byName = new Map();
-  const sankrantiReview=reviewAnnualSankranti(days);
+  const sankrantiReview=reviewAnnualSankranti(days,{fromEphemeris:true});
   const varuniReview=reviewAnnualVaruni(days,annual.location);
   const nightRitualReview=reviewExistingNightRituals(days);
   const balaReview=reviewAnnualBala(days);

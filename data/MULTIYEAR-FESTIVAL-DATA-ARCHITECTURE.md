@@ -44,7 +44,12 @@ context; where inconsistent, this owner policy takes precedence.
 `scripts/calculate-direct-annual-scope.mjs` combines the permanent rules
 (including regular Shravana weekdays), Manvadi, monthly Durga Ashtami and
 Skanda Shashthi, Darsha Amavasya, named Ekadashi and Sankashti, Pradosha, monthly Shivaratri
-and Maha Shivaratri. Vikata keeps its permanent binding. For the registered
+and Maha Shivaratri. The same composition includes general Purnima and its
+fast (separate decisions, one card on a shared day), ordinary Vinayaka
+excluding regular Bhadrapada, and all twelve solar ingresses. It retains the
+permanent Meena binding and holds divergent ingress/ritual dates. Annual
+solar sign changes are bracketed by their two sampled sunrises. Vikata keeps
+its permanent binding. For the registered
 scopes, the independent check walks the physical tithi intervals, the regular
 Shravana weeks and the once-yearly contracts, including unresolved cycles.
 It reconciles civil-year transfers and checks combined occurrence and card
