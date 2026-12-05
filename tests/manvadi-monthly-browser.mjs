@@ -78,10 +78,35 @@ try{
     assert.match(await manu.locator(".desc").first().innerText(),/यदि इस मन्वादि पर उपवास करना हो/);
     const panchangLink=manu.getByRole("link",{name:"इस दिन का पंचांग देखें"});
     assert.equal(new URL(await panchangLink.getAttribute("href")).searchParams.get("date"),"2030-04-06");
-    for(const width of [320,390]){
-      await page.setViewportSize({width,height:844});
-      assert.ok(await manu.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"Manvadi card must fit "+width+"px");
+    const clear=page.getByRole("button",{name:"स्थान खोज मिटाएँ"});
+    const location=page.locator("#locationInput");
+    const search=page.locator("#searchInput");
+    await clear.waitFor({state:"visible"});
+    assert.equal(await clear.count(),1,"one clear button on both hosts");
+    for(const viewport of [{width:320,height:844},{width:390,height:844},{width:844,height:390}]){
+      await page.setViewportSize(viewport);
+      assert.ok(await manu.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"Manvadi card must fit "+viewport.width+"px");
+      const rect=await location.boundingBox(),button=await clear.boundingBox();
+      assert.ok(rect&&button&&button.x>=rect.x-1&&button.x+button.width<=rect.x+rect.width+1,"clear button must stay inside the location input");
+      assert.equal(await manu.locator(".title").evaluate(el=>getComputedStyle(el).fontSize),"17px");
+      assert.equal(await manu.locator(".desc").first().evaluate(el=>getComputedStyle(el).fontSize),"15px");
+      assert.equal(await search.evaluate(el=>getComputedStyle(el).fontSize),"16px");
     }
+    await page.setViewportSize({width:390,height:844});
+    await clear.click();
+    assert.equal(await location.inputValue(),"");
+    assert.equal(await clear.isVisible(),false);
+    assert.match(await page.locator("#locationStatus").innerText(),/पिथौरागढ़/,"clearing search must not change selected city");
+    await location.fill("दिल्ली");
+    assert.equal(await clear.isVisible(),true);
+    await search.fill("०५ अप्रैल");
+    await matsya.waitFor({state:"visible"});
+    await manu.waitFor({state:"hidden"});
+    await search.fill("2030-04-06");
+    await manu.waitFor({state:"visible"});
+    await matsya.waitFor({state:"hidden"});
+    await search.fill("");
+    await matsya.waitFor({state:"visible"});
     await page.locator("#monthSelect").selectOption("07");
     const ch=byTitle("चाक्षुष मन्वादि तिथि","2030-07-15");
     await ch.waitFor({state:"visible"});
