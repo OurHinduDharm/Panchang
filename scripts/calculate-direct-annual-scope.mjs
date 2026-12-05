@@ -6,6 +6,7 @@ import {calculateDirectManvadiBatch} from "./calculate-direct-manvadi-batch.mjs"
 import {calculateDirectMonthlyVrataBatch} from "./calculate-direct-monthly-vrata-batch.mjs";
 import {calculateDirectPradoshaShivaratriBatch} from "./calculate-direct-pradosha-shivaratri.mjs";
 import {calculateDirectNamedVrataBatch} from "./calculate-direct-named-vrata-batch.mjs";
+import {calculateDirectLunarSolarOccurrences} from "./calculate-direct-purnima-vinayaka-sankranti.mjs";
 import {auditDirectOccurrenceCoverage} from "./direct-occurrence-coverage.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 
@@ -99,9 +100,15 @@ export function calculateDirectAnnualScope(input) {
   const monthly = calculateDirectMonthlyVrataBatch({...input, includeDarsha: true});
   const shiva = calculateDirectPradoshaShivaratriBatch({...input, includeMahashivaratri: true});
   const named = calculateDirectNamedVrataBatch(input);
+  const raw = [
+    ...(input.previous && !monthly.issues.some(i => i.side === "previous") ? input.previous.dailyPanchang.slice(-4) : []),
+    ...annual.dailyPanchang,
+    ...(input.next && !monthly.issues.some(i => i.side === "next") ? input.next.dailyPanchang.slice(0, 4) : [])
+  ];
+  const lunarSolar = calculateDirectLunarSolarOccurrences({annual, catalogue, raw});
   const batches = [
     {...manvadi, catalogue: {templates: catalogue.templates.filter(row => manvadi.ruleBindings.some(rule => rule.contentKey === row.key))}},
-    monthly, shiva, named
+    monthly, shiva, named, lunarSolar
   ];
   if (permanent.calculation) batches.unshift({...permanent.calculation, scope: "permanent-and-regular-shravana"});
   const combined = combineDirectFestivalScopes(year, batches);
@@ -112,7 +119,7 @@ export function calculateDirectAnnualScope(input) {
   const boundKeys = new Set(batches.flatMap(batch => batch.ruleBindings.map(row => row.contentKey)));
   const catalogueOutsideBindings = catalogue.templates.filter(row => inPublicFestivalScope(row) && !boundKeys.has(row.key))
     .map(row => row.key);
-  const adjacentOccurrences = [...monthly.adjacentOccurrences, ...shiva.adjacentOccurrences, ...named.adjacentOccurrences];
+  const adjacentOccurrences = [...monthly.adjacentOccurrences, ...shiva.adjacentOccurrences, ...named.adjacentOccurrences, ...lunarSolar.adjacentOccurrences];
   const coverage = combined.calculation && !combined.issues.some(row => row.side)
     ? auditDirectOccurrenceCoverage(input, combined.calculation, adjacentOccurrences) : null;
   if (coverage?.issues.length) {

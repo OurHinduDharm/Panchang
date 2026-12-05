@@ -78,7 +78,7 @@ export const seasonalFestivalRules = [
     source: "मौजूदा संक्रान्ति पुण्यकाल नियम; scripts/annual-catalogue-evidence.mjs",
     hinduTithi: "सूर्य का मीन राशि में प्रवेश",
     calculate({dailyPanchang}) {
-      const row = reviewAnnualSankranti(dailyPanchang).find(item => item.rashi === "मीन");
+      const row = reviewAnnualSankranti(dailyPanchang,{fromEphemeris:true}).find(item => item.rashi === "मीन");
       return row?.ingressDate && row.ingressDate === row.ritualCandidateDate
         ? {date: row.ingressDate, evidence: "Local ingress and punya kala share the same date"}
         : {};
