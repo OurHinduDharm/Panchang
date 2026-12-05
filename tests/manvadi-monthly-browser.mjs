@@ -78,11 +78,19 @@ try{
     assert.match(await manu.locator(".desc").first().innerText(),/यदि इस मन्वादि पर उपवास करना हो/);
     const panchangLink=manu.getByRole("link",{name:"इस दिन का पंचांग देखें"});
     assert.equal(new URL(await panchangLink.getAttribute("href")).searchParams.get("date"),"2030-04-06");
-    const clear=page.getByRole("button",{name:"स्थान खोज मिटाएँ"});
+    const clear=page.locator("#ohd-monthly-festivals .location-search > button.location-clear");
     const location=page.locator("#locationInput");
     const search=page.locator("#searchInput");
-    await clear.waitFor({state:"visible"});
-    assert.equal(await clear.count(),1,"one clear button on both hosts");
+    const clearState=()=>page.locator(".location-search").evaluate(el=>({
+      markup:el.outerHTML,value:el.querySelector("input")?.value,
+      controls:Array.from(el.querySelectorAll("button"),button=>({label:button.getAttribute("aria-label"),hidden:button.hidden,display:getComputedStyle(button).display,visibility:getComputedStyle(button).visibility,width:button.getBoundingClientRect().width,height:button.getBoundingClientRect().height}))
+    }));
+    assert.equal(await clear.count(),1,"one clear button on both hosts: "+JSON.stringify(await clearState()));
+    assert.equal(await clear.getAttribute("aria-label"),"स्थान खोज मिटाएँ");
+    assert.match(await location.inputValue(),/पिथौरागढ़/,"initial selected city");
+    assert.ok(await clear.isVisible(),"clear visible for prefilled city: "+JSON.stringify(await clearState()));
+    await location.fill("दिल्ली");
+    assert.ok(await clear.isVisible(),"clear visible for typed city: "+JSON.stringify(await clearState()));
     for(const viewport of [{width:320,height:844},{width:390,height:844},{width:844,height:390}]){
       await page.setViewportSize(viewport);
       assert.ok(await manu.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"Manvadi card must fit "+viewport.width+"px");
