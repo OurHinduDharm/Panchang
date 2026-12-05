@@ -198,3 +198,55 @@ export function auditPermanentFestivalCoverage(input) {
 export function assemblePermanentFestivalBatch(input) {
   return assembleFestivalBatch(calculatePermanentFestivalOccurrences(input));
 }
+
+
+/**
+ * The remaining ordinary Mahalaya death-tithi rules use the same settled
+ * Aparahna selector as the five existing bindings. These eight standalone
+ * content identities were already rendered by the unified draft using
+ * Chaturthi's shared wording pattern, not copied composite-card descriptions.
+ * Keep the historical catalogue unchanged; derive only the missing exact
+ * standalone templates, never override an existing one.
+ */
+const additionalMahalayaRules = [
+  ["प्रतिपदा", 15], ["द्वितीया", 16], ["तृतीया", 17], ["षष्ठी", 20],
+  ["सप्तमी", 21], ["अष्टमी", 22], ["नवमी", 23], ["दशमी", 24]
+].map(([tithi, index]) => mahalayaDeathTithiRule(tithi, index));
+
+function withAdditionalMahalayaContent(catalogue) {
+  if (!Array.isArray(catalogue?.templates)) throw new Error("Shared festival catalogue required");
+  const base = catalogue.templates.filter(t => t?.key === "चतुर्थी श्राद्ध");
+  if (base.length !== 1 || base[0].title !== "चतुर्थी श्राद्ध" ||
+      !inPublicFestivalScope(base[0]) || typeof base[0].description !== "string" ||
+      !base[0].description.trim()) throw new Error("Missing verified Mahalaya content pattern");
+  const templates = [...catalogue.templates];
+  for (const rule of additionalMahalayaRules) {
+    if (templates.some(t => t.key === rule.contentKey)) continue;
+    const tithi = rule.contentKey.slice(0, -" श्राद्ध".length);
+    templates.push({
+      key: rule.contentKey, title: rule.contentKey, category: base[0].category,
+      description: "पितृपक्ष की आश्विन कृष्ण " + tithi + " पर जिन पितरों का निधन " +
+        tithi + " तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।"
+    });
+  }
+  return {...catalogue, templates};
+}
+
+export function calculateAdditionalMahalayaOccurrences(input) {
+  return calculateFestivalOccurrences({...input, catalogue: withAdditionalMahalayaContent(input.catalogue)},
+    additionalMahalayaRules, ({dailyPanchang}) => ({
+      dailyPanchang, mahalaya: reviewAnnualShraddha({dailyPanchang})
+    }));
+}
+
+/** Scoped direct assembly of 28 single-occurrence bindings, not a full year. */
+export function calculateExtendedPermanentFestivalOccurrences(input) {
+  return calculateFestivalOccurrences({...input, catalogue: withAdditionalMahalayaContent(input.catalogue)},
+    [...rules, ...seasonalFestivalRules, ...additionalMahalayaRules], context => ({
+      ...context, mahalaya: reviewAnnualShraddha({dailyPanchang: context.dailyPanchang})
+    }));
+}
+
+export function assembleExtendedPermanentFestivalBatch(input) {
+  return assembleFestivalBatch(calculateExtendedPermanentFestivalOccurrences(input));
+}
