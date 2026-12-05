@@ -94,7 +94,10 @@ export function calculateDirectManvadiBatch({annual,previous=null,next=null,cata
       calculationStatus:"selected",calculationEvidence:JSON.stringify({window:binding.selector.window,reason:row.reason,windows:row.windows,monthKind:row.monthKind})});
   }
   if(!issues.length){
-    const assembled=assembleCalculatedFestivalYear({year,inventory,automatic,catalogue,ruleBindings,
+    // This batch owns only the 14 validated Manvadi templates. Unrelated
+    // legacy catalogue entries are not direct-rule inputs.
+    const scopedCatalogue={...catalogue,templates:catalogue.templates.filter(t=>byKey.has(t.key))};
+    const assembled=assembleCalculatedFestivalYear({year,inventory,automatic,catalogue:scopedCatalogue,ruleBindings,
       exceptions:{year,schemaVersion:1,records:[]}});
     if(!assembled.annual)issues.push(...assembled.report.issues);
     else {
