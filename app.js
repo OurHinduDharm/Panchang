@@ -971,7 +971,8 @@ function renderCollapsibleTimePeriods(
   referenceNow,
   displayNameFn,
   currentItems = null,
-  cardKey = ""
+  cardKey = "",
+  previousNightDateText = ""
 ){
   const list =
     Array.isArray(items)
@@ -1072,7 +1073,7 @@ function renderCollapsibleTimePeriods(
           background:${currentBg};
           border:1px solid ${currentBorder};
         ">
-          <div style="font-size:11px;margin-bottom:3px;">वर्तमान कालखंड${!list.includes(current) ? " (पिछले दिन की रात्रि)" : ""}</div>
+          <div style="font-size:11px;margin-bottom:3px;">वर्तमान कालखंड${!list.includes(current) && previousNightDateText ? ` (${previousNightDateText} की रात्रि)` : ""}</div>
           <div class="time-row" style="
             margin:0;
             font-weight:600;
@@ -5887,6 +5888,12 @@ const ghatiPal = getGhatiPal(
     isPreSunriseToday
   );
 
+  const previousNightDateText = isPreSunriseToday
+    ? new Intl.DateTimeFormat("hi-IN", {
+        timeZone, weekday:"long", year:"numeric", month:"long", day:"numeric"
+      }).format(zonedDateTimeToUtc(addIsoCalendarDays(dateInput.value, -1), 12, 0, timeZone))
+    : "";
+
   const currentNightChoghadiya =
     isPreSunriseToday ? (previousPanchang?.choghadiya?.night || []) : (p.choghadiya?.night || []);
 
@@ -6566,14 +6573,14 @@ praharHtml += `
             item.name ||
             "—";
         },
-        currentNightChoghadiya, "night-choghadiya"
+        currentNightChoghadiya, "night-choghadiya", previousNightDateText
       )}
       ${renderCollapsibleTimePeriods(
   p.gowri?.night,
   "🌙 रात्रि का गौरी काल",
   referenceNow,
   getGowriDisplay,
-  currentNightGowri, "night-gowri"
+  currentNightGowri, "night-gowri", previousNightDateText
 )}
       <div class="card full" data-ohd-card="special-muhurta">
   <div class="label">🌄 विशेष मुहूर्त</div>
