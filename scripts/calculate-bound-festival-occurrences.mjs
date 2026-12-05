@@ -8,6 +8,7 @@ import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mj
 import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualShraddha, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
 import {seasonalFestivalRules} from "./permanent-seasonal-festival-rules.mjs";
+import {assembleDirectShravanaWeekdays, calculateDirectShravanaWeekdays, enumerateShravanaWeekdayInventory} from "./calculate-direct-shravana-weekdays.mjs";
 
 function mahalayaDeathTithiRule(tithi, index) {
   return {
@@ -249,4 +250,29 @@ export function calculateExtendedPermanentFestivalOccurrences(input) {
 
 export function assembleExtendedPermanentFestivalBatch(input) {
   return assembleFestivalBatch(calculateExtendedPermanentFestivalOccurrences(input));
+}
+
+/** Composition for the next annual stage; this remains a scoped batch. */
+export function calculateExtendedPermanentWithShravana(input) {
+  const ordinary = calculateExtendedPermanentFestivalOccurrences(input);
+  const reference = enumerateShravanaWeekdayInventory(input);
+  const shravana = reference && calculateDirectShravanaWeekdays(input);
+  const check = assembleDirectShravanaWeekdays(input, shravana);
+  if (!check.events) return {calculation: null, report: check.report};
+  const firstMonday = "प्रथम श्रावण सोमवार";
+  const old = ordinary.automatic.records.find(row => row.contentKey === firstMonday);
+  const replacement = shravana.automatic.records.find(row => row.contentKey === firstMonday);
+  if (old?.occurrenceId !== replacement?.occurrenceId || old?.date !== replacement?.date ||
+      old?.ruleId !== replacement?.ruleId || old?.ruleVersion !== replacement?.ruleVersion)
+    throw new Error("Existing permanent first Shravana Monday disagrees with the weekday batch");
+  const other = rows => rows.filter(row => row.contentKey !== firstMonday);
+  return {calculation: {
+    ...ordinary,
+    inventory: {year: input.year, records: [...other(ordinary.inventory.records), ...shravana.inventory.records]},
+    automatic: {year: input.year, records: [...other(ordinary.automatic.records), ...shravana.automatic.records]},
+    ruleBindings: [...other(ordinary.ruleBindings), ...shravana.ruleBindings],
+    catalogue: {...ordinary.catalogue, templates: [
+      ...ordinary.catalogue.templates.filter(template => template.key !== firstMonday), ...shravana.catalogue.templates
+    ]}
+  }, shravanaIndependentInventory: reference};
 }
