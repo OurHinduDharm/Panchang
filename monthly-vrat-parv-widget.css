@@ -5,7 +5,7 @@
 
 
 /* AdSense Auto Ads: keep monthly event cards readable when an ad is injected directly into a card. */
-#ohd-monthly-festivals .event:has(> .google-auto-placed){display:grid!important;grid-template-columns:68px minmax(0,1fr)!important;column-gap:12px!important;align-items:start!important}
+#ohd-monthly-festivals .event:has(> .google-auto-placed){display:grid!important;grid-template-columns:var(--ohd-event-date-width,68px) minmax(0,1fr)!important;column-gap:var(--ohd-event-gap,12px)!important;align-items:start!important}
 #ohd-monthly-festivals .event > .google-auto-placed{grid-column:1 / -1!important;grid-row:1!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 #ohd-monthly-festivals .event:has(> .google-auto-placed) > .date{grid-column:1!important;min-width:0!important}
 #ohd-monthly-festivals .event:has(> .google-auto-placed) > .content{grid-column:2!important;min-width:0!important;width:auto!important;overflow-wrap:anywhere!important}
@@ -70,13 +70,17 @@
 #ohd-monthly-festivals .note{font-size:13px;line-height:1.7}
 #ohd-monthly-festivals .muhurta-window-note{font-size:13px;line-height:1.65}
 #ohd-monthly-festivals .muhurta-location{font-size:12px}
-#ohd-monthly-festivals .location-clear{
-  position:absolute;right:82px;top:50%;transform:translateY(-50%);
-  width:30px;height:30px;padding:0;border:0;border-radius:50%;
-  background:#f4ede3;color:#72583e;font-size:19px;line-height:1;cursor:pointer;
+/* Place the clear button inside the input grid cell, independent of the search button width. */
+#ohd-monthly-festivals .location-search{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+#ohd-monthly-festivals .location-search input{grid-column:1;grid-row:1;padding-inline-end:46px;font-size:16px;min-height:44px}
+#ohd-monthly-festivals .location-search input::-webkit-search-cancel-button{appearance:none}
+#ohd-monthly-festivals .location-search > #locationSearchBtn{grid-column:2;grid-row:1;min-height:44px;max-width:110px;overflow-wrap:anywhere}
+#ohd-monthly-festivals .location-search > .location-clear{
+  grid-column:1;grid-row:1;justify-self:end;align-self:center;z-index:1;
+  width:40px;height:40px;padding:0;margin-inline-end:3px;border:0;border-radius:8px;
+  background:#f4ede3;color:#72583e;font-size:22px;line-height:1;cursor:pointer;
 }
-#ohd-monthly-festivals .location-search{position:relative}
-#ohd-monthly-festivals .location-search input{padding-right:40px}
+#ohd-monthly-festivals .location-search > .location-clear[hidden]{display:none!important}
 #ohd-monthly-festivals button:disabled{opacity:.48;cursor:not-allowed}
 @media(max-width:420px){
   #ohd-monthly-festivals main{padding:10px}
@@ -85,7 +89,7 @@
   #ohd-monthly-festivals .date strong{font-size:17px}
   #ohd-monthly-festivals .title{font-size:16px}
   #ohd-monthly-festivals .desc{font-size:14px;line-height:1.68}
-  #ohd-monthly-festivals .event:has(> .google-auto-placed){grid-template-columns:62px minmax(0,1fr)!important;column-gap:10px!important}
+  #ohd-monthly-festivals .event:has(> .google-auto-placed){grid-template-columns:var(--ohd-event-date-width,56px) minmax(0,1fr)!important;column-gap:var(--ohd-event-gap,9px)!important}
   #ohd-monthly-festivals .ohd-seo-intro{padding:12px;font-size:14px}
 }
 @media(min-width:600px){
@@ -153,3 +157,23 @@
 #ohd-monthly-festivals .special-mahapata-guide blockquote{margin:.5rem 0;font-size:.95rem;font-weight:600;padding:.5rem;border-inline-start:3px solid #c27816}
 #ohd-monthly-festivals .special-kaal-zone{margin:0;color:#80501f;font-size:.8rem}
 #ohd-monthly-festivals .special-kaal-middle,#ohd-monthly-festivals .special-kaal-duration{font-size:.85rem;margin-top:.25rem}
+
+/* Compact, readable Hindi on phone and landscape; no external font request. */
+#ohd-monthly-festivals .hero-text{min-width:0;overflow-wrap:anywhere}
+#ohd-monthly-festivals .summary{flex-wrap:wrap}
+#ohd-monthly-festivals .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ohd-monthly-festivals .controls select,#ohd-monthly-festivals .filters input{width:100%;min-width:0;min-height:44px;font-size:16px}
+#ohd-monthly-festivals .nav button,#ohd-monthly-festivals .current-month-row button,#ohd-monthly-festivals .footer-month-nav button,#ohd-monthly-festivals .location-suggestions button{min-height:44px}
+#ohd-monthly-festivals .content{overflow-wrap:anywhere}
+#ohd-monthly-festivals .title{font-size:17px;line-height:1.55}
+#ohd-monthly-festivals .desc,#ohd-monthly-festivals .ohd-seo-intro{font-size:15px;line-height:1.7}
+#ohd-monthly-festivals .hindu-tithi,#ohd-monthly-festivals .links a{font-size:14px;line-height:1.65}
+#ohd-monthly-festivals .date .month-name,#ohd-monthly-festivals .date .weekday{display:block;font-size:12px;line-height:1.45;overflow-wrap:anywhere;word-break:normal}
+#ohd-monthly-festivals .location-status,#ohd-monthly-festivals .muhurta-window-note,#ohd-monthly-festivals .muhurta-location,#ohd-monthly-festivals .tithi-vyapti-label{font-size:13px;line-height:1.6}
+#ohd-monthly-festivals .muhurta-window-time,#ohd-monthly-festivals .tithi-vyapti-time{font-size:15px;line-height:1.55}
+#ohd-monthly-festivals .muhurta-window.primary .muhurta-window-time{font-size:17px}
+#ohd-monthly-festivals .ohd-calendar-download p{font-size:13px;line-height:1.65}
+@media(max-width:380px){
+  #ohd-monthly-festivals .hero{gap:9px;padding:14px 10px}
+  #ohd-monthly-festivals .lamp{flex-basis:44px;height:44px;font-size:24px}
+}
