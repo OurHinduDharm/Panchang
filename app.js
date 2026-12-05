@@ -97,7 +97,7 @@ compactPanchangStyles.textContent = `
 #result > .grid .sankalp-personal input, #result > .grid .sankalp-personal select { box-sizing:border-box; width:100%; max-width:100%; }
 #result > .grid .time-row { gap:8px; }
 #classicalYogasCard .time-row { display:flex; flex-direction:column; align-items:flex-start; gap:3px; }
-#classicalYogasCard .time-row > .classical-yoga-name { display:inline-flex; align-items:baseline; gap:6px; max-width:100%; white-space:nowrap; overflow-wrap:normal; word-break:keep-all; }
+#classicalYogasCard .time-row > .classical-yoga-name { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 6px; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; word-break:normal; }
 #classicalYogasCard .time-row > .classical-yoga-name > span:last-child { white-space:inherit; overflow-wrap:inherit; word-break:inherit; }
 #classicalYogasCard .time-row > span:not(.classical-yoga-dot) { min-width:0; width:100%; overflow-wrap:anywhere; word-break:normal; }
 #classicalYogasCard .classical-yoga-dot { flex:0 0 auto; font-size:11px; }
