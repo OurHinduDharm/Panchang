@@ -1189,8 +1189,8 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       .normalize("NFC")
       .replace(/[०-९]/g,function(d){return String(d.charCodeAt(0)-0x0966);})
       .toLocaleLowerCase("hi")
-      .replace(/[\s\u200b\u200c\u200d]+/g," ")
       .replace(/[।॥,;:()\[\]{}·—–-]+/g," ")
+      .replace(/[\s\u200b\u200c\u200d]+/g," ")
       .trim();
   }
   // डीप-लिंक डेटा तैयार होने के दौरान यूज़र स्क्रोल करे तो फोकस रद्द नहीं होगा।

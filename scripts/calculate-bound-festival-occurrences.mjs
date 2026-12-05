@@ -245,7 +245,8 @@ export function calculateAdditionalMahalayaOccurrences(input) {
 const permanentRules = [...rules, ...seasonalFestivalRules, ...additionalMahalayaRules];
 export function enumeratePermanentAnnualSlots(year) {
   return permanentRules.filter(rule => rule.contentKey !== "प्रथम श्रावण सोमवार")
-    .map(({ruleId, contentKey}) => [year, ruleId, contentKey].join(":"));
+    .map(({ruleId, ruleVersion, contentKey}) => ({occurrenceId: [year, ruleId, contentKey].join(":"),
+      ruleId, ruleVersion, contentKey}));
 }
 
 /** Scoped direct assembly of 28 single-occurrence bindings, not a full year. */

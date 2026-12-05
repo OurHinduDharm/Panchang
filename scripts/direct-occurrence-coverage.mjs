@@ -8,6 +8,9 @@ import {enumerateShravanaWeekdayInventory} from "./calculate-direct-shravana-wee
 import {getPermanentManvadiBindings} from "./permanent-festival-rule-bindings.mjs";
 import {namedRecurringContentKey} from "./named-recurring-content.mjs";
 
+// These scoped recurring selectors currently implement version 1. A version
+// change must update the independently enumerated contract as well.
+const recurringRuleVersion = "1";
 const recurringRules = new Map([
   [5, "monthly-skanda-panchami-shashthi-review"],
   [7, "monthly-durgashtami-shukla-para-review"],
@@ -43,10 +46,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   ]));
   const annualSlots = enumeratePermanentAnnualSlots(year);
   const shravana = enumerateShravanaWeekdayInventory({year, dailyPanchang});
-  const expected = new Map(annualSlots.map(id => [id, {}]));
+  const expected = new Map(annualSlots.map(row => [row.occurrenceId, row]));
   const issues = [];
   if (!shravana) return {expected: null, issues: [{reason: "incomplete-regular-shravana-month"}]};
-  for (const row of shravana.records) expected.set(row.occurrenceId, {contentKey: row.contentKey, date: row.expectedDate});
+  for (const row of shravana.records) expected.set(row.occurrenceId, {...row, date: row.expectedDate});
   const manvadi = getPermanentManvadiBindings(catalogue);
   const carries = new Map();
   for (const row of adjacentOccurrences) {
@@ -55,7 +58,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     if (carries.has(id)) issues.push({occurrenceId: id, reason: "duplicate-adjacent-occurrence"});
     carries.set(id, row);
   }
-  function expect(id, cycle, contentKey) {
+  function expect(id, cycle, binding) {
     const carry = carries.get(id);
     if (carry && carry.selectedDate >= cycle.first && carry.selectedDate <= cycle.last &&
         !carry.selectedDate.startsWith(year + "-") && carry.ownerYear === Number(carry.selectedDate.slice(0, 4))) {
@@ -63,7 +66,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       return;
     }
     if (expected.has(id)) issues.push({occurrenceId: id, reason: "duplicate-independent-occurrence"});
-    expected.set(id, {contentKey, first: cycle.first, last: cycle.last});
+    expected.set(id, {contentKey: binding.contentKey, ruleId: binding.ruleId, ruleVersion: binding.ruleVersion,
+      first: cycle.first, last: cycle.last});
   }
   const cycles = physicalTithis(days).filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
   for (const c of cycles) {
@@ -91,8 +95,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         // This physical cycle is owned by the permanent, once-yearly rule.
         const permanentId = [year, "dharmasindhu-vikata-sankashti-moonrise", contentKey].join(":");
         if (expected.get(permanentId)?.first) issues.push({occurrenceId: permanentId, reason: "duplicate-vikata-cycle"});
-        expected.set(permanentId, {contentKey, first, last: c.last});
-      } else expect(id, c, contentKey);
+        const binding = expected.get(permanentId);
+        if (!binding) issues.push({occurrenceId: permanentId, reason: "missing-independent-vikata-binding"});
+        else expected.set(permanentId, {...binding, first, last: c.last});
+      } else expect(id, c, {contentKey, ruleId: rule, ruleVersion: recurringRuleVersion});
     }
     for (const binding of manvadi.filter(b => b.selector.tithiIndex === index)) {
       const selector = binding.selector;
@@ -100,7 +106,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         ? actualAmantaMonthForKrishnaCycle(days, {firstEvidenceDate: first, index})?.month : month;
       if (!actualMonth) issues.push({firstEvidenceDate: first, contentKey: binding.contentKey, reason: "missing-independent-month-evidence"});
       if (actualMonth === (selector.amantaMonth ?? selector.month))
-        expect(binding.contentKey + "::" + first, c, binding.contentKey);
+        expect(binding.contentKey + "::" + first, c, binding);
     }
   }
   const vikata = [year, "dharmasindhu-vikata-sankashti-moonrise", "विकट संकष्टी चतुर्थी"].join(":");
@@ -127,6 +133,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     if (!slot || !result) issues.push({occurrenceId: id, reason: "missing-independently-expected-occurrence"});
     else if (ref.contentKey && ref.contentKey !== slot.contentKey)
       issues.push({occurrenceId: id, reason: "independent-content-mismatch"});
+    else if (ref.ruleId !== slot.ruleId || ref.ruleVersion !== slot.ruleVersion)
+      issues.push({occurrenceId: id, reason: "independent-registered-rule-mismatch"});
     else if (slot.mode !== "automatic" || ["contentKey", "ruleId", "ruleVersion"].some(key => slot[key] !== result[key]))
       issues.push({occurrenceId: id, reason: "independent-calculation-binding-mismatch"});
     else if (!["selected", "unresolved"].includes(result.calculationStatus))

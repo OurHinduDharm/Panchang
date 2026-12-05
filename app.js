@@ -7179,45 +7179,32 @@ function getVara(p){
 /* =========================================================
    DATE EVENTS
    ========================================================= */
-dateInput.addEventListener(
-  "change",
-  () => {
+function refreshPanchangForDate(resetDateScopedState = true){
+  if(resetDateScopedState){
     sankalpState.sandhyaManualOverride = false;
     sankalpState.includeNightPrahar = false;
-    syncDateToUrl();
-    calculatePanchang();
   }
-);
+  syncDateToUrl();
+  calculatePanchang();
+}
+
+dateInput.addEventListener("change", () => refreshPanchangForDate());
 
 window.today = function(){
-
-  dateInput.value =
-    todayString();
-  syncDateToUrl();
-
-  /*
-   * calculatePanchang() के बाद वास्तविक
-   * sunrise/sunset उपलब्ध होते हैं।
-   *
-   * इसलिए auto Sandhya type को वहाँ
-   * calculate किया जाएगा।
-   */
-
-  calculatePanchang();
+  const today = todayString();
+  const changed = dateInput.value !== today;
+  dateInput.value = today;
+  refreshPanchangForDate(changed);
 };
 
 window.previousDay = function(){
   dateInput.value = addIsoCalendarDays(dateInput.value, -1);
-  syncDateToUrl();
-
-  calculatePanchang();
+  refreshPanchangForDate();
 };
 
 window.nextDay = function(){
   dateInput.value = addIsoCalendarDays(dateInput.value, 1);
-  syncDateToUrl();
-
-  calculatePanchang();
+  refreshPanchangForDate();
 };
 
 /* =========================================================
