@@ -1119,6 +1119,28 @@ function getClassicalYogas(
   };
 }
 
+// मुहूर्त्तचिन्तामणि 1.26: first ghatis of the actual weekday–nakshatra yoga.
+const OHN_ANANDADI_TYAJYA_GHATI = Object.freeze({
+  "धूम्र":1, "काण":2, "मुसल":2, "पद्म":4, "लुम्बक":4,
+  "ध्वाङ्क्ष":5, "वज्र":5, "मुद्गर":5, "गद":7,
+  "राक्षस":null, "मृत्यु":null, "उत्पात":null, "कालदण्ड":null
+});
+
+function ohdAnandadiTyajya(name, intervals){
+  if(!Object.prototype.hasOwnProperty.call(OHN_ANANDADI_TYAJYA_GHATI,name)) return null;
+  const ghati = OHN_ANANDADI_TYAJYA_GHATI[name];
+  const periods = [];
+  for(const value of ohdMergeIntervals(Array.isArray(intervals) ? intervals : [])){
+    const interval = ohdInterval(value);
+    if(!interval) continue;
+    const {start,end} = interval;
+    const boundary = new Date(ghati === null ? end.getTime() :
+      Math.min(end.getTime(), start.getTime() + ghati * 24 * 60000));
+    periods.push({start,end:boundary,remaining:boundary < end ? {start:boundary,end} : null});
+  }
+  return {ghati,periods};
+}
+
 /* =========================================================
    PUBLIC API
    ========================================================= */
@@ -1127,6 +1149,7 @@ window.OHDPanchangClassicalYogas = {
   getClassicalYogas,
   buildSunNakshatraSegments:ohdBuildSunNakshatraSegments,
   ohdAnandadiYogaName,
+  anandadiTyajya:ohdAnandadiTyajya,
   ohdIsRaviYoga,
   ohdRaviYogaIntervals,
 
