@@ -48,6 +48,7 @@ const yogaNames=["विष्कम्भ","प्रीति","आयुष�
 // Narada Purana 56.211–213: deity order is source-specific.
 const yogaDeities=["यम","विश्वेदेव","चन्द्रमा","ब्रह्मा","बृहस्पति","चन्द्रमा","इन्द्र","जल","सर्प","अग्नि","सूर्य","पृथ्वी","रुद्र","ब्रह्मा","वरुण","गणेश","रुद्र","कुबेर","त्वष्टा","मित्र","कार्तिकेय","सावित्री","लक्ष्मी","गौरी","अश्विनीकुमार","पितर","अदिति"];
 const yogaAvoid=new Map([[0,3],[5,6],[8,5],[9,6],[12,9],[14,3]]);
+const yogaAccepted=name=>name+" योग सामान्य शुभ मुहूर्त में स्वीकार्य है (योग की दृष्टि से)।";
 // On-demand elapsed-time fraction of the complete physical yoga interval.
 // The proportional convention is consistent with the owner's Drik sample
 // (2026-12-01 12:15 to 2026-12-02 10:32; 3/60 = 66.85 min).
@@ -126,14 +127,45 @@ export function getNakshatraGandanta(name,input={}){
 export function getGyanTone(kind,name,paksha,interval){
   if(kind==="yoga"){
     const i=yogaNames.indexOf(name);
-    if([16,26].includes(i))return {tone:"avoid",text:"सम्पूर्ण योग वर्ज्य"};
-    if(yogaAvoid.has(i)||i===18)return interval?.status==="calculated"&&!interval.endedAtSunrise?{tone:"avoid",text:"सूर्योदय पर वर्ज्य काल"}:{tone:"mixed",text:interval?.endedAtSunrise?"निर्दिष्ट वर्ज्य काल समाप्त":"आंशिक वर्ज्यता"};
-    return i>=0?{tone:"favorable",text:"इन योग-वर्ज्यता नियमों में विशेष निषेध नहीं"}:{tone:"neutral",text:"योग का निर्णय उपलब्ध नहीं"};
+    if([16,26].includes(i))return {tone:"avoid",text:name+" योग सामान्य मांगलिक आरम्भ में सम्पूर्ण अवधि के लिए वर्जित है।"};
+    if(yogaAvoid.has(i)||i===18)return interval?.status==="calculated"&&!interval.endedAtSunrise?{tone:"avoid",text:"सूर्योदय पर शुभ कर्मों के लिए वर्ज्य काल"}:{tone:"mixed",text:interval?.endedAtSunrise?"योग का वर्ज्य काल सूर्योदय से पहले समाप्त हो चुका है।":i===18?"योग का पूर्वार्ध शुभ कर्मों में वर्जित है।":"योग की आरम्भिक "+yogaAvoid.get(i)+" घटी शुभ कर्मों में वर्जित हैं।"};
+    return i>=0?{tone:"favorable",text:yogaAccepted(name)}:{tone:"neutral",text:"योग का निर्णय उपलब्ध नहीं"};
   }
   if(kind==="nakshatra"){
     if(interval?.state==="active")return {tone:"avoid",text:"सूर्योदय पर विष घटी"};
     const nature=stars.find(r=>r[0]===name)?.[2];
-    return ["लघु","मृदु","ध्रुव"].includes(nature)?{tone:"favorable",text:"उक्त प्रकृति के कर्मों में अनुकूल"}:{tone:"mixed",text:"कर्म-विशेष के अनुसार विचार"};
+    if(!nature)return {tone:"neutral",text:"नक्षत्र का कर्म-विचार उपलब्ध नहीं"};
+    const summaries={
+      "लघु":"लघु (क्षिप्र) — विद्या, कला और व्यापार संबंधी कर्मों में अनुकूल।",
+      "मृदु":"मृदु (कोमल) — मैत्री, वस्त्र, आभूषण और मांगलिक उत्सवों में अनुकूल।",
+      "ध्रुव":"ध्रुव (स्थिर) — दीर्घकालिक कार्यों, बीजारोपण और शान्तिकर्म में अनुकूल।",
+      "चर":"चर (चल) — यात्रा और गतिशील कार्यों में अनुकूल।",
+      "उग्र":"उग्र — कठोर प्रकृति के विशेष कर्मों में अनुकूल; सामान्य मांगलिक आरम्भ में अलग विचार करें।",
+      "तीक्ष्ण":"तीक्ष्ण — कठोर प्रकृति के विशेष कर्मों में अनुकूल; सामान्य मांगलिक आरम्भ में अलग विचार करें।",
+      "मिश्र":"मिश्र — कोमल और तीव्र कर्मों का मिश्रित वर्ग; कार्य के अनुसार मुहूर्त विचार करें।"
+    };
+    return {tone:["लघु","मृदु","ध्रुव"].includes(nature)?"favorable":"mixed",text:summaries[nature]};
+  }
+  if(kind==="vara"){
+    const row=weekdays.find(r=>r[0]===name);
+    if(!row)return {tone:"neutral",text:"वार का कर्म-विचार उपलब्ध नहीं"};
+    const favorable=["सोमवार","बुधवार","गुरुवार","शुक्रवार"].includes(name);
+    return {tone:favorable?"favorable":"mixed",text:favorable?name+" सामान्य शुभ कर्मों में अनुकूल है।":name+" कठोर प्रकृति के कर्मों में अनुकूल; सामान्य मांगलिक आरम्भ में अलग विचार करें।"};
+  }
+  if(kind==="karana"){
+    const i=karanas.findIndex(r=>r[0]===name);
+    if(i<0)return {tone:"neutral",text:"करण का कर्म-विचार उपलब्ध नहीं"};
+    if(i===6)return {tone:"avoid",text:"विष्टि (भद्रा) सामान्य मांगलिक आरम्भ में वर्जित है।"};
+    if(i<6)return {tone:"favorable",text:name+" करण सामान्य शुभ कर्मों में स्वीकार्य है।"};
+    return {tone:i===10?"favorable":"mixed",text:karanas[i][2]};
+  }
+  if(kind==="tithi"){
+    const i=name==="अमावस्या"?14:tithis.indexOf(name);
+    if(i<0||!["शुक्ल पक्ष","कृष्ण पक्ष"].includes(paksha)||(name==="अमावस्या"&&paksha!=="कृष्ण पक्ष")||(name==="पूर्णिमा"&&paksha!=="शुक्ल पक्ष"))return {tone:"neutral",text:"तिथि का कर्म-विचार उपलब्ध नहीं"};
+    const k=i%5;
+    if(name==="अमावस्या")return {tone:"mixed",text:"अमावस्या — पितृकर्म के लिए विशेष तिथि; सामान्य मांगलिक आरम्भ में वर्जित।"};
+    if(k===3)return {tone:"mixed",text:"रिक्ता तिथि — सामान्य मांगलिक आरम्भ में विशेष विचार करें।"};
+    return {tone:"neutral",text:tithiClasses[k]+" तिथि — कार्य के अनुसार मुहूर्त विचार करें।"};
   }
   return {tone:"neutral",text:"शास्त्रीय कर्म-विचार"};
 }
@@ -283,15 +315,15 @@ export function getShastriyaDetails(kind, name, paksha){
     const restriction=yogaAvoid.has(i)?"आरम्भ की "+yogaAvoid.get(i)+" घटी शुभ कर्म में त्याज्य बताई गई हैं। समय वास्तविक योगमान के ६० भाग मानकर निकाला जाता है।":i===18?"पूर्वार्ध त्याज्य बताया गया है।":[16,26].includes(i)?"सामान्य शुभ एवं मांगलिक आरम्भ में सम्पूर्ण नित्ययोग त्याज्य माना गया है। पुण्यकर्म के पृथक विधान लागू होते हैं।":null;
     const rows=[["अधिदेवता",yogaDeities[i]]];
     if(restriction)rows.push(["मुहूर्त-विचार",restriction]);
-    else rows.push(["योग-वर्ज्यता","इन योग-वर्ज्यता नियमों में विशेष निषेध नहीं।"]);
+    else rows.push(["मुहूर्त-विचार",yogaAccepted(name)]);
     if([16,26].includes(i))rows.push(["तुलसी-दल चयन","व्यतीपात/वैधृति योग में तुलसी न तोड़ें।"]);
-    return {rows,caution:caution+" नित्य व्यतीपात/वैधृति और महापात के गणितीय काल अलग हैं।",source:"नारदपुराण, पूर्वभाग ५६.२११–२१५; मुहूर्त चिन्तामणि १.३४–३५।",url:naradaUrl,extraSource:{label:"मुहूर्त चिन्तामणि १.३४–३५",url:muhurtaUrl},...([16,26].includes(i)?{additionalSources:[tulsiSource]}:{})};
+    return {rows,caution:caution+([16,26].includes(i)?" नित्य व्यतीपात/वैधृति और महापात के गणितीय काल अलग हैं।":""),source:"नारदपुराण, पूर्वभाग ५६.२११–२१५; मुहूर्त चिन्तामणि १.३४–३५।",url:naradaUrl,extraSource:{label:"मुहूर्त चिन्तामणि १.३४–३५",url:muhurtaUrl},...([16,26].includes(i)?{additionalSources:[tulsiSource]}:{})};
   }
   if(kind==="karana"){
     const i=karanas.findIndex(r=>r[0]===name);
     if(i<0)return null;
     const row=karanas[i];
-    return {rows:[["अधिदेवता",row[1]],["संज्ञा",i<7?"चर करण":"स्थिर करण"],["कर्म-विचार",row[2]],["गणना","सूर्य-चन्द्र के देशान्तर में ६° की वृद्धि का काल एक करण है। कुल ११ नाम — ७ चर, ४ स्थिर।"]],caution,source:"बृहत्संहिता, करणगुणाध्याय ९९.१–५ (विकिस्रोत पाठ)।",url:brihatKaranaUrl};
+    return {rows:[["अधिदेवता",row[1]],["संज्ञा",i<7?"चर करण":"स्थिर करण"],["कर्म-विचार",row[2]],["गणना","सूर्य-चन्द्र के देशान्तर में ६° की वृद्धि का काल एक करण है। कुल ११ नाम — ७ चर, ४ स्थिर।"]],caution,source:"बृहत्संहिता, करणगुणाध्याय ९९.१–५ (विकिस्रोत पाठ)।",url:brihatKaranaUrl,...(i<=6?{extraSource:{label:"नारदपुराण, पूर्वभाग ५६."+(i<6?"२२०":"२२१"),url:naradaUrl}}:{})};
   }
   if(kind === "bhadra"){
     return {

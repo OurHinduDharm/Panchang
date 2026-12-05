@@ -917,12 +917,11 @@ test("Panchang Gyan covers all seven weekdays, 27 nitya yogas and 11 karanas",as
  assert.match(getShastriyaDetails("yoga","विष्कम्भ").rows[1][1],/3 घटी/);
  assert.match(getShastriyaDetails("yoga","परिघ").rows[1][1],/पूर्वार्ध/);
  assert.match(getShastriyaDetails("yoga","वैधृति").rows[1][1],/सम्पूर्ण/);
- assert.match(getShastriyaDetails("yoga","प्रीति").rows[1][1],/विशेष निषेध नहीं/);
+ assert.deepEqual(getShastriyaDetails("yoga","प्रीति").rows[1],["मुहूर्त-विचार","प्रीति योग सामान्य शुभ मुहूर्त में स्वीकार्य है (योग की दृष्टि से)।"]);
  const ayushman=getShastriyaDetails("yoga","आयुष्मान");
  assert.equal(ayushman.rows[0][0],"अधिदेवता");
  assert.equal(ayushman.rows[0][1],"चन्द्रमा");
- assert.deepEqual(ayushman.rows[1],["योग-वर्ज्यता","इन योग-वर्ज्यता नियमों में विशेष निषेध नहीं।"]);
- assert.ok(!ayushman.rows.some(row=>row[0]==="मुहूर्त-विचार"));
+ assert.deepEqual(ayushman.rows[1],["मुहूर्त-विचार","आयुष्मान योग सामान्य शुभ मुहूर्त में स्वीकार्य है (योग की दृष्टि से)।"]);
  assert.equal(getShastriyaDetails("karana","तैतिल").rows[0][1],"अर्यमा");
  assert.equal(getShastriyaDetails("karana","चतुष्पद").rows[1][1],"स्थिर करण");
  assert.match(getShastriyaDetails("karana","विष्टि").rows[2][1],/परिहार/);
@@ -1130,7 +1129,9 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
  const bhadra=getShastriyaSourceGroups(getShastriyaDetails("bhadra","विष्टि"));
  assert.deepEqual(bhadra.map(group=>group.id),["muhurta-chintamani","narada-purana"]);
  const karana=getShastriyaSourceGroups(getShastriyaDetails("karana","बव"));
- assert.deepEqual(karana.map(group=>group.id),["brihat-samhita"]);
+ assert.deepEqual(karana.map(group=>group.id),["brihat-samhita","narada-purana"]);
+ assert.match(karana.find(group=>group.id==="narada-purana").references.join(" "),/५६\.२२०$/);
+ assert.equal(new Set(karana.map(group=>group.id)).size,karana.length);
 
  const shuklaTithi=getShastriyaSourceGroups(getShastriyaDetails("tithi","प्रतिपदा","शुक्ल पक्ष"));
  assert.deepEqual(shuklaTithi.map(group=>group.id),[
@@ -1169,4 +1170,93 @@ test("Panchang Gyan renderer uses grouped sources, not one anchor per citation r
  assert.match(source,/mod\.getShastriyaSourceGroups\(data\)/);
  assert.match(source,/शास्त्रीय प्रमाण-स्रोत/);
  assert.ok(!source.includes("for(const citation of [data.extraSource"),"legacy per-citation renderer must be removed");
+});
+
+test("Panchang Gyan names the nature of all 27 nakshatras explicitly",async()=>{
+ const {getGyanTone}=await import("../panchang-shastriya-details.mjs");
+ const groups=[
+  ["लघु (क्षिप्र)","favorable",["अश्विनी","पुष्य","हस्त"]],
+  ["मृदु (कोमल)","favorable",["मृगशीर्ष","चित्रा","अनुराधा","रेवती"]],
+  ["ध्रुव (स्थिर)","favorable",["रोहिणी","उत्तराफाल्गुनी","उत्तराषाढ़ा","उत्तराभाद्रपद"]],
+  ["चर (चल)","mixed",["पुनर्वसु","स्वाती","श्रवण","धनिष्ठा","शतभिषा"]],
+  ["उग्र","mixed",["भरणी","मघा","पूर्वाफाल्गुनी","पूर्वाषाढ़ा","पूर्वाभाद्रपद"]],
+  ["तीक्ष्ण","mixed",["आर्द्रा","आश्लेषा","ज्येष्ठा","मूल"]],
+  ["मिश्र","mixed",["कृत्तिका","विशाखा"]]
+ ];
+ assert.equal(new Set(groups.flatMap(group=>group[2])).size,27);
+ for(const [label,tone,names] of groups){
+  for(const name of names){
+   const expected=getGyanTone("nakshatra",name,null,null);
+   assert.equal(expected.tone,tone);
+   assert.ok(expected.text.startsWith(label+" — "));
+   assert.ok(!expected.text.includes("उक्त"));
+   if(label!=="मिश्र")assert.match(expected.text,/अनुकूल/);
+   assert.deepEqual(getGyanTone("nakshatra",name,null,{state:"ended"}),expected);
+   assert.deepEqual(getGyanTone("nakshatra",name,null,{state:"active"}),{tone:"avoid",text:"सूर्योदय पर विष घटी"});
+  }
+ }
+ assert.deepEqual(getGyanTone("nakshatra","अज्ञात",null,null),{tone:"neutral",text:"नक्षत्र का कर्म-विचार उपलब्ध नहीं"});
+});
+
+test("Panchang Gyan explicitly names unrestricted yogas in both summary and details",async()=>{
+ const {getGyanTone,getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
+ const unrestricted=["प्रीति","आयुष्मान","सौभाग्य","शोभन","सुकर्मा","धृति","वृद्धि","ध्रुव","हर्षण","सिद्धि","वरीयान","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","इन्द्र"];
+ for(const name of unrestricted){
+  const message=name+" योग सामान्य शुभ मुहूर्त में स्वीकार्य है (योग की दृष्टि से)।";
+  assert.deepEqual(getGyanTone("yoga",name,null,null),{tone:"favorable",text:message});
+  assert.deepEqual(getShastriyaDetails("yoga",name).rows[1],["मुहूर्त-विचार",message]);
+ }
+ for(const name of ["विष्कम्भ","अतिगण्ड","शूल","गण्ड","व्याघात","वज्र","परिघ"]){
+  assert.equal(getGyanTone("yoga",name,null,null).tone,"mixed");
+  assert.equal(getGyanTone("yoga",name,null,{status:"calculated",endedAtSunrise:false}).tone,"avoid");
+  assert.equal(getShastriyaDetails("yoga",name).rows[1][0],"मुहूर्त-विचार");
+ }
+ for(const name of ["व्यतीपात","वैधृति"]){
+  assert.equal(getGyanTone("yoga",name,null,null).tone,"avoid");
+  assert.equal(getShastriyaDetails("yoga",name).rows[1][0],"मुहूर्त-विचार");
+ }
+ assert.equal(getGyanTone("yoga","अज्ञात",null,null).tone,"neutral");
+});
+
+test("Panchang Gyan gives classical work-specific suitability for all weekdays and karanas",async()=>{
+ const {getGyanTone,getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
+ for(const name of ["सोमवार","बुधवार","गुरुवार","शुक्रवार"]){
+  assert.equal(getGyanTone("vara",name).tone,"favorable");
+  assert.match(getGyanTone("vara",name).text,/सामान्य शुभ कर्मों में अनुकूल/);
+ }
+ for(const name of ["रविवार","मंगलवार","शनिवार"]){
+  assert.equal(getGyanTone("vara",name).tone,"mixed");
+  assert.match(getGyanTone("vara",name).text,/कठोर प्रकृति/);
+ }
+ for(const name of ["बव","बालव","कौलव","तैतिल","गर","वणिज"]){
+  assert.deepEqual(getGyanTone("karana",name),{tone:"favorable",text:name+" करण सामान्य शुभ कर्मों में स्वीकार्य है।"});
+  assert.match(getShastriyaDetails("karana",name).extraSource.label,/५६.२२०/);
+ }
+ assert.equal(getGyanTone("karana","विष्टि").tone,"avoid");
+ for(const name of ["शकुनि","चतुष्पद","नाग"])assert.equal(getGyanTone("karana",name).tone,"mixed");
+ assert.equal(getGyanTone("karana","किंस्तुघ्न").tone,"favorable");
+ assert.equal(getGyanTone("karana","अज्ञात").tone,"neutral");
+ assert.equal(getGyanTone("vara","अज्ञात").tone,"neutral");
+ assert.match(getGyanTone("tithi","द्वादशी","कृष्ण पक्ष").text,/भद्रा तिथि/);
+ assert.equal(getGyanTone("tithi","चतुर्थी","शुक्ल पक्ष").tone,"mixed");
+ assert.equal(getGyanTone("tithi","अमावस्या","शुक्ल पक्ष").tone,"neutral");
+ assert.match(getGyanTone("tithi","अमावस्या","कृष्ण पक्ष").text,/पितृकर्म/);
+});
+
+test("Panchang Gyan displays only relevant additional Karana citations and Mahapata note",async()=>{
+ const {getShastriyaDetails,getShastriyaSourceGroups}=await import("../panchang-shastriya-details.mjs");
+ for(const name of ["बव","बालव","कौलव","तैतिल","गर","वणिज"]){
+  const group=getShastriyaSourceGroups(getShastriyaDetails("karana",name)).find(g=>g.id==="narada-purana");
+  assert.equal(group.references.length,1);
+  assert.match(group.references[0],/५६\.२२०$/);
+ }
+ const vishti=getShastriyaSourceGroups(getShastriyaDetails("karana","विष्टि")).find(g=>g.id==="narada-purana");
+ assert.match(vishti.references[0],/५६\.२२१$/);
+ for(const name of ["शकुनि","चतुष्पद","नाग","किंस्तुघ्न"]){
+  assert.deepEqual(getShastriyaSourceGroups(getShastriyaDetails("karana",name)).map(g=>g.id),["brihat-samhita"]);
+ }
+ for(const name of ["सौभाग्य","प्रीति","विष्कम्भ","परिघ"])assert.doesNotMatch(getShastriyaDetails("yoga",name).caution,/महापात/);
+ for(const name of ["व्यतीपात","वैधृति"])assert.match(getShastriyaDetails("yoga",name).caution,/महापात/);
+ const bhadra=getShastriyaSourceGroups(getShastriyaDetails("bhadra","विष्टि")).find(g=>g.id==="narada-purana");
+ assert.match(bhadra.references.join(" "),/५६\.२२१–२२३/);
 });
