@@ -7,7 +7,7 @@ import {chromium} from "playwright";
 const root=resolve(".");
 const origin="https://calendar.test";
 const bloggerCdn="https://cdn.jsdelivr.net/gh/OurHinduDharm/Panchang@main";
-const mime={".mjs":"text/javascript",".js":"text/javascript",".html":"text/html",".json":"application/json",".css":"text/css"};
+const mime={".mjs":"text/javascript",".js":"text/javascript",".html":"text/html; charset=utf-8",".json":"application/json",".css":"text/css"};
 // Same pinned browser dependency mapping as the existing monthly browser tests.
 const panchang=await build({
   stdin:{contents:'export { getPanchangam } from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export { Observer } from "astronomy-engine";',resolveDir:root},
