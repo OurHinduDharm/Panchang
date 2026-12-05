@@ -350,6 +350,35 @@ try {
         await knowledge.waitFor({state:"detached"});
       }
     }
+    // Nivasa knowledge must stay readable without empty references, even on rotation.
+    const nivasaDialog=page.locator('dialog[aria-labelledby="ohd-nivasa-knowledge-title"]');
+    for(const kind of ["agni","shiva"]){
+      const trigger=page.locator('[data-nivasa-knowledge="'+kind+'"]');
+      await trigger.waitFor({state:"visible"});
+      await trigger.click();
+      await nivasaDialog.waitFor({state:"visible"});
+      const content=await nivasaDialog.innerText();
+      assert.match(content,/गणना का आधार/);
+      assert.match(content,/नैमित्तिक कर्म/);
+      if(kind==="agni"){
+        assert.match(content,/ग्रंथ-संदर्भ/);
+        assert.match(content,/मुहूर्त्तचिन्तामणि/);
+      }else{
+        assert.doesNotMatch(content,/ग्रंथ-संदर्भ|प्रचलित परिहार-वचन/);
+      }
+      assert.equal(await nivasaDialog.locator("h2").evaluate(el=>getComputedStyle(el).fontSize),"20px");
+      assert.equal(await nivasaDialog.locator("section p").first().evaluate(el=>getComputedStyle(el).fontSize),"16px");
+      const close=nivasaDialog.getByRole("button",{name:"बंद करें"});
+      for(const viewport of [{width:320,height:700},{width:844,height:390},{width:390,height:844}]){
+        await page.setViewportSize(viewport);
+        assert.ok(await nivasaDialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.getBoundingClientRect().width<=innerWidth));
+        assert.ok(await close.evaluate(el=>el.getBoundingClientRect().width>=44&&el.getBoundingClientRect().height>=44));
+        assert.equal(await nivasaDialog.innerText(),content);
+      }
+      await close.click();
+      await nivasaDialog.waitFor({state:"detached"});
+      assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+    }
     const transitions = page.locator("[data-ohd-sidereal-transitions]");
     await transitions.waitFor({state:"visible"});
     const transitionOutput = transitions.locator("[data-ohd-sidereal-output]");

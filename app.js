@@ -2450,7 +2450,7 @@ function getGhatiPal(
   const display=bhadraDisplayState(bhadraDetails.displayPeriods,referenceNow);
   const upcoming=now<bhadraDetails.start.getTime();
   const prefix=upcoming?"आगामी भद्रा":"वर्तमान भद्रा";
-  if(display.state==="relief")return {type:"neutral",text:prefix+" में इस नियम के अनुसार पृथ्वी पर भद्रा-दोष का परिहार है। अन्य मुहूर्तों का विचार भी आवश्यक है।"};
+  if(display.state==="relief")return {type:"neutral",text:prefix+" में इस नियम के अनुसार पृथ्वी पर भद्रा-दोष का परिहार है।"};
   if(display.state==="avoid")return {type:"avoid",text:prefix+" में सामान्य मांगलिक कार्यों का आरंभ टालना उचित माना जाता है।"};
   if(display.state==="mixed")return {type:"neutral",text:"आगामी भद्रा में दोष और परिहार के समय अलग हैं; ऊपर दिए समय देखें।"};
   return {type:"neutral",text:prefix+" का दोष-परिहार पूर्ण रूप से निर्धारित नहीं है।"};
