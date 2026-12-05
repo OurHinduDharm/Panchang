@@ -179,6 +179,39 @@ function fail(status, observance, warnings, extra = {}) {
  * contexts. The source records carry Hindi tithi names; this adapter maps
  * them to the zero-based tithi indices used by the existing rule profiles.
  */
+/**
+ * The pinned annual scanner resumes 60 seconds after a tithi boundary.
+ * When that boundary is less than a minute before the following sunrise,
+ * it may omit the final short segment. Recover it only when the separate
+ * next-sunrise calculation corroborates the same transition and tithi.
+ * The 100 ms limit is a conservative numerical root agreement bound,
+ * not a permission to bridge arbitrary missing data.
+ */
+export function recoverAnnualSunriseTithiTail(day,next){
+  const rows=(Array.isArray(day?.tithiIntervals)?day.tithiIntervals:[]).map(normalizeTithiInterval).filter(Boolean);
+  const previous=rows.at(-1);
+  const nextRows=(Array.isArray(next?.tithiIntervals)?next.tithiIntervals:[]).map(normalizeTithiInterval).filter(Boolean);
+  const following=nextRows[0];
+  const evidence=normalizeTithiInterval(next?.sunriseTithi);
+  const boundary=Date.parse(previous?.endTime),sunrise=Date.parse(next?.sunrise);
+  const evidenceStart=Date.parse(evidence?.tithiStartTime),evidenceEnd=Date.parse(evidence?.tithiEndTime);
+  const firstStart=Date.parse(following?.startTime),firstEnd=Date.parse(following?.endTime);
+  if(!previous||!following||!evidence||
+    Date.parse(next?.date)-Date.parse(day?.date)!==86400000||
+    !(Date.parse(previous.startTime)<boundary&&sunrise-boundary>0&&sunrise-boundary<60000)||
+    !(evidenceStart<sunrise&&sunrise<evidenceEnd)||
+    Math.abs(evidenceStart-boundary)>100||
+    firstStart!==sunrise||!(firstEnd>sunrise&&firstEnd<=evidenceEnd+100)||
+    following.index!==(previous.index+1)%30||evidence.index!==following.index)
+    return rows;
+  // As with the existing exact 60 s internal cursor normalization,
+  // retain the preceding computed end as the canonical boundary.
+  return [...rows,{index:following.index,tithi:following.tithi??evidence.tithi,
+    paksha:following.paksha,startTime:previous.endTime,endTime:next.sunrise,
+    recovery:"corroborated-next-sunrise-scanner-tail",
+    corroboratingStartTime:evidence.tithiStartTime}];
+}
+
 export function buildFestivalRuleContexts(dailyPanchang) {
   if (!Array.isArray(dailyPanchang)) return [];
   const days = dailyPanchang.slice().sort((a, b) => String(a?.date ?? "").localeCompare(String(b?.date ?? "")));
@@ -195,10 +228,8 @@ export function buildFestivalRuleContexts(dailyPanchang) {
       moonrise: day?.moonrise ?? undefined,
       nextSunrise: next?.sunrise ?? undefined,
       previousSunrise: previous?.sunrise ?? undefined,
-      tithis: (Array.isArray(day?.tithiIntervals) ? day.tithiIntervals : [])
-        .map(normalizeTithiInterval).filter(Boolean),
-      previousTithis: (Array.isArray(previous?.tithiIntervals) ? previous.tithiIntervals : [])
-        .map(normalizeTithiInterval).filter(Boolean),
+      tithis: recoverAnnualSunriseTithiTail(day,next),
+      previousTithis: recoverAnnualSunriseTithiTail(previous,day),
       nakshatraIntervals: Array.isArray(day?.nakshatraIntervals) ? day.nakshatraIntervals : []
     };
   });

@@ -618,14 +618,6 @@ test("direct Manvadi batch preserves independent ritual dates, display and year 
       assert.equal(result.status,"incomplete");
       assert.equal(result.events,null);
       assert.ok(result.issues.some(x=>x.reason==="missing-adjacent-context"));
-    }else if(year===2028||year===2029){
-      // The archived 2028-12-03 tithi partition stops 31.422 seconds
-      // before the next sunrise. It also falls in 2029's required
-      // previous-year padding. Preserve the calculated candidates but
-      // do not certify an incomplete input or invent a missing interval.
-      assert.equal(result.status,"incomplete");
-      assert.equal(result.events,null);
-      assert.deepEqual(result.issues,[{date:"2028-12-03",reason:"incomplete-or-inconsistent-tithi-partition"}]);
     }else{
       assert.equal(result.status,"calculated",JSON.stringify(result.issues));
       assert.equal(result.events.length,preview.cards.length);
@@ -647,4 +639,34 @@ test("direct Manvadi batch preserves independent ritual dates, display and year 
   const wrong=calculateDirectManvadiBatch({annual,previous,next:{...next,location:{...next.location,elevation:next.location.elevation+1}},catalogue});
   assert.equal(wrong.events,null);
   assert.ok(wrong.issues.some(x=>x.side==="next"&&x.reason==="incompatible-adjacent-context"));
+});
+
+test("annual scanner tail recovery needs independent sunrise evidence, not a generic gap tolerance",async()=>{
+  const {recoverAnnualSunriseTithiTail,buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+  const {completeDay}=await import("../festival-tithi-partitions.mjs");
+  const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+  for(const [year,date,gap] of [[2026,"2026-05-25",29746],[2028,"2028-12-03",31422]]){
+    const annual=await targetFestivalPanchanga(year);
+    const i=annual.dailyPanchang.findIndex(d=>d.date===date);
+    const [day,next]=annual.dailyPanchang.slice(i,i+2);
+    const original=structuredClone([day,next]);
+    const rows=recoverAnnualSunriseTithiTail(day,next),tail=rows.at(-1);
+    assert.equal(rows.length,day.tithiIntervals.length+1);
+    assert.equal(Date.parse(tail.endTime)-Date.parse(tail.startTime),gap);
+    assert.equal(tail.recovery,"corroborated-next-sunrise-scanner-tail");
+    assert.equal(tail.endTime,next.sunrise);
+    const [a,b]=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts([day,next]));
+    assert.equal(completeDay(a,b),true);
+    assert.deepEqual([day,next],original);
+    for(const bad of [
+      {...next,sunriseTithi:null},
+      {...next,sunriseTithi:{...next.sunriseTithi,tithi:"पूर्णिमा",paksha:"शुक्ल पक्ष"}},
+      {...next,sunriseTithi:{...next.sunriseTithi,tithiStartTime:new Date(Date.parse(tail.startTime)-1000).toISOString()}},
+      {...next,date:"2099-01-01"},
+      {...next,tithiIntervals:[]}
+    ])assert.equal(recoverAnnualSunriseTithiTail(day,bad).length,day.tithiIntervals.length);
+    const broken={...day,tithiIntervals:day.tithiIntervals.map((r,j)=>j===day.tithiIntervals.length-1?{...r,endTime:new Date(Date.parse(next.sunrise)-120000).toISOString()}:r)};
+    assert.equal(recoverAnnualSunriseTithiTail(broken,next).length,day.tithiIntervals.length);
+    console.log("ANNUAL_SCANNER_TAIL_RECOVERED="+JSON.stringify({date,gap,index:tail.index}));
+  }
 });

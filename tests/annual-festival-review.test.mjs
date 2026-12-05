@@ -1301,7 +1301,12 @@ test("independent Ganga ephemeris 2026–2031 preserves uncertain precedence",as
   assert.ok(result.half.every(r=>r&&r.segments.every(s=>s.count>=3&&s.count<=10)));
   if(year!==2026&&year!==2031)assert.equal(result.candidateDate,expected[year]);
   if(year===2026){
-   assert.equal(result.recoveredArchiveCycle,true);
+   // The shared adapter now restores the corroborated scanner tail.
+   // Independent Ganga ephemeris no longer needs its incomplete-cycle
+   // fallback; its two Purvahna decisions must still disagree as before.
+   assert.equal(result.recoveredArchiveCycle,false);
+   assert.ok(g.windows.length>0);
+   assert.equal(result.reason,"purvahna-or-factor-precedence-review");
    assert.equal(result.halfDecision.candidateDate,"2026-05-26");
    assert.equal(result.fifthDecision.candidateDate,"2026-05-25");
    assert.equal(result.candidateDate,null);
