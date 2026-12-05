@@ -30,7 +30,6 @@ const starGroups = {
   "मिश्र": ["कोमल और तीव्र गुणों का मिश्रण","मिश्र प्रकृति के कर्म; विशेष कार्य का पृथक मुहूर्त विचार आवश्यक।",11],
   "चर": ["गतिशील या चल","यात्रा तथा गतिशील प्रकृति के कार्य।",11]
 };
-const caution = "पूर्ण मुहूर्त-निर्णय के लिए अन्य पंचांग अंग और अपवाद भी देखें।";
 
 const naradaUrl="https://sa.wikisource.org/wiki/नारदपुराणम्-_पूर्वार्धः/अध्यायः_५६";
 const brihatKaranaUrl="https://sa.wikisource.org/wiki/बृहत्संहिता/अध्यायः_९९";
@@ -307,7 +306,7 @@ export function getShastriyaDetails(kind, name, paksha){
     if(name==="रविवार")rows.push(["दातुन-वर्ज्यता","रविवार को दन्तकाष्ठ वर्जित।"]);
     if(tulsiWeekdays.has(name))rows.push(["तुलसी-दल चयन",name+" को तुलसी न तोड़ें।"]);
     if(name==="सोमवार")rows.push(["बिल्वपत्र चयन","सोमवार को बिल्वपत्र न तोड़ें।"]);
-    return {rows,caution,source:"नारदपुराण, पूर्वभाग ५६.१५६, १६१; वाराधिपति — सूर्यसिद्धान्त १२.७८–७९।",url:naradaUrl,extraSource:{label:"सूर्यसिद्धान्त १२.७८–७९",url:"https://sa.wikisource.org/wiki/सूर्यसिद्धान्तः/अध्यायः_१२"},additionalSources:[...(name==="रविवार"?[dantunSource]:[]),...(tulsiWeekdays.has(name)?[tulsiSource]:[]),...(name==="सोमवार"?[bilvaSource]:[])]};
+    return {rows,source:"नारदपुराण, पूर्वभाग ५६.१५६, १६१; वाराधिपति — सूर्यसिद्धान्त १२.७८–७९।",url:naradaUrl,extraSource:{label:"सूर्यसिद्धान्त १२.७८–७९",url:"https://sa.wikisource.org/wiki/सूर्यसिद्धान्तः/अध्यायः_१२"},additionalSources:[...(name==="रविवार"?[dantunSource]:[]),...(tulsiWeekdays.has(name)?[tulsiSource]:[]),...(name==="सोमवार"?[bilvaSource]:[])]};
   }
   if(kind==="yoga"){
     const i=yogaNames.indexOf(name);
@@ -317,13 +316,13 @@ export function getShastriyaDetails(kind, name, paksha){
     if(restriction)rows.push(["मुहूर्त-विचार",restriction]);
     else rows.push(["मुहूर्त-विचार",yogaAccepted(name)]);
     if([16,26].includes(i))rows.push(["तुलसी-दल चयन","व्यतीपात/वैधृति योग में तुलसी न तोड़ें।"]);
-    return {rows,caution:caution+([16,26].includes(i)?" नित्य व्यतीपात/वैधृति और महापात के गणितीय काल अलग हैं।":""),source:"नारदपुराण, पूर्वभाग ५६.२११–२१५; मुहूर्त चिन्तामणि १.३४–३५।",url:naradaUrl,extraSource:{label:"मुहूर्त चिन्तामणि १.३४–३५",url:muhurtaUrl},...([16,26].includes(i)?{additionalSources:[tulsiSource]}:{})};
+    return {rows,...([16,26].includes(i)?{caution:"नित्य व्यतीपात/वैधृति और महापात के गणितीय काल अलग हैं।"}:{}),source:"नारदपुराण, पूर्वभाग ५६.२११–२१५; मुहूर्त चिन्तामणि १.३४–३५।",url:naradaUrl,extraSource:{label:"मुहूर्त चिन्तामणि १.३४–३५",url:muhurtaUrl},...([16,26].includes(i)?{additionalSources:[tulsiSource]}:{})};
   }
   if(kind==="karana"){
     const i=karanas.findIndex(r=>r[0]===name);
     if(i<0)return null;
     const row=karanas[i];
-    return {rows:[["अधिदेवता",row[1]],["संज्ञा",i<7?"चर करण":"स्थिर करण"],["कर्म-विचार",row[2]],["गणना","सूर्य-चन्द्र के देशान्तर में ६° की वृद्धि का काल एक करण है। कुल ११ नाम — ७ चर, ४ स्थिर।"]],caution,source:"बृहत्संहिता, करणगुणाध्याय ९९.१–५ (विकिस्रोत पाठ)।",url:brihatKaranaUrl,...(i<=6?{extraSource:{label:"नारदपुराण, पूर्वभाग ५६."+(i<6?"२२०":"२२१"),url:naradaUrl}}:{})};
+    return {rows:[["अधिदेवता",row[1]],["संज्ञा",i<7?"चर करण":"स्थिर करण"],["कर्म-विचार",row[2]],["गणना","सूर्य-चन्द्र के देशान्तर में ६° की वृद्धि का काल एक करण है। कुल ११ नाम — ७ चर, ४ स्थिर।"]],source:"बृहत्संहिता, करणगुणाध्याय ९९.१–५ (विकिस्रोत पाठ)।",url:brihatKaranaUrl,...(i<=6?{extraSource:{label:"नारदपुराण, पूर्वभाग ५६."+(i<6?"२२०":"२२१"),url:naradaUrl}}:{})};
   }
   if(kind === "bhadra"){
     return {
@@ -334,7 +333,6 @@ export function getShastriyaDetails(kind, name, paksha){
         ["परिहार","उत्तरार्ध की भद्रा दिन में और पूर्वार्ध की भद्रा रात्रि में होने पर परिहार का विचार किया जाता है।"],
         ["दो अंग-पद्धतियाँ","नारदपुराण में मुख, कंठ, हृदय, नाभि, कटि, पुच्छ का क्रमशः ५, १, ११, ४, ६, ३ भागों में विभाग है। मुहूर्त चिन्तामणि में तिथि के निर्दिष्ट प्रहरों से मुख-पुच्छ का अलग निर्णय है।"]
       ],
-      caution:"भद्रा-दोष का परिहार अपने-आप सम्पूर्ण शुभ मुहूर्त नहीं बनाता। विशेष पर्व एवं कर्म के पृथक नियम भी देखें।",
       source:"मुहूर्त चिन्तामणि, शुभाशुभ प्रकरण ४३–४५; नारदपुराण, पूर्वभाग ५६.२२१–२२३।",
       url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1"
     };
@@ -350,7 +348,7 @@ export function getShastriyaDetails(kind, name, paksha){
       ["संज्ञा व अर्थ",tithiClasses[k] + " — " + tithiMeanings[k]],
       ["देवता",name === "अमावस्या" ? "पितर (बृहत्संहिता)" : tithiDeities[i]],
       ["पक्षगत मुहूर्त-विचार",quality],
-      ["सिद्ध संयोग का वार",siddhaWeekdays[k] + " (अन्य दोषों का विचार भी आवश्यक)"]
+      ["सिद्ध संयोग का वार",siddhaWeekdays[k]]
     ];
     if(name === "अमावस्या") rows.push(["विशेष","पितृकर्म का पृथक विधान है।"]);
     const nitya=tithiNityas[paksha==="शुक्ल पक्ष"?i:14-i];
@@ -371,7 +369,7 @@ export function getShastriyaDetails(kind, name, paksha){
       leafSources.push(bilvaSource);
     }
 
-    return {rows,caution,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[]),...(dantunTithis.has(i)?[dantunSource]:[]),...leafSources],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
+    return {rows,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[]),...(dantunTithis.has(i)?[dantunSource]:[]),...leafSources],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
   }
   if(kind === "nakshatra"){
     const star = stars.find(s=>s[0]===name);
@@ -382,7 +380,7 @@ export function getShastriyaDetails(kind, name, paksha){
     const janma=getJanmaNakshatraProfile(i);
     const counts=[3,3,6,5,3,1,4,3,5,5,2,2,5,1,1,4,4,3,11,2,2,3,4,100,2,2,32];
     const shapes=["अश्वमुख","योनि","क्षुर","शकट","मृगमुख","मणि","गृह","बाण","चक्र","सभा भवन","मंच","शय्या","हस्त","मोती","प्रवाल","तोरण","बलि","कुण्डल","सिंहपुच्छ","गजदन्त","मंच","तीन पदचिह्न","मर्दल","वृत्त","मंच","युग्म","मर्दल"];
-    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["पारंपरिक आकृति",shapes[i]],["पारंपरिक तारा संख्या",String(counts[i])],["मुख-संज्ञा",face.name+" — "+face.work],["कर्म-विचार",work],...(janma?[["जन्मफल (परंपरागत)",janma.short]]:[])],caution:caution+" जन्मफल व्यक्ति के चरित्र या भविष्य का निश्चित निर्णय नहीं है।",additionalSources:[faceSource,...(janma?[{label:"जन्मफल — "+janma.source,url:janma.url},{label:"विस्तृत जन्मफल, नामाक्षर एवं हिन्दू नाम देखें",url:"https://ourhindudharm.blogspot.com/p/janma-nakshatra.html?nakshatra="+(i+1)+"#jnProfileCard"}]:[])],extraSource:{label:"मुहूर्त चिन्तामणि, नक्षत्र प्रकरण ५७–५९; विवाह प्रकरण ४९–५१ (विष घटी)",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"};
+    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["पारंपरिक आकृति",shapes[i]],["पारंपरिक तारा संख्या",String(counts[i])],["मुख-संज्ञा",face.name+" — "+face.work],["कर्म-विचार",work],...(janma?[["जन्मफल (परंपरागत)",janma.short]]:[])],additionalSources:[faceSource,...(janma?[{label:"जन्मफल — "+janma.source,url:janma.url},{label:"विस्तृत जन्मफल, नामाक्षर एवं हिन्दू नाम देखें",url:"https://ourhindudharm.blogspot.com/p/janma-nakshatra.html?nakshatra="+(i+1)+"#jnProfileCard"}]:[])],extraSource:{label:"मुहूर्त चिन्तामणि, नक्षत्र प्रकरण ५७–५९; विवाह प्रकरण ४९–५१ (विष घटी)",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"};
   }
   return null;
 }
