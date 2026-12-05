@@ -2730,7 +2730,7 @@ function createGyanVarjyaTimeline(kind,full,interval){
   block.style.cssText="margin:10px 0 14px;";
   const bar=document.createElement("div");
   bar.setAttribute("aria-hidden","true");
-  bar.style.cssText="display:flex;width:100%;height:14px;overflow:hidden;border-radius:7px;margin:8px 0;";
+  bar.style.cssText="display:flex;width:80%;max-width:220px;height:8px;overflow:hidden;border-radius:4px;margin:8px 0;";
   const freeLabel=kind==="nakshatra"?"विषघटी से मुक्त समय":"इस योग के वर्ज्य काल से मुक्त समय";
   for(const segment of segments){
     const color=segment.avoid?"#b42318":"#188038";
