@@ -34,6 +34,7 @@ on:
       - "scripts/assemble-hybrid-festival-year.mjs"
       - "scripts/calculate-direct-manvadi-batch.mjs"
       - "scripts/calculate-direct-monthly-vrata-batch.mjs"
+      - "scripts/calculate-direct-pradosha-shivaratri.mjs"
       - "scripts/annual-monthly-durgashtami-evidence.mjs"
       - "scripts/annual-monthly-skanda-evidence.mjs"
       - "scripts/permanent-festival-rule-bindings.mjs"
@@ -87,6 +88,7 @@ on:
       - "scripts/assemble-hybrid-festival-year.mjs"
       - "scripts/calculate-direct-manvadi-batch.mjs"
       - "scripts/calculate-direct-monthly-vrata-batch.mjs"
+      - "scripts/calculate-direct-pradosha-shivaratri.mjs"
       - "scripts/annual-monthly-durgashtami-evidence.mjs"
       - "scripts/annual-monthly-skanda-evidence.mjs"
       - "scripts/permanent-festival-rule-bindings.mjs"
@@ -165,6 +167,13 @@ jobs:
           assert.ok(monthly.automatic.records.some(r=>r.contentKey==="अधिक मासिक दुर्गाष्टमी"&&r.date==="2031-08-26"));
           assert.ok(monthly.automatic.records.some(r=>r.contentKey==="अधिक मासिक स्कन्द षष्ठी"&&r.date==="2031-08-23"));
           console.log("DIRECT_MONTHLY_2031_SEAM="+JSON.stringify({status:monthly.status,expected:monthly.inventory.records.length,selected:monthly.automatic.records.filter(r=>r.calculationStatus==="selected").length,issues:monthly.issues}));
+          const {calculateDirectPradoshaShivaratriBatch}=await import("./scripts/calculate-direct-pradosha-shivaratri.mjs");
+          const shiva=calculateDirectPradoshaShivaratriBatch({annual:a,previous,next:b,catalogue});
+          assert.ok(!shiva.issues.some(x=>x.side||x.reason==="physical-cycle-inventory-mismatch"),JSON.stringify(shiva.issues));
+          assert.equal(shiva.publishable,false);
+          assert.equal(shiva.excludedMaha.length,1);
+          console.log("DIRECT_PRADOSHA_SHIVA_2031="+JSON.stringify({status:shiva.status,expected:shiva.inventory.records.length,selected:shiva.automatic.records.filter(r=>r.calculationStatus==="selected").length,issues:shiva.issues}));
+
 
 
           NODE
