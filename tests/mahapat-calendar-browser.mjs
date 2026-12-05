@@ -286,12 +286,43 @@ try {
     assert.match(await knowledge.innerText(),/संज्ञा व अर्थ/);
     assert.equal(shastriyaRequests,1);
     assert.ok(await knowledge.evaluate(el=>el.getBoundingClientRect().width<=innerWidth));
+    assert.equal(await knowledge.evaluate(el=>getComputedStyle(el).fontSize),"16px");
+    assert.equal(await knowledge.locator("h2").evaluate(el=>getComputedStyle(el).fontSize),"20px");
+    assert.equal(await knowledge.locator("h3").evaluate(el=>getComputedStyle(el).fontSize),"18px");
     await knowledge.getByRole("button",{name:"बंद करें"}).click();
     await knowledge.waitFor({state:"detached"});
     assert.ok(await tithiDetail.evaluate(el=>document.activeElement===el),"return keyboard focus");
     await nakDetail.click();
     await knowledge.getByText("कर्म-विचार —",{exact:true}).waitFor();
     assert.equal(shastriyaRequests,1,"one module shared across two cards");
+    const vishTimeline=knowledge.locator('[data-ohd-gyan-varjya-timeline="nakshatra"]');
+    if(staged){
+      await vishTimeline.waitFor({state:"visible"});
+      assert.match(await vishTimeline.innerText(),/विषघटी \(वर्ज्य काल\)/);
+      assert.match(await vishTimeline.innerText(),/विषघटी से मुक्त समय/);
+      const segments=await vishTimeline.locator('div[aria-hidden="true"] > span').evaluateAll(nodes=>nodes.map(n=>({color:getComputedStyle(n).backgroundColor,width:n.getBoundingClientRect().width})));
+      assert.equal(segments.length,3);
+      assert.equal(segments[1].color,"rgb(180, 35, 24)");
+      assert.equal(segments[0].color,"rgb(24, 128, 56)");
+      assert.equal(segments[2].color,"rgb(24, 128, 56)");
+      assert.ok(segments.every(segment=>segment.width>0));
+      const total=segments.reduce((sum,segment)=>sum+segment.width,0);
+      assert.ok(Math.abs(segments[1].width/total-4/60)<0.005,"Vishaghati proportion must use actual full nakshatra duration");
+      const originalTimes=await vishTimeline.innerText();
+      const indicator=vishTimeline.locator('div[aria-hidden="true"]');
+      for(const viewport of [{width:320,height:700},{width:844,height:390},{width:390,height:844}]){
+        await page.setViewportSize(viewport);
+        assert.ok(await knowledge.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"knowledge must fit "+viewport.width+"px");
+        assert.ok(await vishTimeline.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        const dimensions=await indicator.evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,parent:el.parentElement.clientWidth,red:el.children[1].getBoundingClientRect().width}));
+        assert.ok(dimensions.width>0&&dimensions.width<=220.5&&dimensions.width<=dimensions.parent,"compact indicator must fit viewport");
+        assert.ok(Math.abs(dimensions.height-8)<0.5,"indicator must remain thin");
+        assert.ok(Math.abs(dimensions.red/dimensions.width-4/60)<0.005,"rotation must preserve Vishaghati proportion");
+        assert.equal(await vishTimeline.innerText(),originalTimes,"rotation must preserve the selected times");
+      }
+    }else{
+      assert.equal(await vishTimeline.count(),0,"do not draw an uncalculated Vishaghati");
+    }
     await page.keyboard.press("Escape");
     await knowledge.waitFor({state:"detached"});
     const bhadraDetail=page.locator('[data-ohd-shastriya="bhadra"]');

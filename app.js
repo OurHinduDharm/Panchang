@@ -97,7 +97,7 @@ compactPanchangStyles.textContent = `
 #result > .grid .sankalp-personal input, #result > .grid .sankalp-personal select { box-sizing:border-box; width:100%; max-width:100%; }
 #result > .grid .time-row { gap:8px; }
 #classicalYogasCard .time-row { display:flex; flex-direction:column; align-items:flex-start; gap:3px; }
-#classicalYogasCard .time-row > .classical-yoga-name { display:inline-flex; align-items:baseline; gap:6px; max-width:100%; white-space:nowrap; overflow-wrap:normal; word-break:keep-all; }
+#classicalYogasCard .time-row > .classical-yoga-name { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 6px; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; word-break:normal; }
 #classicalYogasCard .time-row > .classical-yoga-name > span:last-child { white-space:inherit; overflow-wrap:inherit; word-break:inherit; }
 #classicalYogasCard .time-row > span:not(.classical-yoga-dot) { min-width:0; width:100%; overflow-wrap:anywhere; word-break:normal; }
 #classicalYogasCard .classical-yoga-dot { flex:0 0 auto; font-size:11px; }
@@ -2574,20 +2574,20 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
       const dialog = document.createElement("dialog");
       dialog.id = "ohd-panchang-gyan";
       dialog.setAttribute("aria-labelledby","ohd-gyan-title");
-      dialog.style.cssText = "box-sizing:border-box;width:min(100%,520px);max-width:calc(100% - 16px);max-height:82vh;max-height:82dvh;margin:auto auto 0;padding:16px;border:1px solid #d6b47c;border-radius:16px 16px 0 0;background:#fff9ed;color:#3b2415;overflow:auto;overscroll-behavior:contain;font:15px/1.65 Arial,sans-serif;z-index:2147483647;";
+      dialog.style.cssText = "box-sizing:border-box;width:min(100%,520px);max-width:calc(100% - 16px);max-height:82vh;max-height:82dvh;margin:auto auto 0;padding:16px;border:1px solid #d6b47c;border-radius:16px 16px 0 0;background:#fff9ed;color:#3b2415;overflow:auto;overscroll-behavior:contain;font:16px/1.7 Arial,\"Noto Sans Devanagari\",sans-serif;z-index:2147483647;";
       const header = document.createElement("div");
       header.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;";
       const title = document.createElement("h2");
       title.id = "ohd-gyan-title";
       title.textContent = "📖 पंचांग ज्ञान";
-      title.style.cssText = "margin:0;color:#7a2500;font-size:19px;";
+      title.style.cssText = "margin:0;color:#7a2500;font-size:20px;";
       const close = document.createElement("button");
       close.type = "button";
       close.textContent = "बंद करें";
       close.style.cssText = "min-height:44px;padding:6px 10px;border:1px solid #d6b47c;border-radius:8px;background:#fff;color:#7a2500;cursor:pointer;font:inherit;";
       const subtitle = document.createElement("h3");
       subtitle.textContent = kind === "bhadra" ? "भद्रा (विष्टि करण)" : kind === "tithi" ? paksha + " — " + name : kind === "vara" ? name : name + " " + ({nakshatra:"नक्षत्र",yoga:"योग",karana:"करण"}[kind]||"");
-      subtitle.style.cssText = "margin:12px 0 8px;font-size:16px;color:#7a2500;";
+      subtitle.style.cssText = "margin:12px 0 8px;font-size:18px;color:#7a2500;";
       const output = document.createElement("div");
       output.setAttribute("data-ohd-shastriya-output","");
       output.setAttribute("aria-live","polite");
@@ -2619,7 +2619,7 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
         output.replaceChildren();
         if(!data){output.textContent = "शास्त्रीय विवरण उपलब्ध नहीं है।";return;}
         const rows=[...data.rows];
-        let interval,gandanta;
+        let interval,gandanta,gyanFullInterval;
         if(kind==="yoga"||kind==="nakshatra"||kind==="tithi"){
           const ayanamsa=PanchangLibrary.getAyanamsa;
           const index=kind==="yoga"?yogaHindi.indexOf(name):kind==="nakshatra"?nakshatraHindi.indexOf(name):tithiHindi.indexOf(name);
@@ -2628,6 +2628,7 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
             return kind==="yoga"?moon+sun-2*ayanamsa(date):kind==="nakshatra"?moon-ayanamsa(date):moon-sun;
           }:null;
           const full=mod.getGyanInterval(panchang?.sunrise,longitudeAt,kind==="tithi"?30:27,index);
+          gyanFullInterval=full;
           if(kind==="yoga"||kind==="nakshatra"){
             interval=kind==="yoga"?mod.getYogaVishGhati(name,full||{}):mod.getNakshatraVishGhati(name,full||{});
             if(Number.isFinite(interval?.elapsedAtSunrise))rows.unshift(["सूर्योदय पर व्यतीत",interval.elapsedAtSunrise.toFixed(1)+"%"]);
@@ -2654,10 +2655,13 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
         subtitle.style.borderRadius="8px";
         const status=document.createElement("div");
         status.setAttribute("data-ohd-gyan-tone",tone.tone);
-        status.style.cssText="font-size:12px;font-weight:600;margin-top:4px;";
+        status.style.cssText="font-size:14px;font-weight:600;margin-top:4px;";
         status.textContent=tone.text;
         subtitle.appendChild(status);
+        const varjyaTimeline=(kind==="yoga"||kind==="nakshatra")?createGyanVarjyaTimeline(kind,gyanFullInterval,interval):null;
+        if(varjyaTimeline) output.appendChild(varjyaTimeline);
         for(const [label,value] of rows){
+          if(varjyaTimeline && label===(kind==="yoga"?"योग-वर्ज्य काल":"विष घटी (वर्ज्य काल)")) continue;
           const line = document.createElement("div");
           line.style.marginBottom = "6px";
           const labelNode = document.createElement("b");
@@ -2666,16 +2670,16 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
           output.appendChild(line);
         }
         const note = document.createElement("div");
-        note.style.cssText = "font-size:12px;margin-top:8px;";
+        note.style.cssText = "font-size:13px;margin-top:8px;";
         note.textContent = data.caution;
         output.appendChild(note);
         const sourcesHeading = document.createElement("div");
         sourcesHeading.textContent = "शास्त्रीय प्रमाण-स्रोत";
-        sourcesHeading.style.cssText = "font-size:12px;font-weight:700;color:#7a2500;margin-top:10px;";
+        sourcesHeading.style.cssText = "font-size:14px;font-weight:700;color:#7a2500;margin-top:10px;";
         output.appendChild(sourcesHeading);
         for(const citation of mod.getShastriyaSourceGroups(data)){
           const group = document.createElement("div");
-          group.style.cssText = "margin-top:6px;font-size:12px;";
+          group.style.cssText = "margin-top:6px;font-size:13px;";
           const sourceLabel = citation.kind === "internal" ? "🔗 " : "📖 ";
           if(citation.url){
             const link = document.createElement("a");
@@ -2706,6 +2710,47 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
       }
     });
   }
+}
+
+// Visualise the already calculated prohibition against the full ang interval.
+// The green segments describe this prohibition only, not a complete muhurta.
+function getGyanVarjyaSegments(full, interval){
+  if(!full || interval?.status !== "calculated") return [];
+  const [a,b,x,y]=[full.start,full.end,interval.start,interval.end].map(v=>v == null ? NaN : new Date(v).getTime());
+  if(![a,b,x,y].every(Number.isFinite) || !(a<=x && x<y && y<=b)) return [];
+  return [[a,x,false],[x,y,true],[y,b,false]].filter(([start,end])=>end>start)
+    .map(([start,end,avoid])=>({start,end,avoid,percent:(end-start)/(b-a)*100}));
+}
+
+function createGyanVarjyaTimeline(kind,full,interval){
+  const segments=getGyanVarjyaSegments(full,interval);
+  if(!segments.length) return null;
+  const block=document.createElement("section");
+  block.setAttribute("data-ohd-gyan-varjya-timeline",kind);
+  block.style.cssText="margin:10px 0 14px;";
+  const bar=document.createElement("div");
+  bar.setAttribute("aria-hidden","true");
+  bar.style.cssText="display:flex;width:80%;max-width:220px;height:8px;overflow:hidden;border-radius:4px;margin:8px 0;";
+  const freeLabel=kind==="nakshatra"?"विषघटी से मुक्त समय":"इस योग के वर्ज्य काल से मुक्त समय";
+  for(const segment of segments){
+    const color=segment.avoid?"#b42318":"#188038";
+    const part=document.createElement("span");
+    part.style.cssText="min-width:0;flex:0 0 "+segment.percent+"%;background:"+color+";";
+    bar.append(part);
+  }
+  block.append(bar);
+  for(const segment of segments){
+    const line=document.createElement("div");
+    line.style.cssText="margin:5px 0;font-size:15px;line-height:1.6;";
+    const label=document.createElement("b");
+    label.style.cssText="display:block;color:"+(segment.avoid?"#b42318":"#188038")+";";
+    label.textContent=segment.avoid?(kind==="nakshatra"?"विषघटी (वर्ज्य काल)":"योग-वर्ज्य काल"):freeLabel;
+    const time=document.createElement("span");
+    time.textContent=formatDateTimeHindi(new Date(segment.start))+" से "+formatDateTimeHindi(new Date(segment.end))+" तक";
+    line.append(label,time);
+    block.append(line);
+  }
+  return block;
 }
 
 function getTithiSanjna(name){
