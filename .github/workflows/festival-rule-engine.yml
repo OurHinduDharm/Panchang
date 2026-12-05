@@ -37,6 +37,7 @@ on:
       - "scripts/calculate-direct-annual-scope.mjs"
       - "scripts/direct-occurrence-coverage.mjs"
       - "tests/direct-annual-scope.test.mjs"
+      - "tests/sankashti-real-panchang-2026.test.js"
       - "scripts/calculate-direct-manvadi-batch.mjs"
       - "scripts/calculate-direct-monthly-vrata-batch.mjs"
       - "scripts/calculate-direct-pradosha-shivaratri.mjs"
@@ -98,6 +99,7 @@ on:
       - "scripts/calculate-direct-annual-scope.mjs"
       - "scripts/direct-occurrence-coverage.mjs"
       - "tests/direct-annual-scope.test.mjs"
+      - "tests/sankashti-real-panchang-2026.test.js"
       - "scripts/calculate-direct-manvadi-batch.mjs"
       - "scripts/calculate-direct-monthly-vrata-batch.mjs"
       - "scripts/calculate-direct-pradosha-shivaratri.mjs"
@@ -135,7 +137,7 @@ jobs:
       - name: Run year-independent festival rule engine tests
         run: node --test tests/festival-rule-engine.test.mjs tests/festival-observance-rules.test.mjs tests/annual-festival-review.test.mjs tests/hybrid-festival-year.test.mjs tests/chandra-darshan-evidence.test.mjs tests/direct-shravana-coverage.test.mjs
       - name: Check combined direct annual scopes without enabling publication
-        run: node --test tests/direct-annual-scope.test.mjs
+        run: node --test tests/direct-annual-scope.test.mjs tests/sankashti-real-panchang-2026.test.js
       - name: Compare 2030 calculated candidates with the reviewed calendar
         run: node scripts/generate-annual-festival-review.mjs --year=2030 --source-year=2030
       - name: Validate actual 2031–2032 recurring year seam
