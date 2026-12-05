@@ -1652,12 +1652,9 @@ function classicalYogaKnowledgeFor(item, section){
           ? "। इस योग के दोष से मुक्त शेष समय: " + format(period.remaining) + "।"
           : "। इस अवधि में त्याज्य समय के बाद कोई शेष समय नहीं है।");
       });
-      return {heading:section,meaning,timings,source:"मुहूर्त्तचिन्तामणि १.२६"};
+      return {heading:section,meaning,timings,source:item.name === "चर" ? "ज्योतिःसारसागर — मुहूर्त्तचिन्तामणि १.२६ की टीका में उद्धृत" : "मुहूर्त्तचिन्तामणि १.२६"};
     }
-    const note = item.name === "चर"
-      ? "ज्योतिःसारसागर के उद्धरण में आरम्भिक तीन घटी त्याज्य बताई गई हैं। इस अतिरिक्त मत की समय-गणना अभी सम्मिलित नहीं है।"
-      : null;
-    return {heading:section,meaning:"शास्त्र में इसका फल नाम के अनुरूप माना गया है।",note,source:item.name === "चर" ? "मुहूर्त्तचिन्तामणि १.२३–२६; टीका में ज्योतिःसारसागर" : "मुहूर्त्तचिन्तामणि १.२३–२५"};
+    return {heading:section,meaning:"शुभ कार्यों में इस योग का फल नाम के अनुरूप माना गया है।",source:"मुहूर्त्तचिन्तामणि १.२३–२५"};
   }
   return {...(CLASSICAL_YOGA_KNOWLEDGE[item.name] || {}),heading:"शास्त्रीय योग"};
 }
