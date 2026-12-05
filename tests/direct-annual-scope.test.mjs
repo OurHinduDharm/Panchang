@@ -96,6 +96,27 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       check(inv, replace(auto, selected.occurrenceId, {selectedDate:"2032-01-01"}),
         selected.occurrenceId, "invalid-scoped-calculation-date");
     }
+    if (year === 2031) {
+      // Agreement between the plan and result cannot stand in for agreement
+      // with the independently registered content and rule.
+      const cases = [
+        ["गोवत्स द्वादशी व्रत", {ruleId: "other-rule"}, "independent-registered-rule-mismatch"],
+        ["पद्मिनी एकादशी", {ruleVersion: "99"}, "independent-registered-rule-mismatch"],
+        ["प्रथम श्रावण सोमवार", {ruleId: "other-rule"}, "independent-registered-rule-mismatch"],
+        ["दक्षसावर्णि मन्वादि तिथि", {ruleVersion: "99"}, "independent-registered-rule-mismatch"],
+        ["विकट संकष्टी चतुर्थी", {ruleVersion: "99"}, "independent-registered-rule-mismatch"]
+      ];
+      for (const [key, change, reason] of cases) {
+        const id = data.inventory.records.find(row => row.contentKey === key).occurrenceId;
+        const alter = records => records.map(row => row.occurrenceId === id ? {...row, ...change} : row);
+        const audit = auditDirectOccurrenceCoverage(input, {
+          inventory: {records: alter(data.inventory.records)},
+          automatic: {records: alter(data.automatic.records)}
+        }, result.adjacentOccurrences);
+        assert.ok(audit.issues.some(issue => issue.occurrenceId === id && issue.reason === reason),
+          JSON.stringify({key, change, issues:audit.issues}));
+      }
+    }
     if (year === 2032) {
       const row = data.automatic.records.find(r => r.contentKey === "परशुराम जयंती");
       assert.equal(row.date, "2032-05-12");

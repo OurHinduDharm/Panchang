@@ -1,0 +1,31 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+
+const widget = readFileSync(process.env.PANCHANG_WIDGET_FIXTURE || new URL("../monthly-vrat-parv-widget.js", import.meta.url), "utf8");
+
+test("civil-date search accepts spaced separators without matching quoted dates on other cards", () => {
+  const start = widget.indexOf("  function normalizeSearch(");
+  const end = widget.indexOf("\n  }", start) + 4;
+  const applyStart = widget.indexOf("  function applyFilters(");
+  const applyEnd = widget.indexOf("\n  }", applyStart) + 4;
+  assert.ok(start >= 0 && end > start && applyStart >= 0 && applyEnd > applyStart);
+  const cards = [{dataset:{date:"2030-12-25",search:"पर्व",dateSearch:"2030 12 25 25 दिसंबर 2030"}},
+    {dataset:{date:"2030-12-26",search:"पहले 2030 12 25 पर्व",dateSearch:"2030 12 26 26 दिसंबर 2030"}}];
+  let empty;
+  const eventsEl = {querySelectorAll:()=>cards,querySelector:()=>empty,appendChild:node=>{empty=node;}};
+  const searchInput = {value:""}, countEl = {}, document = {createElement:()=>({})};
+  const apply = new Function("eventsEl","searchInput","countEl","document","months",
+    widget.slice(start,end)+"\n"+widget.slice(applyStart,applyEnd)+"\nreturn applyFilters;")(
+    eventsEl,searchInput,countEl,document,[...Array(11).fill(""),"दिसंबर"]);
+  for(const value of ["२०३० - १२ - २५","2030-12-25","२५ दिसंबर, २०३०"]){
+    searchInput.value = value;
+    apply();
+    assert.deepEqual(cards.map(card=>card.hidden),[false,true],value);
+    assert.equal(countEl.textContent,"1 / 2 पर्व");
+  }
+  searchInput.value = " - । ";
+  apply();
+  assert.deepEqual(cards.map(card=>card.hidden),[false,false]);
+  assert.equal(countEl.textContent,"2 पर्व");
+});
