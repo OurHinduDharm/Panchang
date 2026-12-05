@@ -1714,7 +1714,7 @@ function createClassicalYogaTyajyaTimeline(period){
   title.textContent = "चयनित दिन का समय";
   const bar = document.createElement("div");
   bar.setAttribute("aria-hidden","true");
-  bar.style.cssText = "display:flex;width:100%;height:14px;overflow:hidden;border-radius:7px;background:#ead9c4;margin:8px 0;";
+  bar.style.cssText = "display:flex;width:80%;max-width:220px;height:8px;overflow:hidden;border-radius:4px;background:#ead9c4;margin:8px 0;";
   const red = document.createElement("span");
   red.style.cssText = "min-width:0;flex:0 0 " + ((boundary-start)/(end-start)*100) + "%;background:#b42318;";
   bar.append(red);
