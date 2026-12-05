@@ -2574,20 +2574,20 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
       const dialog = document.createElement("dialog");
       dialog.id = "ohd-panchang-gyan";
       dialog.setAttribute("aria-labelledby","ohd-gyan-title");
-      dialog.style.cssText = "box-sizing:border-box;width:min(100%,520px);max-width:calc(100% - 16px);max-height:82vh;max-height:82dvh;margin:auto auto 0;padding:16px;border:1px solid #d6b47c;border-radius:16px 16px 0 0;background:#fff9ed;color:#3b2415;overflow:auto;overscroll-behavior:contain;font:15px/1.65 Arial,sans-serif;z-index:2147483647;";
+      dialog.style.cssText = "box-sizing:border-box;width:min(100%,520px);max-width:calc(100% - 16px);max-height:82vh;max-height:82dvh;margin:auto auto 0;padding:16px;border:1px solid #d6b47c;border-radius:16px 16px 0 0;background:#fff9ed;color:#3b2415;overflow:auto;overscroll-behavior:contain;font:16px/1.7 Arial,\"Noto Sans Devanagari\",sans-serif;z-index:2147483647;";
       const header = document.createElement("div");
       header.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:12px;";
       const title = document.createElement("h2");
       title.id = "ohd-gyan-title";
       title.textContent = "📖 पंचांग ज्ञान";
-      title.style.cssText = "margin:0;color:#7a2500;font-size:19px;";
+      title.style.cssText = "margin:0;color:#7a2500;font-size:20px;";
       const close = document.createElement("button");
       close.type = "button";
       close.textContent = "बंद करें";
       close.style.cssText = "min-height:44px;padding:6px 10px;border:1px solid #d6b47c;border-radius:8px;background:#fff;color:#7a2500;cursor:pointer;font:inherit;";
       const subtitle = document.createElement("h3");
       subtitle.textContent = kind === "bhadra" ? "भद्रा (विष्टि करण)" : kind === "tithi" ? paksha + " — " + name : kind === "vara" ? name : name + " " + ({nakshatra:"नक्षत्र",yoga:"योग",karana:"करण"}[kind]||"");
-      subtitle.style.cssText = "margin:12px 0 8px;font-size:16px;color:#7a2500;";
+      subtitle.style.cssText = "margin:12px 0 8px;font-size:18px;color:#7a2500;";
       const output = document.createElement("div");
       output.setAttribute("data-ohd-shastriya-output","");
       output.setAttribute("aria-live","polite");
@@ -2655,7 +2655,7 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
         subtitle.style.borderRadius="8px";
         const status=document.createElement("div");
         status.setAttribute("data-ohd-gyan-tone",tone.tone);
-        status.style.cssText="font-size:12px;font-weight:600;margin-top:4px;";
+        status.style.cssText="font-size:14px;font-weight:600;margin-top:4px;";
         status.textContent=tone.text;
         subtitle.appendChild(status);
         const varjyaTimeline=(kind==="yoga"||kind==="nakshatra")?createGyanVarjyaTimeline(kind,gyanFullInterval,interval):null;
@@ -2670,16 +2670,16 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
           output.appendChild(line);
         }
         const note = document.createElement("div");
-        note.style.cssText = "font-size:12px;margin-top:8px;";
+        note.style.cssText = "font-size:13px;margin-top:8px;";
         note.textContent = data.caution;
         output.appendChild(note);
         const sourcesHeading = document.createElement("div");
         sourcesHeading.textContent = "शास्त्रीय प्रमाण-स्रोत";
-        sourcesHeading.style.cssText = "font-size:12px;font-weight:700;color:#7a2500;margin-top:10px;";
+        sourcesHeading.style.cssText = "font-size:14px;font-weight:700;color:#7a2500;margin-top:10px;";
         output.appendChild(sourcesHeading);
         for(const citation of mod.getShastriyaSourceGroups(data)){
           const group = document.createElement("div");
-          group.style.cssText = "margin-top:6px;font-size:12px;";
+          group.style.cssText = "margin-top:6px;font-size:13px;";
           const sourceLabel = citation.kind === "internal" ? "🔗 " : "📖 ";
           if(citation.url){
             const link = document.createElement("a");
@@ -2741,7 +2741,7 @@ function createGyanVarjyaTimeline(kind,full,interval){
   block.append(bar);
   for(const segment of segments){
     const line=document.createElement("div");
-    line.style.cssText="margin:5px 0;font-size:13px;line-height:1.5;";
+    line.style.cssText="margin:5px 0;font-size:15px;line-height:1.6;";
     const label=document.createElement("b");
     label.style.cssText="display:block;color:"+(segment.avoid?"#b42318":"#188038")+";";
     label.textContent=segment.avoid?(kind==="nakshatra"?"विषघटी (वर्ज्य काल)":"योग-वर्ज्य काल"):freeLabel;
