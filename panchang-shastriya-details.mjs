@@ -128,7 +128,7 @@ export function getGyanTone(kind,name,paksha,interval){
     const i=yogaNames.indexOf(name);
     if([16,26].includes(i))return {tone:"avoid",text:"सम्पूर्ण योग वर्ज्य"};
     if(yogaAvoid.has(i)||i===18)return interval?.status==="calculated"&&!interval.endedAtSunrise?{tone:"avoid",text:"सूर्योदय पर वर्ज्य काल"}:{tone:"mixed",text:interval?.endedAtSunrise?"निर्दिष्ट वर्ज्य काल समाप्त":"आंशिक वर्ज्यता"};
-    return i>=0?{tone:"favorable",text:"इन योग-वर्ज्यता नियमों में विशेष निषेध नहीं"}:{tone:"neutral",text:"योग का निर्णय उपलब्ध नहीं"};
+    return i>=0?{tone:"favorable",text:"शुभ कर्मों के आरम्भ में "+name+" योग का विशेष निषेध नहीं है।"}:{tone:"neutral",text:"योग का निर्णय उपलब्ध नहीं"};
   }
   if(kind==="nakshatra"){
     if(interval?.state==="active")return {tone:"avoid",text:"सूर्योदय पर विष घटी"};
@@ -286,7 +286,7 @@ export function getShastriyaDetails(kind, name, paksha){
     const restriction=yogaAvoid.has(i)?"आरम्भ की "+yogaAvoid.get(i)+" घटी शुभ कर्म में त्याज्य बताई गई हैं। समय वास्तविक योगमान के ६० भाग मानकर निकाला जाता है।":i===18?"पूर्वार्ध त्याज्य बताया गया है।":[16,26].includes(i)?"सामान्य शुभ एवं मांगलिक आरम्भ में सम्पूर्ण नित्ययोग त्याज्य माना गया है। पुण्यकर्म के पृथक विधान लागू होते हैं।":null;
     const rows=[["अधिदेवता",yogaDeities[i]]];
     if(restriction)rows.push(["मुहूर्त-विचार",restriction]);
-    else rows.push(["योग-वर्ज्यता","इन योग-वर्ज्यता नियमों में विशेष निषेध नहीं।"]);
+    else rows.push(["योग-वर्ज्यता","शुभ कर्मों के आरम्भ में "+name+" योग का विशेष निषेध नहीं है।"]);
     if([16,26].includes(i))rows.push(["तुलसी-दल चयन","व्यतीपात/वैधृति योग में तुलसी न तोड़ें।"]);
     return {rows,caution:caution+" नित्य व्यतीपात/वैधृति और महापात के गणितीय काल अलग हैं।",source:"नारदपुराण, पूर्वभाग ५६.२११–२१५; मुहूर्त चिन्तामणि १.३४–३५।",url:naradaUrl,extraSource:{label:"मुहूर्त चिन्तामणि १.३४–३५",url:muhurtaUrl},...([16,26].includes(i)?{additionalSources:[tulsiSource]}:{})};
   }
