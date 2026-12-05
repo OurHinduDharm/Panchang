@@ -414,7 +414,9 @@ test("classical-yoga card renders Anandadi, Dwipushkar, Tripushkar, and remainin
   assert.match(extra, /data-yoga-knowledge=/);
   assert.match(extra, /aria-label="\$\{item\.name\} का पंचांग ज्ञान पढ़ें"/);
   assert.match(extra, /function openClassicalYogaKnowledge\(item, section, trigger\)/);
-  assert.match(extra, /मुहूर्त्तचिन्तामणि १\.२३–२५/);
+  assert.match(extra, /मुहूर्त्तचिन्तामणि १\.२३–२४/);
+  assert.match(extra, /मुहूर्त्तचिन्तामणि १\.२६/);
+  assert.match(extra, /ANANDADI_TRAVEL_SOURCE/);
   assert.match(extra, /अभी चल रहा है/);
   assert.match(extra, /createClassicalYogaCard\(\s*classicalYogaDetails,\s*selectedDate,\s*location\s*\)/);
 });
@@ -1261,6 +1263,36 @@ test("Panchang Gyan displays only relevant additional Karana citations and Mahap
  for(const name of ["व्यतीपात","वैधृति"])assert.match(getShastriyaDetails("yoga",name).caution,/महापात/);
  const bhadra=getShastriyaSourceGroups(getShastriyaDetails("bhadra","विष्टि")).find(g=>g.id==="narada-purana");
  assert.match(bhadra.references.join(" "),/५६\.२२१–२२३/);
+});
+
+
+test("Panchang Gyan Vishaghati timeline uses full nakshatra duration and precise forbidden boundaries",()=>{
+  const start=source.indexOf("function getGyanVarjyaSegments(");
+  const end=source.indexOf("function getTithiSanjna(",start);
+  assert.ok(start>=0&&end>start);
+  const sandbox={document:{createElement(tag){return {tag,style:{},children:[],attributes:{},append(...nodes){this.children.push(...nodes);},setAttribute(k,v){this.attributes[k]=v;}};}},formatDateTimeHindi(value){return value.toISOString();}};
+  vm.runInNewContext(source.slice(start,end),sandbox);
+  const full={start:new Date("2026-12-05T00:00:00Z"),end:new Date("2026-12-06T00:00:00Z")};
+  const interval={status:"calculated",start:new Date("2026-12-05T10:00:00Z"),end:new Date("2026-12-05T11:36:00Z")};
+  const segments=sandbox.getGyanVarjyaSegments(full,interval);
+  assert.equal(segments.length,3);
+  assert.deepEqual(Array.from(segments,s=>s.avoid),[false,true,false]);
+  assert.ok(Math.abs(segments[1].percent-100*4/60)<1e-9);
+  const timeline=sandbox.createGyanVarjyaTimeline("nakshatra",full,interval);
+  assert.equal(timeline.children[0].children.length,3);
+  assert.match(timeline.children[0].children[1].style.cssText,/#b42318/);
+  assert.equal(timeline.children[2].children[0].textContent,"विषघटी (वर्ज्य काल)");
+  assert.equal(timeline.children[2].children[1].textContent,interval.start.toISOString()+" से "+interval.end.toISOString()+" तक");
+  const entire=sandbox.getGyanVarjyaSegments(full,{status:"calculated",...full});
+  assert.equal(entire.length,1);
+  assert.equal(entire[0].avoid,true);
+  assert.equal(entire[0].percent,100);
+  const first=sandbox.getGyanVarjyaSegments(full,{status:"calculated",start:full.start,end:interval.end});
+  assert.equal(first.length,2);
+  assert.equal(first[0].avoid,true);
+  assert.equal(sandbox.getGyanVarjyaSegments(full,{status:"unavailable"}).length,0);
+  assert.equal(sandbox.getGyanVarjyaSegments(full,{status:"calculated",start:full.end,end:interval.end}).length,0);
+  assert.match(source,/createGyanVarjyaTimeline\(kind,gyanFullInterval,interval\)/);
 });
 
 
