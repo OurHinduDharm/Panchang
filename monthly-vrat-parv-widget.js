@@ -103,7 +103,11 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     });
     locationInput.parentElement.appendChild(locationClearBtn);
   }
-  function syncLocationClear(){locationClearBtn.hidden=!locationInput.value;}
+  function syncLocationClear(){
+    var show=Boolean(locationInput.value);
+    locationClearBtn.hidden=!show;
+    locationClearBtn.style.display=show?"grid":"none";
+  }
   var locationSuggestions=document.getElementById("locationSuggestions");
   if(!locationSuggestions && locationStatus){
     locationSuggestions=document.createElement("div");
@@ -1264,8 +1268,10 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     var query=normalizeSearch(searchInput.value);
     var cards=Array.from(eventsEl.querySelectorAll(".event"));
     var visible=0,total=cards.length;
+    // Civil-date searches match the card date, not dates quoted in the description.
+    var dateOnly=/^\d{4} \d{1,2} \d{1,2}$/.test(query)||months.some(function(month){return new RegExp("^\\d{1,2} "+month+"(?: \\d{4})?$").test(query);});
     cards.forEach(function(card){
-      var hide=Boolean(query)&&!card.dataset.search.includes(query);
+      var hide=Boolean(query)&&!(dateOnly?card.dataset.dateSearch.includes(query):card.dataset.search.includes(query)||card.dataset.dateSearch.includes(query));
       if(card.hidden!==hide)card.hidden=hide;
       if(!hide)visible++;
     });
@@ -1395,7 +1401,8 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
       date.appendChild(small);card.appendChild(date);
 
       var dateSearch=Number.isNaN(dateObj.getTime())?"":[item.date,dateObj.getUTCDate()+" "+monthName.textContent+" "+year,String(dateObj.getUTCDate()).padStart(2,"0")+" "+monthName.textContent].join(" ");
-      card.dataset.search=normalizeSearch([item.title,item.hinduTithi,item.description,item.category,dateSearch].join(" "));
+      card.dataset.dateSearch=normalizeSearch(dateSearch);
+      card.dataset.search=normalizeSearch([item.title,item.hinduTithi,item.description,item.category].join(" "));
       card.dataset.category=String(item.category||"");
       var content=document.createElement("div");content.className="content";
       var title=document.createElement("div");title.className="title";title.textContent=item.title||"व्रत-पर्व";
