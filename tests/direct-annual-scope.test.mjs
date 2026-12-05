@@ -1,13 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import * as astronomy from "astronomy-engine";
+import {createRequire} from "node:module";
 import {generateYear} from "../scripts/generate-annual-dwadashi-review.mjs";
 import {getHybridFestivalMonth} from "../scripts/assemble-hybrid-festival-year.mjs";
 import {calculateDirectAnnualScope, combineDirectFestivalScopes} from "../scripts/calculate-direct-annual-scope.mjs";
 
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
 
+const astronomy = createRequire(import.meta.url)("astronomy-engine");
 const get = name => JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url)));
 const annual = year => get("ohd-annual-panchang-review-" + year + ".json");
 const catalogue = get("festival-content-master.json");
