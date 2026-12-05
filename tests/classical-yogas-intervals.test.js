@@ -166,7 +166,7 @@ test("all specified partial tyajya ghatis match Muhurta Chintamani 1.26", () => 
     assert.equal(tyajya(name,[]).ghati,ghati);
   }
   assert.equal(tyajya("आनन्द",[]),null);
-  assert.equal(tyajya("चर",[]),null);
+  assert.equal(tyajya("चर",[]).ghati,3); // Commentary quotes Jyotihsarasagara.
 });
 
 test("separate yoga intervals get separate windows and never mutate input", () => {
