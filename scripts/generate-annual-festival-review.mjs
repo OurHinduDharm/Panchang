@@ -13,7 +13,7 @@ import {resolve, dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 import {reviewAnnualNarasimhaDwadashi,reviewAnnualNirajana,reviewAnnualKrishnaManvadi,resolveAnnualShuklaManvadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 
-import {annualCatalogueEvidence} from "./annual-catalogue-evidence.mjs";
+import {sankrantiContentKey,annualCatalogueEvidence} from "./annual-catalogue-evidence.mjs";
 import {selectShravanaWeekday} from "./annual-shared-slot-evidence.mjs";
 import {reviewAdjacentMonthlyCycles,hasVerifiedAdjacentSelection} from "./annual-adjacent-monthly-cycles.mjs";
 
@@ -1031,7 +1031,7 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
   const solarTitles=new Map();
   for(const c of review.sankrantiReview??[]){
     const name=c.rashi;
-    const key=name==="मकर"?"मकर संक्रांति सूर्य उत्तरायण प्रारम्भ":name==="मेष"?"मेष संक्रांति सौर नववर्ष":name==="कर्क"?"कर्क संक्रान्ति":name+" संक्रांति";
+    const key=sankrantiContentKey(name);
     const source=templates.get(key);
     const title=source?.title??name+" संक्रांति";
     const aliases=[name,...(name==="कुम्भ"?["कुंभ"]:name==="मीन"?["मीना"]:[])].flatMap(n=>[n+" संक्रांति",n+" संक्रान्ति"]);
