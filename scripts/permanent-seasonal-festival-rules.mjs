@@ -282,6 +282,9 @@ export const majorFestivalRules = [
     "चैत्र",
     5
   ],
+  ["नवरात्रि सप्तम कालरात्रि महासप्तमी", "नवरात्रि सप्तम - कालरात्रि (महासप्तमी)", "चैत्र", 6],
+  ["चैत्र नवरात्र नवमी सिद्धिदात्री पूजन", "चैत्र नवरात्र नवमी - सिद्धिदात्री पूजन", "चैत्र", 8],
+  ["शारदीय नवरात्र सप्तमी माँ कालरात्रि", "शारदीय नवरात्र सप्तमी — माँ कालरात्रि", "आश्विन", 6],
   [
     "शारदीय नवरात्र द्वितीया माँ ब्रह्मचारिणी",
     "शारदीय नवरात्र द्वितीया — माँ ब्रह्मचारिणी",
@@ -315,7 +318,7 @@ export const majorFestivalRules = [
 ].map(([contentKey,title,month,index])=>({
     contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:"1",
     source:"Existing Navratri annual evidence and local unique sunrise; Drik four-family calendars; ksaya/vriddhi and special rites held",
-    hinduTithi:month+" शुक्ल "+["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी"][index],
+    hinduTithi:month+" शुक्ल "+["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी"][index],
     calculate({dailyPanchang,navratri}){
       const rows=navratri.filter(row=>row.month===month&&row.index===index&&row.monthKind!=="adhika");
       if(rows.length!==1||rows[0].monthKind!=="regular"||rows[0].sunriseCount!==1)return {};
