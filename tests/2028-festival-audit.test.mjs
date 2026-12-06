@@ -315,7 +315,7 @@ test("2028 Ekadanta Sankashti uses the established neither-moonrise later-day ru
   const rows=result.automatic.records.filter(r=>r.contentKey==="एकदन्त संकष्टी चतुर्थी");
   assert.equal(rows.length,1);
   assert.equal(rows[0].date,"2028-05-12");
-  assert.equal(JSON.parse(rows[0].calculationEvidence).reason,"dharmasindhu-neither-moonrise-later-day");
+  assert.equal(JSON.parse(rows[0].calculationEvidence).reason,"chaturthi-absent-at-both-moonrises");
   const cards=events.filter(e=>e.title==="एकदन्त संकष्टी चतुर्थी");
   assert.equal(cards.length,1);
   assert.equal(cards[0].date,rows[0].date);
