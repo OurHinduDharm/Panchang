@@ -265,8 +265,22 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       const actualMonth = selector.amantaMonth
         ? actualAmantaMonthForKrishnaCycle(days, {firstEvidenceDate: first, index})?.month : month;
       if (!actualMonth) issues.push({firstEvidenceDate: first, contentKey: binding.contentKey, reason: "missing-independent-month-evidence"});
-      if (actualMonth === (selector.amantaMonth ?? selector.month))
-        expect(binding.contentKey + "::" + first, c, binding);
+      if (actualMonth === (selector.amantaMonth ?? selector.month)) {
+        // A physical tithi touching December and January is not two
+        // ritual occurrences. Independently intersect its continuous
+        // interval with the specific Manvadi daylight window, then
+        // assign the later covered ritual date to its civil year.
+        const fractions=selector.window==="purvahna"?[0,0.5]:selector.window==="aparahna"?[3/5,4/5]:null;
+        const spans=fractions?days.filter(d=>d.date>=c.first&&d.date<=c.last).filter(d=>{
+          const rise=Date.parse(d.sunrise),set=Date.parse(d.sunset);
+          return rise<set&&Math.min(Date.parse(c.end),rise+(set-rise)*fractions[1])>
+            Math.max(Date.parse(c.start),rise+(set-rise)*fractions[0]);
+        }):[];
+        const date=spans.length===1?spans[0].date:
+          spans.length===2&&Date.parse(spans[1].date)-Date.parse(spans[0].date)===86400000?spans[1].date:null;
+        if(date&&!date.startsWith(year+"-"))continue;
+        expect(binding.contentKey + "::" + first, c, {...binding,...(date?{date,mustHold:false}:{})});
+      }
     }
   }
   const vikata = [year, "dharmasindhu-vikata-sankashti-moonrise", "विकट संकष्टी चतुर्थी"].join(":");
