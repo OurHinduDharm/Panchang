@@ -41,13 +41,27 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       owners.set(row.occurrenceId, {year, date: row.date});
     }
     const navratri=data.automatic.records.filter(row=>row.ruleId==="navratri-unique-udaya");
-    assert.equal(navratri.length,14);
-    assert.equal(new Set(navratri.map(row=>row.contentKey)).size,14);
+    assert.equal(navratri.length,17);
+    assert.equal(new Set(navratri.map(row=>row.contentKey)).size,17);
     // Distinct orthographic aliases of Chandraghanta must never duplicate the rite.
     assert.ok(!navratri.some(row=>row.contentKey==="शारदीय नवरात्र तृतीया माँ चन्द्रघण्टा"));
+    const sharadSaptami = navratri.find(row => row.contentKey === "शारदीय नवरात्र सप्तमी माँ कालरात्रि");
+    if (year === 2026 || year === 2029) {
+      // Two local Saptami sunrises in 2026, none in 2029.
+      assert.ok(sharadSaptami);
+      assert.equal(sharadSaptami.date, undefined);
+    }
     if(year===2030){
+      // Approved Pithoragarh cards, April and October 2030.
+      const pithoragarhReferences = {
+        "नवरात्रि सप्तम कालरात्रि महासप्तमी": "2030-04-10",
+        "चैत्र नवरात्र नवमी सिद्धिदात्री पूजन": "2030-04-12",
+        "शारदीय नवरात्र सप्तमी माँ कालरात्रि": "2030-10-03"
+      };
+      for (const [key, date] of Object.entries(pithoragarhReferences))
+        assert.equal(navratri.find(row => row.contentKey === key)?.date, date, key);
       // New Delhi Drik comparison only; runtime does not consume these dates.
-      const references={"माघ गुप्त नवरात्र प्रारम्भ":"2030-02-03","चैत्र नवरात्रि प्रारंभ":"2030-04-03",
+      const references={...pithoragarhReferences,"माघ गुप्त नवरात्र प्रारम्भ":"2030-02-03","चैत्र नवरात्रि प्रारंभ":"2030-04-03",
         "आषाढ़ गुप्त नवरात्र प्रारम्भ शैलपुत्री पूजन":"2030-07-01","शारदीय नवरात्र प्रारम्भ":"2030-09-28",
         "नवरात्रि द्वितीय ब्रह्मचारिणी":"2030-04-04","नवरात्रि तृतीय चन्द्रघंटा":"2030-04-06",
         "नवरात्रि चतुर्थ कूष्माण्डा":"2030-04-07","नवरात्रि पंचम स्कन्दमाता":"2030-04-08","नवरात्रि षष्ठ कात्यायनी":"2030-04-09",
@@ -70,7 +84,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       if(rama.calculationStatus==="selected")assert.equal(rama.date,"2032-04-19"); // Drik Palanpur reference, not local
     }
     if (year >= 2030) {
-      const totals = {2030: 229, 2031: 227, 2032: 226};
+      const totals = {2030: 232, 2031: 230, 2032: 229};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
