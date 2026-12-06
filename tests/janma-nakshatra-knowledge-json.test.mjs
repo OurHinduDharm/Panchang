@@ -93,3 +93,18 @@ test("published source text is concise, with no repeated advisory paragraph befo
 test("selected accent-witness variants remain separate from the base transcription and unpublished",()=>{const all=[...data.records.flatMap(r=>r.sections),...data.commonSections];const compared=all.filter(s=>s.review?.parallelWitness);assert.equal(compared.length,9);for(const s of compared){assert.equal(s.status,"draft");const w=s.review.parallelWitness;assert.ok(s.sourceKeys.includes(w.sourceKey));assert.equal(w.status,"selected-variant-compared");for(const v of w.variants){assert.ok(s.verses[0].sanskrit.includes(v.baseReading));assert.notEqual(v.baseReading,v.parallelReading);assert.match(v.reference,/तैत्तिरीय ब्राह्मण 3\.1\.[12]\./);}}});
 
 test("Revati includes both printed Jataka Parijata 9.90 lines supporting its Hindi meaning",()=>{const v=data.records[26].sections.find(s=>s.title==="जातकपारिजात — अतिरिक्त जन्मफल").verses[0];assert.match(v.sanskrit,/रेवत्यामुरुलाञ्छनोपगततनुः कामातुरः सुन्दरो/);assert.match(v.sanskrit,/मन्त्री पुत्रकलत्रमित्रसहितो जातः स्थिरः श्रीरतः/);assert.match(v.meaning,/बड़ा चिह्न.*कामातुरता.*सुन्दरता/);});
+
+test("every published nakshatra-specific card identifies the selected nakshatra in its body",()=>{
+ for(const r of data.records){
+  const name=r.name+" नक्षत्र";
+  assert.ok(r.birth.meaning.includes(name),r.name+" birth meaning");
+  for(const s of r.sections.filter(s=>s.status==="approved")){
+   const body=[...(s.paragraphs||[]),...(s.verses||[]).map(v=>v.meaning)];
+   assert.ok(body.some(p=>p.includes(name)),r.name+" / "+s.title);
+  }
+ }
+ for(const s of data.commonSections.filter(s=>s.status==="approved"&&s.title.startsWith("अभिजित"))){
+  const body=[...(s.paragraphs||[]),...(s.verses||[]).map(v=>v.meaning)];
+  assert.ok(body.some(p=>p.includes("अभिजित नक्षत्र")),s.title);
+ }
+});
