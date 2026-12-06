@@ -295,14 +295,14 @@
       "targetTithiIndex": 25
     },
     {
-      "date": "2029-04-11",
+      "date": "2029-04-12",
       "title": "मासिक शिवरात्रि",
       "hinduTithi": "अधिक चैत्र कृष्ण चतुर्दशी",
-      "observanceId": "masik-shivaratri-nishita-2029-04-11",
+      "observanceId": "masik-shivaratri-nishita-2029-04-12",
       "ruleId": "masik-shivaratri-nishita",
       "classification": "manual-review",
       "reason": "कृष्ण चतुर्दशी निशीथ-व्याप्ति candidate; स्थानीय निशीथ interval और प्राथमिक स्रोत समीक्षा आवश्यक।",
-      "recordKey": "2029-04-11::मासिक शिवरात्रि",
+      "recordKey": "2029-04-12::मासिक शिवरात्रि",
       "lunarMonth": "अधिक",
       "paksha": "कृष्ण पक्ष",
       "targetTithiIndex": 28
