@@ -354,9 +354,9 @@ function synthetic(scope, contentKey, occurrenceId, title = contentKey) {
 // Migration proof only. Reuse the same generator and direct annual engine;
 // old approved monthly files remain intact and are never used as fresh input.
 // Compare current scoped decisions, not claim that all public cards are mapped.
-test("2029–2030 direct decisions regenerate without legacy festival date files", {timeout:240000}, async()=>{
+test("2027–2030 direct decisions regenerate without legacy festival date files", {timeout:240000}, async()=>{
   const fresh=new Map(), timings=[];
-  for(const year of [2028,2029,2030,2031]){
+  for(const year of [2026,2027,2028,2029,2030,2031]){
     const start=performance.now();
     const {annualReview}=await generateYear(year,{includeLegacyCatalogue:false});
     assert.equal(annualReview.sourceReview.legacyCatalogueIncluded,false);
@@ -378,7 +378,7 @@ test("2029–2030 direct decisions regenerate without legacy festival date files
       [r.contentKey,r.ruleId,r.ruleVersion,r.calculationStatus,r.date??null,r.hinduTithi??null])
       .sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
   };
-  for(const year of [2029,2030]){
+  for(const year of [2027,2028,2029,2030]){
     const start=performance.now();
     const result=calculateDirectAnnualScope({annual:fresh.get(year),previous:fresh.get(year-1),next:fresh.get(year+1),catalogue,astronomy});
     const regenerated=project(result);
@@ -392,6 +392,38 @@ test("2029–2030 direct decisions regenerate without legacy festival date files
       regeneratedOnly:regenerated.filter(r=>!historical.some(s=>JSON.stringify(s)===JSON.stringify(r))),
       completeYear:false,publishable:false}));
     assert.deepEqual(regenerated,historical,"Fresh vs archived astronomy must preserve current scoped decisions; investigate differences before migration");
+    // Compare actual approved public cards only AFTER fresh calculation.
+    // Exact title/date multiset, not a guessed alias or date override.
+    // Differences and unbound cards are diagnostic, not errors by themselves.
+    const old=Array.from({length:12},(_,i)=>get("festivals/"+year+"-"+String(i+1).padStart(2,"0")+".json"))
+      .flatMap(m=>m.events);
+    const calc=result.calculation;
+    const selected=calc.automatic.records.filter(r=>r.calculationStatus==="selected");
+    const ids=new Set(selected.map(r=>r.occurrenceId));
+    const view=assembleCalculatedFestivalYear({...calc,inventory:{year,records:calc.inventory.records.filter(r=>ids.has(r.occurrenceId))},
+      automatic:{year,records:selected},exceptions:{year,schemaVersion:1,records:[]}});
+    assert.ok(view.annual,JSON.stringify(view.report.issues));
+    const byTitle=rows=>{
+      const map=new Map();
+      for(const r of rows){const title=r.title.normalize("NFC").trim();if(!map.has(title))map.set(title,[]);map.get(title).push(r.date);}
+      return map;
+    };
+    const a=byTitle(old),b=byTitle(view.annual.events);
+    let matched=0;const differing=[],oldOnly=[],calculatedOnly=[];
+    for(const title of new Set([...a.keys(),...b.keys()])){
+      const x=[...(a.get(title)??[])].sort(),y=[...(b.get(title)??[])].sort();
+      if(!a.has(title)){calculatedOnly.push({title,dates:y});continue;}
+      if(!b.has(title)){oldOnly.push({title,dates:x});continue;}
+      for(const date of x){const at=y.indexOf(date);if(at>=0){matched++;y.splice(at,1);}}
+      const unmatchedOld=[...(a.get(title)??[])].sort();
+      for(const date of b.get(title)??[]){const at=unmatchedOld.indexOf(date);if(at>=0)unmatchedOld.splice(at,1);}
+      if(unmatchedOld.length||y.length)differing.push({title,oldDates:unmatchedOld,calculatedDates:y});
+    }
+    const count=rows=>rows.reduce((n,r)=>n+r.dates.length,0);
+    assert.equal(matched+count(oldOnly)+differing.reduce((n,r)=>n+r.oldDates.length,0),old.length);
+    assert.equal(matched+count(calculatedOnly)+differing.reduce((n,r)=>n+r.calculatedDates.length,0),view.annual.events.length);
+    console.log("HISTORICAL_CARD_CROSSCHECK="+JSON.stringify({year,oldCards:old.length,calculatedCards:view.annual.events.length,matched,
+      differing,oldOnly,calculatedOnly,method:"exact-title/date multiset; unmatched titles may be aliases or composite cards; no automatic approval"}));
   }
 });
 
