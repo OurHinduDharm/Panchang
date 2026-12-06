@@ -11,7 +11,7 @@ import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 import {reviewAkshayaTritiya} from "../akshaya-tritiya.mjs";
-import {reviewAnnualNavratri} from "./annual-navratri-evidence.mjs";
+import {reviewAnnualNavratri,hydrateNavratriYogaEvidence} from "./annual-navratri-evidence.mjs";
 
 function annualTithiDecision(observance) {
   return ({year, dailyPanchang}) => {
@@ -328,4 +328,4 @@ export const majorFestivalRules = [
   }))
 ];
 
-export const prepareMajorFestivalContext = input => ({...input,navratri:reviewAnnualNavratri(input.dailyPanchang)});
+export const prepareMajorFestivalContext = input => ({...input,navratri:reviewAnnualNavratri(hydrateNavratriYogaEvidence(input.dailyPanchang,input.provenance))});

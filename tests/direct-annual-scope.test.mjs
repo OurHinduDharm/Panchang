@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import {generateYear} from "../scripts/generate-annual-dwadashi-review.mjs";
+import {hydrateNavratriYogaEvidence} from "../scripts/annual-navratri-evidence.mjs";
 import {assembleCalculatedFestivalYear, getHybridFestivalMonth} from "../scripts/assemble-hybrid-festival-year.mjs";
 import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCatalogueBindings} from "../scripts/calculate-direct-annual-scope.mjs";
 
@@ -54,6 +55,8 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         "शारदीय नवरात्र चतुर्थी माँ कूष्माण्डा":"2030-09-30","शारदीय नवरात्र पंचमी माँ स्कन्दमाता":"2030-10-01",
         "शारदीय नवरात्र षष्ठी माँ कात्यायनी":"2030-10-02"};
       for(const row of navratri)if(row.calculationStatus==="selected")assert.equal(row.date,references[row.contentKey],row.contentKey);
+      for(const key of ["माघ गुप्त नवरात्र प्रारम्भ","चैत्र नवरात्रि प्रारंभ","आषाढ़ गुप्त नवरात्र प्रारम्भ शैलपुत्री पूजन","शारदीय नवरात्र प्रारम्भ"])
+        assert.equal(navratri.find(row=>row.contentKey===key)?.date,references[key],key+" requires actual selection");
     }
     if(year>=2030)console.log("NAVRATRI_DIRECT="+JSON.stringify({year,rows:navratri}));
     transfers.push(...result.adjacentOccurrences);
@@ -363,4 +366,27 @@ test("Pithoragarh owner reference transitions agree within two minutes without c
     assert.ok(Math.abs(Date.parse(prev.endTime)-Date.parse(start))<=120000,year+" "+name+" onset");
     assert.ok(Math.abs(Date.parse(last.endTime)-Date.parse(end))<=120000,year+" "+name+" end");
   }
+});
+
+
+test("legacy Navratra yoga recovery preserves archived geometry and refuses mismatched provenance",()=>{
+  const old=annual(2030),provenance={library:old.library,location:old.location};
+  const dates=["2030-02-03","2030-04-03","2030-07-01","2030-09-28"];
+  const sample=old.dailyPanchang.filter(d=>dates.includes(d.date));
+  assert.equal(sample.length,4);
+  const before=JSON.stringify(sample);
+  const rows=hydrateNavratriYogaEvidence(sample,provenance);
+  assert.equal(JSON.stringify(sample),before,"archive must be immutable");
+  for(let i=0;i<rows.length;i++){
+    const {yogaIntervals,navratriYogaProvenance,...rest}=rows[i];
+    assert.equal(navratriYogaProvenance,"recomputed-pinned-engine-same-observer");
+    assert.ok(yogaIntervals.length>0);
+    const {yogaIntervals:ignored,...original}=sample[i];
+    assert.deepEqual(rest,original);
+  }
+  assert.equal(hydrateNavratriYogaEvidence(sample,{}),sample);
+  const changed=hydrateNavratriYogaEvidence(sample,{...provenance,location:{...old.location,longitude:77.209}});
+  assert.deepEqual(changed,sample);
+  const partial={...sample[0],yogaIntervals:[{index:0,startTime:"invalid",endTime:"invalid"}]};
+  assert.equal(hydrateNavratriYogaEvidence([partial],provenance)[0],partial);
 });
