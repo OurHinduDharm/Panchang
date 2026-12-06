@@ -294,6 +294,11 @@ export function calculateMajorFestivalOccurrences(input) {
     row.key === "श्रीरामनवमी स्मार्त" && row.title === "श्रीरामनवमी (स्मार्त)" &&
     row.description === "" && row.articleUrl === "http://ourhindudharm.blogspot.com/2014/04/About-Birthday-Of-Lord-Ram-on-Shree-RamNavami.html"
       ? {...row, description: "चैत्र शुक्ल नवमी को भगवान श्रीराम का प्राकट्य उत्सव मनाया जाता है।"}
+      : row.key==="अक्षय तृतीया परशुराम जयंती" && row.title==="अक्षय तृतीया / परशुराम जयंती" &&
+        row.articleUrl==="http://ourhindudharm.blogspot.com/2014/05/About-Akshaya-Triteeya.html"
+      ? {...row,title:"अक्षय तृतीया",
+          description:"वैशाख शुक्ल तृतीया को अक्षय तृतीया मनाई जाती है। इस दिन भगवान विष्णु का पूजन, जप और दान किया जाता है।",
+          secondaryArticleUrl:"",secondaryArticleLabel:""}
       : row)};
   return calculateFestivalOccurrences({...input,catalogue}, majorFestivalRules, context => context);
 }
