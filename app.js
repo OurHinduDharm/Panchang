@@ -5604,11 +5604,9 @@ async function calculateSankrantiDetails(event,dateString,observer,location,outp
       const strong=document.createElement("b");strong.textContent=label;
       paragraph.append(strong,document.createTextNode(value));punyaGuidance.appendChild(paragraph);
     };
-    addGuidance("पुण्यकाल में करणीय कर्म: ","स्नान, सूर्य को अर्घ्य, यथाशक्ति दान, देवपूजन, मन्त्र-जप, ध्यान, हवन तथा पितृ-तर्पण करें। श्राद्ध के अधिकारी पिण्डरहित श्राद्ध करें।");
+    addGuidance("पुण्यकाल में करणीय कर्म: ","स्नान, सूर्य को अर्घ्य, यथाशक्ति दान, देवपूजन, मन्त्र-जप, ध्यान, हवन तथा पितृ-तर्पण करें। श्राद्ध के अधिकारी पिण्डरहित श्राद्ध करें। किसी भी देवी-देवता की स्तोत्रात्मक उपासना भी कर सकते हैं।");
     addGuidance("संक्रान्ति के दिन वर्जित: ","तैल-मर्दन, मांस-सेवन और मैथुन।");
-    const stotra=document.createElement("p");stotra.style.cssText="margin:6px 0;";
-    stotra.textContent="किसी भी देवी-देवता की स्तोत्रात्मक उपासना भी कर सकते हैं।";
-    punyaGuidance.appendChild(stotra);output.appendChild(punyaGuidance);
+    output.appendChild(punyaGuidance);
     const locationLine=document.createElement("p");locationLine.style.cssText="font-size:12px;color:#66513e;margin:10px 0 0;";
     locationLine.textContent="स्थान: "+(location.name||"चुना हुआ स्थान")+" · समय स्थानीय है। पुण्यकाल की घटी स्थानीय दिनमान के अनुसार निर्धारित है।";
     output.appendChild(locationLine);
