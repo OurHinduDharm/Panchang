@@ -62,6 +62,20 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const chosenVinayaka = data.automatic.records.find(row => row.ruleId === "vinayaka-chaturthi-madhyahna" && row.date === expectedVinayaka);
       assert.ok(chosenVinayaka);
       assert.equal(chosenVinayaka.ruleVersion, "2");
+      if(year===2030||year===2031){
+        const ek=result.issues.find(i=>i.reason==="smarta-date-candidate-parana-unresolved");
+        assert.ok(ek,JSON.stringify(result.issues));
+        assert.equal(ek.fastDateCandidate,year===2030?"2030-05-13":"2031-02-17");
+        assert.equal(ek.candidateTradition,"smarta-householder");
+        assert.equal(ek.paranaEvidence.earlierFast.fastDate,ek.fastDateCandidate);
+        assert.ok(ek.paranaEvidence.earlierFast.aparahna);
+        assert.equal(ek.paranaEvidence.approvedWindow,null);
+        assert.equal(ek.paranaEvidence.publishable,false);
+        assert.equal(data.automatic.records.find(r=>r.occurrenceId===ek.occurrenceId).date,undefined);
+        const pradosha=result.issues.find(i=>i.reason==="earlier-partial-pradosha-ritual-sufficiency-unconfirmed");
+        assert.equal(pradosha.sourcePrecedence.evidence.length,2);
+        assert.ok(pradosha.sourcePrecedence.evidence[0].coverageMs>pradosha.sourcePrecedence.evidence[1].coverageMs);
+      }
       assert.deepEqual(held.map(r => r.occurrenceId).sort(), result.issues.map(i => i.occurrenceId).sort());
       console.log(JSON.stringify({year, independentlyExpected: result.coverage.expected,
         held: result.issues, catalogueKeysOutsideBindings: result.catalogueOutsideBindings.length}));
