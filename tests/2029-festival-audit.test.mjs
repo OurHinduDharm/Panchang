@@ -64,7 +64,8 @@ test("2029 independent observances use separate cards without duplicate titles",
   assert.ok(titles("2029-07-13").some(x => /^चन्द्र दर्शन$/.test(x)));
   assert.ok(titles("2029-07-13").some(x => /आषाढ़ गुप्त नवरात्र द्वितीय/.test(x)));
   assert.ok(titles("2029-08-23").some(x => /^रक्षाबंधन$/.test(x)));
-  assert.ok(titles("2029-08-23").some(x => /^श्रावण पूर्णिमा$/.test(x)));
+  assert.ok(titles("2029-08-23").some(x => /^श्रावण पूर्णिमा व्रत$/.test(x)));
+  assert.ok(titles("2029-08-24").some(x => /^श्रावण पूर्णिमा$/.test(x)));
   assert.ok(titles("2029-08-23").some(x => /^श्री हयग्रीव जयंती$/.test(x)));
   assert.ok(titles("2029-09-19").some(x => /^बुध प्रदोष व्रत$/.test(x)));
   assert.ok(titles("2029-09-19").some(x => /^भुवनेश्वरी महाविद्या जयंती$/.test(x)));
@@ -387,4 +388,22 @@ test("2029 Matsya Jayanti uses the unique local Tritiya Aparahna",()=>{
     return d.tithiIntervals.some(t=>t.tithi==="तृतीया"&&t.paksha==="शुक्ल पक्ष"&&Math.min(Date.parse(t.endTime),rise+(set-rise)*4/5)>Math.max(Date.parse(t.startTime),rise+(set-rise)*3/5));
   });
   assert.deepEqual(covered.map(d=>d.date),["2029-04-16"]);
+});
+
+
+test("2029 Shravana Purnima fasting and general observances follow separate local rules", async () => {
+  const {reviewAnnualPurnima}=await import("../scripts/annual-purnima-evidence.mjs");
+  const annual=JSON.parse(readFileSync(join(process.cwd(),"data","ohd-annual-panchang-review-2029.json"),"utf8"));
+  const cycles=reviewAnnualPurnima(annual).filter(c=>c.month==="श्रावण"&&c.monthKind==="regular");
+  assert.equal(cycles.length,1);
+  const [c]=cycles;
+  assert.equal(c.fastingDate,"2029-08-23");
+  assert.equal(c.generalDate,"2029-08-24");
+  for(const [title,date] of [["श्रावण पूर्णिमा व्रत",c.fastingDate],["श्रावण पूर्णिमा",c.generalDate]]){
+    const cards=events.filter(e=>e.title===title);
+    assert.equal(cards.length,1);
+    assert.equal(cards[0].date,date);
+  }
+  assert.ok(has("2029-08-23",/^रक्षाबंधन$/));
+  assert.ok(has("2029-08-23",/^यजुर्वेदीय उपाकर्म$/));
 });
