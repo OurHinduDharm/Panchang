@@ -128,3 +128,54 @@ export function calculateDirectAnnualScope(input) {
   }
   return {...combined, coverage, catalogueOutsideBindings, adjacentOccurrences};
 }
+
+/** Offline content reconciliation only. Historical mappings identify existing
+ * research, never annual decisions. A shared title fragment is not ownership.
+ * Return every master entry exactly once; never remove or approve a card. */
+export function auditDirectCatalogueBindings(catalogue, calculation, manifests=[]) {
+  if (!Array.isArray(catalogue?.templates)||!Array.isArray(calculation?.ruleBindings)||!Array.isArray(manifests))
+    throw new Error("Catalogue, calculation and mapping manifests required");
+  const normalize = s => String(s??"").normalize("NFKC").replace(/[।॥.,/()|–—-]/g," ").replace(/\s+/g," ").trim();
+  const exactMappings = new Map();
+  for (const manifest of manifests) {
+    if (!Array.isArray(manifest?.mappings)) throw new Error("Invalid historical rule mapping manifest");
+    for (const row of manifest.mappings) {
+      const title=normalize(row.title);
+      if (!title||typeof row.ruleId!=="string"||!row.ruleId.trim()) continue;
+      if (!exactMappings.has(title)) exactMappings.set(title,new Set());
+      exactMappings.get(title).add(row.ruleId);
+    }
+  }
+  const owners=new Map();
+  for (const rule of calculation.ruleBindings) {
+    if (!rule.contentKey||owners.has(rule.contentKey)) throw new Error("Ambiguous direct content ownership");
+    owners.set(rule.contentKey,rule.ruleId);
+  }
+  const knownTitles=calculation.catalogue?.templates??[];
+  const boundNames=new Map();
+  for (const row of knownTitles) if(owners.has(row.key)) {
+    for (const name of [row.key,row.title].map(normalize).filter(Boolean)) {
+      if(!boundNames.has(name))boundNames.set(name,new Set());
+      boundNames.get(name).add(row.key);
+    }
+  }
+  const seen=new Set();
+  const entries=catalogue.templates.map(row=>{
+    if (!row.key||seen.has(row.key)) throw new Error("Missing or duplicate master content key");
+    seen.add(row.key);
+    const base={contentKey:row.key,title:row.title,category:row.category??null};
+    if (!inPublicFestivalScope(row)) return {...base,status:"outside-public-scope"};
+    if (owners.has(row.key)) return {...base,status:"direct-binding",ruleId:owners.get(row.key)};
+    const names=[...new Set([normalize(row.key),normalize(row.title)].filter(Boolean))];
+    const historicalRuleIds=[...new Set(names.flatMap(name=>[...(exactMappings.get(name)??[])]))].sort();
+    // Exact normalized title identity and delimiter-separated whole components
+    // are leads for human rule reconciliation, not automatic aliases.
+    const components=String(row.title??"").split(/[/|,]/).map(normalize).filter(Boolean);
+    const overlappingBoundKeys=[...new Set([...names,...components].flatMap(name=>[...(boundNames.get(name)??[])]))].sort();
+    const muhurtaRule=typeof row.muhurtaRule==="string"?row.muhurtaRule.trim():"";
+    const status=overlappingBoundKeys.length?"bound-component-review":historicalRuleIds.length?"existing-date-rule-review":muhurtaRule?"muhurta-only-review":"unclassified-date-rule";
+    return {...base,status,historicalRuleIds,overlappingBoundKeys,...(muhurtaRule&&{muhurtaRule})};
+  });
+  const counts=Object.fromEntries(["direct-binding","bound-component-review","existing-date-rule-review","muhurta-only-review","unclassified-date-rule","outside-public-scope"].map(status=>[status,entries.filter(row=>row.status===status).length]));
+  return {completeYear:false,publishable:false,counts,entries};
+}

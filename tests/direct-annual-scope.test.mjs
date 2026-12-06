@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import {generateYear} from "../scripts/generate-annual-dwadashi-review.mjs";
 import {assembleCalculatedFestivalYear, getHybridFestivalMonth} from "../scripts/assemble-hybrid-festival-year.mjs";
-import {calculateDirectAnnualScope, combineDirectFestivalScopes} from "../scripts/calculate-direct-annual-scope.mjs";
+import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCatalogueBindings} from "../scripts/calculate-direct-annual-scope.mjs";
 
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
 
@@ -42,6 +42,13 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     transfers.push(...result.adjacentOccurrences);
     if (year >= 2030) {
       const totals = {2030: 209, 2031: 207, 2032: 206};
+      const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
+      assert.equal(reconciliation.entries.length,catalogue.templates.length);
+      assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
+      assert.deepEqual(reconciliation.entries.filter(r=>!["direct-binding","outside-public-scope"].includes(r.status)).map(r=>r.contentKey),result.catalogueOutsideBindings);
+      assert.equal(reconciliation.publishable,false);
+      if(year===2031) console.log("CATALOGUE_RECONCILIATION="+JSON.stringify({counts:reconciliation.counts,entries:reconciliation.entries.filter(r=>r.status!=="direct-binding")}));
+
       const darsha = data.automatic.records.filter(row => row.ruleId === "darsha-amavasya-aparahna");
       assert.equal(darsha.length, year === 2030 ? 13 : 12);
       const pendingDarsha = result.issues.find(row => row.contentKey === "दर्श अमावस्या");
@@ -268,4 +275,18 @@ test("a single Purnima cycle can assign its fast and general day to different ci
   assert.deepEqual(rites(left), [["वैशाख पूर्णिमा व्रत", "2031-12-31"]]);
   assert.deepEqual(rites(right), [["वैशाख पूर्णिमा", "2032-01-01"]]);
   assert.equal(left.adjacentOccurrences[0].cycleId, right.adjacentOccurrences[0].cycleId);
+});
+
+
+test("catalogue reconciliation never promotes historic rules, composite titles or puja windows",()=>{
+ const catalogue={templates:[{key:"a",title:"पर्व एक"},{key:"combined",title:"पर्व एक / पर्व दो"},{key:"historic",title:"पर्व तीन"},{key:"time-only",title:"पर्व चार",muhurtaRule:"puja-rule"},{key:"unknown",title:"पर्व पाँच"},{key:"excluded",title:"ISKCON पर्व"}]};
+ const calc={ruleBindings:[{contentKey:"a",ruleId:"settled"}],catalogue:{templates:[catalogue.templates[0]]}};
+ const historic=[{mappings:[{title:"पर्व तीन",ruleId:"old",date:"2030-01-01"}]}];
+ const audit=auditDirectCatalogueBindings(catalogue,calc,historic);
+ assert.deepEqual(audit.entries.map(r=>r.status),["direct-binding","bound-component-review","existing-date-rule-review","muhurta-only-review","unclassified-date-rule","outside-public-scope"]);
+ assert.deepEqual(audit.entries[1].overlappingBoundKeys,["a"]);
+ assert.deepEqual(audit.entries[2].historicalRuleIds,["old"]);
+ assert.ok(audit.entries.every(r=>!Object.hasOwn(r,"date")));
+ assert.equal(audit.publishable,false);
+ assert.throws(()=>auditDirectCatalogueBindings({templates:[catalogue.templates[0],catalogue.templates[0]]},calc,historic),/duplicate/);
 });
