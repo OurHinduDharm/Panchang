@@ -81,6 +81,23 @@ test("2029 independent observances use separate cards without duplicate titles",
   assert.ok(titles("2029-12-16").some(x => /^धनु संक्रांति$/.test(x)));
 });
 
+test("2029 Shravana Purnima fasting and general observances follow separate local rules", async () => {
+  const {reviewAnnualPurnima}=await import("../scripts/annual-purnima-evidence.mjs");
+  const annual=JSON.parse(readFileSync(join(process.cwd(),"data","ohd-annual-panchang-review-2029.json"),"utf8"));
+  const cycles=reviewAnnualPurnima(annual).filter(c=>c.month==="श्रावण"&&c.monthKind==="regular");
+  assert.equal(cycles.length,1);
+  const [c]=cycles;
+  assert.equal(c.fastingDate,"2029-08-23");
+  assert.equal(c.generalDate,"2029-08-24");
+  for(const [title,date] of [["श्रावण पूर्णिमा व्रत",c.fastingDate],["श्रावण पूर्णिमा",c.generalDate]]){
+    const cards=events.filter(e=>e.title===title);
+    assert.equal(cards.length,1);
+    assert.equal(cards[0].date,date);
+  }
+  assert.ok(has("2029-08-23",/^रक्षाबंधन$/));
+  assert.ok(has("2029-08-23",/^यजुर्वेदीय उपाकर्म$/));
+});
+
 test("2029 Ekadashi cards follow the Smarta sunrise rule and omit Vaishnava duplicates", () => {
   assert.equal(events.filter(event => /(गौण|वैष्णव)/.test(event.title || "")).length, 0);
   const papankusha = has("2029-10-17", /पापांकुशा एकादशी/);
@@ -388,22 +405,4 @@ test("2029 Matsya Jayanti uses the unique local Tritiya Aparahna",()=>{
     return d.tithiIntervals.some(t=>t.tithi==="तृतीया"&&t.paksha==="शुक्ल पक्ष"&&Math.min(Date.parse(t.endTime),rise+(set-rise)*4/5)>Math.max(Date.parse(t.startTime),rise+(set-rise)*3/5));
   });
   assert.deepEqual(covered.map(d=>d.date),["2029-04-16"]);
-});
-
-
-test("2029 Shravana Purnima fasting and general observances follow separate local rules", async () => {
-  const {reviewAnnualPurnima}=await import("../scripts/annual-purnima-evidence.mjs");
-  const annual=JSON.parse(readFileSync(join(process.cwd(),"data","ohd-annual-panchang-review-2029.json"),"utf8"));
-  const cycles=reviewAnnualPurnima(annual).filter(c=>c.month==="श्रावण"&&c.monthKind==="regular");
-  assert.equal(cycles.length,1);
-  const [c]=cycles;
-  assert.equal(c.fastingDate,"2029-08-23");
-  assert.equal(c.generalDate,"2029-08-24");
-  for(const [title,date] of [["श्रावण पूर्णिमा व्रत",c.fastingDate],["श्रावण पूर्णिमा",c.generalDate]]){
-    const cards=events.filter(e=>e.title===title);
-    assert.equal(cards.length,1);
-    assert.equal(cards[0].date,date);
-  }
-  assert.ok(has("2029-08-23",/^रक्षाबंधन$/));
-  assert.ok(has("2029-08-23",/^यजुर्वेदीय उपाकर्म$/));
 });
