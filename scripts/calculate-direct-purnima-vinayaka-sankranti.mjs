@@ -3,7 +3,7 @@ import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
-import {reviewVinayakaCycle, agreedMonthlyVinayakaDate} from "../vinayaka-madhyahna-review.mjs";
+import {reviewVinayakaCycle, selectMonthlyVinayakaDate} from "../vinayaka-madhyahna-review.mjs";
 import {reviewAnnualPurnima} from "./annual-purnima-evidence.mjs";
 import {reviewAnnualSankranti, sankrantiContentKey} from "./annual-catalogue-evidence.mjs";
 import {months} from "./named-recurring-content.mjs";
@@ -34,14 +34,14 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
       return;
     }
     const occurrenceId = ruleId + "::" + cycleId;
-    const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: "1"};
+    const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: ruleId === vinayaka ? "2" : "1"};
     if (!templates.has(key)) {
       const template = sourceTemplates.get(key) ?? (fallback && {key, title: key, ...fallback});
       if (!template?.title?.trim() || (ruleId !== solar && template.title !== key) ||
           !template.description?.trim() || !inPublicFestivalScope(template))
         throw Error("Missing or invalid festival content: " + key);
       templates.set(key, ruleId === solar ? {...template, muhurtaRule: solar} : template);
-      ruleBindings.push({contentKey: key, ruleId, ruleVersion: "1", source: sources[ruleId]});
+      ruleBindings.push({contentKey: key, ruleId, ruleVersion: identity.ruleVersion, source: sources[ruleId]});
     }
     inventory.records.push({...identity, mode: "automatic"});
     if (!date) {
@@ -76,10 +76,10 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
     const prefix = c.monthKind === "adhika" ? "अधिक " : "";
     add({ruleId: vinayaka, firstEvidenceDate: c.firstEvidenceDate, cycleId: c.windows[0].start + "/" + c.windows.at(-1).end,
       key: prefix + "विनायक चतुर्थी", hinduTithi: prefix + c.month + " शुक्ल चतुर्थी",
-      date: agreedMonthlyVinayakaDate(decision),
+      date: selectMonthlyVinayakaDate(decision),
       reason: decision.textualDisagreement ? "vinayaka-textual-precedence-disagreement" : decision.sourceReason ?? decision.reason,
       evidence: {windows: decision.evidence, dharmasindhu: decision.sourceCandidateDate,
-        purusharthachintamani: decision.purusharthaCandidateDate, selectionBasis: decision.sourceReason},
+        purusharthachintamani: decision.purusharthaCandidateDate, selectionBasis: decision.purusharthaReason},
       fallback: {category: "व्रत", description: "शुक्ल पक्ष की चतुर्थी को भगवान गणेश की पूजा और व्रत किया जाता है।",
         muhurtaRule: vinayaka}});
   }
