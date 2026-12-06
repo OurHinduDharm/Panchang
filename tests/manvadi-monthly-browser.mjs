@@ -146,6 +146,15 @@ try{
     assert.match(await krishna.locator(".desc").first().innerText(),/विष्णुपुराण.*भौत्य/);
     assert.match(await krishna.locator(".desc").first().innerText(),/श्रीमद्भागवत.*इन्द्रसावर्णि/);
     assert.ok(await krishna.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+
+    await page.goto(host+"?year=2026&month=02");
+    const shivaTitle="महाशिवरात्रि / मासिक शिवरात्रि व्रत";
+    const shiva=byTitle(shivaTitle,"2026-02-15");
+    const calendar=shiva.getByRole("link",{name:"Google Calendar में जोड़ें"});
+    await calendar.waitFor({state:"visible"});
+    const calendarUrl=new URL(await calendar.getAttribute("href"));
+    assert.equal(calendarUrl.searchParams.get("text"),shivaTitle);
+    assert.equal(calendarUrl.searchParams.get("dates"),"20260215/20260216");
   }
   await context.close();
  }

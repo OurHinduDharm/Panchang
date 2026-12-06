@@ -1277,10 +1277,13 @@ function installQueryClear(input, label) {
     });
     if(!target)target=sameDate[0];
 
+    // A visitor's filter takes precedence over the incoming deep link.
+    if(target.hidden){focusPending=false;return;}
     target.style.scrollMarginTop="100px";
     window.requestAnimationFrame(function(){
       if(!target.isConnected||!focusPending||focusUserScrollActive)return;
       focusPending=false;
+      if(target.hidden)return;
       var top=target.getBoundingClientRect().top+window.pageYOffset-100;
       window.scrollTo({top:Math.max(0,top),behavior:"auto"});
       target.style.outline="3px solid #d97706";

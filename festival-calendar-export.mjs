@@ -81,9 +81,8 @@ export function buildGoogleCalendarUrl(item) {
 }
 export function isGoogleCalendarFestival(item) {
   const category = String(item?.category || "").trim();
-  const title = String(item?.title || "");
   return /^(प्रमुख पर्व|एकादशी)$/.test(category) || hasNamedEkadashi(item) ||
-    (!/मासिक/.test(title) && /नवरात्र(?:ि)?\s*(?:प्रारंभ|प्रारम्भ|आरंभ|आरम्भ)|घटस्थापना|राम\s*नवमी|महाशिवरात्रि|जन्माष्टमी|गणेश चतुर्थी|हनुमान जयंती|अक्षय तृतीया|करवा चौथ|अहोई अष्टमी|भाई दूज|नरक चतुर्दशी|वट सावित्री|हरतालिका तीज|वसंत पंचमी|बसंत पंचमी|गंगा दशहरा/.test(title));
+    namedComponents(item).some(part => !/मासिक/.test(part) && /नवरात्र(?:ि)?\s*(?:प्रारंभ|प्रारम्भ|आरंभ|आरम्भ)|घटस्थापना|राम\s*नवमी|महाशिवरात्रि|जन्माष्टमी|गणेश चतुर्थी|हनुमान जयंती|अक्षय तृतीया|करवा चौथ|अहोई अष्टमी|भाई दूज|नरक चतुर्दशी|वट सावित्री|हरतालिका तीज|वसंत पंचमी|बसंत पंचमी|गंगा दशहरा/.test(part));
 }
 export function createFestivalCalendarLinks(eventsEl) {
   let approved = new Map(), monthlyEvents = [], filename = "";
