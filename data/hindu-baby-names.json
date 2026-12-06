@@ -5300,5 +5300,630 @@
     "meaning": "हिन्दी और उर्दू के लेखक धनपत राय का साहित्यिक नाम",
     "letter": "प्रे",
     "category": "literary"
+  },
+  {
+    "name": "हिमांशु",
+    "gender": "M",
+    "meaning": "चन्द्रमा",
+    "letter": "हि"
+  },
+  {
+    "name": "हितेश",
+    "gender": "M",
+    "meaning": "हित करने वाला",
+    "letter": "हि"
+  },
+  {
+    "name": "हिमांश",
+    "gender": "M",
+    "meaning": "हिम का अंश",
+    "letter": "हि"
+  },
+  {
+    "name": "हिमाद्रि",
+    "gender": "M",
+    "meaning": "हिमालय",
+    "letter": "हि"
+  },
+  {
+    "name": "हिना",
+    "gender": "F",
+    "meaning": "मेहंदी",
+    "letter": "हि"
+  },
+  {
+    "name": "हिमानी",
+    "gender": "F",
+    "meaning": "हिम से सम्बद्ध",
+    "letter": "हि"
+  },
+  {
+    "name": "हिमांशी",
+    "gender": "F",
+    "meaning": "हिम से सम्बद्ध नाम",
+    "letter": "हि"
+  },
+  {
+    "name": "हितेन्द्र",
+    "gender": "M",
+    "meaning": "प्रचलित पुरुष नाम",
+    "letter": "हि"
+  },
+  {
+    "name": "हितांश",
+    "gender": "M",
+    "meaning": "प्रचलित पुरुष नाम",
+    "letter": "हि"
+  },
+  {
+    "name": "लिपि",
+    "gender": "F",
+    "meaning": "लेखन-पद्धति",
+    "letter": "लि"
+  },
+  {
+    "name": "लिखित",
+    "gender": "M",
+    "meaning": "लिखा हुआ; ऋषि का नाम",
+    "letter": "लि"
+  },
+  {
+    "name": "लिपिका",
+    "gender": "F",
+    "meaning": "लेखन से सम्बद्ध नाम",
+    "letter": "लि"
+  },
+  {
+    "name": "किरण",
+    "gender": "M",
+    "meaning": "प्रकाश की रेखा",
+    "letter": "कि"
+  },
+  {
+    "name": "किरण",
+    "gender": "F",
+    "meaning": "प्रकाश की रेखा",
+    "letter": "कि"
+  },
+  {
+    "name": "किशोर",
+    "gender": "M",
+    "meaning": "युवा",
+    "letter": "कि"
+  },
+  {
+    "name": "किशोरी",
+    "gender": "F",
+    "meaning": "युवती",
+    "letter": "कि"
+  },
+  {
+    "name": "किशन",
+    "gender": "M",
+    "meaning": "कृष्ण का प्रचलित नाम",
+    "letter": "कि"
+  },
+  {
+    "name": "किंजल",
+    "gender": "F",
+    "meaning": "प्रचलित स्त्री नाम",
+    "letter": "कि"
+  },
+  {
+    "name": "मिथिलेश",
+    "gender": "M",
+    "meaning": "मिथिला के स्वामी",
+    "letter": "मि"
+  },
+  {
+    "name": "मिहिर",
+    "gender": "M",
+    "meaning": "सूर्य",
+    "letter": "मि"
+  },
+  {
+    "name": "मिलिन्द",
+    "gender": "M",
+    "meaning": "भ्रमर",
+    "letter": "मि"
+  },
+  {
+    "name": "मितेश",
+    "gender": "M",
+    "meaning": "प्रचलित पुरुष नाम",
+    "letter": "मि"
+  },
+  {
+    "name": "मिताली",
+    "gender": "F",
+    "meaning": "मैत्री",
+    "letter": "मि"
+  },
+  {
+    "name": "पिनाकी",
+    "gender": "M",
+    "meaning": "शिव का नाम",
+    "letter": "पि"
+  },
+  {
+    "name": "पियूष",
+    "gender": "M",
+    "meaning": "अमृत",
+    "letter": "पि"
+  },
+  {
+    "name": "पिंकी",
+    "gender": "F",
+    "meaning": "प्रचलित घरेलू नाम",
+    "letter": "पि",
+    "category": "nickname"
+  },
+  {
+    "name": "पुनीत",
+    "gender": "M",
+    "meaning": "पवित्र",
+    "letter": "पु"
+  },
+  {
+    "name": "पुष्कर",
+    "gender": "M",
+    "meaning": "कमल; तीर्थ का नाम",
+    "letter": "पु"
+  },
+  {
+    "name": "पुरुषोत्तम",
+    "gender": "M",
+    "meaning": "श्रेष्ठ पुरुष; विष्णु का नाम",
+    "letter": "पु"
+  },
+  {
+    "name": "पुलकित",
+    "gender": "M",
+    "meaning": "आनन्दित",
+    "letter": "पु"
+  },
+  {
+    "name": "पुष्पा",
+    "gender": "F",
+    "meaning": "फूल",
+    "letter": "पु"
+  },
+  {
+    "name": "पुष्पिता",
+    "gender": "F",
+    "meaning": "खिली हुई",
+    "letter": "पु"
+  },
+  {
+    "name": "पुनिता",
+    "gender": "F",
+    "meaning": "पवित्र",
+    "letter": "पु"
+  },
+  {
+    "name": "तितिक्षा",
+    "gender": "F",
+    "meaning": "सहनशीलता",
+    "letter": "ति"
+  },
+  {
+    "name": "नितिन",
+    "gender": "M",
+    "meaning": "प्रचलित पुरुष नाम",
+    "letter": "नि"
+  },
+  {
+    "name": "निरंजन",
+    "gender": "M",
+    "meaning": "निर्मल",
+    "letter": "नि"
+  },
+  {
+    "name": "निशा",
+    "gender": "F",
+    "meaning": "रात्रि",
+    "letter": "नि"
+  },
+  {
+    "name": "निमिषा",
+    "gender": "F",
+    "meaning": "प्रचलित स्त्री नाम",
+    "letter": "नि"
+  },
+  {
+    "name": "नित्या",
+    "gender": "F",
+    "meaning": "निरन्तर",
+    "letter": "नि"
+  },
+  {
+    "name": "भुवन",
+    "gender": "M",
+    "meaning": "संसार",
+    "letter": "भु"
+  },
+  {
+    "name": "भुवनेश",
+    "gender": "M",
+    "meaning": "जगत के स्वामी",
+    "letter": "भु"
+  },
+  {
+    "name": "भुवनेश्वरी",
+    "gender": "F",
+    "meaning": "देवी का नाम",
+    "letter": "भु"
+  },
+  {
+    "name": "गिरिराज",
+    "gender": "M",
+    "meaning": "पर्वतराज",
+    "letter": "गि"
+  },
+  {
+    "name": "गिरीश",
+    "gender": "M",
+    "meaning": "शिव का नाम",
+    "letter": "गि"
+  },
+  {
+    "name": "गिरिधर",
+    "gender": "M",
+    "meaning": "कृष्ण का नाम",
+    "letter": "गि"
+  },
+  {
+    "name": "गिरिजा",
+    "gender": "F",
+    "meaning": "पार्वती का नाम",
+    "letter": "गि"
+  },
+  {
+    "name": "गिरिबाला",
+    "gender": "F",
+    "meaning": "पर्वत की कन्या",
+    "letter": "गि"
+  },
+  {
+    "name": "दिगम्बर",
+    "gender": "M",
+    "meaning": "शिव का नाम",
+    "letter": "दि"
+  },
+  {
+    "name": "सुनील",
+    "gender": "M",
+    "meaning": "सुन्दर नीला",
+    "letter": "सु"
+  },
+  {
+    "name": "सुमित",
+    "gender": "M",
+    "meaning": "प्रचलित पुरुष नाम",
+    "letter": "सु"
+  },
+  {
+    "name": "सुधीर",
+    "gender": "M",
+    "meaning": "धैर्यवान",
+    "letter": "सु"
+  },
+  {
+    "name": "सुरेश",
+    "gender": "M",
+    "meaning": "देवताओं के स्वामी",
+    "letter": "सु"
+  },
+  {
+    "name": "सुबोध",
+    "gender": "M",
+    "meaning": "अच्छी समझ",
+    "letter": "सु"
+  },
+  {
+    "name": "सुदर्शन",
+    "gender": "M",
+    "meaning": "सुन्दर दर्शन; विष्णु का चक्र",
+    "letter": "सु"
+  },
+  {
+    "name": "सुमन",
+    "gender": "F",
+    "meaning": "फूल",
+    "letter": "सु"
+  },
+  {
+    "name": "सुनीता",
+    "gender": "F",
+    "meaning": "प्रचलित स्त्री नाम",
+    "letter": "सु"
+  },
+  {
+    "name": "सुधा",
+    "gender": "F",
+    "meaning": "अमृत",
+    "letter": "सु"
+  },
+  {
+    "name": "सुषमा",
+    "gender": "F",
+    "meaning": "शोभा",
+    "letter": "सु"
+  },
+  {
+    "name": "सुरभि",
+    "gender": "F",
+    "meaning": "सुगन्ध",
+    "letter": "सु"
+  },
+  {
+    "name": "सिद्धार्थ",
+    "gender": "M",
+    "meaning": "जिसका उद्देश्य सिद्ध हुआ",
+    "letter": "सि"
+  },
+  {
+    "name": "सिया",
+    "gender": "F",
+    "meaning": "सीता का प्रचलित नाम",
+    "letter": "सि"
+  },
+  {
+    "name": "विनय",
+    "gender": "M",
+    "meaning": "नम्रता",
+    "letter": "वि"
+  },
+  {
+    "name": "विवेक",
+    "gender": "M",
+    "meaning": "विचार-शक्ति",
+    "letter": "वि"
+  },
+  {
+    "name": "विकास",
+    "gender": "M",
+    "meaning": "प्रगति",
+    "letter": "वि"
+  },
+  {
+    "name": "विशाल",
+    "gender": "M",
+    "meaning": "विस्तृत",
+    "letter": "वि"
+  },
+  {
+    "name": "विजय",
+    "gender": "M",
+    "meaning": "जीत",
+    "letter": "वि"
+  },
+  {
+    "name": "विनोद",
+    "gender": "M",
+    "meaning": "आनन्द",
+    "letter": "वि"
+  },
+  {
+    "name": "विद्या",
+    "gender": "F",
+    "meaning": "ज्ञान",
+    "letter": "वि"
+  },
+  {
+    "name": "विभा",
+    "gender": "F",
+    "meaning": "प्रभा",
+    "letter": "वि"
+  },
+  {
+    "name": "विनीता",
+    "gender": "F",
+    "meaning": "विनम्र",
+    "letter": "वि"
+  },
+  {
+    "name": "विशाखा",
+    "gender": "F",
+    "meaning": "नक्षत्र का नाम",
+    "letter": "वि"
+  },
+  {
+    "name": "रितेश",
+    "gender": "M",
+    "meaning": "प्रचलित पुरुष नाम",
+    "letter": "रि"
+  },
+  {
+    "name": "रितु",
+    "gender": "F",
+    "meaning": "ऋतु",
+    "letter": "रि"
+  },
+  {
+    "name": "रिचा",
+    "gender": "F",
+    "meaning": "ऋचा का प्रचलित वर्तनी रूप",
+    "letter": "रि"
+  },
+  {
+    "name": "रुद्र",
+    "gender": "M",
+    "meaning": "शिव का नाम",
+    "letter": "रु"
+  },
+  {
+    "name": "रुचि",
+    "gender": "F",
+    "meaning": "पसन्द",
+    "letter": "रु"
+  },
+  {
+    "name": "रुक्मिणी",
+    "gender": "F",
+    "meaning": "कृष्ण की पत्नी",
+    "letter": "रु"
+  },
+  {
+    "name": "रुद्रांश",
+    "gender": "M",
+    "meaning": "रुद्र का अंश",
+    "letter": "रु"
+  },
+  {
+    "name": "जितेन्द्र",
+    "gender": "M",
+    "meaning": "इन्द्रियों को जीतने वाला",
+    "letter": "जि"
+  },
+  {
+    "name": "जिगर",
+    "gender": "M",
+    "meaning": "प्रचलित पुरुष नाम",
+    "letter": "जि"
+  },
+  {
+    "name": "जिज्ञासा",
+    "gender": "F",
+    "meaning": "जानने की इच्छा",
+    "letter": "जि"
+  },
+  {
+    "name": "श्रावणी",
+    "gender": "F",
+    "meaning": "श्रावण से सम्बद्ध",
+    "letter": "श्रा"
+  },
+  {
+    "name": "श्रद्धा",
+    "gender": "F",
+    "meaning": "आस्था",
+    "letter": "श्र"
+  },
+  {
+    "name": "श्री",
+    "gender": "F",
+    "meaning": "समृद्धि",
+    "letter": "श्री"
+  },
+  {
+    "name": "श्रेयस",
+    "gender": "M",
+    "meaning": "कल्याण",
+    "letter": "श्रे"
+  },
+  {
+    "name": "क्षमा",
+    "gender": "F",
+    "meaning": "क्षमाशीलता",
+    "letter": "क्ष"
+  },
+  {
+    "name": "क्षितिज",
+    "gender": "M",
+    "meaning": "आकाश और पृथ्वी की मिलती सीमा",
+    "letter": "क्षि"
+  },
+  {
+    "name": "क्षिति",
+    "gender": "F",
+    "meaning": "पृथ्वी",
+    "letter": "क्षि"
+  },
+  {
+    "name": "त्रिशा",
+    "gender": "F",
+    "meaning": "प्रचलित स्त्री नाम",
+    "letter": "त्रि"
+  },
+  {
+    "name": "त्रिलोक",
+    "gender": "M",
+    "meaning": "तीन लोक",
+    "letter": "त्रि"
+  },
+  {
+    "name": "ज्ञानेश",
+    "gender": "M",
+    "meaning": "ज्ञान से सम्बद्ध नाम",
+    "letter": "ज्ञा"
+  },
+  {
+    "name": "ज्ञानेश्वर",
+    "gender": "M",
+    "meaning": "ज्ञान के ईश्वर",
+    "letter": "ज्ञा"
+  },
+  {
+    "name": "ऋषि",
+    "gender": "M",
+    "meaning": "मन्त्रद्रष्टा",
+    "letter": "ऋ"
+  },
+  {
+    "name": "ऋषभ",
+    "gender": "M",
+    "meaning": "श्रेष्ठ; वृषभ",
+    "letter": "ऋ"
+  },
+  {
+    "name": "ऋचा",
+    "gender": "F",
+    "meaning": "वैदिक मन्त्र",
+    "letter": "ऋ"
+  },
+  {
+    "name": "ऋतु",
+    "gender": "F",
+    "meaning": "मौसम",
+    "letter": "ऋ"
+  },
+  {
+    "name": "ऋत्विक",
+    "gender": "M",
+    "meaning": "यज्ञ करने वाला ऋत्विज्",
+    "letter": "ऋ"
+  },
+  {
+    "name": "ऋद्धि",
+    "gender": "F",
+    "meaning": "समृद्धि",
+    "letter": "ऋ"
+  },
+  {
+    "name": "ऐश्वर्या",
+    "gender": "F",
+    "meaning": "समृद्धि",
+    "letter": "ऐ"
+  },
+  {
+    "name": "अंश",
+    "gender": "M",
+    "meaning": "भाग",
+    "letter": "अं"
+  },
+  {
+    "name": "अंकित",
+    "gender": "M",
+    "meaning": "चिह्नित",
+    "letter": "अं"
+  },
+  {
+    "name": "अंकिता",
+    "gender": "F",
+    "meaning": "चिह्नित",
+    "letter": "अं"
+  },
+  {
+    "name": "इन्दु",
+    "gender": "F",
+    "meaning": "चन्द्रमा",
+    "letter": "इ"
+  },
+  {
+    "name": "ऊर्मिला",
+    "gender": "F",
+    "meaning": "रामायण की पात्र",
+    "letter": "ऊ"
   }
 ]

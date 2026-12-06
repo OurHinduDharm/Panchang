@@ -81,6 +81,21 @@ async function checkCatalogue(url, { fallback = false, bloggerPreview = false } 
     await search.fill("ङावांग");
     assert.match(await page.locator("#jnNamesList").innerText(), /लिप्यन्तरण/);
 
+    // Vowel variants remain searchable even when exact names exist.
+    await page.locator("#jnManualNak").selectOption("6");
+    await page.locator("#jnManualPada").selectOption("3");
+    await page.locator("#jnManualNames").click();
+    assert.match(await page.locator("#jnNamesContext").innerText(), /पुनर्वसु.*ही/);
+    assert.match(await page.locator("#jnNamesCount").innerText(), /निकट स्वर/);
+    await search.fill("हिमांशु");
+    assert.deepEqual(await names.allTextContents(), ["हिमांशु"]);
+    assert.match(await page.locator("#jnNamesList").innerText(), /हि.*निकट स्वर/);
+    await page.locator("#jnNameGender").selectOption("F");
+    assert.equal(await names.count(), 0);
+    await search.fill("हिमानी");
+    assert.deepEqual(await names.allTextContents(), ["हिमानी"]);
+    await page.locator("#jnNameGender").selectOption("all");
+    await search.clear();
     await page.locator("#jnManualNak").selectOption("12");
     await page.locator("#jnManualPada").selectOption("2");
     await page.locator("#jnManualNames").click();

@@ -81,3 +81,10 @@ The inherited entries had a spelling, gender, prefix, and duplicate review. This
 - षोडशी is a traditional deity name with the written syllable षो. [श्रीषोडशीहृदयम्](https://sanskritdocuments.org/doc_devii/ShoDashIhRidaya.html).
 - चेतांश, तोषण, तोषणी and लुम्बिनी were withheld because the reviewed sources did not substantiate the proposed use as personal names. Literary, devotional, nickname and transliteration entries carry visible labels.
 - Added both-gender choices for भो, हो, ये, मृ and प्रे where public sources support the usage. [भोली](https://www.amarujala.com/jammu/protest-billawer-news-jmu197920727), [होमवती](https://www.publicationsdivision.nic.in/journals/Journalarchives/Ajkal/Ajkal-Hindi/1954/January/Ajkal_1954_January_pdf.pdf#page=7), [येल्लप्पा](https://ndtv.in/elections/karnataka/vidhan-sabha-election-candidates-list-2023/yellappa-hanamappa-dabagondi-10070-6), [मृणाल सेन](https://www.britannica.com/biography/Mrinal-Sen), [प्रेमचन्द](https://www.britannica.com/biography/Premchand).
+
+
+## Familiar-name and vowel-variant expansion (2026-12-06)
+
+Added 104 familiar name/gender records (983 total, 973 distinct spellings) with their actual written initial syllables, including हिमांशु (हि), हितेश, किरण, सुनील, ऋषि, श्रद्धा and क्षितिज. These additions are editorially curated, not an independently sourced audit of every individual name and etymology. No rare name was fabricated to fill a label. The exact canonical 108 labels remain unchanged.
+
+The practical vowel-variant suggestion policy follows the equivalence groups described in Vardhman Mahaveer Open University's *Nityakarma Prayoga*, CIK-01, printed p. 86 (https://assets.vmou.ac.in/DFJK03.pdf#page=86): अ/आ, इ/ई, उ/ऊ, ए/ऐ, ओ/औ. Keep exact matches first and visibly mark near-vowel suggestions; include them in text and gender searches even when exact matches exist. A variant that is itself a different canonical label is not reassigned. Do not infer equivalence of distinct consonants or arbitrarily assign ऋ, क्ष, त्र, ज्ञ or श्र to a particular pada. Such real names are available in the complete catalogue. This does not alter astronomical birth classification.
