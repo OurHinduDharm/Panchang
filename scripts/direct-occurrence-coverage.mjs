@@ -2,10 +2,13 @@
 // fixed rule contracts before comparing them with the proposed annual rows.
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {selectMonthlyVinayakaDate, reviewVinayakaCycle} from "../vinayaka-madhyahna-review.mjs";
 import {actualAmantaMonthForKrishnaCycle} from "../manvadi-observances.mjs";
 import {enumeratePermanentAnnualSlots} from "./calculate-bound-festival-occurrences.mjs";
 import {enumerateShravanaWeekdayInventory} from "./calculate-direct-shravana-weekdays.mjs";
 import {getPermanentManvadiBindings} from "./permanent-festival-rule-bindings.mjs";
+import {RASHI_NAMES, sankrantiContentKey} from "./annual-catalogue-evidence.mjs";
+import {findAnnualSolarIngress} from "./annual-solar-ingress.mjs";
 import {namedRecurringContentKey} from "./named-recurring-content.mjs";
 
 // These scoped recurring selectors currently implement version 1. A version
@@ -50,6 +53,37 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   const issues = [];
   if (!shravana) return {expected: null, issues: [{reason: "incomplete-regular-shravana-month"}]};
   for (const row of shravana.records) expected.set(row.occurrenceId, {...row, date: row.expectedDate});
+  // One actual sunrise sign transition for each of the twelve annual slots.
+  // Meena already has a once-yearly binding. The other signs use cycle IDs.
+  const transitions = new Map();
+  for (let i = 1; i < dailyPanchang.length; i++) {
+    const day = dailyPanchang[i], prev = dailyPanchang[i - 1];
+    if (day.sunRashiIndex === prev.sunRashiIndex) continue;
+    const index = day.sunRashiIndex;
+    if (index !== (prev.sunRashiIndex + 1) % 12 || transitions.has(index))
+      issues.push({date: day.date, reason: "invalid-or-duplicate-solar-transition"});
+    transitions.set(index, {prev, day});
+  }
+  for (const [index, sign] of RASHI_NAMES.entries()) {
+    const contentKey = sankrantiContentKey(sign), ruleId = "sankranti-punya-kala";
+    const id = index === 11 ? [year, ruleId, contentKey].join(":") : ruleId + "::" + year + "/" + index;
+    const pair = transitions.get(index);
+    const instant = pair && findAnnualSolarIngress(pair.prev, pair.day);
+    if (!instant) issues.push({occurrenceId: id, reason: "missing-independent-solar-transition"});
+    const ingressDate = instant && new Date(Date.parse(instant) + 330 * 60000).toISOString().slice(0, 10);
+    const day = ingressDate && dailyPanchang.find(d => d.date === ingressDate);
+    const sunset = day?.sunset;
+    const afterSunset = !!sunset && Date.parse(instant) >= Date.parse(sunset);
+    let date = ingressDate;
+    let mustHold = !date || !sunset || (index === 3 && afterSunset);
+    if (index === 9 && afterSunset) {
+      date = new Date(Date.parse(ingressDate) + 86400000).toISOString().slice(0, 10);
+      const next = dailyPanchang.find(d => d.date === date);
+      mustHold = !(Date.parse(sunset) < Date.parse(next?.sunrise) &&
+        Date.parse(next?.sunrise) < Date.parse(next?.sunset));
+    }
+    expected.set(id, {contentKey, ruleId, ruleVersion: index === 9 ? "2" : "1", date, mustHold});
+  }
   const manvadi = getPermanentManvadiBindings(catalogue);
   const carries = new Map();
   for (const row of adjacentOccurrences) {
@@ -63,18 +97,74 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     if (carry && carry.selectedDate >= cycle.first && carry.selectedDate <= cycle.last &&
         !carry.selectedDate.startsWith(year + "-") && carry.ownerYear === Number(carry.selectedDate.slice(0, 4))) {
       carries.delete(id);
+      if (binding.date !== undefined && binding.date !== carry.selectedDate)
+        issues.push({occurrenceId: id, reason: "incorrect-adjacent-ritual-date"});
       return;
     }
+    if (binding.mustHold && cycle.first < year + "-01-01") return;
     if (expected.has(id)) issues.push({occurrenceId: id, reason: "duplicate-independent-occurrence"});
-    expected.set(id, {contentKey: binding.contentKey, ruleId: binding.ruleId, ruleVersion: binding.ruleVersion,
+    expected.set(id, {...binding,
       first: cycle.first, last: cycle.last});
   }
+  // Independent physical-cycle check of the full-day case: two consecutive
+  // sunrises, actual onset before the first, and a bounded tail on the second.
+  const completeSunriseDay = (c,rises) => {
+    if (rises.length!==2) return null;
+    const [one,two]=rises, prev=days.find(d=>d.date===c.first);
+    const start=Date.parse(c.start),end=Date.parse(c.end),r1=Date.parse(one.sunrise),r2=Date.parse(two.sunrise);
+    return Date.parse(one.date)-Date.parse(c.first)===86400000 &&
+      Date.parse(two.date)-Date.parse(one.date)===86400000 && c.last===two.date &&
+      Date.parse(prev?.sunrise)<start && start<r1-60000 && r1<Date.parse(one.sunset) &&
+      Date.parse(one.sunset)<r2 && r2+60000<end && end<Date.parse(two.sunset) ? one.date : null;
+  };
   const cycles = physicalTithis(days).filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  // Independently enumerate the physical regular-month cycles for the new
+  // major rites; the calculation's inventory is not the source of this list.
+  for (const [contentKey,ruleId,month,index] of [
+    ["श्रीरामनवमी स्मार्त","ram-navami-madhyahna","चैत्र",8],
+    ["नृसिंह जयंती नृसिंह चतुर्दशी व्रत","narasimha-jayanti-smarta-review","वैशाख",13],
+    ["दशहरा विजयादशमी","vijayadashami-aparahna","आश्विन",9],
+    ["श्रीकृष्ण जन्माष्टमी श्री कृष्ण जयंती","janmashtami-smarta-nishita","भाद्रपद",22],
+    ["अक्षय तृतीया परशुराम जयंती","akshaya-tritiya-purvahna-review","वैशाख",2],
+    ["श्री वामनावतार भगवान का प्राकट्य","vamana-jayanti-madhyahna-review","भाद्रपद",11]
+  ]) {
+    const id=[year,ruleId,contentKey].join(":");
+    const matching=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
+    const cycle=matching.length===1?matching[0]:null;
+    if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
+    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita"].includes(ruleId)?"2":"1",first:cycle?.first,last:cycle?.last,mustHold:!cycle});
+  }
   for (const c of cycles) {
     const {index, first} = c;
     const label = c.months.size === 1 ? [...c.months][0] : null;
     const month = label?.replace(/^अधिक /, "");
     const kind = label?.startsWith("अधिक ") ? "adhika" : "regular";
+    if (index === 14 || index === 3) {
+      if (!label) issues.push({firstEvidenceDate: first, targetTithiIndex: index, reason: "missing-independent-month-evidence"});
+      const cycleId = c.start + "/" + c.end;
+      if (index === 14) {
+        // Reconcile both rites independently even when one card represents them.
+        const rises = days.filter(d => Date.parse(d.sunrise) >= Date.parse(c.start) && Date.parse(d.sunrise) < Date.parse(c.end));
+        const general = rises.length === 1 ? rises[0].date : completeSunriseDay(c,rises);
+        let fast = general;
+        if (general && general !== first) {
+          const day = days.find(d => d.date === first);
+          const cutoff = Date.parse(day.sunrise) + (Date.parse(day.sunset) - Date.parse(day.sunrise)) * 3 / 5;
+          const delta = Date.parse(c.start) - cutoff;
+          fast = Math.abs(delta) <= 60000 ? null : delta < 0 ? first : general;
+        }
+        for (const [ruleId, suffix, date] of [
+          ["purnima-general-udaya-review", "", general], ["purnima-vrat-madhyahna-review", " व्रत", fast]
+        ]) expect(ruleId + "::" + cycleId, c, {contentKey: label + " पूर्णिमा" + suffix,
+          ruleId, ruleVersion: "2", date, mustHold: !date});
+      } else if (label !== "भाद्रपद") {
+        const ruleId = "vinayaka-chaturthi-madhyahna";
+        const partitions = days.filter(d => d.date >= first && d.date <= c.last);
+        const date = selectMonthlyVinayakaDate(reviewVinayakaCycle(partitions));
+        expect(ruleId + "::" + cycleId, c, {date, mustHold: !date, contentKey: (kind === "adhika" ? "अधिक " : "") + "विनायक चतुर्थी",
+          ruleId, ruleVersion: "2"});
+      }
+    }
     let rule = recurringRules.get(index);
     if (rule) {
       if (!label && ![12, 27].includes(index))
@@ -98,6 +188,11 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const binding = expected.get(permanentId);
         if (!binding) issues.push({occurrenceId: permanentId, reason: "missing-independent-vikata-binding"});
         else expected.set(permanentId, {...binding, first, last: c.last});
+      } else if (index===5) {
+        const rises=days.filter(d=>Date.parse(d.sunrise)>=Date.parse(c.start)&&Date.parse(d.sunrise)<Date.parse(c.end));
+        const onset=days.find(d=>d.date===c.first);
+        const date=Date.parse(c.start)>Date.parse(onset?.sunset)+60000?completeSunriseDay(c,rises):null;
+        expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",...(date?{date,mustHold:false}:{})});
       } else expect(id, c, {contentKey, ruleId: rule, ruleVersion: recurringRuleVersion});
     }
     for (const binding of manvadi.filter(b => b.selector.tithiIndex === index)) {
@@ -139,6 +234,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       issues.push({occurrenceId: id, reason: "independent-calculation-binding-mismatch"});
     else if (!["selected", "unresolved"].includes(result.calculationStatus))
       issues.push({occurrenceId: id, reason: "invalid-scoped-calculation-status"});
+    else if (result.calculationStatus === "unresolved" && (result.date != null || result.selectedDate != null))
+      issues.push({occurrenceId: id, reason: "unresolved-calculation-carries-date"});
+    else if (ref.mustHold === false && ref.date && result.calculationStatus === "unresolved")
+      issues.push({occurrenceId: id, reason: "missing-independently-selected-date"});
+    else if (ref.mustHold && result.calculationStatus === "selected")
+      issues.push({occurrenceId: id, reason: "unresolved-independent-ritual-date"});
     else if (result.calculationStatus === "selected") {
       const {date, selectedDate} = result;
       const instant = Date.parse(date + "T00:00:00Z");

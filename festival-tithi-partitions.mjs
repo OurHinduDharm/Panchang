@@ -94,3 +94,21 @@ export function reviewTithiWindowCycles(days,slots,windowForDay,windowName) {
   }
   return results;
 }
+
+// A complete tithi cycle with two actual sunrises can contain one full
+// sunrise-to-sunrise day and a short tail the next morning. Select only
+// this proven full-day geometry, not every repeated sunrise. The first
+// window must contain the actual onset and all three must be contiguous.
+// Retain the annual scanner's one-minute uncertainty at the boundaries.
+export function uniqueCompleteSunriseDay(windows, byDate) {
+  if (!Array.isArray(windows) || windows.length !== 3) return null;
+  const [onset, full, tail] = windows;
+  const first = byDate.get(onset.date), middle = byDate.get(full.date), last = byDate.get(tail.date);
+  if (!first || !middle || !last || ms(full.date)-ms(onset.date)!==dayMs ||
+      ms(tail.date)-ms(full.date)!==dayMs) return null;
+  const start=ms(onset.start), r1=ms(middle.sunrise), r2=ms(last.sunrise), end=ms(tail.end);
+  if (!(ms(first.sunrise)<start && start<r1-60000 && r1<ms(middle.sunset) &&
+      ms(middle.sunset)<r2 && r2+60000<end && end<ms(last.sunset)) ||
+      ms(onset.end)!==r1 || ms(full.start)!==r1 || ms(full.end)!==r2 || ms(tail.start)!==r2) return null;
+  return full.date;
+}

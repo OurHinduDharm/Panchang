@@ -1,0 +1,100 @@
+// Bind existing cycle decisions to the shared annual assembler.
+import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
+import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {inPublicFestivalScope} from "../festival-public-scope.mjs";
+import {reviewVinayakaCycle, selectMonthlyVinayakaDate} from "../vinayaka-madhyahna-review.mjs";
+import {reviewAnnualPurnima} from "./annual-purnima-evidence.mjs";
+import {reviewAnnualSankranti, sankrantiContentKey} from "./annual-catalogue-evidence.mjs";
+import {months} from "./named-recurring-content.mjs";
+
+const purnima = "purnima-general-udaya-review", fasting = "purnima-vrat-madhyahna-review";
+const vinayaka = "vinayaka-chaturthi-madhyahna", solar = "sankranti-punya-kala";
+const sources = {
+  [purnima]: "धर्मसिन्धु, प्रथम परिच्छेद, उद्देश 21; एक उदयव्यापिनी अथवा एक सम्पूर्ण सावन दिन वाली पूर्णिमा",
+  [fasting]: "दृक् पंचांग की पूर्णिमा उपवास पद्धति; research/monthly-purnima-decision.md",
+  [vinayaka]: "धर्मसिन्धु और पुरुषार्थचिन्तामणि; research/vinayaka-madhyahna-review.md",
+  [solar]: "स्थानीय राशि-प्रवेश और स्वीकृत संक्रान्ति पुण्यकाल; festival-muhurta.js"
+};
+
+export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
+  const {year} = annual;
+  const belongs = date => date?.startsWith(year + "-");
+  const inventory = {year, records: []}, automatic = {year, records: []};
+  const issues = [], adjacentOccurrences = [], ruleBindings = [], templates = new Map();
+  const sourceTemplates = new Map(catalogue.templates.map(t => [t.key, t]));
+  if (sourceTemplates.size !== catalogue.templates.length) throw Error("Duplicate shared content key");
+
+  function add({ruleId, cycleId, firstEvidenceDate, key, date, hinduTithi, evidence, reason, fallback}) {
+    // An undecided cycle has no ritual owner yet. Count the pending decision
+    // once in the year of its first local partition, without assigning a date.
+    if (!date && firstEvidenceDate && !belongs(firstEvidenceDate)) return;
+    if (date && !belongs(date)) {
+      adjacentOccurrences.push({ruleId, cycleId, selectedDate: date, ownerYear: Number(date.slice(0, 4))});
+      return;
+    }
+    const occurrenceId = ruleId + "::" + cycleId;
+    const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: [vinayaka,purnima,fasting].includes(ruleId) || (ruleId === solar && key === sankrantiContentKey("मकर")) ? "2" : "1"};
+    if (!templates.has(key)) {
+      const template = sourceTemplates.get(key) ?? (fallback && {key, title: key, ...fallback});
+      if (!template?.title?.trim() || (ruleId !== solar && template.title !== key) ||
+          !template.description?.trim() || !inPublicFestivalScope(template))
+        throw Error("Missing or invalid festival content: " + key);
+      templates.set(key, ruleId === solar ? {...template, muhurtaRule: solar} : template);
+      ruleBindings.push({contentKey: key, ruleId, ruleVersion: identity.ruleVersion, source: ruleId === solar && key === sankrantiContentKey("मकर") ? sources[ruleId] + "; निर्णयसिन्धु अयननिर्णय; दृक् पंचांग मकर संक्रान्ति नियम" : sources[ruleId]});
+    }
+    inventory.records.push({...identity, mode: "automatic"});
+    if (!date) {
+      automatic.records.push({...identity, calculationStatus: "unresolved"});
+      issues.push({occurrenceId, reason, evidence});
+    } else {
+      automatic.records.push({...identity, date, selectedDate: date, hinduTithi,
+        calculationStatus: "selected", calculationEvidence: JSON.stringify(evidence)});
+    }
+  }
+
+  for (const c of reviewAnnualPurnima({...annual, dailyPanchang: raw})) {
+    if (!c.windows.some(w => belongs(w.date))) continue;
+    const month = (c.monthKind === "adhika" ? "अधिक " : "") + c.month;
+    const title = month + " पूर्णिमा";
+    const evidence = {windows: c.windows, sunriseDates: c.sunriseDates, madhyahnaEnd: c.madhyahnaEnd};
+    const common = {cycleId: c.cycleId, firstEvidenceDate: c.firstEvidenceDate, hinduTithi: month + " शुक्ल पूर्णिमा"};
+    add({...common, ruleId: purnima, key: title, date: c.generalDate, reason: c.generalReason,
+      evidence: {...evidence, selectionBasis: c.generalReason},
+      fallback: {category: "पूर्णिमा", description: "पूर्णिमा पर स्नान, दान, जप और चंद्र-पूजन की परंपरा है।"}});
+    add({...common, ruleId: fasting, key: title + " व्रत", date: c.fastingDate, reason: c.fastingReason,
+      evidence: {...evidence, selectionBasis: c.fastingReason},
+      fallback: {category: "व्रत", description: "पूर्णिमा व्रत का दिन पूर्णिमा की तिथि-व्याप्ति के अनुसार निर्धारित होता है।"}});
+  }
+  const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(raw));
+  const byDate = new Map(days.map(d => [d.date, d]));
+  const cycles = reviewTithiWindowCycles(days, months.map(m => ["monthly-vinayaka", m, 3]),
+    (d, n) => [Date.parse(d.sunrise), Date.parse(n.sunrise)], "local-day");
+  for (const c of cycles) {
+    if (!c.windows.some(w => belongs(w.date)) || (c.monthKind === "regular" && c.month === "भाद्रपद")) continue;
+    const decision = reviewVinayakaCycle(c.windows.map(w => byDate.get(w.date)));
+    const prefix = c.monthKind === "adhika" ? "अधिक " : "";
+    add({ruleId: vinayaka, firstEvidenceDate: c.firstEvidenceDate, cycleId: c.windows[0].start + "/" + c.windows.at(-1).end,
+      key: prefix + "विनायक चतुर्थी", hinduTithi: prefix + c.month + " शुक्ल चतुर्थी",
+      date: selectMonthlyVinayakaDate(decision),
+      reason: decision.textualDisagreement ? "vinayaka-textual-precedence-disagreement" : decision.sourceReason ?? decision.reason,
+      evidence: {windows: decision.evidence, dharmasindhu: decision.sourceCandidateDate,
+        purusharthachintamani: decision.purusharthaCandidateDate, selectionBasis: decision.purusharthaReason},
+      fallback: {category: "व्रत", description: "शुक्ल पक्ष की चतुर्थी को भगवान गणेश की पूजा और व्रत किया जाता है।",
+        muhurtaRule: vinayaka}});
+  }
+  for (const c of reviewAnnualSankranti(annual.dailyPanchang, {fromEphemeris: true})) {
+    if (c.rashi === "मीन") continue; // Owned by the permanent single-occurrence rule.
+    // Makara's religious observance follows its already calculated daylight
+    // punya window, not necessarily the civil date of the physical ingress.
+    // Keep other divergent signs held until their own policy is verified.
+    const selected = c.ingressDate && c.ritualCandidateDate && c.windows.length &&
+      (c.rashi === "मकर" || c.ingressDate === c.ritualCandidateDate) ? c.ritualCandidateDate : null;
+    add({ruleId: solar, cycleId: year + "/" + c.index, key: sankrantiContentKey(c.rashi),
+      date: selected, hinduTithi: "सूर्य का " + c.rashi + " राशि में प्रवेश",
+      reason: c.ritualCandidateDate ? "distinct-ingress-and-punya-day-policy-required" : c.reason,
+      evidence: {moment: c.candidates[0]?.moment, ingressDate: c.ingressDate, ritualDate: c.ritualCandidateDate, windows: c.windows}});
+  }
+  return {scope: "purnima-vinayaka-sankranti", inventory, automatic, ruleBindings,
+    catalogue: {templates: [...templates.values()]}, issues, adjacentOccurrences};
+}

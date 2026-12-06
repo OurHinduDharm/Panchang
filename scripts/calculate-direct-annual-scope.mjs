@@ -1,11 +1,12 @@
 // Offline composition of the direct rules already on main. This is not the
 // independently enumerated full-year inventory or an alternate public reader.
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
-import {calculateExtendedPermanentWithShravana} from "./calculate-bound-festival-occurrences.mjs";
+import {calculateExtendedPermanentWithShravana,calculateMajorFestivalOccurrences} from "./calculate-bound-festival-occurrences.mjs";
 import {calculateDirectManvadiBatch} from "./calculate-direct-manvadi-batch.mjs";
 import {calculateDirectMonthlyVrataBatch} from "./calculate-direct-monthly-vrata-batch.mjs";
 import {calculateDirectPradoshaShivaratriBatch} from "./calculate-direct-pradosha-shivaratri.mjs";
 import {calculateDirectNamedVrataBatch} from "./calculate-direct-named-vrata-batch.mjs";
+import {calculateDirectLunarSolarOccurrences} from "./calculate-direct-purnima-vinayaka-sankranti.mjs";
 import {auditDirectOccurrenceCoverage} from "./direct-occurrence-coverage.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 
@@ -95,13 +96,20 @@ export function calculateDirectAnnualScope(input) {
   const {annual, catalogue, astronomy} = input;
   const year = annual.year;
   const permanent = calculateExtendedPermanentWithShravana({year, dailyPanchang: annual.dailyPanchang, catalogue, astronomy});
+  const major = calculateMajorFestivalOccurrences({year,dailyPanchang:annual.dailyPanchang,catalogue,astronomy});
   const manvadi = calculateDirectManvadiBatch(input);
   const monthly = calculateDirectMonthlyVrataBatch({...input, includeDarsha: true});
   const shiva = calculateDirectPradoshaShivaratriBatch({...input, includeMahashivaratri: true});
   const named = calculateDirectNamedVrataBatch(input);
+  const raw = [
+    ...(input.previous && !monthly.issues.some(i => i.side === "previous") ? input.previous.dailyPanchang.slice(-4) : []),
+    ...annual.dailyPanchang,
+    ...(input.next && !monthly.issues.some(i => i.side === "next") ? input.next.dailyPanchang.slice(0, 4) : [])
+  ];
+  const lunarSolar = calculateDirectLunarSolarOccurrences({annual, catalogue, raw});
   const batches = [
     {...manvadi, catalogue: {templates: catalogue.templates.filter(row => manvadi.ruleBindings.some(rule => rule.contentKey === row.key))}},
-    monthly, shiva, named
+    monthly, shiva, named, lunarSolar, {...major,scope:"major-festivals"}
   ];
   if (permanent.calculation) batches.unshift({...permanent.calculation, scope: "permanent-and-regular-shravana"});
   const combined = combineDirectFestivalScopes(year, batches);
@@ -112,7 +120,7 @@ export function calculateDirectAnnualScope(input) {
   const boundKeys = new Set(batches.flatMap(batch => batch.ruleBindings.map(row => row.contentKey)));
   const catalogueOutsideBindings = catalogue.templates.filter(row => inPublicFestivalScope(row) && !boundKeys.has(row.key))
     .map(row => row.key);
-  const adjacentOccurrences = [...monthly.adjacentOccurrences, ...shiva.adjacentOccurrences, ...named.adjacentOccurrences];
+  const adjacentOccurrences = [...monthly.adjacentOccurrences, ...shiva.adjacentOccurrences, ...named.adjacentOccurrences, ...lunarSolar.adjacentOccurrences];
   const coverage = combined.calculation && !combined.issues.some(row => row.side)
     ? auditDirectOccurrenceCoverage(input, combined.calculation, adjacentOccurrences) : null;
   if (coverage?.issues.length) {
@@ -120,4 +128,55 @@ export function calculateDirectAnnualScope(input) {
     combined.calculation = null;
   }
   return {...combined, coverage, catalogueOutsideBindings, adjacentOccurrences};
+}
+
+/** Offline content reconciliation only. Historical mappings identify existing
+ * research, never annual decisions. A shared title fragment is not ownership.
+ * Return every master entry exactly once; never remove or approve a card. */
+export function auditDirectCatalogueBindings(catalogue, calculation, manifests=[]) {
+  if (!Array.isArray(catalogue?.templates)||!Array.isArray(calculation?.ruleBindings)||!Array.isArray(manifests))
+    throw new Error("Catalogue, calculation and mapping manifests required");
+  const normalize = s => String(s??"").normalize("NFKC").replace(/[।॥.,/()|–—-]/g," ").replace(/\s+/g," ").trim();
+  const exactMappings = new Map();
+  for (const manifest of manifests) {
+    if (!Array.isArray(manifest?.mappings)) throw new Error("Invalid historical rule mapping manifest");
+    for (const row of manifest.mappings) {
+      const title=normalize(row.title);
+      if (!title||typeof row.ruleId!=="string"||!row.ruleId.trim()) continue;
+      if (!exactMappings.has(title)) exactMappings.set(title,new Set());
+      exactMappings.get(title).add(row.ruleId);
+    }
+  }
+  const owners=new Map();
+  for (const rule of calculation.ruleBindings) {
+    if (!rule.contentKey||owners.has(rule.contentKey)) throw new Error("Ambiguous direct content ownership");
+    owners.set(rule.contentKey,rule.ruleId);
+  }
+  const knownTitles=calculation.catalogue?.templates??[];
+  const boundNames=new Map();
+  for (const row of knownTitles) if(owners.has(row.key)) {
+    for (const name of [row.key,row.title].map(normalize).filter(Boolean)) {
+      if(!boundNames.has(name))boundNames.set(name,new Set());
+      boundNames.get(name).add(row.key);
+    }
+  }
+  const seen=new Set();
+  const entries=catalogue.templates.map(row=>{
+    if (!row.key||seen.has(row.key)) throw new Error("Missing or duplicate master content key");
+    seen.add(row.key);
+    const base={contentKey:row.key,title:row.title,category:row.category??null};
+    if (!inPublicFestivalScope(row)) return {...base,status:"outside-public-scope"};
+    if (owners.has(row.key)) return {...base,status:"direct-binding",ruleId:owners.get(row.key)};
+    const names=[...new Set([normalize(row.key),normalize(row.title)].filter(Boolean))];
+    const historicalRuleIds=[...new Set(names.flatMap(name=>[...(exactMappings.get(name)??[])]))].sort();
+    // Exact normalized title identity and delimiter-separated whole components
+    // are leads for human rule reconciliation, not automatic aliases.
+    const components=String(row.title??"").split(/[/|,]/).map(normalize).filter(Boolean);
+    const overlappingBoundKeys=[...new Set([...names,...components].flatMap(name=>[...(boundNames.get(name)??[])]))].sort();
+    const muhurtaRule=typeof row.muhurtaRule==="string"?row.muhurtaRule.trim():"";
+    const status=overlappingBoundKeys.length?"bound-component-review":historicalRuleIds.length?"existing-date-rule-review":muhurtaRule?"muhurta-only-review":"unclassified-date-rule";
+    return {...base,status,historicalRuleIds,overlappingBoundKeys,...(muhurtaRule&&{muhurtaRule})};
+  });
+  const counts=Object.fromEntries(["direct-binding","bound-component-review","existing-date-rule-review","muhurta-only-review","unclassified-date-rule","outside-public-scope"].map(status=>[status,entries.filter(row=>row.status===status).length]));
+  return {completeYear:false,publishable:false,counts,entries};
 }

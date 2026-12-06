@@ -2927,3 +2927,24 @@ test("Explicit recurring source policies resolve the two real 2031 disagreements
  assert.equal(vina(special).selectedDate,null);
  console.log("EXPLICIT_RECURRING_POLICIES_2031="+JSON.stringify({default:base.counts,earlier:earlier.counts,later:later.counts,ekadashi:[eka(earlier).selectedDate,eka(later).selectedDate],vinayaka:[vina(earlier).selectedDate,vina(later).selectedDate]}));
 });
+
+
+test("full sunrise-to-sunrise tithi outranks a short second sunrise tail for ordinary Purnima and Skanda",async()=>{
+ const {selectPurnimaCycle}=await import("../scripts/annual-purnima-evidence.mjs");
+ const {selectMonthlySkandaCycle}=await import("../scripts/annual-monthly-skanda-evidence.mjs");
+ const dates=["2032-03-25","2032-03-26","2032-03-27"];
+ const byDate=new Map(dates.map(date=>[date,{sunrise:date+"T01:00:00Z",sunset:date+"T13:00:00Z"}]));
+ const cycle={monthKind:"regular",windows:[{date:dates[0],start:dates[0]+"T23:00:00Z",end:dates[1]+"T01:00:00Z"},
+  {date:dates[1],start:dates[1]+"T01:00:00Z",end:dates[2]+"T01:00:00Z"},
+  {date:dates[2],start:dates[2]+"T01:00:00Z",end:dates[2]+"T01:12:00Z"}]};
+ const p=selectPurnimaCycle(cycle,byDate);
+ assert.equal(p.generalDate,dates[1]);assert.equal(p.fastingDate,dates[1]);
+ assert.equal(p.generalReason,"unique-complete-sunrise-day");
+ assert.equal(selectMonthlySkandaCycle(cycle,byDate).selectedDate,dates[1]);
+ const gap=structuredClone(cycle);gap.windows[1].end=dates[2]+"T00:59:00Z";
+ assert.equal(selectPurnimaCycle(gap,byDate).generalDate,null);
+ assert.equal(selectMonthlySkandaCycle(gap,byDate).selectedDate,null);
+ const edge=structuredClone(cycle);edge.windows[2].end=dates[2]+"T01:00:30Z";
+ assert.equal(selectPurnimaCycle(edge,byDate).generalDate,null);
+ assert.equal(selectMonthlySkandaCycle(edge,byDate).selectedDate,null);
+});

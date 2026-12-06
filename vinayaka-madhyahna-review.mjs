@@ -58,3 +58,19 @@ export function reviewVinayakaCycle(days){
     maximumCoverageCandidateDate,sourceDisagreement:!!sourceCandidateDate&&!!maximumCoverageCandidateDate&&sourceCandidateDate!==maximumCoverageCandidateDate,
     selectedDate:null,publishable:false,autoApproved:false,tithiStart:iso(start),tithiEnd:iso(end),evidence};
 }
+
+// The full-over-partial interpretation still requires an explicit policy.
+// Otherwise the two documented readings must independently choose the same day.
+export function agreedMonthlyVinayakaDate(review) {
+  return review.sourceCandidateDate && review.sourceCandidateDate === review.purusharthaCandidateDate &&
+    review.sourceReason !== "unique-full-madhyahna-interpretation" ? review.sourceCandidateDate : null;
+}
+
+// Owner-selected annual policy: use the documented Purusharthachintamani
+// greater-coverage reading, including unique full coverage, with earlier
+// precedence for equal/both-full/neither. Keep the diagnostic agreement API
+// unchanged. Never substitute Gregorian reference dates for local evidence.
+export function selectMonthlyVinayakaDate(review) {
+  if (!review.sourceCandidateDate || !review.purusharthaCandidateDate) return null;
+  return review.purusharthaCandidateDate;
+}

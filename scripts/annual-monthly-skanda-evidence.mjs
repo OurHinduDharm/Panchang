@@ -3,7 +3,7 @@
 // Complete astronomical cycles, not source Gregorian dates, drive selection.
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,uniqueCompleteSunriseDay} from "../festival-tithi-partitions.mjs";
 const months="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
 const ms=Date.parse;
 const minute=60000;
@@ -25,7 +25,9 @@ export function selectMonthlySkandaCycle(c,byDate){
     if(preceding){selectedDate=first.date;reason="daylight-panchami-shashthi-conjunction";}
     else reason="missing-panchami-transition-evidence";
    }else if(sunriseDates.length===1){selectedDate=sunriseDates[0];reason="unique-shashthi-sunrise-no-daylight-conjunction";}
-   else reason="absent-or-multiple-shashthi-sunrises";
+   else if(sunriseDates.length===2&&uniqueCompleteSunriseDay(c.windows,byDate)){
+    selectedDate=uniqueCompleteSunriseDay(c.windows,byDate);reason="unique-complete-shashthi-sunrise-day";
+   }else reason="absent-or-multiple-shashthi-sunrises";
   }
  }
  return {...c,cycleId,cycleStart,cycleEnd,sunriseDates,selectedDate,

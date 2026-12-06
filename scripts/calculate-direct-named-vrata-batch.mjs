@@ -2,7 +2,7 @@
 // No implicit Trisprisha tradition choice or new Parana prescription.
 import {buildRecurringFestivalReview} from "./generate-annual-festival-review.mjs";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
-import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {normalizeAnnualTrisprishaPartitions,reviewTrisprishaParanaWindows} from "../ekadashi-trisprisha.mjs";
 import {completeDay,nextIndex,reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
@@ -67,7 +67,27 @@ export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,c
   inventory.records.push({...identity,mode:"automatic"});
   if(!belongs(c.selectedDate)||!cycle.windows.some(w=>w.date===c.selectedDate)||c.paranaRequiresReview){
    automatic.records.push({...identity,calculationStatus:"unresolved"});
-   issues.push({occurrenceId,reason:c.paranaRequiresReview?"parana-requires-review":c.warnings?.[0]??"recurring-date-unresolved"});continue;
+   const issue={occurrenceId,reason:c.paranaRequiresReview?"parana-requires-review":c.warnings?.[0]??"recurring-date-unresolved"};
+   // Preserve the source-backed household date separately from the release
+   // decision. Parana and alternate traditions remain independent gates.
+   // Do not put a provisional date on an unresolved automatic record.
+   if(index!==18&&c.trisprishaAlternatives?.length===1){
+    const alt=c.trisprishaAlternatives[0];
+    const choice=alt.alternatives.find(a=>a.tradition==="smarta-householder");
+    const localDays=alt.sunriseDates.map(date=>days.find(d=>d.date===date));
+    if(choice?.selectedDate&&belongs(choice.selectedDate)&&cycle.windows.some(w=>w.date===choice.selectedDate)&&localDays.every(Boolean)){
+     const parana=reviewTrisprishaParanaWindows(localDays,index);
+     if(parana.status==="source-review-required"){
+      issue.fastDateCandidate=choice.selectedDate;
+      issue.candidateTradition=choice.tradition;
+      issue.selectionBasis=choice.selectionBasis;
+      issue.trisprishaAlternatives=alt.alternatives;
+      issue.paranaEvidence=parana;
+      issue.reason="smarta-date-candidate-parana-unresolved";
+     }
+    }
+   }
+   issues.push(issue);continue;
   }
   automatic.records.push({...identity,date:c.selectedDate,selectedDate:c.selectedDate,calculationStatus:"selected",
    hinduTithi:(cycle.monthKind==="adhika"?"अधिक ":"")+cycle.month+(index===10?" शुक्ल एकादशी":index===25?" कृष्ण एकादशी":" कृष्ण चतुर्थी"),

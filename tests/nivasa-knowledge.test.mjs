@@ -26,12 +26,24 @@ test("Shivavasa retains traditional guidance without an unverified verse or sour
   const end = source.indexOf('\n  };', start);
   const shiva = source.slice(start, end);
   assert.match(shiva, /नित्य आराधना और निष्काम शिवपूजा/);
-  assert.match(shiva, /शिवजी के निमित्त किए जाने वाले व्रतों में, व्रत-विधान के अंग के रूप में निर्धारित पूजा, रुद्राभिषेक एवं अन्य अनुष्ठानों के लिए भी प्रतिकूल शिववास के कारण निषेध नहीं माना जाता/);
-  assert.match(shiva, /सोमवार की नियमित शिव-पूजा/);
+  assert.match(shiva, /नैमित्तिक कर्म/);
+  assert.match(shiva, /शिव-व्रत के अंगरूप विहित पूजा, रुद्राभिषेक एवं अन्य अनुष्ठान भी इससे वर्जित नहीं होते/);
+  assert.match(shiva, /सोमवार/);
   assert.match(shiva, /परंपरागत व्यवहार/);
   assert.match(shiva, /प्रदोष/);
-  assert.match(shiva, /शिवरात्रि आदि पर्वों/);
+  assert.match(shiva, /महाशिवरात्रि एवं मासिक शिवरात्रि/);
   assert.doesNotMatch(shiva, /exceptionVerse\s*:|source\s*:|प्रचलित परिहार-वचन|निश्चित मूल ग्रंथ/);
   assert.ok(source.includes('...(info.source ? [["ग्रंथ-संदर्भ",info.source]] : [])'));
   assert.doesNotMatch(shiva, /निर्णयसिन्धु [०-९]+\.[०-९]+|शिवपुराण [०-९]+\.[०-९]+|मेरुतन्त्र [०-९]+\.[०-९]+/);
+});
+
+
+test("Nivasa knowledge matches mobile Gyan sizing and concise exceptions", () => {
+  const start = source.indexOf("function openNivasaKnowledge(");
+  const end = source.indexOf("function createNivasCard(", start);
+  const dialog = source.slice(start,end);
+  assert.match(dialog,/max-height:82dvh/);
+  assert.match(dialog,/min-width:44px;min-height:44px/);
+  assert.match(dialog,/font-size:16px;overflow-wrap:anywhere/);
+  assert.doesNotMatch(source.slice(source.indexOf("function getNivasaKnowledge("),start),/अतः दैनिक नित्य होम|प्रतिकूल शिववास के कारण निषिद्ध नहीं होती/);
 });
