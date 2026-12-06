@@ -315,15 +315,17 @@ export const majorFestivalRules = [
     5
   ]
 ].map(([contentKey,title,month,index])=>({
-    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:index===0 && ["माघ","आषाढ़"].includes(month)?"2":"1",
+    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:(index===0 && ["माघ","आषाढ़"].includes(month)) || (month==="चैत्र"&&index===1) || (month==="आश्विन"&&[3,5].includes(index))?"2":"1",
     source:index===0 && month==="माघ"?"Drik Magha Gupta Ghatasthapana: sunrise or skipped Pratipada with verified Abhijit":
       index===0 && month==="आषाढ़"?"Drik Ashadha Gupta Ghatasthapana: sunrise or first full Pratipada day with verified Ghatasthapana":
+      month==="चैत्र"&&index===1?"Drik Chaitra Navratri calendar: repeated Dwitiya, first complete sunrise day":
+      month==="आश्विन"&&[3,5].includes(index)?"Drik Sharad Navratri calendars: skipped ordinary Devi worship tithi, complete local Madhyahna":
       "Existing Navratri annual evidence and local unique sunrise; Drik four-family calendars; ksaya/vriddhi and special rites held",
     hinduTithi:month+" शुक्ल "+["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी"][index],
     calculate({dailyPanchang,navratri}){
       const rows=navratri.filter(row=>row.month===month&&row.index===index&&row.monthKind!=="adhika");
       if(rows.length!==1||rows[0].monthKind!=="regular")return {};
-      if(rows[0].sunriseCount!==1)return rows[0].guptStartException??{};
+      if(rows[0].sunriseCount!==1)return rows[0].guptStartException??rows[0].deviWorshipException??{};
       const row=rows[0],date=row.sunriseDates[0];
       if(index===0&&!row.ghataReview?.some(v=>v.date===date&&v.window))return {};
       return {date,evidence:"navratri-unique-regular-sunrise"+(index===0?"-ghata-window":"")};
