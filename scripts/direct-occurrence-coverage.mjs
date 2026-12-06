@@ -70,10 +70,19 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const pair = transitions.get(index);
     const instant = pair && findAnnualSolarIngress(pair.prev, pair.day);
     if (!instant) issues.push({occurrenceId: id, reason: "missing-independent-solar-transition"});
-    const date = instant && new Date(Date.parse(instant) + 330 * 60000).toISOString().slice(0, 10);
-    const sunset = date && dailyPanchang.find(day => day.date === date)?.sunset;
-    expected.set(id, {contentKey, ruleId, ruleVersion: "1", date,
-      mustHold: !date || !sunset || ([3, 9].includes(index) && Date.parse(instant) >= Date.parse(sunset))});
+    const ingressDate = instant && new Date(Date.parse(instant) + 330 * 60000).toISOString().slice(0, 10);
+    const day = ingressDate && dailyPanchang.find(d => d.date === ingressDate);
+    const sunset = day?.sunset;
+    const afterSunset = !!sunset && Date.parse(instant) >= Date.parse(sunset);
+    let date = ingressDate;
+    let mustHold = !date || !sunset || (index === 3 && afterSunset);
+    if (index === 9 && afterSunset) {
+      date = new Date(Date.parse(ingressDate) + 86400000).toISOString().slice(0, 10);
+      const next = dailyPanchang.find(d => d.date === date);
+      mustHold = !(Date.parse(sunset) < Date.parse(next?.sunrise) &&
+        Date.parse(next?.sunrise) < Date.parse(next?.sunset));
+    }
+    expected.set(id, {contentKey, ruleId, ruleVersion: index === 9 ? "2" : "1", date, mustHold});
   }
   const manvadi = getPermanentManvadiBindings(catalogue);
   const carries = new Map();
