@@ -63,20 +63,16 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const matsya=data.automatic.records.filter(row=>row.contentKey==="श्री मत्स्य अवतार जयन्ती");
     assert.equal(matsya.length,1);
     assert.equal(matsya[0].ruleId,"matsya-jayanti-aparahna");
-    // All five historical years inspected. Owner provided Pithoragarh Drik
-    // 2028–2031 on Dec 6: Mar29, Apr16, Apr5, Mar25 respectively.
-    // 2028 old archive has Mar28 and Mar29; Delhi Drik selects Mar28.
-    // Full earlier Aparahna but partial later (30 min) is a real unresolved
-    // source-precedence conflict, not permission to hard-code Mar29.
-    const matsyaRef={2026:"2026-03-21",2027:"2027-04-09",2029:"2029-04-16",2030:"2030-04-05",2031:"2031-03-25"}[year];
-    if(matsyaRef)assert.equal(matsya[0].date,matsyaRef,"Matsya local Aparahna and reconciled historical reference");
+    // The historical duplicate is reconciled by the guarded local rule.
+    assert.equal(matsya[0].ruleVersion,"2");
+    const matsyaRef={2026:"2026-03-21",2027:"2027-04-09",2028:"2028-03-29",2029:"2029-04-16",2030:"2030-04-05",2031:"2031-03-25",2032:"2032-04-12"}[year];
+    if(matsyaRef)assert.equal(matsya[0].date,matsyaRef,"Matsya local Aparahna and reconciled reference");
     if(year===2028){
-      assert.equal(matsya[0].calculationStatus,"unresolved");
-      assert.equal(matsya[0].date,undefined);
+      assert.equal(matsya[0].calculationStatus,"selected");
       const guessed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
         r.occurrenceId===matsya[0].occurrenceId?{...r,date:"2028-03-28",selectedDate:"2028-03-28",calculationStatus:"selected"}:r)}};
       assert.ok(auditDirectOccurrenceCoverage(input,guessed,result.adjacentOccurrences).issues.some(i=>
-        i.occurrenceId===matsya[0].occurrenceId&&i.reason==="unresolved-independent-ritual-date"));
+        i.occurrenceId===matsya[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
     }
     if(year>=2030)console.log("MATSYA_DIRECT="+JSON.stringify({year,rows:matsya}));
     const navratri=data.automatic.records.filter(row=>row.ruleId==="navratri-unique-udaya");
@@ -619,6 +615,9 @@ test("Experimental Matsya: primary fixed 25-minute threshold and explicit unreso
   const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
   const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
   const {reviewTithiWindowCycles}=await import("../festival-tithi-partitions.mjs");
+  const {majorFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+  const production=majorFestivalRules.find(r=>r.ruleId==="matsya-jayanti-aparahna");
+  assert.equal(production.ruleVersion,"2");
   const refs=["2027-04-09","2028-03-29","2029-04-16","2030-04-05","2031-03-25","2032-04-12","2033-04-02","2034-03-22","2035-04-10","2036-03-30","2037-03-19","2038-04-07","2039-03-27","2040-04-14"];
   // Approximate city-center observers; compare independently at zero elevation
   // to avoid mixing the reference's default rise/set with terrain horizons.
@@ -657,6 +656,14 @@ test("Experimental Matsya: primary fixed 25-minute threshold and explicit unreso
       daylight30:decision(s=>s.daylightMinutes/30),
       fixed24:decision(()=>24),fixed25:candidate,fixed26:decision(()=>26),
       daylight30PlusOne:decision(s=>s.daylightMinutes/30+1),spans};
+    const actual=production.calculate({year,dailyPanchang:annualReview.dailyPanchang});
+    row.guarded=actual.date??null;
+    row.guardedEvidence=actual.evidence??null;
+    const near=covered.length===2&&Math.abs(covered[1].overlapMinutes-25)<1;
+    if(near){
+      assert.equal(actual.date,undefined,location.name+" near-threshold case must remain unresolved");
+      assert.equal(actual.evidence,"matsya-dual-aparahna-threshold-uncertain");
+    }else assert.equal(actual.date,expected,location.name+" "+year+" guarded date");
     rows.push(row);
     console.log("MATSYA_GHATI_EXPERIMENT="+JSON.stringify(row));
   }
@@ -672,6 +679,8 @@ test("Experimental Matsya: primary fixed 25-minute threshold and explicit unreso
     mismatches:mismatches.map(describe),researchPromotionReady:mismatches.length===0}));
   assert.equal(rows.length,22);
   assert.equal(rows.filter(r=>r.kind==="annual"&&r.candidate===r.expected).length,14);
+  assert.deepEqual(rows.filter(r=>!r.guarded).map(r=>r.location),["Moradabad","Thakurdwara","Kashipur"]);
+  assert.equal(rows.filter(r=>r.guarded===r.expected).length,19);
   assert.deepEqual(rejected.map(r=>r.location),["Thakurdwara","Kashipur"]);
   // Research regression locks the observed unresolved discrepancy;
   // passing this test is NOT a 22/22 reference match or release approval.
