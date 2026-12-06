@@ -611,7 +611,7 @@ test("Varaha: two days without Aparahna overlap select paraviddha Tritiya in ver
 // Experimental date selection, not a production rule. Source: owner Drik
 // references #546 comments 7461018218, 7461191343, 7461240014. Compute all
 // windows from generated astronomy BEFORE comparing with reference dates.
-test("Experimental Matsya: primary fixed 25-minute threshold and explicit unresolved Kashipur diagnostic", {timeout:240000}, async()=>{
+test("Matsya reference and 2033–2040 direct scope audit with explicit unresolved cases", {timeout:300000}, async()=>{
   const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
   const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
   const {reviewTithiWindowCycles}=await import("../festival-tithi-partitions.mjs");
@@ -632,8 +632,16 @@ test("Experimental Matsya: primary fixed 25-minute threshold and explicit unreso
     ["Almora",29.6167,79.6667,"2028-03-29"]
   ];
   const rows=[];
+  const futureYears=new Map();
+  const retainAstronomy=annualReview=>{
+    const {schemaVersion,year,dailyPanchang,location,library}=annualReview;
+    assert.deepEqual(annualReview.catalog,[]);
+    assert.equal(annualReview.sourceReview.legacyCatalogueIncluded,false);
+    futureYears.set(year,{schemaVersion,year,dailyPanchang,location,library});
+  };
   async function examine(year,location,expected,kind){
     const {annualReview}=await generateYear(year,{location,includeLegacyCatalogue:false});
+    if(kind==="annual"&&year>=2032)retainAstronomy(annualReview);
     const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annualReview.dailyPanchang));
     const cycles=reviewTithiWindowCycles(days,[["matsya","चैत्र",2]],
       (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
@@ -668,6 +676,50 @@ test("Experimental Matsya: primary fixed 25-minute threshold and explicit unreso
     console.log("MATSYA_GHATI_EXPERIMENT="+JSON.stringify(row));
   }
   for(const expected of refs)await examine(Number(expected.slice(0,4)),{name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650},expected,"annual");
+  // Reuse the already-generated Pithoragarh years. Only one additional
+  // astronomical year (2041) is needed to witness the 2040 year seam.
+  retainAstronomy((await generateYear(2041,{location:{name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650},includeLegacyCatalogue:false})).annualReview);
+  const futureFailures=[],futureIds=new Set();
+  for(let year=2033;year<=2040;year++){
+    const input={annual:futureYears.get(year),previous:futureYears.get(year-1),next:futureYears.get(year+1),catalogue,astronomy};
+    try{
+      const result=calculateDirectAnnualScope(input);
+      assert.equal(result.publishable,false);
+      assert.equal(result.completeYear,false);
+      assert.equal(getHybridFestivalMonth(result,year,1),null);
+      const data=result.calculation;
+      console.log("FUTURE_DIRECT_SCOPE="+JSON.stringify({year,scopes:result.scopes,
+        expected:result.coverage?.expected??null,coverageIssues:result.coverage?.issues??null,
+        catalogueOutsideBindings:result.catalogueOutsideBindings.length,
+        selected:data?.automatic.records.filter(r=>r.calculationStatus==="selected").length??null,
+        held:data?.automatic.records.filter(r=>r.calculationStatus==="unresolved").length??null,
+        blockers:result.issues.map(r=>({contentKey:r.contentKey,occurrenceId:r.occurrenceId,reason:r.reason,side:r.side})),
+        completeYear:false,publishable:false}));
+      assert.ok(data,"direct composition unavailable");
+      assert.ok(result.coverage,"independent coverage missing");
+      assert.deepEqual(result.coverage.issues,[]);
+      assert.equal(result.scopes.length,7);
+      assert.equal(result.coverage.expected,data.inventory.records.length);
+      assert.equal(data.inventory.records.length,data.automatic.records.length);
+      const seamId="धर्मसावर्णि मन्वादि तिथि::2033-12-31";
+      if(year===2033)assert.ok(!data.inventory.records.some(r=>r.occurrenceId===seamId),"January rite must not belong to December");
+      if(year===2034){
+        const seam=data.automatic.records.filter(r=>r.occurrenceId===seamId);
+        assert.equal(seam.length,1,"retain cross-year Manvadi in actual owner year");
+        assert.equal(seam[0].date,"2034-01-01");
+      }
+      for(const r of data.automatic.records){
+        assert.ok(!futureIds.has(r.occurrenceId),"duplicate cross-year occurrence "+r.occurrenceId);
+        futureIds.add(r.occurrenceId);
+        if(r.calculationStatus==="selected")assert.ok(r.date?.startsWith(year+"-"),"selected date outside owner year");
+        else{assert.equal(r.calculationStatus,"unresolved");assert.equal(r.date,undefined);}
+      }
+    }catch(error){
+      futureFailures.push({year,error:String(error)});
+      console.log("FUTURE_DIRECT_SCOPE_FAILURE="+JSON.stringify(futureFailures.at(-1)));
+    }
+  }
+  assert.deepEqual(futureFailures,[],"Future scoped composition/coverage audit; not full calendar approval");
   for(const [name,latitude,longitude,expected] of cities)await examine(2028,{name,latitude,longitude,elevation:0},expected,"city");
   const mismatches=rows.filter(r=>r.candidate!==r.expected);
   const rejected=rows.filter(r=>r.daylight30!==r.expected);
