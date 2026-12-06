@@ -67,7 +67,8 @@ export function calculateDirectPradoshaShivaratriBatch({annual,previous=null,nex
    inventory.records.push({...identity,mode:"automatic"});
    if(!valid||unknown||(maha&&c.sourcePolicy!=="dharmasindhu-maha-nishita-precedence")||(shiva&&!maha&&c.cycleRuleId!==shivaRule&&c.suppressStandaloneMonthlyCard)){
     automatic.records.push({...identity,calculationStatus:"unresolved"});
-    issues.push({occurrenceId,reason:unknown?"shivaratri-cycle-identity-unresolved":(maha?c.warnings?.at(-1):c.warnings?.[0])??c.status});continue;
+    issues.push({occurrenceId,reason:unknown?"shivaratri-cycle-identity-unresolved":(maha?c.warnings?.at(-1):c.warnings?.[0])??c.status,
+     ...(c.sourcePrecedence?.evidence&&{sourcePrecedence:c.sourcePrecedence})});continue;
    }
    automatic.records.push({...identity,date,selectedDate:date,calculationStatus:"selected",
     hinduTithi:maha?"फाल्गुन कृष्ण चतुर्दशी":shiva?(c.calendarMonthEvidence?c.calendarMonthEvidence+" ":"")+"कृष्ण चतुर्दशी":
