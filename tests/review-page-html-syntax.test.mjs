@@ -48,3 +48,35 @@ test("monthly widget repairs Blogger-escaped clear glyph without duplicating its
   const snippet=readFileSync(resolve("docs/monthly-vrat-parv-blogger-snippet.html"),"utf8");
   assert.ok(snippet.includes('clear.textContent="\\u00d7";'));
 });
+
+
+test("all eligible search inputs use the same entity-safe local clear control",()=>{
+  const paths=["app.js","monthly-vrat-parv-widget.js","eclipse-panchang.js","annual-tara-city-page.mjs","janma-nakshatra.html"];
+  const helpers=paths.map(path=>{
+    const source=readFileSync(resolve(path),"utf8");
+    const start=source.indexOf("function installQueryClear(input, label) {");
+    assert.ok(start>=0,path);
+    const end=source.indexOf("\n}\n",start)+2;
+    assert.ok(end>start,path);
+    return source.slice(start,end);
+  });
+  for(const fn of helpers)assert.equal(fn,helpers[0]);
+  const styleNodes=[], children=[];
+  const node=()=>({hidden:false,dataset:{},handlers:{},setAttribute(k,v){this[k]=v},addEventListener(k,fn){this.handlers[k]=fn},classList:{contains(){return false}},appendChild(child){child.parentElement=this;children.push(child)}});
+  const doc={getElementById(){return styleNodes[0]},head:{appendChild(n){styleNodes.push(n)}},createElement(){return node()}};
+  const parent=node();parent.insertBefore=(wrap)=>{wrap.parentElement=parent};
+  const input=node();input.ownerDocument=doc;input.parentElement=parent;input.value="दिल्ली";
+  let dispatched=0,focused=0;
+  input.dispatchEvent=()=>{dispatched++;input.handlers.input()};
+  input.focus=()=>{focused++};
+  const install=new Function("Event",helpers[0]+"\nreturn installQueryClear;")(class Event{});
+  const sync=install(input,"स्थान खोज मिटाएँ");
+  const button=children.find(n=>n.className==="ohd-query-clear");
+  assert.equal(button.textContent,String.fromCharCode(215));
+  assert.equal(button.hidden,false);
+  button.handlers.click();
+  assert.equal(input.value,"");assert.equal(button.hidden,true);
+  assert.equal(dispatched,1);assert.equal(focused,1);
+  input.value="अल्मोड़ा";sync();assert.equal(button.hidden,false);
+  assert.equal(styleNodes.length,1);
+});
