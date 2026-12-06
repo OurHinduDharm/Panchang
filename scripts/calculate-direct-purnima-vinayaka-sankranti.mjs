@@ -10,6 +10,8 @@ import {months} from "./named-recurring-content.mjs";
 
 const purnima = "purnima-general-udaya-review", fasting = "purnima-vrat-madhyahna-review";
 const vinayaka = "vinayaka-chaturthi-madhyahna", solar = "sankranti-punya-kala";
+const maghaGaneshKey = "गौरी गणेश चतुर्थी गणेश जयंती";
+const maghaGaneshTitle = "गौरी गणेश चतुर्थी / गणेश जयंती";
 const sources = {
   [purnima]: "धर्मसिन्धु, प्रथम परिच्छेद, उद्देश 21; एक उदयव्यापिनी अथवा एक सम्पूर्ण सावन दिन वाली पूर्णिमा",
   [fasting]: "दृक् पंचांग की पूर्णिमा उपवास पद्धति; research/monthly-purnima-decision.md",
@@ -37,11 +39,11 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
     const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: [vinayaka,purnima,fasting].includes(ruleId) || (ruleId === solar && key === sankrantiContentKey("मकर")) ? "2" : "1"};
     if (!templates.has(key)) {
       const template = sourceTemplates.get(key) ?? (fallback && {key, title: key, ...fallback});
-      if (!template?.title?.trim() || (ruleId !== solar && template.title !== key) ||
+      if (!template?.title?.trim() || (ruleId !== solar && template.title !== (key === maghaGaneshKey ? maghaGaneshTitle : key)) ||
           !template.description?.trim() || !inPublicFestivalScope(template))
         throw Error("Missing or invalid festival content: " + key);
       templates.set(key, ruleId === solar ? {...template, muhurtaRule: solar} : template);
-      ruleBindings.push({contentKey: key, ruleId, ruleVersion: identity.ruleVersion, source: ruleId === solar && key === sankrantiContentKey("मकर") ? sources[ruleId] + "; निर्णयसिन्धु अयननिर्णय; दृक् पंचांग मकर संक्रान्ति नियम" : sources[ruleId]});
+      ruleBindings.push({contentKey: key, ruleId, ruleVersion: identity.ruleVersion, source: ruleId === solar && key === sankrantiContentKey("मकर") ? sources[ruleId] + "; निर्णयसिन्धु अयननिर्णय; दृक् पंचांग मकर संक्रान्ति नियम" : key === maghaGaneshKey ? sources[ruleId] + "; माघ गणेश जयंती: दृक् पंचांग, मध्याह्नव्यापिनी पूर्वविद्धा; केवल एक व्याप्ति प्रमाणित" : sources[ruleId]});
     }
     inventory.records.push({...identity, mode: "automatic"});
     if (!date) {
@@ -74,13 +76,19 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
     if (!c.windows.some(w => belongs(w.date)) || (c.monthKind === "regular" && c.month === "भाद्रपद")) continue;
     const decision = reviewVinayakaCycle(c.windows.map(w => byDate.get(w.date)));
     const prefix = c.monthKind === "adhika" ? "अधिक " : "";
+    // The regular Magha cycle already exists in monthly Vinayaka. Restore
+    // its specific approved historical card instead of adding a duplicate.
+    // Only the unique Madhyahna case is validated for this named Jayanti.
+    const maghaGanesh = c.monthKind === "regular" && c.month === "माघ";
+    const covered = decision.evidence.filter(w => w.coverageMs > 0);
+    const date = maghaGanesh ? (covered.length === 1 ? covered[0].date : null) : selectMonthlyVinayakaDate(decision);
     add({ruleId: vinayaka, firstEvidenceDate: c.firstEvidenceDate, cycleId: c.windows[0].start + "/" + c.windows.at(-1).end,
-      key: prefix + "विनायक चतुर्थी", hinduTithi: prefix + c.month + " शुक्ल चतुर्थी",
-      date: selectMonthlyVinayakaDate(decision),
-      reason: decision.textualDisagreement ? "vinayaka-textual-precedence-disagreement" : decision.sourceReason ?? decision.reason,
+      key: maghaGanesh ? maghaGaneshKey : prefix + "विनायक चतुर्थी", hinduTithi: prefix + c.month + " शुक्ल चतुर्थी",
+      date,
+      reason: maghaGanesh ? "magha-ganesh-jayanti-unique-madhyahna-required" : decision.textualDisagreement ? "vinayaka-textual-precedence-disagreement" : decision.sourceReason ?? decision.reason,
       evidence: {windows: decision.evidence, dharmasindhu: decision.sourceCandidateDate,
-        purusharthachintamani: decision.purusharthaCandidateDate, selectionBasis: decision.purusharthaReason},
-      fallback: {category: "व्रत", description: "शुक्ल पक्ष की चतुर्थी को भगवान गणेश की पूजा और व्रत किया जाता है।",
+        purusharthachintamani: decision.purusharthaCandidateDate, selectionBasis: maghaGanesh ? "magha-ganesh-jayanti-unique-madhyahna" : decision.purusharthaReason},
+      fallback: maghaGanesh ? undefined : {category: "व्रत", description: "शुक्ल पक्ष की चतुर्थी को भगवान गणेश की पूजा और व्रत किया जाता है।",
         muhurtaRule: vinayaka}});
   }
   for (const c of reviewAnnualSankranti(annual.dailyPanchang, {fromEphemeris: true})) {

@@ -40,6 +40,18 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(!owners.has(row.occurrenceId), "duplicate across years: " + row.occurrenceId);
       owners.set(row.occurrenceId, {year, date: row.date});
     }
+    // The original five approved cards and Drik Delhi/Pune list agree.
+    // Named regular Magha rite replaces its generic Vinayaka occurrence.
+    const maghaGanesh=data.automatic.records.filter(row=>row.ruleId==="vinayaka-chaturthi-madhyahna"&&row.hinduTithi==="माघ शुक्ल चतुर्थी");
+    const maghaRef={2026:"2026-01-22",2027:"2027-02-10",2028:"2028-01-30",2029:"2029-01-18",2030:"2030-02-06",2031:"2031-01-26",2032:"2032-02-14"}[year];
+    assert.equal(maghaGanesh.length,1);
+    assert.equal(maghaGanesh[0].date,maghaRef);
+    assert.equal(maghaGanesh[0].contentKey,"गौरी गणेश चतुर्थी गणेश जयंती");
+    assert.equal(data.inventory.records.filter(r=>r.contentKey===maghaGanesh[0].contentKey).length,1);
+    const maghaTemplate=data.catalogue.templates.find(r=>r.key===maghaGanesh[0].contentKey);
+    assert.deepEqual(maghaTemplate,catalogue.templates.find(r=>r.key===maghaGanesh[0].contentKey));
+    assert.equal(JSON.parse(maghaGanesh[0].calculationEvidence).selectionBasis,"magha-ganesh-jayanti-unique-madhyahna");
+    if(year>=2030)console.log("MAGHA_GANESH_DIRECT="+JSON.stringify({year,rows:maghaGanesh}));
     const ganesh=data.automatic.records.filter(row=>row.ruleId==="ganesh-chaturthi-madhyahna");
     assert.equal(ganesh.length,1);
     assert.equal(ganesh[0].contentKey,"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती");
