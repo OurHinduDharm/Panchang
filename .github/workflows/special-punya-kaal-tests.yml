@@ -4,8 +4,6 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - "app.js"
-      - "monthly-vrat-parv.html"
       - "monthly-special-punya-kaal.mjs"
       - "data/festivals/**"
       - "tests/varuni-catalog.test.mjs"
@@ -14,7 +12,10 @@ on:
       - "tests/special-punya-kaal-public-integration.test.mjs"
       - "docs/monthly-religious-calendar-architecture.md"
       - "docs/karana-kutuhula-mahapat-calculation-plan.md"
-      - "data/reviews/mahapat-2023-2024-reference.json"
+      - "data/reviews/mahapat*.json"
+      - "research/paatadhikar/**"
+      - "tests/mahapat-2023-2024-reference.test.mjs"
+      - "package*.json"
       - "docs/karanakutuhalam-1902-pata-crosscheck.md"
       - "data/special-punya-kaal/**"
       - "special-punya-kaal.mjs"

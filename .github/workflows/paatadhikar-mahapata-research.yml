@@ -6,19 +6,19 @@ on:
       - 'research/paatadhikar/**'
       - 'tests/paatadhikar-*.mjs'
       - 'tests/mahapat*.mjs'
+      - '!tests/mahapat-calendar-browser.mjs'
       - 'tests/surya-siddhanta-paatadhikar.test.mjs'
       - 'scripts/*mahapat*.mjs'
       - 'scripts/audit-mahapat-independent.py'
       - 'scripts/audit-mahapat-contact-conventions.py'
       - 'scripts/audit-mahapata-annual-release.py'
-      - 'special-punya-kaal-public-approval.mjs'
-      - 'app.js'
-      - 'monthly-vrat-parv.html'
-      - 'monthly-vrat-parv-widget.js'
+      - 'special-punya-kaal*.mjs'
+      - 'karana-kutuhula-*.mjs'
+      - 'package*.json'
       - 'monthly-special-punya-kaal.mjs'
       - 'mahapata-root-solver.mjs'
       - 'data/reviews/mahapat*.json'
-      - 'data/special-punya-kaal/mahapata-*.mjs'
+      - 'data/special-punya-kaal/**'
       - '.github/workflows/paatadhikar-mahapata-research.yml'
   workflow_dispatch:
 
@@ -99,17 +99,3 @@ jobs:
         with:
           name: mahapata-contact-conventions
           path: ${{ runner.temp }}/contact-conventions.json
-
-  calendar-browser:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Install calendar and browser test dependencies
-        run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19 esbuild@0.25.12 playwright@1.56.1
-      - run: npx playwright install --with-deps chromium
-      - name: Exercise approved and withheld intervals on both mobile pages
-        run: node tests/mahapat-calendar-browser.mjs

@@ -5,6 +5,8 @@ on:
   push:
     branches: [feature/hindu-festivals-card, feature/nakshatra-saraswati-puja]
 
+# Expensive candidate generation and comparison are covered by special-punya-kaal-tests.yml.
+# Keep all tracked unit tests, including public integration and pinned reference checks.
 permissions:
   contents: read
 
@@ -42,26 +44,8 @@ jobs:
           node --experimental-default-type=module --check festival-muhurta.js
       - name: Install pinned astronomy engines for regression tests
         run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
-      - name: Run Agnivasa/Shivavasa and special punya-kaal regression tests
-        run: node --experimental-default-type=module --test $(find tests -maxdepth 1 -name "*.test.mjs" ! -name "mahapata-reference-check.test.mjs")
-      - name: Generate 2026–2030 Pithoragarh special punya-kaal review candidates
-        run: node --experimental-default-type=module scripts/generate-special-punya-kaal-review.mjs
-      - name: Upload special punya-kaal review-only data
-        uses: actions/upload-artifact@v4
-        with:
-          name: special-punya-kaal-2026-2030-review-only
-          path: data/reviews/special-punya-kaal-2026-2030-candidates.json
-          if-no-files-found: error
-      - name: Run Mahapata geocentric contact comparison (research-only)
-        run: node --experimental-default-type=module scripts/compare-mahapat-ephemeris.mjs > data/reviews/mahapata-geocentric-comparison-2026-2030.json
-      - name: Check Mahapata windows against pinned independent references
-        run: node --experimental-default-type=module --test tests/mahapata-reference-check.test.mjs
-      - name: Upload Mahapata comparison data
-        uses: actions/upload-artifact@v4
-        with:
-          name: mahapata-geocentric-comparison-2026-2030
-          path: data/reviews/mahapata-geocentric-comparison-2026-2030.json
-          if-no-files-found: error
+      - name: Run complete JavaScript module regression suite
+        run: node --experimental-default-type=module --test $(find tests -maxdepth 1 -name "*.test.mjs")
       - name: Smoke-test real Astronomy Engine local horizon events
         run: node tests/local-horizon-engine-smoke.mjs
       - name: Run planetary Asta/Udaya direction regression tests
