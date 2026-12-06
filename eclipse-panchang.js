@@ -2114,8 +2114,7 @@ function getHindiWeekday(date, tzOffsetMin) {
       }
 
       // findTithiTransitions clips its final row to the search endpoint.
-      if ((!monthly && candidate.yearIst !== year) ||
-          (monthly && toDate(transition.endTime).getTime() === end.getTime())) {
+      if (toDate(transition.endTime).getTime() === end.getTime()) {
         return;
       }
 
@@ -2152,7 +2151,8 @@ function getHindiWeekday(date, tzOffsetMin) {
         logErr('getGrahana failed:', e);
       }
 
-      if (grahana) {
+      // The IST civil year belongs to first contact, not the candidate tithi end.
+      if (grahana && (monthly || canonicalEclipseDate(grahana, candidate.date).getUTCFullYear() === year)) {
         results.push({
           date: candidate.date,
           grahan: grahana
@@ -3093,6 +3093,7 @@ function installQueryClear(input, label) {
 
   function createController() {
     var searchGeneration=0;
+    var locationRequest=0;
     var ctl = {
       container: null,
       year: YEAR_MIN,
@@ -3477,6 +3478,8 @@ function installQueryClear(input, label) {
         return;
       }
 
+      var request = ++locationRequest;
+      ++ctl.runId;
       renderLoading(
         ctl.container,
         'वर्तमान स्थान प्राप्त किया जा रहा है...'
@@ -3484,6 +3487,7 @@ function installQueryClear(input, label) {
 
       navigator.geolocation.getCurrentPosition(
         function (position) {
+          if (request !== locationRequest) return;
           var coords = position.coords;
 
           var location = normalizeLocation({
@@ -3510,6 +3514,7 @@ function installQueryClear(input, label) {
           saveAndRunLocation(location);
         },
         function (error) {
+          if (request !== locationRequest) return;
           logErr('Geolocation failed:', error);
           renderError(
             ctl.container,
@@ -3536,6 +3541,7 @@ function installQueryClear(input, label) {
       /*
        * Save first.
        */
+      ++locationRequest;
       saveLocation(normalized);
       rememberCity(normalized);
 

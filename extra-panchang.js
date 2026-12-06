@@ -136,20 +136,11 @@ function calculateHoraDetails(
   selectedDate,
   referenceNow = null
 ){
-  const sunriseTime =
-    new Date(sunrise);
-
-  const sunsetTime =
-    new Date(sunset);
-
-  const nextSunriseTime =
-    new Date(nextSunrise);
-
-  if(
-    isNaN(sunriseTime.getTime()) ||
-    isNaN(sunsetTime.getTime()) ||
-    isNaN(nextSunriseTime.getTime())
-  ){
+  const parseBoundary = value => value == null || typeof value === "boolean" || value === "" ? null : new Date(value);
+  const sunriseTime = parseBoundary(sunrise);
+  const sunsetTime = parseBoundary(sunset);
+  const nextSunriseTime = parseBoundary(nextSunrise);
+  if(!sunriseTime || !sunsetTime || !nextSunriseTime || !(sunriseTime < sunsetTime && sunsetTime < nextSunriseTime)){
     return {
       available: false,
       horas: [],
@@ -201,6 +192,7 @@ function calculateHoraDetails(
       part: "दिन",
       planet:
         HORA_PLANETS[planetIndex],
+      cycleDate: selectedDate,
       start: new Date(startMs),
       end: new Date(endMs)
     });
@@ -232,6 +224,7 @@ function calculateHoraDetails(
       part: "रात्रि",
       planet:
         HORA_PLANETS[planetIndex],
+      cycleDate: selectedDate,
       start: new Date(startMs),
       end: new Date(endMs)
     });
@@ -622,13 +615,7 @@ function formatHoraCalendarDate(isoDate, includeWeekday = false) {
 }
 
 function getHoraCycleDate(hora) {
-  const timeZone = getLocation()?.timeZone || "Asia/Kolkata";
-  let isoDate = getIsoDateInTimeZone(hora.start, timeZone);
-  if (hora.part === "रात्रि") {
-    const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", hourCycle: "h23" }).format(hora.start));
-    if (hour < 12) isoDate = addIsoCalendarDays(isoDate, -1);
-  }
-  return isoDate;
+  return hora.cycleDate;
 }
 
 function createHoraCard(

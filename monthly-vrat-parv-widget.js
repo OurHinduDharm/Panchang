@@ -1160,7 +1160,12 @@ function installQueryClear(input, label) {
   }
   function isLegacyNavratriDailyEvent(item){
     var title=String(item&&item.title||"");
-    return /नवरात्र|नवदुर्गा|शैलपुत्री|ब्रह्मचारिणी|चन्द्रघण्टा|चन्द्रघंटा|कूष्माण्डा|स्कन्दमाता|कात्यायनी|कालरात्रि|महागौरी|सिद्धिदात्री|कलश विसर्जन/i.test(title);
+    var daily=/नवरात्र|नवदुर्गा|शैलपुत्री|ब्रह्मचारिणी|चन्द्रघण्टा|चन्द्रघंटा|कूष्माण्डा|स्कन्दमाता|कात्यायनी|कालरात्रि|महागौरी|सिद्धिदात्री|कलश विसर्जन/i;
+    if(!daily.test(title))return false;
+    // An approved compound card may also contain a separate observance.
+    return title.split(/\s+[\/|]\s+/).every(function(part){
+      return daily.test(part)||/^(चैत्र|वासन्तिक|वसंत|शारदीय|माघ|आषाढ़)$/.test(part.trim());
+    });
   }
 
   function safeUrl(value){

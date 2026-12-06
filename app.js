@@ -7051,6 +7051,7 @@ praharHtml += `
 /* =========================================================
    COPY SANKALP
    ========================================================= */
+const sankalpCopyFeedback = new WeakMap();
 window.copySankalp = async function(){
   const element = document.getElementById(
     "sankalpText"
@@ -7073,15 +7074,16 @@ window.copySankalp = async function(){
         ".sankalp-copy"
       );
 
-    if(button){
-    const oldText =
-  decodeHtmlEntities(button.textContent);
-  button.textContent =
-    "✅ संकल्प कॉपी हो गया";
-  setTimeout(() => {
-  button.textContent = oldText;
-}, 1800);
-    }
+    if(!button) return;
+    const previous = sankalpCopyFeedback.get(button);
+    const oldText = previous ? previous.oldText : decodeHtmlEntities(button.textContent);
+    if(previous) clearTimeout(previous.timer);
+    button.textContent = "✅ संकल्प कॉपी हो गया";
+    const timer = setTimeout(() => {
+      button.textContent = oldText;
+      sankalpCopyFeedback.delete(button);
+    }, 1800);
+    sankalpCopyFeedback.set(button, {oldText, timer});
   };
 
   try{
@@ -7114,19 +7116,18 @@ window.copySankalp = async function(){
       textarea.style.left = "-1000px";
       textarea.style.opacity = "0";
 
-      document.body.appendChild(
-        textarea
-      );
-
-      textarea.focus();
-      textarea.select();
-
-      const ok =
-        document.execCommand("copy");
-
-      document.body.removeChild(
-        textarea
-      );
+      const previousFocus = document.activeElement;
+      document.body.appendChild(textarea);
+      let ok;
+      try {
+        textarea.focus();
+        textarea.select();
+        ok = document.execCommand("copy");
+      } finally {
+        const restoreFocus = document.activeElement === textarea;
+        textarea.remove();
+        if(restoreFocus && previousFocus?.isConnected) previousFocus.focus?.({preventScroll:true});
+      }
 
       if(ok){
         setButtonState();
@@ -7258,15 +7259,14 @@ window.today = function(){
   refreshPanchangForDate(changed);
 };
 
-window.previousDay = function(){
-  dateInput.value = addIsoCalendarDays(dateInput.value, -1);
+function shiftPanchangDate(offset){
+  const date = isValidIsoDate(dateInput.value) ? dateInput.value : todayString();
+  dateInput.value = addIsoCalendarDays(date, offset);
   refreshPanchangForDate();
-};
+}
 
-window.nextDay = function(){
-  dateInput.value = addIsoCalendarDays(dateInput.value, 1);
-  refreshPanchangForDate();
-};
+window.previousDay = () => shiftPanchangDate(-1);
+window.nextDay = () => shiftPanchangDate(1);
 
 /* =========================================================
    GPS with reverse geocoding for state/city
