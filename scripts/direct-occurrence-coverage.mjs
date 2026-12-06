@@ -134,6 +134,24 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
     expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita"].includes(ruleId)?"2":"1",first:cycle?.first,last:cycle?.last,mustHold:!cycle});
   }
+  // Independently enumerate the regular Navratra physical cycles.
+  const navratriStarts=[["माघ","माघ गुप्त नवरात्र प्रारम्भ"],["चैत्र","चैत्र नवरात्रि प्रारंभ"],
+    ["आषाढ़","आषाढ़ गुप्त नवरात्र प्रारम्भ शैलपुत्री पूजन"],["आश्विन","शारदीय नवरात्र प्रारम्भ"]];
+  const navratriDaily=[
+    ["चैत्र",["नवरात्रि द्वितीय ब्रह्मचारिणी","नवरात्रि तृतीय चन्द्रघंटा","नवरात्रि चतुर्थ कूष्माण्डा","नवरात्रि पंचम स्कन्दमाता","नवरात्रि षष्ठ कात्यायनी"]],
+    ["आश्विन",["शारदीय नवरात्र द्वितीया माँ ब्रह्मचारिणी","शारदीय नवरात्र तृतीया माँ चन्द्रघंटा","शारदीय नवरात्र चतुर्थी माँ कूष्माण्डा","शारदीय नवरात्र पंचमी माँ स्कन्दमाता","शारदीय नवरात्र षष्ठी माँ कात्यायनी"]]
+  ];
+  const navratriSlots=[...navratriStarts.map(([m,k])=>[m,k,0]),...navratriDaily.flatMap(([m,keys])=>keys.map((k,i)=>[m,k,i+1]))];
+  for(const [month,contentKey,index] of navratriSlots){
+    const ruleId="navratri-unique-udaya",id=[year,ruleId,contentKey].join(":");
+    const matches=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
+    const cycle=matches.length===1?matches[0]:null;
+    if(!cycle)issues.push({occurrenceId:id,reason:"missing-or-ambiguous-navratri-physical-cycle"});
+    const rises=cycle?days.filter(d=>Date.parse(d.sunrise)>=Date.parse(cycle.start)&&Date.parse(d.sunrise)<Date.parse(cycle.end)):[];
+    const date=rises.length===1?rises[0].date:null;
+    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:cycle?.first,last:cycle?.last,date,
+      mustHold:!date?true:index===0?undefined:false});
+  }
   for (const c of cycles) {
     const {index, first} = c;
     const label = c.months.size === 1 ? [...c.months][0] : null;

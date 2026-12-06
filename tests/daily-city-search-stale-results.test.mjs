@@ -34,3 +34,33 @@ test("editing city search clears stale options and cancels the old request", asy
   await pending;
   assert.equal(suggestions.innerHTML,"","late response did not restore stale options");
 });
+
+test("an edit cancels the queued search before it can fetch or alert", async () => {
+  const start=source.indexOf("let citySearchAbortController = null;");
+  const end=source.indexOf("/* =========================================================\n   SELECT CITY",start);
+  const events=new Map(), timers=new Map(), requests=[], alerts=[];
+  let id=0;
+  const cityInput={value:"Delhi",addEventListener:(type,fn)=>events.set(type,fn)};
+  const sandbox={cityInput,suggestions:{innerHTML:""},window:{},AbortController,
+    setTimeout(fn){const next=++id;timers.set(next,fn);return next;},
+    clearTimeout(timer){timers.delete(timer);},
+    fetch(url){requests.push(new URL(url).searchParams.get("q"));return Promise.resolve({ok:true,json:async()=>[]});},
+    alert(message){alerts.push(message);}
+  };
+  vm.runInNewContext(source.slice(start,end),sandbox);
+  const flush=async()=>{for(const [key,fn] of timers){timers.delete(key);await fn();}};
+  for(const next of ["Mumbai",""]){
+    cityInput.value="Delhi";
+    sandbox.window.searchCity();
+    cityInput.value=next;
+    events.get("input")();
+    await flush();
+  }
+  assert.deepEqual(requests,[],"an unsubmitted replacement query was searched");
+  assert.deepEqual(alerts,[],"a cancelled query must not show validation");
+  cityInput.value="Mumbai";
+  sandbox.window.searchCity();
+  sandbox.window.searchCity();
+  await flush();
+  assert.deepEqual(requests,["Mumbai"],"a new explicit search still runs once");
+});
