@@ -33,6 +33,19 @@ function annualTithiDecision(observance) {
       const [first,later]=local;
       const ms=Date.parse;
       const overlap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+      if(ruleId==="matsya-jayanti-aparahna"){
+        // Owner's Pithoragarh Drik 2028 reference selects the later day
+        // despite full earlier Aparahna and partial later Aparahna.
+        // Delhi selects the earlier day for the same tithi. Do not promote
+        // the old review-only complete-over-partial hypothesis in this
+        // geometry, nor invent a minimum-duration cutoff from one example.
+        const spans=local.map((day,i)=>{
+          const a=ms(day?.sunrise),b=ms(day?.sunset),start=a+(b-a)*3/5,end=a+(b-a)*4/5;
+          return {covered:overlap(ms(windows[i].start),ms(windows[i].end),start,end),length:end-start};
+        });
+        if(spans[0].length>0&&spans[0].covered>=spans[0].length&&
+           spans[1].covered>0&&spans[1].covered<spans[1].length)return {};
+      }
       if(ruleId==="ram-navami-madhyahna"){
         // Dharmasindhu II, Chaitra: both/no Madhyahna -> later.
         // Retain the Smarta exception if Dashami is lost before the
@@ -194,7 +207,7 @@ export const seasonalFestivalRules = [
 // The original seasonal batch remains unchanged for its existing callers.
 export const majorFestivalRules = [
   {contentKey:"श्री मत्स्य अवतार जयन्ती",title:"श्री मत्स्य-अवतार जयन्ती",ruleId:"matsya-jayanti-aparahna",ruleVersion:"1",
-    source:"धर्मसिन्धु, चैत्र जयन्ती; निर्णयसिन्धु, दशावतार; existing Aparahna resolver, complete over partial coverage; ambiguous ties held",
+    source:"धर्मसिन्धु, चैत्र जयन्ती; निर्णयसिन्धु, दशावतार; existing Aparahna resolver; full earlier/partial later conflict held (Pithoragarh Drik 2028)",
     hinduTithi:"चैत्र शुक्ल तृतीया",calculate:annualTithiDecision({ruleId:"matsya-jayanti-aparahna",lunarMonth:"चैत्र",targetTithiIndex:2})},
   {contentKey:"श्रीरामनवमी स्मार्त",title:"श्रीरामनवमी (स्मार्त)",ruleId:"ram-navami-madhyahna",ruleVersion:"2",
     source:"धर्मसिन्धु, चैत्र रामनवमी निर्णय; Smarta Madhyahna; both/neither later, Ekadashi Parana conflict held",

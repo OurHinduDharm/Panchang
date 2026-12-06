@@ -133,7 +133,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const matching=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
     const cycle=matching.length===1?matching[0]:null;
     if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
-    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita"].includes(ruleId)?"2":"1",first:cycle?.first,last:cycle?.last,mustHold:!cycle});
+    let mustHold=!cycle;
+    if(cycle&&ruleId==="matsya-jayanti-aparahna"){
+      const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
+        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset),start=a+(b-a)*3/5,end=a+(b-a)*4/5;
+        return {covered:Math.max(0,Math.min(end,Date.parse(cycle.end))-Math.max(start,Date.parse(cycle.start))),length:end-start};
+      });
+      if(spans.length===2&&spans[0].length>0&&spans[0].covered>=spans[0].length&&
+         spans[1].covered>0&&spans[1].covered<spans[1].length)mustHold=true;
+    }
+    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita"].includes(ruleId)?"2":"1",first:cycle?.first,last:cycle?.last,mustHold});
   }
   // Independently enumerate the regular Navratra physical cycles.
   const navratriStarts=[["माघ","माघ गुप्त नवरात्र प्रारम्भ"],["चैत्र","चैत्र नवरात्रि प्रारंभ"],

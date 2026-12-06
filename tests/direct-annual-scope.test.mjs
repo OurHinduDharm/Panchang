@@ -43,14 +43,21 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const matsya=data.automatic.records.filter(row=>row.contentKey==="श्री मत्स्य अवतार जयन्ती");
     assert.equal(matsya.length,1);
     assert.equal(matsya[0].ruleId,"matsya-jayanti-aparahna");
-    // Compare the original 2026–2030 cards and independently archived local
-    // tithi intervals. In 2028 the archive lists March 28 AND 29; in 2029
-    // it lists April 17, when Tritiya ends at 09:49 IST before Aparahna.
-    // Full local Aparahna on March 28 / April 16 establishes the earlier
-    // decision; Drik Delhi festival-specific/month pages corroborate it.
-    // Preserve historical publication files pending a separate correction.
-    const matsyaRef={2026:"2026-03-21",2027:"2027-04-09",2028:"2028-03-28",2029:"2029-04-16",2030:"2030-04-05",2031:"2031-03-25"}[year];
+    // All five historical years inspected. Owner provided Pithoragarh Drik
+    // 2028–2031 on Dec 6: Mar29, Apr16, Apr5, Mar25 respectively.
+    // 2028 old archive has Mar28 and Mar29; Delhi Drik selects Mar28.
+    // Full earlier Aparahna but partial later (30 min) is a real unresolved
+    // source-precedence conflict, not permission to hard-code Mar29.
+    const matsyaRef={2026:"2026-03-21",2027:"2027-04-09",2029:"2029-04-16",2030:"2030-04-05",2031:"2031-03-25"}[year];
     if(matsyaRef)assert.equal(matsya[0].date,matsyaRef,"Matsya local Aparahna and reconciled historical reference");
+    if(year===2028){
+      assert.equal(matsya[0].calculationStatus,"unresolved");
+      assert.equal(matsya[0].date,undefined);
+      const guessed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+        r.occurrenceId===matsya[0].occurrenceId?{...r,date:"2028-03-28",selectedDate:"2028-03-28",calculationStatus:"selected"}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,guessed,result.adjacentOccurrences).issues.some(i=>
+        i.occurrenceId===matsya[0].occurrenceId&&i.reason==="unresolved-independent-ritual-date"));
+    }
     if(year>=2030)console.log("MATSYA_DIRECT="+JSON.stringify({year,rows:matsya}));
     const navratri=data.automatic.records.filter(row=>row.ruleId==="navratri-unique-udaya");
     assert.equal(navratri.length,17);
