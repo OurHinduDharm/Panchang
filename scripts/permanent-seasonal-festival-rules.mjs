@@ -46,7 +46,7 @@ function annualTithiDecision(observance) {
       }
       if(ruleId==="janmashtami-smarta-nishita"){
         // Dharmasindhu II, Rohini-yoga: combine Janmashtami and Jayanti
-        // per Madhava even when the unique later Jayanti is outside Nishita.
+        // per Madhava even when the later Jayanti is outside Nishita.
         // Restrict the override to the proven Saptami-viddha then Ashtami
         // sunrise case, with complete nakshatra coverage and >1 min overlap.
         const partitions=local.map((day,i)=>completeNakshatraWindow(
@@ -55,8 +55,11 @@ function annualTithiDecision(observance) {
         if(partitions.some(p=>!p))return {};
         const rohini=partitions.map(p=>p.filter(n=>n.index===3).reduce((sum,n)=>sum+n.end-n.start,0));
         if(first.tithis[0]?.index===21&&later.tithis[0]?.index===22&&
-          result.selectedDate===first.date&&rohini[0]===0&&rohini[1]>60000)
-          return {date:later.date,evidence:"dharmasindhu-madhava-unique-later-rohini-jayanti"};
+          result.selectedDate===first.date&&rohini[1]>60000&&
+          (rohini[0]===0||rohini[0]>60000))
+          return {date:later.date,evidence:rohini[0]===0
+            ?"dharmasindhu-madhava-unique-later-rohini-jayanti"
+            :"dharmasindhu-madhava-both-days-rohini-viddhadhika-later"};
       }
     }
     return {date: result.selectedDate, evidence: result.selectionBasis ?? result.warnings?.[0]};
@@ -199,7 +202,7 @@ export const majorFestivalRules = [
     source:"धर्मसिन्धु, आश्विन विजयादशमी; existing Aparahna resolver with Shravana evidence; unresolved two-day ties held",
     hinduTithi:"आश्विन शुक्ल दशमी",calculate:annualTithiDecision({ruleId:"vijayadashami-aparahna",lunarMonth:"आश्विन",targetTithiIndex:9})},
   {contentKey:"श्रीकृष्ण जन्माष्टमी श्री कृष्ण जयंती",title:"श्रीकृष्ण जन्माष्टमी, श्री कृष्ण जयंती",ruleId:"janmashtami-smarta-nishita",ruleVersion:"2",
-    source:"धर्मसिन्धु, जन्माष्टमी निर्णय एवं रोहिणीयोग; माधवमत, unique later Jayanti; unresolved dual-night ties held",
+    source:"धर्मसिन्धु, जन्माष्टमी निर्णय एवं रोहिणीयोग; माधवमत, later or both days Rohini in viddhadhika Ashtami; unresolved dual-night ties held",
     hinduTithi:"भाद्रपद कृष्ण अष्टमी",calculate:annualTithiDecision({ruleId:"janmashtami-smarta-nishita",lunarMonth:"भाद्रपद",paksha:"कृष्ण पक्ष",targetTithiIndex:22})},
   {contentKey:"अक्षय तृतीया परशुराम जयंती",title:"अक्षय तृतीया",ruleId:"akshaya-tritiya-purvahna-review",ruleVersion:"1",
     source:"धर्मसिन्धु एवं निर्णयसिन्धु, वैशाख तृतीया; research/vaishakha-tritiya-component-review.md; source variants must agree",
