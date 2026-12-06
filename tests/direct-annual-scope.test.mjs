@@ -41,7 +41,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     }
     transfers.push(...result.adjacentOccurrences);
     if (year >= 2030) {
-      const totals = {2030: 212, 2031: 210, 2032: 209};
+      const totals = {2030: 215, 2031: 213, 2032: 212};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
@@ -65,10 +65,20 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.equal(result.coverage.expected, totals[year]);
       const held = data.automatic.records.filter(row => row.calculationStatus !== "selected");
       const majorKeys=["श्रीरामनवमी स्मार्त","नृसिंह जयंती नृसिंह चतुर्दशी व्रत","दशहरा विजयादशमी"];
+      const additionalKeys=["श्रीकृष्ण जन्माष्टमी श्री कृष्ण जयंती","अक्षय तृतीया परशुराम जयंती","श्री वामनावतार भगवान का प्राकट्य"];
+      const extraRows=data.automatic.records.filter(r=>additionalKeys.includes(r.contentKey));
+      assert.equal(extraRows.length,3);
+      assert.equal(new Set(extraRows.map(r=>r.contentKey)).size,3);
+      assert.equal(data.catalogue.templates.find(r=>r.key===additionalKeys[1]).title,"अक्षय तृतीया");
+      assert.equal(data.catalogue.templates.find(r=>r.key==="परशुराम जयंती").title,"परशुराम जयंती");
+      assert.equal(catalogue.templates.find(r=>r.key===additionalKeys[1]).title,"अक्षय तृतीया / परशुराम जयंती");
+      const newRefs={2030:["2030-08-21","2030-05-05"],2031:["2031-08-09","2031-04-24"],2032:["2032-08-28","2032-05-12"]}[year];
+      for(const row of extraRows)if(row.calculationStatus==="selected"&&additionalKeys.indexOf(row.contentKey)<2)assert.equal(row.date,newRefs[additionalKeys.indexOf(row.contentKey)],row.contentKey);
+      console.log("MAJOR_SECOND_BATCH="+JSON.stringify({year,rows:extraRows}));
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>!majorKeys.includes(r.contentKey)).length, {2030: 3, 2031: 2, 2032: 2}[year]);
+      assert.equal(held.filter(r=>!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)).length, {2030: 3, 2031: 2, 2032: 2}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
