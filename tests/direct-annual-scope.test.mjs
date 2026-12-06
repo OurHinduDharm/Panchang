@@ -40,6 +40,15 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       owners.set(row.occurrenceId, {year, date: row.date});
     }
     transfers.push(...result.adjacentOccurrences);
+    // Owner supplied exact Pithoragarh Drik records, 6 Dec 2026.
+    const ramaRef={2029:"2029-04-23",2030:"2030-04-12",2031:"2031-04-01"}[year];
+    const vamanaRef={2030:"2030-09-08",2031:"2031-09-27"}[year];
+    if(ramaRef)assert.equal(data.automatic.records.find(r=>r.contentKey==="श्रीरामनवमी स्मार्त")?.date,ramaRef);
+    if(vamanaRef)assert.equal(data.automatic.records.find(r=>r.contentKey==="श्री वामनावतार भगवान का प्राकट्य")?.date,vamanaRef);
+    if(year===2032){
+      const rama=data.automatic.records.find(r=>r.contentKey==="श्रीरामनवमी स्मार्त");
+      if(rama.calculationStatus==="selected")assert.equal(rama.date,"2032-04-19"); // Drik Palanpur reference, not local
+    }
     if (year >= 2030) {
       const totals = {2030: 215, 2031: 213, 2032: 212};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
@@ -308,4 +317,29 @@ test("catalogue reconciliation never promotes historic rules, composite titles o
  assert.ok(audit.entries.every(r=>!Object.hasOwn(r,"date")));
  assert.equal(audit.publishable,false);
  assert.throws(()=>auditDirectCatalogueBindings({templates:[catalogue.templates[0],catalogue.templates[0]]},calc,historic),/duplicate/);
+});
+
+
+test("Pithoragarh owner reference transitions agree within two minutes without copying dates",()=>{
+  const refs=[
+    [2029,"नवमी",8,"2029-04-22T12:54:00+05:30","2029-04-23T11:29:00+05:30"],
+    [2030,"नवमी",8,"2030-04-11T21:00:00+05:30","2030-04-12T21:33:00+05:30"],
+    [2031,"नवमी",8,"2031-03-31T19:16:00+05:30","2031-04-01T21:34:00+05:30"],
+    [2030,"द्वादशी",11,"2030-09-08T08:20:00+05:30","2030-09-09T06:32:00+05:30"],
+    [2031,"द्वादशी",11,"2031-09-27T10:19:00+05:30","2031-09-28T07:36:00+05:30"],
+    [2030,"Shravana",21,"2030-09-08T19:58:00+05:30","2030-09-09T19:00:00+05:30"],
+    [2031,"Shravana",21,"2031-09-26T15:06:00+05:30","2031-09-27T13:12:00+05:30"]
+  ];
+  for(const [year,name,index,start,end] of refs){
+    const rows=annual(year).dailyPanchang.flatMap(d=>name==="Shravana"?d.nakshatraIntervals:d.tithiIntervals);
+    const target=rows.filter(r=>(name==="Shravana"?r.index===index:r.tithi===name&&r.paksha==="शुक्ल पक्ष")&&Date.parse(r.endTime)>Date.parse(start)-120000&&Date.parse(r.startTime)<Date.parse(end)+120000);
+    assert.ok(target.length,name);
+    // Pinned scanner's next interval starts 60 seconds after the actual
+    // recorded previous transition. Use previous end, not a copied reference.
+    const first=target[0],last=target.at(-1);
+    const prev=rows.find(r=>Date.parse(first.startTime)-Date.parse(r.endTime)===60000);
+    assert.ok(prev,name);
+    assert.ok(Math.abs(Date.parse(prev.endTime)-Date.parse(start))<=120000,year+" "+name+" onset");
+    assert.ok(Math.abs(Date.parse(last.endTime)-Date.parse(end))<=120000,year+" "+name+" end");
+  }
 });
