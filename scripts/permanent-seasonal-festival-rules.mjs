@@ -33,6 +33,25 @@ function annualTithiDecision(observance) {
       const [first,later]=local;
       const ms=Date.parse;
       const overlap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+      if(ruleId==="varaha-jayanti-aparahna"){
+        // Dharmasindhu I.4 (sakalya when the selected tithi is absent
+        // at the karma window), I.9 (Tritiya paraviddha after three
+        // muhurta of Dvitiya-vedha); Nirnayasindhu I, Tritiya.
+        // Specific interpretation for the verified 2036/2037 geometry:
+        // no Aparahna overlap on either day, later sunrise has Tritiya,
+        // and at least three seasonal daytime muhurta on that day.
+        // The one-minute margin is scanner uncertainty, not a shastric
+        // minimum. Dual-overlap cases are not resolved by this branch.
+        const a=ms(first?.sunrise),b=ms(first?.sunset);
+        const c=ms(later?.sunrise),d=ms(later?.sunset);
+        const start=ms(windows[0].start),end=ms(windows[1].end);
+        if(a<b&&b<c&&c<d&&ms(windows[0].end)===c&&ms(windows[1].start)===c&&
+           start>a+(b-a)*4/5+60000&&start<c&&
+           end>c+(d-c)/5+60000&&end<c+(d-c)*3/5-60000&&
+           first.tithis[0]?.index===1&&later.tithis[0]?.index===2&&
+           later.tithis.some(t=>t.index===3&&ms(t.startTime)===end))
+          return {date:later.date,evidence:"varaha-no-aparahna-paraviddha-sakalya-review"};
+      }
       if(ruleId==="matsya-jayanti-aparahna"){
         // Owner's Pithoragarh Drik 2028 reference selects the later day
         // despite full earlier Aparahna and partial later Aparahna.
@@ -116,8 +135,8 @@ export const seasonalFestivalRules = [
   {
     contentKey: "वराह अवतार जयंती",
     ruleId: "varaha-jayanti-aparahna",
-    ruleVersion: "1",
-    source: "धर्मसिन्धु एवं निर्णयसिन्धु, दशावतार जयंती; scripts/review-avatar-components.mjs",
+    ruleVersion: "2",
+    source: "धर्मसिन्धु प्रथम परिच्छेद उद्देश 4, 9; निर्णयसिन्धु तृतीया एवं दशावतार; परविद्धा-साकल्य review; पिथौरागढ़ 2036–37",
     hinduTithi: "भाद्रपद शुक्ल तृतीया",
     calculate: annualTithiDecision({
       ruleId: "varaha-jayanti-aparahna", lunarMonth: "भाद्रपद", targetTithiIndex: 2
