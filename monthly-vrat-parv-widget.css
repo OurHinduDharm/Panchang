@@ -5,7 +5,7 @@
 
 
 /* AdSense Auto Ads: keep monthly event cards readable when an ad is injected directly into a card. */
-#ohd-monthly-festivals .event:has(> .google-auto-placed){display:grid!important;grid-template-columns:var(--ohd-event-date-width,68px) minmax(0,1fr)!important;column-gap:var(--ohd-event-gap,12px)!important;align-items:start!important}
+#ohd-monthly-festivals .event:not([hidden]):has(> .google-auto-placed){display:grid!important;grid-template-columns:var(--ohd-event-date-width,68px) minmax(0,1fr)!important;column-gap:var(--ohd-event-gap,12px)!important;align-items:start!important}
 #ohd-monthly-festivals .event > .google-auto-placed{grid-column:1 / -1!important;grid-row:1!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
 #ohd-monthly-festivals .event:has(> .google-auto-placed) > .date{grid-column:1!important;min-width:0!important}
 #ohd-monthly-festivals .event:has(> .google-auto-placed) > .content{grid-column:2!important;min-width:0!important;width:auto!important;overflow-wrap:anywhere!important}

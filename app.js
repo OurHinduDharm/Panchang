@@ -3091,16 +3091,14 @@ function getMasaHindi(masa){
    CITY SEARCH
    ========================================================= */
 let citySearchAbortController = null;
+let citySearchTimer = null;
 let gpsRequest = 0;
 
-function debounce(fn, delay){
-  let timer = null;
-  return function(...args){
-    if(timer) clearTimeout(timer);
-    timer = setTimeout(() => {
-      fn.apply(this, args);
-    }, delay);
-  };
+function cancelCitySearch(){
+  if(citySearchTimer !== null) clearTimeout(citySearchTimer);
+  citySearchTimer = null;
+  citySearchAbortController?.abort();
+  citySearchAbortController = null;
 }
 
 async function performCitySearch(){
@@ -3198,7 +3196,19 @@ async function performCitySearch(){
   }
 }
 
-window.searchCity = debounce(performCitySearch, 500);
+window.searchCity = function(){
+  if(citySearchTimer !== null) clearTimeout(citySearchTimer);
+  citySearchTimer = setTimeout(() => {
+    citySearchTimer = null;
+    return performCitySearch();
+  }, 500);
+};
+
+// Editing invalidates both a queued search and a request already in flight.
+cityInput.addEventListener("input", () => {
+  cancelCitySearch();
+  suggestions.innerHTML = "";
+});
 
 /* =========================================================
    SELECT CITY (stores state & city for Sankalp)
@@ -3294,7 +3304,7 @@ function clearEventLocation() {
 }
 
 async function selectCity(place){
-  citySearchAbortController?.abort();
+  cancelCitySearch();
   const version = ++gpsRequest;
   const wasViewingPreviousLocationToday = dateInput.value === todayString();
   const addr = place.address || {};

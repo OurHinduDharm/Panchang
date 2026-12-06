@@ -578,25 +578,28 @@ function refreshHoraCardInPlace(details, date){
   const panel = card.querySelector("[data-ohd-current-hora]");
   const fresh = createHoraCard(details);
   const nextPanel = fresh.querySelector("[data-ohd-current-hora]");
-  if(!panel || !nextPanel) return;
-  panel.replaceWith(nextPanel);
-  // Update only the emphasis and number labels, not the open disclosure.
-  const rows = card.querySelectorAll("details .time-row");
-  const nextRows = fresh.querySelectorAll("details .time-row");
-  if(rows.length === nextRows.length){
-    rows.forEach((row,index)=>{
-      const next = nextRows[index];
-      row.style.fontWeight = next.style.fontWeight;
-      row.style.borderRadius = next.style.borderRadius;
-      const label = row.querySelector("b");
-      const nextLabel = next.querySelector("b");
-      if(label && nextLabel && label.textContent !== nextLabel.textContent){
-        label.textContent = nextLabel.textContent;
-      }
-    });
+  if(Boolean(panel) !== Boolean(nextPanel)){
+    card.replaceChildren(...fresh.childNodes);
+  }else if(panel && nextPanel){
+    panel.replaceWith(nextPanel);
+    // Update only the emphasis and number labels, not the open disclosure.
+    const rows = card.querySelectorAll("details .time-row");
+    const nextRows = fresh.querySelectorAll("details .time-row");
+    if(rows.length === nextRows.length){
+      rows.forEach((row,index)=>{
+        const next = nextRows[index];
+        row.style.fontWeight = next.style.fontWeight;
+        row.style.borderRadius = next.style.borderRadius;
+        const label = row.querySelector("b");
+        const nextLabel = next.querySelector("b");
+        if(label && nextLabel && label.textContent !== nextLabel.textContent){
+          label.textContent = nextLabel.textContent;
+        }
+      });
+    }
   }
   card.dataset.ohdHoraState = key;
-  card.dataset.ohdHoraActive = details.current ? "1" : "0";
+  card.dataset.ohdHoraActive = details.available && details.current ? "1" : "0";
 }
 
 function formatHoraCalendarDate(isoDate, includeWeekday = false) {
@@ -1375,7 +1378,7 @@ if(
       horaDetails
     );
   horaCard.dataset.ohdHoraState = horaLiveKey(horaDetails, selectedDate);
-  horaCard.dataset.ohdHoraActive = horaDetails.current ? "1" : "0";
+  horaCard.dataset.ohdHoraActive = horaDetails.available && horaDetails.current ? "1" : "0";
   __ohdPerfMark("hora calculations and card");
 
   const classicalYogaDetails =

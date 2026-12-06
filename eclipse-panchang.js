@@ -2391,10 +2391,11 @@ function getHindiWeekday(date, tzOffsetMin) {
 
     return normalizeIntervals(
       rises.map(function (rise) {
+        var nextRise = rises.find(function (candidate) { return candidate.getTime() > rise.getTime(); });
         var set = sets.find(function (candidate) {
           return candidate.getTime() > rise.getTime();
         });
-        return set ? { start: rise, end: set } : null;
+        return set && (!nextRise || set.getTime() < nextRise.getTime()) ? { start: rise, end: set } : null;
       })
     );
   }
@@ -2419,10 +2420,11 @@ function getHindiWeekday(date, tzOffsetMin) {
 
     return normalizeIntervals(
       sunrises.map(function (sunrise) {
+        var nextRise = sunrises.find(function (candidate) { return candidate.getTime() > sunrise.getTime(); });
         var sunset = sunsets.find(function (candidate) {
           return candidate.getTime() > sunrise.getTime();
         });
-        return sunset ? { start: sunrise, end: sunset } : null;
+        return sunset && (!nextRise || sunset.getTime() < nextRise.getTime()) ? { start: sunrise, end: sunset } : null;
       })
     );
   }
