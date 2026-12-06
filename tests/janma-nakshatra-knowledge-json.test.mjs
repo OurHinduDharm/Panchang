@@ -113,3 +113,20 @@ test("every published nakshatra-specific card identifies the selected nakshatra 
 test("ghati minute equivalents are nominal and preserve proportional calculation",()=>{for(const r of data.records){const v=r.sections.find(s=>s.title==="नक्षत्र विषघटी (वर्ज्य काल)");const n=parseInt(v.rows[0][1]);assert.ok(v.paragraphs.some(p=>p.includes("आरम्भ "+n*24+" मिनट")&&p.includes("समाप्ति "+(n+4)*24+" मिनट")&&p.includes("96 मिनट")&&p.includes("अनुपात")));const g=r.sections.find(s=>s.title==="नक्षत्र गण्डान्त");if(g)assert.ok(g.paragraphs.some(p=>p.includes("48 मिनट")&&p.includes("अनुपात")));}});
 
 test("published accented excerpts consist of reviewed source clauses; full texts stay draft",()=>{const pairs=[...data.records.map(r=>[r.sections.find(s=>s.title==="वैदिक नक्षत्रसूक्त — मंत्रांश एवं भावार्थ"),r.sections.find(s=>s.title.includes("सम्पूर्ण नक्षत्रवार"))]),[data.commonSections.find(s=>s.title==="अभिजित — वैदिक मंत्रांश"),data.commonSections.find(s=>s.title==="अभिजित — सम्पूर्ण स्वरयुक्त मंत्र")]];assert.equal(pairs.length,28);for(const [s,f] of pairs){assert.equal(f.status,"draft");assert.equal(s.status,"approved");assert.ok(s.sourceKeys.includes("vedicAccentedExcerpt"));const clauses=f.verses[0].sanskrit.split("।").map(v=>v.trim()).filter(Boolean);for(const v of s.verses[0].sanskrit.split("।").map(v=>v.trim()).filter(Boolean))assert.ok(clauses.includes(v));assert.match(s.verses[0].sanskrit,/[॒॑᳚]/);}});
+
+
+test("all 28 published Vedic excerpts have Roman transliteration preserving each accent and Hindi meaning",()=>{
+ const all=[...data.records.map(r=>r.sections.find(s=>s.title==="वैदिक नक्षत्रसूक्त — मंत्रांश एवं भावार्थ")),data.commonSections.find(s=>s.title==="अभिजित — वैदिक मंत्रांश")];
+ assert.equal(all.length,28);
+ for(const s of all){
+  const rows=s.rows.filter(r=>r[0]==="Roman लिप्यंतरण (IAST + वैदिक स्वर)");assert.equal(rows.length,1);
+  const roman=rows[0][1],original=s.verses[0].sanskrit;
+  assert.match(roman,/[a-z]/);assert.doesNotMatch(roman,/[\u0900-\u097f]/);assert.match(s.verses[0].meaning,/[\u0900-\u097f]/);
+  const accents=t=>[...t].filter(c=>/[॒॑᳚\u030d\u0331\u030e]/.test(c));
+  const map={"॑":"\u030d","॒":"\u0331","᳚":"\u030e"};
+  assert.deepEqual(accents(roman),accents(original).map(c=>map[c]));
+  assert.equal(roman.split("|").length,original.split("।").length);
+ }
+ assert.equal(all[0].rows.at(-1)[1],"tada̱śvinā̍vaśva̱yujopa̍yātām | śubha̱ṅgami̍ṣṭhau su̱yame̍bhi̱raśvaiḥ̎ |");
+ assert.equal(all[14].rows.at(-1)[1],"vā̱yurnakṣa̍trama̱bhye̍ti̱ niṣṭyā̎m | ti̱gmaśṛ̍ṅgo vṛṣa̱bho roru̍vāṇaḥ |");
+});
