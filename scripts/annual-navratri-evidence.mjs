@@ -4,6 +4,39 @@ import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
+import {getPanchangam,Observer} from "@ishubhamx/panchangam-js";
+import {extractAnnualPanchangDay} from "./generate-annual-dwadashi-review.mjs";
+
+// Older pinned annual reviews omit the yoga intervals, but retain the
+// engine, observer and local sunrise. Recompute only the missing factor on
+// the four regular Pratipada candidates. Never replace archived tithis,
+// infer the observer, repair partial existing data, or change the archive.
+export function hydrateNavratriYogaEvidence(dailyPanchang, provenance) {
+  const loc=provenance?.location;
+  if(!Array.isArray(dailyPanchang)||provenance?.library!=="@ishubhamx/panchangam-js@3.0.0"||
+    loc?.timezone!=="Asia/Kolkata"||loc?.timezoneOffset!==330||
+    !Number.isFinite(loc.latitude)||Math.abs(loc.latitude)>90||
+    !Number.isFinite(loc.longitude)||Math.abs(loc.longitude)>180||
+    !Number.isFinite(loc.elevation))return dailyPanchang;
+  const observer=new Observer(loc.latitude,loc.longitude,loc.elevation);
+  return dailyPanchang.map(day=>{
+    if(!NAVRATRI_MONTHS.includes(day.masa)||day.yogaIntervals?.length||
+      !day.tithiIntervals?.some(t=>t.tithi==="प्रतिपदा"&&t.paksha==="शुक्ल पक्ष")||
+      !/^\d{4}-\d{2}-\d{2}$/.test(day.date??""))return day;
+    const sunrise=Date.parse(day.sunrise),sunset=Date.parse(day.sunset);
+    if(!(sunrise<sunset))return day;
+    const instant=new Date(day.date+"T06:30:00Z");
+    const p=getPanchangam(instant,observer,{timezoneOffset:330,calendarType:"purnimanta"});
+    const fresh=extractAnnualPanchangDay(p,day.date,instant);
+    // Refuse to mix evidence from a different local horizon.
+    if(!(Math.abs(Date.parse(fresh.sunrise)-sunrise)<=1000&&
+      Math.abs(Date.parse(fresh.sunset)-sunset)<=1000))return day;
+    const rows=normalizeAnnualIndexedIntervals(fresh.yogaIntervals,27);
+    if(!completeNakshatraWindow(rows,sunrise,sunset))return day;
+    return {...day,yogaIntervals:rows,navratriYogaProvenance:"recomputed-pinned-engine-same-observer"};
+  });
+}
+
 const localDayWindow = (day,next) => [Date.parse(day.sunrise),Date.parse(next.sunrise)];
 
 const NAVRATRI_MONTHS=["माघ","चैत्र","आषाढ़","आश्विन"];
