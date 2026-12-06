@@ -1420,6 +1420,8 @@ function getHindiWeekday(date, tzOffsetMin) {
         gap: 7px;
         flex-wrap: wrap;
       }
+      .ohd-eclipse-location-search > .ohd-query-wrap { flex:1 1 220px; width:auto; }
+      .ohd-eclipse-location-search > .ohd-query-wrap > input { min-height:44px; }
       .ohd-eclipse-location-search input {
         flex: 1 1 220px;
         min-width: 0;
