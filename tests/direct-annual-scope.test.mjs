@@ -351,6 +351,50 @@ function synthetic(scope, contentKey, occurrenceId, title = contentKey) {
     ruleBindings: [{...common, source: "verified source"}], catalogue: {templates: [{key: contentKey, title, description: "विवरण"}]}};
 }
 
+// Migration proof only. Reuse the same generator and direct annual engine;
+// old approved monthly files remain intact and are never used as fresh input.
+// Compare current scoped decisions, not claim that all public cards are mapped.
+test("2029–2030 direct decisions regenerate without legacy festival date files", {timeout:240000}, async()=>{
+  const fresh=new Map(), timings=[];
+  for(const year of [2028,2029,2030,2031]){
+    const start=performance.now();
+    const {annualReview}=await generateYear(year,{includeLegacyCatalogue:false});
+    assert.equal(annualReview.sourceReview.legacyCatalogueIncluded,false);
+    assert.deepEqual(annualReview.catalog,[]);
+    assert.equal(annualReview.sourceReview.catalogMonthsMissing,null);
+    // Pass only astronomical facts and provenance, not the generator's
+    // review candidates, archived dates or historical catalogue.
+    const {schemaVersion,dailyPanchang,location,library}=annualReview;
+    fresh.set(year,{schemaVersion,year,dailyPanchang,location,library});
+    timings.push({year,generateMs:Math.round(performance.now()-start)});
+  }
+  const project=result=>{
+    assert.ok(result.calculation,JSON.stringify(result.issues));
+    assert.equal(result.publishable,false);
+    assert.equal(result.completeYear,false);
+    assert.ok(result.coverage,JSON.stringify(result.issues.filter(i=>i.side)));
+    assert.deepEqual(result.coverage.issues,[]);
+    return result.calculation.automatic.records.map(r=>
+      [r.contentKey,r.ruleId,r.ruleVersion,r.calculationStatus,r.date??null,r.hinduTithi??null])
+      .sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
+  };
+  for(const year of [2029,2030]){
+    const start=performance.now();
+    const result=calculateDirectAnnualScope({annual:fresh.get(year),previous:fresh.get(year-1),next:fresh.get(year+1),catalogue,astronomy});
+    const regenerated=project(result);
+    const calculateMs=Math.round(performance.now()-start);
+    const historical=project(calculateDirectAnnualScope({annual:annual(year),previous:annual(year-1),next:annual(year+1),catalogue,astronomy}));
+    console.log("LEGACY_FREE_DIRECT_PROOF="+JSON.stringify({year,calculateMs,
+      generateMs:timings.find(t=>t.year===year).generateMs,
+      scopedOccurrences:regenerated.length,selected:regenerated.filter(r=>r[3]==="selected").length,
+      held:regenerated.filter(r=>r[3]!=="selected").length,
+      archivedOnly:historical.filter(r=>!regenerated.some(s=>JSON.stringify(s)===JSON.stringify(r))),
+      regeneratedOnly:regenerated.filter(r=>!historical.some(s=>JSON.stringify(s)===JSON.stringify(r))),
+      completeYear:false,publishable:false}));
+    assert.deepEqual(regenerated,historical,"Fresh vs archived astronomy must preserve current scoped decisions; investigate differences before migration");
+  }
+});
+
 test("reject duplicate content ownership, duplicate IDs and cross-scope date/title collisions", () => {
   const a = synthetic("first", "a", "1", "एक पर्व");
   const run = b => combineDirectFestivalScopes(2031, [a, b]);
