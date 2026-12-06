@@ -64,7 +64,8 @@ test("2029 independent observances use separate cards without duplicate titles",
   assert.ok(titles("2029-07-13").some(x => /^चन्द्र दर्शन$/.test(x)));
   assert.ok(titles("2029-07-13").some(x => /आषाढ़ गुप्त नवरात्र द्वितीय/.test(x)));
   assert.ok(titles("2029-08-23").some(x => /^रक्षाबंधन$/.test(x)));
-  assert.ok(titles("2029-08-23").some(x => /^श्रावण पूर्णिमा$/.test(x)));
+  assert.ok(titles("2029-08-23").some(x => /^श्रावण पूर्णिमा व्रत$/.test(x)));
+  assert.ok(titles("2029-08-24").some(x => /^श्रावण पूर्णिमा$/.test(x)));
   assert.ok(titles("2029-08-23").some(x => /^श्री हयग्रीव जयंती$/.test(x)));
   assert.ok(titles("2029-09-19").some(x => /^बुध प्रदोष व्रत$/.test(x)));
   assert.ok(titles("2029-09-19").some(x => /^भुवनेश्वरी महाविद्या जयंती$/.test(x)));
@@ -78,6 +79,23 @@ test("2029 independent observances use separate cards without duplicate titles",
   assert.ok(titles("2029-12-16").some(x => /^मोक्षदा एकादशी$/.test(x)));
   assert.ok(titles("2029-12-16").some(x => /^गीता जयंती$/.test(x)));
   assert.ok(titles("2029-12-16").some(x => /^धनु संक्रांति$/.test(x)));
+});
+
+test("2029 Shravana Purnima fasting and general observances follow separate local rules", async () => {
+  const {reviewAnnualPurnima}=await import("../scripts/annual-purnima-evidence.mjs");
+  const annual=JSON.parse(readFileSync(join(process.cwd(),"data","ohd-annual-panchang-review-2029.json"),"utf8"));
+  const cycles=reviewAnnualPurnima(annual).filter(c=>c.month==="श्रावण"&&c.monthKind==="regular");
+  assert.equal(cycles.length,1);
+  const [c]=cycles;
+  assert.equal(c.fastingDate,"2029-08-23");
+  assert.equal(c.generalDate,"2029-08-24");
+  for(const [title,date] of [["श्रावण पूर्णिमा व्रत",c.fastingDate],["श्रावण पूर्णिमा",c.generalDate]]){
+    const cards=events.filter(e=>e.title===title);
+    assert.equal(cards.length,1);
+    assert.equal(cards[0].date,date);
+  }
+  assert.ok(has("2029-08-23",/^रक्षाबंधन$/));
+  assert.ok(has("2029-08-23",/^यजुर्वेदीय उपाकर्म$/));
 });
 
 test("2029 Ekadashi cards follow the Smarta sunrise rule and omit Vaishnava duplicates", () => {
@@ -362,14 +380,14 @@ test("2029 Pithoragarh Sharad Navratri combines Katyayani and Kalaratri on the S
 });
 
 
-test("2029 monthly catalog inventory contains 339 event cards with 33 November entries", () => {
+test("2029 monthly catalog inventory contains 340 event cards with 33 November entries", () => {
   let total = 0;
   for (let month = 1; month <= 12; month++) {
     const monthEvents = JSON.parse(readFileSync(join(folder, "2029-" + String(month).padStart(2, "0") + ".json"), "utf8")).events;
     total += monthEvents.length;
     if (month === 11) assert.equal(monthEvents.length, 33);
   }
-  assert.equal(total, 339);
+  assert.equal(total, 340); // One additional card: general Purnima and fasting are separate.
 });
 
 // Pithoragarh Drik reference supplied by owner on 6 December 2026:
@@ -388,7 +406,6 @@ test("2029 Matsya Jayanti uses the unique local Tritiya Aparahna",()=>{
   });
   assert.deepEqual(covered.map(d=>d.date),["2029-04-16"]);
 });
-
 
 test("2029 Varaha local Aparahna decision replaces the old generic calendar date", async () => {
   const {seasonalFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
