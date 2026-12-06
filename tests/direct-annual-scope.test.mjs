@@ -57,7 +57,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       if (year === 2030) assert.equal(darsha.filter(row => row.hinduTithi?.startsWith("पौष ")).length, 2);
       assert.equal(result.coverage.expected, totals[year]);
       const held = data.automatic.records.filter(row => row.calculationStatus !== "selected");
-      assert.equal(held.length, year === 2032 ? 5 : 3);
+      assert.equal(held.length, {2030: 3, 2031: 2, 2032: 5}[year]);
       const expectedVinayaka = {2030: "2030-04-06", 2031: "2031-06-24", 2032: "2032-06-11"}[year];
       const chosenVinayaka = data.automatic.records.find(row => row.ruleId === "vinayaka-chaturthi-madhyahna" && row.date === expectedVinayaka);
       assert.ok(chosenVinayaka);
@@ -95,9 +95,17 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(evidence.dharmasindhu, "2031-06-23");
         assert.equal(evidence.purusharthachintamani, "2031-06-24");
         assert.equal(evidence.selectionBasis, "unequal-partial-greater-coverage");
-        const makar = result.issues.find(i => i.reason === "distinct-ingress-and-punya-day-policy-required");
-        assert.equal(makar.evidence.ingressDate, "2031-01-14");
-        assert.equal(makar.evidence.ritualDate, "2031-01-15");
+        const makar = rows.find(r => r.contentKey === "मकर संक्रांति सूर्य उत्तरायण प्रारम्भ");
+        assert.equal(makar.ruleVersion, "2");
+        assert.equal(makar.date, "2031-01-15");
+        const solarEvidence = JSON.parse(makar.calculationEvidence);
+        assert.equal(solarEvidence.ingressDate, "2031-01-14");
+        assert.equal(solarEvidence.ritualDate, "2031-01-15");
+        assert.ok(solarEvidence.windows.every(w => new Date(Date.parse(w.start) + 330 * 60000).toISOString().startsWith(makar.date)));
+        const wrongDate = {...data, automatic: {...data.automatic, records: rows.map(r =>
+          r.occurrenceId === makar.occurrenceId ? {...r, date: solarEvidence.ingressDate, selectedDate: solarEvidence.ingressDate} : r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input, wrongDate, result.adjacentOccurrences).issues.some(i =>
+          i.occurrenceId === makar.occurrenceId && i.reason === "date-outside-independent-occurrence"));
       } else {
         const repeated = result.issues.filter(i => i.contentKey.startsWith("फाल्गुन पूर्णिमा"));
         assert.equal(repeated.length, 2);
