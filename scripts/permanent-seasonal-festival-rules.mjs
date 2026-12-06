@@ -206,6 +206,9 @@ export const seasonalFestivalRules = [
 // Reuse existing major-festival date resolvers, not the historical dates.
 // The original seasonal batch remains unchanged for its existing callers.
 export const majorFestivalRules = [
+  {contentKey:"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती",title:"श्री गणेश चतुर्थी / सिद्धिविनायक चतुर्थी — गणेश जयंती",ruleId:"ganesh-chaturthi-madhyahna",ruleVersion:"1",
+    source:"निर्णयसिन्धु II, भाद्रपद शुक्ल चतुर्थी; धर्मसिन्धु, सिद्धिविनायकव्रत; existing unique Madhyahna resolver; dual/neither cases held",
+    hinduTithi:"भाद्रपद शुक्ल चतुर्थी",calculate:annualTithiDecision({ruleId:"vinayaka-chaturthi-madhyahna",lunarMonth:"भाद्रपद",targetTithiIndex:3})},
   {contentKey:"श्री मत्स्य अवतार जयन्ती",title:"श्री मत्स्य-अवतार जयन्ती",ruleId:"matsya-jayanti-aparahna",ruleVersion:"1",
     source:"धर्मसिन्धु, चैत्र जयन्ती; निर्णयसिन्धु, दशावतार; existing Aparahna resolver; full earlier/partial later conflict held (Pithoragarh Drik 2028)",
     hinduTithi:"चैत्र शुक्ल तृतीया",calculate:annualTithiDecision({ruleId:"matsya-jayanti-aparahna",lunarMonth:"चैत्र",targetTithiIndex:2})},
