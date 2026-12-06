@@ -371,3 +371,20 @@ test("2029 monthly catalog inventory contains 339 event cards with 33 November e
   }
   assert.equal(total, 339);
 });
+
+// Pithoragarh Drik reference supplied by owner on 6 December 2026:
+// Tritiya Apr 16 07:47–Apr 17 09:48 IST; Aparahna Apr 16 13:38–16:13.
+test("2029 Matsya Jayanti uses the unique local Tritiya Aparahna",()=>{
+  const annual=JSON.parse(readFileSync(join(process.cwd(),"data","ohd-annual-panchang-review-2029.json"),"utf8"));
+  for(const records of [months[3].events,annual.catalog]){
+    const matches=records.filter(e=>e.title==="मत्स्य-अवतार जयंती");
+    assert.equal(matches.length,1);
+    assert.equal(matches[0].date,"2029-04-16");
+    assert.equal(matches[0].dateLabel,"16 अप्रैल");
+  }
+  const covered=annual.dailyPanchang.filter(d=>["2029-04-16","2029-04-17"].includes(d.date)).filter(d=>{
+    const rise=Date.parse(d.sunrise),set=Date.parse(d.sunset);
+    return d.tithiIntervals.some(t=>t.tithi==="तृतीया"&&t.paksha==="शुक्ल पक्ष"&&Math.min(Date.parse(t.endTime),rise+(set-rise)*4/5)>Math.max(Date.parse(t.startTime),rise+(set-rise)*3/5));
+  });
+  assert.deepEqual(covered.map(d=>d.date),["2029-04-16"]);
+});
