@@ -93,3 +93,27 @@ test("periodic refresh pauses in hidden tabs and resumes when visible",()=>{
   selectedDate="2026-11-28";run();assert.deepEqual(calls,[true,true,true]);
   assert.match(source,/document\.addEventListener\("visibilitychange", refreshCurrentHora\)/);
 });
+
+test("Hora clock ticks reuse the current interval but refresh at its boundary or after clock changes",()=>{
+  const start=source.indexOf("  function refreshCurrentHora(){");
+  const end=source.indexOf("  setInterval(refreshCurrentHora",start);
+  assert.ok(start>=0&&end>start);
+  const a=Date.parse("2026-11-26T23:20:00Z"), z=a+3600000;
+  let instant=a+60000, selectedDate="2026-11-27", localToday=selectedDate;
+  class ClockDate extends Date { constructor(){super(instant);} }
+  const card={dataset:{ohdHoraActive:"1",ohdHoraDate:selectedDate,ohdHoraFrom:String(a),ohdHoraUntil:String(z)}};
+  const document={hidden:false,getElementById:()=>card};
+  const calls=[];
+  const run=new Function("document","getSelectedDate","getIsoDateInTimeZone","getLocation","updatePlanetRiseSet","Date",
+    source.slice(start,end)+"\nreturn refreshCurrentHora;")(document,()=>selectedDate,()=>localToday,()=>snapshotLocation,horaOnly=>calls.push(horaOnly),ClockDate);
+  run();instant=z-1;run();assert.deepEqual(calls,[]);
+  instant=z;run();assert.deepEqual(calls,[true]);
+  instant=a-1;run();assert.deepEqual(calls,[true,true]);
+  instant=a+1000;localToday="2026-11-28";run();assert.deepEqual(calls,[true,true,true]);
+  card.dataset.ohdHoraActive="0";run();assert.equal(calls.length,3);
+  card.dataset.ohdHoraActive="1";selectedDate=localToday;run();assert.equal(calls.length,4);
+  card.dataset.ohdHoraDate=selectedDate;card.dataset.ohdHoraUntil="invalid";run();assert.equal(calls.length,5);
+  document.hidden=true;run();assert.equal(calls.length,5);
+  assert.match(source,/rememberHoraLiveState\(horaCard, horaDetails, selectedDate\)/);
+  assert.match(source,/rememberHoraLiveState\(card, details, date\)/);
+});
