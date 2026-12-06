@@ -287,5 +287,13 @@ export function calculateExtendedPermanentWithShravana(input) {
 }
 
 export function calculateMajorFestivalOccurrences(input) {
-  return calculateFestivalOccurrences(input, majorFestivalRules, context => context);
+  // The existing Smarta Rama card is article-only. Preserve its original
+  // link and exact identity; supply a short description in the transient
+  // calculation template only. Do not relax other content validation.
+  const catalogue = {...input.catalogue, templates: input.catalogue.templates.map(row =>
+    row.key === "श्रीरामनवमी स्मार्त" && row.title === "श्रीरामनवमी (स्मार्त)" &&
+    row.description === "" && row.articleUrl === "http://ourhindudharm.blogspot.com/2014/04/About-Birthday-Of-Lord-Ram-on-Shree-RamNavami.html"
+      ? {...row, description: "चैत्र शुक्ल नवमी को भगवान श्रीराम का प्राकट्य उत्सव मनाया जाता है।"}
+      : row)};
+  return calculateFestivalOccurrences({...input,catalogue}, majorFestivalRules, context => context);
 }
