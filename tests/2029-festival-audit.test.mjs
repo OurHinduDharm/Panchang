@@ -388,3 +388,19 @@ test("2029 Matsya Jayanti uses the unique local Tritiya Aparahna",()=>{
   });
   assert.deepEqual(covered.map(d=>d.date),["2029-04-16"]);
 });
+
+
+test("2029 Varaha local Aparahna decision replaces the old generic calendar date", async () => {
+  const {seasonalFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+  const annual=JSON.parse(readFileSync(join(process.cwd(),"data","ohd-annual-panchang-review-2029.json"),"utf8"));
+  const rule=seasonalFestivalRules.find(r=>r.ruleId==="varaha-jayanti-aparahna");
+  const result=rule.calculate({year:2029,dailyPanchang:annual.dailyPanchang});
+  const cards=events.filter(e=>e.title==="वराह अवतार जयंती");
+  assert.equal(cards.length,1);
+  assert.equal(result.date,"2029-09-10");
+  assert.equal(cards[0].date,result.date);
+  assert.equal(cards[0].dateLabel,"10 सितंबर");
+  assert.ok(cards[0].articleUrl.includes("About-Lord-Varah-On-ShreeVarahJayanti"));
+  assert.ok(has("2029-09-11",/^हरतालिका तीज$/));
+  assert.ok(has("2029-09-11",/^रुद्रसावर्णि मन्वादि तिथि$/));
+});
