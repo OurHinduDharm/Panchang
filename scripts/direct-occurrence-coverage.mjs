@@ -146,12 +146,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     if(cycle&&ruleId==="matsya-jayanti-aparahna"){
       const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
         const a=Date.parse(d.sunrise),b=Date.parse(d.sunset),start=a+(b-a)*3/5,end=a+(b-a)*4/5;
-        return {covered:Math.max(0,Math.min(end,Date.parse(cycle.end))-Math.max(start,Date.parse(cycle.start))),length:end-start};
+        return {date:d.date,covered:Math.max(0,Math.min(end,Date.parse(cycle.end))-Math.max(start,Date.parse(cycle.start))),length:end-start};
       });
       if(spans.length===2&&spans[0].length>0&&spans[0].covered>=spans[0].length&&
-         spans[1].covered>0&&spans[1].covered<spans[1].length)mustHold=true;
+         spans[1].covered>0&&spans[1].covered<spans[1].length){
+        const delta=spans[1].covered-1500000;
+        mustHold=Math.abs(delta)<60000;
+        if(!mustHold)ritualDate=delta>=0?spans[1].date:spans[0].date;
+      }
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita"].includes(ruleId)?"2":"1",first:cycle?.first,last:cycle?.last,mustHold,...(ritualDate?{date:ritualDate}:{})});
+    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna"].includes(ruleId)?"2":"1",first:cycle?.first,last:cycle?.last,mustHold,...(ritualDate?{date:ritualDate}:{})});
   }
   // Independently enumerate the regular Navratra physical cycles.
   const navratriStarts=[["माघ","माघ गुप्त नवरात्र प्रारम्भ"],["चैत्र","चैत्र नवरात्रि प्रारंभ"],

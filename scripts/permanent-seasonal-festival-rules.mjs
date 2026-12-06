@@ -53,17 +53,23 @@ function annualTithiDecision(observance) {
           return {date:later.date,evidence:"varaha-no-aparahna-paraviddha-sakalya-review"};
       }
       if(ruleId==="matsya-jayanti-aparahna"){
-        // Owner's Pithoragarh Drik 2028 reference selects the later day
-        // despite full earlier Aparahna and partial later Aparahna.
-        // Delhi selects the earlier day for the same tithi. Do not promote
-        // the old review-only complete-over-partial hypothesis in this
-        // geometry, nor invent a minimum-duration cutoff from one example.
+        // Empirical precedence calibrated against owner references #546:
+        // 25 minutes, inclusive, with a symmetric one-minute comparison
+        // uncertainty band. Neither the threshold nor the margin is an
+        // explicit shastric injunction. Restrict to the observed geometry
+        // (complete first Aparahna, partial second); do not generalize.
         const spans=local.map((day,i)=>{
           const a=ms(day?.sunrise),b=ms(day?.sunset),start=a+(b-a)*3/5,end=a+(b-a)*4/5;
           return {covered:overlap(ms(windows[i].start),ms(windows[i].end),start,end),length:end-start};
         });
         if(spans[0].length>0&&spans[0].covered>=spans[0].length&&
-           spans[1].covered>0&&spans[1].covered<spans[1].length)return {};
+           spans[1].covered>0&&spans[1].covered<spans[1].length){
+          const r=ms(later?.sunrise);
+          if(ms(windows[0].end)!==r||ms(windows[1].start)!==r)return {};
+          const delta=spans[1].covered-25*60000;
+          if(Math.abs(delta)<60000)return {evidence:"matsya-dual-aparahna-threshold-uncertain"};
+          return {date:delta>=0?later.date:first.date,evidence:"matsya-dual-aparahna-empirical-25min-guarded"};
+        }
       }
       if(ruleId==="ram-navami-madhyahna"){
         // Dharmasindhu II, Chaitra: both/no Madhyahna -> later.
@@ -228,8 +234,8 @@ export const majorFestivalRules = [
   {contentKey:"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती",title:"श्री गणेश चतुर्थी / सिद्धिविनायक चतुर्थी — गणेश जयंती",ruleId:"ganesh-chaturthi-madhyahna",ruleVersion:"1",
     source:"निर्णयसिन्धु II, भाद्रपद शुक्ल चतुर्थी; धर्मसिन्धु, सिद्धिविनायकव्रत; existing unique Madhyahna resolver; dual/neither cases held",
     hinduTithi:"भाद्रपद शुक्ल चतुर्थी",calculate:annualTithiDecision({ruleId:"vinayaka-chaturthi-madhyahna",lunarMonth:"भाद्रपद",targetTithiIndex:3})},
-  {contentKey:"श्री मत्स्य अवतार जयन्ती",title:"श्री मत्स्य-अवतार जयन्ती",ruleId:"matsya-jayanti-aparahna",ruleVersion:"1",
-    source:"धर्मसिन्धु, चैत्र जयन्ती; निर्णयसिन्धु, दशावतार; existing Aparahna resolver; full earlier/partial later conflict held (Pithoragarh Drik 2028)",
+  {contentKey:"श्री मत्स्य अवतार जयन्ती",title:"श्री मत्स्य-अवतार जयन्ती",ruleId:"matsya-jayanti-aparahna",ruleVersion:"2",
+    source:"धर्मसिन्धु, चैत्र जयन्ती; निर्णयसिन्धु, दशावतार; empirical 25-minute precedence with one-minute uncertainty guard (Issue #546, Drik owner references)",
     hinduTithi:"चैत्र शुक्ल तृतीया",calculate:annualTithiDecision({ruleId:"matsya-jayanti-aparahna",lunarMonth:"चैत्र",targetTithiIndex:2})},
   {contentKey:"श्रीरामनवमी स्मार्त",title:"श्रीरामनवमी (स्मार्त)",ruleId:"ram-navami-madhyahna",ruleVersion:"2",
     source:"धर्मसिन्धु, चैत्र रामनवमी निर्णय; Smarta Madhyahna; both/neither later, Ekadashi Parana conflict held",

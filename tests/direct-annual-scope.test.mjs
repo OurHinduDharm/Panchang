@@ -63,20 +63,16 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const matsya=data.automatic.records.filter(row=>row.contentKey==="श्री मत्स्य अवतार जयन्ती");
     assert.equal(matsya.length,1);
     assert.equal(matsya[0].ruleId,"matsya-jayanti-aparahna");
-    // All five historical years inspected. Owner provided Pithoragarh Drik
-    // 2028–2031 on Dec 6: Mar29, Apr16, Apr5, Mar25 respectively.
-    // 2028 old archive has Mar28 and Mar29; Delhi Drik selects Mar28.
-    // Full earlier Aparahna but partial later (30 min) is a real unresolved
-    // source-precedence conflict, not permission to hard-code Mar29.
-    const matsyaRef={2026:"2026-03-21",2027:"2027-04-09",2029:"2029-04-16",2030:"2030-04-05",2031:"2031-03-25"}[year];
-    if(matsyaRef)assert.equal(matsya[0].date,matsyaRef,"Matsya local Aparahna and reconciled historical reference");
+    // The historical duplicate is reconciled by the guarded local rule.
+    assert.equal(matsya[0].ruleVersion,"2");
+    const matsyaRef={2026:"2026-03-21",2027:"2027-04-09",2028:"2028-03-29",2029:"2029-04-16",2030:"2030-04-05",2031:"2031-03-25",2032:"2032-04-12"}[year];
+    if(matsyaRef)assert.equal(matsya[0].date,matsyaRef,"Matsya local Aparahna and reconciled reference");
     if(year===2028){
-      assert.equal(matsya[0].calculationStatus,"unresolved");
-      assert.equal(matsya[0].date,undefined);
+      assert.equal(matsya[0].calculationStatus,"selected");
       const guessed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
         r.occurrenceId===matsya[0].occurrenceId?{...r,date:"2028-03-28",selectedDate:"2028-03-28",calculationStatus:"selected"}:r)}};
       assert.ok(auditDirectOccurrenceCoverage(input,guessed,result.adjacentOccurrences).issues.some(i=>
-        i.occurrenceId===matsya[0].occurrenceId&&i.reason==="unresolved-independent-ritual-date"));
+        i.occurrenceId===matsya[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
     }
     if(year>=2030)console.log("MATSYA_DIRECT="+JSON.stringify({year,rows:matsya}));
     const navratri=data.automatic.records.filter(row=>row.ruleId==="navratri-unique-udaya");
@@ -609,4 +605,94 @@ test("Varaha: two days without Aparahna overlap select paraviddha Tritiya in ver
     const held=rule.calculate({year,dailyPanchang:incomplete});
     assert.equal(held.date,undefined);
   }
+});
+
+
+// Experimental date selection, not a production rule. Source: owner Drik
+// references #546 comments 7461018218, 7461191343, 7461240014. Compute all
+// windows from generated astronomy BEFORE comparing with reference dates.
+test("Experimental Matsya: primary fixed 25-minute threshold and explicit unresolved Kashipur diagnostic", {timeout:240000}, async()=>{
+  const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+  const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+  const {reviewTithiWindowCycles}=await import("../festival-tithi-partitions.mjs");
+  const {majorFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+  const production=majorFestivalRules.find(r=>r.ruleId==="matsya-jayanti-aparahna");
+  assert.equal(production.ruleVersion,"2");
+  const refs=["2027-04-09","2028-03-29","2029-04-16","2030-04-05","2031-03-25","2032-04-12","2033-04-02","2034-03-22","2035-04-10","2036-03-30","2037-03-19","2038-04-07","2039-03-27","2040-04-14"];
+  // Approximate city-center observers; compare independently at zero elevation
+  // to avoid mixing the reference's default rise/set with terrain horizons.
+  const cities=[
+    ["Pithoragarh",29.5828,80.2182,"2028-03-29"],
+    ["Delhi",28.6139,77.2090,"2028-03-28"],
+    ["Dehradun",30.3165,78.0322,"2028-03-28"],
+    ["Moradabad",28.8386,78.7733,"2028-03-28"],
+    ["Thakurdwara",29.192,78.861,"2028-03-28"],
+    ["Kashipur",29.21399,78.95693,"2028-03-28"], // exact Drik GeoNames 1267579
+    ["Ramnagar",29.5,79.1333333333,"2028-03-29"],
+    ["Almora",29.6167,79.6667,"2028-03-29"]
+  ];
+  const rows=[];
+  async function examine(year,location,expected,kind){
+    const {annualReview}=await generateYear(year,{location,includeLegacyCatalogue:false});
+    const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annualReview.dailyPanchang));
+    const cycles=reviewTithiWindowCycles(days,[["matsya","चैत्र",2]],
+      (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+    const windows=cycles.length===1&&cycles[0].monthKind==="regular"?cycles[0].windows:[];
+    const spans=windows.map(w=>{
+      const day=days.find(d=>d.date===w.date);
+      const a=Date.parse(day?.sunrise),b=Date.parse(day?.sunset),length=b-a;
+      const start=a+length*3/5,end=a+length*4/5;
+      return {date:w.date,valid:a<b,daylightMinutes:length/60000,apStart:new Date(start).toISOString(),
+        start:w.start,end:w.end,overlapMinutes:Math.max(0,Math.min(end,Date.parse(w.end))-Math.max(start,Date.parse(w.start)))/60000};
+    });
+    const covered=spans.filter(s=>s.valid&&s.overlapMinutes>0);
+    const decision=threshold=>covered.length===1?covered[0].date:
+      covered.length===2?(covered[1].overlapMinutes>=threshold(covered[1])?covered[1].date:covered[0].date):null;
+    // Owner-approved primary empirical rule: exactly 25 minutes,
+    // inclusive, only when BOTH Aparahna windows overlap. This is
+    // research, not a confirmed textual threshold or public date rule.
+    const candidate=decision(()=>25);
+    const row={kind,year,location:location.name,expected,candidate,
+      daylight30:decision(s=>s.daylightMinutes/30),
+      fixed24:decision(()=>24),fixed25:candidate,fixed26:decision(()=>26),
+      daylight30PlusOne:decision(s=>s.daylightMinutes/30+1),spans};
+    const actual=production.calculate({year,dailyPanchang:annualReview.dailyPanchang});
+    row.guarded=actual.date??null;
+    row.guardedEvidence=actual.evidence??null;
+    const near=covered.length===2&&Math.abs(covered[1].overlapMinutes-25)<1;
+    if(near){
+      assert.equal(actual.date,undefined,location.name+" near-threshold case must remain unresolved");
+      assert.equal(actual.evidence,"matsya-dual-aparahna-threshold-uncertain");
+    }else assert.equal(actual.date,expected,location.name+" "+year+" guarded date");
+    rows.push(row);
+    console.log("MATSYA_GHATI_EXPERIMENT="+JSON.stringify(row));
+  }
+  for(const expected of refs)await examine(Number(expected.slice(0,4)),{name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650},expected,"annual");
+  for(const [name,latitude,longitude,expected] of cities)await examine(2028,{name,latitude,longitude,elevation:0},expected,"city");
+  const mismatches=rows.filter(r=>r.candidate!==r.expected);
+  const rejected=rows.filter(r=>r.daylight30!==r.expected);
+  const describe=r=>({year:r.year,location:r.location,kind:r.kind,expected:r.expected,actual:r.candidate});
+  console.log("MATSYA_GHATI_SUMMARY="+JSON.stringify({total:rows.length,daylight30:rows.length-rejected.length,
+    daylight30PlusOne:rows.filter(r=>r.daylight30PlusOne===r.expected).length,
+    fixed24:rows.filter(r=>r.fixed24===r.expected).length,
+    fixed25:rows.length-mismatches.length,fixed26:rows.filter(r=>r.fixed26===r.expected).length,
+    mismatches:mismatches.map(describe),researchPromotionReady:mismatches.length===0}));
+  assert.equal(rows.length,22);
+  assert.equal(rows.filter(r=>r.kind==="annual"&&r.candidate===r.expected).length,14);
+  assert.deepEqual(rows.filter(r=>!r.guarded).map(r=>r.location),["Moradabad","Thakurdwara","Kashipur"]);
+  assert.equal(rows.filter(r=>r.guarded===r.expected).length,19);
+  assert.deepEqual(rejected.map(r=>r.location),["Thakurdwara","Kashipur"]);
+  // Research regression locks the observed unresolved discrepancy;
+  // passing this test is NOT a 22/22 reference match or release approval.
+  // If the exact coordinate resolves it, report and re-review instead
+  // of silently changing the baseline. No date override is applied.
+  assert.deepEqual(mismatches.map(describe),[{year:2028,location:"Kashipur",kind:"city",expected:"2028-03-28",actual:"2028-03-29"}]);
+  const k=rows.find(r=>r.location==="Kashipur");
+  const later=k.spans.at(-1);
+  assert.ok(later.overlapMinutes>=25&&later.overlapMinutes<26);
+  assert.ok(rows.every(r=>r.fixed26===r.expected),"Retain fitted comparator without promoting it");
+  // Explicit decision boundary at exact milliseconds, not minute rounding.
+  const preferLater=ms=>ms>=25*60000;
+  assert.equal(preferLater(1499999),false);
+  assert.equal(preferLater(1500000),true);
 });
