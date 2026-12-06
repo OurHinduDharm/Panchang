@@ -39,6 +39,23 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(!owners.has(row.occurrenceId), "duplicate across years: " + row.occurrenceId);
       owners.set(row.occurrenceId, {year, date: row.date});
     }
+    const navratri=data.automatic.records.filter(row=>row.ruleId==="navratri-unique-udaya");
+    assert.equal(navratri.length,14);
+    assert.equal(new Set(navratri.map(row=>row.contentKey)).size,14);
+    // Distinct orthographic aliases of Chandraghanta must never duplicate the rite.
+    assert.ok(!navratri.some(row=>row.contentKey==="शारदीय नवरात्र तृतीया माँ चन्द्रघण्टा"));
+    if(year===2030){
+      // New Delhi Drik comparison only; runtime does not consume these dates.
+      const references={"माघ गुप्त नवरात्र प्रारम्भ":"2030-02-03","चैत्र नवरात्रि प्रारंभ":"2030-04-03",
+        "आषाढ़ गुप्त नवरात्र प्रारम्भ शैलपुत्री पूजन":"2030-07-01","शारदीय नवरात्र प्रारम्भ":"2030-09-28",
+        "नवरात्रि द्वितीय ब्रह्मचारिणी":"2030-04-04","नवरात्रि तृतीय चन्द्रघंटा":"2030-04-06",
+        "नवरात्रि चतुर्थ कूष्माण्डा":"2030-04-07","नवरात्रि पंचम स्कन्दमाता":"2030-04-08","नवरात्रि षष्ठ कात्यायनी":"2030-04-09",
+        "शारदीय नवरात्र द्वितीया माँ ब्रह्मचारिणी":"2030-09-29","शारदीय नवरात्र तृतीया माँ चन्द्रघंटा":"2030-09-30",
+        "शारदीय नवरात्र चतुर्थी माँ कूष्माण्डा":"2030-09-30","शारदीय नवरात्र पंचमी माँ स्कन्दमाता":"2030-10-01",
+        "शारदीय नवरात्र षष्ठी माँ कात्यायनी":"2030-10-02"};
+      for(const row of navratri)if(row.calculationStatus==="selected")assert.equal(row.date,references[row.contentKey],row.contentKey);
+    }
+    if(year>=2030)console.log("NAVRATRI_DIRECT="+JSON.stringify({year,rows:navratri}));
     transfers.push(...result.adjacentOccurrences);
     // Owner supplied exact Pithoragarh Drik records, 6 Dec 2026.
     const ramaRef={2029:"2029-04-23",2030:"2030-04-12",2031:"2031-04-01"}[year];
@@ -50,7 +67,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       if(rama.calculationStatus==="selected")assert.equal(rama.date,"2032-04-19"); // Drik Palanpur reference, not local
     }
     if (year >= 2030) {
-      const totals = {2030: 215, 2031: 213, 2032: 212};
+      const totals = {2030: 229, 2031: 227, 2032: 226};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
@@ -91,7 +108,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)).length, {2030: 3, 2031: 2, 2032: 2}[year]);
+      assert.equal(held.filter(r=>!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya").length, {2030: 3, 2031: 2, 2032: 2}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
