@@ -216,8 +216,13 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       } else if (label !== "भाद्रपद") {
         const ruleId = "vinayaka-chaturthi-madhyahna";
         const partitions = days.filter(d => d.date >= first && d.date <= c.last);
-        const date = selectMonthlyVinayakaDate(reviewVinayakaCycle(partitions));
-        expect(ruleId + "::" + cycleId, c, {date, mustHold: !date, contentKey: (kind === "adhika" ? "अधिक " : "") + "विनायक चतुर्थी",
+        const maghaGanesh = label === "माघ";
+        const covered = maghaGanesh ? partitions.filter(d=>{
+          const a=Date.parse(d.sunrise),b=Date.parse(d.sunset);
+          return Math.min(Math.floor(a+(b-a)*3/5),Date.parse(c.end))>Math.max(Math.floor(a+(b-a)*2/5),Date.parse(c.start));
+        }) : [];
+        const date = maghaGanesh ? (covered.length===1?covered[0].date:null) : selectMonthlyVinayakaDate(reviewVinayakaCycle(partitions));
+        expect(ruleId + "::" + cycleId, c, {date, mustHold: !date, contentKey: maghaGanesh ? "गौरी गणेश चतुर्थी गणेश जयंती" : (kind === "adhika" ? "अधिक " : "") + "विनायक चतुर्थी",
           ruleId, ruleVersion: "2"});
       }
     }
