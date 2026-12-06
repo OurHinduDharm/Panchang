@@ -182,6 +182,16 @@ try {
   assert.equal(await page.locator(".planet").count(), 3);
   assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#city-events"))
     .gridTemplateColumns.trim().split(/ +/).length), 3);
+  // Clearing the search does not change the selected observer or results.
+  const beforeClear=await page.locator("#selected-place").innerText();
+  await page.locator("#place-search").fill("Almora");
+  const queryClear=page.getByRole("button",{name:"स्थान खोज मिटाएँ"});
+  assert.equal(await queryClear.innerText(),"\u00d7");
+  await queryClear.click();
+  assert.equal(await page.locator("#place-search").inputValue(),"");
+  assert.equal(await queryClear.isVisible(),false);
+  assert.equal(await page.locator("#place-results").isVisible(),false);
+  assert.equal(await page.locator("#selected-place").innerText(),beforeClear);
   // Begin a search, then switch immediately. A late result must never reopen it.
   await page.locator("#place-search").fill("Almora");
   await page.selectOption("#city", "delhi");

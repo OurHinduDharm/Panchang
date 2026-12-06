@@ -128,7 +128,11 @@ try{
       }
     });
     assert.deepEqual(adDisplays,{hidden:"none",visible:"grid"},"auto ads must not break the festival filter");
-    await search.fill("");
+    const festivalClear=page.getByRole("button",{name:"पर्व खोज मिटाएँ"});
+    assert.equal(await festivalClear.innerText(),"\u00d7");
+    await festivalClear.click();
+    assert.equal(await search.inputValue(),"");
+    assert.equal(await festivalClear.isVisible(),false);
     await matsya.waitFor({state:"visible"});
     await page.locator("#monthSelect").selectOption("07");
     const ch=byTitle("चाक्षुष मन्वादि तिथि","2030-07-15");

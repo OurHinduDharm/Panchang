@@ -7,7 +7,47 @@ import { taraObserverKey } from "./research/tara-location-observer.mjs";
 const element = id => document.getElementById(id);
 const city = element("city"), year = element("forecast-year");
 const cards = element("city-events"), status = element("city-status"), retry = element("city-retry");
+// Lightweight local control: no imports, network requests, or observers.
+function installQueryClear(input, label) {
+  if (!input) return () => {};
+  const doc=input.ownerDocument;
+  if (!doc.getElementById("ohd-query-clear-style")) {
+    const style=doc.createElement("style");
+    style.id="ohd-query-clear-style";
+    style.textContent=".ohd-query-wrap{position:relative;display:block;flex:1 1 auto;min-width:0;width:100%}.ohd-query-wrap>input{box-sizing:border-box;width:100%;min-width:0;padding-inline-end:46px!important}.ohd-query-wrap>input::-webkit-search-cancel-button{appearance:none}.ohd-query-wrap>button.ohd-query-clear{position:absolute;inset-inline-end:3px;top:50%;transform:translateY(-50%);z-index:1;box-sizing:border-box;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:8px;background:#f4ede3!important;color:#72583e!important;font:400 24px/1 system-ui,sans-serif!important;display:grid!important;place-items:center;cursor:pointer}.ohd-query-wrap>button.ohd-query-clear[hidden]{display:none!important}.ohd-query-clear:focus-visible{outline:2px solid #a76522;outline-offset:1px}";
+    doc.head.appendChild(style);
+  }
+  const parent=input.parentElement;
+  if (parent.classList.contains("ohd-query-wrap")) {
+    const existing=parent.querySelector(".ohd-query-clear");
+    return () => { existing.hidden=!input.value; };
+  }
+  const wrap=doc.createElement("span");
+  wrap.className="ohd-query-wrap";
+  parent.insertBefore(wrap,input);
+  wrap.appendChild(input);
+  const button=doc.createElement("button");
+  button.type="button";
+  button.className="ohd-query-clear";
+  button.textContent="\u00d7";
+  button.setAttribute("aria-label",label);
+  button.title=label;
+  wrap.appendChild(button);
+  input.dataset.ohdClearReady="1";
+  const sync=()=>{button.hidden=!input.value;};
+  input.addEventListener("input",sync);
+  button.addEventListener("click",()=>{
+    input.value="";
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    sync();
+    input.focus();
+  });
+  sync();
+  return sync;
+}
+
 const searchInput = element("place-search"), results = element("place-results");
+const syncPlaceQueryClear=installQueryClear(searchInput,"स्थान खोज मिटाएँ");
 const searchStatus = element("search-status"), selectedPlace = element("selected-place");
 const embedded = window.top !== window.self;
 const dailyPage = embedded ? "https://ourhindudharm.blogspot.com/p/panchang-today.html" : new URL("./", document.baseURI);
@@ -181,6 +221,7 @@ function selectPlace(place) {
   const preset = "geoname:" + chosenPlace.id;
   city.value = [...city.options].some(o => o.value === preset) ? preset : "";
   searchInput.value = city.value ? "" : chosenPlace.city;
+  syncPlaceQueryClear();
   calculateSelection();
 }
 
@@ -247,6 +288,7 @@ city.onchange = () => {
   clearSearch();
   chosenPlace = undefined;
   searchInput.value = "";
+  syncPlaceQueryClear();
   if (city.value.startsWith("geoname:")) {
     loadMajorCity(city.value.slice(8));
   } else {
