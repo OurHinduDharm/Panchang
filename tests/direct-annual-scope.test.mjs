@@ -701,6 +701,13 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       assert.equal(result.scopes.length,7);
       assert.equal(result.coverage.expected,data.inventory.records.length);
       assert.equal(data.inventory.records.length,data.automatic.records.length);
+      const seamId="धर्मसावर्णि मन्वादि तिथि::2033-12-31";
+      if(year===2033)assert.ok(!data.inventory.records.some(r=>r.occurrenceId===seamId),"January rite must not belong to December");
+      if(year===2034){
+        const seam=data.automatic.records.filter(r=>r.occurrenceId===seamId);
+        assert.equal(seam.length,1,"retain cross-year Manvadi in actual owner year");
+        assert.equal(seam[0].date,"2034-01-01");
+      }
       for(const r of data.automatic.records){
         assert.ok(!futureIds.has(r.occurrenceId),"duplicate cross-year occurrence "+r.occurrenceId);
         futureIds.add(r.occurrenceId);
