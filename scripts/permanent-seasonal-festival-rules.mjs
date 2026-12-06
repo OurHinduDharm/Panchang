@@ -150,3 +150,17 @@ export const seasonalFestivalRules = [
     }
   }
 ];
+
+// Reuse existing major-festival date resolvers, not the historical dates.
+// The original seasonal batch remains unchanged for its existing callers.
+export const majorFestivalRules = [
+  {contentKey:"श्रीरामनवमी स्मार्त",title:"श्रीरामनवमी (स्मार्त)",ruleId:"ram-navami-madhyahna",ruleVersion:"1",
+    source:"धर्मसिन्धु, चैत्र रामनवमी निर्णय; existing Smarta Madhyahna resolver; unresolved Ashtami-vedha ties held",
+    hinduTithi:"चैत्र शुक्ल नवमी",calculate:annualTithiDecision({ruleId:"ram-navami-madhyahna",lunarMonth:"चैत्र",targetTithiIndex:8})},
+  {contentKey:"नृसिंह जयंती नृसिंह चतुर्दशी व्रत",title:"नृसिंह जयंती / नृसिंह चतुर्दशी व्रत",ruleId:"narasimha-jayanti-smarta-review",ruleVersion:"1",
+    source:"धर्मसिन्धु, वैशाख नृसिंह जयंती; existing Smarta Pradosha and two-day fallback resolver",
+    hinduTithi:"वैशाख शुक्ल चतुर्दशी",calculate:annualTithiDecision({ruleId:"narasimha-jayanti-smarta-review",lunarMonth:"वैशाख",targetTithiIndex:13})},
+  {contentKey:"दशहरा विजयादशमी",title:"दशहरा / विजयादशमी",ruleId:"vijayadashami-aparahna",ruleVersion:"1",
+    source:"धर्मसिन्धु, आश्विन विजयादशमी; existing Aparahna resolver with Shravana evidence; unresolved two-day ties held",
+    hinduTithi:"आश्विन शुक्ल दशमी",calculate:annualTithiDecision({ruleId:"vijayadashami-aparahna",lunarMonth:"आश्विन",targetTithiIndex:9})}
+];
