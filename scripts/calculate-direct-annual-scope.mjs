@@ -1,7 +1,7 @@
 // Offline composition of the direct rules already on main. This is not the
 // independently enumerated full-year inventory or an alternate public reader.
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
-import {calculateExtendedPermanentWithShravana} from "./calculate-bound-festival-occurrences.mjs";
+import {calculateExtendedPermanentWithShravana,calculateMajorFestivalOccurrences} from "./calculate-bound-festival-occurrences.mjs";
 import {calculateDirectManvadiBatch} from "./calculate-direct-manvadi-batch.mjs";
 import {calculateDirectMonthlyVrataBatch} from "./calculate-direct-monthly-vrata-batch.mjs";
 import {calculateDirectPradoshaShivaratriBatch} from "./calculate-direct-pradosha-shivaratri.mjs";
@@ -96,6 +96,7 @@ export function calculateDirectAnnualScope(input) {
   const {annual, catalogue, astronomy} = input;
   const year = annual.year;
   const permanent = calculateExtendedPermanentWithShravana({year, dailyPanchang: annual.dailyPanchang, catalogue, astronomy});
+  const major = calculateMajorFestivalOccurrences({year,dailyPanchang:annual.dailyPanchang,catalogue,astronomy});
   const manvadi = calculateDirectManvadiBatch(input);
   const monthly = calculateDirectMonthlyVrataBatch({...input, includeDarsha: true});
   const shiva = calculateDirectPradoshaShivaratriBatch({...input, includeMahashivaratri: true});
@@ -108,7 +109,7 @@ export function calculateDirectAnnualScope(input) {
   const lunarSolar = calculateDirectLunarSolarOccurrences({annual, catalogue, raw});
   const batches = [
     {...manvadi, catalogue: {templates: catalogue.templates.filter(row => manvadi.ruleBindings.some(rule => rule.contentKey === row.key))}},
-    monthly, shiva, named, lunarSolar
+    monthly, shiva, named, lunarSolar, {...major,scope:"major-festivals"}
   ];
   if (permanent.calculation) batches.unshift({...permanent.calculation, scope: "permanent-and-regular-shravana"});
   const combined = combineDirectFestivalScopes(year, batches);

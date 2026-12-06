@@ -118,6 +118,19 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       Date.parse(one.sunset)<r2 && r2+60000<end && end<Date.parse(two.sunset) ? one.date : null;
   };
   const cycles = physicalTithis(days).filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  // Independently enumerate the physical regular-month cycles for the new
+  // major rites; the calculation's inventory is not the source of this list.
+  for (const [contentKey,ruleId,month,index] of [
+    ["श्रीरामनवमी स्मार्त","ram-navami-madhyahna","चैत्र",8],
+    ["नृसिंह जयंती नृसिंह चतुर्दशी व्रत","narasimha-jayanti-smarta-review","वैशाख",13],
+    ["दशहरा विजयादशमी","vijayadashami-aparahna","आश्विन",9]
+  ]) {
+    const id=[year,ruleId,contentKey].join(":");
+    const matching=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
+    const cycle=matching.length===1?matching[0]:null;
+    if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
+    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:cycle?.first,last:cycle?.last,mustHold:!cycle});
+  }
   for (const c of cycles) {
     const {index, first} = c;
     const label = c.months.size === 1 ? [...c.months][0] : null;

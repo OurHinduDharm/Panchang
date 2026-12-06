@@ -7,7 +7,7 @@ import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualShraddha, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
-import {seasonalFestivalRules} from "./permanent-seasonal-festival-rules.mjs";
+import {seasonalFestivalRules,majorFestivalRules} from "./permanent-seasonal-festival-rules.mjs";
 import {assembleDirectShravanaWeekdays, calculateDirectShravanaWeekdays, enumerateShravanaWeekdayInventory} from "./calculate-direct-shravana-weekdays.mjs";
 
 function mahalayaDeathTithiRule(tithi, index) {
@@ -284,4 +284,16 @@ export function calculateExtendedPermanentWithShravana(input) {
       ...ordinary.catalogue.templates.filter(template => template.key !== firstMonday), ...shravana.catalogue.templates
     ]}
   }, shravanaIndependentInventory: reference};
+}
+
+export function calculateMajorFestivalOccurrences(input) {
+  // The existing Smarta Rama card is article-only. Preserve its original
+  // link and exact identity; supply a short description in the transient
+  // calculation template only. Do not relax other content validation.
+  const catalogue = {...input.catalogue, templates: input.catalogue.templates.map(row =>
+    row.key === "श्रीरामनवमी स्मार्त" && row.title === "श्रीरामनवमी (स्मार्त)" &&
+    row.description === "" && row.articleUrl === "http://ourhindudharm.blogspot.com/2014/04/About-Birthday-Of-Lord-Ram-on-Shree-RamNavami.html"
+      ? {...row, description: "चैत्र शुक्ल नवमी को भगवान श्रीराम का प्राकट्य उत्सव मनाया जाता है।"}
+      : row)};
+  return calculateFestivalOccurrences({...input,catalogue}, majorFestivalRules, context => context);
 }
