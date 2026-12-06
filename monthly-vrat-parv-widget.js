@@ -97,12 +97,15 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
   if(!locationClearBtn){
     locationClearBtn=document.createElement("button");
     locationClearBtn.type="button";locationClearBtn.className="location-clear";
-    locationClearBtn.textContent="×";locationClearBtn.setAttribute("aria-label","स्थान खोज मिटाएँ");
     locationClearBtn.addEventListener("click",function(){
       locationInput.value="";locationInput.dispatchEvent(new Event("input",{bubbles:true}));locationInput.focus();
     });
     locationInput.parentElement.appendChild(locationClearBtn);
   }
+  // Blogger may entity-encode a literal multiplication sign in inline scripts.
+  // Normalize even an existing button; keep its existing clear handler intact.
+  locationClearBtn.textContent="\u00d7";
+  locationClearBtn.setAttribute("aria-label","स्थान खोज मिटाएँ");
   function syncLocationClear(){
     var show=Boolean(locationInput.value);
     locationClearBtn.hidden=!show;
