@@ -40,6 +40,14 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(!owners.has(row.occurrenceId), "duplicate across years: " + row.occurrenceId);
       owners.set(row.occurrenceId, {year, date: row.date});
     }
+    const ganesh=data.automatic.records.filter(row=>row.ruleId==="ganesh-chaturthi-madhyahna");
+    assert.equal(ganesh.length,1);
+    assert.equal(ganesh[0].contentKey,"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती");
+    // Existing approved 2026–2030 archive and Drik Delhi/Allahabad
+    // year lists. Local Pithoragarh Madhyahna is calculated independently.
+    const ganeshRef={2026:"2026-09-14",2027:"2027-09-04",2028:"2028-08-23",2029:"2029-09-11",2030:"2030-09-01",2031:"2031-09-20",2032:"2032-09-08"}[year];
+    if(year<=2031||ganesh[0].calculationStatus==="selected")assert.equal(ganesh[0].date,ganeshRef);
+    if(year>=2030)console.log("GANESH_DIRECT="+JSON.stringify({year,rows:ganesh}));
     const matsya=data.automatic.records.filter(row=>row.contentKey==="श्री मत्स्य अवतार जयन्ती");
     assert.equal(matsya.length,1);
     assert.equal(matsya[0].ruleId,"matsya-jayanti-aparahna");
@@ -129,7 +137,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       if(rama.calculationStatus==="selected")assert.equal(rama.date,"2032-04-19"); // Drik Palanpur reference, not local
     }
     if (year >= 2030) {
-      const totals = {2030: 233, 2031: 231, 2032: 230};
+      const totals = {2030: 234, 2031: 232, 2032: 231};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
@@ -173,7 +181,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna").length, {2030: 3, 2031: 2, 2032: 2}[year]);
+      assert.equal(held.filter(r=>!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 3, 2031: 2, 2032: 2}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
