@@ -364,15 +364,16 @@ test("2029–2030 direct decisions regenerate without legacy festival date files
     assert.equal(annualReview.sourceReview.catalogMonthsMissing,null);
     // Pass only astronomical facts and provenance, not the generator's
     // review candidates, archived dates or historical catalogue.
-    const {dailyPanchang,location,library}=annualReview;
-    fresh.set(year,{year,dailyPanchang,location,library});
+    const {schemaVersion,dailyPanchang,location,library}=annualReview;
+    fresh.set(year,{schemaVersion,year,dailyPanchang,location,library});
     timings.push({year,generateMs:Math.round(performance.now()-start)});
   }
   const project=result=>{
     assert.ok(result.calculation,JSON.stringify(result.issues));
     assert.equal(result.publishable,false);
     assert.equal(result.completeYear,false);
-    assert.deepEqual(result.coverage?.issues,[]);
+    assert.ok(result.coverage,JSON.stringify(result.issues.filter(i=>i.side)));
+    assert.deepEqual(result.coverage.issues,[]);
     return result.calculation.automatic.records.map(r=>
       [r.contentKey,r.ruleId,r.ruleVersion,r.calculationStatus,r.date??null,r.hinduTithi??null])
       .sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
