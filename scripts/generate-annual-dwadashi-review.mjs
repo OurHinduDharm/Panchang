@@ -373,7 +373,10 @@ export async function generateYear(year, options = {}) {
   result.tithis = result.tithis.map(item => ({ ...item, status:item.status === "needs-observation" ? item.status : "needs-review" }));
   result.chaturmas.status = result.chaturmas.status === "incomplete" ? "incomplete" : "needs-review";
 
-  const catalogResult = await loadYearCatalog(year);
+  // Direct calculation proof: skip all year-specific festival-date files.
+  // Default research exports still attach the historical review catalogue.
+  const includeLegacyCatalogue = options.includeLegacyCatalogue !== false;
+  const catalogResult = includeLegacyCatalogue ? await loadYearCatalog(year) : {records:[],missingMonths:[]};
   const samaveda = resolveSamavedaAnnualDecision(annualDays);
   samaveda.calculationStatus = "calculated-needs-source-review";
   samaveda.reviewStatus = "needs-review";
@@ -396,7 +399,8 @@ export async function generateYear(year, options = {}) {
       annualFestivalDates:"pending-manual-Drik-and-independent-Panchang-cross-check",
       localEclipseVisibility:"not-calculated-in-this-review-generator",
       localSankrantiTransitions:"calculated-from-sun-rashi-transitions",
-      catalogMonthsMissing:catalogResult.missingMonths,
+      legacyCatalogueIncluded:includeLegacyCatalogue,
+      catalogMonthsMissing:includeLegacyCatalogue?catalogResult.missingMonths:null,
       sankrantiCount:sankrantis.filter(item => item.date.startsWith(String(year) + "-")).length,
       followingYearSankrantiCount:sankrantis.filter(item => !item.date.startsWith(String(year) + "-")).length,
       note:"Daily Panchanga and Dwadashi candidates are calculated for Pithoragarh. This is a research draft, not an approved annual festival calendar."
