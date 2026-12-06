@@ -121,6 +121,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   // Independently enumerate the physical regular-month cycles for the new
   // major rites; the calculation's inventory is not the source of this list.
   for (const [contentKey,ruleId,month,index] of [
+    ["श्री मत्स्य अवतार जयन्ती","matsya-jayanti-aparahna","चैत्र",2],
     ["श्रीरामनवमी स्मार्त","ram-navami-madhyahna","चैत्र",8],
     ["नृसिंह जयंती नृसिंह चतुर्दशी व्रत","narasimha-jayanti-smarta-review","वैशाख",13],
     ["दशहरा विजयादशमी","vijayadashami-aparahna","आश्विन",9],

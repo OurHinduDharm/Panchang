@@ -193,6 +193,9 @@ export const seasonalFestivalRules = [
 // Reuse existing major-festival date resolvers, not the historical dates.
 // The original seasonal batch remains unchanged for its existing callers.
 export const majorFestivalRules = [
+  {contentKey:"श्री मत्स्य अवतार जयन्ती",title:"श्री मत्स्य-अवतार जयन्ती",ruleId:"matsya-jayanti-aparahna",ruleVersion:"1",
+    source:"धर्मसिन्धु, चैत्र जयन्ती; निर्णयसिन्धु, दशावतार; existing Aparahna resolver, complete over partial coverage; ambiguous ties held",
+    hinduTithi:"चैत्र शुक्ल तृतीया",calculate:annualTithiDecision({ruleId:"matsya-jayanti-aparahna",lunarMonth:"चैत्र",targetTithiIndex:2})},
   {contentKey:"श्रीरामनवमी स्मार्त",title:"श्रीरामनवमी (स्मार्त)",ruleId:"ram-navami-madhyahna",ruleVersion:"2",
     source:"धर्मसिन्धु, चैत्र रामनवमी निर्णय; Smarta Madhyahna; both/neither later, Ekadashi Parana conflict held",
     hinduTithi:"चैत्र शुक्ल नवमी",calculate:annualTithiDecision({ruleId:"ram-navami-madhyahna",lunarMonth:"चैत्र",targetTithiIndex:8})},

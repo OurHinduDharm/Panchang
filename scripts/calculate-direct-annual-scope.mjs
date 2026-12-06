@@ -167,6 +167,12 @@ export function auditDirectCatalogueBindings(catalogue, calculation, manifests=[
     const base={contentKey:row.key,title:row.title,category:row.category??null};
     if (!inPublicFestivalScope(row)) return {...base,status:"outside-public-scope"};
     if (owners.has(row.key)) return {...base,status:"direct-binding",ruleId:owners.get(row.key)};
+    // The two spellings refer to one already bound Sharad Tritiya rite.
+    // Never create another occurrence or discard the original catalogue text.
+    const canonicalKey = row.key==="शारदीय नवरात्र तृतीया माँ चन्द्रघण्टा" ? "शारदीय नवरात्र तृतीया माँ चन्द्रघंटा" : null;
+    const canonical = canonicalKey && knownTitles.find(t=>t.key===canonicalKey);
+    if(canonical && owners.get(canonicalKey)==="navratri-unique-udaya" && row.articleUrl && row.articleUrl===canonical.articleUrl)
+      return {...base,status:"bound-alias",canonicalKey,ruleId:owners.get(canonicalKey)};
     const names=[...new Set([normalize(row.key),normalize(row.title)].filter(Boolean))];
     const historicalRuleIds=[...new Set(names.flatMap(name=>[...(exactMappings.get(name)??[])]))].sort();
     // Exact normalized title identity and delimiter-separated whole components
@@ -177,6 +183,6 @@ export function auditDirectCatalogueBindings(catalogue, calculation, manifests=[
     const status=overlappingBoundKeys.length?"bound-component-review":historicalRuleIds.length?"existing-date-rule-review":muhurtaRule?"muhurta-only-review":"unclassified-date-rule";
     return {...base,status,historicalRuleIds,overlappingBoundKeys,...(muhurtaRule&&{muhurtaRule})};
   });
-  const counts=Object.fromEntries(["direct-binding","bound-component-review","existing-date-rule-review","muhurta-only-review","unclassified-date-rule","outside-public-scope"].map(status=>[status,entries.filter(row=>row.status===status).length]));
+  const counts=Object.fromEntries(["direct-binding","bound-alias","bound-component-review","existing-date-rule-review","muhurta-only-review","unclassified-date-rule","outside-public-scope"].map(status=>[status,entries.filter(row=>row.status===status).length]));
   return {completeYear:false,publishable:false,counts,entries};
 }
