@@ -8,7 +8,9 @@ import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
 import {buildFestivalRuleContexts, resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
+import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
+import {reviewAkshayaTritiya} from "../akshaya-tritiya.mjs";
 
 function annualTithiDecision(observance) {
   return ({year, dailyPanchang}) => {
@@ -24,6 +26,42 @@ function annualTithiDecision(observance) {
     const result = resolveFestivalObservanceFromAnnualPanchang({
       id: observance.ruleId, dateType: "tithi", paksha: "शुक्ल पक्ष", monthKind: "regular", ...observance
     }, year, dailyPanchang);
+    const windows=cycles[0].windows;
+    if(windows.length===2&&Date.parse(windows[1].date)-Date.parse(windows[0].date)===86400000){
+      const local=windows.map(w=>days.find(d=>d.date===w.date));
+      const [first,later]=local;
+      const ms=Date.parse;
+      const overlap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+      if(ruleId==="ram-navami-madhyahna"){
+        // Dharmasindhu II, Chaitra: both/no Madhyahna -> later.
+        // Retain the Smarta exception if Dashami is lost before the
+        // following sunrise (Ekadashi Parana conflict).
+        const middle=local.map((day,i)=>{
+          const a=ms(day.sunrise),b=ms(day.sunset);
+          return overlap(ms(windows[i].start),ms(windows[i].end),a+(b-a)*2/5,a+(b-a)*3/5);
+        });
+        const next=days.find(d=>d.date===new Date(ms(later.date)+86400000).toISOString().slice(0,10));
+        if(((middle.every(v=>v>60000))||middle.every(v=>v===0))&&next?.tithis[0]?.index===9)
+          return {date:later.date,evidence:"dharmasindhu-rama-both-or-neither-madhyahna-later"};
+      }
+      if(ruleId==="janmashtami-smarta-nishita"){
+        // Dharmasindhu II, Rohini-yoga: combine Janmashtami and Jayanti
+        // per Madhava even when the later Jayanti is outside Nishita.
+        // Restrict the override to the proven Saptami-viddha then Ashtami
+        // sunrise case, with complete nakshatra coverage and >1 min overlap.
+        const partitions=local.map((day,i)=>completeNakshatraWindow(
+          normalizeAnnualIndexedIntervals(day.nakshatraIntervals,27),
+          ms(windows[i].start),ms(windows[i].end)));
+        if(partitions.some(p=>!p))return {};
+        const rohini=partitions.map(p=>p.filter(n=>n.index===3).reduce((sum,n)=>sum+n.end-n.start,0));
+        if(first.tithis[0]?.index===21&&later.tithis[0]?.index===22&&
+          result.selectedDate===first.date&&rohini[1]>60000&&
+          (rohini[0]===0||rohini[0]>60000))
+          return {date:later.date,evidence:rohini[0]===0
+            ?"dharmasindhu-madhava-unique-later-rohini-jayanti"
+            :"dharmasindhu-madhava-both-days-rohini-viddhadhika-later"};
+      }
+    }
     return {date: result.selectedDate, evidence: result.selectionBasis ?? result.warnings?.[0]};
   };
 }
@@ -154,13 +192,36 @@ export const seasonalFestivalRules = [
 // Reuse existing major-festival date resolvers, not the historical dates.
 // The original seasonal batch remains unchanged for its existing callers.
 export const majorFestivalRules = [
-  {contentKey:"श्रीरामनवमी स्मार्त",title:"श्रीरामनवमी (स्मार्त)",ruleId:"ram-navami-madhyahna",ruleVersion:"1",
-    source:"धर्मसिन्धु, चैत्र रामनवमी निर्णय; existing Smarta Madhyahna resolver; unresolved Ashtami-vedha ties held",
+  {contentKey:"श्रीरामनवमी स्मार्त",title:"श्रीरामनवमी (स्मार्त)",ruleId:"ram-navami-madhyahna",ruleVersion:"2",
+    source:"धर्मसिन्धु, चैत्र रामनवमी निर्णय; Smarta Madhyahna; both/neither later, Ekadashi Parana conflict held",
     hinduTithi:"चैत्र शुक्ल नवमी",calculate:annualTithiDecision({ruleId:"ram-navami-madhyahna",lunarMonth:"चैत्र",targetTithiIndex:8})},
   {contentKey:"नृसिंह जयंती नृसिंह चतुर्दशी व्रत",title:"नृसिंह जयंती / नृसिंह चतुर्दशी व्रत",ruleId:"narasimha-jayanti-smarta-review",ruleVersion:"1",
     source:"धर्मसिन्धु, वैशाख नृसिंह जयंती; existing Smarta Pradosha and two-day fallback resolver",
     hinduTithi:"वैशाख शुक्ल चतुर्दशी",calculate:annualTithiDecision({ruleId:"narasimha-jayanti-smarta-review",lunarMonth:"वैशाख",targetTithiIndex:13})},
   {contentKey:"दशहरा विजयादशमी",title:"दशहरा / विजयादशमी",ruleId:"vijayadashami-aparahna",ruleVersion:"1",
     source:"धर्मसिन्धु, आश्विन विजयादशमी; existing Aparahna resolver with Shravana evidence; unresolved two-day ties held",
-    hinduTithi:"आश्विन शुक्ल दशमी",calculate:annualTithiDecision({ruleId:"vijayadashami-aparahna",lunarMonth:"आश्विन",targetTithiIndex:9})}
+    hinduTithi:"आश्विन शुक्ल दशमी",calculate:annualTithiDecision({ruleId:"vijayadashami-aparahna",lunarMonth:"आश्विन",targetTithiIndex:9})},
+  {contentKey:"श्रीकृष्ण जन्माष्टमी श्री कृष्ण जयंती",title:"श्रीकृष्ण जन्माष्टमी, श्री कृष्ण जयंती",ruleId:"janmashtami-smarta-nishita",ruleVersion:"2",
+    source:"धर्मसिन्धु, जन्माष्टमी निर्णय एवं रोहिणीयोग; माधवमत, later or both days Rohini in viddhadhika Ashtami; unresolved dual-night ties held",
+    hinduTithi:"भाद्रपद कृष्ण अष्टमी",calculate:annualTithiDecision({ruleId:"janmashtami-smarta-nishita",lunarMonth:"भाद्रपद",paksha:"कृष्ण पक्ष",targetTithiIndex:22})},
+  {contentKey:"अक्षय तृतीया परशुराम जयंती",title:"अक्षय तृतीया",ruleId:"akshaya-tritiya-purvahna-review",ruleVersion:"1",
+    source:"धर्मसिन्धु एवं निर्णयसिन्धु, वैशाख तृतीया; research/vaishakha-tritiya-component-review.md; source variants must agree",
+    hinduTithi:"वैशाख शुक्ल तृतीया",calculate({dailyPanchang}){
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const cycles=reviewTithiWindowCycles(days,[["akshaya","वैशाख",2]],(day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
+      const dates=new Set(cycles[0].windows.map(w=>w.date));
+      const result=reviewAkshayaTritiya(days.filter(day=>dates.has(day.date)));
+      return {date:result.candidateDate,evidence:result.reason};
+    }},
+  {contentKey:"श्री वामनावतार भगवान का प्राकट्य",title:"श्री वामनावतार भगवान का प्राकट्य",ruleId:"vamana-jayanti-madhyahna-review",ruleVersion:"1",
+    source:"धर्मसिन्धु, भाद्रपद वामन जयंती; existing full tithi-nakshatra resolver; date-only Jayanti, not Parana approval",
+    hinduTithi:"भाद्रपद शुक्ल द्वादशी",calculate({year,dailyPanchang}){
+      const result=resolveFestivalObservanceFromAnnualPanchang({id:"vamana-jayanti",dateType:"tithi",ruleId:"vamana-jayanti-madhyahna-review",lunarMonth:"भाद्रपद",monthKind:"regular"},year,dailyPanchang);
+      const date=result.selectedDate;
+      const evidence=result.evaluations?.find(row=>row.date===date);
+      // Hold Ekadashi-only branches until ritual and legacy label review.
+      if(!date||!evidence?.relevantTithis?.some(row=>row.index===11)||result.selectionBasis?.includes("ekadashi-shravana")||result.selectionBasis?.includes("viddha-ekadashi"))return {};
+      return {date,evidence:result.selectionBasis};
+    }}
 ];

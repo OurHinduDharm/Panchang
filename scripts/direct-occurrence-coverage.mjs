@@ -123,13 +123,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   for (const [contentKey,ruleId,month,index] of [
     ["श्रीरामनवमी स्मार्त","ram-navami-madhyahna","चैत्र",8],
     ["नृसिंह जयंती नृसिंह चतुर्दशी व्रत","narasimha-jayanti-smarta-review","वैशाख",13],
-    ["दशहरा विजयादशमी","vijayadashami-aparahna","आश्विन",9]
+    ["दशहरा विजयादशमी","vijayadashami-aparahna","आश्विन",9],
+    ["श्रीकृष्ण जन्माष्टमी श्री कृष्ण जयंती","janmashtami-smarta-nishita","भाद्रपद",22],
+    ["अक्षय तृतीया परशुराम जयंती","akshaya-tritiya-purvahna-review","वैशाख",2],
+    ["श्री वामनावतार भगवान का प्राकट्य","vamana-jayanti-madhyahna-review","भाद्रपद",11]
   ]) {
     const id=[year,ruleId,contentKey].join(":");
     const matching=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
     const cycle=matching.length===1?matching[0]:null;
     if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
-    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:cycle?.first,last:cycle?.last,mustHold:!cycle});
+    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita"].includes(ruleId)?"2":"1",first:cycle?.first,last:cycle?.last,mustHold:!cycle});
   }
   for (const c of cycles) {
     const {index, first} = c;
