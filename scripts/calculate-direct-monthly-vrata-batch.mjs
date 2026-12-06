@@ -15,8 +15,8 @@ const iso=t=>new Date(t).toISOString().slice(0,10);
 const rules=[
  {title:"मासिक दुर्गाष्टमी",index:7,tithi:"अष्टमी",ruleId:"monthly-durgashtami-shukla-para-review",
   source:"धर्मसिन्धु I, उद्देश 14; निर्णयसिन्धु I, अष्टमी; वीरमित्रोदय सामान्यतिथिनिर्णय; existing conservative selected-case policy (unresolved cases held)",review:reviewAnnualMonthlyDurgashtami},
- {title:"मासिक स्कन्द षष्ठी",index:5,tithi:"षष्ठी",ruleId:"monthly-skanda-panchami-shashthi-review",
-  source:"धर्मसिन्धु I, उद्देश 11–12; existing documented Panchami–Shashthi daylight conjunction policy",review:reviewAnnualMonthlySkanda}
+ {title:"मासिक स्कन्द षष्ठी",index:5,tithi:"षष्ठी",ruleId:"monthly-skanda-panchami-shashthi-review",ruleVersion:"2",
+  source:"धर्मसिन्धु I, उद्देश 11–12; Panchami–Shashthi daylight conjunction and unique complete sunrise-day precedence",review:reviewAnnualMonthlySkanda}
 ];
 const darshaRule={
  title:"दर्श अमावस्या", index:29, paksha:"कृष्ण", tithi:"अमावस्या",
@@ -47,7 +47,7 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
    if(template.title!==title||!template.description?.trim()||!inPublicFestivalScope(template))
     throw new Error("Invalid monthly content binding: "+title);
    templates.push(template);
-   ruleBindings.push({contentKey:title,ruleId:rule.ruleId,ruleVersion:"1",source:rule.source});
+   ruleBindings.push({contentKey:title,ruleId:rule.ruleId,ruleVersion:rule.ruleVersion??"1",source:rule.source});
   }
  }
  const seam=reviewAdjacentMonthlyCycles(annual,{previous,next});
@@ -85,7 +85,7 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
    }
    const contentKey=(c?.monthKind==="adhika"?"अधिक ":"")+rule.title;
    const occurrenceId=rule.ruleId+"::"+(c?.cycleId??first);
-   const identity={occurrenceId,contentKey,ruleId:rule.ruleId,ruleVersion:"1"};
+   const identity={occurrenceId,contentKey,ruleId:rule.ruleId,ruleVersion:rule.ruleVersion??"1"};
    inventory.records.push({...identity,mode:"automatic"});
    if(!c?.cycleId||!["regular","adhika"].includes(c.monthKind)||!belongs(selected)||
       !dates.includes(selected)||!c.selectionBasis){

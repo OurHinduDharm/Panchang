@@ -4,7 +4,7 @@
 // Chaturdashi day for fasting if Purnima begins by the end of Madhyahna.
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,uniqueCompleteSunriseDay} from "../festival-tithi-partitions.mjs";
 const months="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
 const ms=Date.parse;
 export function selectPurnimaCycle(c,byDate){
@@ -12,7 +12,8 @@ export function selectPurnimaCycle(c,byDate){
  const cycleId=cycleStart&&cycleEnd?cycleStart+"/"+cycleEnd:null;
  const sunriseDates=[...new Set(c.windows.filter(w=>ms(w.start)===ms(byDate.get(w.date)?.sunrise)).map(w=>w.date))];
  const valid=!!cycleId&&["regular","adhika"].includes(c.monthKind);
- const generalDate=valid&&sunriseDates.length===1?sunriseDates[0]:null;
+ const fullDay=valid&&sunriseDates.length===2?uniqueCompleteSunriseDay(c.windows,byDate):null;
+ const generalDate=valid&&sunriseDates.length===1?sunriseDates[0]:fullDay;
  let fastingDate=null,fastingReason="sunrise-precedence-or-incomplete-cycle-review",madhyahnaEnd=null;
  if(generalDate){
   const first=c.windows[0].date,day=byDate.get(first);
@@ -29,7 +30,7 @@ export function selectPurnimaCycle(c,byDate){
   }
  }
  return {...c,cycleId,cycleStart,cycleEnd,sunriseDates,generalDate,fastingDate,madhyahnaEnd,fastingReason,
-  generalReason:generalDate?"unique-purnima-sunrise":"sunrise-precedence-or-incomplete-cycle-review",
+  generalReason:fullDay?"unique-complete-sunrise-day":generalDate?"unique-purnima-sunrise":"sunrise-precedence-or-incomplete-cycle-review",
   selectedDate:null,publishable:false,status:"review-only-not-approved"};
 }
 export function reviewAnnualPurnima(annual){
@@ -52,6 +53,6 @@ export function purnimaCatalogueComponent(event,title,cycles){
  const selectedDate=chosen?.[fasting?"fastingDate":"generalDate"]??null;
  return {title,ruleId:fasting?"purnima-vrat-madhyahna-review":"purnima-general-udaya-review",
   occurrences,selectedCycleId:chosen?.cycleId??null,selectedDate,
-  selectionBasis:selectedDate?(fasting?"drik-purnima-vrat-madhyahna":"dharmasindhu-general-purnima-unique-udaya"):null,
+  selectionBasis:selectedDate?(fasting?"drik-purnima-vrat-madhyahna":chosen.generalReason):null,
   status:selectedDate?"date-selected-needs-source-approval":"manual-review",publishable:false};
 }

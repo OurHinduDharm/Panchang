@@ -106,6 +106,17 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     expected.set(id, {...binding,
       first: cycle.first, last: cycle.last});
   }
+  // Independent physical-cycle check of the full-day case: two consecutive
+  // sunrises, actual onset before the first, and a bounded tail on the second.
+  const completeSunriseDay = (c,rises) => {
+    if (rises.length!==2) return null;
+    const [one,two]=rises, prev=days.find(d=>d.date===c.first);
+    const start=Date.parse(c.start),end=Date.parse(c.end),r1=Date.parse(one.sunrise),r2=Date.parse(two.sunrise);
+    return Date.parse(one.date)-Date.parse(c.first)===86400000 &&
+      Date.parse(two.date)-Date.parse(one.date)===86400000 && c.last===two.date &&
+      Date.parse(prev?.sunrise)<start && start<r1-60000 && r1<Date.parse(one.sunset) &&
+      Date.parse(one.sunset)<r2 && r2+60000<end && end<Date.parse(two.sunset) ? one.date : null;
+  };
   const cycles = physicalTithis(days).filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
   for (const c of cycles) {
     const {index, first} = c;
@@ -118,7 +129,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       if (index === 14) {
         // Reconcile both rites independently even when one card represents them.
         const rises = days.filter(d => Date.parse(d.sunrise) >= Date.parse(c.start) && Date.parse(d.sunrise) < Date.parse(c.end));
-        const general = rises.length === 1 ? rises[0].date : null;
+        const general = rises.length === 1 ? rises[0].date : completeSunriseDay(c,rises);
         let fast = general;
         if (general && general !== first) {
           const day = days.find(d => d.date === first);
@@ -129,7 +140,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         for (const [ruleId, suffix, date] of [
           ["purnima-general-udaya-review", "", general], ["purnima-vrat-madhyahna-review", " व्रत", fast]
         ]) expect(ruleId + "::" + cycleId, c, {contentKey: label + " पूर्णिमा" + suffix,
-          ruleId, ruleVersion: recurringRuleVersion, date, mustHold: !date});
+          ruleId, ruleVersion: "2", date, mustHold: !date});
       } else if (label !== "भाद्रपद") {
         const ruleId = "vinayaka-chaturthi-madhyahna";
         const partitions = days.filter(d => d.date >= first && d.date <= c.last);
@@ -161,6 +172,11 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const binding = expected.get(permanentId);
         if (!binding) issues.push({occurrenceId: permanentId, reason: "missing-independent-vikata-binding"});
         else expected.set(permanentId, {...binding, first, last: c.last});
+      } else if (index===5) {
+        const rises=days.filter(d=>Date.parse(d.sunrise)>=Date.parse(c.start)&&Date.parse(d.sunrise)<Date.parse(c.end));
+        const onset=days.find(d=>d.date===c.first);
+        const date=Date.parse(c.start)>Date.parse(onset?.sunset)+60000?completeSunriseDay(c,rises):null;
+        expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",...(date?{date,mustHold:false}:{})});
       } else expect(id, c, {contentKey, ruleId: rule, ruleVersion: recurringRuleVersion});
     }
     for (const binding of manvadi.filter(b => b.selector.tithiIndex === index)) {

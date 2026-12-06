@@ -11,7 +11,7 @@ import {months} from "./named-recurring-content.mjs";
 const purnima = "purnima-general-udaya-review", fasting = "purnima-vrat-madhyahna-review";
 const vinayaka = "vinayaka-chaturthi-madhyahna", solar = "sankranti-punya-kala";
 const sources = {
-  [purnima]: "धर्मसिन्धु, प्रथम परिच्छेद, उद्देश 21; एक उदयव्यापिनी पूर्णिमा",
+  [purnima]: "धर्मसिन्धु, प्रथम परिच्छेद, उद्देश 21; एक उदयव्यापिनी अथवा एक सम्पूर्ण सावन दिन वाली पूर्णिमा",
   [fasting]: "दृक् पंचांग की पूर्णिमा उपवास पद्धति; research/monthly-purnima-decision.md",
   [vinayaka]: "धर्मसिन्धु और पुरुषार्थचिन्तामणि; research/vinayaka-madhyahna-review.md",
   [solar]: "स्थानीय राशि-प्रवेश और स्वीकृत संक्रान्ति पुण्यकाल; festival-muhurta.js"
@@ -34,7 +34,7 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
       return;
     }
     const occurrenceId = ruleId + "::" + cycleId;
-    const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: ruleId === vinayaka || (ruleId === solar && key === sankrantiContentKey("मकर")) ? "2" : "1"};
+    const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: [vinayaka,purnima,fasting].includes(ruleId) || (ruleId === solar && key === sankrantiContentKey("मकर")) ? "2" : "1"};
     if (!templates.has(key)) {
       const template = sourceTemplates.get(key) ?? (fallback && {key, title: key, ...fallback});
       if (!template?.title?.trim() || (ruleId !== solar && template.title !== key) ||

@@ -57,7 +57,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       if (year === 2030) assert.equal(darsha.filter(row => row.hinduTithi?.startsWith("पौष ")).length, 2);
       assert.equal(result.coverage.expected, totals[year]);
       const held = data.automatic.records.filter(row => row.calculationStatus !== "selected");
-      assert.equal(held.length, {2030: 3, 2031: 2, 2032: 5}[year]);
+      assert.equal(held.length, {2030: 3, 2031: 2, 2032: 2}[year]);
       const expectedVinayaka = {2030: "2030-04-06", 2031: "2031-06-24", 2032: "2032-06-11"}[year];
       const chosenVinayaka = data.automatic.records.find(row => row.ruleId === "vinayaka-chaturthi-madhyahna" && row.date === expectedVinayaka);
       assert.ok(chosenVinayaka);
@@ -81,7 +81,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         exceptions: {year, schemaVersion: 1, records: []}});
       assert.deepEqual(report.issues, []);
       assert.equal(cards.events.filter(c => c.title.endsWith(" व्रत")).length, 3);
-      assert.equal(cards.eventCount, year === 2031 ? 16 : 14);
+      assert.equal(cards.eventCount, year === 2031 ? 16 : 15);
       assert.equal(rows.filter(r => r.ruleId === "sankranti-punya-kala").length, 12);
       const vinayaka = rows.filter(r => r.ruleId === "vinayaka-chaturthi-madhyahna");
       assert.equal(vinayaka.length, 11);
@@ -107,9 +107,14 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(auditDirectOccurrenceCoverage(input, wrongDate, result.adjacentOccurrences).issues.some(i =>
           i.occurrenceId === makar.occurrenceId && i.reason === "date-outside-independent-occurrence"));
       } else {
-        const repeated = result.issues.filter(i => i.contentKey.startsWith("फाल्गुन पूर्णिमा"));
+        const repeated = rows.filter(r => r.contentKey.startsWith("फाल्गुन पूर्णिमा"));
         assert.equal(repeated.length, 2);
-        assert.ok(repeated.every(i => i.evidence.sunriseDates.length === 2));
+        assert.ok(repeated.every(r => r.date === "2032-03-26" && r.ruleVersion === "2"));
+        assert.ok(repeated.every(r => JSON.parse(r.calculationEvidence).sunriseDates.length === 2));
+        const skanda=rows.find(r=>r.ruleId==="monthly-skanda-panchami-shashthi-review"&&r.date==="2032-04-15");
+        assert.ok(skanda);
+        assert.equal(skanda.ruleVersion,"2");
+        assert.equal(JSON.parse(skanda.calculationEvidence).reason,"unique-complete-shashthi-sunrise-day");
         assert.ok(rows.filter(r => r.calculationStatus === "unresolved").every(r => !r.date));
       }
     }
