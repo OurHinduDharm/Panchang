@@ -266,6 +266,26 @@ function selectBabyNames(slot,scope,gender,query=''){
    .sort((a,b)=>(scope==='all'?0:letters.indexOf(a.letter)-letters.indexOf(b.letter)) ||
     a.name.localeCompare(b.name,'hi'));
 }
+// Keep the canonical 108 padas unchanged; offer vowel spellings separately.
+function vowelNameVariants(letter){
+ const pairs=[['अ','आ'],['इ','ई'],['उ','ऊ'],['ए','ऐ'],['ओ','औ']];
+ for(const [a,b] of pairs){if(letter===a)return [b];if(letter===b)return [a];}
+ if(!/^[क-ह][ािीुूेैोौ]?$/.test(letter))return [];
+ const vowelPairs=[['','ा'],['ि','ी'],['ु','ू'],['े','ै'],['ो','ौ']];
+ const ending=letter.slice(1);
+ for(const [a,b] of vowelPairs){
+  const other=ending===a?b:ending===b?a:null;
+  if(other!==null){const candidate=letter[0]+other;return allLetters.includes(candidate)?[]:[candidate];}
+ }
+ return [];
+}
+function matchingVowelNames(slot,scope,gender,query,letter){
+ const exactLetters=letter===null?nameScopeLetters(slot,scope):[letter];
+ const alternatives=new Set(exactLetters.flatMap(vowelNameVariants).filter(l=>!exactLetters.includes(l)));
+ const q=query.trim().normalize('NFC');
+ return babyNames.filter(n=>alternatives.has(n.letter)&&(gender==='all'||gender===n.gender)&&(!q||n.name.normalize('NFC').includes(q)||n.meaning.normalize('NFC').includes(q)))
+ .sort((a,b)=>a.name.localeCompare(b.name,'hi'));
+}
 function resolveNameOptions(slot,scope,gender,query,letter=null){
  const main=letter===null&&scope==='pada'?allLetters[slot]:letter;
  if(main==='ण'){
@@ -276,7 +296,10 @@ function resolveNameOptions(slot,scope,gender,query,letter=null){
  }
  const exact=selectBabyNames(slot,scope,gender,query);
  const direct=letter===null?exact:exact.filter(n=>n.letter===letter);
- if(direct.length||query.trim()||scope==='all')return {list:direct,fallback:null};
+ if(scope==='all')return {list:direct,fallback:null};
+ const nearby=matchingVowelNames(slot,scope,gender,query,letter);
+ if(nearby.length)return {list:[...direct,...nearby],fallback:'vowels',nearLetters:new Set(nearby.map(n=>n.letter))};
+ if(direct.length||query.trim())return {list:direct,fallback:null};
  if(main&&nameVariants[main]){
   const alt=babyNames.filter(n=>nameVariants[main].includes(n.letter)&&(gender==='all'||gender===n.gender));
   if(alt.length)return {list:alt,fallback:'sound'};
@@ -313,15 +336,16 @@ function renderBabyNames(){
   $('jnMoreNames').hidden=true;
   return;
  }
- const {list,fallback}=resolveNameOptions(activeNameSlot,scope,gender,$('jnNameSearch').value,selectedNameLetter);
+ const {list,fallback,nearLetters}=resolveNameOptions(activeNameSlot,scope,gender,$('jnNameSearch').value,selectedNameLetter);
  const scopeLabels={pada:"\u091c\u0928\u094d\u092e \u091a\u0930\u0923",nak:"\u091c\u0928\u094d\u092e \u0928\u0915\u094d\u0937\u0924\u094d\u0930",rashi:"\u091c\u0928\u094d\u092e \u0930\u093e\u0936\u093f"};
  const count=list.length?`${list.length} \u0928\u093e\u092e \u092e\u093f\u0932\u0947 \u2014 ${Math.min(nameLimit,list.length)} \u092a\u094d\u0930\u0926\u0930\u094d\u0936\u093f\u0924`:"\u0907\u0938 \u091a\u092f\u0928 \u092e\u0947\u0902 \u0915\u094b\u0908 \u0928\u093e\u092e \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u093e\u0964 \u0905\u0928\u094d\u092f \u0905\u0915\u094d\u0937\u0930 \u091a\u0941\u0928\u0947\u0902 \u092f\u093e \u0916\u094b\u091c \u0939\u091f\u093e\u090f\u0901\u0964";
- const fallbackMessage=fallback==='dental'?'ण से कोई प्रमाणित नाम उपलब्ध नहीं है। न से शुरू होने वाले व्यावहारिक विकल्प। ':fallback?(fallback==='sound'?"\u0907\u0938 \u0928\u093e\u092e\u093e\u0915\u094d\u0937\u0930 \u0938\u0947 \u091a\u092f\u0928\u093f\u0924 \u0935\u0930\u094d\u0917 \u0915\u0947 \u0928\u093e\u092e \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0947\u0964 \u0928\u093f\u0915\u091f \u0909\u091a\u094d\u091a\u093e\u0930\u0923 \u0915\u0947 \u0935\u094d\u092f\u0935\u0939\u093e\u0930\u093f\u0915 \u0935\u093f\u0915\u0932\u094d\u092a (\u092e\u0942\u0932 \u091c\u0928\u094d\u092e\u093e\u0915\u094d\u0937\u0930 \u0928\u0939\u0940\u0902): ":"\u0907\u0938 \u0928\u093e\u092e\u093e\u0915\u094d\u0937\u0930 \u092f\u093e \u091a\u092f\u0928 \u0938\u0947 \u0928\u093e\u092e \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0947\u0964 \u0935\u0948\u0915\u0932\u094d\u092a\u093f\u0915 \u0938\u0941\u091d\u093e\u0935 \u2014 "+scopeLabels[fallback]+" \u0915\u0947 \u0905\u0928\u0941\u0938\u093e\u0930: "):'';
+ const fallbackMessage=fallback==='vowels'?'मूल नामाक्षर और निकट स्वर वाले नाम (अलग चिह्नित)। ':fallback==='dental'?'ण से कोई प्रमाणित नाम उपलब्ध नहीं है। न से शुरू होने वाले व्यावहारिक विकल्प। ':fallback?(fallback==='sound'?"\u0907\u0938 \u0928\u093e\u092e\u093e\u0915\u094d\u0937\u0930 \u0938\u0947 \u091a\u092f\u0928\u093f\u0924 \u0935\u0930\u094d\u0917 \u0915\u0947 \u0928\u093e\u092e \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0947\u0964 \u0928\u093f\u0915\u091f \u0909\u091a\u094d\u091a\u093e\u0930\u0923 \u0915\u0947 \u0935\u094d\u092f\u0935\u0939\u093e\u0930\u093f\u0915 \u0935\u093f\u0915\u0932\u094d\u092a (\u092e\u0942\u0932 \u091c\u0928\u094d\u092e\u093e\u0915\u094d\u0937\u0930 \u0928\u0939\u0940\u0902): ":"\u0907\u0938 \u0928\u093e\u092e\u093e\u0915\u094d\u0937\u0930 \u092f\u093e \u091a\u092f\u0928 \u0938\u0947 \u0928\u093e\u092e \u0928\u0939\u0940\u0902 \u092e\u093f\u0932\u0947\u0964 \u0935\u0948\u0915\u0932\u094d\u092a\u093f\u0915 \u0938\u0941\u091d\u093e\u0935 \u2014 "+scopeLabels[fallback]+" \u0915\u0947 \u0905\u0928\u0941\u0938\u093e\u0930: "):'';
  $('jnNamesCount').textContent=(selectedNameLetter!==null?selectedNameLetter+' \u2014 ':'')+fallbackMessage+count;
  for(const item of list.slice(0,nameLimit)){
   const row=document.createElement('div');row.className='jn-name-row';
   const content=document.createElement('div'),title=document.createElement('strong'),sub=document.createElement('div'),meta=document.createElement('div');
   title.textContent=item.name;sub.textContent=item.meaning;meta.className='jn-note';meta.textContent=(item.gender==='M'?'\u092a\u0941\u0924\u094d\u0930':'\u092a\u0941\u0924\u094d\u0930\u0940')+' \u00b7 '+item.letter;
+  if(nearLetters?.has(item.letter))meta.textContent+=' · निकट स्वर';
   if(item.category){
    const categoryLabels={regional:'क्षेत्रीय',devotional:'देव-नाम',literary:'साहित्यिक',transliteration:'लिप्यन्तरण',nickname:'उपनाम'};
    if(Object.hasOwn(categoryLabels,item.category))meta.textContent+=' · '+categoryLabels[item.category];
