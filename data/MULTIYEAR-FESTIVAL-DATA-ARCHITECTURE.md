@@ -47,7 +47,7 @@ Skanda Shashthi, Darsha Amavasya, named Ekadashi and Sankashti, Pradosha, monthl
 and Maha Shivaratri. The same composition includes general Purnima and its
 fast (separate decisions, one card on a shared day), ordinary Vinayaka
 excluding regular Bhadrapada, and all twelve solar ingresses. It retains the
-permanent Meena binding and holds divergent ingress/ritual dates. Annual
+permanent Meena binding and holds divergent ingress/ritual dates except Makara (version 2: the calculated punya-kala civil day, not the physical ingress day). Annual
 solar sign changes are bracketed by their two sampled sunrises. Vikata keeps
 its permanent binding. For the registered
 scopes, the independent check walks the physical tithi intervals, the regular
@@ -154,3 +154,6 @@ an explicit reviewed migration. A content edit does not alter the independent
 occurrence date or rule ID. Changes to muhurta rules are functional changes
 and require their own review. Existing historical cards are not rewritten.
 The runtime is not yet connected; these are assembly contract guarantees.
+
+### Makara observance day
+The annual selector uses the existing muhurta engine's daylight punya-kala day for Makara. The independently enumerated contract uses the civil ingress day unless ingress is at/after local sunset, then the following daylight date (with complete sunrise/sunset evidence). Preserve both ingress and ritual dates and the actual windows in calculation evidence. In the 2031 Pithoragarh calculation the ingress is Jan 14 at night and punya day Jan 15. The New Delhi 2031 Drik reference explicitly states the next-day rule: https://www.drikpanchang.com/sankranti/makar-sankranti-date-time.html?year=2031 ; Nirnayasindhu, Ayananirnaya: https://whm.cdsharma.in/dharma-nirnay?g=ns&p=14&t=path . Pithoragarh-specific Drik year URL was inaccessible; this is rule corroboration, not an exact-city time comparison. Karka has distinct shastric treatments; no Karka or other muhurta rule changes in this PR. Do not publish partial annual catalogues.
