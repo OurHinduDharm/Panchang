@@ -23,3 +23,28 @@ test("GitHub monthly preview uses exactly the Blogger renderer and shared styles
   const html=readFileSync(resolve("index.html"),"utf8");
   assert.match(html,/<a class="site-page-link" href="\.\/monthly-vrat-parv\.html">/);
 });
+
+
+test("monthly widget repairs Blogger-escaped clear glyph without duplicating its button",()=>{
+  const source=readFileSync(resolve("monthly-vrat-parv-widget.js"),"utf8");
+  const start=source.indexOf("  var locationClearBtn="),end=source.indexOf("  var locationSuggestions=",start);
+  assert.ok(start>=0&&end>start);
+  for(const existing of [true,false]){
+    let button=existing?{textContent:"&#215;",style:{},setAttribute(k,v){this[k]=v}}:null;
+    let added=0,events=0,focused=0;
+    const parent={querySelector(){return button},appendChild(b){button=b;added++}};
+    const input={parentElement:parent,value:"पिथौरागढ़",dispatchEvent(){events++},focus(){focused++}};
+    const document={createElement(){return {style:{},setAttribute(k,v){this[k]=v},addEventListener(k,fn){this[k]=fn}}}};
+    const run=new Function("locationInput","document","Event",source.slice(start,end)+"\nreturn {locationClearBtn,syncLocationClear};");
+    const state=run(input,document,class Event{});
+    assert.equal(state.locationClearBtn,button);
+    assert.equal(button.textContent,String.fromCharCode(215));
+    assert.equal(button["aria-label"],"स्थान खोज मिटाएँ");
+    assert.equal(added,existing?0:1);
+    state.syncLocationClear();assert.equal(button.hidden,false);
+    if(!existing){button.click();assert.equal(events,1);assert.equal(focused,1);}
+    input.value="";state.syncLocationClear();assert.equal(button.hidden,true);
+  }
+  const snippet=readFileSync(resolve("docs/monthly-vrat-parv-blogger-snippet.html"),"utf8");
+  assert.ok(snippet.includes('clear.textContent="\\u00d7";'));
+});
