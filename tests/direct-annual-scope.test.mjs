@@ -26,7 +26,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     assert.equal(getHybridFestivalMonth(result, year, 1), null);
     const data = result.calculation;
     assert.ok(data, JSON.stringify(result.issues));
-    assert.equal(result.scopes.length, 6);
+    assert.equal(result.scopes.length, 7);
     assert.equal(data.inventory.records.length, result.scopes.reduce((sum, scope) => sum + scope.expected, 0));
     if (year === 2026) assert.equal(result.coverage, null);
     else {
@@ -41,7 +41,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     }
     transfers.push(...result.adjacentOccurrences);
     if (year >= 2030) {
-      const totals = {2030: 209, 2031: 207, 2032: 206};
+      const totals = {2030: 212, 2031: 210, 2032: 209};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
@@ -64,7 +64,16 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       if (year === 2030) assert.equal(darsha.filter(row => row.hinduTithi?.startsWith("पौष ")).length, 2);
       assert.equal(result.coverage.expected, totals[year]);
       const held = data.automatic.records.filter(row => row.calculationStatus !== "selected");
-      assert.equal(held.length, {2030: 3, 2031: 2, 2032: 2}[year]);
+      const majorKeys=["श्रीरामनवमी स्मार्त","नृसिंह जयंती नृसिंह चतुर्दशी व्रत","दशहरा विजयादशमी"];
+      const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
+      assert.equal(majorRows.length,3);
+      assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
+      assert.equal(held.filter(r=>!majorKeys.includes(r.contentKey)).length, {2030: 3, 2031: 2, 2032: 2}[year]);
+      // Cross-city Drik dates are regression checks, not inputs to the resolver.
+      const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
+      if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
+        assert.equal(row.date,reference[majorKeys.indexOf(row.contentKey)],row.contentKey);
+      console.log("MAJOR_DIRECT="+JSON.stringify({year,rows:majorRows}));
       const expectedVinayaka = {2030: "2030-04-06", 2031: "2031-06-24", 2032: "2032-06-11"}[year];
       const chosenVinayaka = data.automatic.records.find(row => row.ruleId === "vinayaka-chaturthi-madhyahna" && row.date === expectedVinayaka);
       assert.ok(chosenVinayaka);
