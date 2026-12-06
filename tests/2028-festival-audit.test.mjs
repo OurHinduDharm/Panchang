@@ -305,3 +305,24 @@ test("2028 Matsya Jayanti retains only the owner-verified Pithoragarh reference"
     assert.match(rows[0].articleUrl,/Matsyavatar-Jayanti/);
   }
 });
+
+
+test("2028 Ekadanta Sankashti uses the established neither-moonrise later-day rule", async () => {
+  const {calculateDirectNamedVrataBatch}=await import("../scripts/calculate-direct-named-vrata-batch.mjs");
+  const read=name=>JSON.parse(readFileSync(join(process.cwd(),"data",name),"utf8"));
+  const annual=read("ohd-annual-panchang-review-2028.json");
+  const result=calculateDirectNamedVrataBatch({annual,previous:read("ohd-annual-panchang-review-2027.json"),next:read("ohd-annual-panchang-review-2029.json"),catalogue:read("festival-content-master.json")});
+  const rows=result.automatic.records.filter(r=>r.contentKey==="एकदन्त संकष्टी चतुर्थी");
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].date,"2028-05-12");
+  assert.equal(JSON.parse(rows[0].calculationEvidence).reason,"dharmasindhu-neither-moonrise-later-day");
+  const cards=events.filter(e=>e.title==="एकदन्त संकष्टी चतुर्थी");
+  assert.equal(cards.length,1);
+  assert.equal(cards[0].date,rows[0].date);
+  assert.equal(cards[0].dateLabel,"12 मई");
+  const a=annual.dailyPanchang.find(d=>d.date==="2028-05-11");
+  const b=annual.dailyPanchang.find(d=>d.date==="2028-05-12");
+  const start=Date.parse(a.tithiIntervals.find(t=>t.tithi==="तृतीया").endTime);
+  const end=Date.parse(b.tithiIntervals.find(t=>t.tithi==="चतुर्थी").endTime);
+  assert.ok(Date.parse(a.moonrise)<start&&start<end&&end<Date.parse(b.moonrise));
+});
