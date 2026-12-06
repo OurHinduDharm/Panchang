@@ -270,14 +270,14 @@
     {
       "date": "2029-08-23",
       "dateLabel": "23 अगस्त",
-      "title": "श्रावण पूर्णिमा",
-      "description": "श्रावण मास की पूर्णिमा पर स्नान, दान, जप और उपाकर्म की परंपरा है।",
+      "title": "श्रावण पूर्णिमा व्रत",
+      "description": "श्रावण पूर्णिमा का व्रत, भगवान विष्णु का पूजन, जप और चन्द्रमा को अर्घ्य देने की परंपरा है।",
       "category": "पूर्णिमा व्रत",
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "hinduTithi": "श्रावण शुक्ल पूर्णिमा",
-      "sourceName": "Drik Panchang — 2029 Hayagriva Jayanti",
-      "sourceUrl": "https://www.drikpanchang.com/hindu-gods/trimurti/lord-vishnu/avatara/hayagriva/jayanti/hayagriva-jayanti-date-time.html?year=2029"
+      "sourceName": "पिथौरागढ़ की स्वतंत्र तिथि-गणना; दृक् पंचांग (नई दिल्ली) का व्रत एवं उदयव्यापिनी निर्णय",
+      "sourceUrl": "https://www.drikpanchang.com/purnima/shravana/shravana-purnima-upavasa-date-time.html?time-format=12hour&year=2029"
     },
     {
       "date": "2029-08-23",
@@ -290,6 +290,18 @@
       "hinduTithi": "श्रावण शुक्ल पूर्णिमा",
       "sourceName": "Drik Panchang — 2029 Hayagriva Jayanti",
       "sourceUrl": "https://www.drikpanchang.com/hindu-gods/trimurti/lord-vishnu/avatara/hayagriva/jayanti/hayagriva-jayanti-date-time.html?year=2029"
+    },
+    {
+      "date": "2029-08-24",
+      "dateLabel": "24 अगस्त",
+      "title": "श्रावण पूर्णिमा",
+      "description": "श्रावण मास की उदयव्यापिनी पूर्णिमा पर स्नान, दान और जप की परंपरा है।",
+      "category": "पूर्णिमा",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "श्रावण शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की स्वतंत्र तिथि-गणना; दृक् पंचांग (नई दिल्ली) का व्रत एवं उदयव्यापिनी निर्णय",
+      "sourceUrl": "https://www.drikpanchang.com/purnima/shravana/shravana-purnima-upavasa-date-time.html?time-format=12hour&year=2029"
     },
     {
       "date": "2029-08-24",
