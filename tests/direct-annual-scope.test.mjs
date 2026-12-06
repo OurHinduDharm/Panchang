@@ -83,6 +83,10 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.equal(catalogue.templates.find(r=>r.key===additionalKeys[1]).title,"अक्षय तृतीया / परशुराम जयंती");
       const newRefs={2030:["2030-08-21","2030-05-05"],2031:["2031-08-09","2031-04-24"],2032:["2032-08-28","2032-05-12"]}[year];
       for(const row of extraRows)if(row.calculationStatus==="selected"&&additionalKeys.indexOf(row.contentKey)<2)assert.equal(row.date,newRefs[additionalKeys.indexOf(row.contentKey)],row.contentKey);
+      const janmashtami=extraRows.find(r=>r.ruleId==="janmashtami-smarta-nishita");
+      assert.equal(janmashtami.date,newRefs[0]);
+      if(year===2030||year===2032)assert.equal(janmashtami.calculationEvidence,
+        year===2030?"dharmasindhu-madhava-unique-later-rohini-jayanti":"dharmasindhu-madhava-both-days-rohini-viddhadhika-later");
       console.log("MAJOR_SECOND_BATCH="+JSON.stringify({year,rows:extraRows}));
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
