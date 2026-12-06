@@ -1781,6 +1781,8 @@ function getHindiWeekday(date, tzOffsetMin) {
       input.value = String(
         location && (location.city || location.name) || ''
       );
+      var clear=input.parentElement.querySelector(".ohd-query-clear");
+      if(clear)clear.hidden=!input.value;
     }
   }
 
@@ -3048,7 +3050,47 @@ if (
      CONTROLLER
      ============================================================ */
 
+// Lightweight local control: no imports, network requests, or observers.
+function installQueryClear(input, label) {
+  if (!input) return () => {};
+  const doc=input.ownerDocument;
+  if (!doc.getElementById("ohd-query-clear-style")) {
+    const style=doc.createElement("style");
+    style.id="ohd-query-clear-style";
+    style.textContent=".ohd-query-wrap{position:relative;display:block;flex:1 1 auto;min-width:0;width:100%}.ohd-query-wrap>input{box-sizing:border-box;width:100%;min-width:0;padding-inline-end:46px!important}.ohd-query-wrap>input::-webkit-search-cancel-button{appearance:none}.ohd-query-wrap>button.ohd-query-clear{position:absolute;inset-inline-end:3px;top:50%;transform:translateY(-50%);z-index:1;box-sizing:border-box;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:8px;background:#f4ede3!important;color:#72583e!important;font:400 24px/1 system-ui,sans-serif!important;display:grid!important;place-items:center;cursor:pointer}.ohd-query-wrap>button.ohd-query-clear[hidden]{display:none!important}.ohd-query-clear:focus-visible{outline:2px solid #a76522;outline-offset:1px}";
+    doc.head.appendChild(style);
+  }
+  const parent=input.parentElement;
+  if (parent.classList.contains("ohd-query-wrap")) {
+    const existing=parent.querySelector(".ohd-query-clear");
+    return () => { existing.hidden=!input.value; };
+  }
+  const wrap=doc.createElement("span");
+  wrap.className="ohd-query-wrap";
+  parent.insertBefore(wrap,input);
+  wrap.appendChild(input);
+  const button=doc.createElement("button");
+  button.type="button";
+  button.className="ohd-query-clear";
+  button.textContent="\u00d7";
+  button.setAttribute("aria-label",label);
+  button.title=label;
+  wrap.appendChild(button);
+  input.dataset.ohdClearReady="1";
+  const sync=()=>{button.hidden=!input.value;};
+  input.addEventListener("input",sync);
+  button.addEventListener("click",()=>{
+    input.value="";
+    input.dispatchEvent(new Event("input",{bubbles:true}));
+    sync();
+    input.focus();
+  });
+  sync();
+  return sync;
+}
+
   function createController() {
+    var searchGeneration=0;
     var ctl = {
       container: null,
       year: YEAR_MIN,
@@ -3239,6 +3281,13 @@ if (
       );
 
       if (input && button) {
+        installQueryClear(input,"स्थान खोज मिटाएँ");
+        ++searchGeneration;
+        input.addEventListener("input",function(){
+          ++searchGeneration;
+          var box=ctl.container.querySelector("#ohd-eclipse-location-results");
+          if(box)box.replaceChildren();
+        });
         button.addEventListener(
           'click',
           function () {
@@ -3285,11 +3334,14 @@ if (
         return;
       }
 
+      var generation=++searchGeneration;
+      var isCurrent=()=>generation===searchGeneration && resultsBox.isConnected;
       resultsBox.innerHTML =
         '<p>स्थान खोजा जा रहा है...</p>';
 
       try {
         var results = await searchLocation(query);
+        if(!isCurrent())return;
 
         if (
           !Array.isArray(results) ||
@@ -3407,6 +3459,7 @@ if (
           }
         );
       } catch (e) {
+        if(!isCurrent())return;
         logErr('Location search failed:', e);
         resultsBox.innerHTML =
           '<p>स्थान खोजने में समस्या हुई।</p>';
@@ -3470,6 +3523,7 @@ if (
     }
 
     function saveAndRunLocation(location) {
+      ++searchGeneration;
       var normalized =
         normalizeLocation(location);
 
