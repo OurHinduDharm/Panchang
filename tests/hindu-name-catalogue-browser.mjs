@@ -71,6 +71,13 @@ async function checkCatalogue(url, { fallback = false, bloggerPreview = false } 
     assert.equal(await names.count(), 32);
     await search.fill("नूतन");
     assert.equal(await names.count(), 2);
+    const nameClear=page.getByRole("button",{name:"नाम खोज मिटाएँ"});
+    assert.equal(await nameClear.innerText(),"\u00d7");
+    await nameClear.click();
+    assert.equal(await search.inputValue(),"");
+    assert.equal(await nameClear.isVisible(),false);
+    assert.equal(await names.count(),16);
+    await search.fill("नूतन");
     await page.locator("#jnNameGender").selectOption("F");
     assert.deepEqual(await names.allTextContents(), ["नूतन"]);
     await page.locator("#jnNameGender").selectOption("M");
