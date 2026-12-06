@@ -7,6 +7,36 @@ on:
   pull_request:
     branches:
       - main
+    paths:
+      - 'research/drik-ganita-*'
+      - 'research/annual-tara-*'
+      - 'research/tara-*'
+      - 'research/agastya*'
+      - 'research/agastya/**'
+      - 'research/daily-planetary-*'
+      - 'annual-tara-*'
+      - 'daily-tara-*'
+      - 'planetary-asta-udaya*'
+      - 'panchang-event-links.mjs'
+      - 'panchang-city-observer.mjs'
+      - 'panchang-location-elevation.mjs'
+      - 'local-horizon-events.mjs'
+      - 'location-timezone.mjs'
+      - 'extra-panchang.js'
+      - 'vendor/**'
+      - 'data/*asta*'
+      - 'data/*agastya*'
+      - 'data/*tara*'
+      - 'data/drik-planetary*'
+      - 'scripts/*drik-ganita*'
+      - 'scripts/*tara*'
+      - 'tests/drik-ganita-*'
+      - 'tests/annual-tara-*'
+      - 'tests/tara-*'
+      - 'tests/planetary-asta-udaya*'
+      - 'package*.json'
+      - '.github/workflows/drik-ganita-time-separation.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
