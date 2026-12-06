@@ -84,6 +84,20 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       for(const key of ["माघ गुप्त नवरात्र प्रारम्भ","चैत्र नवरात्रि प्रारंभ","आषाढ़ गुप्त नवरात्र प्रारम्भ शैलपुत्री पूजन","शारदीय नवरात्र प्रारम्भ"])
         assert.equal(navratri.find(row=>row.contentKey===key)?.date,references[key],key+" requires actual selection");
     }
+    // Cross-city Drik calendar comparisons plus independently computed
+    // local tithi geometry (not copied dates).
+    const worshipRefs={2030:[
+      ["नवरात्रि द्वितीय ब्रह्मचारिणी","2030-04-04","chaitra-dwitiya-first-complete-sunrise-day"],
+      ["शारदीय नवरात्र चतुर्थी माँ कूष्माण्डा","2030-09-30","sharad-skipped-worship-tithi-full-madhyahna"]
+    ],2031:[
+      ["शारदीय नवरात्र षष्ठी माँ कात्यायनी","2031-10-21","sharad-skipped-worship-tithi-full-madhyahna"]
+    ]}[year]??[];
+    for(const [key,date,evidence] of worshipRefs){
+      const row=navratri.find(r=>r.contentKey===key);
+      assert.equal(row.date,date,key);
+      assert.equal(row.calculationEvidence,evidence);
+      assert.equal(row.ruleVersion,"2");
+    }
     if(year>=2030)console.log("NAVRATRI_DIRECT="+JSON.stringify({year,rows:navratri}));
     transfers.push(...result.adjacentOccurrences);
     // Owner supplied exact Pithoragarh Drik records, 6 Dec 2026.
@@ -441,4 +455,19 @@ test("Gupt starts require the applicable ritual window on the chosen day",()=>{
   const held=review(missingFirst,"आषाढ़");
   assert.ok(held.ghataReview.find(d=>d.date==="2031-06-21").window);
   assert.equal(held.guptStartException,undefined);
+});
+
+
+test("ordinary Devi worship exceptions require complete regular tithi geometry",()=>{
+  const old=annual(2030);
+  const check=(days,month,index)=>reviewAnnualNavratri(days).find(r=>r.month===month&&r.index===index);
+  const spring=old.dailyPanchang.filter(d=>d.date>="2030-04-02"&&d.date<="2030-04-08");
+  assert.equal(check(spring,"चैत्र",1).deviWorshipException?.date,"2030-04-04");
+  const broken=spring.filter(d=>d.date!=="2030-04-04");
+  assert.ok(!check(broken,"चैत्र",1)?.deviWorshipException);
+  const autumn=old.dailyPanchang.filter(d=>d.date>="2030-09-28"&&d.date<="2030-10-03");
+  assert.equal(check(autumn,"आश्विन",3).deviWorshipException?.date,"2030-09-30");
+  const incomplete=structuredClone(autumn);
+  incomplete.find(d=>d.date==="2030-09-30").tithiIntervals=[];
+  assert.ok(!check(incomplete,"आश्विन",3)?.deviWorshipException);
 });
