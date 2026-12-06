@@ -589,3 +589,24 @@ test("ordinary Devi worship exceptions require complete regular tithi geometry",
   incomplete.find(d=>d.date==="2030-09-30").tithiIntervals=[];
   assert.ok(!check(incomplete,"आश्विन",3)?.deviWorshipException);
 });
+
+
+// Owner's Pithoragarh Drik app references, issue #546 comment 7462699727.
+// Only the no-Aparahna cases need new future-year scans here. Reference
+// dates are assertions, never fed to the annual calculation.
+test("Varaha: two days without Aparahna overlap select paraviddha Tritiya in verified geometry", {timeout:120000}, async()=>{
+  const {seasonalFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+  const rule=seasonalFestivalRules.find(r=>r.ruleId==="varaha-jayanti-aparahna");
+  assert.equal(rule.ruleVersion,"2");
+  for(const [year,expected] of [[2036,"2036-08-24"],[2037,"2037-09-12"]]){
+    const {annualReview}=await generateYear(year,{includeLegacyCatalogue:false});
+    const result=rule.calculate({year,dailyPanchang:annualReview.dailyPanchang});
+    assert.equal(result.date,expected);
+    assert.equal(result.evidence,"varaha-no-aparahna-paraviddha-sakalya-review");
+    // Incomplete cycle must never be treated as absence of the ritual window.
+    const preceding=new Date(Date.parse(expected)-86400000).toISOString().slice(0,10);
+    const incomplete=annualReview.dailyPanchang.filter(d=>d.date!==preceding);
+    const held=rule.calculate({year,dailyPanchang:incomplete});
+    assert.equal(held.date,undefined);
+  }
+});
