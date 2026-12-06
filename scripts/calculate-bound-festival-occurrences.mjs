@@ -7,7 +7,7 @@ import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualShraddha, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
-import {seasonalFestivalRules,majorFestivalRules} from "./permanent-seasonal-festival-rules.mjs";
+import {seasonalFestivalRules,majorFestivalRules,prepareMajorFestivalContext} from "./permanent-seasonal-festival-rules.mjs";
 import {assembleDirectShravanaWeekdays, calculateDirectShravanaWeekdays, enumerateShravanaWeekdayInventory} from "./calculate-direct-shravana-weekdays.mjs";
 
 function mahalayaDeathTithiRule(tithi, index) {
@@ -300,5 +300,5 @@ export function calculateMajorFestivalOccurrences(input) {
           description:"वैशाख शुक्ल तृतीया को अक्षय तृतीया मनाई जाती है। इस दिन भगवान विष्णु का पूजन, जप और दान किया जाता है।",
           secondaryArticleUrl:"",secondaryArticleLabel:""}
       : row)};
-  return calculateFestivalOccurrences({...input,catalogue}, majorFestivalRules, context => context);
+  return calculateFestivalOccurrences({...input,catalogue}, majorFestivalRules, prepareMajorFestivalContext);
 }
