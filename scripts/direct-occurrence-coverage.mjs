@@ -2,7 +2,7 @@
 // fixed rule contracts before comparing them with the proposed annual rows.
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {agreedMonthlyVinayakaDate, reviewVinayakaCycle} from "../vinayaka-madhyahna-review.mjs";
+import {selectMonthlyVinayakaDate, reviewVinayakaCycle} from "../vinayaka-madhyahna-review.mjs";
 import {actualAmantaMonthForKrishnaCycle} from "../manvadi-observances.mjs";
 import {enumeratePermanentAnnualSlots} from "./calculate-bound-festival-occurrences.mjs";
 import {enumerateShravanaWeekdayInventory} from "./calculate-direct-shravana-weekdays.mjs";
@@ -124,9 +124,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       } else if (label !== "भाद्रपद") {
         const ruleId = "vinayaka-chaturthi-madhyahna";
         const partitions = days.filter(d => d.date >= first && d.date <= c.last);
-        const date = agreedMonthlyVinayakaDate(reviewVinayakaCycle(partitions));
+        const date = selectMonthlyVinayakaDate(reviewVinayakaCycle(partitions));
         expect(ruleId + "::" + cycleId, c, {date, mustHold: !date, contentKey: (kind === "adhika" ? "अधिक " : "") + "विनायक चतुर्थी",
-          ruleId, ruleVersion: recurringRuleVersion});
+          ruleId, ruleVersion: "2"});
       }
     }
     let rule = recurringRules.get(index);
