@@ -34,14 +34,14 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
       return;
     }
     const occurrenceId = ruleId + "::" + cycleId;
-    const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: ruleId === vinayaka ? "2" : "1"};
+    const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: ruleId === vinayaka || (ruleId === solar && key === sankrantiContentKey("मकर")) ? "2" : "1"};
     if (!templates.has(key)) {
       const template = sourceTemplates.get(key) ?? (fallback && {key, title: key, ...fallback});
       if (!template?.title?.trim() || (ruleId !== solar && template.title !== key) ||
           !template.description?.trim() || !inPublicFestivalScope(template))
         throw Error("Missing or invalid festival content: " + key);
       templates.set(key, ruleId === solar ? {...template, muhurtaRule: solar} : template);
-      ruleBindings.push({contentKey: key, ruleId, ruleVersion: identity.ruleVersion, source: sources[ruleId]});
+      ruleBindings.push({contentKey: key, ruleId, ruleVersion: identity.ruleVersion, source: ruleId === solar && key === sankrantiContentKey("मकर") ? sources[ruleId] + "; निर्णयसिन्धु अयननिर्णय; दृक् पंचांग मकर संक्रान्ति नियम" : sources[ruleId]});
     }
     inventory.records.push({...identity, mode: "automatic"});
     if (!date) {
@@ -85,9 +85,13 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
   }
   for (const c of reviewAnnualSankranti(annual.dailyPanchang, {fromEphemeris: true})) {
     if (c.rashi === "मीन") continue; // Owned by the permanent single-occurrence rule.
-    const agreed = c.ingressDate && c.ingressDate === c.ritualCandidateDate && c.windows.length;
+    // Makara's religious observance follows its already calculated daylight
+    // punya window, not necessarily the civil date of the physical ingress.
+    // Keep other divergent signs held until their own policy is verified.
+    const selected = c.ingressDate && c.ritualCandidateDate && c.windows.length &&
+      (c.rashi === "मकर" || c.ingressDate === c.ritualCandidateDate) ? c.ritualCandidateDate : null;
     add({ruleId: solar, cycleId: year + "/" + c.index, key: sankrantiContentKey(c.rashi),
-      date: agreed ? c.ingressDate : null, hinduTithi: "सूर्य का " + c.rashi + " राशि में प्रवेश",
+      date: selected, hinduTithi: "सूर्य का " + c.rashi + " राशि में प्रवेश",
       reason: c.ritualCandidateDate ? "distinct-ingress-and-punya-day-policy-required" : c.reason,
       evidence: {moment: c.candidates[0]?.moment, ingressDate: c.ingressDate, ritualDate: c.ritualCandidateDate, windows: c.windows}});
   }
