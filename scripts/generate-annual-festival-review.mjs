@@ -779,8 +779,14 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
         const decision=resolveSmartaEkadashiKshaya(normalized.slice(start,start+3),targetTithiIndex);
         if(decision.selectedDate)precedence=decision;
       }
-      const bothIncrease=!boundary&&ruleId==="ekadashi-smarta-udaya"&&end===start+1&&end+1<normalized.length
-        ?resolveSmartaEkadashiUbhayadhikya(normalized.slice(start,end+2),targetTithiIndex):null;
+      // A cycle often begins before its first Ekadashi sunrise, in
+      // the previous sunrise-to-sunrise partition. Locate the actual
+      // first Ekadashi sunrise rather than counting physical partitions.
+      const firstEkadashiSunrise=ruleId==="ekadashi-smarta-udaya"
+        ?normalized.slice(start,end+1).findIndex(d=>d.tithis[0]?.index===targetTithiIndex):-1;
+      const firstRiseIndex=start+firstEkadashiSunrise;
+      const bothIncrease=!boundary&&firstEkadashiSunrise>=0&&end===firstRiseIndex+1&&end+1<normalized.length
+        ?resolveSmartaEkadashiUbhayadhikya(normalized.slice(firstRiseIndex,end+2),targetTithiIndex):null;
       if(bothIncrease)precedence=bothIncrease;
       const alternatives=trisprishaAlternatives(result);
       let appliedPolicy=null,paranaRequiresReview=false;
