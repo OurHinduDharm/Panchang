@@ -610,3 +610,56 @@ test("Varaha: two days without Aparahna overlap select paraviddha Tritiya in ver
     assert.equal(held.date,undefined);
   }
 });
+
+
+// Experimental date selection, not a production rule. Source: owner Drik
+// references #546 comments 7461018218, 7461191343, 7461240014. Compute all
+// windows from generated astronomy BEFORE comparing with reference dates.
+test("Experimental Matsya: daylight/30 precedence against 14 years and eight cities", {timeout:240000}, async()=>{
+  const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+  const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+  const {reviewTithiWindowCycles}=await import("../festival-tithi-partitions.mjs");
+  const refs=["2027-04-09","2028-03-29","2029-04-16","2030-04-05","2031-03-25","2032-04-12","2033-04-02","2034-03-22","2035-04-10","2036-03-30","2037-03-19","2038-04-07","2039-03-27","2040-04-14"];
+  // Approximate city-center observers; compare independently at zero elevation
+  // to avoid mixing the reference's default rise/set with terrain horizons.
+  const cities=[
+    ["Pithoragarh",29.5828,80.2182,"2028-03-29"],
+    ["Delhi",28.6139,77.2090,"2028-03-28"],
+    ["Dehradun",30.3165,78.0322,"2028-03-28"],
+    ["Moradabad",28.8386,78.7733,"2028-03-28"],
+    ["Thakurdwara",29.192,78.861,"2028-03-28"],
+    ["Kashipur",29.2104,78.9619,"2028-03-28"],
+    ["Ramnagar",29.5,79.1333333333,"2028-03-29"],
+    ["Almora",29.6167,79.6667,"2028-03-29"]
+  ];
+  const rows=[];
+  async function examine(year,location,expected,kind){
+    const {annualReview}=await generateYear(year,{location,includeLegacyCatalogue:false});
+    const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annualReview.dailyPanchang));
+    const cycles=reviewTithiWindowCycles(days,[["matsya","चैत्र",2]],
+      (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+    const windows=cycles.length===1&&cycles[0].monthKind==="regular"?cycles[0].windows:[];
+    const spans=windows.map(w=>{
+      const day=days.find(d=>d.date===w.date);
+      const a=Date.parse(day?.sunrise),b=Date.parse(day?.sunset),length=b-a;
+      const start=a+length*3/5,end=a+length*4/5;
+      return {date:w.date,valid:a<b,daylightMinutes:length/60000,apStart:new Date(start).toISOString(),
+        start:w.start,end:w.end,overlapMinutes:Math.max(0,Math.min(end,Date.parse(w.end))-Math.max(start,Date.parse(w.start)))/60000};
+    });
+    const covered=spans.filter(s=>s.valid&&s.overlapMinutes>0);
+    const decision=threshold=>covered.length===1?covered[0].date:
+      covered.length===2?(covered[1].overlapMinutes>=threshold(covered[1])?covered[1].date:covered[0].date):null;
+    const candidate=decision(s=>s.daylightMinutes/30);
+    const row={kind,year,location:location.name,expected,candidate,fixed24:decision(()=>24),fixed25:decision(()=>25),spans};
+    rows.push(row);
+    console.log("MATSYA_GHATI_EXPERIMENT="+JSON.stringify(row));
+  }
+  for(const expected of refs)await examine(Number(expected.slice(0,4)),{name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650},expected,"annual");
+  for(const [name,latitude,longitude,expected] of cities)await examine(2028,{name,latitude,longitude,elevation:0},expected,"city");
+  const mismatches=rows.filter(r=>r.candidate!==r.expected);
+  console.log("MATSYA_GHATI_SUMMARY="+JSON.stringify({total:rows.length,daylight30:rows.length-mismatches.length,fixed24:rows.filter(r=>r.fixed24===r.expected).length,fixed25:rows.filter(r=>r.fixed25===r.expected).length,mismatches:mismatches.map(r=>({year:r.year,location:r.location,kind:r.kind,expected:r.expected,actual:r.candidate}))}));
+  assert.equal(rows.length,22);
+  // Deliberately fail the research gate on real mismatches. Do not round,
+  // insert a city-specific offset or weaken this assertion to force agreement.
+  assert.deepEqual(mismatches.map(r=>({year:r.year,location:r.location,kind:r.kind,expected:r.expected,actual:r.candidate})),[]);
+});
