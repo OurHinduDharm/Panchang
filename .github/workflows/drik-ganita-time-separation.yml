@@ -7,11 +7,43 @@ on:
   pull_request:
     branches:
       - main
+    paths:
+      - 'research/drik-ganita-*'
+      - 'research/annual-tara-*'
+      - 'research/tara-*'
+      - 'research/agastya*'
+      - 'research/agastya/**'
+      - 'research/daily-planetary-*'
+      - 'annual-tara-*'
+      - 'daily-tara-*'
+      - 'planetary-asta-udaya*'
+      - 'panchang-event-links.mjs'
+      - 'panchang-city-observer.mjs'
+      - 'panchang-location-elevation.mjs'
+      - 'local-horizon-events.mjs'
+      - 'location-timezone.mjs'
+      - 'extra-panchang.js'
+      - 'vendor/**'
+      - 'data/*asta*'
+      - 'data/*agastya*'
+      - 'data/*tara*'
+      - 'data/drik-planetary*'
+      - 'scripts/*drik-ganita*'
+      - 'scripts/*tara*'
+      - 'tests/drik-ganita-*'
+      - 'tests/annual-tara-*'
+      - 'tests/tara-*'
+      - 'tests/planetary-asta-udaya*'
+      - 'package*.json'
+      - '.github/workflows/drik-ganita-time-separation.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  # Routine PRs retain model tests; the city-observer workflow covers browser integration.
+  # Historical calibration, forecasts and artifacts remain available via manual dispatch.
   drik-ganita-model:
     runs-on: ubuntu-24.04
     steps:
@@ -20,6 +52,9 @@ jobs:
         with:
           node-version: 20
       - name: Install pinned open-source astronomy engine
+        run: npm install --no-save astronomy-engine@2.1.19
+      - name: Install browser dependencies for on-demand research
+        if: github.event_name != 'pull_request'
         run: npm install --no-save astronomy-engine@2.1.19 playwright@1.56.1 @ishubhamx/panchangam-js@3.0.0 esbuild@0.25.12
       - name: Check source syntax
         run: |
@@ -30,21 +65,26 @@ jobs:
         run: |
           node --test tests/drik-ganita-time-separation.test.mjs tests/annual-tara-prediction.test.mjs tests/tara-*.test.mjs
       - name: Check city and year selection in mobile-sized Chromium
+        if: github.event_name != 'pull_request'
         run: |
           npx playwright install --with-deps chromium
           node tests/annual-tara-city-browser.mjs
       # Diagnostics also split source solar-altitude thresholds by apparent direct/retrograde motion.
       # Ganesh Martand IST HH.MM timestamps are confirmed but remain a separate source cross-check.
       - name: Back-test Drik and printed Panchang observations
+        if: github.event_name != 'pull_request'
         run: |
           mkdir -p /tmp/drik-ganita
           node scripts/backtest-drik-ganita-time-separation.mjs > /tmp/drik-ganita/report.json
           node -e "const r=require('/tmp/drik-ganita/report.json'); console.log(JSON.stringify({counts:r.benchmarkCounts, solarAltitudeProfiles:r.solarAltitudeCalibrationGroups, agastyaAzimuthModelDiagnostics:r.agastyaAzimuthModelDiagnostics, agastyaResidualQuantileDiagnostics:r.agastyaResidualQuantileDiagnostics, planetThresholdQuantileDiagnostics:r.planetThresholdQuantileDiagnostics, timeGapDiagnostics:r.timeSeparationDiagnosticGroups, holdout2026:r.heldOutValidation2026, holdout2027FixedThrough2025:r.heldOutValidation2027FixedThrough2025, holdout2027RollingThrough2026:r.heldOutValidation2027RollingThrough2026, pithoragarhObserverSanity:r.pithoragarhObserverSanity, pithoragarhCrossLocationTransfer:r.pithoragarhCrossLocationTransfer},null,2))"
       - name: Audit holdout accounting and unresolved research gaps
+        if: github.event_name != 'pull_request'
         run: node scripts/check-drik-ganita-holdout-integrity.mjs /tmp/drik-ganita/report.json
       - name: Generate three-city annual candidates for 2026–2030
+        if: github.event_name != 'pull_request'
         run: node scripts/predict-annual-tara.mjs > /tmp/drik-ganita/city-forecasts.json
       - name: Upload calibration report
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: drik-ganita-time-separation-report
