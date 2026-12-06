@@ -327,3 +327,5 @@ export const majorFestivalRules = [
     }
   }))
 ];
+
+export const prepareMajorFestivalContext = input => ({...input,navratri:reviewAnnualNavratri(input.dailyPanchang)});
