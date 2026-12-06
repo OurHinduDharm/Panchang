@@ -421,3 +421,18 @@ test("2029 Varaha local Aparahna decision replaces the old generic calendar date
   assert.ok(has("2029-09-11",/^हरतालिका तीज$/));
   assert.ok(has("2029-09-11",/^रुद्रसावर्णि मन्वादि तिथि$/));
 });
+
+
+test("2029 Adhika Chaitra Shivaratri chooses the later full Nishita as locally confirmed",async()=>{
+  const {buildRecurringFestivalReview}=await import("../scripts/generate-annual-festival-review.mjs");
+  const annual=JSON.parse(readFileSync(join(process.cwd(),"data","ohd-annual-panchang-review-2029.json"),"utf8"));
+  const series=buildRecurringFestivalReview({annual,year:2029}).series.find(s=>s.ruleId==="masik-shivaratri-nishita");
+  const occurrence=series.occurrences.find(c=>c.firstEvidenceDate==="2029-04-11");
+  assert.equal(occurrence.selectedDate,"2029-04-12");
+  assert.equal(occurrence.selectionBasis,"dharmasindhu-monthly-both-full-nishita-later");
+  const cards=events.filter(e=>e.title==="मासिक शिवरात्रि"&&e.hinduTithi==="अधिक चैत्र कृष्ण चतुर्दशी");
+  assert.equal(cards.length,1);
+  assert.equal(cards[0].date,occurrence.selectedDate);
+  assert.equal(cards[0].dateLabel,"12 अप्रैल");
+  assert.ok(has("2029-04-11",/^बुध प्रदोष व्रत$/));
+});
