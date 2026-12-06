@@ -35,7 +35,7 @@ test("Vedic mantra excerpts cover all 27 profiles without conflating deity tradi
  const refs=["3.1.2.10–11","3.1.2.11","3.1.1.1","3.1.1.1–2","3.1.1.2–3","3.1.1.3–4","3.1.1.4","3.1.1.5","3.1.1.5–6","3.1.1.6–7","3.1.1.7–8","3.1.1.8","3.1.1.9","3.1.1.9–10","3.1.1.10–11","3.1.1.11–12","3.1.2.1","3.1.2.1–2","3.1.2.2–3","3.1.2.3–4","3.1.2.4","3.1.2.5–6","3.1.2.6–7","3.1.2.7–8","3.1.2.8","3.1.2.9","3.1.2.9–10"];
  for(const [i,r] of data.records.entries()){
   const section=r.sections.filter(s=>s.title==="वैदिक नक्षत्रसूक्त — मंत्रांश एवं भावार्थ");
-  assert.equal(section.length,1);const s=section[0];assert.equal(s.status,"approved");assert.ok(s.sourceKeys.includes("vedicNakshatra"));assert.equal(s.verses.length,1);assert.ok(s.verses[0].reference.includes(refs[i]));assert.ok(s.verses[0].sanskrit&&s.verses[0].meaning);assert.ok(s.paragraphs[0].includes("विस्वर"));
+  assert.equal(section.length,1);const s=section[0];assert.equal(s.status,"approved");assert.ok(s.sourceKeys.includes("vedicNakshatra"));assert.equal(s.verses.length,1);assert.ok(s.verses[0].reference.includes(refs[i]));assert.ok(s.verses[0].sanskrit&&s.verses[0].meaning);assert.ok(s.paragraphs[0].includes("सस्वर"));assert.match(s.verses[0].sanskrit,/[॒॑᳚]/);assert.ok(s.sourceKeys.includes("vedicAccentedExcerpt"));
  }
  const section=i=>data.records[i].sections.find(s=>s.title==="वैदिक नक्षत्रसूक्त — मंत्रांश एवं भावार्थ");
  assert.equal(data.records[10].deity,"भग");assert.equal(section(10).rows[1][1],"अर्यमा");assert.equal(data.records[11].deity,"अर्यमा");assert.equal(section(11).rows[1][1],"भग");assert.ok(data.commonSections.some(s=>s.title==="अभिजित — वैदिक मंत्रांश"&&s.verses[0].reference.includes("3.1.2.5")));
@@ -93,3 +93,40 @@ test("published source text is concise, with no repeated advisory paragraph befo
 test("selected accent-witness variants remain separate from the base transcription and unpublished",()=>{const all=[...data.records.flatMap(r=>r.sections),...data.commonSections];const compared=all.filter(s=>s.review?.parallelWitness);assert.equal(compared.length,9);for(const s of compared){assert.equal(s.status,"draft");const w=s.review.parallelWitness;assert.ok(s.sourceKeys.includes(w.sourceKey));assert.equal(w.status,"selected-variant-compared");for(const v of w.variants){assert.ok(s.verses[0].sanskrit.includes(v.baseReading));assert.notEqual(v.baseReading,v.parallelReading);assert.match(v.reference,/तैत्तिरीय ब्राह्मण 3\.1\.[12]\./);}}});
 
 test("Revati includes both printed Jataka Parijata 9.90 lines supporting its Hindi meaning",()=>{const v=data.records[26].sections.find(s=>s.title==="जातकपारिजात — अतिरिक्त जन्मफल").verses[0];assert.match(v.sanskrit,/रेवत्यामुरुलाञ्छनोपगततनुः कामातुरः सुन्दरो/);assert.match(v.sanskrit,/मन्त्री पुत्रकलत्रमित्रसहितो जातः स्थिरः श्रीरतः/);assert.match(v.meaning,/बड़ा चिह्न.*कामातुरता.*सुन्दरता/);});
+
+test("every published nakshatra-specific card identifies the selected nakshatra in its body",()=>{
+ for(const r of data.records){
+  const name=r.name+" नक्षत्र";
+  assert.ok(r.birth.meaning.includes(name),r.name+" birth meaning");
+  for(const s of r.sections.filter(s=>s.status==="approved")){
+   const body=[...(s.paragraphs||[]),...(s.verses||[]).map(v=>v.meaning)];
+   assert.ok(body.some(p=>p.includes(name)),r.name+" / "+s.title);
+  }
+ }
+ for(const s of data.commonSections.filter(s=>s.status==="approved"&&s.title.startsWith("अभिजित"))){
+  const body=[...(s.paragraphs||[]),...(s.verses||[]).map(v=>v.meaning)];
+  assert.ok(body.some(p=>p.includes("अभिजित नक्षत्र")),s.title);
+ }
+});
+
+
+test("ghati minute equivalents are nominal and preserve proportional calculation",()=>{for(const r of data.records){const v=r.sections.find(s=>s.title==="नक्षत्र विषघटी (वर्ज्य काल)");const n=parseInt(v.rows[0][1]);assert.ok(v.paragraphs.some(p=>p.includes("आरम्भ "+n*24+" मिनट")&&p.includes("समाप्ति "+(n+4)*24+" मिनट")&&p.includes("96 मिनट")&&p.includes("अनुपात")));const g=r.sections.find(s=>s.title==="नक्षत्र गण्डान्त");if(g)assert.ok(g.paragraphs.some(p=>p.includes("48 मिनट")&&p.includes("अनुपात")));}});
+
+test("published accented excerpts consist of reviewed source clauses; full texts stay draft",()=>{const pairs=[...data.records.map(r=>[r.sections.find(s=>s.title==="वैदिक नक्षत्रसूक्त — मंत्रांश एवं भावार्थ"),r.sections.find(s=>s.title.includes("सम्पूर्ण नक्षत्रवार"))]),[data.commonSections.find(s=>s.title==="अभिजित — वैदिक मंत्रांश"),data.commonSections.find(s=>s.title==="अभिजित — सम्पूर्ण स्वरयुक्त मंत्र")]];assert.equal(pairs.length,28);for(const [s,f] of pairs){assert.equal(f.status,"draft");assert.equal(s.status,"approved");assert.ok(s.sourceKeys.includes("vedicAccentedExcerpt"));const clauses=f.verses[0].sanskrit.split("।").map(v=>v.trim()).filter(Boolean);for(const v of s.verses[0].sanskrit.split("।").map(v=>v.trim()).filter(Boolean))assert.ok(clauses.includes(v));assert.match(s.verses[0].sanskrit,/[॒॑᳚]/);}});
+
+
+test("all 28 published Vedic excerpts have Roman transliteration preserving each accent and Hindi meaning",()=>{
+ const all=[...data.records.map(r=>r.sections.find(s=>s.title==="वैदिक नक्षत्रसूक्त — मंत्रांश एवं भावार्थ")),data.commonSections.find(s=>s.title==="अभिजित — वैदिक मंत्रांश")];
+ assert.equal(all.length,28);
+ for(const s of all){
+  const rows=s.rows.filter(r=>r[0]==="Roman लिप्यंतरण (IAST + वैदिक स्वर)");assert.equal(rows.length,1);
+  const roman=rows[0][1],original=s.verses[0].sanskrit;
+  assert.match(roman,/[a-z]/);assert.doesNotMatch(roman,/[\u0900-\u097f]/);assert.match(s.verses[0].meaning,/[\u0900-\u097f]/);
+  const accents=t=>[...t].filter(c=>/[॒॑᳚\u030d\u0331\u030e]/.test(c));
+  const map={"॑":"\u030d","॒":"\u0331","᳚":"\u030e"};
+  assert.deepEqual(accents(roman),accents(original).map(c=>map[c]));
+  assert.equal(roman.split("|").length,original.split("।").length);
+ }
+ assert.equal(all[0].rows.at(-1)[1],"tada̱śvinā̍vaśva̱yujopa̍yātām | śubha̱ṅgami̍ṣṭhau su̱yame̍bhi̱raśvaiḥ̎ |");
+ assert.equal(all[14].rows.at(-1)[1],"vā̱yurnakṣa̍trama̱bhye̍ti̱ niṣṭyā̎m | ti̱gmaśṛ̍ṅgo vṛṣa̱bho roru̍vāṇaḥ |");
+});
