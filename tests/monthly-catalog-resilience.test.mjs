@@ -28,6 +28,8 @@ function harness(source,overrides={}){
   const load=new Function("config","yearSelect","monthSelect","countEl","draws","requests","focuses","exports","approvedCalendarEvents",
     `let requestToken=0,activeMonthRequest=null,locationEclipseCalculationFailed=false,renderedCards;
     const searchInput={},listTitle={},months=Array(12).fill("माह"),eventsEl={replaceChildren(){},appendChild(){}};
+    // The isolated loadMonth harness omits DOM setup; assert reset happens before syncing the clear button.
+    function syncFestivalQueryClear(){if(searchInput.value!=="")throw Error("Festival search must reset before clear button sync");}
     const reviewMode=false;
     function updateCalendarExport(data,year,month){exports.push({year,month,events:approvedCalendarEvents(data,year,month)})}
     const document={createElement(){return {}}},console={warn(){}};
