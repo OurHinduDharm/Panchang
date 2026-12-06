@@ -7,7 +7,7 @@ import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualShraddha, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
-import {seasonalFestivalRules} from "./permanent-seasonal-festival-rules.mjs";
+import {seasonalFestivalRules,majorFestivalRules} from "./permanent-seasonal-festival-rules.mjs";
 import {assembleDirectShravanaWeekdays, calculateDirectShravanaWeekdays, enumerateShravanaWeekdayInventory} from "./calculate-direct-shravana-weekdays.mjs";
 
 function mahalayaDeathTithiRule(tithi, index) {
@@ -284,4 +284,8 @@ export function calculateExtendedPermanentWithShravana(input) {
       ...ordinary.catalogue.templates.filter(template => template.key !== firstMonday), ...shravana.catalogue.templates
     ]}
   }, shravanaIndependentInventory: reference};
+}
+
+export function calculateMajorFestivalOccurrences(input) {
+  return calculateFestivalOccurrences(input, majorFestivalRules, context => context);
 }
