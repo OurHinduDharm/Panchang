@@ -696,3 +696,28 @@ test("Experimental Matsya: primary fixed 25-minute threshold and explicit unreso
   assert.equal(preferLater(1499999),false);
   assert.equal(preferLater(1500000),true);
 });
+
+
+test("Smarta ubhayadhikya uses later day for local Drik references and holds seconds-level disagreement",()=>{
+  const refs=[
+    [2026,"पद्मिनी एकादशी","2026-05-27"],
+    [2027,"विजया एकादशी","2027-03-04"],
+    [2029,"पापांकुशा एकादशी","2029-10-18"]
+  ];
+  for(const [year,key,date] of refs){
+    const result=calculateDirectAnnualScope({annual:annual(year),previous:year===2026?undefined:annual(year-1),next:annual(year+1),catalogue,astronomy});
+    assert.ok(result.calculation,JSON.stringify(result.issues));
+    const rows=result.calculation.automatic.records.filter(r=>r.contentKey===key);
+    assert.equal(rows.length,1,key);
+    assert.equal(rows[0].date,date,key);
+    assert.equal(rows[0].ruleVersion,"2");
+    assert.equal(JSON.parse(rows[0].calculationEvidence).reason,"dharmasindhu-smarta-ubhayadhikya-later");
+  }
+  const result=calculateDirectAnnualScope({annual:annual(2028),previous:annual(2027),next:annual(2029),catalogue,astronomy});
+  assert.ok(result.calculation,JSON.stringify(result.issues));
+  const row=result.calculation.automatic.records.find(r=>r.ruleId==="ekadashi-smarta-udaya"&&/::2028-10-2[78]$/.test(r.occurrenceId));
+  assert.ok(row);
+  assert.equal(row.calculationStatus,"unresolved");
+  assert.equal(row.date,undefined);
+  assert.ok(result.issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="ubhayadhikya-sunrise-boundary-refinement-required"));
+});
