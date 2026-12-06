@@ -380,14 +380,14 @@ test("2029 Pithoragarh Sharad Navratri combines Katyayani and Kalaratri on the S
 });
 
 
-test("2029 monthly catalog inventory contains 339 event cards with 33 November entries", () => {
+test("2029 monthly catalog inventory contains 340 event cards with 33 November entries", () => {
   let total = 0;
   for (let month = 1; month <= 12; month++) {
     const monthEvents = JSON.parse(readFileSync(join(folder, "2029-" + String(month).padStart(2, "0") + ".json"), "utf8")).events;
     total += monthEvents.length;
     if (month === 11) assert.equal(monthEvents.length, 33);
   }
-  assert.equal(total, 339);
+  assert.equal(total, 340); // One additional card: general Purnima and fasting are separate.
 });
 
 // Pithoragarh Drik reference supplied by owner on 6 December 2026:
@@ -405,4 +405,19 @@ test("2029 Matsya Jayanti uses the unique local Tritiya Aparahna",()=>{
     return d.tithiIntervals.some(t=>t.tithi==="तृतीया"&&t.paksha==="शुक्ल पक्ष"&&Math.min(Date.parse(t.endTime),rise+(set-rise)*4/5)>Math.max(Date.parse(t.startTime),rise+(set-rise)*3/5));
   });
   assert.deepEqual(covered.map(d=>d.date),["2029-04-16"]);
+});
+
+test("2029 Varaha local Aparahna decision replaces the old generic calendar date", async () => {
+  const {seasonalFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+  const annual=JSON.parse(readFileSync(join(process.cwd(),"data","ohd-annual-panchang-review-2029.json"),"utf8"));
+  const rule=seasonalFestivalRules.find(r=>r.ruleId==="varaha-jayanti-aparahna");
+  const result=rule.calculate({year:2029,dailyPanchang:annual.dailyPanchang});
+  const cards=events.filter(e=>e.title==="वराह अवतार जयंती");
+  assert.equal(cards.length,1);
+  assert.equal(result.date,"2029-09-10");
+  assert.equal(cards[0].date,result.date);
+  assert.equal(cards[0].dateLabel,"10 सितंबर");
+  assert.ok(cards[0].articleUrl.includes("About-Lord-Varah-On-ShreeVarahJayanti"));
+  assert.ok(has("2029-09-11",/^हरतालिका तीज$/));
+  assert.ok(has("2029-09-11",/^रुद्रसावर्णि मन्वादि तिथि$/));
 });
