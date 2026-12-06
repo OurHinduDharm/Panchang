@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import {generateYear} from "../scripts/generate-annual-dwadashi-review.mjs";
-import {hydrateNavratriYogaEvidence} from "../scripts/annual-navratri-evidence.mjs";
+import {hydrateNavratriYogaEvidence,reviewAnnualNavratri} from "../scripts/annual-navratri-evidence.mjs";
 import {assembleCalculatedFestivalYear, getHybridFestivalMonth} from "../scripts/assemble-hybrid-festival-year.mjs";
 import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCatalogueBindings} from "../scripts/calculate-direct-annual-scope.mjs";
 
@@ -50,6 +50,18 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       // Two local Saptami sunrises in 2026, none in 2029.
       assert.ok(sharadSaptami);
       assert.equal(sharadSaptami.date, undefined);
+    }
+    if(year===2031){
+      // Drik Ghatasthapana, Pithoragarh (geoname-id=1259503), year=2031.
+      for(const [key,date,basis] of [
+        ["माघ गुप्त नवरात्र प्रारम्भ","2031-01-23","magha-skipped-pratipada-abhijit"],
+        ["आषाढ़ गुप्त नवरात्र प्रारम्भ शैलपुत्री पूजन","2031-06-20","ashadha-repeated-pratipada-first-sunrise-ghata"]
+      ]){
+        const row=navratri.find(r=>r.contentKey===key);
+        assert.equal(row.date,date);
+        assert.equal(row.calculationEvidence,basis);
+        assert.equal(row.ruleVersion,"2");
+      }
     }
     if(year===2030){
       // Approved Pithoragarh cards, April and October 2030.
@@ -403,4 +415,30 @@ test("legacy Navratra yoga recovery preserves archived geometry and refuses mism
   assert.deepEqual(changed,sample);
   const partial={...sample[0],yogaIntervals:[{index:0,startTime:"invalid",endTime:"invalid"}]};
   assert.equal(hydrateNavratriYogaEvidence([partial],provenance)[0],partial);
+});
+
+test("Gupt starts require the applicable ritual window on the chosen day",()=>{
+  const old=annual(2031);
+  const review=(days,month)=>reviewAnnualNavratri(days).find(r=>r.month===month && r.index===0);
+  const sample=(from,to)=>hydrateNavratriYogaEvidence(old.dailyPanchang.filter(d=>d.date>=from && d.date<=to),old);
+  const magha=sample("2031-01-21","2031-01-26");
+  const row=review(magha,"माघ");
+  assert.equal(row.sunriseCount,0);
+  assert.equal(row.guptStartException.date,"2031-01-23");
+  const date=row.guptStartException.date;
+  const noYoga=magha.map(d=>d.date===date?{...d,yogaIntervals:[]}:d);
+  assert.equal(review(noYoga,"माघ").guptStartException,null);
+  // End Pratipada during Abhijit. Partial overlap cannot select.
+  const late=structuredClone(magha);
+  const [,pratipada,dwitiya]=late.find(d=>d.date===date).tithiIntervals;
+  pratipada.endTime="2031-01-23T06:45:00.000Z";
+  dwitiya.startTime="2031-01-23T06:46:00.000Z";
+  assert.equal(review(late,"माघ").guptStartException,null);
+
+  const ashadha=sample("2031-06-17","2031-06-24");
+  assert.deepEqual(review(ashadha,"आषाढ़").sunriseDates,["2031-06-20","2031-06-21"]);
+  const missingFirst=ashadha.map(d=>d.date==="2031-06-20"?{...d,nakshatraIntervals:[]}:d);
+  const held=review(missingFirst,"आषाढ़");
+  assert.ok(held.ghataReview.find(d=>d.date==="2031-06-21").window);
+  assert.equal(held.guptStartException,undefined);
 });

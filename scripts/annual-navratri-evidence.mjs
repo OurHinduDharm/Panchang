@@ -2,7 +2,7 @@
 import {getFestivalMuhurta} from "../festival-muhurta.js";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,uniqueCompleteSunriseDay} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 import {getPanchangam,Observer} from "@ishubhamx/panchangam-js";
 import {extractAnnualPanchangDay} from "./generate-annual-dwadashi-review.mjs";
@@ -68,6 +68,25 @@ export function reviewNavratriGhata(day,raw,pratipada) {
   return {date:day.date,window,reason:"existing-muhurta-candidate",publishable:false};
 }
 
+// Drik's Magha Ghatasthapana assigns a skipped Pratipada to Abhijit.
+// Require the whole local muhurta inside the tithi, clear of both sunrise
+// boundaries by the annual scanner's minute. Use the existing weekday rule.
+function skippedMaghaStart(part, day, raw) {
+  const start = Date.parse(part.start), end = Date.parse(part.end);
+  if (!(Date.parse(day.sunrise) + 60000 < start && end + 60000 < Date.parse(day.nextSunrise))) return null;
+  const window = simpleWindow(getFestivalMuhurta({muhurtaRule:"abhijit"}, {
+    date:day.date+"T06:30:00Z", sunrise:day.sunrise, sunset:day.sunset, timeZone:"Asia/Kolkata"
+  }));
+  if (!window) return null;
+  const from = Date.parse(window.start), to = Date.parse(window.end);
+  if (!(start + 60000 < from && to + 60000 < end)) return null;
+  for (const [intervals, avoided] of [[raw.nakshatraIntervals, 13], [raw.yogaIntervals, 26]]) {
+    const parts = completeNakshatraWindow(normalizeAnnualIndexedIntervals(intervals, 27), from, to);
+    if (!parts || parts.some(part => part.index === avoided)) return null;
+  }
+  return {date:day.date, evidence:"magha-skipped-pratipada-abhijit"};
+}
+
 // The four Navratras share lunar geometry, NOT necessarily identical
 // textual day-selection or parana rules. Keep all tithi parts and the
 // number of sunrises; no fixed nine-day offsets or borrowed Gupt authority.
@@ -83,7 +102,18 @@ export function reviewAnnualNavratri(dailyPanchang) {
     const result={...row,sunriseDates,sunriseCount,
       sunrisePattern:sunriseCount===null?"incomplete":sunriseCount===0?"kshaya":sunriseCount===1?"single":"vriddhi",
       selectedDate:null,status:"manual-review",publishable:false};
-    if(row.index===0)result.ghataReview=row.windows.map(w=>reviewNavratriGhata(byDate.get(w.date),raw.get(w.date),w));
+    if(row.index===0) {
+      result.ghataReview=row.windows.map(w=>reviewNavratriGhata(byDate.get(w.date),raw.get(w.date),w));
+      if (row.monthKind==="regular" && row.month==="माघ" && sunriseCount===0 && row.windows.length===1) {
+        const part=row.windows[0];
+        result.guptStartException=skippedMaghaStart(part,byDate.get(part.date),raw.get(part.date));
+      }
+      if (row.monthKind==="regular" && row.month==="आषाढ़" && sunriseCount===2) {
+        const first=uniqueCompleteSunriseDay(row.windows,byDate);
+        if (first && result.ghataReview.some(candidate=>candidate.date===first && candidate.window))
+          result.guptStartException={date:first,evidence:"ashadha-repeated-pratipada-first-sunrise-ghata"};
+      }
+    }
     return result;
   });
   for(const row of rows){

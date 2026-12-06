@@ -225,8 +225,7 @@ export const majorFestivalRules = [
       if(!date||!evidence?.relevantTithis?.some(row=>row.index===11)||result.selectionBasis?.includes("ekadashi-shravana")||result.selectionBasis?.includes("viddha-ekadashi"))return {};
       return {date,evidence:result.selectionBasis};
     }},
-  // Only the unambiguous sunrise slots are selected. Missing/repeated
-  // sunrise, special worship and fast-breaking rules retain review status.
+  // Each binding is limited to its own month and worship day.
   ...[
   [
     "माघ गुप्त नवरात्र प्रारम्भ",
@@ -316,15 +315,16 @@ export const majorFestivalRules = [
     5
   ]
 ].map(([contentKey,title,month,index])=>({
-    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:"1",
-    source:"Existing Navratri annual evidence and local unique sunrise; Drik four-family calendars; ksaya/vriddhi and special rites held",
+    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:index===0 && ["माघ","आषाढ़"].includes(month)?"2":"1",
+    source:index===0 && month==="माघ"?"Drik Magha Gupta Ghatasthapana: sunrise or skipped Pratipada with verified Abhijit":
+      index===0 && month==="आषाढ़"?"Drik Ashadha Gupta Ghatasthapana: sunrise or first full Pratipada day with verified Ghatasthapana":
+      "Existing Navratri annual evidence and local unique sunrise; Drik four-family calendars; ksaya/vriddhi and special rites held",
     hinduTithi:month+" शुक्ल "+["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी"][index],
     calculate({dailyPanchang,navratri}){
       const rows=navratri.filter(row=>row.month===month&&row.index===index&&row.monthKind!=="adhika");
-      if(rows.length!==1||rows[0].monthKind!=="regular"||rows[0].sunriseCount!==1)return {};
+      if(rows.length!==1||rows[0].monthKind!=="regular")return {};
+      if(rows[0].sunriseCount!==1)return rows[0].guptStartException??{};
       const row=rows[0],date=row.sunriseDates[0];
-      // The first day uses the existing Ghatasthapana check, not an
-      // invented after-sunrise or missing-Pratipada fallback.
       if(index===0&&!row.ghataReview?.some(v=>v.date===date&&v.window))return {};
       return {date,evidence:"navratri-unique-regular-sunrise"+(index===0?"-ghata-window":"")};
     }

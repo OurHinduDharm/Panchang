@@ -149,8 +149,18 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const cycle=matches.length===1?matches[0]:null;
     if(!cycle)issues.push({occurrenceId:id,reason:"missing-or-ambiguous-navratri-physical-cycle"});
     const rises=cycle?days.filter(d=>Date.parse(d.sunrise)>=Date.parse(cycle.start)&&Date.parse(d.sunrise)<Date.parse(cycle.end)):[];
-    const date=rises.length===1?rises[0].date:null;
-    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:cycle?.first,last:cycle?.last,date,
+    let date=rises.length===1?rises[0].date:null;
+    if(index===0 && month==="आषाढ़" && cycle && rises.length===2)date=completeSunriseDay(cycle,rises);
+    if(index===0 && month==="माघ" && cycle && !rises.length && cycle.first===cycle.last){
+      const i=days.findIndex(d=>d.date===cycle.first),day=days[i];
+      const rise=Date.parse(day.sunrise),daylight=Date.parse(day.sunset)-rise;
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      if(new Date(day.date+"T00:00:00Z").getUTCDay()!==3 &&
+        rise+60000<start && start+60000<rise+daylight*7/15 &&
+        rise+daylight*8/15+60000<end && end+60000<Date.parse(days[i+1]?.sunrise))date=day.date;
+    }
+    const ruleVersion=index===0 && ["माघ","आषाढ़"].includes(month)?"2":"1";
+    expected.set(id,{contentKey,ruleId,ruleVersion,first:cycle?.first,last:cycle?.last,date,
       mustHold:!date?true:index===0?undefined:false});
   }
   for (const c of cycles) {
