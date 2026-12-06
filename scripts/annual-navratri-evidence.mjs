@@ -114,6 +114,24 @@ export function reviewAnnualNavratri(dailyPanchang) {
           result.guptStartException={date:first,evidence:"ashadha-repeated-pratipada-first-sunrise-ghata"};
       }
     }
+    // Date-only ordinary Devi worship: restrict exceptions to the slots
+    // independently checked against Drik calendars. Do not extend this
+    // to Ghatasthapana, Saptami, Ashtami, Navami or Parana.
+    if(row.monthKind==="regular" && row.month==="चैत्र" && row.index===1 && sunriseCount===2){
+      const date=uniqueCompleteSunriseDay(row.windows,byDate);
+      if(date)result.deviWorshipException={date,evidence:"chaitra-dwitiya-first-complete-sunrise-day"};
+    }
+    if(row.monthKind==="regular" && row.month==="आश्विन" && [3,5].includes(row.index) &&
+      sunriseCount===0 && row.windows.length===1){
+      const part=row.windows[0], day=byDate.get(part.date);
+      const rise=Date.parse(day?.sunrise),set=Date.parse(day?.sunset),next=Date.parse(day?.nextSunrise);
+      const start=Date.parse(part.start),end=Date.parse(part.end),duration=set-rise;
+      // A complete skipped tithi must contain the whole daytime Madhyahna,
+      // with a minute margin; a clipped interval or brief overlap is not enough.
+      if(rise<set&&set<next&&rise+60000<start&&start+60000<rise+duration*2/5&&
+         rise+duration*3/5+60000<end&&end+60000<next)
+        result.deviWorshipException={date:part.date,evidence:"sharad-skipped-worship-tithi-full-madhyahna"};
+    }
     return result;
   });
   for(const row of rows){
