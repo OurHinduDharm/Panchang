@@ -57,7 +57,11 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       if (year === 2030) assert.equal(darsha.filter(row => row.hinduTithi?.startsWith("पौष ")).length, 2);
       assert.equal(result.coverage.expected, totals[year]);
       const held = data.automatic.records.filter(row => row.calculationStatus !== "selected");
-      assert.equal(held.length, year === 2032 ? 6 : 4);
+      assert.equal(held.length, year === 2032 ? 5 : 3);
+      const expectedVinayaka = {2030: "2030-04-06", 2031: "2031-06-24", 2032: "2032-06-11"}[year];
+      const chosenVinayaka = data.automatic.records.find(row => row.ruleId === "vinayaka-chaturthi-madhyahna" && row.date === expectedVinayaka);
+      assert.ok(chosenVinayaka);
+      assert.equal(chosenVinayaka.ruleVersion, "2");
       assert.deepEqual(held.map(r => r.occurrenceId).sort(), result.issues.map(i => i.occurrenceId).sort());
       console.log(JSON.stringify({year, independentlyExpected: result.coverage.expected,
         held: result.issues, catalogueKeysOutsideBindings: result.catalogueOutsideBindings.length}));
@@ -86,9 +90,11 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(vinayaka.some(r => r.hinduTithi === "अधिक भाद्रपद शुक्ल चतुर्थी" && r.date === "2031-08-22"));
         assert.deepEqual(cards.events.filter(r => r.title.includes("वैशाख पूर्णिमा")).map(r => r.date),
           ["2031-05-06", "2031-05-07"]);
-        const disputed = result.issues.find(i => i.reason === "vinayaka-textual-precedence-disagreement");
-        assert.equal(disputed.evidence.dharmasindhu, "2031-06-23");
-        assert.equal(disputed.evidence.purusharthachintamani, "2031-06-24");
+        const chosen = vinayaka.find(row => row.date === "2031-06-24");
+        const evidence = JSON.parse(chosen.calculationEvidence);
+        assert.equal(evidence.dharmasindhu, "2031-06-23");
+        assert.equal(evidence.purusharthachintamani, "2031-06-24");
+        assert.equal(evidence.selectionBasis, "unequal-partial-greater-coverage");
         const makar = result.issues.find(i => i.reason === "distinct-ingress-and-punya-day-policy-required");
         assert.equal(makar.evidence.ingressDate, "2031-01-14");
         assert.equal(makar.evidence.ritualDate, "2031-01-15");
