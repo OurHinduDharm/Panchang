@@ -11,6 +11,7 @@ import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 import {reviewAkshayaTritiya} from "../akshaya-tritiya.mjs";
+import {reviewAnnualNavratri} from "./annual-navratri-evidence.mjs";
 
 function annualTithiDecision(observance) {
   return ({year, dailyPanchang}) => {
@@ -223,5 +224,106 @@ export const majorFestivalRules = [
       // Hold Ekadashi-only branches until ritual and legacy label review.
       if(!date||!evidence?.relevantTithis?.some(row=>row.index===11)||result.selectionBasis?.includes("ekadashi-shravana")||result.selectionBasis?.includes("viddha-ekadashi"))return {};
       return {date,evidence:result.selectionBasis};
-    }}
+    }},
+  // Only the unambiguous sunrise slots are selected. Missing/repeated
+  // sunrise, special worship and fast-breaking rules retain review status.
+  ...[
+  [
+    "माघ गुप्त नवरात्र प्रारम्भ",
+    "माघ गुप्त नवरात्र प्रारम्भ",
+    "माघ",
+    0
+  ],
+  [
+    "चैत्र नवरात्रि प्रारंभ",
+    "चैत्र नवरात्रि प्रारंभ",
+    "चैत्र",
+    0
+  ],
+  [
+    "आषाढ़ गुप्त नवरात्र प्रारम्भ शैलपुत्री पूजन",
+    "आषाढ़ गुप्त नवरात्र प्रारम्भ - शैलपुत्री पूजन",
+    "आषाढ़",
+    0
+  ],
+  [
+    "शारदीय नवरात्र प्रारम्भ",
+    "शारदीय नवरात्र प्रारम्भ",
+    "आश्विन",
+    0
+  ],
+  [
+    "नवरात्रि द्वितीय ब्रह्मचारिणी",
+    "नवरात्रि द्वितीय - ब्रह्मचारिणी",
+    "चैत्र",
+    1
+  ],
+  [
+    "नवरात्रि तृतीय चन्द्रघंटा",
+    "नवरात्रि तृतीय - चन्द्रघंटा",
+    "चैत्र",
+    2
+  ],
+  [
+    "नवरात्रि चतुर्थ कूष्माण्डा",
+    "नवरात्रि चतुर्थ - कूष्माण्डा",
+    "चैत्र",
+    3
+  ],
+  [
+    "नवरात्रि पंचम स्कन्दमाता",
+    "नवरात्रि पंचम - स्कन्दमाता",
+    "चैत्र",
+    4
+  ],
+  [
+    "नवरात्रि षष्ठ कात्यायनी",
+    "नवरात्रि षष्ठ - कात्यायनी",
+    "चैत्र",
+    5
+  ],
+  [
+    "शारदीय नवरात्र द्वितीया माँ ब्रह्मचारिणी",
+    "शारदीय नवरात्र द्वितीया — माँ ब्रह्मचारिणी",
+    "आश्विन",
+    1
+  ],
+  [
+    "शारदीय नवरात्र तृतीया माँ चन्द्रघंटा",
+    "शारदीय नवरात्र तृतीया — माँ चन्द्रघंटा",
+    "आश्विन",
+    2
+  ],
+  [
+    "शारदीय नवरात्र चतुर्थी माँ कूष्माण्डा",
+    "शारदीय नवरात्र चतुर्थी — माँ कूष्माण्डा",
+    "आश्विन",
+    3
+  ],
+  [
+    "शारदीय नवरात्र पंचमी माँ स्कन्दमाता",
+    "शारदीय नवरात्र पंचमी — माँ स्कन्दमाता",
+    "आश्विन",
+    4
+  ],
+  [
+    "शारदीय नवरात्र षष्ठी माँ कात्यायनी",
+    "शारदीय नवरात्र षष्ठी — माँ कात्यायनी",
+    "आश्विन",
+    5
+  ]
+].map(([contentKey,title,month,index])=>({
+    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:"1",
+    source:"Existing Navratri annual evidence and local unique sunrise; Drik four-family calendars; ksaya/vriddhi and special rites held",
+    hinduTithi:month+" शुक्ल "+["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी"][index],
+    calculate({dailyPanchang,navratri}){
+      const rows=navratri.filter(row=>row.month===month&&row.index===index&&row.monthKind!=="adhika");
+      if(rows.length!==1||rows[0].monthKind!=="regular"||rows[0].sunriseCount!==1)return {};
+      const row=rows[0],date=row.sunriseDates[0];
+      // The first day uses the existing Ghatasthapana check, not an
+      // invented after-sunrise or missing-Pratipada fallback.
+      if(index===0&&!row.ghataReview?.some(v=>v.date===date&&v.window))return {};
+      return {date,evidence:"navratri-unique-regular-sunrise"+(index===0?"-ghata-window":"")};
+    }
+  }))
 ];
