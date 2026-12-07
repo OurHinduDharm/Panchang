@@ -100,10 +100,10 @@ test("2029 Shravana Purnima fasting and general observances follow separate loca
 
 test("2029 Ekadashi cards follow the Smarta sunrise rule and omit Vaishnava duplicates", () => {
   assert.equal(events.filter(event => /(गौण|वैष्णव)/.test(event.title || "")).length, 0);
-  const papankusha = has("2029-10-17", /पापांकुशा एकादशी/);
+  const papankusha = has("2029-10-18", /पापांकुशा एकादशी/);
   assert.ok(papankusha);
   assert.equal(papankusha.hinduTithi, "आश्विन शुक्ल एकादशी");
-  assert.equal(has("2029-10-18", /पापांकुशा एकादशी/), undefined);
+  assert.equal(has("2029-10-17", /पापांकुशा एकादशी/), undefined);
   const utpanna = has("2029-12-01", /उत्पन्ना एकादशी \(स्मार्त\)/);
   assert.ok(utpanna);
   assert.equal(utpanna.hinduTithi, "मार्गशीर्ष कृष्ण एकादशी");
@@ -145,8 +145,7 @@ test("2029 annual review snapshot agrees with approved public dates for key loca
   assert.equal(nextJunePurnima.sunriseTithi?.tithi,"पूर्णिमा");
   for(const [month,title,date,label] of [
     [6,"ज्येष्ठ पूर्णिमा","2029-06-26","26 जून"],
-    [10,"मासिक स्कन्द षष्ठी","2029-10-13","13 अक्टूबर"],
-    [10,"पापांकुशा एकादशी","2029-10-17","17 अक्टूबर"]
+    [10,"मासिक स्कन्द षष्ठी","2029-10-13","13 अक्टूबर"]
   ]){
     const publicEvent=monthly(month,title);
     const reviewEvent=reviewed(month,title);
@@ -435,4 +434,22 @@ test("2029 Adhika Chaitra Shivaratri chooses the later full Nishita as locally c
   assert.equal(cards[0].date,occurrence.selectedDate);
   assert.equal(cards[0].dateLabel,"12 अप्रैल");
   assert.ok(has("2029-04-11",/^बुध प्रदोष व्रत$/));
+});
+
+
+test("2029 Papankusha follows independent Smarta ubhayadhikya and local Drik evidence",async()=>{
+  const {buildRecurringFestivalReview}=await import("../scripts/generate-annual-festival-review.mjs");
+  const annual=JSON.parse(readFileSync(join(process.cwd(),"data","ohd-annual-panchang-review-2029.json"),"utf8"));
+  const series=buildRecurringFestivalReview({annual,year:2029}).series.filter(s=>s.ruleId==="ekadashi-smarta-udaya");
+  // The historical catalogue is intentionally retained; it is not a date override.
+  assert.equal(annual.catalog.find(e=>e.title==="पापांकुशा एकादशी").date,"2029-10-17");
+  const occurrence=series.flatMap(s=>s.occurrences).find(c=>c.selectedDate==="2029-10-18");
+  assert.ok(occurrence);
+  assert.equal(occurrence.selectionBasis,"dharmasindhu-smarta-ubhayadhikya-later");
+  const cards=events.filter(e=>e.title==="पापांकुशा एकादशी");
+  assert.equal(cards.length,1);
+  assert.equal(cards[0].date,occurrence.selectedDate);
+  assert.equal(cards[0].dateLabel,"18 अक्टूबर");
+  assert.ok(has("2029-10-17",/^तुला संक्रांति$/));
+  assert.ok(has("2029-10-18",/^पद्मनाभ द्वादशी$/));
 });
