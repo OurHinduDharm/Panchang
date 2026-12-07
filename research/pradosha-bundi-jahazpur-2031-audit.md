@@ -40,3 +40,20 @@ Independent first-evening end Bundi 20:40:41.337 and Jahazpur 20:41:56.627. For 
 Across the 50 distinct global tithi transition timestamps (25 starts, 25 ends, not 100 because cities share tithi), independent calculated time minus displayed source minute is positive in all cases: minimum 41.065 s, median 74.272 s, maximum 108.367 s. The January mismatch is only 31.26 s short of the local ghati threshold on independent inputs. Apparent/true longitude variants at that onset: Moshier apparent 20:16:02.303, true position 20:16:37.091, no aberration 20:16:09.077; no nutation or gravitational deflection unchanged at this precision. No justification for a global -60s offset, date override, or tuned cutoff. Next compare actual production Panchangam/Astronomy Engine exact onset and local sunset/rise on both cities, including observer elevations; use source time only for comparison. Keep candidate review-only until reconciliation and tests.
 
 Reference selections are not a production date dataset. No public changes.
+
+
+## Observer-elevation sensitivity experiment
+Swiss Ephemeris rise_trans_true_hor; same independently calculated geocentric onset. Approximate town elevations Bundi 270 m (https://mapcarta.com/Bundi), Jahazpur 330 m (https://mapcarta.com/14884768), Kota 271 m (illustrative). Compare standard flat apparent horizon with a hypothetical unobstructed sea-level horizon (dip=-acos(6371000/(6371000+h))). Minutes:
+| City | height / horizon | Jan 20 sunset IST | earlier overlap | local ghati | decision | Jan 21 sunset IST |
+|---|---|---|---|---|---|---|
+| Bundi | 0m / 0° | 18:02:15 | 24.651 | 26.405 | later | 18:03:01 |
+| Bundi | 270m / 0° | 18:02:09 | 24.595 | 26.411 | later | 18:02:55 |
+| Bundi | 270m / −0.527° | 18:04:51 | 26.216 | 26.232 | later | 18:05:37 |
+| Jahazpur | 0m / 0° | 18:03:23 | 25.906 | 26.426 | later | 18:04:09 |
+| Jahazpur | 330m / 0° | 18:03:16 | 25.838 | 26.434 | later | 18:04:02 |
+| Jahazpur | 330m / −0.583° | 18:06:16 | 27.637 | 26.234 | earlier | 18:07:01 |
+| Kota | 0m / 0° | 18:01:48 | 24.019 | 26.375 | later | 18:02:34 |
+| Kota | 271m / 0° | 18:01:43 | 23.964 | 26.381 | later | 18:02:28 |
+| Kota | 271m / −0.528° | 18:04:24 | 25.583 | 26.201 | later | 18:05:10 |
+
+A sea-level dip makes the three dates fit, but is not supported by the supplied local sunset times: Bundi Jan 21 18:03 and Kota 18:03 agree much better with flat horizon. Do not adopt horizon dip merely to match a selected date. Altitude above sea level is not observer height above the surrounding terrain. Standard horizon with pressure adjustment alone does not remove the mismatch. Production diagnostic added to annual-festival-review.test.mjs: compare actual pinned Panchangam-JS scanner, exact geocentric Astronomy Engine SearchMoonPhase(324,336), and same local solar windows at zero and approximate town elevations. Logs PRADOSHA_PRODUCTION_BOUNDARY_AUDIT; pending latest CI. No change to public dates or astronomical conventions.
