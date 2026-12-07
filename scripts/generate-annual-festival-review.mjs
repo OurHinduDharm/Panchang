@@ -607,6 +607,9 @@ export function resolvePradoshaTwoDayPrecedence(days,index){
   if(!a||!b||Date.parse(b.date)-Date.parse(a.date)!==86400000||
     !completeDay(a,b)||!completeDay(b,{date:new Date(Date.parse(b.date)+86400000).toISOString().slice(0,10),sunrise:b.nextSunrise}))
     return hold("incomplete-pradosha-partitions");
+  // The first night must end at the same sunrise used to validate its partition.
+  if(Date.parse(a.nextSunrise)!==Date.parse(b.sunrise))return hold("inconsistent-pradosha-sunrise-boundary");
+  if(!days.every(d=>d.tithis.some(t=>t.index===index)))return hold("two-trayodashi-days-required");
   const parts=days.flatMap(d=>d.tithis.filter(t=>t.index===index).map(t=>[Date.parse(t.startTime),Date.parse(t.endTime)]));
   if(!parts.length||parts[0][0]<=Date.parse(a.sunrise)||parts.at(-1)[1]>=Date.parse(b.nextSunrise)||
     parts.some((p,i)=>!(p[0]<p[1])||(i>0&&p[0]!==parts[i-1][1])))
