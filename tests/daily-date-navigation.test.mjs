@@ -36,3 +36,35 @@ test("date navigation resets Sankalp date choices but same-day Today preserves t
     assert.deepEqual(events, [["url",date],["calculate",date,preserve,preserve]], action);
   }
 });
+
+test("a late saved city respects a newly chosen date and Today follows the new local day", async () => {
+  const dateInput={value:"2030-02-10",addEventListener(type,fn){this[type]=fn;}};
+  const window={location:{href:"https://calendar.test/panchang?m=1"}};
+  let finish,localDay="2030-02-10";
+  const draw=[];
+  const sandbox={window,dateInput,URL,isValidIsoDate,addIsoCalendarDays,sankalpState:{},selectedCity:{},
+    followLocationToday:true,gpsRequest:0,selectedLocation:{},requestedDate:null,
+    todayString:()=>localDay,restorePublicCity:()=>new Promise(resolve=>{finish=resolve;}),
+    publishSelectedLocation:()=>{localDay="2030-02-11";},calculatePanchang:()=>draw.push(dateInput.value)};
+  window.history={replaceState(state,title,path){window.location.href=new URL(path,window.location.href).href;}};
+  const body=(start,end)=>source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)));
+  vm.runInNewContext([
+    body("function syncDateToUrl()", "const locationParams"),
+    body("function updateTodayForLocation()", "const sharedLocationKeys"),
+    body("function refreshPanchangForDate(", "/* ========================================================="),
+    body("async function initializePanchang()", 'document.addEventListener("visibilitychange"')
+  ].join("\n"),sandbox);
+  const loading=sandbox.initializePanchang();
+  dateInput.value="2030-02-15";
+  dateInput.change();
+  finish({name:"वाराणसी"});
+  await loading;
+  assert.deepEqual(draw,["2030-02-15","2030-02-15"]);
+  assert.equal(new URL(window.location.href).searchParams.get("date"),dateInput.value);
+  window.today();
+  localDay="2030-02-12";
+  sandbox.updateTodayForLocation();
+  assert.equal(dateInput.value,localDay);
+  assert.equal(new URL(window.location.href).searchParams.get("date"),localDay);
+  assert.equal(new URL(window.location.href).searchParams.get("m"),"1");
+});

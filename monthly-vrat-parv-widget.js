@@ -1952,6 +1952,17 @@ function installQueryClear(input, label) {
       if(buttons[1])buttons[1].disabled=atEnd;
     }
   }
+  function loadSelectedMonth(anchor){
+    const url=new URL(window.location.href);
+    url.searchParams.set("year",yearSelect.value);
+    url.searchParams.set("month",monthSelect.value);
+    // A manual period selection ends the incoming link's festival/section focus.
+    focusPending=false;
+    for(const key of ["focus","focusTitle","specialFocus","specialType","special"])url.searchParams.delete(key);
+    if(url.hash==="#events"||url.hash==="#special-punya-kaal")url.hash="";
+    if(url.href!==window.location.href)window.history.replaceState(window.history.state,"",url);
+    loadMonth(anchor);
+  }
   function shiftMonth(delta,shouldScrollToHeading,preserveViewportAnchor){
     var y=Number(yearSelect.value),m=Number(monthSelect.value)+delta;
     if(!Number.isFinite(y)||!Number.isFinite(m))return;
@@ -1961,7 +1972,7 @@ function installQueryClear(input, label) {
     yearSelect.value=String(y);
     monthSelect.value=String(m).padStart(2,"0");
     syncMonthNavigationButtons();
-    loadMonth(preserveViewportAnchor);
+    loadSelectedMonth(preserveViewportAnchor);
     // Only the top navigation intentionally moves the reader to the month heading.
     // Footer navigation keeps the reader near the controls they just used.
     if(shouldScrollToHeading!==false){
@@ -2011,7 +2022,7 @@ function installQueryClear(input, label) {
     yearSelect.value=String(year);
     monthSelect.value=String(now.getUTCMonth()+1).padStart(2,"0");
     syncMonthNavigationButtons();
-    loadMonth();
+    loadSelectedMonth();
   }
   locationSearchBtn.addEventListener("click",searchLocation);
   locationInput.addEventListener("input",function(){
@@ -2027,8 +2038,8 @@ function installQueryClear(input, label) {
   ensureFooterMonthNav();
   syncLocationUI();
   searchInput.addEventListener("input",applyFilters);
-  monthSelect.addEventListener("change",loadMonth);
-  yearSelect.addEventListener("change",loadMonth);
+  monthSelect.addEventListener("change",()=>loadSelectedMonth());
+  yearSelect.addEventListener("change",()=>loadSelectedMonth());
   document.getElementById("prevBtn").addEventListener("click",function(event){
     event.preventDefault();shiftMonth(-1);
   });

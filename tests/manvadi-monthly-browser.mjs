@@ -56,14 +56,14 @@ try{
   const cards=page.locator("#events .event");
   const byTitle=(title,date)=>cards.and(page.locator('[data-event-title="'+title+'"]'+(date?'[data-date="'+date+'"]':"")));
   for(const host of [origin+"/monthly-vrat-parv.html","https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html"]){
-    await page.goto(host+"?year=2030&month=04");
+    await page.goto(host+"?year=2030&month=04&m=1&focus=2030-04-05#events");
     const matsya=byTitle("मत्स्य जयंती","2030-04-05");
     await matsya.waitFor({state:"visible"});
     assert.ok((await matsya.locator('a[href*="About-Lord-Matsya"]').count())>=1);
     const manu=byTitle("स्वायम्भुव मन्वादि तिथि","2030-04-06");
     if(!approvedFixture){
       assert.equal(await manu.count(),0);
-      await page.goto(host+"?year=2030&month=04&review=1");
+      await page.goto(host+"?year=2030&month=04&m=1&review=1&focus=2030-04-06#events");
       await manu.waitFor({state:"visible"});
       assert.match(await manu.innerText(),/समीक्षा बाकी/);
       assert.equal(await manu.getByRole("link",{name:"Google Calendar में जोड़ें"}).count(),0);
@@ -140,6 +140,16 @@ try{
     await page.locator("#monthSelect").selectOption("07");
     const ch=byTitle("चाक्षुष मन्वादि तिथि","2030-07-15");
     await ch.waitFor({state:"visible"});
+    const july=new URL(page.url());
+    assert.equal(july.searchParams.get("year"),"2030");
+    assert.equal(july.searchParams.get("month"),"07");
+    assert.equal(july.searchParams.get("m"),"1");
+    assert.equal(july.searchParams.get("review"),approvedFixture?null:"1");
+    assert.equal(july.searchParams.has("focus"),false);
+    assert.equal(july.hash,"");
+    await page.reload();
+    await ch.waitFor({state:"visible"});
+    assert.equal(await page.locator("#monthSelect").inputValue(),"07");
     const kokila=byTitle("कोकिला व्रत / व्यास पूजा / आषाढ़ पूर्णिमा व्रत","2030-07-14");
     assert.equal(await kokila.count(),1);
     assert.match(await ch.locator(".desc").first().innerText(),/14 जुलाई.*ग्राह्य है/);
