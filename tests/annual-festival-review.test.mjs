@@ -2989,3 +2989,25 @@ test("shared tithi partition validation fails closed on absent or malformed dail
  assert.deepEqual(normalizeAnnualIndexedIntervals(null,30),[]);
  assert.equal(completeDay({...day,tithis:normalizeAnnualIndexedIntervals([null],30)},next),false);
 });
+
+
+test("Dharmasindhu selects later Pradosha when both evenings entirely miss a bounded Trayodashi",()=>{
+ const row=(index,startTime,endTime)=>({index,startTime,endTime});
+ const days=[
+  {date:"2031-02-01",sunrise:"2031-02-01T06:00:00Z",sunset:"2031-02-01T18:00:00Z",nextSunrise:"2031-02-02T06:00:00Z",tithis:[row(11,"2031-02-01T06:00:00Z","2031-02-01T21:00:00Z"),row(12,"2031-02-01T21:00:00Z","2031-02-02T06:00:00Z")]},
+  {date:"2031-02-02",sunrise:"2031-02-02T06:00:00Z",sunset:"2031-02-02T18:00:00Z",nextSunrise:"2031-02-03T06:00:00Z",tithis:[row(12,"2031-02-02T06:00:00Z","2031-02-02T17:00:00Z"),row(13,"2031-02-02T17:00:00Z","2031-02-03T06:00:00Z")]}
+ ];
+ for(const index of [12,27]){
+  const sample=structuredClone(days);
+  if(index===27)for(const day of sample)for(const t of day.tithis)t.index+=15;
+  const result=resolvePradoshaTwoDayPrecedence(sample,index);
+  assert.equal(result.selectedDate,"2031-02-02");
+  assert.equal(result.reason,"dharmasindhu-neither-pradosha-later");
+  assert.deepEqual(result.evidence.map(e=>e.coverageMs),[0,0]);
+  const incomplete=structuredClone(sample);incomplete[0].tithis=[];
+  assert.equal(resolvePradoshaTwoDayPrecedence(incomplete,index).selectedDate,null);
+  const partial=structuredClone(sample);partial[0].tithis[0].endTime=partial[0].tithis[1].startTime="2031-02-01T20:23:00Z";
+  assert.equal(resolvePradoshaTwoDayPrecedence(partial,index).selectedDate,null,"no invented sufficiency threshold");
+ }
+ assert.equal(resolvePradoshaTwoDayPrecedence([null,days[1]],12).selectedDate,null);
+});
