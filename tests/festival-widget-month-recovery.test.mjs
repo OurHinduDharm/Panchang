@@ -1,0 +1,106 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { runInNewContext } from "node:vm";
+import { inPublicFestivalScope } from "../festival-public-scope.mjs";
+
+const source = (await readFile(new URL("../festival-widget.js", import.meta.url), "utf8"))
+  .replace(/^import \{inPublicFestivalScope\}[^\n]+\n/m, "")
+  .replace(/const tithiVyaptiModulePromise = import\([^\n]+\n[^\n]+\n  \}\);/,
+    "const tithiVyaptiModulePromise = Promise.resolve(null);")
+  .replaceAll("import.meta.url", '"https://widget.test/festival-widget.js"');
+
+function node() {
+  return {
+    children: [], listeners: {}, classList: {add(){}},
+    get childNodes() { return this.children; },
+    appendChild(child) { this.children.push(child); return child; },
+    replaceChildren() { this.children = []; this.textContent = ""; },
+    setAttribute() {},
+    addEventListener(event, handler) { this.listeners[event] = handler; }
+  };
+}
+
+function fixture(fetchMonth, day = 25) {
+  const mount = node();
+  const calls = new Map();
+  class AugustDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [2026, 7, day, 12])); }
+  }
+  runInNewContext(source, {
+    URL, Date: AugustDate, console, inPublicFestivalScope,
+    document: {getElementById: () => mount, createElement: node},
+    async fetch(url) {
+      const path = new URL(url).pathname;
+      if (!path.startsWith("/data/festivals/")) return {ok: false, status: 404};
+      const key = path.split("/").at(-1).replace(".json", "");
+      const attempt = (calls.get(key) ?? 0) + 1;
+      calls.set(key, attempt);
+      return fetchMonth(key, attempt);
+    }
+  });
+  function find(predicate, root = mount) {
+    if (predicate(root)) return root;
+    for (const c of root.children) {
+      const match = find(predicate, c);
+      if (match) return match;
+    }
+  }
+  return {find, calls, click(label) {
+    const button = find(n => n.type === "button" && n.textContent.includes(label));
+    assert.ok(button, "expected button: " + label);
+    button.listeners.click();
+  }};
+}
+
+const settle = () => new Promise(resolve => setImmediate(resolve));
+const month = events => ({ok: true, json: async () => ({events})});
+const approved = (date, title) => ({date, title, reviewStatus: "approved"});
+const findClass = (h, name) => h.find(n => n.className === "ohd-fw-" + name);
+
+test("a failed September request preserves August cards and retries the same page", async () => {
+  const h = fixture((key, attempt) => {
+    if (key === "2026-08") return month([approved("2026-08-28", "पहला पर्व")]);
+    if (key === "2026-09") return attempt === 1 ? {ok: false, status: 503} :
+      month([approved("2026-09-07", "दूसरा पर्व")]);
+    return month([]);
+  });
+  await settle();
+  assert.equal(findClass(h, "name")?.textContent, "पहला पर्व");
+  assert.match(findClass(h, "load-error")?.textContent ?? "", /लोड नहीं/);
+  h.click("अगले");
+  assert.equal(findClass(h, "empty"), undefined);
+  h.click("फिर");
+  await settle();
+  assert.equal(h.calls.get("2026-09"), 2);
+  assert.equal(findClass(h, "name")?.textContent, "दूसरा पर्व");
+  assert.equal(findClass(h, "load-error"), undefined);
+});
+
+test("an invalid response is not a verified empty period", async () => {
+  const h = fixture(key => key === "2026-09"
+    ? {ok: true, json: async () => { throw new SyntaxError("Invalid JSON"); }} : month([]));
+  await settle();
+  assert.ok(findClass(h, "load-error"));
+  assert.equal(findClass(h, "empty"), undefined);
+});
+
+test("an error in an optional lookup does not replace a successfully loaded empty period", async () => {
+  const h = fixture(key => key === "2026-07"
+    ? {ok: false, status: 404} : month([]));
+  await settle();
+  assert.ok(findClass(h, "empty"));
+  assert.equal(findClass(h, "load-error"), undefined);
+});
+
+test("a failure affects only the 10-day page that needs the missing month", async () => {
+  const h = fixture(key => key === "2026-09" ? {ok: false, status: 503} : month([]), 20);
+  await settle();
+  assert.ok(findClass(h, "empty"));
+  assert.equal(findClass(h, "load-error"), undefined);
+  h.click("अगले");
+  assert.ok(findClass(h, "load-error"));
+  assert.equal(findClass(h, "empty"), undefined);
+  h.click("पिछले");
+  assert.ok(findClass(h, "empty"));
+});
