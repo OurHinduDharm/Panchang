@@ -7,6 +7,8 @@
 import {selectYamaDvitiyaDay} from "./yama-dvitiya.mjs";
 import { getNightPraharWindows } from "./night-prahar.js";
 import { calculateEkadashiParanaWindow } from "./ekadashi-parana.mjs";
+import {resolvePradoshaFallbackWindow} from "./pradosha-decision.mjs";
+import {normalizeAnnualIndexedIntervals} from "./festival-tithi-partitions.mjs";
 
 function validDate(value) {
   if (value == null || typeof value === "boolean" || (typeof value === "string" && !value.trim())) return null;
@@ -177,6 +179,38 @@ function collectNamedIntervals(list, predicate) {
     const end = validDate(item.endTime ?? item.end);
     return start && end && end > start ? [{ start, end, item }] : [];
   }).sort((a, b) => a.start - b.start);
+}
+
+// Adapt only actual indexed sunrise partitions. Missing/contradictory data
+// must never turn a non-Pradosha date into a full evening worship window.
+function verifiedPradoshaFallback(context){
+  const raw=context.pradoshaDays;
+  if(!Array.isArray(raw)||raw.length!==3)return null;
+  const zone=context.timeZone||"Asia/Kolkata";
+  const days=raw.slice(0,2).map((day,i)=>{
+    const sunrise=validDate(day?.sunrise),sunset=validDate(day?.sunset),nextSunrise=validDate(raw[i+1]?.sunrise);
+    if(!sunrise||!sunset||!nextSunrise||!Array.isArray(day.tithis))return null;
+    const rows=day.tithis.flatMap(t=>{
+      const index=t?.index;
+      const a=validDate(t?.startTime??t?.start),b=validDate(t?.endTime??t?.end);
+      if(!Number.isInteger(index)||index<0||index>29||!a||!b||b<=a)return [];
+      const start=Math.max(+a,+sunrise),end=Math.min(+b,+nextSunrise);
+      return start<end?[{index,startTime:new Date(start).toISOString(),endTime:new Date(end).toISOString()}]:[];
+    });
+    return {date:localDateKey(sunrise,zone),sunrise:sunrise.toISOString(),sunset:sunset.toISOString(),
+      nextSunrise:nextSunrise.toISOString(),tithis:normalizeAnnualIndexedIntervals(rows,30)};
+  });
+  if(days.some(d=>!d))return null;
+  const current=days[1],date=context.event?.date;
+  if(date!==current.date||+validDate(context.sunset)!==Date.parse(current.sunset)||
+     +validDate(context.nextSunrise)!==Date.parse(current.nextSunrise))return null;
+  const candidates=[12,27].map(index=>resolvePradoshaFallbackWindow(days,index,date)).filter(Boolean);
+  if(candidates.length!==1)return null;
+  const selected=candidates[0];
+  const expectedPaksha=selected.index===12?"शुक्ल":"कृष्ण";
+  const declared=/^(शुक्ल|कृष्ण) त्रयोदशी$/u.exec(context.event?.hinduTithi??"")?.[1];
+  if(declared&&declared!==expectedPaksha)return null;
+  return selected;
 }
 
 function intersectIntervals(a, b, label, note) {
@@ -752,6 +786,15 @@ const rules = {
       "स्थानीय सूर्यास्त के बाद रात्रिमान के प्रथम पाँचवें भाग और त्रयोदशी की संयुक्त व्याप्ति।"
     );
     if (!window) {
+      const fallback=verifiedPradoshaFallback(context);
+      if(fallback){
+        return {
+          label:"प्रदोष व्रत — प्रदोषकाल",status:"calculated",
+          windows:[interval(fallback.start,fallback.end,"प्रदोष व्रत — प्रदोषकाल")],
+          note:"त्रयोदशी की प्रदोषकाल में व्याप्ति नहीं है; व्रत-निर्णय के अनुसार प्रदोषकाल में शिवपूजन करें।",
+          calculationStatus:"verified-no-trayodashi-overlap"
+        };
+      }
       return {
         label: "प्रदोष व्रत — प्रदोषकाल",
         status: "unavailable",
