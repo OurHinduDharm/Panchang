@@ -3018,14 +3018,20 @@ test("Dharmasindhu selects later Pradosha when both evenings entirely miss a bou
   const single=resolvePradoshaTwoDayPrecedence(absent,index);
   assert.equal(single.selectedDate,null);
   assert.equal(single.reason,"two-trayodashi-days-required");
-  const partial=structuredClone(sample);partial[0].tithis[0].endTime=partial[0].tithis[1].startTime="2031-02-01T20:23:00Z";
+  const partial=structuredClone(sample);partial[0].tithis[0].endTime=partial[0].tithis[1].startTime="2031-02-01T20:02:00Z";
   assert.equal(resolvePradoshaTwoDayPrecedence(partial,index).selectedDate,"2031-02-02");
   const ample=structuredClone(sample);ample[0].tithis[0].endTime=ample[0].tithis[1].startTime="2031-02-01T19:30:00Z";
   assert.equal(resolvePradoshaTwoDayPrecedence(ample,index).selectedDate,"2031-02-01");
   const edge=structuredClone(sample);edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T20:00:00Z";
-  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,"2031-02-01","exact one ghati is sufficient in calibrated rule");
-  edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T20:00:01Z";
-  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,"2031-02-02","less than one ghati favors later day");
+  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).reason,"pradosha-local-ghati-boundary-review");
+  for(const time of ["19:59:00","20:00:01","20:01:00"]){
+   edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T"+time+"Z";
+   assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,null,time);
+  }
+  edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T19:58:59Z";
+  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,"2031-02-01");
+  edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T20:01:01Z";
+  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,"2031-02-02");
  }
  assert.equal(resolvePradoshaTwoDayPrecedence([null,days[1]],12).selectedDate,null);
 });
@@ -3037,7 +3043,7 @@ test("Dharmasindhu selects later Pradosha when both evenings entirely miss a bou
 // Delhi 2031: https://www.drikpanchang.com/panchang/month-panchang.html?date=20%2F01%2F2031&lang=en
 // Sojat: https://www.drikpanchang.com/tamil/tamil-day-panchangam.html?date=20%2F01%2F2031 (indexed Sojat variant)
 // Baran: https://www.drikpanchang.com/kannada/kannada-day-panchangam.html?date=21%2F01%2F2031 (indexed Baran variant)
-// Kota Odia indexed page has compatible 20:15 Trayodashi onset and no Jan 20 Pradosha; explicit city/year annual page unavailable. Model discriminator, not a confirmed Jan 21 annual reference.
+// Kota Jan 21 annual Drik date confirmed by owner: PR #835 comment 7491551869. First evening exact seconds remain unavailable.
 test("Calibrated Pradosha sufficiency matches independent cross-city boundary cases",()=>{
  const cases=[
  [
