@@ -156,7 +156,7 @@ test("night Prahar toggle is enabled only when a current active night segment ex
 });
 
 test("special Muhurtas are grouped in one compact two-column section", () => {
-  assert.match(source, /<div class="label">🌄 विशेष मुहूर्त<\/div>\s*<div class="special-muhurta-grid">/);
+  assert.match(source, /<div class="label">🌄 विशेष मुहूर्त \$\{renderShastriyaDisclosure\("muhurta-card","विशेष मुहूर्त","विशेष मुहूर्त"\)\}<\/div>\s*<div class="special-muhurta-grid">/);
   for (const label of [
     "🌅 ब्रह्म मुहूर्त",
     "🌄 प्रातः संध्या",
