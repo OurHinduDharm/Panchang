@@ -583,7 +583,7 @@ test("Ekadashi parana moves after Madhyahna when Hari Vasara exceeds Pratahkal",
   });
   assert.equal(result.status, "afternoon-window");
   assert.equal(result.windowStart, "2030-01-02T07:42:00.000Z");
-  assert.equal(result.windowEnd, "2030-01-02T18:30:00.000Z");
+  assert.equal(result.windowEnd, "2030-01-02T10:06:00.000Z");
   assert.ok(result.warnings.includes("madhyahna-avoided"));
 });
 
@@ -1266,4 +1266,34 @@ test("modular observance API preserves all legacy rule identities and exports",a
   for(const group of groups)for(const [key,value] of Object.entries(group))
     assert.equal(legacy[key],value,key+" legacy export");
   assert.deepEqual(legacy.listObservanceRuleProfiles().map(p=>p.id),["akshaya-tritiya-purvahna-review","chhath-kartika-review","ekadashi-smarta-udaya","hanuman-jayanti-chaitra-review","janmashtami-smarta-nishita","kalki-jayanti-sayahna-review","kurma-jayanti-sayahna-review","mahashivaratri-nishita","masik-shivaratri-nishita","matsya-jayanti-aparahna","nag-panchami-special-review","narasimha-jayanti-smarta-review","navratri-maha-ashtami","navratri-navami-ashtami-viddha","navratri-navami-udaya","navratri-sandhi-puja","navratri-udaya","parashurama-jayanti-pradosha-review","pradosh-trayodashi","radha-ashtami-madhyahna-review","ram-navami-madhyahna","ratha-saptami-review","sankashti-moonrise","shani-jayanti-amavasya-review","shravana-yoga-dwadashi-review","skanda-shashthi-kartika-review","vamana-jayanti-madhyahna-review","varaha-jayanti-aparahna","vijayadashami-aparahna","vinayaka-chaturthi-madhyahna"]);
+});
+
+
+test("Aparahna Parana matches owner Pithoragarh 2028 reference with minute-precision inputs", async () => {
+  const {calculateEkadashiParanaWindow: calculate}=await import("../ekadashi-parana.mjs");
+  const result=calculate({sunrise:"2028-10-29T06:20:00+05:30",sunset:"2028-10-29T17:25:00+05:30",dwadashiStart:"2028-10-29T06:20:00+05:30",dwadashiEnd:"2028-10-30T08:50:00+05:30"});
+  assert.equal(result.status,"afternoon-window");
+  assert.equal(result.windowStart,"2028-10-29T07:29:00.000Z");
+  assert.equal(result.windowEnd,"2028-10-29T09:42:00.000Z");
+});
+
+test("Aparahna Parana clips at Dwadashi end and holds when Hari Vasara ends after Aparahna", async()=>{
+  const {calculateEkadashiParanaWindow: calculate}=await import("../ekadashi-parana.mjs");
+  const day={sunrise:"2030-01-02T06:00:00+05:30",sunset:"2030-01-02T18:00:00+05:30"};
+  const clip=calculate({...day,dwadashiStart:"2030-01-02T07:00:00+05:30",dwadashiEnd:"2030-01-02T14:00:00+05:30"});
+  assert.equal(clip.status,"afternoon-window");
+  assert.equal(clip.windowEnd,"2030-01-02T08:30:00.000Z");
+  const held=calculate({...day,dwadashiStart:"2030-01-02T13:00:00+05:30",dwadashiEnd:"2030-01-03T13:00:00+05:30"});
+  assert.equal(held.status,"manual-review");
+  assert.equal(held.windowStart,null);
+});
+
+test("Missing Parana inputs never coerce null into the Unix epoch",async()=>{
+  const {calculateEkadashiParanaWindow: calculate}=await import("../ekadashi-parana.mjs");
+  const valid={sunrise:"2030-01-02T06:00:00+05:30",sunset:"2030-01-02T18:00:00+05:30",dwadashiStart:"2030-01-01T18:00:00+05:30",dwadashiEnd:"2030-01-02T15:00:00+05:30"};
+  for(const key of Object.keys(valid))for(const value of [null,undefined,false," "]){
+    const result=calculate({...valid,[key]:value});
+    assert.equal(result.status,"insufficient-data",key);
+    assert.equal(result.windowStart,null);
+  }
 });
