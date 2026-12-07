@@ -23,6 +23,9 @@ try{
     const url=new URL(route.request().url());
     let pathname=url.pathname;
     const headers={"Access-Control-Allow-Origin":"*"};
+    if(url.origin==="https://nominatim.openstreetmap.org"&&pathname==="/search")
+      return route.fulfill({headers,json:[{display_name:"देहरादून, उत्तराखंड, भारत",lat:"30.3165",lon:"78.0322",
+        address:{city:"देहरादून",state:"उत्तराखंड",country:"भारत",country_code:"in"}}]});
     if(url.origin==="https://esm.sh"&&pathname==="/@ishubhamx/panchangam-js@3.0.0")
       return route.fulfill({headers,contentType:"text/javascript",body:panchang.outputFiles[0].text});
     if(url.origin==="https://esm.sh"&&pathname==="/astronomy-engine@2.1.19")
@@ -155,6 +158,22 @@ try{
     const calendarUrl=new URL(await calendar.getAttribute("href"));
     assert.equal(calendarUrl.searchParams.get("text"),shivaTitle);
     assert.equal(calendarUrl.searchParams.get("dates"),"20260215/20260216");
+    if(approvedFixture){
+      // Seed exactly the public ID used by the daily page, then load the
+      // same monthly entry in the same origin after an explicit city choice.
+      await page.evaluate(()=>localStorage.setItem("ohdPanchangCityId","geonames:1253405"));
+      await page.reload();
+      const status=page.locator("#locationStatus");
+      await page.waitForFunction(()=>/Varanasi/.test(document.querySelector("#locationStatus")?.textContent));
+      assert.match(await status.innerText(),/Varanasi/);
+      await location.fill("देहरादून");
+      await location.press("Enter");
+      await page.getByRole("option",{name:"देहरादून, उत्तराखंड, भारत"}).click();
+      await page.waitForFunction(()=>localStorage.getItem("ohdPanchangCityId")==="profile:dehradun");
+      await page.reload();
+      await page.waitForFunction(()=>/देहरादून/.test(document.querySelector("#locationStatus")?.textContent));
+      assert.match(await location.inputValue(),/देहरादून/);
+    }
   }
   await context.close();
  }
