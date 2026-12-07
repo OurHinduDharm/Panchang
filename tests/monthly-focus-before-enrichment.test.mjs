@@ -56,3 +56,24 @@ test("deep-link focus waits for active user scrolling, then resumes automaticall
   assert.match(focusBody, /if\(focusPending\)focusFestivalCard\(\);/, "pending focus must resume when scrolling settles");
   assert.match(focusBody, /if\(!target\.isConnected\|\|!focusPending\|\|focusUserScrollActive\)return;/, "a new scroll before the animation frame must prevent a jump");
 });
+
+test("late festival focus does not scroll to a card filtered out by the visitor",()=>{
+  const start=source.indexOf("  function focusFestivalCard(");
+  const end=source.indexOf("  function categoryFor(",start);
+  assert.ok(start>=0&&end>start);
+  function run(initiallyHidden,hiddenBeforeFrame){
+    const calls=[],frames=[];
+    const target={hidden:initiallyHidden,isConnected:true,dataset:{date:"2030-04-05",eventTitle:"मत्स्य जयंती"},style:{},
+      getBoundingClientRect(){return {top:this.hidden?0:150};}};
+    const window={requestAnimationFrame:fn=>frames.push(fn),scrollTo:args=>calls.push(args),pageYOffset:40,setTimeout:()=>{}};
+    new Function("eventsEl","window","focusDate","focusTitle","normalizeSearch",
+      "let focusPending=true,focusUserScrollActive=false;\n"+source.slice(start,end)+"focusFestivalCard();")(
+      {querySelectorAll:()=>[target]},window,"2030-04-05","मत्स्य जयंती",x=>x);
+    if(hiddenBeforeFrame)target.hidden=true;
+    frames.forEach(fn=>fn());
+    return calls;
+  }
+  assert.deepEqual(run(true,false),[],"hidden before scheduling");
+  assert.deepEqual(run(false,true),[],"hidden after scheduling");
+  assert.deepEqual(run(false,false),[{top:90,behavior:"auto"}],"visible destination still focuses");
+});
