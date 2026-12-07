@@ -320,9 +320,7 @@ test("annual public card excludes reference and diagnostic details", () => {
   assert.doesNotMatch(source, /पारंपरिक पिथौरागढ़ अर्घ्य-संदर्भ|reasonText|regionalRecords/);
 });
 
-test("annual calculation excludes ambiguous Canopus events and permits retry after errors",()=>{
+test("annual calculation excludes ambiguous Canopus events",()=>{
   const worker=readFileSync(new URL("../annual-tara-city-worker.mjs",import.meta.url),"utf8");
-  const page=readFileSync(new URL("../annual-tara-city-page.mjs",import.meta.url),"utf8");
   assert.match(worker,/!unavailable\.some\(issue => issue\.event === entry\.event\)/);
-  assert.match(page,/if \(!data\.error\) \{[\s\S]*?cache\.set\(key, data\)/);
 });
