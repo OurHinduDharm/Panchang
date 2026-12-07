@@ -1,3 +1,4 @@
+import { readAnnualBloggerCity, saveAnnualBloggerCity } from "./annual-tara-blogger-city.mjs";
 import { resolvePithoragarhSearch } from "./annual-tara-pithoragarh-identity.mjs";
 import { buildPanchangEventUrl, panchangIsoDate } from "./panchang-event-links.mjs";
 import { findTaraPlace, searchTaraPlaces } from "./annual-tara-place-search.mjs";
@@ -54,6 +55,7 @@ const dailyPage = embedded ? "https://ourhindudharm.blogspot.com/p/panchang-toda
 const cache = new Map();
 let selectionVersion = 0, searchVersion = 0;
 let chosenPlace, worker, searchDelay, pendingGeoName;
+let followBlogger = false, waitingForBlogger = false;
 const timeZone = "Asia/Kolkata";
 const dateTime = new Intl.DateTimeFormat("hi-IN", {timeZone, day: "numeric", month: "long"});
 const dateOnly = new Intl.DateTimeFormat("hi-IN", {timeZone, day: "numeric", month: "long", year: "numeric"});
@@ -168,9 +170,11 @@ function calculateSelection(sync = true) {
   retry.hidden = true;
   if (sync) {
     const url = new URL(window.location.href);
-    url.searchParams.delete("geoname");
-    url.searchParams.delete("city");
-    url.searchParams.set(chosenPlace ? "geoname" : "city", chosenPlace ? chosenPlace.id : city.value);
+    if (!followBlogger) {
+      url.searchParams.delete("geoname");
+      url.searchParams.delete("city");
+      url.searchParams.set(chosenPlace ? "geoname" : "city", chosenPlace ? chosenPlace.id : city.value);
+    }
     url.searchParams.set("year", selectedYear);
     history.replaceState(null, "", url);
   }
@@ -221,9 +225,13 @@ function clearSearch() {
   searchStatus.textContent = "";
 }
 
-function selectPlace(place) {
+function selectPlace(place, remember = true) {
   clearSearch();
   pendingGeoName = undefined;
+  if (remember) {
+    followBlogger = false;
+    saveAnnualBloggerCity("geonames:" + place.id);
+  }
   chosenPlace = resolvePithoragarhSearch(place) ?? place;
   const preset = "geoname:" + chosenPlace.id;
   city.value = [...city.options].some(o => o.value === preset) ? preset : "";
@@ -234,8 +242,8 @@ function selectPlace(place) {
 
 // Use the identical indexed observer as text search; no duplicate city
 // coordinates or second elevation value. Load the index only on demand.
-async function loadIndexedCity(id) {
-  pendingGeoName = id;
+async function loadIndexedCity(id, remember = false) {
+  pendingGeoName = {id, remember};
   const version = ++selectionVersion;
   worker?.terminate();
   worker = undefined;
@@ -250,11 +258,16 @@ async function loadIndexedCity(id) {
     if (version !== selectionVersion) return;
     if (!place) {
       pendingGeoName = undefined;
+      if (followBlogger) {
+        city.value = "pithoragarh-project-target";
+        calculateSelection(false);
+        return;
+      }
       cards.setAttribute("aria-busy", "false");
       status.textContent = "स्थान नहीं मिला। कृपया स्थान चुनें।";
       return;
     }
-    selectPlace(place);
+    selectPlace(place, remember);
   } catch {
     if (version !== selectionVersion) return;
     cards.setAttribute("aria-busy", "false");
@@ -303,15 +316,19 @@ city.onchange = () => {
   chosenPlace = undefined;
   searchInput.value = "";
   syncPlaceQueryClear();
+  followBlogger = false;
   if (city.value.startsWith("geoname:")) {
-    loadIndexedCity(city.value.slice(8));
+    loadIndexedCity(city.value.slice(8), true);
   } else {
+    if (city.value) saveAnnualBloggerCity("profile:" + city.value);
     calculateSelection();
   }
 };
-year.onchange = () => calculateSelection();
+year.onchange = () => {
+  if (!waitingForBlogger && pendingGeoName === undefined) calculateSelection();
+};
 retry.onclick = () => {
-  if (pendingGeoName !== undefined) loadIndexedCity(pendingGeoName);
+  if (pendingGeoName !== undefined) loadIndexedCity(pendingGeoName.id, pendingGeoName.remember);
   else calculateSelection();
 };
 
@@ -324,8 +341,30 @@ if (params.has("geoname")) {
   const preset = "geoname:" + geoName;
   city.value = [...city.options].some(o => o.value === preset) ? preset : "";
   loadIndexedCity(geoName);
-} else {
-  if (params.has("city") && Object.hasOwn(locations, params.get("city"))) city.value = params.get("city");
+} else if (params.has("city")) {
+  if (Object.hasOwn(locations, params.get("city"))) city.value = params.get("city");
   if (city.value) calculateSelection(false);
+  else status.textContent = "कृपया स्थान चुनें।";
+} else {
+  const bloggerCity = readAnnualBloggerCity();
+  if (bloggerCity) {
+    followBlogger = true;
+    waitingForBlogger = true;
+    const initialSelection = selectionVersion;
+    const initialSearch = searchVersion;
+    bloggerCity.then(id => {
+      waitingForBlogger = false;
+      if (initialSelection !== selectionVersion) return;
+      if (initialSearch === searchVersion && id?.startsWith("geonames:")) {
+        const geoname = id.slice(9);
+        const preset = "geoname:" + geoname;
+        if ([...city.options].some(o => o.value === preset)) city.value = preset;
+        loadIndexedCity(geoname);
+      } else {
+        if (initialSearch === searchVersion && id?.startsWith("profile:")) city.value = id.slice(8);
+        if (city.value) calculateSelection(false);
+      }
+    });
+  } else if (city.value) calculateSelection(false);
   else status.textContent = "कृपया स्थान चुनें।";
 }

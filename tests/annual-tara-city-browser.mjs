@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { resolve, sep, extname } from "node:path";
 import { build } from "esbuild";
+import { checkAnnualBloggerCity } from "./annual-tara-blogger-browser.mjs";
 
 const root = resolve(".");
 // Bundle the actual pinned ayanamsa implementation directly, not the
@@ -38,7 +39,8 @@ const server = createServer(async (req, res) => {
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 let browser;
 try {
-  browser = await chromium.launch();
+  browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
+  await checkAnnualBloggerCity(browser);
   const annualPage = "http://127.0.0.1:" + server.address().port + "/planetary-asta-udaya.html";
   const recoveryFailures = (await Promise.allSettled([
     (async () => {

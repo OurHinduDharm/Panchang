@@ -3,6 +3,13 @@
 // Load this file as a module. Festival text/links come from approved monthly JSON data.
 import {inPublicFestivalScope} from "./festival-public-scope.mjs";
 
+// The live Blogger page already loads this module. Keep the optional city relay
+// separate from the festival widget so no Blogger template edit is needed.
+if (typeof location !== "undefined" && location.origin === "https://ourhindudharm.blogspot.com" &&
+  location.pathname === "/p/guru-shukra-agastya-tara-uday-ast.html") {
+  import("./annual-tara-blogger-city.mjs").then(module => module.installAnnualCityRelay()).catch(() => {});
+}
+
 (function () {
   const mount = document.getElementById("ohd-festival-widget");
   if (!mount) return;
