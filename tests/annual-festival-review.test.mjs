@@ -3023,10 +3023,12 @@ test("Dharmasindhu selects later Pradosha when both evenings entirely miss a bou
   const ample=structuredClone(sample);ample[0].tithis[0].endTime=ample[0].tithis[1].startTime="2031-02-01T19:30:00Z";
   assert.equal(resolvePradoshaTwoDayPrecedence(ample,index).selectedDate,"2031-02-01");
   const edge=structuredClone(sample);edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T20:00:00Z";
-  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).reason,"pradosha-local-ghati-boundary-review");
-  for(const time of ["19:59:00","20:00:01","20:01:00"]){
+  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,"2031-02-01");
+  for(const [time,date] of [["19:59:00","2031-02-01"],["20:00:01","2031-02-02"],["20:01:00","2031-02-02"]]){
    edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T"+time+"Z";
-   assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,null,time);
+   const decision=resolvePradoshaTwoDayPrecedence(edge,index);
+   assert.equal(decision.selectedDate,date,time);
+   assert.equal(decision.precision.nearSufficiencyBoundary,true,time);
   }
   edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T19:58:59Z";
   assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,"2031-02-01");
