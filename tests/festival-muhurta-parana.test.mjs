@@ -100,7 +100,7 @@ test("Ekadashi parana moves after Madhyahna when Hari Vasara exceeds Pratahkal",
   const result = calculate(contextWithTithis({ fast: [dwadashi], parana: [dwadashi] }));
   assert.equal(result.status, "calculated");
   assert.equal(result.start.toISOString(), date("2026-10-22T13:03:00+05:30").toISOString());
-  assert.equal(result.end.toISOString(), dwadashi.endTime.toISOString());
+  assert.equal(result.end.toISOString(), date("2026-10-22T15:24:00+05:30").toISOString());
   assert.equal(result.calculationStatus, "afternoon-window");
   assert.match(result.note, /मध्याह्न से बचकर उसके बाद/);
 });
