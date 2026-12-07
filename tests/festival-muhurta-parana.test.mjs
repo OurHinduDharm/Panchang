@@ -10,6 +10,8 @@ const helperUrl = "data:text/javascript;base64," + Buffer.from(helperSource).toS
 const paranaModuleUrl = new URL("../ekadashi-parana.mjs", import.meta.url).href;
 const sourceWithHelper = source
   .replace('"./yama-dvitiya.mjs"', JSON.stringify(new URL("../yama-dvitiya.mjs",import.meta.url).href))
+  .replace('"./pradosha-decision.mjs"', JSON.stringify(new URL("../pradosha-decision.mjs",import.meta.url).href))
+  .replace('"./festival-tithi-partitions.mjs"', JSON.stringify(new URL("../festival-tithi-partitions.mjs",import.meta.url).href))
   .replace(
     'import { getNightPraharWindows } from "./night-prahar.js";',
     `const { getNightPraharWindows } = await import("${helperUrl}");`
