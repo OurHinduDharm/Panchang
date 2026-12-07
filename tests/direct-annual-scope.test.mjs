@@ -189,7 +189,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 3, 2031: 2, 2032: 2}[year]);
+      assert.equal(held.filter(r=>!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 3, 2031: 3, 2032: 2}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
@@ -209,6 +209,11 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(ek.paranaEvidence.approvedWindow,null);
         assert.equal(ek.paranaEvidence.publishable,false);
         assert.equal(data.automatic.records.find(r=>r.occurrenceId===ek.occurrenceId).date,undefined);
+        if(year===2031){
+          const edge=result.issues.find(i=>i.reason==="pradosha-scanner-boundary-ritual-sufficiency-unconfirmed");
+          assert.ok(edge);
+          assert.equal(data.automatic.records.find(r=>r.occurrenceId===edge.occurrenceId).date,undefined);
+        }
         const pradosha=result.issues.find(i=>i.reason==="earlier-partial-pradosha-ritual-sufficiency-unconfirmed");
         assert.equal(pradosha.sourcePrecedence.evidence.length,2);
         assert.ok(pradosha.sourcePrecedence.evidence[0].coverageMs>pradosha.sourcePrecedence.evidence[1].coverageMs);
