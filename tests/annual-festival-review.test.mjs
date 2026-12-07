@@ -3178,6 +3178,16 @@ test("Pradosha worship fallback requires the same independently selected local d
  }
 });
 
+// Research candidate only. Preserve the exact overlap ordering; compare
+// sufficiency at the whole-minute resolution of the external references.
+// Never use a reference date to decide the calculated result.
+function minuteResolutionPradoshaCandidate(decision){
+ const [first,later]=decision?.evidence??[];
+ if(!first||!later||!decision.selectedDate||
+    !/calibrated-local-night-ghati$/.test(decision.reason))return decision?.selectedDate??null;
+ return Math.round(first.coverageMs/60000)>=Math.round(first.localNightGhatiMs/60000)?first.date:later.date;
+}
+
 test("Compare production Pradosha boundary inputs with geocentric root and independent reference",async()=>{
  const {getPanchangam,Observer}=await import("@ishubhamx/panchangam-js");
  const {createRequire}=await import("node:module");
@@ -3213,7 +3223,7 @@ test("Compare production Pradosha boundary inputs with geocentric root and indep
    ]}));
    const scanner=resolvePradoshaTwoDayPrecedence(days,27),direct=resolvePradoshaTwoDayPrecedence(exact,27);
    assert.ok(direct.selectedDate,name+" direct-root partition");
-   report.push({name,elevation,reference,scanner,exact:direct,scannerIntervals:days.map(d=>d.tithis),localWindows:days.map(({date,sunrise,sunset,nextSunrise})=>({date,sunrise,sunset,nextSunrise}))});
+   report.push({name,elevation,reference,scanner,exact:direct,minuteCandidate:{scanner:minuteResolutionPradoshaCandidate(scanner),exact:minuteResolutionPradoshaCandidate(direct)},scannerIntervals:days.map(d=>d.tithis),localWindows:days.map(({date,sunrise,sunset,nextSunrise})=>({date,sunrise,sunset,nextSunrise}))});
   }
  }
  console.log("PRADOSHA_PRODUCTION_BOUNDARY_AUDIT="+JSON.stringify({rootStart:start.toISOString(),rootEnd:end.toISOString(),referenceMinuteStart:"2031-01-20T14:45:00Z",referenceMinuteEnd:"2031-01-21T11:25:00Z",swissStart:"2031-01-20T14:46:02.303Z",swissEnd:"2031-01-21T11:25:57.799Z",report}));
@@ -3223,6 +3233,7 @@ test("Compare production Pradosha boundary inputs with geocentric root and indep
 // Historical cards are comparison data only. The resolver consumes astronomy, not the catalogue.
 test("Pradosha calibrated date decisions match all bounded 2026–2030 archived local cycles",async()=>{
  let compared=0;
+ const minuteCandidateMismatches=[];
  for(const year of [2026,2027,2028,2029,2030]){
   const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url)));
   const refs=new Set(annual.catalog.filter(e=>e.title.includes("प्रदोष व्रत")||e.muhurtaRule==="pradosh-kala").map(e=>e.date));
@@ -3232,8 +3243,11 @@ test("Pradosha calibrated date decisions match all bounded 2026–2030 archived 
    const matching=[...refs].filter(date=>date>=c.firstEvidenceDate&&date<=c.lastEvidenceDate);
    assert.equal(matching.length,1,c.firstEvidenceDate);
    assert.equal(c.selectedDate,matching[0],c.firstEvidenceDate);
+   if(c.sourcePrecedence&&minuteResolutionPradoshaCandidate(c.sourcePrecedence)!==matching[0])
+    minuteCandidateMismatches.push({year,date:c.firstEvidenceDate,reference:matching[0],candidate:minuteResolutionPradoshaCandidate(c.sourcePrecedence),precision:c.sourcePrecedence.precision});
    compared++;
   }
  }
  assert.equal(compared,122);
+ console.log("PRADOSHA_MINUTE_RESOLUTION_RESEARCH="+JSON.stringify({compared,minuteCandidateMismatches}));
 });
