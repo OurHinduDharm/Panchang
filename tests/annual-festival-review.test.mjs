@@ -3011,6 +3011,14 @@ test("Dharmasindhu selects later Pradosha when both evenings entirely miss a bou
   assert.deepEqual(result.evidence.map(e=>e.coverageMs),[0,0]);
   const incomplete=structuredClone(sample);incomplete[0].tithis=[];
   assert.equal(resolvePradoshaTwoDayPrecedence(incomplete,index).selectedDate,null);
+  const inconsistent=structuredClone(sample);inconsistent[0].nextSunrise="2031-02-02T12:00:00Z";
+  const mismatch=resolvePradoshaTwoDayPrecedence(inconsistent,index);
+  assert.equal(mismatch.selectedDate,null);
+  assert.equal(mismatch.reason,"inconsistent-pradosha-sunrise-boundary");
+  const absent=structuredClone(sample);absent[0].tithis=[row(index-1,absent[0].sunrise,absent[1].sunrise)];
+  const single=resolvePradoshaTwoDayPrecedence(absent,index);
+  assert.equal(single.selectedDate,null);
+  assert.equal(single.reason,"two-trayodashi-days-required");
   const partial=structuredClone(sample);partial[0].tithis[0].endTime=partial[0].tithis[1].startTime="2031-02-01T20:23:00Z";
   assert.equal(resolvePradoshaTwoDayPrecedence(partial,index).selectedDate,null,"no invented sufficiency threshold");
  }
