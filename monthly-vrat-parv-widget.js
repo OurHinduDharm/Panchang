@@ -213,6 +213,18 @@ function installQueryClear(input, label) {
   var locationSearchGeneration=0;
   var locationSearchController=null;
   var locationSelectionGeneration=0;
+  // Keep the default fast path independent of the optional city catalogue.
+  var publicCityPreferenceKey="ohdPanchangCityId";
+  async function withPublicCityPreference(get){
+    var timeout;
+    try{
+      return await Promise.race([
+        import("./panchang-public-city-preference.mjs").then(get),
+        new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),4500);})
+      ]);
+    }catch(_){return null;}
+    finally{clearTimeout(timeout);}
+  }
   function parseSearchCoordinate(raw,limit){
     if(typeof raw!=="number"&&(typeof raw!=="string"||!raw.trim()))return NaN;
     var value=Number(raw);
@@ -277,7 +289,15 @@ function installQueryClear(input, label) {
             locationStatus.textContent="इस स्थान का समय क्षेत्र निर्धारित नहीं हो सका। दूसरा परिणाम चुनें।";
             return;
           }
-          ++locationSelectionGeneration;
+          var selection=++locationSelectionGeneration;
+          if(selected.countryCode==="in"){
+            var publicCity=await withPublicCityPreference(module=>module.resolveShareablePublicCity(selected));
+            if(selection!==locationSelectionGeneration||searchGeneration!==locationSearchGeneration)return;
+            if(publicCity&&publicCity.location){
+              selected=publicCity.location;
+              try{window.localStorage.setItem(publicCityPreferenceKey,publicCity.id);}catch(_){}
+            }
+          }
           selectedLocationInSession=selected;
           panchangCache.clear();
           observerCache.clear();
@@ -2033,6 +2053,20 @@ function installQueryClear(input, label) {
   monthSelect.value=String(initialPeriod.month).padStart(2,"0");
   syncMonthNavigationButtons();
   syncLocationUI();
-  // पिथौरागढ़ की स्वीकृत ऊँचाई यथावत; कोई गैर-व्यावसायिक elevation API कॉल नहीं।
-  loadMonth();
+  async function startWithSavedCity(){
+    var saved;
+    try{saved=window.localStorage.getItem(publicCityPreferenceKey);}catch(_){}
+    if(saved){
+      var selection=locationSelectionGeneration, search=locationSearchGeneration;
+      var restored=await withPublicCityPreference(module=>module.restorePublicCityId(saved));
+      if(restored&&selection===locationSelectionGeneration&&search===locationSearchGeneration){
+        selectedLocationInSession=restored;
+        locationInput.value=restored.city||restored.name;
+        syncLocationUI();
+      }
+    }
+    // A manual city/period interaction may already have loaded a month.
+    if(!requestToken||restored&&selectedLocationInSession===restored)loadMonth();
+  }
+  void startWithSavedCity();
 })();

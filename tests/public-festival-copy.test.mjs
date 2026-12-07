@@ -48,5 +48,6 @@ test("Blogger monthly widget resolves location timezone locally without a non-co
   assert.match(widget, /tzLookup\(selected\.lat,selected\.lon\)/);
   assert.match(widget, /elevationStatus:"unknown"/);
   assert.match(widget, /timeZone:selectedLocationInSession\.timeZone/);
-  assert.match(widget, /loadMonth\(\);\s*\}\)\(\);/);
+  // Startup restores the public city before starting the first month.
+  assert.match(widget, /void startWithSavedCity\(\);\s*\}\)\(\);/);
 });
