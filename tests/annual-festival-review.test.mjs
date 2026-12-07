@@ -2948,3 +2948,19 @@ test("full sunrise-to-sunrise tithi outranks a short second sunrise tail for ord
  assert.equal(selectPurnimaCycle(edge,byDate).generalDate,null);
  assert.equal(selectMonthlySkandaCycle(edge,byDate).selectedDate,null);
 });
+
+
+test("shared tithi partition validation fails closed on absent or malformed daily input",async()=>{
+ const {completeDay,normalizeAnnualIndexedIntervals}=await import("../festival-tithi-partitions.mjs");
+ const day={date:"2031-01-01",sunrise:"2031-01-01T01:00:00Z",sunset:"2031-01-01T12:00:00Z",tithis:[{index:12,startTime:"2031-01-01T01:00:00Z",endTime:"2031-01-02T01:00:00Z"}]};
+ const next={date:"2031-01-02",sunrise:"2031-01-02T01:00:00Z"};
+ assert.equal(completeDay(day,next),true);
+ for(const input of [null,undefined,{},[],[null],[false],[{}]]){
+  assert.equal(completeDay({...day,tithis:input},next),false);
+ }
+ assert.equal(completeDay(null,next),false);
+ assert.equal(completeDay(day,null),false);
+ assert.deepEqual(normalizeAnnualIndexedIntervals({},30),[]);
+ assert.deepEqual(normalizeAnnualIndexedIntervals(null,30),[]);
+ assert.equal(completeDay({...day,tithis:normalizeAnnualIndexedIntervals([null],30)},next),false);
+});
