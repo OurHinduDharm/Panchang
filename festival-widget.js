@@ -357,7 +357,7 @@ import {inPublicFestivalScope} from "./festival-public-scope.mjs";
     }
   }
 
-  function render(items, today, chaturmasEvents, chaturmasConfig, pageOffset) {
+  function render(items, today, chaturmasEvents, chaturmasConfig, pageOffset, failedMonths) {
     mount.replaceChildren();
     mount.classList.add("ohd-festival-widget");
 
@@ -430,7 +430,7 @@ import {inPublicFestivalScope} from "./festival-public-scope.mjs";
       #ohd-festival-widget .ohd-fw-description a,#ohd-festival-widget .ohd-fw-link{color:#8c4810;text-decoration:none;font-weight:600}
       #ohd-festival-widget .ohd-fw-description a:hover,#ohd-festival-widget .ohd-fw-link:hover{text-decoration:underline}
       #ohd-festival-widget .ohd-fw-link{display:inline-block;margin-top:4px;font-size:.8em}
-      #ohd-festival-widget .ohd-fw-empty{padding:12px 4px;font-size:.88em;color:#74685a}
+      #ohd-festival-widget .ohd-fw-empty,#ohd-festival-widget .ohd-fw-load-error{padding:12px 4px;font-size:.88em;color:#74685a}
       #ohd-festival-widget .ohd-fw-more{display:block;margin:12px 0 2px;padding:10px 8px;text-align:center;font-size:.88em;font-weight:800;color:#8c4810;background:#fff7e9;border:1px solid #f0dfc6;border-radius:9px;text-decoration:none}
       #ohd-festival-widget .ohd-fw-pagination{display:flex;gap:8px;justify-content:space-between;margin:12px 0 2px}
       #ohd-festival-widget .ohd-fw-page-button{flex:1;min-width:0;padding:10px 8px;border:1px solid #e8c78e;border-radius:9px;background:#fff7e9;color:#8c4810;font:inherit;font-size:.82em;font-weight:800;cursor:pointer}
@@ -469,6 +469,9 @@ import {inPublicFestivalScope} from "./festival-public-scope.mjs";
     const pageEndExclusive = new Date(pageStart.getFullYear(), pageStart.getMonth(), pageStart.getDate() + 10);
     const pageStartKey = dateKey(pageStart);
     const pageEndKey = dateKey(pageEndExclusive);
+    const firstMonth = monthKey(pageStart);
+    const lastMonth = monthKey(new Date(pageStart.getFullYear(), pageStart.getMonth(), pageStart.getDate() + 9));
+    const incomplete = failedMonths.some(key => firstMonth <= key && key <= lastMonth);
     const visible = items.filter(function (item) {
       if (!isPublishable(item) || !item.date || !parseDate(item.date)) return false;
       const futureWithinPage = item.date >= pageStartKey && item.date < pageEndKey;
@@ -490,9 +493,18 @@ import {inPublicFestivalScope} from "./festival-public-scope.mjs";
     const chaturmas = makeChaturmasCard(chaturmasEvents, todayKey, chaturmasConfig);
     if (chaturmas) list.appendChild(chaturmas);
 
-    if (!visible.length) {
+    if (incomplete) {
+      const notice = element("div", "ohd-fw-load-error", "इस अवधि की पूरी सूची लोड नहीं हुई।");
+      notice.setAttribute("role", "status");
+      list.appendChild(notice);
+      const retry = element("button", "ohd-fw-page-button", "फिर कोशिश करें");
+      retry.type = "button";
+      retry.addEventListener("click", () => load(pageOffset));
+      list.appendChild(retry);
+    } else if (!visible.length) {
       list.appendChild(element("div", "ohd-fw-empty", "इस अवधि के लिए कोई स्वीकृत व्रत-पर्व उपलब्ध नहीं है।"));
-    } else {
+    }
+    if (visible.length) {
       visible.forEach(function (item) {
         const d = parseDate(item.date);
         const card = element("div", "ohd-fw-item");
@@ -591,7 +603,7 @@ import {inPublicFestivalScope} from "./festival-public-scope.mjs";
       const previous = element("button", "ohd-fw-page-button", "← पिछले १० दिन");
       previous.type = "button";
       previous.addEventListener("click", function () {
-        render(items, today, chaturmasEvents, chaturmasConfig, Math.max(0, pageOffset - 10));
+        render(items, today, chaturmasEvents, chaturmasConfig, Math.max(0, pageOffset - 10), failedMonths);
       });
       nav.appendChild(previous);
     }
@@ -599,7 +611,7 @@ import {inPublicFestivalScope} from "./festival-public-scope.mjs";
       const next = element("button", "ohd-fw-page-button", "अगले १० दिन →");
       next.type = "button";
       next.addEventListener("click", function () {
-        render(items, today, chaturmasEvents, chaturmasConfig, Math.min(DAYS_AHEAD - 10, pageOffset + 10));
+        render(items, today, chaturmasEvents, chaturmasConfig, Math.min(DAYS_AHEAD - 10, pageOffset + 10), failedMonths);
       });
       nav.appendChild(next);
     }
@@ -616,11 +628,11 @@ import {inPublicFestivalScope} from "./festival-public-scope.mjs";
     const url = new URL(monthKey(monthDate) + ".json", baseUrl);
     try {
       const response = await fetch(url.href);
-      if (!response.ok) return { events: [] };
+      if (!response.ok) return null;
       const data = await response.json();
-      return data && Array.isArray(data.events) ? data : { events: [] };
+      return data && Array.isArray(data.events) ? data : null;
     } catch (_) {
-      return { events: [] };
+      return null;
     }
   }
 
@@ -657,7 +669,7 @@ import {inPublicFestivalScope} from "./festival-public-scope.mjs";
     }
   }
 
-  async function load() {
+  async function load(pageOffset = 0) {
     const today = localMidnight(new Date());
     const todayKey = dateKey(today);
     const lastVisible = new Date(today.getFullYear(), today.getMonth(), today.getDate() + DAYS_AHEAD - 1);
@@ -703,9 +715,10 @@ import {inPublicFestivalScope} from "./festival-public-scope.mjs";
         // Preserve the original current-year catalogue fallback when config is unavailable.
         for (let month = 5; month <= 10; month++) requestMonth(new Date(currentChaturmasYear,month,1));
       }
-      const responses = await Promise.all(monthRequests.values());
+      const responses = await Promise.all([...monthRequests].map(async ([key, request]) => [key, await request]));
+      const failedMonths = responses.filter(([, data]) => !data).map(([key]) => key);
       const deduped = new Map();
-      responses.flatMap(data=>data.events || []).forEach(item=>{
+      responses.flatMap(([, data]) => data?.events ?? []).forEach(item=>{
         const key = [item.date || "",item.title || ""].join("|");
         if (!deduped.has(key)) deduped.set(key,item);
       });
@@ -716,7 +729,7 @@ import {inPublicFestivalScope} from "./festival-public-scope.mjs";
           const d = parseDate(item.date);
           return d && d.getFullYear() === currentChaturmasYear;
         });
-      render(items,today,chaturmasEvents,chaturmasConfig,0);
+      render(items, today, chaturmasEvents, chaturmasConfig, pageOffset, failedMonths);
     } catch (_) {
       mount.textContent = "अभी आगामी पर्व लोड नहीं हो पाए।";
     }

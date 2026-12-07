@@ -141,7 +141,7 @@ test("2027 and 2028 Chaturmas use approved Smarta cards and local sunrise Dwadas
 });
 
 test("upcoming widget limits requests to visible months outside approved Chaturmas and boundary months inside it", async () => {
-  const start=widget.indexOf("  async function load() {");
+  const start=widget.indexOf("  async function load(");
   const end=widget.indexOf("\n  load();",start);
   assert.ok(start>=0&&end>start);
   const source=widget.slice(start,end);
