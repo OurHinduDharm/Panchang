@@ -643,7 +643,11 @@ export function resolvePradoshaTwoDayPrecedence(days,index){
   // This is an inferred operational rule, not a numerical shastric quotation.
   // Compare the normalized transition itself, not the scanner's +1 min cursor.
   const sufficientMs=first.windowMs/6;
-  return first.coverageMs>=sufficientMs
+  // Near the inferred boundary, the scanner and ephemeris conventions can
+  // change the selected civil day. Do not imply second-level certainty.
+  if(Math.abs(first.coverageMs-sufficientMs)<=60000)
+    return hold("pradosha-local-ghati-boundary-review",evidence);
+  return first.coverageMs>sufficientMs
     ?pick(first,"pradosha-earlier-sufficient-calibrated-local-night-ghati")
     :pick(later,"pradosha-later-earlier-insufficient-calibrated-local-night-ghati");
 }
