@@ -783,6 +783,23 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
         const decision=resolvePradoshaTwoDayPrecedence(normalized.slice(start,end+1),targetTithiIndex);
         if(decision.reason==="dharmasindhu-neither-pradosha-later")precedence=decision;
       }
+      // The scanner inserts a documented one-minute cursor gap. If the only
+      // earlier-evening overlap is itself within that precision before normalization,
+      // a ritual-sufficiency decision cannot be inferred from the tiny positive tail.
+      // Keep the actual overlap evidence and hold rather than invent a ritual cutoff.
+      let pradoshaBoundaryHold=false;
+      if(!boundary&&ruleId==="pradosh-trayodashi"&&end===start+1&&result.selectedDate===first){
+        const decision=resolvePradoshaTwoDayPrecedence(normalized.slice(start,end+1),targetTithiIndex);
+        const [earlier,later]=decision.evidence;
+        if(decision.reason==="both-pradosha-overlaps-required"&&earlier?.coverageMs>0&&later?.coverageMs===0){
+          const raw=contexts[start],sunset=Date.parse(raw.sunset),finish=Math.floor(sunset+(Date.parse(raw.nextSunrise)-sunset)/5);
+          const rawCoverage=raw.tithis.filter(t=>t.index===targetTithiIndex).reduce((sum,t)=>sum+Math.max(0,Math.min(finish,Date.parse(t.endTime))-Math.max(sunset,Date.parse(t.startTime))),0);
+          if(rawCoverage>0&&rawCoverage<=60000&&Math.abs(earlier.coverageMs-rawCoverage-60000)<=1){
+            pradoshaBoundaryHold=true;
+            precedence={selectedDate:null,reason:"pradosha-scanner-boundary-ritual-sufficiency-unconfirmed",evidence:decision.evidence,rawEarlierOverlapMs:rawCoverage};
+          }
+        }
+      }
       if(!boundary&&ruleId==="ekadashi-smarta-udaya"&&start===end&&
         result.warnings?.includes("no-candidate-day-covers-the-required-karmakala")&&start+2<normalized.length){
         const decision=resolveSmartaEkadashiKshaya(normalized.slice(start,start+3),targetTithiIndex);
@@ -832,10 +849,10 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
           }
         }
       }
-      const candidate=bothIncrease?bothIncrease.selectedDate:precedence?.selectedDate??result.selectedDate??null;
+      const candidate=pradoshaBoundaryHold?null:bothIncrease?bothIncrease.selectedDate:precedence?.selectedDate??result.selectedDate??null;
       const selectedDate=!boundary&&!disputed&&candidate&&candidate>=first&&candidate<=last?candidate:null;
       return {firstEvidenceDate:first,lastEvidenceDate:last,calculatedCandidateDate:candidate,selectedDate,
-        status:boundary||disputed||bothIncrease&&!bothIncrease.selectedDate?"manual-review":selectedDate&&precedence?.selectedDate?"date-selected-needs-source-approval":result.status,
+        status:boundary||disputed||pradoshaBoundaryHold||bothIncrease&&!bothIncrease.selectedDate?"manual-review":selectedDate&&precedence?.selectedDate?"date-selected-needs-source-approval":result.status,
         calendarMonthEvidence:monthlyShivaMonth??(selectedDate?days.find(d=>d.date===selectedDate)?.masa??null:null),
         ...(precedence?{selectionBasis:precedence.selectedDate?precedence.reason:null,sourcePrecedence:precedence}:{}),
         warnings:[...(precedence?[precedence.reason]:result.warnings??[]),...(boundary?["adjacent-year-context-required"]:[]),...(disputed?["vinayaka-textual-precedence-disagreement"]:[])],
