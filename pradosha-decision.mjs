@@ -27,9 +27,12 @@ export function resolvePradoshaTwoDayPrecedence(days,index){
   const start=parts[0][0],end=parts.at(-1)[1];
   const evidence=days.map(d=>{
     const sunset=Date.parse(d.sunset),next=Date.parse(d.nextSunrise);
+    if(!Number.isFinite(sunset)||!Number.isFinite(next)||next<=sunset)
+      return {date:d.date,coverageMs:NaN,windowMs:NaN,full:false};
     const finish=Math.floor(sunset+(next-sunset)/5);
     const coverageMs=Math.max(0,Math.min(end,finish)-Math.max(start,sunset));
-    return {date:d.date,coverageMs,windowMs:finish-sunset,full:coverageMs===finish-sunset};
+    return {date:d.date,coverageMs,windowMs:finish-sunset,full:coverageMs===finish-sunset,
+      localNightGhatiMs:(next-sunset)/30,pradoshaStart:new Date(sunset).toISOString(),pradoshaEnd:new Date(finish).toISOString()};
   });
   if(evidence.some(e=>!Number.isFinite(e.windowMs)||e.windowMs<=0||!Number.isFinite(e.coverageMs)))
     return hold("invalid-pradosha-windows",evidence);
@@ -49,7 +52,10 @@ export function resolvePradoshaTwoDayPrecedence(days,index){
   // One local night ghati is the cross-city calibrated sufficiency criterion.
   // This is an inferred operational rule, not a numerical shastric quotation.
   // Compare the normalized transition itself, not the scanner's +1 min cursor.
-  const sufficientMs=first.windowMs/6;
+  // The Mumbai 2026 case has only ~1.28 minutes difference between the
+  // two overlaps but 26.865 minutes of earlier coverage: compare total
+  // available worship time, not the difference of the two overlaps.
+  const sufficientMs=first.localNightGhatiMs;
   // Near the inferred boundary, the scanner and ephemeris conventions can
   // change the selected civil day. Do not imply second-level certainty.
   if(Math.abs(first.coverageMs-sufficientMs)<=60000)
