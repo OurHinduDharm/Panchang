@@ -206,7 +206,7 @@ function updateTodayForLocation(){
   if (new URL(window.location.href).searchParams.has("date")) syncDateToUrl();
 }
 
-const sharedLocationKeys = ["locLat", "locLon", "locTz", "locElevation", "locName", "locState", "locCity", "locCountry", "locCountryCode"];
+const sharedLocationKeys = ["locLat", "locLon", "locTz", "locElevation", "locElevationStatus", "locName", "locState", "locCity", "locCountry", "locCountryCode"];
 const hasSharedLocation = sharedLocationKeys.some(key => locationParams.has(key));
 // Only default/restored catalogue cities or explicitly selected public search results may be shared.
 let publicCityShareAllowed = !hasEventLocation && !hasSharedLocation;
@@ -3513,53 +3513,41 @@ async function restorePublicCity() {
   return place;
 }
 
-try{
-  // Shared monthly-calendar links carry the selected city and date together.
-  const params = new URLSearchParams(window.location.search);
-  const sharedLatParam = params.get("locLat");
-  const sharedLonParam = params.get("locLon");
-  const sharedLat = sharedLatParam === null || sharedLatParam.trim() === "" ? NaN : Number(sharedLatParam);
-  const sharedLon = sharedLonParam === null || sharedLonParam.trim() === "" ? NaN : Number(sharedLonParam);
-  const sharedTimeZone = params.get("locTz") || "";
-  let sharedLocation = null;
-  if(Number.isFinite(sharedLat) && sharedLat >= -90 && sharedLat <= 90 &&
-     Number.isFinite(sharedLon) && sharedLon >= -180 && sharedLon <= 180 &&
-     isValidTimeZone(sharedTimeZone)){
-    sharedLocation = sanitizeLocationRecord({
-      name: params.get("locName") || params.get("locCity") || "चुना हुआ स्थान",
-      lat: sharedLat,
-      lon: sharedLon,
-      elevation: params.get("locElevation"),
-      elevationStatus: params.has("locElevation") && params.get("locElevation")?.trim() ? "provided" : "unknown",
-      state: params.get("locState"),
-      city: params.get("locCity"),
-      country: params.get("locCountry"),
-      countryCode: params.get("locCountryCode")
-    });
-  }
+function readMonthlyLinkLocation(params){
+  if (sharedLocationKeys.some(key => params.getAll(key).length > 1) ||
+      !isValidTimeZone(params.get("locTz"))) return null;
+  const elevation = params.get("locElevation");
+  // Older monthly links used zero for both sea level and an unknown height.
+  const status = params.get("locElevationStatus") ?? (Number(elevation) ? "provided" : "unknown");
+  return sanitizeLocationRecord({
+    name: params.get("locName") || params.get("locCity"),
+    lat: params.get("locLat"),
+    lon: params.get("locLon"),
+    elevation,
+    elevationStatus: ["provided","estimated"].includes(status) ? status : "unknown",
+    state: params.get("locState"),
+    city: params.get("locCity"),
+    country: params.get("locCountry"),
+    countryCode: params.get("locCountryCode")
+  });
+}
 
+try{
   if (hasEventLocation) {
     selectedLocation = isValidIsoDate(requestedDate)
       ? sanitizeLocationRecord(readPanchangLinkLocation(locationParams))
       : null;
-    selectedCity.style.display = "block";
-    selectedCity.textContent = selectedLocation ? "📍 " + selectedLocation.name
-      : "स्थान या तारीख की जानकारी सही नहीं है। कृपया शहर चुनें।";
-  } else if(sharedLocation){
-    selectedLocation = sharedLocation;
-    selectedCity.style.display = "block";
-    selectedCity.textContent = "📍 साझा किए गए स्थान से: " + selectedLocation.name;
-  }else{
+  } else if (hasSharedLocation) {
+    selectedLocation = readMonthlyLinkLocation(locationParams);
+  } else {
     selectedLocation = defaultPithoragarh;
-    selectedCity.style.display = "block";
-    selectedCity.textContent = "📍 डिफ़ॉल्ट स्थान: " + selectedLocation.name;
   }
 }catch(e){
-  selectedLocation = hasEventLocation ? null : defaultPithoragarh;
-  selectedCity.style.display = "block";
-  selectedCity.textContent = selectedLocation ? "📍 डिफ़ॉल्ट स्थान: " + selectedLocation.name
-    : "स्थान की जानकारी सही नहीं है। कृपया शहर चुनें।";
+  selectedLocation = null;
 }
+selectedCity.style.display = "block";
+selectedCity.textContent = selectedLocation ? "📍 " + selectedLocation.name
+  : "स्थान या तारीख की जानकारी सही नहीं है। कृपया शहर चुनें।";
 publishSelectedLocation();
 
 // Location is initialized after the date field; derive the default date

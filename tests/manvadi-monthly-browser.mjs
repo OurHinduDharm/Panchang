@@ -23,6 +23,9 @@ try{
     const url=new URL(route.request().url());
     let pathname=url.pathname;
     const headers={"Access-Control-Allow-Origin":"*"};
+    if(url.origin==="https://nominatim.openstreetmap.org"&&url.searchParams.get("q")==="London")
+      return route.fulfill({headers,json:[{display_name:"London, UK",lat:"51.5072",lon:"-0.1276",
+        address:{city:"London",country:"UK",country_code:"gb"}}]});
     if(url.origin==="https://nominatim.openstreetmap.org"&&pathname==="/search")
       return route.fulfill({headers,json:[{display_name:"देहरादून, उत्तराखंड, भारत",lat:"30.3165",lon:"78.0322",
         address:{city:"देहरादून",state:"उत्तराखंड",country:"भारत",country_code:"in"}}]});
@@ -176,6 +179,9 @@ try{
       const status=page.locator("#locationStatus");
       await page.waitForFunction(()=>/Varanasi/.test(document.querySelector("#locationStatus")?.textContent));
       assert.match(await status.innerText(),/Varanasi/);
+      const dailyLink=shiva.getByRole("link",{name:"इस दिन का पंचांग देखें"});
+      const varanasi=new URL(await dailyLink.getAttribute("href"));
+      assert.equal(varanasi.searchParams.get("locElevationStatus"),"estimated");
       await location.fill("देहरादून");
       await location.press("Enter");
       await page.getByRole("option",{name:"देहरादून, उत्तराखंड, भारत"}).click();
@@ -183,6 +189,37 @@ try{
       await page.reload();
       await page.waitForFunction(()=>/देहरादून/.test(document.querySelector("#locationStatus")?.textContent));
       assert.match(await location.inputValue(),/देहरादून/);
+      if(host.startsWith("https://ourhindudharm.blogspot.com/")){
+        const day=await context.newPage();
+        async function readLinkedDay(url){
+          assert.equal(url.origin+url.pathname,"https://ourhindudharm.blogspot.com/p/panchang-today.html");
+          await day.goto(origin+"/index.html"+url.search);
+          await day.waitForFunction(()=>"__ohdPanchangLocation" in window);
+          assert.equal(await day.locator("#dateInput").inputValue(),"2026-02-15");
+          return day.evaluate(()=>window.__ohdPanchangLocation);
+        }
+        const estimated=await readLinkedDay(varanasi);
+        assert.deepEqual([estimated.city,estimated.elevationStatus],["Varanasi","estimated"]);
+        const provided=await readLinkedDay(new URL(await dailyLink.getAttribute("href")));
+        assert.deepEqual([provided.city,provided.elevationStatus],["देहरादून","provided"]);
+        await location.fill("London");
+        await location.press("Enter");
+        await page.getByRole("option",{name:"London, UK"}).click();
+        await page.waitForFunction(()=>document.querySelector("#locationStatus").textContent.includes("Europe/London"));
+        const london=new URL(await dailyLink.getAttribute("href"));
+        assert.equal(london.searchParams.has("locElevation"),false);
+        const unknown=await readLinkedDay(london);
+        assert.deepEqual([unknown.city,unknown.timeZone,unknown.elevationStatus],["London","Europe/London","unknown"]);
+        london.searchParams.set("locElevation","0");
+        assert.equal((await readLinkedDay(london)).elevationStatus,"unknown","ambiguous zero from an old monthly link");
+        london.searchParams.set("locElevationStatus","provided");
+        const seaLevel=await readLinkedDay(london);
+        assert.deepEqual([seaLevel.elevation,seaLevel.elevationStatus],[0,"provided"]);
+        london.searchParams.delete("locLon");
+        assert.equal(await readLinkedDay(london),null,"incomplete location must ask for a city");
+        assert.match(await day.locator("#selectedCity").innerText(),/शहर चुनें/);
+        await day.close();
+      }
     }
   }
   await context.close();
