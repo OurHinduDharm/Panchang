@@ -135,8 +135,9 @@ test("calculated Pradosha title uses all seven local weekdays and both pakshas w
    const input=directInputs(),date="2031-01-"+String(5+i).padStart(2,"0");
    const contentKey=weekdays[i]+" प्रदोष व्रत",ruleId="pradosh-trayodashi";
    const common={contentKey,ruleId};
-   Object.assign(input.inventory.records[0],common);
-   Object.assign(input.automatic.records[0],common,{date,selectedDate:date,hinduTithi:paksha+" त्रयोदशी"});
+   const occurrenceId=ruleId+"::"+(paksha==="शुक्ल"?12:27)+"::"+date;
+   Object.assign(input.inventory.records[0],common,{occurrenceId});
+   Object.assign(input.automatic.records[0],common,{occurrenceId,date,selectedDate:date,hinduTithi:paksha+" त्रयोदशी"});
    Object.assign(input.ruleBindings[0],common);
    input.catalogue.templates[0]={key:contentKey,title:contentKey,description:"साझा विवरण",muhurtaRule:"pradosh-kala"};
    const original=structuredClone(input);
@@ -147,6 +148,8 @@ test("calculated Pradosha title uses all seven local weekdays and both pakshas w
    assert.equal(result.annual.events[0].articleUrl,undefined);
    assert.deepEqual(input,original);
    input.automatic.records[0].hinduTithi="त्रयोदशी";
+   assert.equal(assembleCalculatedFestivalYear(input).annual,null);
+   input.automatic.records[0].hinduTithi=(paksha==="शुक्ल"?"कृष्ण":"शुक्ल")+" त्रयोदशी";
    assert.equal(assembleCalculatedFestivalYear(input).annual,null);
    Object.assign(input.automatic.records[0],{hinduTithi:paksha+" त्रयोदशी",date:"2031-01-12",selectedDate:"2031-01-12"});
    if(i!==0)assert.equal(assembleCalculatedFestivalYear(input).annual,null);
