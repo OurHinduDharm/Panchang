@@ -3178,6 +3178,48 @@ test("Pradosha worship fallback requires the same independently selected local d
  }
 });
 
+test("Compare production Pradosha boundary inputs with geocentric root and independent reference",async()=>{
+ const {getPanchangam,Observer}=await import("@ishubhamx/panchangam-js");
+ const {createRequire}=await import("node:module");
+ const require=createRequire(import.meta.url);
+ const libRequire=createRequire(require.resolve("@ishubhamx/panchangam-js"));
+ const {SearchMoonPhase}=libRequire("astronomy-engine");
+ const {normalizeAnnualIndexedIntervals}=await import("../festival-tithi-partitions.mjs");
+ const start=SearchMoonPhase(324,new Date("2031-01-20T00:00:00Z"),2)?.date;
+ const end=SearchMoonPhase(336,new Date("2031-01-21T00:00:00Z"),2)?.date;
+ assert.ok(start instanceof Date&&end instanceof Date&&start<end);
+ const report=[];
+ // Reference dates are comparison only. Probe both zero elevation and
+ // independently estimated town elevation, not an asserted Drik setting.
+ for(const [name,lat,lon,height,reference] of [
+  ["Bundi",25.4416,75.6376,270,"2031-01-21"],
+  ["Jahazpur",25.61994,75.27609,330,"2031-01-20"],
+  ["Kota",25.1825,75.8648,271,"2031-01-21"]
+ ]){
+  for(const elevation of [0,height]){
+   const observer=new Observer(lat,lon,elevation);
+   const raw=["2031-01-20","2031-01-21","2031-01-22"].map(date=>getPanchangam(new Date(date+"T06:30:00Z"),observer,{timezoneOffset:330,calendarType:"purnimanta"}));
+   const days=raw.slice(0,2).map((p,i)=>{
+    const date="2031-01-"+(20+i);
+    return {date,sunrise:new Date(p.sunrise).toISOString(),sunset:new Date(p.sunset).toISOString(),
+     nextSunrise:new Date(raw[i+1].sunrise).toISOString(),tithis:normalizeAnnualIndexedIntervals(p.tithis.map(t=>({index:t.index,startTime:new Date(t.startTime).toISOString(),endTime:new Date(t.endTime).toISOString()})),30)};
+   });
+   const exact=days.map((day,i)=>({...day,tithis:i===0?[
+    {index:26,startTime:day.sunrise,endTime:start.toISOString()},
+    {index:27,startTime:start.toISOString(),endTime:day.nextSunrise}
+   ]:[
+    {index:27,startTime:day.sunrise,endTime:end.toISOString()},
+    {index:28,startTime:end.toISOString(),endTime:day.nextSunrise}
+   ]}));
+   const scanner=resolvePradoshaTwoDayPrecedence(days,27),direct=resolvePradoshaTwoDayPrecedence(exact,27);
+   assert.ok(direct.selectedDate,name+" direct-root partition");
+   report.push({name,elevation,reference,scanner,exact:direct,scannerIntervals:days.map(d=>d.tithis),localWindows:days.map(({date,sunrise,sunset,nextSunrise})=>({date,sunrise,sunset,nextSunrise}))});
+  }
+ }
+ console.log("PRADOSHA_PRODUCTION_BOUNDARY_AUDIT="+JSON.stringify({rootStart:start.toISOString(),rootEnd:end.toISOString(),referenceMinuteStart:"2031-01-20T14:45:00Z",referenceMinuteEnd:"2031-01-21T11:25:00Z",swissStart:"2031-01-20T14:46:02.303Z",swissEnd:"2031-01-21T11:25:57.799Z",report}));
+ assert.equal(report.length,6);
+});
+
 // Historical cards are comparison data only. The resolver consumes astronomy, not the catalogue.
 test("Pradosha calibrated date decisions match all bounded 2026–2030 archived local cycles",async()=>{
  let compared=0;
