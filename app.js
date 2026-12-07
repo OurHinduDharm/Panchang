@@ -124,6 +124,9 @@ compactPanchangStyles.textContent = `
 .special-muhurta-item .time-row { margin:0; font-size:13px; }
 @media (max-width:360px) { .special-muhurta-grid { gap:6px; } .special-muhurta-item { padding:7px; } }
 @media (max-width:360px) { #result > .grid { gap:7px; } #result > .grid > .card { padding:8px; } #result > .grid .sankalp-personal.three-col { grid-template-columns:minmax(0,1fr); } }
+#ohdPanchang #suggestions button.city { display:block; width:100%; min-height:44px; padding:11px; border:0; border-bottom:1px solid #eee; border-radius:0; background:#fff; color:inherit; font:inherit; text-align:start; overflow-wrap:anywhere; }
+#ohdPanchang #suggestions button.city:hover, #ohdPanchang #suggestions button.city:focus-visible { background:#fff3df; }
+#ohdPanchang #suggestions button.city:focus-visible { outline:2px solid #a76522; outline-offset:-2px; }
 `;
 document.head.appendChild(compactPanchangStyles);
 
@@ -187,11 +190,22 @@ function syncDateToUrl(){
   const url = new URL(window.location.href);
   if(isValidIsoDate(dateInput.value)) url.searchParams.set("date", dateInput.value);
   else url.searchParams.delete("date");
-  window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+  window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
 }
 const locationParams = new URLSearchParams(window.location.search);
 const hasEventLocation = hasPanchangLinkLocation(locationParams);
 const requestedDate = locationParams.getAll("date").length === 1 ? locationParams.get("date") : null;
+// An explicit date stays selected while a saved, searched or GPS city resolves.
+let followLocationToday = !isValidIsoDate(requestedDate) && !hasEventLocation;
+
+function updateTodayForLocation(){
+  if (!followLocationToday) return;
+  const today = todayString();
+  if (dateInput.value === today) return;
+  dateInput.value = today;
+  if (new URL(window.location.href).searchParams.has("date")) syncDateToUrl();
+}
+
 const sharedLocationKeys = ["locLat", "locLon", "locTz", "locElevation", "locName", "locState", "locCity", "locCountry", "locCountryCode"];
 const hasSharedLocation = sharedLocationKeys.some(key => locationParams.has(key));
 // Only default/restored catalogue cities or explicitly selected public search results may be shared.
@@ -3198,18 +3212,12 @@ async function performCitySearch(){
     suggestions.innerHTML = "";
 
     places.forEach(place => {
-      const div =
-        document.createElement("div");
-
-      div.className = "city";
-
-      div.textContent =
-        "📍 " + place.display_name;
-
-      div.onclick = () =>
-        selectCity(place);
-
-      suggestions.appendChild(div);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "city";
+      button.textContent = "📍 " + place.display_name;
+      button.onclick = () => selectCity(place);
+      suggestions.appendChild(button);
     });
 
   }catch(error){
@@ -3243,6 +3251,12 @@ window.searchCity = function(){
     return performCitySearch();
   }, 500);
 };
+
+cityInput.addEventListener("keydown", event => {
+  if (event.key !== "Enter" || event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  window.searchCity();
+});
 
 // Editing invalidates both a queued search and a request already in flight.
 cityInput.addEventListener("input", () => {
@@ -3346,7 +3360,6 @@ function clearEventLocation() {
 async function selectCity(place){
   cancelCitySearch();
   const version = ++gpsRequest;
-  const wasViewingPreviousLocationToday = dateInput.value === todayString();
   const addr = place.address || {};
   const pendingLocation = {
     name: place.display_name,
@@ -3377,7 +3390,7 @@ async function selectCity(place){
     selectedLocation = resolvedLocation;
     if (!publishSelectedLocation()) throw new Error("LOCATION_INVALID");
     publicCityShareAllowed = true;
-    if (wasViewingPreviousLocationToday && !requestedDate) dateInput.value = todayString();
+    updateTodayForLocation();
     rememberPublicCity(selectedLocation);
     selectedCity.textContent = "✅ चुना गया स्थान: " + selectedLocation.name;
     calculatePanchang();
@@ -7246,7 +7259,8 @@ function getVara(p){
 /* =========================================================
    DATE EVENTS
    ========================================================= */
-function refreshPanchangForDate(resetDateScopedState = true){
+function refreshPanchangForDate({followToday = false, resetDateScopedState = true} = {}){
+  followLocationToday = followToday;
   if(resetDateScopedState){
     sankalpState.sandhyaManualOverride = false;
     sankalpState.includeNightPrahar = false;
@@ -7261,7 +7275,7 @@ window.today = function(){
   const today = todayString();
   const changed = dateInput.value !== today;
   dateInput.value = today;
-  refreshPanchangForDate(changed);
+  refreshPanchangForDate({followToday:true, resetDateScopedState:changed});
 };
 
 function shiftPanchangDate(offset){
@@ -7289,7 +7303,6 @@ window.useMyLocation = function(){
   </div>`;
 
   const version = ++gpsRequest;
-  const wasViewingPreviousLocationToday = dateInput.value === todayString();
   navigator.geolocation.getCurrentPosition(
     async position => {
       if (version !== gpsRequest) return;
@@ -7366,7 +7379,7 @@ window.useMyLocation = function(){
       try{
         resolveLocationTimeZone(selectedLocation);
         if (!publishSelectedLocation()) throw new Error("GPS_LOCATION_INVALID");
-        if (wasViewingPreviousLocationToday && !requestedDate) dateInput.value = todayString();
+        updateTodayForLocation();
       }catch(locationError){
         selectedCity.textContent = "⚠️ इस स्थान का समय क्षेत्र निर्धारित नहीं हो सका।";
         console.warn("GPS location timezone lookup failed:", locationError);
@@ -7412,7 +7425,7 @@ async function initializePanchang() {
     if (preferredCity) selectedLocation = preferredCity;
     if (selectedLocation) {
       publishSelectedLocation();
-      if (!isValidIsoDate(requestedDate)) dateInput.value = todayString();
+      updateTodayForLocation();
       selectedCity.textContent = "📍 " + selectedLocation.name;
     }
     calculatePanchang();
