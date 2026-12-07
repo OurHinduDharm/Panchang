@@ -2822,6 +2822,11 @@ test("Dharmasindhu Pradosha precedence and monthly Nishitha resolve real 2031 cy
   assert.equal(Math.max(overlap,krishna.overlap),window,date+" full overlap");
  }
  const janEarlier=coverage("2031-01-20",27),janLater=coverage("2031-01-21",27);
+ const janEdge=pradosha.find(c=>c.firstEvidenceDate==="2031-01-20");
+ assert.equal(janEdge.selectedDate,null,"do not select a minute-edge earlier date contradicted by local Drik");
+ assert.equal(janEdge.status,"manual-review");
+ assert.equal(janEdge.sourcePrecedence.reason,"pradosha-scanner-boundary-ritual-sufficiency-unconfirmed");
+ assert.ok(janEdge.sourcePrecedence.rawEarlierOverlapMs>0&&janEdge.sourcePrecedence.rawEarlierOverlapMs<=60000);
  assert.ok(janEarlier.overlap>0&&janEarlier.overlap<120000,"short earlier overlap (observed, not a ritual cutoff)");
  assert.equal(janLater.overlap,0);
  const decEarlier=coverage("2031-12-25",12),decLater=coverage("2031-12-26",12);
