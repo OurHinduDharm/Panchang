@@ -6,7 +6,8 @@ export const nextIndex = index => (index + 1) % 30;
 // Normalize only its exact cursor offset between consecutive valid indices.
 // Keep originals immutable, and leave all other gaps/overlaps for validation.
 export function normalizeAnnualIndexedIntervals(intervals,cycleLength){
-  const rows=(intervals??[]).map(row=>({...row}));
+  if (!Array.isArray(intervals)) return [];
+  const rows=intervals.map(row=>({...row}));
   if(![27,30].includes(cycleLength))return rows;
   for(let i=1;i<rows.length;i++){
     const previous=rows[i-1],current=rows[i];
@@ -25,10 +26,12 @@ export function normalizeAnnualIndexedIntervals(intervals,cycleLength){
 // Input consists of sunrise-to-sunrise partitions, after the annual adapter
 // has removed the scanner's documented one-minute cursor offset.
 export function completeDay(day, next) {
+  if (!day || !next || !Array.isArray(day.tithis) || day.tithis.length === 0) return false;
   const start = ms(day.sunrise), end = ms(next.sunrise), sunset = ms(day.sunset);
   if (!(start < sunset && sunset < end) || ms(next.date)-ms(day.date) !== dayMs) return false;
   let cursor = start, previous;
   for (const row of day.tithis) {
+    if (!row || typeof row !== "object") return false;
     const a = ms(row.startTime), b = ms(row.endTime);
     if (a !== cursor || !(b > a) || !Number.isInteger(row.index) ||
         row.index < 0 || row.index > 29 ||
