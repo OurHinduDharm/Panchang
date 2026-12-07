@@ -596,13 +596,12 @@ export function buildRuleCoverageReview({annual,manifests,year,sourceYear}){
 // Dharmasindhu I, Trayodashi-nirnaya, uddesha 19:
 // https://whm.cdsharma.in/dharma-nirnay?g=ds&p=4&t=path
 // Equal coverage favors the later day. The earlier greater-coverage day
-// requires enough time for worship and food. One local night muhurta (one
-// third of Pradosha) is an empirical operational interpretation of sufficiency,
-// not a numeric quotation from Dharmasindhu. The 2026–2031 local archive and
-// owner Drik reference match this interpretation on 147 complete cycles.
-// Cross-city evidence (Mumbai 2026-02-28) contradicts the threshold for
-// two positive partial overlaps; retain that case for source review.
-// Preserve a one-minute uncertainty margin at the inferred boundary.
+// requires enough time for worship and food. Cross-city Drik cases reject
+// one full local night muhurta. A fixed one-ghati (24-minute) criterion
+// matches the observed short earlier overlaps in Mumbai (26.9 min) and
+// Sojat (32.2 min), and the later-date cases in Delhi (15.0) and Baran (21.6).
+// This is empirical calibration, not a numerical quotation from Dharmasindhu.
+// The exact cutoff is not uniquely established by these observations.
 // Require normalized, complete consecutive sunrise partitions and one
 // bounded continuous Trayodashi. A minute-near partial tie stays held.
 export function resolvePradoshaTwoDayPrecedence(days,index){
@@ -641,16 +640,13 @@ export function resolvePradoshaTwoDayPrecedence(days,index){
   if(delta===0)return pick(later,"dharmasindhu-equal-pradosha-later");
   if(delta>60000)return pick(later,"dharmasindhu-later-greater-pradosha");
   if(Math.abs(delta)<=60000&&later.coverageMs>0)return hold("pradosha-minute-near-tie-refinement-required",evidence);
-  const sufficientMs=first.windowMs/3; // 1 of the 3 local night muhurtas
-  if(Math.abs(first.coverageMs-sufficientMs)<=60000)return hold("pradosha-muhurta-sufficiency-boundary-review",evidence);
-  // Mumbai 2026-02-28 is a counterexample to applying this calibrated
-  // minimum when both evenings have positive overlap. Do not select the
-  // later date solely because the earlier, greater overlap is below it.
-  if(later.coverageMs>0&&first.coverageMs<sufficientMs)
-    return hold("pradosha-both-partial-sufficiency-cross-city-review",evidence);
-  return first.coverageMs>sufficientMs
-    ?pick(first,"pradosha-earlier-sufficient-calibrated-night-muhurta")
-    :pick(later,"pradosha-later-earlier-insufficient-calibrated-night-muhurta");
+  // One fixed ghati is the cross-city calibrated sufficiency criterion.
+  // This is an inferred operational rule, not a numerical shastric quotation.
+  // Compare the normalized transition itself, not the scanner's +1 min cursor.
+  const sufficientMs=24*60000;
+  return first.coverageMs>=sufficientMs
+    ?pick(first,"pradosha-earlier-sufficient-calibrated-one-ghati")
+    :pick(later,"pradosha-later-earlier-insufficient-calibrated-one-ghati");
 }
 
 // Dharmasindhu I, Ekadashi-nirnaya, Madhava's Smarta decision:
