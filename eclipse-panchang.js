@@ -773,14 +773,14 @@ function getEclipseTypeHindi(g) {
     }
   }
 
-  async function restoreRememberedCity() {
+  async function restoreRememberedCity(persist = true) {
     var query = '';
     try { query = String(window.localStorage.getItem(SAVED_CITY_KEY) || '').trim(); }
     catch (e) { return null; }
     if (!query) return null;
     if (query.indexOf('preset:') === 0) {
       var presetLocation = getPresetCity(query.slice(7));
-      if (presetLocation) { saveLocation(presetLocation); return presetLocation; }
+      if (presetLocation) { if (persist) saveLocation(presetLocation); return presetLocation; }
     }
     try {
       var results = await searchLocation(query);
@@ -788,7 +788,7 @@ function getEclipseTypeHindi(g) {
       for (var i = 0; i < results.length; i++) {
         var location = resultToLocation(results[i]);
         if (location) {
-          saveLocation(location);
+          if (persist) saveLocation(location);
           return location;
         }
       }
@@ -798,15 +798,15 @@ function getEclipseTypeHindi(g) {
     return null;
   }
 
-  function getInitialLocation() {
-    return restoreRememberedCity().then(function (remembered) {
+  function getInitialLocation(persist = true) {
+    return restoreRememberedCity(persist).then(function (remembered) {
       if (remembered) return remembered;
 
       var shared = readLocation();
       if (shared) return shared;
 
       var fallback = normalizeLocation(DEFAULT_LOCATION);
-      saveLocation(fallback);
+      if (persist) saveLocation(fallback);
       return fallback;
     });
   }
@@ -1751,7 +1751,7 @@ function getHindiWeekday(date, tzOffsetMin) {
     );
   }
 
-  function setLocationLabel(container, location) {
+  function setLocationLabel(container, location, preserveQuery) {
     var app = getApp(container);
     if (!app) return;
     var el = app.querySelector(
@@ -1779,7 +1779,7 @@ function getHindiWeekday(date, tzOffsetMin) {
     var input = app.querySelector(
       '#ohd-eclipse-location-input'
     );
-    if (input) {
+    if (input && !preserveQuery) {
       input.value = String(
         location && (location.city || location.name) || ''
       );
@@ -3094,6 +3094,8 @@ function installQueryClear(input, label) {
   function createController() {
     var searchGeneration=0;
     var locationRequest=0;
+    var locationSelection=0;
+    var restoreRequest=0;
     var ctl = {
       container: null,
       year: YEAR_MIN,
@@ -3195,6 +3197,7 @@ function installQueryClear(input, label) {
     }
 
     function attach(container) {
+      ++ctl.runId;
       ctl.container = container;
       renderShell(
         container,
@@ -3548,7 +3551,7 @@ function installQueryClear(input, label) {
       /*
        * Update active controller immediately.
        */
-      ctl.location = normalized;
+      setLocation(normalized);
 
       /*
        * Invalidate every previous calculation.
@@ -3581,7 +3584,22 @@ function installQueryClear(input, label) {
     }
 
     function setLocation(location) {
+      ++locationSelection;
       ctl.location = normalizeLocation(location);
+    }
+
+    async function restoreLocation() {
+      var request = ++restoreRequest;
+      var selection = locationSelection;
+      var search = searchGeneration;
+      // Only the winning restore may update the page's saved observer.
+      var restored = await getInitialLocation(false);
+      if (request === restoreRequest && selection === locationSelection && restored) {
+        setLocation(restored);
+        saveLocation(ctl.location);
+        setLocationLabel(ctl.container, ctl.location, search !== searchGeneration);
+      }
+      return ctl.location;
     }
 
     function setApi(api) {
@@ -3592,8 +3610,12 @@ function installQueryClear(input, label) {
       attach: attach,
       setYear: setYear,
       setLocation: setLocation,
+      restoreLocation: restoreLocation,
       setApi: setApi,
       run: run,
+      get api() {
+        return ctl.api;
+      },
       get year() {
         return ctl.year;
       }
@@ -3645,20 +3667,16 @@ function installQueryClear(input, label) {
        * This lets a previous Mini Panchang/location
        * selection be picked up.
        */
-      var savedLocation = await getInitialLocation();
-
       existing.attach(container);
+      var savedLocation = await existing.restoreLocation();
 
       if (!savedLocation) {
-        existing.setLocation(null);
         renderError(
           container,
           'स्थान उपलब्ध नहीं है। कृपया ऊपर स्थान खोजें या वर्तमान स्थान का उपयोग करें।'
         );
         return existing;
       }
-
-      existing.setLocation(savedLocation);
 
       if (!existing.api) {
         try {
@@ -3711,7 +3729,7 @@ function installQueryClear(input, label) {
     /*
      * Read shared saved location.
      */
-    var location = await getInitialLocation();
+    var location = await controller.restoreLocation();
 
     if (!location) {
       renderError(
@@ -3720,8 +3738,6 @@ function installQueryClear(input, label) {
       );
       return controller;
     }
-
-    controller.setLocation(location);
 
     /*
      * Wait for Mini Panchang shared API.
