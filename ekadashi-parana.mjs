@@ -1,5 +1,6 @@
 // Lightweight runtime calculation; no annual observance or research dependencies.
 function asDate(value) {
+  if (value == null || typeof value === "boolean" || (typeof value === "string" && !value.trim())) return null;
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
   return Number.isFinite(date.getTime()) ? date : null;
 }
@@ -19,6 +20,7 @@ export function calculateEkadashiParanaWindow(context = {}) {
   const daylightMs = sunset.getTime() - sunrise.getTime();
   const pratahEnd = new Date(sunrise.getTime() + daylightMs / 5);
   const madhyahnaEnd = new Date(sunrise.getTime() + daylightMs * 3 / 5);
+  const aparahnaEnd = new Date(sunrise.getTime() + daylightMs * 4 / 5);
   const hariVasaraEnd = new Date(
     dwadashiStart.getTime() + (dwadashiEnd.getTime() - dwadashiStart.getTime()) / 4
   );
@@ -44,9 +46,13 @@ export function calculateEkadashiParanaWindow(context = {}) {
   };
   if (hariVasaraEnd >= pratahEnd) {
     const afternoonStart = new Date(Math.max(madhyahnaEnd.getTime(), hariVasaraEnd.getTime()));
-    if (dwadashiEnd > afternoonStart) return {
+    // Limit the preferred Aparahna window to the fourth fifth of local daylight.
+    // Dharmasindhu I, Parana-nirnaya; Nirnayasindhu, Kamyavrata-vidhi.
+    // Local Drik references: #546 comments 7464902696 and 7469475222.
+    const afternoonEnd = new Date(Math.min(aparahnaEnd.getTime(), dwadashiEnd.getTime()));
+    if (afternoonEnd > afternoonStart) return {
       status: "afternoon-window",
-      windowStart: afternoonStart.toISOString(), windowEnd: dwadashiEnd.toISOString(),
+      windowStart: afternoonStart.toISOString(), windowEnd: afternoonEnd.toISOString(),
       hariVasaraEnd: hariVasaraEnd.toISOString(),
       pratahEnd: pratahEnd.toISOString(), madhyahnaEnd: madhyahnaEnd.toISOString(),
       finalDate: null, autoApproved: false,
