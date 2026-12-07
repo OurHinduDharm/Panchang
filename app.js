@@ -3485,11 +3485,16 @@ async function restorePublicCity() {
           elevationStatus: p.elevationStatus, elevationSource: p.elevationSource,
           cityId: p.id};
       }
-    } catch {}
+    } catch {
+      // A catalogue outage is not proof that the saved city no longer exists.
+      return;
+    }
   }
   if (version !== gpsRequest || (hasEventLocation || hasSharedLocation)) return;
   if (!place) {
-    try { localStorage.removeItem(cityPreferenceKey); } catch {}
+    try {
+      if (localStorage.getItem(cityPreferenceKey) === saved) localStorage.removeItem(cityPreferenceKey);
+    } catch {}
     return;
   }
   return place;
