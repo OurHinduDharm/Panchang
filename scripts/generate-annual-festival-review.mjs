@@ -671,6 +671,39 @@ export function resolveSmartaEkadashiKshaya(days,index){
       dwadashi:{start:dw[0].startTime,end:dwNext[0].endTime}}};
 }
 
+// Dharmasindhu I, Ekadashi-vratadinanirnaya (Madhava):
+// Ekadashi and Dwadashi both continuing past their respective following
+// sunrises (ubhayadhikya) require the later Ekadashi for Smartas too.
+// https://whm.cdsharma.in/dharma-nirnay?g=ds&p=3&t=path
+// The one-minute hold is a numerical uncertainty guard, NOT a shastric
+// minimum duration. Do not convert the seconds-level Devutthana case
+// into a contradictory date or an artificial ritual threshold.
+export function resolveSmartaEkadashiUbhayadhikya(days,index){
+  if(![10,25].includes(index)||!Array.isArray(days)||days.length!==3)return null;
+  const [a,b,c]=days;
+  if(!a||!b||!c||![a,b,c].every(d=>Array.isArray(d.tithis)&&d.tithis.length))return null;
+  const seq=[a,b,c].map(d=>d.tithis[0].index);
+  if(seq.join(",")!==[index,index,index+1].join(","))return null;
+  const hold=(reason,evidence=[])=>({selectedDate:null,reason,evidence});
+  if(!completeDay(a,b)||!completeDay(b,c))return hold("ubhayadhikya-incomplete-partitions");
+  const e=a.tithis.filter(t=>t.index===index),f=b.tithis.filter(t=>t.index===index);
+  const d=b.tithis.filter(t=>t.index===index+1),g=c.tithis[0];
+  if(e.length!==1||f.length!==1||d.length!==1||a.tithis.length!==1||b.tithis.length!==2||
+    Date.parse(e[0].endTime)!==Date.parse(b.sunrise)||
+    Date.parse(f[0].startTime)!==Date.parse(b.sunrise)||
+    Date.parse(f[0].endTime)!==Date.parse(d[0].startTime)||
+    Date.parse(d[0].endTime)!==Date.parse(c.sunrise)||
+    Date.parse(g.startTime)!==Date.parse(c.sunrise))
+    return hold("ubhayadhikya-incomplete-continuity");
+  const ekadashiAfterSunriseMs=Date.parse(f[0].endTime)-Date.parse(b.sunrise);
+  const dwadashiAfterSunriseMs=Date.parse(g.endTime)-Date.parse(c.sunrise);
+  const evidence={sunriseSequence:seq,sunriseDates:days.map(d=>d.date),ekadashiAfterSunriseMs,dwadashiAfterSunriseMs};
+  if(!Number.isFinite(ekadashiAfterSunriseMs)||!Number.isFinite(dwadashiAfterSunriseMs)||
+    Math.min(ekadashiAfterSunriseMs,dwadashiAfterSunriseMs)<=60000)
+    return hold("ubhayadhikya-sunrise-boundary-refinement-required",evidence);
+  return {selectedDate:b.date,reason:"dharmasindhu-smarta-ubhayadhikya-later",evidence};
+}
+
 // Policy choices are explicit and scoped to already researched exceptions.
 // No personal eligibility or universal tradition is inferred.
 export function buildRecurringFestivalReview({annual,year,adjacentYears=null,decisionPolicy={}}){
@@ -746,6 +779,15 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
         const decision=resolveSmartaEkadashiKshaya(normalized.slice(start,start+3),targetTithiIndex);
         if(decision.selectedDate)precedence=decision;
       }
+      // A cycle often begins before its first Ekadashi sunrise, in
+      // the previous sunrise-to-sunrise partition. Locate the actual
+      // first Ekadashi sunrise rather than counting physical partitions.
+      const firstEkadashiSunrise=ruleId==="ekadashi-smarta-udaya"
+        ?normalized.slice(start,end+1).findIndex(d=>d.tithis[0]?.index===targetTithiIndex):-1;
+      const firstRiseIndex=start+firstEkadashiSunrise;
+      const bothIncrease=!boundary&&firstEkadashiSunrise>=0&&end===firstRiseIndex+1&&end+1<normalized.length
+        ?resolveSmartaEkadashiUbhayadhikya(normalized.slice(firstRiseIndex,end+2),targetTithiIndex):null;
+      if(bothIncrease)precedence=bothIncrease;
       const alternatives=trisprishaAlternatives(result);
       let appliedPolicy=null,paranaRequiresReview=false;
       if(!boundary&&ruleId==="ekadashi-smarta-udaya"&&trisprishaTradition&&
@@ -781,10 +823,10 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
           }
         }
       }
-      const candidate=precedence?.selectedDate??result.selectedDate??null;
+      const candidate=bothIncrease?bothIncrease.selectedDate:precedence?.selectedDate??result.selectedDate??null;
       const selectedDate=!boundary&&!disputed&&candidate&&candidate>=first&&candidate<=last?candidate:null;
       return {firstEvidenceDate:first,lastEvidenceDate:last,calculatedCandidateDate:candidate,selectedDate,
-        status:boundary||disputed?"manual-review":selectedDate&&precedence?.selectedDate?"date-selected-needs-source-approval":result.status,
+        status:boundary||disputed||bothIncrease&&!bothIncrease.selectedDate?"manual-review":selectedDate&&precedence?.selectedDate?"date-selected-needs-source-approval":result.status,
         calendarMonthEvidence:monthlyShivaMonth??(selectedDate?days.find(d=>d.date===selectedDate)?.masa??null:null),
         ...(precedence?{selectionBasis:precedence.selectedDate?precedence.reason:null,sourcePrecedence:precedence}:{}),
         warnings:[...(precedence?[precedence.reason]:result.warnings??[]),...(boundary?["adjacent-year-context-required"]:[]),...(disputed?["vinayaka-textual-precedence-disagreement"]:[])],

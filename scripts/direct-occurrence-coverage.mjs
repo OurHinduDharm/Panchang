@@ -258,6 +258,13 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const onset=days.find(d=>d.date===c.first);
         const date=Date.parse(c.start)>Date.parse(onset?.sunset)+60000?completeSunriseDay(c,rises):null;
         expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",...(date?{date,mustHold:false}:{})});
+      } else if ([10,25].includes(index)) {
+        const rises=days.filter(d=>Date.parse(d.sunrise)>=Date.parse(c.start)&&Date.parse(d.sunrise)<Date.parse(c.end));
+        const following=rises.length===2?days[days.indexOf(rises[1])+1]:null;
+        const dwadashi=cycles.find(t=>t.index===index+1&&t.start===c.end);
+        const both=following&&dwadashi&&Date.parse(dwadashi.start)<=Date.parse(following.sunrise)&&Date.parse(following.sunrise)<Date.parse(dwadashi.end);
+        const near=both&&Math.min(Date.parse(c.end)-Date.parse(rises[1].sunrise),Date.parse(dwadashi.end)-Date.parse(following.sunrise))<=60000;
+        expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",...(both?(near?{mustHold:true}:{date:rises[1].date,mustHold:false}):{})});
       } else expect(id, c, {contentKey, ruleId: rule, ruleVersion: recurringRuleVersion});
     }
     for (const binding of manvadi.filter(b => b.selector.tithiIndex === index)) {
