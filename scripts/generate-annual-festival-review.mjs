@@ -596,8 +596,11 @@ export function buildRuleCoverageReview({annual,manifests,year,sourceYear}){
 // Dharmasindhu I, Trayodashi-nirnaya, uddesha 19:
 // https://whm.cdsharma.in/dharma-nirnay?g=ds&p=4&t=path
 // Equal coverage favors the later day. The earlier greater-coverage day
-// requires enough time for worship and food. A complete three-muhurta
-// window satisfies the geometry; do not invent a partial-window minimum.
+// requires enough time for worship and food. One local night muhurta (one
+// third of Pradosha) is an empirical operational interpretation of sufficiency,
+// not a numeric quotation from Dharmasindhu. The 2026–2031 local archive and
+// owner Drik reference match this interpretation on 147 complete cycles.
+// Preserve a one-minute uncertainty margin at the inferred boundary.
 // Require normalized, complete consecutive sunrise partitions and one
 // bounded continuous Trayodashi. A minute-near partial tie stays held.
 export function resolvePradoshaTwoDayPrecedence(days,index){
@@ -628,14 +631,19 @@ export function resolvePradoshaTwoDayPrecedence(days,index){
   // Dharmasindhu I, uddesha 19: ubhayatra sarvatha vyaptyabhave api paraiva.
   // Requires a fully bounded actual Trayodashi cycle; this is date-only.
   if(first.coverageMs===0&&later.coverageMs===0)return pick(later,"dharmasindhu-neither-pradosha-later");
-  if(first.coverageMs===0||later.coverageMs===0)return hold("both-pradosha-overlaps-required",evidence);
+  if(first.coverageMs===0)return pick(later,"dharmasindhu-later-only-pradosha");
   if(first.full&&later.full)return pick(later,"dharmasindhu-both-full-pradosha-later");
   if(first.full)return pick(first,"dharmasindhu-earlier-full-pradosha-sufficient");
   if(later.full)return pick(later,"dharmasindhu-later-full-pradosha");
   const delta=later.coverageMs-first.coverageMs;
   if(delta===0)return pick(later,"dharmasindhu-equal-pradosha-later");
   if(delta>60000)return pick(later,"dharmasindhu-later-greater-pradosha");
-  return hold(Math.abs(delta)<=60000?"pradosha-minute-near-tie-refinement-required":"earlier-partial-pradosha-ritual-sufficiency-unconfirmed",evidence);
+  if(Math.abs(delta)<=60000&&later.coverageMs>0)return hold("pradosha-minute-near-tie-refinement-required",evidence);
+  const sufficientMs=first.windowMs/3; // 1 of the 3 local night muhurtas
+  if(Math.abs(first.coverageMs-sufficientMs)<=60000)return hold("pradosha-muhurta-sufficiency-boundary-review",evidence);
+  return first.coverageMs>sufficientMs
+    ?pick(first,"pradosha-earlier-sufficient-calibrated-night-muhurta")
+    :pick(later,"pradosha-later-earlier-insufficient-calibrated-night-muhurta");
 }
 
 // Dharmasindhu I, Ekadashi-nirnaya, Madhava's Smarta decision:
@@ -786,22 +794,13 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
         const decision=resolvePradoshaTwoDayPrecedence(normalized.slice(start,end+1),targetTithiIndex);
         if(decision.reason==="dharmasindhu-neither-pradosha-later")precedence=decision;
       }
-      // The scanner inserts a documented one-minute cursor gap. If the only
-      // earlier-evening overlap is itself within that precision before normalization,
-      // a ritual-sufficiency decision cannot be inferred from the tiny positive tail.
-      // Keep the actual overlap evidence and hold rather than invent a ritual cutoff.
+      // A unique earlier partial overlap is not automatically sufficient.
+      // Apply the same two-day precedence to that case, never to an unrelated rite.
       let pradoshaBoundaryHold=false;
       if(!boundary&&ruleId==="pradosh-trayodashi"&&end===start+1&&result.selectedDate===first){
         const decision=resolvePradoshaTwoDayPrecedence(normalized.slice(start,end+1),targetTithiIndex);
-        const [earlier,later]=decision.evidence;
-        if(decision.reason==="both-pradosha-overlaps-required"&&earlier?.coverageMs>0&&later?.coverageMs===0){
-          const raw=contexts[start],sunset=Date.parse(raw.sunset),finish=Math.floor(sunset+(Date.parse(raw.nextSunrise)-sunset)/5);
-          const rawCoverage=raw.tithis.filter(t=>t.index===targetTithiIndex).reduce((sum,t)=>sum+Math.max(0,Math.min(finish,Date.parse(t.endTime))-Math.max(sunset,Date.parse(t.startTime))),0);
-          if(rawCoverage>0&&rawCoverage<=60000&&Math.abs(earlier.coverageMs-rawCoverage-60000)<=1){
-            pradoshaBoundaryHold=true;
-            precedence={selectedDate:null,reason:"pradosha-scanner-boundary-ritual-sufficiency-unconfirmed",evidence:decision.evidence,rawEarlierOverlapMs:rawCoverage};
-          }
-        }
+        precedence=decision;
+        pradoshaBoundaryHold=!decision.selectedDate;
       }
       if(!boundary&&ruleId==="ekadashi-smarta-udaya"&&start===end&&
         result.warnings?.includes("no-candidate-day-covers-the-required-karmakala")&&start+2<normalized.length){
