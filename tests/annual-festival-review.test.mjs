@@ -3048,6 +3048,7 @@ test("Dharmasindhu selects later Pradosha when both evenings entirely miss a bou
 // Kota Jan 21 annual Drik date confirmed by owner: PR #835 comment 7491551869. First evening exact seconds remain unavailable.
 test("Calibrated Pradosha sufficiency matches independent cross-city boundary cases",()=>{
  const cases=[
+ ["Mumbai Feb 2026 independent rerun, near tie",12,"2026-02-28","2026-03-01","2026-03-02","01:28:41.488","13:13:35.209","01:27:58.373","13:13:55.528","01:27:14.637","15:13:44.183","13:39:44.443",0],
  [
   "Mumbai Feb 2026",
   12,
@@ -3137,7 +3138,9 @@ test("Calibrated Pradosha sufficiency matches independent cross-city boundary ca
    {date:a,sunrise:t(a,r1),sunset:t(a,s1),nextSunrise:t(b,r2),tithis:[row(index-1,t(a,r1),t(a,start)),row(index,t(a,start),t(b,r2))]},
    {date:b,sunrise:t(b,r2),sunset:t(b,s2),nextSunrise:t(c,r3),tithis:[row(index,t(b,r2),t(b,end)),row(index+1,t(b,end),t(c,r3))]}
   ];
-  assert.equal(resolvePradoshaTwoDayPrecedence(days,index).selectedDate,days[selected].date,name);
+  const decision=resolvePradoshaTwoDayPrecedence(days,index);
+  assert.equal(decision.selectedDate,days[selected].date,name);
+  if(name.includes("near tie"))assert.equal(decision.precision.nearPartialTie,true);
  }
 });
 
