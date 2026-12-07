@@ -2832,9 +2832,11 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
         for(const [label,value] of rows){
           if(varjyaTimeline && label===(kind==="yoga"?"योग-वर्ज्य काल":"विष घटी (वर्ज्य काल)")) continue;
           const line = document.createElement("div");
-          line.style.marginBottom = "6px";
+          line.style.marginBottom = kind==="muhurta-card"?"12px":"6px";
+          if(kind==="muhurta-card")line.style.cssText+=";border-bottom:1px solid #eadcc8;padding-bottom:8px;line-height:1.6;";
           const labelNode = document.createElement("b");
-          labelNode.textContent = label + " — ";
+          labelNode.textContent = label + (kind==="muhurta-card"?"":" — ");
+          if(kind==="muhurta-card")labelNode.style.cssText="display:block;color:#7a2500;margin-bottom:2px;";
           line.append(labelNode,document.createTextNode(value));
           output.appendChild(line);
         }
@@ -6610,7 +6612,7 @@ praharHtml += `
 
             <div class="card full" data-ohd-card="shubh-ashubh">
         <div class="label">
-          🕉️ शुभ-अशुभ समय
+          🕉️ शुभ-अशुभ समय ${renderShastriyaDisclosure("muhurta-card","शुभ-अशुभ समय","शुभ-अशुभ समय")}
         </div>
 
         <div class="time-row">
@@ -6702,7 +6704,7 @@ praharHtml += `
             
        ${initialTimePeriodMarkup(timePeriodContext, referenceNow)}
       <div class="card full" data-ohd-card="special-muhurta">
-  <div class="label">🌄 विशेष मुहूर्त</div>
+  <div class="label">🌄 विशेष मुहूर्त ${renderShastriyaDisclosure("muhurta-card","विशेष मुहूर्त","विशेष मुहूर्त")}</div>
   <div class="special-muhurta-grid">
     <div class="special-muhurta-item">
       <div class="label">🌅 ब्रह्म मुहूर्त</div>
