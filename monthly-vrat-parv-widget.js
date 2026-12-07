@@ -1541,7 +1541,10 @@ function installQueryClear(input, label) {
             panchangUrl.searchParams.set("locLat",String(sharedLocation.lat));
             panchangUrl.searchParams.set("locLon",String(sharedLocation.lon));
             panchangUrl.searchParams.set("locTz",sharedLocation.timeZone);
-            panchangUrl.searchParams.set("locElevation",String(sharedLocation.elevation||0));
+            if(["provided","estimated"].includes(sharedLocation.elevationStatus)){
+              panchangUrl.searchParams.set("locElevation",String(sharedLocation.elevation));
+              panchangUrl.searchParams.set("locElevationStatus",sharedLocation.elevationStatus);
+            }
             if(sharedLocation.name)panchangUrl.searchParams.set("locName",sharedLocation.name);
             if(sharedLocation.city)panchangUrl.searchParams.set("locCity",sharedLocation.city);
             if(sharedLocation.state)panchangUrl.searchParams.set("locState",sharedLocation.state);
