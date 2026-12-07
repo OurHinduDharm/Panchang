@@ -13,15 +13,20 @@ function validCityId(id) {
     ? PROFILES.has(id.slice(8)) : /^geonames:[1-9]\d{0,9}$/.test(id));
 }
 
+function annualFrames() {
+  return [...document.querySelectorAll("iframe[src]")].filter(frame => {
+    try {
+      const url = new URL(frame.src);
+      return url.origin === FRAME_ORIGIN && url.pathname === FRAME_PATH;
+    } catch { return false; }
+  });
+}
+
 export function installAnnualCityRelay() {
   if (location.origin !== BLOG_ORIGIN || location.pathname !== BLOG_PATH) return;
   window.addEventListener("message", event => {
     if (event.origin !== FRAME_ORIGIN || event.data?.type !== MESSAGE) return;
-    const frame = [...document.querySelectorAll("iframe[src]")].find(candidate => {
-      if (candidate.contentWindow !== event.source) return false;
-      const url = new URL(candidate.src);
-      return url.origin === FRAME_ORIGIN && url.pathname === FRAME_PATH;
-    });
+    const frame = annualFrames().find(candidate => candidate.contentWindow === event.source);
     if (!frame) return;
     try {
       if (event.data.action === "read") {
@@ -40,6 +45,10 @@ export function installAnnualCityRelay() {
         {type: MESSAGE, action: "result", id: null}, FRAME_ORIGIN);
     }
   });
+  // If the iframe initialized first, its first request might have been missed.
+  for (const frame of annualFrames()) {
+    frame.contentWindow?.postMessage({type: MESSAGE, action: "ready"}, FRAME_ORIGIN);
+  }
 }
 
 function hasBloggerParent() {
@@ -48,31 +57,50 @@ function hasBloggerParent() {
   catch { return false; }
 }
 
-export function readAnnualBloggerCity() {
-  if (!hasBloggerParent()) return null;
-  return new Promise(resolve => {
-    function finish(id) {
-      window.removeEventListener("message", onMessage);
-      clearTimeout(timeout);
-      clearInterval(retry);
-      resolve(id);
+let connecting = false;
+let pendingCityId;
+
+export function connectAnnualBloggerCity(onCity = () => {}, onFallback = () => {}) {
+  if (!hasBloggerParent()) return false;
+  connecting = true;
+  let showedFallback = false;
+
+  function fallback() {
+    if (showedFallback) return;
+    showedFallback = true;
+    onFallback();
+  }
+  function finish() {
+    connecting = false;
+    window.removeEventListener("message", onMessage);
+    clearTimeout(fallbackTimer);
+    clearTimeout(stopTimer);
+  }
+  function onMessage(event) {
+    if (event.source !== window.parent || event.origin !== BLOG_ORIGIN ||
+      event.data?.type !== MESSAGE) return;
+    if (event.data.action === "ready") {
+      request();
+    } else if (event.data.action === "result") {
+      finish();
+      const chosen = pendingCityId;
+      pendingCityId = undefined;
+      if (chosen) saveAnnualBloggerCity(chosen);
+      if (validCityId(event.data.id)) onCity(event.data.id);
+      else fallback();
     }
-    function onMessage(event) {
-      if (event.source !== window.parent || event.origin !== BLOG_ORIGIN ||
-        event.data?.type !== MESSAGE || event.data.action !== "result") return;
-      finish(validCityId(event.data.id) ? event.data.id : null);
-    }
-    const request = () => window.parent.postMessage({type: MESSAGE, action: "read"}, BLOG_ORIGIN);
-    window.addEventListener("message", onMessage);
-    // The lazy frame and the parent module can finish in either order.
-    const retry = setInterval(request, 150);
-    const timeout = setTimeout(() => finish(null), 900);
-    request();
-  });
+  }
+  const request = () => window.parent.postMessage({type: MESSAGE, action: "read"}, BLOG_ORIGIN);
+  window.addEventListener("message", onMessage);
+  // Show the ordinary default promptly, but still accept a delayed connection.
+  const fallbackTimer = setTimeout(fallback, 900);
+  const stopTimer = setTimeout(() => { finish(); pendingCityId = undefined; }, 8000);
+  request();
+  return true;
 }
 
 export function saveAnnualBloggerCity(id) {
-  if (hasBloggerParent() && validCityId(id)) {
-    window.parent.postMessage({type: MESSAGE, action: "save", id}, BLOG_ORIGIN);
-  }
+  if (!hasBloggerParent() || !validCityId(id)) return;
+  if (connecting) pendingCityId = id;
+  else window.parent.postMessage({type: MESSAGE, action: "save", id}, BLOG_ORIGIN);
 }

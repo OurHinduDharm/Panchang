@@ -9,7 +9,7 @@ const moduleRoot = new URL("../", import.meta.url);
 
 export async function checkAnnualBloggerCity(browser) {
   const page = await browser.newPage({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true});
-  let bridge = true, frameQuery = "";
+  let bridge = true, frameQuery = "", holdRelay;
   try {
     await page.route("**/*", async route => {
       const url = new URL(route.request().url());
@@ -22,6 +22,7 @@ export async function checkAnnualBloggerCity(browser) {
       if (!prefix) return route.abort();
       const file = url.origin + url.pathname;
       const path = file.slice(prefix.length);
+      if (path === "annual-tara-blogger-city.mjs" && prefix === moduleOrigin && holdRelay) await holdRelay;
       if (path === "other.html") return route.fulfill({status: 200, contentType: "text/html", body: "<!DOCTYPE html>"});
       if (!/^(?:[\w-]+\/)*[\w.-]+$/.test(path)) return route.abort();
       try {
@@ -74,10 +75,37 @@ export async function checkAnnualBloggerCity(browser) {
     }));
     await savedIs("profile:dehradun");
     frameQuery = "";
+    // Deliberately load the parent relay only after the annual page shows its
+    // fallback. A slow CDN must not leave a returning visitor in the wrong city.
+    let release;
+    holdRelay = new Promise(resolve => { release = resolve; });
+    try {
+      await page.goto(parent + "?m=1", {waitUntil: "commit"});
+      await displays("पिथौरागढ़");
+    } finally {
+      release();
+    }
+    await displays("देहरादून");
+    await savedIs("profile:dehradun");
+
+    // A manual choice made while the parent is delayed must win and be saved.
+    holdRelay = new Promise(resolve => { release = resolve; });
+    try {
+      await page.goto(parent + "?m=1", {waitUntil: "commit"});
+      await displays("पिथौरागढ़");
+      await frame.locator("#city").selectOption("delhi");
+      await displays("नई दिल्ली");
+      await savedIs("profile:dehradun");
+    } finally {
+      release();
+    }
+    await savedIs("profile:delhi");
+    await displays("नई दिल्ली");
+
     bridge = false;
     await page.goto(parent + "?m=1");
     await displays("पिथौरागढ़");
-    await savedIs("profile:dehradun");
+    await savedIs("profile:delhi");
   } finally {
     await page.close();
   }
