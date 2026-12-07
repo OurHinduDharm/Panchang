@@ -45,7 +45,7 @@ function renderFestivalCard(dateString, festivals, errorMessage = "") {
 
   const heading = document.createElement("div");
   heading.className = "label";
-  heading.textContent = "🪔 इस तिथि के हिंदू व्रत-पर्व";
+  heading.textContent = "🪔 इस दिन के हिन्दू व्रत-पर्व";
   card.appendChild(heading);
 
   const dateLine = document.createElement("div");
@@ -63,14 +63,18 @@ function renderFestivalCard(dateString, festivals, errorMessage = "") {
   } else if (!festivals.length) {
     const message = document.createElement("div");
     message.style.cssText = "font-size:13px;color:#666;";
-    message.textContent = "इस तिथि के लिए कोई व्रत-पर्व सूचीबद्ध नहीं है।";
+    message.textContent = "इस दिन के लिए कोई व्रत-पर्व सूचीबद्ध नहीं है।";
     card.appendChild(message);
   } else {
     const list = document.createElement("ul");
     list.style.cssText = "margin:0;padding-left:20px;line-height:1.7;";
     festivals.forEach(item => {
       const row = document.createElement("li");
-      row.textContent = String(item?.name || item?.title || item?.festival || item?.label || item || "").trim();
+      const name = String(item?.name || item?.title || item?.festival || item?.label || item || "").trim();
+      const hindiName = item?.nameHindi || item?.hindiName || item?.nameHi;
+      row.textContent = typeof hindiName === "string" && /[\u0900-\u097f]/.test(hindiName)
+        ? hindiName
+        : /^masik\s+shivaratri$/i.test(name) ? "मासिक शिवरात्रि" : name;
       list.appendChild(row);
     });
     card.appendChild(list);

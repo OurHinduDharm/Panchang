@@ -2664,7 +2664,9 @@ function bindDailySiderealTransitions(p, nextSunrise){
     const output = details.querySelector("[data-ohd-sidereal-output]");
     if(!output) return;
     let rendered = false;
+    const summaryLabel = details.querySelector("[data-ohd-disclosure-label]");
     details.addEventListener("toggle", () => {
+      if(summaryLabel) summaryLabel.textContent = details.open ? summaryLabel.dataset.closeLabel : summaryLabel.dataset.openLabel;
       if(!details.open || rendered) return;
       rendered = true;
       const addLine = (label, value, heading = false) => {
@@ -2702,12 +2704,13 @@ function bindDailySiderealTransitions(p, nextSunrise){
     if(!d.phaseEnds.length) addLine("चरण समाप्ति — ","उपलब्ध नहीं");
   });
   bind("[data-ohd-sidereal-ingresses]", (d, addLine) => {
+    addLine("चयनित दिन के सूर्योदय से पहला परिवर्तन: ", "");
     for(const [label,e,names,suffix] of [
       ["चंद्र राशि",d.moonRashi,rashiHindi," राशि में प्रवेश"],
       ["सूर्य राशि",d.sunRashi,rashiHindi," राशि में प्रवेश"],
       ["सूर्य नक्षत्र",d.sunNakshatra,nakshatraHindi," नक्षत्र में प्रवेश"]
     ]){
-      addLine(label + " का अगला परिवर्तन","",true);
+      addLine(label + " परिवर्तन","",true);
       addLine("",e ? names[e.to] + suffix + " — " + formatDateTimeHindi(e.time) : "उपलब्ध नहीं");
     }
   });
@@ -6530,8 +6533,8 @@ praharHtml += `
         ${getEndTimeText(p.nakshatraEndTime)}
         ${renderNext(nextNakshatra ? `${nextNakshatra}${getNakshatraSanjna(nextNakshatra) ? ` — ${getNakshatraSanjna(nextNakshatra)}` : ""}` : null)}
         <details data-ohd-sidereal-transitions style="margin-top:8px;">
-          <summary style="cursor:pointer;color:#7a2500;">नक्षत्र के चरण देखें</summary>
-          <div data-ohd-sidereal-output style="line-height:1.65;overflow-wrap:anywhere;" aria-live="polite"></div>
+          <summary style="cursor:pointer;color:#7a2500;background:#fbefdf;border:1px solid #e8d2b5;border-radius:10px;padding:10px 12px;min-height:44px;box-sizing:border-box;line-height:1.5;font-weight:600;overflow-wrap:anywhere;"><span data-ohd-disclosure-label data-open-label="नक्षत्र के चरण देखें" data-close-label="नक्षत्र के चरण छिपाएँ">नक्षत्र के चरण देखें</span></summary>
+          <div data-ohd-sidereal-output style="line-height:1.65;overflow-wrap:anywhere;border-top:1px solid #e8d2b5;margin-top:10px;padding-top:8px;" aria-live="polite"></div>
         </details>
       </div>
 
@@ -6575,14 +6578,14 @@ praharHtml += `
         <div class="label">
           🌞 सूर्य व 🌙 चंद्र स्थिति
         </div>
-        <div class="value" style="font-size:14px;line-height:1.7;">
-          सूर्य राशि — ${getRashiHindi(p.sunRashi)}<br>
-          चंद्र राशि — ${getRashiHindi(p.moonRashi)}<br>
-          सूर्य नक्षत्र — ${p.sunNakshatra ? getNakshatraName(p.sunNakshatra) : "—"}${sunNakshatraCharan ? ` (${sunNakshatraCharan})` : ""}
+        <div class="value" style="font-size:14px;line-height:1.7;display:grid;gap:5px;font-weight:normal;">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;"><span>सूर्य राशि</span><b>${getRashiHindi(p.sunRashi)}</b></div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;"><span>चंद्र राशि</span><b>${getRashiHindi(p.moonRashi)}</b></div>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;"><span>सूर्य नक्षत्र</span><b style="overflow-wrap:anywhere;">${p.sunNakshatra ? getNakshatraName(p.sunNakshatra) : "—"}${sunNakshatraCharan ? ` (${sunNakshatraCharan})` : ""}</b></div>
         </div>
         <details data-ohd-sidereal-ingresses style="margin-top:8px;">
-          <summary style="cursor:pointer;color:#7a2500;">राशि एवं सूर्य नक्षत्र परिवर्तन देखें</summary>
-          <div data-ohd-sidereal-output style="line-height:1.65;overflow-wrap:anywhere;" aria-live="polite"></div>
+          <summary style="cursor:pointer;color:#7a2500;background:#fbefdf;border:1px solid #e8d2b5;border-radius:10px;padding:10px 12px;min-height:44px;box-sizing:border-box;line-height:1.5;font-weight:600;overflow-wrap:anywhere;"><span data-ohd-disclosure-label data-open-label="राशि एवं सूर्य नक्षत्र परिवर्तन देखें" data-close-label="परिवर्तन विवरण छिपाएँ">राशि एवं सूर्य नक्षत्र परिवर्तन देखें</span></summary>
+          <div data-ohd-sidereal-output style="line-height:1.65;overflow-wrap:anywhere;border-top:1px solid #e8d2b5;margin-top:10px;padding-top:8px;" aria-live="polite"></div>
         </details>
         <div class="end-time" style="margin-top:8px;"><a href="https://ourhindudharm.blogspot.com/p/janma-nakshatra.html">जन्म नक्षत्र, नामाक्षर एवं हिन्दू नाम जानें →</a></div>
       </div>

@@ -398,14 +398,18 @@ try {
     await ingresses.locator("summary").click();
     const ingressOutput = ingresses.locator("[data-ohd-sidereal-output]");
     if(staged){
-      await ingressOutput.getByText("चंद्र राशि का अगला परिवर्तन",{exact:true}).waitFor();
+      await ingressOutput.getByText("चंद्र राशि परिवर्तन",{exact:true}).waitFor();
+      assert.match(await ingressOutput.innerText(),/चयनित दिन के सूर्योदय से पहला परिवर्तन/);
       assert.match(await ingressOutput.innerText(),/राशि में प्रवेश/);
-      assert.match(await ingressOutput.innerText(),/सूर्य नक्षत्र का अगला परिवर्तन/);
+      assert.match(await ingressOutput.innerText(),/सूर्य नक्षत्र परिवर्तन/);
       assert.doesNotMatch(await ingressOutput.innerText(),/उपलब्ध नहीं/);
     }else{
       await ingressOutput.getByText("परिवर्तन समय उपलब्ध नहीं है।",{exact:true}).waitFor();
     }
+    await ingresses.locator("summary").getByText("परिवर्तन विवरण छिपाएँ",{exact:true}).waitFor();
     await ingresses.locator("summary").click();
+    await ingresses.locator("summary").getByText("राशि एवं सूर्य नक्षत्र परिवर्तन देखें",{exact:true}).waitFor();
+    assert.equal(await ingresses.evaluate(el=>el.open),false);
     const duration = page.locator("[data-ohd-day-night-duration]");
     await duration.waitFor({state:"visible"});
     assert.equal(await duration.count(),1);

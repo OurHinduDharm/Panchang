@@ -809,7 +809,21 @@ test("day and night duration belongs to Vedic clock; lunar phases and ingresses 
   assert.match(source,/\$\{ghatiHtml\}\s*<div data-ohd-day-night-duration/);
   assert.equal((source.match(/data-ohd-day-night-duration/g)||[]).length,1);
   assert.match(source,/renderNext\(nextNakshatra[^\n]*\n\s*<details data-ohd-sidereal-transitions/);
-  assert.match(source,/सूर्य नक्षत्र — [^\n]*\n\s*<\/div>\s*<details data-ohd-sidereal-ingresses/);
+  assert.match(source,/<span>सूर्य नक्षत्र<\/span><b[^>]*>[^\n]*<\/b><\/div>\s*<\/div>\s*<details data-ohd-sidereal-ingresses/);
+});
+
+test("sidereal details retain native disclosure and clear open/close labels", () => {
+  for (const attribute of ["data-ohd-sidereal-transitions", "data-ohd-sidereal-ingresses"]) {
+    const start = source.indexOf("<details " + attribute);
+    assert.ok(start >= 0);
+    const block = source.slice(start, source.indexOf("</details>", start));
+    assert.match(block, /<summary[^>]*min-height:44px[^>]*>/);
+    assert.match(block, /data-ohd-disclosure-label data-open-label="[^"]+" data-close-label="[^"]+"/);
+    assert.match(block, /data-ohd-sidereal-output[^>]*aria-live="polite"/);
+  }
+  assert.match(source, /if\(summaryLabel\) summaryLabel\.textContent = details\.open \? summaryLabel\.dataset\.closeLabel : summaryLabel\.dataset\.openLabel;/);
+  assert.match(source, /if\(!details\.open \|\| rendered\) return;/);
+  assert.match(source, /चयनित दिन के सूर्योदय से पहला परिवर्तन/);
 });
 
 
