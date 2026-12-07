@@ -57,3 +57,14 @@ Swiss Ephemeris rise_trans_true_hor; same independently calculated geocentric on
 | Kota | 271m / −0.528° | 18:04:24 | 25.583 | 26.201 | later | 18:05:10 |
 
 A sea-level dip makes the three dates fit, but is not supported by the supplied local sunset times: Bundi Jan 21 18:03 and Kota 18:03 agree much better with flat horizon. Do not adopt horizon dip merely to match a selected date. Altitude above sea level is not observer height above the surrounding terrain. Standard horizon with pressure adjustment alone does not remove the mismatch. Production diagnostic added to annual-festival-review.test.mjs: compare actual pinned Panchangam-JS scanner, exact geocentric Astronomy Engine SearchMoonPhase(324,336), and same local solar windows at zero and approximate town elevations. Logs PRADOSHA_PRODUCTION_BOUNDARY_AUDIT; pending latest CI. No change to public dates or astronomical conventions.
+
+
+## Production diagnostic results (CI success, ff9ba253)
+Run https://github.com/OurHinduDharm/Panchang/actions/runs/47909904167, log PRADOSHA_PRODUCTION_BOUNDARY_AUDIT. All 8 workflows including CodeQL succeeded. IST: pinned scanner onset 20:15:54.245–20:15:54.300 at zero elevation across cities; end 16:55:49.434–16:55:49.536. Direct Astronomy Engine SearchMoonPhase onset 20:16:30.418, end 16:56:25.292. Swiss onset 20:16:02.303, end 16:55:57.799. Source displays 20:15 and 16:55. Scanner and direct-root both select Jan 21 for all three cities at both elevations. Zero-height scanner overlaps and local ghati:
+| City | overlap min | ghati min | margin sec | exact scanner selection | reference |
+|---|---:|---:|---:|---|---|
+| Bundi | 24.804 | 26.403 | -95.934 | 21 | 21 |
+| Jahazpur | 26.059 | 26.424 | -21.918 | 21 | 20 |
+| Kota | 24.172 | 26.373 | -132.048 | 21 | 21 |
+
+This excludes a simple switch to direct Astronomy Engine roots as a solution. The scanner lies within the source's displayed minute if that display truncates seconds; reference rounding is unknown. Compare a **whole-minute sufficiency comparison** as an explicitly research-only candidate: round each of earlier total coverage and local night ghati to nearest whole minute, compare inclusively; retain exact ordering for the two overlaps. This would yield 25 vs 26 (Bundi), 26 vs 26 (Jahazpur), 24 vs 26 (Kota) on the zero-height scanner, while Jahazpur direct-root remains 25 vs 26. It also yields the observed three dates for the independent Swiss values. This is a testable numerical-resolution convention, not yet a proven shastric rule, and must not replace the current exact comparator merely to fit one date. Regression diagnostic added in 9c37786 to check all 122 archived Pithoragarh cycles and six production boundary variants; inspect log PRADOSHA_MINUTE_RESOLUTION_RESEARCH and new boundary report before considering adoption. No production change.
