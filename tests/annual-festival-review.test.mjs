@@ -3115,10 +3115,15 @@ test("Calibrated Pradosha sufficiency matches independent cross-city boundary ca
   "11:25:57",
   1
  ],
- ["Kota Jan 2031 (local-ghati discriminator)",27,"2031-01-20","2031-01-21","2031-01-22","01:43:13","12:31:49","01:43:03","12:32:34","01:42:51","14:46:02","11:25:57",1]
+ ["Kota Jan 2031 (local-ghati discriminator)",27,"2031-01-20","2031-01-21","2031-01-22","01:43:13","12:31:49","01:43:03","12:32:34","01:42:51","14:46:02","11:25:57",1],
+ // Owner-confirmed annual Drik pages, see #546 comment 7491233338.
+ // Independent Moshier transitions and upper-limb rise/set, IST (zero elevation).
+ ["Mumbai Jan 2031 (owner Drik)",27,"2031-01-20","2031-01-21","2031-01-22","07:14:45","18:24:07","07:14:43","18:24:45","07:14:39","20:16:02","16:55:58",0,"+05:30"],
+ ["Kolkata Oct 2028 (owner Drik)",27,"2028-10-15","2028-10-16","2028-10-17","05:33:10","17:11:03","05:33:34","17:10:13","05:33:59","19:17:02","15:45:55",1,"+05:30"],
+ ["Pithoragarh May 2027 (owner Drik)",27,"2027-05-03","2027-05-04","2027-05-05","05:25:46","18:46:45","05:24:56","18:47:24","05:24:06","20:04:38","19:31:24",0,"+05:30"]
 ];
- for(const [name,index,a,b,c,r1,s1,r2,s2,r3,start,end,selected] of cases){
-  const t=(date,clock)=>date+"T"+clock+"Z";
+ for(const [name,index,a,b,c,r1,s1,r2,s2,r3,start,end,selected,offset="Z"] of cases){
+  const t=(date,clock)=>date+"T"+clock+offset;
   const row=(index,startTime,endTime)=>({index,startTime,endTime});
   const days=[
    {date:a,sunrise:t(a,r1),sunset:t(a,s1),nextSunrise:t(b,r2),tithis:[row(index-1,t(a,r1),t(a,start)),row(index,t(a,start),t(b,r2))]},
