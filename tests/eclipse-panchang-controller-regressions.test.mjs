@@ -122,3 +122,55 @@ test("restoring the observer does not clear a city query typed during startup",a
   assert.deepEqual(h.preserveQueries,[true]);
   assert.equal(h.calculations[0].city,"पुराना नगर");
 });
+
+test("shared public city wins over the old eclipse preference and GPS leaves both intact",async()=>{
+  const {restorePublicCityId,resolveShareablePublicCity} = await import("../panchang-public-city-preference.mjs");
+  const cityKey="ohdPanchangCityId",legacyKey="ohdEclipsePanchangCity";
+  const storage=new Map([[cityKey,"profile:dehradun"],[legacyKey,"preset:1259503"]]);
+  const selected=[],runs=[];
+  const city={value:"",addEventListener(_event,fn){this.change=fn;}};
+  const gps={addEventListener(_event,fn){this.click=fn;}};
+  const container={querySelector:key=>({"#ohd-eclipse-city-select":city,"#ohd-eclipse-gps-btn":gps})[key]};
+  let locate,finishNamed;
+  const window={__ohdPanchangam:{},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}};
+  const preference={restorePublicCityId,resolveShareablePublicCity:location=>{
+    if(location.city==="देहरादून"&&finishNamed===undefined)
+      return new Promise(resolve=>{finishNamed=()=>resolve(resolveShareablePublicCity(location));});
+    return resolveShareablePublicCity(location);
+  }};
+  const marker="  window.initEclipsePanchang = initEclipsePanchang;";
+  vm.runInNewContext(source.replace(marker,`
+    cityPreferenceModuleUrl="fixture";
+    withSharedCityPreference=read=>read(preference);
+    renderStyles=()=>{};
+    renderShell=()=>{};
+    renderLoading=()=>{};
+    renderEclipses=()=>{};
+    setLocationLabel=(_c,l)=>selected.push(l);
+    discoverEclipses=async (_y,l)=>{runs.push(l);return [];};
+    ${marker}
+  `),{window,document:{getElementById:()=>container},Date,console,setTimeout,clearTimeout,preference,
+    navigator:{geolocation:{getCurrentPosition:fn=>{locate=fn;}}},selected,runs});
+  await window.initEclipsePanchang(2026);
+  assert.equal(runs.at(-1).city,"देहरादून");
+  city.value="1259503";
+  await city.change();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(runs.at(-1).city,"पिथौरागढ़");
+  assert.equal(storage.get(cityKey),"profile:pithoragarh-project-target");
+  assert.equal(storage.get(legacyKey),"preset:1259503");
+  city.value="1273313";
+  city.change();
+  assert.equal(typeof finishNamed,"function");
+  gps.click();
+  locate({coords:{latitude:23.12345,longitude:76.12345}});
+  finishNamed();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(selected.at(-1).lat,23.12345);
+  assert.equal(runs.at(-1).lat,23.12345);
+  assert.equal(storage.get(cityKey),"profile:pithoragarh-project-target");
+  assert.equal(storage.get(legacyKey),"preset:1259503");
+  assert.ok([...storage.values()].every(value=>!value.includes("23.12345")));
+  await window.initEclipsePanchang(2027);
+  assert.equal(runs.at(-1).lat,23.12345,"reinitializing in the same document keeps GPS");
+});
