@@ -1140,14 +1140,14 @@
       "targetTithiIndex": 9
     },
     {
-      "date": "2029-10-17",
+      "date": "2029-10-18",
       "title": "पापांकुशा एकादशी",
       "hinduTithi": "आश्विन शुक्ल एकादशी",
-      "observanceId": "ekadashi-smarta-udaya-2029-10-17",
+      "observanceId": "ekadashi-smarta-udaya-2029-10-18",
       "ruleId": "ekadashi-smarta-udaya",
       "classification": "candidate-needs-source-approval",
       "reason": "स्मार्त एकादशी candidate; लगातार सूर्योदय, वृद्धि/क्षय और प्राथमिक स्रोत की स्वीकृति आवश्यक।",
-      "recordKey": "2029-10-17::पापांकुशा एकादशी",
+      "recordKey": "2029-10-18::पापांकुशा एकादशी",
       "lunarMonth": "आश्विन",
       "paksha": "शुक्ल पक्ष",
       "targetTithiIndex": 10
