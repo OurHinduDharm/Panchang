@@ -2794,7 +2794,7 @@ test("Dharmasindhu Pradosha precedence and monthly Nishitha resolve real 2031 cy
  assert.equal(sep.selectedDate,"2031-09-14");
  assert.equal(sep.selectionBasis,"dharmasindhu-later-full-pradosha");
  assert.equal(dec.selectedDate,"2031-12-25");
- assert.equal(dec.sourcePrecedence.reason,"pradosha-earlier-sufficient-calibrated-night-muhurta");
+ assert.equal(dec.sourcePrecedence.reason,"pradosha-earlier-sufficient-calibrated-one-ghati");
  const shiva=result.series.find(s=>s.ruleId==="masik-shivaratri-nishita").occurrences.find(c=>c.firstEvidenceDate==="2031-06-17");
  assert.equal(shiva.selectedDate,"2031-06-18");
  assert.equal(shiva.selectionBasis,"dharmasindhu-monthly-both-full-nishita-later");
@@ -2824,8 +2824,8 @@ test("Dharmasindhu Pradosha precedence and monthly Nishitha resolve real 2031 cy
  const janEarlier=coverage("2031-01-20",27),janLater=coverage("2031-01-21",27);
  const janEdge=pradosha.find(c=>c.firstEvidenceDate==="2031-01-20");
  assert.equal(janEdge.selectedDate,"2031-01-21");
- assert.equal(janEdge.sourcePrecedence.reason,"pradosha-later-earlier-insufficient-calibrated-night-muhurta");
- assert.ok(janEdge.sourcePrecedence.evidence[0].coverageMs<janEdge.sourcePrecedence.evidence[0].windowMs/3);
+ assert.equal(janEdge.sourcePrecedence.reason,"pradosha-later-earlier-insufficient-calibrated-one-ghati");
+ assert.ok(janEdge.sourcePrecedence.evidence[0].coverageMs<24*60000);
  assert.ok(janEarlier.overlap>0&&janEarlier.overlap<120000,"short earlier overlap (observed, not a ritual cutoff)");
  assert.equal(janLater.overlap,0);
  const decEarlier=coverage("2031-12-25",12),decLater=coverage("2031-12-26",12);
@@ -3022,32 +3022,107 @@ test("Dharmasindhu selects later Pradosha when both evenings entirely miss a bou
   assert.equal(resolvePradoshaTwoDayPrecedence(partial,index).selectedDate,"2031-02-02");
   const ample=structuredClone(sample);ample[0].tithis[0].endTime=ample[0].tithis[1].startTime="2031-02-01T19:30:00Z";
   assert.equal(resolvePradoshaTwoDayPrecedence(ample,index).selectedDate,"2031-02-01");
-  const edge=structuredClone(sample);edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T19:36:00Z";
-  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,null,"one-minute uncertainty around the calibrated boundary");
+  const edge=structuredClone(sample);edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T20:00:00Z";
+  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,"2031-02-01","exact one ghati is sufficient in calibrated rule");
+  edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T20:00:01Z";
+  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,"2031-02-02","less than one ghati favors later day");
  }
  assert.equal(resolvePradoshaTwoDayPrecedence([null,days[1]],12).selectedDate,null);
 });
 
-// Mumbai 2026-02-28: independently calculated Swiss Ephemeris timings
-// (apparent upper limb, zero elevation), rounded to seconds. Drik reference:
-// https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=1275339
-// Drik selects 28 Feb, not 1 Mar. The threshold is not a proven universal rule.
-test("Pradosha cross-city evidence prevents an unsupported later choice when both partial overlaps are short",()=>{
- const row=(index,startTime,endTime)=>({index,startTime,endTime});
- const days=[
-  {date:"2026-02-28",sunrise:"2026-02-28T01:28:26Z",sunset:"2026-02-28T13:13:47Z",nextSunrise:"2026-03-01T01:27:43Z",tithis:[row(11,"2026-02-28T01:28:26Z","2026-02-28T15:13:44Z"),row(12,"2026-02-28T15:13:44Z","2026-03-01T01:27:43Z")]},
-  {date:"2026-03-01",sunrise:"2026-03-01T01:27:43Z",sunset:"2026-03-01T13:14:07Z",nextSunrise:"2026-03-02T01:26:59Z",tithis:[row(12,"2026-03-01T01:27:43Z","2026-03-01T13:39:44Z"),row(13,"2026-03-01T13:39:44Z","2026-03-02T01:26:59Z")]}
- ];
- for(const index of [12,27]){
-  const sample=structuredClone(days);
-  if(index===27)for(const day of sample)for(const t of day.tithis)t.index+=15;
-  const result=resolvePradoshaTwoDayPrecedence(sample,index);
-  assert.equal(result.selectedDate,null);
-  assert.equal(result.reason,"pradosha-both-partial-sufficiency-cross-city-review");
-  const [earlier,later]=result.evidence;
-  assert.ok(earlier.coverageMs-later.coverageMs>60000);
-  assert.ok(later.coverageMs>0);
-  assert.ok(earlier.coverageMs<earlier.windowMs/3-60000);
+// Independent Swiss Ephemeris Moshier roots and upper-limb rise/set,
+// rounded to seconds, coordinates at zero elevation. Dates are test-only.
+// Mumbai: https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=1275339
+// Delhi 2026: https://www.drikpanchang.com/vrats/pradoshdates.html?lang=en&year=2026
+// Delhi 2031: https://www.drikpanchang.com/panchang/month-panchang.html?date=20%2F01%2F2031&lang=en
+// Sojat: https://www.drikpanchang.com/tamil/tamil-day-panchangam.html?date=20%2F01%2F2031 (indexed Sojat variant)
+// Baran: https://www.drikpanchang.com/kannada/kannada-day-panchangam.html?date=21%2F01%2F2031 (indexed Baran variant)
+test("Calibrated Pradosha sufficiency matches independent cross-city boundary cases",()=>{
+ const cases=[
+ [
+  "Mumbai Feb 2026",
+  12,
+  "2026-02-28",
+  "2026-03-01",
+  "2026-03-02",
+  "01:28:28",
+  "13:13:48",
+  "01:27:45",
+  "13:14:09",
+  "01:27:01",
+  "15:13:44",
+  "13:39:44",
+  0
+ ],
+ [
+  "Delhi Feb 2026",
+  12,
+  "2026-02-28",
+  "2026-03-01",
+  "2026-03-02",
+  "01:17:19",
+  "12:50:27",
+  "01:16:17",
+  "12:51:06",
+  "01:15:15",
+  "15:13:44",
+  "13:39:44",
+  1
+ ],
+ [
+  "Delhi Jan 2031",
+  27,
+  "2031-01-20",
+  "2031-01-21",
+  "2031-01-22",
+  "01:43:54",
+  "12:20:23",
+  "01:43:39",
+  "12:21:14",
+  "01:43:23",
+  "14:46:02",
+  "11:25:57",
+  1
+ ],
+ [
+  "Sojat Jan 2031",
+  27,
+  "2031-01-20",
+  "2031-01-21",
+  "2031-01-22",
+  "01:53:04",
+  "12:39:31",
+  "01:52:53",
+  "12:40:17",
+  "01:52:40",
+  "14:46:02",
+  "11:25:57",
+  0
+ ],
+ [
+  "Baran Jan 2031",
+  27,
+  "2031-01-20",
+  "2031-01-21",
+  "2031-01-22",
+  "01:40:12",
+  "12:29:35",
+  "01:40:01",
+  "12:30:20",
+  "01:39:50",
+  "14:46:02",
+  "11:25:57",
+  1
+ ]
+];
+ for(const [name,index,a,b,c,r1,s1,r2,s2,r3,start,end,selected] of cases){
+  const t=(date,clock)=>date+"T"+clock+"Z";
+  const row=(index,startTime,endTime)=>({index,startTime,endTime});
+  const days=[
+   {date:a,sunrise:t(a,r1),sunset:t(a,s1),nextSunrise:t(b,r2),tithis:[row(index-1,t(a,r1),t(a,start)),row(index,t(a,start),t(b,r2))]},
+   {date:b,sunrise:t(b,r2),sunset:t(b,s2),nextSunrise:t(c,r3),tithis:[row(index,t(b,r2),t(b,end)),row(index+1,t(b,end),t(c,r3))]}
+  ];
+  assert.equal(resolvePradoshaTwoDayPrecedence(days,index).selectedDate,days[selected].date,name);
  }
 });
 
