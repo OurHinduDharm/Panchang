@@ -270,8 +270,10 @@ function loadBabyNames(){
  nameLoadFailed = false;
  nameRequest = (async()=>{
   for(const url of [primaryUrl, cdnUrl]){
+   const controller=new AbortController();
+   const timeout=setTimeout(()=>controller.abort(),6000);
    try{
-    const response = await fetch(url, {signal:AbortSignal.timeout(6000)});
+    const response = await fetch(url, {signal:controller.signal});
     if(!response.ok)continue;
     const entries = await response.json();
     if(!Array.isArray(entries) || !entries.length || !entries.every(n=>
@@ -280,6 +282,7 @@ function loadBabyNames(){
     babyNames = entries;
     return;
    }catch{ /* Try the other host if the request or JSON failed. */ }
+   finally{clearTimeout(timeout);}
   }
   nameLoadFailed = true;
  })().finally(()=>{
@@ -358,7 +361,11 @@ function renderLetters(id,letters,main,scope){
   const b=document.createElement('button');b.type='button';b.textContent=letter;
   if(letter===main)b.className='jn-main-letter';
   b.setAttribute('aria-pressed',String(selectedNameLetter===letter&&$('jnNameScope').value===scope));
-  b.addEventListener('click',()=>{selectedNameLetter=letter;$('jnNameScope').value=scope;nameLimit=16;renderBabyNames();});el.append(b);
+  b.addEventListener('click',()=>{
+   const restoreFocus=document.activeElement===b;
+   selectedNameLetter=letter;$('jnNameScope').value=scope;nameLimit=16;renderBabyNames();
+   if(restoreFocus)el.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  });el.append(b);
  }
 }
 function renderBabyNames(){

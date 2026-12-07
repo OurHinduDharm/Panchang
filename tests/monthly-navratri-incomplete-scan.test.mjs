@@ -52,3 +52,19 @@ test("stale fallback and deferred scroll cannot affect a newer month",()=>{
   assert.match(source,/catch\(fallbackError\)\{\s*if\(token!==requestToken\)return;/);
   assert.match(source,/requestAnimationFrame\(function\(\)\{\s*if\(token!==requestToken\|\|!preserveViewportAnchor.isConnected\)return;/);
 });
+
+test("dynamic Navratri replacement preserves compound cards with separate observances",()=>{
+  const start=source.indexOf("  function isLegacyNavratriDailyEvent(");
+  const end=source.indexOf("  function safeUrl(",start);
+  assert.ok(start>=0&&end>start);
+  const replaces=new Function(source.slice(start,end)+"\nreturn isLegacyNavratriDailyEvent;")();
+  const september=JSON.parse(readFileSync(new URL("../data/festivals/2030-09.json",import.meta.url),"utf8"));
+  for(const rite of ["महाराजा अग्रसेन जयंती","चन्द्र दर्शन","कपर्दीश चतुर्थी"]){
+    const card=september.events.find(row=>row.title.startsWith(rite+" / ")&&row.title.includes("नवरात्र"));
+    assert.ok(card,rite);
+    assert.equal(replaces(card),false,rite);
+  }
+  assert.equal(replaces({title:"वसंत नवरात्रि | मत्स्य जयंती"}),false);
+  assert.equal(replaces({title:"शारदीय नवरात्र सप्तमी पूजा — माँ कालरात्रि"}),true);
+  assert.equal(replaces({title:"चैत्र / वासन्तिक नवरात्र प्रारम्भ"}),true);
+});

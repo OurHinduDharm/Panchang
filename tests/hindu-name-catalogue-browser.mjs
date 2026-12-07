@@ -27,7 +27,7 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 
-async function checkCatalogue(url, { fallback = false, bloggerPreview = false } = {}) {
+async function checkCatalogue(url, { fallback = false, bloggerPreview = false, legacyTimeout = false } = {}) {
   const context = await browser.newContext(devices["Pixel 7"]);
   const page = await context.newPage();
   const requests = [];
@@ -37,6 +37,7 @@ async function checkCatalogue(url, { fallback = false, bloggerPreview = false } 
     if (request.url().endsWith(jsonPath)) requests.push(request.url());
   });
   try {
+    if (legacyTimeout) await page.addInitScript(() => { AbortSignal.timeout = undefined; });
     if (bloggerPreview) {
       const widget = html.split("<body>\n")[1].split("\n</body>")[0];
       await page.route(url, async route => {
@@ -59,7 +60,7 @@ async function checkCatalogue(url, { fallback = false, bloggerPreview = false } 
 
     await page.goto(url, { waitUntil: "domcontentloaded" });
     assert.deepEqual(requests, [], "the JSON is lazy-loaded");
-    const response = page.waitForResponse(res => res.url().endsWith(jsonPath) && res.ok());
+    const response = page.waitForResponse(res => res.url().endsWith(jsonPath) && res.ok(), { timeout: 8000 });
     await page.locator("#jnBrowseNames").click();
     const catalogue = await response;
     assert.deepEqual(await catalogue.json(), entries);
@@ -117,7 +118,11 @@ async function checkCatalogue(url, { fallback = false, bloggerPreview = false } 
     await search.clear();
     await page.locator("#jnNameScope").selectOption("nak");
     assert.deepEqual(await page.locator("#jnNakLetters button").allTextContents(), ["पू", "ष", "ण", "ठ"]);
-    await page.locator("#jnNakLetters").getByRole("button", { name: "ठ", exact: true }).click();
+    const letterButton = page.locator("#jnNakLetters").getByRole("button", { name: "ठ", exact: true });
+    await letterButton.focus();
+    await letterButton.press("Enter");
+    assert.equal(await letterButton.getAttribute("aria-pressed"), "true");
+    assert.ok(await letterButton.evaluate(button => button === document.activeElement), "keyboard focus stays on the letter after filtering");
     assert.ok((await names.allTextContents()).includes("ठाकुरदास"));
     await page.locator("#jnNameScope").selectOption("rashi");
     assert.equal(await page.locator("#jnRashiLetters button").count(), 8);
@@ -143,7 +148,7 @@ async function checkCatalogue(url, { fallback = false, bloggerPreview = false } 
 
 try {
   await checkCatalogue(local + htmlPath);
-  await checkCatalogue(local + htmlPath, { fallback: true });
+  await checkCatalogue(local + htmlPath, { fallback: true, legacyTimeout: true });
   if (pages) await checkCatalogue(pages);
   if (blogger) await checkCatalogue(blogger, { bloggerPreview: process.env.NAME_CATALOGUE_BLOGGER_PREVIEW === "1" });
 } finally {
