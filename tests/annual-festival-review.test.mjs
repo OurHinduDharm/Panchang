@@ -3139,6 +3139,40 @@ test("Calibrated Pradosha sufficiency matches independent cross-city boundary ca
  }
 });
 
+test("Pradosha worship fallback requires the same independently selected local date",async()=>{
+ const {getFestivalMuhurta}=await import("../festival-muhurta.js");
+ // Owner-confirmed Kota and Delhi Jan 21, Mumbai Jan 20 2031.
+ // UTC values from the existing independent local reference fixtures.
+ const fixtures=[
+  ["Kota","01:43:13","12:31:49","01:43:03","12:32:34","01:42:51",true],
+  ["Delhi","01:43:54","12:20:23","01:43:39","12:21:14","01:43:23",true],
+  ["Mumbai","01:44:45","12:54:07","01:44:43","12:54:45","01:44:39",false]
+ ];
+ const t=(date,clock)=>date+"T"+clock+"Z";
+ const row=(index,startTime,endTime)=>({index,startTime,endTime});
+ for(const [city,r1,s1,r2,s2,r3,expected] of fixtures){
+  const a="2031-01-20",b="2031-01-21",c="2031-01-22";
+  const start=t(a,"14:46:02"),end=t(b,"11:25:57");
+  const previous={sunrise:t(a,r1),sunset:t(a,s1),tithis:[row(26,t(a,r1),start),row(27,start,t(b,r2))]};
+  const current={sunrise:t(b,r2),sunset:t(b,s2),tithis:[row(27,t(b,r2),end),row(28,end,t(c,r3))]};
+  const next={sunrise:t(c,r3)};
+  const event={date:b,title:"भौम कृष्ण प्रदोष व्रत",hinduTithi:"कृष्ण त्रयोदशी",muhurtaRule:"pradosh-kala"};
+  const ctx={sunset:current.sunset,nextSunrise:next.sunrise,tithis:current.tithis,timeZone:"Asia/Kolkata",pradoshaDays:[previous,current,next]};
+  const result=getFestivalMuhurta(event,ctx);
+  assert.equal(result.status,expected?"calculated":"unavailable",city);
+  if(expected){
+   assert.equal(result.calculationStatus,"verified-no-trayodashi-overlap");
+   assert.equal(+result.windows[0].start,Date.parse(current.sunset));
+   assert.equal(+result.windows[0].end,Math.floor(Date.parse(current.sunset)+(Date.parse(next.sunrise)-Date.parse(current.sunset))/5));
+   assert.match(result.note,/व्याप्ति नहीं/);
+  }
+  assert.equal(getFestivalMuhurta(event,{...ctx,pradoshaDays:undefined}).status,"unavailable");
+  assert.equal(getFestivalMuhurta({...event,date:a},ctx).status,"unavailable");
+  assert.equal(getFestivalMuhurta({...event,hinduTithi:"शुक्ल त्रयोदशी"},ctx).status,"unavailable");
+  assert.equal(getFestivalMuhurta(event,{...ctx,pradoshaDays:[{...previous,tithis:[]},current,next]}).status,"unavailable");
+ }
+});
+
 // Historical cards are comparison data only. The resolver consumes astronomy, not the catalogue.
 test("Pradosha calibrated date decisions match all bounded 2026–2030 archived local cycles",async()=>{
  let compared=0;
