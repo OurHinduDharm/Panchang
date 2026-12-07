@@ -39,6 +39,53 @@ await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 let browser;
 try {
   browser = await chromium.launch();
+  const annualPage = "http://127.0.0.1:" + server.address().port + "/planetary-asta-udaya.html";
+  const recoveryFailures = (await Promise.allSettled([
+    (async () => {
+      const restore = await browser.newPage({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true});
+      try {
+        let attempts = 0;
+        await restore.route("**/tara-india-places.json", route =>
+          ++attempts === 1 ? route.fulfill({status: 503, body: "temporarily unavailable"}) : route.continue());
+        await restore.goto(annualPage + "?geoname=1259503&year=2027");
+        await restore.locator("#city-retry").click({timeout: 5000});
+        await restore.locator("#city-events .planet").first().waitFor();
+        assert.equal(attempts, 2);
+        assert.match(await restore.locator("#selected-place").innerText(), /पिथौरागढ़/);
+        assert.equal(new URL(restore.url()).searchParams.get("geoname"), "1259503");
+      } finally {
+        await restore.close();
+      }
+    })(),
+    (async () => {
+      const retry = await browser.newPage({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true});
+      try {
+        await retry.addInitScript(() => {
+          const ActualWorker = window.Worker;
+          let first = true;
+          window.Worker = class extends ActualWorker {
+            constructor(url, options) {
+              const malformed = first && String(url).endsWith("/annual-tara-city-worker.mjs");
+              if (malformed) first = false;
+              const blob = malformed ? URL.createObjectURL(new Blob(["postMessage({events: null});"],
+                {type: "text/javascript"})) : null;
+              try { super(blob ?? url, options); }
+              finally { if (blob) URL.revokeObjectURL(blob); }
+            }
+          };
+        });
+        await retry.goto(annualPage + "?city=delhi&year=2027");
+        await retry.locator("#city-retry").click({timeout: 5000});
+        await retry.locator("#city-events .planet").first().waitFor({timeout: 12000});
+        assert.match(await retry.locator("#city-events").innerText(), /सायं 07:32 बजे/);
+        assert.equal(await retry.locator("#city-retry").isVisible(), false);
+      } finally {
+        await retry.close();
+      }
+    })()
+  ])).filter(result => result.status === "rejected").map(result => result.reason);
+  if (recoveryFailures.length) throw new AggregateError(recoveryFailures, "Annual city page must recover on Retry");
+
   const page = await browser.newPage({viewport: {width: 390, height: 844}, hasTouch: true,
     isMobile: true, timezoneId: "America/Los_Angeles"});
   const errors = [];

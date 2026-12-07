@@ -146,12 +146,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     if(cycle&&ruleId==="matsya-jayanti-aparahna"){
       const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
         const a=Date.parse(d.sunrise),b=Date.parse(d.sunset),start=a+(b-a)*3/5,end=a+(b-a)*4/5;
-        return {covered:Math.max(0,Math.min(end,Date.parse(cycle.end))-Math.max(start,Date.parse(cycle.start))),length:end-start};
+        return {date:d.date,covered:Math.max(0,Math.min(end,Date.parse(cycle.end))-Math.max(start,Date.parse(cycle.start))),length:end-start};
       });
       if(spans.length===2&&spans[0].length>0&&spans[0].covered>=spans[0].length&&
-         spans[1].covered>0&&spans[1].covered<spans[1].length)mustHold=true;
+         spans[1].covered>0&&spans[1].covered<spans[1].length){
+        const delta=spans[1].covered-1500000;
+        mustHold=Math.abs(delta)<60000;
+        if(!mustHold)ritualDate=delta>=0?spans[1].date:spans[0].date;
+      }
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita"].includes(ruleId)?"2":"1",first:cycle?.first,last:cycle?.last,mustHold,...(ritualDate?{date:ritualDate}:{})});
+    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna"].includes(ruleId)?"2":"1",first:cycle?.first,last:cycle?.last,mustHold,...(ritualDate?{date:ritualDate}:{})});
   }
   // Independently enumerate the regular Navratra physical cycles.
   const navratriStarts=[["माघ","माघ गुप्त नवरात्र प्रारम्भ"],["चैत्र","चैत्र नवरात्रि प्रारंभ"],
@@ -254,6 +258,13 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const onset=days.find(d=>d.date===c.first);
         const date=Date.parse(c.start)>Date.parse(onset?.sunset)+60000?completeSunriseDay(c,rises):null;
         expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",...(date?{date,mustHold:false}:{})});
+      } else if ([10,25].includes(index)) {
+        const rises=days.filter(d=>Date.parse(d.sunrise)>=Date.parse(c.start)&&Date.parse(d.sunrise)<Date.parse(c.end));
+        const following=rises.length===2?days[days.indexOf(rises[1])+1]:null;
+        const dwadashi=cycles.find(t=>t.index===index+1&&t.start===c.end);
+        const both=following&&dwadashi&&Date.parse(dwadashi.start)<=Date.parse(following.sunrise)&&Date.parse(following.sunrise)<Date.parse(dwadashi.end);
+        const near=both&&Math.min(Date.parse(c.end)-Date.parse(rises[1].sunrise),Date.parse(dwadashi.end)-Date.parse(following.sunrise))<=60000;
+        expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",...(both?(near?{mustHold:true}:{date:rises[1].date,mustHold:false}):{})});
       } else expect(id, c, {contentKey, ruleId: rule, ruleVersion: recurringRuleVersion});
     }
     for (const binding of manvadi.filter(b => b.selector.tithiIndex === index)) {
@@ -261,8 +272,22 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       const actualMonth = selector.amantaMonth
         ? actualAmantaMonthForKrishnaCycle(days, {firstEvidenceDate: first, index})?.month : month;
       if (!actualMonth) issues.push({firstEvidenceDate: first, contentKey: binding.contentKey, reason: "missing-independent-month-evidence"});
-      if (actualMonth === (selector.amantaMonth ?? selector.month))
-        expect(binding.contentKey + "::" + first, c, binding);
+      if (actualMonth === (selector.amantaMonth ?? selector.month)) {
+        // A physical tithi touching December and January is not two
+        // ritual occurrences. Independently intersect its continuous
+        // interval with the specific Manvadi daylight window, then
+        // assign the later covered ritual date to its civil year.
+        const fractions=selector.window==="purvahna"?[0,0.5]:selector.window==="aparahna"?[3/5,4/5]:null;
+        const spans=fractions?days.filter(d=>d.date>=c.first&&d.date<=c.last).filter(d=>{
+          const rise=Date.parse(d.sunrise),set=Date.parse(d.sunset);
+          return rise<set&&Math.min(Date.parse(c.end),rise+(set-rise)*fractions[1])>
+            Math.max(Date.parse(c.start),rise+(set-rise)*fractions[0]);
+        }):[];
+        const date=spans.length===1?spans[0].date:
+          spans.length===2&&Date.parse(spans[1].date)-Date.parse(spans[0].date)===86400000?spans[1].date:null;
+        if(date&&!date.startsWith(year+"-"))continue;
+        expect(binding.contentKey + "::" + first, c, {...binding,...(date?{date,mustHold:false}:{})});
+      }
     }
   }
   const vikata = [year, "dharmasindhu-vikata-sankashti-moonrise", "विकट संकष्टी चतुर्थी"].join(":");

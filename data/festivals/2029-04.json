@@ -55,8 +55,8 @@
       "muhurtaRule": "pradosh-kala"
     },
     {
-      "date": "2029-04-11",
-      "dateLabel": "11 अप्रैल",
+      "date": "2029-04-12",
+      "dateLabel": "12 अप्रैल",
       "title": "मासिक शिवरात्रि",
       "description": "मासिक शिवरात्रि कृष्ण पक्ष की चतुर्दशी को मनाई जाती है। इस दिन भगवान शिव का पूजन, जलाभिषेक, बिल्वपत्र अर्पण और रात्रि-जागरण की परंपरा है।",
       "category": "व्रत",
@@ -65,7 +65,9 @@
       "hinduTithi": "अधिक चैत्र कृष्ण चतुर्दशी",
       "muhurtaRule": "masik-shivaratri-nishita",
       "articleUrl": "https://ourhindudharm.blogspot.com/2015/02/MahaShivratri-Rahasya-Shivaratri-Katha-And-Shri-Shiv-Panchakshar-Stotra.html",
-      "articleLabel": "शिवरात्रि का माहात्म्य पढ़ें"
+      "articleLabel": "शिवरात्रि का माहात्म्य पढ़ें",
+      "sourceName": "दृक् पंचांग — पिथौरागढ़, 2029; स्वतंत्र निशीथकाल गणना",
+      "sourceUrl": "https://github.com/OurHinduDharm/Panchang/issues/546#issuecomment-7464902696"
     },
     {
       "date": "2029-04-14",
@@ -188,6 +190,20 @@
       "articleLabel": "माँ ब्रह्मचारिणी"
     },
     {
+      "date": "2029-04-16",
+      "dateLabel": "16 अप्रैल",
+      "title": "मत्स्य-अवतार जयंती",
+      "description": "भगवान विष्णु के मत्स्य अवतार का स्मरण और पूजन मत्स्य-अवतार जयंती पर किया जाता है।",
+      "category": "भगवान विष्णु का पर्व",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "चैत्र शुक्ल तृतीया",
+      "sourceName": "Drik Panchang — Pithoragarh Matsya Jayanti (owner-verified); independent Aparahna calculation",
+      "sourceUrl": "https://www.drikpanchang.com/dashavatara/matsya/matsya-jayanti-date-time.html?year=2029&geoname-id=1259503",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2015/03/About-Lord-Matsya-On-Shri-Matsyavatar-Jayanti.html",
+      "articleLabel": "मत्स्य-अवतार जयंती"
+    },
+    {
       "date": "2029-04-17",
       "dateLabel": "17 अप्रैल",
       "title": "गणगौर",
@@ -198,20 +214,6 @@
       "hinduTithi": "चैत्र शुक्ल तृतीया",
       "sourceName": "Drik Panchang — 2029 Dashavatara Calendar",
       "sourceUrl": "https://www.drikpanchang.com/dashavatara/dashavatara-calendar.html?lang=en&year=2029"
-    },
-    {
-      "date": "2029-04-17",
-      "dateLabel": "17 अप्रैल",
-      "title": "मत्स्य-अवतार जयंती",
-      "description": "भगवान विष्णु के मत्स्य अवतार का स्मरण और पूजन मत्स्य-अवतार जयंती पर किया जाता है।",
-      "category": "भगवान विष्णु का पर्व",
-      "reviewStatus": "approved",
-      "showReviewStatus": false,
-      "hinduTithi": "चैत्र शुक्ल तृतीया",
-      "sourceName": "Drik Panchang — 2029 Dashavatara Calendar",
-      "sourceUrl": "https://www.drikpanchang.com/dashavatara/dashavatara-calendar.html?lang=en&year=2029",
-      "articleUrl": "http://ourhindudharm.blogspot.com/2015/03/About-Lord-Matsya-On-Shri-Matsyavatar-Jayanti.html",
-      "articleLabel": "मत्स्य-अवतार जयंती"
     },
     {
       "date": "2029-04-17",

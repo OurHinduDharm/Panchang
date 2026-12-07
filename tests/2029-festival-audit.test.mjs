@@ -64,7 +64,8 @@ test("2029 independent observances use separate cards without duplicate titles",
   assert.ok(titles("2029-07-13").some(x => /^चन्द्र दर्शन$/.test(x)));
   assert.ok(titles("2029-07-13").some(x => /आषाढ़ गुप्त नवरात्र द्वितीय/.test(x)));
   assert.ok(titles("2029-08-23").some(x => /^रक्षाबंधन$/.test(x)));
-  assert.ok(titles("2029-08-23").some(x => /^श्रावण पूर्णिमा$/.test(x)));
+  assert.ok(titles("2029-08-23").some(x => /^श्रावण पूर्णिमा व्रत$/.test(x)));
+  assert.ok(titles("2029-08-24").some(x => /^श्रावण पूर्णिमा$/.test(x)));
   assert.ok(titles("2029-08-23").some(x => /^श्री हयग्रीव जयंती$/.test(x)));
   assert.ok(titles("2029-09-19").some(x => /^बुध प्रदोष व्रत$/.test(x)));
   assert.ok(titles("2029-09-19").some(x => /^भुवनेश्वरी महाविद्या जयंती$/.test(x)));
@@ -80,12 +81,29 @@ test("2029 independent observances use separate cards without duplicate titles",
   assert.ok(titles("2029-12-16").some(x => /^धनु संक्रांति$/.test(x)));
 });
 
+test("2029 Shravana Purnima fasting and general observances follow separate local rules", async () => {
+  const {reviewAnnualPurnima}=await import("../scripts/annual-purnima-evidence.mjs");
+  const annual=JSON.parse(readFileSync(join(process.cwd(),"data","ohd-annual-panchang-review-2029.json"),"utf8"));
+  const cycles=reviewAnnualPurnima(annual).filter(c=>c.month==="श्रावण"&&c.monthKind==="regular");
+  assert.equal(cycles.length,1);
+  const [c]=cycles;
+  assert.equal(c.fastingDate,"2029-08-23");
+  assert.equal(c.generalDate,"2029-08-24");
+  for(const [title,date] of [["श्रावण पूर्णिमा व्रत",c.fastingDate],["श्रावण पूर्णिमा",c.generalDate]]){
+    const cards=events.filter(e=>e.title===title);
+    assert.equal(cards.length,1);
+    assert.equal(cards[0].date,date);
+  }
+  assert.ok(has("2029-08-23",/^रक्षाबंधन$/));
+  assert.ok(has("2029-08-23",/^यजुर्वेदीय उपाकर्म$/));
+});
+
 test("2029 Ekadashi cards follow the Smarta sunrise rule and omit Vaishnava duplicates", () => {
   assert.equal(events.filter(event => /(गौण|वैष्णव)/.test(event.title || "")).length, 0);
-  const papankusha = has("2029-10-17", /पापांकुशा एकादशी/);
+  const papankusha = has("2029-10-18", /पापांकुशा एकादशी/);
   assert.ok(papankusha);
   assert.equal(papankusha.hinduTithi, "आश्विन शुक्ल एकादशी");
-  assert.equal(has("2029-10-18", /पापांकुशा एकादशी/), undefined);
+  assert.equal(has("2029-10-17", /पापांकुशा एकादशी/), undefined);
   const utpanna = has("2029-12-01", /उत्पन्ना एकादशी \(स्मार्त\)/);
   assert.ok(utpanna);
   assert.equal(utpanna.hinduTithi, "मार्गशीर्ष कृष्ण एकादशी");
@@ -127,8 +145,7 @@ test("2029 annual review snapshot agrees with approved public dates for key loca
   assert.equal(nextJunePurnima.sunriseTithi?.tithi,"पूर्णिमा");
   for(const [month,title,date,label] of [
     [6,"ज्येष्ठ पूर्णिमा","2029-06-26","26 जून"],
-    [10,"मासिक स्कन्द षष्ठी","2029-10-13","13 अक्टूबर"],
-    [10,"पापांकुशा एकादशी","2029-10-17","17 अक्टूबर"]
+    [10,"मासिक स्कन्द षष्ठी","2029-10-13","13 अक्टूबर"]
   ]){
     const publicEvent=monthly(month,title);
     const reviewEvent=reviewed(month,title);
@@ -362,12 +379,77 @@ test("2029 Pithoragarh Sharad Navratri combines Katyayani and Kalaratri on the S
 });
 
 
-test("2029 monthly catalog inventory contains 339 event cards with 33 November entries", () => {
+test("2029 monthly catalog inventory contains 340 event cards with 33 November entries", () => {
   let total = 0;
   for (let month = 1; month <= 12; month++) {
     const monthEvents = JSON.parse(readFileSync(join(folder, "2029-" + String(month).padStart(2, "0") + ".json"), "utf8")).events;
     total += monthEvents.length;
     if (month === 11) assert.equal(monthEvents.length, 33);
   }
-  assert.equal(total, 339);
+  assert.equal(total, 340); // One additional card: general Purnima and fasting are separate.
+});
+
+// Pithoragarh Drik reference supplied by owner on 6 December 2026:
+// Tritiya Apr 16 07:47–Apr 17 09:48 IST; Aparahna Apr 16 13:38–16:13.
+test("2029 Matsya Jayanti uses the unique local Tritiya Aparahna",()=>{
+  const annual=JSON.parse(readFileSync(join(process.cwd(),"data","ohd-annual-panchang-review-2029.json"),"utf8"));
+  for(const records of [months[3].events,annual.catalog]){
+    const matches=records.filter(e=>e.title==="मत्स्य-अवतार जयंती");
+    assert.equal(matches.length,1);
+    assert.equal(matches[0].date,"2029-04-16");
+    assert.equal(matches[0].dateLabel,"16 अप्रैल");
+  }
+  const covered=annual.dailyPanchang.filter(d=>["2029-04-16","2029-04-17"].includes(d.date)).filter(d=>{
+    const rise=Date.parse(d.sunrise),set=Date.parse(d.sunset);
+    return d.tithiIntervals.some(t=>t.tithi==="तृतीया"&&t.paksha==="शुक्ल पक्ष"&&Math.min(Date.parse(t.endTime),rise+(set-rise)*4/5)>Math.max(Date.parse(t.startTime),rise+(set-rise)*3/5));
+  });
+  assert.deepEqual(covered.map(d=>d.date),["2029-04-16"]);
+});
+
+test("2029 Varaha local Aparahna decision replaces the old generic calendar date", async () => {
+  const {seasonalFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+  const annual=JSON.parse(readFileSync(join(process.cwd(),"data","ohd-annual-panchang-review-2029.json"),"utf8"));
+  const rule=seasonalFestivalRules.find(r=>r.ruleId==="varaha-jayanti-aparahna");
+  const result=rule.calculate({year:2029,dailyPanchang:annual.dailyPanchang});
+  const cards=events.filter(e=>e.title==="वराह अवतार जयंती");
+  assert.equal(cards.length,1);
+  assert.equal(result.date,"2029-09-10");
+  assert.equal(cards[0].date,result.date);
+  assert.equal(cards[0].dateLabel,"10 सितंबर");
+  assert.ok(cards[0].articleUrl.includes("About-Lord-Varah-On-ShreeVarahJayanti"));
+  assert.ok(has("2029-09-11",/^हरतालिका तीज$/));
+  assert.ok(has("2029-09-11",/^रुद्रसावर्णि मन्वादि तिथि$/));
+});
+
+
+test("2029 Adhika Chaitra Shivaratri chooses the later full Nishita as locally confirmed",async()=>{
+  const {buildRecurringFestivalReview}=await import("../scripts/generate-annual-festival-review.mjs");
+  const annual=JSON.parse(readFileSync(join(process.cwd(),"data","ohd-annual-panchang-review-2029.json"),"utf8"));
+  const series=buildRecurringFestivalReview({annual,year:2029}).series.find(s=>s.ruleId==="masik-shivaratri-nishita");
+  const occurrence=series.occurrences.find(c=>c.firstEvidenceDate==="2029-04-11");
+  assert.equal(occurrence.selectedDate,"2029-04-12");
+  assert.equal(occurrence.selectionBasis,"dharmasindhu-monthly-both-full-nishita-later");
+  const cards=events.filter(e=>e.title==="मासिक शिवरात्रि"&&e.hinduTithi==="अधिक चैत्र कृष्ण चतुर्दशी");
+  assert.equal(cards.length,1);
+  assert.equal(cards[0].date,occurrence.selectedDate);
+  assert.equal(cards[0].dateLabel,"12 अप्रैल");
+  assert.ok(has("2029-04-11",/^बुध प्रदोष व्रत$/));
+});
+
+
+test("2029 Papankusha follows independent Smarta ubhayadhikya and local Drik evidence",async()=>{
+  const {buildRecurringFestivalReview}=await import("../scripts/generate-annual-festival-review.mjs");
+  const annual=JSON.parse(readFileSync(join(process.cwd(),"data","ohd-annual-panchang-review-2029.json"),"utf8"));
+  const series=buildRecurringFestivalReview({annual,year:2029}).series.filter(s=>s.ruleId==="ekadashi-smarta-udaya");
+  // The historical catalogue is intentionally retained; it is not a date override.
+  assert.equal(annual.catalog.find(e=>e.title==="पापांकुशा एकादशी").date,"2029-10-17");
+  const occurrence=series.flatMap(s=>s.occurrences).find(c=>c.selectedDate==="2029-10-18");
+  assert.ok(occurrence);
+  assert.equal(occurrence.selectionBasis,"dharmasindhu-smarta-ubhayadhikya-later");
+  const cards=events.filter(e=>e.title==="पापांकुशा एकादशी");
+  assert.equal(cards.length,1);
+  assert.equal(cards[0].date,occurrence.selectedDate);
+  assert.equal(cards[0].dateLabel,"18 अक्टूबर");
+  assert.ok(has("2029-10-17",/^तुला संक्रांति$/));
+  assert.ok(has("2029-10-18",/^पद्मनाभ द्वादशी$/));
 });

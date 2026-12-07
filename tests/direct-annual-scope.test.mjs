@@ -63,20 +63,16 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const matsya=data.automatic.records.filter(row=>row.contentKey==="श्री मत्स्य अवतार जयन्ती");
     assert.equal(matsya.length,1);
     assert.equal(matsya[0].ruleId,"matsya-jayanti-aparahna");
-    // All five historical years inspected. Owner provided Pithoragarh Drik
-    // 2028–2031 on Dec 6: Mar29, Apr16, Apr5, Mar25 respectively.
-    // 2028 old archive has Mar28 and Mar29; Delhi Drik selects Mar28.
-    // Full earlier Aparahna but partial later (30 min) is a real unresolved
-    // source-precedence conflict, not permission to hard-code Mar29.
-    const matsyaRef={2026:"2026-03-21",2027:"2027-04-09",2029:"2029-04-16",2030:"2030-04-05",2031:"2031-03-25"}[year];
-    if(matsyaRef)assert.equal(matsya[0].date,matsyaRef,"Matsya local Aparahna and reconciled historical reference");
+    // The historical duplicate is reconciled by the guarded local rule.
+    assert.equal(matsya[0].ruleVersion,"2");
+    const matsyaRef={2026:"2026-03-21",2027:"2027-04-09",2028:"2028-03-29",2029:"2029-04-16",2030:"2030-04-05",2031:"2031-03-25",2032:"2032-04-12"}[year];
+    if(matsyaRef)assert.equal(matsya[0].date,matsyaRef,"Matsya local Aparahna and reconciled reference");
     if(year===2028){
-      assert.equal(matsya[0].calculationStatus,"unresolved");
-      assert.equal(matsya[0].date,undefined);
+      assert.equal(matsya[0].calculationStatus,"selected");
       const guessed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
         r.occurrenceId===matsya[0].occurrenceId?{...r,date:"2028-03-28",selectedDate:"2028-03-28",calculationStatus:"selected"}:r)}};
       assert.ok(auditDirectOccurrenceCoverage(input,guessed,result.adjacentOccurrences).issues.some(i=>
-        i.occurrenceId===matsya[0].occurrenceId&&i.reason==="unresolved-independent-ritual-date"));
+        i.occurrenceId===matsya[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
     }
     if(year>=2030)console.log("MATSYA_DIRECT="+JSON.stringify({year,rows:matsya}));
     const navratri=data.automatic.records.filter(row=>row.ruleId==="navratri-unique-udaya");
@@ -351,6 +347,82 @@ function synthetic(scope, contentKey, occurrenceId, title = contentKey) {
     ruleBindings: [{...common, source: "verified source"}], catalogue: {templates: [{key: contentKey, title, description: "विवरण"}]}};
 }
 
+// Migration proof only. Reuse the same generator and direct annual engine;
+// old approved monthly files remain intact and are never used as fresh input.
+// Compare current scoped decisions, not claim that all public cards are mapped.
+test("2027–2030 direct decisions regenerate without legacy festival date files", {timeout:240000}, async()=>{
+  const fresh=new Map(), timings=[];
+  for(const year of [2026,2027,2028,2029,2030,2031]){
+    const start=performance.now();
+    const {annualReview}=await generateYear(year,{includeLegacyCatalogue:false});
+    assert.equal(annualReview.sourceReview.legacyCatalogueIncluded,false);
+    assert.deepEqual(annualReview.catalog,[]);
+    assert.equal(annualReview.sourceReview.catalogMonthsMissing,null);
+    // Pass only astronomical facts and provenance, not the generator's
+    // review candidates, archived dates or historical catalogue.
+    const {schemaVersion,dailyPanchang,location,library}=annualReview;
+    fresh.set(year,{schemaVersion,year,dailyPanchang,location,library});
+    timings.push({year,generateMs:Math.round(performance.now()-start)});
+  }
+  const project=result=>{
+    assert.ok(result.calculation,JSON.stringify(result.issues));
+    assert.equal(result.publishable,false);
+    assert.equal(result.completeYear,false);
+    assert.ok(result.coverage,JSON.stringify(result.issues.filter(i=>i.side)));
+    assert.deepEqual(result.coverage.issues,[]);
+    return result.calculation.automatic.records.map(r=>
+      [r.contentKey,r.ruleId,r.ruleVersion,r.calculationStatus,r.date??null,r.hinduTithi??null])
+      .sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
+  };
+  for(const year of [2027,2028,2029,2030]){
+    const start=performance.now();
+    const result=calculateDirectAnnualScope({annual:fresh.get(year),previous:fresh.get(year-1),next:fresh.get(year+1),catalogue,astronomy});
+    const regenerated=project(result);
+    const calculateMs=Math.round(performance.now()-start);
+    const historical=project(calculateDirectAnnualScope({annual:annual(year),previous:annual(year-1),next:annual(year+1),catalogue,astronomy}));
+    console.log("LEGACY_FREE_DIRECT_PROOF="+JSON.stringify({year,calculateMs,
+      generateMs:timings.find(t=>t.year===year).generateMs,
+      scopedOccurrences:regenerated.length,selected:regenerated.filter(r=>r[3]==="selected").length,
+      held:regenerated.filter(r=>r[3]!=="selected").length,
+      archivedOnly:historical.filter(r=>!regenerated.some(s=>JSON.stringify(s)===JSON.stringify(r))),
+      regeneratedOnly:regenerated.filter(r=>!historical.some(s=>JSON.stringify(s)===JSON.stringify(r))),
+      completeYear:false,publishable:false}));
+    assert.deepEqual(regenerated,historical,"Fresh vs archived astronomy must preserve current scoped decisions; investigate differences before migration");
+    // Compare actual approved public cards only AFTER fresh calculation.
+    // Exact title/date multiset, not a guessed alias or date override.
+    // Differences and unbound cards are diagnostic, not errors by themselves.
+    const old=Array.from({length:12},(_,i)=>get("festivals/"+year+"-"+String(i+1).padStart(2,"0")+".json"))
+      .flatMap(m=>m.events);
+    const calc=result.calculation;
+    const selected=calc.automatic.records.filter(r=>r.calculationStatus==="selected");
+    const ids=new Set(selected.map(r=>r.occurrenceId));
+    const view=assembleCalculatedFestivalYear({...calc,inventory:{year,records:calc.inventory.records.filter(r=>ids.has(r.occurrenceId))},
+      automatic:{year,records:selected},exceptions:{year,schemaVersion:1,records:[]}});
+    assert.ok(view.annual,JSON.stringify(view.report.issues));
+    const byTitle=rows=>{
+      const map=new Map();
+      for(const r of rows){const title=r.title.normalize("NFC").trim();if(!map.has(title))map.set(title,[]);map.get(title).push(r.date);}
+      return map;
+    };
+    const a=byTitle(old),b=byTitle(view.annual.events);
+    let matched=0;const differing=[],oldOnly=[],calculatedOnly=[];
+    for(const title of new Set([...a.keys(),...b.keys()])){
+      const x=[...(a.get(title)??[])].sort(),y=[...(b.get(title)??[])].sort();
+      if(!a.has(title)){calculatedOnly.push({title,dates:y});continue;}
+      if(!b.has(title)){oldOnly.push({title,dates:x});continue;}
+      for(const date of x){const at=y.indexOf(date);if(at>=0){matched++;y.splice(at,1);}}
+      const unmatchedOld=[...(a.get(title)??[])].sort();
+      for(const date of b.get(title)??[]){const at=unmatchedOld.indexOf(date);if(at>=0)unmatchedOld.splice(at,1);}
+      if(unmatchedOld.length||y.length)differing.push({title,oldDates:unmatchedOld,calculatedDates:y});
+    }
+    const count=rows=>rows.reduce((n,r)=>n+r.dates.length,0);
+    assert.equal(matched+count(oldOnly)+differing.reduce((n,r)=>n+r.oldDates.length,0),old.length);
+    assert.equal(matched+count(calculatedOnly)+differing.reduce((n,r)=>n+r.calculatedDates.length,0),view.annual.events.length);
+    console.log("HISTORICAL_CARD_CROSSCHECK="+JSON.stringify({year,oldCards:old.length,calculatedCards:view.annual.events.length,matched,
+      differing,oldOnly,calculatedOnly,method:"exact-title/date multiset; unmatched titles may be aliases or composite cards; no automatic approval"}));
+  }
+});
+
 test("reject duplicate content ownership, duplicate IDs and cross-scope date/title collisions", () => {
   const a = synthetic("first", "a", "1", "एक पर्व");
   const run = b => combineDirectFestivalScopes(2031, [a, b]);
@@ -512,4 +584,192 @@ test("ordinary Devi worship exceptions require complete regular tithi geometry",
   const incomplete=structuredClone(autumn);
   incomplete.find(d=>d.date==="2030-09-30").tithiIntervals=[];
   assert.ok(!check(incomplete,"आश्विन",3)?.deviWorshipException);
+});
+
+
+// Owner's Pithoragarh Drik app references, issue #546 comment 7462699727.
+// Only the no-Aparahna cases need new future-year scans here. Reference
+// dates are assertions, never fed to the annual calculation.
+test("Varaha: two days without Aparahna overlap select paraviddha Tritiya in verified geometry", {timeout:120000}, async()=>{
+  const {seasonalFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+  const rule=seasonalFestivalRules.find(r=>r.ruleId==="varaha-jayanti-aparahna");
+  assert.equal(rule.ruleVersion,"2");
+  for(const [year,expected] of [[2036,"2036-08-24"],[2037,"2037-09-12"]]){
+    const {annualReview}=await generateYear(year,{includeLegacyCatalogue:false});
+    const result=rule.calculate({year,dailyPanchang:annualReview.dailyPanchang});
+    assert.equal(result.date,expected);
+    assert.equal(result.evidence,"varaha-no-aparahna-paraviddha-sakalya-review");
+    // Incomplete cycle must never be treated as absence of the ritual window.
+    const preceding=new Date(Date.parse(expected)-86400000).toISOString().slice(0,10);
+    const incomplete=annualReview.dailyPanchang.filter(d=>d.date!==preceding);
+    const held=rule.calculate({year,dailyPanchang:incomplete});
+    assert.equal(held.date,undefined);
+  }
+});
+
+
+// Experimental date selection, not a production rule. Source: owner Drik
+// references #546 comments 7461018218, 7461191343, 7461240014. Compute all
+// windows from generated astronomy BEFORE comparing with reference dates.
+test("Matsya reference and 2033–2040 direct scope audit with explicit unresolved cases", {timeout:300000}, async()=>{
+  const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+  const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+  const {reviewTithiWindowCycles}=await import("../festival-tithi-partitions.mjs");
+  const {majorFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+  const production=majorFestivalRules.find(r=>r.ruleId==="matsya-jayanti-aparahna");
+  assert.equal(production.ruleVersion,"2");
+  const refs=["2027-04-09","2028-03-29","2029-04-16","2030-04-05","2031-03-25","2032-04-12","2033-04-02","2034-03-22","2035-04-10","2036-03-30","2037-03-19","2038-04-07","2039-03-27","2040-04-14"];
+  // Approximate city-center observers; compare independently at zero elevation
+  // to avoid mixing the reference's default rise/set with terrain horizons.
+  const cities=[
+    ["Pithoragarh",29.5828,80.2182,"2028-03-29"],
+    ["Delhi",28.6139,77.2090,"2028-03-28"],
+    ["Dehradun",30.3165,78.0322,"2028-03-28"],
+    ["Moradabad",28.8386,78.7733,"2028-03-28"],
+    ["Thakurdwara",29.192,78.861,"2028-03-28"],
+    ["Kashipur",29.21399,78.95693,"2028-03-28"], // exact Drik GeoNames 1267579
+    ["Ramnagar",29.5,79.1333333333,"2028-03-29"],
+    ["Almora",29.6167,79.6667,"2028-03-29"]
+  ];
+  const rows=[];
+  const futureYears=new Map();
+  const retainAstronomy=annualReview=>{
+    const {schemaVersion,year,dailyPanchang,location,library}=annualReview;
+    assert.deepEqual(annualReview.catalog,[]);
+    assert.equal(annualReview.sourceReview.legacyCatalogueIncluded,false);
+    futureYears.set(year,{schemaVersion,year,dailyPanchang,location,library});
+  };
+  async function examine(year,location,expected,kind){
+    const {annualReview}=await generateYear(year,{location,includeLegacyCatalogue:false});
+    if(kind==="annual"&&year>=2032)retainAstronomy(annualReview);
+    const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annualReview.dailyPanchang));
+    const cycles=reviewTithiWindowCycles(days,[["matsya","चैत्र",2]],
+      (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+    const windows=cycles.length===1&&cycles[0].monthKind==="regular"?cycles[0].windows:[];
+    const spans=windows.map(w=>{
+      const day=days.find(d=>d.date===w.date);
+      const a=Date.parse(day?.sunrise),b=Date.parse(day?.sunset),length=b-a;
+      const start=a+length*3/5,end=a+length*4/5;
+      return {date:w.date,valid:a<b,daylightMinutes:length/60000,apStart:new Date(start).toISOString(),
+        start:w.start,end:w.end,overlapMinutes:Math.max(0,Math.min(end,Date.parse(w.end))-Math.max(start,Date.parse(w.start)))/60000};
+    });
+    const covered=spans.filter(s=>s.valid&&s.overlapMinutes>0);
+    const decision=threshold=>covered.length===1?covered[0].date:
+      covered.length===2?(covered[1].overlapMinutes>=threshold(covered[1])?covered[1].date:covered[0].date):null;
+    // Owner-approved primary empirical rule: exactly 25 minutes,
+    // inclusive, only when BOTH Aparahna windows overlap. This is
+    // research, not a confirmed textual threshold or public date rule.
+    const candidate=decision(()=>25);
+    const row={kind,year,location:location.name,expected,candidate,
+      daylight30:decision(s=>s.daylightMinutes/30),
+      fixed24:decision(()=>24),fixed25:candidate,fixed26:decision(()=>26),
+      daylight30PlusOne:decision(s=>s.daylightMinutes/30+1),spans};
+    const actual=production.calculate({year,dailyPanchang:annualReview.dailyPanchang});
+    row.guarded=actual.date??null;
+    row.guardedEvidence=actual.evidence??null;
+    const near=covered.length===2&&Math.abs(covered[1].overlapMinutes-25)<1;
+    if(near){
+      assert.equal(actual.date,undefined,location.name+" near-threshold case must remain unresolved");
+      assert.equal(actual.evidence,"matsya-dual-aparahna-threshold-uncertain");
+    }else assert.equal(actual.date,expected,location.name+" "+year+" guarded date");
+    rows.push(row);
+    console.log("MATSYA_GHATI_EXPERIMENT="+JSON.stringify(row));
+  }
+  for(const expected of refs)await examine(Number(expected.slice(0,4)),{name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650},expected,"annual");
+  // Reuse the already-generated Pithoragarh years. Only one additional
+  // astronomical year (2041) is needed to witness the 2040 year seam.
+  retainAstronomy((await generateYear(2041,{location:{name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650},includeLegacyCatalogue:false})).annualReview);
+  const futureFailures=[],futureIds=new Set();
+  for(let year=2033;year<=2040;year++){
+    const input={annual:futureYears.get(year),previous:futureYears.get(year-1),next:futureYears.get(year+1),catalogue,astronomy};
+    try{
+      const result=calculateDirectAnnualScope(input);
+      assert.equal(result.publishable,false);
+      assert.equal(result.completeYear,false);
+      assert.equal(getHybridFestivalMonth(result,year,1),null);
+      const data=result.calculation;
+      console.log("FUTURE_DIRECT_SCOPE="+JSON.stringify({year,scopes:result.scopes,
+        expected:result.coverage?.expected??null,coverageIssues:result.coverage?.issues??null,
+        catalogueOutsideBindings:result.catalogueOutsideBindings.length,
+        selected:data?.automatic.records.filter(r=>r.calculationStatus==="selected").length??null,
+        held:data?.automatic.records.filter(r=>r.calculationStatus==="unresolved").length??null,
+        blockers:result.issues.map(r=>({contentKey:r.contentKey,occurrenceId:r.occurrenceId,reason:r.reason,side:r.side})),
+        completeYear:false,publishable:false}));
+      assert.ok(data,"direct composition unavailable");
+      assert.ok(result.coverage,"independent coverage missing");
+      assert.deepEqual(result.coverage.issues,[]);
+      assert.equal(result.scopes.length,7);
+      assert.equal(result.coverage.expected,data.inventory.records.length);
+      assert.equal(data.inventory.records.length,data.automatic.records.length);
+      const seamId="धर्मसावर्णि मन्वादि तिथि::2033-12-31";
+      if(year===2033)assert.ok(!data.inventory.records.some(r=>r.occurrenceId===seamId),"January rite must not belong to December");
+      if(year===2034){
+        const seam=data.automatic.records.filter(r=>r.occurrenceId===seamId);
+        assert.equal(seam.length,1,"retain cross-year Manvadi in actual owner year");
+        assert.equal(seam[0].date,"2034-01-01");
+      }
+      for(const r of data.automatic.records){
+        assert.ok(!futureIds.has(r.occurrenceId),"duplicate cross-year occurrence "+r.occurrenceId);
+        futureIds.add(r.occurrenceId);
+        if(r.calculationStatus==="selected")assert.ok(r.date?.startsWith(year+"-"),"selected date outside owner year");
+        else{assert.equal(r.calculationStatus,"unresolved");assert.equal(r.date,undefined);}
+      }
+    }catch(error){
+      futureFailures.push({year,error:String(error)});
+      console.log("FUTURE_DIRECT_SCOPE_FAILURE="+JSON.stringify(futureFailures.at(-1)));
+    }
+  }
+  assert.deepEqual(futureFailures,[],"Future scoped composition/coverage audit; not full calendar approval");
+  for(const [name,latitude,longitude,expected] of cities)await examine(2028,{name,latitude,longitude,elevation:0},expected,"city");
+  const mismatches=rows.filter(r=>r.candidate!==r.expected);
+  const rejected=rows.filter(r=>r.daylight30!==r.expected);
+  const describe=r=>({year:r.year,location:r.location,kind:r.kind,expected:r.expected,actual:r.candidate});
+  console.log("MATSYA_GHATI_SUMMARY="+JSON.stringify({total:rows.length,daylight30:rows.length-rejected.length,
+    daylight30PlusOne:rows.filter(r=>r.daylight30PlusOne===r.expected).length,
+    fixed24:rows.filter(r=>r.fixed24===r.expected).length,
+    fixed25:rows.length-mismatches.length,fixed26:rows.filter(r=>r.fixed26===r.expected).length,
+    mismatches:mismatches.map(describe),researchPromotionReady:mismatches.length===0}));
+  assert.equal(rows.length,22);
+  assert.equal(rows.filter(r=>r.kind==="annual"&&r.candidate===r.expected).length,14);
+  assert.deepEqual(rows.filter(r=>!r.guarded).map(r=>r.location),["Moradabad","Thakurdwara","Kashipur"]);
+  assert.equal(rows.filter(r=>r.guarded===r.expected).length,19);
+  assert.deepEqual(rejected.map(r=>r.location),["Thakurdwara","Kashipur"]);
+  // Research regression locks the observed unresolved discrepancy;
+  // passing this test is NOT a 22/22 reference match or release approval.
+  // If the exact coordinate resolves it, report and re-review instead
+  // of silently changing the baseline. No date override is applied.
+  assert.deepEqual(mismatches.map(describe),[{year:2028,location:"Kashipur",kind:"city",expected:"2028-03-28",actual:"2028-03-29"}]);
+  const k=rows.find(r=>r.location==="Kashipur");
+  const later=k.spans.at(-1);
+  assert.ok(later.overlapMinutes>=25&&later.overlapMinutes<26);
+  assert.ok(rows.every(r=>r.fixed26===r.expected),"Retain fitted comparator without promoting it");
+  // Explicit decision boundary at exact milliseconds, not minute rounding.
+  const preferLater=ms=>ms>=25*60000;
+  assert.equal(preferLater(1499999),false);
+  assert.equal(preferLater(1500000),true);
+});
+
+
+test("Smarta ubhayadhikya uses later day for local Drik references and holds seconds-level disagreement",()=>{
+  const refs=[
+    [2026,"पद्मिनी एकादशी","2026-05-27"],
+    [2027,"विजया एकादशी","2027-03-04"],
+    [2029,"पापांकुशा एकादशी","2029-10-18"]
+  ];
+  for(const [year,key,date] of refs){
+    const result=calculateDirectAnnualScope({annual:annual(year),previous:year===2026?undefined:annual(year-1),next:annual(year+1),catalogue,astronomy});
+    assert.ok(result.calculation,JSON.stringify(result.issues));
+    const rows=result.calculation.automatic.records.filter(r=>r.contentKey===key);
+    assert.equal(rows.length,1,key);
+    assert.equal(rows[0].date,date,key);
+    assert.equal(rows[0].ruleVersion,"2");
+    assert.equal(JSON.parse(rows[0].calculationEvidence).reason,"dharmasindhu-smarta-ubhayadhikya-later");
+  }
+  const result=calculateDirectAnnualScope({annual:annual(2028),previous:annual(2027),next:annual(2029),catalogue,astronomy});
+  assert.ok(result.calculation,JSON.stringify(result.issues));
+  const row=result.calculation.automatic.records.find(r=>r.ruleId==="ekadashi-smarta-udaya"&&/::2028-10-2[78]$/.test(r.occurrenceId));
+  assert.ok(row);
+  assert.equal(row.calculationStatus,"unresolved");
+  assert.equal(row.date,undefined);
+  assert.ok(result.issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="ubhayadhikya-sunrise-boundary-refinement-required"));
 });

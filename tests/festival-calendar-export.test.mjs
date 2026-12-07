@@ -128,3 +128,26 @@ test("monthly ICS includes approved Ashtami in a pipe-separated published title"
  assert.ok(calendar.includes("SUMMARY:"+title));
  assert.equal(isMajorFestival(event("एकादशी श्राद्ध | पितृतर्पण","श्राद्ध")),false);
 });
+
+test("a monthly companion does not hide an approved major festival's Google Calendar link",()=>{
+ for(const [year,month,title] of [
+  [2026,2,"महाशिवरात्रि / मासिक शिवरात्रि व्रत"],
+  [2028,1,"मासिक दुर्गाष्टमी / शाकंभरी नवरात्रि प्रारंभ"],
+  [2028,2,"महाशिवरात्रि / मासिक शिवरात्रि"],
+  [2029,2,"महाशिवरात्रि / मासिक शिवरात्रि"]
+ ]){
+  const data=JSON.parse(readFileSync(new URL(`../data/festivals/${year}-${String(month).padStart(2,"0")}.json`,import.meta.url),"utf8"));
+  const row=data.events.find(item=>item.title===title);
+  assert.equal(row?.reviewStatus,"approved",title);
+  const links=createFestivalCalendarLinks();
+  links.update(data,year,month);
+  const url=links.urlFor(row);
+  assert.ok(url,title);
+  assert.equal(new URL(url).searchParams.get("text"),title);
+  assert.equal(links.urlFor({...row,reviewStatus:"needs-review"}),"");
+ }
+ const monthly=event("मासिक कृष्ण जन्माष्टमी","व्रत");
+ const links=createFestivalCalendarLinks();
+ links.update(catalogue([monthly]),2027,12);
+ assert.equal(links.urlFor(monthly),"");
+});
