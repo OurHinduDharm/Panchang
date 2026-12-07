@@ -9,6 +9,7 @@ import { getNightPraharWindows } from "./night-prahar.js";
 import { calculateEkadashiParanaWindow } from "./ekadashi-parana.mjs";
 
 function validDate(value) {
+  if (value == null || typeof value === "boolean" || (typeof value === "string" && !value.trim())) return null;
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
   return Number.isFinite(date.getTime()) ? date : null;
 }
@@ -675,10 +676,20 @@ const rules = {
       };
     }
 
+    // A kshaya Dwadashi can be wholly between two sunrises. The library's
+    // daily rows may start one minute after the preceding tithi's exact end.
+    // Use that measured transition only for the immediately following tithi,
+    // and only when the two independently supplied bounds agree within 1 min.
+    const precedingEnd = validDate(context.nextTithiEndTime);
+    const nextIndex = Number(context.nextTithi);
+    const startOffset = precedingEnd ? dwadashi.start - precedingEnd : Infinity;
+    const exactStart = [10, 25].includes(nextIndex) && dwadashi.index === nextIndex + 1 &&
+      precedingEnd && precedingEnd >= sunrise && precedingEnd < dwadashi.end &&
+      startOffset >= 0 && startOffset <= 60000 ? precedingEnd : dwadashi.start;
     const calculation = calculateEkadashiParanaWindow({
       sunrise,
       sunset,
-      dwadashiStart: dwadashi.start,
+      dwadashiStart: exactStart,
       dwadashiEnd: dwadashi.end
     });
     const dateLabel = formatDateLabel(sunrise, context.timeZone);
