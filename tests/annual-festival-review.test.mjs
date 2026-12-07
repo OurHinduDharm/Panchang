@@ -3028,6 +3028,29 @@ test("Dharmasindhu selects later Pradosha when both evenings entirely miss a bou
  assert.equal(resolvePradoshaTwoDayPrecedence([null,days[1]],12).selectedDate,null);
 });
 
+// Mumbai 2026-02-28: independently calculated Swiss Ephemeris timings
+// (apparent upper limb, zero elevation), rounded to seconds. Drik reference:
+// https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=1275339
+// Drik selects 28 Feb, not 1 Mar. The threshold is not a proven universal rule.
+test("Pradosha cross-city evidence prevents an unsupported later choice when both partial overlaps are short",()=>{
+ const row=(index,startTime,endTime)=>({index,startTime,endTime});
+ const days=[
+  {date:"2026-02-28",sunrise:"2026-02-28T01:28:26Z",sunset:"2026-02-28T13:13:47Z",nextSunrise:"2026-03-01T01:27:43Z",tithis:[row(11,"2026-02-28T01:28:26Z","2026-02-28T15:13:44Z"),row(12,"2026-02-28T15:13:44Z","2026-03-01T01:27:43Z")]},
+  {date:"2026-03-01",sunrise:"2026-03-01T01:27:43Z",sunset:"2026-03-01T13:14:07Z",nextSunrise:"2026-03-02T01:26:59Z",tithis:[row(12,"2026-03-01T01:27:43Z","2026-03-01T13:39:44Z"),row(13,"2026-03-01T13:39:44Z","2026-03-02T01:26:59Z")]}
+ ];
+ for(const index of [12,27]){
+  const sample=structuredClone(days);
+  if(index===27)for(const day of sample)for(const t of day.tithis)t.index+=15;
+  const result=resolvePradoshaTwoDayPrecedence(sample,index);
+  assert.equal(result.selectedDate,null);
+  assert.equal(result.reason,"pradosha-both-partial-sufficiency-cross-city-review");
+  const [earlier,later]=result.evidence;
+  assert.ok(earlier.coverageMs-later.coverageMs>60000);
+  assert.ok(later.coverageMs>0);
+  assert.ok(earlier.coverageMs<earlier.windowMs/3-60000);
+ }
+});
+
 // Historical cards are comparison data only. The resolver consumes astronomy, not the catalogue.
 test("Pradosha calibrated date decisions match all bounded 2026–2030 archived local cycles",async()=>{
  let compared=0;
