@@ -40,8 +40,8 @@ export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,c
   if(!validSource(source))throw Error("Missing named recurring content: "+key+
    (generic?"":" (shared source unavailable: "+genericKey+")"));
   templates.push({...source,key,muhurtaRule:source.muhurtaRule||(index===18?"sankashti-chaturthi-moonrise":"ekadashi-parana")});
-  ruleBindings.push({contentKey:key,ruleId:index===18?"sankashti-moonrise":"ekadashi-smarta-udaya",ruleVersion:"1",
-   source:index===18?"Existing Purnimanta named Sankashti and local moonrise policy":"Existing Purnimanta named Smarta Ekadashi and source precedence; unresolved Trisprisha held"});
+  ruleBindings.push({contentKey:key,ruleId:index===18?"sankashti-moonrise":"ekadashi-smarta-udaya",ruleVersion:index===18?"1":"2",
+   source:index===18?"Existing Purnimanta named Sankashti and local moonrise policy":"Dharmasindhu Smarta ubhayadhikya later; sunrise boundary and Trisprisha holds; existing Purnimanta naming"});
  }
  const recurring=buildRecurringFestivalReview({annual,year,adjacentYears:{previous,next}});
  const issues=recurring.adjacentYearContext.filter(b=>b.status!=="context-validated-review-only").map(b=>({side:b.side,reason:b.reason}));
@@ -63,7 +63,7 @@ export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,c
   const occurrenceId=s.ruleId+"::"+index+"::"+c.firstEvidenceDate;
   if(!key){unidentified.push({occurrenceId,index,firstEvidenceDate:c.firstEvidenceDate});issues.push({occurrenceId,reason:"missing-or-ambiguous-lunar-cycle-identity"});continue;}
   if(key==="विकट संकष्टी चतुर्थी"){reservedVikata.push({occurrenceId,firstEvidenceDate:c.firstEvidenceDate,date:c.selectedDate,contentKey:key});continue;}
-  const identity={occurrenceId,contentKey:key,ruleId:s.ruleId,ruleVersion:"1"};
+  const identity={occurrenceId,contentKey:key,ruleId:s.ruleId,ruleVersion:index===18?"1":"2"};
   inventory.records.push({...identity,mode:"automatic"});
   if(!belongs(c.selectedDate)||!cycle.windows.some(w=>w.date===c.selectedDate)||c.paranaRequiresReview){
    automatic.records.push({...identity,calculationStatus:"unresolved"});

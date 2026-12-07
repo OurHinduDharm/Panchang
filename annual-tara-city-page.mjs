@@ -53,7 +53,7 @@ const embedded = window.top !== window.self;
 const dailyPage = embedded ? "https://ourhindudharm.blogspot.com/p/panchang-today.html" : new URL("./", document.baseURI);
 const cache = new Map();
 let selectionVersion = 0, searchVersion = 0;
-let chosenPlace, worker, searchDelay;
+let chosenPlace, worker, searchDelay, pendingGeoName;
 const timeZone = "Asia/Kolkata";
 const dateTime = new Intl.DateTimeFormat("hi-IN", {timeZone, day: "numeric", month: "long"});
 const dateOnly = new Intl.DateTimeFormat("hi-IN", {timeZone, day: "numeric", month: "long", year: "numeric"});
@@ -83,8 +83,7 @@ function eventLink(card, label, date, location) {
   }
 }
 
-async function show({events, arghya = [], kanyaCalendar = null, elevationSourceApproximate}, selectedYear, location, version) {
-  if (version !== selectionVersion) return;
+function show({events, arghya = [], kanyaCalendar = null, elevationSourceApproximate}, location) {
   const fragment = document.createDocumentFragment();
   for (const [body, name] of [["Jupiter", "गुरु"], ["Venus", "शुक्र"], ["Star1", "अगस्त्य"]]) {
     const card = document.createElement("section");
@@ -185,22 +184,29 @@ function calculateSelection(sync = true) {
   }
   const key = taraObserverKey(location) + "/" + selectedYear;
   const render = data => {
-    if (data.error) return failed("अभी परिणाम उपलब्ध नहीं हैं। कृपया दोबारा प्रयास करें।");
-    show(data, selectedYear, location, version).catch(() => failed("गणना परिणाम दिखाने में समस्या आई।"));
+    if (!data || data.error) return failed("अभी परिणाम उपलब्ध नहीं हैं। कृपया दोबारा प्रयास करें।");
+    try {
+      show(data, location);
+      return true;
+    } catch {
+      failed("गणना परिणाम दिखाने में समस्या आई।");
+    }
   };
-  if (cache.has(key)) return render(cache.get(key));
+  if (cache.has(key)) {
+    if (!render(cache.get(key))) cache.delete(key);
+    return;
+  }
   try {
     worker = new Worker(new URL("./annual-tara-city-worker.mjs", import.meta.url), {type: "module"});
     worker.onmessage = ({data}) => {
       if (version !== selectionVersion) return;
       worker.terminate();
       worker = undefined;
-      // A transient worker failure must not poison the retry cache.
-      if (!data.error) {
+      // Cache only results that rendered successfully so Retry can start a new worker.
+      if (render(data)) {
         if (cache.size >= 40) cache.delete(cache.keys().next().value);
         cache.set(key, data);
       }
-      render(data);
     };
     worker.onerror = () => failed();
     worker.postMessage({location, year: selectedYear});
@@ -217,6 +223,7 @@ function clearSearch() {
 
 function selectPlace(place) {
   clearSearch();
+  pendingGeoName = undefined;
   chosenPlace = resolvePithoragarhSearch(place) ?? place;
   const preset = "geoname:" + chosenPlace.id;
   city.value = [...city.options].some(o => o.value === preset) ? preset : "";
@@ -227,7 +234,8 @@ function selectPlace(place) {
 
 // Use the identical indexed observer as text search; no duplicate city
 // coordinates or second elevation value. Load the index only on demand.
-async function loadMajorCity(id) {
+async function loadIndexedCity(id) {
+  pendingGeoName = id;
   const version = ++selectionVersion;
   worker?.terminate();
   worker = undefined;
@@ -240,7 +248,12 @@ async function loadMajorCity(id) {
   try {
     const place = await findTaraPlace(id);
     if (version !== selectionVersion) return;
-    if (!place) throw new Error("City missing");
+    if (!place) {
+      pendingGeoName = undefined;
+      cards.setAttribute("aria-busy", "false");
+      status.textContent = "स्थान नहीं मिला। कृपया स्थान चुनें।";
+      return;
+    }
     selectPlace(place);
   } catch {
     if (version !== selectionVersion) return;
@@ -286,18 +299,19 @@ element("place-form").onkeydown = event => {
 };
 city.onchange = () => {
   clearSearch();
+  pendingGeoName = undefined;
   chosenPlace = undefined;
   searchInput.value = "";
   syncPlaceQueryClear();
   if (city.value.startsWith("geoname:")) {
-    loadMajorCity(city.value.slice(8));
+    loadIndexedCity(city.value.slice(8));
   } else {
     calculateSelection();
   }
 };
 year.onchange = () => calculateSelection();
 retry.onclick = () => {
-  if (!chosenPlace && city.value.startsWith("geoname:")) loadMajorCity(city.value.slice(8));
+  if (pendingGeoName !== undefined) loadIndexedCity(pendingGeoName);
   else calculateSelection();
 };
 
@@ -305,19 +319,11 @@ const params = new URLSearchParams(window.location.search);
 const currentYear = Number(panchangIsoDate(new Date()).slice(0, 4));
 for (let y = 2021; y <= 2035; y++) year.add(new Option(String(y), String(y)));
 year.value = [...year.options].some(o => o.value === params.get("year")) ? params.get("year") : String(currentYear);
-const restoredMajorCity = "geoname:" + params.get("geoname");
-if (params.has("geoname") && [...city.options].some(o => o.value === restoredMajorCity)) {
-  city.value = restoredMajorCity;
-  loadMajorCity(params.get("geoname"));
-} else if (params.has("geoname")) {
-  city.value = "";
-  status.textContent = "स्थान लोड हो रहा है…";
-  const initialVersion = selectionVersion;
-  findTaraPlace(params.get("geoname")).then(place => {
-    if (selectionVersion !== initialVersion) return;
-    if (place) selectPlace(place);
-    else status.textContent = "स्थान नहीं मिला। कृपया स्थान चुनें।";
-  }).catch(() => { if (selectionVersion === initialVersion) status.textContent = "कृपया स्थान फिर से चुनें।"; });
+if (params.has("geoname")) {
+  const geoName = params.get("geoname");
+  const preset = "geoname:" + geoName;
+  city.value = [...city.options].some(o => o.value === preset) ? preset : "";
+  loadIndexedCity(geoName);
 } else {
   if (params.has("city") && Object.hasOwn(locations, params.get("city"))) city.value = params.get("city");
   if (city.value) calculateSelection(false);
