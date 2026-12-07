@@ -604,7 +604,7 @@ export function resolvePradoshaTwoDayPrecedence(days,index){
   const hold=(reason,evidence=[])=>({selectedDate:null,reason,evidence});
   if(![12,27].includes(index)||!Array.isArray(days)||days.length!==2)return hold("two-trayodashi-days-required");
   const [a,b]=days;
-  if(Date.parse(b.date)-Date.parse(a.date)!==86400000||
+  if(!a||!b||Date.parse(b.date)-Date.parse(a.date)!==86400000||
     !completeDay(a,b)||!completeDay(b,{date:new Date(Date.parse(b.date)+86400000).toISOString().slice(0,10),sunrise:b.nextSunrise}))
     return hold("incomplete-pradosha-partitions");
   const parts=days.flatMap(d=>d.tithis.filter(t=>t.index===index).map(t=>[Date.parse(t.startTime),Date.parse(t.endTime)]));
@@ -618,10 +618,14 @@ export function resolvePradoshaTwoDayPrecedence(days,index){
     const coverageMs=Math.max(0,Math.min(end,finish)-Math.max(start,sunset));
     return {date:d.date,coverageMs,windowMs:finish-sunset,full:coverageMs===finish-sunset};
   });
-  if(evidence.some(e=>!Number.isFinite(e.windowMs)||e.windowMs<=0||e.coverageMs<=0))
-    return hold("both-pradosha-overlaps-required",evidence);
+  if(evidence.some(e=>!Number.isFinite(e.windowMs)||e.windowMs<=0||!Number.isFinite(e.coverageMs)))
+    return hold("invalid-pradosha-windows",evidence);
   const [first,later]=evidence;
   const pick=(day,reason)=>({selectedDate:day.date,reason,evidence});
+  // Dharmasindhu I, uddesha 19: ubhayatra sarvatha vyaptyabhave api paraiva.
+  // Requires a fully bounded actual Trayodashi cycle; this is date-only.
+  if(first.coverageMs===0&&later.coverageMs===0)return pick(later,"dharmasindhu-neither-pradosha-later");
+  if(first.coverageMs===0||later.coverageMs===0)return hold("both-pradosha-overlaps-required",evidence);
   if(first.full&&later.full)return pick(later,"dharmasindhu-both-full-pradosha-later");
   if(first.full)return pick(first,"dharmasindhu-earlier-full-pradosha-sufficient");
   if(later.full)return pick(later,"dharmasindhu-later-full-pradosha");
@@ -774,6 +778,11 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
       const result=resolveFestivalObservanceFromAnnualPanchang({id:ruleId+"-"+targetTithiIndex+"-"+first,dateType:"tithi",ruleId,targetTithiIndex,monthKind:"any"},year,slice);
       let precedence=!boundary&&result.warnings?.includes("multiple-days-cover-karmakala-explicit-shastriya-tie-break-required")
         ?ruleId==="pradosh-trayodashi"?resolvePradoshaTwoDayPrecedence(normalized.slice(start,end+1),targetTithiIndex):monthlyShivaDecision:null;
+      if(!boundary&&ruleId==="pradosh-trayodashi"&&end===start+1&&
+        result.warnings?.includes("no-candidate-day-covers-the-required-karmakala")){
+        const decision=resolvePradoshaTwoDayPrecedence(normalized.slice(start,end+1),targetTithiIndex);
+        if(decision.reason==="dharmasindhu-neither-pradosha-later")precedence=decision;
+      }
       if(!boundary&&ruleId==="ekadashi-smarta-udaya"&&start===end&&
         result.warnings?.includes("no-candidate-day-covers-the-required-karmakala")&&start+2<normalized.length){
         const decision=resolveSmartaEkadashiKshaya(normalized.slice(start,start+3),targetTithiIndex);
