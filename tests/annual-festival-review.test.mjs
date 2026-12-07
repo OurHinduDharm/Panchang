@@ -2793,8 +2793,8 @@ test("Dharmasindhu Pradosha precedence and monthly Nishitha resolve real 2031 cy
  assert.equal(jan.selectionBasis,"dharmasindhu-earlier-full-pradosha-sufficient");
  assert.equal(sep.selectedDate,"2031-09-14");
  assert.equal(sep.selectionBasis,"dharmasindhu-later-full-pradosha");
- assert.equal(dec.selectedDate,null);
- assert.equal(dec.sourcePrecedence.reason,"earlier-partial-pradosha-ritual-sufficiency-unconfirmed");
+ assert.equal(dec.selectedDate,"2031-12-25");
+ assert.equal(dec.sourcePrecedence.reason,"pradosha-earlier-sufficient-calibrated-night-muhurta");
  const shiva=result.series.find(s=>s.ruleId==="masik-shivaratri-nishita").occurrences.find(c=>c.firstEvidenceDate==="2031-06-17");
  assert.equal(shiva.selectedDate,"2031-06-18");
  assert.equal(shiva.selectionBasis,"dharmasindhu-monthly-both-full-nishita-later");
@@ -2810,7 +2810,7 @@ test("Dharmasindhu Pradosha precedence and monthly Nishitha resolve real 2031 cy
  assert.equal(referenceDates.length,25);
  assert.equal(pradosha.length,25,"independent physical cycle count");
  const selected=new Set(pradosha.map(c=>c.selectedDate));
- for(const date of fullDates)assert.ok(selected.has(date),"local Drik full-overlap reference "+date);
+ assert.deepEqual([...selected].sort(),referenceDates,"all 25 owner local Drik dates");
  const coverage=(date,index)=>{
   const d=days.find(row=>row.date===date);
   const sunset=Date.parse(d.sunset),finish=Math.floor(sunset+(Date.parse(d.nextSunrise)-sunset)/5);
@@ -2823,10 +2823,9 @@ test("Dharmasindhu Pradosha precedence and monthly Nishitha resolve real 2031 cy
  }
  const janEarlier=coverage("2031-01-20",27),janLater=coverage("2031-01-21",27);
  const janEdge=pradosha.find(c=>c.firstEvidenceDate==="2031-01-20");
- assert.equal(janEdge.selectedDate,null,"do not select a minute-edge earlier date contradicted by local Drik");
- assert.equal(janEdge.status,"manual-review");
- assert.equal(janEdge.sourcePrecedence.reason,"pradosha-scanner-boundary-ritual-sufficiency-unconfirmed");
- assert.ok(janEdge.sourcePrecedence.rawEarlierOverlapMs>0&&janEdge.sourcePrecedence.rawEarlierOverlapMs<=60000);
+ assert.equal(janEdge.selectedDate,"2031-01-21");
+ assert.equal(janEdge.sourcePrecedence.reason,"pradosha-later-earlier-insufficient-calibrated-night-muhurta");
+ assert.ok(janEdge.sourcePrecedence.evidence[0].coverageMs<janEdge.sourcePrecedence.evidence[0].windowMs/3);
  assert.ok(janEarlier.overlap>0&&janEarlier.overlap<120000,"short earlier overlap (observed, not a ritual cutoff)");
  assert.equal(janLater.overlap,0);
  const decEarlier=coverage("2031-12-25",12),decLater=coverage("2031-12-26",12);
@@ -3020,7 +3019,29 @@ test("Dharmasindhu selects later Pradosha when both evenings entirely miss a bou
   assert.equal(single.selectedDate,null);
   assert.equal(single.reason,"two-trayodashi-days-required");
   const partial=structuredClone(sample);partial[0].tithis[0].endTime=partial[0].tithis[1].startTime="2031-02-01T20:23:00Z";
-  assert.equal(resolvePradoshaTwoDayPrecedence(partial,index).selectedDate,null,"no invented sufficiency threshold");
+  assert.equal(resolvePradoshaTwoDayPrecedence(partial,index).selectedDate,"2031-02-02");
+  const ample=structuredClone(sample);ample[0].tithis[0].endTime=ample[0].tithis[1].startTime="2031-02-01T19:30:00Z";
+  assert.equal(resolvePradoshaTwoDayPrecedence(ample,index).selectedDate,"2031-02-01");
+  const edge=structuredClone(sample);edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T19:36:00Z";
+  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,null,"one-minute uncertainty around the calibrated boundary");
  }
  assert.equal(resolvePradoshaTwoDayPrecedence([null,days[1]],12).selectedDate,null);
+});
+
+// Historical cards are comparison data only. The resolver consumes astronomy, not the catalogue.
+test("Pradosha calibrated date decisions match all bounded 2026–2030 archived local cycles",async()=>{
+ let compared=0;
+ for(const year of [2026,2027,2028,2029,2030]){
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url)));
+  const refs=new Set(annual.catalog.filter(e=>e.title.includes("प्रदोष व्रत")||e.muhurtaRule==="pradosh-kala").map(e=>e.date));
+  const result=buildRecurringFestivalReview({annual:{...annual,catalog:[]},year});
+  const rows=result.series.filter(s=>s.ruleId==="pradosh-trayodashi").flatMap(s=>s.occurrences).filter(c=>c.firstEvidenceDate!==year+"-01-01"&&c.lastEvidenceDate!==year+"-12-31");
+  for(const c of rows){
+   const matching=[...refs].filter(date=>date>=c.firstEvidenceDate&&date<=c.lastEvidenceDate);
+   assert.equal(matching.length,1,c.firstEvidenceDate);
+   assert.equal(c.selectedDate,matching[0],c.firstEvidenceDate);
+   compared++;
+  }
+ }
+ assert.equal(compared,122);
 });
