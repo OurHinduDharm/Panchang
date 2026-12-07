@@ -210,7 +210,9 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
     if(rule.ruleId==="pradosh-trayodashi"){
       const weekday=["रवि","सोम","भौम","बुध","गुरु","शुक्र","शनि"][new Date(row.date+"T12:00:00Z").getUTCDay()];
       const paksha=/^(शुक्ल|कृष्ण) त्रयोदशी$/u.exec(row.hinduTithi??"")?.[1];
-      if(!paksha||row.contentKey!==weekday+" प्रदोष व्रत"){
+      const cycle=/^pradosh-trayodashi::(12|27)::\d{4}-\d{2}-\d{2}$/u.exec(id);
+      const expectedPaksha=cycle?.[1]==="12"?"शुक्ल":cycle?.[1]==="27"?"कृष्ण":null;
+      if(!paksha||paksha!==expectedPaksha||row.contentKey!==weekday+" प्रदोष व्रत"){
         issues.push({occurrenceId:id,reason:"pradosha-title-identity-mismatch"});continue;
       }
       event.title=weekday+" "+paksha+" प्रदोष व्रत";
