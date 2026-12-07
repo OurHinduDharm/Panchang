@@ -2794,7 +2794,7 @@ test("Dharmasindhu Pradosha precedence and monthly Nishitha resolve real 2031 cy
  assert.equal(sep.selectedDate,"2031-09-14");
  assert.equal(sep.selectionBasis,"dharmasindhu-later-full-pradosha");
  assert.equal(dec.selectedDate,"2031-12-25");
- assert.equal(dec.sourcePrecedence.reason,"pradosha-earlier-sufficient-calibrated-one-ghati");
+ assert.equal(dec.sourcePrecedence.reason,"pradosha-earlier-sufficient-calibrated-local-night-ghati");
  const shiva=result.series.find(s=>s.ruleId==="masik-shivaratri-nishita").occurrences.find(c=>c.firstEvidenceDate==="2031-06-17");
  assert.equal(shiva.selectedDate,"2031-06-18");
  assert.equal(shiva.selectionBasis,"dharmasindhu-monthly-both-full-nishita-later");
@@ -2824,8 +2824,8 @@ test("Dharmasindhu Pradosha precedence and monthly Nishitha resolve real 2031 cy
  const janEarlier=coverage("2031-01-20",27),janLater=coverage("2031-01-21",27);
  const janEdge=pradosha.find(c=>c.firstEvidenceDate==="2031-01-20");
  assert.equal(janEdge.selectedDate,"2031-01-21");
- assert.equal(janEdge.sourcePrecedence.reason,"pradosha-later-earlier-insufficient-calibrated-one-ghati");
- assert.ok(janEdge.sourcePrecedence.evidence[0].coverageMs<24*60000);
+ assert.equal(janEdge.sourcePrecedence.reason,"pradosha-later-earlier-insufficient-calibrated-local-night-ghati");
+ assert.ok(janEdge.sourcePrecedence.evidence[0].coverageMs<janEdge.sourcePrecedence.evidence[0].windowMs/6);
  assert.ok(janEarlier.overlap>0&&janEarlier.overlap<120000,"short earlier overlap (observed, not a ritual cutoff)");
  assert.equal(janLater.overlap,0);
  const decEarlier=coverage("2031-12-25",12),decLater=coverage("2031-12-26",12);
@@ -3037,6 +3037,7 @@ test("Dharmasindhu selects later Pradosha when both evenings entirely miss a bou
 // Delhi 2031: https://www.drikpanchang.com/panchang/month-panchang.html?date=20%2F01%2F2031&lang=en
 // Sojat: https://www.drikpanchang.com/tamil/tamil-day-panchangam.html?date=20%2F01%2F2031 (indexed Sojat variant)
 // Baran: https://www.drikpanchang.com/kannada/kannada-day-panchangam.html?date=21%2F01%2F2031 (indexed Baran variant)
+// Kota Odia indexed page has compatible 20:15 Trayodashi onset and no Jan 20 Pradosha; explicit city/year annual page unavailable. Model discriminator, not a confirmed Jan 21 annual reference.
 test("Calibrated Pradosha sufficiency matches independent cross-city boundary cases",()=>{
  const cases=[
  [
@@ -3113,7 +3114,8 @@ test("Calibrated Pradosha sufficiency matches independent cross-city boundary ca
   "14:46:02",
   "11:25:57",
   1
- ]
+ ],
+ ["Kota Jan 2031 (local-ghati discriminator)",27,"2031-01-20","2031-01-21","2031-01-22","01:43:13","12:31:49","01:43:03","12:32:34","01:42:51","14:46:02","11:25:57",1]
 ];
  for(const [name,index,a,b,c,r1,s1,r2,s2,r3,start,end,selected] of cases){
   const t=(date,clock)=>date+"T"+clock+"Z";
