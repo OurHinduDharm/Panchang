@@ -600,6 +600,8 @@ export function buildRuleCoverageReview({annual,manifests,year,sourceYear}){
 // third of Pradosha) is an empirical operational interpretation of sufficiency,
 // not a numeric quotation from Dharmasindhu. The 2026–2031 local archive and
 // owner Drik reference match this interpretation on 147 complete cycles.
+// Cross-city evidence (Mumbai 2026-02-28) contradicts the threshold for
+// two positive partial overlaps; retain that case for source review.
 // Preserve a one-minute uncertainty margin at the inferred boundary.
 // Require normalized, complete consecutive sunrise partitions and one
 // bounded continuous Trayodashi. A minute-near partial tie stays held.
@@ -641,6 +643,11 @@ export function resolvePradoshaTwoDayPrecedence(days,index){
   if(Math.abs(delta)<=60000&&later.coverageMs>0)return hold("pradosha-minute-near-tie-refinement-required",evidence);
   const sufficientMs=first.windowMs/3; // 1 of the 3 local night muhurtas
   if(Math.abs(first.coverageMs-sufficientMs)<=60000)return hold("pradosha-muhurta-sufficiency-boundary-review",evidence);
+  // Mumbai 2026-02-28 is a counterexample to applying this calibrated
+  // minimum when both evenings have positive overlap. Do not select the
+  // later date solely because the earlier, greater overlap is below it.
+  if(later.coverageMs>0&&first.coverageMs<sufficientMs)
+    return hold("pradosha-both-partial-sufficiency-cross-city-review",evidence);
   return first.coverageMs>sufficientMs
     ?pick(first,"pradosha-earlier-sufficient-calibrated-night-muhurta")
     :pick(later,"pradosha-later-earlier-insufficient-calibrated-night-muhurta");
