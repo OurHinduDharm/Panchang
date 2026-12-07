@@ -9,7 +9,7 @@ import {completeDay} from "./festival-tithi-partitions.mjs";
 // reference favors a local ghati over a fixed 24-minute minimum.
 // This is empirical calibration, not a numerical quotation from Dharmasindhu.
 // Require normalized, complete consecutive sunrise partitions and one
-// bounded continuous Trayodashi. A minute-near partial tie stays held.
+// bounded continuous Trayodashi. Close comparisons retain precision evidence.
 export function resolvePradoshaTwoDayPrecedence(days,index){
   const hold=(reason,evidence=[])=>({selectedDate:null,reason,evidence});
   if(![12,27].includes(index)||!Array.isArray(days)||days.length!==2)return hold("two-trayodashi-days-required");
@@ -37,7 +37,12 @@ export function resolvePradoshaTwoDayPrecedence(days,index){
   if(evidence.some(e=>!Number.isFinite(e.windowMs)||e.windowMs<=0||!Number.isFinite(e.coverageMs)))
     return hold("invalid-pradosha-windows",evidence);
   const [first,later]=evidence;
-  const pick=(day,reason)=>({selectedDate:day.date,reason,evidence});
+  const overlapDifferenceMs=first.coverageMs-later.coverageMs;
+  const sufficiencyMarginMs=first.coverageMs-first.localNightGhatiMs;
+  const precision={overlapDifferenceMs,sufficiencyMarginMs,
+    nearPartialTie:!first.full&&!later.full&&first.coverageMs>0&&later.coverageMs>0&&Math.abs(overlapDifferenceMs)<=60000,
+    nearSufficiencyBoundary:!first.full&&first.coverageMs>0&&overlapDifferenceMs>0&&Math.abs(sufficiencyMarginMs)<=60000};
+  const pick=(day,reason)=>({selectedDate:day.date,reason,evidence,precision});
   // Dharmasindhu I, uddesha 19: ubhayatra sarvatha vyaptyabhave api paraiva.
   // Requires a fully bounded actual Trayodashi cycle; this is date-only.
   if(first.coverageMs===0&&later.coverageMs===0)return pick(later,"dharmasindhu-neither-pradosha-later");
@@ -47,8 +52,7 @@ export function resolvePradoshaTwoDayPrecedence(days,index){
   if(later.full)return pick(later,"dharmasindhu-later-full-pradosha");
   const delta=later.coverageMs-first.coverageMs;
   if(delta===0)return pick(later,"dharmasindhu-equal-pradosha-later");
-  if(delta>60000)return pick(later,"dharmasindhu-later-greater-pradosha");
-  if(Math.abs(delta)<=60000&&later.coverageMs>0)return hold("pradosha-minute-near-tie-refinement-required",evidence);
+  if(delta>0)return pick(later,"dharmasindhu-later-greater-pradosha");
   // One local night ghati is the cross-city calibrated sufficiency criterion.
   // This is an inferred operational rule, not a numerical shastric quotation.
   // Compare the normalized transition itself, not the scanner's +1 min cursor.
@@ -56,11 +60,10 @@ export function resolvePradoshaTwoDayPrecedence(days,index){
   // two overlaps but 26.865 minutes of earlier coverage: compare total
   // available worship time, not the difference of the two overlaps.
   const sufficientMs=first.localNightGhatiMs;
-  // Near the inferred boundary, the scanner and ephemeris conventions can
-  // change the selected civil day. Do not imply second-level certainty.
-  if(Math.abs(first.coverageMs-sufficientMs)<=60000)
-    return hold("pradosha-local-ghati-boundary-review",evidence);
-  return first.coverageMs>sufficientMs
+  // A one-minute dead band is not a shastric rule. Preserve numerical
+  // sensitivity in private evidence; apply the same mathematical rule even
+  // to close but unequal complete partitions. Exact sufficiency is inclusive.
+  return first.coverageMs>=sufficientMs
     ?pick(first,"pradosha-earlier-sufficient-calibrated-local-night-ghati")
     :pick(later,"pradosha-later-earlier-insufficient-calibrated-local-night-ghati");
 }
