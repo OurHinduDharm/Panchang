@@ -1399,3 +1399,22 @@ test("standalone Parana helper is dependency-free and preserves the legacy API",
   const legacy=await import("../festival-observance-rules.mjs");
   assert.equal(direct.calculateEkadashiParanaWindow,legacy.calculateEkadashiParanaWindow);
 });
+
+
+test("Kshaya Dwadashi Parana uses the preceding exact tithi transition instead of a one-minute table gap",()=>{
+  const context={nextSunrise:date("2029-12-02T01:17:34.977Z"),nextSunset:date("2029-12-02T11:39:19.213Z"),nextTithi:25,nextTithiEndTime:date("2029-12-02T04:22:01.119Z"),tithis:[{index:26,startTime:date("2029-12-02T04:23:01.119Z"),endTime:date("2029-12-03T01:11:26.837Z")}],lastParanaDayTithi:{index:27}};
+  const result=calculate(context);
+  assert.equal(result.status,"calculated");
+  assert.equal(result.calculationStatus,"afternoon-window");
+  assert.equal(result.hariVasaraEnd.toISOString(),"2029-12-02T09:34:22.548Z");
+  assert.ok(result.end>result.start && result.end-result.start<60000);
+  assert.equal(calculate({...context,nextTithiEndTime:date("2029-12-02T04:20:00Z")}).status,"unavailable","unrelated or excessive gap must not be reconstructed");
+});
+
+test("Missing local moonrise or sunrise is never converted into a 1970 ritual time",()=>{
+  const sankashti=getFestivalMuhurta({muhurtaRule:"sankashti-chaturthi-moonrise"},{moonrise:null,tithis:[{index:18,startTime:date("2026-10-21T14:00:00+05:30"),endTime:date("2026-10-22T15:00:00+05:30")}]});
+  assert.equal(sankashti.status,"unavailable");
+  assert.equal(sankashti.time,undefined);
+  const missing=calculate({nextSunrise:null,nextSunset:date("2026-10-22T17:45:00+05:30"),tithis:[{index:11,startTime:date("2026-10-21T14:00:00+05:30"),endTime:date("2026-10-22T15:00:00+05:30")}]});
+  assert.equal(missing.status,"unavailable");
+});
