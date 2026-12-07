@@ -34,6 +34,12 @@
   var APP_CONTAINER_ID = 'ohd-eclipse-app';
   // Persist only a public city name, never exact coordinates.
   var SAVED_CITY_KEY = 'ohdEclipsePanchangCity';
+  var SHARED_CITY_KEY = 'ohdPanchangCityId';
+  // This is a classic script embedded by Blogger. Resolve beside the script,
+  // not beside the Blogger article, and only import when sharing is needed.
+  var cityPreferenceScript = typeof document !== "undefined" && document.currentScript?.src;
+  var cityPreferenceModuleUrl = cityPreferenceScript &&
+    new URL("./panchang-public-city-preference.mjs", cityPreferenceScript).href;
 
   // Site-wide default observer for first-time Grahan Panchang visitors.
   var DEFAULT_LOCATION = {
@@ -731,7 +737,8 @@ function getEclipseTypeHindi(g) {
       lon: lon,
       elevation: elevation,
       state: String(location.state || ''),
-      city: String(location.city || '')
+      city: String(location.city || ''),
+      cityId: Number.isSafeInteger(location.cityId) ? location.cityId : null
     };
   }
 
@@ -798,7 +805,32 @@ function getEclipseTypeHindi(g) {
     return null;
   }
 
-  function getInitialLocation(persist = true) {
+  async function withSharedCityPreference(read) {
+    if (!cityPreferenceModuleUrl) return null;
+    var timer;
+    try {
+      return await Promise.race([
+        import(cityPreferenceModuleUrl).then(read),
+        new Promise(resolve => { timer = setTimeout(() => resolve(null), 4500); })
+      ]);
+    } catch (_) { return null; }
+    finally { clearTimeout(timer); }
+  }
+
+  function readSharedCityPreference() {
+    var id;
+    try { id = window.localStorage.getItem(SHARED_CITY_KEY); } catch (_) {}
+    if (typeof id !== "string" || !/^(?:profile:[a-z0-9-]+|geonames:[1-9]\d*)$/.test(id)) return null;
+    return withSharedCityPreference(module => module.restorePublicCityId(id));
+  }
+
+  async function getInitialLocation(persist = true) {
+    var preference = readSharedCityPreference();
+    var preferred = preference && await preference;
+    if (preferred) {
+      if (persist) saveLocation(preferred);
+      return preferred;
+    }
     return restoreRememberedCity(persist).then(function (remembered) {
       if (remembered) return remembered;
 
@@ -816,7 +848,7 @@ function getEclipseTypeHindi(g) {
     var lat = Number(location.lat), lon = Number(location.lon);
     for (var i = 0; i < PRESET_CITIES.length; i++) {
       var city = PRESET_CITIES[i];
-      if (isFinite(lat) && isFinite(lon) && Math.abs(lat-city.lat)<0.000001 && Math.abs(lon-city.lon)<0.000001) return city;
+      if (location.cityId === city.id || (isFinite(lat) && isFinite(lon) && Math.abs(lat-city.lat)<0.000001 && Math.abs(lon-city.lon)<0.000001)) return city;
     }
     return null;
   }
@@ -3094,6 +3126,8 @@ function installQueryClear(input, label) {
   function createController() {
     var searchGeneration=0;
     var locationRequest=0;
+    var pendingCity=false;
+    var sessionGps=false;
     var locationSelection=0;
     var restoreRequest=0;
     var ctl = {
@@ -3151,7 +3185,8 @@ function installQueryClear(input, label) {
       if (
         !ctl.container ||
         !ctl.location ||
-        !ctl.api
+        !ctl.api ||
+        pendingCity
       ) {
         return;
       }
@@ -3275,7 +3310,7 @@ function installQueryClear(input, label) {
       if (citySelect) {
         citySelect.addEventListener('change', function () {
           var selectedCity = getPresetCity(citySelect.value);
-          if (selectedCity) saveAndRunLocation(selectedCity);
+          if (selectedCity) chooseNamedCity(selectedCity, Number(citySelect.value));
         });
       }
 
@@ -3459,7 +3494,7 @@ function installQueryClear(input, label) {
                  *    ↓
                  * new calculation
                  */
-                saveAndRunLocation(location);
+                chooseNamedCity(location);
               }
             );
           }
@@ -3482,6 +3517,7 @@ function installQueryClear(input, label) {
       }
 
       var request = ++locationRequest;
+      pendingCity = false;
       ++ctl.runId;
       renderLoading(
         ctl.container,
@@ -3514,7 +3550,8 @@ function installQueryClear(input, label) {
             return;
           }
 
-          saveAndRunLocation(location);
+          // GPS updates the observer in memory, not either named preference.
+          saveAndRunLocation(location, false);
         },
         function (error) {
           if (request !== locationRequest) return;
@@ -3532,7 +3569,36 @@ function installQueryClear(input, label) {
       );
     }
 
-    function saveAndRunLocation(location) {
+    async function chooseNamedCity(location, presetId) {
+      if (!cityPreferenceModuleUrl) {
+        saveAndRunLocation(location, true);
+        return;
+      }
+      var request = ++locationRequest;
+      ++ctl.runId;
+      ++searchGeneration;
+      pendingCity = true;
+      sessionGps = false;
+      setLocation(location);
+      setLocationLabel(ctl.container, location);
+      renderLoading(ctl.container, 'चुना हुआ शहर लोड हो रहा है...');
+      var chosen = await withSharedCityPreference(async module => {
+        var match = await module.resolveShareablePublicCity({...location, countryCode:"in"});
+        if (match?.location || !Number.isSafeInteger(presetId)) return match;
+        var id = "geonames:" + presetId;
+        var preset = await module.restorePublicCityId(id);
+        return preset && {id, location:preset};
+      });
+      if (request !== locationRequest) return;
+      if (chosen?.location) {
+        try { window.localStorage.setItem(SHARED_CITY_KEY, chosen.id); } catch (_) {}
+        saveAndRunLocation(chosen.location, true);
+      } else {
+        saveAndRunLocation(location, true);
+      }
+    }
+
+    function saveAndRunLocation(location, remember) {
       ++searchGeneration;
       var normalized =
         normalizeLocation(location);
@@ -3545,8 +3611,10 @@ function installQueryClear(input, label) {
        * Save first.
        */
       ++locationRequest;
+      pendingCity = false;
+      sessionGps = !remember;
       saveLocation(normalized);
-      rememberCity(normalized);
+      if (remember) rememberCity(normalized);
 
       /*
        * Update active controller immediately.
@@ -3589,6 +3657,7 @@ function installQueryClear(input, label) {
     }
 
     async function restoreLocation() {
+      if (sessionGps) return ctl.location;
       var request = ++restoreRequest;
       var selection = locationSelection;
       var search = searchGeneration;
