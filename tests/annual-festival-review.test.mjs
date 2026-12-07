@@ -2802,6 +2802,31 @@ test("Dharmasindhu Pradosha precedence and monthly Nishitha resolve real 2031 cy
  const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
  const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+ // Owner-supplied Pithoragarh Drik annual list, 7 Dec 2026, Issue #546
+ // https://github.com/OurHinduDharm/Panchang/issues/546#issuecomment-7474757424
+ // Audit evidence only; never feed these dates into the independent resolver.
+ const referenceDates=["01-05","01-21","02-04","02-19","03-06","03-20","04-05","04-19","05-04","05-18","06-03","06-17","07-02","07-16","07-31","08-15","08-30","09-14","09-28","10-13","10-27","11-12","11-26","12-12","12-25"].map(s=>"2031-"+s);
+ const fullDates=referenceDates.filter(d=>!["2031-01-21","2031-12-25"].includes(d));
+ assert.equal(referenceDates.length,25);
+ assert.equal(pradosha.length,25,"independent physical cycle count");
+ const selected=new Set(pradosha.map(c=>c.selectedDate));
+ for(const date of fullDates)assert.ok(selected.has(date),"local Drik full-overlap reference "+date);
+ const coverage=(date,index)=>{
+  const d=days.find(row=>row.date===date);
+  const sunset=Date.parse(d.sunset),finish=Math.floor(sunset+(Date.parse(d.nextSunrise)-sunset)/5);
+  assert.ok(Number.isFinite(finish)&&finish>sunset,date);
+  return {window:finish-sunset,overlap:d.tithis.filter(t=>t.index===index).reduce((sum,t)=>sum+Math.max(0,Math.min(finish,Date.parse(t.endTime))-Math.max(sunset,Date.parse(t.startTime))),0)};
+ };
+ for(const date of fullDates){
+  const {window,overlap}=coverage(date,12),krishna=coverage(date,27);
+  assert.equal(Math.max(overlap,krishna.overlap),window,date+" full overlap");
+ }
+ const janEarlier=coverage("2031-01-20",27),janLater=coverage("2031-01-21",27);
+ assert.ok(janEarlier.overlap>0&&janEarlier.overlap<120000,"short earlier overlap (observed, not a ritual cutoff)");
+ assert.equal(janLater.overlap,0);
+ const decEarlier=coverage("2031-12-25",12),decLater=coverage("2031-12-26",12);
+ assert.ok(decEarlier.overlap>decLater.overlap&&decEarlier.overlap<decEarlier.window&&decLater.overlap>0);
+ console.log("PRADOSHA_LOCAL_REFERENCE_2031="+JSON.stringify({referenceCount:referenceDates.length,fullOverlapDates:fullDates.length,nonmatchingReferenceDates:referenceDates.filter(date=>!selected.has(date)),janEarlierMs:janEarlier.overlap,janLaterMs:janLater.overlap,decEarlierMs:decEarlier.overlap,decLaterMs:decLater.overlap}));
  const pair=days.filter(d=>["2031-01-05","2031-01-06"].includes(d.date));
  assert.equal(resolvePradoshaTwoDayPrecedence(pair,12).selectedDate,"2031-01-05");
  const broken=structuredClone(pair);broken[0].tithis=[];
