@@ -125,6 +125,33 @@ export function reviewAnnualKarakaChaturthi(dailyPanchang) {
 const serializeWindows = result => result?.status==="calculated" && Array.isArray(result.windows)
   ? result.windows.map(w=>({label:w.label,start:w.start.toISOString(),end:w.end.toISOString()})) : [];
 
+// Only the pinned annual scanner has the documented exact 60-second
+// cursor gap. Bridge it inside a single day's sequence, and only for
+// a recognised consecutive Karana transition. Do not relax the
+// generic strict coverage validator or fill any other missing interval.
+const ANNUAL_KARANA_NAMES=[
+ ["bava","बव"],["balava","बालव"],["kaulava","कौलव"],["taitila","तैतिल"],
+ ["gara","garaja","गर","गरज"],["vanija","वणिज"],["vishti","विष्टि"],
+ ["shakuni","शकुनि"],["chatushpada","चतुष्पद"],["naga","नाग"],
+ ["kimstughna","kinstughna","किंस्तुघ्न"]
+];
+const karanaNameIndex=row=>ANNUAL_KARANA_NAMES.findIndex(group=>group.includes(String(row?.name??"").trim().toLowerCase()));
+export function normalizeAnnualKaranaIntervals(rows){
+ if(!Array.isArray(rows))return [];
+ const out=rows.map(row=>({...row}));
+ for(let i=1;i<out.length;i++){
+  const prev=out[i-1],cur=out[i],p=karanaNameIndex(prev),q=karanaNameIndex(cur);
+  const a=Date.parse(prev.startTime??prev.start),b=Date.parse(prev.endTime??prev.end);
+  const x=Date.parse(cur.startTime??cur.start),y=Date.parse(cur.endTime??cur.end);
+  const consecutive=p>=0&&q>=0&&(p===6?(q===0||q===7):p===10?q===0:q===p+1);
+  if(consecutive&&a<b&&x<y&&x-b===60000){
+   if("startTime" in cur||!("start" in cur))cur.startTime=new Date(b).toISOString();
+   else cur.start=new Date(b).toISOString();
+  }
+ }
+ return out;
+}
+
 // Missing Karana evidence must not be interpreted as the absence of Bhadra.
 // Merge repeated/sunrise-split intervals without extending them across gaps.
 export function completeKaranaEvidence(rows,start,end) {
@@ -166,7 +193,7 @@ export function reviewAnnualHolika(dailyPanchang) {
       const i=byDate.get(w.date),d=days[i];
       const start=Math.min(Date.parse(d.sunrise),Date.parse(tithis[0].startTime));
       const end=Math.max(Date.parse(d.nextSunrise),Date.parse(tithis[0].endTime));
-      const rows=days.slice(Math.max(0,i-2),i+3).flatMap(day=>raw.get(day.date)?.karanaIntervals??[]);
+      const rows=days.slice(Math.max(0,i-2),i+3).flatMap(day=>normalizeAnnualKaranaIntervals(raw.get(day.date)?.karanaIntervals));
       const karanas=completeKaranaEvidence(rows,start,end);
       const result=karanas?getFestivalMuhurta({title:"होलिका दहन",muhurtaRule:"holika-dahan-pradosh"},
         {date:d.date+"T06:30:00Z",sunrise:d.sunrise,sunset:d.sunset,nextSunrise:d.nextSunrise,tithis,karanas,timeZone:"Asia/Kolkata"}):null;
