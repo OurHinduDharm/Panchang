@@ -21,3 +21,10 @@ test("both muhurta cards provide concise guidance for every visible period",()=>
   assert.equal(getShastriyaDetails("muhurta-card","toString"),null);
   assert.equal(getShastriyaDetails("muhurta-card","unknown"),null);
 });
+
+test("Rahu Kalam includes concise traditional worship guidance",()=>{
+  const guide=getShastriyaDetails("muhurta-card","शुभ-अशुभ समय");
+  const text=guide.rows.find(row=>row[0]==="राहुकाल")[1];
+  assert.match(text,/नए मांगलिक कार्य और शुभ यात्रा का आरम्भ टालें/);
+  assert.match(text,/परम्परानुसार इस काल में भगवती दुर्गा की उपासना एवं दुर्गा सप्तशती का पाठ भी किया जाता है/);
+});
