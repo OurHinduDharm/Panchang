@@ -386,6 +386,27 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           ruleId, ruleVersion: "2"});
       }
     }
+    if(index===22){
+      if(!label)issues.push({firstEvidenceDate:first,targetTithiIndex:index,reason:"missing-independent-month-evidence"});
+      const profiles=[
+        ["kala","मासिक कालाष्टमी","मार्गशीर्ष"],
+        ["krishna","मासिक कृष्ण जन्माष्टमी","भाद्रपद"]
+      ];
+      if(label==="मार्गशीर्ष")profiles.push(["bhairava","कालभैरव जयंती मासिक कालाष्टमी",null]);
+      for(const [kindId,title,exclude] of profiles){
+        if(kind==="regular"&&month===exclude)continue;
+        const start=Date.parse(c.start),end=Date.parse(c.end);
+        const spans=days.filter(d=>d.date>=c.first&&d.date<=c.last).map(d=>{
+          const a=Date.parse(d.sunset),b=Date.parse(d.nextSunrise);
+          const lo=kindId==="krishna"?Math.floor(a+(b-a)*7/15):a;
+          const hi=kindId==="krishna"?Math.floor(a+(b-a)*8/15):kindId==="kala"?Math.floor(a+(b-a)/5):b;
+          return {date:d.date,overlap:a<b&&!(kindId==="kala"&&end<hi+1440000)?Math.max(0,Math.min(end,hi)-Math.max(start,lo)):0};
+        }).filter(w=>w.overlap>0);
+        const date=spans.length===1&&spans[0].overlap>60000?spans[0].date:null;
+        const ruleId="ashtami-"+kindId+"-guarded-date";
+        expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey:(kind==="adhika"?"अधिक ":"")+title,ruleId,ruleVersion:"1",date:date??undefined,mustHold:!date});
+      }
+    }
     let rule = recurringRules.get(index);
     if (rule) {
       if (!label && ![12, 27].includes(index))
