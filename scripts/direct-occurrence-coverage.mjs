@@ -10,6 +10,8 @@ import {getPermanentManvadiBindings} from "./permanent-festival-rule-bindings.mj
 import {RASHI_NAMES, sankrantiContentKey} from "./annual-catalogue-evidence.mjs";
 import {findAnnualSolarIngress} from "./annual-solar-ingress.mjs";
 import {namedRecurringContentKey} from "./named-recurring-content.mjs";
+import {crescentEvening} from "./annual-chandra-darshan-evidence.mjs";
+import {completeDay} from "../festival-tithi-partitions.mjs";
 import {generalPurnimaCard} from "./annual-purnima-evidence.mjs";
 
 // These scoped recurring selectors currently implement version 1. A version
@@ -43,7 +45,7 @@ function physicalTithis(days) {
   return cycles;
 }
 
-export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue}, calculation, adjacentOccurrences) {
+export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue, astronomy}, calculation, adjacentOccurrences) {
   const {year, dailyPanchang} = annual;
   const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts([
     ...previous.dailyPanchang.slice(-40), ...dailyPanchang, ...next.dailyPanchang.slice(0, 40)
@@ -119,6 +121,44 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       Date.parse(one.sunset)<r2 && r2+60000<end && end<Date.parse(two.sunset) ? one.date : null;
   };
   const cycles = physicalTithis(days).filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  // Independently enumerate Pratipada boundaries, including December
+  // conjunctions whose first visible crescent falls in January.
+  const crescentRule="chandra-darshan-first-visible-crescent";
+  const belongs=date=>date?.startsWith(year+"-");
+  const localDate=t=>new Date(Date.parse(t)+330*60000).toISOString().slice(0,10);
+  const loc=annual.location;
+  const observer=astronomy&&loc&&[loc.latitude,loc.longitude,loc.elevation].every(Number.isFinite)&&
+    Math.abs(loc.latitude)<=63&&Math.abs(loc.longitude)<=180&&loc.elevation>=-500&&loc.elevation<=10000&&
+    loc.timezone==="Asia/Kolkata"?new astronomy.Observer(loc.latitude,loc.longitude,loc.elevation):null;
+  for(const c of physicalTithis(days).filter(c=>c.index===0)){
+    const first=localDate(c.start);
+    if(first<year+"-01-01"&&Date.parse(year+"-01-01")-Date.parse(first)>3*86400000||first>year+"-12-31")continue;
+    const i=days.findIndex(d=>d.date===first);
+    let month=c.months.size===1?[...c.months][0]:null;
+    if(c.months.size===2){
+      const riseLabels=new Set(days.filter(d=>Date.parse(c.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(c.end)).map(d=>d.sunriseMasa));
+      const m=riseLabels.size===1?[...riseLabels][0]:null;
+      const onsetDay=days.find(d=>d.date===c.first);
+      const noon=Date.parse(c.first+"T06:30:00Z");
+      if(m?.startsWith("अधिक ")&&c.months.has(m)&&c.months.has(m.slice(5))&&
+        onsetDay?.masa===m.slice(5)&&Date.parse(c.start)<=noon&&noon<Date.parse(c.end))month=m;
+    }
+    let date;
+    if(month&&observer&&i>0&&i+4<days.length&&days.slice(i,i+4).every((d,j)=>completeDay(d,days[i+j+1]))){
+      try{
+        const phase=astronomy.SearchMoonPhase(0,new Date(Date.parse(c.start)-2*86400000),4)?.date;
+        if(phase&&Math.abs(phase.getTime()-Date.parse(c.start))<7200000){
+          const e=days.slice(i,i+4).map(d=>crescentEvening(astronomy,observer,d.date,phase.toISOString())).find(v=>v.nakedEyeCandidate);
+          const d=e&&days.find(d=>d.date===e.date),t=d?.tithis.find(t=>Date.parse(t.startTime)<=Date.parse(d.sunset)&&Date.parse(d.sunset)<Date.parse(t.endTime));
+          if(e?.displayMoonset&&t?.index>=0&&t.index<=4)date=e.date;
+        }
+      }catch(error){/* held; no invented date */}
+    }
+    if(!belongs(first)&&!belongs(date))continue;
+    const key=month?.startsWith("अधिक ")?month+" चन्द्र दर्शन":"चन्द्र दर्शन";
+    const last=new Date(Date.parse(first)+3*86400000).toISOString().slice(0,10);
+    expect(crescentRule+"::"+c.start+"/"+c.end,{first,last},{contentKey:key,ruleId:crescentRule,ruleVersion:"1",date,mustHold:!date});
+  }
   // Yama Dvitiya already belongs to the permanent annual scope.
   // Enrich that existing slot with an independent physical Aparahna
   // witness; do not register a second major-festival occurrence.

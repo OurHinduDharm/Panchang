@@ -106,7 +106,12 @@ export function calculateDirectAnnualScope(input) {
     ...annual.dailyPanchang,
     ...(input.next && !monthly.issues.some(i => i.side === "next") ? input.next.dailyPanchang.slice(0, 4) : [])
   ];
-  const lunarSolar = calculateDirectLunarSolarOccurrences({annual, catalogue, raw});
+  const crescentRaw=[
+    ...(input.previous && !monthly.issues.some(i=>i.side==="previous")?input.previous.dailyPanchang.slice(-5):[]),
+    ...annual.dailyPanchang,
+    ...(input.next && !monthly.issues.some(i=>i.side==="next")?input.next.dailyPanchang.slice(0,5):[])
+  ];
+  const lunarSolar = calculateDirectLunarSolarOccurrences({annual, catalogue, raw, astronomy, crescentRaw});
   const batches = [
     {...manvadi, catalogue: {templates: catalogue.templates.filter(row => manvadi.ruleBindings.some(rule => rule.contentKey === row.key))}},
     monthly, shiva, named, lunarSolar, {...major,scope:"major-festivals"}

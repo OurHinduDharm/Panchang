@@ -4,11 +4,13 @@ import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {reviewVinayakaCycle, selectMonthlyVinayakaDate} from "../vinayaka-madhyahna-review.mjs";
+import {reviewAnnualChandraDarshan} from "./annual-chandra-darshan-evidence.mjs";
 import {reviewAnnualPurnima,generalPurnimaCard} from "./annual-purnima-evidence.mjs";
 import {reviewAnnualSankranti, sankrantiContentKey} from "./annual-catalogue-evidence.mjs";
 import {months} from "./named-recurring-content.mjs";
 
 const purnima = "purnima-general-udaya-review", fasting = "purnima-vrat-madhyahna-review";
+const crescent = "chandra-darshan-first-visible-crescent";
 const namedAmavasya = "named-amavasya-unique-udaya";
 const vinayaka = "vinayaka-chaturthi-madhyahna", solar = "sankranti-punya-kala";
 const maghaGaneshKey = "गौरी गणेश चतुर्थी गणेश जयंती";
@@ -22,6 +24,7 @@ const namedVinayaka = new Map([
   ["आषाढ़","अनिरुद्ध चतुर्थी"],["आश्विन","कपर्दीश चतुर्थी"],["मार्गशीर्ष","कृच्छ्र चतुर्थी"]
 ]);
 const sources = {
+  [crescent]: "Yallop NAO Technical Note 69; first A/B estimated naked-eye crescent after conjunction; separate geometric-center display moonset; Pithoragarh 2031–2032 comparison, research/chandra-darshan-shastriya-decision.md",
   [namedAmavasya]: "Approved local named Amavasya cards and sunrise-day calendar identity; only unique sunrise in complete physical cycle, separate from Darsha Shraddha and special rites",
   [purnima]: "धर्मसिन्धु, प्रथम परिच्छेद, उद्देश 21; एक उदयव्यापिनी अथवा एक सम्पूर्ण सावन दिन वाली पूर्णिमा",
   [fasting]: "दृक् पंचांग की पूर्णिमा उपवास पद्धति; research/monthly-purnima-decision.md",
@@ -29,7 +32,7 @@ const sources = {
   [solar]: "स्थानीय राशि-प्रवेश और स्वीकृत संक्रान्ति पुण्यकाल; festival-muhurta.js"
 };
 
-export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
+export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw, astronomy, crescentRaw=raw}) {
   const {year} = annual;
   const belongs = date => date?.startsWith(year + "-");
   const inventory = {year, records: []}, automatic = {year, records: []};
@@ -52,7 +55,7 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
       if (!template?.title?.trim() || (ruleId !== solar && template.title !== (key === maghaGaneshKey ? maghaGaneshTitle : key === "प्रद्युम्न चतुर्थी विनायक चतुर्थी" ? "प्रद्युम्न चतुर्थी / विनायक चतुर्थी" : ["चैत्र","वैशाख","आषाढ़","आश्विन","अधिक ज्येष्ठ"].map(generalPurnimaCard).find(card=>card.key===key)?.title ?? key)) ||
           !template.description?.trim() || !inPublicFestivalScope(template))
         throw Error("Missing or invalid festival content: " + key);
-      templates.set(key, ruleId === solar ? {...template, muhurtaRule: solar} : template);
+      templates.set(key, ruleId === solar ? {...template, muhurtaRule: solar} : ruleId === crescent ? {...template, description: "अमावस्या के बाद नवचन्द्र के प्रथम सम्भावित दर्शन का पर्व। चन्द्रमा के दर्शन एवं अर्घ्य देने की परंपरा है।"} : template);
       ruleBindings.push({contentKey: key, ruleId, ruleVersion: identity.ruleVersion, source: ruleId === solar && key === sankrantiContentKey("मकर") ? sources[ruleId] + "; निर्णयसिन्धु अयननिर्णय; दृक् पंचांग मकर संक्रान्ति नियम" : key === maghaGaneshKey ? sources[ruleId] + "; माघ गणेश जयंती: दृक् पंचांग, मध्याह्नव्यापिनी पूर्वविद्धा; केवल एक व्याप्ति प्रमाणित" : sources[ruleId]});
     }
     inventory.records.push({...identity, mode: "automatic"});
@@ -125,6 +128,36 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
         purusharthachintamani: decision.purusharthaCandidateDate, selectionBasis: maghaGanesh ? "magha-ganesh-jayanti-unique-madhyahna" : decision.purusharthaReason},
       fallback: maghaGanesh ? undefined : {category: "व्रत", description: "शुक्ल पक्ष की चतुर्थी को भगवान गणेश की पूजा और व्रत किया जाता है।",
         muhurtaRule: vinayaka}});
+  }
+  // One physical conjunction cycle, one optical calendar occurrence. The
+  // current direct scope is offline, not a public approval of a prediction.
+  // Actual evening tithi is kept distinct from the traditional Pratipada label.
+  const crescentDays=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(crescentRaw));
+  const crescentRows=reviewAnnualChandraDarshan({...annual,dailyPanchang:crescentRaw},astronomy);
+  const localDate=t=>new Date(Date.parse(t)+330*60000).toISOString().slice(0,10);
+  for(let i=0;i<crescentDays.length;i++){
+    if(!crescentDays[i].tithis.some(t=>t.index===0))continue;
+    const first=i;
+    while(i+1<crescentDays.length&&crescentDays[i+1].tithis.some(t=>t.index===0))i++;
+    const parts=crescentDays.slice(first,i+1).flatMap(d=>d.tithis.filter(t=>t.index===0));
+    const onset=parts[0].startTime,end=parts.at(-1).endTime;
+    const firstDate=localDate(onset);
+    const candidates=crescentRows.filter(r=>r.firstEvidenceDate===crescentDays[first].date&&
+      r.pratipadaBoundary===onset&&["regular","adhika"].includes(r.monthKind));
+    const row=candidates.length===1?candidates[0]:null;
+    const e=row?.evenings.find(v=>v.date===row.physicalCandidateDate);
+    const tithi=["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी"][e?.sunsetTithiIndex];
+    const date=e?.displayMoonset&&tithi?e.date:null;
+    if(!belongs(firstDate)&&!belongs(date))continue;
+    const prefix=row?.monthKind==="adhika"?"अधिक ":"";
+    const key=prefix?prefix+row.month+" चन्द्र दर्शन":"चन्द्र दर्शन";
+    add({ruleId:crescent,cycleId:onset+"/"+end,firstEvidenceDate:firstDate,key,date,
+      hinduTithi:date?prefix+row.month+" शुक्ल "+tithi:undefined,
+      reason:row?.reason??"complete-crescent-cycle-required",
+      evidence:{selectionBasis:"yallop-first-estimated-naked-eye-crescent",predictedVisibility:true,
+        newMoon:row?.newMoon,evenings:row?.evenings,displayWindow:date?{start:e.sunset,end:e.displayMoonset}:null,
+        actualSunsetTithiIndex:e?.sunsetTithiIndex,publicationReviewRequired:true},
+      fallback:{category:"पर्व",description:"अमावस्या के बाद नवचन्द्र के प्रथम सम्भावित दर्शन का पर्व।"}});
   }
   for (const c of reviewAnnualSankranti(annual.dailyPanchang, {fromEphemeris: true})) {
     if (c.rashi === "मीन") continue; // Owned by the permanent single-occurrence rule.
