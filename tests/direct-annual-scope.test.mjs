@@ -126,12 +126,25 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       ["शारदीय नवरात्र चतुर्थी माँ कूष्माण्डा","2030-09-30","sharad-skipped-worship-tithi-full-madhyahna"]
     ],2031:[
       ["शारदीय नवरात्र षष्ठी माँ कात्यायनी","2031-10-21","sharad-skipped-worship-tithi-full-madhyahna"]
+    ],2032:[
+      ["नवरात्रि द्वितीय ब्रह्मचारिणी","2032-04-11","chaitra-skipped-dwitiya-full-madhyahna"],
+      ["नवरात्रि षष्ठ कात्यायनी","2032-04-15","chaitra-shashthi-first-complete-sunrise-day"]
     ]}[year]??[];
     for(const [key,date,evidence] of worshipRefs){
       const row=navratri.find(r=>r.contentKey===key);
       assert.equal(row.date,date,key);
       assert.equal(row.calculationEvidence,evidence);
       assert.equal(row.ruleVersion,"2");
+    }
+    if(year===2032){
+      // Owner's Pithoragarh Hindu Calendar screenshots: Apr 11 Dwitiya
+      // worship; Apr 15 Shashthi worship; Apr 16 has no separate worship.
+      // These dates are test witnesses, never inputs to the calculator.
+      assert.equal(navratri.filter(r=>r.contentKey==="नवरात्रि द्वितीय ब्रह्मचारिणी").length,1);
+      assert.equal(navratri.filter(r=>r.contentKey==="नवरात्रि षष्ठ कात्यायनी").length,1);
+      const row=navratri.find(r=>r.contentKey==="नवरात्रि षष्ठ कात्यायनी");
+      const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===row.occurrenceId?{...r,date:"2032-04-16",selectedDate:"2032-04-16"}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
     }
     if(year>=2030)console.log("NAVRATRI_DIRECT="+JSON.stringify({year,rows:navratri}));
     transfers.push(...result.adjacentOccurrences);
