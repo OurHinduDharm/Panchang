@@ -1,13 +1,36 @@
 // Scoped named recurring fasts: existing Smarta and moonrise decisions.
-// No implicit Trisprisha tradition choice or new Parana prescription.
+// Scoped ordinary Smarta-householder Trisprisha; other traditions remain separate.
 import {buildRecurringFestivalReview} from "./generate-annual-festival-review.mjs";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions,reviewTrisprishaParanaWindows} from "../ekadashi-trisprisha.mjs";
+import {calculateEkadashiParanaWindow} from "../ekadashi-parana.mjs";
 import {completeDay,nextIndex,reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 import {months,namedRecurringContentKey,namedRecurringFallback} from "./named-recurring-content.mjs";
 const ms=Date.parse,dayMs=86400000,iso=t=>new Date(t).toISOString().slice(0,10);
+// The complete Dashami/Ekadashi/Trayodashi sunrise cycle establishes
+// the ordinary Smarta-householder candidate. The independently calculated
+// local Drik references for both pakshas validate the existing Aparahna
+// rule and the distinct following-day Trayodashi morning exception.
+// No Gregorian dates, reference times, or guessed tradition in this helper.
+export function resolveScopedSmartaTrisprishaParana(days,index){
+ const evidence=reviewTrisprishaParanaWindows(days,index);
+ if(evidence.status!=="source-review-required")return null;
+ const {earlierFast:early,laterFast:late}=evidence;
+ if(early.pratah||!early.aparahna||!late.pratahDiagnostic||!late.trayodashiAtSunrise)return null;
+ const input={dwadashiStart:early.dwadashi.start,dwadashiEnd:early.dwadashi.end};
+ const earlier=calculateEkadashiParanaWindow({...input,sunrise:days[1].sunrise,sunset:days[1].sunset});
+ const later=calculateEkadashiParanaWindow({...input,sunrise:days[2].sunrise,sunset:days[2].sunset});
+ const agrees=(candidate,window)=>candidate.windowStart===window.start&&candidate.windowEnd===window.end;
+ if(earlier.status!=="afternoon-window"||later.status!=="parana-after-dwadashi-ended-before-sunrise"||
+    !agrees(earlier,early.aparahna)||!agrees(later,late.pratahDiagnostic))return null;
+ return {fastDate:early.fastDate,paranaDate:early.paranaDate,
+  hariVasaraEnd:earlier.hariVasaraEnd,window:early.aparahna,
+  alternate:{fastDate:late.fastDate,paranaDate:late.paranaDate,window:late.pratahDiagnostic,
+   dwadashiEndedBeforeSunrise:true},tradition:"smarta-householder",
+  basis:"dharmasindhu-smarta-trisprisha-aparahna",publishable:false};
+}
 export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,catalogue}){
  const year=annual?.year,start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
  if(!Number.isInteger(year)||year<1901||year>2199||!Array.isArray(annual.dailyPanchang)||
@@ -41,7 +64,7 @@ export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,c
    (generic?"":" (shared source unavailable: "+genericKey+")"));
   templates.push({...source,key,muhurtaRule:source.muhurtaRule||(index===18?"sankashti-chaturthi-moonrise":"ekadashi-parana")});
   ruleBindings.push({contentKey:key,ruleId:index===18?"sankashti-moonrise":"ekadashi-smarta-udaya",ruleVersion:index===18?"1":"2",
-   source:index===18?"Existing Purnimanta named Sankashti and local moonrise policy":"Dharmasindhu Smarta ubhayadhikya later; sunrise boundary and Trisprisha holds; existing Purnimanta naming"});
+   source:index===18?"Existing Purnimanta named Sankashti and local moonrise policy":"Dharmasindhu Smarta ubhayadhikya later; guarded Trisprisha Aparahna with local Drik verification; existing Purnimanta naming"});
  }
  const recurring=buildRecurringFestivalReview({annual,year,adjacentYears:{previous,next}});
  const issues=recurring.adjacentYearContext.filter(b=>b.status!=="context-validated-review-only").map(b=>({side:b.side,reason:b.reason}));
@@ -66,7 +89,6 @@ export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,c
   const identity={occurrenceId,contentKey:key,ruleId:s.ruleId,ruleVersion:index===18?"1":"2"};
   inventory.records.push({...identity,mode:"automatic"});
   if(!belongs(c.selectedDate)||!cycle.windows.some(w=>w.date===c.selectedDate)||c.paranaRequiresReview){
-   automatic.records.push({...identity,calculationStatus:"unresolved"});
    const issue={occurrenceId,reason:c.paranaRequiresReview?"parana-requires-review":c.warnings?.[0]??"recurring-date-unresolved"};
    // Preserve the source-backed household date separately from the release
    // decision. Parana and alternate traditions remain independent gates.
@@ -77,6 +99,14 @@ export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,c
     const localDays=alt.sunriseDates.map(date=>days.find(d=>d.date===date));
     if(choice?.selectedDate&&belongs(choice.selectedDate)&&cycle.windows.some(w=>w.date===choice.selectedDate)&&localDays.every(Boolean)){
      const parana=reviewTrisprishaParanaWindows(localDays,index);
+     const resolved=resolveScopedSmartaTrisprishaParana(localDays,index);
+     if(resolved&&resolved.fastDate===choice.selectedDate){
+      automatic.records.push({...identity,date:resolved.fastDate,selectedDate:resolved.fastDate,calculationStatus:"selected",
+       hinduTithi:(cycle.monthKind==="adhika"?"अधिक ":"")+cycle.month+(index===10?" शुक्ल एकादशी":" कृष्ण एकादशी"),
+       calculationEvidence:JSON.stringify({index,month:cycle.month,monthKind:cycle.monthKind,windows:cycle.windows,
+        reason:choice.selectionBasis,parana:resolved})});
+      continue;
+     }
      if(parana.status==="source-review-required"){
       issue.fastDateCandidate=choice.selectedDate;
       issue.candidateTradition=choice.tradition;
@@ -87,6 +117,7 @@ export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,c
      }
     }
    }
+   automatic.records.push({...identity,calculationStatus:"unresolved"});
    issues.push(issue);continue;
   }
   automatic.records.push({...identity,date:c.selectedDate,selectedDate:c.selectedDate,calculationStatus:"selected",
