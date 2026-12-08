@@ -258,6 +258,19 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const onset=days.find(d=>d.date===c.first);
         const date=Date.parse(c.start)>Date.parse(onset?.sunset)+60000?completeSunriseDay(c,rises):null;
         expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",...(date?{date,mustHold:false}:{})});
+      } else if(index===29){
+        // Independent absence-of-Aparahna witness. Preserve both personal
+        // tradition alternatives in the calculation; the calendar label
+        // uses the earlier Sinivali date only in this exact geometry.
+        const partitions=days.filter(d=>d.date>=c.first&&d.date<=c.last);
+        const start=Date.parse(c.start),end=Date.parse(c.end);
+        const noAparahna=partitions.length===2&&partitions.every(d=>{
+          const rise=Date.parse(d.sunrise),set=Date.parse(d.sunset);
+          return rise<set&&Math.min(end,Math.floor(rise+(set-rise)*4/5))<=
+            Math.max(start,Math.floor(rise+(set-rise)*3/5));
+        });
+        expect(id,c,{contentKey,ruleId:rule,ruleVersion:recurringRuleVersion,
+          ...(noAparahna?{date:c.first,mustHold:false,darshaCalendar:true}:{})});
       } else if ([10,25].includes(index)) {
         const rises=days.filter(d=>Date.parse(d.sunrise)>=Date.parse(c.start)&&Date.parse(d.sunrise)<Date.parse(c.end));
         const following=rises.length===2?days[days.indexOf(rises[1])+1]:null;
@@ -373,6 +386,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
            Date.parse(parana?.alternate?.window?.start)!==e.lateStart||
            Date.parse(parana?.alternate?.window?.end)!==e.lateEnd)
           issues.push({occurrenceId:id,reason:"independent-trisprisha-parana-mismatch"});
+      }
+      else if (ref.darshaCalendar) {
+        let ev;try{ev=JSON.parse(result.calculationEvidence);}catch{}
+        const alternatives=ev?.traditionAlternatives;
+        if(ev?.calendarLabelOnly!==true||ev?.selectionBasis!=="darsha-calendar-sinivali-purva"||
+          !Array.isArray(alternatives)||alternatives.length!==2||
+          !alternatives.some(a=>a.tradition==="sagni-madhava"&&a.date===ref.first&&a.basis==="sinivali-purva")||
+          !alternatives.some(a=>a.tradition==="niragni-madhava"&&a.date===ref.last&&a.basis==="kuhu-para"))
+          issues.push({occurrenceId:id,reason:"independent-darsha-calendar-evidence-mismatch"});
       }
       else if (ref.pradoshaPaksha) {
         const weekday = new Date(instant).getUTCDay();
