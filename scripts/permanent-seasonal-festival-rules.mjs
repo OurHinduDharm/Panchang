@@ -246,6 +246,19 @@ function uniqueEveningFestival(ruleId){
 }
 
 export const majorFestivalRules = [
+  {contentKey:"राधाष्टमी | श्री राधा जयन्ती",title:"राधाष्टमी | श्री राधा जयन्ती",
+    ruleId:"radhashtami-unique-madhyahna",ruleVersion:"1",
+    source:"Drik Radha Ashtami: regular Bhadrapada Shukla Ashtami and Madhyahna worship; approved local 2030 card and cross-city 2031–2032 comparisons; dual or absent coverage held",
+    hinduTithi:"भाद्रपद शुक्ल अष्टमी",calculate({dailyPanchang}){
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const cycles=reviewTithiWindowCycles(days,[["radhashtami","भाद्रपद",7]],d=>{
+        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset);
+        return [a+(b-a)*2/5,a+(b-a)*3/5];
+      },"madhyahna").filter(c=>c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular"||cycles[0].windows.length!==1)return {};
+      const w=cycles[0].windows[0];
+      return Date.parse(w.end)-Date.parse(w.start)>60000?{date:w.date,evidence:"unique-regular-madhyahna-ashtami"}:{};
+    }},
   {contentKey:"होलिका दहन",title:"होलिका-दहन",ruleId:"holika-dahan-pradosha-date",ruleVersion:"1",
     source:"Existing Holika Pradosha/Bhadra rule and local 2031–2032 Drik app verification in #856; unique regular Purnima evening with verified primary muhurta",
     hinduTithi:"फाल्गुन शुक्ल पूर्णिमा",calculate({holikaCandidate}){
