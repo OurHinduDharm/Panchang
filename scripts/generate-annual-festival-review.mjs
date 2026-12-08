@@ -717,6 +717,16 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
         // Limit this to both FULL windows; do not import the Maha fallback.
         if(!boundary&&review.cycleRuleId==="masik-shivaratri-nishita"&&review.evidence.length===2&&review.evidence.every(e=>e.fullNishita))
           monthlyShivaDecision={selectedDate:review.evidence[1].date,reason:"dharmasindhu-monthly-both-full-nishita-later",evidence:review.evidence};
+        // Nirnayasindhu II, Maha-Shivaratri, Ishana-samhita: full
+        // Nishitha precedes partial Nishitha even when the other night
+        // has Pradosha coverage. Dharmasindhu I.20 explicitly refers
+        // monthly Shivaratri to the Maha Nishitha principle. Restrict
+        // the new case to confirmed regular monthly cycles with one
+        // full and one positive partial window; preserve adhika holds.
+        if(!boundary&&review.sourceScope==="monthly-comparison"&&review.evidence.length===2&&
+          review.evidence.every(e=>e.nishitaCoverageMs>0)&&review.evidence.filter(e=>e.fullNishita).length===1)
+          monthlyShivaDecision={selectedDate:review.evidence.find(e=>e.fullNishita).date,
+            reason:"nirnayasindhu-monthly-full-nishitha-over-partial",evidence:review.evidence};
         if(review.cycleRuleId!=="masik-shivaratri-nishita"||boundary){
           // The already documented Dharmasindhu Maha-Shivaratri decision
           // is distinct from the monthly comparison policy. Do not erase

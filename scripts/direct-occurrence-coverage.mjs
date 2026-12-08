@@ -258,6 +258,21 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const onset=days.find(d=>d.date===c.first);
         const date=Date.parse(c.start)>Date.parse(onset?.sunset)+60000?completeSunriseDay(c,rises):null;
         expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",...(date?{date,mustHold:false}:{})});
+      } else if(index===28&&rule==="masik-shivaratri-nishita"&&label&&kind==="regular"){
+        // Independently intersect the physical Chaturdashi interval with
+        // the two local Nishitha windows; do not reuse its date selector.
+        const partitions=days.filter(d=>d.date>=c.first&&d.date<=c.last);
+        const start=Date.parse(c.start),end=Date.parse(c.end);
+        const spans=partitions.map(d=>{
+          const set=Date.parse(d.sunset),rise=Date.parse(d.nextSunrise);
+          if(!(set<rise))return null;
+          const a=Math.floor(set+(rise-set)*7/15),b=Math.floor(set+(rise-set)*8/15);
+          const overlap=Math.max(0,Math.min(end,b)-Math.max(start,a));
+          return {date:d.date,overlap,full:overlap===b-a};
+        });
+        const full=spans.filter(s=>s?.full);
+        const date=spans.length===2&&spans.every(s=>s?.overlap>0)&&full.length===1?full[0].date:null;
+        expect(id,c,{contentKey,ruleId:rule,ruleVersion:recurringRuleVersion,...(date?{date,mustHold:false}:{})});
       } else if(index===29){
         // Independent absence-of-Aparahna witness. Preserve both personal
         // tradition alternatives in the calculation; the calendar label
