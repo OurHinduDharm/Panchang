@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
-import { inPublicFestivalScope } from "../festival-public-scope.mjs";
+import { inPublicFestivalScope, separateAshtamiCards } from "../festival-public-scope.mjs";
 
 const source = (await readFile(new URL("../festival-widget.js", import.meta.url), "utf8"))
-  .replace(/^import \{inPublicFestivalScope\}[^\n]+\n/m, "")
+  .replace(/^import \{inPublicFestivalScope,separateAshtamiCards\}[^\n]+\n/m, "")
   .replace(/const tithiVyaptiModulePromise = import\([^\n]+\n[^\n]+\n  \}\);/,
     "const tithiVyaptiModulePromise = Promise.resolve(null);")
   .replaceAll("import.meta.url", '"https://widget.test/festival-widget.js"');
@@ -28,7 +28,7 @@ function fixture(fetchMonth, day = 25) {
     constructor(...args) { super(...(args.length ? args : [2026, 7, day, 12])); }
   }
   runInNewContext(source, {
-    URL, Date: AugustDate, console, inPublicFestivalScope,
+    URL, Date: AugustDate, console, inPublicFestivalScope, separateAshtamiCards,
     document: {getElementById: () => mount, createElement: node},
     async fetch(url) {
       const path = new URL(url).pathname;
