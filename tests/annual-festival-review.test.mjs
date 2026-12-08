@@ -1042,6 +1042,69 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
   }
 });
 
+test("spring festival candidates fail closed for ambiguous, missing or boundary-only windows",async()=>{
+ const {selectSpringFestivalCandidate:select}=await import("../scripts/annual-existing-ritual-evidence.mjs");
+ const make=(date,ms,complete=true)=>({date,pradoshaOverlapMs:ms,karanaEvidenceComplete:complete,
+  windows:ms?[{label:"होलिका-दहन — प्रदोष काल",start:date+"T13:00:00Z",end:date+"T14:00:00Z"}]:[]});
+ const first=make("2031-03-08",3600000),next=make("2031-03-09",0);
+ const cycle=(evaluations,monthKind="regular")=>({monthKind,windows:[{}],evaluations});
+ assert.equal(select([cycle([first,next])],"holika").candidateDate,first.date);
+ assert.equal(select([cycle([first,next])],"vasant").candidateDate,first.date);
+ assert.equal(select([cycle([first,{...next,karanaEvidenceComplete:false}])],"holika").candidateDate,null);
+ assert.equal(select([cycle([first,make(next.date,300000)])],"holika").candidateDate,null);
+ assert.equal(select([cycle([make(first.date,60000),next])],"holika").candidateDate,null);
+ assert.equal(select([cycle([first,next],"adhika")],"holika").candidateDate,null);
+ assert.equal(select([cycle([first,next]),cycle([first,next])],"vasant").candidateDate,null);
+ assert.equal(select([cycle([{...first,windows:[{...first.windows[0],label:"वैकल्पिक मुहूर्त"}]},next])],"holika").candidateDate,null);
+ assert.equal(select([cycle([first,next])],"holika").publishable,false);
+});
+test("review spring dates through 2032 without using reference dates as inputs",{timeout:120000},async()=>{
+ const {reviewSpringFestivalCandidates}=await import("../scripts/annual-existing-ritual-evidence.mjs");
+ const {readFile}=await import("node:fs/promises");
+ const {generateYear}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+ for(const year of [2031,2032]){
+  const annual=year===2031?JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2031.json",import.meta.url))):(await generateYear(year)).annualReview;
+  const review=reviewSpringFestivalCandidates(annual.dailyPanchang);
+  const dates=year===2031?["2031-01-27","2031-03-08"]:["2032-02-15","2032-03-26"];
+  assert.equal(review.publishable,false);
+  for(const [i,key] of ["vasant","holika"].entries()){
+   const result=review[key];
+   assert.equal(result.publishable,false);
+   if(key==="vasant"){
+    assert.equal(result.candidateDate,dates[i],key);
+    const expected=year===2031?["07:02","12:22"]:["06:49","12:23"];
+    const window=result.windows[0];
+    for(const [actual,time] of [[window.start,expected[0]],[window.end,expected[1]]])
+      assert.ok(Math.abs(Date.parse(actual)-Date.parse(dates[i]+"T"+time+":00+05:30"))<=60000);
+   }else{
+    assert.equal(result.candidateDate,dates[i],key);
+    const expected=year===2031?["2031-03-08T22:00:00+05:30","2031-03-09T00:20:00+05:30"]:
+      ["2032-03-26T18:24:00+05:30","2032-03-26T20:44:00+05:30"];
+    const primary=result.windows[0];
+    for(const [actual,witness] of [[primary.start,expected[0]],[primary.end,expected[1]]])
+      assert.ok(Math.abs(Date.parse(actual)-Date.parse(witness))<=120000,JSON.stringify({actual,witness,year}));
+   }
+  }
+  console.log("SPRING_RELEASE_REVIEW="+JSON.stringify({year,vasant:review.vasant,holika:review.holika,evidence:review.evidence}));
+ }
+});
+
+test("annual Karana normalization repairs only the pinned scanner consecutive one-minute gap",async()=>{
+ const {normalizeAnnualKaranaIntervals:normalize}=await import("../scripts/annual-existing-ritual-evidence.mjs");
+ const rows=[{name:"विष्टि",start:"2031-03-08T03:00:00Z",end:"2031-03-08T16:30:00Z"},
+  {name:"बव",start:"2031-03-08T16:31:00Z",end:"2031-03-09T04:00:00Z"}];
+ const start=Date.parse(rows[0].start),end=Date.parse(rows[1].end);
+ assert.equal(completeKaranaEvidence(rows,start,end),null);
+ const fixed=normalize(rows);
+ assert.equal(Date.parse(fixed[1].start),Date.parse(rows[0].end));
+ assert.ok(completeKaranaEvidence(fixed,start,end));
+ assert.equal(rows[1].start,"2031-03-08T16:31:00Z");
+ for(const changes of [{name:"बालव"},{name:"—"},{start:"2031-03-08T16:32:00Z"},{start:"2031-03-08T16:30:59Z"}]){
+  const invalid=normalize([rows[0],{...rows[1],...changes}]);
+  assert.equal(completeKaranaEvidence(invalid,start,end),null);
+ }
+});
+
 test("Holika Karana coverage fails closed for gaps, unknown names and conflicting overlaps",()=>{
   const t=s=>Date.parse("2030-03-19T"+s+":00Z");
   const row=(name,a,b)=>({name,start:new Date(t(a)).toISOString(),end:new Date(t(b)).toISOString()});
