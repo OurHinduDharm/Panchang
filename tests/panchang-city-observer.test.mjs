@@ -141,3 +141,31 @@ test("curated city selection reuses the normal Panchang observer and timezone pa
   assert.ok(app.includes("presetCitySelect.disabled = true"));
   assert.ok(app.includes('presetCitySelect.value = ""'));
 });
+
+test("a newer city or GPS selection takes precedence over a pending preset lookup", async () => {
+  const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+  const start = app.indexOf("const presetCitySelect =");
+  const end = app.indexOf("/*", start);
+  for (const outcome of ["selected", "superseded", "superseded-error"]) {
+    let onChange, resolveLookup, rejectLookup;
+    const lookup = new Promise((resolve, reject) => {
+      resolveLookup = resolve;
+      rejectLookup = reject;
+    });
+    const picker = {value: "1275339", selectedOptions: [{dataset: {}}],
+      addEventListener(event, listener) { onChange = listener; }};
+    const suggestions = {textContent: ""};
+    const selected = [];
+    const newerSelection = new Function("document", "findTaraPlace", "selectCity", "suggestions",
+      "let gpsRequest = 0;\n" + app.slice(start, end) + "\nreturn () => ++gpsRequest;")(
+      {getElementById: () => picker}, () => lookup, place => selected.push(place.name), suggestions);
+    const done = onChange();
+    if (outcome !== "selected") newerSelection();
+    if (outcome === "superseded-error") rejectLookup(new Error("offline"));
+    else resolveLookup({city: "Mumbai", admin1: "Maharashtra", latitude: 19, longitude: 73});
+    await done;
+    assert.deepEqual(selected, outcome === "selected" ? ["Mumbai"] : []);
+    assert.equal(suggestions.textContent, "");
+    assert.equal(picker.disabled, false);
+  }
+});
