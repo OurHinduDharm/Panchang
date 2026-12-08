@@ -170,7 +170,10 @@ export function reviewAnnualHolika(dailyPanchang) {
       const karanas=completeKaranaEvidence(rows,start,end);
       const result=karanas?getFestivalMuhurta({title:"होलिका दहन",muhurtaRule:"holika-dahan-pradosh"},
         {date:d.date+"T06:30:00Z",sunrise:d.sunrise,sunset:d.sunset,nextSunrise:d.nextSunrise,tithis,karanas,timeZone:"Asia/Kolkata"}):null;
-      return {date:d.date,karanaEvidenceComplete:karanas!==null,windows:serializeWindows(result)};
+      const sunset=Date.parse(d.sunset),nextSunrise=Date.parse(d.nextSunrise);
+      const pradoshaOverlapMs=sunset<nextSunrise?
+        Math.max(0,Math.min(Date.parse(w.end),sunset+(nextSunrise-sunset)/5)-Math.max(Date.parse(w.start),sunset)):null;
+      return {date:d.date,karanaEvidenceComplete:karanas!==null,pradoshaOverlapMs,windows:serializeWindows(result)};
     });
     return {...row,evaluations,selectedDate:null,status:"manual-review",publishable:false};
   });
@@ -197,6 +200,39 @@ export function reviewAnnualNarak(dailyPanchang) {
     });
     return {...row,evaluations,selectedDate:null,status:"manual-review",publishable:false};
   });
+}
+
+// Release candidate selectors only. Do not promote a ritual window into a
+// calendar date in a dual/no-overlap case without its own precedence rule.
+export function selectSpringFestivalCandidate(cycles,kind){
+ const held=reason=>({candidateDate:null,reason,publishable:false});
+ if(!["vasant","holika"].includes(kind))return held("unsupported-festival");
+ const regular=cycles.filter(c=>c.monthKind!=="adhika");
+ if(regular.length!==1||regular[0].monthKind!=="regular"||!regular[0].windows?.length||
+    !Array.isArray(regular[0].evaluations)||!regular[0].evaluations.length)
+   return held("complete-regular-cycle-required");
+ const rows=regular[0].evaluations;
+ if(new Set(rows.map(e=>e.date)).size!==rows.length)return held("duplicate-day-evidence");
+ if(kind==="holika"&&rows.some(e=>e.karanaEvidenceComplete!==true||
+   !Number.isFinite(e.pradoshaOverlapMs)||e.pradoshaOverlapMs<0))
+   return held("complete-karana-and-pradosha-required");
+ const duration=w=>Date.parse(w.end)-Date.parse(w.start);
+ const candidates=rows.filter(e=>kind==="holika"?e.pradoshaOverlapMs>0:
+   e.windows.some(w=>duration(w)>0));
+ if(candidates.length!==1)return held("dual-or-absent-ritual-window");
+ const e=candidates[0];
+ if(kind==="holika"&&e.pradoshaOverlapMs<=60000)return held("boundary-uncertain");
+ const windows=e.windows.filter(w=>Number.isFinite(duration(w))&&duration(w)>60000&&
+   (kind!=="holika"||w.label.startsWith("होलिका-दहन —")));
+ if(!windows.length)return held("valid-primary-muhurta-required");
+ return {candidateDate:e.date,reason:kind==="holika"?"unique-pradosha-with-primary-holika-muhurta":
+   "unique-purvahna-panchami",windows,publishable:false};
+}
+export function reviewSpringFestivalCandidates(dailyPanchang){
+ const vasant=reviewExistingNightRituals(dailyPanchang,"vasant-panchami-saraswati")[0]?.occurrences??[];
+ const holika=reviewAnnualHolika(dailyPanchang);
+ return {vasant:selectSpringFestivalCandidate(vasant,"vasant"),
+   holika:selectSpringFestivalCandidate(holika,"holika"),evidence:{vasant,holika},publishable:false};
 }
 
 // Compatibility exports; new Navratri work belongs in the dedicated module.
