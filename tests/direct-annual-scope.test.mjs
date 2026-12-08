@@ -157,8 +157,25 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const rama=data.automatic.records.find(r=>r.contentKey==="श्रीरामनवमी स्मार्त");
       if(rama.calculationStatus==="selected")assert.equal(rama.date,"2032-04-19"); // Drik Palanpur reference, not local
     }
+    // Local Pithoragarh Diwali list, and Delhi/Khatima Dhanteras
+    // comparison; independently computed local Pradosha geometry.
+    const eveningRefs={2030:["2030-10-24","2030-10-26"],2031:["2031-11-12","2031-11-14"],2032:["2032-10-31","2032-11-02"]}[year];
+    const eveningKeys=["धनतेरस धन्वन्तरि जयंती","दीपावली लक्ष्मी पूजन"];
+    for(const [i,key] of eveningKeys.entries()){
+      const rows=data.automatic.records.filter(r=>r.contentKey===key);
+      assert.equal(rows.length,1,key);
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key===key),catalogue.templates.find(t=>t.key===key));
+      if(eveningRefs){
+        const row=rows[0];
+        assert.equal(row.calculationStatus,"selected",key);
+        assert.equal(row.date,eveningRefs[i],key);
+        const wrongDate=new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10);
+        const changed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===row.occurrenceId?{...r,date:wrongDate,selectedDate:wrongDate}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(x=>x.occurrenceId===row.occurrenceId&&x.reason==="date-outside-independent-occurrence"));
+      }
+    }
     if (year >= 2030) {
-      const totals = {2030: 234, 2031: 232, 2032: 231};
+      const totals = {2030: 236, 2031: 234, 2032: 233};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
