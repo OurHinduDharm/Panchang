@@ -64,6 +64,9 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.equal(yama[0].date,yamaRef);
       assert.equal(data.inventory.records.filter(row=>row.contentKey==="भाई दूज").length,1);
       assert.deepEqual(data.catalogue.templates.find(row=>row.key==="भाई दूज"),catalogue.templates.find(row=>row.key==="भाई दूज"));
+      const wrongYama=new Date(Date.parse(yama[0].date)+86400000).toISOString().slice(0,10);
+      const tamperedYama={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===yama[0].occurrenceId?{...r,date:wrongYama,selectedDate:wrongYama}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,tamperedYama,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===yama[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       console.log("YAMA_DVITIYA_DIRECT="+JSON.stringify({year,rows:yama}));
     }
     // Owner 2030–2032 app dates and approved earlier cards; no runtime date overrides.
