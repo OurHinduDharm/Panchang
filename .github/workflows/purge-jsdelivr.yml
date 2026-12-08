@@ -21,15 +21,25 @@ permissions:
 jobs:
   purge:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
-      - name: Purge jsDelivr cache
+      - name: Purge and verify jsDelivr cache
         run: |
-          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/app.js"
-          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/extra-panchang.js"
-          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/festivals.js"
-          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/festival-filter.js"
-          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/nivas.js"
-          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/panchang-shastriya-details.mjs"
-          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/janma-nakshatra-knowledge.mjs"
-          curl --fail-with-body --retry 3 "https://purge.jsdelivr.net/gh/OurHinduDharm/Panchang@main/data/hindu-baby-names.json"
+          set -euo pipefail
+          failed=0
+          for file in app.js extra-panchang.js festivals.js festival-filter.js nivas.js panchang-shastriya-details.mjs janma-nakshatra-knowledge.mjs data/hindu-baby-names.json; do
+            path="/gh/OurHinduDharm/Panchang@main/$file"
+            if ! response=$(curl --fail-with-body --retry 3 --max-time 30 "https://purge.jsdelivr.net$path") ||
+               ! jq -e --arg path "$path" '
+                 .status == "finished" and .paths[$path].throttled == false and
+                 (.paths[$path].providers | type == "object" and length > 0 and all(.[]; . == true))
+               ' <<< "$response" >/dev/null; then
+              echo "::error::jsDelivr did not confirm the cache refresh for $file"
+              printf '%s\n' "$response"
+              failed=1
+            else
+              echo "Confirmed cache refresh: $file"
+            fi
+          done
+          exit "$failed"
