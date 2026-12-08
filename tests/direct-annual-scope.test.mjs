@@ -66,6 +66,26 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(Date.parse(d.tithiEndTime)<Date.parse(d.sunset),"Arghya remains at sunset even after Shashthi ends");
     }
     if(year>=2030)console.log("CHHATH_DIRECT="+JSON.stringify({year,rows:chhath}));
+    // Existing annual partitions and Drik cross-city witnesses, not date inputs.
+    const kaliRefs={2030:"2030-10-25",2031:"2031-11-13",2032:"2032-11-01"};
+    const devRefs={2030:"2030-11-09",2031:"2031-11-28",2032:"2032-11-16"};
+    for(const [key,id,refs] of [
+      ["काली चौदस","kali-chaudas-nishita-date",kaliRefs],
+      ["कार्तिक पूर्णिमा देव दीपावली","dev-deepawali-pradosha-date",devRefs]
+    ]){
+      const rows=data.automatic.records.filter(r=>r.contentKey===key);
+      assert.equal(rows.length,1);
+      assert.equal(rows[0].ruleId,id);
+      const template=data.catalogue.templates.find(r=>r.key===key);
+      const original=catalogue.templates.find(r=>r.key===key);
+      assert.deepEqual(template,key.startsWith("कार्तिक")?{...original,title:"देव दीपावली"}:original);
+      if(refs[year]){
+        assert.equal(rows[0].date,refs[year]);
+        const wrong=new Date(Date.parse(rows[0].date)+86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===rows[0].occurrenceId?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===rows[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+    }
     const ganesh=data.automatic.records.filter(row=>row.ruleId==="ganesh-chaturthi-madhyahna");
     assert.equal(ganesh.length,1);
     assert.equal(ganesh[0].contentKey,"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती");
@@ -256,7 +276,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
     }
     if (year >= 2030) {
-      const totals = {2030: 242, 2031: 240, 2032: 239};
+      const totals = {2030: 244, 2031: 242, 2032: 241};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);

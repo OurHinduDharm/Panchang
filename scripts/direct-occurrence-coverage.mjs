@@ -122,6 +122,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   // Independently enumerate the physical regular-month cycles for the new
   // major rites; the calculation's inventory is not the source of this list.
   for (const [contentKey,ruleId,month,index] of [
+    ["काली चौदस","kali-chaudas-nishita-date","कार्तिक",28],
+    ["कार्तिक पूर्णिमा देव दीपावली","dev-deepawali-pradosha-date","कार्तिक",14],
     ["छठ पूजा","chhath-kartika-unique-udaya","कार्तिक",5],
     ["होलिका दहन","holika-dahan-pradosha-date","फाल्गुन",14],
     ["धुलण्डी रंगवाली होली","dhulandi-after-holika","फाल्गुन",14],
@@ -144,6 +146,18 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const cycle=matching.length===1?matching[0]:null;
     if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
     let mustHold=!cycle, ritualDate;
+    if(cycle&&["kali-chaudas-nishita-date","dev-deepawali-pradosha-date"].includes(ruleId)){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
+        const a=Date.parse(d.sunset),b=Date.parse(d.nextSunrise),night=b-a;
+        const lo=ruleId==="kali-chaudas-nishita-date"?a+night*7/15:a;
+        const hi=ruleId==="kali-chaudas-nishita-date"?a+night*8/15:a+night/5;
+        return {date:d.date,ms:a<b?Math.max(0,Math.min(end,hi)-Math.max(start,lo)):NaN};
+      });
+      const positive=spans.filter(v=>v.ms>0);
+      ritualDate=spans.every(v=>Number.isFinite(v.ms))&&positive.length===1&&positive[0].ms>60000?positive[0].date:undefined;
+      mustHold=!ritualDate;
+    }
     if(cycle&&ruleId==="chhath-kartika-unique-udaya"){
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
       const rises=days.filter(d=>Date.parse(d.sunrise)>=start&&Date.parse(d.sunrise)<end);

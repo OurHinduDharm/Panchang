@@ -265,7 +265,27 @@ function chhathUniqueSunrise({dailyPanchang}){
   return {date:d.date,evidence:"unique-regular-kartika-shashthi-sunrise"};
 }
 
+// Reuse the established local ritual-window evidence. Calendar selection
+// is allowed only for one regular cycle with one qualified evening.
+function uniqueNightRite(ruleId,kind){
+  return ({dailyPanchang})=>{
+    const rows=reviewExistingNightRituals(dailyPanchang,ruleId)[0]?.occurrences.filter(c=>c.monthKind!=="adhika")??[];
+    if(rows.length!==1||rows[0].monthKind!=="regular"||!rows[0].windows.length)return {};
+    const spans=rows[0].evaluations.map(e=>({date:e.date,ms:kind==="pradosha"?e.pradoshOverlapMs:
+      Math.max(0,...e.windows.map(w=>Date.parse(w.end)-Date.parse(w.start)))}));
+    const positive=spans.filter(e=>e.ms>0);
+    if(positive.length!==1||positive[0].ms<=60000)return {};
+    return {date:positive[0].date,evidence:"unique-regular-"+kind+"-vyapti"};
+  };
+}
+
 export const majorFestivalRules = [
+  {contentKey:"काली चौदस",ruleId:"kali-chaudas-nishita-date",ruleVersion:"1",
+    source:"Existing kali-chaudas-nishita muhurta; Drik Kali Chaudas distinct from Narak Chaturdashi, 2030–2032 Delhi/Gurgaon references; unique local Nishita only",
+    hinduTithi:"कार्तिक कृष्ण चतुर्दशी",calculate:uniqueNightRite("kali-chaudas-nishita","nishita")},
+  {contentKey:"कार्तिक पूर्णिमा देव दीपावली",title:"देव दीपावली",ruleId:"dev-deepawali-pradosha-date",ruleVersion:"1",
+    source:"Existing dev-deepawali-pradosh muhurta; Drik Varanasi 2031–2032 and 2030 approved card; unique local Pradosha independent of general Purnima",
+    hinduTithi:"कार्तिक शुक्ल पूर्णिमा",calculate:uniqueNightRite("dev-deepawali-pradosh","pradosha")},
   {contentKey:"छठ पूजा",ruleId:"chhath-kartika-unique-udaya",ruleVersion:"1",
     source:"Drik Chhath four-day regional practice; 2026–2030 approved cards and owner 2030–2032 app references in Issue #546; 2030 Drik Delhi Shashthi ends before sunset; unique local sunrise only",
     hinduTithi:"कार्तिक शुक्ल षष्ठी",calculate:chhathUniqueSunrise},
