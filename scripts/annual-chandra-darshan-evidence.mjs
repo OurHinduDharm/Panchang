@@ -60,8 +60,43 @@ export function crescentEvening(engine,observer,date,newMoon){
   }catch(error){return fail("ephemeris-calculation-failed");}
 }
 
-export function reviewAnnualChandraDarshan(annual,engine=null){
-  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+// The optical window can extend into January. Accept only matching,
+ // explicitly supplied consecutive next-year evidence; do not invent days.
+function crescentReviewDays(annual,next){
+  const fields=["latitude","longitude","elevation","timezone","timezoneOffset"];
+  const prefix=next?.dailyPanchang?.slice(0,5);
+  const valid=next?.year===annual.year+1&&!!annual.location&&!!next.location&&
+    annual.library===next.library&&fields.every(k=>annual.location[k]===next.location[k])&&
+    prefix?.length===5&&prefix.every((d,i)=>d.date===next.year+"-01-0"+(i+1))&&
+    annual.dailyPanchang.at(-1)?.date===annual.year+"-12-31";
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts([
+    ...annual.dailyPanchang,...(valid?prefix:[])
+  ]));
+  // At an Adhika boundary the noon label may retain the ordinary month
+  // even though the physical Shukla Pratipada has already started.
+  // Use a unique actual sunrise witness from that same complete tithi
+  // cycle, only for the observed ordinary -> Adhika label discrepancy.
+  const matches=d=>d.tithis.some(t=>t.index===0);
+  for(let i=0;i<days.length;i++){
+    if(!matches(days[i]))continue;
+    const first=i;
+    while(i+1<days.length&&matches(days[i+1]))i++;
+    const cycle=days.slice(first,i+1);
+    if(first===0||i+1>=days.length||!days.slice(first-1,i+1).every((d,j)=>completeDay(d,days[first+j])))continue;
+    const labels=new Set(cycle.filter(d=>d.tithis[0]?.index===0&&ms(d.tithis[0].startTime)===ms(d.sunrise)).map(d=>d.sunriseMasa));
+    if(labels.size!==1)continue;
+    const label=[...labels][0];
+    if(!label?.startsWith("अधिक "))continue;
+    const onset=cycle[0],idx=onset.tithis.findIndex(t=>t.index===0);
+    const noon=ms(onset.date+"T06:30:00Z"),part=onset.tithis[idx];
+    if(idx>0&&onset.tithis[idx-1].index===29&&onset.masa===label.slice("अधिक ".length)&&
+       ms(part.startTime)<=noon&&noon<ms(part.endTime))
+      days[first]={...onset,masa:label};
+  }
+  return days;
+}
+export function reviewAnnualChandraDarshan(annual,engine=null,{next=null}={}){
+  const days=crescentReviewDays(annual,next);
   const byDate=new Map(days.map((d,i)=>[d.date,i]));
   const location=annual.location;
   let observer=null;
@@ -71,7 +106,7 @@ export function reviewAnnualChandraDarshan(annual,engine=null){
     observer=new engine.Observer(location.latitude,location.longitude,location.elevation);
   const cycles=reviewTithiWindowCycles(days,months.map(m=>[m,m,0]),
     (d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day");
-  return cycles.map(cycle=>{
+  return cycles.filter(c=>!next||c.firstEvidenceDate.startsWith(annual.year+"-")).map(cycle=>{
     const base={month:cycle.month,monthKind:cycle.monthKind,firstEvidenceDate:cycle.firstEvidenceDate,
       tithiCycle:cycle,selectedDate:null,publishable:false};
     if(!cycle.windows.length)return {...base,reason:"incomplete-pratipada-cycle",evenings:[]};
