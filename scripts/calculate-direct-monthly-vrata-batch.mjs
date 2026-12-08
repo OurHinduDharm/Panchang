@@ -21,7 +21,7 @@ const rules=[
 const darshaRule={
  title:"दर्श अमावस्या", index:29, paksha:"कृष्ण", tithi:"अमावस्या",
  ruleId:"darsha-amavasya-aparahna", review:reviewAnnualDarsha,
- source:"धर्मसिन्धु I, उद्देश 24; existing Darsha Aparahna policy; no implicit household tradition",
+ source:"धर्मसिन्धु I, उद्देश 24; निर्णयसिन्धु I, दर्श; local Drik calendar comparison: prior Sinivali label when both Aparahnas absent; individual traditions remain distinct",
  // Reuse the standalone wording already used in the unified annual draft.
  fallback:{key:"दर्श अमावस्या",title:"दर्श अमावस्या",category:"अमावस्या",
  description:"अमावस्या की व्याप्ति में दर्श अमावस्या का श्राद्ध, तर्पण और दान किया जाता है।"}
@@ -78,7 +78,16 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
    if(!dates.some(belongs))continue;
    const first=dates[0],matches=cycles.filter(c=>c.firstEvidenceDate===first);
    const c=matches.length===1?matches[0]:null;
-   const selected=c?.selectedDate;
+   // Calendar label only: the Madhava Sagni/Sinivali alternative agrees
+   // with the locally witnessed Drik/Hindu Calendar Darsha dates.
+   // Do not overwrite the research resolver or infer a reader's tradition.
+   const alternatives=c?.traditionAlternatives??[];
+   const sinivali=alternatives.find(a=>a.tradition==="sagni-madhava"&&a.basis==="sinivali-purva");
+   const kuhu=alternatives.find(a=>a.tradition==="niragni-madhava"&&a.basis==="kuhu-para");
+   const calendarException=rule.index===29&&!c?.selectedDate&&c?.reason==="no-aparahna-tradition-dependent"&&
+    dates.length===2&&alternatives.length===2&&sinivali?.date===dates[0]&&kuhu?.date===dates[1];
+   const selected=calendarException?sinivali.date:c?.selectedDate;
+   const basis=calendarException?"darsha-calendar-sinivali-purva":c?.selectionBasis;
    if(selected&&c.cycleId&&dates.includes(selected)&&!belongs(selected)){
     adjacentOccurrences.push({ruleId:rule.ruleId,cycleId:c.cycleId,selectedDate:selected,ownerYear:Number(selected.slice(0,4))});
     continue;
@@ -88,14 +97,15 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
    const identity={occurrenceId,contentKey,ruleId:rule.ruleId,ruleVersion:rule.ruleVersion??"1"};
    inventory.records.push({...identity,mode:"automatic"});
    if(!c?.cycleId||!["regular","adhika"].includes(c.monthKind)||!belongs(selected)||
-      !dates.includes(selected)||!c.selectionBasis){
+      !dates.includes(selected)||!basis){
     const reason=matches.length!==1?"missing-or-ambiguous-cycle-identity":c.reason??"unresolved-cycle";
     automatic.records.push({...identity,calculationStatus:"unresolved"});
     issues.push({occurrenceId,reason,...(c?.traditionAlternatives?.length&&{traditionAlternatives:c.traditionAlternatives})});continue;
    }
    automatic.records.push({...identity,date:selected,selectedDate:selected,calculationStatus:"selected",
     hinduTithi:(c.monthKind==="adhika"?"अधिक ":"")+c.month+" "+(rule.paksha??"शुक्ल")+" "+rule.tithi,
-    calculationEvidence:JSON.stringify({cycleId:c.cycleId,windows:c.windows,reason:c.reason,selectionBasis:c.selectionBasis})});
+    calculationEvidence:JSON.stringify({cycleId:c.cycleId,windows:c.windows,reason:c.reason,selectionBasis:basis,
+     ...(calendarException&&{calendarLabelOnly:true,traditionAlternatives:alternatives})})});
   }
  }
  const scopedCatalogue={...catalogue,templates};
