@@ -412,7 +412,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         if(!date&&kindId==="bhairava"&&pair(nights)&&nights.every(n=>n.hi-n.lo>60000&&(n.lo>n.a||n.hi<n.b)))date=nights[1].date;
         if(!date&&kindId==="krishna"){
           if(!spans.length&&nights.length===1&&nights[0].hi-nights[0].lo>60000)date=nights[0].date;
-          else if(pair(spans)&&spans.every(w=>w.overlap>60000)){
+          else if(!spans.length&&pair(nights)&&nights.every(n=>n.hi-n.lo>60000)){
+            const [p,q]=nights,rise=Date.parse(partitions.find(d=>d.date===q.date)?.sunrise);
+            if(start>p.a+(p.b-p.a)*8/15+60000&&end<q.a+(q.b-q.a)*7/15-60000&&start<rise&&rise<end)date=q.date;
+          }else if(pair(spans)&&spans.every(w=>w.overlap>60000)){
             const p=Date.parse(partitions.find(d=>d.date===spans[0].date)?.sunrise);
             const q=Date.parse(partitions.find(d=>d.date===spans[1].date)?.sunrise);
             if(p<start&&start+60000<q&&q+60000<end)date=spans[1].date;
