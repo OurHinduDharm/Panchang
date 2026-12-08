@@ -414,7 +414,25 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       if (year === 2030) assert.equal(darsha.filter(row => row.hinduTithi?.startsWith("पौष ")).length, 2);
       const ashtami=data.inventory.records.filter(r=>/^ashtami-(kala|krishna|bhairava)-guarded-date$/.test(r.ruleId));
       const namedAmavasya=data.automatic.records.filter(r=>r.ruleId==="named-amavasya-unique-udaya");
-      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length, totals[year]);
+      const crescents=data.automatic.records.filter(r=>r.ruleId==="chandra-darshan-first-visible-crescent");
+      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length, totals[year]);
+      const crescentRefs={
+       2030:["01-05","02-03","03-05","04-04","05-03","06-02","07-02","08-01","08-30","09-29","10-28","11-26","12-25"],
+       2031:["01-24","02-22","03-24","04-23","05-22","06-21","07-21","08-20","09-18","10-18","11-16","12-15"],
+       2032:["01-13","02-12","03-12","04-11","05-10","06-09","07-09","08-08","09-06","10-06","11-04","12-04"]
+      }[year].map(d=>year+"-"+d);
+      assert.deepEqual(crescents.map(r=>r.date).sort(),crescentRefs);
+      for(const row of crescents){
+       const ev=JSON.parse(row.calculationEvidence);
+       assert.equal(ev.publicationReviewRequired,true);
+       assert.ok(Date.parse(ev.displayWindow.start)<Date.parse(ev.displayWindow.end));
+       assert.ok(row.hinduTithi.startsWith(row.contentKey.startsWith("अधिक ")?"अधिक ":"")&&row.hinduTithi.includes("शुक्ल "));
+      }
+      if(year===2031)assert.equal(crescents.find(r=>r.date==="2031-08-20").contentKey,"अधिक भाद्रपद चन्द्र दर्शन");
+      const witness=crescents[0],wrong=new Date(Date.parse(witness.date)+86400000).toISOString().slice(0,10);
+      const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===witness.occurrenceId?{...r,date:wrong,selectedDate:wrong}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===witness.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      console.log("CHANDRA_DARSHAN_DIRECT="+JSON.stringify({year,count:crescents.length,dates:crescents.map(r=>r.date).sort()}));
       assert.equal(namedAmavasya.length,8);
       for(const r of namedAmavasya){
         assert.deepEqual(data.catalogue.templates.find(t=>t.key===r.contentKey),catalogue.templates.find(t=>t.key===r.contentKey));
