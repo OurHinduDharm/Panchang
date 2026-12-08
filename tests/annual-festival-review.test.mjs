@@ -1113,6 +1113,36 @@ test("Mahalaya requires one contiguous regular Krishna Pratipada through Amavasy
  assert.equal(ambiguous.chain,null);assert.equal(ambiguous.integrity.completeChains,2);
 });
 
+test("2026 owner Pithoragarh Shraddha references: ordinary tithis, Bharani, Sarvapitri and Pratipada geometry",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2026.json",import.meta.url),"utf8"));
+ const review=reviewAnnualShraddha(annual);
+ const dates=["09-27","09-28","09-29","09-30","09-30","10-01","10-02","10-03","10-04","10-05","10-06","10-07","10-08"];
+ assert.equal(review.bharani.completeRegularPaksha,true);
+ for(let i=0;i<dates.length;i++){
+  const row=review.tithis.find(c=>c.index===15+i&&c.mahalayaPakshaMember);
+  assert.equal(row?.selectedDate,"2026-"+dates[i],"tithi index "+(15+i));
+ }
+ assert.equal(review.bharani.selectedDate,"2026-09-29");
+ const amavasya=review.tithis.find(c=>c.index===29&&c.mahalayaPakshaMember);
+ assert.equal(amavasya?.ritualCandidateDate,"2026-10-10");
+ const pratipada=review.tithis.find(c=>c.index===15&&c.mahalayaPakshaMember);
+ const day=annual.dailyPanchang.find(d=>d.date==="2026-09-27");
+ const rise=Date.parse(day.sunrise),set=Date.parse(day.sunset);
+ assert.ok(rise<set);
+ const date="2026-09-27T",at=f=>rise+(set-rise)*f;
+ const near=(actual,expected)=>assert.ok(Math.abs(actual-Date.parse(expected+"+05:30"))<=180000,
+   JSON.stringify({actual:new Date(actual).toISOString(),expected}));
+ near(at(7/15),date+"11:36:00");
+ near(at(8/15),date+"12:24:00");
+ near(at(9/15),date+"13:12:00");
+ near(at(12/15),date+"15:36:00");
+ near(Date.parse(pratipada.windows[0].start),"2026-09-26T22:18:00");
+ near(Date.parse(pratipada.windows.at(-1).end),"2026-09-27T20:58:00");
+ // Purnima, Chaturdashi and Magha nakshatra are separate rites and
+ // not promoted by the ordinary Mahalaya calculation.
+});
+
 test("2030 and 2031 shraddha slots remain separate from unrelated combined observances",async()=>{
  const {readFile}=await import("node:fs/promises");
  const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
