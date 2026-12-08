@@ -132,7 +132,9 @@
       "sourceName": "Drik Panchang — December 2026 Hindu Festivals",
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-december.html?year=2026",
       "articleUrl": "http://ourhindudharm.blogspot.com/2013/08/About-NagPanchami.html",
-      "articleLabel": "श्रावण की नाग पंचमी का महत्व पढ़ें"
+      "articleLabel": "श्रावण की नाग पंचमी का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/2026/08/About-Naag-Stotratmak-Upasana-on-Naag-Panchami.html",
+      "secondaryArticleLabel": "नागों की स्तोत्रात्मक उपासना"
     },
     {
       "date": "2026-12-15",
@@ -194,7 +196,9 @@
       "description": "मार्गशीर्ष शुक्ल द्वादशी को भगवान विष्णु के मत्स्य अवतार की पूजा की जाती है। इस दिन व्रत, विष्णु-पूजन और दान की परंपरा है।",
       "category": "व्रत",
       "reviewStatus": "approved",
-      "hinduTithi": "मार्गशीर्ष शुक्ल द्वादशी"
+      "hinduTithi": "मार्गशीर्ष शुक्ल द्वादशी",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2015/03/About-Lord-Matsya-On-Shri-Matsyavatar-Jayanti.html",
+      "articleLabel": "मत्स्य अवतार की कथा पढ़ें"
     },
     {
       "date": "2026-12-21",
