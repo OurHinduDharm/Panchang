@@ -265,7 +265,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const both=following&&dwadashi&&Date.parse(dwadashi.start)<=Date.parse(following.sunrise)&&Date.parse(following.sunrise)<Date.parse(dwadashi.end);
         const near=both&&Math.min(Date.parse(c.end)-Date.parse(rises[1].sunrise),Date.parse(dwadashi.end)-Date.parse(following.sunrise))<=60000;
         expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",...(both?(near?{mustHold:true}:{date:rises[1].date,mustHold:false}):{})});
-      } else expect(id, c, {contentKey, ruleId: rule, ruleVersion: recurringRuleVersion});
+      } else expect(id, c, {contentKey, ruleId: rule, ruleVersion: recurringRuleVersion,
+        ...([12,27].includes(index)?{pradoshaPaksha:index===12?"शुक्ल":"कृष्ण"}:{})});
     }
     for (const binding of manvadi.filter(b => b.selector.tithiIndex === index)) {
       const selector = binding.selector;
@@ -335,6 +336,14 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId: id, reason: "invalid-scoped-calculation-date"});
       else if ((ref.first && (date < ref.first || date > ref.last)) || (ref.date && date !== ref.date))
         issues.push({occurrenceId: id, reason: "date-outside-independent-occurrence"});
+      else if (ref.pradoshaPaksha) {
+        const weekday = new Date(instant).getUTCDay();
+        const expectedKey = ["रवि","सोम","भौम","बुध","गुरु","शुक्र","शनि"][weekday] + " प्रदोष व्रत";
+        if (result.contentKey !== expectedKey)
+          issues.push({occurrenceId: id, reason: "independent-pradosha-weekday-mismatch"});
+        if (result.hinduTithi !== ref.pradoshaPaksha + " त्रयोदशी")
+          issues.push({occurrenceId: id, reason: "independent-pradosha-paksha-mismatch"});
+      }
     }
   }
   for (const id of slots.keys()) if (!expected.has(id))
