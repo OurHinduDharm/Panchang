@@ -246,6 +246,16 @@ function uniqueEveningFestival(ruleId){
 }
 
 export const majorFestivalRules = [
+  {contentKey:"वसंत पंचमी श्री पंचमी सरस्वती सिद्धविद्या जयन्ती",title:"वसंत पंचमी / श्री पंचमी / सरस्वती सिद्धविद्या जयन्ती",
+    ruleId:"vasant-panchami-purvahna-date",ruleVersion:"1",
+    source:"Existing Saraswati Puja Purvahna rule; local Drik Pithoragarh app 2031–2032 (owner references, Issue #546); unique regular Magha Shukla Panchami in first half of daylight only",
+    hinduTithi:"माघ शुक्ल पंचमी",calculate({dailyPanchang}){
+      const cycles=reviewExistingNightRituals(dailyPanchang,"vasant-panchami-saraswati")[0]?.occurrences.filter(c=>c.monthKind!=="adhika")??[];
+      if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
+      const candidates=cycles[0].evaluations.filter(e=>e.windows.some(w=>Date.parse(w.end)>Date.parse(w.start)));
+      if(candidates.length!==1||!candidates[0].windows.some(w=>Date.parse(w.end)-Date.parse(w.start)>60000))return {};
+      return {date:candidates[0].date,evidence:"unique-regular-purvahna-panchami"};
+    }},
   {contentKey:"धनतेरस धन्वन्तरि जयंती",title:"धनतेरस / धन्वन्तरि जयंती",ruleId:"dhanteras-pradosha-date",ruleVersion:"1",
     source:"Drik Dhantrayodashi Pradosha worship; regular Kartika Krishna Trayodashi, unique local Pradosha only",
     hinduTithi:"कार्तिक कृष्ण त्रयोदशी",calculate:uniqueEveningFestival("dhanteras-muhurta")},
