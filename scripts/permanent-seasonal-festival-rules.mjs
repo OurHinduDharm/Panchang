@@ -2,7 +2,7 @@
 // local Panchanga resolver. An unresolved calculation stays unresolved.
 import {reviewAnnualAutumnNights} from "./annual-autumn-night-evidence.mjs";
 import {selectShravanaWeekday} from "./annual-shared-slot-evidence.mjs";
-import {reviewAnnualKrishnaChaturthiMoonrise} from "./annual-existing-ritual-evidence.mjs";
+import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
 import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
@@ -230,7 +230,28 @@ export const seasonalFestivalRules = [
 
 // Reuse existing major-festival date resolvers, not the historical dates.
 // The original seasonal batch remains unchanged for its existing callers.
+// For these two annual evening rites, the already validated night review
+// exposes the intersection with local Pradosha. Select a uniquely positive
+// overlap only; the multiple/no-overlap textual exceptions remain held.
+// A shopping or lagna window by itself cannot choose the festival date.
+function uniqueEveningFestival(ruleId){
+  return ({dailyPanchang})=>{
+    const profile=reviewExistingNightRituals(dailyPanchang,ruleId)[0];
+    const cycles=profile?.occurrences.filter(c=>c.monthKind!=="adhika")??[];
+    if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
+    const candidates=cycles[0].evaluations.filter(e=>e.pradoshOverlapMs>60000);
+    const uncertain=cycles[0].evaluations.some(e=>e.pradoshOverlapMs>0&&e.pradoshOverlapMs<=60000);
+    return candidates.length===1&&!uncertain?{date:candidates[0].date,evidence:"unique-regular-pradosha-vyapti"}:{};
+  };
+}
+
 export const majorFestivalRules = [
+  {contentKey:"धनतेरस धन्वन्तरि जयंती",title:"धनतेरस / धन्वन्तरि जयंती",ruleId:"dhanteras-pradosha-date",ruleVersion:"1",
+    source:"Drik Dhantrayodashi Pradosha worship; regular Kartika Krishna Trayodashi, unique local Pradosha only",
+    hinduTithi:"कार्तिक कृष्ण त्रयोदशी",calculate:uniqueEveningFestival("dhanteras-muhurta")},
+  {contentKey:"दीपावली लक्ष्मी पूजन",title:"दीपावली / लक्ष्मी पूजन",ruleId:"diwali-lakshmi-pradosha-date",ruleVersion:"1",
+    source:"निर्णयसिन्धु II, कार्तिक अमावस्या प्रदोष-व्याप्ति; Drik Pithoragarh 2030–2032, unique local Pradosha only",
+    hinduTithi:"कार्तिक कृष्ण अमावस्या",calculate:uniqueEveningFestival("diwali-lakshmi-puja")},
   {contentKey:"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती",title:"श्री गणेश चतुर्थी / सिद्धिविनायक चतुर्थी — गणेश जयंती",ruleId:"ganesh-chaturthi-madhyahna",ruleVersion:"1",
     source:"निर्णयसिन्धु II, भाद्रपद शुक्ल चतुर्थी; धर्मसिन्धु, सिद्धिविनायकव्रत; existing unique Madhyahna resolver; dual/neither cases held",
     hinduTithi:"भाद्रपद शुक्ल चतुर्थी",calculate:annualTithiDecision({ruleId:"vinayaka-chaturthi-madhyahna",lunarMonth:"भाद्रपद",targetTithiIndex:3})},
