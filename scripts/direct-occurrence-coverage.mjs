@@ -124,6 +124,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   for (const [contentKey,ruleId,month,index] of [
     ["होलिका दहन","holika-dahan-pradosha-date","फाल्गुन",14],
     ["धुलण्डी रंगवाली होली","dhulandi-after-holika","फाल्गुन",14],
+    ["रक्षाबंधन श्रावण पूर्णिमा","raksha-bandhan-three-muhurta","श्रावण",14],
     ["राधाष्टमी | श्री राधा जयन्ती","radhashtami-unique-madhyahna","भाद्रपद",7],
     ["वसंत पंचमी श्री पंचमी सरस्वती सिद्धविद्या जयन्ती","vasant-panchami-purvahna-date","माघ",4],
     ["धनतेरस धन्वन्तरि जयंती","dhanteras-pradosha-date","कार्तिक",27],
@@ -155,6 +156,21 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       mustHold=valid?undefined:true;
       if(valid)ritualDate=ruleId==="dhulandi-after-holika"?
         new Date(Date.parse(positive[0].date)+86400000).toISOString().slice(0,10):positive[0].date;
+    }
+    if(cycle&&ruleId==="raksha-bandhan-three-muhurta"){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const covered=days.filter(d=>start<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<end);
+      const before=days.find(d=>d.date===cycle.first);
+      if(covered.length===1&&before&&Date.parse(before.sunrise)<start&&
+         Date.parse(covered[0].date)-Date.parse(before.date)===86400000&&
+         before.tithis[0]?.index===13&&covered[0].tithis[0]?.index===14&&
+         end<Date.parse(covered[0].nextSunrise)){
+        const delta=end-Date.parse(covered[0].sunrise)-144*60000;
+        if(Math.abs(delta)>60000)ritualDate=delta>0?covered[0].date:before.date;
+      }
+      // Physical date evidence independently constrains selection, but
+      // only the separate full Karana check can establish a valid window.
+      mustHold=ritualDate?undefined:true;
     }
     if(cycle&&ruleId==="radhashtami-unique-madhyahna"){
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
