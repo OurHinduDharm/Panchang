@@ -138,6 +138,22 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const selected=rows.filter(r=>r.calculationStatus==="selected");
       if(year>=2030)assert.ok(selected.length>=1,key);
     }
+    // Approved adhika cards from two different months use the
+    // same physical cycle and the same original Varada template.
+    const varada=data.automatic.records.filter(r=>r.ruleId==="vinayaka-chaturthi-madhyahna"&&r.contentKey==="वरद चतुर्थी");
+    const adhikaRef={2026:"2026-05-20",2029:"2029-03-19"}[year];
+    if(adhikaRef){
+      assert.equal(varada.length,1);
+      assert.equal(varada[0].date,adhikaRef);
+    }
+    if(year===2031){
+      assert.equal(varada.length,1);
+      assert.equal(varada[0].calculationStatus,"selected");
+      assert.equal(varada[0].hinduTithi,"अधिक भाद्रपद शुक्ल चतुर्थी");
+    }
+    for(const row of varada)if(row.calculationStatus==="selected")assert.ok(row.hinduTithi.startsWith("अधिक "));
+    if(varada.length)assert.deepEqual(data.catalogue.templates.find(r=>r.key==="वरद चतुर्थी"),catalogue.templates.find(r=>r.key==="वरद चतुर्थी"));
+    assert.ok(!data.automatic.records.some(r=>r.contentKey==="अधिक विनायक चतुर्थी"));
     const ganesh=data.automatic.records.filter(row=>row.ruleId==="ganesh-chaturthi-madhyahna");
     assert.equal(ganesh.length,1);
     assert.equal(ganesh[0].contentKey,"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती");
@@ -514,7 +530,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(data.automatic.records.some(row => row.contentKey === key && row.date));
       // Dropping the same rite from the plan and its decisions used to pass a self-comparison.
       for (const key of ["गोवत्स द्वादशी व्रत", "पद्मिनी एकादशी", "दक्षसावर्णि मन्वादि तिथि", "अधिक दर्श अमावस्या",
-        "अधिक भाद्रपद पूर्णिमा व्रत", "अधिक विनायक चतुर्थी", "मकर संक्रांति सूर्य उत्तरायण प्रारम्भ"]) {
+        "अधिक भाद्रपद पूर्णिमा व्रत", "वरद चतुर्थी", "मकर संक्रांति सूर्य उत्तरायण प्रारम्भ"]) {
         const omit = rows => rows.filter(row => row.contentKey !== key);
         const partial = {inventory: {records: omit(data.inventory.records)}, automatic: {records: omit(data.automatic.records)}};
         const audit = auditDirectOccurrenceCoverage(input, partial, result.adjacentOccurrences);
