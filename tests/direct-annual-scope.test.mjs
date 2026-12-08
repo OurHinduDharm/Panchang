@@ -199,7 +199,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 1}[year]);
+      assert.equal(held.filter(r=>!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
@@ -373,6 +373,21 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(audit.issues.some(issue => issue.occurrenceId === id && issue.reason === reason),
           JSON.stringify({key, change, issues:audit.issues}));
       }
+    }
+    if(year===2032){
+      // Owner screenshot, local Pithoragarh: Sep 2 23:46–Sep 3 00:31.
+      const shiva=data.automatic.records.find(r=>r.occurrenceId==="masik-shivaratri-nishita::28::2032-09-02");
+      assert.equal(shiva?.date,"2032-09-02");
+      const evidence=JSON.parse(shiva.calculationEvidence);
+      assert.equal(evidence.selectionBasis,"nirnayasindhu-monthly-full-nishitha-over-partial");
+      const [first,later]=evidence.sourcePrecedence.evidence;
+      assert.equal(first.fullNishita,true);
+      assert.equal(later.fullNishita,false);
+      assert.ok(later.nishitaCoverageMs>0);
+      for(const [actual,expected] of [[first.nishitaStart,"2032-09-02T23:46:00+05:30"],[first.nishitaEnd,"2032-09-03T00:31:00+05:30"]])
+        assert.ok(Math.abs(Date.parse(actual)-Date.parse(expected))<=120000,JSON.stringify({actual,expected}));
+      const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===shiva.occurrenceId?{...r,date:"2032-09-03",selectedDate:"2032-09-03"}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===shiva.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
     }
     if (year === 2032) {
       const row = data.automatic.records.find(r => r.contentKey === "परशुराम जयंती");
