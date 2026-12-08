@@ -390,7 +390,49 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
       if(year===2030)assert.deepEqual(darsha.map(r=>r.date).sort(),["01-03","02-02","03-03","04-02","05-02","05-31","06-30","07-30","08-28","09-27","10-26","11-24","12-24"].map(d=>"2030-"+d));
       if (year === 2030) assert.equal(darsha.filter(row => row.hinduTithi?.startsWith("पौष ")).length, 2);
-      assert.equal(result.coverage.expected, totals[year]);
+      const ashtami=data.inventory.records.filter(r=>/^ashtami-(kala|krishna|bhairava)-guarded-date$/.test(r.ruleId));
+      assert.equal(result.coverage.expected-ashtami.length, totals[year]);
+      assert.ok(ashtami.length>=22);
+      assert.equal(ashtami.filter(r=>r.ruleId==="ashtami-bhairava-guarded-date").length,1);
+      for(const r of ashtami){
+        const card=data.catalogue.templates.find(t=>t.key===r.contentKey);
+        assert.equal(card.muhurtaRule,r.ruleId==="ashtami-krishna-guarded-date"?"janmashtami-nishita":"kalashtami-pradosh");
+        if(r.ruleId==="ashtami-bhairava-guarded-date")assert.equal(card.title,"कालभैरव जयंती");
+      }
+      // Owner supplied complete Pithoragarh Drik lists on 8 Dec 2026.
+      // Annual Krishna and Bhairava replace only their own monthly card.
+      const refs={
+        2030:{kala:["01-26","02-24","03-26","04-24","05-24","06-22","07-22","08-20","09-19","10-19","12-17"],krishna:["01-26","02-24","03-26","04-24","05-23","06-22","07-22","09-19","10-19","11-18","12-17"],bhairava:["11-18"]},
+        2031:{kala:["01-16","02-14","03-16","04-14","05-13","06-11","07-11","08-09","09-08","10-08","11-07"],krishna:["01-16","02-14","03-16","04-14","05-13","06-11","07-11","09-08","10-08","11-07","12-06"],bhairava:["12-07"]}
+      }[year];
+      if(refs)for(const [kind,dates] of Object.entries(refs)){
+        const rows=data.automatic.records.filter(r=>r.ruleId==="ashtami-"+kind+"-guarded-date");
+        assert.deepEqual(rows.map(r=>r.date).sort(),dates.map(d=>year+"-"+d),kind+" "+year);
+      }
+      if(year===2031){
+        const rows=data.automatic.records.filter(r=>r.ruleId==="ashtami-krishna-guarded-date");
+        const march=JSON.parse(rows.find(r=>r.date==="2031-03-16").calculationEvidence);
+        assert.equal(march.selectionBasis,"both-nishita-absent-later-ashtami-sunrise");
+        assert.deepEqual(march.ritualWindows,[]);
+        assert.equal(JSON.parse(rows.find(r=>r.date==="2031-11-07").calculationEvidence).selectionBasis,"dual-nishita-later-ashtami-sunrise");
+        for(const kind of ["kala","krishna"]){
+          const row=data.automatic.records.find(r=>r.ruleId==="ashtami-"+kind+"-guarded-date"&&r.date==="2031-09-08");
+          assert.ok(row.contentKey.startsWith("अधिक "));
+        }
+      }
+      if(year===2032){
+        const rows=data.automatic.records.filter(r=>/^ashtami-/.test(r.ruleId));
+        // Cross-city Drik witnesses, Jagdishpur Kartika and Babrala Margashirsha;
+        // local Pithoragarh source still unavailable. These are not date inputs.
+        assert.equal(rows.filter(r=>r.calculationStatus!=="selected").length,0);
+        const kala=rows.find(r=>r.ruleId==="ashtami-kala-guarded-date"&&r.date==="2032-10-26");
+        assert.ok(kala);
+        assert.equal(JSON.parse(kala.calculationEvidence).selectionBasis,"dual-qualified-pradosha-later-ashtami-sunrise");
+        const bhairava=rows.find(r=>r.ruleId==="ashtami-bhairava-guarded-date");
+        assert.equal(bhairava.date,"2032-11-24");
+        assert.equal(JSON.parse(bhairava.calculationEvidence).selectionBasis,"bhairava-unique-pradosha-plus-ghati");
+      }
+      console.log("ASHTAMI_DIRECT="+JSON.stringify({year,rows:data.automatic.records.filter(r=>/^ashtami-/.test(r.ruleId))}));
       const held = data.automatic.records.filter(row => row.calculationStatus !== "selected");
       const majorKeys=["श्रीरामनवमी स्मार्त","नृसिंह जयंती नृसिंह चतुर्दशी व्रत","दशहरा विजयादशमी"];
       const additionalKeys=["श्रीकृष्ण जन्माष्टमी श्री कृष्ण जयंती","अक्षय तृतीया परशुराम जयंती","श्री वामनावतार भगवान का प्राकट्य"];
@@ -410,7 +452,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
+      assert.equal(held.filter(r=>!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")

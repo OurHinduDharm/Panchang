@@ -386,6 +386,53 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           ruleId, ruleVersion: "2"});
       }
     }
+    if(index===22){
+      if(!label)issues.push({firstEvidenceDate:first,targetTithiIndex:index,reason:"missing-independent-month-evidence"});
+      const profiles=[
+        ["kala","मासिक कालाष्टमी","मार्गशीर्ष"],
+        ["krishna","मासिक कृष्ण जन्माष्टमी","भाद्रपद"]
+      ];
+      if(label==="मार्गशीर्ष")profiles.push(["bhairava","कालभैरव जयंती मासिक कालाष्टमी",null]);
+      for(const [kindId,title,exclude] of profiles){
+        if(kind==="regular"&&month===exclude)continue;
+        const start=Date.parse(c.start),end=Date.parse(c.end);
+        const spans=days.filter(d=>d.date>=c.first&&d.date<=c.last).map(d=>{
+          const a=Date.parse(d.sunset),b=Date.parse(d.nextSunrise);
+          const lo=kindId==="krishna"?Math.floor(a+(b-a)*7/15):a;
+          const hi=kindId==="krishna"?Math.floor(a+(b-a)*8/15):kindId==="kala"?Math.floor(a+(b-a)/5):b;
+          return {date:d.date,overlap:a<b&&!(kindId==="kala"&&end<hi+1440000)?Math.max(0,Math.min(end,hi)-Math.max(start,lo)):0};
+        }).filter(w=>w.overlap>0);
+        let date=spans.length===1&&spans[0].overlap>60000?spans[0].date:null;
+        const partitions=days.filter(d=>d.date>=c.first&&d.date<=c.last);
+        const nights=partitions.map(d=>{
+          const a=Date.parse(d.sunset),b=Date.parse(d.nextSunrise);
+          return {date:d.date,a,b,lo:Math.max(a,start),hi:Math.min(b,end)};
+        }).filter(n=>n.a<n.b&&n.lo<n.hi);
+        const pair=rows=>rows.length===2&&Date.parse(rows[1].date)-Date.parse(rows[0].date)===86400000;
+        if(!date&&kindId==="bhairava"&&pair(nights)){
+          const qualified=nights.filter(n=>n.hi>=n.a+(n.b-n.a)/5+1440000&&n.lo+60000<n.a+(n.b-n.a)/5);
+          if(qualified.length===1)date=qualified[0].date;
+          else if(qualified.length===2&&nights.every(n=>n.hi-n.lo>60000&&(n.lo>n.a||n.hi<n.b)))date=nights[1].date;
+        }
+        if(!date&&kindId==="kala"&&pair(spans)&&spans.every(w=>w.overlap>60000)){
+          const p=partitions.find(d=>d.date===spans[0].date),q=partitions.find(d=>d.date===spans[1].date);
+          if(Date.parse(p.sunset)+60000<start&&start+60000<Date.parse(q.sunrise)&&Date.parse(q.sunrise)+60000<end)date=q.date;
+        }
+        if(!date&&kindId==="krishna"){
+          if(!spans.length&&nights.length===1&&nights[0].hi-nights[0].lo>60000)date=nights[0].date;
+          else if(!spans.length&&pair(nights)&&nights.every(n=>n.hi-n.lo>60000)){
+            const [p,q]=nights,rise=Date.parse(partitions.find(d=>d.date===q.date)?.sunrise);
+            if(start>p.a+(p.b-p.a)*8/15+60000&&end<q.a+(q.b-q.a)*7/15-60000&&start<rise&&rise<end)date=q.date;
+          }else if(pair(spans)&&spans.every(w=>w.overlap>60000)){
+            const p=Date.parse(partitions.find(d=>d.date===spans[0].date)?.sunrise);
+            const q=Date.parse(partitions.find(d=>d.date===spans[1].date)?.sunrise);
+            if(p<start&&start+60000<q&&q+60000<end)date=spans[1].date;
+          }
+        }
+        const ruleId="ashtami-"+kindId+"-guarded-date";
+        expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey:(kind==="adhika"?"अधिक ":"")+title,ruleId,ruleVersion:"1",date:date??undefined,mustHold:!date});
+      }
+    }
     let rule = recurringRules.get(index);
     if (rule) {
       if (!label && ![12, 27].includes(index))

@@ -301,3 +301,85 @@ export function reviewAnnualRakshaBandhan(dailyPanchang){
 
 // Compatibility exports; new Navratri work belongs in the dedicated module.
 export {reviewNavratriGhata,reviewAnnualNavratri,navratriCatalogueComponent} from "./annual-navratri-evidence.mjs";
+
+
+// Calendar-day decisions are deliberately separate from the worship window.
+// A unique qualified window is the guarded selected case; ambiguous, absent
+// or minute-boundary cases remain explicit release blockers.
+export function reviewDirectKrishnaAshtami(annual,kind){
+ if(!["kala","krishna","bhairava"].includes(kind))throw new Error("Unknown Ashtami profile");
+ const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+ const byDate=new Map(days.map(d=>[d.date,d]));
+ const months=kind==="bhairava"?["मार्गशीर्ष"]:MONTHS;
+ return reviewTithiWindowCycles(days,months.map(m=>[kind,m,22]),localDayWindow,"local-day").map(c=>{
+  const start=c.windows[0]?.start,end=c.windows.at(-1)?.end;
+  const cycleId=start&&end?start+"/"+end:null;
+  const eligible=cycleId&&["regular","adhika"].includes(c.monthKind);
+  const tithis=eligible?[{index:22,startTime:start,endTime:end}]:[];
+  const rule=kind==="krishna"?"janmashtami-nishita":"kalashtami-pradosh";
+  const windows=c.windows.flatMap(w=>{
+   const d=byDate.get(w.date);
+   if(!eligible||!(Date.parse(d?.sunrise)<Date.parse(d?.sunset)&&Date.parse(d.sunset)<Date.parse(d.nextSunrise)))return [];
+   if(kind==="bhairava"){
+    // Vrataraja explicitly establishes night prevalence. Do not promote
+    // the disputed later-night opinion without local date reconciliation.
+    const a=Math.max(Date.parse(start),Date.parse(d.sunset)),b=Math.min(Date.parse(end),Date.parse(d.nextSunrise));
+    return b>a?[{date:d.date,start:new Date(a).toISOString(),end:new Date(b).toISOString()}]:[];
+   }
+   const result=getFestivalMuhurta({title:kind==="kala"?"मासिक कालाष्टमी":"मासिक कृष्ण जन्माष्टमी",muhurtaRule:rule},
+    {sunrise:d.sunrise,sunset:d.sunset,nextSunrise:d.nextSunrise,tithis,timeZone:"Asia/Kolkata"});
+   return serializeWindows(result).map(w=>({...w,date:d.date}));
+  });
+  let selectedDate=windows.length===1&&Date.parse(windows[0].end)-Date.parse(windows[0].start)>60000?windows[0].date:null;
+  let basis=kind==="bhairava"?"unique-regular-ashtami-night":kind==="kala"?"unique-pradosha-plus-ghati":"unique-nishita-ashtami";
+  // Calendar selection is not the same as the clipped worship muhurta.
+  // Owner's Pithoragarh 2030–31 references witness these geometries.
+  const nights=c.windows.flatMap(w=>{
+   const d=byDate.get(w.date),a=Date.parse(d?.sunset),b=Date.parse(d?.nextSunrise);
+   if(!eligible||!(a<b))return [];
+   const lo=Math.max(a,Date.parse(start)),hi=Math.min(b,Date.parse(end));
+   return hi>lo?[{date:d.date,lo,hi,a,b}]:[];
+  });
+  const consecutive=rows=>rows.length===2&&Date.parse(rows[1].date)-Date.parse(rows[0].date)===86400000;
+  if(!selectedDate&&kind==="bhairava"&&consecutive(nights)){
+   // A short second-night tail is not equivalent to a qualified Pradosha.
+   // Cross-city Drik 2032 witnesses support the unique qualified night.
+   const qualified=nights.filter(n=>n.hi>=n.a+(n.b-n.a)/5+1440000&&n.lo+60000<n.a+(n.b-n.a)/5);
+   if(qualified.length===1){
+    selectedDate=qualified[0].date;basis="bhairava-unique-pradosha-plus-ghati";
+   }else if(qualified.length===2&&nights.every(n=>n.hi-n.lo>60000&&(n.lo>n.a||n.hi<n.b))){
+    selectedDate=nights[1].date;basis="vrataraja-two-partial-nights-later";
+   }
+  }
+  if(!selectedDate&&kind==="kala"&&consecutive(windows)&&windows.every(w=>Date.parse(w.end)-Date.parse(w.start)>60000)){
+   const [p,q]=windows.map(w=>byDate.get(w.date));
+   // Guarded dual-qualified case: onset after the first sunset, and
+   // Ashtami at the second sunrise. Cross-city Drik Kartika 2032 witness.
+   if(Date.parse(p.sunset)+60000<Date.parse(start)&&
+      Date.parse(start)+60000<Date.parse(q.sunrise)&&Date.parse(q.sunrise)+60000<Date.parse(end)){
+    selectedDate=q.date;basis="dual-qualified-pradosha-later-ashtami-sunrise";
+   }
+  }
+  if(!selectedDate&&kind==="krishna"){
+   if(!windows.length&&nights.length===1&&nights[0].hi-nights[0].lo>60000){
+    selectedDate=nights[0].date;basis="unique-ashtami-night-no-nishita";
+   }else if(!windows.length&&consecutive(nights)&&nights.every(n=>n.hi-n.lo>60000)){
+    const [p,q]=nights;
+    const rise=Date.parse(byDate.get(q.date)?.sunrise);
+    if(Date.parse(start)>p.a+(p.b-p.a)*8/15+60000&&
+       Date.parse(end)<q.a+(q.b-q.a)*7/15-60000&&Date.parse(start)<rise&&rise<Date.parse(end)){
+      selectedDate=q.date;basis="both-nishita-absent-later-ashtami-sunrise";
+    }
+   }else if(consecutive(windows)&&windows.every(w=>Date.parse(w.end)-Date.parse(w.start)>60000)){
+    const sunrise=Date.parse(byDate.get(windows[1].date)?.sunrise);
+    const previous=Date.parse(byDate.get(windows[0].date)?.sunrise);
+    if(previous<Date.parse(start)&&Date.parse(start)+60000<sunrise&&sunrise+60000<Date.parse(end)){
+     selectedDate=windows[1].date;basis="dual-nishita-later-ashtami-sunrise";
+    }
+   }
+  }
+  return {...c,cycleId,selectedDate,selectionBasis:selectedDate?basis:null,ritualWindows:windows,
+   reason:selectedDate?basis:"ambiguous-absent-or-boundary-ashtami-window",
+   status:selectedDate?"date-selected-needs-source-approval":"manual-review",publishable:false};
+ });
+}
