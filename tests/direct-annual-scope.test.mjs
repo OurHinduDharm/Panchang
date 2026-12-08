@@ -69,6 +69,18 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(auditDirectOccurrenceCoverage(input,tamperedYama,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===yama[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       console.log("YAMA_DVITIYA_DIRECT="+JSON.stringify({year,rows:yama}));
     }
+    const narak=data.automatic.records.filter(r=>r.ruleId==="narak-chaturdashi-abhyanga-date");
+    assert.equal(narak.length,1);
+    const narakRef={2026:"2026-11-08",2027:"2027-10-28",2028:"2028-10-17",2029:"2029-11-05",2030:"2030-10-26",2031:"2031-11-13"}[year];
+    if(narakRef){
+      assert.equal(narak[0].date,narakRef);
+      assert.equal(narak[0].calculationEvidence,year===2030?"narak-kshaya-abhyanga":"narak-ordinary-abhyanga");
+      const template=data.catalogue.templates.find(t=>t.key===narak[0].contentKey);
+      assert.equal(template.muhurtaRule,year===2030?"narak-chaturdashi-kshaya-abhyanga":"narak-chaturdashi-abhyanga");
+      assert.equal(template.articleUrl,catalogue.templates.find(t=>t.key===narak[0].contentKey).articleUrl);
+      assert.equal(data.inventory.records.filter(r=>r.contentKey==="काली चौदस").length,1);
+    }
+    console.log("NARAK_DIRECT="+JSON.stringify({year,rows:narak}));
     // Owner 2030–2032 app dates and approved earlier cards; no runtime date overrides.
     const chhathRefs={2026:"2026-11-15",2027:"2027-11-04",2028:"2028-10-23",2029:"2029-11-11",2030:"2030-11-01",2031:"2031-11-20",2032:"2032-11-09"};
     const chhath=data.automatic.records.filter(row=>row.contentKey==="छठ पूजा");
@@ -344,7 +356,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
     }
     if (year >= 2030) {
-      const totals = {2030: 244, 2031: 242, 2032: 241};
+      const totals = {2030: 245, 2031: 243, 2032: 242};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
