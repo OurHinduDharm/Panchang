@@ -245,7 +245,30 @@ function uniqueEveningFestival(ruleId){
   };
 }
 
+// The ordinary Kartika Shukla Shashthi with exactly one local sunrise
+// determines the festival day. Sandhya Arghya is at that day's sunset,
+// even if Shashthi has ended; Usha Arghya follows at the next sunrise.
+// The 2030 reference explicitly rules out a sunset-Shashthi date test.
+// Repeated/skipped sunrise and uncertain boundaries remain held.
+function chhathUniqueSunrise({dailyPanchang}){
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const cycles=reviewTithiWindowCycles(days,[["छठ पूजा","कार्तिक",5]],
+    (day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day")
+    .filter(c=>c.monthKind!=="adhika");
+  if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
+  const windows=cycles[0].windows;
+  const start=Date.parse(windows[0].start),end=Date.parse(windows.at(-1).end);
+  const rises=days.filter(d=>Date.parse(d.sunrise)>=start&&Date.parse(d.sunrise)<end);
+  if(rises.length!==1)return {};
+  const d=rises[0],rise=Date.parse(d.sunrise),set=Date.parse(d.sunset),next=Date.parse(d.nextSunrise);
+  if(!(rise-start>60000&&end-rise>60000&&rise<set&&set<next))return {};
+  return {date:d.date,evidence:"unique-regular-kartika-shashthi-sunrise"};
+}
+
 export const majorFestivalRules = [
+  {contentKey:"छठ पूजा",ruleId:"chhath-kartika-unique-udaya",ruleVersion:"1",
+    source:"Drik Chhath four-day regional practice; 2026–2030 approved cards and owner 2030–2032 app references in Issue #546; 2030 Drik Delhi Shashthi ends before sunset; unique local sunrise only",
+    hinduTithi:"कार्तिक शुक्ल षष्ठी",calculate:chhathUniqueSunrise},
   {contentKey:"रक्षाबंधन श्रावण पूर्णिमा",title:"रक्षाबंधन / श्रावण पूर्णिमा",
     ruleId:"raksha-bandhan-three-muhurta",ruleVersion:"1",
     source:"धर्मसिन्धु II रक्षाबन्धन; निर्णयामृत (वाचस्पत्यम्) post-Bhadra night; owner Pithoragarh 2030–2032 local witnesses",

@@ -52,6 +52,20 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     assert.deepEqual(maghaTemplate,catalogue.templates.find(r=>r.key===maghaGanesh[0].contentKey));
     assert.equal(JSON.parse(maghaGanesh[0].calculationEvidence).selectionBasis,"magha-ganesh-jayanti-unique-madhyahna");
     if(year>=2030)console.log("MAGHA_GANESH_DIRECT="+JSON.stringify({year,rows:maghaGanesh}));
+    // Owner 2030–2032 app dates and approved earlier cards; no runtime date overrides.
+    const chhathRefs={2026:"2026-11-15",2027:"2027-11-04",2028:"2028-10-23",2029:"2029-11-11",2030:"2030-11-01",2031:"2031-11-20",2032:"2032-11-09"};
+    const chhath=data.automatic.records.filter(row=>row.contentKey==="छठ पूजा");
+    assert.equal(chhath.length,1);
+    assert.equal(chhath[0].date,chhathRefs[year]);
+    assert.equal(chhath[0].ruleId,"chhath-kartika-unique-udaya");
+    assert.equal(data.inventory.records.filter(row=>row.contentKey==="छठ पूजा").length,1);
+    assert.deepEqual(data.catalogue.templates.find(row=>row.key==="छठ पूजा"),catalogue.templates.find(row=>row.key==="छठ पूजा"));
+    if(year===2030||year===2031){
+      const d=years.get(year).dailyPanchang.find(row=>row.date===chhath[0].date);
+      assert.ok(Date.parse(d.sunrise)<Date.parse(d.tithiEndTime));
+      assert.ok(Date.parse(d.tithiEndTime)<Date.parse(d.sunset),"Arghya remains at sunset even after Shashthi ends");
+    }
+    if(year>=2030)console.log("CHHATH_DIRECT="+JSON.stringify({year,rows:chhath}));
     const ganesh=data.automatic.records.filter(row=>row.ruleId==="ganesh-chaturthi-madhyahna");
     assert.equal(ganesh.length,1);
     assert.equal(ganesh[0].contentKey,"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती");
@@ -242,7 +256,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
     }
     if (year >= 2030) {
-      const totals = {2030: 241, 2031: 239, 2032: 238};
+      const totals = {2030: 242, 2031: 240, 2032: 239};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
@@ -1025,4 +1039,14 @@ test("Smarta ubhayadhikya uses later day for local Drik references and holds sec
   assert.equal(row.calculationStatus,"unresolved");
   assert.equal(row.date,undefined);
   assert.ok(result.issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="ubhayadhikya-sunrise-boundary-refinement-required"));
+});
+
+
+test("Chhath ordinary sunrise rule holds incomplete Kartika evidence",async()=>{
+  const {majorFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+  const rule=majorFestivalRules.find(r=>r.ruleId==="chhath-kartika-unique-udaya");
+  const rows=annual(2030).dailyPanchang;
+  assert.equal(rule.calculate({dailyPanchang:rows}).date,"2030-11-01");
+  const broken=rows.map(d=>d.date==="2030-10-31"?{...d,tithiIntervals:[]}:d);
+  assert.equal(rule.calculate({dailyPanchang:broken}).date,undefined);
 });
