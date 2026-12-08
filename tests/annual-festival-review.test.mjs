@@ -1070,7 +1070,13 @@ test("review spring dates through 2032 without using reference dates as inputs",
   for(const [i,key] of ["vasant","holika"].entries()){
    const result=review[key];
    assert.equal(result.publishable,false);
-   if(result.candidateDate)assert.equal(result.candidateDate,dates[i],key);
+   if(key==="vasant"){
+    assert.equal(result.candidateDate,dates[i],key);
+    const expected=year===2031?["07:02","12:22"]:["06:49","12:23"];
+    const window=result.windows[0];
+    for(const [actual,time] of [[window.start,expected[0]],[window.end,expected[1]]])
+      assert.ok(Math.abs(Date.parse(actual)-Date.parse(dates[i]+"T"+time+":00+05:30"))<=60000);
+   }else if(result.candidateDate)assert.equal(result.candidateDate,dates[i],key);
   }
   console.log("SPRING_RELEASE_REVIEW="+JSON.stringify({year,vasant:review.vasant,holika:review.holika,evidence:review.evidence}));
  }
