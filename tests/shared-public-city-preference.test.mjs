@@ -52,3 +52,9 @@ test("a slow saved-city restore does not overwrite a newer selection or erase pr
   assert.equal(pref,"profile:dehradun");
   assert.equal(loads,1);
 });
+
+test("restoring the annual Pithoragarh catalogue ID matches the shared project profile", async () => {
+  const fromProfile = await restorePublicCityId("profile:pithoragarh-project-target");
+  const fromSearch = await restorePublicCityId("geonames:1259503");
+  assert.deepEqual(fromSearch, fromProfile);
+});
