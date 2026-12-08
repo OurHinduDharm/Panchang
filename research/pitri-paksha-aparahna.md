@@ -28,3 +28,13 @@
 - [दृक् पंचांग नई दिल्ली सितम्बर 2031](https://www.drikpanchang.com/panchang/month-panchang.html?date=10%2F09%2F2031): अधिक दर्श एवं अधिक भाद्रपद अमावस्या 16 सितम्बर।
 
 आवर्ती व्रत-पर्वों के लिए आगे यही चक्र-आधारित दृष्टि अपनानी है, पर अधिकमास में ग्राह्यता प्रत्येक अनुष्ठान के स्वतंत्र शास्त्रीय नियम से तय होगी। क्षयमास और वर्ष-सीमा के अपूर्ण चक्र में अनुमान नहीं। वार्षिक review गणना सार्वजनिक अनुमोदन नहीं है।
+
+
+## 2026 स्थानीय प्रमाण और 2033–2034 पक्ष-सीमा
+
+8 Dec 2026 owner-copied Drik Panchang references (local context: Pithoragarh). Source: https://www.drikpanchang.com/shraddha/tithi/pratipada-shraddha-date-time.html?year=2026 ; related yearly tithi and nakshatra detail pages.
+
+- Sep 26 Purnima Shraddha; Sep 27 Pratipada; Sep 28 Dwitiya; Sep 29 Tritiya and Maha Bharani; Sep 30 Chaturthi and Panchami; Oct 1 Shashthi; Oct 2 Saptami; Oct 3 Ashtami; Oct 4 Navami; Oct 5 Dashami; Oct 6 Ekadashi; Oct 7 Dwadashi and Magha Shraddha; Oct 8 Trayodashi; Oct 9 Chaturdashi; Oct 10 Sarvapitri Amavasya.
+- Pratipada Sep 26 22:18 to Sep 27 20:58 IST; Kutup 11:36–12:24; Rauhina 12:24–13:12; Aparahna 13:12–15:36 on Sep 27. Test reference only; never date/time inputs. Purnima, Chaturdashi and Magha Shraddha remain separate rules, not promoted by ordinary Mahalaya selection.
+- #850 CI logs prove 2033 and 2034 lack regular index 15 while later physical tithis are present. Recover only an actual complete index-15 interval physically joining a uniquely contiguous, independently regular Ashwin index 16–29 sequence; require actual neighbouring index 14 and 16, complete daily partitions, and no explicit conflicting adhika interval. Preserve original month labels and recovery basis. Purnimanta month identity is constant within the Krishna paksha. No invented tithi boundaries. All 2026 ordinary reference dates and local daylight divisions are regression witnesses.
+- Bharani 2038 and 2039 has two Aparahna dates. Retain both candidates until separate reference and source-specific precedence are confirmed.
