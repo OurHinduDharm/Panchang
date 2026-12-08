@@ -341,8 +341,24 @@ export function reviewDirectKrishnaAshtami(annual,kind){
    return hi>lo?[{date:d.date,lo,hi,a,b}]:[];
   });
   const consecutive=rows=>rows.length===2&&Date.parse(rows[1].date)-Date.parse(rows[0].date)===86400000;
-  if(!selectedDate&&kind==="bhairava"&&consecutive(nights)&&nights.every(n=>n.hi-n.lo>60000&&(n.lo>n.a||n.hi<n.b))){
-   selectedDate=nights[1].date;basis="vrataraja-two-partial-nights-later";
+  if(!selectedDate&&kind==="bhairava"&&consecutive(nights)){
+   // A short second-night tail is not equivalent to a qualified Pradosha.
+   // Cross-city Drik 2032 witnesses support the unique qualified night.
+   const qualified=nights.filter(n=>n.hi>=n.a+(n.b-n.a)/5+1440000&&n.lo+60000<n.a+(n.b-n.a)/5);
+   if(qualified.length===1){
+    selectedDate=qualified[0].date;basis="bhairava-unique-pradosha-plus-ghati";
+   }else if(qualified.length===2&&nights.every(n=>n.hi-n.lo>60000&&(n.lo>n.a||n.hi<n.b))){
+    selectedDate=nights[1].date;basis="vrataraja-two-partial-nights-later";
+   }
+  }
+  if(!selectedDate&&kind==="kala"&&consecutive(windows)&&windows.every(w=>Date.parse(w.end)-Date.parse(w.start)>60000)){
+   const [p,q]=windows.map(w=>byDate.get(w.date));
+   // Guarded dual-qualified case: onset after the first sunset, and
+   // Ashtami at the second sunrise. Cross-city Drik Kartika 2032 witness.
+   if(Date.parse(p.sunset)+60000<Date.parse(start)&&
+      Date.parse(start)+60000<Date.parse(q.sunrise)&&Date.parse(q.sunrise)+60000<Date.parse(end)){
+    selectedDate=q.date;basis="dual-qualified-pradosha-later-ashtami-sunrise";
+   }
   }
   if(!selectedDate&&kind==="krishna"){
    if(!windows.length&&nights.length===1&&nights[0].hi-nights[0].lo>60000){
