@@ -399,6 +399,27 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(card.muhurtaRule,r.ruleId==="ashtami-krishna-guarded-date"?"janmashtami-nishita":"kalashtami-pradosh");
         if(r.ruleId==="ashtami-bhairava-guarded-date")assert.equal(card.title,"कालभैरव जयंती");
       }
+      // Owner supplied complete Pithoragarh Drik lists on 8 Dec 2026.
+      // Annual Krishna and Bhairava replace only their own monthly card.
+      const refs={
+        2030:{kala:["01-26","02-24","03-26","04-24","05-24","06-22","07-22","08-20","09-19","10-19","12-17"],krishna:["01-26","02-24","03-26","04-24","05-23","06-22","07-22","09-19","10-19","11-18","12-17"],bhairava:["11-18"]},
+        2031:{kala:["01-16","02-14","03-16","04-14","05-13","06-11","07-11","08-09","09-08","10-08","11-07"],krishna:["01-16","02-14","03-16","04-14","05-13","06-11","07-11","09-08","10-08","11-07","12-06"],bhairava:["12-07"]}
+      }[year];
+      if(refs)for(const [kind,dates] of Object.entries(refs)){
+        const rows=data.automatic.records.filter(r=>r.ruleId==="ashtami-"+kind+"-guarded-date");
+        assert.deepEqual(rows.map(r=>r.date).sort(),dates.map(d=>year+"-"+d),kind+" "+year);
+      }
+      if(year===2031){
+        const rows=data.automatic.records.filter(r=>r.ruleId==="ashtami-krishna-guarded-date");
+        const march=JSON.parse(rows.find(r=>r.date==="2031-03-16").calculationEvidence);
+        assert.equal(march.selectionBasis,"both-nishita-absent-later-ashtami-sunrise");
+        assert.deepEqual(march.ritualWindows,[]);
+        assert.equal(JSON.parse(rows.find(r=>r.date==="2031-11-07").calculationEvidence).selectionBasis,"dual-nishita-later-ashtami-sunrise");
+        for(const kind of ["kala","krishna"]){
+          const row=data.automatic.records.find(r=>r.ruleId==="ashtami-"+kind+"-guarded-date"&&r.date==="2031-09-08");
+          assert.ok(row.contentKey.startsWith("अधिक "));
+        }
+      }
       console.log("ASHTAMI_DIRECT="+JSON.stringify({year,rows:data.automatic.records.filter(r=>/^ashtami-/.test(r.ruleId))}));
       const held = data.automatic.records.filter(row => row.calculationStatus !== "selected");
       const majorKeys=["श्रीरामनवमी स्मार्त","नृसिंह जयंती नृसिंह चतुर्दशी व्रत","दशहरा विजयादशमी"];
