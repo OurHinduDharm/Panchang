@@ -420,6 +420,18 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
           assert.ok(row.contentKey.startsWith("अधिक "));
         }
       }
+      if(year===2032){
+        const rows=data.automatic.records.filter(r=>/^ashtami-/.test(r.ruleId));
+        // Cross-city Drik witnesses, Jagdishpur Kartika and Babrala Margashirsha;
+        // local Pithoragarh source still unavailable. These are not date inputs.
+        assert.equal(rows.filter(r=>r.calculationStatus!=="selected").length,0);
+        const kala=rows.find(r=>r.ruleId==="ashtami-kala-guarded-date"&&r.date==="2032-10-26");
+        assert.ok(kala);
+        assert.equal(JSON.parse(kala.calculationEvidence).selectionBasis,"dual-qualified-pradosha-later-ashtami-sunrise");
+        const bhairava=rows.find(r=>r.ruleId==="ashtami-bhairava-guarded-date");
+        assert.equal(bhairava.date,"2032-11-24");
+        assert.equal(JSON.parse(bhairava.calculationEvidence).selectionBasis,"bhairava-unique-pradosha-plus-ghati");
+      }
       console.log("ASHTAMI_DIRECT="+JSON.stringify({year,rows:data.automatic.records.filter(r=>/^ashtami-/.test(r.ruleId))}));
       const held = data.automatic.records.filter(row => row.calculationStatus !== "selected");
       const majorKeys=["श्रीरामनवमी स्मार्त","नृसिंह जयंती नृसिंह चतुर्दशी व्रत","दशहरा विजयादशमी"];
