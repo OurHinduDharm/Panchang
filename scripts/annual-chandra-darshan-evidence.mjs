@@ -17,6 +17,30 @@ export function yallopClass(arcv,width){
   return {q,category:q>0.216?"A":q>-0.014?"B":q>-0.160?"C":q>-0.232?"D":q>-0.293?"E":"F"};
 }
 
+// Odeh, Experimental Astronomy 18, 39–64 (2004), eq. 2.
+// https://doi.org/10.1007/s10686-005-9002-5
+// Inputs are airless topocentric quantities, not Yallop's geocentric ARCV.
+export function odehClass(arcv,width){
+  if(!validNumber(arcv)||!validNumber(width)||width<0||width>35)return null;
+  const v=arcv-(7.1651-6.3226*width+0.7319*width**2-0.1018*width**3);
+  return {v,category:v>=5.65?"A":v>=2?"B":v>=-0.96?"C":"D"};
+}
+
+function topocentricOdeh(engine,observer,t,moon){
+  const sun=engine.Equator("Sun",t,observer,true,true);
+  const sunAlt=engine.Horizon(t,observer,sun.ra,sun.dec).altitude;
+  const moonAlt=engine.Horizon(t,observer,moon.ra,moon.dec).altitude;
+  const cosElongation=Math.sin(moon.dec*deg)*Math.sin(sun.dec*deg)+
+    Math.cos(moon.dec*deg)*Math.cos(sun.dec*deg)*Math.cos((moon.ra-sun.ra)*15*deg);
+  const arcl=Math.acos(Math.max(-1,Math.min(1,cosElongation)))/deg;
+  const sd=Math.asin(1737.4/(moon.dist*149597870.7))/deg*60;
+  const width=sd*(1-Math.cos(arcl*deg)),arcv=moonAlt-sunAlt;
+  const visibility=odehClass(arcv,width);
+  return visibility?{...visibility,arcl,arcv,widthArcminutes:width,
+    nakedEyeCandidate:visibility.category==="A"&&moonAlt>0,
+    possibleNakedEyeCandidate:["A","B"].includes(visibility.category)&&moonAlt>0}:null;
+}
+
 function geoPosition(engine,body,t,observer){
   const vector=engine.GeoVector(body,t,true);
   const eq=engine.EquatorFromVector(engine.RotateVector(engine.Rotation_EQJ_EQD(t),vector));
@@ -61,7 +85,9 @@ export function crescentEvening(engine,observer,date,newMoon){
     if(!visibility)return fail("invalid-visibility-geometry");
     const topMoon=engine.Equator("Moon",t,observer,true,true);
     const topMoonAltitude=engine.Horizon(t,observer,topMoon.ra,topMoon.dec).altitude;
-    return {date,sunset:iso(sunset),moonset:iso(moonset),displayMoonset,bestTime:iso(best),
+    let odeh=null;
+    try{odeh=topocentricOdeh(engine,observer,t,topMoon);}catch(error){/* comparison only */}
+    return {date,sunset:iso(sunset),moonset:iso(moonset),displayMoonset,bestTime:iso(best),odeh,
       ageHours,lagMinutes:(moonset-sunset)/60000,moonAltitudeAtSunset,topMoonAltitude,
       arcl,arcv,widthArcminutes:width,visibility,
       nakedEyeCandidate:["A","B"].includes(visibility.category)&&topMoonAltitude>0,
