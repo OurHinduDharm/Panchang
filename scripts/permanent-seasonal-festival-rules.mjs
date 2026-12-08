@@ -2,7 +2,7 @@
 // local Panchanga resolver. An unresolved calculation stays unresolved.
 import {reviewAnnualAutumnNights} from "./annual-autumn-night-evidence.mjs";
 import {selectShravanaWeekday} from "./annual-shared-slot-evidence.mjs";
-import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals,reviewAnnualHolika,selectSpringFestivalCandidate} from "./annual-existing-ritual-evidence.mjs";
+import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals,reviewAnnualHolika,selectSpringFestivalCandidate,reviewAnnualRakshaBandhan} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
 import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
@@ -246,6 +246,13 @@ function uniqueEveningFestival(ruleId){
 }
 
 export const majorFestivalRules = [
+  {contentKey:"रक्षाबंधन श्रावण पूर्णिमा",title:"रक्षाबंधन / श्रावण पूर्णिमा",
+    ruleId:"raksha-bandhan-three-muhurta",ruleVersion:"1",
+    source:"धर्मसिन्धु II रक्षाबन्धन; निर्णयामृत (वाचस्पत्यम्) post-Bhadra night; owner Pithoragarh 2030–2032 local witnesses",
+    hinduTithi:"श्रावण शुक्ल पूर्णिमा",calculate({dailyPanchang}){
+      const r=reviewAnnualRakshaBandhan(dailyPanchang);
+      return {date:r.candidateDate,evidence:r.reason};
+    }},
   {contentKey:"राधाष्टमी | श्री राधा जयन्ती",title:"राधाष्टमी | श्री राधा जयन्ती",
     ruleId:"radhashtami-unique-madhyahna",ruleVersion:"1",
     source:"Dharmasindhu I.14 general Shukla Ashtami para rule; Drik Radha Ashtami Madhyahna and owner Pithoragarh 2030–2032 witnesses; guarded dual partial with later sunrise",
