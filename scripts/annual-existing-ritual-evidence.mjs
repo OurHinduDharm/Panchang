@@ -301,3 +301,39 @@ export function reviewAnnualRakshaBandhan(dailyPanchang){
 
 // Compatibility exports; new Navratri work belongs in the dedicated module.
 export {reviewNavratriGhata,reviewAnnualNavratri,navratriCatalogueComponent} from "./annual-navratri-evidence.mjs";
+
+
+// Calendar-day decisions are deliberately separate from the worship window.
+// A unique qualified window is the guarded selected case; ambiguous, absent
+// or minute-boundary cases remain explicit release blockers.
+export function reviewDirectKrishnaAshtami(annual,kind){
+ if(!["kala","krishna","bhairava"].includes(kind))throw new Error("Unknown Ashtami profile");
+ const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+ const byDate=new Map(days.map(d=>[d.date,d]));
+ const months=kind==="bhairava"?["मार्गशीर्ष"]:MONTHS;
+ return reviewTithiWindowCycles(days,months.map(m=>[kind,m,22]),localDayWindow,"local-day").map(c=>{
+  const start=c.windows[0]?.start,end=c.windows.at(-1)?.end;
+  const cycleId=start&&end?start+"/"+end:null;
+  const eligible=cycleId&&["regular","adhika"].includes(c.monthKind);
+  const tithis=eligible?[{index:22,startTime:start,endTime:end}]:[];
+  const rule=kind==="krishna"?"janmashtami-nishita":"kalashtami-pradosh";
+  const windows=c.windows.flatMap(w=>{
+   const d=byDate.get(w.date);
+   if(!eligible||!(Date.parse(d?.sunrise)<Date.parse(d?.sunset)&&Date.parse(d.sunset)<Date.parse(d.nextSunrise)))return [];
+   if(kind==="bhairava"){
+    // Vrataraja explicitly establishes night prevalence. Do not promote
+    // the disputed later-night opinion without local date reconciliation.
+    const a=Math.max(Date.parse(start),Date.parse(d.sunset)),b=Math.min(Date.parse(end),Date.parse(d.nextSunrise));
+    return b>a?[{date:d.date,start:new Date(a).toISOString(),end:new Date(b).toISOString()}]:[];
+   }
+   const result=getFestivalMuhurta({title:kind==="kala"?"मासिक कालाष्टमी":"मासिक कृष्ण जन्माष्टमी",muhurtaRule:rule},
+    {sunrise:d.sunrise,sunset:d.sunset,nextSunrise:d.nextSunrise,tithis,timeZone:"Asia/Kolkata"});
+   return serializeWindows(result).map(w=>({...w,date:d.date}));
+  });
+  const selectedDate=windows.length===1&&Date.parse(windows[0].end)-Date.parse(windows[0].start)>60000?windows[0].date:null;
+  const basis=kind==="bhairava"?"unique-regular-ashtami-night":kind==="kala"?"unique-pradosha-plus-ghati":"unique-nishita-ashtami";
+  return {...c,cycleId,selectedDate,selectionBasis:selectedDate?basis:null,ritualWindows:windows,
+   reason:selectedDate?basis:"ambiguous-absent-or-boundary-ashtami-window",
+   status:selectedDate?"date-selected-needs-source-approval":"manual-review",publishable:false};
+ });
+}
