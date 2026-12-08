@@ -119,6 +119,31 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       Date.parse(one.sunset)<r2 && r2+60000<end && end<Date.parse(two.sunset) ? one.date : null;
   };
   const cycles = physicalTithis(days).filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  // Yama Dvitiya already belongs to the permanent annual scope.
+  // Enrich that existing slot with an independent physical Aparahna
+  // witness; do not register a second major-festival occurrence.
+  const yamaId=[year,"dharmasindhu-yama-dvitiya","भाई दूज"].join(":");
+  const yamaSlot=expected.get(yamaId);
+  const yamaCycles=cycles.filter(c=>c.index===1&&c.months.size===1&&c.months.has("कार्तिक"));
+  if(yamaSlot){
+    const c=yamaCycles.length===1?yamaCycles[0]:null;
+    let date;
+    if(c){
+      const start=Date.parse(c.start),end=Date.parse(c.end);
+      const first=days.findIndex(d=>d.date===c.first),last=days.findIndex(d=>d.date===c.last);
+      const spans=first>0&&last>=first&&last+1<days.length?days.slice(first-1,last+2).map(d=>{
+        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset);
+        return {date:d.date,lo:a+(b-a)*3/5,hi:a+(b-a)*4/5,valid:a<b};
+      }):[];
+      if(start<end&&spans.length&&spans.every((s,i)=>s.valid&&(!i||Date.parse(s.date)-Date.parse(spans[i-1].date)===86400000))){
+        const active=spans.filter(s=>s.lo<end&&start<s.hi);
+        if(active.length<=2)date=(active.at(-1)??spans.find((s,i)=>i>0&&spans[i-1].hi<=start&&end<=s.lo))?.date;
+      }
+    }
+    // An incomplete independent witness is not grounds to force an
+    // alternative date; the existing resolver still controls selection.
+    if(date)expected.set(yamaId,{...yamaSlot,date,first:date,last:date});
+  }
   // Independently enumerate the physical regular-month cycles for the new
   // major rites; the calculation's inventory is not the source of this list.
   for (const [contentKey,ruleId,month,index] of [
