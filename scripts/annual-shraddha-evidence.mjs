@@ -112,16 +112,17 @@ export function recoverMahalayaPratipada(days,cycles){
    const last=i;
    if(first===0||last+2>=days.length)continue;
    const part=days.slice(first,last+1);
-   const windows=part.flatMap(d=>d.tithis.filter(t=>t.index===15).map(t=>({
-     date:d.date,start:iso(ms(t.startTime)),end:iso(ms(t.endTime))
-   })));
-   if(!windows.length||ms(windows.at(-1).end)!==end)continue;
    const complete=days.slice(first-1,last+2).every((d,k)=>{
     const next=days[first+k];
     return completeDay(d,next)&&(d.tithis.at(-1).index===next.tithis[0]?.index||
       nextIndex(d.tithis.at(-1).index)===next.tithis[0]?.index);
    });
-   if(!complete||windows.some((w,k)=>k&&ms(w.start)!==ms(windows[k-1].end)))continue;
+   if(!complete)continue;
+   const windows=part.flatMap(d=>d.tithis.filter(t=>t.index===15).map(t=>({
+     date:d.date,start:iso(ms(t.startTime)),end:iso(ms(t.endTime))
+   })));
+   if(!windows.length||ms(windows.at(-1).end)!==end||
+      windows.some((w,k)=>k&&ms(w.start)!==ms(windows[k-1].end)))continue;
    const physical=days.slice(first-1,last+2).flatMap(d=>d.tithis);
    const start=ms(windows[0].start);
    if(!physical.some(t=>t.index===14&&ms(t.endTime)===start)||
