@@ -811,6 +811,21 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
             windows:c.windows,aparahna:c.aparahna,reason:c.reason,selectedDate:c.selectedDate
           }))}));
       }
+      // Independent Moshier geometry candidates; pending local calendar
+      // comparison, not claimed as app-verified or public approval.
+      const ordinaryWorshipCandidates={
+        2033:[["शारदीय नवरात्र पंचमी माँ स्कन्दमाता","2033-09-28"]],
+        2034:[["नवरात्रि तृतीय चन्द्रघंटा","2034-03-22"]],
+        2035:[["नवरात्रि चतुर्थ कूष्माण्डा","2035-04-11"]],
+        2038:[["नवरात्रि चतुर्थ कूष्माण्डा","2038-04-08"]],
+        2039:[["नवरात्रि चतुर्थ कूष्माण्डा","2039-03-28"]]
+      }[year]??[];
+      for(const [key,date] of ordinaryWorshipCandidates){
+        const rows=data.automatic.records.filter(r=>r.contentKey===key);
+        assert.equal(rows.length,1,key);
+        assert.equal(rows[0].date,date,key);
+        assert.equal(rows[0].calculationStatus,"selected",key);
+      }
       const seamId="धर्मसावर्णि मन्वादि तिथि::2033-12-31";
       if(year===2033)assert.ok(!data.inventory.records.some(r=>r.occurrenceId===seamId),"January rite must not belong to December");
       if(year===2034){
