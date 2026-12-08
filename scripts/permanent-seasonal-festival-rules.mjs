@@ -2,7 +2,7 @@
 // local Panchanga resolver. An unresolved calculation stays unresolved.
 import {reviewAnnualAutumnNights} from "./annual-autumn-night-evidence.mjs";
 import {selectShravanaWeekday} from "./annual-shared-slot-evidence.mjs";
-import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals} from "./annual-existing-ritual-evidence.mjs";
+import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals,reviewAnnualHolika,selectSpringFestivalCandidate} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
 import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
@@ -246,6 +246,17 @@ function uniqueEveningFestival(ruleId){
 }
 
 export const majorFestivalRules = [
+  {contentKey:"होलिका दहन",title:"होलिका-दहन",ruleId:"holika-dahan-pradosha-date",ruleVersion:"1",
+    source:"Existing Holika Pradosha/Bhadra rule and local 2031–2032 Drik app verification in #856; unique regular Purnima evening with verified primary muhurta",
+    hinduTithi:"फाल्गुन शुक्ल पूर्णिमा",calculate({holikaCandidate}){
+      return {date:holikaCandidate.candidateDate,evidence:holikaCandidate.reason};
+    }},
+  {contentKey:"धुलण्डी रंगवाली होली",title:"धुलण्डी / रंगवाली होली",ruleId:"dhulandi-after-holika",ruleVersion:"1",
+    source:"Existing master card: Rangavali Holi on the local day following Holika Dahan; held when Holika date is unresolved",
+    hinduTithi:"फाल्गुन पूर्णिमा के पश्चात् रंगोत्सव",calculate({holikaCandidate}){
+      const date=holikaCandidate.candidateDate;
+      return date?{date:new Date(Date.parse(date)+86400000).toISOString().slice(0,10),evidence:"day-after-verified-holika"}:{};
+    }},
   {contentKey:"वसंत पंचमी श्री पंचमी सरस्वती सिद्धविद्या जयन्ती",title:"वसंत पंचमी / श्री पंचमी / सरस्वती सिद्धविद्या जयन्ती",
     ruleId:"vasant-panchami-purvahna-date",ruleVersion:"1",
     source:"Existing Saraswati Puja Purvahna rule; local Drik Pithoragarh app 2031–2032 (owner references, Issue #546); unique regular Magha Shukla Panchami in first half of daylight only",
@@ -408,4 +419,4 @@ export const majorFestivalRules = [
   }))
 ];
 
-export const prepareMajorFestivalContext = input => ({...input,navratri:reviewAnnualNavratri(hydrateNavratriYogaEvidence(input.dailyPanchang,input.provenance))});
+export const prepareMajorFestivalContext = input => ({...input,holikaCandidate:selectSpringFestivalCandidate(reviewAnnualHolika(input.dailyPanchang),"holika"),navratri:reviewAnnualNavratri(hydrateNavratriYogaEvidence(input.dailyPanchang,input.provenance))});
