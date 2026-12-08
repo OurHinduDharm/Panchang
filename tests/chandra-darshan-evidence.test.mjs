@@ -139,3 +139,47 @@ test("Adhika onset and December optical window preserve complete evidence",()=>{
   assert.equal(find(reviewAnnualChandraDarshan(a2027,engine,{next:mismatched})).reason,before.reason);
   console.log("YEAR_END_CRESCENT_EVIDENCE="+JSON.stringify(after));
 });
+
+ // Local Drik witnesses supplied by owner on 8 Dec 2026. Comparisons only:
+ // never use reference dates/times to select the optical candidate.
+test("Pithoragarh Chandra Darshan 2026 discrepancy and 2031–2032 local reference audit", {timeout:240000}, async()=>{
+ const {generateYear}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+ const refs2031=[
+  ["01-24","17:40","19:05"],["02-22","18:03","18:52"],["03-24","18:23","19:37"],
+  ["04-23","18:41","20:16"],["05-22","18:59","19:54"],["06-21","19:12","20:06"],
+  ["07-21","19:09","19:58"],["08-20","18:45","19:40"],["09-18","18:11","18:51"],
+  ["10-18","17:36","18:56"],["11-16","17:14","18:35"],["12-15","17:12","18:23"]
+ ];
+ const refs2032=["01-13","02-12","03-12","04-11","05-10","06-09","07-09","08-08","09-06","10-06","11-04","12-04"].map(d=>[d]);
+ const a2026=read("ohd-annual-panchang-review-2026.json");
+ const september=reviewAnnualChandraDarshan(a2026,engine).find(r=>r.evenings.some(e=>e.date==="2026-09-13"));
+ assert.ok(september);
+ assert.equal(september.physicalCandidateDate,"2026-09-12");
+ assert.equal(september.publishable,false);
+ console.log("LOCAL_CRESCENT_DISCREPANCY="+JSON.stringify({reference:{date:"2026-09-13",sunset:"18:17",moonset:"19:18"},row:september}));
+ const a2031=read("ohd-annual-panchang-review-2031.json");
+ const a2032=(await generateYear(2032)).annualReview;
+ const a2033=(await generateYear(2033)).annualReview;
+ const delta=(actual,date,time)=>time&&actual?(Date.parse(actual)-Date.parse(date+"T"+time+":00+05:30"))/60000:null;
+ for(const [annual,next,refs] of [[a2031,a2032,refs2031],[a2032,a2033,refs2032]]){
+  const rows=reviewAnnualChandraDarshan(annual,engine,{next});
+  const physical=rows.filter(r=>r.physicalCandidateDate);
+  const matches=refs.map(([suffix,start,end])=>{
+   const date=annual.year+"-"+suffix;
+   const row=rows.find(r=>r.evenings.some(e=>e.date===date));
+   const e=row?.evenings.find(e=>e.date===date);
+   return {date,month:row?.month,monthKind:row?.monthKind,candidate:row?.physicalCandidateDate??null,
+    matches:row?.physicalCandidateDate===date,sunsetDeltaMinutes:delta(e?.sunset,date,start),moonsetDeltaMinutes:delta(e?.moonset,date,end),
+    evenings:row?.evenings.map(x=>({date:x.date,lagMinutes:x.lagMinutes,q:x.visibility?.q,category:x.visibility?.category}))??[]};
+  });
+  assert.ok(rows.length>=11&&rows.length<=14);
+  assert.ok(rows.every(r=>r.selectedDate===null&&!r.publishable));
+  assert.equal(new Set(physical.map(r=>r.physicalCandidateDate)).size,physical.length);
+  if(annual.year===2031){
+   assert.deepEqual(matches.filter(r=>!r.matches),[]);
+   assert.equal(matches.find(r=>r.date==="2031-08-20").monthKind,"adhika");
+  }
+  console.log("LOCAL_CRESCENT_YEAR_AUDIT="+JSON.stringify({year:annual.year,cycleCount:rows.length,
+   candidates:physical.map(r=>r.physicalCandidateDate).sort(),referenceCount:refs.length,matched:matches.filter(r=>r.matches).length,comparisons:matches}));
+ }
+});
