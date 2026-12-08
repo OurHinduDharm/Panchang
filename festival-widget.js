@@ -1,7 +1,7 @@
 // OurHinduDharm compact upcoming-festivals widget.
 // Blogger snippet: <div id="ohd-festival-widget"></div>
 // Load this file as a module. Festival text/links come from approved monthly JSON data.
-import {inPublicFestivalScope} from "./festival-public-scope.mjs";
+import {inPublicFestivalScope,separateAshtamiCards} from "./festival-public-scope.mjs";
 
 // The live Blogger page already loads this module. Keep the optional city relay
 // separate from the festival widget so no Blogger template edit is needed.
@@ -729,7 +729,7 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
         const key = [item.date || "",item.title || ""].join("|");
         if (!deduped.has(key)) deduped.set(key,item);
       });
-      const items = Array.from(deduped.values());
+      const items = separateAshtamiCards(Array.from(deduped.values()));
       // Next year's Chaturmas cannot be visible today; do not download its catalogue.
       const chaturmasEvents = approvedWindow && (todayKey < dateKey(start) || todayKey > dateKey(through))
         ? [] : items.filter(item=>{
