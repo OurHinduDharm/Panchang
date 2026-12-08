@@ -404,6 +404,7 @@ const rules = {
   },
 
   "kalashtami-pradosh"(context) {
+    const label = /कालभैरव/.test(String(context.event?.title??"")) ? "कालभैरव जयंती — प्रदोष पूजा मुहूर्त" : "कालाष्टमी — प्रदोष पूजा मुहूर्त";
     const sunset = validDate(context.sunset);
     const nextSunrise = validDate(context.nextSunrise);
     const ashtami = collectNamedIntervals(context.tithis, item => {
@@ -412,7 +413,7 @@ const rules = {
     });
     if (!sunset || !nextSunrise || nextSunrise <= sunset || !ashtami.length) {
       return {
-        label: "कालाष्टमी — प्रदोष पूजा मुहूर्त",
+        label,
         status: "unavailable",
         message: "स्थानीय सूर्यास्त, अगले सूर्योदय और कृष्ण अष्टमी की वास्तविक अवधि उपलब्ध नहीं है; पूजा-समय अनुमानित नहीं किया गया।"
       };
@@ -422,24 +423,24 @@ const rules = {
     const requiredEnd = new Date(pradoshEnd.getTime() + 24 * 60000);
     if (!ashtami.some(item => item.end >= requiredEnd && item.start < pradoshEnd)) {
       return {
-        label: "कालाष्टमी — प्रदोष पूजा मुहूर्त",
+        label,
         status: "unavailable",
         message: "प्रदोष काल के बाद कम-से-कम एक घटी तक कृष्ण अष्टमी की व्याप्ति नहीं मिली; अनुमानित पूजा-समय नहीं दिखाया गया।"
       };
     }
     const window = windowWithin(
       sunset, pradoshEnd, ashtami,
-      "कालाष्टमी — प्रदोष पूजा मुहूर्त",
+      label,
       "स्थानीय सूर्यास्त के बाद रात्रिमान के प्रथम पाँचवें भाग और कृष्ण अष्टमी की संयुक्त व्याप्ति।"
     );
     if (!window) {
       return {
-        label: "कालाष्टमी — प्रदोष पूजा मुहूर्त",
+        label,
         status: "unavailable",
         message: "स्थानीय प्रदोष काल में कृष्ण अष्टमी की व्याप्ति नहीं मिली; पूजा-समय अनुमानित नहीं किया गया।"
       };
     }
-    return { label: "कालाष्टमी — प्रदोष पूजा मुहूर्त", status: "calculated", windows: [window] };
+    return { label, status: "calculated", windows: [window] };
   },
 
   "janmashtami-nishita"(context) {
