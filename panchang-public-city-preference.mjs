@@ -1,5 +1,6 @@
 // The daily page uses the same browser preference. Only public city IDs
 // cross page boundaries; exact GPS, addresses and free-form results do not.
+import {normalizeSavedCityId} from "./annual-tara-pithoragarh-identity.mjs";
 import {findTaraPlace} from "./annual-tara-place-search.mjs";
 import {locations} from "./annual-tara-locations.mjs";
 import {resolveCityObserver} from "./panchang-city-observer.mjs";
@@ -16,7 +17,8 @@ function fromPublicPlace(place, identity, elevationStatus) {
     elevationStatus, ...identity};
 }
 
-export async function restorePublicCityId(value, lookup = findTaraPlace) {
+export async function restorePublicCityId(saved, lookup = findTaraPlace) {
+  const value = normalizeSavedCityId(saved);
   if (typeof value !== "string") return null;
   if (value.startsWith("profile:")) {
     const key = value.slice(8);
