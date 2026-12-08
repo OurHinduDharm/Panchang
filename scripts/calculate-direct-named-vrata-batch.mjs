@@ -100,7 +100,7 @@ export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,c
     if(choice?.selectedDate&&belongs(choice.selectedDate)&&cycle.windows.some(w=>w.date===choice.selectedDate)&&localDays.every(Boolean)){
      const parana=reviewTrisprishaParanaWindows(localDays,index);
      const resolved=resolveScopedSmartaTrisprishaParana(localDays,index);
-     if(resolved&&resolved.fastDate===choice.selectedDate){
+     if(resolved&&resolved.fastDate===choice.selectedDate&&localDays.every(d=>belongs(d.date))){
       automatic.records.push({...identity,date:resolved.fastDate,selectedDate:resolved.fastDate,calculationStatus:"selected",
        hinduTithi:(cycle.monthKind==="adhika"?"अधिक ":"")+cycle.month+(index===10?" शुक्ल एकादशी":" कृष्ण एकादशी"),
        calculationEvidence:JSON.stringify({index,month:cycle.month,monthKind:cycle.monthKind,windows:cycle.windows,
