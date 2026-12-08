@@ -1261,6 +1261,11 @@ function installQueryClear(input, label) {
     var parsed=new DOMParser().parseFromString(String(value||""),"text/html");
     Array.from(parsed.body.childNodes).forEach(function(node){appendSafeDescriptionNode(container,node,seenUrls);});
   }
+  function rakshaBandhanShastraGuidance(item){
+    if(!item||!(item.muhurtaRule==="raksha-bandhan-thread"||
+      (Array.isArray(item.muhurtaRules)&&item.muhurtaRules.includes("raksha-bandhan-thread"))))return "";
+    return "शास्त्र प्रमाण — धर्मसिन्धु (द्वितीय परिच्छेद, रक्षाबन्धन): ‘अपराह्णे प्रदोषे वा कार्यम्।’ भद्रारहित पूर्णिमा में अपराह्ण अथवा प्रदोष में रक्षाबंधन करें। अगले दिन सूर्योदय से पूर्णिमा तीन मुहूर्त (६ घटी) से कम रहे तो पूर्व दिन भद्रारहित प्रदोषादि काल ग्रहण करें। निर्णयामृत (वाचस्पत्यम्, तन्तुपर्वन् में उद्धृत): ‘तत्सत्त्वे तु रात्रावपि तदन्ते कुर्य्यात्।’ अर्थात् भद्रा होने पर उसके समाप्त होने के बाद पूर्णिमा में रात्रि को भी रक्षाबंधन कर सकते हैं।";
+  }
   function normalizeSearch(value){
     return String(value||"")
       .replace(/<[^>]*>/g," ")
@@ -1515,6 +1520,11 @@ function installQueryClear(input, label) {
             .trim();
         }
         renderDescription(desc,description,cardLinkUrls);content.appendChild(desc);
+      }
+      var rakshaGuidance=rakshaBandhanShastraGuidance(item);
+      if(rakshaGuidance){
+        var rakshaNote=document.createElement("p");rakshaNote.className="desc";
+        rakshaNote.textContent=rakshaGuidance;content.appendChild(rakshaNote);
       }
       if(item.saraswatiLocation){
         var locationNote=document.createElement("div");
