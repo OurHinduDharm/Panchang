@@ -89,7 +89,10 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
     // its specific approved historical card instead of adding a duplicate.
     // Only the unique Madhyahna case is validated for this named Jayanti.
     const maghaGanesh = c.monthKind === "regular" && c.month === "माघ";
-    const named = c.monthKind === "regular" ? namedVinayaka.get(c.month) : undefined;
+    // Approved adhika Jyeshtha 2026 and adhika Chaitra 2029 cards
+    // both use Varada Chaturthi with this same Madhyahna rule.
+    const named = c.monthKind === "adhika" ? "वरद चतुर्थी" :
+      c.monthKind === "regular" ? namedVinayaka.get(c.month) : undefined;
     if(named && sourceTemplates.get(named)?.muhurtaRule!==vinayaka)
       throw Error("Missing named Vinayaka ritual binding: "+named);
     const covered = decision.evidence.filter(w => w.coverageMs > 0);
