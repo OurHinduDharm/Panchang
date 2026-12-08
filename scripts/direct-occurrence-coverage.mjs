@@ -124,6 +124,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   for (const [contentKey,ruleId,month,index] of [
     ["होलिका दहन","holika-dahan-pradosha-date","फाल्गुन",14],
     ["धुलण्डी रंगवाली होली","dhulandi-after-holika","फाल्गुन",14],
+    ["राधाष्टमी | श्री राधा जयन्ती","radhashtami-unique-madhyahna","भाद्रपद",7],
     ["वसंत पंचमी श्री पंचमी सरस्वती सिद्धविद्या जयन्ती","vasant-panchami-purvahna-date","माघ",4],
     ["धनतेरस धन्वन्तरि जयंती","dhanteras-pradosha-date","कार्तिक",27],
     ["दीपावली लक्ष्मी पूजन","diwali-lakshmi-pradosha-date","कार्तिक",29],
@@ -154,6 +155,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       mustHold=valid?undefined:true;
       if(valid)ritualDate=ruleId==="dhulandi-after-holika"?
         new Date(Date.parse(positive[0].date)+86400000).toISOString().slice(0,10):positive[0].date;
+    }
+    if(cycle&&ruleId==="radhashtami-unique-madhyahna"){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
+        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset);
+        return {date:d.date,ms:a<b?Math.max(0,Math.min(end,a+(b-a)*3/5)-Math.max(start,a+(b-a)*2/5)):NaN};
+      });
+      const positive=spans.filter(v=>v.ms>0);
+      ritualDate=spans.every(v=>Number.isFinite(v.ms))&&positive.length===1&&positive[0].ms>60000?positive[0].date:undefined;
+      mustHold=!ritualDate;
     }
     if(cycle&&ruleId==="vasant-panchami-purvahna-date"){
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
