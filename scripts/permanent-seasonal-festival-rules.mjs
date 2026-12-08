@@ -8,7 +8,7 @@ import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
 import {buildFestivalRuleContexts, resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,completeDay} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 import {reviewAkshayaTritiya} from "../akshaya-tritiya.mjs";
 import {reviewAnnualNavratri,hydrateNavratriYogaEvidence} from "./annual-navratri-evidence.mjs";
@@ -306,11 +306,27 @@ export function selectNarakAbhyangaDate(dailyPanchang){
 // cycle with one sunrise; other cases remain explicit review blockers.
 export function selectPurnimantaMonthStart(dailyPanchang,month){
   const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
-  const cycles=reviewTithiWindowCycles(days,[[month,month,15]],
-    (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
-  if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
-  const rises=cycles[0].windows.filter(w=>Date.parse(w.start)===Date.parse(days.find(d=>d.date===w.date)?.sunrise));
-  return rises.length===1?{date:rises[0].date,evidence:"purnimanta-regular-krishna-pratipada-unique-sunrise"}:{};
+  // At the Purnima boundary the daily noon month label can disagree
+  // with the dedicated sunrise month. A sunrise calendar label must use
+  // the latter, never a noon sample on the other side of Purnima.
+  const matches=d=>d.tithis.some(t=>t.index===15);
+  const candidates=[];
+  for(let i=0;i<days.length;i++){
+    if(!matches(days[i]))continue;
+    const first=i;
+    while(i+1<days.length&&matches(days[i+1]))i++;
+    const cycle=days.slice(first,i+1);
+    const rises=cycle.filter(d=>d.tithis[0]?.index===15&&Date.parse(d.tithis[0].startTime)===Date.parse(d.sunrise));
+    if(!rises.some(d=>d.sunriseMasa===month))continue;
+    const complete=first>0&&i+1<days.length&&days.slice(first-1,i+1).every((d,j)=>{
+      const next=days[first+j];
+      return completeDay(d,next)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(next.tithis[0]?.index);
+    });
+    candidates.push({rises,complete});
+  }
+  const candidate=candidates.length===1?candidates[0]:null;
+  return candidate?.complete&&candidate.rises.length===1
+    ?{date:candidate.rises[0].date,evidence:"purnimanta-regular-krishna-pratipada-unique-sunrise"}:{};
 }
 export const majorFestivalRules = [
   ...[["माघ","माघ मास प्रारम्भ"],["कार्तिक","कार्तिक मास प्रारंभ"]].map(([month,contentKey])=>({

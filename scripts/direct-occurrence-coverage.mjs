@@ -315,10 +315,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   // Independently enumerate the two registered regular month starts.
   for(const [month,contentKey] of [["माघ","माघ मास प्रारम्भ"],["कार्तिक","कार्तिक मास प्रारंभ"]]){
     const ruleId="purnimanta-month-start-unique-udaya";
-    const matches=cycles.filter(c=>c.index===15&&c.months.size===1&&c.months.has(month));
-    const cycle=matches.length===1?matches[0]:null;
-    const rises=cycle?days.filter(d=>Date.parse(cycle.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(cycle.end)):[];
-    const date=rises.length===1?rises[0].date:undefined;
+    // Independently intersect the physical tithi with actual sunrises.
+    // The sunrise month, not a potentially stale noon label, owns this
+    // calendar marker. A truncated annual resolver input remains held.
+    const matching=cycles.filter(c=>c.index===15).map(c=>({cycle:c,
+      rises:days.filter(d=>Date.parse(c.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(c.end))}))
+      .filter(c=>c.rises.some(d=>d.sunriseMasa===month&&d.date.startsWith(year+"-")));
+    const candidate=matching.length===1?matching[0]:null;
+    const cycle=candidate?.cycle;
+    const interior=cycle&&cycle.first>year+"-01-01"&&cycle.last<year+"-12-31";
+    const date=interior&&candidate.rises.length===1?candidate.rises[0].date:undefined;
     expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
   }
   // Independently enumerate the regular Navratra physical cycles.
