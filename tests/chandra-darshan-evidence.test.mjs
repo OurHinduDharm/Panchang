@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
-import {yallopClass,crescentEvening,reviewAnnualChandraDarshan,reviewAnnualDwitiyaNamaskara,reviewDwitiyaPrecedence,chandraDarshanComponent} from "../scripts/annual-chandra-darshan-evidence.mjs";
+import {yallopClass,odehClass,crescentEvening,reviewAnnualChandraDarshan,reviewAnnualDwitiyaNamaskara,reviewDwitiyaPrecedence,chandraDarshanComponent} from "../scripts/annual-chandra-darshan-evidence.mjs";
 const engine=createRequire(import.meta.url)("astronomy-engine");
 const read=p=>JSON.parse(readFileSync(new URL("../data/"+p,import.meta.url),"utf8"));
 test("Yallop q uses published polynomial and distinguishes optical and naked-eye classes",()=>{
@@ -39,11 +39,13 @@ test("2026–2031 independent crescent candidates are compared after calculation
         assert.ok(Math.abs(Date.parse(e.bestTime)-Date.parse(e.sunset)-(Date.parse(e.moonset)-Date.parse(e.sunset))*4/9)<2);
         assert.ok(Number.isFinite(e.arcv)&&Number.isFinite(e.arcl)&&e.arcl>=0&&e.arcl<=180);
         assert.equal(e.publishable,false);
+        assert.ok(e.odeh&&Number.isFinite(e.odeh.v));
+        assert.ok(e.odeh.arcl>=0&&e.odeh.arcl<=180&&e.odeh.widthArcminutes>=0);
       }
     }
     const refs=year===2031?[]:Array.from({length:12},(_,i)=>read("festivals/"+year+"-"+String(i+1).padStart(2,"0")+".json")).flatMap(m=>m.events.filter(e=>e.title.split(/\s+\/\s+/).some(t=>/^(?:अधिक चैत्र )?चन्द्र दर्शन$/.test(t))));
     const compared=refs.map(e=>({date:e.date,matching:resolved.some(r=>r.physicalCandidateDate===e.date)}));
-    console.log("CHANDRA_DARSHAN_REVIEW="+JSON.stringify({year,cycles:rows.length,physicalCandidates:resolved.map(r=>r.physicalCandidateDate),references:compared.length,matches:compared.filter(e=>e.matching).length,differences:compared.filter(e=>!e.matching).map(e=>e.date)}));
+    console.log("CHANDRA_DARSHAN_REVIEW="+JSON.stringify({year,cycles:rows.length,physicalCandidates:resolved.map(r=>r.physicalCandidateDate),references:compared.length,matches:compared.filter(e=>e.matching).length,differences:compared.filter(e=>!e.matching).map(e=>e.date),odehA:refs.filter(e=>rows.some(r=>r.evenings.find(x=>x.odeh?.nakedEyeCandidate)?.date===e.date)).length,odehAB:refs.filter(e=>rows.some(r=>r.evenings.find(x=>x.odeh?.possibleNakedEyeCandidate)?.date===e.date)).length}));
   }
 });
 test("source month and title match, but no Gregorian date selects a crescent",()=>{
@@ -176,9 +178,9 @@ test("Pithoragarh Chandra Darshan 2026 discrepancy and 2031–2032 local referen
    const date=annual.year+"-"+suffix;
    const row=rows.find(r=>r.evenings.some(e=>e.date===date));
    const e=row?.evenings.find(e=>e.date===date);
-   return {date,month:row?.month,monthKind:row?.monthKind,candidate:row?.physicalCandidateDate??null,
+   return {date,month:row?.month,monthKind:row?.monthKind,candidate:row?.physicalCandidateDate??null,odehA:row?.evenings.find(x=>x.odeh?.nakedEyeCandidate)?.date??null,odehAB:row?.evenings.find(x=>x.odeh?.possibleNakedEyeCandidate)?.date??null,
     matches:row?.physicalCandidateDate===date,sunsetDeltaMinutes:delta(e?.sunset,date,start),moonsetDeltaMinutes:delta(e?.moonset,date,end),displayMoonsetDeltaMinutes:delta(e?.displayMoonset,date,end),
-    evenings:row?.evenings.map(x=>({date:x.date,lagMinutes:x.lagMinutes,q:x.visibility?.q,category:x.visibility?.category}))??[]};
+    evenings:row?.evenings.map(x=>({date:x.date,lagMinutes:x.lagMinutes,q:x.visibility?.q,category:x.visibility?.category,odeh:x.odeh}))??[]};
   });
   assert.ok(rows.length>=11&&rows.length<=14);
   assert.ok(rows.every(r=>r.selectedDate===null&&!r.publishable));
@@ -193,6 +195,15 @@ test("Pithoragarh Chandra Darshan 2026 discrepancy and 2031–2032 local referen
    }
   }
   console.log("LOCAL_CRESCENT_YEAR_AUDIT="+JSON.stringify({year:annual.year,cycleCount:rows.length,
-   candidates:physical.map(r=>r.physicalCandidateDate).sort(),referenceCount:refs.length,matched:matches.filter(r=>r.matches).length,comparisons:matches}));
+   candidates:physical.map(r=>r.physicalCandidateDate).sort(),referenceCount:refs.length,matched:matches.filter(r=>r.matches).length,odehAMatched:matches.filter(r=>r.odehA===r.date).length,odehABMatched:matches.filter(r=>r.odehAB===r.date).length,comparisons:matches}));
  }
+});
+
+test("Odeh uses published independent topocentric classification boundaries",()=>{
+ assert.equal(odehClass(13,0).category,"A");
+ assert.equal(odehClass(10,0).category,"B");
+ assert.equal(odehClass(7,0).category,"C");
+ assert.equal(odehClass(6,0).category,"D");
+ assert.equal(odehClass(NaN,0),null);
+ assert.equal(odehClass(10,-1),null);
 });
