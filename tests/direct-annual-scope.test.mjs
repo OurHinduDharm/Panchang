@@ -801,6 +801,21 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
             assert.ok(Math.abs(Date.parse(actual)-Date.parse(expected))<=120000,JSON.stringify({actual,expected}));
         }
       }
+      if([2033,2034].includes(year)){
+        const {reviewAnnualShraddha}=await import("../scripts/annual-shraddha-evidence.mjs");
+        const evidence=reviewAnnualShraddha(input.annual);
+        const head=evidence.tithis.find(c=>c.index===15&&c.mahalayaPakshaMember);
+        assert.equal(evidence.bharani.completeRegularPaksha,true);
+        assert.equal(head?.monthEvidence?.basis,"contiguous-regular-ashwin-dwitiya-through-amavasya");
+        const next=evidence.tithis.find(c=>c.index===16&&c.mahalayaPakshaMember);
+        assert.equal(head.windows.at(-1).end,next.windows[0].start);
+        for(const key of ["प्रतिपदा श्राद्ध","महा भरणी श्राद्ध","सर्वपितृ अमावस्या"]){
+          const row=data.automatic.records.find(r=>r.contentKey===key);
+          assert.equal(row?.calculationStatus,"selected",key);
+        }
+        console.log("MAHALAYA_RECOVERED="+JSON.stringify({year,pratipada:head.selectedDate,monthEvidence:head.monthEvidence,
+          bharani:evidence.bharani.selectedDate,amavasya:evidence.tithis.find(c=>c.index===29&&c.mahalayaPakshaMember)?.ritualCandidateDate}));
+      }
       if(result.issues.some(i=>/श्राद्ध|सर्वपितृ/.test(i.contentKey??""))){
         const {reviewAnnualShraddha}=await import("../scripts/annual-shraddha-evidence.mjs");
         const evidence=reviewAnnualShraddha(input.annual);
