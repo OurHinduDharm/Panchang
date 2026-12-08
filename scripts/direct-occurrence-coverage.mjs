@@ -402,7 +402,22 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           const hi=kindId==="krishna"?Math.floor(a+(b-a)*8/15):kindId==="kala"?Math.floor(a+(b-a)/5):b;
           return {date:d.date,overlap:a<b&&!(kindId==="kala"&&end<hi+1440000)?Math.max(0,Math.min(end,hi)-Math.max(start,lo)):0};
         }).filter(w=>w.overlap>0);
-        const date=spans.length===1&&spans[0].overlap>60000?spans[0].date:null;
+        let date=spans.length===1&&spans[0].overlap>60000?spans[0].date:null;
+        const partitions=days.filter(d=>d.date>=c.first&&d.date<=c.last);
+        const nights=partitions.map(d=>{
+          const a=Date.parse(d.sunset),b=Date.parse(d.nextSunrise);
+          return {date:d.date,a,b,lo:Math.max(a,start),hi:Math.min(b,end)};
+        }).filter(n=>n.a<n.b&&n.lo<n.hi);
+        const pair=rows=>rows.length===2&&Date.parse(rows[1].date)-Date.parse(rows[0].date)===86400000;
+        if(!date&&kindId==="bhairava"&&pair(nights)&&nights.every(n=>n.hi-n.lo>60000&&(n.lo>n.a||n.hi<n.b)))date=nights[1].date;
+        if(!date&&kindId==="krishna"){
+          if(!spans.length&&nights.length===1&&nights[0].hi-nights[0].lo>60000)date=nights[0].date;
+          else if(pair(spans)&&spans.every(w=>w.overlap>60000)){
+            const p=Date.parse(partitions.find(d=>d.date===spans[0].date)?.sunrise);
+            const q=Date.parse(partitions.find(d=>d.date===spans[1].date)?.sunrise);
+            if(p<start&&start+60000<q&&q+60000<end)date=spans[1].date;
+          }
+        }
         const ruleId="ashtami-"+kindId+"-guarded-date";
         expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey:(kind==="adhika"?"अधिक ":"")+title,ruleId,ruleVersion:"1",date:date??undefined,mustHold:!date});
       }
