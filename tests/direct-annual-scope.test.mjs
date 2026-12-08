@@ -189,7 +189,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 2, 2031: 1, 2032: 2}[year]);
+      assert.equal(held.filter(r=>!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 1, 2031: 0, 2032: 2}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
@@ -200,15 +200,38 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(chosenVinayaka);
       assert.equal(chosenVinayaka.ruleVersion, "2");
       if(year===2030||year===2031){
-        const ek=result.issues.find(i=>i.reason==="smarta-date-candidate-parana-unresolved");
-        assert.ok(ek,JSON.stringify(result.issues));
-        assert.equal(ek.fastDateCandidate,year===2030?"2030-05-13":"2031-02-17");
-        assert.equal(ek.candidateTradition,"smarta-householder");
-        assert.equal(ek.paranaEvidence.earlierFast.fastDate,ek.fastDateCandidate);
-        assert.ok(ek.paranaEvidence.earlierFast.aparahna);
-        assert.equal(ek.paranaEvidence.approvedWindow,null);
-        assert.equal(ek.paranaEvidence.publishable,false);
-        assert.equal(data.automatic.records.find(r=>r.occurrenceId===ek.occurrenceId).date,undefined);
+        // Owner-copied Drik annual detail pages, Pithoragarh (8 Dec 2026).
+        // Displayed times are minute precision; they are regression witnesses,
+        // never resolver inputs. Keep the independent scanner's exact times.
+        const ref=year===2030?{date:"2030-05-13",key:"मोहिनी एकादशी",parana:"2030-05-14",start:"13:27",end:"16:11",hv:"11:38",alternate:"2030-05-15",altStart:"05:17",altEnd:"08:00"}:
+          {date:"2031-02-17",key:"विजया एकादशी",parana:"2031-02-18",start:"13:45",end:"15:45",hv:"13:45",alternate:"2031-02-19",altStart:"06:45",altEnd:"09:01"};
+        const ek=data.automatic.records.find(r=>r.contentKey===ref.key);
+        assert.ok(ek);
+        assert.equal(ek.calculationStatus,"selected");
+        assert.equal(ek.date,ref.date);
+        const evidence=JSON.parse(ek.calculationEvidence),p=evidence.parana;
+        assert.equal(evidence.reason,"dharmasindhu-ekadashi-only-vriddhi-smarta-householder-earlier");
+        assert.equal(p.fastDate,ref.date);
+        assert.equal(p.paranaDate,ref.parana);
+        assert.equal(p.tradition,"smarta-householder");
+        assert.equal(p.publishable,false);
+        assert.equal(p.alternate.fastDate,ref.parana);
+        assert.equal(p.alternate.paranaDate,ref.alternate);
+        assert.equal(p.alternate.dwadashiEndedBeforeSunrise,true);
+        const close=(actual,date,time)=>{
+          assert.ok(Math.abs(Date.parse(actual)-Date.parse(date+"T"+time+":00+05:30"))<=120000,
+            JSON.stringify({actual,date,time}));
+        };
+        close(p.window.start,ref.parana,ref.start);
+        close(p.window.end,ref.parana,ref.end);
+        close(p.hariVasaraEnd,ref.parana,ref.hv);
+        close(p.alternate.window.start,ref.alternate,ref.altStart);
+        close(p.alternate.window.end,ref.alternate,ref.altEnd);
+        const tamper=fields=>({...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===ek.occurrenceId?{...r,...fields}:r)}});
+        assert.ok(auditDirectOccurrenceCoverage(input,tamper({date:ref.parana,selectedDate:ref.parana}),result.adjacentOccurrences).issues.some(x=>x.occurrenceId===ek.occurrenceId&&x.reason==="date-outside-independent-occurrence"));
+        const wrongWindow={...evidence,parana:{...p,window:{...p.window,end:p.window.start}}};
+        assert.ok(auditDirectOccurrenceCoverage(input,tamper({calculationEvidence:JSON.stringify(wrongWindow)}),result.adjacentOccurrences).issues.some(x=>x.occurrenceId===ek.occurrenceId&&x.reason==="independent-trisprisha-parana-mismatch"));
+        console.log("SMARTA_TRISPRISHA="+JSON.stringify({year,ref,parana:p}));
         const pradoshas=data.automatic.records.filter(r=>r.ruleId==="pradosh-trayodashi");
         assert.ok(pradoshas.every(r=>r.calculationStatus==="selected"));
         const refs=year===2030?["2030-09-24"]:["2031-01-21","2031-12-25"];
@@ -284,7 +307,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
           data.inventory.records.find(row => row.contentKey === key).occurrenceId));
       }
     }
-    if (year === 2031) {
+    if (year === 2030) {
       // The independent check must validate both streams, including held
       // records, rather than let Map collapse duplicates or ignore extras.
       const selected = data.automatic.records.find(row => row.calculationStatus === "selected");
