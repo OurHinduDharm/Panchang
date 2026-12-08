@@ -214,9 +214,12 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const radhaRef={2030:"2030-09-05",2031:"2031-09-24",2032:"2032-09-13"}[year];
     if(radhaRef){
       const row=radhaRows[0];
-      // Cross-city references for 2031 and 2032; hold genuinely
-      // ambiguous Madhyahna cases until local evidence is reviewed.
-      if(row.calculationStatus==="selected"){
+      // Owner's Pithoragarh app witnesses, 8 Dec 2026.
+      // 2032 has two partial Madhyahna overlaps; the later day is
+      // the sole Ashtami sunrise, not a hardcoded date override.
+      assert.equal(row.calculationStatus,"selected");
+      if(year===2032)assert.equal(row.calculationEvidence,"shukla-ashtami-para-dual-partial-madhyahna");
+      {
         assert.equal(row.date,radhaRef);
         const wrongDate=new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10);
         const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===row.occurrenceId?{...r,date:wrongDate,selectedDate:wrongDate}:r)}};
@@ -279,7 +282,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>r.contentKey!==radhaKey&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
+      assert.equal(held.filter(r=>!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
