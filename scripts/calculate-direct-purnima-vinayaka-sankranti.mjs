@@ -16,7 +16,9 @@ const maghaGaneshTitle = "गौरी गणेश चतुर्थी / ग�
 // Never add an additional generic Vinayaka card for these regular months.
 const namedVinayaka = new Map([
   ["फाल्गुन","ढुण्ढिराज चतुर्थी"],["चैत्र","वासुदेव चतुर्थी"],
-  ["श्रावण","दूर्वा गणपति चतुर्थी"],["कार्तिक","लाभ चतुर्थी"]
+  ["श्रावण","दूर्वा गणपति चतुर्थी"],["कार्तिक","लाभ चतुर्थी"],
+  ["वैशाख","संकर्षण चतुर्थी"],["ज्येष्ठ","प्रद्युम्न चतुर्थी विनायक चतुर्थी"],
+  ["आषाढ़","अनिरुद्ध चतुर्थी"],["आश्विन","कपर्दीश चतुर्थी"],["मार्गशीर्ष","कृच्छ्र चतुर्थी"]
 ]);
 const sources = {
   [purnima]: "धर्मसिन्धु, प्रथम परिच्छेद, उद्देश 21; एक उदयव्यापिनी अथवा एक सम्पूर्ण सावन दिन वाली पूर्णिमा",
@@ -45,7 +47,7 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
     const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: [vinayaka,purnima,fasting].includes(ruleId) || (ruleId === solar && key === sankrantiContentKey("मकर")) ? "2" : "1"};
     if (!templates.has(key)) {
       const template = sourceTemplates.get(key) ?? (fallback && {key, title: key, ...fallback});
-      if (!template?.title?.trim() || (ruleId !== solar && template.title !== (key === maghaGaneshKey ? maghaGaneshTitle : ["चैत्र","वैशाख","आषाढ़","आश्विन"].map(generalPurnimaCard).find(card=>card.key===key)?.title ?? key)) ||
+      if (!template?.title?.trim() || (ruleId !== solar && template.title !== (key === maghaGaneshKey ? maghaGaneshTitle : key === "प्रद्युम्न चतुर्थी विनायक चतुर्थी" ? "प्रद्युम्न चतुर्थी / विनायक चतुर्थी" : ["चैत्र","वैशाख","आषाढ़","आश्विन"].map(generalPurnimaCard).find(card=>card.key===key)?.title ?? key)) ||
           !template.description?.trim() || !inPublicFestivalScope(template))
         throw Error("Missing or invalid festival content: " + key);
       templates.set(key, ruleId === solar ? {...template, muhurtaRule: solar} : template);

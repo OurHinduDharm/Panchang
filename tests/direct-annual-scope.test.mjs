@@ -116,6 +116,25 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(rows[0].date,date2030);
       }
     }
+    // Approved 2026 master/archived cards share the monthly Madhyahna
+    // rule. Named regular rites replace, rather than duplicate, generic cards.
+    for(const [month,key,reference] of [
+      ["वैशाख","संकर्षण चतुर्थी","2026-04-20"],
+      ["ज्येष्ठ","प्रद्युम्न चतुर्थी विनायक चतुर्थी","2026-06-18"],
+      ["आषाढ़","अनिरुद्ध चतुर्थी","2026-07-17"],
+      ["आश्विन","कपर्दीश चतुर्थी","2026-10-14"],
+      ["मार्गशीर्ष","कृच्छ्र चतुर्थी","2026-12-13"]
+    ]){
+      const rows=data.automatic.records.filter(r=>r.ruleId==="vinayaka-chaturthi-madhyahna"&&r.hinduTithi===month+" शुक्ल चतुर्थी");
+      for(const row of rows)assert.equal(row.contentKey,key);
+      if(rows.length)assert.deepEqual(data.catalogue.templates.find(r=>r.key===key),catalogue.templates.find(r=>r.key===key));
+      if(year===2026){
+        assert.equal(rows.length,1);
+        assert.equal(rows[0].date,reference);
+      }
+      const selected=rows.filter(r=>r.calculationStatus==="selected");
+      if(year>=2030)assert.ok(selected.length>=1,key);
+    }
     const ganesh=data.automatic.records.filter(row=>row.ruleId==="ganesh-chaturthi-madhyahna");
     assert.equal(ganesh.length,1);
     assert.equal(ganesh[0].contentKey,"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती");
