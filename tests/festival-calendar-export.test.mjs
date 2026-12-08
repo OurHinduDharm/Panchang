@@ -151,3 +151,17 @@ test("a monthly companion does not hide an approved major festival's Google Cale
  links.update(catalogue([monthly]),2027,12);
  assert.equal(links.urlFor(monthly),"");
 });
+
+test("monthly download includes approved Shravana Mondays filed under generic vrata categories", () => {
+  for (const [year, month, titles] of [
+    [2026, 8, ["श्रावण सोमवार (प्रथम)"]],
+    [2030, 7, ["प्रथम श्रावण सोमवार", "द्वितीय श्रावण सोमवार"]]
+  ]) {
+    const file = year + "-" + String(month).padStart(2, "0") + ".json";
+    const data = JSON.parse(readFileSync(new URL("../data/festivals/" + file, import.meta.url)));
+    const links = createFestivalCalendarLinks();
+    links.update(data, year, month);
+    const content = links.monthlyDownload().content.replace(/\r\n /g, "");
+    for (const title of titles) assert.ok(content.includes("SUMMARY:" + title + "\r\n"), title);
+  }
+});
