@@ -312,6 +312,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   const dahiDate=validParent?new Date(Date.parse(parent.date)+86400000).toISOString().slice(0,10):undefined;
   expected.set([year,dahiRule,dahiKey].join(":"),{contentKey:dahiKey,ruleId:dahiRule,ruleVersion:"1",
     date:dahiDate,first:dahiDate,last:dahiDate,mustHold:!dahiDate});
+  // Independently enumerate the two registered regular month starts.
+  for(const [month,contentKey] of [["माघ","माघ मास प्रारम्भ"],["कार्तिक","कार्तिक मास प्रारंभ"]]){
+    const ruleId="purnimanta-month-start-unique-udaya";
+    const matches=cycles.filter(c=>c.index===15&&c.months.size===1&&c.months.has(month));
+    const cycle=matches.length===1?matches[0]:null;
+    const rises=cycle?days.filter(d=>Date.parse(cycle.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(cycle.end)):[];
+    const date=rises.length===1?rises[0].date:undefined;
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
+  }
   // Independently enumerate the regular Navratra physical cycles.
   const navratriStarts=[["माघ","माघ गुप्त नवरात्र प्रारम्भ"],["चैत्र","चैत्र नवरात्रि प्रारंभ"],
     ["आषाढ़","आषाढ़ गुप्त नवरात्र प्रारम्भ शैलपुत्री पूजन"],["आश्विन","शारदीय नवरात्र प्रारम्भ"]];
