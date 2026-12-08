@@ -3415,9 +3415,11 @@ presetCitySelect?.addEventListener("change", async () => {
   const option = presetCitySelect.selectedOptions?.[0];
   const id = presetCitySelect.value;
   if (!id || !option) return;
+  const selectionAtLookup = gpsRequest;
   presetCitySelect.disabled = true;
   try {
     const place = await findTaraPlace(id);
+    if (selectionAtLookup !== gpsRequest) return;
     if (!place || !Number.isFinite(place.latitude) || !Number.isFinite(place.longitude)) {
       throw new Error("PRESET_CITY_NOT_FOUND");
     }
@@ -3436,6 +3438,7 @@ presetCitySelect?.addEventListener("change", async () => {
       }
     });
   } catch (error) {
+    if (selectionAtLookup !== gpsRequest) return;
     console.error("Preset city selection failed:", error);
     suggestions.textContent = "चुना हुआ शहर उपलब्ध नहीं है। कृपया नाम लिखकर खोजें।";
   } finally {
