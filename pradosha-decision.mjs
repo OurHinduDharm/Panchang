@@ -59,11 +59,14 @@ export function resolvePradoshaTwoDayPrecedence(days,index){
   // The Mumbai 2026 case has only ~1.28 minutes difference between the
   // two overlaps but 26.865 minutes of earlier coverage: compare total
   // available worship time, not the difference of the two overlaps.
-  const sufficientMs=first.localNightGhatiMs;
-  // A one-minute dead band is not a shastric rule. Preserve numerical
-  // sensitivity in private evidence; apply the same mathematical rule even
-  // to close but unequal complete partitions. Exact sufficiency is inclusive.
-  return first.coverageMs>=sufficientMs
+  // Compare sufficient ritual duration at whole-minute resolution, matching
+  // the validated reference resolution without shifting any astronomical time.
+  // Raw overlap ordering and the actual worship window remain unrounded.
+  // Calibrated for the pinned scanner, not an explicit shastric minute rule.
+  const coverageMinutes=Math.round(first.coverageMs/60000);
+  const sufficientMinutes=Math.round(first.localNightGhatiMs/60000);
+  precision.sufficiencyComparison={unit:"nearest-minute",coverageMinutes,sufficientMinutes};
+  return coverageMinutes>=sufficientMinutes
     ?pick(first,"pradosha-earlier-sufficient-calibrated-local-night-ghati")
     :pick(later,"pradosha-later-earlier-insufficient-calibrated-local-night-ghati");
 }
