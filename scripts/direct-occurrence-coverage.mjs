@@ -299,6 +299,19 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     }
     expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(ritualDate?{date:ritualDate}:{})});
   }
+  // Dahi Handi is dependent on the annual Krishna rite, not another
+  // physical Ashtami or Navami selection. Audit the day offset and
+  // require the separately audited parent to be selected.
+  const dahiRule="dahi-handi-after-janmashtami",dahiKey="दही हांडी";
+  const parentId=[year,"janmashtami-smarta-nishita","श्रीकृष्ण जन्माष्टमी श्री कृष्ण जयंती"].join(":");
+  const parents=calculation.automatic.records.filter(r=>r.occurrenceId===parentId);
+  const parent=parents.length===1?parents[0]:null;
+  const parentSlot=expected.get(parentId);
+  const validParent=parent?.calculationStatus==="selected"&&typeof parent.date==="string"&&
+    parent.date>=parentSlot?.first&&parent.date<=parentSlot?.last&&Number.isFinite(Date.parse(parent.date));
+  const dahiDate=validParent?new Date(Date.parse(parent.date)+86400000).toISOString().slice(0,10):undefined;
+  expected.set([year,dahiRule,dahiKey].join(":"),{contentKey:dahiKey,ruleId:dahiRule,ruleVersion:"1",
+    date:dahiDate,first:dahiDate,last:dahiDate,mustHold:!dahiDate});
   // Independently enumerate the regular Navratra physical cycles.
   const navratriStarts=[["माघ","माघ गुप्त नवरात्र प्रारम्भ"],["चैत्र","चैत्र नवरात्रि प्रारंभ"],
     ["आषाढ़","आषाढ़ गुप्त नवरात्र प्रारम्भ शैलपुत्री पूजन"],["आश्विन","शारदीय नवरात्र प्रारम्भ"]];
