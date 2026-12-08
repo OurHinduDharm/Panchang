@@ -2,7 +2,7 @@
 // local Panchanga resolver. An unresolved calculation stays unresolved.
 import {reviewAnnualAutumnNights} from "./annual-autumn-night-evidence.mjs";
 import {selectShravanaWeekday} from "./annual-shared-slot-evidence.mjs";
-import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals,reviewAnnualHolika,selectSpringFestivalCandidate} from "./annual-existing-ritual-evidence.mjs";
+import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals,reviewAnnualHolika,selectSpringFestivalCandidate,reviewAnnualRakshaBandhan} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
 import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
@@ -269,6 +269,45 @@ export const majorFestivalRules = [
   {contentKey:"छठ पूजा",ruleId:"chhath-kartika-unique-udaya",ruleVersion:"1",
     source:"Drik Chhath four-day regional practice; 2026–2030 approved cards and owner 2030–2032 app references in Issue #546; 2030 Drik Delhi Shashthi ends before sunset; unique local sunrise only",
     hinduTithi:"कार्तिक शुक्ल षष्ठी",calculate:chhathUniqueSunrise},
+  {contentKey:"रक्षाबंधन श्रावण पूर्णिमा",title:"रक्षाबंधन / श्रावण पूर्णिमा",
+    ruleId:"raksha-bandhan-three-muhurta",ruleVersion:"1",
+    source:"धर्मसिन्धु II रक्षाबन्धन; निर्णयामृत (वाचस्पत्यम्) post-Bhadra night; owner Pithoragarh 2030–2032 local witnesses",
+    hinduTithi:"श्रावण शुक्ल पूर्णिमा",calculate({dailyPanchang}){
+      const r=reviewAnnualRakshaBandhan(dailyPanchang);
+      return {date:r.candidateDate,evidence:r.reason};
+    }},
+  {contentKey:"राधाष्टमी | श्री राधा जयन्ती",title:"राधाष्टमी | श्री राधा जयन्ती",
+    ruleId:"radhashtami-unique-madhyahna",ruleVersion:"1",
+    source:"Dharmasindhu I.14 general Shukla Ashtami para rule; Drik Radha Ashtami Madhyahna and owner Pithoragarh 2030–2032 witnesses; guarded dual partial with later sunrise",
+    hinduTithi:"भाद्रपद शुक्ल अष्टमी",calculate({dailyPanchang}){
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const cycles=reviewTithiWindowCycles(days,[["radhashtami","भाद्रपद",7]],d=>{
+        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset);
+        return [a+(b-a)*2/5,a+(b-a)*3/5];
+      },"madhyahna").filter(c=>c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
+      const windows=cycles[0].windows;
+      if(windows.length===1){
+        const w=windows[0];
+        return Date.parse(w.end)-Date.parse(w.start)>60000?{date:w.date,evidence:"unique-regular-madhyahna-ashtami"}:{};
+      }
+      // Dharmasindhu I.14 general Shukla Ashtami para; not the
+      // separate Bhairava Jayanti exception. Owner 2032 local witness:
+      // two partial Madhyahna windows, only later sunrise is Ashtami.
+      if(windows.length!==2)return {};
+      const [first,last]=windows;
+      const p=days.find(d=>d.date===first.date),q=days.find(d=>d.date===last.date);
+      if(!p||!q||Date.parse(q.date)-Date.parse(p.date)!==86400000||
+         p.tithis[0]?.index!==6||q.tithis[0]?.index!==7)return {};
+      const midpoint=(d,k)=>Date.parse(d.sunrise)+(Date.parse(d.sunset)-Date.parse(d.sunrise))*k/5;
+      if(Date.parse(first.start)>midpoint(p,2)+60000&&
+         Math.abs(Date.parse(first.end)-midpoint(p,3))<2&&
+         Math.abs(Date.parse(last.start)-midpoint(q,2))<2&&
+         Date.parse(last.end)<midpoint(q,3)-60000&&
+         windows.every(w=>Date.parse(w.end)-Date.parse(w.start)>60000))
+        return {date:last.date,evidence:"shukla-ashtami-para-dual-partial-madhyahna"};
+      return {};
+    }},
   {contentKey:"होलिका दहन",title:"होलिका-दहन",ruleId:"holika-dahan-pradosha-date",ruleVersion:"1",
     source:"Existing Holika Pradosha/Bhadra rule and local 2031–2032 Drik app verification in #856; unique regular Purnima evening with verified primary muhurta",
     hinduTithi:"फाल्गुन शुक्ल पूर्णिमा",calculate({holikaCandidate}){

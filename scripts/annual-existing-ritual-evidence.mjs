@@ -262,5 +262,42 @@ export function reviewSpringFestivalCandidates(dailyPanchang){
    holika:selectSpringFestivalCandidate(holika,"holika"),evidence:{vasant,holika},publishable:false};
 }
 
+// Dharmasindhu II, Rakshabandhana: Shravana Purnima with
+// more than three muhurtas after sunrise; otherwise prior day.
+// The date rule is distinct from the general Purnima calendar label.
+// A genuine Bhadra-free window from the existing muhurta engine is
+// required; never infer absence of Vishti from missing Karana evidence.
+export function reviewAnnualRakshaBandhan(dailyPanchang){
+ const held=reason=>({candidateDate:null,reason,windows:[]});
+ const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+ const byDate=new Map(days.map((d,i)=>[d.date,i]));
+ const raw=new Map(dailyPanchang.map(d=>[d.date,d]));
+ const cycles=reviewTithiWindowCycles(days,[["raksha","श्रावण",14]],(d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+ if(cycles.length!==1||cycles[0].monthKind!=="regular"||cycles[0].windows.length!==2)
+  return held("two-part-regular-purnima-required");
+ const [first,last]=cycles[0].windows;
+ const i=byDate.get(first.date),j=byDate.get(last.date),p=days[i],q=days[j];
+ const start=Date.parse(first.start),end=Date.parse(last.end),rise=Date.parse(q?.sunrise);
+ if(!p||!q||j!==i+1||Date.parse(q.date)-Date.parse(p.date)!==86400000||
+    Date.parse(first.end)!==rise||Date.parse(last.start)!==rise||
+    p.tithis[0]?.index!==13||q.tithis[0]?.index!==14||
+    !(Date.parse(p.sunrise)<start&&start<rise&&rise<end&&end<Date.parse(q.nextSunrise)))
+  return held("unique-later-sunrise-required");
+ const delta=end-rise-144*60000;
+ if(Math.abs(delta)<=60000)return held("three-muhurta-boundary-review");
+ const day=delta>0?q:p;
+ const rows=days.slice(Math.max(0,i-1),j+2).flatMap(d=>normalizeAnnualKaranaIntervals(raw.get(d.date)?.karanaIntervals));
+ const karanas=completeKaranaEvidence(rows,start,end);
+ if(!karanas)return held("complete-purnima-karana-required");
+ const result=getFestivalMuhurta({muhurtaRule:"raksha-bandhan-thread"},{
+    date:day.date+"T06:30:00Z",sunrise:day.sunrise,sunset:day.sunset,nextSunrise:day.nextSunrise,
+    tithis:[{index:14,startTime:first.start,endTime:last.end}],karanas,timeZone:"Asia/Kolkata"
+ });
+ const windows=serializeWindows(result);
+ if(!windows.length||windows.some(w=>Date.parse(w.start)<start||Date.parse(w.end)>end||
+    Date.parse(w.end)-Date.parse(w.start)<=60000))return held("verified-bhadra-free-window-required");
+ return {candidateDate:day.date,reason:delta>0?"dharmasindhu-three-muhurta-udaya":"dharmasindhu-short-udaya-prior-day",windows};
+}
+
 // Compatibility exports; new Navratri work belongs in the dedicated module.
 export {reviewNavratriGhata,reviewAnnualNavratri,navratriCatalogueComponent} from "./annual-navratri-evidence.mjs";
