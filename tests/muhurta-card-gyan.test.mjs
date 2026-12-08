@@ -21,3 +21,11 @@ test("both muhurta cards provide concise guidance for every visible period",()=>
   assert.equal(getShastriyaDetails("muhurta-card","toString"),null);
   assert.equal(getShastriyaDetails("muhurta-card","unknown"),null);
 });
+
+test("Rahu Kalam distinguishes traditional Durga worship from the textual planetary-affliction prescription",()=>{
+  const guide=getShastriyaDetails("muhurta-card","शुभ-अशुभ समय");
+  const text=guide.rows.find(row=>row[0]==="राहुकाल")[1];
+  assert.match(text,/नए मांगलिक कार्य और शुभ यात्रा का आरम्भ टालें/);
+  assert.match(text,/दक्षिण भारतीय परम्परा में इस काल में दुर्गा-उपासना और दुर्गा सप्तशती का पाठ/);
+  assert.match(text,/ग्रहपीड़ा में देवीमाहात्म्य-श्रवण का विधान है \(दुर्गा सप्तशती १२\.१६\)/);
+});
