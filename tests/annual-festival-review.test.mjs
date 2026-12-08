@@ -3232,6 +3232,29 @@ test("Compare production Pradosha boundary inputs with geocentric root and indep
  assert.equal(report.length,6);
 });
 
+test("Pinned annual Panchanga independently enumerates all 50 Bundi and Jahazpur Pradosha dates",async()=>{
+ const {getPanchangam,Observer}=await import("@ishubhamx/panchangam-js");
+ const {extractAnnualPanchangDay,extractDwadashiDay}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+ const opts={timezoneOffset:330,calendarType:"purnimanta"};
+ const common=["01-05","02-04","02-19","03-06","03-20","04-05","04-19","05-04","05-18","06-03","06-17","07-02","07-16","07-31","08-15","08-30","09-14","09-28","10-13","10-27","11-12","11-26","12-12","12-25"];
+ for(const [name,lat,lon,jan] of [["Bundi",25.4416,75.6376,"01-21"],["Jahazpur",25.61994,75.27609,"01-20"]]){
+  const observer=new Observer(lat,lon,0),dailyPanchang=[];
+  for(let offset=0;offset<365;offset++){
+   const instant=new Date(Date.UTC(2031,0,1+offset,6,30)),date=instant.toISOString().slice(0,10);
+   const p=getPanchangam(instant,observer,opts),row=extractAnnualPanchangDay(p,date,instant);
+   const sunrise=new Date(row.sunrise),s=extractDwadashiDay(getPanchangam(sunrise,observer,opts),date,sunrise);
+   row.sunriseTithi={tithi:s.tithi,paksha:s.paksha,masa:s.masa,tithiStartTime:s.tithiStartTime,tithiEndTime:s.tithiEndTime};
+   dailyPanchang.push(row);
+  }
+  const report=buildRecurringFestivalReview({annual:{year:2031,dailyPanchang},year:2031});
+  const cycles=report.series.filter(s=>s.ruleId==="pradosh-trayodashi").flatMap(s=>s.occurrences);
+  const actual=cycles.map(c=>c.selectedDate).sort();
+  const expected=[...common,jan].sort().map(d=>"2031-"+d);
+  assert.equal(cycles.length,25,name+" physical cycle count");
+  assert.deepEqual(actual,expected,name+" full annual comparison");
+ }
+});
+
 // Historical cards are comparison data only. The resolver consumes astronomy, not the catalogue.
 test("Pradosha calibrated date decisions match all bounded 2026–2030 archived local cycles",async()=>{
  let compared=0;
