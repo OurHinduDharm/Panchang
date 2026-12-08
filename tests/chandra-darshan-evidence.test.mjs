@@ -32,6 +32,10 @@ test("2026–2031 independent crescent candidates are compared after calculation
       assert.equal(row.publishable,false);
       for(const e of row.evenings.filter(e=>e.visibility)){
         assert.ok(e.lagMinutes>0&&e.lagMinutes<=360);
+        if(e.displayMoonset){
+          assert.ok(Date.parse(e.displayMoonset)>Date.parse(e.sunset));
+          assert.ok(Date.parse(e.displayMoonset)<=Date.parse(e.moonset));
+        }
         assert.ok(Math.abs(Date.parse(e.bestTime)-Date.parse(e.sunset)-(Date.parse(e.moonset)-Date.parse(e.sunset))*4/9)<2);
         assert.ok(Number.isFinite(e.arcv)&&Number.isFinite(e.arcl)&&e.arcl>=0&&e.arcl<=180);
         assert.equal(e.publishable,false);
@@ -156,6 +160,10 @@ test("Pithoragarh Chandra Darshan 2026 discrepancy and 2031–2032 local referen
  assert.ok(september);
  assert.equal(september.physicalCandidateDate,"2026-09-12");
  assert.equal(september.publishable,false);
+ const sep13=september.evenings.find(e=>e.date==="2026-09-13");
+ assert.ok(Number.isFinite(Date.parse(sep13.displayMoonset)));
+ assert.ok(Math.abs(Date.parse(sep13.displayMoonset)-Date.parse("2026-09-13T19:18:00+05:30"))<=75000);
+ assert.equal(september.evenings.find(e=>e.date==="2026-09-12").visibility.category,"B");
  console.log("LOCAL_CRESCENT_DISCREPANCY="+JSON.stringify({reference:{date:"2026-09-13",sunset:"18:17",moonset:"19:18"},row:september}));
  const a2031=read("ohd-annual-panchang-review-2031.json");
  const a2032=(await generateYear(2032)).annualReview;
@@ -169,7 +177,7 @@ test("Pithoragarh Chandra Darshan 2026 discrepancy and 2031–2032 local referen
    const row=rows.find(r=>r.evenings.some(e=>e.date===date));
    const e=row?.evenings.find(e=>e.date===date);
    return {date,month:row?.month,monthKind:row?.monthKind,candidate:row?.physicalCandidateDate??null,
-    matches:row?.physicalCandidateDate===date,sunsetDeltaMinutes:delta(e?.sunset,date,start),moonsetDeltaMinutes:delta(e?.moonset,date,end),
+    matches:row?.physicalCandidateDate===date,sunsetDeltaMinutes:delta(e?.sunset,date,start),moonsetDeltaMinutes:delta(e?.moonset,date,end),displayMoonsetDeltaMinutes:delta(e?.displayMoonset,date,end),
     evenings:row?.evenings.map(x=>({date:x.date,lagMinutes:x.lagMinutes,q:x.visibility?.q,category:x.visibility?.category}))??[]};
   });
   assert.ok(rows.length>=11&&rows.length<=14);
@@ -178,6 +186,11 @@ test("Pithoragarh Chandra Darshan 2026 discrepancy and 2031–2032 local referen
   if(annual.year===2031){
    assert.deepEqual(matches.filter(r=>!r.matches),[]);
    assert.equal(matches.find(r=>r.date==="2031-08-20").monthKind,"adhika");
+   for(const r of matches){
+    assert.ok(Number.isFinite(r.displayMoonsetDeltaMinutes),r.date+" geometric center setting");
+    assert.ok(Math.abs(r.displayMoonsetDeltaMinutes)<=1.25,JSON.stringify(r));
+    assert.ok(Math.abs(r.displayMoonsetDeltaMinutes)<Math.abs(r.moonsetDeltaMinutes),r.date+" improved display timing");
+   }
   }
   console.log("LOCAL_CRESCENT_YEAR_AUDIT="+JSON.stringify({year:annual.year,cycleCount:rows.length,
    candidates:physical.map(r=>r.physicalCandidateDate).sort(),referenceCount:refs.length,matched:matches.filter(r=>r.matches).length,comparisons:matches}));
