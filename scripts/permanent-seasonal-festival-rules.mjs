@@ -399,6 +399,12 @@ export const majorFestivalRules = [
   {contentKey:"श्रीकृष्ण जन्माष्टमी श्री कृष्ण जयंती",title:"श्रीकृष्ण जन्माष्टमी, श्री कृष्ण जयंती",ruleId:"janmashtami-smarta-nishita",ruleVersion:"2",
     source:"धर्मसिन्धु, जन्माष्टमी निर्णय एवं रोहिणीयोग; माधवमत, later or both days Rohini in viddhadhika Ashtami; unresolved dual-night ties held",
     hinduTithi:"भाद्रपद कृष्ण अष्टमी",calculate:annualTithiDecision({ruleId:"janmashtami-smarta-nishita",lunarMonth:"भाद्रपद",paksha:"कृष्ण पक्ष",targetTithiIndex:22})},
+  {contentKey:"दही हांडी",ruleId:"dahi-handi-after-janmashtami",ruleVersion:"1",
+    source:"Existing master card and Drik Dahi Handi next-day rule; depends on the regular local Smarta Janmashtami decision, not monthly or intercalary Ashtami",
+    hinduTithi:"श्रीकृष्ण जन्माष्टमी के अगले दिन",calculate(input){
+      const parent=majorFestivalRules.find(r=>r.ruleId==="janmashtami-smarta-nishita").calculate(input);
+      return parent.date?{date:new Date(Date.parse(parent.date)+86400000).toISOString().slice(0,10),evidence:"day-after-verified-annual-janmashtami"}:{};
+    }},
   {contentKey:"अक्षय तृतीया परशुराम जयंती",title:"अक्षय तृतीया",ruleId:"akshaya-tritiya-purvahna-review",ruleVersion:"1",
     source:"धर्मसिन्धु एवं निर्णयसिन्धु, वैशाख तृतीया; research/vaishakha-tritiya-component-review.md; source variants must agree",
     hinduTithi:"वैशाख शुक्ल तृतीया",calculate({dailyPanchang}){
