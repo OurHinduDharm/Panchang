@@ -1,6 +1,7 @@
 import { bhadraDisplayState, bhadraPartDisplaySegments, selectBhadraInterval, findBhadraTithi, bhadraResidencePeriods, bhadraDisplayWithResidence } from "./bhadra-display-policy.mjs";
 import { normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 import { resolveCityObserver } from "./panchang-city-observer.mjs";
+import {normalizeSavedCityId} from "./annual-tara-pithoragarh-identity.mjs";
 import { findTaraPlace } from "./annual-tara-place-search.mjs";
 import { locations as annualCityProfiles } from "./annual-tara-locations.mjs";
 import { buildPanchangEventUrl, clearPanchangLinkLocation, hasPanchangLinkLocation, readPanchangLinkLocation, validPanchangDate as isValidIsoDate } from "./panchang-event-links.mjs";
@@ -3487,8 +3488,9 @@ async function restorePublicCity() {
   if (!saved || (hasEventLocation || hasSharedLocation)) return;
   const version = gpsRequest;
   let place = null;
-  if (saved.startsWith("profile:")) {
-    const key = saved.slice(8);
+  const publicId = normalizeSavedCityId(saved);
+  if (publicId.startsWith("profile:")) {
+    const key = publicId.slice(8);
     if (Object.hasOwn(annualCityProfiles, key)) {
       const p = annualCityProfiles[key];
       place = {name: p.name || p.city || key, city: p.city || p.name || key,
