@@ -513,6 +513,27 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey,ruleId,ruleVersion:"1",date,mustHold:!date});
       }
     }
+    if(index===7&&label==="आश्विन"){
+      const ruleId="navratri-mahashtami-source-consensus",contentKey="शारदीय नवरात्र महाष्टमी माँ महागौरी";
+      const start=Date.parse(c.start),end=Date.parse(c.end);
+      const rises=days.filter(d=>start<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<end);
+      const atRise=(d,index)=>d?.tithis?.[0]?.index===index&&Date.parse(d.tithis[0].startTime)===Date.parse(d.sunrise);
+      let date,monthlyDate;
+      if(rises.length===0&&c.first===c.last){
+        const d=days.find(v=>v.date===c.first),n=days[days.indexOf(d)+1];
+        if(d&&Math.min(end,Date.parse(d.sunset))>Math.max(start,Date.parse(d.sunrise))&&atRise(d,6)&&atRise(n,8))date=d.date;
+        if(d&&Math.min(end,Date.parse(d.sunset))>Math.max(start,Date.parse(d.sunrise)))monthlyDate=d.date;
+      }else if(rises.length===1){
+        const d=rises[0],i=days.indexOf(d),p=days[i-1],n=days[i+1];
+        const remaining=Math.min(end,Date.parse(n?.sunrise))-Date.parse(d.sunrise);
+        // Both one-ghati and three-muhurta source opinions agree only
+        // beyond the guarded three-muhurta boundary in this sequence.
+        if(atRise(p,6)&&atRise(n,8)&&remaining>145*60000)date=d.date;
+        if(remaining>145*60000)monthlyDate=d.date;
+      }
+      expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey,ruleId,ruleVersion:"1",date,mustHold:!date});
+      if(date&&date===monthlyDate)continue;
+    }
     let rule = recurringRules.get(index);
     if (rule) {
       if (!label && ![12, 27].includes(index))
