@@ -3488,8 +3488,8 @@
       "description": "श्रावण शुक्ल पंचमी को नागदेवता का पूजन, नाग-चित्र पर दूध/अक्षत अर्पण और सर्पों के प्रति श्रद्धा व्यक्त करने की परंपरा है।",
       "articleUrl": "http://ourhindudharm.blogspot.com/2013/08/About-NagPanchami.html",
       "articleLabel": "नाग पंचमी का महत्व पढ़ें",
-      "secondaryArticleUrl": "",
-      "secondaryArticleLabel": "",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/2026/08/About-Naag-Stotratmak-Upasana-on-Naag-Panchami.html",
+      "secondaryArticleLabel": "नागों की स्तोत्रात्मक उपासना",
       "muhurtaRule": ""
     },
     {
@@ -3534,6 +3534,39 @@
       "articleLabel": "",
       "secondaryArticleUrl": "",
       "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "मत्स्य द्वादशी",
+      "title": "मत्स्य द्वादशी",
+      "category": "व्रत",
+      "description": "मार्गशीर्ष शुक्ल द्वादशी को भगवान विष्णु के मत्स्य अवतार की पूजा की जाती है। इस दिन व्रत, विष्णु-पूजन और दान की परंपरा है।",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2015/03/About-Lord-Matsya-On-Shri-Matsyavatar-Jayanti.html",
+      "articleLabel": "मत्स्य अवतार की कथा पढ़ें",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "कृष्ण मत्स्य द्वादशी",
+      "title": "कृष्ण मत्स्य द्वादशी",
+      "category": "व्रत",
+      "description": "पौष कृष्ण द्वादशी को भगवान विष्णु के मत्स्य अवतार का स्मरण और पूजन किया जाता है। इस दिन विष्णु-पूजन, जप और दान की परंपरा है।",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2015/03/About-Lord-Matsya-On-Shri-Matsyavatar-Jayanti.html",
+      "articleLabel": "मत्स्य अवतार की कथा पढ़ें",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "नाग पंचमी तेलुगु परंपरा",
+      "title": "नाग पंचमी (तेलुगु परंपरा)",
+      "category": "पर्व",
+      "description": "तेलुगु परंपरा में मार्गशीर्ष शुक्ल पंचमी को नाग पंचमी मनाई जाती है। नाग-देवताओं का पूजन और सर्पों के प्रति श्रद्धा व्यक्त करने की परंपरा है।",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/08/About-NagPanchami.html",
+      "articleLabel": "श्रावण की नाग पंचमी का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/2026/08/About-Naag-Stotratmak-Upasana-on-Naag-Panchami.html",
+      "secondaryArticleLabel": "नागों की स्तोत्रात्मक उपासना",
       "muhurtaRule": ""
     }
   ],
