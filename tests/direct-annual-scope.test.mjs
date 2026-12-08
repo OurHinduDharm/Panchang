@@ -307,6 +307,20 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         selected.occurrenceId, "invalid-scoped-calculation-date");
     }
     if (year === 2031) {
+      const pradosha = data.automatic.records.find(row => row.ruleId === "pradosh-trayodashi" && row.calculationStatus === "selected");
+      assert.ok(pradosha);
+      const wrongKey = pradosha.contentKey === "सोम प्रदोष व्रत" ? "भौम प्रदोष व्रत" : "सोम प्रदोष व्रत";
+      for (const [change, reason] of [
+        [{contentKey:wrongKey}, "independent-pradosha-weekday-mismatch"],
+        [{hinduTithi:pradosha.hinduTithi === "शुक्ल त्रयोदशी" ? "कृष्ण त्रयोदशी" : "शुक्ल त्रयोदशी"}, "independent-pradosha-paksha-mismatch"]
+      ]) {
+        const alter = records => records.map(row => row.occurrenceId === pradosha.occurrenceId ? {...row, ...change} : row);
+        const audit = auditDirectOccurrenceCoverage(input, {
+          inventory: {records: alter(data.inventory.records)},
+          automatic: {records: alter(data.automatic.records)}
+        }, result.adjacentOccurrences);
+        assert.ok(audit.issues.some(issue => issue.occurrenceId === pradosha.occurrenceId && issue.reason === reason));
+      }
       // Agreement between the plan and result cannot stand in for agreement
       // with the independently registered content and rule.
       const cases = [
