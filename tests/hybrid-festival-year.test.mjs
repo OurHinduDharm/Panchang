@@ -848,8 +848,20 @@ test("direct named recurring fasts retain month identity, scope and existing sou
   for(const r of batch.automatic.records.filter(r=>r.calculationStatus==="selected")){
    const index=Number(r.occurrenceId.split("::")[1]),first=r.occurrenceId.split("::")[2];
    const c=reference.series.find(s=>s.ruleId===r.ruleId&&s.targetTithiIndex===index).occurrences.find(c=>c.firstEvidenceDate===first);
-   assert.equal(r.date,c.selectedDate);assert.equal(c.paranaRequiresReview===true,false);
    const ev=JSON.parse(r.calculationEvidence);
+   if(ev.parana){
+    const choice=c.trisprishaAlternatives?.[0]?.alternatives.find(a=>a.tradition==="smarta-householder");
+    assert.equal(r.date,choice?.selectedDate);
+    assert.equal(ev.parana.fastDate,r.date);
+    assert.equal(ev.parana.tradition,"smarta-householder");
+    assert.equal(ev.parana.publishable,false);
+    assert.ok(Date.parse(ev.parana.window.start)<Date.parse(ev.parana.window.end));
+    assert.ok(Date.parse(ev.parana.window.start)>=Date.parse(ev.parana.hariVasaraEnd));
+    assert.equal(ev.parana.alternate.dwadashiEndedBeforeSunrise,true);
+   }else{
+    assert.equal(r.date,c.selectedDate);
+    assert.equal(c.paranaRequiresReview===true,false);
+   }
    assert.equal(r.contentKey,namedRecurringContentKey(index,ev.month,ev.monthKind));
   }
   if(batch.issues.length)assert.equal(batch.events,null);
