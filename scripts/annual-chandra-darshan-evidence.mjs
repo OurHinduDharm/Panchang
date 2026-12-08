@@ -40,6 +40,15 @@ export function crescentEvening(engine,observer,date,newMoon){
     const moonset=engine.SearchRiseSet("Moon",observer,-1,new Date(sunset),0.25,0)?.date?.getTime();
     if(!Number.isFinite(moonset)||moonset<=sunset||moonset-sunset>6*3600000||moonAltitudeAtSunset<-1)
       return {...fail("no-positive-evening-moonset-window"),sunset:iso(sunset),ageHours,moonAltitudeAtSunset};
+    // Ritual display comparison: geometric topocentric lunar center at
+    // altitude zero, without refraction or limb correction. Do not replace
+    // the physical upper-limb moonset used by the Yallop best-time model.
+    let displayMoonset=null;
+    try{
+      const center=engine.SearchAltitude("Moon",observer,-1,new Date(sunset),0.25,0)?.date?.getTime();
+      if(Number.isFinite(center)&&center>sunset&&center<=moonset&&center-sunset<=6*3600000)
+        displayMoonset=iso(center);
+    }catch(error){/* no display window; preserve physical evidence */}
     const best=sunset+(moonset-sunset)*4/9,t=new Date(best);
     const sun=geoPosition(engine,"Sun",t,observer),moon=geoPosition(engine,"Moon",t,observer);
     const arcl=engine.AngleBetween(sun.vector,moon.vector),arcv=moon.altitude-sun.altitude;
@@ -52,7 +61,7 @@ export function crescentEvening(engine,observer,date,newMoon){
     if(!visibility)return fail("invalid-visibility-geometry");
     const topMoon=engine.Equator("Moon",t,observer,true,true);
     const topMoonAltitude=engine.Horizon(t,observer,topMoon.ra,topMoon.dec).altitude;
-    return {date,sunset:iso(sunset),moonset:iso(moonset),bestTime:iso(best),
+    return {date,sunset:iso(sunset),moonset:iso(moonset),displayMoonset,bestTime:iso(best),
       ageHours,lagMinutes:(moonset-sunset)/60000,moonAltitudeAtSunset,topMoonAltitude,
       arcl,arcv,widthArcminutes:width,visibility,
       nakedEyeCandidate:["A","B"].includes(visibility.category)&&topMoonAltitude>0,
