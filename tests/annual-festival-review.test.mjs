@@ -1076,9 +1076,32 @@ test("review spring dates through 2032 without using reference dates as inputs",
     const window=result.windows[0];
     for(const [actual,time] of [[window.start,expected[0]],[window.end,expected[1]]])
       assert.ok(Math.abs(Date.parse(actual)-Date.parse(dates[i]+"T"+time+":00+05:30"))<=60000);
-   }else if(result.candidateDate)assert.equal(result.candidateDate,dates[i],key);
+   }else{
+    assert.equal(result.candidateDate,dates[i],key);
+    const expected=year===2031?["2031-03-08T22:00:00+05:30","2031-03-09T00:20:00+05:30"]:
+      ["2032-03-26T18:24:00+05:30","2032-03-26T20:44:00+05:30"];
+    const primary=result.windows[0];
+    for(const [actual,witness] of [[primary.start,expected[0]],[primary.end,expected[1]]])
+      assert.ok(Math.abs(Date.parse(actual)-Date.parse(witness))<=120000,JSON.stringify({actual,witness,year}));
+   }
   }
   console.log("SPRING_RELEASE_REVIEW="+JSON.stringify({year,vasant:review.vasant,holika:review.holika,evidence:review.evidence}));
+ }
+});
+
+test("annual Karana normalization repairs only the pinned scanner consecutive one-minute gap",async()=>{
+ const {normalizeAnnualKaranaIntervals:normalize}=await import("../scripts/annual-existing-ritual-evidence.mjs");
+ const rows=[{name:"विष्टि",start:"2031-03-08T03:00:00Z",end:"2031-03-08T16:30:00Z"},
+  {name:"बव",start:"2031-03-08T16:31:00Z",end:"2031-03-09T04:00:00Z"}];
+ const start=Date.parse(rows[0].start),end=Date.parse(rows[1].end);
+ assert.equal(completeKaranaEvidence(rows,start,end),null);
+ const fixed=normalize(rows);
+ assert.equal(fixed[1].start,rows[0].end);
+ assert.ok(completeKaranaEvidence(fixed,start,end));
+ assert.equal(rows[1].start,"2031-03-08T16:31:00Z");
+ for(const changes of [{name:"बालव"},{name:"—"},{start:"2031-03-08T16:32:00Z"},{start:"2031-03-08T16:30:59Z"}]){
+  const invalid=normalize([rows[0],{...rows[1],...changes}]);
+  assert.equal(completeKaranaEvidence(invalid,start,end),null);
  }
 });
 
