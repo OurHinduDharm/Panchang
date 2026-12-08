@@ -205,7 +205,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       if (index === 14) {
         // Reconcile both rites independently even when one card represents them.
         const rises = days.filter(d => Date.parse(d.sunrise) >= Date.parse(c.start) && Date.parse(d.sunrise) < Date.parse(c.end));
-        const general = rises.length === 1 ? rises[0].date : completeSunriseDay(c,rises);
+        let skipped=null;
+        if(!rises.length&&c.first===c.last&&label){
+          const d=days.find(d=>d.date===c.first);
+          const a=Date.parse(d?.sunrise),b=Date.parse(d?.sunset),n=Date.parse(d?.nextSunrise);
+          const start=Date.parse(c.start),end=Date.parse(c.end);
+          if(a<b&&b<n&&a+60000<start&&start+60000<a+(b-a)*2/5&&
+             a+(b-a)*3/5+60000<end&&end+60000<n)skipped=c.first;
+        }
+        const general = rises.length === 1 ? rises[0].date : completeSunriseDay(c,rises)??skipped;
         let fast = general;
         if (general && general !== first) {
           const day = days.find(d => d.date === first);
