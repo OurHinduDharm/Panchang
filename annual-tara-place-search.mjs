@@ -51,9 +51,10 @@ export async function searchTaraPlaces(query) {
 }
 
 export async function findTaraPlace(id) {
-  if (!/^[1-9]\d*$/.test(id)) return null;
+  const key = typeof id === "number" && Number.isSafeInteger(id) ? String(id) : id;
+  if (typeof key !== "string" || !/^[1-9]\d*$/.test(key)) return null;
   const index = await loadIndex();
-  const row = index.cities.find(place => String(place[0]) === id);
+  const row = index.cities.find(place => String(place[0]) === key);
   return row ? toPlace(row, index) : null;
 }
 
