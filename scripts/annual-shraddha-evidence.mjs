@@ -191,14 +191,23 @@ export function reviewAnnualShraddha(annual){
  const bharaniDates=[...new Set(bharaniWindows.map(w=>w.date))];
  const fullPaksha=!!chain;
  const missing=[...new Set(missingNakshatraDates)];
- const bharaniDate=fullPaksha&&!missing.length&&bharaniDates.length===1?bharaniDates[0]:null;
+ // Dharmasindhu requires Aparahna-vyapini Bharani. The local 2038
+ // and 2039 comparison confirms a unique complete Aparahna over a
+ // partial one, in either chronological direction. Other two-day
+ // geometries remain held: no inferred universal nakshatra tie-break.
+ const bharaniOverlap=reviewAparahnaOverlap(bharaniWindows,byDate);
+ const fullBharani=bharaniOverlap.overlaps.filter(o=>o.full);
+ const twoDayFull=bharaniDates.length===2&&bharaniOverlap.overlaps.length===2&&
+   bharaniOverlap.overlaps.every(o=>o.durationMs>0)&&fullBharani.length===1;
+ const bharaniDate=fullPaksha&&!missing.length?
+   bharaniDates.length===1?bharaniDates[0]:twoDayFull?fullBharani[0].date:null:null;
  // The nakshatra, not a fixed Panchami/Chaturthi, determines this rite.
  // Dharmasindhu, Mahalaya and Shraddhe Bharanyadi Nakshatra.
- return {tithis,bharani:{windows:bharaniWindows,missingNakshatraDates:missing,completeRegularPaksha:fullPaksha,pakshaIntegrity,
+ return {tithis,bharani:{windows:bharaniWindows,missingNakshatraDates:missing,completeRegularPaksha:fullPaksha,pakshaIntegrity,aparahna:bharaniOverlap.overlaps,
   ritualCandidateDate:bharaniDate,
   selectedDate:bharaniDate,selectionBasis:bharaniDate?"dharmasindhu-bharani-aparahna":null,
   publishable:false,status:bharaniDate?"date-selected-needs-source-approval":"manual-review",
-  reason:!fullPaksha?"incomplete-regular-paksha":missing.length?"incomplete-nakshatra-coverage":bharaniDates.length===1?"unique-bharani-aparahna": "absent-or-multiple-bharani-aparahna"}};
+  reason:!fullPaksha?"incomplete-regular-paksha":missing.length?"incomplete-nakshatra-coverage":bharaniDates.length===1?"unique-bharani-aparahna":twoDayFull?"unique-full-bharani-aparahna":"absent-or-multiple-bharani-aparahna"}};
 }
 
 export function selectSarvapitriAparahna(review) {
