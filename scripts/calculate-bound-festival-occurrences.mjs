@@ -18,7 +18,8 @@ function mahalayaDeathTithiRule(tithi, index) {
     source: "धर्मसिन्धु, मृततिथौ सकृन्महालय और दर्श-निर्णय; research/pitri-paksha-aparahna.md",
     hinduTithi: "आश्विन कृष्ण " + tithi,
     calculate({mahalaya}) {
-      const cycles = mahalaya.tithis.filter(cycle => cycle.index === index && cycle.monthKind !== "adhika");
+      const cycles = mahalaya.tithis.filter(cycle => cycle.index === index && cycle.monthKind !== "adhika" &&
+        (!mahalaya.bharani.completeRegularPaksha || cycle.mahalayaPakshaMember === true));
       const cycle = cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
       return {date: cycle?.selectedDate, evidence: cycle?.reason};
     }
