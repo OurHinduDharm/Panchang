@@ -433,6 +433,18 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey:(kind==="adhika"?"अधिक ":"")+title,ruleId,ruleVersion:"1",date:date??undefined,mustHold:!date});
       }
     }
+    if(index===29){
+      const keys={"माघ":"मौनी अमावस्या","फाल्गुन":"फाल्गुन अमावस्या","वैशाख":"वैशाख अमावस्या",
+        "आषाढ़":"आषाढ़ अमावस्या","श्रावण":"श्रावण अमावस्या","भाद्रपद":"भाद्रपद अमावस्या",
+        "कार्तिक":"कार्तिक अमावस्या","मार्गशीर्ष":"मार्गशीर्ष अमावस्या","अधिक ज्येष्ठ":"अधिक ज्येष्ठ अमावस्या"};
+      const contentKey=keys[label];
+      if(contentKey){
+        const ruleId="named-amavasya-unique-udaya";
+        const rises=days.filter(d=>Date.parse(c.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(c.end));
+        const date=rises.length===1?rises[0].date:undefined;
+        expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey,ruleId,ruleVersion:"1",date,mustHold:!date});
+      }
+    }
     let rule = recurringRules.get(index);
     if (rule) {
       if (!label && ![12, 27].includes(index))
