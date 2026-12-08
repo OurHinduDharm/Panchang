@@ -768,6 +768,17 @@ function installQueryClear(input, label) {
           ...(context.tithis||[])
         ];
       }
+      // Only exceptional Pradosha cards need the preceding local day.
+      // A normal overlap is already available from the cached current day.
+      if(usableRules.some(function(ruleItem){
+        return ruleItem.muhurtaRule==="pradosh-kala"&&
+          muhurtaModule.getFestivalMuhurta(ruleItem,context)?.status==="unavailable";
+      })){
+        var previousIso=addIsoCalendarDays(dateIso,-1);
+        var previousValues=await getDatePanchang(previousIso);
+        if(token!==requestToken||!content.isConnected) return;
+        context.pradoshaDays=[previousValues.p,values.p,values.next];
+      }
       if(usableRules.some(function(ruleItem){return ruleItem.muhurtaRule==="bhai-dooj-tilak";})){
         var previousIso=addIsoCalendarDays(dateIso,-1);
         var previousValues=await getDatePanchang(previousIso);

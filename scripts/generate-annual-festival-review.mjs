@@ -593,58 +593,8 @@ export function buildRuleCoverageReview({annual,manifests,year,sourceYear}){
 }
 // Enumerate each recurring tithi cycle independently, not each old calendar card.
 // Candidate evidence only: the source title, weekday and ritual approval are separate.
-// Dharmasindhu I, Trayodashi-nirnaya, uddesha 19:
-// https://whm.cdsharma.in/dharma-nirnay?g=ds&p=4&t=path
-// Equal coverage favors the later day. The earlier greater-coverage day
-// requires enough time for worship and food. One local night muhurta (one
-// third of Pradosha) is an empirical operational interpretation of sufficiency,
-// not a numeric quotation from Dharmasindhu. The 2026–2031 local archive and
-// owner Drik reference match this interpretation on 147 complete cycles.
-// Preserve a one-minute uncertainty margin at the inferred boundary.
-// Require normalized, complete consecutive sunrise partitions and one
-// bounded continuous Trayodashi. A minute-near partial tie stays held.
-export function resolvePradoshaTwoDayPrecedence(days,index){
-  const hold=(reason,evidence=[])=>({selectedDate:null,reason,evidence});
-  if(![12,27].includes(index)||!Array.isArray(days)||days.length!==2)return hold("two-trayodashi-days-required");
-  const [a,b]=days;
-  if(!a||!b||Date.parse(b.date)-Date.parse(a.date)!==86400000||
-    !completeDay(a,b)||!completeDay(b,{date:new Date(Date.parse(b.date)+86400000).toISOString().slice(0,10),sunrise:b.nextSunrise}))
-    return hold("incomplete-pradosha-partitions");
-  // The first night must end at the same sunrise used to validate its partition.
-  if(Date.parse(a.nextSunrise)!==Date.parse(b.sunrise))return hold("inconsistent-pradosha-sunrise-boundary");
-  if(!days.every(d=>d.tithis.some(t=>t.index===index)))return hold("two-trayodashi-days-required");
-  const parts=days.flatMap(d=>d.tithis.filter(t=>t.index===index).map(t=>[Date.parse(t.startTime),Date.parse(t.endTime)]));
-  if(!parts.length||parts[0][0]<=Date.parse(a.sunrise)||parts.at(-1)[1]>=Date.parse(b.nextSunrise)||
-    parts.some((p,i)=>!(p[0]<p[1])||(i>0&&p[0]!==parts[i-1][1])))
-    return hold("complete-single-trayodashi-required");
-  const start=parts[0][0],end=parts.at(-1)[1];
-  const evidence=days.map(d=>{
-    const sunset=Date.parse(d.sunset),next=Date.parse(d.nextSunrise);
-    const finish=Math.floor(sunset+(next-sunset)/5);
-    const coverageMs=Math.max(0,Math.min(end,finish)-Math.max(start,sunset));
-    return {date:d.date,coverageMs,windowMs:finish-sunset,full:coverageMs===finish-sunset};
-  });
-  if(evidence.some(e=>!Number.isFinite(e.windowMs)||e.windowMs<=0||!Number.isFinite(e.coverageMs)))
-    return hold("invalid-pradosha-windows",evidence);
-  const [first,later]=evidence;
-  const pick=(day,reason)=>({selectedDate:day.date,reason,evidence});
-  // Dharmasindhu I, uddesha 19: ubhayatra sarvatha vyaptyabhave api paraiva.
-  // Requires a fully bounded actual Trayodashi cycle; this is date-only.
-  if(first.coverageMs===0&&later.coverageMs===0)return pick(later,"dharmasindhu-neither-pradosha-later");
-  if(first.coverageMs===0)return pick(later,"dharmasindhu-later-only-pradosha");
-  if(first.full&&later.full)return pick(later,"dharmasindhu-both-full-pradosha-later");
-  if(first.full)return pick(first,"dharmasindhu-earlier-full-pradosha-sufficient");
-  if(later.full)return pick(later,"dharmasindhu-later-full-pradosha");
-  const delta=later.coverageMs-first.coverageMs;
-  if(delta===0)return pick(later,"dharmasindhu-equal-pradosha-later");
-  if(delta>60000)return pick(later,"dharmasindhu-later-greater-pradosha");
-  if(Math.abs(delta)<=60000&&later.coverageMs>0)return hold("pradosha-minute-near-tie-refinement-required",evidence);
-  const sufficientMs=first.windowMs/3; // 1 of the 3 local night muhurtas
-  if(Math.abs(first.coverageMs-sufficientMs)<=60000)return hold("pradosha-muhurta-sufficiency-boundary-review",evidence);
-  return first.coverageMs>sufficientMs
-    ?pick(first,"pradosha-earlier-sufficient-calibrated-night-muhurta")
-    :pick(later,"pradosha-later-earlier-insufficient-calibrated-night-muhurta");
-}
+import {resolvePradoshaTwoDayPrecedence} from "../pradosha-decision.mjs";
+export {resolvePradoshaTwoDayPrecedence};
 
 // Dharmasindhu I, Ekadashi-nirnaya, Madhava's Smarta decision:
 // https://whm.cdsharma.in/dharma-nirnay?g=ds&p=3&t=path

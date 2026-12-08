@@ -205,6 +205,18 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
     }
     const event=Object.fromEntries(CONTENT_FIELDS.filter(k=>Object.hasOwn(template,k)).map(k=>[k,structuredClone(template[k])]));
     for(const k of DATE_FIELDS)if(Object.hasOwn(row,k))event[k]=structuredClone(row[k]);
+    // Keep catalogue and occurrence identity stable; only the calculated title
+    // includes the locally selected civil weekday and astronomical paksha.
+    if(rule.ruleId==="pradosh-trayodashi"){
+      const weekday=["रवि","सोम","भौम","बुध","गुरु","शुक्र","शनि"][new Date(row.date+"T12:00:00Z").getUTCDay()];
+      const paksha=/^(शुक्ल|कृष्ण) त्रयोदशी$/u.exec(row.hinduTithi??"")?.[1];
+      const cycle=/^pradosh-trayodashi::(12|27)::\d{4}-\d{2}-\d{2}$/u.exec(id);
+      const expectedPaksha=cycle?.[1]==="12"?"शुक्ल":cycle?.[1]==="27"?"कृष्ण":null;
+      if(!paksha||paksha!==expectedPaksha||row.contentKey!==weekday+" प्रदोष व्रत"){
+        issues.push({occurrenceId:id,reason:"pradosha-title-identity-mismatch"});continue;
+      }
+      event.title=weekday+" "+paksha+" प्रदोष व्रत";
+    }
     // Compatibility marker for the existing public renderer; no manual
     // occurrence approval is requested. The source is the permanent binding.
     records.push({occurrenceId:id,ruleId:rule.ruleId,ruleVersion:rule.ruleVersion,

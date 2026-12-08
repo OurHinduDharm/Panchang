@@ -2794,7 +2794,7 @@ test("Dharmasindhu Pradosha precedence and monthly Nishitha resolve real 2031 cy
  assert.equal(sep.selectedDate,"2031-09-14");
  assert.equal(sep.selectionBasis,"dharmasindhu-later-full-pradosha");
  assert.equal(dec.selectedDate,"2031-12-25");
- assert.equal(dec.sourcePrecedence.reason,"pradosha-earlier-sufficient-calibrated-night-muhurta");
+ assert.equal(dec.sourcePrecedence.reason,"pradosha-earlier-sufficient-calibrated-local-night-ghati");
  const shiva=result.series.find(s=>s.ruleId==="masik-shivaratri-nishita").occurrences.find(c=>c.firstEvidenceDate==="2031-06-17");
  assert.equal(shiva.selectedDate,"2031-06-18");
  assert.equal(shiva.selectionBasis,"dharmasindhu-monthly-both-full-nishita-later");
@@ -2824,8 +2824,8 @@ test("Dharmasindhu Pradosha precedence and monthly Nishitha resolve real 2031 cy
  const janEarlier=coverage("2031-01-20",27),janLater=coverage("2031-01-21",27);
  const janEdge=pradosha.find(c=>c.firstEvidenceDate==="2031-01-20");
  assert.equal(janEdge.selectedDate,"2031-01-21");
- assert.equal(janEdge.sourcePrecedence.reason,"pradosha-later-earlier-insufficient-calibrated-night-muhurta");
- assert.ok(janEdge.sourcePrecedence.evidence[0].coverageMs<janEdge.sourcePrecedence.evidence[0].windowMs/3);
+ assert.equal(janEdge.sourcePrecedence.reason,"pradosha-later-earlier-insufficient-calibrated-local-night-ghati");
+ assert.ok(janEdge.sourcePrecedence.evidence[0].coverageMs<janEdge.sourcePrecedence.evidence[0].windowMs/6);
  assert.ok(janEarlier.overlap>0&&janEarlier.overlap<120000,"short earlier overlap (observed, not a ritual cutoff)");
  assert.equal(janLater.overlap,0);
  const decEarlier=coverage("2031-12-25",12),decLater=coverage("2031-12-26",12);
@@ -3018,19 +3018,247 @@ test("Dharmasindhu selects later Pradosha when both evenings entirely miss a bou
   const single=resolvePradoshaTwoDayPrecedence(absent,index);
   assert.equal(single.selectedDate,null);
   assert.equal(single.reason,"two-trayodashi-days-required");
-  const partial=structuredClone(sample);partial[0].tithis[0].endTime=partial[0].tithis[1].startTime="2031-02-01T20:23:00Z";
+  const partial=structuredClone(sample);partial[0].tithis[0].endTime=partial[0].tithis[1].startTime="2031-02-01T20:02:00Z";
   assert.equal(resolvePradoshaTwoDayPrecedence(partial,index).selectedDate,"2031-02-02");
   const ample=structuredClone(sample);ample[0].tithis[0].endTime=ample[0].tithis[1].startTime="2031-02-01T19:30:00Z";
   assert.equal(resolvePradoshaTwoDayPrecedence(ample,index).selectedDate,"2031-02-01");
-  const edge=structuredClone(sample);edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T19:36:00Z";
-  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,null,"one-minute uncertainty around the calibrated boundary");
+  const edge=structuredClone(sample);edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T20:00:00Z";
+  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,"2031-02-01");
+  for(const [time,date] of [["19:59:00","2031-02-01"],["20:00:01","2031-02-01"],["20:00:30","2031-02-01"],["20:00:31","2031-02-02"],["20:01:00","2031-02-02"]]){
+   edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T"+time+"Z";
+   const decision=resolvePradoshaTwoDayPrecedence(edge,index);
+   assert.equal(decision.selectedDate,date,time);
+   assert.equal(decision.precision.nearSufficiencyBoundary,true,time);
+  }
+  edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T19:58:59Z";
+  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,"2031-02-01");
+  edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T20:01:01Z";
+  assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,"2031-02-02");
  }
  assert.equal(resolvePradoshaTwoDayPrecedence([null,days[1]],12).selectedDate,null);
+});
+
+// Independent Swiss Ephemeris Moshier roots and upper-limb rise/set,
+// rounded to seconds, coordinates at zero elevation. Dates are test-only.
+// Mumbai: https://www.drikpanchang.com/vrats/pradoshdates.html?geoname-id=1275339
+// Delhi 2026: https://www.drikpanchang.com/vrats/pradoshdates.html?lang=en&year=2026
+// Delhi 2031: https://www.drikpanchang.com/panchang/month-panchang.html?date=20%2F01%2F2031&lang=en
+// Sojat: https://www.drikpanchang.com/tamil/tamil-day-panchangam.html?date=20%2F01%2F2031 (indexed Sojat variant)
+// Baran: https://www.drikpanchang.com/kannada/kannada-day-panchangam.html?date=21%2F01%2F2031 (indexed Baran variant)
+// Kota Jan 21 annual Drik date confirmed by owner: PR #835 comment 7491551869. First evening exact seconds remain unavailable.
+test("Calibrated Pradosha sufficiency matches independent cross-city boundary cases",()=>{
+ const cases=[
+ ["Mumbai Feb 2026 independent rerun, near tie",12,"2026-02-28","2026-03-01","2026-03-02","01:28:41.488","13:13:35.209","01:27:58.373","13:13:55.528","01:27:14.637","15:13:44.183","13:39:44.443",0],
+ [
+  "Mumbai Feb 2026",
+  12,
+  "2026-02-28",
+  "2026-03-01",
+  "2026-03-02",
+  "01:28:28",
+  "13:13:48",
+  "01:27:45",
+  "13:14:09",
+  "01:27:01",
+  "15:13:44",
+  "13:39:44",
+  0
+ ],
+ [
+  "Delhi Feb 2026",
+  12,
+  "2026-02-28",
+  "2026-03-01",
+  "2026-03-02",
+  "01:17:19",
+  "12:50:27",
+  "01:16:17",
+  "12:51:06",
+  "01:15:15",
+  "15:13:44",
+  "13:39:44",
+  1
+ ],
+ [
+  "Delhi Jan 2031",
+  27,
+  "2031-01-20",
+  "2031-01-21",
+  "2031-01-22",
+  "01:43:54",
+  "12:20:23",
+  "01:43:39",
+  "12:21:14",
+  "01:43:23",
+  "14:46:02",
+  "11:25:57",
+  1
+ ],
+ [
+  "Sojat Jan 2031",
+  27,
+  "2031-01-20",
+  "2031-01-21",
+  "2031-01-22",
+  "01:53:04",
+  "12:39:31",
+  "01:52:53",
+  "12:40:17",
+  "01:52:40",
+  "14:46:02",
+  "11:25:57",
+  0
+ ],
+ [
+  "Baran Jan 2031",
+  27,
+  "2031-01-20",
+  "2031-01-21",
+  "2031-01-22",
+  "01:40:12",
+  "12:29:35",
+  "01:40:01",
+  "12:30:20",
+  "01:39:50",
+  "14:46:02",
+  "11:25:57",
+  1
+ ],
+ ["Kota Jan 2031 (local-ghati discriminator)",27,"2031-01-20","2031-01-21","2031-01-22","01:43:13","12:31:49","01:43:03","12:32:34","01:42:51","14:46:02","11:25:57",1],
+ // Owner-confirmed annual Drik pages, see #546 comment 7491233338.
+ // Independent Moshier transitions and upper-limb rise/set, IST (zero elevation).
+ ["Mumbai Jan 2031 (owner Drik)",27,"2031-01-20","2031-01-21","2031-01-22","07:14:45","18:24:07","07:14:43","18:24:45","07:14:39","20:16:02","16:55:58",0,"+05:30"],
+ ["Kolkata Oct 2028 (owner Drik)",27,"2028-10-15","2028-10-16","2028-10-17","05:33:10","17:11:03","05:33:34","17:10:13","05:33:59","19:17:02","15:45:55",1,"+05:30"],
+ ["Pithoragarh May 2027 (owner Drik)",27,"2027-05-03","2027-05-04","2027-05-05","05:25:46","18:46:45","05:24:56","18:47:24","05:24:06","20:04:38","19:31:24",0,"+05:30"]
+];
+ for(const [name,index,a,b,c,r1,s1,r2,s2,r3,start,end,selected,offset="Z"] of cases){
+  const t=(date,clock)=>date+"T"+clock+offset;
+  const row=(index,startTime,endTime)=>({index,startTime,endTime});
+  const days=[
+   {date:a,sunrise:t(a,r1),sunset:t(a,s1),nextSunrise:t(b,r2),tithis:[row(index-1,t(a,r1),t(a,start)),row(index,t(a,start),t(b,r2))]},
+   {date:b,sunrise:t(b,r2),sunset:t(b,s2),nextSunrise:t(c,r3),tithis:[row(index,t(b,r2),t(b,end)),row(index+1,t(b,end),t(c,r3))]}
+  ];
+  const decision=resolvePradoshaTwoDayPrecedence(days,index);
+  assert.equal(decision.selectedDate,days[selected].date,name);
+  if(name.includes("near tie"))assert.equal(decision.precision.nearPartialTie,true);
+ }
+});
+
+test("Pradosha worship fallback requires the same independently selected local date",async()=>{
+ const {getFestivalMuhurta}=await import("../festival-muhurta.js");
+ // Owner-confirmed Kota and Delhi Jan 21, Mumbai Jan 20 2031.
+ // UTC values from the existing independent local reference fixtures.
+ const fixtures=[
+  ["Kota","01:43:13","12:31:49","01:43:03","12:32:34","01:42:51",true],
+  ["Delhi","01:43:54","12:20:23","01:43:39","12:21:14","01:43:23",true],
+  ["Mumbai","01:44:45","12:54:07","01:44:43","12:54:45","01:44:39",false]
+ ];
+ const t=(date,clock)=>date+"T"+clock+"Z";
+ const row=(index,startTime,endTime)=>({index,startTime,endTime});
+ for(const [city,r1,s1,r2,s2,r3,expected] of fixtures){
+  const a="2031-01-20",b="2031-01-21",c="2031-01-22";
+  const start=t(a,"14:46:02"),end=t(b,"11:25:57");
+  const previous={sunrise:t(a,r1),sunset:t(a,s1),tithis:[row(26,t(a,r1),start),row(27,start,t(b,r2))]};
+  const current={sunrise:t(b,r2),sunset:t(b,s2),tithis:[row(27,t(b,r2),end),row(28,end,t(c,r3))]};
+  const next={sunrise:t(c,r3)};
+  const event={date:b,title:"भौम कृष्ण प्रदोष व्रत",hinduTithi:"कृष्ण त्रयोदशी",muhurtaRule:"pradosh-kala"};
+  const ctx={sunset:current.sunset,nextSunrise:next.sunrise,tithis:current.tithis,timeZone:"Asia/Kolkata",pradoshaDays:[previous,current,next]};
+  const result=getFestivalMuhurta(event,ctx);
+  assert.equal(result.status,expected?"calculated":"unavailable",city);
+  if(expected){
+   assert.equal(result.calculationStatus,"verified-no-trayodashi-overlap");
+   assert.equal(+result.windows[0].start,Date.parse(current.sunset));
+   assert.equal(+result.windows[0].end,Math.floor(Date.parse(current.sunset)+(Date.parse(next.sunrise)-Date.parse(current.sunset))/5));
+   assert.match(result.note,/व्याप्ति नहीं/);
+  }
+  assert.equal(getFestivalMuhurta(event,{...ctx,pradoshaDays:undefined}).status,"unavailable");
+  assert.equal(getFestivalMuhurta({...event,date:a},ctx).status,"unavailable");
+  assert.equal(getFestivalMuhurta({...event,hinduTithi:"शुक्ल त्रयोदशी"},ctx).status,"unavailable");
+  assert.equal(getFestivalMuhurta(event,{...ctx,pradoshaDays:[{...previous,tithis:[]},current,next]}).status,"unavailable");
+ }
+});
+
+// Independent cross-check of calibrated comparator. Preserve the exact overlap ordering; compare
+// sufficiency at the whole-minute resolution of the external references.
+// Never use a reference date to decide the calculated result.
+function minuteResolutionPradoshaCandidate(decision){
+ const [first,later]=decision?.evidence??[];
+ if(!first||!later||!decision.selectedDate||
+    !/calibrated-local-night-ghati$/.test(decision.reason))return decision?.selectedDate??null;
+ return Math.round(first.coverageMs/60000)>=Math.round(first.localNightGhatiMs/60000)?first.date:later.date;
+}
+
+test("Compare production Pradosha boundary inputs with geocentric root and independent reference",async()=>{
+ const {getPanchangam,Observer}=await import("@ishubhamx/panchangam-js");
+ const {createRequire}=await import("node:module");
+ const require=createRequire(import.meta.url);
+ const libRequire=createRequire(require.resolve("@ishubhamx/panchangam-js"));
+ const {SearchMoonPhase}=libRequire("astronomy-engine");
+ const {normalizeAnnualIndexedIntervals}=await import("../festival-tithi-partitions.mjs");
+ const start=SearchMoonPhase(324,new Date("2031-01-20T00:00:00Z"),2)?.date;
+ const end=SearchMoonPhase(336,new Date("2031-01-21T00:00:00Z"),2)?.date;
+ assert.ok(start instanceof Date&&end instanceof Date&&start<end);
+ const report=[];
+ // Reference dates are comparison only. Probe both zero elevation and
+ // independently estimated town elevation, not an asserted Drik setting.
+ for(const [name,lat,lon,height,reference] of [
+  ["Bundi",25.4416,75.6376,270,"2031-01-21"],
+  ["Jahazpur",25.61994,75.27609,330,"2031-01-20"],
+  ["Kota",25.1825,75.8648,271,"2031-01-21"]
+ ]){
+  for(const elevation of [0,height]){
+   const observer=new Observer(lat,lon,elevation);
+   const raw=["2031-01-20","2031-01-21","2031-01-22"].map(date=>getPanchangam(new Date(date+"T06:30:00Z"),observer,{timezoneOffset:330,calendarType:"purnimanta"}));
+   const days=raw.slice(0,2).map((p,i)=>{
+    const date="2031-01-"+(20+i);
+    return {date,sunrise:new Date(p.sunrise).toISOString(),sunset:new Date(p.sunset).toISOString(),
+     nextSunrise:new Date(raw[i+1].sunrise).toISOString(),tithis:normalizeAnnualIndexedIntervals(p.tithis.map(t=>({index:t.index,startTime:new Date(t.startTime).toISOString(),endTime:new Date(t.endTime).toISOString()})),30)};
+   });
+   const exact=days.map((day,i)=>({...day,tithis:i===0?[
+    {index:26,startTime:day.sunrise,endTime:start.toISOString()},
+    {index:27,startTime:start.toISOString(),endTime:day.nextSunrise}
+   ]:[
+    {index:27,startTime:day.sunrise,endTime:end.toISOString()},
+    {index:28,startTime:end.toISOString(),endTime:day.nextSunrise}
+   ]}));
+   const scanner=resolvePradoshaTwoDayPrecedence(days,27),direct=resolvePradoshaTwoDayPrecedence(exact,27);
+   assert.ok(direct.selectedDate,name+" direct-root partition");
+   assert.equal(scanner.selectedDate,reference,name+" pinned scanner / "+elevation+"m");
+   assert.equal(scanner.selectedDate,minuteResolutionPradoshaCandidate(scanner),name+" calibrated comparator");
+   report.push({name,elevation,reference,scanner,exact:direct,minuteCandidate:{scanner:minuteResolutionPradoshaCandidate(scanner),exact:minuteResolutionPradoshaCandidate(direct)},scannerIntervals:days.map(d=>d.tithis),localWindows:days.map(({date,sunrise,sunset,nextSunrise})=>({date,sunrise,sunset,nextSunrise}))});
+  }
+ }
+ console.log("PRADOSHA_PRODUCTION_BOUNDARY_AUDIT="+JSON.stringify({rootStart:start.toISOString(),rootEnd:end.toISOString(),referenceMinuteStart:"2031-01-20T14:45:00Z",referenceMinuteEnd:"2031-01-21T11:25:00Z",swissStart:"2031-01-20T14:46:02.303Z",swissEnd:"2031-01-21T11:25:57.799Z",report}));
+ assert.equal(report.length,6);
+});
+
+test("Pinned annual Panchanga independently enumerates all 50 Bundi and Jahazpur Pradosha dates",async()=>{
+ const {getPanchangam,Observer}=await import("@ishubhamx/panchangam-js");
+ const {extractAnnualPanchangDay,extractDwadashiDay}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+ const opts={timezoneOffset:330,calendarType:"purnimanta"};
+ const common=["01-05","02-04","02-19","03-06","03-20","04-05","04-19","05-04","05-18","06-03","06-17","07-02","07-16","07-31","08-15","08-30","09-14","09-28","10-13","10-27","11-12","11-26","12-12","12-25"];
+ for(const [name,lat,lon,jan] of [["Bundi",25.4416,75.6376,"01-21"],["Jahazpur",25.61994,75.27609,"01-20"]]){
+  const observer=new Observer(lat,lon,0),dailyPanchang=[];
+  for(let offset=0;offset<365;offset++){
+   const instant=new Date(Date.UTC(2031,0,1+offset,6,30)),date=instant.toISOString().slice(0,10);
+   const p=getPanchangam(instant,observer,opts),row=extractAnnualPanchangDay(p,date,instant);
+   const sunrise=new Date(row.sunrise),s=extractDwadashiDay(getPanchangam(sunrise,observer,opts),date,sunrise);
+   row.sunriseTithi={tithi:s.tithi,paksha:s.paksha,masa:s.masa,tithiStartTime:s.tithiStartTime,tithiEndTime:s.tithiEndTime};
+   dailyPanchang.push(row);
+  }
+  const report=buildRecurringFestivalReview({annual:{year:2031,dailyPanchang},year:2031});
+  const cycles=report.series.filter(s=>s.ruleId==="pradosh-trayodashi").flatMap(s=>s.occurrences);
+  const actual=cycles.map(c=>c.selectedDate).sort();
+  const expected=[...common,jan].sort().map(d=>"2031-"+d);
+  assert.equal(cycles.length,25,name+" physical cycle count");
+  assert.deepEqual(actual,expected,name+" full annual comparison");
+ }
 });
 
 // Historical cards are comparison data only. The resolver consumes astronomy, not the catalogue.
 test("Pradosha calibrated date decisions match all bounded 2026–2030 archived local cycles",async()=>{
  let compared=0;
+ const minuteCandidateMismatches=[];
  for(const year of [2026,2027,2028,2029,2030]){
   const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-"+year+".json",import.meta.url)));
   const refs=new Set(annual.catalog.filter(e=>e.title.includes("प्रदोष व्रत")||e.muhurtaRule==="pradosh-kala").map(e=>e.date));
@@ -3040,8 +3268,11 @@ test("Pradosha calibrated date decisions match all bounded 2026–2030 archived 
    const matching=[...refs].filter(date=>date>=c.firstEvidenceDate&&date<=c.lastEvidenceDate);
    assert.equal(matching.length,1,c.firstEvidenceDate);
    assert.equal(c.selectedDate,matching[0],c.firstEvidenceDate);
+   if(c.sourcePrecedence&&minuteResolutionPradoshaCandidate(c.sourcePrecedence)!==matching[0])
+    minuteCandidateMismatches.push({year,date:c.firstEvidenceDate,reference:matching[0],candidate:minuteResolutionPradoshaCandidate(c.sourcePrecedence),precision:c.sourcePrecedence.precision});
    compared++;
   }
  }
  assert.equal(compared,122);
+ console.log("PRADOSHA_MINUTE_RESOLUTION_RESEARCH="+JSON.stringify({compared,minuteCandidateMismatches}));
 });
