@@ -108,3 +108,34 @@ test("2026–2031 general rule exceptions stay review-only and independent of op
  assert.equal(exceptions,8);
  assert.equal(resolved,8);
 });
+
+// Regression witnesses from historical astronomical intervals, not date inputs.
+test("Adhika onset and December optical window preserve complete evidence",()=>{
+  const a2029=read("ohd-annual-panchang-review-2029.json");
+  const a2031=read("ohd-annual-panchang-review-2031.json");
+  for(const [annual,month,onset] of [[a2029,"चैत्र","2029-03-15"],[a2031,"भाद्रपद","2031-08-18"]]){
+    const rows=reviewAnnualChandraDarshan(annual,engine);
+    const candidates=rows.filter(r=>r.month===month&&r.firstEvidenceDate===onset);
+    assert.equal(candidates.length,1);
+    const row=candidates[0];
+    assert.equal(row.monthKind,"adhika");
+    assert.equal(row.evenings.length,4);
+    assert.ok(row.newMoon);
+    assert.equal(row.selectedDate,null);
+    assert.equal(row.publishable,false);
+    if(annual.year===2029)assert.equal(row.physicalCandidateDate,"2029-03-16");
+    console.log("ADHIKA_CRESCENT_EVIDENCE="+JSON.stringify(row));
+  }
+  const a2027=read("ohd-annual-panchang-review-2027.json"),next=read("ohd-annual-panchang-review-2028.json");
+  const find=rows=>rows.find(r=>r.firstEvidenceDate==="2027-12-27"&&r.month==="पौष");
+  const before=find(reviewAnnualChandraDarshan(a2027,engine));
+  assert.equal(before.reason,"complete-consecutive-evenings-required");
+  const after=find(reviewAnnualChandraDarshan(a2027,engine,{next}));
+  assert.equal(after.evenings.length,4);
+  assert.equal(after.physicalCandidateDate,"2027-12-29");
+  assert.equal(after.selectedDate,null);
+  assert.equal(after.publishable,false);
+  const mismatched={...next,location:{...next.location,elevation:0}};
+  assert.equal(find(reviewAnnualChandraDarshan(a2027,engine,{next:mismatched})).reason,before.reason);
+  console.log("YEAR_END_CRESCENT_EVIDENCE="+JSON.stringify(after));
+});
