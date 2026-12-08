@@ -47,7 +47,7 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
     const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: [vinayaka,purnima,fasting].includes(ruleId) || (ruleId === solar && key === sankrantiContentKey("मकर")) ? "2" : "1"};
     if (!templates.has(key)) {
       const template = sourceTemplates.get(key) ?? (fallback && {key, title: key, ...fallback});
-      if (!template?.title?.trim() || (ruleId !== solar && template.title !== (key === maghaGaneshKey ? maghaGaneshTitle : key === "प्रद्युम्न चतुर्थी विनायक चतुर्थी" ? "प्रद्युम्न चतुर्थी / विनायक चतुर्थी" : ["चैत्र","वैशाख","आषाढ़","आश्विन"].map(generalPurnimaCard).find(card=>card.key===key)?.title ?? key)) ||
+      if (!template?.title?.trim() || (ruleId !== solar && template.title !== (key === maghaGaneshKey ? maghaGaneshTitle : key === "प्रद्युम्न चतुर्थी विनायक चतुर्थी" ? "प्रद्युम्न चतुर्थी / विनायक चतुर्थी" : ["चैत्र","वैशाख","आषाढ़","आश्विन","अधिक ज्येष्ठ"].map(generalPurnimaCard).find(card=>card.key===key)?.title ?? key)) ||
           !template.description?.trim() || !inPublicFestivalScope(template))
         throw Error("Missing or invalid festival content: " + key);
       templates.set(key, ruleId === solar ? {...template, muhurtaRule: solar} : template);

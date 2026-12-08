@@ -123,7 +123,14 @@ function calculateFestivalOccurrences(input, bindings, prepare) {
         !inPublicFestivalScope(templates[0])) {
       throw new Error("Missing or changed festival content: " + contentKey);
     }
-    boundTemplates.push(templates[0]);
+    // The approved 2026 Nag Panchami card includes a second article.
+    // Preserve that link in the one existing annual card, not a duplicate.
+    const template=templates[0];
+    const nagAlias=contentKey==="नाग पंचमी"?catalogue.templates.find(t=>t.key==="नाग पंचमी नाग पंचमी व्रत"):null;
+    const restoredNag=nagAlias&&nagAlias.title==="नाग पंचमी / नाग पंचमी व्रत"&&
+      nagAlias.articleUrl===template.articleUrl&&nagAlias.secondaryArticleUrl&&nagAlias.secondaryArticleLabel;
+    boundTemplates.push(restoredNag?{...template,secondaryArticleUrl:nagAlias.secondaryArticleUrl,
+      secondaryArticleLabel:nagAlias.secondaryArticleLabel}:template);
     // Each binding describes one annual occurrence. Retain its
     // inventory entry even if the tithi or ritual-window evidence is missing.
     const occurrenceId = [year, ruleId, contentKey].join(":");

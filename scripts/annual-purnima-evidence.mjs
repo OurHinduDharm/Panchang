@@ -10,6 +10,7 @@ const months="चैत्र वैशाख ज्येष्ठ आषाढ
 // Purnima cards. No independent occurrence is added for the same rite.
 // Adhika Purnima and fasting keep their separate content identities.
 const regularPurnimaCards=Object.freeze({
+ "अधिक ज्येष्ठ":{key:"ज्येष्ठ अधिक पूर्णिमा",title:"ज्येष्ठ अधिक पूर्णिमा"},
  "चैत्र":{key:"श्री हनुमान जयंती चैत्र पूर्णिमा",title:"श्री हनुमान जयंती / चैत्र पूर्णिमा"},
  "वैशाख":{key:"वैशाख पूर्णिमा बुद्ध पूर्णिमा",title:"वैशाख पूर्णिमा / बुद्ध पूर्णिमा"},
  "आषाढ़":{key:"आषाढ़ पूर्णिमा गुरु पूर्णिमा",title:"आषाढ़ पूर्णिमा / गुरु पूर्णिमा"},

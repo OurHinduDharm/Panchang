@@ -173,6 +173,21 @@ export function auditDirectCatalogueBindings(catalogue, calculation, manifests=[
     const canonical = canonicalKey && knownTitles.find(t=>t.key===canonicalKey);
     if(canonical && owners.get(canonicalKey)==="navratri-unique-udaya" && row.articleUrl && row.articleUrl===canonical.articleUrl)
       return {...base,status:"bound-alias",canonicalKey,ruleId:owners.get(canonicalKey)};
+    // Historical approved title variants, not separate ritual occurrences.
+    // Require the same article and the exact existing rule owner. For Nag
+    // Panchami require its additional stotra link to be preserved too.
+    const variants={
+      "नाग पंचमी नाग पंचमी व्रत":["नाग पंचमी","dharmasindhu-nag-panchami","नाग पंचमी / नाग पंचमी व्रत"],
+      "श्री वराह अवतार जयंती प्राकट्य":["वराह अवतार जयंती","varaha-jayanti-aparahna","श्री वराह अवतार जयंती / प्राकट्य"]
+    };
+    const variant=variants[row.key];
+    if(variant){
+      const [key,ruleId,title]=variant, target=knownTitles.find(t=>t.key===key);
+      if(row.title===title&&owners.get(key)===ruleId&&row.articleUrl&&row.articleUrl===target?.articleUrl&&
+         (!row.secondaryArticleUrl||row.secondaryArticleUrl===target.secondaryArticleUrl)&&
+         (!row.secondaryArticleLabel||row.secondaryArticleLabel===target.secondaryArticleLabel))
+        return {...base,status:"bound-alias",canonicalKey:key,ruleId};
+    }
     const names=[...new Set([normalize(row.key),normalize(row.title)].filter(Boolean))];
     const historicalRuleIds=[...new Set(names.flatMap(name=>[...(exactMappings.get(name)??[])]))].sort();
     // Exact normalized title identity and delimiter-separated whole components
