@@ -122,6 +122,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   // Independently enumerate the physical regular-month cycles for the new
   // major rites; the calculation's inventory is not the source of this list.
   for (const [contentKey,ruleId,month,index] of [
+    ["छठ पूजा","chhath-kartika-unique-udaya","कार्तिक",5],
     ["होलिका दहन","holika-dahan-pradosha-date","फाल्गुन",14],
     ["धुलण्डी रंगवाली होली","dhulandi-after-holika","फाल्गुन",14],
     ["वसंत पंचमी श्री पंचमी सरस्वती सिद्धविद्या जयन्ती","vasant-panchami-purvahna-date","माघ",4],
@@ -141,6 +142,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const cycle=matching.length===1?matching[0]:null;
     if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
     let mustHold=!cycle, ritualDate;
+    if(cycle&&ruleId==="chhath-kartika-unique-udaya"){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const rises=days.filter(d=>Date.parse(d.sunrise)>=start&&Date.parse(d.sunrise)<end);
+      if(rises.length===1){
+        const d=rises[0],r=Date.parse(d.sunrise),s=Date.parse(d.sunset),n=Date.parse(d.nextSunrise);
+        if(r-start>60000&&end-r>60000&&r<s&&s<n)ritualDate=d.date;
+      }
+      mustHold=!ritualDate;
+    }
     if(cycle&&["holika-dahan-pradosha-date","dhulandi-after-holika"].includes(ruleId)){
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
       const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
