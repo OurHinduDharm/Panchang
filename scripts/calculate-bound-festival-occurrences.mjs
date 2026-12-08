@@ -311,5 +311,13 @@ export function calculateMajorFestivalOccurrences(input) {
         row.muhurtaRule==="dev-deepawali-pradosh"
       ? {...row,title:"देव दीपावली"}
       : row)};
-  return calculateFestivalOccurrences({...input,catalogue}, majorFestivalRules, prepareMajorFestivalContext);
+  const result=calculateFestivalOccurrences({...input,catalogue}, majorFestivalRules, prepareMajorFestivalContext);
+  const narak=result.automatic.records.find(r=>r.ruleId==="narak-chaturdashi-abhyanga-date");
+  if(narak?.calculationEvidence==="narak-kshaya-abhyanga"){
+    // A single annual occurrence can use the already implemented special
+    // muhurta rule without mutating shared catalogue or archived cards.
+    result.catalogue.templates=result.catalogue.templates.map(t=>t.key===narak.contentKey?
+      {...t,muhurtaRule:"narak-chaturdashi-kshaya-abhyanga"}:t);
+  }
+  return result;
 }

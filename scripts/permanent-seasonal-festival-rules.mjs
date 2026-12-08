@@ -2,7 +2,7 @@
 // local Panchanga resolver. An unresolved calculation stays unresolved.
 import {reviewAnnualAutumnNights} from "./annual-autumn-night-evidence.mjs";
 import {selectShravanaWeekday} from "./annual-shared-slot-evidence.mjs";
-import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals,reviewAnnualHolika,selectSpringFestivalCandidate,reviewAnnualRakshaBandhan} from "./annual-existing-ritual-evidence.mjs";
+import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals,reviewAnnualNarak,reviewAnnualHolika,selectSpringFestivalCandidate,reviewAnnualRakshaBandhan} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
 import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
@@ -279,7 +279,33 @@ function uniqueNightRite(ruleId,kind){
   };
 }
 
+// Reuse the already verified ordinary and special kshaya Abhyanga rules.
+// The special date is the civil morning after the single sunrise partition,
+// not the previous night's Kali Chaudas date.
+export function selectNarakAbhyangaDate(dailyPanchang){
+  const cycles=reviewAnnualNarak(dailyPanchang).filter(c=>c.monthKind!=="adhika");
+  if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
+  const c=cycles[0],rows=c.evaluations;
+  if(!c.windows.length||!rows.length)return {};
+  const valid=w=>Date.parse(w.end)-Date.parse(w.start)>60000;
+  const ordinary=rows.filter(r=>r.ordinaryWindows.length);
+  if(ordinary.length===1&&ordinary[0].ordinaryWindows.some(valid))
+    return {date:ordinary[0].date,evidence:"narak-ordinary-abhyanga"};
+  if(ordinary.length||c.windows.length!==1)return {};
+  const first=c.windows[0].date;
+  const next=new Date(Date.parse(first)+86400000).toISOString().slice(0,10);
+  const previous=rows.find(r=>r.date===first),following=rows.find(r=>r.date===next);
+  if(previous?.moonriseValid&&following?.moonriseValid&&following.previousMoonriseValid&&
+     following.kshayaWindows.some(valid))
+    return {date:next,evidence:"narak-kshaya-abhyanga"};
+  return {};
+}
+
 export const majorFestivalRules = [
+  {contentKey:"नरक चतुर्दशी रूप चौदस",title:"नरक चतुर्दशी / रूप चौदस",
+    ruleId:"narak-chaturdashi-abhyanga-date",ruleVersion:"1",
+    source:"Existing Dharma Sindhu ordinary and kshaya Abhyanga Snan muhurta rules; approved Pithoragarh 2026–2030 cards; distinct from Kali Chaudas. Unique ordinary overlap or verified single-partition kshaya only.",
+    hinduTithi:"कार्तिक कृष्ण चतुर्दशी",calculate:({dailyPanchang})=>selectNarakAbhyangaDate(dailyPanchang)},
   {contentKey:"काली चौदस",ruleId:"kali-chaudas-nishita-date",ruleVersion:"1",
     source:"Existing kali-chaudas-nishita muhurta; Drik Kali Chaudas distinct from Narak Chaturdashi, 2030–2032 Delhi/Gurgaon references; unique local Nishita only",
     hinduTithi:"कार्तिक कृष्ण चतुर्दशी",calculate:uniqueNightRite("kali-chaudas-nishita","nishita")},
