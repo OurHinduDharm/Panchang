@@ -12,6 +12,12 @@ const purnima = "purnima-general-udaya-review", fasting = "purnima-vrat-madhyahn
 const vinayaka = "vinayaka-chaturthi-madhyahna", solar = "sankranti-punya-kala";
 const maghaGaneshKey = "गौरी गणेश चतुर्थी गणेश जयंती";
 const maghaGaneshTitle = "गौरी गणेश चतुर्थी / गणेश जयंती";
+// Approved named monthly Vinayaka cards, same ritual and cycle ownership.
+// Never add an additional generic Vinayaka card for these regular months.
+const namedVinayaka = new Map([
+  ["फाल्गुन","ढुण्ढिराज चतुर्थी"],["चैत्र","वासुदेव चतुर्थी"],
+  ["श्रावण","दूर्वा गणपति चतुर्थी"],["कार्तिक","लाभ चतुर्थी"]
+]);
 const sources = {
   [purnima]: "धर्मसिन्धु, प्रथम परिच्छेद, उद्देश 21; एक उदयव्यापिनी अथवा एक सम्पूर्ण सावन दिन वाली पूर्णिमा",
   [fasting]: "दृक् पंचांग की पूर्णिमा उपवास पद्धति; research/monthly-purnima-decision.md",
@@ -81,10 +87,13 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
     // its specific approved historical card instead of adding a duplicate.
     // Only the unique Madhyahna case is validated for this named Jayanti.
     const maghaGanesh = c.monthKind === "regular" && c.month === "माघ";
+    const named = c.monthKind === "regular" ? namedVinayaka.get(c.month) : undefined;
+    if(named && sourceTemplates.get(named)?.muhurtaRule!==vinayaka)
+      throw Error("Missing named Vinayaka ritual binding: "+named);
     const covered = decision.evidence.filter(w => w.coverageMs > 0);
     const date = maghaGanesh ? (covered.length === 1 ? covered[0].date : null) : selectMonthlyVinayakaDate(decision);
     add({ruleId: vinayaka, firstEvidenceDate: c.firstEvidenceDate, cycleId: c.windows[0].start + "/" + c.windows.at(-1).end,
-      key: maghaGanesh ? maghaGaneshKey : prefix + "विनायक चतुर्थी", hinduTithi: prefix + c.month + " शुक्ल चतुर्थी",
+      key: maghaGanesh ? maghaGaneshKey : named ?? prefix + "विनायक चतुर्थी", hinduTithi: prefix + c.month + " शुक्ल चतुर्थी",
       date,
       reason: maghaGanesh ? "magha-ganesh-jayanti-unique-madhyahna-required" : decision.textualDisagreement ? "vinayaka-textual-precedence-disagreement" : decision.sourceReason ?? decision.reason,
       evidence: {windows: decision.evidence, dharmasindhu: decision.sourceCandidateDate,

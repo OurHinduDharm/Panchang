@@ -300,6 +300,9 @@ export function calculateMajorFestivalOccurrences(input) {
       ? {...row,title:"अक्षय तृतीया",
           description:"वैशाख शुक्ल तृतीया को अक्षय तृतीया मनाई जाती है। इस दिन भगवान विष्णु का पूजन, जप और दान किया जाता है।",
           secondaryArticleUrl:"",secondaryArticleLabel:""}
+      : row.key==="कार्तिक पूर्णिमा देव दीपावली" && row.title==="कार्तिक पूर्णिमा / देव दीपावली" &&
+        row.muhurtaRule==="dev-deepawali-pradosh"
+      ? {...row,title:"देव दीपावली"}
       : row)};
   return calculateFestivalOccurrences({...input,catalogue}, majorFestivalRules, prepareMajorFestivalContext);
 }
