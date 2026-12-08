@@ -334,7 +334,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }) : [];
         const date = maghaGanesh ? (covered.length===1?covered[0].date:null) : selectMonthlyVinayakaDate(reviewVinayakaCycle(partitions));
         const namedKeys={"फाल्गुन":"ढुण्ढिराज चतुर्थी","चैत्र":"वासुदेव चतुर्थी",
-          "श्रावण":"दूर्वा गणपति चतुर्थी","कार्तिक":"लाभ चतुर्थी"};
+          "श्रावण":"दूर्वा गणपति चतुर्थी","कार्तिक":"लाभ चतुर्थी",
+          "वैशाख":"संकर्षण चतुर्थी","ज्येष्ठ":"प्रद्युम्न चतुर्थी विनायक चतुर्थी",
+          "आषाढ़":"अनिरुद्ध चतुर्थी","आश्विन":"कपर्दीश चतुर्थी","मार्गशीर्ष":"कृच्छ्र चतुर्थी"};
         const contentKey=maghaGanesh?"गौरी गणेश चतुर्थी गणेश जयंती":
           kind==="adhika"?"अधिक विनायक चतुर्थी":namedKeys[label]??"विनायक चतुर्थी";
         expect(ruleId + "::" + cycleId, c, {date, mustHold: !date, contentKey,
