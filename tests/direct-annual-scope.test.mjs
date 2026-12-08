@@ -174,8 +174,21 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(x=>x.occurrenceId===row.occurrenceId&&x.reason==="date-outside-independent-occurrence"));
       }
     }
+    const vasantKey="वसंत पंचमी श्री पंचमी सरस्वती सिद्धविद्या जयन्ती";
+    const vasantRows=data.automatic.records.filter(r=>r.contentKey===vasantKey);
+    assert.equal(vasantRows.length,1);
+    assert.deepEqual(data.catalogue.templates.find(t=>t.key===vasantKey),catalogue.templates.find(t=>t.key===vasantKey));
+    const vasantRef={2031:"2031-01-27",2032:"2032-02-15"}[year];
+    if(vasantRef){
+      const row=vasantRows[0];
+      assert.equal(row.calculationStatus,"selected");
+      assert.equal(row.date,vasantRef);
+      const wrongDate=new Date(Date.parse(vasantRef)+86400000).toISOString().slice(0,10);
+      const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===row.occurrenceId?{...r,date:wrongDate,selectedDate:wrongDate}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+    }
     if (year >= 2030) {
-      const totals = {2030: 236, 2031: 234, 2032: 233};
+      const totals = {2030: 237, 2031: 235, 2032: 234};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
