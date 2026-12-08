@@ -356,7 +356,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
     }
     if (year >= 2030) {
-      const totals = {2030: 245, 2031: 243, 2032: 242};
+      const totals = {2030: 246, 2031: 244, 2032: 243};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
@@ -446,6 +446,14 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       for(const row of extraRows)if(row.calculationStatus==="selected"&&additionalKeys.indexOf(row.contentKey)<2)assert.equal(row.date,newRefs[additionalKeys.indexOf(row.contentKey)],row.contentKey);
       const janmashtami=extraRows.find(r=>r.ruleId==="janmashtami-smarta-nishita");
       assert.equal(janmashtami.date,newRefs[0]);
+      const dahi=data.automatic.records.filter(r=>r.ruleId==="dahi-handi-after-janmashtami");
+      assert.equal(dahi.length,1);
+      assert.equal(dahi[0].calculationStatus,"selected");
+      assert.equal(dahi[0].date,new Date(Date.parse(janmashtami.date)+86400000).toISOString().slice(0,10));
+      assert.equal(dahi[0].date,{2030:"2030-08-22",2031:"2031-08-10",2032:"2032-08-29"}[year]);
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key==="दही हांडी"),catalogue.templates.find(t=>t.key==="दही हांडी"));
+      const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===dahi[0].occurrenceId?{...r,date:janmashtami.date,selectedDate:janmashtami.date}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===dahi[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       if(year===2030||year===2032)assert.equal(janmashtami.calculationEvidence,
         year===2030?"dharmasindhu-madhava-unique-later-rohini-jayanti":"dharmasindhu-madhava-both-days-rohini-viddhadhika-later");
       console.log("MAJOR_SECOND_BATCH="+JSON.stringify({year,rows:extraRows}));
