@@ -13,12 +13,22 @@ export function selectPurnimaCycle(c,byDate){
  const sunriseDates=[...new Set(c.windows.filter(w=>ms(w.start)===ms(byDate.get(w.date)?.sunrise)).map(w=>w.date))];
  const valid=!!cycleId&&["regular","adhika"].includes(c.monthKind);
  const fullDay=valid&&sunriseDates.length===2?uniqueCompleteSunriseDay(c.windows,byDate):null;
- const generalDate=valid&&sunriseDates.length===1?sunriseDates[0]:fullDay;
+ // A skipped tithi lies completely inside one local sunrise partition.
+ // Require complete Madhyahna with a minute safety margin, not merely
+ // the civil date of a UTC timestamp or a clipped annual boundary.
+ const part=c.windows[0],day=byDate.get(part?.date);
+ const rise=ms(day?.sunrise),set=ms(day?.sunset),next=ms(day?.nextSunrise);
+ const start=ms(cycleStart),end=ms(cycleEnd);
+ const skipped=valid&&sunriseDates.length===0&&c.windows.length===1&&
+   rise<set&&set<next&&rise+60000<start&&
+   start+60000<rise+(set-rise)*2/5&&rise+(set-rise)*3/5+60000<end&&end+60000<next
+   ?part.date:null;
+ const generalDate=valid&&sunriseDates.length===1?sunriseDates[0]:fullDay??skipped;
  let fastingDate=null,fastingReason="sunrise-precedence-or-incomplete-cycle-review",madhyahnaEnd=null;
  if(generalDate){
   const first=c.windows[0].date,day=byDate.get(first);
   if(first===generalDate){
-   fastingDate=generalDate;fastingReason="same-day-unique-sunrise";
+   fastingDate=generalDate;fastingReason=skipped?"purnima-kshaya-full-madhyahna":"same-day-unique-sunrise";
   }else if(ms(generalDate)-ms(first)===86400000&&ms(day?.sunrise)<ms(day?.sunset)){
    const cutoff=ms(day.sunrise)+(ms(day.sunset)-ms(day.sunrise))*3/5;
    madhyahnaEnd=new Date(Math.floor(cutoff)).toISOString();
@@ -30,7 +40,7 @@ export function selectPurnimaCycle(c,byDate){
   }
  }
  return {...c,cycleId,cycleStart,cycleEnd,sunriseDates,generalDate,fastingDate,madhyahnaEnd,fastingReason,
-  generalReason:fullDay?"unique-complete-sunrise-day":generalDate?"unique-purnima-sunrise":"sunrise-precedence-or-incomplete-cycle-review",
+  generalReason:skipped?"purnima-kshaya-full-madhyahna":fullDay?"unique-complete-sunrise-day":generalDate?"unique-purnima-sunrise":"sunrise-precedence-or-incomplete-cycle-review",
   selectedDate:null,publishable:false,status:"review-only-not-approved"};
 }
 export function reviewAnnualPurnima(annual){

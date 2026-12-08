@@ -334,7 +334,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       // The independent check must validate both streams, including held
       // records, rather than let Map collapse duplicates or ignore extras.
       const selected = data.automatic.records.find(row => row.calculationStatus === "selected");
-      const held = data.automatic.records.find(row => row.calculationStatus === "unresolved");
+      const held = data.automatic.records.find(row => row.calculationStatus === "unresolved")??selected;
       const slot = data.inventory.records.find(row => row.occurrenceId === selected.occurrenceId);
       const replace = (rows, id, fields) => rows.map(row => row.occurrenceId === id ? {...row, ...fields} : row);
       const check = (inventory, automatic, occurrenceId, reason) => {
@@ -347,7 +347,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       check([...inv, slot], auto, slot.occurrenceId, "duplicate-scoped-inventory-id");
       check(inv, [...auto, selected], selected.occurrenceId, "duplicate-scoped-calculation-id");
       check(inv, [...auto, {...selected, occurrenceId:"orphan"}], "orphan", "unexpected-scoped-calculation");
-      check(inv, replace(auto, held.occurrenceId, {ruleVersion:"wrong"}),
+      check(inv, replace(auto, held.occurrenceId, {ruleVersion:"wrong",calculationStatus:"unresolved",date:undefined,selectedDate:undefined}),
         held.occurrenceId, "independent-calculation-binding-mismatch");
       check(inv, replace(auto, selected.occurrenceId, {selectedDate:"2099-01-01"}),
         selected.occurrenceId, "invalid-scoped-calculation-date");
@@ -778,6 +778,29 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       assert.equal(result.scopes.length,7);
       assert.equal(result.coverage.expected,data.inventory.records.length);
       assert.equal(data.inventory.records.length,data.automatic.records.length);
+      // Owner screenshots: Pithoragarh local full-moon date and tithi
+      // bounds. General date witnessed directly; fasting supported by
+      // IGNOU Vrat Nirnaya, not claimed to be a separate app card.
+      const purnimaRefs={
+        2034:[["कार्तिक","2034-11-25","2034-11-25T07:56:00+05:30","2034-11-26T04:01:00+05:30"]],
+        2035:[["मार्गशीर्ष","2035-12-14","2035-12-14T09:39:00+05:30","2035-12-15T06:02:00+05:30"]],
+        2036:[["माघ","2036-02-11","2036-02-11T07:07:00+05:30","2036-02-12T03:37:00+05:30"],
+          ["कार्तिक","2036-11-03","2036-11-03T06:25:00+05:30","2036-11-04T06:13:00+05:30"]],
+        2037:[["फाल्गुन","2037-03-01","2037-03-01T09:45:00+05:30","2037-03-02T05:57:00+05:30"]]
+      }[year]??[];
+      for(const [month,date,start,end] of purnimaRefs){
+        for(const suffix of [""," व्रत"]){
+          const rows=data.automatic.records.filter(r=>r.contentKey===month+" पूर्णिमा"+suffix);
+          assert.equal(rows.length,1);
+          const row=rows[0],ev=JSON.parse(row.calculationEvidence);
+          assert.equal(row.date,date);
+          assert.equal(ev.selectionBasis,"purnima-kshaya-full-madhyahna");
+          assert.equal(ev.sunriseDates.length,0);
+          assert.equal(ev.windows.length,1);
+          for(const [actual,expected] of [[ev.windows[0].start,start],[ev.windows[0].end,end]])
+            assert.ok(Math.abs(Date.parse(actual)-Date.parse(expected))<=120000,JSON.stringify({actual,expected}));
+        }
+      }
       const seamId="धर्मसावर्णि मन्वादि तिथि::2033-12-31";
       if(year===2033)assert.ok(!data.inventory.records.some(r=>r.occurrenceId===seamId),"January rite must not belong to December");
       if(year===2034){
