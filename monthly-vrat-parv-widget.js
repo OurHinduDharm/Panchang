@@ -1,4 +1,4 @@
-import {inPublicFestivalScope} from "./festival-public-scope.mjs";
+import {inPublicFestivalScope,separateAshtamiCards} from "./festival-public-scope.mjs";
 import {publishedYearNavigation, syncPublishedYearOptions} from "./festival-public-years.mjs";
 import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
 
@@ -698,7 +698,7 @@ function installQueryClear(input, label) {
     }
     var eventTitle=String(item.title||"");
     // कालाष्टमी का प्रदोष-पूजन जन्माष्टमी के निशीथ मुहूर्त से अलग है।
-    // संयुक्त कार्ड पर दोनों नियम स्वतंत्र रूप से दिखाएँ।
+    // सार्वजनिक प्रक्षेपण में दोनों अनुष्ठानों के अलग कार्ड होते हैं।
     if(/कालाष्टमी|कालभैरव/i.test(eventTitle)&&ruleIds.indexOf("kalashtami-pradosh")===-1){
       ruleIds.push("kalashtami-pradosh");
     }
@@ -1460,7 +1460,7 @@ function installQueryClear(input, label) {
     if(!reviewMode){
       list=list.filter(function(item){return item.isLocationEclipse===true||item.reviewStatus==="approved"||item.reviewStatus==="user-confirmed-hard-copy"||item.calculationStatus==="nakshatra-derived"||item.calculationStatus==="tithi-derived";});
     }
-    list=sortFestivalEvents(list);
+    list=sortFestivalEvents(separateAshtamiCards(list));
     countEl.textContent=list.length+" प्रविष्टियाँ";
     if(!list.length){
       var empty=document.createElement("div");empty.className="empty";
