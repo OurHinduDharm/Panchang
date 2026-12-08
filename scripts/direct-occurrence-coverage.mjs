@@ -264,7 +264,32 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const dwadashi=cycles.find(t=>t.index===index+1&&t.start===c.end);
         const both=following&&dwadashi&&Date.parse(dwadashi.start)<=Date.parse(following.sunrise)&&Date.parse(following.sunrise)<Date.parse(dwadashi.end);
         const near=both&&Math.min(Date.parse(c.end)-Date.parse(rises[1].sunrise),Date.parse(dwadashi.end)-Date.parse(following.sunrise))<=60000;
-        expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",...(both?(near?{mustHold:true}:{date:rises[1].date,mustHold:false}):{})});
+        // Independently witness the complete three-sunrise sequence and
+        // fourth-fifth daylight window, without calling the production
+        // Trisprisha or Parana selector.
+        let special=null;
+        if(rises.length===1&&dwadashi){
+          const early=rises[0],i=days.indexOf(early),prev=days[i-1],late=days[i+1];
+          const da=cycles.find(t=>t.index===index-1&&t.end===c.start);
+          const tr=cycles.find(t=>t.index===index+2&&t.start===dwadashi.end);
+          const [p,a,b,l,s,ds,de]=[prev?.sunrise,early.sunrise,early.sunset,late?.sunrise,late?.sunset,dwadashi.start,dwadashi.end].map(Date.parse);
+          if(da&&tr&&prev?.date===c.first&&early.date===c.last&&prev.date.startsWith(year+"-")&&
+             early.date.startsWith(year+"-")&&late?.date.startsWith(year+"-")&&
+             Date.parse(da.start)<=p&&p<Date.parse(c.start)&&
+             a<ds&&ds<de&&de<l&&a<b&&b<l&&l<s){
+            const hv=Math.floor(ds+(de-ds)/4);
+            const morningEnd=Math.floor(a+(b-a)/5);
+            const start=Math.max(hv,Math.floor(a+(b-a)*3/5));
+            const end=Math.min(de,Math.floor(a+(b-a)*4/5));
+            const lateEnd=Math.floor(l+(s-l)/5);
+            if(hv>=morningEnd&&start<end&&lateEnd<=Date.parse(tr.end)){
+              special={date:prev.date,mustHold:false,paranaDate:early.date,
+                start,end,hv,lateDate:late.date,lateStart:l,lateEnd};
+            }
+          }
+        }
+        expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",...(special?{date:special.date,mustHold:false,trisprishaParana:special}:
+          both?(near?{mustHold:true}:{date:rises[1].date,mustHold:false}):{})});
       } else expect(id, c, {contentKey, ruleId: rule, ruleVersion: recurringRuleVersion,
         ...([12,27].includes(index)?{pradoshaPaksha:index===12?"शुक्ल":"कृष्ण"}:{})});
     }
@@ -336,6 +361,19 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId: id, reason: "invalid-scoped-calculation-date"});
       else if ((ref.first && (date < ref.first || date > ref.last)) || (ref.date && date !== ref.date))
         issues.push({occurrenceId: id, reason: "date-outside-independent-occurrence"});
+      else if (ref.trisprishaParana) {
+        const e=ref.trisprishaParana;
+        let parana;
+        try {parana=JSON.parse(result.calculationEvidence)?.parana;} catch {}
+        if(parana?.fastDate!==e.date||parana?.paranaDate!==e.paranaDate||
+           parana?.tradition!=="smarta-householder"||Date.parse(parana?.hariVasaraEnd)!==e.hv||
+           Date.parse(parana?.window?.start)!==e.start||Date.parse(parana?.window?.end)!==e.end||
+           parana?.alternate?.fastDate!==e.paranaDate||parana?.alternate?.paranaDate!==e.lateDate||
+           parana?.alternate?.dwadashiEndedBeforeSunrise!==true||
+           Date.parse(parana?.alternate?.window?.start)!==e.lateStart||
+           Date.parse(parana?.alternate?.window?.end)!==e.lateEnd)
+          issues.push({occurrenceId:id,reason:"independent-trisprisha-parana-mismatch"});
+      }
       else if (ref.pradoshaPaksha) {
         const weekday = new Date(instant).getUTCDay();
         const expectedKey = ["रवि","सोम","भौम","बुध","गुरु","शुक्र","शनि"][weekday] + " प्रदोष व्रत";

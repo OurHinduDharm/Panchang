@@ -20,3 +20,20 @@ Owner policy #546: specific applicable injunctions prevail over general ones, wi
 
 ## Annual catalogue / recurring review integration
 The shared resolver supports explicit tradition choices, but the annual review adapter previously dropped the optional selector field. Preserve it in named and historical selector reviews; never group different traditions into one rule slot. Recurring review exposes all available source-specific candidates for a detected special cycle without inferring a default. A historical slash-combined title with a Trisprisha candidate must remain unresolved as a complete card until each component has a separate decision. This particularly prevents a Mohini candidate from being assigned to Siddhilakshmi Jayanti. No historical mapping or public card is edited, no default tradition assumed, and no generic Vaishnava rule is claimed outside the identified cycle. Regression tests use the actual 2030 Panchang and synthetic catalogue identity only.
+
+
+## Pithoragarh owner-copied Drik references — 8 December 2026
+
+Reference-only, displayed IST minute precision, never an input to the resolver.
+Source: https://www.drikpanchang.com/vrats/ekadashidates.html?year=2030 and https://www.drikpanchang.com/vrats/ekadashidates.html?year=2031 ; https://www.drikpanchang.com/dwadashi/mahadwadashi/trisparsha-mahadwadashi.html .
+
+| Reference | Fast date | Parana date/time IST | Hari Vasara end |
+|---|---|---|---|
+| Mohini | 2030-05-13 | 2030-05-14 13:27–16:11 | 11:38 |
+| Gauna Mohini / Parashurama Dwadashi | 2030-05-14 | 2030-05-15 05:17–08:00 | Dwadashi ended before sunrise |
+| Vijaya | 2031-02-17 | 2031-02-18 13:45–15:45 | 13:45 |
+| Gauna Vijaya / Krishna Bhishma Dwadashi | 2031-02-18 | 2031-02-19 06:45–09:01 | Dwadashi ended before sunrise |
+
+Mohini Ekadashi 2030-05-13 08:32 to 2030-05-14 06:21; Dwadashi ends 2030-05-15 03:32. Vijaya Ekadashi 2031-02-17 11:05 to 2031-02-18 08:27; Dwadashi ends 2031-02-19 05:38.
+
+The shared ordinary Smarta Aparahna rule already limits Parana to the fourth fifth of local daylight after Hari Vasara and within Dwadashi. The two local references confirm that choice for the complete Dashami/Ekadashi/Trayodashi sunrise cycle, while the later fast has separate morning Parana on Trayodashi. The scoped annual adapter requires the existing independently derived diagnostic windows and runtime helper to agree exactly, and retains alternate evidence without adding Gauna or named Dwadashi cards. Cross-year promotion, incomplete cycles, missing or conflicting windows remain held. No public year enabled; no new numerical rule or exact source-time override. CI must verify the reference regressions and fresh/archived astronomy equivalence.
