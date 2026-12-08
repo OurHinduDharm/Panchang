@@ -347,6 +347,13 @@ export function reviewDirectKrishnaAshtami(annual,kind){
   if(!selectedDate&&kind==="krishna"){
    if(!windows.length&&nights.length===1&&nights[0].hi-nights[0].lo>60000){
     selectedDate=nights[0].date;basis="unique-ashtami-night-no-nishita";
+   }else if(!windows.length&&consecutive(nights)&&nights.every(n=>n.hi-n.lo>60000)){
+    const [p,q]=nights;
+    const rise=Date.parse(byDate.get(q.date)?.sunrise);
+    if(Date.parse(start)>p.a+(p.b-p.a)*8/15+60000&&
+       Date.parse(end)<q.a+(q.b-q.a)*7/15-60000&&Date.parse(start)<rise&&rise<Date.parse(end)){
+      selectedDate=q.date;basis="both-nishita-absent-later-ashtami-sunrise";
+    }
    }else if(consecutive(windows)&&windows.every(w=>Date.parse(w.end)-Date.parse(w.start)>60000)){
     const sunrise=Date.parse(byDate.get(windows[1].date)?.sunrise);
     const previous=Date.parse(byDate.get(windows[0].date)?.sunrise);
