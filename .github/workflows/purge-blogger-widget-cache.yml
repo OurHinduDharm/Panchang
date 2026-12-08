@@ -1,0 +1,44 @@
+name: Refresh Blogger widget cache
+
+# These two Blogger assets use unversioned jsDelivr URLs. The monthly
+# Vrat-Parv widget uses GitHub Pages and does not belong in this workflow.
+on:
+  push:
+    branches: [main]
+    paths:
+      - festival-widget.js
+      - eclipse-panchang.js
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refresh only changed Blogger scripts
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$BEFORE_SHA"
+          changed=$(git diff --no-renames --name-only "$BEFORE_SHA" "$AFTER_SHA" -- festival-widget.js eclipse-panchang.js)
+          failed=0
+          for file in festival-widget.js eclipse-panchang.js; do
+            if ! grep -Fxq "$file" <<< "$changed"; then
+              continue
+            fi
+            path="/gh/OurHinduDharm/Panchang@main/$file"
+            if ! response=$(curl --fail-with-body --retry 3 --max-time 30 "https://purge.jsdelivr.net$path") ||
+               ! jq -e --arg path "$path" '
+                 .status == "finished" and .paths[$path].throttled == false and
+                 (.paths[$path].providers | type == "object" and length > 0 and all(.[]; . == true))
+               ' <<< "$response" >/dev/null; then
+              echo "::error::jsDelivr did not confirm the cache refresh for $file"
+              failed=1
+            fi
+          done
+          exit "$failed"
