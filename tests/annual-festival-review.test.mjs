@@ -2091,6 +2091,24 @@ test("Purnima cutoff and sunrise ambiguities are held rather than guessed",async
 });
 
 
+test("Purnima kshaya needs complete local partition and full Madhyahna, not a Gregorian date",async()=>{
+ const {selectPurnimaCycle}=await import("../scripts/annual-purnima-evidence.mjs");
+ const date="2030-01-01",day={sunrise:date+"T01:00:00Z",sunset:date+"T11:00:00Z",nextSunrise:"2030-01-02T01:00:00Z"};
+ const byDate=new Map([[date,day]]);
+ const c={monthKind:"regular",windows:[{date,start:date+"T02:00:00Z",end:"2030-01-02T00:00:00Z"}]};
+ const chosen=selectPurnimaCycle(c,byDate);
+ assert.equal(chosen.generalDate,date);assert.equal(chosen.fastingDate,date);
+ assert.equal(chosen.generalReason,"purnima-kshaya-full-madhyahna");
+ assert.equal(chosen.publishable,false);
+ for(const changes of [{start:date+"T01:00:30Z"},{end:"2030-01-02T00:59:30Z"},{start:date+"T06:00:00Z"},{end:date+"T06:00:00Z"}]){
+  const invalid={...c,windows:[{...c.windows[0],...changes}]};
+  assert.equal(selectPurnimaCycle(invalid,byDate).generalDate,null);
+  assert.equal(selectPurnimaCycle(invalid,byDate).fastingDate,null);
+ }
+ assert.equal(selectPurnimaCycle(c,new Map([[date,{...day,nextSunrise:null}]])).generalDate,null);
+ assert.equal(selectPurnimaCycle({...c,monthKind:"unknown"},byDate).generalDate,null);
+});
+
 test("monthly Skanda selects conjunction, repeated Pausha and adhika cycles independently",async()=>{
  const {reviewAnnualMonthlySkanda,monthlySkandaCatalogueComponent}=await import("../scripts/annual-monthly-skanda-evidence.mjs");
  const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
