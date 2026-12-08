@@ -1093,6 +1093,26 @@ test("Bharani requires complete, ordered nakshatra evidence",()=>{
  assert.equal(completeNakshatraWindow([a,row(2,"08:00","10:00")],t("07:00"),t("09:00")),null);
  assert.equal(completeNakshatraWindow([a,row(1,"07:59","10:00")],t("07:00"),t("09:00")),null);
 });
+test("Mahalaya requires one contiguous regular Krishna Pratipada through Amavasya chain",async()=>{
+ const {identifyRegularMahalayaPaksha}=await import("../scripts/annual-shraddha-evidence.mjs");
+ const origin=Date.parse("2033-09-09T02:00:00Z"),hour=3600000;
+ const row=(index,start,end,monthKind="regular")=>({index,monthKind,firstEvidenceDate:new Date(start).toISOString().slice(0,10),windows:[{start:new Date(start).toISOString(),end:new Date(end).toISOString()}]});
+ const chain=Array.from({length:15},(_,i)=>row(15+i,origin+i*24*hour,origin+(i+1)*24*hour));
+ const stray=row(15,origin+30*24*hour,origin+31*24*hour);
+ const resolved=identifyRegularMahalayaPaksha([...chain,stray]);
+ assert.deepEqual(resolved.chain,chain);
+ assert.deepEqual(resolved.integrity.duplicateIndices,[15]);
+ assert.equal(resolved.integrity.unusedRegularCandidates.length,1);
+ assert.equal(identifyRegularMahalayaPaksha(chain.filter(r=>r.index!==15)).chain,null);
+ const gap=structuredClone(chain);gap[1].windows[0].start=new Date(origin+25*hour).toISOString();
+ assert.equal(identifyRegularMahalayaPaksha(gap).chain,null);
+ const adhika=structuredClone(chain);adhika[3].monthKind="adhika";
+ assert.equal(identifyRegularMahalayaPaksha(adhika).chain,null);
+ const other=Array.from({length:15},(_,i)=>row(15+i,origin+(30+i)*24*hour,origin+(31+i)*24*hour));
+ const ambiguous=identifyRegularMahalayaPaksha([...chain,...other]);
+ assert.equal(ambiguous.chain,null);assert.equal(ambiguous.integrity.completeChains,2);
+});
+
 test("2030 and 2031 shraddha slots remain separate from unrelated combined observances",async()=>{
  const {readFile}=await import("node:fs/promises");
  const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
