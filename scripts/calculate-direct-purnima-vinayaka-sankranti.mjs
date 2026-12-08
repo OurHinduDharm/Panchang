@@ -9,6 +9,7 @@ import {reviewAnnualSankranti, sankrantiContentKey} from "./annual-catalogue-evi
 import {months} from "./named-recurring-content.mjs";
 
 const purnima = "purnima-general-udaya-review", fasting = "purnima-vrat-madhyahna-review";
+const namedAmavasya = "named-amavasya-unique-udaya";
 const vinayaka = "vinayaka-chaturthi-madhyahna", solar = "sankranti-punya-kala";
 const maghaGaneshKey = "गौरी गणेश चतुर्थी गणेश जयंती";
 const maghaGaneshTitle = "गौरी गणेश चतुर्थी / गणेश जयंती";
@@ -21,6 +22,7 @@ const namedVinayaka = new Map([
   ["आषाढ़","अनिरुद्ध चतुर्थी"],["आश्विन","कपर्दीश चतुर्थी"],["मार्गशीर्ष","कृच्छ्र चतुर्थी"]
 ]);
 const sources = {
+  [namedAmavasya]: "Approved local named Amavasya cards and sunrise-day calendar identity; only unique sunrise in complete physical cycle, separate from Darsha Shraddha and special rites",
   [purnima]: "धर्मसिन्धु, प्रथम परिच्छेद, उद्देश 21; एक उदयव्यापिनी अथवा एक सम्पूर्ण सावन दिन वाली पूर्णिमा",
   [fasting]: "दृक् पंचांग की पूर्णिमा उपवास पद्धति; research/monthly-purnima-decision.md",
   [vinayaka]: "धर्मसिन्धु और पुरुषार्थचिन्तामणि; research/vinayaka-madhyahna-review.md",
@@ -79,6 +81,24 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
   }
   const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(raw));
   const byDate = new Map(days.map(d => [d.date, d]));
+  // Restore exact existing named cards, not a second Darsha or special
+  // Shraddha decision. Do not infer ksaya/vriddhi precedence from ordinary dates.
+  const namedMonths=new Map([["माघ","मौनी अमावस्या"],["फाल्गुन","फाल्गुन अमावस्या"],
+    ["वैशाख","वैशाख अमावस्या"],["आषाढ़","आषाढ़ अमावस्या"],["श्रावण","श्रावण अमावस्या"],
+    ["भाद्रपद","भाद्रपद अमावस्या"],["कार्तिक","कार्तिक अमावस्या"],["मार्गशीर्ष","मार्गशीर्ष अमावस्या"],
+    ["अधिक ज्येष्ठ","अधिक ज्येष्ठ अमावस्या"]]);
+  const newMoons=reviewTithiWindowCycles(days,months.map(m=>["named-amavasya",m,29]),
+    (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day");
+  for(const c of newMoons){
+    if(!c.windows.some(w=>belongs(w.date))||!["regular","adhika"].includes(c.monthKind))continue;
+    const month=(c.monthKind==="adhika"?"अधिक ":"")+c.month,key=namedMonths.get(month);
+    if(!key)continue;
+    const rises=c.windows.filter(w=>Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise)).map(w=>w.date);
+    add({ruleId:namedAmavasya,key,cycleId:c.windows[0].start+"/"+c.windows.at(-1).end,
+      firstEvidenceDate:c.firstEvidenceDate,date:rises.length===1?rises[0]:null,
+      hinduTithi:month+" कृष्ण अमावस्या",reason:"named-amavasya-unique-sunrise-required",
+      evidence:{windows:c.windows,sunriseDates:rises,selectionBasis:"named-amavasya-unique-sunrise"}});
+  }
   const cycles = reviewTithiWindowCycles(days, months.map(m => ["monthly-vinayaka", m, 3]),
     (d, n) => [Date.parse(d.sunrise), Date.parse(n.sunrise)], "local-day");
   for (const c of cycles) {

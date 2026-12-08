@@ -391,7 +391,20 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       if(year===2030)assert.deepEqual(darsha.map(r=>r.date).sort(),["01-03","02-02","03-03","04-02","05-02","05-31","06-30","07-30","08-28","09-27","10-26","11-24","12-24"].map(d=>"2030-"+d));
       if (year === 2030) assert.equal(darsha.filter(row => row.hinduTithi?.startsWith("पौष ")).length, 2);
       const ashtami=data.inventory.records.filter(r=>/^ashtami-(kala|krishna|bhairava)-guarded-date$/.test(r.ruleId));
-      assert.equal(result.coverage.expected-ashtami.length, totals[year]);
+      const namedAmavasya=data.automatic.records.filter(r=>r.ruleId==="named-amavasya-unique-udaya");
+      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length, totals[year]);
+      assert.equal(namedAmavasya.length,8);
+      for(const r of namedAmavasya){
+        assert.deepEqual(data.catalogue.templates.find(t=>t.key===r.contentKey),catalogue.templates.find(t=>t.key===r.contentKey));
+        assert.notEqual(r.contentKey,"दर्श अमावस्या");
+      }
+      if(year===2031){
+        const refs={"मौनी अमावस्या":"01-23","फाल्गुन अमावस्या":"02-21","वैशाख अमावस्या":"04-21",
+          "आषाढ़ अमावस्या":"06-19","श्रावण अमावस्या":"07-19","भाद्रपद अमावस्या":"08-18",
+          "कार्तिक अमावस्या":"11-14","मार्गशीर्ष अमावस्या":"12-14"};
+        for(const r of namedAmavasya)assert.equal(r.date,year+"-"+refs[r.contentKey]);
+      }
+      console.log("NAMED_AMAVASYA_DIRECT="+JSON.stringify({year,rows:namedAmavasya}));
       assert.ok(ashtami.length>=22);
       assert.equal(ashtami.filter(r=>r.ruleId==="ashtami-bhairava-guarded-date").length,1);
       for(const r of ashtami){
@@ -460,7 +473,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
+      assert.equal(held.filter(r=>r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
