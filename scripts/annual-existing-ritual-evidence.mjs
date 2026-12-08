@@ -330,8 +330,31 @@ export function reviewDirectKrishnaAshtami(annual,kind){
     {sunrise:d.sunrise,sunset:d.sunset,nextSunrise:d.nextSunrise,tithis,timeZone:"Asia/Kolkata"});
    return serializeWindows(result).map(w=>({...w,date:d.date}));
   });
-  const selectedDate=windows.length===1&&Date.parse(windows[0].end)-Date.parse(windows[0].start)>60000?windows[0].date:null;
-  const basis=kind==="bhairava"?"unique-regular-ashtami-night":kind==="kala"?"unique-pradosha-plus-ghati":"unique-nishita-ashtami";
+  let selectedDate=windows.length===1&&Date.parse(windows[0].end)-Date.parse(windows[0].start)>60000?windows[0].date:null;
+  let basis=kind==="bhairava"?"unique-regular-ashtami-night":kind==="kala"?"unique-pradosha-plus-ghati":"unique-nishita-ashtami";
+  // Calendar selection is not the same as the clipped worship muhurta.
+  // Owner's Pithoragarh 2030–31 references witness these geometries.
+  const nights=c.windows.flatMap(w=>{
+   const d=byDate.get(w.date),a=Date.parse(d?.sunset),b=Date.parse(d?.nextSunrise);
+   if(!eligible||!(a<b))return [];
+   const lo=Math.max(a,Date.parse(start)),hi=Math.min(b,Date.parse(end));
+   return hi>lo?[{date:d.date,lo,hi,a,b}]:[];
+  });
+  const consecutive=rows=>rows.length===2&&Date.parse(rows[1].date)-Date.parse(rows[0].date)===86400000;
+  if(!selectedDate&&kind==="bhairava"&&consecutive(nights)&&nights.every(n=>n.hi-n.lo>60000&&(n.lo>n.a||n.hi<n.b))){
+   selectedDate=nights[1].date;basis="vrataraja-two-partial-nights-later";
+  }
+  if(!selectedDate&&kind==="krishna"){
+   if(!windows.length&&nights.length===1&&nights[0].hi-nights[0].lo>60000){
+    selectedDate=nights[0].date;basis="unique-ashtami-night-no-nishita";
+   }else if(consecutive(windows)&&windows.every(w=>Date.parse(w.end)-Date.parse(w.start)>60000)){
+    const sunrise=Date.parse(byDate.get(windows[1].date)?.sunrise);
+    const previous=Date.parse(byDate.get(windows[0].date)?.sunrise);
+    if(previous<Date.parse(start)&&Date.parse(start)+60000<sunrise&&sunrise+60000<Date.parse(end)){
+     selectedDate=windows[1].date;basis="dual-nishita-later-ashtami-sunrise";
+    }
+   }
+  }
   return {...c,cycleId,selectedDate,selectionBasis:selectedDate?basis:null,ritualWindows:windows,
    reason:selectedDate?basis:"ambiguous-absent-or-boundary-ashtami-window",
    status:selectedDate?"date-selected-needs-source-approval":"manual-review",publishable:false};
