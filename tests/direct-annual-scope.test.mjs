@@ -52,6 +52,20 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     assert.deepEqual(maghaTemplate,catalogue.templates.find(r=>r.key===maghaGanesh[0].contentKey));
     assert.equal(JSON.parse(maghaGanesh[0].calculationEvidence).selectionBasis,"magha-ganesh-jayanti-unique-madhyahna");
     if(year>=2030)console.log("MAGHA_GANESH_DIRECT="+JSON.stringify({year,rows:maghaGanesh}));
+    // Owner's local Pithoragarh Bhai Dooj witnesses, 8 Dec 2026.
+    // 2032 Dvitiya begins Nov 4 at 11:44 IST and ends Nov 5 at 11:46:
+    // sunrise-only selection would be wrong. The dates are assertions only.
+    const yamaRef={2030:"2030-10-28",2031:"2031-11-16",2032:"2032-11-04"}[year];
+    if(yamaRef){
+      const yama=data.automatic.records.filter(row=>row.contentKey==="भाई दूज");
+      assert.equal(yama.length,1);
+      assert.equal(yama[0].ruleId,"dharmasindhu-yama-dvitiya");
+      assert.equal(yama[0].calculationStatus,"selected");
+      assert.equal(yama[0].date,yamaRef);
+      assert.equal(data.inventory.records.filter(row=>row.contentKey==="भाई दूज").length,1);
+      assert.deepEqual(data.catalogue.templates.find(row=>row.key==="भाई दूज"),catalogue.templates.find(row=>row.key==="भाई दूज"));
+      console.log("YAMA_DVITIYA_DIRECT="+JSON.stringify({year,rows:yama}));
+    }
     // Owner 2030–2032 app dates and approved earlier cards; no runtime date overrides.
     const chhathRefs={2026:"2026-11-15",2027:"2027-11-04",2028:"2028-10-23",2029:"2029-11-11",2030:"2030-11-01",2031:"2031-11-20",2032:"2032-11-09"};
     const chhath=data.automatic.records.filter(row=>row.contentKey==="छठ पूजा");
