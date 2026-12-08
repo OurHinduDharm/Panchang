@@ -207,8 +207,25 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
     }
+    const radhaKey="राधाष्टमी | श्री राधा जयन्ती";
+    const radhaRows=data.automatic.records.filter(r=>r.contentKey===radhaKey);
+    assert.equal(radhaRows.length,1);
+    assert.deepEqual(data.catalogue.templates.find(t=>t.key===radhaKey),catalogue.templates.find(t=>t.key===radhaKey));
+    const radhaRef={2030:"2030-09-05",2031:"2031-09-24",2032:"2032-09-13"}[year];
+    if(radhaRef){
+      const row=radhaRows[0];
+      // Cross-city references for 2031 and 2032; hold genuinely
+      // ambiguous Madhyahna cases until local evidence is reviewed.
+      if(row.calculationStatus==="selected"){
+        assert.equal(row.date,radhaRef);
+        const wrongDate=new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===row.occurrenceId?{...r,date:wrongDate,selectedDate:wrongDate}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+      console.log("RADHASHTAMI_DIRECT="+JSON.stringify({year,row}));
+    }
     if (year >= 2030) {
-      const totals = {2030: 239, 2031: 237, 2032: 236};
+      const totals = {2030: 240, 2031: 238, 2032: 237};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
@@ -262,7 +279,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
+      assert.equal(held.filter(r=>r.contentKey!==radhaKey&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
