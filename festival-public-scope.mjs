@@ -55,15 +55,15 @@ export function separateAshtamiCards(events){
   if(!Array.isArray(events))return [];
   const out=[];
   const key=(event,title)=>[event.date,event.reviewStatus??"",title].join("|");
-  const existing=new Set();
+  const existing=new Set(), annual=new Set();
   for(const e of events){
     const t=titleOf(e);
     if(!isMonthlyPair(t)){
       existing.add(key(e,t));
       // Do not manufacture a second monthly card when an existing annual
       // card already represents the same deity's rite on that day.
-      if(isBhairava(t))existing.add(key(e,kalaTitle));
-      if(isAnnualKrishna(t))existing.add(key(e,krishnaTitle));
+      if(isBhairava(t)){existing.add(key(e,kalaTitle));annual.add(key(e,kalaTitle));}
+      if(isAnnualKrishna(t)){existing.add(key(e,krishnaTitle));annual.add(key(e,krishnaTitle));}
     }
   }
   for(const e of events){
@@ -75,10 +75,12 @@ export function separateAshtamiCards(events){
         out.push(splitAshtamiEvent(e,title,rule));existing.add(id);
       }
     }else if(t===kalaTitle||isBhairava(t)){
+      if(t===kalaTitle&&annual.has(key(e,kalaTitle)))continue;
       const row=ownAshtamiRule(e,kalaRule);
       if(t==="कालभैरव जयंती / मासिक कालाष्टमी")row.title="कालभैरव जयंती";
       out.push(row);
     }else if(t===krishnaTitle||isAnnualKrishna(t)){
+      if(t===krishnaTitle&&annual.has(key(e,krishnaTitle)))continue;
       out.push(ownAshtamiRule(e,krishnaRule));
     }else out.push(e);
   }
