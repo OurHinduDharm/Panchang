@@ -363,7 +363,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           "वैशाख":"संकर्षण चतुर्थी","ज्येष्ठ":"प्रद्युम्न चतुर्थी विनायक चतुर्थी",
           "आषाढ़":"अनिरुद्ध चतुर्थी","आश्विन":"कपर्दीश चतुर्थी","मार्गशीर्ष":"कृच्छ्र चतुर्थी"};
         const contentKey=maghaGanesh?"गौरी गणेश चतुर्थी गणेश जयंती":
-          kind==="adhika"?"अधिक विनायक चतुर्थी":namedKeys[label]??"विनायक चतुर्थी";
+          kind==="adhika"?"वरद चतुर्थी":namedKeys[label]??"विनायक चतुर्थी";
         expect(ruleId + "::" + cycleId, c, {date, mustHold: !date, contentKey,
           ruleId, ruleVersion: "2"});
       }
