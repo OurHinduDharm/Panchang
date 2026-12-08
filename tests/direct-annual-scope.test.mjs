@@ -86,6 +86,22 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===rows[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
     }
+    // Restore approved monthly names to the same existing physical cycle.
+    for(const [month,key,date2030] of [
+      ["फाल्गुन","ढुण्ढिराज चतुर्थी","2030-03-08"],
+      ["चैत्र","वासुदेव चतुर्थी","2030-04-06"],
+      ["श्रावण","दूर्वा गणपति चतुर्थी","2030-08-03"],
+      ["कार्तिक","लाभ चतुर्थी","2030-10-30"]
+    ]){
+      const rows=data.automatic.records.filter(r=>r.ruleId==="vinayaka-chaturthi-madhyahna"&&r.hinduTithi===month+" शुक्ल चतुर्थी");
+      // Civil-year ownership can contain zero or two instances of a lunar month.
+      for(const row of rows)assert.equal(row.contentKey,key);
+      if(rows.length)assert.deepEqual(data.catalogue.templates.find(r=>r.key===key),catalogue.templates.find(r=>r.key===key));
+      if(year===2030){
+        assert.equal(rows.length,1);
+        assert.equal(rows[0].date,date2030);
+      }
+    }
     const ganesh=data.automatic.records.filter(row=>row.ruleId==="ganesh-chaturthi-madhyahna");
     assert.equal(ganesh.length,1);
     assert.equal(ganesh[0].contentKey,"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती");

@@ -333,7 +333,11 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           return Math.min(Math.floor(a+(b-a)*3/5),Date.parse(c.end))>Math.max(Math.floor(a+(b-a)*2/5),Date.parse(c.start));
         }) : [];
         const date = maghaGanesh ? (covered.length===1?covered[0].date:null) : selectMonthlyVinayakaDate(reviewVinayakaCycle(partitions));
-        expect(ruleId + "::" + cycleId, c, {date, mustHold: !date, contentKey: maghaGanesh ? "गौरी गणेश चतुर्थी गणेश जयंती" : (kind === "adhika" ? "अधिक " : "") + "विनायक चतुर्थी",
+        const namedKeys={"फाल्गुन":"ढुण्ढिराज चतुर्थी","चैत्र":"वासुदेव चतुर्थी",
+          "श्रावण":"दूर्वा गणपति चतुर्थी","कार्तिक":"लाभ चतुर्थी"};
+        const contentKey=maghaGanesh?"गौरी गणेश चतुर्थी गणेश जयंती":
+          kind==="adhika"?"अधिक विनायक चतुर्थी":namedKeys[label]??"विनायक चतुर्थी";
+        expect(ruleId + "::" + cycleId, c, {date, mustHold: !date, contentKey,
           ruleId, ruleVersion: "2"});
       }
     }
