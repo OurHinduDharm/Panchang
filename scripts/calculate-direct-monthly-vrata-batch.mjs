@@ -6,6 +6,7 @@ import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {completeDay,nextIndex} from "../festival-tithi-partitions.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {reviewAnnualMonthlyDurgashtami} from "./annual-monthly-durgashtami-evidence.mjs";
+import {reviewDirectKrishnaAshtami} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualDarsha} from "./annual-shraddha-evidence.mjs";
 import {reviewAnnualMonthlySkanda} from "./annual-monthly-skanda-evidence.mjs";
 import {reviewAdjacentMonthlyCycles} from "./annual-adjacent-monthly-cycles.mjs";
@@ -18,6 +19,13 @@ const rules=[
  {title:"मासिक स्कन्द षष्ठी",index:5,tithi:"षष्ठी",ruleId:"monthly-skanda-panchami-shashthi-review",ruleVersion:"2",
   source:"धर्मसिन्धु I, उद्देश 11–12; Panchami–Shashthi daylight conjunction and unique complete sunrise-day precedence",review:reviewAnnualMonthlySkanda}
 ];
+const ashtamiRules=[
+ {title:"मासिक कालाष्टमी",kind:"kala",excludeRegular:"मार्गशीर्ष",muhurtaRule:"kalashtami-pradosh"},
+ {title:"मासिक कृष्ण जन्माष्टमी",kind:"krishna",excludeRegular:"भाद्रपद",muhurtaRule:"janmashtami-nishita"},
+ {title:"कालभैरव जयंती",key:"कालभैरव जयंती मासिक कालाष्टमी",kind:"bhairava",onlyRegular:"मार्गशीर्ष",muhurtaRule:"kalashtami-pradosh"}
+].map(r=>({...r,index:22,paksha:"कृष्ण",tithi:"अष्टमी",ruleId:"ashtami-"+r.kind+"-guarded-date",
+ source:"Existing ritual windows; Vrataraja night prevalence for Bhairava; unique qualified local overlap only; disputed cases held",
+ review:annual=>reviewDirectKrishnaAshtami(annual,r.kind)}));
 const darshaRule={
  title:"दर्श अमावस्या", index:29, paksha:"कृष्ण", tithi:"अमावस्या",
  ruleId:"darsha-amavasya-aparahna", review:reviewAnnualDarsha,
@@ -26,7 +34,7 @@ const darshaRule={
  fallback:{key:"दर्श अमावस्या",title:"दर्श अमावस्या",category:"अमावस्या",
  description:"अमावस्या की व्याप्ति में दर्श अमावस्या का श्राद्ध, तर्पण और दान किया जाता है।"}
 };
-export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null,catalogue,includeDarsha=false}){
+export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null,catalogue,includeDarsha=false,includeAshtami=false}){
  const year=annual?.year,start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
  if(!Number.isInteger(year)||year<1901||year>2199||!Array.isArray(annual.dailyPanchang)||
    annual.dailyPanchang.length!==(end-start)/dayMs||
@@ -34,17 +42,18 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
    throw new Error("Complete consecutive target-year Panchanga required");
  if(!Array.isArray(catalogue?.templates))throw new Error("Shared festival catalogue required");
  const templates=[],ruleBindings=[],issues=[],inventory={year,records:[]},automatic={year,records:[]};
- const activeRules=includeDarsha?[...rules,darshaRule]:rules;
+ const activeRules=[...rules,...(includeDarsha?[darshaRule]:[]),...(includeAshtami?ashtamiRules:[])];
  for(const rule of activeRules){
-  const base=catalogue.templates.filter(t=>t.key===rule.title);
+  const base=catalogue.templates.filter(t=>t.key===(rule.key??rule.title));
   const source=base[0]??rule.fallback;
-  if(base.length>1||source?.title!==rule.title||!source.description?.trim()||!inPublicFestivalScope(source))
+  if(base.length>1||(!rule.key&&source?.title!==rule.title)||!source.description?.trim()||!inPublicFestivalScope(source))
    throw new Error("Invalid monthly content binding: "+rule.title);
-  for(const title of [rule.title,"अधिक "+rule.title]){
+  for(const title of rule.onlyRegular?[rule.key]:[rule.title,"अधिक "+rule.title]){
    const exact=catalogue.templates.filter(t=>t.key===title);
    if(exact.length>1)throw new Error("Duplicate monthly content binding: "+title);
-   const template=exact[0]??{...source,key:title,title};
-   if(template.title!==title||!template.description?.trim()||!inPublicFestivalScope(template))
+   const original=exact[0]??{...source,key:title,title};
+   const template=rule.kind?{...original,title:rule.key?rule.title:title,muhurtaRule:rule.muhurtaRule}:original;
+   if(template.title!==(rule.key?rule.title:title)||!template.description?.trim()||!inPublicFestivalScope(template))
     throw new Error("Invalid monthly content binding: "+title);
    templates.push(template);
    ruleBindings.push({contentKey:title,ruleId:rule.ruleId,ruleVersion:rule.ruleVersion??"1",source:rule.source});
@@ -78,6 +87,8 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
    if(!dates.some(belongs))continue;
    const first=dates[0],matches=cycles.filter(c=>c.firstEvidenceDate===first);
    const c=matches.length===1?matches[0]:null;
+   if(rule.excludeRegular&&c?.monthKind==="regular"&&c.month===rule.excludeRegular)continue;
+   if(rule.onlyRegular&&!(c?.monthKind==="regular"&&c.month===rule.onlyRegular))continue;
    // Calendar label only: the Madhava Sagni/Sinivali alternative agrees
    // with the locally witnessed Drik/Hindu Calendar Darsha dates.
    // Do not overwrite the research resolver or infer a reader's tradition.
@@ -92,7 +103,7 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
     adjacentOccurrences.push({ruleId:rule.ruleId,cycleId:c.cycleId,selectedDate:selected,ownerYear:Number(selected.slice(0,4))});
     continue;
    }
-   const contentKey=(c?.monthKind==="adhika"?"अधिक ":"")+rule.title;
+   const contentKey=rule.key??((c?.monthKind==="adhika"?"अधिक ":"")+rule.title);
    const occurrenceId=rule.ruleId+"::"+(c?.cycleId??first);
    const identity={occurrenceId,contentKey,ruleId:rule.ruleId,ruleVersion:rule.ruleVersion??"1"};
    inventory.records.push({...identity,mode:"automatic"});
@@ -105,6 +116,7 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
    automatic.records.push({...identity,date:selected,selectedDate:selected,calculationStatus:"selected",
     hinduTithi:(c.monthKind==="adhika"?"अधिक ":"")+c.month+" "+(rule.paksha??"शुक्ल")+" "+rule.tithi,
     calculationEvidence:JSON.stringify({cycleId:c.cycleId,windows:c.windows,reason:c.reason,selectionBasis:basis,
+     ...(rule.kind&&{ritualWindows:c.ritualWindows}),
      ...(calendarException&&{calendarLabelOnly:true,traditionAlternatives:alternatives})})});
   }
  }
