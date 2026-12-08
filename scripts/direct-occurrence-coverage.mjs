@@ -159,11 +159,19 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     if(cycle&&ruleId==="radhashtami-unique-madhyahna"){
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
       const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
-        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset);
-        return {date:d.date,ms:a<b?Math.max(0,Math.min(end,a+(b-a)*3/5)-Math.max(start,a+(b-a)*2/5)):NaN};
+        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset),lo=a+(b-a)*2/5,hi=a+(b-a)*3/5;
+        return {date:d.date,rise:a,index:d.tithis[0]?.index,lo,hi,ms:a<b?Math.max(0,Math.min(end,hi)-Math.max(start,lo)):NaN};
       });
       const positive=spans.filter(v=>v.ms>0);
-      ritualDate=spans.every(v=>Number.isFinite(v.ms))&&positive.length===1&&positive[0].ms>60000?positive[0].date:undefined;
+      if(spans.every(v=>Number.isFinite(v.ms))){
+        if(positive.length===1&&positive[0].ms>60000)ritualDate=positive[0].date;
+        if(positive.length===2){
+          const [p,q]=positive;
+          if(Date.parse(q.date)-Date.parse(p.date)===86400000&&p.index===6&&q.index===7&&
+             p.lo+60000<start&&start<p.hi-60000&&q.lo+60000<end&&end<q.hi-60000&&
+             start<q.rise&&q.rise<end)ritualDate=q.date;
+        }
+      }
       mustHold=!ritualDate;
     }
     if(cycle&&ruleId==="vasant-panchami-purvahna-date"){
