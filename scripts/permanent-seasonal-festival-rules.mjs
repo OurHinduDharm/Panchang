@@ -359,10 +359,10 @@ export const majorFestivalRules = [
     5
   ]
 ].map(([contentKey,title,month,index])=>({
-    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:(index===0 && ["माघ","आषाढ़"].includes(month)) || (month==="चैत्र"&&index===1) || (month==="आश्विन"&&[3,5].includes(index))?"2":"1",
+    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:(index===0 && ["माघ","आषाढ़"].includes(month)) || (month==="चैत्र"&&[1,5].includes(index)) || (month==="आश्विन"&&[3,5].includes(index))?"2":"1",
     source:index===0 && month==="माघ"?"Drik Magha Gupta Ghatasthapana: sunrise or skipped Pratipada with verified Abhijit":
       index===0 && month==="आषाढ़"?"Drik Ashadha Gupta Ghatasthapana: sunrise or first full Pratipada day with verified Ghatasthapana":
-      month==="चैत्र"&&index===1?"Drik Chaitra Navratri calendar: repeated Dwitiya, first complete sunrise day":
+      month==="चैत्र"&&[1,5].includes(index)?"Chaitra Navratri calendar comparison: repeated ordinary worship tithi, first complete sunrise day; skipped Dwitiya with full Madhyahna; local 2032 owner reference":
       month==="आश्विन"&&[3,5].includes(index)?"Drik Sharad Navratri calendars: skipped ordinary Devi worship tithi, complete local Madhyahna":
       "Existing Navratri annual evidence and local unique sunrise; Drik four-family calendars; ksaya/vriddhi and special rites held",
     hinduTithi:month+" शुक्ल "+["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी"][index],
