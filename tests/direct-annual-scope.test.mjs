@@ -801,6 +801,43 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
             assert.ok(Math.abs(Date.parse(actual)-Date.parse(expected))<=120000,JSON.stringify({actual,expected}));
         }
       }
+      if([2033,2034].includes(year)){
+        const {reviewAnnualShraddha}=await import("../scripts/annual-shraddha-evidence.mjs");
+        const evidence=reviewAnnualShraddha(input.annual);
+        const head=evidence.tithis.find(c=>c.index===15&&c.mahalayaPakshaMember);
+        assert.equal(evidence.bharani.completeRegularPaksha,true);
+        assert.equal(head?.monthEvidence?.basis,"contiguous-regular-ashwin-dwitiya-through-amavasya");
+        const next=evidence.tithis.find(c=>c.index===16&&c.mahalayaPakshaMember);
+        assert.equal(head.windows.at(-1).end,next.windows[0].start);
+        const reference=year===2033?
+          ["2033-09-09","2033-09-09T07:49:00+05:30","2033-09-10T04:14:00+05:30"]:
+          ["2034-09-28","2034-09-28T08:26:00+05:30","2034-09-29T05:31:00+05:30"];
+        assert.equal(head.selectedDate,reference[0]);
+        for(const [actual,expected] of [[head.windows[0].start,reference[1]],[head.windows.at(-1).end,reference[2]]])
+          assert.ok(Math.abs(Date.parse(actual)-Date.parse(expected))<=120000,JSON.stringify({actual,expected}));
+
+        for(const key of ["प्रतिपदा श्राद्ध","महा भरणी श्राद्ध","सर्वपितृ अमावस्या"]){
+          const row=data.automatic.records.find(r=>r.contentKey===key);
+          assert.equal(row?.calculationStatus,"selected",key);
+        }
+        console.log("MAHALAYA_RECOVERED="+JSON.stringify({year,pratipada:head.selectedDate,monthEvidence:head.monthEvidence,
+          bharani:evidence.bharani.selectedDate,amavasya:evidence.tithis.find(c=>c.index===29&&c.mahalayaPakshaMember)?.ritualCandidateDate}));
+      }
+      if([2038,2039].includes(year)){
+        const {reviewAnnualShraddha}=await import("../scripts/annual-shraddha-evidence.mjs");
+        const {bharani}=reviewAnnualShraddha(input.annual);
+        const expected=year===2038?"2038-09-18":"2039-09-07";
+        assert.equal(bharani.selectedDate,expected);
+        assert.equal(bharani.reason,"unique-full-bharani-aparahna");
+        assert.equal(bharani.aparahna.length,2);
+        assert.equal(bharani.aparahna.filter(o=>o.full).length,1);
+        assert.ok(bharani.aparahna.every(o=>o.durationMs>0));
+        assert.equal(bharani.aparahna.find(o=>o.full).date,expected);
+        const row=data.automatic.records.find(r=>r.contentKey==="महा भरणी श्राद्ध");
+        assert.equal(row?.date,expected);
+        assert.equal(row?.calculationStatus,"selected");
+        console.log("BHARANI_FULL_APARAHNA="+JSON.stringify({year,expected,overlaps:bharani.aparahna}));
+      }
       if(result.issues.some(i=>/श्राद्ध|सर्वपितृ/.test(i.contentKey??""))){
         const {reviewAnnualShraddha}=await import("../scripts/annual-shraddha-evidence.mjs");
         const evidence=reviewAnnualShraddha(input.annual);
