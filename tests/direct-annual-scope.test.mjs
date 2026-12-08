@@ -355,8 +355,30 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===row.occurrenceId?{...r,date:wrongDate,selectedDate:wrongDate}:r)}};
       assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
     }
+    const monthStarts=data.automatic.records.filter(r=>r.ruleId==="purnimanta-month-start-unique-udaya");
+    assert.equal(monthStarts.length,2);
+    // 2027 geometry witness: Nov 14 noon retains Kartika but Nov 15
+    // sunrise is Margashirsha. It must not suppress the Oct 16 marker.
+    const monthRefs={2026:["2026-01-04","2026-10-27"],2027:["2027-01-23","2027-10-16"],2030:["2030-01-20","2030-10-12"],2031:["2031-01-09","2031-10-31"]}[year];
+    for(const [i,key] of ["माघ मास प्रारम्भ","कार्तिक मास प्रारंभ"].entries()){
+      const row=monthStarts.find(r=>r.contentKey===key);
+      assert.ok(row);
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key===key),catalogue.templates.find(t=>t.key===key));
+      if(monthRefs){
+        assert.equal(row.date,monthRefs[i]);
+        assert.equal(row.calculationStatus,"selected");
+        // 2026 has no adjacent 2025 review; only run the independent
+        // mutation audit when the same coverage contract is available.
+        if(result.coverage){
+          const wrong=new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10);
+          const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===row.occurrenceId?{...r,date:wrong,selectedDate:wrong}:r)}};
+          assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+        }
+      }
+    }
+    console.log("MONTH_START_DIRECT="+JSON.stringify({year,rows:monthStarts}));
     if (year >= 2030) {
-      const totals = {2030: 246, 2031: 244, 2032: 243};
+      const totals = {2030: 248, 2031: 246, 2032: 245};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
@@ -473,7 +495,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
+      assert.equal(held.filter(r=>r.ruleId!=="purnimanta-month-start-unique-udaya"&&r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
