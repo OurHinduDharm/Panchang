@@ -1042,6 +1042,40 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
   }
 });
 
+test("spring festival candidates fail closed for ambiguous, missing or boundary-only windows",async()=>{
+ const {selectSpringFestivalCandidate:select}=await import("../scripts/annual-existing-ritual-evidence.mjs");
+ const make=(date,ms,complete=true)=>({date,pradoshaOverlapMs:ms,karanaEvidenceComplete:complete,
+  windows:ms?[{label:"होलिका-दहन — प्रदोष काल",start:date+"T13:00:00Z",end:date+"T14:00:00Z"}]:[]});
+ const first=make("2031-03-08",3600000),next=make("2031-03-09",0);
+ const cycle=(evaluations,monthKind="regular")=>({monthKind,windows:[{}],evaluations});
+ assert.equal(select([cycle([first,next])],"holika").candidateDate,first.date);
+ assert.equal(select([cycle([first,next])],"vasant").candidateDate,first.date);
+ assert.equal(select([cycle([first,{...next,karanaEvidenceComplete:false}])],"holika").candidateDate,null);
+ assert.equal(select([cycle([first,make(next.date,300000)])],"holika").candidateDate,null);
+ assert.equal(select([cycle([make(first.date,60000),next])],"holika").candidateDate,null);
+ assert.equal(select([cycle([first,next],"adhika")],"holika").candidateDate,null);
+ assert.equal(select([cycle([first,next]),cycle([first,next])],"vasant").candidateDate,null);
+ assert.equal(select([cycle([{...first,windows:[{...first.windows[0],label:"वैकल्पिक मुहूर्त"}]},next])],"holika").candidateDate,null);
+ assert.equal(select([cycle([first,next])],"holika").publishable,false);
+});
+test("review spring dates through 2032 without using reference dates as inputs",{timeout:120000},async()=>{
+ const {reviewSpringFestivalCandidates}=await import("../scripts/annual-existing-ritual-evidence.mjs");
+ const {readFile}=await import("node:fs/promises");
+ const {generateYear}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+ for(const year of [2031,2032]){
+  const annual=year===2031?JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2031.json",import.meta.url))):(await generateYear(year)).annualReview;
+  const review=reviewSpringFestivalCandidates(annual.dailyPanchang);
+  const dates=year===2031?["2031-01-27","2031-03-08"]:["2032-02-15","2032-03-26"];
+  assert.equal(review.publishable,false);
+  for(const [i,key] of ["vasant","holika"].entries()){
+   const result=review[key];
+   assert.equal(result.publishable,false);
+   if(result.candidateDate)assert.equal(result.candidateDate,dates[i],key);
+  }
+  console.log("SPRING_RELEASE_REVIEW="+JSON.stringify({year,vasant:review.vasant,holika:review.holika,evidence:review.evidence}));
+ }
+});
+
 test("Holika Karana coverage fails closed for gaps, unknown names and conflicting overlaps",()=>{
   const t=s=>Date.parse("2030-03-19T"+s+":00Z");
   const row=(name,a,b)=>({name,start:new Date(t(a)).toISOString(),end:new Date(t(b)).toISOString()});
