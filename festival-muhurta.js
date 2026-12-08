@@ -496,6 +496,35 @@ const rules = {
       selected = purnima.map(item => intersectIntervals(pradosh, item, "प्रदोष में सूत्रबंधन")).filter(Boolean).flatMap(subtractBhadra);
       selectedLabel = "रक्षाबंधन — प्रदोष सूत्रबंधन";
     }
+    // Dharmasindhu II, Rakshabandhana: prior day when the next
+    // sunrise has less than three muhurtas (six ghatis) of Purnima.
+    // Nirnayamrita, quoted in Vachaspatyam (Tantuparva), permits the
+    // rite at night after Bhadra. Never label that interval Pradosha.
+    // Narrow fallback: require a witnessed Vishti covering the entire
+    // available Pradosha and known continuous non-Vishti Karana after it.
+    if (!selected.length && purnima.length === 1 && pradosh) {
+      const full = purnima[0];
+      const remaining = full.end - nextSunrise;
+      const evening = intersectIntervals(pradosh, full, "पूर्णिमा-व्याप्ति");
+      const blocked = evening && bhadra.find(b => b.start <= evening.start && b.end >= evening.end);
+      if (full.start >= sunrise && full.start < sunset && remaining > 60000 &&
+          remaining < 143 * 60000 && blocked && blocked.end >= pradosh.end &&
+          blocked.end < nextSunrise) {
+        const end = earlierDate(full.end, nextSunrise);
+        const knownNames = /^(?:bava|balava|kaulava|taitila|gara|garaja|vanija|shakuni|chatushpada|naga|kimstughna|kinstughna|बव|बालव|कौलव|तैतिल|गर|गरज|वणिज|शकुनि|चतुष्पद|नाग|किंस्तुघ्न)$/;
+        const clean = collectNamedIntervals(karanas, k => knownNames.test(normalizedName(k)));
+        let cursor = blocked.end.getTime();
+        for (const k of clean) {
+          if (k.end.getTime() <= cursor) continue;
+          if (k.start.getTime() > cursor) break;
+          cursor = Math.max(cursor, k.end.getTime());
+        }
+        if (cursor >= end.getTime() && !bhadra.some(b => b.end > blocked.end && b.start < end)) {
+          selected = [{start: blocked.end, end}];
+          selectedLabel = "रक्षाबंधन — भद्रा समाप्ति के बाद रात्रिकाल";
+        }
+      }
+    }
     const format = value => new Intl.DateTimeFormat("hi-IN", { timeZone: context.timeZone || "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hour12: true }).format(value);
     const relevantBhadra = bhadra.filter(blocked => purnima.some(fullMoon =>
       blocked.start < fullMoon.end && blocked.end > fullMoon.start
