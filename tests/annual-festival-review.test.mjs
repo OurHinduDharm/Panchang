@@ -3024,7 +3024,7 @@ test("Dharmasindhu selects later Pradosha when both evenings entirely miss a bou
   assert.equal(resolvePradoshaTwoDayPrecedence(ample,index).selectedDate,"2031-02-01");
   const edge=structuredClone(sample);edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T20:00:00Z";
   assert.equal(resolvePradoshaTwoDayPrecedence(edge,index).selectedDate,"2031-02-01");
-  for(const [time,date] of [["19:59:00","2031-02-01"],["20:00:01","2031-02-02"],["20:01:00","2031-02-02"]]){
+  for(const [time,date] of [["19:59:00","2031-02-01"],["20:00:01","2031-02-01"],["20:00:30","2031-02-01"],["20:00:31","2031-02-02"],["20:01:00","2031-02-02"]]){
    edge[0].tithis[0].endTime=edge[0].tithis[1].startTime="2031-02-01T"+time+"Z";
    const decision=resolvePradoshaTwoDayPrecedence(edge,index);
    assert.equal(decision.selectedDate,date,time);
@@ -3178,7 +3178,7 @@ test("Pradosha worship fallback requires the same independently selected local d
  }
 });
 
-// Research candidate only. Preserve the exact overlap ordering; compare
+// Independent cross-check of calibrated comparator. Preserve the exact overlap ordering; compare
 // sufficiency at the whole-minute resolution of the external references.
 // Never use a reference date to decide the calculated result.
 function minuteResolutionPradoshaCandidate(decision){
@@ -3223,6 +3223,8 @@ test("Compare production Pradosha boundary inputs with geocentric root and indep
    ]}));
    const scanner=resolvePradoshaTwoDayPrecedence(days,27),direct=resolvePradoshaTwoDayPrecedence(exact,27);
    assert.ok(direct.selectedDate,name+" direct-root partition");
+   assert.equal(scanner.selectedDate,reference,name+" pinned scanner / "+elevation+"m");
+   assert.equal(scanner.selectedDate,minuteResolutionPradoshaCandidate(scanner),name+" calibrated comparator");
    report.push({name,elevation,reference,scanner,exact:direct,minuteCandidate:{scanner:minuteResolutionPradoshaCandidate(scanner),exact:minuteResolutionPradoshaCandidate(direct)},scannerIntervals:days.map(d=>d.tithis),localWindows:days.map(({date,sunrise,sunset,nextSunrise})=>({date,sunrise,sunset,nextSunrise}))});
   }
  }
