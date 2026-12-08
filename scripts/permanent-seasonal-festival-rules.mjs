@@ -301,7 +301,23 @@ export function selectNarakAbhyangaDate(dailyPanchang){
   return {};
 }
 
+// These are Purnimanta calendar labels, not a Darsha or a separate
+// solar month decision. Select only a complete regular Krishna Pratipada
+// cycle with one sunrise; other cases remain explicit review blockers.
+export function selectPurnimantaMonthStart(dailyPanchang,month){
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const cycles=reviewTithiWindowCycles(days,[[month,month,15]],
+    (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+  if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
+  const rises=cycles[0].windows.filter(w=>Date.parse(w.start)===Date.parse(days.find(d=>d.date===w.date)?.sunrise));
+  return rises.length===1?{date:rises[0].date,evidence:"purnimanta-regular-krishna-pratipada-unique-sunrise"}:{};
+}
 export const majorFestivalRules = [
+  ...[["माघ","माघ मास प्रारम्भ"],["कार्तिक","कार्तिक मास प्रारंभ"]].map(([month,contentKey])=>({
+    contentKey,ruleId:"purnimanta-month-start-unique-udaya",ruleVersion:"1",
+    source:"Approved 2026 Pithoragarh month-start cards; Purnimanta Krishna Pratipada; Delhi Drik 2030 Magha and 2031 Kartika comparison; only unique sunrise",
+    hinduTithi:month+" कृष्ण प्रतिपदा",calculate:({dailyPanchang})=>selectPurnimantaMonthStart(dailyPanchang,month)
+  })),
   {contentKey:"नरक चतुर्दशी रूप चौदस",title:"नरक चतुर्दशी / रूप चौदस",
     ruleId:"narak-chaturdashi-abhyanga-date",ruleVersion:"1",
     source:"Existing Dharma Sindhu ordinary and kshaya Abhyanga Snan muhurta rules; approved Pithoragarh 2026–2030 cards; distinct from Kali Chaudas. Unique ordinary overlap or verified single-partition kshaya only.",
