@@ -121,6 +121,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   // Independently enumerate the physical regular-month cycles for the new
   // major rites; the calculation's inventory is not the source of this list.
   for (const [contentKey,ruleId,month,index] of [
+    ["वसंत पंचमी श्री पंचमी सरस्वती सिद्धविद्या जयन्ती","vasant-panchami-purvahna-date","माघ",4],
     ["धनतेरस धन्वन्तरि जयंती","dhanteras-pradosha-date","कार्तिक",27],
     ["दीपावली लक्ष्मी पूजन","diwali-lakshmi-pradosha-date","कार्तिक",29],
     ["श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती","ganesh-chaturthi-madhyahna","भाद्रपद",3],
@@ -137,6 +138,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const cycle=matching.length===1?matching[0]:null;
     if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
     let mustHold=!cycle, ritualDate;
+    if(cycle&&ruleId==="vasant-panchami-purvahna-date"){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
+        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset);
+        return {date:d.date,ms:a<b?Math.max(0,Math.min(end,(a+b)/2)-Math.max(start,a)):NaN};
+      });
+      const positive=spans.filter(v=>v.ms>0);
+      ritualDate=spans.every(v=>Number.isFinite(v.ms))&&positive.length===1&&positive[0].ms>60000?positive[0].date:undefined;
+      mustHold=!ritualDate;
+    }
     if(cycle&&["dhanteras-pradosha-date","diwali-lakshmi-pradosha-date"].includes(ruleId)){
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
       const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
