@@ -4,7 +4,7 @@ import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {reviewVinayakaCycle, selectMonthlyVinayakaDate} from "../vinayaka-madhyahna-review.mjs";
-import {reviewAnnualPurnima} from "./annual-purnima-evidence.mjs";
+import {reviewAnnualPurnima,generalPurnimaCard} from "./annual-purnima-evidence.mjs";
 import {reviewAnnualSankranti, sankrantiContentKey} from "./annual-catalogue-evidence.mjs";
 import {months} from "./named-recurring-content.mjs";
 
@@ -39,7 +39,7 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
     const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: [vinayaka,purnima,fasting].includes(ruleId) || (ruleId === solar && key === sankrantiContentKey("मकर")) ? "2" : "1"};
     if (!templates.has(key)) {
       const template = sourceTemplates.get(key) ?? (fallback && {key, title: key, ...fallback});
-      if (!template?.title?.trim() || (ruleId !== solar && template.title !== (key === maghaGaneshKey ? maghaGaneshTitle : key)) ||
+      if (!template?.title?.trim() || (ruleId !== solar && template.title !== (key === maghaGaneshKey ? maghaGaneshTitle : ["चैत्र","वैशाख","आषाढ़","आश्विन"].map(generalPurnimaCard).find(card=>card.key===key)?.title ?? key)) ||
           !template.description?.trim() || !inPublicFestivalScope(template))
         throw Error("Missing or invalid festival content: " + key);
       templates.set(key, ruleId === solar ? {...template, muhurtaRule: solar} : template);
@@ -61,9 +61,10 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw}) {
     const title = month + " पूर्णिमा";
     const evidence = {windows: c.windows, sunriseDates: c.sunriseDates, madhyahnaEnd: c.madhyahnaEnd};
     const common = {cycleId: c.cycleId, firstEvidenceDate: c.firstEvidenceDate, hinduTithi: month + " शुक्ल पूर्णिमा"};
-    add({...common, ruleId: purnima, key: title, date: c.generalDate, reason: c.generalReason,
+    const generalCard=generalPurnimaCard(month);
+    add({...common, ruleId: purnima, key: generalCard.key, date: c.generalDate, reason: c.generalReason,
       evidence: {...evidence, selectionBasis: c.generalReason},
-      fallback: {category: "पूर्णिमा", description: "पूर्णिमा पर स्नान, दान, जप और चंद्र-पूजन की परंपरा है।"}});
+      fallback: generalCard.key===title ? {category: "पूर्णिमा", description: "पूर्णिमा पर स्नान, दान, जप और चंद्र-पूजन की परंपरा है।"} : undefined});
     add({...common, ruleId: fasting, key: title + " व्रत", date: c.fastingDate, reason: c.fastingReason,
       evidence: {...evidence, selectionBasis: c.fastingReason},
       fallback: {category: "व्रत", description: "पूर्णिमा व्रत का दिन पूर्णिमा की तिथि-व्याप्ति के अनुसार निर्धारित होता है।"}});

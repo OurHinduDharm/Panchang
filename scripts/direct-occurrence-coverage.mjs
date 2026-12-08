@@ -10,6 +10,7 @@ import {getPermanentManvadiBindings} from "./permanent-festival-rule-bindings.mj
 import {RASHI_NAMES, sankrantiContentKey} from "./annual-catalogue-evidence.mjs";
 import {findAnnualSolarIngress} from "./annual-solar-ingress.mjs";
 import {namedRecurringContentKey} from "./named-recurring-content.mjs";
+import {generalPurnimaCard} from "./annual-purnima-evidence.mjs";
 
 // These scoped recurring selectors currently implement version 1. A version
 // change must update the independently enumerated contract as well.
@@ -246,7 +247,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
         for (const [ruleId, suffix, date] of [
           ["purnima-general-udaya-review", "", general], ["purnima-vrat-madhyahna-review", " व्रत", fast]
-        ]) expect(ruleId + "::" + cycleId, c, {contentKey: label + " पूर्णिमा" + suffix,
+        ]) expect(ruleId + "::" + cycleId, c, {contentKey: suffix ? label + " पूर्णिमा" + suffix : generalPurnimaCard(label).key,
           ruleId, ruleVersion: "2", date, mustHold: !date});
       } else if (label !== "भाद्रपद") {
         const ruleId = "vinayaka-chaturthi-madhyahna";

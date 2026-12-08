@@ -295,6 +295,28 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       console.log(JSON.stringify({year, independentlyExpected: result.coverage.expected,
         held: result.issues, catalogueKeysOutsideBindings: result.catalogueOutsideBindings.length}));
     }
+    // Composite general Purnima cards retain their historical master
+    // content without a duplicate physical cycle. Fasts and adhika
+    // Purnima retain independent identities and independently chosen dates.
+    const compositeRefs=[
+      ["चैत्र","श्री हनुमान जयंती चैत्र पूर्णिमा","2030-04-18","2031-04-07"],
+      ["वैशाख","वैशाख पूर्णिमा बुद्ध पूर्णिमा","2030-05-17","2031-05-07"],
+      ["आषाढ़","आषाढ़ पूर्णिमा गुरु पूर्णिमा","2030-07-15",null],
+      ["आश्विन","आश्विन पूर्णिमा वाल्मीकि जयंती एवं मीराबाई जयंती","2030-10-11","2031-10-30"]
+    ];
+    for(const [month,key,ref2030,ref2031] of compositeRefs){
+      const matching=data.automatic.records.filter(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi===month+" शुक्ल पूर्णिमा");
+      const row=matching[0];
+      assert.equal(matching.length,1,key);
+      assert.equal(row.contentKey,key);
+      assert.equal(row.calculationStatus,"selected");
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key===key),catalogue.templates.find(t=>t.key===key));
+      assert.equal(result.catalogueOutsideBindings.includes(key),false);
+      const reference=year===2030?ref2030:year===2031?ref2031:null;
+      if(reference)assert.equal(row.date,reference,key);
+      assert.equal(data.automatic.records.filter(r=>r.contentKey===month+" पूर्णिमा व्रत").length,1);
+      assert.ok(!data.automatic.records.some(r=>r.contentKey===month+" पूर्णिमा"));
+    }
     if (year === 2031 || year === 2032) {
       const rows = data.automatic.records;
       const full = rows.filter(r => r.ruleId === "purnima-general-udaya-review");
@@ -586,7 +608,7 @@ test("a single Purnima cycle can assign its fast and general day to different ci
   const left = run(2031), right = run(2032);
   const rites = b => b.automatic.records.filter(r => r.ruleId.startsWith("purnima-")).map(r => [r.contentKey, r.date]);
   assert.deepEqual(rites(left), [["वैशाख पूर्णिमा व्रत", "2031-12-31"]]);
-  assert.deepEqual(rites(right), [["वैशाख पूर्णिमा", "2032-01-01"]]);
+  assert.deepEqual(rites(right), [["वैशाख पूर्णिमा बुद्ध पूर्णिमा", "2032-01-01"]]);
   assert.equal(left.adjacentOccurrences[0].cycleId, right.adjacentOccurrences[0].cycleId);
 });
 

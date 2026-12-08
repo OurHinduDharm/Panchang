@@ -1,3 +1,4 @@
+import {generalPurnimaCard} from "./annual-purnima-evidence.mjs";
 /**
  * Offline annual hybrid assembly. It consumes explicit occurrence IDs from
  * a reviewed yearly plan, never infers a date or promotes review candidates.
@@ -242,7 +243,8 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
     const cycle = row.occurrenceId.slice(fastingRule.length + 2);
     const general = calculated.get("purnima-general-udaya-review::" + cycle);
     if (general?.ruleId === "purnima-general-udaya-review" && general.date === row.date &&
-        row.contentKey === general.contentKey + " व्रत")
+        row.contentKey.endsWith(" पूर्णिमा व्रत") &&
+        general.contentKey === generalPurnimaCard(row.contentKey.slice(0,-" पूर्णिमा व्रत".length)).key)
       sharedFastCards.add(row.date + "::" + templates.get(row.contentKey).title);
   }
   if (sharedFastCards.size) {

@@ -6,6 +6,18 @@ import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles,uniqueCompleteSunriseDay} from "../festival-tithi-partitions.mjs";
 const months="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
+// Explicit catalogue ownership for the four existing north-Indian
+// Purnima cards. No independent occurrence is added for the same rite.
+// Adhika Purnima and fasting keep their separate content identities.
+const regularPurnimaCards=Object.freeze({
+ "चैत्र":{key:"श्री हनुमान जयंती चैत्र पूर्णिमा",title:"श्री हनुमान जयंती / चैत्र पूर्णिमा"},
+ "वैशाख":{key:"वैशाख पूर्णिमा बुद्ध पूर्णिमा",title:"वैशाख पूर्णिमा / बुद्ध पूर्णिमा"},
+ "आषाढ़":{key:"आषाढ़ पूर्णिमा गुरु पूर्णिमा",title:"आषाढ़ पूर्णिमा / गुरु पूर्णिमा"},
+ "आश्विन":{key:"आश्विन पूर्णिमा वाल्मीकि जयंती एवं मीराबाई जयंती",title:"आश्विन पूर्णिमा / वाल्मीकि जयंती एवं मीराबाई जयंती"}
+});
+export function generalPurnimaCard(month){
+ return regularPurnimaCards[month]??{key:month+" पूर्णिमा",title:month+" पूर्णिमा"};
+}
 const ms=Date.parse;
 export function selectPurnimaCycle(c,byDate){
  const cycleStart=c.windows[0]?.start??null,cycleEnd=c.windows.at(-1)?.end??null;
