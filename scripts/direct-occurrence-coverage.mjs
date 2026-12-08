@@ -182,15 +182,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         rise+60000<start && start+60000<rise+daylight*7/15 &&
         rise+daylight*8/15+60000<end && end+60000<Date.parse(days[i+1]?.sunrise))date=day.date;
     }
-    if(month==="चैत्र"&&index===1&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
-    if(month==="आश्विन"&&[3,5].includes(index)&&cycle&&!rises.length&&cycle.first===cycle.last){
+    if(month==="चैत्र"&&[1,5].includes(index)&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
+    if(((month==="आश्विन"&&[3,5].includes(index))||(month==="चैत्र"&&index===1))&&cycle&&!rises.length&&cycle.first===cycle.last){
       const i=days.findIndex(d=>d.date===cycle.first),day=days[i];
       const rise=Date.parse(day?.sunrise),set=Date.parse(day?.sunset),next=Date.parse(days[i+1]?.sunrise);
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
       if(rise<set&&set<next&&rise+60000<start&&start+60000<rise+(set-rise)*2/5&&
         rise+(set-rise)*3/5+60000<end&&end+60000<next)date=day.date;
     }
-    const ruleVersion=(index===0&&["माघ","आषाढ़"].includes(month))||(month==="चैत्र"&&index===1)||(month==="आश्विन"&&[3,5].includes(index))?"2":"1";
+    const ruleVersion=(index===0&&["माघ","आषाढ़"].includes(month))||(month==="चैत्र"&&[1,5].includes(index))||(month==="आश्विन"&&[3,5].includes(index))?"2":"1";
     expected.set(id,{contentKey,ruleId,ruleVersion,first:cycle?.first,last:cycle?.last,date,
       mustHold:!date?true:index===0?undefined:false});
   }
