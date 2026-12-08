@@ -122,6 +122,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   // Independently enumerate the physical regular-month cycles for the new
   // major rites; the calculation's inventory is not the source of this list.
   for (const [contentKey,ruleId,month,index] of [
+    ["भाई दूज","dharmasindhu-yama-dvitiya","कार्तिक",1],
     ["काली चौदस","kali-chaudas-nishita-date","कार्तिक",28],
     ["कार्तिक पूर्णिमा देव दीपावली","dev-deepawali-pradosha-date","कार्तिक",14],
     ["छठ पूजा","chhath-kartika-unique-udaya","कार्तिक",5],
@@ -146,6 +147,19 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const cycle=matching.length===1?matching[0]:null;
     if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
     let mustHold=!cycle, ritualDate;
+    if(cycle&&ruleId==="dharmasindhu-yama-dvitiya"){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const first=days.findIndex(d=>d.date===cycle.first),last=days.findIndex(d=>d.date===cycle.last);
+      const spans=first>0&&last>=first&&last+1<days.length?days.slice(first-1,last+2).map(d=>{
+        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset);
+        return {date:d.date,lo:a+(b-a)*3/5,hi:a+(b-a)*4/5,valid:a<b};
+      }):[];
+      if(spans.length&&spans.every((s,i)=>s.valid&&(!i||Date.parse(s.date)-Date.parse(spans[i-1].date)===86400000))){
+        const active=spans.filter(s=>s.lo<end&&start<s.hi);
+        if(active.length<=2)ritualDate=(active.at(-1)??spans.find((s,i)=>i>0&&spans[i-1].hi<=start&&end<=s.lo))?.date;
+      }
+      mustHold=!ritualDate;
+    }
     if(cycle&&["kali-chaudas-nishita-date","dev-deepawali-pradosha-date"].includes(ruleId)){
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
       const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
@@ -254,7 +268,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         if(!mustHold)ritualDate=delta>=0?spans[1].date:spans[0].date;
       }
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.last,mustHold,...(ritualDate?{date:ritualDate}:{})});
+    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna"].includes(ruleId)?"2":"1",first:["dhulandi-after-holika","dharmasindhu-yama-dvitiya"].includes(ruleId)?ritualDate:cycle?.first,last:["dhulandi-after-holika","dharmasindhu-yama-dvitiya"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(ritualDate?{date:ritualDate}:{})});
   }
   // Independently enumerate the regular Navratra physical cycles.
   const navratriStarts=[["माघ","माघ गुप्त नवरात्र प्रारम्भ"],["चैत्र","चैत्र नवरात्रि प्रारंभ"],

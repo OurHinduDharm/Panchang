@@ -6,7 +6,7 @@ import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals,reviewAn
 import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
 import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
-import {buildFestivalRuleContexts, resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
+import {buildFestivalRuleContexts, resolveFestivalObservanceFromAnnualPanchang, resolveAnnualYamaDvitiya} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
@@ -280,6 +280,12 @@ function uniqueNightRite(ruleId,kind){
 }
 
 export const majorFestivalRules = [
+  {contentKey:"भाई दूज",ruleId:"dharmasindhu-yama-dvitiya",ruleVersion:"1",
+    source:"Existing Dharmasindhu Kartika Shukla Dvitiya resolver; later Aparahna when both or neither; approved 2026–2030 cards and Drik 2031–2032 cross-city comparisons",
+    hinduTithi:"कार्तिक शुक्ल द्वितीया",calculate({dailyPanchang}){
+      const result=resolveAnnualYamaDvitiya(dailyPanchang);
+      return {date:result.selectedDate,evidence:result.selectedDate?"dharmasindhu-kartika-aparahna-later":result.status};
+    }},
   {contentKey:"काली चौदस",ruleId:"kali-chaudas-nishita-date",ruleVersion:"1",
     source:"Existing kali-chaudas-nishita muhurta; Drik Kali Chaudas distinct from Narak Chaturdashi, 2030–2032 Delhi/Gurgaon references; unique local Nishita only",
     hinduTithi:"कार्तिक कृष्ण चतुर्दशी",calculate:uniqueNightRite("kali-chaudas-nishita","nishita")},

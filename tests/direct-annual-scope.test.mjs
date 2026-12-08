@@ -292,7 +292,15 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
     }
     if (year >= 2030) {
-      const totals = {2030: 244, 2031: 242, 2032: 241};
+      const yama=data.automatic.records.filter(r=>r.contentKey==="भाई दूज");
+      assert.equal(yama.length,1);
+      assert.equal(yama[0].ruleId,"dharmasindhu-yama-dvitiya");
+      assert.equal(yama[0].date,{2030:"2030-10-28",2031:"2031-11-16",2032:"2032-11-04"}[year]);
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key==="भाई दूज"),catalogue.templates.find(t=>t.key==="भाई दूज"));
+      const incorrect=new Date(Date.parse(yama[0].date)+86400000).toISOString().slice(0,10);
+      const tamperedYama={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===yama[0].occurrenceId?{...r,date:incorrect,selectedDate:incorrect}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,tamperedYama,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===yama[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      const totals = {2030: 245, 2031: 243, 2032: 242};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
@@ -1085,4 +1093,14 @@ test("Chhath ordinary sunrise rule holds incomplete Kartika evidence",async()=>{
   assert.equal(rule.calculate({dailyPanchang:rows}).date,"2030-11-01");
   const broken=rows.map(d=>d.date==="2030-10-31"?{...d,tithiIntervals:[]}:d);
   assert.equal(rule.calculate({dailyPanchang:broken}).date,undefined);
+});
+
+
+test("Yama Dvitiya uses the approved regular Kartika card and holds incomplete partitions",async()=>{
+  const {majorFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+  const rule=majorFestivalRules.find(r=>r.ruleId==="dharmasindhu-yama-dvitiya");
+  const refs={2026:"2026-11-11",2027:"2027-10-31",2028:"2028-10-19",2029:"2029-11-07",2030:"2030-10-28",2031:"2031-11-16"};
+  for(const [year,date] of Object.entries(refs))assert.equal(rule.calculate({dailyPanchang:annual(Number(year)).dailyPanchang}).date,date);
+  const incomplete=annual(2030).dailyPanchang.map(d=>d.date==="2030-10-27"?{...d,tithiIntervals:[]}:d);
+  assert.ok(!rule.calculate({dailyPanchang:incomplete}).date);
 });
