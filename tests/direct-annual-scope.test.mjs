@@ -438,6 +438,25 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     // Composite general Purnima cards retain their historical master
     // content without a duplicate physical cycle. Fasts and adhika
     // Purnima retain independent identities and independently chosen dates.
+    if(year===2026){
+      const rows=data.automatic.records.filter(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi==="अधिक ज्येष्ठ शुक्ल पूर्णिमा");
+      assert.equal(rows.length,1);
+      assert.equal(rows[0].contentKey,"ज्येष्ठ अधिक पूर्णिमा");
+      assert.equal(rows[0].date,"2026-05-31");
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key===rows[0].contentKey),catalogue.templates.find(t=>t.key===rows[0].contentKey));
+    }
+    const nag=data.catalogue.templates.find(t=>t.key==="नाग पंचमी");
+    const nagAlias=catalogue.templates.find(t=>t.key==="नाग पंचमी नाग पंचमी व्रत");
+    assert.equal(nag.secondaryArticleUrl,nagAlias.secondaryArticleUrl);
+    assert.equal(nag.secondaryArticleLabel,nagAlias.secondaryArticleLabel);
+    for(const [key,canonicalKey] of [["नाग पंचमी नाग पंचमी व्रत","नाग पंचमी"],["श्री वराह अवतार जयंती प्राकट्य","वराह अवतार जयंती"]]){
+      const audit=auditDirectCatalogueBindings(catalogue,data);
+      const row=audit.entries.find(r=>r.contentKey===key);
+      assert.equal(row.status,"bound-alias");
+      assert.equal(row.canonicalKey,canonicalKey);
+      assert.equal(data.inventory.records.filter(r=>r.contentKey===canonicalKey).length,1);
+      assert.ok(!data.inventory.records.some(r=>r.contentKey===key));
+    }
     const compositeRefs=[
       ["चैत्र","श्री हनुमान जयंती चैत्र पूर्णिमा","2030-04-18","2031-04-07"],
       ["वैशाख","वैशाख पूर्णिमा बुद्ध पूर्णिमा","2030-05-17","2031-05-07"],
