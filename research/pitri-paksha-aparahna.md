@@ -38,3 +38,14 @@
 - Pratipada Sep 26 22:18 to Sep 27 20:58 IST; Kutup 11:36–12:24; Rauhina 12:24–13:12; Aparahna 13:12–15:36 on Sep 27. Test reference only; never date/time inputs. Purnima, Chaturdashi and Magha Shraddha remain separate rules, not promoted by ordinary Mahalaya selection.
 - #850 CI logs prove 2033 and 2034 lack regular index 15 while later physical tithis are present. Recover only an actual complete index-15 interval physically joining a uniquely contiguous, independently regular Ashwin index 16–29 sequence; require actual neighbouring index 14 and 16, complete daily partitions, and no explicit conflicting adhika interval. Preserve original month labels and recovery basis. Purnimanta month identity is constant within the Krishna paksha. No invented tithi boundaries. All 2026 ordinary reference dates and local daylight divisions are regression witnesses.
 - Bharani 2038 and 2039 has two Aparahna dates. Retain both candidates until separate reference and source-specific precedence are confirmed.
+
+
+## 2033–2039 local app comparison (owner screenshots, 8 Dec 2026)
+
+Pithoragarh, IST. Reference witnesses only:
+- 2033 Pratipada Shraddha Sep 9; tithi Sep 9 07:49 – Sep 10 04:14; Kutup 11:41–12:31, Rauhina 12:31–13:21, Aparahna 13:21–15:52.
+- 2034 Pratipada Shraddha Sep 28; tithi Sep 28 08:26 – Sep 29 05:31; Kutup 11:36–12:24, Rauhina 12:24–13:11, Aparahna 13:11–15:35.
+- 2038 Maha Bharani Sep 18; nakshatra Sep 17 15:07 – Sep 18 18:10; Aparahna Sep 18 13:17–15:44. Previous CI computed only ~37 minutes of Bharani in Sep 17 Aparahna, full ~147 minutes on Sep 18.
+- 2039 Maha Bharani Sep 7; nakshatra Sep 7 11:04 – Sep 8 13:24; Aparahna Sep 7 13:23–15:54. Previous CI computed full ~151 minutes on Sep 7, only ~2 minutes on Sep 8.
+
+Dharmasindhu, [Shraddhe Bharanyadi Nakshatra](https://www.transliteral.org/pages/z80628060117/view), directly supports Aparahna-vyapini Bharani and regular-month Mahalaya; the exact two-day full-over-partial priority is an inference corroborated by both local app comparisons, not a verbatim textual rule. Reuse measured interval intersections and select only a unique full Aparahna against one partial on consecutive days, after complete paksha and nakshatra validation. Both-full, both-partial or invalid coverage remain held. No reference date is an input to the resolver. 
