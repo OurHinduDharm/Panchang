@@ -409,7 +409,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           return {date:d.date,a,b,lo:Math.max(a,start),hi:Math.min(b,end)};
         }).filter(n=>n.a<n.b&&n.lo<n.hi);
         const pair=rows=>rows.length===2&&Date.parse(rows[1].date)-Date.parse(rows[0].date)===86400000;
-        if(!date&&kindId==="bhairava"&&pair(nights)&&nights.every(n=>n.hi-n.lo>60000&&(n.lo>n.a||n.hi<n.b)))date=nights[1].date;
+        if(!date&&kindId==="bhairava"&&pair(nights)){
+          const qualified=nights.filter(n=>n.hi>=n.a+(n.b-n.a)/5+1440000&&n.lo+60000<n.a+(n.b-n.a)/5);
+          if(qualified.length===1)date=qualified[0].date;
+          else if(qualified.length===2&&nights.every(n=>n.hi-n.lo>60000&&(n.lo>n.a||n.hi<n.b)))date=nights[1].date;
+        }
+        if(!date&&kindId==="kala"&&pair(spans)&&spans.every(w=>w.overlap>60000)){
+          const p=partitions.find(d=>d.date===spans[0].date),q=partitions.find(d=>d.date===spans[1].date);
+          if(Date.parse(p.sunset)+60000<start&&start+60000<Date.parse(q.sunrise)&&Date.parse(q.sunrise)+60000<end)date=q.date;
+        }
         if(!date&&kindId==="krishna"){
           if(!spans.length&&nights.length===1&&nights[0].hi-nights[0].lo>60000)date=nights[0].date;
           else if(!spans.length&&pair(nights)&&nights.every(n=>n.hi-n.lo>60000)){
