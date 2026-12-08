@@ -801,6 +801,16 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
             assert.ok(Math.abs(Date.parse(actual)-Date.parse(expected))<=120000,JSON.stringify({actual,expected}));
         }
       }
+      if(result.issues.some(i=>/श्राद्ध|सर्वपितृ/.test(i.contentKey??""))){
+        const {reviewAnnualShraddha}=await import("../scripts/annual-shraddha-evidence.mjs");
+        const evidence=reviewAnnualShraddha(input.annual);
+        console.log("MAHALAYA_UNRESOLVED="+JSON.stringify({year,
+          integrity:evidence.bharani.pakshaIntegrity,bharani:evidence.bharani,
+          boundaryTithis:evidence.tithis.filter(c=>[15,29].includes(c.index)).map(c=>({
+            index:c.index,monthKind:c.monthKind,firstEvidenceDate:c.firstEvidenceDate,
+            windows:c.windows,aparahna:c.aparahna,reason:c.reason,selectedDate:c.selectedDate
+          }))}));
+      }
       const seamId="धर्मसावर्णि मन्वादि तिथि::2033-12-31";
       if(year===2033)assert.ok(!data.inventory.records.some(r=>r.occurrenceId===seamId),"January rite must not belong to December");
       if(year===2034){

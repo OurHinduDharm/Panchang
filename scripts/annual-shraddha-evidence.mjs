@@ -63,6 +63,36 @@ export function completeNakshatraWindow(rows,start,end){
  return cursor===end?clipped:null;
 }
 
+// A Mahalaya paksha is a physical Krishna Pratipada-to-Amavasya
+// sequence, not a bag of fifteen labels. Accept a uniquely connected
+// regular Ashwin chain of independently witnessed tithi intervals;
+// keep isolated/duplicate label candidates visible in diagnostics.
+export function identifyRegularMahalayaPaksha(tithis){
+ const rows=tithis.filter(c=>c.monthKind==="regular"&&Number.isInteger(c.index)&&c.index>=15&&c.index<=29);
+ const spans=rows.flatMap(row=>{
+  if(!Array.isArray(row.windows)||!row.windows.length)return [];
+  const parts=row.windows.map(w=>[ms(w.start),ms(w.end)]);
+  if(parts.some(([a,b],i)=>!(a<b)||(i>0&&a!==parts[i-1][1])))return [];
+  return [{row,start:parts[0][0],end:parts.at(-1)[1]}];
+ });
+ const chains=[];
+ for(const head of spans.filter(s=>s.row.index===15)){
+  const chain=[head];
+  for(let index=16;index<=29;index++){
+   const next=spans.filter(s=>s.row.index===index&&s.start===chain.at(-1).end);
+   if(next.length!==1)break;
+   chain.push(next[0]);
+  }
+  if(chain.length===15)chains.push(chain);
+ }
+ const chain=chains.length===1?chains[0].map(s=>s.row):null;
+ return {chain,integrity:{completeChains:chains.length,
+   missingIndices:Array.from({length:15},(_,i)=>15+i).filter(i=>!spans.some(s=>s.row.index===i)),
+   duplicateIndices:Array.from({length:15},(_,i)=>15+i).filter(i=>rows.filter(r=>r.index===i).length>1),
+   unusedRegularCandidates:chain?rows.filter(r=>!chain.includes(r)).map(r=>({index:r.index,firstEvidenceDate:r.firstEvidenceDate,reason:r.reason})):[],
+   reason:chain?"unique-contiguous-regular-paksha":chains.length?"ambiguous-regular-paksha":"incomplete-or-discontinuous-regular-paksha"}};
+}
+
 export function reviewAnnualShraddha(annual){
  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
  const byDate=new Map(days.map(d=>[d.date,d]));
@@ -73,12 +103,14 @@ export function reviewAnnualShraddha(annual){
     aparahna:a.overlaps,ritualCandidateDate:c.monthKind==="regular"?a.candidateDate:null,
     reason:c.monthKind==="adhika"?"adhika-mahalaya-excluded":!c.windows.length?c.reason:a.reason};
  });
+ const {chain,integrity:pakshaIntegrity}=identifyRegularMahalayaPaksha(tithis);
+ if(chain)for(const row of chain)row.mahalayaPakshaMember=true;
  // Dharmasindhu, Mahalaya: ordinary death-tithi shraddha follows Darsha
  // aparahna precedence. Special Purnima, Chaturdashi and Sarvapitri rites
  // are deliberately outside this integration. Never resolve equal/no overlap.
  for(const row of tithis){
   if(row.index<15||row.index>27||row.monthKind!=="regular"||
-    tithis.filter(c=>c.index===row.index&&c.monthKind==="regular").length!==1||
+    (chain?!chain.includes(row):tithis.filter(c=>c.index===row.index&&c.monthKind==="regular").length!==1)||
     !row.ritualCandidateDate||!["unique-aparahna","unique-full-aparahna","both-full-later-darsha-analogy","greater-aparahna-overlap"].includes(row.reason))continue;
   row.selectedDate=row.ritualCandidateDate;
   row.selectionBasis="dharmasindhu-mahalaya-darsha-aparahna";
@@ -87,7 +119,7 @@ export function reviewAnnualShraddha(annual){
  // Collect the actual intersections of Bharani, Aparahna and the
  // verified regular Ashwin Krishna tithi intervals, not source dates.
  const bharaniWindows=[],missingNakshatraDates=[];
- const eligible=tithis.filter(c=>c.index>=15&&c.monthKind==="regular");
+ const eligible=chain??tithis.filter(c=>c.index>=15&&c.monthKind==="regular");
  const dates=[...new Set(eligible.flatMap(c=>c.windows.map(w=>w.date)))].sort();
  for(const date of dates){
   const d=byDate.get(date),bounds=daylightWindow(d,3/5,4/5);
@@ -104,12 +136,12 @@ export function reviewAnnualShraddha(annual){
   }
  }
  const bharaniDates=[...new Set(bharaniWindows.map(w=>w.date))];
- const fullPaksha=eligible.length===15&&eligible.every(c=>c.windows.length)&&new Set(eligible.map(c=>c.index)).size===15;
+ const fullPaksha=!!chain;
  const missing=[...new Set(missingNakshatraDates)];
  const bharaniDate=fullPaksha&&!missing.length&&bharaniDates.length===1?bharaniDates[0]:null;
  // The nakshatra, not a fixed Panchami/Chaturthi, determines this rite.
  // Dharmasindhu, Mahalaya and Shraddhe Bharanyadi Nakshatra.
- return {tithis,bharani:{windows:bharaniWindows,missingNakshatraDates:missing,completeRegularPaksha:fullPaksha,
+ return {tithis,bharani:{windows:bharaniWindows,missingNakshatraDates:missing,completeRegularPaksha:fullPaksha,pakshaIntegrity,
   ritualCandidateDate:bharaniDate,
   selectedDate:bharaniDate,selectionBasis:bharaniDate?"dharmasindhu-bharani-aparahna":null,
   publishable:false,status:bharaniDate?"date-selected-needs-source-approval":"manual-review",
@@ -118,7 +150,7 @@ export function reviewAnnualShraddha(annual){
 
 export function selectSarvapitriAparahna(review) {
  if (!review.bharani.completeRegularPaksha) return null;
- const regular = review.tithis.filter(c => c.index === 29 && c.monthKind === "regular");
+ const regular = review.tithis.filter(c => c.index === 29 && c.monthKind === "regular" && c.mahalayaPakshaMember === true);
  const row = regular.length === 1 ? regular[0] : null;
  return row?.ritualCandidateDate &&
   ["unique-aparahna","unique-full-aparahna","both-full-later-darsha-analogy","greater-aparahna-overlap"].includes(row.reason)
@@ -148,7 +180,7 @@ export function shraddhaCatalogueComponent(event,title,review){
  // The generic start label is not the death-tithi rite itself. Leave it
  // held until the separate tradition/content decision has been made.
  if(title===names[index-15]+" श्राद्ध"&&index<=27){
-  const regular=component.occurrences.filter(c=>c.monthKind==="regular");
+  const regular=component.occurrences.filter(c=>c.monthKind==="regular"&&(!review.bharani.completeRegularPaksha||c.mahalayaPakshaMember===true));
   if(regular.length===1&&regular[0].selectedDate){
    component.selectedDate=regular[0].selectedDate;
    component.selectionBasis=regular[0].selectionBasis;

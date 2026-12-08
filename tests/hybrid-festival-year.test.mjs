@@ -629,7 +629,10 @@ test("eight remaining ordinary Mahalaya tithis join direct permanent calculation
     for (const [index,tithi] of slots) {
       const key=tithi+" श्राद्ध";
       const row=extra.automatic.records.find(r=>r.contentKey===key);
-      const cycles=review.tithis.filter(c=>c.index===index&&c.monthKind!=="adhika");
+      const cycles=review.tithis.filter(c=>c.index===index&&c.monthKind!=="adhika"&&
+        (!review.bharani.completeRegularPaksha||c.mahalayaPakshaMember===true));
+      if(review.bharani.completeRegularPaksha)assert.equal(cycles.length,1,year+" "+key);
+      if(year===2026&&index===15)assert.equal(cycles[0]?.selectedDate,"2026-09-27");
       const date=cycles.length===1&&cycles[0].monthKind==="regular"?cycles[0].selectedDate:null;
       assert.ok(row,key);
       assert.equal(row.selectedDate,date||undefined,year+" "+key);
