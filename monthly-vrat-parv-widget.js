@@ -712,15 +712,15 @@ function installQueryClear(input, label) {
     if(!ruleIds.length&&/महाशिवरात्रि|महा शिवरात्रि/i.test(eventTitle)) ruleIds=["mahashivaratri-four-prahar","mahashivaratri-nishita"];
     if(!ruleIds.length&&/काली\s*चौदस/i.test(String(item.title||""))) ruleIds=["kali-chaudas-nishita"];
     if(!ruleIds.length&&/होलिका[\s-]*दहन/i.test(String(item.title||""))) ruleIds=["holika-dahan-pradosh"];
-    // The full module still makes the exact four-Navratra Sandhi scope decision.
-    if(!ruleIds.length&&!/महाष्टमी|महाअष्टमी/i.test(eventTitle)) return;
+    // Ordinary Ashtami titles also qualify for the family-specific Sandhi rule.
+    if(!ruleIds.length&&!(/महाष्टमी|महाअष्टमी/.test(eventTitle)||(/नवरात्र/.test(eventTitle)&&/अष्टमी/.test(eventTitle)))) return;
     try{
       // Cards are attached synchronously by render() after this call.
       if(token!==requestToken) return;
       var muhurtaModule=await loadFestivalMuhurtaModule();
       if(!muhurtaModule||token!==requestToken||!content.isConnected) return;
       var isNavratriMahashtami=typeof muhurtaModule.isNavratriMahashtamiEvent==="function"&&muhurtaModule.isNavratriMahashtamiEvent(item);
-      // Explicit JSON rule ho ya auto-detection, संधिपूजा केवल चारों नवरात्रों की महाष्टमी पर।
+      // संधिपूजा केवल नवरात्र की अष्टमी के लिए; मासिक दुर्गाष्टमी के लिए नहीं।
       ruleIds=ruleIds.filter(function(ruleId){return ruleId!=="sandhi-puja"||isNavratriMahashtami;});
       if(!ruleIds.length&&isNavratriMahashtami) ruleIds=["sandhi-puja"];
       if(!ruleIds.length) return;
@@ -1104,12 +1104,16 @@ function installQueryClear(input, label) {
       item.articleUrl=navratriLinks[tithiIndex];
       item.articleLabel=navratriDeities[tithiIndex]+" की पूजा";
       if(tithiIndex===7){
-        item.title=family.label+" महाष्टमी — माँ महागौरी";
-        item.description+=" महाष्टमी पर माँ महागौरी की पूजा, दुर्गा-सप्तशती पाठ और कन्या-पूजन करें। संधिपूजा का मुहूर्त नीचे दिया गया है।";
+        if(family.id==="sharad") item.title=family.label+" महाष्टमी — माँ महागौरी";
+        item.description=family.kind==="गुप्त"
+          ?"माँ महागौरी की पूजा, जप और स्तोत्र-पाठ करें। कुलाचार अथवा साधना-विधान के अनुसार संधि पूजा भी कर सकते हैं।"
+          :"माँ महागौरी की पूजा, दुर्गा-सप्तशती पाठ और कन्या-पूजन करें।";
       }
       if(tithiIndex===8){
-        item.title=family.label+" महानवमी — माँ सिद्धिदात्री";
-        item.description+=" नवमी पर माँ सिद्धिदात्री की पूजा, हवन और कन्या-पूजन करें।";
+        if(family.id==="sharad") item.title=family.label+" महानवमी — माँ सिद्धिदात्री";
+        item.description=family.kind==="गुप्त"
+          ?"माँ सिद्धिदात्री की पूजा, जप और साधना-विधान के अनुसार हवन करें।"
+          :"नवमी पर माँ सिद्धिदात्री की पूजा, हवन और कन्या-पूजन करें।";
         item.secondaryArticleUrl="https://ourhindudharm.blogspot.com/p/navratrihavanvidhi.html";
         item.secondaryArticleLabel="नवमी हवन विधि";
         if(family.kind==="वासन्तिक"){
@@ -1169,7 +1173,10 @@ function installQueryClear(input, label) {
       var row=sunriseRows[i],nextIndex=i+1;
       while(nextIndex<sunriseRows.length&&sunriseRows[nextIndex].family.id===row.family.id&&sunriseRows[nextIndex].tithiIndex===row.tithiIndex)nextIndex++;
       var base=makeDynamicNavratriEvent(row.date,row.family,row.tithiIndex,row.locationName);
-      if(base)found.push(base);
+      if(base){
+        base.navratriSunriseTithiIndex=row.tithiIndex;
+        found.push(base);
+      }
       var nextRow=sunriseRows[nextIndex];
       var lastRepeat=sunriseRows[nextIndex-1];
       var adjacent=nextRow&&Date.parse(nextRow.date+"T00:00:00Z")-Date.parse(lastRepeat.date+"T00:00:00Z")===86400000;
@@ -1177,6 +1184,7 @@ function installQueryClear(input, label) {
         for(var skipped=row.tithiIndex+1;skipped<nextRow.tithiIndex&&skipped<=8;skipped++){
           var extra=makeDynamicNavratriEvent(row.date,row.family,skipped,row.locationName);
           if(!extra)continue;
+          extra.navratriSunriseTithiIndex=row.tithiIndex;
           var sunriseName=tithiNames[row.tithiIndex],skippedName=tithiNames[skipped];
           var deity=navratriDeities[skipped]||"देवी";
           extra.title=row.family.label+" "+sunriseName+" (क्षय "+skippedName+") — "+deity;
@@ -1440,6 +1448,15 @@ function installQueryClear(input, label) {
     var end=document.createElement("div");end.textContent="समाप्ति — "+times.end;note.appendChild(end);
     content.appendChild(note);
   }
+  // Presentation only: retain the historical card identity, dates and links.
+  function navratriDisplayTitle(item){
+    var title=String(item.title||"");
+    if(!/नवरात्र/.test(title)||/शारदीय|आश्विन/.test(title)||item.navratriFamily==="sharad")return title;
+    var ordinary=["vasanta","magha-gupta","ashadha-gupta"].includes(item.navratriFamily)||
+      /चैत्र|वासन्तिक|वसन्त|गुप्त/.test(title)||
+      /^(?:चैत्र|माघ|आषाढ़)\s+शुक्ल/.test(String(item.hinduTithi||""));
+    return ordinary?title.replace(/महाअष्टमी|महाष्टमी/g,"अष्टमी").replace(/महानवमी/g,"नवमी"):title;
+  }
   function render(data,year,month,token){
     eventsEl.replaceChildren();
     if(reviewMode&&data&&data.status&&data.status!=="approved"){
@@ -1497,7 +1514,7 @@ function installQueryClear(input, label) {
       card.dataset.search=normalizeSearch([item.title,item.hinduTithi,item.description,item.category].join(" "));
       card.dataset.category=String(item.category||"");
       var content=document.createElement("div");content.className="content";
-      var title=document.createElement("div");title.className="title";title.textContent=item.title||"व्रत-पर्व";
+      var title=document.createElement("div");title.className="title";title.textContent=navratriDisplayTitle(item)||"व्रत-पर्व";
       content.appendChild(title);
       if(item.hinduTithi){var tithi=document.createElement("div");tithi.className="hindu-tithi";tithi.textContent=item.hinduTithi;content.appendChild(tithi);}
       if(!isVaruniFestival(item))appendTithiVyapti(item,String(item.date||""),content,token);
@@ -1505,6 +1522,9 @@ function installQueryClear(input, label) {
       if(item.description){
         var desc=document.createElement("div");desc.className="desc";
         var description=String(item.description);
+        if(/गुप्त नवरात्र/.test(String(item.title||""))){
+          description=description.replace("अष्टमी-नवमी के संधिकाल में संधि-पूजा की जाती है; यहाँ स्थिर घड़ी-समय नहीं दिया गया है।","कुलाचार अथवा साधना-विधान के अनुसार अष्टमी-नवमी की संधि में संधि पूजा भी कर सकते हैं।");
+        }
         if(/अमावस्या|अमावास्या/.test(String(item.title||""))&&/तर्पण/.test(description)&&!/pitri-tarpan-vidhi/i.test(description+" "+String(item.articleUrl||"")+" "+String(item.secondaryArticleUrl||""))){
           description+=" <a href=\"https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html\" target=\"_blank\" rel=\"noopener noreferrer\">पितृ तर्पण विधि</a>।";
         }

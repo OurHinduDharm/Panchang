@@ -1,6 +1,7 @@
 import { getSamavedaUpakarmaDateDecision } from "./festival-muhurta.js";
 
 const HASTA_INDEX = 12;
+const asList = value => Array.isArray(value) ? value : value == null ? [] : [value];
 
 function hasExactHastaInterval(day) {
   return Array.isArray(day?.nakshatraIntervals) && day.nakshatraIntervals.some(item =>
@@ -32,11 +33,16 @@ export function resolveSamavedaAnnualDecision(dailyPanchang) {
     // sunrise label. Exact intervals above are the sole nakshatra evidence.
     nakshatra: null,
     sunRashi: day?.sunRashi,
-    sankrantiTimes: Array.isArray(day?.sankrantiTimes) ? day.sankrantiTimes : [],
-    grahanaTimes: Array.isArray(day?.grahanaTimes) ? day.grahanaTimes : [],
-    grahanaIntervals: Array.isArray(day?.grahanaIntervals) ? day.grahanaIntervals : [],
-    eclipseTimes: Array.isArray(day?.eclipseTimes) ? day.eclipseTimes : [],
-    eclipseIntervals: Array.isArray(day?.eclipseIntervals) ? day.eclipseIntervals : [],
+    // Preserve the explicit flags and both singular/plural timestamp
+    // forms accepted by the existing decision engine.
+    sankranti: day?.sankranti,
+    grahana: day?.grahana,
+    eclipse: day?.eclipse,
+    sankrantiTimes: [...asList(day?.sankrantiTimes), ...asList(day?.sankrantiTime)],
+    grahanaTimes: [...asList(day?.grahanaTimes), ...asList(day?.grahanaTime)],
+    grahanaIntervals: asList(day?.grahanaIntervals),
+    eclipseTimes: [...asList(day?.eclipseTimes), ...asList(day?.eclipseTime)],
+    eclipseIntervals: asList(day?.eclipseIntervals),
     dosha: day?.dosha || {}
   }));
 
@@ -53,15 +59,11 @@ export function resolveSamavedaAnnualDecision(dailyPanchang) {
     message: "वार्षिक पंचांग स्कैन में कुछ दिनों के सूर्योदय-सूर्यास्त या वास्तविक नक्षत्र-अंतराल अनुपलब्ध हैं; अधूरे डेटा से सामवेद उपाकर्म की तारीख़ तय नहीं की गई।"
   } : decision;
   const exactHastaDays = source.filter(hasExactHastaInterval).length;
-  const sankrantiDays = source.filter(day =>
-    Array.isArray(day?.sankrantiTimes) && day.sankrantiTimes.length
-  ).length;
-  const eclipseDays = source.filter(day =>
-    (Array.isArray(day?.grahanaTimes) && day.grahanaTimes.length) ||
-    (Array.isArray(day?.grahanaIntervals) && day.grahanaIntervals.length) ||
-    (Array.isArray(day?.eclipseTimes) && day.eclipseTimes.length) ||
-    (Array.isArray(day?.eclipseIntervals) && day.eclipseIntervals.length) ||
-    day?.grahana || day?.eclipse
+  const sankrantiDays = records.filter(day => day.sankrantiTimes.length).length;
+  const eclipseDays = records.filter(day =>
+    day.grahanaTimes.length || day.grahanaIntervals.length ||
+    day.eclipseTimes.length || day.eclipseIntervals.length ||
+    day.grahana || day.eclipse || day.dosha.grahana || day.dosha.eclipse
   ).length;
 
   return {

@@ -74,3 +74,31 @@ test("Saraswati approved and computed versions share one card per ritual, separa
  assert.deepEqual(mergeMonthlySaraswatiCards(source,[]),source);
  assert.equal(uniqueMonthlyFestivalCards([source[0],source[0]]).length,1);
 });
+test("2030 July: the independently reviewed Saptami survives the stale composite",()=>{
+ const source=month("2030-07");
+ const before=structuredClone(source);
+ // #899 (Pithoragarh): July 7 Shashthi, July 8 Saptami and skipped Ashtami.
+ const family="ashadha-gupta";
+ const shashthi={...dyn("2030-07-07","आषाढ़ गुप्त नवरात्र षष्ठी — माँ कात्यायनी",family,5),navratriSunriseTithiIndex:5};
+ const saptami={...dyn("2030-07-08","आषाढ़ गुप्त नवरात्र सप्तमी — माँ कालरात्रि",family,6),navratriSunriseTithiIndex:6,articleUrl:"https://ourhindudharm.blogspot.com/2013/10/About-KalratriMaa-On-Navratri.html"};
+ const ashtami={...dyn("2030-07-08","आषाढ़ गुप्त नवरात्र सप्तमी (क्षय अष्टमी) — माँ महागौरी",family,7),navratriSunriseTithiIndex:6};
+ const final=mergeMonthlyNavratriCards(source,{recognized:true,events:[shashthi,saptami,ashtami]},true);
+ assert.deepEqual(final.filter(e=>e.title.includes("कालरात्रि")).map(e=>[e.date,e.articleUrl]),[[saptami.date,saptami.articleUrl]]);
+ assert.deepEqual(final.filter(e=>e.title.includes("कात्यायनी")).map(e=>e.date),[shashthi.date]);
+ assert.deepEqual(final.filter(e=>e.title.includes("माँ महागौरी")).map(e=>[e.date,e.title]),[[ashtami.date,ashtami.title]]);
+ assert.ok(final.some(e=>e.date===shashthi.date&&e.title==="भानु सप्तमी"));
+ for(const title of ["मासिक दुर्गाष्टमी","पार्वती जयंती"])assert.ok(final.some(e=>e.date===saptami.date&&e.title===title));
+ for(const events of [[shashthi,saptami],[shashthi,saptami,{...ashtami,navratriSunriseTithiIndex:7}]]){
+   const fallback=mergeMonthlyNavratriCards(source,{recognized:true,events},true);
+   assert.ok(fallback.some(e=>e.date===shashthi.date&&e.title.includes("कात्यायनी एवं कालरात्रि")));
+ }
+ assert.deepEqual(source,before);
+});
+test("October 2026: the two spellings of the same Sharad Tritiya keep one approved card",()=>{
+ const rows=separateMonthlyNavratriCards(month("2026-10"));
+ const tritiya=rows.filter(e=>e.date==="2026-10-13"&&navratriCardKeys(e).includes("sharad:2"));
+ assert.equal(tritiya.length,1);
+ assert.match(tritiya[0].title,/चन्द्रघण्टा/);
+ assert.match(tritiya[0].articleUrl,/ChadraghantaMaa/);
+ assert.equal(tritiya[0].reviewStatus,"approved");
+});

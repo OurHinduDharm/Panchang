@@ -109,7 +109,7 @@ const splitNavratriTitles=new Map([
  ["मासिक दुर्गाष्टमी / माघ गुप्त नवरात्र अष्टमी — माँ महागौरी",[durga,nav("माघ गुप्त नवरात्र अष्टमी — माँ महागौरी",mahagauri)]],
  ["हिंदू नववर्ष / युगादि / गुड़ी पड़वा / चैत्र नवरात्रि प्रारम्भ",[["हिंदू नववर्ष / युगादि / गुड़ी पड़वा","चैत्र शुक्ल प्रतिपदा से नववर्ष आरम्भ होता है। विभिन्न क्षेत्रों में युगादि और गुड़ी पड़वा के रूप में मनाया जाता है।","पर्व"],nav("चैत्र नवरात्रि प्रारम्भ","वासन्तिक नवरात्र में घटस्थापना और माँ दुर्गा की उपासना करें।")]],
  ["चैत्र नवरात्र पंचमी — माँ स्कन्दमाता / मासिक स्कन्द षष्ठी",[nav("चैत्र नवरात्र पंचमी — माँ स्कन्दमाता",skandamata),skanda,["लक्ष्मी पंचमी","देवी लक्ष्मी का पूजन और स्तोत्र-पाठ करें।","पर्व","पंचमी",false,"About-Mahalakshmi-Kamla"]]],
- ["मासिक दुर्गाष्टमी / चैत्र नवरात्र महाष्टमी — माँ महागौरी",[durga,nav("चैत्र नवरात्र महाष्टमी — माँ महागौरी",mahagauri)]],
+ ["मासिक दुर्गाष्टमी / चैत्र नवरात्र महाष्टमी — माँ महागौरी",[durga,nav("चैत्र नवरात्र अष्टमी — माँ महागौरी",mahagauri)]],
  ["जगन्नाथ रथयात्रा / चन्द्र दर्शन / गुप्त नवरात्र द्वितीया — माँ ब्रह्मचारिणी",[rath,crescent,nav("आषाढ़ गुप्त नवरात्र द्वितीया — माँ ब्रह्मचारिणी",brahmacharini)]],
  ["अनिरुद्ध चतुर्थी / विनायक चतुर्थी / गुप्त नवरात्र तृतीया — माँ चन्द्रघंटा",[aniruddha,nav("आषाढ़ गुप्त नवरात्र तृतीया — माँ चन्द्रघंटा","माँ चन्द्रघंटा की आराधना करें।")]],
  ["मासिक स्कन्द षष्ठी / गुप्त नवरात्र पंचमी — माँ स्कन्दमाता",[skanda,nav("आषाढ़ गुप्त नवरात्र पंचमी — माँ स्कन्दमाता",skandamata)]],
@@ -159,11 +159,15 @@ export function uniqueMonthlyFestivalCards(events){
   const out=[],positions=new Map();
   for(const e of events??[]){
     if(!e||!e.title){out.push(e);continue;}
-    const key=String(e.date)+"|"+titleOf(e).replace(/\s+/g," ");
+    const title=titleOf(e).replace(/\s+/g," ");
+    const alias=/^शारदीय नवरात्र तृतीया — माँ चन्द्रघंटा$/.test(title);
+    const canonicalTitle=alias?title.replace("चन्द्रघंटा","चन्द्रघण्टा"):title;
+    const key=String(e.date)+"|"+canonicalTitle;
     if(!positions.has(key)){positions.set(key,out.length);out.push(e);continue;}
     const i=positions.get(key),old=out[i];
-    if(approvedCard(e)&&!approvedCard(old))out[i]=e;
-    // Preserve an already reviewed standalone source, not a second copy.
+    if((approvedCard(e)&&!approvedCard(old))||
+      (approvedCard(e)===approvedCard(old)&&title===canonicalTitle&&titleOf(old)!==canonicalTitle))out[i]=e;
+    // Preserve the reviewed source, then the canonical spelling for exact aliases.
   }
   return out;
 }
@@ -199,14 +203,30 @@ export function navratriCardKeys(item){
   }
   return roles.map(i=>family+":"+i);
 }
+// The reviewed Pithoragarh July 2030 sequence (#899) supersedes only
+// the obsolete joint Shashthi/Saptami display and preserves the same-day
+// skipped Ashtami label. This is not a date calculation or catalogue edit.
+function hasReviewedAshadha2030Sequence(original,computed){
+  const shashthi="2030-07-07", saptami="2030-07-08";
+  if(!original.some(e=>e.date===shashthi&&approvedCard(e)&&
+    navratriCardKeys(e).join(",")==="ashadha-gupta:5,ashadha-gupta:6"))return false;
+  return [[5,5,shashthi],[6,6,saptami],[7,6,saptami]].every(([role,sunrise,date])=>{
+    const matches=computed.filter(e=>navratriCardKeys(e).includes("ashadha-gupta:"+role));
+    return matches.length===1&&matches[0].date===date&&matches[0].calculationStatus==="tithi-derived"&&
+      matches[0].navratriSunriseTithiIndex===sunrise;
+  });
+}
 export function mergeMonthlyNavratriCards(stored,dynamic,preferReviewed=true){
   const original=separateMonthlyNavratriCards(stored);
   const computed=dynamic?.recognized?dynamic.events??[]:[];
   if(!computed.length)return original;
   const computedKeys=new Map(computed.flatMap(e=>navratriCardKeys(e).map(k=>[k,e])));
+  const reviewedSplit=preferReviewed&&hasReviewedAshadha2030Sequence(original,computed);
   const kept=original.filter(e=>{
     const keys=navratriCardKeys(e);
     if(!keys.length||!keys.every(k=>computedKeys.has(k)))return true;
+    if(reviewedSplit&&((e.date==="2030-07-07"&&keys.join(",")==="ashadha-gupta:5,ashadha-gupta:6")||
+       (e.date==="2030-07-08"&&keys.join(",")==="ashadha-gupta:7")))return false;
     // Preserve reviewed local/source cards (including kshaya and combined
     // worship days). For other cities retain the existing local date
     // behavior for a single role when its computed date differs.
