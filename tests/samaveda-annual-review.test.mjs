@@ -117,3 +117,40 @@ test("annual resolver detects an eclipse interval that overlaps the Hindu day ev
   assert.equal(result.requiresShanti,true);
   assert.equal(result.coverage.daysWithEclipseData,1);
 });
+
+
+test("annual adapter preserves explicit dosha flags and singular event evidence", () => {
+  const timestamp = d("2026-09-12T08:00:00Z");
+  const interval = {startTime: timestamp, endTime: d("2026-09-12T09:00:00Z")};
+  for (const [extra, eclipseCount, sankrantiCount] of [
+    [{grahana:true},1,0],
+    [{eclipse:true},1,0],
+    [{sankranti:true},0,0],
+    [{dosha:{eclipse:true}},1,0],
+    [{grahanaTime:timestamp},1,0],
+    [{eclipseTime:timestamp},1,0],
+    [{sankrantiTime:timestamp},0,1],
+    [{grahanaIntervals:interval},1,0],
+    [{eclipseIntervals:interval},1,0],
+    [{grahanaTimes:timestamp},1,0],
+    [{sankrantiTimes:timestamp},0,1]
+  ]) {
+    const sample = [
+      day("2026-09-11","2026-09-11T00:30:00Z","2026-09-11T12:30:00Z",[
+        {index:11,startTime:d("2026-09-11T00:30:00Z"),endTime:d("2026-09-11T12:30:00Z")}
+      ]),
+      day("2026-09-12","2026-09-12T00:30:00Z","2026-09-12T12:30:00Z",[
+        {index:12,startTime:d("2026-09-12T07:00:00Z"),endTime:d("2026-09-12T12:00:00Z")}
+      ],extra),
+      day("2026-09-13","2026-09-13T00:30:00Z","2026-09-13T12:30:00Z",[
+        {index:13,startTime:d("2026-09-13T00:30:00Z"),endTime:d("2026-09-13T12:30:00Z")}
+      ])
+    ];
+    const result = resolveSamavedaAnnualDecision(sample);
+    assert.equal(result.status,"selected-with-shanti",JSON.stringify(extra));
+    assert.equal(result.date,"2026-09-12");
+    assert.equal(result.requiresShanti,true);
+    assert.equal(result.coverage.daysWithEclipseData,eclipseCount);
+    assert.equal(result.coverage.daysWithSankrantiTimes,sankrantiCount);
+  }
+});
