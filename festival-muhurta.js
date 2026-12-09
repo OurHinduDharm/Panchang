@@ -318,11 +318,14 @@ function collectTithiIntervals(...lists) {
 }
 
 export function isNavratriMahashtamiEvent(event) {
-  if (!event || !/महाष्टमी|महाअष्टमी/i.test(String(event.title || ""))) return false;
+  // Historic export name retained; ordinary Ashtami is also valid.
+  const title = String(event?.title || "");
+  if (!event || /^मासिक\s/.test(title) || !/महाष्टमी|महाअष्टमी|अष्टमी/.test(title)) return false;
   const familyIds = new Set(["sharad", "vasanta", "magha-gupta", "ashadha-gupta"]);
   if (familyIds.has(String(event.navratriFamily || ""))) return true;
-  const text = String(event.title || "") + " " + String(event.description || "");
-  return /(?:शारदीय|चैत्र(?:\s*\/\s*वासन्तिक)?|वासन्तिक|माघ\s*गुप्त|आषाढ़\s*गुप्त)\s*नवरात्र/i.test(text);
+  if (!/नवरात्र/.test(title)) return false;
+  return /शारदीय|चैत्र|वासन्तिक|वसन्त|गुप्त/.test(title) ||
+    /^(?:आश्विन|चैत्र|माघ|आषाढ़)\s+शुक्ल/.test(String(event.hinduTithi || ""));
 }
 
 // Backward-compatible export for older integrations; scope now includes all four Navratris.
@@ -539,7 +542,7 @@ const rules = {
   },
 
   "sandhi-puja"(context) {
-    // संधिपूजा चारों नवरात्रों की महाष्टमी पर शुक्ल अष्टमी-नवमी संधि के लिए है।
+    // संधि पूजा का खगोलीय काल शुक्ल अष्टमी-नवमी की संधि है।
     const tithiValue = context.tithi && typeof context.tithi === "object"
       ? context.tithi.index ?? context.tithi.number ?? context.tithi.value ?? context.tithi.name
       : context.tithi;
@@ -554,7 +557,7 @@ const rules = {
     let isNavami = hasNumericIndex ? tithiIndex === 8 : isShukla && /नवमी|navami/i.test(tithi);
     if (!isShukla) {
       return {
-        label: "महाष्टमी संधिपूजा मुहूर्त",
+        label: "संधि पूजा मुहूर्त",
         status: "unavailable",
         message: "संधिपूजा के लिए शुक्ल अष्टमी-नवमी की तिथि-संधि आवश्यक है।"
       };
@@ -567,7 +570,7 @@ const rules = {
     }
     if (!boundary) {
       return {
-        label: "महाष्टमी संधिपूजा मुहूर्त",
+        label: "संधि पूजा मुहूर्त",
         status: "unavailable",
         message: "अष्टमी की समाप्ति / नवमी के आरम्भ का सटीक समय उपलब्ध नहीं है; अनुमानित मुहूर्त नहीं दिखाया गया।"
       };
@@ -575,7 +578,7 @@ const rules = {
     const start = new Date(boundary.getTime() - 24 * 60 * 1000);
     const end = new Date(boundary.getTime() + 24 * 60 * 1000);
     return {
-      ...interval(start, end, "महाष्टमी संधिपूजा मुहूर्त"),
+      ...interval(start, end, "संधि पूजा मुहूर्त"),
       status: "calculated",
       note: "अष्टमी के अंतिम 24 मिनट और नवमी के प्रथम 24 मिनट। तिथि-संधि का समय चयनित पंचांग-गणना पर निर्भर है।"
     };
