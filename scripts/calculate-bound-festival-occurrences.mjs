@@ -299,7 +299,9 @@ export function calculateMajorFestivalOccurrences(input) {
   // link and exact identity; supply a short description in the transient
   // calculation template only. Do not relax other content validation.
   const catalogue = {...input.catalogue, templates: input.catalogue.templates.map(row =>
-    row.key==="सामवेदियों का उपाकर्म"&&row.title==="सामवेदियों का उपाकर्म"&&row.description===""&&row.muhurtaRule==="samaveda-upakarma-aparahna"
+    row.key==="गुप्त नवरात्र तृतीया क्षय चतुर्थी कूष्माण्डा"&&row.title==="गुप्त नवरात्र तृतीया (क्षय चतुर्थी) - कूष्माण्डा"&&row.description===""
+      ? {...row,title:"गुप्त नवरात्र चतुर्थी — माँ कूष्माण्डा",description:"माँ कूष्माण्डा की आराधना, जप और स्तोत्र-पाठ करें।"}
+      : row.key==="सामवेदियों का उपाकर्म"&&row.title==="सामवेदियों का उपाकर्म"&&row.description===""&&row.muhurtaRule==="samaveda-upakarma-aparahna"
       ? {...row,description:"सामवेदियों का उपाकर्म भाद्रपद शुक्ल पक्ष के हस्त नक्षत्र में अपराह्न-काल के विधान से किया जाता है।"}
       : row.key === "श्रीरामनवमी स्मार्त" && row.title === "श्रीरामनवमी (स्मार्त)" &&
     row.description === "" && row.articleUrl === "http://ourhindudharm.blogspot.com/2014/04/About-Birthday-Of-Lord-Ram-on-Shree-RamNavami.html"
