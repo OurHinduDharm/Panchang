@@ -8,7 +8,7 @@ import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
 import {buildFestivalRuleContexts, resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,completeDay} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,completeDay,uniqueCompleteSunriseDay} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 import {reviewAkshayaTritiya} from "../akshaya-tritiya.mjs";
 import {reviewAnnualNavratri,hydrateNavratriYogaEvidence} from "./annual-navratri-evidence.mjs";
@@ -488,6 +488,31 @@ export const majorFestivalRules = [
       if(!date||!evidence?.relevantTithis?.some(row=>row.index===11)||result.selectionBasis?.includes("ekadashi-shravana")||result.selectionBasis?.includes("viddha-ekadashi"))return {};
       return {date,evidence:result.selectionBasis};
     }},
+  // The existing unqualified Gupta templates originate in Ashadha.
+  // Magha requires separate content identities, not a second binding
+  // for the same key. Do not reuse these slots for other Navratras.
+  ...[
+    ["गुप्त नवरात्र द्वितीया ब्रह्मचारिणी","गुप्त नवरात्र द्वितीया - ब्रह्मचारिणी",1,"द्वितीया"],
+    ["गुप्त नवरात्र तृतीया चन्द्रघंटा","गुप्त नवरात्र तृतीया - चन्द्रघंटा",2,"तृतीया"],
+    ["गुप्त नवरात्र पंचमी स्कन्दमाता","गुप्त नवरात्र पंचमी - स्कन्दमाता",4,"पंचमी"],
+    ["गुप्त नवरात्र षष्ठी कात्यायनी","गुप्त नवरात्र षष्ठी - कात्यायनी",5,"षष्ठी"]
+  ].map(([contentKey,title,index,tithi])=>({
+    contentKey,title,ruleId:"ashadha-gupt-navratri-worship-udaya",ruleVersion:"1",
+    source:"Approved 2026–2030 Pithoragarh Ashadha Gupta cards, ordinary worship tithi at unique sunrise; 2030 Dwitiya repeated with first complete sunrise day. Special rites and other kshaya/vriddhi patterns held.",
+    hinduTithi:"आषाढ़ शुक्ल "+tithi,
+    calculate({dailyPanchang,navratri}){
+      const rows=navratri.filter(r=>r.month==="आषाढ़"&&r.index===index&&r.monthKind!=="adhika");
+      if(rows.length!==1||rows[0].monthKind!=="regular")return {};
+      const row=rows[0];
+      if(row.sunriseCount===1)return {date:row.sunriseDates[0],evidence:"ashadha-gupt-worship-unique-udaya"};
+      if(index===1&&row.sunriseCount===2){
+        const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+        const date=uniqueCompleteSunriseDay(row.windows,new Map(days.map(d=>[d.date,d])));
+        if(date)return {date,evidence:"ashadha-gupt-dwitiya-first-complete-sunrise"};
+      }
+      return {};
+    }
+  })),
   // Each binding is limited to its own month and worship day.
   ...[
   [
