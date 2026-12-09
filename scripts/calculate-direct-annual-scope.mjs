@@ -24,6 +24,9 @@ export function combineDirectFestivalScopes(year, batches) {
         batch.automatic?.year !== year) throw new Error("Invalid or duplicate direct scope");
     identifiers.add(scope);
     const localSlots = new Map(batch.inventory.records.map(row => [row.occurrenceId, row]));
+    const localBindings = new Map(batch.ruleBindings.map(row => [row.contentKey, row]));
+    const sameRule = (left, right) => !!right && left.contentKey === right.contentKey &&
+      left.ruleId === right.ruleId && left.ruleVersion === right.ruleVersion;
     for (const row of batch.issues ?? []) {
       const contentKey = localSlots.get(row.occurrenceId)?.contentKey;
       issues.push({...row, ...(contentKey && {contentKey}), scope});
@@ -47,6 +50,10 @@ export function combineDirectFestivalScopes(year, batches) {
         issue(scope, "occurrence-outside-scope-binding", {occurrenceId: row.occurrenceId, contentKey: row.contentKey});
         compositionConflict = true;
       }
+      if (!sameRule(row, localBindings.get(row.contentKey))) {
+        issue(scope, "occurrence-rule-binding-mismatch", {occurrenceId: row.occurrenceId, contentKey: row.contentKey});
+        compositionConflict = true;
+      }
       if (occurrenceOwners.has(row.occurrenceId)) {
         issue(scope, "duplicate-occurrence-id", {occurrenceId: row.occurrenceId, owner: occurrenceOwners.get(row.occurrenceId)});
         compositionConflict = true;
@@ -61,6 +68,12 @@ export function combineDirectFestivalScopes(year, batches) {
         issue(scope, "duplicate-or-unowned-calculation", {occurrenceId: row.occurrenceId});
         compositionConflict = true;
         continue;
+      }
+      // Validate held decisions as well as selected ones: the selected-only
+      // assembler below cannot detect a mismatched unresolved identity.
+      if (!sameRule(row, localSlots.get(row.occurrenceId))) {
+        issue(scope, "calculation-occurrence-identity-mismatch", {occurrenceId: row.occurrenceId, contentKey: row.contentKey});
+        compositionConflict = true;
       }
       calculationOwners.set(row.occurrenceId, scope);
       localCalculations.set(row.occurrenceId, row);
