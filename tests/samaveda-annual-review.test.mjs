@@ -178,3 +178,62 @@ test("ordinary Bhadrapada Hasta takes precedence over an earlier adhika passage"
   const adhikaOnly=annual.dailyPanchang.filter(d=>d.date<"2031-09-01");
   assert.equal(resolveSamavedaAnnualDecision(adhikaOnly).date,"2031-08-22");
 });
+
+
+test("Pithoragarh 2029–2040 Samaveda date-only owner reference audit", {timeout:240000}, async () => {
+  const {extractAnnualPanchangDay}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+  const {findAnnualSolarIngress}=await import("../scripts/annual-solar-ingress.mjs");
+  const {collectLocalEclipseEvidence,attachLocalEclipseEvidence}=await import("../scripts/annual-local-eclipse-evidence.mjs");
+  // Drik Panchang app, Pithoragarh, supplied by owner 9 Dec 2026.
+  // The source displays dates only; no Hasta timestamps or muhurta.
+  // These values are comparison witnesses, NEVER calendar inputs.
+  const reference={
+    2029:"2029-09-10",2030:"2030-08-31",2031:"2031-09-18",
+    2032:"2032-09-07",2033:"2033-08-28",2034:"2034-09-14",
+    2035:"2035-09-04",2036:"2036-08-24",2037:"2037-09-11",
+    2038:"2038-09-01",2039:"2039-08-23",2040:"2040-09-08"
+  };
+  const location={name:"पिथौरागढ़",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const observer=new Observer(location.latitude,location.longitude,location.elevation);
+  const reports=[];
+  for(let year=2029;year<=2040;year++){
+    try{
+      // Fixed seasonal scan, independent of reference dates. Includes
+      // Shravana/Bhadrapada candidates, adhika cycles and adjacent days.
+      const days=[];
+      for(let t=Date.UTC(year,5,15,6,30);t<=Date.UTC(year,9,31,6,30);t+=86400000){
+        const instant=new Date(t);
+        const p=getPanchangam(instant,observer,{timezoneOffset:330,calendarType:"purnimanta"});
+        days.push(extractAnnualPanchangDay(p,instant.toISOString().slice(0,10),instant));
+      }
+      const ingress=[];
+      for(let i=1;i<days.length;i++){
+        if(days[i-1].sunRashiIndex===days[i].sunRashiIndex)continue;
+        const time=findAnnualSolarIngress(days[i-1],days[i]);
+        assert.ok(time,"missing ingress "+year+" "+days[i].date);
+        ingress.push(time);
+      }
+      for(let i=1;i<days.length-1;i++){
+        const before=(Date.parse(days[i-1].sunset)+Date.parse(days[i].sunrise))/2;
+        const after=(Date.parse(days[i].sunset)+Date.parse(days[i+1].sunrise))/2;
+        days[i].sankrantiTimes=ingress.filter(t=>Date.parse(t)>=before&&Date.parse(t)<after);
+      }
+      const annotated=attachLocalEclipseEvidence(days,await collectLocalEclipseEvidence(year,location),year);
+      const decision=resolveSamavedaAnnualDecision(annotated);
+      const selected=annotated.find(d=>d.date===decision.date);
+      assert.ok(selected?.grahanaVisibilityChecked,"unchecked candidate "+year);
+      const start=Date.parse(selected.sunrise),end=Date.parse(selected.sunset);
+      const windows=selected.nakshatraIntervals.filter(n=>Number(n.index)===12).map(n=>[
+        Math.max(Date.parse(n.startTime),start+(end-start)*3/5),
+        Math.min(Date.parse(n.endTime),start+(end-start)*4/5)
+      ]).filter(([a,b])=>b>a).map(([a,b])=>({startTime:new Date(a).toISOString(),endTime:new Date(b).toISOString()}));
+      reports.push({year,expected:reference[year],calculated:decision.date,status:decision.status,
+        masa:selected.masa,label:decision.label,requiresShanti:decision.requiresShanti,
+        localEclipseChecked:selected.grahanaVisibilityChecked,
+        hastaAparahna:windows,dateMatches:decision.date===reference[year]});
+    }catch(error){reports.push({year,expected:reference[year],dateMatches:false,error:String(error?.message??error)});}
+  }
+  console.log("SAMAVEDA_2029_2040_DATE_AUDIT="+JSON.stringify(reports));
+  assert.equal(reports.length,12);
+  assert.deepEqual(reports.filter(r=>!r.dateMatches),[],"Independent date audit discrepancies must remain unresolved");
+});
