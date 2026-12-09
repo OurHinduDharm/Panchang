@@ -1297,6 +1297,35 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         completeYear:false,publishable:false}));
       assert.ok(data,"direct composition unavailable");
       if(year===2033)assert.equal(data.automatic.records.find(r=>r.contentKey==="ऋषि पंचमी")?.calculationStatus,"selected");
+      // Record physical and ritual-window evidence for the remaining
+      // ordinary annual exceptions without changing any date decision.
+      const ordinaryException={
+        2035:["ललिता सप्तमी","भाद्रपद",6],
+        2037:["नर्मदा जयंती","माघ",6],
+        2038:["विवाह पंचमी","मार्गशीर्ष",4],
+        2039:["विवाह पंचमी","मार्गशीर्ष",4]
+      }[year];
+      if(ordinaryException){
+        const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+        const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+        const {reviewTithiWindowCycles}=await import("../festival-tithi-partitions.mjs");
+        const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(input.annual.dailyPanchang));
+        const [key,month,index]=ordinaryException;
+        const local=reviewTithiWindowCycles(days,[ordinaryException],
+          (day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day");
+        const midday=reviewTithiWindowCycles(days,[ordinaryException],day=>{
+          const a=Date.parse(day.sunrise),b=Date.parse(day.sunset);
+          return [a+(b-a)*2/5,a+(b-a)*3/5];
+        },"madhyahna");
+        const dates=new Set(local.flatMap(c=>[c.firstEvidenceDate,...c.windows.map(w=>w.date)]));
+        const geometry=days.filter(d=>dates.has(d.date)).map(d=>({
+          date:d.date,sunrise:d.sunrise,sunset:d.sunset,masa:d.masa,sunriseMasa:d.sunriseMasa,
+          target:d.tithis.filter(t=>t.index===index)
+        }));
+        const actual=data.automatic.records.filter(r=>r.contentKey===key);
+        assert.equal(actual.length,1);
+        console.log("ORDINARY_SUNRISE_EXCEPTION="+JSON.stringify({year,key,month,index,local,midday,geometry,actual}));
+      }
       assert.ok(result.coverage,"independent coverage missing");
       assert.deepEqual(result.coverage.issues,[]);
       assert.equal(result.scopes.length,7);
