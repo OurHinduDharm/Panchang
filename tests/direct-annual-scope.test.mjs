@@ -331,8 +331,22 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     }
     console.log("ASHADHA_GUPT_DIRECT="+JSON.stringify({year,rows:gupt,parana}));
     const ordinary=data.automatic.records.filter(r=>r.ruleId.startsWith("ordinary-annual-")||r.ruleId==="independence-day-civil-date");
-    assert.equal(ordinary.length,10);
-    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,10);
+    assert.equal(ordinary.length,13);
+    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,13);
+    // Approved local 2026–2030 cards, not date overrides. The Kansa
+    // 2027 double-sunrise case is deliberately separate from ordinary cases.
+    const batchTwoRefs={
+      2026:{"लाभ पंचमी":"2026-11-14","कंस वध":"2026-11-20","श्री बगलामुखी महाविद्या जयन्ती":"2026-04-24"},
+      2027:{"लाभ पंचमी":"2027-11-03"},
+      2028:{"लाभ पंचमी":"2028-10-22","कंस वध":"2028-10-27","श्री बगलामुखी महाविद्या जयन्ती":"2028-05-02"},
+      2029:{"कंस वध":"2029-11-15","श्री बगलामुखी महाविद्या जयन्ती":"2029-05-21"},
+      2030:{"लाभ पंचमी":"2030-10-31","कंस वध":"2030-11-04"}
+    }[year]||{};
+    for(const [key,date] of Object.entries(batchTwoRefs)){
+      const row=ordinary.find(r=>r.contentKey===key);
+      assert.equal(row?.calculationStatus,"selected",key);
+      assert.equal(row?.date,date,key);
+    }
     const references={
       2026:{"नर्मदा जयंती":"2026-01-25","यशोदा जयन्ती":"2026-02-07","शबरी जयंती":"2026-02-08","गोस्वामी तुलसीदास जयंती":"2026-08-19","ललिता सप्तमी":"2026-09-18","गोपाष्टमी":"2026-11-17","विवाह पंचमी":"2026-12-14","गंगा सप्तमी":"2026-04-23","ऋषि पंचमी":"2026-09-15"},
       2027:{"नर्मदा जयंती":"2027-02-13","गोस्वामी तुलसीदास जयंती":"2027-08-08","ललिता सप्तमी":"2027-09-07","गोपाष्टमी":"2027-11-06","विवाह पंचमी":"2027-12-03","गंगा सप्तमी":"2027-05-12","ऋषि पंचमी":"2027-09-04"},
@@ -1297,6 +1311,10 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         completeYear:false,publishable:false}));
       assert.ok(data,"direct composition unavailable");
       if(year===2033)assert.equal(data.automatic.records.find(r=>r.contentKey==="ऋषि पंचमी")?.calculationStatus,"selected");
+      const batchTwo=data.automatic.records.filter(r=>["लाभ पंचमी","कंस वध","श्री बगलामुखी महाविद्या जयन्ती"].includes(r.contentKey));
+      assert.equal(batchTwo.length,3);
+      assert.equal(new Set(batchTwo.map(r=>r.contentKey)).size,3);
+      console.log("ORDINARY_ANNUAL_BATCH_TWO="+JSON.stringify({year,rows:batchTwo}));
       // Record physical and ritual-window evidence for the remaining
       // ordinary annual exceptions without changing any date decision.
       const ordinaryException={
