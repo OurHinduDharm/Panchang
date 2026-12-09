@@ -465,9 +465,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           Date.parse(d.sunrise)<Date.parse(n.start)&&Date.parse(n.end)<Date.parse(d.nextSunrise))worship=d.date;
       }
       const first=days.find(d=>d.date>=t.first&&d.date<=t.last&&Math.max(Date.parse(t.start),Date.parse(d.sunrise))<Math.min(Date.parse(t.end),Date.parse(d.sunset)));
-      if(worship&&first&&Date.parse(first.date)-Date.parse(worship)===86400000)date=first.date;
+      if(worship&&first&&[0,86400000].includes(Date.parse(first.date)-Date.parse(worship)))date=first.date;
     }
-    expected.set(id,{contentKey:key,ruleId,ruleVersion:"1",date,mustHold:!date});
+    expected.set(id,{contentKey:key,ruleId,ruleVersion:"2",date,mustHold:!date});
   }
   const navratriSlots=[...navratriStarts.map(([m,k])=>[m,k,0]),...navratriDaily.flatMap(([m,keys])=>keys.map((k,i)=>[m,k,i+1])),
     ["चैत्र","चैत्र नवरात्र नवमी सिद्धिदात्री पूजन",8]];
