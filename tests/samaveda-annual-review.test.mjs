@@ -154,3 +154,27 @@ test("annual adapter preserves explicit dosha flags and singular event evidence"
     assert.equal(result.coverage.daysWithSankrantiTimes,sankrantiCount);
   }
 });
+
+
+test("ordinary Bhadrapada Hasta takes precedence over an earlier adhika passage", async () => {
+  const {readFile} = await import("node:fs/promises");
+  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2031.json",import.meta.url),"utf8"));
+  const original=JSON.stringify(annual.dailyPanchang);
+  const result=resolveSamavedaAnnualDecision(annual.dailyPanchang);
+  // Archived 2031 ephemeris has two complete Hasta passages. Drik's
+  // 2031 Kalamb calendar gives Sep 18; Pithoragarh's own calculated
+  // regular Hasta covers its full Aparahna that day.
+  assert.equal(result.date,"2031-09-18");
+  assert.equal(result.status,"selected");
+  const sample=annual.dailyPanchang.find(d=>d.date===result.date);
+  assert.equal(sample.masa,"भाद्रपद");
+  const start=Date.parse(sample.sunrise),end=Date.parse(sample.sunset);
+  const hasta=sample.nakshatraIntervals.find(n=>n.index===12);
+  assert.ok(Date.parse(hasta.startTime)<=start+(end-start)*3/5);
+  assert.ok(Date.parse(hasta.endTime)>=start+(end-start)*4/5);
+  assert.equal(JSON.stringify(annual.dailyPanchang),original);
+  // A caller supplying only an intercalary passage retains the existing
+  // tradition-specific result; it is not a complete annual release proof.
+  const adhikaOnly=annual.dailyPanchang.filter(d=>d.date<"2031-09-01");
+  assert.equal(resolveSamavedaAnnualDecision(adhikaOnly).date,"2031-08-22");
+});
