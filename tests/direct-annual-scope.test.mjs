@@ -415,7 +415,27 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const ashtami=data.inventory.records.filter(r=>/^ashtami-(kala|krishna|bhairava)-guarded-date$/.test(r.ruleId));
       const namedAmavasya=data.automatic.records.filter(r=>r.ruleId==="named-amavasya-unique-udaya");
       const crescents=data.automatic.records.filter(r=>r.ruleId==="chandra-darshan-first-visible-crescent");
-      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length, totals[year]);
+      const maha=data.automatic.records.filter(r=>r.ruleId==="navratri-mahashtami-source-consensus");
+      assert.equal(maha.length,1);
+      const annualMaha=maha[0];
+      const autumnMonthly=data.automatic.records.filter(r=>r.ruleId==="monthly-durgashtami-shukla-para-review"&&r.hinduTithi==="आश्विन शुक्ल अष्टमी");
+      if(annualMaha.calculationStatus==="selected"){
+        assert.ok(autumnMonthly.every(r=>r.date!==annualMaha.date));
+        const ev=JSON.parse(annualMaha.calculationEvidence);
+        assert.ok(ev.alternatives.every(a=>a.date===annualMaha.date));
+      }
+      // Count the additional annual slot only where the monthly decision
+      // could not be merged. Do not weaken the prior inventory assertion.
+      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length, totals[year]);
+      if(year===2030||year===2031){
+        assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
+        assert.equal(autumnMonthly.length,0);
+        const wrong=new Date(Date.parse(annualMaha.date)+86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===annualMaha.occurrenceId?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===annualMaha.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key===annualMaha.contentKey),catalogue.templates.find(t=>t.key===annualMaha.contentKey));
+      console.log("MAHASHTAMI_DIRECT="+JSON.stringify({year,annualMaha,autumnMonthly}));
       const crescentRefs={
        2030:["01-05","02-03","03-05","04-04","05-03","06-02","07-02","08-01","08-30","09-29","10-28","11-26","12-25"],
        2031:["01-24","02-22","03-24","04-23","05-22","06-21","07-21","08-20","09-18","10-18","11-16","12-15"],
@@ -513,7 +533,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>r.ruleId!=="purnimanta-month-start-unique-udaya"&&r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
+      assert.equal(held.filter(r=>r.ruleId!=="navratri-mahashtami-source-consensus"&&r.ruleId!=="purnimanta-month-start-unique-udaya"&&r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
