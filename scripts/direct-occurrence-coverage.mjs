@@ -397,6 +397,22 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     ["चैत्र",["नवरात्रि द्वितीय ब्रह्मचारिणी","नवरात्रि तृतीय चन्द्रघंटा","नवरात्रि चतुर्थ कूष्माण्डा","नवरात्रि पंचम स्कन्दमाता","नवरात्रि षष्ठ कात्यायनी","नवरात्रि सप्तम कालरात्रि महासप्तमी"]],
     ["आश्विन",["शारदीय नवरात्र द्वितीया माँ ब्रह्मचारिणी","शारदीय नवरात्र तृतीया माँ चन्द्रघंटा","शारदीय नवरात्र चतुर्थी माँ कूष्माण्डा","शारदीय नवरात्र पंचमी माँ स्कन्दमाता","शारदीय नवरात्र षष्ठी माँ कात्यायनी","शारदीय नवरात्र सप्तमी माँ कालरात्रि"]]
   ];
+  // Independent physical-cycle witnesses for the four ordinary Ashadha
+  // Gupta worship days; their generic historical keys belong to Ashadha.
+  for(const [contentKey,index] of [
+    ["गुप्त नवरात्र द्वितीया ब्रह्मचारिणी",1],
+    ["गुप्त नवरात्र तृतीया चन्द्रघंटा",2],
+    ["गुप्त नवरात्र पंचमी स्कन्दमाता",4],
+    ["गुप्त नवरात्र षष्ठी कात्यायनी",5]
+  ]){
+    const ruleId="ashadha-gupt-navratri-worship-udaya",id=[year,ruleId,contentKey].join(":");
+    const matches=cycles.filter(c=>c.index===index&&c.months.has("आषाढ़"));
+    const cycle=matches.length===1&&matches[0].months.size===1?matches[0]:null;
+    const rises=cycle?days.filter(d=>Date.parse(d.sunrise)>=Date.parse(cycle.start)&&Date.parse(d.sunrise)<Date.parse(cycle.end)):[];
+    let date=rises.length===1?rises[0].date:null;
+    if(index===1&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
+    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
+  }
   const navratriSlots=[...navratriStarts.map(([m,k])=>[m,k,0]),...navratriDaily.flatMap(([m,keys])=>keys.map((k,i)=>[m,k,i+1])),
     ["चैत्र","चैत्र नवरात्र नवमी सिद्धिदात्री पूजन",8]];
   for(const [month,contentKey,index] of navratriSlots){
