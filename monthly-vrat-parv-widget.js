@@ -1140,7 +1140,8 @@ function installQueryClear(input, label) {
   async function buildDynamicNavratriEvents(year,month,token){
     var monthToFamilies={1:true,2:true,3:true,4:true,6:true,7:true,9:true,10:true};
     if(!monthToFamilies[month]) return {events:[],recognized:false};
-    var found=[],sunriseRows=[],recognized=false,paranaFamilies=new Set();
+    var found=[],sunriseRows=[],recognized=false;
+    var paranaFamilies=new Set();
     var days=new Date(year,month,0).getDate();
     for(var day=1;day<=days;day++){
       if(token!==requestToken)return {events:[],recognized:false};
@@ -1179,6 +1180,7 @@ function installQueryClear(input, label) {
             if(day===1&&tithiIndex===9){
               var priorDate=new Date(Date.parse(iso+"T00:00:00Z")-86400000).toISOString().slice(0,10);
               var prior=await getDatePanchang(priorDate);
+              if(token!==requestToken)return {events:[],recognized:false};
               var priorResult=module.getFestivalMuhurta(parana,module.getFestivalMuhurtaContext(prior.p,prior.next,prior.date,prior.location,null,prior.location.timeZone));
               priorEligible=priorResult?.status==="calculated";
             }
@@ -1199,7 +1201,7 @@ function installQueryClear(input, label) {
       var row=sunriseRows[i],nextIndex=i+1;
       while(nextIndex<sunriseRows.length&&sunriseRows[nextIndex].family.id===row.family.id&&sunriseRows[nextIndex].tithiIndex===row.tithiIndex)nextIndex++;
       var base=makeDynamicNavratriEvent(row.date,row.family,row.tithiIndex,row.locationName);
-      if(base&&row.tithiIndex!==9){
+      if(base&&(row.tithiIndex!==9||!paranaFamilies.has(row.family.id))){
         base.navratriSunriseTithiIndex=row.tithiIndex;
         found.push(base);
       }
@@ -1443,7 +1445,7 @@ function installQueryClear(input, label) {
     }else{
       description=/मन्वादि/.test(title)?"धर्मसिन्धु के अनुसार यह मन्वादि तिथि है।":"यह युगादि तिथि है।";
     }
-    description+=" इस दिन पितरों के निमित्त श्राद्ध, तर्पण एवं दान का विशेष महत्त्व है।";
+    description+=" "+festivalPunyaGuidance(item);
     // Preserve a conditional fasting decision, when separately supplied.
     var fasting=raw.match(/निर्णयसिन्धु में उद्धृत अनन्तभट्ट[^<]*?अतः यदि इस मन्वादि पर उपवास करना हो तो उसी दिन करें।/);
     if(fasting)description+=" "+fasting[0];
@@ -1460,7 +1462,7 @@ function installQueryClear(input, label) {
       return "मुद्गल पुराण (गजाननचरित, 4.6.111–112) में भगवान श्रीगणेश ने शुक्ल द्वितीया को चन्द्रमा के नमस्कार का विधान किया है। द्वितीया के सायंकाल चन्द्रदेव के दर्शन एवं नमस्कार की परम्परा है।";
     }
     if(/^(?:मन्वादि|युगादि|युग-मन्वादि)(?:\s+तिथि)?$/.test(category)){
-      return ""; // Included once in conciseAncestralDescription.
+      return "मत्स्यपुराण (अध्याय 17) के अनुसार इस तिथि पर पितरों के निमित्त श्राद्ध अक्षय फलदायी है। तर्पण एवं दान का भी विशेष महत्त्व है।";
     }
     if(/^संक्रा(?:ं|न्)ति$/.test(category)||/^(?:मेष|वृषभ|मिथुन|कर्क|सिंह|कन्या|तुला|वृश्चिक|धनु|मकर|कुंभ|कुम्भ|मीन)\s+संक्रा(?:ं|न्)ति(?:\s*\/|\s*\(|\s*$)/.test(title)){
       return "संक्रान्ति के पुण्यकाल में पवित्र स्नान, यथाशक्ति दान, जप, सूर्योपासना तथा विधिपूर्वक होम आदि का विशेष महत्त्व है। श्रद्धानुसार किसी भी देवी-देवता की स्तोत्रात्मक उपासना भी कर सकते हैं।";
@@ -1601,7 +1603,7 @@ function installQueryClear(input, label) {
         locationNote.style.cssText="font-size:10px;line-height:1.35;color:#74685a;margin-top:4px";
         content.appendChild(locationNote);
       }
-      var punyaGuidance=festivalPunyaGuidance(item);
+      var punyaGuidance=item.description&&conciseAncestralDescription(item)!==null?"":festivalPunyaGuidance(item);
       if(punyaGuidance){
         var punyaNote=document.createElement("p");punyaNote.className="desc";
         punyaNote.textContent=punyaGuidance;content.appendChild(punyaNote);
