@@ -367,6 +367,29 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const date=interior&&candidate.rises.length===1?candidate.rises[0].date:undefined;
     expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
   }
+  // Independent Maha Navami audit from continuous physical intervals.
+  {
+    const ruleId="navratri-mahanavami-evening-udaya",contentKey="शारदीय नवरात्र महानवमी माँ सिद्धिदात्री",id=[year,ruleId,contentKey].join(":");
+    const aa=cycles.filter(c=>c.index===7&&c.months.size===1&&c.months.has("आश्विन"));
+    const nn=cycles.filter(c=>c.index===8&&c.months.size===1&&c.months.has("आश्विन"));
+    const a=aa.length===1?aa[0]:null,n=nn.length===1?nn[0]:null;
+    let date;
+    if(a&&n&&a.end===n.start){
+      const start=Date.parse(n.start),end=Date.parse(n.end);
+      const ashtamiRises=days.filter(d=>Date.parse(a.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<start);
+      const spans=ashtamiRises.map(d=>({date:d.date,set:Date.parse(d.sunset)}));
+      const uncertain=spans.some(v=>Math.abs(start-v.set)<=60000||Math.abs(end-v.set-144*60000)<=60000);
+      if(!uncertain){
+        const qualified=spans.filter(v=>start<v.set-60000&&end>v.set+145*60000);
+        if(qualified.length===1)date=qualified[0].date;
+        else if(!qualified.length){
+          const rises=days.filter(d=>start<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<end);
+          if(rises.length===1&&end-Date.parse(rises[0].sunrise)>60000)date=rises[0].date;
+        }
+      }
+    }
+    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:a?.first,last:n?.last,date,mustHold:!date});
+  }
   // Independently enumerate the regular Navratra physical cycles.
   const navratriStarts=[["माघ","माघ गुप्त नवरात्र प्रारम्भ"],["चैत्र","चैत्र नवरात्रि प्रारंभ"],
     ["आषाढ़","आषाढ़ गुप्त नवरात्र प्रारम्भ शैलपुत्री पूजन"],["आश्विन","शारदीय नवरात्र प्रारम्भ"]];
