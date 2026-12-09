@@ -311,9 +311,24 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     assert.equal(chaturthiCard.articleUrl,catalogue.templates.find(t=>t.key===chaturthi.contentKey).articleUrl);
     const parana=data.automatic.records.filter(r=>r.ruleId==="ashadha-gupta-dashami-parana");
     assert.equal(parana.length,1);
-    const paranaRefs={2026:"2026-07-23",2028:"2028-07-01",2029:"2029-07-20",2030:"2030-07-10"};
-    if(paranaRefs[year])assert.equal(parana[0].date,paranaRefs[year]);
-    if([2027,2031].includes(year))assert.equal(parana[0].calculationStatus,"unresolved","same-day daylight ending Navami requires local source review");
+    const paranaRefs={2026:"2026-07-23",2027:"2027-07-12",2028:"2028-07-01",2029:"2029-07-20",2030:"2030-07-10",2031:"2031-06-29"};
+    if(paranaRefs[year]){
+      assert.equal(parana[0].date,paranaRefs[year]);
+      assert.equal(parana[0].calculationStatus,"selected");
+      const ev=JSON.parse(parana[0].calculationEvidence);
+      assert.ok(Date.parse(ev.paranaStart)>=Date.parse(ev.navamiEnd));
+      assert.ok(Date.parse(ev.paranaStart)<Date.parse(ev.dashamiEnd));
+      const reference={2027:"2027-07-12T11:40:00+05:30",2031:"2031-06-29T17:14:00+05:30"}[year];
+      if(reference){
+        assert.equal(ev.navamiWorshipDate,paranaRefs[year]);
+        assert.ok(Math.abs(Date.parse(ev.paranaStart)-Date.parse(reference))<=120000,JSON.stringify(ev));
+      }
+      if(result.coverage){
+        const wrong=new Date(Date.parse(parana[0].date)+86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===parana[0]?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===parana[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+    }
     console.log("ASHADHA_GUPT_DIRECT="+JSON.stringify({year,rows:gupt,parana}));
     transfers.push(...result.adjacentOccurrences);
     // Owner supplied exact Pithoragarh Drik records, 6 Dec 2026.
