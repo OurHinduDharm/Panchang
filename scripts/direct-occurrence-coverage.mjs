@@ -13,6 +13,7 @@ import {namedRecurringContentKey} from "./named-recurring-content.mjs";
 import {crescentEvening} from "./annual-chandra-darshan-evidence.mjs";
 import {completeDay} from "../festival-tithi-partitions.mjs";
 import {generalPurnimaCard} from "./annual-purnima-evidence.mjs";
+import {ordinarySamavedaWitness} from "./annual-samaveda-witness.mjs";
 
 // These scoped recurring selectors currently implement version 1. A version
 // change must update the independently enumerated contract as well.
@@ -54,6 +55,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   const shravana = enumerateShravanaWeekdayInventory({year, dailyPanchang});
   const expected = new Map(annualSlots.map(row => [row.occurrenceId, row]));
   const issues = [];
+  // Independent regular Hasta evidence, without calling the date resolver.
+  const samaveda=ordinarySamavedaWitness(year,dailyPanchang);
+  const samavedaRule="samaveda-upakarma-aparahna",samavedaKey="सामवेदियों का उपाकर्म";
+  expected.set([year,samavedaRule,samavedaKey].join(":"),{contentKey:samavedaKey,ruleId:samavedaRule,ruleVersion:"1",...samaveda,mustHold:!samaveda});
   if (!shravana) return {expected: null, issues: [{reason: "incomplete-regular-shravana-month"}]};
   for (const row of shravana.records) expected.set(row.occurrenceId, {...row, date: row.expectedDate});
   // One actual sunrise sign transition for each of the twelve annual slots.
