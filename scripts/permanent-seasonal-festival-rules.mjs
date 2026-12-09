@@ -526,14 +526,15 @@ export const majorFestivalRules = [
   ...[
     ["गुप्त नवरात्र द्वितीया ब्रह्मचारिणी","गुप्त नवरात्र द्वितीया - ब्रह्मचारिणी",1,"द्वितीया"],
     ["गुप्त नवरात्र तृतीया चन्द्रघंटा","गुप्त नवरात्र तृतीया - चन्द्रघंटा",2,"तृतीया"],
+    ["गुप्त नवरात्र तृतीया क्षय चतुर्थी कूष्माण्डा","गुप्त नवरात्र चतुर्थी — माँ कूष्माण्डा",3,"चतुर्थी"],
     ["गुप्त नवरात्र पंचमी स्कन्दमाता","गुप्त नवरात्र पंचमी - स्कन्दमाता",4,"पंचमी"],
     ["गुप्त नवरात्र षष्ठी कात्यायनी","गुप्त नवरात्र षष्ठी - कात्यायनी",5,"षष्ठी"],
     ["गुप्त नवरात्र सप्तमी कालरात्रि","गुप्त नवरात्र सप्तमी - कालरात्रि",6,"सप्तमी"],
     ["गुप्त नवरात्र अष्टमी महागौरी","गुप्त नवरात्र अष्टमी - महागौरी",7,"अष्टमी"],
     ["गुप्त नवरात्र नवमी सिद्धिदात्री","गुप्त नवरात्र नवमी - सिद्धिदात्री",8,"नवमी"]
   ].map(([contentKey,title,index,tithi])=>({
-    contentKey,title,ruleId:"ashadha-gupt-navratri-worship-udaya",ruleVersion:index>=6?"2":"1",
-    source:index>=6?"Owner Pithoragarh Drik 2030 Gupta calendar: Saptami at sunrise July 8 even with short tail; skipped Ashtami same day; older 2028 Ashtami and 2029 Navami source cards; complete kshaya within preceding worship day only."
+    contentKey,title,ruleId:"ashadha-gupt-navratri-worship-udaya",ruleVersion:index===3||index>=6?"2":"1",
+    source:index===3?"Approved Pithoragarh 2026 Gupta skipped Chaturthi and 2027–2030 ordinary Chaturthi; whole skipped tithi within preceding Tritiya sunrise day.":index>=6?"Owner Pithoragarh Drik 2030 Gupta calendar: Saptami at sunrise July 8 even with short tail; skipped Ashtami same day; older 2028 Ashtami and 2029 Navami source cards; complete kshaya within preceding worship day only."
       :"Approved 2026–2030 Pithoragarh Ashadha Gupta cards, ordinary worship tithi at unique sunrise; 2030 Dwitiya repeated with first complete sunrise day. Special rites and other kshaya/vriddhi patterns held.",
     hinduTithi:"आषाढ़ शुक्ल "+tithi,
     calculate({dailyPanchang,navratri}){
@@ -546,7 +547,7 @@ export const majorFestivalRules = [
         const date=uniqueCompleteSunriseDay(row.windows,new Map(days.map(d=>[d.date,d])));
         if(date)return {date,evidence:index===1?"ashadha-gupt-dwitiya-first-complete-sunrise":"ashadha-gupt-navami-first-complete-sunrise"};
       }
-      if([7,8].includes(index)&&row.sunriseCount===0&&row.windows.length===1){
+      if([3,7,8].includes(index)&&row.sunriseCount===0&&row.windows.length===1){
         const part=row.windows[0],prior=navratri.filter(r=>r.month==="आषाढ़"&&r.index===index-1&&r.monthKind==="regular");
         const day=dailyPanchang.find(d=>d.date===part.date);
         const next=dailyPanchang.find(d=>d.date===new Date(Date.parse(part.date)+86400000).toISOString().slice(0,10));
@@ -561,6 +562,33 @@ export const majorFestivalRules = [
       return {};
     }
   })),
+  {contentKey:"गुप्त नवरात्र पारण एवं कलश विसर्जन",ruleId:"ashadha-gupta-dashami-parana",ruleVersion:"2",
+    source:"Nirnaya Sindhu: सा च दशम्यां कार्या; owner Pithoragarh Drik 2027 (July 12 after 11:40), 2031 (June 29 after 17:14), 2030 and approved 2026–2029 local cards. First daylight Dashami overlap on or after Navami worship; exact onset or local sunrise, whichever is later.",
+    hinduTithi:"आषाढ़ शुक्ल दशमी",calculate({dailyPanchang,navratri}){
+      const slots=i=>navratri.filter(r=>r.month==="आषाढ़"&&r.index===i&&r.monthKind!=="adhika");
+      const nine=slots(8),ten=slots(9);
+      if(nine.length!==1||ten.length!==1||nine[0].monthKind!=="regular"||ten[0].monthKind!=="regular"||
+        !nine[0].windows.length||!ten[0].windows.length||nine[0].windows.at(-1).end!==ten[0].windows[0].start)return {};
+      const n=nine[0];
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const byDate=new Map(days.map(d=>[d.date,d]));
+      let worship=n.sunriseCount===1?n.sunriseDates[0]:n.sunriseCount===2?uniqueCompleteSunriseDay(n.windows,byDate):null;
+      if(n.sunriseCount===0&&n.windows.length===1){
+        const p=n.windows[0],eight=slots(7);
+        if(eight.length===1&&eight[0].monthKind==="regular"&&eight[0].sunriseDates.includes(p.date)&&
+          Date.parse(byDate.get(p.date)?.sunrise)<Date.parse(p.start)&&Date.parse(p.end)<Date.parse(byDate.get(p.date)?.nextSunrise))worship=p.date;
+      }
+      if(!worship)return {};
+      const daylight=ten[0].windows.filter(w=>{
+        const d=byDate.get(w.date);
+        return Math.max(Date.parse(w.start),Date.parse(d?.sunrise))<Math.min(Date.parse(w.end),Date.parse(d?.sunset));
+      });
+      const first=daylight[0];
+      if(!first||![0,86400000].includes(Date.parse(first.date)-Date.parse(worship)))return {};
+      const earliest=Math.max(Date.parse(first.start),Date.parse(byDate.get(first.date)?.sunrise));
+      return {date:first.date,evidence:JSON.stringify({selectionBasis:"ashadha-gupta-first-dashami-daylight-after-navami-worship",navamiWorshipDate:worship,
+        navamiEnd:n.windows.at(-1).end,paranaStart:new Date(earliest).toISOString(),dashamiEnd:ten[0].windows.at(-1).end})};
+    }},
   // Each binding is limited to its own month and worship day.
   ...[
   [

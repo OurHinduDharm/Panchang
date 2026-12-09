@@ -263,7 +263,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     if(year>=2030)console.log("NAVRATRI_DIRECT="+JSON.stringify({year,rows:navratri}));
     const gupt=data.automatic.records.filter(r=>r.ruleId==="ashadha-gupt-navratri-worship-udaya");
     const guptKeys=["गुप्त नवरात्र द्वितीया ब्रह्मचारिणी","गुप्त नवरात्र तृतीया चन्द्रघंटा","गुप्त नवरात्र पंचमी स्कन्दमाता","गुप्त नवरात्र षष्ठी कात्यायनी","गुप्त नवरात्र सप्तमी कालरात्रि","गुप्त नवरात्र अष्टमी महागौरी","गुप्त नवरात्र नवमी सिद्धिदात्री"];
-    assert.equal(gupt.length,guptKeys.length);
+    assert.equal(gupt.length,guptKeys.length+1);
     const guptRefs={
       2026:["2026-07-16","2026-07-17","2026-07-18","2026-07-19"],
       2027:["2027-07-05","2027-07-06","2027-07-08","2027-07-09"],
@@ -302,7 +302,34 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
     }
-    console.log("ASHADHA_GUPT_DIRECT="+JSON.stringify({year,rows:gupt}));
+    const chaturthi=gupt.find(r=>r.contentKey==="गुप्त नवरात्र तृतीया क्षय चतुर्थी कूष्माण्डा");
+    assert.ok(chaturthi);
+    const chaturthiRefs={2026:"2026-07-17",2027:"2027-07-07",2028:"2028-06-26",2029:"2029-07-15",2030:"2030-07-05",2031:"2031-06-24"};
+    if(chaturthiRefs[year])assert.equal(chaturthi.date,chaturthiRefs[year]);
+    const chaturthiCard=data.catalogue.templates.find(t=>t.key===chaturthi.contentKey);
+    assert.equal(chaturthiCard.title,"गुप्त नवरात्र चतुर्थी — माँ कूष्माण्डा");
+    assert.equal(chaturthiCard.articleUrl,catalogue.templates.find(t=>t.key===chaturthi.contentKey).articleUrl);
+    const parana=data.automatic.records.filter(r=>r.ruleId==="ashadha-gupta-dashami-parana");
+    assert.equal(parana.length,1);
+    const paranaRefs={2026:"2026-07-23",2027:"2027-07-12",2028:"2028-07-01",2029:"2029-07-20",2030:"2030-07-10",2031:"2031-06-29"};
+    if(paranaRefs[year]){
+      assert.equal(parana[0].date,paranaRefs[year]);
+      assert.equal(parana[0].calculationStatus,"selected");
+      const ev=JSON.parse(parana[0].calculationEvidence);
+      assert.ok(Date.parse(ev.paranaStart)>=Date.parse(ev.navamiEnd));
+      assert.ok(Date.parse(ev.paranaStart)<Date.parse(ev.dashamiEnd));
+      const reference={2027:"2027-07-12T11:40:00+05:30",2031:"2031-06-29T17:14:00+05:30"}[year];
+      if(reference){
+        assert.equal(ev.navamiWorshipDate,paranaRefs[year]);
+        assert.ok(Math.abs(Date.parse(ev.paranaStart)-Date.parse(reference))<=120000,JSON.stringify(ev));
+      }
+      if(result.coverage){
+        const wrong=new Date(Date.parse(parana[0].date)+86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===parana[0]?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===parana[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+    }
+    console.log("ASHADHA_GUPT_DIRECT="+JSON.stringify({year,rows:gupt,parana}));
     transfers.push(...result.adjacentOccurrences);
     // Owner supplied exact Pithoragarh Drik records, 6 Dec 2026.
     const ramaRef={2029:"2029-04-23",2030:"2030-04-12",2031:"2031-04-01"}[year];
@@ -503,7 +530,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
       // Count the additional annual slot only where the monthly decision
       // could not be merged. Do not weaken the prior inventory assertion.
-      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length, totals[year]);
+      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
@@ -610,7 +637,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>r.ruleId!=="jagannath-rath-yatra-dwitiya"&&r.ruleId!=="ashadha-gupt-navratri-worship-udaya"&&r.ruleId!=="samaveda-upakarma-aparahna"&&r.ruleId!=="navratri-mahanavami-evening-udaya"&&r.ruleId!=="navratri-mahashtami-source-consensus"&&r.ruleId!=="purnimanta-month-start-unique-udaya"&&r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
+      assert.equal(held.filter(r=>r.ruleId!=="ashadha-gupta-dashami-parana"&&r.ruleId!=="jagannath-rath-yatra-dwitiya"&&r.ruleId!=="ashadha-gupt-navratri-worship-udaya"&&r.ruleId!=="samaveda-upakarma-aparahna"&&r.ruleId!=="navratri-mahanavami-evening-udaya"&&r.ruleId!=="navratri-mahashtami-source-consensus"&&r.ruleId!=="purnimanta-month-start-unique-udaya"&&r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
