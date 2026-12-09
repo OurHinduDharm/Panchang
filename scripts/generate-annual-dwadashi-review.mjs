@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getPanchangam, Observer } from "@ishubhamx/panchangam-js";
 import { resolveSamavedaAnnualDecision } from "../samaveda-annual-review.js";
+import {collectLocalEclipseEvidence,attachLocalEclipseEvidence} from "./annual-local-eclipse-evidence.mjs";
 import {findAnnualSolarIngress} from "./annual-solar-ingress.mjs";
 import { buildAnnualDwadashiPackage } from "../dwadashi-calendar.mjs";
 
@@ -377,6 +378,12 @@ export async function generateYear(year, options = {}) {
   // Default research exports still attach the historical review catalogue.
   const includeLegacyCatalogue = options.includeLegacyCatalogue !== false;
   const catalogResult = includeLegacyCatalogue ? await loadYearCatalog(year) : {records:[],missingMonths:[]};
+  // Optional research path; keep the default generator and live readers unchanged.
+  if(options.includeLocalEclipseEvidence===true){
+    const intervals=await collectLocalEclipseEvidence(year,location);
+    const annotated=attachLocalEclipseEvidence(annualDays,intervals,year);
+    for(let i=0;i<annualDays.length;i++)annualDays[i]=annotated[i];
+  }
   const samaveda = resolveSamavedaAnnualDecision(annualDays);
   samaveda.calculationStatus = "calculated-needs-source-review";
   samaveda.reviewStatus = "needs-review";
@@ -397,7 +404,7 @@ export async function generateYear(year, options = {}) {
     sourceReview:{
       ...result.sourceReview,
       annualFestivalDates:"pending-manual-Drik-and-independent-Panchang-cross-check",
-      localEclipseVisibility:"not-calculated-in-this-review-generator",
+      localEclipseVisibility:options.includeLocalEclipseEvidence===true?"calculated-local-intervals-needs-independent-source-review":"not-calculated-in-this-review-generator",
       localSankrantiTransitions:"calculated-from-sun-rashi-transitions",
       legacyCatalogueIncluded:includeLegacyCatalogue,
       catalogMonthsMissing:includeLegacyCatalogue?catalogResult.missingMonths:null,
