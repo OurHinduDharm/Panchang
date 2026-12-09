@@ -159,8 +159,10 @@ try{
     await page.locator("#monthSelect").selectOption("08");
     const krishna=byTitle("भाद्रपद कृष्ण अष्टमी मन्वादि","2030-08-21");
     await krishna.waitFor({state:"visible"});
-    assert.match(await krishna.locator(".desc").first().innerText(),/विष्णुपुराण.*भौत्य/);
-    assert.match(await krishna.locator(".desc").first().innerText(),/श्रीमद्भागवत.*इन्द्रसावर्णि/);
+    const publicManvadi=await krishna.locator(".desc").first().innerText();
+    assert.match(publicManvadi,/अमान्त मास-पद्धति में इसे श्रावण कृष्ण अष्टमी/);
+    assert.match(publicManvadi,/श्राद्ध.*तर्पण.*दान/);
+    assert.doesNotMatch(publicManvadi,/भौत्य|इन्द्रसावर्णि|क्रमाधारित|प्रत्यक्ष संयुक्त विधान/);
     assert.ok(await krishna.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
 
     await page.goto(host+"?year=2026&month=02");
