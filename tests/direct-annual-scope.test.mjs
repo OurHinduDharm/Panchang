@@ -350,6 +350,15 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
     }
+    // Earlier-day Madhyahna precedence is mandatory, not a conditional
+    // assertion on the subset which the resolver happened to select.
+    const madhyahnaRefs={2027:{"ऋषि पंचमी":"2027-09-04"},2031:{"गंगा सप्तमी":"2031-04-28"}}[year]||{};
+    for(const [key,date] of Object.entries(madhyahnaRefs)){
+      const row=ordinary.find(r=>r.contentKey===key);
+      assert.equal(row?.calculationStatus,"selected",key);
+      assert.equal(row?.date,date,key);
+    }
+    if(year===2032)assert.equal(ordinary.find(r=>r.contentKey==="ऋषि पंचमी")?.calculationStatus,"selected");
     console.log("ORDINARY_ANNUAL_BATCH="+JSON.stringify({year,rows:ordinary}));
     transfers.push(...result.adjacentOccurrences);
     // Owner supplied exact Pithoragarh Drik records, 6 Dec 2026.
@@ -1287,6 +1296,7 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         blockers:result.issues.map(r=>({contentKey:r.contentKey,occurrenceId:r.occurrenceId,reason:r.reason,side:r.side})),
         completeYear:false,publishable:false}));
       assert.ok(data,"direct composition unavailable");
+      if(year===2033)assert.equal(data.automatic.records.find(r=>r.contentKey==="ऋषि पंचमी")?.calculationStatus,"selected");
       assert.ok(result.coverage,"independent coverage missing");
       assert.deepEqual(result.coverage.issues,[]);
       assert.equal(result.scopes.length,7);

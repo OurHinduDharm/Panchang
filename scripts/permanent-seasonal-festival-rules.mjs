@@ -388,8 +388,8 @@ export const majorFestivalRules = [
     ["गंगा सप्तमी","वैशाख",6,"सप्तमी","madhyahna"],
     ["ऋषि पंचमी","भाद्रपद",4,"पंचमी","madhyahna"]
   ].map(([contentKey,month,index,tithi,window])=>({
-    contentKey,ruleId:"ordinary-annual-"+window,ruleVersion:"1",
-    source:"Approved Pithoragarh 2026–2030 festival catalogue; traditional regular lunar month and tithi; "+(window==="madhyahna"?"Drik daytime ritual Madhyahna (Ganga Saptami / Rishi Panchami); unique overlap only":"unique local sunrise witness; exceptional kshaya/vriddhi require independent precedence"),
+    contentKey,ruleId:"ordinary-annual-"+window,ruleVersion:window==="madhyahna"?"2":"1",
+    source:"Approved Pithoragarh 2026–2030 festival catalogue; traditional regular lunar month and tithi; "+(contentKey==="ऋषि पंचमी"?"Dharmasindhu, Bhadrapada Rishi Panchami: sole Madhyahna overlap, earlier day for dual or absent overlap (https://www.transliteral.org/pages/z80503221318/view)":contentKey==="गंगा सप्तमी"?"Vratraja as cited by Drik Panchang: Madhyahna, Shashthi-viddha Saptami precedence (https://www.drikpanchang.com/festivals/ganga-saptami/ganga-saptami-date-time.html)":"unique local sunrise witness; exceptional kshaya/vriddhi require independent precedence"),
     hinduTithi:month+" "+(index>=15?"कृष्ण":"शुक्ल")+" "+tithi,
     calculate({dailyPanchang}){
       const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
@@ -401,7 +401,27 @@ export const majorFestivalRules = [
       const byDate=new Map(days.map(d=>[d.date,d]));
       const candidates=cycles[0].windows.filter(w=>window==="madhyahna"||
         Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise));
-      return candidates.length===1?{date:candidates[0].date,evidence:"ordinary-regular-unique-"+window}:{};
+      if(candidates.length===1)return {date:candidates[0].date,evidence:"ordinary-regular-unique-"+window};
+      if(window!=="madhyahna")return {};
+      // Dharmasindhu (Rishi Panchami) and Vratraja (Ganga Saptami):
+      // when both ritual windows overlap, prefer the earlier date.
+      if(candidates.length===2&&Date.parse(candidates[1].date)-Date.parse(candidates[0].date)===86400000)
+        return {date:candidates[0].date,evidence:"madhyahna-dual-purva"};
+      // A genuine absent-window case is not a missing-data case: require
+      // two consecutive complete local-day pieces with an observed onset,
+      // observed end, and exact continuity across the intervening sunrise.
+      if(candidates.length===0&&cycles[0].reason==="no-madhyahna-overlap"){
+        const local=reviewTithiWindowCycles(days,[[contentKey,month,index]],
+          (day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+        if(local.length===1&&local[0].monthKind==="regular"&&local[0].windows.length===2){
+          const [first,second]=local[0].windows, a=byDate.get(first.date),b=byDate.get(second.date);
+          if(a&&b&&Date.parse(second.date)-Date.parse(first.date)===86400000&&
+             Date.parse(a.sunrise)<Date.parse(first.start)&&first.end===b.sunrise&&second.start===b.sunrise&&
+             Date.parse(second.end)<Date.parse(b.sunset))
+            return {date:first.date,evidence:"madhyahna-absent-purva"};
+        }
+      }
+      return {};
     }
   })),
   {contentKey:"स्वतंत्रता दिवस",ruleId:"independence-day-civil-date",ruleVersion:"1",source:"Indian Independence Act 1947; annual national observance 15 August (not a lunar vrata).",hinduTithi:"",calculate:({year})=>({date:year+"-08-15",evidence:"fixed-civil-national-day"})},
