@@ -562,8 +562,8 @@ export const majorFestivalRules = [
       return {};
     }
   })),
-  {contentKey:"गुप्त नवरात्र पारण एवं कलश विसर्जन",ruleId:"ashadha-gupta-dashami-parana",ruleVersion:"1",
-    source:"Nirnaya Sindhu: सा च दशम्यां कार्या; Drik Ashadha Parana 2026, owner Pithoragarh 2030, approved 2028–2029 local cards. Require complete contiguous Navami/Dashami; only first daylight overlap after selected Navami worship day. Same-day daylight Navami end held pending local reference.",
+  {contentKey:"गुप्त नवरात्र पारण एवं कलश विसर्जन",ruleId:"ashadha-gupta-dashami-parana",ruleVersion:"2",
+    source:"Nirnaya Sindhu: सा च दशम्यां कार्या; owner Pithoragarh Drik 2027 (July 12 after 11:40), 2031 (June 29 after 17:14), 2030 and approved 2026–2029 local cards. First daylight Dashami overlap on or after Navami worship; exact onset or local sunrise, whichever is later.",
     hinduTithi:"आषाढ़ शुक्ल दशमी",calculate({dailyPanchang,navratri}){
       const slots=i=>navratri.filter(r=>r.month==="आषाढ़"&&r.index===i&&r.monthKind!=="adhika");
       const nine=slots(8),ten=slots(9);
@@ -584,8 +584,10 @@ export const majorFestivalRules = [
         return Math.max(Date.parse(w.start),Date.parse(d?.sunrise))<Math.min(Date.parse(w.end),Date.parse(d?.sunset));
       });
       const first=daylight[0];
-      if(!first||Date.parse(first.date)-Date.parse(worship)!==86400000)return {};
-      return {date:first.date,evidence:"ashadha-gupta-first-dashami-daylight-after-navami-worship"};
+      if(!first||![0,86400000].includes(Date.parse(first.date)-Date.parse(worship)))return {};
+      const earliest=Math.max(Date.parse(first.start),Date.parse(byDate.get(first.date)?.sunrise));
+      return {date:first.date,evidence:JSON.stringify({selectionBasis:"ashadha-gupta-first-dashami-daylight-after-navami-worship",navamiWorshipDate:worship,
+        navamiEnd:n.windows.at(-1).end,paranaStart:new Date(earliest).toISOString(),dashamiEnd:ten[0].windows.at(-1).end})};
     }},
   // Each binding is limited to its own month and worship day.
   ...[
