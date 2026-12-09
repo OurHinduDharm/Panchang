@@ -384,12 +384,15 @@ export const majorFestivalRules = [
     ["गोस्वामी तुलसीदास जयंती","श्रावण",6,"सप्तमी","udaya"],
     ["ललिता सप्तमी","भाद्रपद",6,"सप्तमी","udaya"],
     ["गोपाष्टमी","कार्तिक",7,"अष्टमी","udaya"],
+    ["लाभ पंचमी","कार्तिक",4,"पंचमी","udaya"],
+    ["कंस वध","कार्तिक",9,"दशमी","udaya"],
+    ["श्री बगलामुखी महाविद्या जयन्ती","वैशाख",7,"अष्टमी","udaya"],
     ["विवाह पंचमी","मार्गशीर्ष",4,"पंचमी","udaya"],
     ["गंगा सप्तमी","वैशाख",6,"सप्तमी","madhyahna"],
     ["ऋषि पंचमी","भाद्रपद",4,"पंचमी","madhyahna"]
   ].map(([contentKey,month,index,tithi,window])=>({
     contentKey,ruleId:"ordinary-annual-"+window,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"2":"1",
-    source:"Approved Pithoragarh 2026–2030 festival catalogue; traditional regular lunar month and tithi; "+(contentKey==="ऋषि पंचमी"?"Dharmasindhu, Bhadrapada Rishi Panchami: sole Madhyahna overlap, earlier day for dual or absent overlap (https://www.transliteral.org/pages/z80503221318/view)":contentKey==="गंगा सप्तमी"?"Vratraja as cited by Drik Panchang: Madhyahna, Shashthi-viddha Saptami precedence (https://www.drikpanchang.com/festivals/ganga-saptami/ganga-saptami-date-time.html)":["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"Pithoragarh owner Drik 2035/2037/2038/2039 witnesses (PR #903); unique sunrise or festival-specific guarded full-day vriddhi / full-Madhyahna kshaya":"unique local sunrise witness; exceptional kshaya/vriddhi require independent precedence"),
+    source:"Approved Pithoragarh 2026–2030 festival catalogue; traditional regular lunar month and tithi; "+(contentKey==="ऋषि पंचमी"?"Dharmasindhu, Bhadrapada Rishi Panchami: sole Madhyahna overlap, earlier day for dual or absent overlap (https://www.transliteral.org/pages/z80503221318/view)":contentKey==="गंगा सप्तमी"?"Vratraja as cited by Drik Panchang: Madhyahna, Shashthi-viddha Saptami precedence (https://www.drikpanchang.com/festivals/ganga-saptami/ganga-saptami-date-time.html)":["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"Pithoragarh owner Drik 2035/2037/2038/2039 witnesses (PR #903); unique sunrise or festival-specific guarded full-day vriddhi / full-Madhyahna kshaya":contentKey==="लाभ पंचमी"?"Approved 2026–2030 catalogue; Kartika Shukla Panchami, sunrise and morning worship; https://www.mypanchang.com/labhpanchami/lucknow?yr=2026":contentKey==="कंस वध"?"Approved 2026–2030 catalogue; Kartika Shukla Dashami; https://www.drikpanchang.com/festivals/kansa-vadh/kansa-vadh-date-time.html; unique sunrise only":contentKey==="श्री बगलामुखी महाविद्या जयन्ती"?"Approved 2026, 2028, 2029 catalogue; Vaishakha Shukla Ashtami; https://www.drikpanchang.com/hindu-goddesses/parvati/mahavidya/bagalamukhi/goddess-bagalamukhi.html; unique sunrise only":"unique local sunrise witness; exceptional kshaya/vriddhi require independent precedence"),
     hinduTithi:month+" "+(index>=15?"कृष्ण":"शुक्ल")+" "+tithi,
     calculate({dailyPanchang}){
       const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
