@@ -388,8 +388,8 @@ export const majorFestivalRules = [
     ["गंगा सप्तमी","वैशाख",6,"सप्तमी","madhyahna"],
     ["ऋषि पंचमी","भाद्रपद",4,"पंचमी","madhyahna"]
   ].map(([contentKey,month,index,tithi,window])=>({
-    contentKey,ruleId:"ordinary-annual-"+window,ruleVersion:window==="madhyahna"?"2":"1",
-    source:"Approved Pithoragarh 2026–2030 festival catalogue; traditional regular lunar month and tithi; "+(contentKey==="ऋषि पंचमी"?"Dharmasindhu, Bhadrapada Rishi Panchami: sole Madhyahna overlap, earlier day for dual or absent overlap (https://www.transliteral.org/pages/z80503221318/view)":contentKey==="गंगा सप्तमी"?"Vratraja as cited by Drik Panchang: Madhyahna, Shashthi-viddha Saptami precedence (https://www.drikpanchang.com/festivals/ganga-saptami/ganga-saptami-date-time.html)":"unique local sunrise witness; exceptional kshaya/vriddhi require independent precedence"),
+    contentKey,ruleId:"ordinary-annual-"+window,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"2":"1",
+    source:"Approved Pithoragarh 2026–2030 festival catalogue; traditional regular lunar month and tithi; "+(contentKey==="ऋषि पंचमी"?"Dharmasindhu, Bhadrapada Rishi Panchami: sole Madhyahna overlap, earlier day for dual or absent overlap (https://www.transliteral.org/pages/z80503221318/view)":contentKey==="गंगा सप्तमी"?"Vratraja as cited by Drik Panchang: Madhyahna, Shashthi-viddha Saptami precedence (https://www.drikpanchang.com/festivals/ganga-saptami/ganga-saptami-date-time.html)":["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"Pithoragarh owner Drik 2035/2037/2038/2039 witnesses (PR #903); unique sunrise or festival-specific guarded full-day vriddhi / full-Madhyahna kshaya":"unique local sunrise witness; exceptional kshaya/vriddhi require independent precedence"),
     hinduTithi:month+" "+(index>=15?"कृष्ण":"शुक्ल")+" "+tithi,
     calculate({dailyPanchang}){
       const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
@@ -402,7 +402,28 @@ export const majorFestivalRules = [
       const candidates=cycles[0].windows.filter(w=>window==="madhyahna"||
         Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise));
       if(candidates.length===1)return {date:candidates[0].date,evidence:"ordinary-regular-unique-"+window};
-      if(window!=="madhyahna")return {};
+      if(window!=="madhyahna"){
+        // Owner-supplied Pithoragarh Drik witnesses: Lalita 2035,
+        // Narmada 2037. Only the complete repeated sunrise-day geometry
+        // is verified; do not infer a generic rule for all observances.
+        if(candidates.length===2&&["ललिता सप्तमी","नर्मदा जयंती"].includes(contentKey)){
+          const date=uniqueCompleteSunriseDay(cycles[0].windows,byDate);
+          if(date)return {date,evidence:"ordinary-vriddhi-complete-sunrise-day"};
+        }
+        // Vivaha Panchami 2038/2039: both endpoints within the same
+        // sunrise-to-next-sunrise day and entire Madhyahna covered.
+        // This empirical, festival-specific kshaya precedence is not
+        // asserted to be a separately attested textual injunction.
+        if(contentKey==="विवाह पंचमी"&&candidates.length===0&&cycles[0].windows.length===1){
+          const w=cycles[0].windows[0],d=byDate.get(w.date);
+          const next=days[days.indexOf(d)+1];
+          const a=Date.parse(d?.sunrise),b=Date.parse(d?.sunset),n=Date.parse(next?.sunrise);
+          const lo=Date.parse(w.start),hi=Date.parse(w.end);
+          if(a<b&&b<n&&a<lo&&lo<=a+(b-a)*2/5&&hi>=a+(b-a)*3/5&&hi<n)
+            return {date:w.date,evidence:"vivaha-panchami-kshaya-full-madhyahna"};
+        }
+        return {};
+      }
       // Dharmasindhu (Rishi Panchami) and Vratraja (Ganga Saptami):
       // when both ritual windows overlap, prefer the earlier date.
       if(candidates.length===2&&Date.parse(candidates[1].date)-Date.parse(candidates[0].date)===86400000)
