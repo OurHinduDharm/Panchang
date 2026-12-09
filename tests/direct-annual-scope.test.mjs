@@ -896,6 +896,33 @@ test("reject duplicate content ownership, duplicate IDs and cross-scope date/tit
   assert.equal(getHybridFestivalMonth(result, 2031, 2), null);
 });
 
+test("held direct decisions must retain the exact slot and rule identity", () => {
+  const batch = () => {
+    const s = synthetic("first", "a", "1");
+    const {date, selectedDate, calculationEvidence, ...row} = s.automatic.records[0];
+    s.automatic.records = [{...row, calculationStatus: "unresolved"}];
+    return s;
+  };
+  const run = s => combineDirectFestivalScopes(2031, [s]);
+  const valid = run(batch());
+  assert.ok(valid.calculation);
+  assert.equal(valid.scopes[0].held, 1);
+  assert.ok(valid.issues.some(r => r.reason === "calculation-unresolved"));
+  for (const [key, value] of [["contentKey", "wrong-card"], ["ruleId", "wrong-rule"], ["ruleVersion", "2"]]) {
+    const s = batch();
+    s.automatic.records[0][key] = value;
+    const result = run(s);
+    assert.equal(result.calculation, null);
+    assert.ok(result.issues.some(r => r.reason === "calculation-occurrence-identity-mismatch"));
+  }
+  const wrongSlot = batch();
+  wrongSlot.inventory.records[0].ruleVersion = "2";
+  wrongSlot.automatic.records[0].ruleVersion = "2";
+  const result = run(wrongSlot);
+  assert.equal(result.calculation, null);
+  assert.ok(result.issues.some(r => r.reason === "occurrence-rule-binding-mismatch"));
+});
+
 test("solar ingresses cross the sidereal boundary, including older exports with a clipped noon", async () => {
   const {getPanchangam, Observer} = await import("@ishubhamx/panchangam-js");
   const {reviewAnnualSankranti} = await import("../scripts/annual-catalogue-evidence.mjs");
