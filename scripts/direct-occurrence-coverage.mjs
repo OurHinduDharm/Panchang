@@ -427,6 +427,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   for(const [contentKey,index] of [
     ["गुप्त नवरात्र द्वितीया ब्रह्मचारिणी",1],
     ["गुप्त नवरात्र तृतीया चन्द्रघंटा",2],
+    ["गुप्त नवरात्र तृतीया क्षय चतुर्थी कूष्माण्डा",3],
     ["गुप्त नवरात्र पंचमी स्कन्दमाता",4],
     ["गुप्त नवरात्र षष्ठी कात्यायनी",5],
     ["गुप्त नवरात्र सप्तमी कालरात्रि",6],
@@ -439,14 +440,34 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const rises=cycle?days.filter(d=>Date.parse(d.sunrise)>=Date.parse(cycle.start)&&Date.parse(d.sunrise)<Date.parse(cycle.end)):[];
     let date=rises.length===1?rises[0].date:null;
     if([1,8].includes(index)&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
-    if([7,8].includes(index)&&cycle&&!rises.length&&cycle.first===cycle.last){
+    if([3,7,8].includes(index)&&cycle&&!rises.length&&cycle.first===cycle.last){
       const i=days.findIndex(d=>d.date===cycle.first),day=days[i],next=days[i+1];
       const prior=cycles.filter(c=>c.index===index-1&&c.months.size===1&&c.months.has("आषाढ़")&&
         Date.parse(c.start)<=Date.parse(day?.sunrise)&&Date.parse(day?.sunrise)<Date.parse(c.end));
       if(prior.length===1&&Date.parse(day.sunrise)<Date.parse(cycle.start)&&
         Date.parse(cycle.start)<Date.parse(cycle.end)&&Date.parse(cycle.end)<Date.parse(next?.sunrise))date=day.date;
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:index>=6?"2":"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
+    expected.set(id,{contentKey,ruleId,ruleVersion:index===3||index>=6?"2":"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
+  }
+  {
+    const key="गुप्त नवरात्र पारण एवं कलश विसर्जन",ruleId="ashadha-gupta-dashami-parana";
+    const id=[year,ruleId,key].join(":");
+    const unique=index=>cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has("आषाढ़"));
+    const nine=unique(8),ten=unique(9);
+    let date;
+    if(nine.length===1&&ten.length===1&&nine[0].end===ten[0].start){
+      const n=nine[0],t=ten[0];
+      const rises=days.filter(d=>Date.parse(n.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(n.end));
+      let worship=rises.length===1?rises[0].date:completeSunriseDay(n,rises);
+      if(!rises.length&&n.first===n.last){
+        const d=days.find(d=>d.date===n.first),eight=unique(7);
+        if(eight.length===1&&Date.parse(eight[0].start)<=Date.parse(d?.sunrise)&&Date.parse(d?.sunrise)<Date.parse(eight[0].end)&&
+          Date.parse(d.sunrise)<Date.parse(n.start)&&Date.parse(n.end)<Date.parse(d.nextSunrise))worship=d.date;
+      }
+      const first=days.find(d=>d.date>=t.first&&d.date<=t.last&&Math.max(Date.parse(t.start),Date.parse(d.sunrise))<Math.min(Date.parse(t.end),Date.parse(d.sunset)));
+      if(worship&&first&&Date.parse(first.date)-Date.parse(worship)===86400000)date=first.date;
+    }
+    expected.set(id,{contentKey:key,ruleId,ruleVersion:"1",date,mustHold:!date});
   }
   const navratriSlots=[...navratriStarts.map(([m,k])=>[m,k,0]),...navratriDaily.flatMap(([m,keys])=>keys.map((k,i)=>[m,k,i+1])),
     ["चैत्र","चैत्र नवरात्र नवमी सिद्धिदात्री पूजन",8]];
