@@ -126,6 +126,36 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       Date.parse(one.sunset)<r2 && r2+60000<end && end<Date.parse(two.sunset) ? one.date : null;
   };
   const cycles = physicalTithis(days).filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  // Independently enumerate the newly bound ordinary annual profiles
+  // from physical cycles and local ritual windows.
+  for(const [contentKey,month,index,,window] of [
+    ["नर्मदा जयंती","माघ",6,"सप्तमी","udaya"],
+    ["यशोदा जयन्ती","फाल्गुन",20,"षष्ठी","udaya"],
+    ["शबरी जयंती","फाल्गुन",21,"सप्तमी","udaya"],
+    ["गोस्वामी तुलसीदास जयंती","श्रावण",6,"सप्तमी","udaya"],
+    ["ललिता सप्तमी","भाद्रपद",6,"सप्तमी","udaya"],
+    ["गोपाष्टमी","कार्तिक",7,"अष्टमी","udaya"],
+    ["विवाह पंचमी","मार्गशीर्ष",4,"पंचमी","udaya"],
+    ["गंगा सप्तमी","वैशाख",6,"सप्तमी","madhyahna"],
+    ["ऋषि पंचमी","भाद्रपद",4,"पंचमी","madhyahna"]
+  ]){
+    const ruleId="ordinary-annual-"+window,id=[year,ruleId,contentKey].join(":");
+    const matches=cycles.filter(c=>c.index===index&&c.months.has(month));
+    const c=matches.length===1&&matches[0].months.size===1?matches[0]:null;
+    let date;
+    if(c){
+      const candidates=days.filter(d=>{
+        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset),lo=Date.parse(c.start),hi=Date.parse(c.end);
+        return window==="madhyahna"?Math.max(lo,a+(b-a)*2/5)<Math.min(hi,a+(b-a)*3/5):lo<=a&&a<hi;
+      });
+      if(candidates.length===1)date=candidates[0].date;
+    }
+    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:c?.first,last:c?.last,date,mustHold:!date});
+  }
+  {
+    const contentKey="स्वतंत्रता दिवस",ruleId="independence-day-civil-date";
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date:year+"-08-15",mustHold:false});
+  }
   // Independent enumeration from physical Dwitiya intervals, rather than
   // the date resolver or the historical composite festival card.
   {

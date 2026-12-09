@@ -330,6 +330,27 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
     }
     console.log("ASHADHA_GUPT_DIRECT="+JSON.stringify({year,rows:gupt,parana}));
+    const ordinary=data.automatic.records.filter(r=>r.ruleId.startsWith("ordinary-annual-")||r.ruleId==="independence-day-civil-date");
+    assert.equal(ordinary.length,10);
+    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,10);
+    const references={
+      2026:{"नर्मदा जयंती":"2026-01-25","यशोदा जयन्ती":"2026-02-07","शबरी जयंती":"2026-02-08","गोस्वामी तुलसीदास जयंती":"2026-08-19","ललिता सप्तमी":"2026-09-18","गोपाष्टमी":"2026-11-17","विवाह पंचमी":"2026-12-14","गंगा सप्तमी":"2026-04-23","ऋषि पंचमी":"2026-09-15"},
+      2027:{"नर्मदा जयंती":"2027-02-13","गोस्वामी तुलसीदास जयंती":"2027-08-08","ललिता सप्तमी":"2027-09-07","गोपाष्टमी":"2027-11-06","विवाह पंचमी":"2027-12-03","गंगा सप्तमी":"2027-05-12","ऋषि पंचमी":"2027-09-04"},
+      2028:{"नर्मदा जयंती":"2028-02-03","गोस्वामी तुलसीदास जयंती":"2028-07-28","ललिता सप्तमी":"2028-08-26","गोपाष्टमी":"2028-10-25","विवाह पंचमी":"2028-11-21","गंगा सप्तमी":"2028-05-01","ऋषि पंचमी":"2028-08-24"},
+      2029:{"नर्मदा जयंती":"2029-01-22","गोस्वामी तुलसीदास जयंती":"2029-08-16","गोपाष्टमी":"2029-11-13","विवाह पंचमी":"2029-12-10","गंगा सप्तमी":"2029-05-20","ऋषि पंचमी":"2029-09-12"},
+      2030:{"नर्मदा जयंती":"2030-02-09","शबरी जयंती":"2030-02-24","गोस्वामी तुलसीदास जयंती":"2030-08-06","ललिता सप्तमी":"2030-09-04","गोपाष्टमी":"2030-11-02","विवाह पंचमी":"2030-11-29","गंगा सप्तमी":"2030-05-09","ऋषि पंचमी":"2030-09-02"}
+    }[year]||{};
+    for(const row of ordinary){
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key===row.contentKey),catalogue.templates.find(t=>t.key===row.contentKey));
+      if(row.contentKey==="स्वतंत्रता दिवस")assert.equal(row.date,year+"-08-15");
+      if(references[row.contentKey]&&row.calculationStatus==="selected")assert.equal(row.date,references[row.contentKey],row.contentKey);
+      if(result.coverage&&row.calculationStatus==="selected"){
+        const wrong=new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===row?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+    }
+    console.log("ORDINARY_ANNUAL_BATCH="+JSON.stringify({year,rows:ordinary}));
     transfers.push(...result.adjacentOccurrences);
     // Owner supplied exact Pithoragarh Drik records, 6 Dec 2026.
     const ramaRef={2029:"2029-04-23",2030:"2030-04-12",2031:"2031-04-01"}[year];
@@ -530,7 +551,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
       // Count the additional annual slot only where the monthly decision
       // could not be merged. Do not weaken the prior inventory assertion.
-      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length, totals[year]);
+      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
@@ -637,7 +658,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>r.ruleId!=="ashadha-gupta-dashami-parana"&&r.ruleId!=="jagannath-rath-yatra-dwitiya"&&r.ruleId!=="ashadha-gupt-navratri-worship-udaya"&&r.ruleId!=="samaveda-upakarma-aparahna"&&r.ruleId!=="navratri-mahanavami-evening-udaya"&&r.ruleId!=="navratri-mahashtami-source-consensus"&&r.ruleId!=="purnimanta-month-start-unique-udaya"&&r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
+      assert.equal(held.filter(r=>!r.ruleId.startsWith("ordinary-annual-")&&r.ruleId!=="ashadha-gupta-dashami-parana"&&r.ruleId!=="jagannath-rath-yatra-dwitiya"&&r.ruleId!=="ashadha-gupt-navratri-worship-udaya"&&r.ruleId!=="samaveda-upakarma-aparahna"&&r.ruleId!=="navratri-mahanavami-evening-udaya"&&r.ruleId!=="navratri-mahashtami-source-consensus"&&r.ruleId!=="purnimanta-month-start-unique-udaya"&&r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")

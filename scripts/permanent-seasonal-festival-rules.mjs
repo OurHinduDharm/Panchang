@@ -375,6 +375,36 @@ export function selectJagannathRathYatra(dailyPanchang){
 }
 
 export const majorFestivalRules = [
+  // Ordinary verified cases only; no global precedence is inferred for
+  // repeated or missing ritual windows from a single historical witness.
+  ...[
+    ["नर्मदा जयंती","माघ",6,"सप्तमी","udaya"],
+    ["यशोदा जयन्ती","फाल्गुन",20,"षष्ठी","udaya"],
+    ["शबरी जयंती","फाल्गुन",21,"सप्तमी","udaya"],
+    ["गोस्वामी तुलसीदास जयंती","श्रावण",6,"सप्तमी","udaya"],
+    ["ललिता सप्तमी","भाद्रपद",6,"सप्तमी","udaya"],
+    ["गोपाष्टमी","कार्तिक",7,"अष्टमी","udaya"],
+    ["विवाह पंचमी","मार्गशीर्ष",4,"पंचमी","udaya"],
+    ["गंगा सप्तमी","वैशाख",6,"सप्तमी","madhyahna"],
+    ["ऋषि पंचमी","भाद्रपद",4,"पंचमी","madhyahna"]
+  ].map(([contentKey,month,index,tithi,window])=>({
+    contentKey,ruleId:"ordinary-annual-"+window,ruleVersion:"1",
+    source:"Approved Pithoragarh 2026–2030 festival catalogue; traditional regular lunar month and tithi; "+(window==="madhyahna"?"Drik daytime ritual Madhyahna (Ganga Saptami / Rishi Panchami); unique overlap only":"unique local sunrise witness; exceptional kshaya/vriddhi require independent precedence"),
+    hinduTithi:month+" "+(index>=15?"कृष्ण":"शुक्ल")+" "+tithi,
+    calculate({dailyPanchang}){
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const cycles=reviewTithiWindowCycles(days,[[contentKey,month,index]],(day,next)=>{
+        const a=Date.parse(day.sunrise),b=Date.parse(day.sunset);
+        return window==="madhyahna"?[a+(b-a)*2/5,a+(b-a)*3/5]:[a,Date.parse(next.sunrise)];
+      },window).filter(c=>c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
+      const byDate=new Map(days.map(d=>[d.date,d]));
+      const candidates=cycles[0].windows.filter(w=>window==="madhyahna"||
+        Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise));
+      return candidates.length===1?{date:candidates[0].date,evidence:"ordinary-regular-unique-"+window}:{};
+    }
+  })),
+  {contentKey:"स्वतंत्रता दिवस",ruleId:"independence-day-civil-date",ruleVersion:"1",source:"Indian Independence Act 1947; annual national observance 15 August (not a lunar vrata).",hinduTithi:"",calculate:({year})=>({date:year+"-08-15",evidence:"fixed-civil-national-day"})},
   {contentKey:"जगन्नाथ रथयात्रा",ruleId:"jagannath-rath-yatra-dwitiya",ruleVersion:"1",
     source:"Approved 2026–2030 Pithoragarh cards; Ashadha Shukla Dwitiya; Drik Delhi June 24 2028 and July 2 2030, ordinary unique sunrise or first complete repeated Dwitiya day",
     hinduTithi:"आषाढ़ शुक्ल द्वितीया",calculate:({dailyPanchang})=>selectJagannathRathYatra(dailyPanchang)},
