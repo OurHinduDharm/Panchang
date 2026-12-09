@@ -527,20 +527,36 @@ export const majorFestivalRules = [
     ["गुप्त नवरात्र द्वितीया ब्रह्मचारिणी","गुप्त नवरात्र द्वितीया - ब्रह्मचारिणी",1,"द्वितीया"],
     ["गुप्त नवरात्र तृतीया चन्द्रघंटा","गुप्त नवरात्र तृतीया - चन्द्रघंटा",2,"तृतीया"],
     ["गुप्त नवरात्र पंचमी स्कन्दमाता","गुप्त नवरात्र पंचमी - स्कन्दमाता",4,"पंचमी"],
-    ["गुप्त नवरात्र षष्ठी कात्यायनी","गुप्त नवरात्र षष्ठी - कात्यायनी",5,"षष्ठी"]
+    ["गुप्त नवरात्र षष्ठी कात्यायनी","गुप्त नवरात्र षष्ठी - कात्यायनी",5,"षष्ठी"],
+    ["गुप्त नवरात्र सप्तमी कालरात्रि","गुप्त नवरात्र सप्तमी - कालरात्रि",6,"सप्तमी"],
+    ["गुप्त नवरात्र अष्टमी महागौरी","गुप्त नवरात्र अष्टमी - महागौरी",7,"अष्टमी"],
+    ["गुप्त नवरात्र नवमी सिद्धिदात्री","गुप्त नवरात्र नवमी - सिद्धिदात्री",8,"नवमी"]
   ].map(([contentKey,title,index,tithi])=>({
-    contentKey,title,ruleId:"ashadha-gupt-navratri-worship-udaya",ruleVersion:"1",
-    source:"Approved 2026–2030 Pithoragarh Ashadha Gupta cards, ordinary worship tithi at unique sunrise; 2030 Dwitiya repeated with first complete sunrise day. Special rites and other kshaya/vriddhi patterns held.",
+    contentKey,title,ruleId:"ashadha-gupt-navratri-worship-udaya",ruleVersion:index>=6?"2":"1",
+    source:index>=6?"Owner Pithoragarh Drik 2030 Gupta calendar: Saptami at sunrise July 8 even with short tail; skipped Ashtami same day; older 2028 Ashtami and 2029 Navami source cards; complete kshaya within preceding worship day only."
+      :"Approved 2026–2030 Pithoragarh Ashadha Gupta cards, ordinary worship tithi at unique sunrise; 2030 Dwitiya repeated with first complete sunrise day. Special rites and other kshaya/vriddhi patterns held.",
     hinduTithi:"आषाढ़ शुक्ल "+tithi,
     calculate({dailyPanchang,navratri}){
       const rows=navratri.filter(r=>r.month==="आषाढ़"&&r.index===index&&r.monthKind!=="adhika");
       if(rows.length!==1||rows[0].monthKind!=="regular")return {};
       const row=rows[0];
       if(row.sunriseCount===1)return {date:row.sunriseDates[0],evidence:"ashadha-gupt-worship-unique-udaya"};
-      if(index===1&&row.sunriseCount===2){
+      if((index===1||index===8)&&row.sunriseCount===2){
         const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
         const date=uniqueCompleteSunriseDay(row.windows,new Map(days.map(d=>[d.date,d])));
-        if(date)return {date,evidence:"ashadha-gupt-dwitiya-first-complete-sunrise"};
+        if(date)return {date,evidence:index===1?"ashadha-gupt-dwitiya-first-complete-sunrise":"ashadha-gupt-navami-first-complete-sunrise"};
+      }
+      if([7,8].includes(index)&&row.sunriseCount===0&&row.windows.length===1){
+        const part=row.windows[0],prior=navratri.filter(r=>r.month==="आषाढ़"&&r.index===index-1&&r.monthKind==="regular");
+        const day=dailyPanchang.find(d=>d.date===part.date);
+        const next=dailyPanchang.find(d=>d.date===new Date(Date.parse(part.date)+86400000).toISOString().slice(0,10));
+        // Source-backed geometry: current sunrise is the immediately
+        // preceding Devi's tithi; the entire skipped tithi lies before
+        // the next sunrise. In 2030 Saptami's tail is under one minute.
+        if(prior.length===1&&prior[0].sunriseDates.includes(part.date)&&
+          Date.parse(day?.sunrise)<Date.parse(part.start)&&Date.parse(part.start)<Date.parse(part.end)&&
+          Date.parse(part.end)<Date.parse(next?.sunrise))
+          return {date:part.date,evidence:"ashadha-gupt-skipped-worship-preceding-sunrise"};
       }
       return {};
     }

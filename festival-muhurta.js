@@ -555,19 +555,28 @@ const rules = {
       : /shukla|शुक्ल/.test(paksha);
     let isAshtami = hasNumericIndex ? tithiIndex === 7 : isShukla && /अष्टमी|ashtami/i.test(tithi);
     let isNavami = hasNumericIndex ? tithiIndex === 8 : isShukla && /नवमी|navami/i.test(tithi);
-    if (!isShukla) {
-      return {
-        label: "संधि पूजा मुहूर्त",
-        status: "unavailable",
-        message: "संधिपूजा के लिए शुक्ल अष्टमी-नवमी की तिथि-संधि आवश्यक है।"
-      };
-    }
     let boundary = null;
-    if (isAshtami) {
-      boundary = validDate(context.tithiEndTime);
-    } else if (isNavami) {
-      boundary = validDate(context.tithiStartTime);
+    // Actual Shukla Ashtami may be entirely between two sunrises.
+    // Use the exact Ashtami end backed by adjacent Navami; do not
+    // interpret the day's scalar sunrise Saptami as the ritual tithi.
+    const rise=validDate(context.sunrise),nextRise=validDate(context.nextSunrise);
+    if(rise&&nextRise&&nextRise>rise&&Array.isArray(context.tithis)&&context.tithis.length){
+      const isIndex=(row,index)=>Number(row?.index??row?.number??row?.value)===index;
+      const ashtami=collectNamedIntervals(context.tithis,row=>isIndex(row,7));
+      const navami=collectNamedIntervals(context.tithis,row=>isIndex(row,8));
+      const transitions=new Set();
+      for(const a of ashtami)for(const n of navami){
+        const t=a.end.getTime(),gap=n.start.getTime()-t;
+        if(t>=rise.getTime()&&t<=nextRise.getTime()&&Math.abs(gap)<=90000&&
+          t-a.start.getTime()>=24*60000&&n.end.getTime()-t>=24*60000)transitions.add(t);
+      }
+      if(transitions.size===1)boundary=new Date([...transitions][0]);
+      // Legacy/scalar Navami-ashtami references remain supported below;
+      // conflicting interval evidence must not pick an arbitrary time.
+      if(transitions.size>1)return {label:"संधि पूजा मुहूर्त",status:"unavailable",message:"तिथि-संधि के प्रमाण में विसंगति है।"};
     }
+    if(!boundary&&isAshtami)boundary=validDate(context.tithiEndTime);
+    else if(!boundary&&isNavami)boundary=validDate(context.tithiStartTime);
     if (!boundary) {
       return {
         label: "संधि पूजा मुहूर्त",

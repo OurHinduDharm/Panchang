@@ -428,15 +428,25 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     ["गुप्त नवरात्र द्वितीया ब्रह्मचारिणी",1],
     ["गुप्त नवरात्र तृतीया चन्द्रघंटा",2],
     ["गुप्त नवरात्र पंचमी स्कन्दमाता",4],
-    ["गुप्त नवरात्र षष्ठी कात्यायनी",5]
+    ["गुप्त नवरात्र षष्ठी कात्यायनी",5],
+    ["गुप्त नवरात्र सप्तमी कालरात्रि",6],
+    ["गुप्त नवरात्र अष्टमी महागौरी",7],
+    ["गुप्त नवरात्र नवमी सिद्धिदात्री",8]
   ]){
     const ruleId="ashadha-gupt-navratri-worship-udaya",id=[year,ruleId,contentKey].join(":");
     const matches=cycles.filter(c=>c.index===index&&c.months.has("आषाढ़"));
     const cycle=matches.length===1&&matches[0].months.size===1?matches[0]:null;
     const rises=cycle?days.filter(d=>Date.parse(d.sunrise)>=Date.parse(cycle.start)&&Date.parse(d.sunrise)<Date.parse(cycle.end)):[];
     let date=rises.length===1?rises[0].date:null;
-    if(index===1&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
-    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
+    if([1,8].includes(index)&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
+    if([7,8].includes(index)&&cycle&&!rises.length&&cycle.first===cycle.last){
+      const i=days.findIndex(d=>d.date===cycle.first),day=days[i],next=days[i+1];
+      const prior=cycles.filter(c=>c.index===index-1&&c.months.size===1&&c.months.has("आषाढ़")&&
+        Date.parse(c.start)<=Date.parse(day?.sunrise)&&Date.parse(day?.sunrise)<Date.parse(c.end));
+      if(prior.length===1&&Date.parse(day.sunrise)<Date.parse(cycle.start)&&
+        Date.parse(cycle.start)<Date.parse(cycle.end)&&Date.parse(cycle.end)<Date.parse(next?.sunrise))date=day.date;
+    }
+    expected.set(id,{contentKey,ruleId,ruleVersion:index>=6?"2":"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
   }
   const navratriSlots=[...navratriStarts.map(([m,k])=>[m,k,0]),...navratriDaily.flatMap(([m,keys])=>keys.map((k,i)=>[m,k,i+1])),
     ["चैत्र","चैत्र नवरात्र नवमी सिद्धिदात्री पूजन",8]];

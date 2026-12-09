@@ -262,7 +262,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     }
     if(year>=2030)console.log("NAVRATRI_DIRECT="+JSON.stringify({year,rows:navratri}));
     const gupt=data.automatic.records.filter(r=>r.ruleId==="ashadha-gupt-navratri-worship-udaya");
-    const guptKeys=["गुप्त नवरात्र द्वितीया ब्रह्मचारिणी","गुप्त नवरात्र तृतीया चन्द्रघंटा","गुप्त नवरात्र पंचमी स्कन्दमाता","गुप्त नवरात्र षष्ठी कात्यायनी"];
+    const guptKeys=["गुप्त नवरात्र द्वितीया ब्रह्मचारिणी","गुप्त नवरात्र तृतीया चन्द्रघंटा","गुप्त नवरात्र पंचमी स्कन्दमाता","गुप्त नवरात्र षष्ठी कात्यायनी","गुप्त नवरात्र सप्तमी कालरात्रि","गुप्त नवरात्र अष्टमी महागौरी","गुप्त नवरात्र नवमी सिद्धिदात्री"];
     assert.equal(gupt.length,guptKeys.length);
     const guptRefs={
       2026:["2026-07-16","2026-07-17","2026-07-18","2026-07-19"],
@@ -276,7 +276,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const row=gupt.find(r=>r.contentKey===key);
       assert.ok(row);
       assert.deepEqual(data.catalogue.templates.find(t=>t.key===key),catalogue.templates.find(t=>t.key===key));
-      if(guptRefs){
+      if(guptRefs&&i<4){
         assert.equal(row.date,guptRefs[i],key);
         assert.equal(row.calculationEvidence,year===2030&&i===0?"ashadha-gupt-dwitiya-first-complete-sunrise":"ashadha-gupt-worship-unique-udaya");
         if(result.coverage){
@@ -284,6 +284,22 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
           const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===row?{...r,date:wrong,selectedDate:wrong}:r)}};
           assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
         }
+      }
+    }
+    // Pithoragarh Drik app evidence supplied 9 Dec 2026: 8 July
+    // Saptami sunrise + skipped Ashtami; 9 July Navami.
+    const laterRefs={2026:["2026-07-20","2026-07-21",null],2027:["2027-07-10","2027-07-11","2027-07-12"],
+      2028:["2028-06-29","2028-06-29","2028-06-30"],2029:["2029-07-18","2029-07-19","2029-07-19"],
+      2030:["2030-07-08","2030-07-08","2030-07-09"],2031:["2031-06-27","2031-06-28","2031-06-29"]}[year];
+    if(laterRefs)for(const [i,expected] of laterRefs.entries()){
+      if(!expected)continue;
+      const row=gupt.find(r=>r.contentKey===guptKeys[i+4]);
+      assert.equal(row.date,expected,row.contentKey);
+      if(year===2030&&i===1)assert.equal(row.calculationEvidence,"ashadha-gupt-skipped-worship-preceding-sunrise");
+      if(result.coverage){
+        const wrong=new Date(Date.parse(row.date)-86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===row?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
     }
     console.log("ASHADHA_GUPT_DIRECT="+JSON.stringify({year,rows:gupt}));
