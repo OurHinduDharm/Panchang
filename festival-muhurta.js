@@ -709,6 +709,23 @@ const rules = {
     return { ...window, status: "calculated" };
   },
 
+  "navratri-parana"(context) {
+    const sunrise=validDate(context.sunrise), sunset=validDate(context.sunset);
+    const label="नवरात्र पारण समय";
+    const unavailable={label,status:"unavailable"};
+    if(!sunrise||!sunset||sunset<=sunrise)return unavailable;
+    const intervals=collectNamedIntervals([
+      ...(context.tithis||[]),
+      {index:context.tithi,start:context.tithiStartTime,end:context.tithiEndTime}
+    ],item=>tithiIndex(item)===9);
+    // Nirnaya Sindhu: सा च दशम्यां कार्या। First daylight Dashami.
+    // The current local day must actually contain a Dashami interval.
+    const first=intervals.find(x=>x.start<sunset&&x.end>sunrise);
+    if(!first)return unavailable;
+    const time=laterDate(first.start,sunrise);
+    return {label:label+" — इसके बाद",status:"calculated",time};
+  },
+
   "ekadashi-parana"(context) {
     const sunrise = validDate(context.nextSunrise);
     const sunset = validDate(context.nextSunset);

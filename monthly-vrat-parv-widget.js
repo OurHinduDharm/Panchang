@@ -713,6 +713,8 @@ function installQueryClear(input, label) {
     if(!ruleIds.length&&/महाशिवरात्रि|महा शिवरात्रि/i.test(eventTitle)) ruleIds=["mahashivaratri-four-prahar","mahashivaratri-nishita"];
     if(!ruleIds.length&&/काली\s*चौदस/i.test(String(item.title||""))) ruleIds=["kali-chaudas-nishita"];
     if(!ruleIds.length&&/होलिका[\s-]*दहन/i.test(String(item.title||""))) ruleIds=["holika-dahan-pradosh"];
+    if((item.navratriTithiIndex===9||(/नवरात्र/.test(eventTitle)&&/पारण|समापन|कलश.?विसर्जन/.test(eventTitle)))&&
+       !/शाकंभरी|शाकम्भरी/.test(eventTitle)&&!ruleIds.includes("navratri-parana"))ruleIds.push("navratri-parana");
     // Ordinary Ashtami titles also qualify for the family-specific Sandhi rule.
     if(!ruleIds.length&&!(/महाष्टमी|महाअष्टमी/.test(eventTitle)||(/नवरात्र/.test(eventTitle)&&/अष्टमी/.test(eventTitle)))) return;
     try{
@@ -1128,6 +1130,7 @@ function installQueryClear(input, label) {
       item.description=family.kind==="शारदीय"
         ?"नवरात्र-साधना का समापन और कलश-विसर्जन करें।"
         :"नवरात्र-साधना का समापन, कलश-विसर्जन और पारण करें।";
+      item.muhurtaRule="navratri-parana";
       item.articleUrl="https://ourhindudharm.blogspot.com/p/kalashvisarjan.html";
       item.articleLabel=family.kind==="शारदीय"?"कलश-विसर्जन विधि":"पारण और अनुष्ठान-समापन की जानकारी";
     }else return null;
@@ -1138,6 +1141,7 @@ function installQueryClear(input, label) {
     var monthToFamilies={1:true,2:true,3:true,4:true,6:true,7:true,9:true,10:true};
     if(!monthToFamilies[month]) return {events:[],recognized:false};
     var found=[],sunriseRows=[],recognized=false;
+    var paranaFamilies=new Set();
     var days=new Date(year,month,0).getDate();
     for(var day=1;day<=days;day++){
       if(token!==requestToken)return {events:[],recognized:false};
@@ -1162,7 +1166,30 @@ function installQueryClear(input, label) {
       // केवल शुक्ल प्रतिपदा से दशमी तक की सूर्योदय-व्यापिनी तिथियाँ लें।
       if(tithiIndex===null)continue;
       recognized=true;
-      sunriseRows.push({date:iso,family:family,tithiIndex:tithiIndex,locationName:(values.location&&values.location.name)||"चुना हुआ स्थान"});
+      var localName=(values.location&&values.location.name)||"चुना हुआ स्थान";
+      if(tithiIndex>=7&&tithiIndex<=9&&!paranaFamilies.has(family.id)){
+        var module=await loadFestivalMuhurtaModule();
+        if(token!==requestToken)return {events:[],recognized:false};
+        if(module){
+          var parana=makeDynamicNavratriEvent(iso,family,9,localName);
+          var result=module.getFestivalMuhurta(parana,module.getFestivalMuhurtaContext(p,values.next,values.date,values.location,null,values.location.timeZone));
+          if(result&&result.status==="calculated"){
+            // On the first day of a month, avoid a second card for a Dashami
+            // whose daylight commencement was in the preceding month.
+            var priorEligible=false;
+            if(day===1&&tithiIndex===9){
+              var priorDate=new Date(Date.parse(iso+"T00:00:00Z")-86400000).toISOString().slice(0,10);
+              var prior=await getDatePanchang(priorDate);
+              if(token!==requestToken)return {events:[],recognized:false};
+              var priorResult=module.getFestivalMuhurta(parana,module.getFestivalMuhurtaContext(prior.p,prior.next,prior.date,prior.location,null,prior.location.timeZone));
+              priorEligible=priorResult?.status==="calculated";
+            }
+            paranaFamilies.add(family.id);
+            if(!priorEligible){parana.navratriParanaVerified=true;found.push(parana);}
+          }
+        }
+      }
+      sunriseRows.push({date:iso,family:family,tithiIndex:tithiIndex,locationName:localName});
     }
     // तिथि-वृद्धि में एक ही तिथि दो सूर्योदय पर मिले तो पहला दिन लें।
     // तिथि-क्षय में अगली सूर्योदय-तिथि दो अंक आगे हो तो छूटी तिथि की देवी
@@ -1174,7 +1201,7 @@ function installQueryClear(input, label) {
       var row=sunriseRows[i],nextIndex=i+1;
       while(nextIndex<sunriseRows.length&&sunriseRows[nextIndex].family.id===row.family.id&&sunriseRows[nextIndex].tithiIndex===row.tithiIndex)nextIndex++;
       var base=makeDynamicNavratriEvent(row.date,row.family,row.tithiIndex,row.locationName);
-      if(base){
+      if(base&&(row.tithiIndex!==9||!paranaFamilies.has(row.family.id))){
         base.navratriSunriseTithiIndex=row.tithiIndex;
         found.push(base);
       }
@@ -1406,6 +1433,24 @@ function installQueryClear(input, label) {
   }
 
   var renderedCards=new WeakMap();
+  // Keep detailed source disagreements in the catalogue/research, not the public card.
+  function conciseAncestralDescription(item){
+    var category=String(item.category||"").trim(),title=String(item.title||"");
+    if(!/^(?:मन्वादि|युगादि|युग-मन्वादि)(?:\s+तिथि)?$/.test(category))return null;
+    var raw=String(item.description||""),description="";
+    if(/चैत्र कृष्ण अमावस्या मन्वादि/.test(title)){
+      description="धर्मसिन्धु एवं मत्स्यपुराण के अनुसार यह मन्वादि तिथि है। अमान्त मास-पद्धति में इसे फाल्गुन अमावस्या कहते हैं।";
+    }else if(/भाद्रपद कृष्ण अष्टमी मन्वादि/.test(title)){
+      description="धर्मसिन्धु एवं स्मृतिमुक्ताफलम् के अनुसार यह मन्वादि तिथि है। अमान्त मास-पद्धति में इसे श्रावण कृष्ण अष्टमी कहते हैं।";
+    }else{
+      description=/मन्वादि/.test(title)?"धर्मसिन्धु के अनुसार यह मन्वादि तिथि है।":"यह युगादि तिथि है।";
+    }
+    description+=" "+festivalPunyaGuidance(item);
+    // Preserve a conditional fasting decision, when separately supplied.
+    var fasting=raw.match(/निर्णयसिन्धु में उद्धृत अनन्तभट्ट[^<]*?अतः यदि इस मन्वादि पर उपवास करना हो तो उसी दिन करें।/);
+    if(fasting)description+=" "+fasting[0];
+    return description;
+  }
   // General devotional guidance, separate from event date and muhurta calculations.
   function festivalPunyaGuidance(item){
     var category=String(item.category||"").trim();
@@ -1417,7 +1462,7 @@ function installQueryClear(input, label) {
       return "मुद्गल पुराण (गजाननचरित, 4.6.111–112) में भगवान श्रीगणेश ने शुक्ल द्वितीया को चन्द्रमा के नमस्कार का विधान किया है। द्वितीया के सायंकाल चन्द्रदेव के दर्शन एवं नमस्कार की परम्परा है।";
     }
     if(/^(?:मन्वादि|युगादि|युग-मन्वादि)(?:\s+तिथि)?$/.test(category)){
-      return "इस तिथि में पितरों के निमित्त विधिपूर्वक श्राद्ध का विशेष महत्त्व है; मत्स्य महापुराण (अध्याय 17) इसे अक्षय फलदायी बताता है। अपनी कुलपरम्परा एवं अधिकार के अनुसार तर्पण और दान करें।";
+      return "मत्स्यपुराण (अध्याय 17) के अनुसार इस तिथि पर पितरों के निमित्त श्राद्ध अक्षय फलदायी है। तर्पण एवं दान का भी विशेष महत्त्व है।";
     }
     if(/^संक्रा(?:ं|न्)ति$/.test(category)||/^(?:मेष|वृषभ|मिथुन|कर्क|सिंह|कन्या|तुला|वृश्चिक|धनु|मकर|कुंभ|कुम्भ|मीन)\s+संक्रा(?:ं|न्)ति(?:\s*\/|\s*\(|\s*$)/.test(title)){
       return "संक्रान्ति के पुण्यकाल में पवित्र स्नान, यथाशक्ति दान, जप, सूर्योपासना तथा विधिपूर्वक होम आदि का विशेष महत्त्व है। श्रद्धानुसार किसी भी देवी-देवता की स्तोत्रात्मक उपासना भी कर सकते हैं।";
@@ -1526,7 +1571,7 @@ function installQueryClear(input, label) {
       var cardLinkUrls=new Set();
       if(item.description){
         var desc=document.createElement("div");desc.className="desc";
-        var description=String(item.description);
+        var description=conciseAncestralDescription(item)??String(item.description);
         if(/गुप्त नवरात्र/.test(String(item.title||""))){
           description=description.replace("अष्टमी-नवमी के संधिकाल में संधि-पूजा की जाती है; यहाँ स्थिर घड़ी-समय नहीं दिया गया है।","कुलाचार अथवा साधना-विधान के अनुसार अष्टमी-नवमी की संधि में संधि पूजा भी कर सकते हैं।");
         }
@@ -1558,7 +1603,7 @@ function installQueryClear(input, label) {
         locationNote.style.cssText="font-size:10px;line-height:1.35;color:#74685a;margin-top:4px";
         content.appendChild(locationNote);
       }
-      var punyaGuidance=festivalPunyaGuidance(item);
+      var punyaGuidance=item.description&&conciseAncestralDescription(item)!==null?"":festivalPunyaGuidance(item);
       if(punyaGuidance){
         var punyaNote=document.createElement("p");punyaNote.className="desc";
         punyaNote.textContent=punyaGuidance;content.appendChild(punyaNote);

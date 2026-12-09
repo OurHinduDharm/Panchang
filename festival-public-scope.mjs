@@ -225,6 +225,9 @@ export function mergeMonthlyNavratriCards(stored,dynamic,preferReviewed=true){
   const kept=original.filter(e=>{
     const keys=navratriCardKeys(e);
     if(!keys.length||!keys.every(k=>computedKeys.has(k)))return true;
+    // Verified local Dashami timing also determines the Parana card date.
+    if(keys.length===1&&keys[0].endsWith(":9")&&computedKeys.get(keys[0]).navratriParanaVerified&&
+       computedKeys.get(keys[0]).date!==e.date)return false;
     if(reviewedSplit&&((e.date==="2030-07-07"&&keys.join(",")==="ashadha-gupta:5,ashadha-gupta:6")||
        (e.date==="2030-07-08"&&keys.join(",")==="ashadha-gupta:7")))return false;
     // Preserve reviewed local/source cards (including kshaya and combined
