@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {isPartialFestivalYear,partialFestivalMonth} from "../festival-partial-year.mjs";
+import {buildPartialRelease} from "../scripts/generate-partial-festival-release.mjs";
+const year=2031;
+const rows=Array.from({length:12},(_,i)=>({occurrenceId:"e"+i,contentKey:"पर्व "+i,ruleId:"test",ruleVersion:"1",mode:"automatic"}));
+const held={occurrenceId:"held",contentKey:"अनिर्णीत",ruleId:"test",ruleVersion:"1",mode:"automatic"};
+const date=i=>year+"-"+String(i+1).padStart(2,"0")+"-01";
+const result={calculation:{year,inventory:{year,records:[...rows,held]},automatic:{year,records:[...rows.map((r,i)=>({...r,date:date(i),selectedDate:date(i),calculationStatus:"selected",calculationEvidence:"verified fixture"})),{...held,calculationStatus:"unresolved"}]},
+  ruleBindings:[...rows,held].map(r=>({...r,source:"fixture"})),catalogue:{templates:[...rows,held].map(r=>({key:r.contentKey,title:r.contentKey,description:"पूजन",category:"पर्व"}))}},
+  coverage:{expected:13,issues:[]},catalogueOutsideBindings:["unmapped"],issues:[{occurrenceId:"held",reason:"calculation-unresolved"}]};
+test("selected scope is published only as partial, with held and unbound entries excluded",()=>{
+  const data=buildPartialRelease(result,year);
+  assert.equal(data.status,"partial");assert.equal(data.completeYear,false);assert.equal(data.eventCount,12);
+  assert.equal(data.heldCount,1);assert.equal(data.unboundKeyCount,1);
+  assert.ok(isPartialFestivalYear(data,year));
+  assert.equal(partialFestivalMonth(data,year,12).events[0].date,"2031-12-01");
+  assert.equal(partialFestivalMonth({...data,status:"approved"},year,1),null);
+  assert.equal(partialFestivalMonth({...data,events:data.events.slice(1),eventCount:11},year,1),null);
+  assert.equal(partialFestivalMonth({...data,events:data.events.map((e,i)=>i?e:{...e,reviewStatus:"needs-review"})},year,1),null);
+});
+test("independent mismatch, absent coverage, or a selected-row issue blocks export",()=>{
+  assert.throws(()=>buildPartialRelease({...result,coverage:null},year));
+  assert.throws(()=>buildPartialRelease({...result,coverage:{expected:13,issues:[{reason:"mismatch"}]}},year));
+  assert.throws(()=>buildPartialRelease({...result,issues:[...result.issues,{occurrenceId:"e0",reason:"unverified"}]},year));
+});
