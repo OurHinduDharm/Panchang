@@ -8,7 +8,7 @@ import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
 import {buildFestivalRuleContexts, resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,completeDay} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,completeDay,uniqueCompleteSunriseDay} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 import {reviewAkshayaTritiya} from "../akshaya-tritiya.mjs";
 import {reviewAnnualNavratri,hydrateNavratriYogaEvidence} from "./annual-navratri-evidence.mjs";
@@ -355,7 +355,27 @@ export function selectSharadiyaMahaNavami(dailyPanchang){
   return {};
 }
 
+export function selectJagannathRathYatra(dailyPanchang){
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const cycles=reviewTithiWindowCycles(days,[["rath-yatra","आषाढ़",1]],
+    (day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day")
+    .filter(c=>c.monthKind!=="adhika");
+  if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
+  const byDate=new Map(days.map(d=>[d.date,d]));
+  const windows=cycles[0].windows;
+  const rises=windows.filter(w=>Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise));
+  if(rises.length===1&&Date.parse(windows.at(-1).end)-Date.parse(rises[0].start)>60000)
+    return {date:rises[0].date,evidence:"rath-yatra-regular-dwitiya-unique-sunrise"};
+  // Approved 2030 card and external Puri/Delhi calendar: the first of
+  // two sunrises has a complete Dwitiya day. Do not generalize to kshaya.
+  const full=uniqueCompleteSunriseDay(windows,byDate);
+  return full?{date:full,evidence:"rath-yatra-repeated-dwitiya-first-complete-sunrise"}:{};
+}
+
 export const majorFestivalRules = [
+  {contentKey:"जगन्नाथ रथयात्रा",ruleId:"jagannath-rath-yatra-dwitiya",ruleVersion:"1",
+    source:"Approved 2026–2030 Pithoragarh cards; Ashadha Shukla Dwitiya; Drik Delhi June 24 2028 and July 2 2030, ordinary unique sunrise or first complete repeated Dwitiya day",
+    hinduTithi:"आषाढ़ शुक्ल द्वितीया",calculate:({dailyPanchang})=>selectJagannathRathYatra(dailyPanchang)},
   {contentKey:"शारदीय नवरात्र महानवमी माँ सिद्धिदात्री",title:"शारदीय नवरात्र महानवमी — माँ सिद्धिदात्री",
     ruleId:"navratri-mahanavami-evening-udaya",ruleVersion:"1",
     source:"Existing navratri-navami-ashtami-viddha and navratri-navami-udaya profiles; Pithoragarh approved 2026–2030 cards; six-ghati evening precedence or unique Navami sunrise",
