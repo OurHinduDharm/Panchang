@@ -1297,6 +1297,67 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         completeYear:false,publishable:false}));
       assert.ok(data,"direct composition unavailable");
       if(year===2033)assert.equal(data.automatic.records.find(r=>r.contentKey==="ऋषि पंचमी")?.calculationStatus,"selected");
+      // Record physical and ritual-window evidence for the remaining
+      // ordinary annual exceptions without changing any date decision.
+      const ordinaryException={
+        2035:["ललिता सप्तमी","भाद्रपद",6],
+        2037:["नर्मदा जयंती","माघ",6],
+        2038:["विवाह पंचमी","मार्गशीर्ष",4],
+        2039:["विवाह पंचमी","मार्गशीर्ष",4]
+      }[year];
+      if(ordinaryException){
+        const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+        const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+        const {reviewTithiWindowCycles}=await import("../festival-tithi-partitions.mjs");
+        const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(input.annual.dailyPanchang));
+        const [key,month,index]=ordinaryException;
+        const local=reviewTithiWindowCycles(days,[ordinaryException],
+          (day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day");
+        const midday=reviewTithiWindowCycles(days,[ordinaryException],day=>{
+          const a=Date.parse(day.sunrise),b=Date.parse(day.sunset);
+          return [a+(b-a)*2/5,a+(b-a)*3/5];
+        },"madhyahna");
+        const dates=new Set(local.flatMap(c=>[c.firstEvidenceDate,...c.windows.map(w=>w.date)]));
+        const geometry=days.filter(d=>dates.has(d.date)).map(d=>({
+          date:d.date,sunrise:d.sunrise,sunset:d.sunset,masa:d.masa,sunriseMasa:d.sunriseMasa,
+          target:d.tithis.filter(t=>t.index===index)
+        }));
+        const actual=data.automatic.records.filter(r=>r.contentKey===key);
+        assert.equal(actual.length,1);
+        // Owner screenshots of Drik Panchang for Pithoragarh, Dec 9 2026.
+        // Daily pages show Saptami through the following sunrise, but
+        // do not show exact start/end. Vivaha pages give both endpoints.
+        const refs={
+          2035:{date:"2035-09-08",sunrise:"2035-09-08T05:50:00+05:30",basis:"ordinary-vriddhi-complete-sunrise-day"},
+          2037:{date:"2037-01-23",sunrise:"2037-01-23T07:03:00+05:30",basis:"ordinary-vriddhi-complete-sunrise-day"},
+          2038:{date:"2038-11-30",start:"2038-11-30T07:37:00+05:30",end:"2038-12-01T06:15:00+05:30",basis:"vivaha-panchami-kshaya-full-madhyahna"},
+          2039:{date:"2039-12-19",start:"2039-12-19T08:23:00+05:30",end:"2039-12-20T06:04:00+05:30",basis:"vivaha-panchami-kshaya-full-madhyahna"}
+        };
+        const ref=refs[year],cycle=local.filter(c=>c.monthKind==="regular");
+        assert.equal(cycle.length,1);
+        const windows=cycle[0].windows;
+        assert.equal(actual[0].date,ref.date,key);
+        assert.equal(actual[0].calculationStatus,"selected");
+        assert.equal(actual[0].calculationEvidence,ref.basis);
+        assert.equal(actual[0].ruleVersion,"2");
+        assert.equal(data.inventory.records.filter(r=>r.contentKey===key).length,1);
+        assert.deepEqual(data.catalogue.templates.find(t=>t.key===key),catalogue.templates.find(t=>t.key===key));
+        if(ref.sunrise){
+          assert.equal(windows.length,3);
+          assert.equal(windows[1].date,ref.date);
+          assert.equal(windows[1].start,geometry.find(d=>d.date===ref.date).sunrise);
+          assert.equal(windows[1].end,windows[2].start);
+          assert.ok(Math.abs(Date.parse(windows[1].start)-Date.parse(ref.sunrise))<=120000);
+        }else{
+          assert.equal(windows.length,1);
+          for(const [actualTime,expectedTime] of [[windows[0].start,ref.start],[windows[0].end,ref.end]])
+            assert.ok(Math.abs(Date.parse(actualTime)-Date.parse(expectedTime))<=120000,JSON.stringify({actualTime,expectedTime}));
+        }
+        const wrong=new Date(Date.parse(ref.date)+86400000).toISOString().slice(0,10);
+        const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===actual[0].occurrenceId?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===actual[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+        console.log("ORDINARY_SUNRISE_EXCEPTION="+JSON.stringify({year,key,month,index,local,midday,geometry,actual}));
+      }
       assert.ok(result.coverage,"independent coverage missing");
       assert.deepEqual(result.coverage.issues,[]);
       assert.equal(result.scopes.length,7);
