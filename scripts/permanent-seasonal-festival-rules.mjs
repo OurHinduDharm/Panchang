@@ -328,7 +328,38 @@ export function selectPurnimantaMonthStart(dailyPanchang,month){
   return candidate?.complete&&candidate.rises.length===1
     ?{date:candidate.rises[0].date,evidence:"purnimanta-regular-krishna-pratipada-unique-sunrise"}:{};
 }
+// Existing Navami Ashtami-viddha profile: entire six ghatis after
+// sunset, with Ashtami at sunrise. Otherwise use the unique Navami
+// sunrise, only with complete physical cycles. Do not generalize to
+// skipped or repeated Navami without further source evidence.
+export function selectSharadiyaMahaNavami(dailyPanchang){
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const cycles=reviewTithiWindowCycles(days,[["ashtami","आश्विन",7],["navami","आश्विन",8]],
+    (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+  const a=cycles.filter(c=>c.index===7),n=cycles.filter(c=>c.index===8);
+  if(a.length!==1||n.length!==1||a[0].monthKind!=="regular"||n[0].monthKind!=="regular"||
+     !a[0].windows.length||!n[0].windows.length||a[0].windows.at(-1).end!==n[0].windows[0].start)return {};
+  const start=Date.parse(n[0].windows[0].start),end=Date.parse(n[0].windows.at(-1).end);
+  const byDate=new Map(days.map(d=>[d.date,d]));
+  const earlier=[];
+  for(const w of a[0].windows){
+    const d=byDate.get(w.date),rise=Date.parse(d?.sunrise),set=Date.parse(d?.sunset);
+    if(Date.parse(w.start)!==rise||!(rise<set))continue;
+    if(Math.abs(start-set)<=60000||Math.abs(end-set-144*60000)<=60000)return {};
+    if(start<set-60000&&end>set+145*60000)earlier.push(d.date);
+  }
+  if(earlier.length===1)return {date:earlier[0],evidence:"navami-ashtami-viddha-six-ghatis-after-sunset"};
+  if(earlier.length)return {};
+  const rises=n[0].windows.filter(w=>Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise));
+  if(rises.length===1&&end-Date.parse(rises[0].start)>60000)return {date:rises[0].date,evidence:"navami-unique-udaya-no-ashtami-viddha-window"};
+  return {};
+}
+
 export const majorFestivalRules = [
+  {contentKey:"शारदीय नवरात्र महानवमी माँ सिद्धिदात्री",title:"शारदीय नवरात्र महानवमी — माँ सिद्धिदात्री",
+    ruleId:"navratri-mahanavami-evening-udaya",ruleVersion:"1",
+    source:"Existing navratri-navami-ashtami-viddha and navratri-navami-udaya profiles; Pithoragarh approved 2026–2030 cards; six-ghati evening precedence or unique Navami sunrise",
+    hinduTithi:"आश्विन शुक्ल नवमी",calculate:({dailyPanchang})=>selectSharadiyaMahaNavami(dailyPanchang)},
   ...[["माघ","माघ मास प्रारम्भ"],["कार्तिक","कार्तिक मास प्रारंभ"]].map(([month,contentKey])=>({
     contentKey,ruleId:"purnimanta-month-start-unique-udaya",ruleVersion:"1",
     source:"Approved 2026 Pithoragarh month-start cards; Purnimanta Krishna Pratipada; Delhi Drik 2030 Magha and 2031 Kartika comparison; only unique sunrise",
