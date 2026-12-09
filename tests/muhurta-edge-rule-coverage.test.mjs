@@ -130,3 +130,15 @@ test("Sandhi Puja on skipped Ashtami uses exact transition on a Saptami sunrise 
   assert.equal(getFestivalMuhurta(rule,{...ctx,tithis:ctx.tithis.slice(0,2)}).status,"unavailable");
   assert.equal(getFestivalMuhurta(rule,{...ctx,tithis:ctx.tithis.map(x=>({...x,index:x.index+15}))}).status,"unavailable");
 });
+
+test("Navratri Parana uses Dashami onset in daylight, or sunrise after a night onset", () => {
+  const event={muhurtaRule:"navratri-parana"};
+  const sunrise=date("2027-07-12T00:00:00Z"),sunset=date("2027-07-12T13:30:00Z");
+  const tithiEnd=date("2027-07-13T06:00:00Z");
+  const calculate=start=>getFestivalMuhurta(event,{sunrise,sunset,tithis:[{index:9,startTime:date(start),endTime:tithiEnd}]});
+  assert.equal(calculate("2027-07-12T06:10:00Z").time.toISOString(),"2027-07-12T06:10:00.000Z");
+  assert.equal(calculate("2027-07-11T20:00:00Z").time.toISOString(),sunrise.toISOString());
+  assert.equal(calculate("2027-07-12T13:30:00Z").status,"unavailable");
+  assert.equal(getFestivalMuhurta(event,{sunrise,sunset,tithis:[{index:24,startTime:sunrise,endTime:sunset}]}).status,"unavailable");
+  assert.equal(getFestivalMuhurta(event,{sunrise,sunset}).status,"unavailable");
+});
