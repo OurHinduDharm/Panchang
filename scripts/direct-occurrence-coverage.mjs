@@ -121,6 +121,25 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       Date.parse(one.sunset)<r2 && r2+60000<end && end<Date.parse(two.sunset) ? one.date : null;
   };
   const cycles = physicalTithis(days).filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  // Independent enumeration from physical Dwitiya intervals, rather than
+  // the date resolver or the historical composite festival card.
+  {
+    const key="जगन्नाथ रथयात्रा",ruleId="jagannath-rath-yatra-dwitiya";
+    const candidates=cycles.filter(c=>c.index===1&&c.months.has("आषाढ़"));
+    const c=candidates.length===1&&candidates[0].months.size===1?candidates[0]:null;
+    let date;
+    if(c){
+      const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+      if(i>0&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+        const next=days[i+k];
+        return completeDay(d,next)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(next.tithis[0]?.index);
+      })){
+        const rises=days.filter(d=>Date.parse(c.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(c.end));
+        date=rises.length===1&&Date.parse(c.end)-Date.parse(rises[0].sunrise)>60000?rises[0].date:completeSunriseDay(c,rises);
+      }
+    }
+    expected.set([year,ruleId,key].join(":"),{contentKey:key,ruleId,ruleVersion:"1",first:c?.first,last:c?.last,date:date??undefined,mustHold:!date});
+  }
   // Independently enumerate Pratipada boundaries, including December
   // conjunctions whose first visible crescent falls in January.
   const crescentRule="chandra-darshan-first-visible-crescent";
