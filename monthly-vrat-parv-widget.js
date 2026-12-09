@@ -1,4 +1,4 @@
-import {inPublicFestivalScope,separateAshtamiCards} from "./festival-public-scope.mjs";
+import {inPublicFestivalScope,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards} from "./festival-public-scope.mjs";
 import {publishedYearNavigation, syncPublishedYearOptions} from "./festival-public-years.mjs";
 import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
 
@@ -1081,7 +1081,7 @@ function installQueryClear(input, label) {
   function makeDynamicNavratriEvent(iso,family,tithiIndex,locationName){
     var item={date:iso,dateLabel:iso.slice(8,10)+" "+months[Number(iso.slice(5,7))-1],category:"नवरात्रि",
       calculationStatus:"tithi-derived",reviewStatus:"needs-review",showReviewStatus:true,
-      navratriFamily:family.id,hinduTithi:"शुक्ल "+["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी"][tithiIndex]};
+      navratriFamily:family.id,navratriTithiIndex:tithiIndex,hinduTithi:"शुक्ल "+["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी"][tithiIndex]};
     if(tithiIndex===0){
       item.title=family.label+" प्रारम्भ";
       item.description=family.kind==="वासन्तिक"
@@ -1119,9 +1119,9 @@ function installQueryClear(input, label) {
         }
       }
     }else if(tithiIndex===9){
-      item.title=family.kind==="शारदीय"?"शारदीय नवरात्र दशमी — विजयादशमी":family.label+" दशमी — साधना-समापन / पारण";
+      item.title=family.kind==="शारदीय"?"शारदीय नवरात्र पारण एवं कलश-विसर्जन":family.label+" दशमी — साधना-समापन / पारण";
       item.description=family.kind==="शारदीय"
-        ?"विजयादशमी पर अपराजिता-पूजन, शमी-पूजन, सीमोल्लंघन तथा कलश-विसर्जन करें।"
+        ?"नवरात्र-साधना का समापन और कलश-विसर्जन करें।"
         :"नवरात्र-साधना का समापन, कलश-विसर्जन और पारण करें।";
       item.articleUrl="https://ourhindudharm.blogspot.com/p/kalashvisarjan.html";
       item.articleLabel=family.kind==="शारदीय"?"कलश-विसर्जन विधि":"पारण और अनुष्ठान-समापन की जानकारी";
@@ -1404,7 +1404,7 @@ function installQueryClear(input, label) {
     if(["राधाकुण्ड स्नान","राधाकुंड स्नान","राधा कुण्ड स्नान","राधा कुंड स्नान"].includes(title)){
       return "ब्रज की परम्परा में बहुलाष्टमी की रात्रि के निशीथ काल में राधाकुण्ड स्नान का विशेष महत्त्व है। धर्मसिन्धु (द्वितीय परिच्छेद, आश्विन कृष्ण अष्टमी) के अनुसार अरुणोदय-व्यापिनी अष्टमी में और उसके अभाव में सूर्योदय-व्यापिनी अष्टमी में स्नान का विधान है।";
     }
-    if(title.split(/\s+\/\s+/).some(part=>["चन्द्र दर्शन","चंद्र दर्शन","अधिक चैत्र चन्द्र दर्शन"].includes(part))){
+    if(title.split(/\s+\/\s+/).some(part=>/^(?:अधिक\s+\S+\s+)?चन्?द्र दर्शन$|^(?:अधिक\s+\S+\s+)?चंद्र दर्शन$/.test(part))){
       return "मुद्गल पुराण (गजाननचरित, 4.6.111–112) में भगवान श्रीगणेश ने शुक्ल द्वितीया को चन्द्रमा के नमस्कार का विधान किया है। द्वितीया के सायंकाल चन्द्रदेव के दर्शन एवं नमस्कार की परम्परा है।";
     }
     if(/^(?:मन्वादि|युगादि|युग-मन्वादि)(?:\s+तिथि)?$/.test(category)){
@@ -1868,6 +1868,7 @@ function installQueryClear(input, label) {
         console.warn("Invalid monthly festival entries omitted");
         data=Object.assign({},data,{events:validEvents});
       }
+      data=Object.assign({},data,{events:separateMonthlyNavratriCards(data.events)});
       if(!reviewMode)updateCalendarExport(data,year,month);
       var dwadashiYearPromise=fetchDwadashiYear(year,controller.signal);
       // पहले उपलब्ध मासिक सूची दिखाएँ; नवरात्रि की गतिशील गणना के दौरान
@@ -1907,16 +1908,18 @@ function installQueryClear(input, label) {
       var locationEclipseEvents=eclipseResult.events;
       // जब मास/तिथि से नवरात्रि सफलतापूर्वक पहचानी जाए, पुराने वर्ष-विशेष
       // दिनांक/मुहूर्त वाले दैनिक नवरात्र शीर्षकों को गतिशील प्रविष्टियों से बदलें।
-      if(dynamicNavratri.recognized) storedEvents=storedEvents.filter(function(item){return !isLegacyNavratriDailyEvent(item);});
-      data.events=storedEvents.concat(dynamicNavratri.events);
+      var observer=getLocalLocation();
+      var preferReviewed=Math.abs(observer.lat-29.5828)<=0.01&&Math.abs(observer.lon-80.2182)<=0.01;
+      data.events=mergeMonthlyNavratriCards(storedEvents,dynamicNavratri,preferReviewed);
       var computedSaraswatiEvents=await buildSaraswatiNakshatraEvents(data,year,month,token).catch(function(error){
         console.warn("Saraswati calculation unavailable",error);return [];
       });
       if(token!==requestToken)return;
-      data.events=data.events.concat(computedSaraswatiEvents,locationEclipseEvents);
+      data.events=mergeMonthlySaraswatiCards(data.events,computedSaraswatiEvents,preferReviewed).concat(locationEclipseEvents);
       var approvedDwadashiYear=await dwadashiYearPromise;
       if(token!==requestToken)return;
       data=mergeAnnualDwadashiEvents(data,approvedDwadashiYear,year,month);
+      data=Object.assign({},data,{events:uniqueMonthlyFestivalCards(data.events)});
       render(data,year,month,token);
       restoreViewportAnchor();
       focusFestivalCard();

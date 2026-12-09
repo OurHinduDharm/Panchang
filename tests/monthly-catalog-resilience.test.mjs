@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards} from "../festival-public-scope.mjs";
 import {approvedCalendarEvents} from "../festival-calendar-export.mjs";
 
 const widget=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
@@ -23,6 +24,7 @@ function harness(source,overrides={}){
     buildSaraswatiNakshatraEvents:async()=>[],
     fetchDwadashiYear:async()=>null,
     mergeAnnualDwadashiEvents:data=>data,
+    separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards,
     ...overrides
   };
   const load=new Function("config","yearSelect","monthSelect","countEl","draws","requests","focuses","exports","approvedCalendarEvents",
@@ -35,7 +37,8 @@ function harness(source,overrides={}){
     const document={createElement(){return {}}},console={warn(){}};
     const setTimeout=()=>1,clearTimeout=()=>{};
     const fetch=(url,opts)=>{requests.push({url,signal:opts?.signal});return config.fetch(url,opts)};
-    const {buildDynamicNavratriEvents,buildLocationEclipseEvents,buildSaraswatiNakshatraEvents,fetchDwadashiYear,mergeAnnualDwadashiEvents}=config;
+    const {buildDynamicNavratriEvents,buildLocationEclipseEvents,buildSaraswatiNakshatraEvents,fetchDwadashiYear,mergeAnnualDwadashiEvents,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards}=config;
+    function getLocalLocation(){return {lat:29.5828,lon:80.2182}}
     function scheduleSpecialPunyaKaal(){} function syncMonthNavigationButtons(){} function isLegacyNavratriDailyEvent(){return false}
     function focusFestivalCard(){focuses.push(true)}
     function render(data,year,month){draws.push({year,month,events:data.events.slice()});countEl.textContent=data.events.length+" प्रविष्टियाँ"}
