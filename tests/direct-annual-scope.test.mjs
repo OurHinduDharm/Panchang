@@ -379,6 +379,10 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     console.log("MONTH_START_DIRECT="+JSON.stringify({year,rows:monthStarts}));
     const navami=data.automatic.records.filter(r=>r.ruleId==="navratri-mahanavami-evening-udaya");
     assert.equal(navami.length,1);
+    const samaveda=data.automatic.records.filter(r=>r.ruleId==="samaveda-upakarma-aparahna");
+    assert.equal(samaveda.length,1);
+    assert.equal(samaveda[0].calculationStatus,"unresolved","legacy annual data lack local eclipse checks");
+    assert.equal(data.catalogue.templates.find(t=>t.key===samaveda[0].contentKey).muhurtaRule,"samaveda-upakarma-aparahna");
     const navamiRef={2026:"2026-10-19",2027:"2027-10-08",2028:"2028-09-26",2029:"2029-10-15",2030:"2030-10-05",2031:"2031-10-24"}[year];
     if(navamiRef){
       assert.equal(navami[0].date,navamiRef);
@@ -442,7 +446,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
       // Count the additional annual slot only where the monthly decision
       // could not be merged. Do not weaken the prior inventory assertion.
-      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length, totals[year]);
+      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
@@ -549,7 +553,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>r.ruleId!=="navratri-mahanavami-evening-udaya"&&r.ruleId!=="navratri-mahashtami-source-consensus"&&r.ruleId!=="purnimanta-month-start-unique-udaya"&&r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
+      assert.equal(held.filter(r=>r.ruleId!=="samaveda-upakarma-aparahna"&&r.ruleId!=="navratri-mahanavami-evening-udaya"&&r.ruleId!=="navratri-mahashtami-source-consensus"&&r.ruleId!=="purnimanta-month-start-unique-udaya"&&r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
@@ -1334,4 +1338,27 @@ test("Chhath ordinary sunrise rule holds incomplete Kartika evidence",async()=>{
   assert.equal(rule.calculate({dailyPanchang:rows}).date,"2030-11-01");
   const broken=rows.map(d=>d.date==="2030-10-31"?{...d,tithiIntervals:[]}:d);
   assert.equal(rule.calculate({dailyPanchang:broken}).date,undefined);
+});
+
+
+test("Samaveda direct annual binding requires local eclipse evidence and matches independent ordinary Hasta witness", {timeout:120000},async()=>{
+  const {collectLocalEclipseEvidence,attachLocalEclipseEvidence}=await import("../scripts/annual-local-eclipse-evidence.mjs");
+  const year=2031;
+  const raw=annual(year);
+  const checked={...raw,dailyPanchang:attachLocalEclipseEvidence(raw.dailyPanchang,await collectLocalEclipseEvidence(year,raw.location),year)};
+  const input={annual:checked,previous:annual(2030),next:(await generateYear(2032)).annualReview,catalogue,astronomy};
+  const result=calculateDirectAnnualScope(input);
+  assert.ok(result.calculation,JSON.stringify(result.issues));
+  assert.deepEqual(result.coverage.issues,[]);
+  const data=result.calculation,rows=data.automatic.records.filter(r=>r.contentKey==="सामवेदियों का उपाकर्म");
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].date,"2031-09-18");
+  assert.equal(rows[0].calculationStatus,"selected");
+  assert.equal(result.publishable,false);
+  const forged={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===rows[0]?{...r,date:"2031-09-17",selectedDate:"2031-09-17"}:r)}};
+  assert.ok(auditDirectOccurrenceCoverage(input,forged,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===rows[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+  const missing={...checked,dailyPanchang:checked.dailyPanchang.map(d=>d.date===rows[0].date?{...d,grahanaVisibilityChecked:false}:d)};
+  const held=calculateDirectAnnualScope({...input,annual:missing});
+  assert.ok(held.calculation,JSON.stringify(held.issues));
+  assert.equal(held.calculation.automatic.records.find(r=>r.contentKey===rows[0].contentKey).calculationStatus,"unresolved");
 });
