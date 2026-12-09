@@ -113,3 +113,20 @@ test("Kalashtami does not publish a Pradosh window without one ghati of Ashtami 
   assert.equal(result.status, "unavailable");
   assert.equal(result.windows, undefined);
 });
+
+
+test("Sandhi Puja on skipped Ashtami uses exact transition on a Saptami sunrise day",()=>{
+  const boundary=date("2030-07-08T22:09:44.048Z");
+  const ctx={tithi:6,sunrise:date("2030-07-07T23:46:01.582Z"),nextSunrise:date("2030-07-08T23:46:29.994Z"),tithis:[
+    {index:6,startTime:date("2030-07-07T23:46:01.582Z"),endTime:date("2030-07-07T23:46:47.887Z")},
+    {index:7,startTime:date("2030-07-07T23:47:47.887Z"),endTime:boundary},
+    {index:8,startTime:date("2030-07-08T22:10:44.048Z"),endTime:date("2030-07-08T23:46:29.994Z")}
+  ]};
+  const rule={muhurtaRule:"sandhi-puja"};
+  const result=getFestivalMuhurta(rule,ctx);
+  assert.equal(result.status,"calculated");
+  assert.equal(result.start.toISOString(),"2030-07-08T21:45:44.048Z");
+  assert.equal(result.end.toISOString(),"2030-07-08T22:33:44.048Z");
+  assert.equal(getFestivalMuhurta(rule,{...ctx,tithis:ctx.tithis.slice(0,2)}).status,"unavailable");
+  assert.equal(getFestivalMuhurta(rule,{...ctx,tithis:ctx.tithis.map(x=>({...x,index:x.index+15}))}).status,"unavailable");
+});
