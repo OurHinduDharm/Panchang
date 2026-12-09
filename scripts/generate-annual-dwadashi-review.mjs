@@ -426,7 +426,7 @@ async function main() {
   await fs.mkdir(outputDir, { recursive:true });
   await fs.mkdir(annualDir, { recursive:true });
   for (const year of years) {
-    const result = await generateYear(year);
+    const result = await generateYear(year,{includeLocalEclipseEvidence:arg.includes("--local-eclipse-evidence")});
     const target = path.join(outputDir, `ohd-dwadashi-${year}-review.json`);
     const { annualReview, ...dwadashiResult } = result;
     await fs.writeFile(target, JSON.stringify(dwadashiResult, null, 2) + "\n");

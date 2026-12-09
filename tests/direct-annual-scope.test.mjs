@@ -17,6 +17,13 @@ const catalogue = get("festival-content-master.json");
 test("enumerate the direct annual scopes through 2032 with adjacent Panchanga evidence", {timeout: 240000}, async () => {
   const years = new Map();
   for (let year = 2026; year <= 2031; year++) years.set(year, annual(year));
+  // The archived 2031 review predates local eclipse visibility evidence.
+  // Use the existing audited eclipse pipeline on the actual observer;
+  // never replace the missing flags with an assumed absence of eclipses.
+  const {collectLocalEclipseEvidence,attachLocalEclipseEvidence}=await import("../scripts/annual-local-eclipse-evidence.mjs");
+  const raw2031=years.get(2031);
+  years.set(2031,{...raw2031,dailyPanchang:attachLocalEclipseEvidence(raw2031.dailyPanchang,
+    await collectLocalEclipseEvidence(2031,raw2031.location),2031)});
   for (const year of [2032, 2033]) years.set(year, (await generateYear(year)).annualReview);
   const owners = new Map(), transfers = [];
   for (let year = 2026; year <= 2032; year++) {
@@ -509,7 +516,11 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
 
     const samaveda=data.automatic.records.filter(r=>r.ruleId==="samaveda-upakarma-aparahna");
     assert.equal(samaveda.length,1);
-    assert.equal(samaveda[0].calculationStatus,"unresolved","legacy annual data lack local eclipse checks");
+    if(year===2031){
+      assert.equal(samaveda[0].calculationStatus,"selected");
+      assert.equal(samaveda[0].date,"2031-09-18");
+      assert.equal(samaveda[0].calculationEvidence,"samaveda-regular-hasta-full-aparahna-local-dosha-checked");
+    }else assert.equal(samaveda[0].calculationStatus,"unresolved","legacy annual data lack local eclipse checks");
     assert.equal(data.catalogue.templates.find(t=>t.key===samaveda[0].contentKey).muhurtaRule,"samaveda-upakarma-aparahna");
     const navamiRef={2026:"2026-10-19",2027:"2027-10-08",2028:"2028-09-26",2029:"2029-10-15",2030:"2030-10-05",2031:"2031-10-24"}[year];
     if(navamiRef){
@@ -731,6 +742,14 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
 
       }
       assert.deepEqual(held.map(r => r.occurrenceId).sort(), result.issues.map(i => i.occurrenceId).sort());
+      // The 2031 bound-scope checkpoint is not a complete public calendar.
+      // Require zero held registered occurrences; the catalogue gap and
+      // public reader release gate remain independent.
+      if(year===2031){
+        assert.equal(held.length,0,JSON.stringify(result.issues));
+        assert.equal(data.automatic.records.every(r=>r.calculationStatus==="selected"),true);
+        assert.equal(result.publishable,false);
+      }
       console.log(JSON.stringify({year, independentlyExpected: result.coverage.expected,
         held: result.issues, catalogueKeysOutsideBindings: result.catalogueOutsideBindings.length}));
     }
