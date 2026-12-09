@@ -2216,7 +2216,14 @@ export function getSamavedaUpakarmaDateDecision(days, timeZone = "Asia/Kolkata")
   const shravanaHastaKarka = shravanaHasta.filter(isKarkaSun);
   const bhadrapadaPanchami = records.filter(day => isBhadrapada(day) && isShukla(day) && isPanchami(day));
   const shravanaPanchami = records.filter(day => isShravana(day) && isShukla(day) && isPanchami(day));
-  const primary = chooseHasta(bhadrapadaHasta, "भाद्रपद शुक्ल हस्त", timeZone);
+  // When an intercalary Bhadrapada supplies an earlier Hasta passage,
+  // do not mistake chronological order for precedence. The ordinary
+  // Bhadrapada passage takes priority in the calendar's reference policy.
+  // Keep all days in records for local dosha boundary checks.
+  const isAdhika = day => hasName(day.month, /adhika|अधिक/);
+  const regularBhadrapadaHasta = bhadrapadaHasta.filter(day => !isAdhika(day));
+  const primary = chooseHasta(regularBhadrapadaHasta.length ? regularBhadrapadaHasta : bhadrapadaHasta,
+    "भाद्रपद शुक्ल हस्त", timeZone);
   const ordered = [
     primary,
     chooseHasta(shravanaHastaRegular, "श्रावण शुक्ल हस्त", timeZone),
