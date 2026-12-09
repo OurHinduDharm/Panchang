@@ -4,16 +4,21 @@ import {mkdtemp,writeFile,rm} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {publishedYearNavigation as nav,createPublishedYearNavigation,syncPublishedYearOptions} from "../festival-public-years.mjs";
-import {discoverPublishedYears,isPublishedMonth} from "../scripts/update-published-festival-years.mjs";
+import {discoverPublishedYears,discoverPartialYears,isPublishedMonth} from "../scripts/update-published-festival-years.mjs";
+import {publishedYears} from "../data/festivals/published-years.mjs";
+import {partialYears} from "../data/festivals/partial-years.mjs";
 
 test("real published index agrees with all complete approved monthly catalogues",async()=>{
-  assert.deepEqual(nav.years,await discoverPublishedYears(new URL("../data/festivals/",import.meta.url).pathname));
+  const dir=new URL("../data/festivals/",import.meta.url).pathname;
+  assert.deepEqual(publishedYears,await discoverPublishedYears(dir));
+  assert.deepEqual(partialYears,(await discoverPartialYears(dir)).filter(y=>!publishedYears.includes(y)));
+  assert.deepEqual(nav.years,[...new Set([...publishedYears,...partialYears])].sort((a,b)=>a-b));
   assert.ok(nav.has(2030));
-  assert.equal(nav.has(2031),false);
-  assert.equal(nav.shift(2030,12,1),null);
+  assert.equal(nav.has(2031),partialYears.includes(2031)||publishedYears.includes(2031));
+  assert.deepEqual(nav.shift(2030,12,1),nav.has(2031)?{year:2031,month:1}:null);
   assert.equal(nav.shift(2026,1,-1),null);
   assert.deepEqual(nav.shift(2029,12,1),{year:2030,month:1});
-  assert.deepEqual(nav.initial(2033,6),{year:2030,month:12});
+  if(!nav.has(2031))assert.deepEqual(nav.initial(2033,6),{year:2030,month:12});
 });
 test("new approved years and gaps work without HTML edits",()=>{
   const next=createPublishedYearNavigation([2026,2027,2028,2029,2030,2031,2033]);
@@ -26,7 +31,7 @@ test("new approved years and gaps work without HTML edits",()=>{
   assert.deepEqual(select.options.map(x=>x.value),next.years.map(String));
   assert.equal(select.value,"2031");
   syncPublishedYearOptions(select,nav);
-  assert.ok(!select.options.some(x=>x.value==="2031"));
+  assert.equal(select.options.some(x=>x.value==="2031"),nav.has(2031));
 });
 test("discovery excludes incomplete, unapproved, and invalid-month years",async()=>{
   const dir=await mkdtemp(join(tmpdir(),"ohd-published-years-"));

@@ -1,5 +1,6 @@
 import {inPublicFestivalScope,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards} from "./festival-public-scope.mjs";
-import {publishedYearNavigation, syncPublishedYearOptions} from "./festival-public-years.mjs";
+import {publishedYearNavigation, syncPublishedYearOptions,isPartialPublishedYear} from "./festival-public-years.mjs";
+import {partialFestivalMonth,isPartialFestivalYear} from "./festival-partial-year.mjs";
 import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
 
 import tzLookup from "./vendor/tz-lookup-11.8.0.mjs";
@@ -1459,7 +1460,11 @@ function installQueryClear(input, label) {
   }
   function render(data,year,month,token){
     eventsEl.replaceChildren();
-    if(reviewMode&&data&&data.status&&data.status!=="approved"){
+    if(data?.status==="partial"){
+      var partialNotice=document.createElement("div");partialNotice.className="note";partialNotice.style.marginTop="0";
+      partialNotice.textContent="पिथौरागढ़ के लिए अभी तक सत्यापित व्रत-पर्व। शेष पर्व क्रमशः जोड़े जाएंगे। अन्य नगरों में पर्व की दिनांक भिन्न हो सकती है।";
+      eventsEl.appendChild(partialNotice);
+    }else if(reviewMode&&data&&data.status&&data.status!=="approved"){
       var dataNotice=document.createElement("div");dataNotice.className="note";dataNotice.style.marginTop="0";
       dataNotice.textContent="डेटा स्थिति: "+String(data.status)+"। "+String(data.locationScope||"इस महीने की प्रविष्टियों की प्रकाशन-पूर्व समीक्षा आवश्यक है।")+" सार्वजनिक सूची में केवल स्वीकृत प्रविष्टियाँ दिखाई जाती हैं।";
       eventsEl.appendChild(dataNotice);
@@ -1837,6 +1842,21 @@ function installQueryClear(input, label) {
       specialCalendar(year,month,layoutReady);
     }catch(error){console.warn("Special calendar unavailable",error);}
   }
+  const partialAnnualCache=new Map();
+  async function loadPartialMonth(year,month,signal){
+    let data=partialAnnualCache.get(year);
+    if(!data){
+      const response=await fetch("https://ourhindudharm.github.io/Panchang/data/festivals/partial-"+year+".json",{signal,cache:"no-cache"});
+      if(!response.ok)throw new Error("Partial year unavailable");
+      data=await response.json();
+      if(!isPartialFestivalYear(data,year))throw new Error("Invalid partial year");
+      partialAnnualCache.set(year,data);
+      if(partialAnnualCache.size>2)partialAnnualCache.delete(partialAnnualCache.keys().next().value);
+    }
+    const result=partialFestivalMonth(data,year,month);
+    if(!result)throw new Error("Invalid partial month");
+    return result;
+  }
   async function loadMonth(preserveViewportAnchor){
     var anchorTop=preserveViewportAnchor&&preserveViewportAnchor.isConnected
       ?preserveViewportAnchor.getBoundingClientRect().top:null;
@@ -1871,6 +1891,14 @@ function installQueryClear(input, label) {
     var url="https://ourhindudharm.github.io/Panchang/data/festivals/"+year+"-"+String(month).padStart(2,"0")+".json";
     var renderedCatalog=false;
     try{
+      if(isPartialPublishedYear(year)){
+        var partial=await loadPartialMonth(year,month,controller.signal);
+        if(token!==requestToken)return;
+        // Preserve the independently calculated dates. No legacy dynamic
+        // Navratri/Dwadashi replacement or implied full-calendar export.
+        render(partial,year,month,token);
+        restoreViewportAnchor();focusFestivalCard();return;
+      }
       var response=await fetch(url,{signal:controller.signal,cache:"no-cache"});
       if(!response.ok) throw new Error("not-found");
       var data=await response.json();
@@ -1949,6 +1977,11 @@ function installQueryClear(input, label) {
       if(renderedCatalog){
         console.warn("Monthly calendar enrichment unavailable",e);
         focusFestivalCard();return;
+      }
+      if(isPartialPublishedYear(year)){
+        render({status:"partial",events:[]},year,month,token);
+        restoreViewportAnchor();
+        countEl.textContent="इस वर्ष की सत्यापित सूची अभी लोड नहीं हुई। कृपया फिर प्रयास करें।";return;
       }
       if(e&&e.name==="AbortError"){
         render({events:[]},year,month,token);
