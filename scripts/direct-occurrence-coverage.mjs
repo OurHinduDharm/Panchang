@@ -149,6 +149,22 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         return window==="madhyahna"?Math.max(lo,a+(b-a)*2/5)<Math.min(hi,a+(b-a)*3/5):lo<=a&&a<hi;
       });
       if(candidates.length===1)date=candidates[0].date;
+      if(window==="udaya"&&!date){
+        const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+        if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+          const next=days[i+k];
+          return completeDay(d,next)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(next.tithis[0]?.index);
+        })){
+          if(candidates.length===2&&["ललिता सप्तमी","नर्मदा जयंती"].includes(contentKey))
+            date=completeSunriseDay(c,candidates)??undefined;
+          if(contentKey==="विवाह पंचमी"&&candidates.length===0&&i===j){
+            const a=Date.parse(days[i].sunrise),b=Date.parse(days[i].sunset),n=Date.parse(days[i+1].sunrise);
+            const lo=Date.parse(c.start),hi=Date.parse(c.end);
+            if(a<b&&b<n&&a<lo&&lo<=a+(b-a)*2/5&&hi>=a+(b-a)*3/5&&hi<n)
+              date=days[i].date;
+          }
+        }
+      }
       if(window==="madhyahna"){
         if(candidates.length===2&&Date.parse(candidates[1].date)-Date.parse(candidates[0].date)===86400000)
           date=candidates[0].date;
@@ -164,7 +180,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
       }
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:window==="madhyahna"?"2":"1",first:c?.first,last:c?.last,date,mustHold:!date});
+    expected.set(id,{contentKey,ruleId,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"2":"1",first:c?.first,last:c?.last,date,mustHold:!date});
   }
   {
     const contentKey="स्वतंत्रता दिवस",ruleId="independence-day-civil-date";
