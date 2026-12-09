@@ -12,6 +12,8 @@ import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,completeDay} fro
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 import {reviewAkshayaTritiya} from "../akshaya-tritiya.mjs";
 import {reviewAnnualNavratri,hydrateNavratriYogaEvidence} from "./annual-navratri-evidence.mjs";
+import {resolveSamavedaAnnualDecision} from "../samaveda-annual-review.js";
+import {ordinarySamavedaWitness} from "./annual-samaveda-witness.mjs";
 
 function annualTithiDecision(observance) {
   return ({year, dailyPanchang}) => {
@@ -356,6 +358,15 @@ export function selectSharadiyaMahaNavami(dailyPanchang){
 }
 
 export const majorFestivalRules = [
+  {contentKey:"सामवेदियों का उपाकर्म",ruleId:"samaveda-upakarma-aparahna",ruleVersion:"1",
+    source:"Existing Samaveda nirnaya; Pithoragarh owner Drik date witnesses 2029–2040; ordinary regular Bhadrapada full Hasta Aparahna, verified local dosha evidence",
+    hinduTithi:"भाद्रपद शुक्ल हस्त नक्षत्र",calculate({year,dailyPanchang}){
+      const witness=ordinarySamavedaWitness(year,dailyPanchang);
+      if(!witness)return {};
+      const result=resolveSamavedaAnnualDecision(dailyPanchang);
+      return result.status==="selected"&&result.label==="भाद्रपद शुक्ल हस्त"&&result.date===witness.date
+        ?{date:result.date,evidence:"samaveda-regular-hasta-full-aparahna-local-dosha-checked"}:{};
+    }},
   {contentKey:"शारदीय नवरात्र महानवमी माँ सिद्धिदात्री",title:"शारदीय नवरात्र महानवमी — माँ सिद्धिदात्री",
     ruleId:"navratri-mahanavami-evening-udaya",ruleVersion:"1",
     source:"Existing navratri-navami-ashtami-viddha and navratri-navami-udaya profiles; Pithoragarh approved 2026–2030 cards; six-ghati evening precedence or unique Navami sunrise",
