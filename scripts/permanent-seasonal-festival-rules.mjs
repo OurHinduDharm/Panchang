@@ -8,7 +8,7 @@ import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
 import {buildFestivalRuleContexts, resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,completeDay} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,completeDay,uniqueCompleteSunriseDay} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 import {reviewAkshayaTritiya} from "../akshaya-tritiya.mjs";
 import {reviewAnnualNavratri,hydrateNavratriYogaEvidence} from "./annual-navratri-evidence.mjs";
@@ -357,7 +357,28 @@ export function selectSharadiyaMahaNavami(dailyPanchang){
   return {};
 }
 
+export function selectJagannathRathYatra(dailyPanchang){
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const cycles=reviewTithiWindowCycles(days,[["rath-yatra","आषाढ़",1]],
+    (day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day")
+    .filter(c=>c.monthKind!=="adhika");
+  if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
+  const byDate=new Map(days.map(d=>[d.date,d]));
+  const windows=cycles[0].windows;
+  const rises=windows.filter(w=>Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise));
+  if(rises.length===1&&Date.parse(windows.at(-1).end)-Date.parse(rises[0].start)>60000)
+    return {date:rises[0].date,evidence:"rath-yatra-regular-dwitiya-unique-sunrise"};
+  // Approved 2030 card and external Puri/Delhi calendar: the first of
+  // two sunrises has a complete Dwitiya day. Do not generalize to kshaya.
+  const full=uniqueCompleteSunriseDay(windows,byDate);
+  return full?{date:full,evidence:"rath-yatra-repeated-dwitiya-first-complete-sunrise"}:{};
+}
+
 export const majorFestivalRules = [
+  {contentKey:"जगन्नाथ रथयात्रा",ruleId:"jagannath-rath-yatra-dwitiya",ruleVersion:"1",
+    source:"Approved 2026–2030 Pithoragarh cards; Ashadha Shukla Dwitiya; Drik Delhi June 24 2028 and July 2 2030, ordinary unique sunrise or first complete repeated Dwitiya day",
+    hinduTithi:"आषाढ़ शुक्ल द्वितीया",calculate:({dailyPanchang})=>selectJagannathRathYatra(dailyPanchang)},
+
   {contentKey:"सामवेदियों का उपाकर्म",ruleId:"samaveda-upakarma-aparahna",ruleVersion:"1",
     source:"Existing Samaveda nirnaya; Pithoragarh owner Drik date witnesses 2029–2040; ordinary regular Bhadrapada full Hasta Aparahna, verified local dosha evidence",
     hinduTithi:"भाद्रपद शुक्ल हस्त नक्षत्र",calculate({year,dailyPanchang}){
@@ -499,6 +520,31 @@ export const majorFestivalRules = [
       if(!date||!evidence?.relevantTithis?.some(row=>row.index===11)||result.selectionBasis?.includes("ekadashi-shravana")||result.selectionBasis?.includes("viddha-ekadashi"))return {};
       return {date,evidence:result.selectionBasis};
     }},
+  // The existing unqualified Gupta templates originate in Ashadha.
+  // Magha requires separate content identities, not a second binding
+  // for the same key. Do not reuse these slots for other Navratras.
+  ...[
+    ["गुप्त नवरात्र द्वितीया ब्रह्मचारिणी","गुप्त नवरात्र द्वितीया - ब्रह्मचारिणी",1,"द्वितीया"],
+    ["गुप्त नवरात्र तृतीया चन्द्रघंटा","गुप्त नवरात्र तृतीया - चन्द्रघंटा",2,"तृतीया"],
+    ["गुप्त नवरात्र पंचमी स्कन्दमाता","गुप्त नवरात्र पंचमी - स्कन्दमाता",4,"पंचमी"],
+    ["गुप्त नवरात्र षष्ठी कात्यायनी","गुप्त नवरात्र षष्ठी - कात्यायनी",5,"षष्ठी"]
+  ].map(([contentKey,title,index,tithi])=>({
+    contentKey,title,ruleId:"ashadha-gupt-navratri-worship-udaya",ruleVersion:"1",
+    source:"Approved 2026–2030 Pithoragarh Ashadha Gupta cards, ordinary worship tithi at unique sunrise; 2030 Dwitiya repeated with first complete sunrise day. Special rites and other kshaya/vriddhi patterns held.",
+    hinduTithi:"आषाढ़ शुक्ल "+tithi,
+    calculate({dailyPanchang,navratri}){
+      const rows=navratri.filter(r=>r.month==="आषाढ़"&&r.index===index&&r.monthKind!=="adhika");
+      if(rows.length!==1||rows[0].monthKind!=="regular")return {};
+      const row=rows[0];
+      if(row.sunriseCount===1)return {date:row.sunriseDates[0],evidence:"ashadha-gupt-worship-unique-udaya"};
+      if(index===1&&row.sunriseCount===2){
+        const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+        const date=uniqueCompleteSunriseDay(row.windows,new Map(days.map(d=>[d.date,d])));
+        if(date)return {date,evidence:"ashadha-gupt-dwitiya-first-complete-sunrise"};
+      }
+      return {};
+    }
+  })),
   // Each binding is limited to its own month and worship day.
   ...[
   [
