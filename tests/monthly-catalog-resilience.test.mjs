@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards} from "../festival-public-scope.mjs";
 import {approvedCalendarEvents} from "../festival-calendar-export.mjs";
+import {isPartialFestivalYear,partialFestivalMonth} from "../festival-partial-year.mjs";
 
 const widget=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
 const approved={date:"2026-11-01",title:"स्वीकृत पर्व",reviewStatus:"approved"};
@@ -12,7 +13,7 @@ const result=data=>({ok:true,json:async()=>data});
 const catalogue=(events,month=11)=>({year:2026,month,status:"approved",events});
 
 function harness(source,overrides={}){
-  const start=source.indexOf("  async function loadMonth(");
+  const start=source.indexOf("  const partialAnnualCache=new Map();");
   const end=source.indexOf("  function ensureYearOption(",start);
   assert.ok(start>=0&&end>start);
   const draws=[],requests=[],focuses=[],exports=[];
@@ -24,6 +25,7 @@ function harness(source,overrides={}){
     buildSaraswatiNakshatraEvents:async()=>[],
     fetchDwadashiYear:async()=>null,
     mergeAnnualDwadashiEvents:data=>data,
+    isPartialPublishedYear:()=>false,isPartialFestivalYear,partialFestivalMonth,
     separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards,
     ...overrides
   };
@@ -37,14 +39,14 @@ function harness(source,overrides={}){
     const document={createElement(){return {}}},console={warn(){}};
     const setTimeout=()=>1,clearTimeout=()=>{};
     const fetch=(url,opts)=>{requests.push({url,signal:opts?.signal});return config.fetch(url,opts)};
-    const {buildDynamicNavratriEvents,buildLocationEclipseEvents,buildSaraswatiNakshatraEvents,fetchDwadashiYear,mergeAnnualDwadashiEvents,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards}=config;
+    const {buildDynamicNavratriEvents,buildLocationEclipseEvents,buildSaraswatiNakshatraEvents,fetchDwadashiYear,mergeAnnualDwadashiEvents,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards,isPartialPublishedYear,isPartialFestivalYear,partialFestivalMonth}=config;
     function getLocalLocation(){return {lat:29.5828,lon:80.2182}}
     function scheduleSpecialPunyaKaal(){} function syncMonthNavigationButtons(){} function isLegacyNavratriDailyEvent(){return false}
     function focusFestivalCard(){focuses.push(true)}
     function render(data,year,month){draws.push({year,month,events:data.events.slice()});countEl.textContent=data.events.length+" प्रविष्टियाँ"}
     `+source.slice(start,end)+"\nreturn loadMonth;"
   )(config,yearSelect,monthSelect,countEl,draws,requests,focuses,exports,approvedCalendarEvents);
-  return {load,draws,requests,focuses,exports,monthSelect,countEl};
+  return {load,draws,requests,focuses,exports,yearSelect,monthSelect,countEl};
 }
 
 test("optional Navratri failure preserves reviewed month and other successful enrichments",async()=>{
@@ -161,4 +163,17 @@ test("invalid individual festival dates are excluded without losing valid cards 
   assert.ok(h.draws.length>0);
   assert.ok(h.draws.every(d=>d.events.length===1&&d.events[0]===valid));
   assert.deepEqual(h.exports.at(-1).events,[valid]);
+});
+
+const partialFixture=()=>({schemaVersion:1,year:2031,status:"partial",completeYear:false,locationScope:"Pithoragarh, India",registeredCount:13,heldCount:1,unboundKeyCount:1,eventCount:12,events:Array.from({length:12},(_,i)=>({date:"2031-"+String(i+1).padStart(2,"0")+"-01",title:"पर्व "+i,description:"पूजन",reviewStatus:"approved"}))});
+test("partial public years reuse the annual payload and do not overwrite verified dates or imply complete export",async()=>{
+  const h=harness(widget,{isPartialPublishedYear:y=>y===2031,fetch:async()=>result(partialFixture()),buildDynamicNavratriEvents:async()=>{throw Error("must not run");}});
+  h.yearSelect.value="2031";h.monthSelect.value="1";await h.load();h.monthSelect.value="2";await h.load();
+  assert.equal(h.requests.length,1);assert.match(h.requests[0].url,/partial-2031\.json$/);
+  assert.deepEqual(h.draws.map(d=>d.events[0].date),["2031-01-01","2031-02-01"]);
+  assert.ok(h.exports.every(e=>e.events.length===0));
+});
+test("invalid partial-year payload cannot fall back to unverified dates",async()=>{
+  let fallback=0;const h=harness(widget,{isPartialPublishedYear:y=>y===2031,fetch:async()=>result({...partialFixture(),status:"approved"}),buildDynamicNavratriEvents:async()=>{fallback++;return emptyNavratri();}});
+  h.yearSelect.value="2031";await h.load();assert.equal(fallback,0);assert.deepEqual(h.draws.at(-1).events,[]);
 });

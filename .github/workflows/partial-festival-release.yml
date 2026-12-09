@@ -5,6 +5,8 @@ on:
       - "scripts/generate-partial-festival-release.mjs"
       - "festival-partial-year.mjs"
       - "tests/partial-festival-release.test.mjs"
+      - "data/festivals/partial-*.json"
+      - "data/festivals/partial-years.mjs"
       - ".github/workflows/partial-festival-release.yml"
   workflow_dispatch:
 permissions:
@@ -29,6 +31,14 @@ jobs:
       - run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
       - run: node --test tests/partial-festival-release.test.mjs
       - run: node scripts/generate-partial-festival-release.mjs ${{ matrix.start }} ${{ matrix.end }}
+      - name: Verify committed partial release matches fresh calculation
+        run: |
+          for year in $(seq ${{ matrix.start }} ${{ matrix.end }}); do
+            if [ -f "data/festivals/partial-$year.json" ]; then
+              cmp "artifacts/partial-festival-release/partial-$year.json" "data/festivals/partial-$year.json"
+            fi
+          done
+          node scripts/update-published-festival-years.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: partial-festival-release-${{ matrix.start }}-${{ matrix.end }}
