@@ -1926,14 +1926,20 @@ function installQueryClear(input, label) {
   }
 
   let specialCalendar;
-  async function scheduleSpecialPunyaKaal(year,month,layoutReady){
+  async function scheduleSpecialPunyaKaal(year,month,layoutReady,token){
     // Hide the previous month's cards immediately; the dynamic import below
     // yields, and stale Mahapata dates must not remain visible during navigation.
     const existingSection=document.getElementById("special-punya-kaal");
     if(existingSection)existingSection.hidden=true;
+    // Do not compete with the selected month for network or main-thread time.
+    // Layout resolves after the primary list (or its error/fallback) is ready.
+    await layoutReady;
+    if(token!==requestToken)return;
+    await new Promise(resolve=>setTimeout(resolve,0));
+    if(token!==requestToken)return;
     try{
       const {createMonthlySpecialCalendar}=await import("./monthly-special-punya-kaal.mjs").catch(()=>import("https://ourhindudharm.github.io/Panchang/monthly-special-punya-kaal.mjs"));
-      if(Number(yearSelect.value)!==year||Number(monthSelect.value)!==month)return;
+      if(token!==requestToken||Number(yearSelect.value)!==year||Number(monthSelect.value)!==month)return;
       specialCalendar??=createMonthlySpecialCalendar(getLocalLocation,yearSelect,monthSelect,eventsEl);
       specialCalendar(year,month,layoutReady);
     }catch(error){console.warn("Special calendar unavailable",error);}
@@ -1991,7 +1997,7 @@ function installQueryClear(input, label) {
     if(!isPartialPublishedYear(year))cancelLocalFestivalYear();
     var finishSpecialLayout;
     var specialLayoutReady=new Promise(resolve=>{finishSpecialLayout=resolve;});
-    scheduleSpecialPunyaKaal(year,month,specialLayoutReady);
+    scheduleSpecialPunyaKaal(year,month,specialLayoutReady,token);
     syncMonthNavigationButtons();
     listTitle.textContent=months[month-1]+" "+year+" के व्रत-पर्व";
     countEl.textContent="लोड हो रहा है…";
