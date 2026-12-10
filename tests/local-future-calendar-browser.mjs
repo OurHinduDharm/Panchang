@@ -28,10 +28,17 @@ const mime={".mjs":"text/javascript",".js":"text/javascript",".html":"text/html;
 const browser=await chromium.launch();
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:"Asia/Kolkata"});
- let workerRequests=0,canonicalRequests=0,annualGate=null,blockAnnualAsFailure=false;
+ let workerRequests=0,canonicalRequests=0,annualGate=null,blockAnnualAsFailure=false,mapSearches=0;
  await context.route("**/*",async route=>{
    const url=new URL(route.request().url()),headers={"Access-Control-Allow-Origin":"*"};
    let path=url.pathname;
+   if(url.origin==="https://nominatim.openstreetmap.org"){
+     mapSearches++;
+     return route.fulfill({headers,contentType:"application/json",body:JSON.stringify([{
+       display_name:"Unindexed village, India",name:"Unindexed village",lat:"25",lon:"83",
+       address:{village:"Unindexed village",country_code:"in"}
+     }])});
+   }
    if(url.origin==="https://esm.sh"&&path==="/@ishubhamx/panchangam-js@3.0.0"){
      // Keep the worker's async module startup in the test even when CI
      // serves the pinned engine from local files.
@@ -131,5 +138,26 @@ try{
  await retry.click();
  await page.waitForFunction(()=>document.querySelector("#events .note")?.dataset.stage==="ready"&&
    document.querySelectorAll("#events .event").length===18,{},{timeout:30000});
+ // Live search results must use actual public city centres, not OSM
+ // district centroids or the default observer. Exercise the normal UI on
+ // the Blogger markup with independent observers and no seeded ID change.
+ for(const [query,name,id] of [["मुंबई","Mumbai","1275339"],["लखनऊ","Lucknow","1264733"],["वाराणसी","Varanasi","1253405"]]){
+   const before=mapSearches;
+   await page.locator("#locationInput").fill(query);
+   await page.locator("#locationSearchBtn").click();
+   await page.getByRole("option",{name:new RegExp("^"+name+",")}).first().click();
+   await page.waitForFunction(({name})=>document.querySelector("#events .note")?.dataset.stage==="ready"&&
+     document.querySelector("#events .note")?.textContent.includes(name)&&
+     document.querySelectorAll("#events .event").length>5,{name},{timeout:30000});
+   assert.equal(await page.evaluate(()=>localStorage.getItem("ohdPanchangCityId")),"geonames:"+id);
+   assert.doesNotMatch(await page.locator("#locationStatus").innerText(),/अज्ञात/);
+   assert.equal(mapSearches,before,"known cities do not show same-name districts");
+ }
+ await page.locator("#locationInput").fill("Unindexed village");
+ await page.locator("#locationSearchBtn").click();
+ await page.getByRole("option",{name:"Unindexed village, India"}).click();
+ await page.waitForFunction(()=>document.querySelector("#locationStatus")?.textContent.includes("ऊँचाई उपलब्ध नहीं है"));
+ assert.match(await page.locator("#events .note").innerText(),/Varanasi/);
+ assert.equal(await page.evaluate(()=>localStorage.getItem("ohdPanchangCityId")),"geonames:1253405");
  await context.close();
 }finally{await browser.close();}
