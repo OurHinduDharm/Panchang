@@ -1,6 +1,7 @@
-import {generateYear} from "./generate-annual-dwadashi-review.mjs";
+import {generateYear,generateAnnualPanchangBoundary} from "./generate-annual-dwadashi-review.mjs";
 import {calculateDirectAnnualScope} from "./calculate-direct-annual-scope.mjs";
 import {buildPartialRelease} from "./build-partial-festival-release.mjs";
+import {DIRECT_FESTIVAL_BOUNDARY_DAYS} from "./annual-adjacent-monthly-cycles.mjs";
 
 // The same rule engine, coverage audit and release gate as the offline cache.
 // No historical city-specific dates enter this calculation.
@@ -12,14 +13,15 @@ export async function calculateLocalPartialFestivalYear({year,location,rules,cat
      location.elevation< -500||location.elevation>10000||location.timezone!=="Asia/Kolkata"||
      !rules||!Array.isArray(catalogue?.templates)||!astronomy)
     throw new Error("Invalid local annual festival input");
-  const years=[];
-  for(let y=year-1;y<=year+1;y++){
-    onProgress(y);
-    const {annualReview}=await generateYear(y,{location,rules,includeLegacyCatalogue:false,
-      includeLocalEclipseEvidence:y===year});
-    years.push(annualReview);
-  }
-  const [previous,annual,next]=years;
+  // Keep the full target year; adjoining years contribute only the real
+  // dates used to verify cycle ownership at the December/January boundaries.
+  onProgress(year-1);
+  const previous=generateAnnualPanchangBoundary(year-1,location,"end",DIRECT_FESTIVAL_BOUNDARY_DAYS);
+  onProgress(year);
+  const {annualReview:annual}=await generateYear(year,{location,rules,includeLegacyCatalogue:false,
+    includeLocalEclipseEvidence:true,reuseSunriseAnchor:true});
+  onProgress(year+1);
+  const next=generateAnnualPanchangBoundary(year+1,location,"start",DIRECT_FESTIVAL_BOUNDARY_DAYS+1);
   const result=calculateDirectAnnualScope({annual,previous,next,catalogue,astronomy});
   return buildPartialRelease(result,year,location.name);
 }

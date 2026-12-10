@@ -14,6 +14,7 @@ import {crescentEvening} from "./annual-chandra-darshan-evidence.mjs";
 import {completeDay} from "../festival-tithi-partitions.mjs";
 import {generalPurnimaCard} from "./annual-purnima-evidence.mjs";
 import {ordinarySamavedaWitness} from "./annual-samaveda-witness.mjs";
+import {DIRECT_FESTIVAL_BOUNDARY_DAYS} from "./annual-adjacent-monthly-cycles.mjs";
 
 // These scoped recurring selectors currently implement version 1. A version
 // change must update the independently enumerated contract as well.
@@ -49,7 +50,8 @@ function physicalTithis(days) {
 export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue, astronomy}, calculation, adjacentOccurrences) {
   const {year, dailyPanchang} = annual;
   const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts([
-    ...previous.dailyPanchang.slice(-40), ...dailyPanchang, ...next.dailyPanchang.slice(0, 40)
+    ...previous.dailyPanchang.slice(-DIRECT_FESTIVAL_BOUNDARY_DAYS), ...dailyPanchang,
+    ...next.dailyPanchang.slice(0,DIRECT_FESTIVAL_BOUNDARY_DAYS)
   ]));
   const annualSlots = enumeratePermanentAnnualSlots(year);
   const shravana = enumerateShravanaWeekdayInventory({year, dailyPanchang});

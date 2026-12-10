@@ -297,6 +297,60 @@ async function loadYearCatalog(year) {
   return { records, missingMonths };
 }
 
+function sampleAnnualDay(year,offset,observer,reuseSunriseAnchor=false) {
+  const instant = new Date(Date.UTC(year, 0, 1 + offset, 6, 30));
+  const date = instant.toISOString().slice(0, 10);
+  const noonPanchang = getPanchangam(instant, observer, { timezoneOffset:330, calendarType:"purnimanta" });
+  const day = extractDwadashiDay(noonPanchang, date, instant);
+  const annualDay = extractAnnualPanchangDay(noonPanchang, date, instant);
+  let sunrisePanchang = null;
+
+  if (day.sunrise) {
+    const sunriseDate=new Date(day.sunrise);
+    // The pinned 3.0.0 engine already anchors tithi, paksha, masa and tithi
+    // start/end at the civil day's sunrise, even for the noon request.
+    // Only those anchored fields are reused; noon interval evidence is kept.
+    const sameLocalDay=new Date(sunriseDate.getTime()+330*60000).toISOString().slice(0,10)===date;
+    let sunriseDay=day;
+    if(!reuseSunriseAnchor||!sameLocalDay){
+      sunrisePanchang = getPanchangam(sunriseDate, observer, { timezoneOffset:330, calendarType:"purnimanta" });
+      sunriseDay = extractDwadashiDay(sunrisePanchang,date,sunriseDate);
+    }
+    day.sunriseTithi = {
+      tithi:sunriseDay.tithi,
+      paksha:sunriseDay.paksha,
+      masa:sunriseDay.masa,
+      tithiStartTime:sunriseDay.tithiStartTime,
+      tithiEndTime:sunriseDay.tithiEndTime
+    };
+    annualDay.sunriseTithi = day.sunriseTithi;
+  }
+  return {date,day,annualDay,noonPanchang,sunrisePanchang};
+}
+
+// Use exactly the generator's astronomical sampling at the two civil-year
+// edges needed by the direct release audit. One extra day at an available
+// edge preserves solar ingress annotations without inventing a partial day.
+export function generateAnnualPanchangBoundary(year,location,side,count) {
+  const yearDays=(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000;
+  if(!Number.isInteger(year)||year<2026||year>2199||
+     !["start","end"].includes(side)||!Number.isInteger(count)||count<1||count>=yearDays)
+    throw new RangeError("Invalid annual Panchang boundary");
+  const observer=new Observer(location.latitude,location.longitude,location.elevation);
+  const first=side==="start"?0:yearDays-count-1;
+  const last=side==="start"?count:yearDays;
+  const scanDays=[];
+  for(let offset=first;offset<=last;offset++){
+    scanDays.push(sampleAnnualDay(year,offset,observer,true).annualDay);
+  }
+  computeSankrantiTimes(scanDays);
+  return {
+    year, schemaVersion:2, library:"@ishubhamx/panchangam-js@3.0.0", boundarySide:side,
+    location:{...location,timezone:"Asia/Kolkata",timezoneOffset:330},
+    dailyPanchang:side==="start"?scanDays.slice(0,count):scanDays.slice(1,-1)
+  };
+}
+
 export async function generateYear(year, options = {}) {
   if (!Number.isInteger(year) || year < 2026 || year > 2199) {
     throw new RangeError("Supported years are 2026–2199");
@@ -312,26 +366,10 @@ export async function generateYear(year, options = {}) {
   const engineDiagnostics = [];
   const diagnosticDates = new Set(year === 2026 ? ["2026-07-11","2026-11-20","2026-11-21"] : year === 2028 ? ["2028-11-13"] : []);
 
+  // Archived diagnostic years also need the raw second engine response.
+  const reuseSunriseAnchor=options.reuseSunriseAnchor===true&&diagnosticDates.size===0;
   for (let offset = 0; offset < yearDays + 31; offset += 1) {
-    const instant = new Date(Date.UTC(year, 0, 1 + offset, 6, 30));
-    const date = instant.toISOString().slice(0, 10);
-    const noonPanchang = getPanchangam(instant, observer, { timezoneOffset:330, calendarType:"purnimanta" });
-    const day = extractDwadashiDay(noonPanchang, date, instant);
-    const annualDay = extractAnnualPanchangDay(noonPanchang, date, instant);
-    let sunrisePanchang = null;
-
-    if (day.sunrise) {
-      sunrisePanchang = getPanchangam(new Date(day.sunrise), observer, { timezoneOffset:330, calendarType:"purnimanta" });
-      const sunriseDay = extractDwadashiDay(sunrisePanchang, date, new Date(day.sunrise));
-      day.sunriseTithi = {
-        tithi:sunriseDay.tithi,
-        paksha:sunriseDay.paksha,
-        masa:sunriseDay.masa,
-        tithiStartTime:sunriseDay.tithiStartTime,
-        tithiEndTime:sunriseDay.tithiEndTime
-      };
-      annualDay.sunriseTithi = day.sunriseTithi;
-    }
+    const {date,day,annualDay,noonPanchang,sunrisePanchang}=sampleAnnualDay(year,offset,observer,reuseSunriseAnchor);
     if (diagnosticDates.has(date)) {
       const raw = p => p ? { tithi:p.tithi ?? null, paksha:p.paksha ?? null, masa:p.masa ?? p.month ?? null, sunrise:iso(p.sunrise), tithiStartTime:iso(p.tithiStartTime), tithiEndTime:iso(p.tithiEndTime) } : null;
       engineDiagnostics.push({ date, noon:raw(noonPanchang), sunrise:raw(sunrisePanchang), normalized:day });

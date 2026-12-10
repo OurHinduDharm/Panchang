@@ -9,7 +9,9 @@ import {getPermanentManvadiBindings} from "./permanent-festival-rule-bindings.mj
 import {buildManvadiCardPreview} from "./manvadi-card-preview.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 
-const dayMs=86400000, padding=40;
+import {DIRECT_FESTIVAL_BOUNDARY_DAYS as padding} from "./annual-adjacent-monthly-cycles.mjs";
+
+const dayMs=86400000;
 const iso=t=>new Date(t).toISOString().slice(0,10);
 const validDate=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&iso(Date.parse(d))===d;
 const locationKeys=["latitude","longitude","elevation","timezone","timezoneOffset"];

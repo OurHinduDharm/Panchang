@@ -53,3 +53,47 @@ test("diagnose exceptional 2038 and 2039 Shani Jayanti sunrise evidence",{timeou
     console.log("SHANI_JAYANTI_EVIDENCE="+JSON.stringify({year,reference,days:days.map(d=>({date:d.date,masa:d.masa,sunrise:d.sunrise,sunset:d.sunset,sunriseTithi:d.sunriseTithi,tithi:d.tithi,tithiStartTime:d.tithiStartTime,tithiEndTime:d.tithiEndTime}))}));
   }
 });
+
+test("compact year edges and sunrise anchor reuse preserve every evidence day and Varanasi card", {timeout:180000},async()=>{
+  const {generateYear,generateAnnualPanchangBoundary}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+  const {reviewAdjacentMonthlyCycles,DIRECT_FESTIVAL_BOUNDARY_DAYS:edge}=await import("../scripts/annual-adjacent-monthly-cycles.mjs");
+  const {calculateDirectAnnualScope}=await import("../scripts/calculate-direct-annual-scope.mjs");
+  const {buildPartialRelease}=await import("../scripts/build-partial-festival-release.mjs");
+  const location=normalizeFestivalObserver({name:"Varanasi",lat:25.31668,lon:83.01041,elevation:86,timeZone:"Asia/Kolkata"});
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const year=2032;
+  const fullStart=performance.now(), full=[];
+  for(const y of [year-1,year,year+1]){
+    full.push((await generateYear(y,{location,rules,includeLegacyCatalogue:false,includeLocalEclipseEvidence:y===year})).annualReview);
+  }
+  const [previous,annual,next]=full;
+  const input={annual,previous,next,catalogue,astronomy};
+  const fullScope=calculateDirectAnnualScope(input);
+  const expected=buildPartialRelease(fullScope,year,location.name), fullMs=performance.now()-fullStart;
+  const fastStart=performance.now();
+  const result=await calculateLocalPartialFestivalYear({year,location,rules,catalogue,astronomy});
+  const compactMs=performance.now()-fastStart;
+  assert.deepEqual(result,expected);
+
+  const {annualReview:fastAnnual}=await generateYear(year,{location,rules,includeLegacyCatalogue:false,
+    includeLocalEclipseEvidence:true,reuseSunriseAnchor:true});
+  assert.deepEqual(fastAnnual.dailyPanchang,annual.dailyPanchang);
+
+  const before=generateAnnualPanchangBoundary(year-1,location,"end",edge);
+  const after=generateAnnualPanchangBoundary(year+1,location,"start",edge+1);
+  assert.deepEqual(before.dailyPanchang,previous.dailyPanchang.slice(-edge));
+  assert.deepEqual(after.dailyPanchang,next.dailyPanchang.slice(0,edge+1));
+  const compactScope=calculateDirectAnnualScope({...input,previous:before,next:after});
+  assert.deepEqual(compactScope.coverage,fullScope.coverage);
+  assert.deepEqual(compactScope.adjacentOccurrences,fullScope.adjacentOccurrences);
+  for(const bad of [
+    {...after,dailyPanchang:after.dailyPanchang.slice(0,-1)},
+    {...after,boundarySide:"end"},
+    {...after,location:{...after.location,elevation:0}},
+    {...after,dailyPanchang:after.dailyPanchang.map((d,i)=>i===20?{...d,date:"2033-01-20"}:d)}
+  ]){
+    assert.notEqual(reviewAdjacentMonthlyCycles(annual,{previous:before,next:bad}).boundaries[1].status,"context-validated-review-only");
+  }
+  console.log("LOCAL_FESTIVAL_BOUNDARY_BENCHMARK="+JSON.stringify({fullMs:Math.round(fullMs),compactMs:Math.round(compactMs),eventCount:result.eventCount}));
+});
