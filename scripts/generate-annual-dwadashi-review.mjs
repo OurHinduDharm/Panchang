@@ -3,16 +3,13 @@
  * Generate location-specific Dwadashi/Chaturmas review candidates for 2026 onward.
  * This deliberately writes review-only files; it never approves dates.
  */
-import fs from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { getPanchangam, Observer } from "@ishubhamx/panchangam-js";
+import { getPanchangam, Observer } from "./annual-panchang-engine.mjs";
 import { resolveSamavedaAnnualDecision } from "../samaveda-annual-review.js";
 import {collectLocalEclipseEvidence,attachLocalEclipseEvidence} from "./annual-local-eclipse-evidence.mjs";
 import {findAnnualSolarIngress} from "./annual-solar-ingress.mjs";
 import { buildAnnualDwadashiPackage } from "../dwadashi-calendar.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
 const TITHI_NAMES = ["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पञ्चमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा/अमावस्या"];
 const MASA_NAMES = {
   Chaitra:"चैत्र", Vaishakha:"वैशाख", Jyeshtha:"ज्येष्ठ", Ashadha:"आषाढ़",
@@ -278,6 +275,10 @@ function computeSankrantiTimes(scanDays) {
 }
 
 async function loadYearCatalog(year) {
+  const {default:fs}=await import("node:fs/promises");
+  const {default:path}=await import("node:path");
+  const {fileURLToPath}=await import("node:url");
+  const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
   const records = [];
   const missingMonths = [];
   for (let month = 1; month <= 12; month += 1) {
@@ -300,7 +301,7 @@ export async function generateYear(year, options = {}) {
   if (!Number.isInteger(year) || year < 2026 || year > 2199) {
     throw new RangeError("Supported years are 2026–2199");
   }
-  const rules = JSON.parse(await fs.readFile(path.join(ROOT, "data/dwadashi-vrata-rules.json"), "utf8"));
+  const rules=options.rules??JSON.parse(await (await import("node:fs/promises")).readFile(new URL("../data/dwadashi-vrata-rules.json",import.meta.url),"utf8"));
   const location = options.location || { name:"पिथौरागढ़", latitude:29.5828, longitude:80.2182, elevation:1650 };
   const observer = new Observer(location.latitude, location.longitude, location.elevation);
   const yearDays = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86400000;
@@ -417,6 +418,10 @@ export async function generateYear(year, options = {}) {
 }
 
 async function main() {
+  const {default:fs}=await import("node:fs/promises");
+  const {default:path}=await import("node:path");
+  const {fileURLToPath}=await import("node:url");
+  const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
   const arg = process.argv.slice(2);
   const yearsArg = arg.find(x => x.startsWith("--years="))?.slice(8);
   const oneYear = arg.find(x => x.startsWith("--year="))?.slice(7);
@@ -436,6 +441,6 @@ async function main() {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (typeof process!=="undefined"&&process.versions?.node&&process.argv[1] && (await import("node:path")).resolve(process.argv[1]) === (await import("node:url")).fileURLToPath(import.meta.url)) {
   main().catch(error => { console.error(error); process.exitCode = 1; });
 }
