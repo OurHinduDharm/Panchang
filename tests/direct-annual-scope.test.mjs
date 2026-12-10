@@ -345,7 +345,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       2028:["2028-05-07","2028-05-31"],
       2029:["2029-05-26","2029-06-19"],
       2030:["2030-05-16","2030-06-09"],
-      2031:[null,"2031-05-29"]
+      2031:["2031-05-05","2031-05-29"]
     }[year];
     if(mahavidyaRefs)for(const [i,key] of ["श्री छिन्नमस्ता महाविद्या जयंती","श्री धूमावती महाविद्या जयंती"].entries()){
       const row=ordinary.find(r=>r.contentKey===key);
@@ -355,7 +355,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(row.date,mahavidyaRefs[i],key);
       }
     }
-    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,15);
+    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,17);
     // Pithoragarh historical approved cards and unique local sunrise
     // witnesses, with Drik ordinary dates including 2030/2031 cross-check.
     const jayantiRefs={
@@ -1373,7 +1373,7 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       assert.equal(mahavidya.length,2);
       assert.equal(new Set(mahavidya.map(r=>r.contentKey)).size,2);
       const mahavidyaWitnesses={
-        2035:{"श्री छिन्नमस्ता महाविद्या जयंती":"2035-05-20"},
+        2035:{"श्री छिन्नमस्ता महाविद्या जयंती":"2035-05-20","श्री धूमावती महाविद्या जयंती":"2035-06-13"},
         2036:{"श्री धूमावती महाविद्या जयंती":"2036-06-01"},
         2038:{"श्री छिन्नमस्ता महाविद्या जयंती":"2038-05-17"}
       }[year]||{};
@@ -1382,6 +1382,7 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         assert.equal(row?.calculationStatus,"selected",key);
         assert.equal(row?.date,date,key);
       }
+      if(year===2035)assert.equal(mahavidya.find(r=>r.contentKey==="श्री धूमावती महाविद्या जयंती")?.calculationEvidence,"mahavidya-madhyahna-dual-later-sunrise-longer");
       console.log("MAHAVIDYA_ANNUAL="+JSON.stringify({year,rows:mahavidya}));
       // Record physical and ritual-window evidence for the remaining
       // ordinary annual exceptions without changing any date decision.
