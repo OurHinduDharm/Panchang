@@ -338,7 +338,28 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     }
     console.log("ASHADHA_GUPT_DIRECT="+JSON.stringify({year,rows:gupt,parana}));
     const ordinary=data.automatic.records.filter(r=>r.ruleId.startsWith("ordinary-annual-")||r.ruleId==="independence-day-civil-date");
-    assert.equal(ordinary.length,20);
+    assert.equal(ordinary.length,24);
+    const otherDeviRefs={
+      2026:["2026-03-26","2026-09-23","2026-09-04","2026-11-08"],
+      2027:["2027-04-14","2027-09-12","2027-08-24","2027-10-29"],
+      2028:["2028-04-03","2028-08-31","2028-08-13","2028-10-17"],
+      2029:["2029-04-22","2029-09-19","2029-08-31","2029-11-05"],
+      2030:[null,"2030-09-09","2030-08-20","2030-10-26"],
+      2031:["2031-04-01",null,null,null]
+    }[year]||[];
+    const otherDeviKeys=["श्री तारा महाविद्या जयंती","श्री भुवनेश्वरी महाविद्या जयंती","श्री काली आद्याकाली महाविद्या जयंती","श्री कमला महाविद्या जयंती"];
+    for(const [i,key] of otherDeviKeys.entries()){
+      const row=ordinary.find(r=>r.contentKey===key);
+      assert.ok(row,key);
+      if(otherDeviRefs[i]){
+        assert.equal(row.calculationStatus,"selected",key);
+        assert.equal(row.date,otherDeviRefs[i],key);
+      }
+    }
+    // The older 2030 Tara card used Apr 11; dedicated Delhi Drik now
+    // gives Apr 12. Assert the computed evening candidate, not a claimed
+    // same-city historical correction until separately confirmed.
+    if(year===2030)assert.equal(ordinary.find(r=>r.contentKey===otherDeviKeys[0])?.date,"2030-04-12");
     const deviPurnimaRefs={
       2026:["2026-02-01","2026-03-03","2026-12-23"],
       2027:["2027-02-20","2027-03-22","2027-12-13"],
@@ -377,7 +398,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(row.date,mahavidyaRefs[i],key);
       }
     }
-    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,20);
+    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,24);
     // Pithoragarh historical approved cards and unique local sunrise
     // witnesses, with Drik ordinary dates including 2030/2031 cross-check.
     const jayantiRefs={
@@ -1391,6 +1412,15 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       assert.equal(jayantis.length,2);
       assert.equal(new Set(jayantis.map(r=>r.contentKey)).size,2);
       console.log("NARADA_SHANI_ANNUAL="+JSON.stringify({year,rows:jayantis}));
+      const otherDevi=data.automatic.records.filter(r=>/^ordinary-annual-devi-(sunset|udaya|nishita|pradosha)$/.test(r.ruleId));
+      assert.equal(otherDevi.length,4);
+      assert.equal(new Set(otherDevi.map(r=>r.contentKey)).size,4);
+      if(year===2036){
+        const row=otherDevi.find(r=>r.contentKey==="श्री कमला महाविद्या जयंती");
+        assert.equal(row?.calculationStatus,"selected");
+        assert.equal(row?.date,"2036-10-18");
+      }
+      console.log("OTHER_MAHAVIDYA_ANNUAL="+JSON.stringify({year,rows:otherDevi}));
       const deviFull=data.automatic.records.filter(r=>r.ruleId==="ordinary-annual-devi-purnima");
       assert.equal(deviFull.length,3);
       assert.equal(new Set(deviFull.map(r=>r.contentKey)).size,3);
