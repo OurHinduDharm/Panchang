@@ -338,7 +338,29 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     }
     console.log("ASHADHA_GUPT_DIRECT="+JSON.stringify({year,rows:gupt,parana}));
     const ordinary=data.automatic.records.filter(r=>r.ruleId.startsWith("ordinary-annual-")||r.ruleId==="independence-day-civil-date");
-    assert.equal(ordinary.length,17);
+    assert.equal(ordinary.length,20);
+    const deviPurnimaRefs={
+      2026:["2026-02-01","2026-03-03","2026-12-23"],
+      2027:["2027-02-20","2027-03-22","2027-12-13"],
+      2028:["2028-02-10","2028-03-10","2028-12-01"],
+      2031:[null,"2031-03-09","2031-12-28"],
+      2032:["2032-02-26",null,null]
+    }[year]||[];
+    for(const [i,[key,month]] of [
+      ["श्री षोडशी महाविद्या जयंती","माघ"],
+      ["श्री महालक्ष्मी जयंती","फाल्गुन"],
+      ["श्री त्रिपुरभैरवी महाविद्या जयंती","मार्गशीर्ष"]
+    ].entries()){
+      const row=ordinary.find(r=>r.contentKey===key);
+      const full=data.automatic.records.find(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi===month+" शुक्ल पूर्णिमा");
+      assert.ok(row&&full,key);
+      assert.equal(row.calculationStatus,full.calculationStatus,key);
+      if(full.calculationStatus==="selected")assert.equal(row.date,full.date,key);
+      if(deviPurnimaRefs[i]){
+        assert.equal(row.calculationStatus,"selected",key);
+        assert.equal(row.date,deviPurnimaRefs[i],key);
+      }
+    }
     const mahavidyaRefs={
       2026:["2026-04-30","2026-06-22"],
       2027:["2027-05-18","2027-06-11"],
@@ -355,7 +377,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(row.date,mahavidyaRefs[i],key);
       }
     }
-    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,17);
+    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,20);
     // Pithoragarh historical approved cards and unique local sunrise
     // witnesses, with Drik ordinary dates including 2030/2031 cross-check.
     const jayantiRefs={
@@ -1369,6 +1391,16 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       assert.equal(jayantis.length,2);
       assert.equal(new Set(jayantis.map(r=>r.contentKey)).size,2);
       console.log("NARADA_SHANI_ANNUAL="+JSON.stringify({year,rows:jayantis}));
+      const deviFull=data.automatic.records.filter(r=>r.ruleId==="ordinary-annual-devi-purnima");
+      assert.equal(deviFull.length,3);
+      assert.equal(new Set(deviFull.map(r=>r.contentKey)).size,3);
+      for(const row of deviFull){
+        const full=data.automatic.records.find(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi===row.hinduTithi);
+        assert.ok(full,row.contentKey);
+        assert.equal(row.calculationStatus,full.calculationStatus,row.contentKey);
+        if(full.calculationStatus==="selected")assert.equal(row.date,full.date,row.contentKey);
+      }
+      console.log("DEVI_PURNIMA_ANNUAL="+JSON.stringify({year,rows:deviFull}));
       const mahavidya=data.automatic.records.filter(r=>r.ruleId.startsWith("ordinary-annual-mahavidya-"));
       assert.equal(mahavidya.length,2);
       assert.equal(new Set(mahavidya.map(r=>r.contentKey)).size,2);
