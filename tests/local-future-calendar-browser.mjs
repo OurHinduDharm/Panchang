@@ -120,7 +120,9 @@ try{
    assert.ok(firstJan.every(id=>january.includes(id)),"first cards remain unchanged in the audited list");
    const countAfter=workerRequests,warm=Date.now();
    await page.locator("#monthSelect").selectOption("02");
-   await waitForStage("02","ready",22);
+   await waitForStage("02","ready",23);
+   assert.ok((await identities()).some(id=>id.endsWith("::श्री षोडशी महाविद्या जयंती")),
+     "the audited February list includes Shodashi Jayanti");
    const warmMs=Date.now()-warm;
    assert.equal(workerRequests,countAfter,"same-city cached month switch does not start a worker");
    assert.ok(warmMs<10000,"cached month switch should not repeat annual calculation");
