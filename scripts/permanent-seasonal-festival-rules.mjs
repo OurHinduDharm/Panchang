@@ -525,7 +525,8 @@ export const majorFestivalRules = [
     ["श्री काली आद्याकाली महाविद्या जयंती","भाद्रपद",22,"कृष्ण अष्टमी","nishita"],
     ["श्री कमला महाविद्या जयंती","कार्तिक",29,"कृष्ण अमावस्या","pradosha"]
   ].map(([contentKey,month,index,tithi,window])=>({
-    contentKey,ruleId:"ordinary-annual-devi-"+window,ruleVersion:"1",
+    contentKey,title:contentKey==="श्री काली आद्याकाली महाविद्या जयंती"?"श्री काली (आद्याकाली) महाविद्या जयंती":contentKey,
+    ruleId:"ordinary-annual-devi-"+window,ruleVersion:"1",
     source:"Existing local catalogue, dedicated Drik Panchang Pithoragarh owner references 2029 Kali, 2031 Tara, 2036 Kamala, and regular Bhuvaneshwari Dwadashi witnesses. Unique ritual-window selection; uncertain or competing windows held; empirical Tara sunset profile, not a primary textual injunction.",
     hinduTithi:month+" "+tithi,
     calculate({dailyPanchang}){
