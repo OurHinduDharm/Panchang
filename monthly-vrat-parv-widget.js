@@ -1,6 +1,7 @@
 import {inPublicFestivalScope,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards} from "./festival-public-scope.mjs";
 import {publishedYearNavigation, syncPublishedYearOptions,isPartialPublishedYear} from "./festival-public-years.mjs";
 import {partialFestivalMonth,isPartialFestivalYear} from "./festival-partial-year.mjs";
+import {normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,loadLocalFestivalYear,cancelLocalFestivalYear} from "./festival-local-year-client.mjs";
 import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
 
 import tzLookup from "./vendor/tz-lookup-11.8.0.mjs";
@@ -1507,7 +1508,7 @@ function installQueryClear(input, label) {
     eventsEl.replaceChildren();
     if(data?.status==="partial"){
       var partialNotice=document.createElement("div");partialNotice.className="note";partialNotice.style.marginTop="0";
-      partialNotice.textContent="पिथौरागढ़ के लिए अभी तक सत्यापित व्रत-पर्व। शेष पर्व क्रमशः जोड़े जाएंगे। अन्य नगरों में पर्व की दिनांक भिन्न हो सकती है।";
+      partialNotice.textContent="व्रत-पर्व — "+String(data.locationName||data.locationScope||"चुना हुआ स्थान")+"। शेष पर्व क्रमशः जोड़े जाएंगे।";
       eventsEl.appendChild(partialNotice);
     }else if(reviewMode&&data&&data.status&&data.status!=="approved"){
       var dataNotice=document.createElement("div");dataNotice.className="note";dataNotice.style.marginTop="0";
@@ -1889,18 +1890,28 @@ function installQueryClear(input, label) {
   }
   const partialAnnualCache=new Map();
   async function loadPartialMonth(year,month,signal){
-    let data=partialAnnualCache.get(year);
+    const location=normalizeFestivalObserver(getLocalLocation());
+    const canonical=isCanonicalFestivalObserver(location);
+    const scope=canonical?"Pithoragarh, India":location.name;
+    const key=canonical?"pithoragarh:"+year:festivalObserverCacheKey(year,location);
+    let data=partialAnnualCache.get(key);
+    if(canonical||data)cancelLocalFestivalYear();
     if(!data){
-      const response=await fetch("https://ourhindudharm.github.io/Panchang/data/festivals/partial-"+year+".json",{signal,cache:"no-cache"});
-      if(!response.ok)throw new Error("Partial year unavailable");
-      data=await response.json();
-      if(!isPartialFestivalYear(data,year))throw new Error("Invalid partial year");
-      partialAnnualCache.set(year,data);
+      if(canonical){
+        const response=await fetch("https://ourhindudharm.github.io/Panchang/data/festivals/partial-"+year+".json",{signal,cache:"no-cache"});
+        if(!response.ok)throw new Error("Partial year unavailable");
+        data=await response.json();
+      }else{
+        data=await loadLocalFestivalYear(year,location);
+      }
+      if(signal.aborted)throw new DOMException("Aborted","AbortError");
+      if(!isPartialFestivalYear(data,year,scope))throw new Error("Invalid observer-specific annual data");
+      partialAnnualCache.set(key,data);
       if(partialAnnualCache.size>2)partialAnnualCache.delete(partialAnnualCache.keys().next().value);
     }
-    const result=partialFestivalMonth(data,year,month);
+    const result=partialFestivalMonth(data,year,month,scope);
     if(!result)throw new Error("Invalid partial month");
-    return result;
+    return {...result,locationName:location.name};
   }
   async function loadMonth(preserveViewportAnchor){
     var anchorTop=preserveViewportAnchor&&preserveViewportAnchor.isConnected
@@ -1923,8 +1934,9 @@ function installQueryClear(input, label) {
     if(activeMonthRequest){activeMonthRequest.abort();activeMonthRequest=null;}
     var controller=new AbortController();
     activeMonthRequest=controller;
-    var timeoutId=setTimeout(function(){controller.abort();},15000);
     var year=Number(yearSelect.value),month=Number(monthSelect.value);
+    var timeoutId=setTimeout(function(){controller.abort();},isPartialPublishedYear(year)?185000:15000);
+    if(!isPartialPublishedYear(year))cancelLocalFestivalYear();
     var finishSpecialLayout;
     var specialLayoutReady=new Promise(resolve=>{finishSpecialLayout=resolve;});
     scheduleSpecialPunyaKaal(year,month,specialLayoutReady);
@@ -1939,10 +1951,19 @@ function installQueryClear(input, label) {
       if(isPartialPublishedYear(year)){
         var partial=await loadPartialMonth(year,month,controller.signal);
         if(token!==requestToken)return;
-        // Preserve the independently calculated dates. No legacy dynamic
-        // Navratri/Dwadashi replacement or implied full-calendar export.
+        // Keep the independent selected-observer dates, then add only
+        // genuinely local eclipse cards. No legacy date replacements.
         render(partial,year,month,token);
-        restoreViewportAnchor();focusFestivalCard();return;
+        renderedCatalog=true;
+        restoreViewportAnchor();focusFestivalCard();
+        const eclipse=await buildLocationEclipseEvents(year,month,token);
+        if(token!==requestToken)return;
+        locationEclipseCalculationFailed=eclipse.failed;
+        if(eclipse.events.length){
+          render({...partial,events:uniqueMonthlyFestivalCards(partial.events.concat(eclipse.events))},year,month,token);
+          restoreViewportAnchor();focusFestivalCard();
+        }
+        return;
       }
       var response=await fetch(url,{signal:controller.signal,cache:"no-cache"});
       if(!response.ok) throw new Error("not-found");
@@ -2024,9 +2045,9 @@ function installQueryClear(input, label) {
         focusFestivalCard();return;
       }
       if(isPartialPublishedYear(year)){
-        render({status:"partial",events:[]},year,month,token);
+        render({events:[]},year,month,token);
         restoreViewportAnchor();
-        countEl.textContent="इस वर्ष की सत्यापित सूची अभी लोड नहीं हुई। कृपया फिर प्रयास करें।";return;
+        countEl.textContent="चुने हुए स्थान की व्रत-पर्व सूची अभी उपलब्ध नहीं हुई। कृपया फिर प्रयास करें।";return;
       }
       if(e&&e.name==="AbortError"){
         render({events:[]},year,month,token);
