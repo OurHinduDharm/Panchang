@@ -66,7 +66,7 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     var list=document.createElement("ul");list.style.cssText="margin:0;padding-left:20px";
     [
       ["पहले अपना नगर चुनें: ","सूर्योदय, सूर्यास्त, चंद्रोदय और पूजा-मुहूर्त स्थान के अनुसार बदल सकते हैं।"],
-      ["पर्व-तिथि: ","सूची में प्रकाशित स्वीकृत पर्व-तिथियाँ स्थिर रहती हैं; स्थान चुनने पर सूर्योदय, चंद्रोदय और उपलब्ध मुहूर्त उसी नगर के स्थानीय समय में दिखते हैं।"],
+      ["पर्व-तिथि: ","2026–2030 की प्रकाशित पर्व-तिथियाँ स्थिर हैं। 2031–2040 में उपलब्ध पर्वों की तिथियाँ चुने हुए भारतीय शहर के अनुसार गणना की जाती हैं।"],
       ["मुहूर्त की गणना: ","प्रत्येक उपलब्ध मुहूर्त चुने गए नगर के खगोलीय समय और संबंधित तिथि-व्याप्ति से निकाला जाता है।"],
       ["विधि और पंचांग: ","पर्व के उपलब्ध लेख और “इस दिन का पंचांग देखें” लिंक से विस्तृत जानकारी खोलें।"]
     ].forEach(function(pair){
@@ -232,6 +232,31 @@ function installQueryClear(input, label) {
     var value=Number(raw);
     return Number.isFinite(value)&&Math.abs(value)<=limit?value:NaN;
   }
+  function chooseMonthlyCity(location,id){
+    if(id){
+      try{window.localStorage.setItem(publicCityPreferenceKey,id);}catch(_){}
+    }
+    selectedLocationInSession=location;
+    panchangCache.clear();
+    observerCache.clear();
+    locationEclipseCache.clear();
+    locationInput.value=location.city||location.name;
+    locationSuggestions.replaceChildren();
+    syncLocationUI();
+    loadMonth();
+  }
+  function publicCityOption(choice,searchGeneration){
+    var button=document.createElement("button");
+    button.type="button";
+    button.setAttribute("role","option");
+    button.textContent=choice.location.name;
+    button.addEventListener("click",function(){
+      if(searchGeneration!==locationSearchGeneration)return;
+      ++locationSelectionGeneration;
+      chooseMonthlyCity(choice.location,choice.id);
+    });
+    return button;
+  }
   async function searchLocation(){
     var searchGeneration=++locationSearchGeneration;
     if(locationSearchController){locationSearchController.abort();locationSearchController=null;}
@@ -252,6 +277,15 @@ function installQueryClear(input, label) {
     locationStatus.textContent="स्थान खोजा जा रहा है…";
     locationSuggestions.replaceChildren();
     try{
+      if(isPartialPublishedYear(Number(yearSelect.value))){
+        var indexed=await withPublicCityPreference(module=>module.searchPublicFestivalCities(query));
+        if(searchGeneration!==locationSearchGeneration||controller.signal.aborted)return;
+        if(indexed?.length){
+          indexed.forEach(choice=>locationSuggestions.appendChild(publicCityOption(choice,searchGeneration)));
+          locationStatus.textContent="नीचे दिए शहरों में से अपना शहर चुनें।";
+          return;
+        }
+      }
       var url="https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=hi&q="+encodeURIComponent(query);
       var response=await fetch(url,{headers:{"Accept":"application/json"},signal:controller.signal});
       if(!response.ok) throw new Error("HTTP_"+response.status);
@@ -291,23 +325,26 @@ function installQueryClear(input, label) {
             locationStatus.textContent="इस स्थान का समय क्षेत्र निर्धारित नहीं हो सका। दूसरा परिणाम चुनें।";
             return;
           }
-          var selection=++locationSelectionGeneration;
+          var selection=++locationSelectionGeneration,publicId=null;
           if(selected.countryCode==="in"){
             var publicCity=await withPublicCityPreference(module=>module.resolveShareablePublicCity(selected));
             if(selection!==locationSelectionGeneration||searchGeneration!==locationSearchGeneration)return;
             if(publicCity&&publicCity.location){
               selected=publicCity.location;
-              try{window.localStorage.setItem(publicCityPreferenceKey,publicCity.id);}catch(_){}
+              publicId=publicCity.id;
             }
           }
-          selectedLocationInSession=selected;
-          panchangCache.clear();
-          observerCache.clear();
-          locationEclipseCache.clear();
-          locationInput.value=selected.city||selected.name;
-          locationSuggestions.replaceChildren();
-          syncLocationUI();
-          loadMonth();
+          if(isPartialPublishedYear(Number(yearSelect.value))){
+            if(selected.timeZone!=="Asia/Kolkata"){
+              locationStatus.textContent="2031–2040 के लिए अभी भारतीय समय-क्षेत्र का शहर चुनें।";
+              return;
+            }
+            if(selected.elevationStatus==="unknown"){
+              locationStatus.textContent="इस जगह की ऊँचाई उपलब्ध नहीं है। नज़दीकी शहर का नाम खोजकर चुनें।";
+              return;
+            }
+          }
+          chooseMonthlyCity(selected,publicId);
         });
         locationSuggestions.appendChild(button);
       });
@@ -2079,7 +2116,11 @@ function installQueryClear(input, label) {
       if(isPartialPublishedYear(year)){
         render({events:[]},year,month,token);
         restoreViewportAnchor();
-        countEl.textContent="चुने हुए स्थान की व्रत-पर्व सूची अभी उपलब्ध नहीं हुई। कृपया फिर प्रयास करें।";return;
+        const location=getLocalLocation();
+        countEl.textContent=location.timeZone!=="Asia/Kolkata"?"2031–2040 के लिए अभी भारतीय समय-क्षेत्र का शहर चुनें।":
+          location.elevationStatus==="unknown"?"इस जगह की ऊँचाई उपलब्ध नहीं है। नज़दीकी शहर का नाम खोजकर चुनें।":
+          "चुने हुए स्थान की व्रत-पर्व सूची अभी उपलब्ध नहीं हुई। कृपया फिर प्रयास करें।";
+        return;
       }
       if(e&&e.name==="AbortError"){
         render({events:[]},year,month,token);

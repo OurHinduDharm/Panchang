@@ -13,6 +13,8 @@ on:
       - "scripts/calculate-first-festival-month.mjs"
       - "scripts/calculate-direct-*.mjs"
       - "tests/local-future-calendar.test.mjs"
+      - "tests/shared-public-city-preference.test.mjs"
+      - "panchang-public-city-preference.mjs"
       - "tests/local-future-calendar-browser.mjs"
       - ".github/workflows/local-future-calendar-browser.yml"
   workflow_dispatch:
@@ -29,5 +31,5 @@ jobs:
           node-version: 20
       - run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19 esbuild@0.25.12 playwright@1.56.1
       - run: npx playwright install --with-deps chromium
-      - run: node --test tests/local-future-calendar.test.mjs
+      - run: node --test tests/local-future-calendar.test.mjs tests/shared-public-city-preference.test.mjs
       - run: node tests/local-future-calendar-browser.mjs

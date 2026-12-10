@@ -1,7 +1,7 @@
 // The daily page uses the same browser preference. Only public city IDs
 // cross page boundaries; exact GPS, addresses and free-form results do not.
 import {normalizeSavedCityId} from "./annual-tara-pithoragarh-identity.mjs";
-import {findTaraPlace} from "./annual-tara-place-search.mjs";
+import {findTaraPlace,searchTaraPlaces} from "./annual-tara-place-search.mjs";
 import {locations} from "./annual-tara-locations.mjs";
 import {resolveCityObserver} from "./panchang-city-observer.mjs";
 
@@ -41,4 +41,17 @@ export async function resolveShareablePublicCity(location, resolve = resolveCity
   }
   if (!Number.isSafeInteger(matched?.cityId) || matched.cityId <= 0) return null;
   return {id: "geonames:" + matched.cityId, location: matched};
+}
+
+// Future city-specific festival dates require an observer with sourced
+// height. Offer the existing public city centres before free-form map
+// results, which can be the district centroid rather than the city.
+export async function searchPublicFestivalCities(query, lookup=searchTaraPlaces){
+  const places=await lookup(query);
+  return (await Promise.all(places.filter(place=>Number.isSafeInteger(place?.id)&&place.id>0)
+    .map(async place=>{
+      const id=normalizeSavedCityId("geonames:"+place.id);
+      const location=await restorePublicCityId(id,async()=>place);
+      return location?{id,location}:null;
+    }))).filter(Boolean);
 }

@@ -15,9 +15,9 @@ function harness(filename,fetch,getTerrainElevation=async()=>42){
   const document={createElement(){return {setAttribute(){},addEventListener(name,fn){this.click=fn}}}};
   let selectedLocationInSession=null;
   const loads=[];
-  const getSelection=new Function("locationInput","locationStatus","locationSearchBtn","locationSuggestions","document","fetch","getTerrainElevation","tzLookup","isValidTimeZone","panchangCache","observerCache","locationEclipseCache","syncLocationUI","loads","console",
+  const getSelection=new Function("locationInput","locationStatus","yearSelect","isPartialPublishedYear","locationSearchBtn","locationSuggestions","document","fetch","getTerrainElevation","tzLookup","isValidTimeZone","panchangCache","observerCache","locationEclipseCache","syncLocationUI","loads","console",
     "var selectedLocationInSession=null;function loadMonth(){loads.push(selectedLocationInSession)}\n"+source.slice(start,end)+"\nreturn {searchLocation,parseSearchCoordinate,get selected(){return selectedLocationInSession}};")(
-      input,status,searchButton,suggestions,document,fetch,getTerrainElevation,()=>"Asia/Kolkata",()=>true,new Map(),new Map(),new Map(),()=>{},loads,{warn(){}});
+      input,status,{value:"2030"},()=>false,searchButton,suggestions,document,fetch,getTerrainElevation,()=>"Asia/Kolkata",()=>true,new Map(),new Map(),new Map(),()=>{},loads,{warn(){}});
   return {input,status,searchButton,suggestions,loads,...getSelection};
 }
 
