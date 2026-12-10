@@ -7,10 +7,6 @@ import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {reviewTithiWindowCycles,completeDay} from "../festival-tithi-partitions.mjs";
 import {preferredKrishnaManvadiShraddha} from "../manvadi-observances.mjs";
 // Review only: never write into data/festivals or approve a calculated date.
-import {createRequire} from "node:module";
-import {readFile, mkdir, writeFile} from "node:fs/promises";
-import {resolve, dirname} from "node:path";
-import {fileURLToPath} from "node:url";
 import {reviewAnnualNarasimhaDwadashi,reviewAnnualNirajana,reviewAnnualKrishnaManvadi,resolveAnnualShuklaManvadi,buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 
 import {sankrantiContentKey,annualCatalogueEvidence} from "./annual-catalogue-evidence.mjs";
@@ -21,6 +17,8 @@ import {buildEkadashiTrisprishaReview} from "./review-ekadashi-trisprisha.mjs";
 import {resolveTrisprishaSourcePrecedence,normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewShivaratriSourcePrecedence} from "../shivaratri-nishita-review.mjs";
 import {reviewVinayakaCycle} from "../vinayaka-madhyahna-review.mjs";
+
+import {firstMonthWindow} from "./first-festival-month-window.mjs";
 
 const TRISPRISHA_TRADITIONS=["smarta-householder","smarta-mumukshu","vaishnava"];
 function trisprishaAlternatives(result){
@@ -57,7 +55,7 @@ export function buildAnnualManvadiInventory(dailyPanchang) {
   };
 }
 
-const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+
 const validYear=y=>Number.isInteger(y)&&y>=1900&&y<=2200;
 const isoDay=(year,offset)=>new Date(Date.UTC(year,0,1+offset)).toISOString().slice(0,10);
 export function validateAnnualInput(annual,year){
@@ -671,8 +669,12 @@ export function resolveSmartaEkadashiUbhayadhikya(days,index){
 
 // Policy choices are explicit and scoped to already researched exceptions.
 // No personal eligibility or universal tradition is inferred.
-export function buildRecurringFestivalReview({annual,year,adjacentYears=null,decisionPolicy={}}){
-  validateAnnualInput(annual,year);
+export function buildRecurringFestivalReview({annual,year,adjacentYears=null,decisionPolicy={},month=null}){
+  if(month===null)validateAnnualInput(annual,year);
+  else{
+    if(adjacentYears||annual?.year!==year||!Array.isArray(annual.dailyPanchang))throw Error("Invalid month review evidence");
+    firstMonthWindow(year,month,annual.dailyPanchang);
+  }
   const {trisprishaTradition=null,monthlyVinayakaSource=null}=decisionPolicy;
   if(trisprishaTradition!==null&&!["smarta-householder","smarta-mumukshu"].includes(trisprishaTradition))
     throw Error("Explicit Smarta Trisprisha tradition required");
@@ -686,6 +688,7 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
   const after=verified("next")?adjacentYears.next.dailyPanchang.slice(0,4):[];
   const days=[...before,...annual.dailyPanchang,...after];
   const belongs=date=>typeof date==="string"&&date.startsWith(year+"-");
+  const inMonth=month===null?belongs:firstMonthWindow(year,month).includes;
   const adjacentYearOccurrences=[];
   const contexts=buildFestivalRuleContexts(days);
   const normalized=normalizeAnnualTrisprishaPartitions(contexts);
@@ -703,7 +706,7 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
       if(last&&last.end===i-1)last.end=i;
       else groups.push({start:i,end:i});
     }
-    const occurrences=groups.filter(({start,end})=>days.slice(start,end+1).some(d=>belongs(d.date))).map(({start,end})=>{
+    const occurrences=groups.filter(({start,end})=>days.slice(start,end+1).some(d=>inMonth(d.date))).map(({start,end})=>{
       const first=days[start].date,last=days[end].date;
       const boundary=start===0||end===days.length-1;
       // Include neighbouring days for sunrise/previous-tithi evidence.
@@ -1320,6 +1323,11 @@ export function buildUnifiedFestivalDraft({year, dailyPanchang, catalogue, astro
 }
 
 async function main(){
+  const {createRequire}=await import("node:module");
+  const {readFile,mkdir,writeFile}=await import("node:fs/promises");
+  const {resolve,dirname}=await import("node:path");
+  const {fileURLToPath}=await import("node:url");
+  const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
   const args=process.argv.slice(2);
   const year=Number(args.find(x=>x.startsWith("--year="))?.slice(7)||2031);
   const sourceYear=Number(args.find(x=>x.startsWith("--source-year="))?.slice(14)||2030);
@@ -1389,4 +1397,4 @@ async function main(){
   await writeFile(resolve(dir,year+"-from-"+sourceYear+".json"),JSON.stringify(output,null,2)+"\n");
   console.log(JSON.stringify({year,sourceYear,...output.counts,unifiedDraft:output.unifiedFestivalDraft.counts,catalogueIdentityCoverage:output.unifiedFestivalDraft.catalogueIdentityCoverage.counts,status:output.status,inventory:output.inventory,componentCoverage:output.componentCoverage.counts,decisionBlockers:output.decisionBlockers.counts,decisionReadiness:{cardCounts:output.decisionReadiness.cardCounts,componentCounts:output.decisionReadiness.componentCounts,ruleGroupCount:output.decisionReadiness.ruleGroupCount},blockerReasons:output.decisionBlockers.byReason.map(({reason,count})=>({reason,count})),comparison:output.comparison?.counts,recurringReview:output.recurringReview.counts,ruleCoverage:{sourceOccurrences:output.ruleCoverage.sourceOccurrences,distinctRuleSelectors:output.ruleCoverage.distinctRuleSelectors,additionalSelectors:output.ruleCoverage.additionalSelectors,additionalWithCandidate:output.ruleCoverage.additionalWithCandidate}}));
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().catch(error=>{console.error(error);process.exitCode=1;});
+if(typeof process!=="undefined"&&process.versions?.node&&process.argv[1]&&(await import("node:path")).resolve(process.argv[1])===(await import("node:url")).fileURLToPath(import.meta.url))main().catch(error=>{console.error(error);process.exitCode=1;});

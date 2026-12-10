@@ -3,16 +3,13 @@
  * Generate location-specific Dwadashi/Chaturmas review candidates for 2026 onward.
  * This deliberately writes review-only files; it never approves dates.
  */
-import fs from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { getPanchangam, Observer } from "@ishubhamx/panchangam-js";
+import { getPanchangam, Observer } from "./annual-panchang-engine.mjs";
 import { resolveSamavedaAnnualDecision } from "../samaveda-annual-review.js";
 import {collectLocalEclipseEvidence,attachLocalEclipseEvidence} from "./annual-local-eclipse-evidence.mjs";
 import {findAnnualSolarIngress} from "./annual-solar-ingress.mjs";
 import { buildAnnualDwadashiPackage } from "../dwadashi-calendar.mjs";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
 const TITHI_NAMES = ["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पञ्चमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा/अमावस्या"];
 const MASA_NAMES = {
   Chaitra:"चैत्र", Vaishakha:"वैशाख", Jyeshtha:"ज्येष्ठ", Ashadha:"आषाढ़",
@@ -278,6 +275,10 @@ function computeSankrantiTimes(scanDays) {
 }
 
 async function loadYearCatalog(year) {
+  const {default:fs}=await import("node:fs/promises");
+  const {default:path}=await import("node:path");
+  const {fileURLToPath}=await import("node:url");
+  const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
   const records = [];
   const missingMonths = [];
   for (let month = 1; month <= 12; month += 1) {
@@ -296,11 +297,71 @@ async function loadYearCatalog(year) {
   return { records, missingMonths };
 }
 
+function sampleAnnualDay(year,offset,observer,reuseSunriseAnchor=false,samplePanchang=getPanchangam) {
+  const instant = new Date(Date.UTC(year, 0, 1 + offset, 6, 30));
+  const date = instant.toISOString().slice(0, 10);
+  const noonPanchang = samplePanchang(instant, observer, { timezoneOffset:330, calendarType:"purnimanta" });
+  const day = extractDwadashiDay(noonPanchang, date, instant);
+  const annualDay = extractAnnualPanchangDay(noonPanchang, date, instant);
+  let sunrisePanchang = null;
+
+  if (day.sunrise) {
+    const sunriseDate=new Date(day.sunrise);
+    // The pinned 3.0.0 engine already anchors tithi, paksha, masa and tithi
+    // start/end at the civil day's sunrise, even for the noon request.
+    // Only those anchored fields are reused; noon interval evidence is kept.
+    const sameLocalDay=new Date(sunriseDate.getTime()+330*60000).toISOString().slice(0,10)===date;
+    let sunriseDay=day;
+    if(!reuseSunriseAnchor||!sameLocalDay){
+      sunrisePanchang = getPanchangam(sunriseDate, observer, { timezoneOffset:330, calendarType:"purnimanta" });
+      sunriseDay = extractDwadashiDay(sunrisePanchang,date,sunriseDate);
+    }
+    day.sunriseTithi = {
+      tithi:sunriseDay.tithi,
+      paksha:sunriseDay.paksha,
+      masa:sunriseDay.masa,
+      tithiStartTime:sunriseDay.tithiStartTime,
+      tithiEndTime:sunriseDay.tithiEndTime
+    };
+    annualDay.sunriseTithi = day.sunriseTithi;
+  }
+  return {date,day,annualDay,noonPanchang,sunrisePanchang};
+}
+
+// Only used for month-first recurring rules; no fabricated full-year inputs.
+export function sampleFestivalPanchangDays(year,location,offset,count,samplePanchang) {
+  const observer=new Observer(location.latitude,location.longitude,location.elevation);
+  return Array.from({length:count},(_,i)=>sampleAnnualDay(year,offset+i,observer,true,samplePanchang).annualDay);
+}
+
+// Use exactly the generator's astronomical sampling at the two civil-year
+// edges needed by the direct release audit. One extra day at an available
+// edge preserves solar ingress annotations without inventing a partial day.
+export function generateAnnualPanchangBoundary(year,location,side,count,samplePanchang) {
+  const yearDays=(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000;
+  if(!Number.isInteger(year)||year<2026||year>2199||
+     !["start","end"].includes(side)||!Number.isInteger(count)||count<1||count>=yearDays)
+    throw new RangeError("Invalid annual Panchang boundary");
+  const observer=new Observer(location.latitude,location.longitude,location.elevation);
+  const first=side==="start"?0:yearDays-count-1;
+  const last=side==="start"?count:yearDays;
+  const scanDays=[];
+  for(let offset=first;offset<=last;offset++){
+    scanDays.push(sampleAnnualDay(year,offset,observer,true,samplePanchang).annualDay);
+  }
+  computeSankrantiTimes(scanDays);
+  return {
+    year, schemaVersion:2, library:"@ishubhamx/panchangam-js@3.0.0", boundarySide:side,
+    location:{...location,timezone:"Asia/Kolkata",timezoneOffset:330},
+    dailyPanchang:side==="start"?scanDays.slice(0,count):scanDays.slice(1,-1)
+  };
+}
+
 export async function generateYear(year, options = {}) {
   if (!Number.isInteger(year) || year < 2026 || year > 2199) {
     throw new RangeError("Supported years are 2026–2199");
   }
-  const rules = JSON.parse(await fs.readFile(path.join(ROOT, "data/dwadashi-vrata-rules.json"), "utf8"));
+  const rules=options.rules??JSON.parse(await (await import("node:fs/promises")).readFile(new URL("../data/dwadashi-vrata-rules.json",import.meta.url),"utf8"));
   const location = options.location || { name:"पिथौरागढ़", latitude:29.5828, longitude:80.2182, elevation:1650 };
   const observer = new Observer(location.latitude, location.longitude, location.elevation);
   const yearDays = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86400000;
@@ -311,26 +372,10 @@ export async function generateYear(year, options = {}) {
   const engineDiagnostics = [];
   const diagnosticDates = new Set(year === 2026 ? ["2026-07-11","2026-11-20","2026-11-21"] : year === 2028 ? ["2028-11-13"] : []);
 
+  // Archived diagnostic years also need the raw second engine response.
+  const reuseSunriseAnchor=options.reuseSunriseAnchor===true&&diagnosticDates.size===0;
   for (let offset = 0; offset < yearDays + 31; offset += 1) {
-    const instant = new Date(Date.UTC(year, 0, 1 + offset, 6, 30));
-    const date = instant.toISOString().slice(0, 10);
-    const noonPanchang = getPanchangam(instant, observer, { timezoneOffset:330, calendarType:"purnimanta" });
-    const day = extractDwadashiDay(noonPanchang, date, instant);
-    const annualDay = extractAnnualPanchangDay(noonPanchang, date, instant);
-    let sunrisePanchang = null;
-
-    if (day.sunrise) {
-      sunrisePanchang = getPanchangam(new Date(day.sunrise), observer, { timezoneOffset:330, calendarType:"purnimanta" });
-      const sunriseDay = extractDwadashiDay(sunrisePanchang, date, new Date(day.sunrise));
-      day.sunriseTithi = {
-        tithi:sunriseDay.tithi,
-        paksha:sunriseDay.paksha,
-        masa:sunriseDay.masa,
-        tithiStartTime:sunriseDay.tithiStartTime,
-        tithiEndTime:sunriseDay.tithiEndTime
-      };
-      annualDay.sunriseTithi = day.sunriseTithi;
-    }
+    const {date,day,annualDay,noonPanchang,sunrisePanchang}=sampleAnnualDay(year,offset,observer,reuseSunriseAnchor,options.samplePanchang);
     if (diagnosticDates.has(date)) {
       const raw = p => p ? { tithi:p.tithi ?? null, paksha:p.paksha ?? null, masa:p.masa ?? p.month ?? null, sunrise:iso(p.sunrise), tithiStartTime:iso(p.tithiStartTime), tithiEndTime:iso(p.tithiEndTime) } : null;
       engineDiagnostics.push({ date, noon:raw(noonPanchang), sunrise:raw(sunrisePanchang), normalized:day });
@@ -417,6 +462,10 @@ export async function generateYear(year, options = {}) {
 }
 
 async function main() {
+  const {default:fs}=await import("node:fs/promises");
+  const {default:path}=await import("node:path");
+  const {fileURLToPath}=await import("node:url");
+  const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
   const arg = process.argv.slice(2);
   const yearsArg = arg.find(x => x.startsWith("--years="))?.slice(8);
   const oneYear = arg.find(x => x.startsWith("--year="))?.slice(7);
@@ -436,6 +485,6 @@ async function main() {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (typeof process!=="undefined"&&process.versions?.node&&process.argv[1] && (await import("node:path")).resolve(process.argv[1]) === (await import("node:url")).fileURLToPath(import.meta.url)) {
   main().catch(error => { console.error(error); process.exitCode = 1; });
 }

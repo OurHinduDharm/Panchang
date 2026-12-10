@@ -1,3 +1,4 @@
+import {firstMonthWindow} from "./first-festival-month-window.mjs";
 // Scoped named recurring fasts: existing Smarta and moonrise decisions.
 // Scoped ordinary Smarta-householder Trisprisha; other traditions remain separate.
 import {buildRecurringFestivalReview} from "./generate-annual-festival-review.mjs";
@@ -31,10 +32,12 @@ export function resolveScopedSmartaTrisprishaParana(days,index){
    dwadashiEndedBeforeSunrise:true},tradition:"smarta-householder",
   basis:"dharmasindhu-smarta-trisprisha-aparahna",publishable:false};
 }
-export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,catalogue}){
+export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,catalogue,month=null}){
  const year=annual?.year,start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
- if(!Number.isInteger(year)||year<1901||year>2199||!Array.isArray(annual.dailyPanchang)||
- annual.dailyPanchang.length!==(end-start)/dayMs||annual.dailyPanchang.some((d,i)=>d?.date!==iso(start+i*dayMs)))
+ const window=month===null?null:firstMonthWindow(year,month,annual?.dailyPanchang);
+ if(window&&(previous||next||!Array.isArray(annual?.dailyPanchang)))throw Error("Invalid month review evidence");
+ if(!window&&(!Number.isInteger(year)||year<1901||year>2199||!Array.isArray(annual.dailyPanchang)||
+ annual.dailyPanchang.length!==(end-start)/dayMs||annual.dailyPanchang.some((d,i)=>d?.date!==iso(start+i*dayMs))))
  throw Error("Complete consecutive target-year Panchanga required");
  if(!Array.isArray(catalogue?.templates))throw Error("Shared catalogue required");
  const byKey=new Map();
@@ -66,7 +69,7 @@ export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,c
   ruleBindings.push({contentKey:key,ruleId:index===18?"sankashti-moonrise":"ekadashi-smarta-udaya",ruleVersion:index===18?"1":"2",
    source:index===18?"Existing Purnimanta named Sankashti and local moonrise policy":"Dharmasindhu Smarta ubhayadhikya later; guarded Trisprisha Aparahna with local Drik verification; existing Purnimanta naming"});
  }
- const recurring=buildRecurringFestivalReview({annual,year,adjacentYears:{previous,next}});
+ const recurring=buildRecurringFestivalReview({annual,year,adjacentYears:window?null:{previous,next},month});
  const issues=recurring.adjacentYearContext.filter(b=>b.status!=="context-validated-review-only").map(b=>({side:b.side,reason:b.reason}));
  const verified=side=>recurring.adjacentYearContext.some(b=>b.side===side&&b.status==="context-validated-review-only");
  const raw=[...(verified("previous")?previous.dailyPanchang.slice(-4):[]),...annual.dailyPanchang,...(verified("next")?next.dailyPanchang.slice(0,4):[])];
@@ -131,7 +134,7 @@ export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,c
    if(!days[i].tithis.some(t=>t.index===index))continue;
    if(groups.at(-1)?.end===i-1)groups.at(-1).end=i;else groups.push({start:i,end:i});
   }
-  const expected=groups.filter(g=>days.slice(g.start,g.end+1).some(d=>belongs(d.date))).map(g=>days[g.start].date).sort();
+  const expected=groups.filter(g=>days.slice(g.start,g.end+1).some(d=>(window?.includes??belongs)(d.date))).map(g=>days[g.start].date).sort();
   const observed=[...inventory.records.filter(r=>r.occurrenceId.includes("::"+index+"::")).map(r=>r.occurrenceId.split("::").at(-1)),
    ...unidentified.filter(r=>r.index===index).map(r=>r.firstEvidenceDate),
    ...adjacentOccurrences.filter(r=>r.targetTithiIndex===index).map(r=>r.firstEvidenceDate),

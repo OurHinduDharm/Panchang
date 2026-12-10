@@ -4,7 +4,7 @@ import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,uniqueCompleteSunriseDay} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
-import {getPanchangam,Observer} from "@ishubhamx/panchangam-js";
+import {getPanchangam,Observer} from "./annual-panchang-engine.mjs";
 import {extractAnnualPanchangDay} from "./generate-annual-dwadashi-review.mjs";
 
 // Older pinned annual reviews omit the yoga intervals, but retain the

@@ -324,11 +324,26 @@ export function selectPurnimantaMonthStart(dailyPanchang,month,index=15){
       const next=days[first+j];
       return completeDay(d,next)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(next.tithis[0]?.index);
     });
-    candidates.push({rises,complete});
+    candidates.push({rises,complete,cycle});
   }
   const candidate=candidates.length===1?candidates[0]:null;
-  return candidate?.complete&&candidate.rises.length===1
-    ?{date:candidate.rises[0].date,evidence:index===15?"purnimanta-regular-krishna-pratipada-unique-sunrise":"purnimanta-regular-amavasya-unique-sunrise"}:{};
+  if(candidate?.complete&&candidate.rises.length===1)
+    return {date:candidate.rises[0].date,evidence:index===15?"purnimanta-regular-krishna-pratipada-unique-sunrise":"purnimanta-regular-amavasya-unique-sunrise"};
+  // Shani Jayanti: the two verified Pithoragarh vriddhi cases (2038,
+  // 2039) have one complete sunrise-to-sunrise day followed only by
+  // a morning tail before Madhyahna. Use the complete day, not a date
+  // override; other two-sunrise geometries remain unapproved.
+  if(index===29&&candidate?.complete&&candidate.rises.length===2){
+    const [a,b]=candidate.rises,parts=candidate.cycle.flatMap(d=>d.tithis.filter(t=>t.index===index));
+    const start=Date.parse(parts[0]?.startTime),end=Date.parse(parts.at(-1)?.endTime);
+    const ar=Date.parse(a.sunrise),br=Date.parse(b.sunrise),bs=Date.parse(b.sunset);
+    const middleStart=br+(bs-br)*2/5;
+    if(a.sunriseMasa===month&&b.sunriseMasa===month&&Date.parse(b.date)-Date.parse(a.date)===86400000&&
+       start<ar-60000&&ar<Date.parse(a.sunset)&&Date.parse(a.sunset)<br&&
+       br+60000<end&&end<middleStart)
+      return {date:a.date,evidence:"purnimanta-regular-amavasya-complete-day-before-morning-tail"};
+  }
+  return {};
 }
 // Existing Navami Ashtami-viddha profile: entire six ghatis after
 // sunset, with Ashtami at sunrise. Otherwise use the unique Navami
@@ -393,8 +408,8 @@ export const majorFestivalRules = [
     ["गंगा सप्तमी","वैशाख",6,"सप्तमी","madhyahna"],
     ["ऋषि पंचमी","भाद्रपद",4,"पंचमी","madhyahna"]
   ].map(([contentKey,month,index,tithi,window])=>({
-    contentKey,ruleId:"ordinary-annual-"+window,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"2":"1",
-    source:"Approved Pithoragarh 2026–2030 festival catalogue; traditional regular lunar month and tithi; "+(contentKey==="ऋषि पंचमी"?"Dharmasindhu, Bhadrapada Rishi Panchami: sole Madhyahna overlap, earlier day for dual or absent overlap (https://www.transliteral.org/pages/z80503221318/view)":contentKey==="गंगा सप्तमी"?"Vratraja as cited by Drik Panchang: Madhyahna, Shashthi-viddha Saptami precedence (https://www.drikpanchang.com/festivals/ganga-saptami/ganga-saptami-date-time.html)":["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"Pithoragarh owner Drik 2035/2037/2038/2039 witnesses (PR #903); unique sunrise or festival-specific guarded full-day vriddhi / full-Madhyahna kshaya":contentKey==="लाभ पंचमी"?"Approved 2026–2030 catalogue; Kartika Shukla Panchami, sunrise and morning worship; https://www.mypanchang.com/labhpanchami/lucknow?yr=2026":contentKey==="कंस वध"?"Approved 2026–2030 catalogue; Kartika Shukla Dashami; https://www.drikpanchang.com/festivals/kansa-vadh/kansa-vadh-date-time.html; unique sunrise only":contentKey==="श्री बगलामुखी महाविद्या जयन्ती"?"Approved 2026, 2028, 2029 catalogue; Vaishakha Shukla Ashtami; https://www.drikpanchang.com/hindu-goddesses/parvati/mahavidya/bagalamukhi/goddess-bagalamukhi.html; unique sunrise only":["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].includes(contentKey)?"Purnimanta Jyeshtha Krishna Pratipada or Amavasya respectively; approved historical cards and unique local sunrise evidence; Drik 2026, 2030, 2031 ordinary date witnesses (https://www.drikpanchang.com/calendars/hindu/hinducalendar.html?year=2031); no inferred exceptional precedence":"unique local sunrise witness; exceptional kshaya/vriddhi require independent precedence"),
+    contentKey,ruleId:"ordinary-annual-"+window,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी","श्री शनि जयन्ती"].includes(contentKey)?"2":"1",
+    source:"Approved Pithoragarh 2026–2030 festival catalogue; traditional regular lunar month and tithi; "+(contentKey==="ऋषि पंचमी"?"Dharmasindhu, Bhadrapada Rishi Panchami: sole Madhyahna overlap, earlier day for dual or absent overlap (https://www.transliteral.org/pages/z80503221318/view)":contentKey==="गंगा सप्तमी"?"Vratraja as cited by Drik Panchang: Madhyahna, Shashthi-viddha Saptami precedence (https://www.drikpanchang.com/festivals/ganga-saptami/ganga-saptami-date-time.html)":["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"Pithoragarh owner Drik 2035/2037/2038/2039 witnesses (PR #903); unique sunrise or festival-specific guarded full-day vriddhi / full-Madhyahna kshaya":contentKey==="लाभ पंचमी"?"Approved 2026–2030 catalogue; Kartika Shukla Panchami, sunrise and morning worship; https://www.mypanchang.com/labhpanchami/lucknow?yr=2026":contentKey==="कंस वध"?"Approved 2026–2030 catalogue; Kartika Shukla Dashami; https://www.drikpanchang.com/festivals/kansa-vadh/kansa-vadh-date-time.html; unique sunrise only":contentKey==="श्री बगलामुखी महाविद्या जयन्ती"?"Approved 2026, 2028, 2029 catalogue; Vaishakha Shukla Ashtami; https://www.drikpanchang.com/hindu-goddesses/parvati/mahavidya/bagalamukhi/goddess-bagalamukhi.html; unique sunrise only":["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].includes(contentKey)?"Purnimanta Jyeshtha Krishna Pratipada or Amavasya respectively; approved historical cards and unique local sunrise evidence; Drik 2026, 2030, 2031 ordinary date witnesses (https://www.drikpanchang.com/calendars/hindu/hinducalendar.html?year=2031); Shani Jayanti complete-day vriddhi additionally verified by owner Drik 2038 and 2039 screenshots and HinduCalculator annual lists; other exceptional precedence not inferred":"unique local sunrise witness; exceptional kshaya/vriddhi require independent precedence"),
     hinduTithi:month+" "+(index>=15?"कृष्ण":"शुक्ल")+" "+tithi,
     calculate({dailyPanchang}){
       // At a Purnimanta month boundary, the actual sunrise month
