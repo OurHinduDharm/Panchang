@@ -39,11 +39,17 @@ test("fresh 2032 local calculations pass the independent occurrence and assembly
 // deciding the universal precedence; do not publish a date override.
 test("diagnose exceptional 2038 and 2039 Shani Jayanti sunrise evidence",{timeout:120000},async()=>{
   const {generateYear}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+  const {selectPurnimantaMonthStart}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
   const rules=json("../data/dwadashi-vrata-rules.json");
   for(const [year,reference] of [[2038,"2038-06-02"],[2039,"2039-05-22"]]){
     const {annualReview}=await generateYear(year,{location:normalizeFestivalObserver(pith),rules,includeLegacyCatalogue:false});
     const days=annualReview.dailyPanchang.filter(d=>Math.abs(Date.parse(d.date)-Date.parse(reference))<=2*86400000);
     assert.equal(days.length,5);
+    assert.equal(selectPurnimantaMonthStart(annualReview.dailyPanchang,"ज्येष्ठ",29).date,reference);
+    const witness=days.find(d=>d.date===reference).sunriseTithi;
+    const [start,end]=year===2038?["2038-06-02T04:13:00+05:30","2038-06-03T05:53:00+05:30"]:["2039-05-22T04:35:00+05:30","2039-05-23T07:07:00+05:30"];
+    assert.ok(Math.abs(Date.parse(witness.tithiStartTime)-Date.parse(start))<180000);
+    assert.ok(Math.abs(Date.parse(witness.tithiEndTime)-Date.parse(end))<180000);
     console.log("SHANI_JAYANTI_EVIDENCE="+JSON.stringify({year,reference,days:days.map(d=>({date:d.date,masa:d.masa,sunrise:d.sunrise,sunset:d.sunset,sunriseTithi:d.sunriseTithi,tithi:d.tithi,tithiStartTime:d.tithiStartTime,tithiEndTime:d.tithiEndTime}))}));
   }
 });
