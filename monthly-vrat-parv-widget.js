@@ -499,6 +499,7 @@ function installQueryClear(input, label) {
       var tools=await (eclipseToolsPromise||loadEclipseTools());
       if(!tools||typeof tools.discoverEclipses!=="function"||
          typeof tools.getLocalVisibility!=="function"||
+         typeof tools.isEclipseRitualApplicable!=="function"||
          typeof tools.getEclipseDayPanchangs!=="function"){
         throw new Error("Eclipse visibility module unavailable");
       }
@@ -517,7 +518,7 @@ function installQueryClear(input, label) {
         var visibilityDate=zonedDateTimeToUtc(dateKey,12,0,location.timeZone);
         var dayPanchangs=tools.getEclipseDayPanchangs(visibilityDate,values.observer,values.panchangLib,values.location.timeZone);
         var visibility=tools.getLocalVisibility(grahan,dayPanchangs);
-        if(!visibility||visibility.localVisible!==true)return;
+        if(!tools.isEclipseRitualApplicable(grahan,visibility))return;
         var description="स्थान: "+String(values.location.name||values.location.city||"चयनित स्थान")+" में यह ग्रहण दृश्य है।";
         var sutak=grahan.sutakKaal;
         if(sutak&&sutak.start&&sutak.end){
