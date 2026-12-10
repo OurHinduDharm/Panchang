@@ -14,6 +14,7 @@ import {reviewAkshayaTritiya} from "../akshaya-tritiya.mjs";
 import {reviewAnnualNavratri,hydrateNavratriYogaEvidence} from "./annual-navratri-evidence.mjs";
 import {resolveSamavedaAnnualDecision} from "../samaveda-annual-review.js";
 import {ordinarySamavedaWitness} from "./annual-samaveda-witness.mjs";
+import {reviewAnnualPurnima} from "./annual-purnima-evidence.mjs";
 
 function annualTithiDecision(observance) {
   return ({year, dailyPanchang}) => {
@@ -496,6 +497,23 @@ export const majorFestivalRules = [
           return {date:two.date,evidence:"mahavidya-madhyahna-dual-later-sunrise-longer"};
       }
       return {};
+    }
+  })),
+  // These existing Jayanti identities follow the ordinary Purnima date,
+  // not the separately calculated Purnima fast. Local reference witnesses:
+  // Lalita 2032-02-26, Lakshmi 2031-03-09, Bhairavi 2031-12-28.
+  ...[
+    ["श्री षोडशी महाविद्या जयंती","माघ"],
+    ["श्री महालक्ष्मी जयंती","फाल्गुन"],
+    ["श्री त्रिपुरभैरवी महाविद्या जयंती","मार्गशीर्ष"]
+  ].map(([contentKey,month])=>({
+    contentKey,ruleId:"ordinary-annual-devi-purnima",ruleVersion:"1",
+    source:"Approved Pithoragarh 2026–2030 cards and owner Drik dedicated local Jayanti pages (10 Dec 2026); ordinary regular Purnima, not the Purnima fast; shared general Purnima resolver; no separate textual karmakala asserted.",
+    hinduTithi:month+" शुक्ल पूर्णिमा",
+    calculate({dailyPanchang}){
+      const cycles=reviewAnnualPurnima({dailyPanchang}).filter(c=>c.month===month&&c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].generalDate)return {};
+      return {date:cycles[0].generalDate,evidence:"devi-jayanti-regular-"+cycles[0].generalReason};
     }
   })),
   {contentKey:"स्वतंत्रता दिवस",ruleId:"independence-day-civil-date",ruleVersion:"1",source:"Indian Independence Act 1947; annual national observance 15 August (not a lunar vrata).",hinduTithi:"",calculate:({year})=>({date:year+"-08-15",evidence:"fixed-civil-national-day"})},
