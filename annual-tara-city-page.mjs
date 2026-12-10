@@ -344,7 +344,8 @@ if (params.has("geoname")) {
   loadIndexedCity(geoName);
 } else if (params.has("city")) {
   connectAnnualBloggerCity();
-  if (Object.hasOwn(locations, params.get("city"))) city.value = params.get("city");
+  const requestedCity = params.get("city");
+  city.value = Object.hasOwn(locations, requestedCity) ? requestedCity : "";
   if (city.value) calculateSelection(false);
   else status.textContent = "कृपया स्थान चुनें।";
 } else {
