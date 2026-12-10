@@ -99,3 +99,31 @@ test("compact year edges and sunrise anchor reuse preserve every evidence day an
   }
   console.log("LOCAL_FESTIVAL_BOUNDARY_BENCHMARK="+JSON.stringify({fullMs:Math.round(fullMs),compactMs:Math.round(compactMs),eventCount:result.eventCount}));
 });
+
+test("month-first validated recurring cards match the audited annual records exactly",{timeout:180000},async()=>{
+  const {calculateFirstFestivalMonth}=await import("../scripts/calculate-first-festival-month.mjs");
+  const {annualFestivalPanchangSampler}=await import("../scripts/annual-festival-panchang-sample.mjs");
+  const {isFirstFestivalMonth}=await import("../festival-partial-year.mjs");
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  for(const [loc,year] of [
+    [{name:"Varanasi",lat:25.31668,lon:83.01041,elevation:86,timeZone:"Asia/Kolkata"},2032],
+    [mumbai,2031], [pith,2038],
+    [{name:"Delhi",lat:28.65,lon:77.23,elevation:228,timeZone:"Asia/Kolkata"},2040]
+  ]){
+    const location=normalizeFestivalObserver(loc),input={year,location,rules,catalogue,astronomy};
+    const samplePanchang=annualFestivalPanchangSampler(astronomy);
+    const annual=await calculateLocalPartialFestivalYear(input);
+    const byKey=new Map(annual.events.map(e=>[e.date+"::"+e.title,e]));
+    for(let month=1;month<=12;month++){
+      const first=calculateFirstFestivalMonth({...input,samplePanchang,month});
+      assert.ok(first.events.length>5);
+      assert.ok(isFirstFestivalMonth(first,year,month,location.name));
+      assert.ok(!isPartialFestivalYear(first,year,location.name));
+      assert.ok(!isFirstFestivalMonth(first,year,month%12+1,location.name));
+      assert.ok(!isFirstFestivalMonth(first,year,month,"Another city"));
+      assert.ok(!isFirstFestivalMonth({...first,events:[...first.events,first.events[0]]},year,month,location.name));
+      for(const e of first.events)assert.deepEqual(e,byKey.get(e.date+"::"+e.title));
+    }
+  }
+});

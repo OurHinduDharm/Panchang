@@ -25,3 +25,21 @@ export function partialFestivalMonth(data,year,month,expectedLocation="Pithoraga
   return {schemaVersion:1,year,month,monthName:names[month-1],status:"partial",completeYear:false,
     locationScope:data.locationScope,events:data.events.filter(e=>e.date.startsWith(prefix)).map(e=>structuredClone(e))};
 }
+
+// Separate protocol for the verified recurring cards, not an annual-cache
+// payload. The receiver validates the requested observer and exact month.
+export function isFirstFestivalMonth(data,year,month,location){
+  if(!Number.isInteger(year)||year<2031||year>2040||!Number.isInteger(month)||month<1||month>12||
+     data?.schemaVersion!==1||data.year!==year||data.month!==month||data.status!=="partial"||
+     data.completeYear!==false||data.progress!=="month-first"||typeof location!=="string"||!location.trim()||
+     data.locationScope!==location||!Array.isArray(data.events)||!data.events.length)return false;
+  const prefix=year+"-"+String(month).padStart(2,"0")+"-",seen=new Set();
+  return data.events.every(e=>{
+    if(e?.reviewStatus!=="approved"||!validPanchangDate(e.date)||!e.date.startsWith(prefix)||
+       typeof e.title!=="string"||!e.title.trim()||typeof e.description!=="string"||!e.description.trim()||
+       !inPublicFestivalScope(e))return false;
+    const id=e.date+"::"+e.title;
+    if(seen.has(id))return false;
+    seen.add(id);return true;
+  });
+}

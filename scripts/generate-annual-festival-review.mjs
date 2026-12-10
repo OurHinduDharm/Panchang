@@ -18,6 +18,8 @@ import {resolveTrisprishaSourcePrecedence,normalizeAnnualTrisprishaPartitions} f
 import {reviewShivaratriSourcePrecedence} from "../shivaratri-nishita-review.mjs";
 import {reviewVinayakaCycle} from "../vinayaka-madhyahna-review.mjs";
 
+import {firstMonthWindow} from "./first-festival-month-window.mjs";
+
 const TRISPRISHA_TRADITIONS=["smarta-householder","smarta-mumukshu","vaishnava"];
 function trisprishaAlternatives(result){
   const cycles=(result.evaluations??[]).filter(row=>row.pattern==="dasami-ekadashi-trayodashi-sunrise-sequence-with-dwadashi-ksaya");
@@ -667,8 +669,12 @@ export function resolveSmartaEkadashiUbhayadhikya(days,index){
 
 // Policy choices are explicit and scoped to already researched exceptions.
 // No personal eligibility or universal tradition is inferred.
-export function buildRecurringFestivalReview({annual,year,adjacentYears=null,decisionPolicy={}}){
-  validateAnnualInput(annual,year);
+export function buildRecurringFestivalReview({annual,year,adjacentYears=null,decisionPolicy={},month=null}){
+  if(month===null)validateAnnualInput(annual,year);
+  else{
+    if(adjacentYears||annual?.year!==year||!Array.isArray(annual.dailyPanchang))throw Error("Invalid month review evidence");
+    firstMonthWindow(year,month,annual.dailyPanchang);
+  }
   const {trisprishaTradition=null,monthlyVinayakaSource=null}=decisionPolicy;
   if(trisprishaTradition!==null&&!["smarta-householder","smarta-mumukshu"].includes(trisprishaTradition))
     throw Error("Explicit Smarta Trisprisha tradition required");
@@ -682,6 +688,7 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
   const after=verified("next")?adjacentYears.next.dailyPanchang.slice(0,4):[];
   const days=[...before,...annual.dailyPanchang,...after];
   const belongs=date=>typeof date==="string"&&date.startsWith(year+"-");
+  const inMonth=month===null?belongs:firstMonthWindow(year,month).includes;
   const adjacentYearOccurrences=[];
   const contexts=buildFestivalRuleContexts(days);
   const normalized=normalizeAnnualTrisprishaPartitions(contexts);
@@ -699,7 +706,7 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
       if(last&&last.end===i-1)last.end=i;
       else groups.push({start:i,end:i});
     }
-    const occurrences=groups.filter(({start,end})=>days.slice(start,end+1).some(d=>belongs(d.date))).map(({start,end})=>{
+    const occurrences=groups.filter(({start,end})=>days.slice(start,end+1).some(d=>inMonth(d.date))).map(({start,end})=>{
       const first=days[start].date,last=days[end].date;
       const boundary=start===0||end===days.length-1;
       // Include neighbouring days for sunrise/previous-tithi evidence.

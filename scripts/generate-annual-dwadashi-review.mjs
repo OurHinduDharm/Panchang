@@ -328,6 +328,12 @@ function sampleAnnualDay(year,offset,observer,reuseSunriseAnchor=false,samplePan
   return {date,day,annualDay,noonPanchang,sunrisePanchang};
 }
 
+// Only used for month-first recurring rules; no fabricated full-year inputs.
+export function sampleFestivalPanchangDays(year,location,offset,count,samplePanchang) {
+  const observer=new Observer(location.latitude,location.longitude,location.elevation);
+  return Array.from({length:count},(_,i)=>sampleAnnualDay(year,offset+i,observer,true,samplePanchang).annualDay);
+}
+
 // Use exactly the generator's astronomical sampling at the two civil-year
 // edges needed by the direct release audit. One extra day at an available
 // edge preserves solar ingress annotations without inventing a partial day.

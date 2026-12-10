@@ -28,7 +28,7 @@ const mime={".mjs":"text/javascript",".js":"text/javascript",".html":"text/html;
 const browser=await chromium.launch();
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:"Asia/Kolkata"});
- let workerRequests=0,canonicalRequests=0;
+ let workerRequests=0,canonicalRequests=0,annualGate=null,blockAnnualAsFailure=false;
  await context.route("**/*",async route=>{
    const url=new URL(route.request().url()),headers={"Access-Control-Allow-Origin":"*"};
    let path=url.pathname;
@@ -49,6 +49,10 @@ try{
    else return route.abort();
    if(path.endsWith("/festival-local-year-worker.mjs")){workerRequests++;console.log("LOCAL_WORKER_MODULE",url.href);}
    if(path==="/data/festivals/partial-2032.json")canonicalRequests++;
+   if(path==="/scripts/calculate-local-partial-festival-year.mjs"){
+     if(annualGate)await annualGate;
+     if(blockAnnualAsFailure)return route.fulfill({status:503,headers});
+   }
    const file=resolve(root,"."+path);
    if(!file.startsWith(root+sep))return route.abort();
    try{return route.fulfill({headers,contentType:mime[extname(file)]??"application/octet-stream",body:await readFile(file)});}
@@ -73,31 +77,59 @@ try{
    await page.goto(host+"?year=2032&month=01");
    await page.evaluate(()=>localStorage.setItem("ohdPanchangCityId","geonames:1253405"));
    const requestsBefore=workerRequests;
+   let releaseAnnual;
+   annualGate=new Promise(resolve=>{releaseAnnual=resolve;});
    await page.reload();
    await page.waitForFunction(()=>/Varanasi/.test(document.querySelector("#locationStatus")?.textContent??""));
    const started=Date.now();
+   const cards=page.locator("#events .event");
+   const waitForStage=(month,stage,count)=>page.waitForFunction(({month,stage,count})=>{
+     const cards=[...document.querySelectorAll("#events .event")];
+     return document.querySelector("#events .note")?.dataset.stage===stage &&
+       cards.length===count && cards.every(c=>c.dataset.date.startsWith("2032-"+month+"-"));
+   },{month,stage,count},{timeout:30000});
+   const identities=()=>cards.evaluateAll(cards=>cards.map(c=>c.dataset.date+"::"+c.dataset.eventTitle));
+   let firstJan,firstMs;
    try{
-     await page.waitForFunction(()=> (/Varanasi/.test(document.querySelector("#events .note")?.textContent??"")&&
-       document.querySelectorAll("#events .event").length>5) || document.body.innerText.includes("चुने हुए स्थान की व्रत-पर्व सूची अभी उपलब्ध नहीं हुई"),{},{timeout:185000});
-     assert.ok(await page.locator("#events .event").count()>5,"local calculation must return visible cards");
-   }catch(e){
-     console.log("LOCAL_BROWSER_STATE",JSON.stringify({host,workerRequests,canonicalRequests,status:await page.locator("#locationStatus").innerText(),events:await page.locator("#events").innerText(),body:(await page.locator("body").innerText()).slice(0,1600)}));
-     throw e;
+     await waitForStage("01","month-first",12);
+     firstMs=Date.now()-started;
+     firstJan=await identities();
+     assert.match(await page.locator("#events .note").first().innerText(),/Varanasi.*लोड हो रहे/);
+     // A different visible month can be prioritized even while annual
+     // resources are not yet available; there is no second city worker.
+     const countAfter=workerRequests;
+     await page.locator("#monthSelect").selectOption("02");
+     await waitForStage("02","month-first",11);
+     await page.locator("#monthSelect").selectOption("01");
+     await waitForStage("01","month-first",12);
+     assert.deepEqual(await identities(),firstJan);
+     assert.equal(workerRequests,countAfter);
+     assert.ok(workerRequests>requestsBefore,"real module Worker was loaded");
+   }finally{
+     releaseAnnual();annualGate=null;
    }
-   const coldMs=Date.now()-started;
-   assert.ok(workerRequests>requestsBefore,"real module Worker was loaded");
-   assert.doesNotMatch(await page.locator("#events .note").first().innerText(),/अन्य नगरों में|दिनांक भिन्न/);
-   const jan=await page.locator("#events .event").evaluateAll(cards=>cards.map(c=>c.dataset.date));
-   assert.ok(jan.every(d=>d.startsWith("2032-01-")));
+   await waitForStage("01","ready",18);
+   const january=await identities();
+   assert.ok(firstJan.every(id=>january.includes(id)),"first cards remain unchanged in the audited list");
    const countAfter=workerRequests,warm=Date.now();
    await page.locator("#monthSelect").selectOption("02");
-   await page.waitForFunction(()=>document.querySelectorAll("#events .event").length>5&&
-     [...document.querySelectorAll("#events .event")].every(c=>c.dataset.date.startsWith("2032-02-")));
+   await waitForStage("02","ready",22);
    const warmMs=Date.now()-warm;
-   assert.equal(workerRequests,countAfter,"same-city month changes reuse the annual result");
+   assert.equal(workerRequests,countAfter,"same-city cached month switch does not start a worker");
    assert.ok(warmMs<10000,"cached month switch should not repeat annual calculation");
-   assert.ok(await page.locator("#events .event").first().evaluate(e=>e.scrollWidth<=e.clientWidth+1));
-   console.log("LOCAL_BROWSER_TIMING="+JSON.stringify({host,coldMs,warmMs,janCount:jan.length,canonicalRequests}));
+   assert.ok(await cards.first().evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+   console.log("LOCAL_BROWSER_TIMING="+JSON.stringify({host,firstMs,warmMs,firstCount:firstJan.length,janCount:january.length,canonicalRequests}));
  }
+ // Closing and reopening the page simulates an annual-only resource
+ // failure without corrupting or shadowing the month evidence.
+ blockAnnualAsFailure=true;
+ await page.goto(blogger+"/p/masik-vrat-parv.html?year=2032&month=01");
+ const retry=page.getByRole("button",{name:"फिर कोशिश करें"});
+ await retry.waitFor({timeout:30000});
+ assert.equal(await page.locator("#events .event").count(),12,"annual failure retains actual first cards");
+ blockAnnualAsFailure=false;
+ await retry.click();
+ await page.waitForFunction(()=>document.querySelector("#events .note")?.dataset.stage==="ready"&&
+   document.querySelectorAll("#events .event").length===18,{},{timeout:30000});
  await context.close();
 }finally{await browser.close();}

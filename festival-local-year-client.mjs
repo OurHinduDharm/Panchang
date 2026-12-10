@@ -1,4 +1,4 @@
-import {isPartialFestivalYear} from "./festival-partial-year.mjs";
+import {isPartialFestivalYear,isFirstFestivalMonth} from "./festival-partial-year.mjs";
 
 export function normalizeFestivalObserver(location){
   if(!location||location.elevationStatus==="unknown"||
@@ -27,13 +27,21 @@ let pending=null;
 export function cancelLocalFestivalYear(){
   if(pending)pending.cancel();
 }
-export function loadLocalFestivalYear(year,location){
+export function loadLocalFestivalYear(year,location,month,onFirstMonth){
+  function subscribe(task){
+    task.month=month;
+    task.onFirstMonth=onFirstMonth;
+    const existing=task.firstMonths.get(month);
+    if(existing)task.onFirstMonth?.(existing);
+    else task.prioritize?.(month);
+    return task.promise;
+  }
   const key=festivalObserverCacheKey(year,location);
-  if(pending?.key===key)return pending.promise;
+  if(pending?.key===key)return subscribe(pending);
   cancelLocalFestivalYear();
   let worker,url,timer,resolvePromise,rejectPromise;
   const promise=new Promise((resolve,reject)=>{resolvePromise=resolve;rejectPromise=reject;});
-  const task={key,promise,cancel:()=>finish(new DOMException("Aborted","AbortError"))};
+  const task={key,promise,month,onFirstMonth,firstMonths:new Map(),cancel:()=>finish(new DOMException("Aborted","AbortError"))};
   pending=task;
   function finish(error,data){
     if(pending!==task)return;
@@ -50,17 +58,29 @@ export function loadLocalFestivalYear(year,location){
     url=URL.createObjectURL(new Blob(["import "+JSON.stringify(scriptUrl.href)+";"],{type:"text/javascript"}));
     worker=new Worker(url,{type:"module"});
     let requestSent=false;
+    task.prioritize=month=>{
+      if(!requestSent)return;
+      try{worker.postMessage({type:"prioritize",key,month});}
+      catch(error){finish(error);}
+    };
     worker.onmessage=({data:reply})=>{
       if(reply?.type==="ready"){
         if(!requestSent){
           requestSent=true;
-          try{worker.postMessage({key,year,location});}
+          try{worker.postMessage({key,year,location,month:task.month});}
           catch(error){finish(error);}
         }
         return;
       }
       if(!requestSent)return;
       if(reply?.key!==key||reply.year!==year)return;
+      if(reply?.type==="first-month"){
+        if(isFirstFestivalMonth(reply.data,year,reply.month,location.name)){
+          task.firstMonths.set(reply.month,reply.data);
+          if(reply.month===task.month)task.onFirstMonth?.(reply.data);
+        }
+        return;
+      }
       if(reply.error)return finish(new Error(reply.error));
       if(!isPartialFestivalYear(reply.data,year,location.name))return finish(new Error("Invalid local calendar"));
       finish(null,reply.data);

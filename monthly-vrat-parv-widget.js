@@ -1409,9 +1409,12 @@ function installQueryClear(input, label) {
     if(query&&!visible&&total){
       if(!empty){
         empty=document.createElement("div");empty.className="empty filter-empty";
-        empty.textContent="कोई पर्व नहीं मिला। खोज का शब्द बदलें।";
         eventsEl.appendChild(empty);
       }
+      const stage=eventsEl.querySelector(".note[data-stage]")?.dataset.stage;
+      empty.textContent=stage==="month-first"?"अभी दिख रहे कार्डों में नहीं मिला। बाकी सूची लोड हो रही है…":
+        stage==="month-stalled"?"अभी दिख रहे कार्डों में नहीं मिला। बाकी सूची फिर लोड करके देखें।":
+        "कोई पर्व नहीं मिला। खोज का शब्द बदलें।";
       empty.hidden=false;
     }else if(empty){empty.hidden=true;}
   }
@@ -1508,7 +1511,17 @@ function installQueryClear(input, label) {
     eventsEl.replaceChildren();
     if(data?.status==="partial"){
       var partialNotice=document.createElement("div");partialNotice.className="note";partialNotice.style.marginTop="0";
-      partialNotice.textContent="व्रत-पर्व — "+String(data.locationName||data.locationScope||"चुना हुआ स्थान")+"। शेष पर्व क्रमशः जोड़े जाएंगे।";
+      partialNotice.dataset.stage=data.progress??"ready";
+      var note=data.progress==="month-first"?" इस महीने के और कार्ड लोड हो रहे हैं…":
+        data.progress==="month-stalled"?" इस महीने की बाकी सूची लोड नहीं हुई।":
+        " शेष पर्व क्रमशः जोड़े जाएंगे।";
+      partialNotice.textContent="व्रत-पर्व — "+String(data.locationName||data.locationScope||"चुना हुआ स्थान")+"।"+note;
+      if(data.progress==="month-stalled"){
+        var retry=document.createElement("button");
+        retry.type="button";retry.textContent="फिर कोशिश करें";
+        retry.addEventListener("click",()=>loadMonth());
+        partialNotice.append(" ",retry);
+      }
       eventsEl.appendChild(partialNotice);
     }else if(reviewMode&&data&&data.status&&data.status!=="approved"){
       var dataNotice=document.createElement("div");dataNotice.className="note";dataNotice.style.marginTop="0";
@@ -1889,7 +1902,7 @@ function installQueryClear(input, label) {
     }catch(error){console.warn("Special calendar unavailable",error);}
   }
   const partialAnnualCache=new Map();
-  async function loadPartialMonth(year,month,signal){
+  async function loadPartialMonth(year,month,signal,onFirstMonth){
     const location=normalizeFestivalObserver(getLocalLocation());
     const canonical=isCanonicalFestivalObserver(location);
     const scope=canonical?"Pithoragarh, India":location.name;
@@ -1902,7 +1915,9 @@ function installQueryClear(input, label) {
         if(!response.ok)throw new Error("Partial year unavailable");
         data=await response.json();
       }else{
-        data=await loadLocalFestivalYear(year,location);
+        data=await loadLocalFestivalYear(year,location,month,first=>{
+          if(!signal.aborted)onFirstMonth({...first,locationName:location.name});
+        });
       }
       if(signal.aborted)throw new DOMException("Aborted","AbortError");
       if(!isPartialFestivalYear(data,year,scope))throw new Error("Invalid observer-specific annual data");
@@ -1946,13 +1961,24 @@ function installQueryClear(input, label) {
     eventsEl.replaceChildren();
     var loading=document.createElement("div");loading.className="empty";loading.textContent="इस महीने की सूची लोड हो रही है…";eventsEl.appendChild(loading);
     var url="https://ourhindudharm.github.io/Panchang/data/festivals/"+year+"-"+String(month).padStart(2,"0")+".json";
-    var renderedCatalog=false;
+    var renderedCatalog=false,firstMonth=null;
     try{
       if(isPartialPublishedYear(year)){
-        var partial=await loadPartialMonth(year,month,controller.signal);
+        var partial=await loadPartialMonth(year,month,controller.signal,first=>{
+          if(token!==requestToken)return;
+          firstMonth=first;
+          render(first,year,month,token);
+          restoreViewportAnchor();
+        });
         if(token!==requestToken)return;
         // Keep the independent selected-observer dates, then add only
         // genuinely local eclipse cards. No legacy date replacements.
+        if(firstMonth){
+          // Keep already rendered controls and their in-flight time details
+          // when the audited full list adds more cards around them.
+          const firstCards=new Map(firstMonth.events.map(e=>[JSON.stringify(e),e]));
+          partial.events=partial.events.map(e=>firstCards.get(JSON.stringify(e))??e);
+        }
         render(partial,year,month,token);
         renderedCatalog=true;
         restoreViewportAnchor();focusFestivalCard();
@@ -2040,6 +2066,12 @@ function installQueryClear(input, label) {
     }catch(e){
       if(token!==requestToken)return;
       // A failed optional enrichment must not erase an already displayed catalog.
+      if(!renderedCatalog&&firstMonth){
+        // Retain real recurring cards if the background stage fails, but
+        // never imply that the first batch was the whole calculated list.
+        render({...firstMonth,progress:"month-stalled"},year,month,token);
+        restoreViewportAnchor();focusFestivalCard();return;
+      }
       if(renderedCatalog){
         console.warn("Monthly calendar enrichment unavailable",e);
         focusFestivalCard();return;
