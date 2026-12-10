@@ -153,14 +153,22 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         .filter(c=>c.rises.some(d=>d.sunriseMasa===month&&d.date.startsWith(year+"-")));
       const candidate=matching.length===1?matching[0]:null,cycle=candidate?.cycle;
       let date;
-      if(cycle&&cycle.first>year+"-01-01"&&cycle.last<year+"-12-31"&&candidate.rises.length===1){
+      if(cycle&&cycle.first>year+"-01-01"&&cycle.last<year+"-12-31"&&[1,2].includes(candidate.rises.length)){
         const a=days.findIndex(d=>d.date===cycle.first),b=days.findIndex(d=>d.date===cycle.last);
         if(a>0&&b>=a&&b+1<days.length&&days.slice(a-1,b+1).every((d,k)=>{
           const next=days[a+k];
           return completeDay(d,next)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(next.tithis[0]?.index);
-        }))date=candidate.rises[0].date;
+        })){ 
+          if(candidate.rises.length===1)date=candidate.rises[0].date;
+          else if(index===29){
+            const [first,second]=candidate.rises, r1=Date.parse(first.sunrise),r2=Date.parse(second.sunrise),s2=Date.parse(second.sunset);
+            if(first.sunriseMasa===month&&second.sunriseMasa===month&&Date.parse(second.date)-Date.parse(first.date)===86400000&&
+              Date.parse(cycle.start)<r1-60000&&r1<Date.parse(first.sunset)&&Date.parse(first.sunset)<r2&&
+              r2+60000<Date.parse(cycle.end)&&Date.parse(cycle.end)<r2+(s2-r2)*2/5)date=first.date;
+          }
+        }
       }
-      expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
+      expected.set(id,{contentKey,ruleId,ruleVersion:index===29?"2":"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
       continue;
     }
     const matches=cycles.filter(c=>c.index===index&&c.months.has(month));
