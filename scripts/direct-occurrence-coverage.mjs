@@ -226,12 +226,19 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           const midStart=rise+(set-rise)*0.4,midEnd=rise+(set-rise)*0.6;
           return {date:d.date,overlap:window==="sunset"?lo<=set&&set<hi:
             Math.max(lo,midStart)<Math.min(hi,midEnd),
-            full:window==="sunset"||lo<=midStart&&midEnd<=hi};
+            full:window==="sunset"||lo<=midStart&&midEnd<=hi,
+            overlapMs:Math.min(hi,midEnd)-Math.max(lo,midStart),rise};
         }).filter(w=>w.overlap);
         if(witnesses.length===1&&witnesses[0].full)date=witnesses[0].date;
+        if(window==="madhyahna"&&witnesses.length===2){
+          const [first,second]=witnesses;
+          if(!first.full&&!second.full&&first.rise<lo&&lo<=second.rise&&second.rise<hi&&
+             Date.parse(second.date)-Date.parse(first.date)===86400000&&
+             second.overlapMs-first.overlapMs>60000)date=second.date;
+        }
       }
     }
-    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:window==="madhyahna"?"2":"1",
       first:c?.first,last:c?.last,date,mustHold:!date});
   }
   {
