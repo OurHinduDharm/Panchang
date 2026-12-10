@@ -74,7 +74,13 @@ try{
    window.Worker=class extends NativeWorker {
      constructor(...args){super(...args);console.info("LOCAL_WORKER_CREATED");
        this.addEventListener("error",e=>console.error("LOCAL_WORKER_ERROR",e.message,e.filename,e.lineno));
-       this.addEventListener("message",e=>console.info("LOCAL_WORKER_REPLY",e.data?.type??e.data?.error??("count="+e.data?.data?.eventCount)));
+       this.addEventListener("message",e=>{
+         console.info("LOCAL_WORKER_REPLY",e.data?.type??e.data?.error??("count="+e.data?.data?.eventCount));
+         // Record the actual audited worker output for DOM parity, not a fixed
+         // card count that becomes stale whenever another festival is integrated.
+         if(e.data?.data?.status==="partial"&&!e.data.type&&Array.isArray(e.data.data.events))
+           window.__testAnnualEvents=e.data.data.events.map(x=>x.date+"::"+x.title);
+       });
      }
    };
  });
@@ -120,7 +126,11 @@ try{
    assert.ok(firstJan.every(id=>january.includes(id)),"first cards remain unchanged in the audited list");
    const countAfter=workerRequests,warm=Date.now();
    await page.locator("#monthSelect").selectOption("02");
-   await waitForStage("02","ready",22);
+   const february=await page.evaluate(()=>window.__testAnnualEvents.filter(id=>id.startsWith("2032-02-")));
+   assert.ok(february.length>=22,"retain all earlier February festival coverage");
+   assert.ok(february.some(id=>id.includes("श्री षोडशी महाविद्या जयंती")),"merged Devi Jayanti must be available");
+   await waitForStage("02","ready",february.length);
+   assert.deepEqual((await identities()).sort(),february.sort(),"render every independently audited February card exactly once");
    const warmMs=Date.now()-warm;
    assert.equal(workerRequests,countAfter,"same-city cached month switch does not start a worker");
    assert.ok(warmMs<10000,"cached month switch should not repeat annual calculation");
