@@ -205,6 +205,35 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     }
     expected.set(id,{contentKey,ruleId,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"2":"1",first:c?.first,last:c?.last,date,mustHold:!date});
   }
+  // Independently reconstruct the ordinary regular Purnima date for
+  // three separately identified Devi Jayantis, not the fasting date.
+  for(const [contentKey,month] of [
+    ["श्री षोडशी महाविद्या जयंती","माघ"],
+    ["श्री महालक्ष्मी जयंती","फाल्गुन"],
+    ["श्री त्रिपुरभैरवी महाविद्या जयंती","मार्गशीर्ष"]
+  ]){
+    const ruleId="ordinary-annual-devi-purnima";
+    const matching=cycles.filter(c=>c.index===14&&c.months.has(month));
+    const c=matching.length===1&&matching[0].months.size===1?matching[0]:null;
+    let date;
+    if(c){
+      const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+      if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+        const n=days[i+k];
+        return completeDay(d,n)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(n.tithis[0]?.index);
+      })){
+        const lo=Date.parse(c.start),hi=Date.parse(c.end);
+        const rises=days.slice(i,j+1).filter(d=>lo<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<hi);
+        if(rises.length===1)date=rises[0].date;
+        else if(rises.length===2)date=completeSunriseDay(c,rises)??undefined;
+        else if(!rises.length&&i===j){
+          const d=days[i],a=Date.parse(d.sunrise),b=Date.parse(d.sunset),n=Date.parse(d.nextSunrise);
+          if(a<b&&b<n&&a+60000<lo&&lo+60000<a+(b-a)*2/5&&a+(b-a)*3/5+60000<hi&&hi+60000<n)date=d.date;
+        }
+      }
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",first:c?.first,last:c?.last,date,mustHold:!date});
+  }
   // Independent physical tithi audit of the two distinct Mahavidya profiles.
   for(const [contentKey,month,index,window] of [
     ["श्री छिन्नमस्ता महाविद्या जयंती","वैशाख",13,"sunset"],
