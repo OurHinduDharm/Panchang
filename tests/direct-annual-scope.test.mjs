@@ -338,8 +338,23 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     }
     console.log("ASHADHA_GUPT_DIRECT="+JSON.stringify({year,rows:gupt,parana}));
     const ordinary=data.automatic.records.filter(r=>r.ruleId.startsWith("ordinary-annual-")||r.ruleId==="independence-day-civil-date");
-    assert.equal(ordinary.length,13);
-    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,13);
+    assert.equal(ordinary.length,15);
+    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,15);
+    // Pithoragarh historical approved cards and unique local sunrise
+    // witnesses, with Drik ordinary dates including 2030/2031 cross-check.
+    const jayantiRefs={
+      2026:["2026-05-02","2026-05-16"],
+      2027:["2027-05-21","2027-06-04"],
+      2028:["2028-05-09","2028-05-24"],
+      2029:["2029-05-28","2029-06-12"],
+      2030:["2030-05-18","2030-06-01"],
+      2031:["2031-05-08","2031-05-21"]
+    }[year];
+    if(jayantiRefs)for(const [i,key] of ["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].entries()){
+      const row=ordinary.find(r=>r.contentKey===key);
+      assert.equal(row?.calculationStatus,"selected",key);
+      assert.equal(row?.date,jayantiRefs[i],key);
+    }
     // Approved local 2026–2030 cards, not date overrides. The Kansa
     // 2027 double-sunrise case is deliberately separate from ordinary cases.
     const batchTwoRefs={
@@ -1334,6 +1349,10 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       assert.equal(batchTwo.length,3);
       assert.equal(new Set(batchTwo.map(r=>r.contentKey)).size,3);
       console.log("ORDINARY_ANNUAL_BATCH_TWO="+JSON.stringify({year,rows:batchTwo}));
+      const jayantis=data.automatic.records.filter(r=>["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].includes(r.contentKey));
+      assert.equal(jayantis.length,2);
+      assert.equal(new Set(jayantis.map(r=>r.contentKey)).size,2);
+      console.log("NARADA_SHANI_ANNUAL="+JSON.stringify({year,rows:jayantis}));
       // Record physical and ritual-window evidence for the remaining
       // ordinary annual exceptions without changing any date decision.
       const ordinaryException={
