@@ -49,7 +49,17 @@ export function loadLocalFestivalYear(year,location){
     const scriptUrl=new URL("./festival-local-year-worker.mjs",import.meta.url);
     url=URL.createObjectURL(new Blob(["import "+JSON.stringify(scriptUrl.href)+";"],{type:"text/javascript"}));
     worker=new Worker(url,{type:"module"});
+    let requestSent=false;
     worker.onmessage=({data:reply})=>{
+      if(reply?.type==="ready"){
+        if(!requestSent){
+          requestSent=true;
+          try{worker.postMessage({key,year,location});}
+          catch(error){finish(error);}
+        }
+        return;
+      }
+      if(!requestSent)return;
       if(reply?.key!==key||reply.year!==year)return;
       if(reply.error)return finish(new Error(reply.error));
       if(!isPartialFestivalYear(reply.data,year,location.name))return finish(new Error("Invalid local calendar"));
@@ -58,7 +68,6 @@ export function loadLocalFestivalYear(year,location){
     worker.onerror=()=>finish(new Error("Local calendar calculation unavailable"));
     worker.onmessageerror=()=>finish(new Error("Invalid worker reply"));
     timer=setTimeout(()=>finish(new Error("Local calendar calculation timed out")),180000);
-    worker.postMessage({key,year,location});
   }catch(error){finish(error);}
   return promise;
 }

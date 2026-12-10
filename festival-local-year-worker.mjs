@@ -18,3 +18,7 @@ self.onmessage=async ({data:{year,location,key}})=>{
     self.postMessage({key,year,error:error instanceof Error?error.message:String(error)});
   }
 };
+
+// Static imports can suspend on top-level await. The first request must
+// not be sent until this module has installed its message handler.
+self.postMessage({type:"ready"});

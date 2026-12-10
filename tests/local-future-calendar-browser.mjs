@@ -8,8 +8,17 @@ const root=resolve(".");
 const site="https://ourhindudharm.github.io/Panchang";
 const blogger="https://ourhindudharm.blogspot.com";
 const panchang=await build({
-  stdin:{contents:'export { getPanchangam } from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export { Observer } from "astronomy-engine"; export { getAyanamsa,getPlanetaryPosition } from "@ishubhamx/panchangam-js";',resolveDir:root},
-  bundle:true,write:false,platform:"browser",format:"esm",external:["fs","node:fs"],
+  // Use the pinned package's real browser-compatible modules. Its Node
+  // entry also loads the unrelated Kundli file exporter.
+  stdin:{contents:`
+    export { getPanchangam } from "@ishubhamx/panchangam-js/dist/core/panchangam.js";
+    export { Observer } from "astronomy-engine";
+    export { getAyanamsa } from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js";
+    export { getPlanetaryPosition } from "@ishubhamx/panchangam-js/dist/core/planetary.js";
+    export { getGrahana } from "@ishubhamx/panchangam-js/dist/eclipse/index.js";
+    export { findTithiTransitions } from "@ishubhamx/panchangam-js/dist/core/transitions.js";
+  `,resolveDir:root},
+  bundle:true,write:false,platform:"browser",format:"esm",
   banner:{js:'import * as sharedAstronomy from "https://esm.sh/astronomy-engine@2.1.19"; const require = name => { if (name === "https://esm.sh/astronomy-engine@2.1.19") return sharedAstronomy; throw new Error("Unexpected require: " + name); };'},
   plugins:[{name:"shared-observer",setup(b){b.onResolve({filter:/^astronomy-engine$/},()=>({path:"https://esm.sh/astronomy-engine@2.1.19",external:true}));}}]
 });
@@ -21,8 +30,12 @@ try{
  await context.route("**/*",async route=>{
    const url=new URL(route.request().url()),headers={"Access-Control-Allow-Origin":"*"};
    let path=url.pathname;
-   if(url.origin==="https://esm.sh"&&path==="/@ishubhamx/panchangam-js@3.0.0")
+   if(url.origin==="https://esm.sh"&&path==="/@ishubhamx/panchangam-js@3.0.0"){
+     // Keep the worker's async module startup in the test even when CI
+     // serves the pinned engine from local files.
+     await new Promise(resolve=>setTimeout(resolve,150));
      return route.fulfill({headers,contentType:"text/javascript",body:panchang.outputFiles[0].text});
+   }
    if(url.origin==="https://esm.sh"&&path==="/astronomy-engine@2.1.19"||
       url.origin==="https://cdn.jsdelivr.net"&&path==="/npm/astronomy-engine@2.1.19/esm/astronomy.js")
      path="/node_modules/astronomy-engine/esm/astronomy.js";
@@ -48,7 +61,7 @@ try{
    window.Worker=class extends NativeWorker {
      constructor(...args){super(...args);console.info("LOCAL_WORKER_CREATED");
        this.addEventListener("error",e=>console.error("LOCAL_WORKER_ERROR",e.message,e.filename,e.lineno));
-       this.addEventListener("message",e=>console.info("LOCAL_WORKER_REPLY",e.data?.error??("count="+e.data?.data?.eventCount)));
+       this.addEventListener("message",e=>console.info("LOCAL_WORKER_REPLY",e.data?.type??e.data?.error??("count="+e.data?.data?.eventCount)));
      }
    };
  });
