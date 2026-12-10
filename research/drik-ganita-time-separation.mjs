@@ -439,7 +439,8 @@ export function scanDrikSolarAltitudeTransitions({
 
 export function azimuthSeparationDegrees(azimuthA, azimuthB) {
   if (![azimuthA, azimuthB].every(Number.isFinite)) return NaN;
-  return Math.abs(((azimuthA - azimuthB + 540) % 360) - 180);
+  const difference = ((azimuthA % 360) - (azimuthB % 360)) % 360;
+  return Math.abs(((difference + 540) % 360) - 180);
 }
 
 export function fitTheilSenLine(points) {
@@ -591,9 +592,9 @@ export function clockOfDayDifferenceMinutes(predictedUtcMs, observedUtcMs, utcOf
   const predictedLocal = new Date(predictedUtcMs + utcOffsetMinutes * 60_000);
   const observedLocal = new Date(observedUtcMs + utcOffsetMinutes * 60_000);
   const predictedMinute = predictedLocal.getUTCHours() * 60 + predictedLocal.getUTCMinutes() +
-    predictedLocal.getUTCSeconds() / 60;
+    predictedLocal.getUTCSeconds() / 60 + predictedLocal.getUTCMilliseconds() / 60_000;
   const observedMinute = observedLocal.getUTCHours() * 60 + observedLocal.getUTCMinutes() +
-    observedLocal.getUTCSeconds() / 60;
+    observedLocal.getUTCSeconds() / 60 + observedLocal.getUTCMilliseconds() / 60_000;
   return ((predictedMinute - observedMinute + 720 + 1440) % 1440) - 720;
 }
 

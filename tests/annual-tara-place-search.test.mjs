@@ -62,3 +62,11 @@ test("major city dropdown uses distinct existing GeoNames observers", () => {
   assert.equal(rows.get("1253405")[1], "Varanasi");
   assert.equal(rows.get("1279259")[1], "Agra");
 });
+
+test("a normalized query outside the search limits skips the place index", async t => {
+  const fetch = t.mock.method(globalThis, "fetch", () => { throw new Error("unexpected download"); });
+  for (const query of ["x".repeat(101), "a\u0301"]) {
+    assert.deepEqual(await searchTaraPlaces(query), []);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+});

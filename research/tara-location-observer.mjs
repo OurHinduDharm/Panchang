@@ -19,10 +19,11 @@ export function normalizeTaraObserver(input) {
     throw new RangeError("Invalid elevation");
   }
   const name = typeof input.name === "string" ? input.name.trim() : "";
+  const knownElevation = input.elevationStatus === "unknown" ? null : elevation ?? null;
   const observer = {
     latitude, longitude,
-    elevation: elevation ?? null,
-    elevationStatus: elevation == null ? "unknown" : "provided",
+    elevation: knownElevation,
+    elevationStatus: knownElevation === null ? "unknown" : input.elevationStatus === "estimated" ? "estimated" : "provided",
     name: name || null
   };
   return Object.freeze(observer);
@@ -38,6 +39,7 @@ export function requireTaraElevation(observer) {
 
 export function taraObserverKey(input) {
   const observer = normalizeTaraObserver(input);
-  return [observer.latitude.toFixed(6), observer.longitude.toFixed(6),
+  const key = [observer.latitude.toFixed(6), observer.longitude.toFixed(6),
     observer.elevation === null ? "unknown" : observer.elevation.toFixed(1)].join(":");
+  return observer.elevationStatus === "estimated" ? key + ":estimated" : key;
 }

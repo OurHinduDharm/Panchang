@@ -52,3 +52,24 @@ test("every city in the bundled India city index has coordinates and elevation",
     assert.ok(Number.isFinite(row[6]) && row[6] >= -500 && row[6] <= 9000, String(row[1]));
   }
 });
+
+test("an unknown height represented by zero cannot start a Tara calculation", async () => {
+  const {resolveTaraLocation} = await import("../research/tara-astronomy-context.mjs");
+  const place = {latitude: 28, longitude: 77, elevation: 0, elevationStatus: "unknown"};
+  assert.throws(() => resolveTaraLocation(place), /elevation/i);
+  assert.throws(() => requireTaraElevation(place), /elevation/i);
+  assert.equal(resolveTaraLocation({...place, elevationStatus: "provided"}).observer.elevation, 0);
+});
+
+test("estimated elevation provenance survives astronomy context creation", async () => {
+  const {createTaraContextFromPanchangLocation} = await import("../research/tara-astronomy-context.mjs");
+  const place = {latitude: 28, longitude: 77, elevation: 210, elevationStatus: "estimated"};
+  const context = createTaraContextFromPanchangLocation(place, class {}, 2027);
+  assert.equal(context.observer.elevationStatus, "estimated");
+  assert.equal(context.elevationSourceApproximate, true);
+});
+
+test("cached results cannot reuse another elevation source label", () => {
+  const place = {latitude: 28, longitude: 77, elevation: 210};
+  assert.notEqual(taraObserverKey({...place, elevationStatus: "estimated"}), taraObserverKey(place));
+});

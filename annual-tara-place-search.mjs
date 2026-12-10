@@ -32,9 +32,12 @@ function toPlace([id, city, stateCode, districtCode, latitude, longitude, elevat
   };
 }
 
-export function matchPlaces(index, query) {
+function searchTerm(query) {
   const term = searchKey(query);
-  if (term.length < 2 || term.length > 100) return [];
+  return term.length >= 2 && term.length <= 100 ? term : "";
+}
+
+function matchesForTerm(index, term) {
   const exact = [], prefix = [];
   for (const row of index.cities) {
     const names = [row[1], ...row[7]].map(searchKey);
@@ -45,9 +48,14 @@ export function matchPlaces(index, query) {
   return exact.concat(prefix).slice(0, 12).map(row => toPlace(row, index));
 }
 
+export function matchPlaces(index, query) {
+  const term = searchTerm(query);
+  return term ? matchesForTerm(index, term) : [];
+}
+
 export async function searchTaraPlaces(query) {
-  if (query.trim().length < 2) return [];
-  return matchPlaces(await loadIndex(), query);
+  const term = searchTerm(query);
+  return term ? matchesForTerm(await loadIndex(), term) : [];
 }
 
 export async function findTaraPlace(id) {

@@ -40,7 +40,9 @@ export function getTimeZoneOffsetMinutes(value, timeZone) {
   const date = value instanceof Date ? value : new Date(value);
   if (!Number.isFinite(date.getTime())) throw new TypeError("A valid date is required");
   const parts = partsOf(date, timeZone);
-  const representedUtc = Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+  const represented = new Date(0);
+  represented.setUTCFullYear(parts.year, parts.month - 1, parts.day);
+  const representedUtc = represented.setUTCHours(parts.hour, parts.minute, parts.second, 0);
   return Math.round((representedUtc - date.getTime()) / 60000);
 }
 
@@ -50,28 +52,38 @@ export function getIsoDateInTimeZone(value, timeZone) {
   return `${String(parts.year).padStart(4, "0")}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
 }
 
+function utcCalendarDate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new TypeError("A valid ISO date is required");
+  const date = new Date(value + "T00:00:00Z");
+  if (!Number.isFinite(+date) || date.toISOString().slice(0, 10) !== value) throw new RangeError("Invalid calendar date");
+  return date;
+}
+
 export function addIsoCalendarDays(value, amount) {
-  const match = String(value ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match || !Number.isInteger(amount)) throw new TypeError("A valid ISO date and integer day offset are required");
-  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + amount));
-  return date.toISOString().slice(0, 10);
+  const date = utcCalendarDate(value);
+  if (!Number.isInteger(amount)) throw new TypeError("An integer day offset is required");
+  date.setUTCDate(date.getUTCDate() + amount);
+  return date.toISOString().split("T")[0];
 }
 
 export function zonedDateTimeToUtc(isoDate, hour, minute, timeZone) {
-  const match = String(isoDate ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match || !Number.isInteger(hour) || hour < 0 || hour > 23 ||
+  const date = utcCalendarDate(isoDate);
+  if (!Number.isInteger(hour) || hour < 0 || hour > 23 ||
       !Number.isInteger(minute) || minute < 0 || minute > 59) {
-    throw new TypeError("A valid ISO date and local clock time are required");
+    throw new TypeError("A valid local clock time is required");
   }
   if (!isValidTimeZone(timeZone)) throw new RangeError("A valid IANA time zone is required");
-  const [year, month, day] = match.slice(1).map(Number);
-  const nominalUtc = Date.UTC(year, month - 1, day, hour, minute, 0, 0);
+  const nominalUtc = date.setUTCHours(hour, minute);
+  let previous;
   let candidate = new Date(nominalUtc);
   // Iteration resolves the offset at the target instant, including DST changes.
   for (let attempt = 0; attempt < 3; attempt++) {
     const offset = getTimeZoneOffsetMinutes(candidate, timeZone);
     const corrected = new Date(nominalUtc - offset * 60000);
     if (corrected.getTime() === candidate.getTime()) break;
+    // A skipped wall time alternates between the instants on either side of the gap.
+    if (corrected.getTime() === previous) return new Date(Math.max(+candidate, +corrected));
+    previous = candidate.getTime();
     candidate = corrected;
   }
   return candidate;
@@ -85,7 +97,5 @@ export function getTimeZoneOffsetForLocalDay(value, timeZone) {
 }
 
 export function getWeekdayForIsoDate(isoDate) {
-  const match = String(isoDate ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!match) throw new TypeError("A valid ISO date is required");
-  return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12)).getUTCDay();
+  return utcCalendarDate(isoDate).getUTCDay();
 }

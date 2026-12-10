@@ -75,3 +75,9 @@ test("future festival search uses the verified city-centre index for Hindi and E
   assert.equal(pith.location.elevation,1650);
   assert.deepEqual(await searchPublicFestivalCities("Invalid",()=>[{...place,elevation:Infinity}]),[]);
 });
+
+test("uppercase Indian country codes can share the selected city", async () => {
+  const location = {countryCode: "IN", city: "नई दिल्ली", lat: 28.6139, lon: 77.2090};
+  assert.equal((await resolveShareablePublicCity(location))?.id, "profile:delhi");
+  assert.equal(await resolveShareablePublicCity({...location, observerSource: "gps"}), null);
+});
