@@ -6,31 +6,9 @@ import {pathToFileURL} from "node:url";
 import {join} from "node:path";
 import {generateYear} from "./generate-annual-dwadashi-review.mjs";
 import {calculateDirectAnnualScope} from "./calculate-direct-annual-scope.mjs";
-import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 import {collectLocalEclipseEvidence,attachLocalEclipseEvidence} from "./annual-local-eclipse-evidence.mjs";
-import {isPartialFestivalYear} from "../festival-partial-year.mjs";
-export function buildPartialRelease(result,year){
-  const c=result?.calculation,cover=result?.coverage;
-  if(!c||c.year!==year||!cover||cover.issues?.length!==0||cover.expected!==c.inventory.records.length||
-     c.inventory.records.length!==c.automatic.records.length||!Array.isArray(result.catalogueOutsideBindings))
-    throw new Error("Independent inventory incomplete: "+year);
-  const selected=c.automatic.records.filter(r=>r.calculationStatus==="selected");
-  const ids=new Set(selected.map(r=>r.occurrenceId));
-  const held=new Set(c.automatic.records.filter(r=>r.calculationStatus!=="selected").map(r=>r.occurrenceId));
-  if(ids.size!==selected.length||ids.size+held.size!==c.inventory.records.length||
-     result.issues.some(i=>!i.occurrenceId||!held.has(i.occurrenceId))||
-     [...held].some(id=>!result.issues.some(i=>i.occurrenceId===id)))
-    throw new Error("Unaccounted release decision: "+year);
-  const assembled=assembleCalculatedFestivalYear({...c,
-    inventory:{year,records:c.inventory.records.filter(r=>ids.has(r.occurrenceId))},
-    automatic:{year,records:selected},exceptions:{year,schemaVersion:1,records:[]}});
-  if(!assembled.annual||assembled.report.issues.length)throw new Error("Selected scope assembly failed: "+year);
-  const data={schemaVersion:1,year,status:"partial",completeYear:false,locationScope:"Pithoragarh, India",
-    registeredCount:c.inventory.records.length,heldCount:held.size,unboundKeyCount:result.catalogueOutsideBindings.length,
-    eventCount:assembled.annual.events.length,events:assembled.annual.events};
-  if(!isPartialFestivalYear(data,year))throw new Error("Invalid partial annual payload: "+year);
-  return data;
-}
+import {buildPartialRelease} from "./build-partial-festival-release.mjs";
+export {buildPartialRelease};
 async function main(){
   const start=Number(process.argv[2]),end=Number(process.argv[3]);
   if(!Number.isInteger(start)||!Number.isInteger(end)||start<2031||end>2040||start>end)throw new Error("Invalid year range");

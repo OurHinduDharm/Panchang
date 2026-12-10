@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards} from "../festival-public-scope.mjs";
 import {approvedCalendarEvents} from "../festival-calendar-export.mjs";
 import {isPartialFestivalYear,partialFestivalMonth} from "../festival-partial-year.mjs";
+import {normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey} from "../festival-local-year-client.mjs";
 
 const widget=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
 const approved={date:"2026-11-01",title:"स्वीकृत पर्व",reviewStatus:"approved"};
@@ -26,6 +27,9 @@ function harness(source,overrides={}){
     fetchDwadashiYear:async()=>null,
     mergeAnnualDwadashiEvents:data=>data,
     isPartialPublishedYear:()=>false,isPartialFestivalYear,partialFestivalMonth,
+    normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,
+    getLocalLocation:()=>({name:"पिथौरागढ़",lat:29.5828,lon:80.2182,elevation:1650,timeZone:"Asia/Kolkata"}),
+    loadLocalFestivalYear:async()=>{throw Error("unexpected worker calculation")},cancelLocalFestivalYear:()=>{},
     separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards,
     ...overrides
   };
@@ -39,8 +43,7 @@ function harness(source,overrides={}){
     const document={createElement(){return {}}},console={warn(){}};
     const setTimeout=()=>1,clearTimeout=()=>{};
     const fetch=(url,opts)=>{requests.push({url,signal:opts?.signal});return config.fetch(url,opts)};
-    const {buildDynamicNavratriEvents,buildLocationEclipseEvents,buildSaraswatiNakshatraEvents,fetchDwadashiYear,mergeAnnualDwadashiEvents,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards,isPartialPublishedYear,isPartialFestivalYear,partialFestivalMonth}=config;
-    function getLocalLocation(){return {lat:29.5828,lon:80.2182}}
+    const {buildDynamicNavratriEvents,buildLocationEclipseEvents,buildSaraswatiNakshatraEvents,fetchDwadashiYear,mergeAnnualDwadashiEvents,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards,isPartialPublishedYear,isPartialFestivalYear,partialFestivalMonth,normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,loadLocalFestivalYear,cancelLocalFestivalYear,getLocalLocation}=config;
     function scheduleSpecialPunyaKaal(){} function syncMonthNavigationButtons(){} function isLegacyNavratriDailyEvent(){return false}
     function focusFestivalCard(){focuses.push(true)}
     function render(data,year,month){draws.push({year,month,events:data.events.slice()});countEl.textContent=data.events.length+" प्रविष्टियाँ"}
@@ -176,4 +179,29 @@ test("partial public years reuse the annual payload and do not overwrite verifie
 test("invalid partial-year payload cannot fall back to unverified dates",async()=>{
   let fallback=0;const h=harness(widget,{isPartialPublishedYear:y=>y===2031,fetch:async()=>result({...partialFixture(),status:"approved"}),buildDynamicNavratriEvents:async()=>{fallback++;return emptyNavratri();}});
   h.yearSelect.value="2031";await h.load();assert.equal(fallback,0);assert.deepEqual(h.draws.at(-1).events,[]);
+});
+
+test("a selected city gets its own annual dates and month changes reuse the local result",async()=>{
+  let city={name:"दिल्ली",lat:28.61,lon:77.21,elevation:216,timeZone:"Asia/Kolkata"},calls=0;
+  const h=harness(widget,{isPartialPublishedYear:y=>y===2031,
+    getLocalLocation:()=>city,fetch:async()=>result(partialFixture()),
+    loadLocalFestivalYear:async(year,location)=>{
+      calls++;assert.equal(year,2031);assert.equal(location.name,"दिल्ली");
+      const data=partialFixture();data.locationScope=location.name;
+      data.events=data.events.map(e=>({...e,date:e.date.slice(0,8)+"02"}));return data;
+    }});
+  h.yearSelect.value="2031";h.monthSelect.value="1";await h.load();
+  h.monthSelect.value="2";await h.load();
+  assert.equal(calls,1);assert.equal(h.requests.length,0);
+  assert.deepEqual(h.draws.map(d=>d.events[0].date),["2031-01-02","2031-02-02"]);
+  city={name:"पिथौरागढ़",lat:29.5828,lon:80.2182,elevation:1650,timeZone:"Asia/Kolkata"};
+  await h.load();assert.equal(h.requests.length,1);
+  assert.equal(h.draws.at(-1).events[0].date,"2031-02-01");
+});
+test("a city-specific calculation failure never displays canonical dates for that city",async()=>{
+  const h=harness(widget,{isPartialPublishedYear:y=>y===2031,
+    getLocalLocation:()=>({name:"मुंबई",lat:19.076,lon:72.877,elevation:14,timeZone:"Asia/Kolkata"}),
+    fetch:async()=>result(partialFixture()),loadLocalFestivalYear:async()=>partialFixture()});
+  h.yearSelect.value="2031";await h.load();
+  assert.equal(h.requests.length,0);assert.deepEqual(h.draws.at(-1).events,[]);
 });

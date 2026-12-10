@@ -11,6 +11,7 @@ test("Hindi, accented and English searches reach the same real GeoNames point", 
     const [place] = matchPlaces(index, query);
     assert.deepEqual([place.id, place.latitude, place.longitude, place.elevation],
       [1259503, 29.58349, 80.20947, 1586]);
+    assert.equal(place.name, "Pithoragarh, Uttarakhand, भारत");
     assert.deepEqual([place.city, place.admin2, place.admin1, place.countryCode],
       ["Pithoragarh", "Pithoragarh", "Uttarakhand", "IN"]);
   }

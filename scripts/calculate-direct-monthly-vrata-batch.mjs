@@ -1,3 +1,4 @@
+import {firstMonthWindow} from "./first-festival-month-window.mjs";
 // Scoped recurring calculation; no historical festival-date mapping.
 // The existing selected-case policies are reused, not widened. Unresolved
 // Shukla Ashtami precedence and incomplete physical cycles remain held.
@@ -34,11 +35,13 @@ const darshaRule={
  fallback:{key:"दर्श अमावस्या",title:"दर्श अमावस्या",category:"अमावस्या",
  description:"अमावस्या की व्याप्ति में दर्श अमावस्या का श्राद्ध, तर्पण और दान किया जाता है।"}
 };
-export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null,catalogue,includeDarsha=false,includeAshtami=false,includeMahaAshtami=false}){
+export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null,catalogue,includeDarsha=false,includeAshtami=false,includeMahaAshtami=false,month=null}){
  const year=annual?.year,start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
- if(!Number.isInteger(year)||year<1901||year>2199||!Array.isArray(annual.dailyPanchang)||
+ const window=month===null?null:firstMonthWindow(year,month,annual?.dailyPanchang);
+ if(window&&(previous||next||!Array.isArray(annual?.dailyPanchang)))throw Error("Invalid month review evidence");
+ if(!window&&(!Number.isInteger(year)||year<1901||year>2199||!Array.isArray(annual.dailyPanchang)||
    annual.dailyPanchang.length!==(end-start)/dayMs||
-   annual.dailyPanchang.some((d,i)=>d?.date!==iso(start+i*dayMs)))
+   annual.dailyPanchang.some((d,i)=>d?.date!==iso(start+i*dayMs))))
    throw new Error("Complete consecutive target-year Panchanga required");
  if(!Array.isArray(catalogue?.templates))throw new Error("Shared festival catalogue required");
  const templates=[],ruleBindings=[],issues=[],inventory={year,records:[]},automatic={year,records:[]};
@@ -68,7 +71,7 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
   ruleBindings.push({contentKey:mahaKey,ruleId:mahaRule,ruleVersion:"1",
    source:"पुरश्चरणार्णव 11.238 एवं टीका; निर्णयसिन्धु एक घटिका और समयप्रकाश तीन मुहूर्त; only agreement of existing annual source policies; separate from monthly fast"});
  }
- const seam=reviewAdjacentMonthlyCycles(annual,{previous,next});
+ const seam=window?{boundaries:[]}:reviewAdjacentMonthlyCycles(annual,{previous,next});
  const verified=side=>seam.boundaries.some(b=>b.side===side&&b.status==="context-validated-review-only");
  for(const b of seam.boundaries)if(b.status!=="context-validated-review-only")issues.push({side:b.side,reason:b.reason});
  const raw=[...(verified("previous")?previous.dailyPanchang.slice(-4):[]),
@@ -94,7 +97,7 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
   }
   for(const g of groups){
    const dates=days.slice(g.start,g.end+1).map(d=>d.date);
-   if(!dates.some(belongs))continue;
+   if(!dates.some(window?.includes??belongs))continue;
    const first=dates[0],matches=cycles.filter(c=>c.firstEvidenceDate===first);
    const c=matches.length===1?matches[0]:null;
    if(rule.excludeRegular&&c?.monthKind==="regular"&&c.month===rule.excludeRegular)continue;

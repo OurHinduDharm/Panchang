@@ -7,7 +7,9 @@ const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 test("offline annual generator scans the local sunrise and includes the following January", async () => {
   const source = await read("scripts/generate-annual-dwadashi-review.mjs");
   assert.ok(source.includes('calendarType:"purnimanta"'));
-  assert.ok(source.includes("getPanchangam(new Date(day.sunrise), observer"));
+  assert.match(source,/const sunriseDate\s*=\s*new Date\(day\.sunrise\)/);
+  assert.match(source,/if\s*\(!reuseSunriseAnchor\|\|!sameLocalDay\)\s*\{\s*sunrisePanchang\s*=\s*getPanchangam\(sunriseDate, observer/);
+  assert.match(source,/options\.reuseSunriseAnchor===true/);
   assert.ok(source.includes("offset < yearDays + 31"));
   assert.ok(source.includes("buildAnnualDwadashiPackage(allDwadashiDays, rules, location)"));
   assert.ok(source.includes("resolveSamavedaAnnualDecision(annualDays)"));

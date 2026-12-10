@@ -1,6 +1,7 @@
 import {inPublicFestivalScope,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards} from "./festival-public-scope.mjs";
 import {publishedYearNavigation, syncPublishedYearOptions,isPartialPublishedYear} from "./festival-public-years.mjs";
 import {partialFestivalMonth,isPartialFestivalYear} from "./festival-partial-year.mjs";
+import {normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,loadLocalFestivalYear,cancelLocalFestivalYear} from "./festival-local-year-client.mjs";
 import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
 
 import tzLookup from "./vendor/tz-lookup-11.8.0.mjs";
@@ -65,7 +66,7 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     var list=document.createElement("ul");list.style.cssText="margin:0;padding-left:20px";
     [
       ["पहले अपना नगर चुनें: ","सूर्योदय, सूर्यास्त, चंद्रोदय और पूजा-मुहूर्त स्थान के अनुसार बदल सकते हैं।"],
-      ["पर्व-तिथि: ","सूची में प्रकाशित स्वीकृत पर्व-तिथियाँ स्थिर रहती हैं; स्थान चुनने पर सूर्योदय, चंद्रोदय और उपलब्ध मुहूर्त उसी नगर के स्थानीय समय में दिखते हैं।"],
+      ["पर्व-तिथि: ","2026–2030 की प्रकाशित पर्व-तिथियाँ स्थिर हैं। 2031–2040 में उपलब्ध पर्वों की तिथियाँ चुने हुए भारतीय शहर के अनुसार गणना की जाती हैं।"],
       ["मुहूर्त की गणना: ","प्रत्येक उपलब्ध मुहूर्त चुने गए नगर के खगोलीय समय और संबंधित तिथि-व्याप्ति से निकाला जाता है।"],
       ["विधि और पंचांग: ","पर्व के उपलब्ध लेख और “इस दिन का पंचांग देखें” लिंक से विस्तृत जानकारी खोलें।"]
     ].forEach(function(pair){
@@ -231,6 +232,31 @@ function installQueryClear(input, label) {
     var value=Number(raw);
     return Number.isFinite(value)&&Math.abs(value)<=limit?value:NaN;
   }
+  function chooseMonthlyCity(location,id){
+    if(id){
+      try{window.localStorage.setItem(publicCityPreferenceKey,id);}catch(_){}
+    }
+    selectedLocationInSession=location;
+    panchangCache.clear();
+    observerCache.clear();
+    locationEclipseCache.clear();
+    locationInput.value=location.city||location.name;
+    locationSuggestions.replaceChildren();
+    syncLocationUI();
+    loadMonth();
+  }
+  function publicCityOption(choice,searchGeneration){
+    var button=document.createElement("button");
+    button.type="button";
+    button.setAttribute("role","option");
+    button.textContent=choice.location.name;
+    button.addEventListener("click",function(){
+      if(searchGeneration!==locationSearchGeneration)return;
+      ++locationSelectionGeneration;
+      chooseMonthlyCity(choice.location,choice.id);
+    });
+    return button;
+  }
   async function searchLocation(){
     var searchGeneration=++locationSearchGeneration;
     if(locationSearchController){locationSearchController.abort();locationSearchController=null;}
@@ -251,6 +277,15 @@ function installQueryClear(input, label) {
     locationStatus.textContent="स्थान खोजा जा रहा है…";
     locationSuggestions.replaceChildren();
     try{
+      if(isPartialPublishedYear(Number(yearSelect.value))){
+        var indexed=await withPublicCityPreference(module=>module.searchPublicFestivalCities(query));
+        if(searchGeneration!==locationSearchGeneration||controller.signal.aborted)return;
+        if(indexed?.length){
+          indexed.forEach(choice=>locationSuggestions.appendChild(publicCityOption(choice,searchGeneration)));
+          locationStatus.textContent="नीचे दिए शहरों में से अपना शहर चुनें।";
+          return;
+        }
+      }
       var url="https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&accept-language=hi&q="+encodeURIComponent(query);
       var response=await fetch(url,{headers:{"Accept":"application/json"},signal:controller.signal});
       if(!response.ok) throw new Error("HTTP_"+response.status);
@@ -290,23 +325,26 @@ function installQueryClear(input, label) {
             locationStatus.textContent="इस स्थान का समय क्षेत्र निर्धारित नहीं हो सका। दूसरा परिणाम चुनें।";
             return;
           }
-          var selection=++locationSelectionGeneration;
+          var selection=++locationSelectionGeneration,publicId=null;
           if(selected.countryCode==="in"){
             var publicCity=await withPublicCityPreference(module=>module.resolveShareablePublicCity(selected));
             if(selection!==locationSelectionGeneration||searchGeneration!==locationSearchGeneration)return;
             if(publicCity&&publicCity.location){
               selected=publicCity.location;
-              try{window.localStorage.setItem(publicCityPreferenceKey,publicCity.id);}catch(_){}
+              publicId=publicCity.id;
             }
           }
-          selectedLocationInSession=selected;
-          panchangCache.clear();
-          observerCache.clear();
-          locationEclipseCache.clear();
-          locationInput.value=selected.city||selected.name;
-          locationSuggestions.replaceChildren();
-          syncLocationUI();
-          loadMonth();
+          if(isPartialPublishedYear(Number(yearSelect.value))){
+            if(selected.timeZone!=="Asia/Kolkata"){
+              locationStatus.textContent="2031–2040 के लिए अभी भारतीय समय-क्षेत्र का शहर चुनें।";
+              return;
+            }
+            if(selected.elevationStatus==="unknown"){
+              locationStatus.textContent="इस जगह की ऊँचाई उपलब्ध नहीं है। नज़दीकी शहर का नाम खोजकर चुनें।";
+              return;
+            }
+          }
+          chooseMonthlyCity(selected,publicId);
         });
         locationSuggestions.appendChild(button);
       });
@@ -1408,9 +1446,12 @@ function installQueryClear(input, label) {
     if(query&&!visible&&total){
       if(!empty){
         empty=document.createElement("div");empty.className="empty filter-empty";
-        empty.textContent="कोई पर्व नहीं मिला। खोज का शब्द बदलें।";
         eventsEl.appendChild(empty);
       }
+      const stage=eventsEl.querySelector(".note[data-stage]")?.dataset.stage;
+      empty.textContent=stage==="month-first"?"अभी दिख रहे कार्डों में नहीं मिला। बाकी सूची लोड हो रही है…":
+        stage==="month-stalled"?"अभी दिख रहे कार्डों में नहीं मिला। बाकी सूची फिर लोड करके देखें।":
+        "कोई पर्व नहीं मिला। खोज का शब्द बदलें।";
       empty.hidden=false;
     }else if(empty){empty.hidden=true;}
   }
@@ -1507,7 +1548,17 @@ function installQueryClear(input, label) {
     eventsEl.replaceChildren();
     if(data?.status==="partial"){
       var partialNotice=document.createElement("div");partialNotice.className="note";partialNotice.style.marginTop="0";
-      partialNotice.textContent="पिथौरागढ़ के लिए अभी तक सत्यापित व्रत-पर्व। शेष पर्व क्रमशः जोड़े जाएंगे। अन्य नगरों में पर्व की दिनांक भिन्न हो सकती है।";
+      partialNotice.dataset.stage=data.progress??"ready";
+      var note=data.progress==="month-first"?" इस महीने के और कार्ड लोड हो रहे हैं…":
+        data.progress==="month-stalled"?" इस महीने की बाकी सूची लोड नहीं हुई।":
+        " शेष पर्व क्रमशः जोड़े जाएंगे।";
+      partialNotice.textContent="व्रत-पर्व — "+String(data.locationName||data.locationScope||"चुना हुआ स्थान")+"।"+note;
+      if(data.progress==="month-stalled"){
+        var retry=document.createElement("button");
+        retry.type="button";retry.textContent="फिर कोशिश करें";
+        retry.addEventListener("click",()=>loadMonth());
+        partialNotice.append(" ",retry);
+      }
       eventsEl.appendChild(partialNotice);
     }else if(reviewMode&&data&&data.status&&data.status!=="approved"){
       var dataNotice=document.createElement("div");dataNotice.className="note";dataNotice.style.marginTop="0";
@@ -1888,19 +1939,31 @@ function installQueryClear(input, label) {
     }catch(error){console.warn("Special calendar unavailable",error);}
   }
   const partialAnnualCache=new Map();
-  async function loadPartialMonth(year,month,signal){
-    let data=partialAnnualCache.get(year);
+  async function loadPartialMonth(year,month,signal,onFirstMonth){
+    const location=normalizeFestivalObserver(getLocalLocation());
+    const canonical=isCanonicalFestivalObserver(location);
+    const scope=canonical?"Pithoragarh, India":location.name;
+    const key=canonical?"pithoragarh:"+year:festivalObserverCacheKey(year,location);
+    let data=partialAnnualCache.get(key);
+    if(canonical||data)cancelLocalFestivalYear();
     if(!data){
-      const response=await fetch("https://ourhindudharm.github.io/Panchang/data/festivals/partial-"+year+".json",{signal,cache:"no-cache"});
-      if(!response.ok)throw new Error("Partial year unavailable");
-      data=await response.json();
-      if(!isPartialFestivalYear(data,year))throw new Error("Invalid partial year");
-      partialAnnualCache.set(year,data);
+      if(canonical){
+        const response=await fetch("https://ourhindudharm.github.io/Panchang/data/festivals/partial-"+year+".json",{signal,cache:"no-cache"});
+        if(!response.ok)throw new Error("Partial year unavailable");
+        data=await response.json();
+      }else{
+        data=await loadLocalFestivalYear(year,location,month,first=>{
+          if(!signal.aborted)onFirstMonth({...first,locationName:location.name});
+        });
+      }
+      if(signal.aborted)throw new DOMException("Aborted","AbortError");
+      if(!isPartialFestivalYear(data,year,scope))throw new Error("Invalid observer-specific annual data");
+      partialAnnualCache.set(key,data);
       if(partialAnnualCache.size>2)partialAnnualCache.delete(partialAnnualCache.keys().next().value);
     }
-    const result=partialFestivalMonth(data,year,month);
+    const result=partialFestivalMonth(data,year,month,scope);
     if(!result)throw new Error("Invalid partial month");
-    return result;
+    return {...result,locationName:location.name};
   }
   async function loadMonth(preserveViewportAnchor){
     var anchorTop=preserveViewportAnchor&&preserveViewportAnchor.isConnected
@@ -1923,8 +1986,9 @@ function installQueryClear(input, label) {
     if(activeMonthRequest){activeMonthRequest.abort();activeMonthRequest=null;}
     var controller=new AbortController();
     activeMonthRequest=controller;
-    var timeoutId=setTimeout(function(){controller.abort();},15000);
     var year=Number(yearSelect.value),month=Number(monthSelect.value);
+    var timeoutId=setTimeout(function(){controller.abort();},isPartialPublishedYear(year)?185000:15000);
+    if(!isPartialPublishedYear(year))cancelLocalFestivalYear();
     var finishSpecialLayout;
     var specialLayoutReady=new Promise(resolve=>{finishSpecialLayout=resolve;});
     scheduleSpecialPunyaKaal(year,month,specialLayoutReady);
@@ -1934,15 +1998,35 @@ function installQueryClear(input, label) {
     eventsEl.replaceChildren();
     var loading=document.createElement("div");loading.className="empty";loading.textContent="इस महीने की सूची लोड हो रही है…";eventsEl.appendChild(loading);
     var url="https://ourhindudharm.github.io/Panchang/data/festivals/"+year+"-"+String(month).padStart(2,"0")+".json";
-    var renderedCatalog=false;
+    var renderedCatalog=false,firstMonth=null;
     try{
       if(isPartialPublishedYear(year)){
-        var partial=await loadPartialMonth(year,month,controller.signal);
+        var partial=await loadPartialMonth(year,month,controller.signal,first=>{
+          if(token!==requestToken)return;
+          firstMonth=first;
+          render(first,year,month,token);
+          restoreViewportAnchor();
+        });
         if(token!==requestToken)return;
-        // Preserve the independently calculated dates. No legacy dynamic
-        // Navratri/Dwadashi replacement or implied full-calendar export.
+        // Keep the independent selected-observer dates, then add only
+        // genuinely local eclipse cards. No legacy date replacements.
+        if(firstMonth){
+          // Keep already rendered controls and their in-flight time details
+          // when the audited full list adds more cards around them.
+          const firstCards=new Map(firstMonth.events.map(e=>[JSON.stringify(e),e]));
+          partial.events=partial.events.map(e=>firstCards.get(JSON.stringify(e))??e);
+        }
         render(partial,year,month,token);
-        restoreViewportAnchor();focusFestivalCard();return;
+        renderedCatalog=true;
+        restoreViewportAnchor();focusFestivalCard();
+        const eclipse=await buildLocationEclipseEvents(year,month,token);
+        if(token!==requestToken)return;
+        locationEclipseCalculationFailed=eclipse.failed;
+        if(eclipse.events.length){
+          render({...partial,events:uniqueMonthlyFestivalCards(partial.events.concat(eclipse.events))},year,month,token);
+          restoreViewportAnchor();focusFestivalCard();
+        }
+        return;
       }
       var response=await fetch(url,{signal:controller.signal,cache:"no-cache"});
       if(!response.ok) throw new Error("not-found");
@@ -2019,14 +2103,24 @@ function installQueryClear(input, label) {
     }catch(e){
       if(token!==requestToken)return;
       // A failed optional enrichment must not erase an already displayed catalog.
+      if(!renderedCatalog&&firstMonth){
+        // Retain real recurring cards if the background stage fails, but
+        // never imply that the first batch was the whole calculated list.
+        render({...firstMonth,progress:"month-stalled"},year,month,token);
+        restoreViewportAnchor();focusFestivalCard();return;
+      }
       if(renderedCatalog){
         console.warn("Monthly calendar enrichment unavailable",e);
         focusFestivalCard();return;
       }
       if(isPartialPublishedYear(year)){
-        render({status:"partial",events:[]},year,month,token);
+        render({events:[]},year,month,token);
         restoreViewportAnchor();
-        countEl.textContent="इस वर्ष की सत्यापित सूची अभी लोड नहीं हुई। कृपया फिर प्रयास करें।";return;
+        const location=getLocalLocation();
+        countEl.textContent=location.timeZone!=="Asia/Kolkata"?"2031–2040 के लिए अभी भारतीय समय-क्षेत्र का शहर चुनें।":
+          location.elevationStatus==="unknown"?"इस जगह की ऊँचाई उपलब्ध नहीं है। नज़दीकी शहर का नाम खोजकर चुनें।":
+          "चुने हुए स्थान की व्रत-पर्व सूची अभी उपलब्ध नहीं हुई। कृपया फिर प्रयास करें।";
+        return;
       }
       if(e&&e.name==="AbortError"){
         render({events:[]},year,month,token);
