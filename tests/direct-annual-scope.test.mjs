@@ -338,7 +338,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     }
     console.log("ASHADHA_GUPT_DIRECT="+JSON.stringify({year,rows:gupt,parana}));
     const ordinary=data.automatic.records.filter(r=>r.ruleId.startsWith("ordinary-annual-")||r.ruleId==="independence-day-civil-date");
-    assert.equal(ordinary.length,24);
+    assert.equal(ordinary.length,29);
     const otherDeviRefs={
       2026:["2026-03-26","2026-09-23","2026-09-04","2026-11-08"],
       2027:["2027-04-14","2027-09-12","2027-08-24","2027-10-29"],
@@ -381,7 +381,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
     }
     const siddhaPurnimaRefs={
-      2026:["2026-05-01","2026-06-29","2026-07-29","2026-12-23"],
+      2026:["2026-05-01","2026-06-29","2026-07-29","2026-12-23","2026-08-28"],
       2027:[null,null,null,"2027-12-13"],
       2029:[null,null,null,"2029-12-20"],
       2030:["2030-05-17",null,null,null]
@@ -390,7 +390,8 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     ["श्री चण्डिका सिद्धविद्या जयंती","वैशाख"],
     ["बटुक भैरवी सिद्धविद्या जयंती","ज्येष्ठ"],
     ["श्री दक्षिणामूर्ति सिद्धविद्या जयंती","आषाढ़"],
-    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","मार्गशीर्ष"]
+    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","मार्गशीर्ष"],
+    ["श्री गायत्री जयन्ती","श्रावण"]
     ].entries()){
       const row=ordinary.find(r=>r.contentKey===key);
       const full=data.automatic.records.find(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi===month+" शुक्ल पूर्णिमा");
@@ -415,7 +416,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(row.date,mahavidyaRefs[i],key);
       }
     }
-    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,24);
+    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,29);
     // Pithoragarh historical approved cards and unique local sunrise
     // witnesses, with Drik ordinary dates including 2030/2031 cross-check.
     const jayantiRefs={
@@ -1447,8 +1448,8 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       }
       console.log("OTHER_MAHAVIDYA_ANNUAL="+JSON.stringify({year,rows:otherDevi}));
       const deviFull=data.automatic.records.filter(r=>r.ruleId==="ordinary-annual-devi-purnima");
-      assert.equal(deviFull.length,7);
-      assert.equal(new Set(deviFull.map(r=>r.contentKey)).size,7);
+      assert.equal(deviFull.length,8);
+      assert.equal(new Set(deviFull.map(r=>r.contentKey)).size,8);
       for(const row of deviFull){
         const full=data.automatic.records.find(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi===row.hinduTithi);
         assert.ok(full,row.contentKey);

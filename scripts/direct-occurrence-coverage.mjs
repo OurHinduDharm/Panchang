@@ -224,7 +224,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     ["श्री चण्डिका सिद्धविद्या जयंती","वैशाख"],
     ["बटुक भैरवी सिद्धविद्या जयंती","ज्येष्ठ"],
     ["श्री दक्षिणामूर्ति सिद्धविद्या जयंती","आषाढ़"],
-    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","मार्गशीर्ष"]
+    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","मार्गशीर्ष"],
+    ["श्री गायत्री जयन्ती","श्रावण"]
   ]){
     const ruleId="ordinary-annual-devi-purnima";
     const matching=cycles.filter(c=>c.index===14&&c.months.has(month));

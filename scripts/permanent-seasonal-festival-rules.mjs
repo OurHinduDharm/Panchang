@@ -524,10 +524,11 @@ export const majorFestivalRules = [
     ["श्री चण्डिका सिद्धविद्या जयंती","वैशाख"],
     ["बटुक भैरवी सिद्धविद्या जयंती","ज्येष्ठ"],
     ["श्री दक्षिणामूर्ति सिद्धविद्या जयंती","आषाढ़"],
-    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","मार्गशीर्ष"]
+    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","मार्गशीर्ष"],
+    ["श्री गायत्री जयन्ती","श्रावण"]
   ].map(([contentKey,month])=>({
     contentKey,ruleId:"ordinary-annual-devi-purnima",ruleVersion:"1",
-    source:contentKey.includes("सिद्धविद्या")?"Existing approved local tradition: 2026 May 1 Chandika, June 29 Batuk Bhairavi, July 29 Dakshinamurti, December 23 Annapurna; Annapurna 2027 Dec 13 and 2029 Dec 20, Chandika 2030 May 17. Match ordinary regular Purnima, not its fasting rule. Empirical historical catalogue convention; special ritual precedence not claimed.":"Approved Pithoragarh 2026–2030 cards and owner Drik dedicated local Jayanti pages (10 Dec 2026); ordinary regular Purnima, not the Purnima fast; shared general Purnima resolver; no separate textual karmakala asserted.",
+    source:contentKey==="श्री गायत्री जयन्ती"?"Approved local 2026 August 28 Shravana Purnima card and Drik Siddhividya calendar; ordinary regular Purnima, distinct from other Gayatri traditions.":contentKey.includes("सिद्धविद्या")?"Existing approved local tradition: 2026 May 1 Chandika, June 29 Batuk Bhairavi, July 29 Dakshinamurti, December 23 Annapurna; Annapurna 2027 Dec 13 and 2029 Dec 20, Chandika 2030 May 17. Match ordinary regular Purnima, not its fasting rule. Empirical historical catalogue convention; special ritual precedence not claimed.":"Approved Pithoragarh 2026–2030 cards and owner Drik dedicated local Jayanti pages (10 Dec 2026); ordinary regular Purnima, not the Purnima fast; shared general Purnima resolver; no separate textual karmakala asserted.",
     hinduTithi:month+" शुक्ल पूर्णिमा",
     calculate({dailyPanchang}){
       const cycles=reviewAnnualPurnima({dailyPanchang}).filter(c=>c.month===month&&c.monthKind!=="adhika");
