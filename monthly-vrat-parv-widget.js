@@ -1933,9 +1933,15 @@ function installQueryClear(input, label) {
     if(existingSection)existingSection.hidden=true;
     // Do not compete with the selected month for network or main-thread time.
     // Layout resolves after the primary list (or its error/fallback) is ready.
-    await layoutReady;
-    if(token!==requestToken)return;
-    await new Promise(resolve=>setTimeout(resolve,0));
+    const params=new URLSearchParams(window.location.search);
+    const directFocus=(window.location.hash==="#special-punya-kaal"||params.get("special")==="mahapat"||params.has("specialFocus"))&&
+      (!params.get("year")||Number(params.get("year"))===year)&&(!params.get("month")||Number(params.get("month"))===month);
+    // A direct link to this section is itself the visitor\u0027s requested content.
+    if(!directFocus){
+      await layoutReady;
+      if(token!==requestToken)return;
+      await new Promise(resolve=>setTimeout(resolve,0));
+    }
     if(token!==requestToken)return;
     try{
       const {createMonthlySpecialCalendar}=await import("./monthly-special-punya-kaal.mjs").catch(()=>import("https://ourhindudharm.github.io/Panchang/monthly-special-punya-kaal.mjs"));
