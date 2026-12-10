@@ -1410,9 +1410,17 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       assert.equal(jayantis.length,2);
       assert.equal(new Set(jayantis.map(r=>r.contentKey)).size,2);
       console.log("NARADA_SHANI_ANNUAL="+JSON.stringify({year,rows:jayantis}));
-      const otherDevi=data.automatic.records.filter(r=>/^ordinary-annual-devi-(sunset|udaya|nishita|pradosha)$/.test(r.ruleId));
+      const otherDevi=data.automatic.records.filter(r=>/^ordinary-annual-devi-(sayahna|udaya|nishita|pradosha)$/.test(r.ruleId));
       assert.equal(otherDevi.length,4);
       assert.equal(new Set(otherDevi.map(r=>r.contentKey)).size,4);
+      // Owner-supplied local Drik app references: 2034 has short first-day
+      // sunset coverage but greater next-day Sayahna; 2035 has no sunset coverage.
+      const taraReference={2034:"2034-03-28",2035:"2035-04-16"}[year];
+      if(taraReference){
+        const tara=otherDevi.find(r=>r.contentKey==="श्री तारा महाविद्या जयंती");
+        assert.equal(tara?.calculationStatus,"selected");
+        assert.equal(tara?.date,taraReference);
+      }
       if(year===2036){
         const row=otherDevi.find(r=>r.contentKey==="श्री कमला महाविद्या जयंती");
         assert.equal(row?.calculationStatus,"selected");
