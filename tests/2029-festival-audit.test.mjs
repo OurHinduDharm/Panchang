@@ -263,7 +263,7 @@ test("2029 approved saint jayantis are retained and explicitly excluded modern p
   assert.deepEqual(cards.map(card => card.date), [arghya.arghyaDate]);
   assert.equal(cards[0].dateLabel, "7 सितंबर");
   assert.equal(cards[0].sourceUrl, arghya.source.url);
-  assert.ok(has("2029-08-31", /^श्री काली आद्याकाली महाविद्या जयंती$/));
+  assert.ok(has("2029-08-31", /^श्री काली \(आद्याकाली\) महाविद्या जयंती$/));
   assert.ok(has("2029-09-01", /^मासिक कालाष्टमी$/));
   assert.equal(has("2029-09-01", /काली.*महाविद्या/),undefined);
   assert.ok(has("2029-09-13", /^ज्येष्ठा गौरी आवाहन$/));
@@ -381,14 +381,14 @@ test("2029 Pithoragarh Sharad Navratri combines Katyayani and Kalaratri on the S
 });
 
 
-test("2029 monthly catalog inventory contains 340 event cards with 33 November entries", () => {
+test("2029 monthly catalog inventory contains 341 event cards with 33 November entries", () => {
   let total = 0;
   for (let month = 1; month <= 12; month++) {
     const monthEvents = JSON.parse(readFileSync(join(folder, "2029-" + String(month).padStart(2, "0") + ".json"), "utf8")).events;
     total += monthEvents.length;
     if (month === 11) assert.equal(monthEvents.length, 33);
   }
-  assert.equal(total, 340); // One additional card: general Purnima and fasting are separate.
+  assert.equal(total, 341); // General Purnima and fasting are separate; Kali Jayanti and Kalashtami are separate.
 });
 
 // Pithoragarh Drik reference supplied by owner on 6 December 2026:
