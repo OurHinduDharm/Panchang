@@ -454,6 +454,39 @@ export const majorFestivalRules = [
       return {};
     }
   })),
+  // Empirical festival-specific profiles: owner Drik Pithoragarh screenshots
+  // (2031/2036 Dhumavati; 2035/2038 Chhinnamasta) and 2026–2030 cards.
+  // Not a claim of an independently attested textual karmakala injunction.
+  ...[
+    ["श्री छिन्नमस्ता महाविद्या जयंती","वैशाख",13,"चतुर्दशी","sunset"],
+    ["श्री धूमावती महाविद्या जयंती","ज्येष्ठ",7,"अष्टमी","madhyahna"]
+  ].map(([contentKey,month,index,tithi,window])=>({
+    contentKey,ruleId:"ordinary-annual-mahavidya-"+window,ruleVersion:"1",
+    source:"Pithoragarh approved 2026–2030 catalogue and owner Drik 2031/2036 or 2035/2038 dedicated-page witnesses; empirical unique sunset or unique full Madhyahna respectively; ambiguous windows held; no claimed primary textual precedence.",
+    hinduTithi:month+" शुक्ल "+tithi,
+    calculate({dailyPanchang}){
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const cycles=reviewTithiWindowCycles(days,[[contentKey,month,index]],
+        (day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day")
+        .filter(c=>c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
+      const byDate=new Map(days.map(d=>[d.date,d]));
+      const candidates=[];
+      for(const w of cycles[0].windows){
+        const d=byDate.get(w.date),a=Date.parse(d?.sunrise),b=Date.parse(d?.sunset);
+        const lo=Date.parse(w.start),hi=Date.parse(w.end);
+        if(!(a<b))return {};
+        if(window==="sunset"){
+          if(lo<=b&&b<hi)candidates.push({date:w.date,full:true});
+        }else{
+          const start=a+(b-a)*2/5,end=a+(b-a)*3/5;
+          if(lo<end&&start<hi)candidates.push({date:w.date,full:lo<=start&&end<=hi});
+        }
+      }
+      return candidates.length===1&&candidates[0].full?
+        {date:candidates[0].date,evidence:"mahavidya-regular-unique-"+window}:{};
+    }
+  })),
   {contentKey:"स्वतंत्रता दिवस",ruleId:"independence-day-civil-date",ruleVersion:"1",source:"Indian Independence Act 1947; annual national observance 15 August (not a lunar vrata).",hinduTithi:"",calculate:({year})=>({date:year+"-08-15",evidence:"fixed-civil-national-day"})},
   {contentKey:"जगन्नाथ रथयात्रा",ruleId:"jagannath-rath-yatra-dwitiya",ruleVersion:"1",
     source:"Approved 2026–2030 Pithoragarh cards; Ashadha Shukla Dwitiya; Drik Delhi June 24 2028 and July 2 2030, ordinary unique sunrise or first complete repeated Dwitiya day",
