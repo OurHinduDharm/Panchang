@@ -105,7 +105,7 @@ test("2028 January to April retain source-checked regional and same-tithi observ
   const holi = events.find(event => event.date === "2028-03-11" && /होली/.test(event.title || ""));
   assert.equal(holi.hinduTithi, "चैत्र कृष्ण प्रतिपदा");
   assert.equal(events.find(event => event.date === "2028-03-12" && /भ्रातृ द्वितीया/.test(event.title || "")).hinduTithi, "चैत्र कृष्ण द्वितीया");
-  assert.ok(events.some(event => event.date === "2028-03-10" && /श्री महालक्ष्मी जयंती/.test(event.title || "")));
+  assert.ok(events.some(event => event.date === "2028-03-11" && /श्री महालक्ष्मी जयंती/.test(event.title || "")));
   assert.equal(events.filter(event => /श्री महालक्ष्मी जयंती/.test(event.title || "")).length, 1);
 
   const yamuna = events.find(event => event.date === "2028-04-01" && /यमुना छठ/.test(event.title || ""));
