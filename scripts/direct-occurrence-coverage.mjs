@@ -205,6 +205,42 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     }
     expected.set(id,{contentKey,ruleId,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"2":"1",first:c?.first,last:c?.last,date,mustHold:!date});
   }
+  // Independent physical tithi audit of the two distinct Mahavidya profiles.
+  for(const [contentKey,month,index,window] of [
+    ["श्री छिन्नमस्ता महाविद्या जयंती","वैशाख",13,"sunset"],
+    ["श्री धूमावती महाविद्या जयंती","ज्येष्ठ",7,"madhyahna"]
+  ]){
+    const ruleId="ordinary-annual-mahavidya-"+window;
+    const matching=cycles.filter(c=>c.index===index&&c.months.has(month));
+    const c=matching.length===1&&matching[0].months.size===1?matching[0]:null;
+    let date;
+    if(c){
+      const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+      if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+        const n=days[i+k];
+        return completeDay(d,n)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(n.tithis[0]?.index);
+      })){
+        const lo=Date.parse(c.start),hi=Date.parse(c.end);
+        const witnesses=days.slice(i,j+1).map(d=>{
+          const rise=Date.parse(d.sunrise),set=Date.parse(d.sunset);
+          const midStart=rise+(set-rise)*0.4,midEnd=rise+(set-rise)*0.6;
+          return {date:d.date,overlap:window==="sunset"?lo<=set&&set<hi:
+            Math.max(lo,midStart)<Math.min(hi,midEnd),
+            full:window==="sunset"||lo<=midStart&&midEnd<=hi,
+            overlapMs:Math.min(hi,midEnd)-Math.max(lo,midStart),rise};
+        }).filter(w=>w.overlap);
+        if(witnesses.length===1&&witnesses[0].full)date=witnesses[0].date;
+        if(window==="madhyahna"&&witnesses.length===2){
+          const [first,second]=witnesses;
+          if(!first.full&&!second.full&&first.rise<lo&&lo<=second.rise&&second.rise<hi&&
+             Date.parse(second.date)-Date.parse(first.date)===86400000&&
+             second.overlapMs-first.overlapMs>60000)date=second.date;
+        }
+      }
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:window==="madhyahna"?"2":"1",
+      first:c?.first,last:c?.last,date,mustHold:!date});
+  }
   {
     const contentKey="स्वतंत्रता दिवस",ruleId="independence-day-civil-date";
     expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date:year+"-08-15",mustHold:false});
