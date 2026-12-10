@@ -1,6 +1,5 @@
 // Offline source-card bindings. A measured lunar slot is evidence for a
 // component; in particular it does not prescribe a fast, bath or parana day.
-import {createRequire} from "node:module";
 import {buildFestivalRuleContexts, reviewAnnualNarasimhaDwadashi, reviewAnnualNirajana} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {completeDay,nextIndex,reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
@@ -8,7 +7,10 @@ import {reviewVinayakaCycle} from "../vinayaka-madhyahna-review.mjs";
 import {lunarSlots,sourceConfirmedLunarSlots} from "./annual-lunar-slots.mjs";
 import {reviewManikarnikaAnnualCycle} from "./manikarnika-arunodaya-review.mjs";
 
-const rules = createRequire(import.meta.url)("../data/dwadashi-vrata-rules.json");
+const rulesUrl=new URL("../data/dwadashi-vrata-rules.json",import.meta.url);
+const rules=typeof process!=="undefined"&&process.versions?.node
+  ? JSON.parse(await (await import("node:fs/promises")).readFile(rulesUrl,"utf8"))
+  : await (async()=>{const response=await fetch(rulesUrl);if(!response.ok)throw new Error("Shared festival rules unavailable");return response.json();})();
 const months = "चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
 const names = "प्रतिपदा द्वितीया तृतीया चतुर्थी पंचमी षष्ठी सप्तमी अष्टमी नवमी दशमी एकादशी द्वादशी त्रयोदशी चतुर्दशी पूर्णिमा".split(" ");
 const normalize = name => name.replaceAll("-", " ");
