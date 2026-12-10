@@ -306,19 +306,19 @@ export function selectNarakAbhyangaDate(dailyPanchang){
 // These are Purnimanta calendar labels, not a Darsha or a separate
 // solar month decision. Select only a complete regular Krishna Pratipada
 // cycle with one sunrise; other cases remain explicit review blockers.
-export function selectPurnimantaMonthStart(dailyPanchang,month){
+export function selectPurnimantaMonthStart(dailyPanchang,month,index=15){
   const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
   // At the Purnima boundary the daily noon month label can disagree
   // with the dedicated sunrise month. A sunrise calendar label must use
   // the latter, never a noon sample on the other side of Purnima.
-  const matches=d=>d.tithis.some(t=>t.index===15);
+  const matches=d=>d.tithis.some(t=>t.index===index);
   const candidates=[];
   for(let i=0;i<days.length;i++){
     if(!matches(days[i]))continue;
     const first=i;
     while(i+1<days.length&&matches(days[i+1]))i++;
     const cycle=days.slice(first,i+1);
-    const rises=cycle.filter(d=>d.tithis[0]?.index===15&&Date.parse(d.tithis[0].startTime)===Date.parse(d.sunrise));
+    const rises=cycle.filter(d=>d.tithis[0]?.index===index&&Date.parse(d.tithis[0].startTime)===Date.parse(d.sunrise));
     if(!rises.some(d=>d.sunriseMasa===month))continue;
     const complete=first>0&&i+1<days.length&&days.slice(first-1,i+1).every((d,j)=>{
       const next=days[first+j];
@@ -328,7 +328,7 @@ export function selectPurnimantaMonthStart(dailyPanchang,month){
   }
   const candidate=candidates.length===1?candidates[0]:null;
   return candidate?.complete&&candidate.rises.length===1
-    ?{date:candidate.rises[0].date,evidence:"purnimanta-regular-krishna-pratipada-unique-sunrise"}:{};
+    ?{date:candidate.rises[0].date,evidence:index===15?"purnimanta-regular-krishna-pratipada-unique-sunrise":"purnimanta-regular-amavasya-unique-sunrise"}:{};
 }
 // Existing Navami Ashtami-viddha profile: entire six ghatis after
 // sunset, with Ashtami at sunrise. Otherwise use the unique Navami
@@ -397,6 +397,10 @@ export const majorFestivalRules = [
     source:"Approved Pithoragarh 2026–2030 festival catalogue; traditional regular lunar month and tithi; "+(contentKey==="ऋषि पंचमी"?"Dharmasindhu, Bhadrapada Rishi Panchami: sole Madhyahna overlap, earlier day for dual or absent overlap (https://www.transliteral.org/pages/z80503221318/view)":contentKey==="गंगा सप्तमी"?"Vratraja as cited by Drik Panchang: Madhyahna, Shashthi-viddha Saptami precedence (https://www.drikpanchang.com/festivals/ganga-saptami/ganga-saptami-date-time.html)":["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"Pithoragarh owner Drik 2035/2037/2038/2039 witnesses (PR #903); unique sunrise or festival-specific guarded full-day vriddhi / full-Madhyahna kshaya":contentKey==="लाभ पंचमी"?"Approved 2026–2030 catalogue; Kartika Shukla Panchami, sunrise and morning worship; https://www.mypanchang.com/labhpanchami/lucknow?yr=2026":contentKey==="कंस वध"?"Approved 2026–2030 catalogue; Kartika Shukla Dashami; https://www.drikpanchang.com/festivals/kansa-vadh/kansa-vadh-date-time.html; unique sunrise only":contentKey==="श्री बगलामुखी महाविद्या जयन्ती"?"Approved 2026, 2028, 2029 catalogue; Vaishakha Shukla Ashtami; https://www.drikpanchang.com/hindu-goddesses/parvati/mahavidya/bagalamukhi/goddess-bagalamukhi.html; unique sunrise only":["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].includes(contentKey)?"Purnimanta Jyeshtha Krishna Pratipada or Amavasya respectively; approved historical cards and unique local sunrise evidence; Drik 2026, 2030, 2031 ordinary date witnesses (https://www.drikpanchang.com/calendars/hindu/hinducalendar.html?year=2031); no inferred exceptional precedence":"unique local sunrise witness; exceptional kshaya/vriddhi require independent precedence"),
     hinduTithi:month+" "+(index>=15?"कृष्ण":"शुक्ल")+" "+tithi,
     calculate({dailyPanchang}){
+      // At a Purnimanta month boundary, the actual sunrise month
+      // identifies the regular occurrence, including in an adhika year.
+      if(["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].includes(contentKey))
+        return selectPurnimantaMonthStart(dailyPanchang,month,index);
       const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
       const cycles=reviewTithiWindowCycles(days,[[contentKey,month,index]],(day,next)=>{
         const a=Date.parse(day.sunrise),b=Date.parse(day.sunset);
