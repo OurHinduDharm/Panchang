@@ -8,8 +8,8 @@ const root=resolve(".");
 const site="https://ourhindudharm.github.io/Panchang";
 const blogger="https://ourhindudharm.blogspot.com";
 const panchang=await build({
-  stdin:{contents:'export * from "@ishubhamx/panchangam-js";',resolveDir:root},
-  bundle:true,write:false,platform:"browser",format:"esm",
+  stdin:{contents:'export { getPanchangam } from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export { Observer } from "astronomy-engine"; export { getAyanamsa,getPlanetaryPosition } from "@ishubhamx/panchangam-js";',resolveDir:root},
+  bundle:true,write:false,platform:"browser",format:"esm",external:["fs","node:fs"],
   banner:{js:'import * as sharedAstronomy from "https://esm.sh/astronomy-engine@2.1.19"; const require = name => { if (name === "https://esm.sh/astronomy-engine@2.1.19") return sharedAstronomy; throw new Error("Unexpected require: " + name); };'},
   plugins:[{name:"shared-observer",setup(b){b.onResolve({filter:/^astronomy-engine$/},()=>({path:"https://esm.sh/astronomy-engine@2.1.19",external:true}));}}]
 });
