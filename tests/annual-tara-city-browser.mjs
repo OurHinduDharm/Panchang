@@ -42,6 +42,14 @@ try {
   browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
   await checkAnnualBloggerCity(browser);
   const annualPage = "http://127.0.0.1:" + server.address().port + "/planetary-asta-udaya.html";
+  const yearPage = await browser.newPage();
+  try {
+    await yearPage.clock.setFixedTime(new Date("2036-01-02T00:00:00Z"));
+    await yearPage.goto(annualPage);
+    assert.equal(await yearPage.locator("#forecast-year").inputValue(), "2035");
+  } finally {
+    await yearPage.close();
+  }
   const recoveryFailures = (await Promise.allSettled([
     (async () => {
       const restore = await browser.newPage({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true});
