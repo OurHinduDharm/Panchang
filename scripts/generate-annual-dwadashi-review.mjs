@@ -297,10 +297,10 @@ async function loadYearCatalog(year) {
   return { records, missingMonths };
 }
 
-function sampleAnnualDay(year,offset,observer,reuseSunriseAnchor=false) {
+function sampleAnnualDay(year,offset,observer,reuseSunriseAnchor=false,samplePanchang=getPanchangam) {
   const instant = new Date(Date.UTC(year, 0, 1 + offset, 6, 30));
   const date = instant.toISOString().slice(0, 10);
-  const noonPanchang = getPanchangam(instant, observer, { timezoneOffset:330, calendarType:"purnimanta" });
+  const noonPanchang = samplePanchang(instant, observer, { timezoneOffset:330, calendarType:"purnimanta" });
   const day = extractDwadashiDay(noonPanchang, date, instant);
   const annualDay = extractAnnualPanchangDay(noonPanchang, date, instant);
   let sunrisePanchang = null;
@@ -331,7 +331,7 @@ function sampleAnnualDay(year,offset,observer,reuseSunriseAnchor=false) {
 // Use exactly the generator's astronomical sampling at the two civil-year
 // edges needed by the direct release audit. One extra day at an available
 // edge preserves solar ingress annotations without inventing a partial day.
-export function generateAnnualPanchangBoundary(year,location,side,count) {
+export function generateAnnualPanchangBoundary(year,location,side,count,samplePanchang) {
   const yearDays=(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000;
   if(!Number.isInteger(year)||year<2026||year>2199||
      !["start","end"].includes(side)||!Number.isInteger(count)||count<1||count>=yearDays)
@@ -341,7 +341,7 @@ export function generateAnnualPanchangBoundary(year,location,side,count) {
   const last=side==="start"?count:yearDays;
   const scanDays=[];
   for(let offset=first;offset<=last;offset++){
-    scanDays.push(sampleAnnualDay(year,offset,observer,true).annualDay);
+    scanDays.push(sampleAnnualDay(year,offset,observer,true,samplePanchang).annualDay);
   }
   computeSankrantiTimes(scanDays);
   return {
@@ -369,7 +369,7 @@ export async function generateYear(year, options = {}) {
   // Archived diagnostic years also need the raw second engine response.
   const reuseSunriseAnchor=options.reuseSunriseAnchor===true&&diagnosticDates.size===0;
   for (let offset = 0; offset < yearDays + 31; offset += 1) {
-    const {date,day,annualDay,noonPanchang,sunrisePanchang}=sampleAnnualDay(year,offset,observer,reuseSunriseAnchor);
+    const {date,day,annualDay,noonPanchang,sunrisePanchang}=sampleAnnualDay(year,offset,observer,reuseSunriseAnchor,options.samplePanchang);
     if (diagnosticDates.has(date)) {
       const raw = p => p ? { tithi:p.tithi ?? null, paksha:p.paksha ?? null, masa:p.masa ?? p.month ?? null, sunrise:iso(p.sunrise), tithiStartTime:iso(p.tithiStartTime), tithiEndTime:iso(p.tithiEndTime) } : null;
       engineDiagnostics.push({ date, noon:raw(noonPanchang), sunrise:raw(sunrisePanchang), normalized:day });

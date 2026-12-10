@@ -76,12 +76,14 @@ test("compact year edges and sunrise anchor reuse preserve every evidence day an
   const compactMs=performance.now()-fastStart;
   assert.deepEqual(result,expected);
 
+  const {annualFestivalPanchangSampler}=await import("../scripts/annual-festival-panchang-sample.mjs");
+  const samplePanchang=annualFestivalPanchangSampler(astronomy);
   const {annualReview:fastAnnual}=await generateYear(year,{location,rules,includeLegacyCatalogue:false,
-    includeLocalEclipseEvidence:true,reuseSunriseAnchor:true});
+    includeLocalEclipseEvidence:true,reuseSunriseAnchor:true,samplePanchang});
   assert.deepEqual(fastAnnual.dailyPanchang,annual.dailyPanchang);
 
-  const before=generateAnnualPanchangBoundary(year-1,location,"end",edge);
-  const after=generateAnnualPanchangBoundary(year+1,location,"start",edge+1);
+  const before=generateAnnualPanchangBoundary(year-1,location,"end",edge,samplePanchang);
+  const after=generateAnnualPanchangBoundary(year+1,location,"start",edge+1,samplePanchang);
   assert.deepEqual(before.dailyPanchang,previous.dailyPanchang.slice(-edge));
   assert.deepEqual(after.dailyPanchang,next.dailyPanchang.slice(0,edge+1));
   const compactScope=calculateDirectAnnualScope({...input,previous:before,next:after});

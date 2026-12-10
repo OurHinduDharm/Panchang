@@ -1,16 +1,18 @@
-import * as astronomy from "https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/esm/astronomy.js";
-import {calculateLocalPartialFestivalYear} from "./scripts/calculate-local-partial-festival-year.mjs";
-
-async function loadJson(path){
-  const response=await fetch(new URL(path,import.meta.url));
-  if(!response.ok)throw new Error("Festival rules unavailable");
+async function loadCatalogue(){
+  const response=await fetch(new URL("./data/festival-content-master.json",import.meta.url));
+  if(!response.ok)throw new Error("Festival catalogue unavailable");
   return response.json();
 }
 
 self.onmessage=async ({data:{year,location,key}})=>{
   try{
-    const [rules,catalogue]=await Promise.all([
-      loadJson("./data/dwadashi-vrata-rules.json"),loadJson("./data/festival-content-master.json")
+    // Start the astronomy, rules and catalogue requests together. The rules
+    // module is also used by the audit, so do not fetch or parse a second copy.
+    const [{calculateLocalPartialFestivalYear},{annualDwadashiRules:rules},astronomy,catalogue]=await Promise.all([
+      import("./scripts/calculate-local-partial-festival-year.mjs"),
+      import("./scripts/annual-shared-slot-evidence.mjs"),
+      import("https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/esm/astronomy.js"),
+      loadCatalogue()
     ]);
     const data=await calculateLocalPartialFestivalYear({year,location,rules,catalogue,astronomy});
     self.postMessage({key,year,data});
@@ -19,6 +21,5 @@ self.onmessage=async ({data:{year,location,key}})=>{
   }
 };
 
-// Static imports can suspend on top-level await. The first request must
-// not be sent until this module has installed its message handler.
+// Reply only after the request handler is registered.
 self.postMessage({type:"ready"});

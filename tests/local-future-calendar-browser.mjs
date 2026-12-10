@@ -16,7 +16,9 @@ const panchang=await build({
     export { getAyanamsa } from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js";
     export { getPlanetaryPosition } from "@ishubhamx/panchangam-js/dist/core/planetary.js";
     export { getGrahana } from "@ishubhamx/panchangam-js/dist/eclipse/index.js";
-    export { findTithiTransitions } from "@ishubhamx/panchangam-js/dist/core/transitions.js";
+    export { getSunrise, getSunset, getMoonrise, getTithi, getPaksha, getMasa, getNakshatra, getYoga, getRashi,
+      findTithiStart, findTithiEnd, findNakshatraEnd, findTithiTransitions, findNakshatraTransitions,
+      findYogaTransitions, findKaranaTransitions } from "@ishubhamx/panchangam-js/dist/core/calculations.js";
   `,resolveDir:root},
   bundle:true,write:false,platform:"browser",format:"esm",
   banner:{js:'import * as sharedAstronomy from "https://esm.sh/astronomy-engine@2.1.19"; const require = name => { if (name === "https://esm.sh/astronomy-engine@2.1.19") return sharedAstronomy; throw new Error("Unexpected require: " + name); };'},
