@@ -344,7 +344,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       2027:["2027-04-14","2027-09-12","2027-08-24","2027-10-29"],
       2028:["2028-04-03","2028-08-31","2028-08-13","2028-10-17"],
       2029:["2029-04-22","2029-09-19","2029-08-31","2029-11-05"],
-      2030:[null,"2030-09-09","2030-08-20","2030-10-26"],
+      2030:["2030-04-12","2030-09-09","2030-08-20","2030-10-26"],
       2031:["2031-04-01",null,null,null]
     }[year]||[];
     const otherDeviKeys=["श्री तारा महाविद्या जयंती","श्री भुवनेश्वरी महाविद्या जयंती","श्री काली आद्याकाली महाविद्या जयंती","श्री कमला महाविद्या जयंती"];
@@ -356,10 +356,8 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(row.date,otherDeviRefs[i],key);
       }
     }
-    // The older 2030 Tara card used Apr 11; dedicated Delhi Drik now
-    // gives Apr 12. Assert the computed evening candidate, not a claimed
-    // same-city historical correction until separately confirmed.
-    if(year===2030)assert.equal(ordinary.find(r=>r.contentKey===otherDeviKeys[0])?.date,"2030-04-12");
+    // Owner-confirmed dedicated Pithoragarh Tara Jayanti reference: 2030 Apr 12;
+    // Navami Apr 11 21:00 to Apr 12 21:33 IST. Assert selected status above.
     const deviPurnimaRefs={
       2026:["2026-02-01","2026-03-03","2026-12-23"],
       2027:["2027-02-20","2027-03-22","2027-12-13"],
