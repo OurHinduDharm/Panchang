@@ -2,9 +2,9 @@
 import {inPublicFestivalScope} from "./festival-public-scope.mjs";
 import {validPanchangDate} from "./panchang-event-links.mjs";
 const names=["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
-export function isPartialFestivalYear(data,year){
+export function isPartialFestivalYear(data,year,expectedLocation="Pithoragarh, India"){
   if(!Number.isInteger(year)||year<2031||year>2040||data?.schemaVersion!==1||data.year!==year||
-    data.status!=="partial"||data.completeYear!==false||data.locationScope!=="Pithoragarh, India"||
+    data.status!=="partial"||data.completeYear!==false||typeof expectedLocation!=="string"||!expectedLocation.trim()||data.locationScope!==expectedLocation||
     !Number.isInteger(data.eventCount)||!Array.isArray(data.events)||data.events.length!==data.eventCount||
     !Number.isInteger(data.registeredCount)||!Number.isInteger(data.heldCount)||data.heldCount<0||
     data.registeredCount<data.eventCount+data.heldCount||!Number.isInteger(data.unboundKeyCount)||data.unboundKeyCount<0)return false;
@@ -19,8 +19,8 @@ export function isPartialFestivalYear(data,year){
   }
   return months.size===12;
 }
-export function partialFestivalMonth(data,year,month){
-  if(!Number.isInteger(month)||month<1||month>12||!isPartialFestivalYear(data,year))return null;
+export function partialFestivalMonth(data,year,month,expectedLocation="Pithoragarh, India"){
+  if(!Number.isInteger(month)||month<1||month>12||!isPartialFestivalYear(data,year,expectedLocation))return null;
   const prefix=year+"-"+String(month).padStart(2,"0")+"-";
   return {schemaVersion:1,year,month,monthName:names[month-1],status:"partial",completeYear:false,
     locationScope:data.locationScope,events:data.events.filter(e=>e.date.startsWith(prefix)).map(e=>structuredClone(e))};
