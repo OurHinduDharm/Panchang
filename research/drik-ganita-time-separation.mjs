@@ -97,7 +97,7 @@ export function parsePrintedClock(dateIso, raw, qualifier = null, timezoneOffset
   if (minute > 59) return { valid: false, reason: "invalid-minute" };
 
   const q = String(qualifier || "").trim().toLowerCase();
-  if (q && hour > 12) return { valid: false, reason: "ambiguous-12h-qualifier" };
+  if (q && (hour === 0 || hour > 12)) return { valid: false, reason: "ambiguous-12h-qualifier" };
   if (q === "pm" && hour < 12) hour += 12;
   if (q === "am" && hour === 12) hour = 0;
   if (q && q !== "am" && q !== "pm") return { valid: false, reason: "unknown-time-qualifier" };

@@ -49,6 +49,16 @@ test("ambiguous AM/PM notation is rejected rather than guessed", () => {
     "ambiguous-12h-qualifier");
 });
 
+test("zero hour is valid only without an AM/PM qualifier", () => {
+  const date = "2026-10-12";
+  for (const qualifier of ["am", "pm"]) {
+    assert.equal(parsePrintedClock(date, "00:15", qualifier).valid, false);
+  }
+  assert.equal(parsePrintedClock(date, "00:15").minuteOfDay, 15);
+  assert.equal(parsePrintedClock(date, "12:15", "am").minuteOfDay, 15);
+  assert.equal(parsePrintedClock(date, "12:15", "pm").minuteOfDay, 735);
+});
+
 test("horizon branch follows the printed east/west direction", () => {
   assert.equal(resolveDrikHorizonBranch({ planet: "शुक्र", event: "अस्त", direction: "पूर्व" }), "rise");
   assert.equal(resolveDrikHorizonBranch({ planet: "शुक्र", event: "उदय", direction: "पश्चिम" }), "set");
