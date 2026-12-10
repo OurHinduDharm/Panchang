@@ -216,11 +216,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     expected.set(id,{contentKey,ruleId,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"2":"1",first:c?.first,last:c?.last,date,mustHold:!date});
   }
   // Independently reconstruct the ordinary regular Purnima date for
-  // three separately identified Devi Jayantis, not the fasting date.
+  // separately identified Devi and Siddhavidya Jayantis, not the fasting date.
   for(const [contentKey,month] of [
     ["श्री षोडशी महाविद्या जयंती","माघ"],
     ["श्री महालक्ष्मी जयंती","फाल्गुन"],
-    ["श्री त्रिपुरभैरवी महाविद्या जयंती","मार्गशीर्ष"]
+    ["श्री त्रिपुरभैरवी महाविद्या जयंती","मार्गशीर्ष"],
+    ["श्री चण्डिका सिद्धविद्या जयंती","वैशाख"],
+    ["बटुक भैरवी सिद्धविद्या जयंती","ज्येष्ठ"],
+    ["श्री दक्षिणामूर्ति सिद्धविद्या जयंती","आषाढ़"],
+    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","मार्गशीर्ष"]
   ]){
     const ruleId="ordinary-annual-devi-purnima";
     const matching=cycles.filter(c=>c.index===14&&c.months.has(month));

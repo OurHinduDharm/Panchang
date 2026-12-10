@@ -380,6 +380,25 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(row.date,deviPurnimaRefs[i],key);
       }
     }
+    const siddhaPurnimaRefs={
+      2026:["2026-05-01","2026-06-29","2026-07-29","2026-12-23"],
+      2027:[null,null,null,"2027-12-13"],
+      2029:[null,null,null,"2029-12-20"],
+      2030:["2030-05-17",null,null,null]
+    }[year]||[];
+    for(const [i,[key,month]] of [
+    ["श्री चण्डिका सिद्धविद्या जयंती","वैशाख"],
+    ["बटुक भैरवी सिद्धविद्या जयंती","ज्येष्ठ"],
+    ["श्री दक्षिणामूर्ति सिद्धविद्या जयंती","आषाढ़"],
+    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","मार्गशीर्ष"]
+    ].entries()){
+      const row=ordinary.find(r=>r.contentKey===key);
+      const full=data.automatic.records.find(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi===month+" शुक्ल पूर्णिमा");
+      assert.ok(row&&full,key);
+      assert.equal(row.calculationStatus,full.calculationStatus,key);
+      if(full.calculationStatus==="selected")assert.equal(row.date,full.date,key);
+      if(siddhaPurnimaRefs[i]){assert.equal(row.calculationStatus,"selected",key);assert.equal(row.date,siddhaPurnimaRefs[i],key);}
+    }
     const mahavidyaRefs={
       2026:["2026-04-30","2026-06-22"],
       2027:["2027-05-18","2027-06-11"],
@@ -1428,8 +1447,8 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       }
       console.log("OTHER_MAHAVIDYA_ANNUAL="+JSON.stringify({year,rows:otherDevi}));
       const deviFull=data.automatic.records.filter(r=>r.ruleId==="ordinary-annual-devi-purnima");
-      assert.equal(deviFull.length,3);
-      assert.equal(new Set(deviFull.map(r=>r.contentKey)).size,3);
+      assert.equal(deviFull.length,7);
+      assert.equal(new Set(deviFull.map(r=>r.contentKey)).size,7);
       for(const row of deviFull){
         const full=data.automatic.records.find(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi===row.hinduTithi);
         assert.ok(full,row.contentKey);
