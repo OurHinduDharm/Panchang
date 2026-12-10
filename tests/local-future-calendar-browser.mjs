@@ -32,7 +32,7 @@ try{
    else if(url.origin===blogger&&path==="/p/masik-vrat-parv.html")
      path="/docs/monthly-vrat-parv-blogger-snippet.html";
    else return route.abort();
-   if(path.endsWith("/festival-local-year-worker.mjs"))workerRequests++;
+   if(path.endsWith("/festival-local-year-worker.mjs")){workerRequests++;console.log("LOCAL_WORKER_MODULE",url.href);}
    if(path==="/data/festivals/partial-2032.json")canonicalRequests++;
    const file=resolve(root,"."+path);
    if(!file.startsWith(root+sep))return route.abort();
@@ -40,6 +40,18 @@ try{
    catch{return route.fulfill({status:404,headers});}
  });
  const page=await context.newPage();
+ page.on("console",m=>console.log("BROWSER_CONSOLE",m.type(),m.text().slice(0,700)));
+ page.on("pageerror",e=>console.log("BROWSER_ERROR",e.message));
+ context.on("requestfailed",r=>console.log("BROWSER_REQUEST_FAILED",r.url(),r.failure()?.errorText));
+ await context.addInitScript(()=>{
+   const NativeWorker=window.Worker;
+   window.Worker=class extends NativeWorker {
+     constructor(...args){super(...args);console.info("LOCAL_WORKER_CREATED");
+       this.addEventListener("error",e=>console.error("LOCAL_WORKER_ERROR",e.message,e.filename,e.lineno));
+       this.addEventListener("message",e=>console.info("LOCAL_WORKER_REPLY",e.data?.error??("count="+e.data?.data?.eventCount)));
+     }
+   };
+ });
  for(const host of [site+"/monthly-vrat-parv.html",blogger+"/p/masik-vrat-parv.html"]){
    // Restore an existing selected city ID using the same real page mechanism.
    // Use the existing supported Varanasi preset, not a mocked annual reply.
@@ -49,8 +61,14 @@ try{
    await page.reload();
    await page.waitForFunction(()=>/Varanasi/.test(document.querySelector("#locationStatus")?.textContent??""));
    const started=Date.now();
-   await page.waitForFunction(()=>/Varanasi/.test(document.querySelector("#events .note")?.textContent??"")&&
-     document.querySelectorAll("#events .event").length>5,{},{timeout:185000});
+   try{
+     await page.waitForFunction(()=> (/Varanasi/.test(document.querySelector("#events .note")?.textContent??"")&&
+       document.querySelectorAll("#events .event").length>5) || document.body.innerText.includes("चुने हुए स्थान की व्रत-पर्व सूची अभी उपलब्ध नहीं हुई"),{},{timeout:185000});
+     assert.ok(await page.locator("#events .event").count()>5,"local calculation must return visible cards");
+   }catch(e){
+     console.log("LOCAL_BROWSER_STATE",JSON.stringify({host,workerRequests,canonicalRequests,status:await page.locator("#locationStatus").innerText(),events:await page.locator("#events").innerText(),body:(await page.locator("body").innerText()).slice(0,1600)}));
+     throw e;
+   }
    const coldMs=Date.now()-started;
    assert.ok(workerRequests>requestsBefore,"real module Worker was loaded");
    assert.doesNotMatch(await page.locator("#events .note").first().innerText(),/अन्य नगरों में|दिनांक भिन्न/);
