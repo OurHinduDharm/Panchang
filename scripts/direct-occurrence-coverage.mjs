@@ -215,6 +215,74 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     }
     expected.set(id,{contentKey,ruleId,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"2":"1",first:c?.first,last:c?.last,date,mustHold:!date});
   }
+  // Independently reconstruct the ordinary regular Purnima date for
+  // three separately identified Devi Jayantis, not the fasting date.
+  for(const [contentKey,month] of [
+    ["श्री षोडशी महाविद्या जयंती","माघ"],
+    ["श्री महालक्ष्मी जयंती","फाल्गुन"],
+    ["श्री त्रिपुरभैरवी महाविद्या जयंती","मार्गशीर्ष"]
+  ]){
+    const ruleId="ordinary-annual-devi-purnima";
+    const matching=cycles.filter(c=>c.index===14&&c.months.has(month));
+    const c=matching.length===1&&matching[0].months.size===1?matching[0]:null;
+    let date;
+    if(c){
+      const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+      if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+        const n=days[i+k];
+        return completeDay(d,n)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(n.tithis[0]?.index);
+      })){
+        const lo=Date.parse(c.start),hi=Date.parse(c.end);
+        const rises=days.slice(i,j+1).filter(d=>lo<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<hi);
+        if(rises.length===1)date=rises[0].date;
+        else if(rises.length===2)date=completeSunriseDay(c,rises)??undefined;
+        else if(!rises.length&&i===j){
+          const d=days[i],a=Date.parse(d.sunrise),b=Date.parse(d.sunset),n=Date.parse(d.nextSunrise);
+          if(a<b&&b<n&&a+60000<lo&&lo+60000<a+(b-a)*2/5&&a+(b-a)*3/5+60000<hi&&hi+60000<n)date=d.date;
+        }
+      }
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",first:c?.first,last:c?.last,date,mustHold:!date});
+  }
+  // Independently enumerate physical intervals and local ritual windows
+  // for the remaining four existing Mahavidya identities.
+  for(const [contentKey,month,index,window] of [
+    ["श्री तारा महाविद्या जयंती","चैत्र",8,"sayahna"],
+    ["श्री भुवनेश्वरी महाविद्या जयंती","भाद्रपद",11,"udaya"],
+    ["श्री काली आद्याकाली महाविद्या जयंती","भाद्रपद",22,"nishita"],
+    ["श्री कमला महाविद्या जयंती","कार्तिक",29,"pradosha"]
+  ]){
+    const ruleId="ordinary-annual-devi-"+window;
+    const matching=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
+    const c=matching.length===1?matching[0]:null;
+    let date;
+    if(c){
+      const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+      if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+        const n=days[i+k];
+        return completeDay(d,n)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(n.tithis[0]?.index);
+      })){
+        const lo=Date.parse(c.start),hi=Date.parse(c.end);
+        const spans=days.slice(i,j+1).map((d,k)=>{
+          const a=Date.parse(d.sunrise),b=Date.parse(d.sunset),n=Date.parse(days[i+k+1]?.sunrise);
+          if(!(a<b&&b<n))return {date:d.date,ms:NaN};
+          if(window==="udaya")return {date:d.date,ms:lo<=a&&a<hi?Infinity:0};
+          if(window==="sayahna")return {date:d.date,ms:Math.max(0,Math.min(hi,b)-Math.max(lo,b-(b-a)/5))};
+          const night=n-b,from=window==="nishita"?b+night*7/15:b,to=window==="nishita"?b+night*8/15:b+night/5;
+          return {date:d.date,ms:Math.max(0,Math.min(hi,to)-Math.max(lo,from))};
+        });
+        const active=spans.filter(x=>x.ms>0);
+        if(spans.every(x=>!Number.isNaN(x.ms))){
+          if(window==="sayahna"){
+            const maximum=Math.max(0,...active.map(x=>x.ms));
+            const winners=active.filter(x=>x.ms===maximum);
+            if(winners.length===1&&maximum>60000&&active.every(x=>x===winners[0]||maximum-x.ms>60000))date=winners[0].date;
+          }else if(active.length===1&&active[0].ms>60000)date=active[0].date;
+        }
+      }
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",first:c?.first,last:c?.last,date,mustHold:!date});
+  }
   // Independent physical tithi audit of the two distinct Mahavidya profiles.
   for(const [contentKey,month,index,window] of [
     ["श्री छिन्नमस्ता महाविद्या जयंती","वैशाख",13,"sunset"],
