@@ -439,8 +439,8 @@ export function scanDrikSolarAltitudeTransitions({
 
 export function azimuthSeparationDegrees(azimuthA, azimuthB) {
   if (![azimuthA, azimuthB].every(Number.isFinite)) return NaN;
-  const difference = Math.abs((azimuthA % 360) - (azimuthB % 360)) % 360;
-  return Math.min(difference, 360 - difference);
+  const difference = ((azimuthA % 360) - (azimuthB % 360)) % 360;
+  return Math.abs(((difference + 540) % 360) - 180);
 }
 
 export function fitTheilSenLine(points) {
