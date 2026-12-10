@@ -1,8 +1,6 @@
 // Offline only: reuse the audited eclipse-page calculations. This is
 // calculated evidence, not an independent source approval.
-import {readFile} from "node:fs/promises";
-import vm from "node:vm";
-import * as api from "@ishubhamx/panchangam-js";
+import {engine as api} from "./annual-panchang-engine.mjs";
 
 const ms = value => value == null ? NaN : new Date(value).getTime();
 const iso = value => new Date(value).toISOString();
@@ -11,9 +9,23 @@ export async function collectLocalEclipseEvidence(year, location) {
   const {latitude:lat,longitude:lon,elevation,name}=location;
   if(!Number.isInteger(year)||![lat,lon,elevation].every(Number.isFinite)||
      Math.abs(lat)>90||Math.abs(lon)>180)throw new Error("Exact eclipse observer required");
-  const sandbox={window:{},console,Date,setTimeout,clearTimeout};
-  vm.runInNewContext(await readFile(new URL("../eclipse-panchang.js",import.meta.url),"utf8"),sandbox);
-  const tools=sandbox.window.__OHDEclipsePanchangTools;
+  let tools;
+  if(typeof process!=="undefined"&&process.versions?.node){
+    const {readFile}=await import("node:fs/promises");
+    const {default:vm}=await import("node:vm");
+    const sandbox={window:{},console,Date,setTimeout,clearTimeout};
+    vm.runInNewContext(await readFile(new URL("../eclipse-panchang.js",import.meta.url),"utf8"),sandbox);
+    tools=sandbox.window.__OHDEclipsePanchangTools;
+  }else{
+    // The existing eclipse module only registers its public API on window.
+    // In a dedicated worker the alias does not touch the page or its DOM.
+    if(typeof WorkerGlobalScope==="undefined"||!(globalThis instanceof WorkerGlobalScope))
+      throw new Error("Dedicated calculation worker required");
+    globalThis.window??=globalThis;
+    await import("../eclipse-panchang.js");
+    tools=globalThis.__OHDEclipsePanchangTools;
+  }
+  if(!tools)throw new Error("Eclipse calculation tools unavailable");
   const errors=[];
   // The browser discovery catches individual engine errors to keep the UI
   // responsive. An offline evidence calculation must not treat them as absence.
