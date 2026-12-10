@@ -520,14 +520,14 @@ export const majorFestivalRules = [
   // distinguish Kali Nishita (2029), Tara evening (2031), and Kamala
   // Diwali Pradosha (2036); none is a blanket rule for all Mahavidyas.
   ...[
-    ["श्री तारा महाविद्या जयंती","चैत्र",8,"शुक्ल नवमी","sunset"],
+    ["श्री तारा महाविद्या जयंती","चैत्र",8,"शुक्ल नवमी","sayahna"],
     ["श्री भुवनेश्वरी महाविद्या जयंती","भाद्रपद",11,"शुक्ल द्वादशी","udaya"],
     ["श्री काली आद्याकाली महाविद्या जयंती","भाद्रपद",22,"कृष्ण अष्टमी","nishita"],
     ["श्री कमला महाविद्या जयंती","कार्तिक",29,"कृष्ण अमावस्या","pradosha"]
   ].map(([contentKey,month,index,tithi,window])=>({
     contentKey,title:contentKey==="श्री काली आद्याकाली महाविद्या जयंती"?"श्री काली (आद्याकाली) महाविद्या जयंती":contentKey,
     ruleId:"ordinary-annual-devi-"+window,ruleVersion:"1",
-    source:"Existing local catalogue, dedicated Drik Panchang Pithoragarh owner references 2029 Kali, 2031 Tara, 2036 Kamala, and regular Bhuvaneshwari Dwadashi witnesses. Unique ritual-window selection; uncertain or competing windows held; empirical Tara sunset profile, not a primary textual injunction.",
+    source:window==="sayahna"?"Pithoragarh historical 2026–2031 and dedicated owner Drik 2034 Mar 28 / 2035 Apr 16 witnesses; empirical greatest positive overlap with final fifth of daylight (Sayahna), distinct from Ram Navami. Near ties or no overlap held; Tara-ratri text does not itself specify this precedence.":"Existing local catalogue, dedicated Drik Panchang Pithoragarh owner references 2029 Kali, 2036 Kamala, and regular Bhuvaneshwari Dwadashi witnesses. Unique ritual-window selection; uncertain or competing windows held.",
     hinduTithi:month+" "+tithi,
     calculate({dailyPanchang}){
       if(window==="pradosha")return uniqueEveningFestival("diwali-lakshmi-puja")({dailyPanchang});
@@ -543,11 +543,20 @@ export const majorFestivalRules = [
         const lo=Date.parse(w.start),hi=Date.parse(w.end);
         if(!(a<b&&b<n))return {};
         if(window==="udaya"&&lo===a)candidates.push({date:w.date,ms:Infinity});
-        if(window==="sunset"&&lo<=b&&b<hi)candidates.push({date:w.date,ms:Infinity});
+        if(window==="sayahna"){
+          const overlap=Math.min(hi,b)-Math.max(lo,a+(b-a)*4/5);
+          if(overlap>0)candidates.push({date:w.date,ms:overlap});
+        }
         if(window==="nishita"){
           const overlap=Math.min(hi,b+(n-b)*8/15)-Math.max(lo,b+(n-b)*7/15);
           if(overlap>0)candidates.push({date:w.date,ms:overlap});
         }
+      }
+      if(window==="sayahna"){
+        candidates.sort((a,b)=>b.ms-a.ms);
+        if(candidates.length&&candidates[0].ms-(candidates[1]?.ms??0)>60000)
+          return {date:candidates[0].date,evidence:"devi-regular-greatest-sayahna"};
+        return {};
       }
       if(candidates.length===1&&candidates[0].ms>60000)
         return {date:candidates[0].date,evidence:"devi-regular-unique-"+window};
