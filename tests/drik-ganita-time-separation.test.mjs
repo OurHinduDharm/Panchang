@@ -552,3 +552,13 @@ test("Pithoragarh transfer observations are isolated from Almora calibration row
   assert.equal(new Set(transfer.map(item => item.id)).size, transfer.length);
   assert.ok(transfer.every(item => item.edition === "user-transcribed Drik Panchang Pithoragarh data"));
 });
+
+test("azimuth separation is symmetric across multiple revolutions", () => {
+  assert.equal(azimuthSeparationDegrees(-725, 10), 15);
+  assert.equal(azimuthSeparationDegrees(10, -725), 15);
+});
+
+test("fractional seconds survive clock residual comparison across midnight", () => {
+  const t = Date.parse("2027-01-01T23:59:59.750Z");
+  assert.ok(Math.abs(clockOfDayDifferenceMinutes(t + 500, t, 0) - 0.5 / 60) < 1e-10);
+});

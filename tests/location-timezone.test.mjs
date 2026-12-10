@@ -87,3 +87,23 @@ test("daily and supplementary Panchang use the selected location timezone", asyn
   assert.doesNotMatch(eclipse, /localStorage\.setItem\([^,]*(?:lat|lon|elevation|coordinate)/i);
   assert.match(eclipse, /state\.location = normalized/);
 });
+
+test("calendar operations reject impossible dates before adding days or converting", () => {
+  for (const date of ["2027-02-29", "2026-04-31", "2026-13-01"]) {
+    assert.throws(() => addIsoCalendarDays(date, 1));
+    assert.throws(() => getWeekdayForIsoDate(date));
+    assert.throws(() => zonedDateTimeToUtc(date, 12, 0, "UTC"));
+  }
+  assert.equal(addIsoCalendarDays("2028-02-29", 1), "2028-03-01");
+});
+
+test("four-digit years below 0100 keep their century", () => {
+  assert.equal(addIsoCalendarDays("0099-12-31", 1), "0100-01-01");
+  assert.equal(getWeekdayForIsoDate("0099-12-31"), new Date("0099-12-31T12:00Z").getUTCDay());
+  assert.equal(zonedDateTimeToUtc("0080-02-29", 12, 0, "UTC").toISOString(), "0080-02-29T12:00:00.000Z");
+});
+
+test("a skipped local time advances by the actual timezone gap", () => {
+  assert.equal(zonedDateTimeToUtc("2026-03-29", 1, 30, "Europe/London").toISOString(), "2026-03-29T01:30:00.000Z");
+  assert.equal(zonedDateTimeToUtc("2026-10-04", 2, 15, "Australia/Lord_Howe").toISOString(), "2026-10-03T15:45:00.000Z");
+});

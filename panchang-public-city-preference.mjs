@@ -33,7 +33,7 @@ export async function restorePublicCityId(saved, lookup = findTaraPlace) {
 }
 
 export async function resolveShareablePublicCity(location, resolve = resolveCityObserver) {
-  if (location?.countryCode !== "in" || location.observerSource === "gps") return null;
+  if (!["IN", "in"].includes(location?.countryCode) || location.observerSource === "gps") return null;
   const matched = await resolve(location);
   if (matched?.cityProfileKey && Object.hasOwn(locations, matched.cityProfileKey)) {
     const key = matched.cityProfileKey;
