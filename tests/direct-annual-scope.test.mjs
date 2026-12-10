@@ -342,7 +342,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const deviPurnimaRefs={
       2026:["2026-02-01","2026-03-03","2026-12-23"],
       2027:["2027-02-20","2027-03-22","2027-12-13"],
-      2028:["2028-02-10","2028-03-10","2028-12-01"],
+      2028:["2028-02-10","2028-03-11","2028-12-01"], // Owner verified Pithoragarh dedicated Lakshmi page; Purnima ends 06:35 IST.
       2031:[null,"2031-03-09","2031-12-28"],
       2032:["2032-02-26",null,null]
     }[year]||[];
