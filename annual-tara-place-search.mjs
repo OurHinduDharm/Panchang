@@ -27,7 +27,7 @@ function toPlace([id, city, stateCode, districtCode, latitude, longitude, elevat
   const admin2 = index.districts[stateCode + "." + districtCode] || "";
   return {
     id, city, admin1, admin2, stateCode, countryCode: "IN", timeZone: "Asia/Kolkata",
-    name: [city, admin2, admin1, "भारत"].filter(Boolean).join(", "),
+    name: [...new Set([city, admin2, admin1, "भारत"].filter(Boolean))].join(", "),
     latitude, longitude, elevation, elevationStatus: "estimated", elevationSource: "GeoNames point elevation or DEM"
   };
 }

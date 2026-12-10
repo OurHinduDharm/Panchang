@@ -334,8 +334,10 @@ retry.onclick = () => {
 
 const params = new URLSearchParams(window.location.search);
 const currentYear = Number(panchangIsoDate(new Date()).slice(0, 4));
-for (let y = 2021; y <= 2035; y++) year.add(new Option(String(y), String(y)));
-year.value = [...year.options].some(o => o.value === params.get("year")) ? params.get("year") : String(currentYear);
+const firstYear = 2021, lastYear = 2035;
+const defaultYear = Math.min(lastYear, Math.max(firstYear, currentYear));
+for (let y = firstYear; y <= lastYear; y++) year.add(new Option(String(y), String(y)));
+year.value = [...year.options].some(o => o.value === params.get("year")) ? params.get("year") : String(defaultYear);
 if (params.has("geoname")) {
   connectAnnualBloggerCity();
   const geoName = params.get("geoname");
