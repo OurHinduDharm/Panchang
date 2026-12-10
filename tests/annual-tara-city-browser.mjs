@@ -94,7 +94,12 @@ try {
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => { if (message.text().includes("Kanya calculation:")) console.log(message.text()); });
   const started = Date.now();
-  await page.goto("http://127.0.0.1:" + server.address().port + "/planetary-asta-udaya.html");
+  for (const query of ["?city=missing-profile", "?city="]) {
+    await page.goto(annualPage + query);
+    await page.getByText("कृपया स्थान चुनें।", {exact: true}).waitFor();
+    assert.equal(await page.locator("#city").inputValue(), "");
+    assert.equal(await page.locator("#city-events .planet").count(), 0);
+  }
   await page.selectOption("#city", "delhi");
   await page.selectOption("#forecast-year", "2027");
   await page.waitForSelector("#city-events .planet");
