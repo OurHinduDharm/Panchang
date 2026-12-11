@@ -1567,6 +1567,13 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         const ids=["mula-avahana","purvashadha-puja","uttarashadha-balidan","shravana-visarjana","south-navami","vidyarambham-dashami"];
         for(let i=0;i<ids.length;i++)assert.equal(saraswati.find(r=>r.ruleId==="saraswati-"+ids[i])?.date,refs[i],ids[i]);
       }
+      // Owner screenshots: 2034 five visible dated cards (avahana date
+      // cropped), and explicit Pithoragarh 2035 Vidyarambham.
+      if(year===2034){
+        const refs={"purvashadha-puja":"2034-10-19","uttarashadha-balidan":"2034-10-20","shravana-visarjana":"2034-10-21","south-navami":"2034-10-21","vidyarambham-dashami":"2034-10-22"};
+        for(const [id,date] of Object.entries(refs))assert.equal(saraswati.find(r=>r.ruleId==="saraswati-"+id)?.date,date,id);
+      }
+      if(year===2035)assert.equal(saraswati.find(r=>r.ruleId==="saraswati-vidyarambham-dashami")?.date,"2035-10-12");
       console.log("SARASWATI_ANNUAL="+JSON.stringify({year,rows:saraswati}));
       if([2034,2035].includes(year)){
         const geometry=input.annual.dailyPanchang.filter(d=>d.date>=(year===2034?"2034-10-20":"2035-10-09")&&d.date<=(year===2034?"2034-10-24":"2035-10-13")).map(d=>({date:d.date,sunrise:d.sunrise,sunset:d.sunset,sunriseTithi:d.sunriseTithi,tithiIntervals:d.tithiIntervals}));
