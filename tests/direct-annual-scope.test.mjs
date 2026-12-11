@@ -514,6 +514,9 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(x=>x.occurrenceId===row.occurrenceId&&x.reason==="date-outside-independent-occurrence"));
       }
     }
+    const saraswatiAnnual=data.automatic.records.filter(r=>r.ruleId.startsWith("saraswati-"));
+    assert.equal(saraswatiAnnual.length,6);
+    console.log("SARASWATI_LEGACY_COMPARISON="+JSON.stringify({year,rows:saraswatiAnnual}));
     const vasantKey="वसंत पंचमी श्री पंचमी सरस्वती पूजन";
     const vasantRows=data.automatic.records.filter(r=>r.contentKey===vasantKey);
     assert.equal(vasantRows.length,1);
@@ -1565,6 +1568,10 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         for(let i=0;i<ids.length;i++)assert.equal(saraswati.find(r=>r.ruleId==="saraswati-"+ids[i])?.date,refs[i],ids[i]);
       }
       console.log("SARASWATI_ANNUAL="+JSON.stringify({year,rows:saraswati}));
+      if([2034,2035].includes(year)){
+        const geometry=input.annual.dailyPanchang.filter(d=>d.date>=(year===2034?"2034-10-20":"2035-10-09")&&d.date<=(year===2034?"2034-10-24":"2035-10-13")).map(d=>({date:d.date,sunrise:d.sunrise,sunset:d.sunset,sunriseTithi:d.sunriseTithi,tithiIntervals:d.tithiIntervals}));
+        console.log("SARASWATI_VIDYARAMBHA_GEOMETRY="+JSON.stringify({year,geometry}));
+      }
       // Owner screenshots: Pithoragarh local full-moon date and tithi
       // bounds. General date witnessed directly; fasting supported by
       // IGNOU Vrat Nirnaya, not claimed to be a separate app card.

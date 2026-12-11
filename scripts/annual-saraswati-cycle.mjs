@@ -84,7 +84,22 @@ export function selectSaraswatiDates(days,spans){
  set(4,n,"south-saraswati-local-navami");
  // Vidyarambham follows the southern Navami observance, not necessarily
  // Aparahna Dussehra. Require the verified Dashami.
- if(n&&v&&ms(v)-ms(n)===dayMs)set(5,v,"vidyarambham-next-local-dashami");
+ if(n&&v){
+   const gap=ms(v)-ms(n);
+   if(gap===dayMs)set(5,v,"vidyarambham-next-local-dashami");
+   // A verified repeated Navami can leave a whole extra local day
+   // between the South Puja card and the unique Dashami sunrise.
+   // Do not allow arbitrary gaps or dates inferred from the prior card.
+   if(gap===2*dayMs){
+     const middle=scope.find(d=>ms(d.date)===ms(n)+dayMs);
+     const target=scope.find(d=>d.date===v);
+     const navamiRises=scope.filter(d=>ms(navami.start)<=ms(d.sunrise)&&ms(d.sunrise)<ms(navami.end));
+     const dashamiRises=scope.filter(d=>ms(dashami.start)<=ms(d.sunrise)&&ms(d.sunrise)<ms(dashami.end));
+     if(middle&&target&&navamiRises.length===2&&navamiRises[0].date===n&&navamiRises[1].date===middle.date&&
+       middle.nextSunrise===target.sunrise&&dashamiRises.length===1&&dashamiRises[0].date===v)
+       set(5,v,"vidyarambham-repeated-navami-unique-dashami");
+   }
+ }
  return result;
 }
 export function calculateSaraswatiCycle(dailyPanchang){
