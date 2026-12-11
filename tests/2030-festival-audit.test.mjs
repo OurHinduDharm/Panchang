@@ -242,7 +242,9 @@ test("2030 same-tithi festival observances preserve distinct cards where require
   assert.ok(has("2030-06-11", /गंगा दशहरा/));
   assert.equal(has("2030-06-12", /^निर्जला एकादशी \/ गायत्री जयंती$/)?.muhurtaRule, "ekadashi-parana");
   assert.ok(has("2030-06-12", /^रामलक्ष्मण द्वादशी$/));
-  assert.ok(has("2030-06-15", /ज्येष्ठ पूर्णिमा.*वट पूर्णिमा व्रत.*मिथुन संक्रांति.*बटुक भैरव/));
+  assert.ok(has("2030-06-15", /ज्येष्ठ पूर्णिमा.*वट पूर्णिमा व्रत.*मिथुन संक्रांति/));
+  assert.ok(has("2030-06-11", /^श्री बटुक भैरव जयंती$/));
+  assert.ok(!has("2030-06-15", /बटुक भैरव/));
   assert.ok(has("2030-06-15", /^वैवस्वत मन्वादि तिथि$/));
   assert.ok(has("2030-06-22", /^मासिक कालाष्टमी$/));
   assert.equal(has("2030-06-22", /^मासिक कृष्ण जन्माष्टमी$/)?.muhurtaRule, "janmashtami-nishita");

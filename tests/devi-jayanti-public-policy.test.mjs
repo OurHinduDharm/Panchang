@@ -16,11 +16,13 @@ test("established separate observances keep dates and lose unsupported group lab
  }
  const independent=row("श्री तारा महाविद्या जयंती",{description:"माँ तारा की पूजा"});assert.equal(publicDeviJayantiCard(independent),independent);
 });
-test("mixed historical cards retain independent festivals and calendar export matches",()=>{
- const events=[row("गुरु पूर्णिमा / आषाढ़ पूर्णिमा / दक्षिणामूर्ति जयंती / गौरी व्रत समापन",{category:"पर्व एवं पूर्णिमा"}),row("श्री दक्षिणामूर्ति सिद्धविद्या जयंती"),row("मासिक दुर्गाष्टमी / पार्वती जयंती")];
- const out=publicDeviJayantiCards(events);assert.equal(out.length,3);
- assert.equal(out[1].title,"श्री दक्षिणामूर्ति शिव जयंती");
- const ics=approvedCalendarEvents({year:2030,month:7,status:"approved",events},2030,7);assert.ok(ics.some(e=>e.title===out[0].title));assert.ok(ics.some(e=>e.title==="श्री दक्षिणामूर्ति शिव जयंती"));
+test("distinct Jayantis remain separately exportable without group labels",()=>{
+ const events=[row("श्री दक्षिणामूर्ति सिद्धविद्या जयंती"),row("पार्वती जयंती"),row("बटुक भैरवी जयंती")];
+ const out=publicDeviJayantiCards(events);assert.equal(out.length,2);
+ assert.equal(out[0].title,"श्री दक्षिणामूर्ति शिव जयंती");
+ assert.equal(out[1].title,"श्री पार्वती जयंती");
+ const ics=approvedCalendarEvents({year:2030,month:7,status:"approved",events},2030,7);
+ assert.deepEqual(ics.map(e=>e.title),out.map(e=>e.title));
 });
 
 test("2026–2030 source cards and shared master contain no unsupported Devi group claims",()=>{

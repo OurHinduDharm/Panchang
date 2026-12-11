@@ -130,7 +130,7 @@ test("2028 additional major observances are present with their reviewed tithis",
   assert.equal(has("2028-06-04", /राम-लक्ष्मण द्वादशी/).hinduTithi, "ज्येष्ठ शुक्ल द्वादशी");
   assert.equal((has("2028-06-24", /जगन्नाथ रथयात्रा/).title.match(/जगन्नाथ रथयात्रा/g)||[]).length, 1);
   assert.ok(has("2028-06-06", /वट पूर्णिमा व्रत/));
-  assert.ok(has("2028-06-07", /बटुक भैरव जयंती/));
+  assert.ok(has("2028-06-02", /बटुक भैरव जयंती/));
   assert.equal(events.filter(event => event.date === "2028-06-10" && /संकष्टी/.test(event.title || "")).length, 1);
   assert.equal(events.filter(event => event.date === "2028-06-11" && /संकष्टी/.test(event.title || "")).length, 0);
   assert.ok(has("2028-06-24", /जगन्नाथ रथयात्रा/).hinduTithi.includes("द्वितीया"));
