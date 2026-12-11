@@ -352,7 +352,10 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     assert.ok(shakambhari.every(r=>r.contentKey==="श्री शाकंभरी माता जयंती"));
     const shakambhariRefs={2026:["2026-01-03"],2027:["2027-01-22"],2028:["2028-01-12","2028-12-31"],2029:[],2030:["2030-01-19"],2031:["2031-01-08"]}[year];
     if(shakambhariRefs)assert.deepEqual(shakambhari.map(r=>r.date).sort(),shakambhariRefs);
-    assert.equal(ordinary.length,32+shakambhari.length);
+    assert.equal(ordinary.length,33+shakambhari.length);
+    const jagaddhatri=ordinary.filter(r=>r.contentKey==="जगद्धात्री पूजा");
+    assert.equal(jagaddhatri.length,1);
+    if(year===2027){assert.equal(jagaddhatri[0].calculationStatus,"selected");assert.equal(jagaddhatri[0].date,"2027-11-07");}
     const otherDeviRefs={
       2026:["2026-03-26","2026-09-23","2026-09-04","2026-11-08"],
       2027:["2027-04-14","2027-09-12","2027-08-24","2027-10-29"],
@@ -426,7 +429,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(row.date,mahavidyaRefs[i],key);
       }
     }
-    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,32+Number(shakambhari.length>0));
+    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,33+Number(shakambhari.length>0));
     // Pithoragarh historical approved cards and unique local sunrise
     // witnesses, with Drik ordinary dates including 2030/2031 cross-check.
     const jayantiRefs={
@@ -846,11 +849,18 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
       assert.deepEqual(held.map(r => r.occurrenceId).sort(), result.issues.map(i => i.occurrenceId).sort());
       // The 2031 bound-scope checkpoint is not a complete public calendar.
-      // Require zero held registered occurrences; the catalogue gap and
-      // public reader release gate remain independent.
+      // Preserve the zero-held checkpoint for the previously bound scope.
+      // The new Jagaddhatri profile intentionally holds a skipped Navami:
+      // Nov 22 sunrise is Ashtami, Nov 23 sunrise Dashami.
       if(year===2031){
-        assert.equal(held.length,0,JSON.stringify(result.issues));
-        assert.equal(data.automatic.records.every(r=>r.calculationStatus==="selected"),true);
+        assert.deepEqual(held.map(r=>r.contentKey),["जगद्धात्री पूजा"],JSON.stringify(result.issues));
+        const unresolved=held[0];
+        assert.equal(unresolved.calculationStatus,"unresolved");
+        assert.equal(unresolved.date,undefined);
+        assert.equal(unresolved.selectedDate,undefined);
+        assert.equal(annual(year).dailyPanchang.find(d=>d.date==="2031-11-22").sunriseTithi.tithi,"अष्टमी");
+        assert.equal(annual(year).dailyPanchang.find(d=>d.date==="2031-11-23").sunriseTithi.tithi,"दशमी");
+        assert.equal(data.automatic.records.filter(r=>r!==unresolved).every(r=>r.calculationStatus==="selected"),true);
         assert.equal(result.publishable,false);
       }
       console.log(JSON.stringify({year, independentlyExpected: result.coverage.expected,
