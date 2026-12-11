@@ -128,7 +128,7 @@ test("a failure affects only the 10-day page that needs the missing month", asyn
    approved("2026-08-29","सामान्य पर्व")
  ]):month([]));
  await settle();
- assert.equal(findClass(h,"name")?.textContent,"श्री अन्नपूर्णा जयंती");
+ assert.ok(h.find(n=>n.textContent==="श्री बाला त्रिपुरसुंदरी जयंती"));
  assert.equal(h.count(n=>n.className==="ohd-fw-name"&&n.textContent==="श्री अन्नपूर्णा जयंती"),1);
  assert.equal(h.find(n=>n.textContent==="श्री बाला सिद्धविद्या जयंती"),undefined);
  assert.equal(h.find(n=>n.textContent==="अन्नपूर्णा सिद्धविद्या जयंती"),undefined);

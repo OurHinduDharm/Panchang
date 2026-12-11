@@ -5,7 +5,7 @@ import {publicDeviJayantiCard,publicDeviJayantiCards} from "../festival-public-s
 import {approvedCalendarEvents} from "../festival-calendar-export.mjs";
 const row=(title,extra={})=>({title,date:"2030-07-15",reviewStatus:"approved",category:"जयंती",description:"द्वादश सिद्धविद्याओं की परंपरा",...extra});
 test("unsupported Jayanti identities are held without deleting the originals",()=>{
- for(const title of ["कुब्जिका जयंती","श्री सिद्धिलक्ष्मी जयंती","श्री चण्डिका सिद्धविद्या जयंती","बटुक भैरवी जयंती","श्री दक्षिणामूर्ति सिद्धविद्या जयंती","पार्वती जयंती","श्री बाला सिद्धविद्या जयंती"]){
+ for(const title of ["बटुक भैरवी जयंती"]){
   const event=row(title);assert.equal(publicDeviJayantiCard(event),null);assert.equal(event.title,title);
  }
 });
@@ -16,29 +16,62 @@ test("established separate observances keep dates and lose unsupported group lab
  }
  const independent=row("श्री तारा महाविद्या जयंती",{description:"माँ तारा की पूजा"});assert.equal(publicDeviJayantiCard(independent),independent);
 });
-test("mixed historical cards retain independent festivals and calendar export matches",()=>{
- const events=[row("गुरु पूर्णिमा / आषाढ़ पूर्णिमा / दक्षिणामूर्ति जयंती / गौरी व्रत समापन",{category:"पर्व एवं पूर्णिमा"}),row("श्री दक्षिणामूर्ति सिद्धविद्या जयंती"),row("मासिक दुर्गाष्टमी / पार्वती जयंती")];
+test("distinct Jayantis remain separately exportable without group labels",()=>{
+ const events=[row("श्री दक्षिणामूर्ति सिद्धविद्या जयंती"),row("पार्वती जयंती"),row("बटुक भैरवी जयंती")];
  const out=publicDeviJayantiCards(events);assert.equal(out.length,2);
- assert.equal(out[0].title,"गुरु पूर्णिमा / आषाढ़ पूर्णिमा / गौरी व्रत समापन");assert.equal(out[1].title,"मासिक दुर्गाष्टमी");
- const ics=approvedCalendarEvents({year:2030,month:7,status:"approved",events},2030,7);assert.ok(ics.some(e=>e.title===out[0].title));assert.ok(ics.every(e=>!/दक्षिणामूर्ति|पार्वती/.test(e.title)));
+ assert.equal(out[0].title,"श्री दक्षिणामूर्ति शिव जयंती");
+ assert.equal(out[1].title,"श्री पार्वती जयंती");
+ const ics=approvedCalendarEvents({year:2030,month:7,status:"approved",events},2030,7);
+ assert.deepEqual(ics.map(e=>e.title),out.map(e=>e.title));
 });
 
- test("real legacy and annual-cache rows retain the independently named observance",()=>{
- for(const [file,oldTitle,newTitle] of [
- ["2026-01","वसंत पंचमी / श्री पंचमी / सरस्वती सिद्धविद्या जयन्ती","वसंत पंचमी / श्री पंचमी / सरस्वती पूजन"],
- ["2026-10","श्री अपराजिता सिद्धविद्या जयंती","श्री अपराजिता पूजन"],
- ["2030-05","वैशाख पूर्णिमा / बुद्ध पूर्णिमा / कूर्म अवतार जयंती / चण्डिका जयंती","वैशाख पूर्णिमा / बुद्ध पूर्णिमा / कूर्म अवतार जयंती"],
- ["2030-07","गुरु पूर्णिमा / आषाढ़ पूर्णिमा / दक्षिणामूर्ति जयंती / गौरी व्रत समापन","गुरु पूर्णिमा / आषाढ़ पूर्णिमा / गौरी व्रत समापन"],
- ["2030-07","मासिक दुर्गाष्टमी / गुप्त नवरात्र अष्टमी — माँ महागौरी / पार्वती जयंती","मासिक दुर्गाष्टमी / गुप्त नवरात्र अष्टमी — माँ महागौरी"],
- ["partial-2031","श्री बाला सिद्धविद्या जयंती",null],
- ["partial-2031","श्री अन्नपूर्णा सिद्धविद्या जयंती","श्री अन्नपूर्णा जयंती"]
- ]){
- const data=JSON.parse(readFileSync(new URL("../data/festivals/"+file+".json",import.meta.url),"utf8"));
- const original=data.events.find(e=>e.title===oldTitle);assert.ok(original,oldTitle);
- const result=publicDeviJayantiCard(original);
- if(newTitle===null){assert.equal(result,null);continue;}
- assert.equal(result.title,newTitle);assert.equal(result.date,original.date);
- assert.doesNotMatch(result.description,/सिद्धि?विद्या|दक्षिणामूर्ति जयंती|पार्वती जयंती|चण्डिका जयंती/);
- assert.equal(original.title,oldTitle);
+test("2026–2030 source cards and shared master contain no unsupported Devi group claims",()=>{
+ const retired=/^(?:श्री\s+)?(?:[बव]टुक\s+भैरवी)\s+जय(?:ं|न्)ती$/;
+ const group=/सिद्धि?विद्या|siddh[ai]?vidya/i;
+ const check=(e)=>{assert.doesNotMatch([e.title,e.description,e.category].join(" "),group,e.title);assert.ok(!e.title.split(/\s*\/\s*/).some(t=>retired.test(t)),e.title);};
+ for(let year=2026;year<=2030;year++)for(let month=1;month<=12;month++){
+  const data=JSON.parse(readFileSync(new URL("../data/festivals/"+year+"-"+String(month).padStart(2,"0")+".json",import.meta.url),"utf8"));
+  data.events.forEach(check);
  }
- });
+ const master=JSON.parse(readFileSync(new URL("../data/festival-content-master.json",import.meta.url),"utf8"));
+ master.templates.forEach(check);
+ for(const title of ["वसंत पंचमी / श्री पंचमी / सरस्वती पूजन","श्री अपराजिता पूजन","श्री अन्नपूर्णा जयंती","श्री विन्ध्यवासिनी जयंती","श्री गायत्री जयन्ती","श्री बाला त्रिपुरसुंदरी जयंती","श्री सिद्धिलक्ष्मी जयंती"])assert.ok(master.templates.some(e=>e.title===title),title);
+});
+
+test("Bala and Siddhilakshmi are independent cards, even with old cached wording",()=>{
+ for(const [title,expected] of [["श्री बाला सिद्धविद्या जयंती","श्री बाला त्रिपुरसुंदरी जयंती"],["सिद्धिलक्ष्मी जयंती","श्री सिद्धिलक्ष्मी जयंती"]]){
+  const event=row(title),out=publicDeviJayantiCard(event);
+  assert.equal(out.title,expected);assert.equal(out.date,event.date);assert.doesNotMatch(out.description,/सिद्धि?विद्या/);
+  assert.ok(approvedCalendarEvents({year:2030,month:7,status:"approved",events:[event]},2030,7).some(e=>e.title===expected));
+ }
+});
+
+test("independent Devi and Shiva Jayantis retain their dates; Batuka uses only Dashami",()=>{
+ for(const [title,expected] of [["कुब्जिका जयंती","श्री कुब्जिका जयंती"],["श्री चण्डिका सिद्धविद्या जयंती","श्री चण्डिका जयंती"],["पार्वती जयंती","श्री पार्वती जयंती"],["श्री दक्षिणामूर्ति सिद्धविद्या जयंती","श्री दक्षिणामूर्ति शिव जयंती"],["बटुक भैरव जयंती","श्री बटुक भैरव जयंती"]]){
+  const e=row(title,{hinduTithi:"ज्येष्ठ शुक्ल दशमी"}),out=publicDeviJayantiCard(e);
+  assert.equal(out.title,expected);assert.equal(out.date,e.date);assert.doesNotMatch(out.description,/सिद्धि?विद्या/);
+ }
+ assert.equal(publicDeviJayantiCard(row("बटुक भैरव जयंती",{hinduTithi:"ज्येष्ठ शुक्ल पूर्णिमा"})),null);
+});
+
+test("independent deity descriptions agree across master, public rendering and calculated cache",()=>{
+ const titles=["श्री कुब्जिका जयंती","श्री चण्डिका जयंती","श्री पार्वती जयंती","श्री दक्षिणामूर्ति शिव जयंती","श्री बटुक भैरव जयंती","श्री बाला त्रिपुरसुंदरी जयंती","श्री सिद्धिलक्ष्मी जयंती","श्री अन्नपूर्णा जयंती","श्री विन्ध्यवासिनी जयंती","श्री अपराजिता पूजन","श्री गायत्री जयन्ती"];
+ const master=JSON.parse(readFileSync(new URL("../data/festival-content-master.json",import.meta.url),"utf8"));
+ const copy=new Map();
+ for(const title of titles){
+  const template=master.templates.find(e=>e.title===title);
+  assert.ok(template,title);
+  assert.ok(template.description.length>=80,title);
+  const input={...row(title),hinduTithi:title.includes("बटुक भैरव")?"ज्येष्ठ शुक्ल दशमी":"श्रावण शुक्ल पूर्णिमा"};
+  const output=publicDeviJayantiCard(input);
+  assert.equal(output.title,title);
+  assert.equal(output.date,input.date);
+  assert.equal(output.description,template.description,title);
+  copy.set(title,template.description);
+ }
+ for(let year=2031;year<=2040;year++){
+  const data=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+year+".json",import.meta.url),"utf8"));
+  for(const event of data.events.filter(e=>copy.has(e.title)))
+   assert.equal(event.description,copy.get(event.title),year+" "+event.title);
+ }
+});
