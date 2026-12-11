@@ -96,8 +96,19 @@ export function selectSaraswatiDates(days,spans){
      const navamiRises=scope.filter(d=>ms(navami.start)<=ms(d.sunrise)&&ms(d.sunrise)<ms(navami.end));
      const dashamiRises=scope.filter(d=>ms(dashami.start)<=ms(d.sunrise)&&ms(d.sunrise)<ms(dashami.end));
      if(middle&&target&&navamiRises.length===2&&navamiRises[0].date===n&&navamiRises[1].date===middle.date&&
-       middle.nextSunrise===target.sunrise&&dashamiRises.length===1&&dashamiRises[0].date===v)
-       set(5,v,"vidyarambham-repeated-navami-unique-dashami");
+       middle.nextSunrise===target.sunrise&&dashamiRises.length===1&&dashamiRises[0].date===v){
+       // Date-only working policy for repeated Navami: compare actual
+       // Dashami overlap with local pratah-kala (first fifth of daylight).
+       // A few minutes of Dashami at the later sunrise must not outweigh
+       // a substantially longer morning on the preceding date.
+       const morningOverlap=d=>{
+         const a=ms(d.sunrise),b=ms(d.sunset);
+         return overlap(ms(dashami.start),ms(dashami.end),a,a+(b-a)/5);
+       };
+       const earlier=morningOverlap(middle),later=morningOverlap(target);
+       if(earlier>later+60000)set(5,middle.date,"vidyarambham-repeated-navami-longer-morning");
+       else if(later>60000)set(5,v,"vidyarambham-repeated-navami-unique-dashami");
+     }
    }
  }
  return result;
