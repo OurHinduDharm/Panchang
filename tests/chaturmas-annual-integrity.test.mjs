@@ -1,4 +1,4 @@
-import {separateAshtamiCards} from "../festival-public-scope.mjs";
+import {publicDeviJayantiCards,separateAshtamiCards} from "../festival-public-scope.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
@@ -142,7 +142,7 @@ test("2027 and 2028 Chaturmas use approved Smarta cards and local sunrise Dwadas
 });
 
 test("upcoming widget limits requests to visible months outside approved Chaturmas and boundary months inside it", async () => {
-  const start=widget.indexOf("  async function load(");
+  const start=widget.indexOf("  const refreshState =");
   const end=widget.indexOf("\n  load();",start);
   assert.ok(start>=0&&end>start);
   const source=widget.slice(start,end);
@@ -157,10 +157,10 @@ test("upcoming widget limits requests to visible months outside approved Chaturm
     const parseDate=value=>value?new FixedDate(value+"T12:00:00"):null;
     const requests=[],draws=[];
     const mount={textContent:""};
-    const load=new Function("Date","localMidnight","dateKey","monthKey","parseDate","fetchMonth","fetchChaturmasConfig","mount","render","DAYS_AHEAD","separateAshtamiCards",source+"\nreturn load;")(
+    const load=new Function("Date","localMidnight","dateKey","monthKey","parseDate","fetchMonth","fetchChaturmasConfig","mount","render","DAYS_AHEAD","separateAshtamiCards","publicDeviJayantiCards",source+"\nreturn load;")(
       FixedDate,date=>new FixedDate(date.getFullYear(),date.getMonth(),date.getDate()),dateKey,monthKey,parseDate,
       async date=>{requests.push(monthKey(date));return {events:[{date:monthKey(date)+"-15",title:"पर्व"}]}},
-      async()=>annual,mount,(...args)=>draws.push(args),20,separateAshtamiCards
+      async()=>annual,mount,(...args)=>draws.push(args),20,separateAshtamiCards,publicDeviJayantiCards
     );
     await load();
     assert.equal(draws.length,1);

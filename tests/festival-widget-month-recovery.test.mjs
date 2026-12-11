@@ -23,14 +23,17 @@ function node() {
 
 function fixture(fetchMonth, day = 25) {
   const mount = node();
-  const calls = new Map();
+  const calls = new Map(), listeners = {}, intervals = [], requestOptions=[];
+  let clock = new Date(2026,7,day,12);
   class AugustDate extends Date {
-    constructor(...args) { super(...(args.length ? args : [2026, 7, day, 12])); }
+    constructor(...args) { super(...(args.length ? args : [clock.getTime()])); }
   }
   runInNewContext(source, {
-    URL, Date: AugustDate, console, inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards,
+    URL, Date: AugustDate, console, AbortController, setTimeout, clearTimeout,
+    setInterval(fn){intervals.push(fn);}, window:{addEventListener(event,fn){listeners[event]=fn;}},
+    inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards,
     Node: {TEXT_NODE:3,ELEMENT_NODE:1},
-    document: {getElementById: () => mount, createElement(tag) {
+    document: {visibilityState:"visible",addEventListener(event,fn){listeners[event]=fn;},getElementById: () => mount, createElement(tag) {
       const el=node();
       // This fixture only exercises plain-text descriptions.
       if(tag==="template"){
@@ -39,7 +42,8 @@ function fixture(fetchMonth, day = 25) {
       }
       return el;
     }, createTextNode(value){return { ...node(),textContent:String(value)};}},
-    async fetch(url) {
+    async fetch(url, options) {
+      requestOptions.push(options);
       const path = new URL(url).pathname;
       if (!path.startsWith("/data/festivals/")) return {ok: false, status: 404};
       const key = path.split("/").at(-1).replace(".json", "");
@@ -56,7 +60,8 @@ function fixture(fetchMonth, day = 25) {
     }
   }
   function count(predicate,root=mount){return Number(predicate(root))+root.children.reduce((sum,c)=>sum+count(predicate,c),0);}
-  return {find, count, calls, click(label) {
+  return {find, count, calls, requestOptions, tick(){intervals.forEach(fn=>fn());},
+    advance(ms){clock=new Date(clock.getTime()+ms);}, emit(event){listeners[event]?.();}, click(label) {
     const button = find(n => n.type === "button" && n.textContent.includes(label));
     assert.ok(button, "expected button: " + label);
     button.listeners.click();
@@ -129,3 +134,34 @@ test("a failure affects only the 10-day page that needs the missing month", asyn
  assert.equal(h.find(n=>n.textContent==="अन्नपूर्णा सिद्धविद्या जयंती"),undefined);
  assert.ok(h.find(n=>n.textContent==="सामान्य पर्व"));
  });
+
+test("returning to a tab after midnight reloads today and drops expired events", async()=>{
+ const h=fixture(key=>key==="2026-08"?month([approved("2026-08-25","पुराना पर्व"),approved("2026-08-26","नया पर्व")]):month([]));
+ await settle();
+ assert.equal(findClass(h,"name")?.textContent,"पुराना पर्व");
+ h.advance(24*60*60*1000);
+ h.emit("pageshow");h.emit("visibilitychange");
+ await settle();
+ assert.equal(h.calls.get("2026-08"),2);
+ assert.equal(findClass(h,"name")?.textContent,"नया पर्व");
+ assert.equal(findClass(h,"status")?.textContent,"आज");
+ assert.ok(h.requestOptions.every(o=>o?.cache==="no-cache"&&o.signal));
+});
+test("visible tab refreshes only after the freshness interval",async()=>{
+ const h=fixture((key,attempt)=>key==="2026-08"?month([approved("2026-08-28",attempt===1?"पहला संस्करण":"नया संस्करण")]):month([]));
+ await settle();
+ h.advance(14*60000);h.tick();await settle();
+ assert.equal(h.calls.get("2026-08"),1);
+ h.advance(60000);h.tick();await settle();
+ assert.equal(h.calls.get("2026-08"),2);
+ assert.equal(findClass(h,"name")?.textContent,"नया संस्करण");
+});
+test("failed visible month retries on reconnect without simultaneous loads",async()=>{
+ const h=fixture((key,attempt)=>key==="2026-08"?(attempt===1?{ok:false,status:503}:month([approved("2026-08-28","फिर उपलब्ध")])):month([]));
+ await settle();
+ assert.ok(findClass(h,"load-error"));
+ h.emit("online");h.emit("online");await settle();
+ assert.equal(h.calls.get("2026-08"),2);
+ assert.equal(findClass(h,"name")?.textContent,"फिर उपलब्ध");
+ assert.equal(findClass(h,"load-error"),undefined);
+});

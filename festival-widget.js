@@ -365,6 +365,7 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
   }
 
   function render(items, today, chaturmasEvents, chaturmasConfig, pageOffset, failedMonths) {
+    refreshState.pageOffset = pageOffset;
     mount.replaceChildren();
     mount.classList.add("ohd-festival-widget");
 
@@ -631,12 +632,24 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
     mount.appendChild(list);
   }
 
+  // Revalidate the catalogue instead of relying on a cached HTTP response.
+  // A finite timeout covers the response body as well as the initial request.
+  async function fetchFreshJson(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(url.href, {cache:"no-cache",signal:controller.signal});
+      return response.ok ? await response.json() : null;
+    } catch (_) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   async function fetchMonth(monthDate) {
     const url = new URL(monthKey(monthDate) + ".json", baseUrl);
     try {
-      const response = await fetch(url.href);
-      if (!response.ok) return null;
-      const data = await response.json();
+      const data = await fetchFreshJson(url);
       return data && Array.isArray(data.events) ? data : null;
     } catch (_) {
       return null;
@@ -648,9 +661,8 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
     // चारों सीमाएँ उसी स्थान-विशिष्ट सूर्योदय गणना से मिलती हैं।
     const annualUrl = new URL("../dwadashi/" + year + ".json", baseUrl);
     try {
-      const annualResponse = await fetch(annualUrl.href, { cache: "no-cache" });
-      if (annualResponse.ok) {
-        const annual = await annualResponse.json();
+      const annual = await fetchFreshJson(annualUrl);
+      if (annual) {
         const candidate = annual && annual.chaturmas;
         const completePhases = candidate && Array.isArray(candidate.phases) &&
           candidate.phases.length === 4 && candidate.phases.every(phase =>
@@ -667,16 +679,19 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
     // पुराने स्वीकृत वार्षिक कॉन्फ़िगरेशन के लिए backward-compatible fallback।
     const url = new URL("../chaturmas/" + year + ".json", baseUrl);
     try {
-      const response = await fetch(url.href);
-      if (!response.ok) return null;
-      const data = await response.json();
+      const data = await fetchFreshJson(url);
       return data && Number(data.year) === Number(year) ? data : null;
     } catch (_) {
       return null;
     }
   }
 
+  const refreshState = {loading:false,day:"",lastAttempt:0,failed:false,rendered:false,pageOffset:0};
   async function load(pageOffset = 0) {
+    if (refreshState.loading) return;
+    refreshState.loading = true;
+    refreshState.lastAttempt = new Date().getTime();
+    refreshState.pageOffset = pageOffset;
     const today = localMidnight(new Date());
     const todayKey = dateKey(today);
     const lastVisible = new Date(today.getFullYear(), today.getMonth(), today.getDate() + DAYS_AHEAD - 1);
@@ -696,7 +711,7 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
       new Date(today.getFullYear(), today.getMonth(), 1),
       lastVisible
     ];
-    mount.textContent = "आगामी पर्व लोड हो रहे हैं…";
+    if (!refreshState.rendered) mount.textContent = "आगामी पर्व लोड हो रहे हैं…";
     try {
       // Read the small date window and annual config concurrently.
       const [, chaturmasConfig] = await Promise.all([
@@ -736,11 +751,39 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
           const d = parseDate(item.date);
           return d && d.getFullYear() === currentChaturmasYear;
         });
-      render(items, today, chaturmasEvents, chaturmasConfig, pageOffset, failedMonths);
+      refreshState.day = todayKey;
+      refreshState.failed = failedMonths.some(key => key >= monthKey(today) && key <= monthKey(lastVisible));
+      render(items, today, chaturmasEvents, chaturmasConfig, refreshState.pageOffset, failedMonths);
+      refreshState.rendered = true;
     } catch (_) {
-      mount.textContent = "अभी आगामी पर्व लोड नहीं हो पाए।";
+      refreshState.failed = true;
+      if (!refreshState.rendered) {
+        mount.replaceChildren();
+        mount.appendChild(element("div","ohd-fw-load-error","अभी आगामी पर्व लोड नहीं हो पाए।"));
+        const retry = element("button","ohd-fw-page-button","फिर कोशिश करें");
+        retry.type="button";
+        retry.addEventListener("click",()=>load(refreshState.pageOffset));
+        mount.appendChild(retry);
+      }
+    } finally {
+      refreshState.loading = false;
     }
   }
 
   load();
+  // Android often restores a suspended tab without executing this module
+  // again. Refresh on return, at date rollover, or after a bounded failure.
+  function refreshIfNeeded(force = false) {
+    if (document.visibilityState === "hidden" || refreshState.loading) return;
+    const now = new Date(), dayChanged = dateKey(now) !== refreshState.day;
+    const age = now.getTime() - refreshState.lastAttempt;
+    if (force || (dayChanged && (!refreshState.failed || age >= 60000)) ||
+        age >= (refreshState.failed ? 60000 : 15 * 60000)) {
+      load(dayChanged ? 0 : refreshState.pageOffset);
+    }
+  }
+  document.addEventListener("visibilitychange",()=>refreshIfNeeded());
+  window.addEventListener("pageshow",()=>refreshIfNeeded());
+  window.addEventListener("online",()=>refreshIfNeeded(true));
+  setInterval(()=>refreshIfNeeded(),60000);
 })();
