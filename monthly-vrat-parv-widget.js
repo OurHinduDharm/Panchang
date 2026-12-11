@@ -934,12 +934,12 @@ function installQueryClear(input, label) {
     return aliases[text]||text;
   }
   function panchangNakshatraAt(panchang){return normalizedPanchangName(panchang&&panchang.nakshatra,"nakshatra");}
-  function findNakshatraInterval(panchang,name,dayStart,dayEnd){
+  function findNakshatraInterval(panchang,name,dayStart,dayEnd,fullSpan=false){
     var rows=Array.isArray(panchang&&panchang.nakshatras)?panchang.nakshatras:[];
     for(var i=0;i<rows.length;i++){
       var row=rows[i],start=new Date(row&&row.startTime),end=new Date(row&&row.endTime);
       if(row&&normalizedPanchangName(row.index,"nakshatra")===name&&Number.isFinite(start.getTime())&&Number.isFinite(end.getTime())&&end>start&&end>dayStart&&start<dayEnd){
-        return {start:new Date(Math.max(start.getTime(),dayStart.getTime())),end:new Date(Math.min(end.getTime(),dayEnd.getTime()))};
+        return fullSpan?{start:start,end:end}:{start:new Date(Math.max(start.getTime(),dayStart.getTime())),end:new Date(Math.min(end.getTime(),dayEnd.getTime()))};
       }
     }
     return null;
@@ -1052,12 +1052,13 @@ function installQueryClear(input, label) {
         }
       }
       // इन चार अनुष्ठानों में दिन-निर्णय नक्षत्र-विशेष के मुहूर्त से करें।
-      // पूजा/बलिदान का प्रकाशित मुहूर्त दिनमान के अंतिम पाँचवें भाग में पड़ता है।
+      // प्रधान पूजा में रात्रि से चली आ रही पूर्वाषाढ़ा के लिए पूर्वाह्न विकल्प; अन्य कर्मों के वर्तमान नियम अलग हैं।
       // नक्षत्र दो दिनों के मुहूर्त में फैला हो तो एक ही अनुष्ठान की दो प्रविष्टियाँ न बनाएँ।
       var dayLength=sunset.getTime()-sunrise.getTime();
       var ritualWindowStart=new Date(sunrise.getTime()+dayLength*0.8);
-      var purvaSpan=findNakshatraInterval(p,"पूर्वाषाढ़ा",sunrise,sunset);
-      var purvaWindow=purvaSpan?principalSaraswatiWindow(purvaSpan,sunrise,sunset):null;
+      var purvaSpan=findNakshatraInterval(p,"पूर्वाषाढ़ा",sunrise,sunset,true);
+      var midnight=zonedDateTimeToUtc(iso,0,0,getLocationTimeZone());
+      var purvaWindow=purvaSpan?principalSaraswatiWindow(purvaSpan,sunrise,sunset,midnight):null;
       if(!pujaScheduled&&purvaWindow){
         addSaraswatiEvent(found,iso,"देवी सरस्वती का मुख्य पूजन","पूर्वाषाढ़ा नक्षत्र के मुहूर्त में मुख्य पूजन।","puja","पूर्वाषाढ़ा",values.location&&values.location.name);
         setSaraswatiMuhurta(found[found.length-1],purvaWindow.start,purvaWindow.end,"मुख्य पूजन का मुहूर्त");
