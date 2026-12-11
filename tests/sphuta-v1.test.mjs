@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as A from "astronomy-engine";
-import P from "@ishubhamx/panchangam-js";
+// Initialize the Astronomy Engine ESM before loading the Panchang CJS provider.
+// Node 22 otherwise reports ERR_REQUIRE_CYCLE_MODULE during static evaluation.
+const {default:P}=await import("@ishubhamx/panchangam-js");
 import { createSphutaCore, normalizeDegrees, signedDegrees, subdivisions } from "../core/sphuta-v1.mjs";
 
 test("all representable pada boundaries belong to the new quarter, including 360°", () => {
