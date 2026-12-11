@@ -186,9 +186,6 @@ const karanas=[
 // Source-specific additions from the owner's historical daily Panchang notes.
 // Public names only: not a prescription of initiatory worship or mantra.
 const tithiNityas=["कामेश्वरी","भगमालिनी","नित्यक्लिन्ना","भेरुण्डा","वह्निवासिनी","महावज्रेश्वरी","शिवदूती","त्वरिता","कुलसुन्दरी","नित्या","नीलपताका","विजया","सर्वमङ्गला","ज्वालामालिनी","चित्रा"];
-// Kali Nitya names: Shaktisangama Tantra, Sundarikhanda 12.36–38. The Krishna-paksha application is described in Mike Magee's The Kali Nityas (shivashakti.com/kali3); the Sanskrit list alone does not establish a Shukla-paksha reverse order.
-const kaliTithiNityas=["काली","कपालिनी","कुल्ला","कुरुकुल्ला","विरोधिनी","विप्रचित्ता","उग्रा","उग्रप्रभा","दीप्ता","नीला","घना","बलाका","मात्रा","मुद्रा","मिता"];
-const kaliNityaSource={label:"काली-नित्या नामक्रम — शक्तिसंगम तन्त्र, सुन्दरीखण्ड १२.३६–३८",url:"https://wiki.yoga-vidya.de/Shaktisangama_Tantra_Sundarikhanda_Sanskrit_Devanagari#Paṭala_12"};
 const nityaNameSource={label:"नित्या-नाम — ब्रह्माण्डपुराण, ललितोपाख्यान ३.३७.३३–३५",url:"https://vishvasa.github.io/purANam/brahmANDa-purANam/sarva-prastutiH/3/37/"};
 const nityaOrderSource={label:"पक्षक्रम — नित्याषोडशिकार्णव, सेतुबन्ध टीका (तिथिनित्या-पूजन, श्लोक १२१ की व्याख्या)",url:"https://vishvasa.github.io/AgamaH_shaivaH/sampradAyaH/kaulaH_shAktaH/sampradAyaH/daxiNAmnAyaH_shrI-kulam/AgamaH/nityA-ShoDashikArNavaH/bhAskara-rAya-TIkA/8/"};
 const foodSource={label:"आहार-वर्ज्यता — ब्रह्मवैवर्तपुराण, ब्रह्मखण्ड २७.२१, २९–३६",url:"https://vishvasa.github.io/purANam_vaiShNavam/brahma-vaivarta-purANam/01/027/"};
@@ -215,7 +212,6 @@ const faceGroups=[
 const faceSource={label:"मुख-संज्ञा — मुहूर्त चिन्तामणि, नक्षत्र प्रकरण २.९ (सटीक पाठ)",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-2/verse-9"};
 
 const SHASTRIYA_SOURCE_WORKS = [
-  {id:"shaktisangama-tantra",title:"शक्तिसंगम तन्त्र",match:/शक्ति\s*स[ंङ्]गम\s*(?:तन्त्र|तंत्र)/u,defaultUrl:"https://wiki.yoga-vidya.de/Shaktisangama_Tantra_Sundarikhanda_Sanskrit_Devanagari"},
   {id:"muhurta-chintamani",title:"मुहूर्त चिन्तामणि",match:/मुहूर्त\s*चिन्तामणि|मुहूर्तचिन्तामणि/u,defaultUrl:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},
   {id:"narada-purana",title:"नारदपुराण",match:/नारद\s*पुराण|नारदपुराण/u,defaultUrl:naradaUrl},
   {id:"surya-siddhanta",title:"सूर्यसिद्धान्त",match:/सूर्य\s*सिद्धान्त|सूर्यसिद्धान्त/u,defaultUrl:"https://sa.wikisource.org/wiki/सूर्यसिद्धान्तः/अध्यायः_१२"},
@@ -388,7 +384,6 @@ export function getShastriyaDetails(kind, name, paksha){
     if(name === "अमावस्या") rows.push(["विशेष","पितृकर्म का पृथक विधान है।"]);
     const nitya=tithiNityas[paksha==="शुक्ल पक्ष"?i:14-i];
     rows.push(["श्रीविद्या की तिथि-नित्या",nitya+" — श्रीविद्या परम्परा के दीक्षित साधक इस दिन इनकी आराधना करते हैं।"]);
-    if(paksha==="कृष्ण पक्ष")rows.push(["कालीकुल की तिथि-नित्या",kaliTithiNityas[i]+" — कृष्णपक्षीय नित्या-क्रम; उपासना अपने गुरु-सम्प्रदाय के अनुसार करें।"]);
     if(tithiFood[i]){
       // 27.21 introduces the prohibitions for Brahmins; 27.29 gives Hari-remembrance as a remedy, not an instruction to eat.
       // 27.35 says pañcadaśī (the fifteenth tithi); use the actual paksha-specific name.
@@ -406,7 +401,7 @@ export function getShastriyaDetails(kind, name, paksha){
       leafSources.push(bilvaSource);
     }
 
-    return {rows,additionalSources:[nityaNameSource,nityaOrderSource,...(paksha==="कृष्ण पक्ष"?[kaliNityaSource]:[]),...(tithiFood[i]?[foodSource]:[]),...(dantunTithis.has(i)?[dantunSource]:[]),...leafSources],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
+    return {rows,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[]),...(dantunTithis.has(i)?[dantunSource]:[]),...leafSources],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
   }
   if(kind === "nakshatra"){
     const star = stars.find(s=>s[0]===name);
