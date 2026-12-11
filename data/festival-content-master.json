@@ -1381,10 +1381,10 @@
       "muhurtaRule": ""
     },
     {
-      "key": "बटुक भैरव जयंती",
-      "title": "बटुक भैरव जयंती",
-      "category": "जयंती",
-      "description": "श्री बटुक भैरव जयंती ज्येष्ठ शुक्ल दशमी को मनाई जाती है। भगवान शिव के बाल-भैरव स्वरूप का पूजन, मंत्र-जप और नैवेद्य अर्पण किया जाता है।",
+      "key": "श्री बटुक भैरव जयंती",
+      "title": "श्री बटुक भैरव जयंती",
+      "category": "देव जयंती",
+      "description": "भगवान शिव के बाल-भैरव स्वरूप का पूजन, मंत्र-जप और नैवेद्य अर्पण करें।",
       "articleUrl": "",
       "articleLabel": "",
       "secondaryArticleUrl": "",
@@ -3512,6 +3512,50 @@
       "articleLabel": "श्रावण की नाग पंचमी का महत्व पढ़ें",
       "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/2026/08/About-Naag-Stotratmak-Upasana-on-Naag-Panchami.html",
       "secondaryArticleLabel": "नागों की स्तोत्रात्मक उपासना",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "श्री कुब्जिका जयंती",
+      "title": "श्री कुब्जिका जयंती",
+      "category": "देवी जयंती",
+      "description": "भगवती कुब्जिका की शाक्त परंपरा के अनुसार उपासना, मंत्र-जप और स्तोत्र-पाठ करें।",
+      "articleUrl": "",
+      "articleLabel": "",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "श्री चण्डिका जयंती",
+      "title": "श्री चण्डिका जयंती",
+      "category": "देवी जयंती",
+      "description": "माँ चण्डिका का पूजन, दुर्गासप्तशती पाठ और मंत्र-जप करें।",
+      "articleUrl": "",
+      "articleLabel": "",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "श्री पार्वती जयंती",
+      "title": "श्री पार्वती जयंती",
+      "category": "देवी जयंती",
+      "description": "माँ पार्वती की आराधना और शिव-पार्वती पूजन करें।",
+      "articleUrl": "",
+      "articleLabel": "",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "श्री दक्षिणामूर्ति शिव जयंती",
+      "title": "श्री दक्षिणामूर्ति शिव जयंती",
+      "category": "देव जयंती",
+      "description": "भगवान शिव के गुरु-स्वरूप दक्षिणामूर्ति की आराधना, स्तोत्र-पाठ और मंत्र-जप करें।",
+      "articleUrl": "",
+      "articleLabel": "",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
       "muhurtaRule": ""
     }
   ],
