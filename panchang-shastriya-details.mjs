@@ -385,9 +385,10 @@ export function getShastriyaDetails(kind, name, paksha){
     const nitya=tithiNityas[paksha==="शुक्ल पक्ष"?i:14-i];
     rows.push(["श्रीविद्या की तिथि-नित्या",nitya+" — श्रीविद्या परम्परा के दीक्षित साधक इस दिन इनकी आराधना करते हैं।"]);
     if(tithiFood[i]){
-      if(i===1)rows.push(["आहार-विधान",tithiFood[i]+" के सेवन के साथ हरि-स्मरण।"]);
-      else if(i===14)rows.push(["आहार-वर्ज्यता","ब्रह्मवैवर्तपुराण १.२७.३५ के अनुसार गृहस्थों के लिए अमावस्या को मांस अभक्ष्य है। अगले श्लोक (१.२७.३६) में अन्य दिनों के प्रोक्षित मांस का पृथक उल्लेख है।"]);
-      else rows.push(["आहार-वर्ज्यता",tithiFood[i]+" का सेवन निषिद्ध।"]);
+      // 27.21 introduces the prohibitions for Brahmins; 27.29 gives Hari-remembrance as a remedy, not an instruction to eat.
+      // 27.35 says pañcadaśī (the fifteenth tithi); use the actual paksha-specific name.
+      if(i===14)rows.push(["आहार-वर्ज्यता","ब्रह्मवैवर्तपुराण १.२७.३५ के अनुसार गृहस्थों के लिए "+name+" को मांस का सेवन निषिद्ध है। अगले श्लोक (१.२७.३६) में अन्य दिनों के प्रोक्षित मांस का पृथक उल्लेख है।"]);
+      else rows.push(["आहार-वर्ज्यता",tithiFood[i]+" का सेवन निषिद्ध है।"+(i===1?" भूलवश सेवन हो जाए तो श्रीहरि का स्मरण करें।":"")+" (ब्राह्मणों के लिए पुराणोक्त आहार-विधान।)"]);
     }
     if(dantunTithis.has(i))rows.push(["दातुन-वर्ज्यता","दन्तकाष्ठ वर्जित।"]);
     const leafSources=[];
