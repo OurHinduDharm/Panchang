@@ -17,6 +17,7 @@ for(const paksha of ["शुक्ल पक्ष","कृष्ण पक्�
       assert.equal(label,"आहार-वर्ज्यता",name);
       assert.ok(body.includes(foods[i]),name);
       assert.match(body,/का सेवन निषिद्ध है।/,name);
+      assert.doesNotMatch(body,/ब्राह्मणों के लिए पुराणोक्त आहार-विधान/,name);
       if(i===1){
         assert.match(body,/भूलवश सेवन हो जाए तो श्रीहरि का स्मरण करें।/);
         assert.doesNotMatch(body,/सेवन के साथ/);
