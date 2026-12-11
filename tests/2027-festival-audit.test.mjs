@@ -314,7 +314,7 @@ test("2027 May includes verified acharya, Mahavidya and regional observances", (
   const mohini = may.events.find(item => item.date === "2027-05-16" && /मोहिनी एकादशी/.test(item.title || ""));
   assert.ok(mohini);
   assert.equal(mohini.title, "मोहिनी एकादशी");
-  assert.ok(!may.events.some(item => item.title === "सिद्धिलक्ष्मी जयंती"));
+  assert.ok(may.events.some(item => item.title === "श्री सिद्धिलक्ष्मी जयंती"));
 });
 
 test("2027 June includes verified regional and monthly observances", () => {

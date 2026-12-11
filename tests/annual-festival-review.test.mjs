@@ -564,6 +564,7 @@ test("2031 catalogue binds independent slots once and retains held components an
   const find=title=>result.decisions.find(row=>row.sourceTitle===title);
   assert.equal(find("भैया दूज / यम द्वितीया").selectedDate,"2031-11-16");
   assert.equal(find("मातंगी महाविद्या जयंती").selectedDate,"2031-04-24");
+  assert.equal(find("श्री सिद्धिलक्ष्मी जयंती").selectedDate,"2031-05-03");
   const card=find("वराह जयंती / हरतालिका तीज");
   assert.equal(card.selectedDate,null);
   assert.deepEqual(card.sourceContent,sourceMonths[7].events.find(e=>e.title===card.sourceTitle));

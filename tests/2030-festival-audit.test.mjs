@@ -76,6 +76,7 @@ test("2030 catalog keeps distinct same-date observances on separate cards", () =
     ["2030-02-24|फाल्गुन कृष्ण सप्तमी / अष्टमी", new Set(["भानु सप्तमी", "शबरी जयंती", "मासिक कालाष्टमी", "मासिक कृष्ण जन्माष्टमी"])],
     ["2030-03-26|चैत्र कृष्ण अष्टमी", new Set(["शीतला अष्टमी / बसोड़ा", "मासिक कालाष्टमी", "मासिक कृष्ण जन्माष्टमी"])],
     ["2030-09-19|आश्विन कृष्ण सप्तमी (अष्टमी व्याप्ति)", new Set(["मासिक कालाष्टमी", "मासिक कृष्ण जन्माष्टमी", "महालक्ष्मी व्रत समापन", "अष्टमी श्राद्ध"])],
+    ["2030-05-13|वैशाख शुक्ल दशमी / एकादशी व्याप्ति", new Set(["मोहिनी एकादशी", "श्री सिद्धिलक्ष्मी जयंती"])],
     ["2030-05-14|वैशाख शुक्ल द्वादशी (त्रिस्पर्शा)", new Set(["माधव-द्वादशी व्रत", "परशुराम-द्वादशी"])],
     ["2030-03-01|फाल्गुन कृष्ण द्वादशी", new Set(["कृष्ण भीष्म द्वादशी"])],
     ["2030-03-01|फाल्गुन कृष्ण त्रयोदशी", new Set(["शुक्र प्रदोष व्रत"])],
@@ -212,9 +213,9 @@ test("2030 same-tithi festival observances preserve distinct cards where require
   assert.ok(has("2030-05-11", /मासिक दुर्गाष्टमी.*सीता नवमी.*वगलामुखी/));
   assert.equal(has("2030-05-11", /^सीता नवमी$/), undefined);
   const mohini = has("2030-05-13", /^मोहिनी एकादशी$/);
-  const siddhilakshmi = has("2030-05-13", /^सिद्धिलक्ष्मी जयंती$/);
+  const siddhilakshmi = has("2030-05-13", /^श्री सिद्धिलक्ष्मी जयंती$/);
   assert.ok(mohini);
-  assert.equal(siddhilakshmi,undefined);
+  assert.ok(siddhilakshmi);
   assert.equal(has("2030-05-13", /मोहिनी एकादशी.*सिद्धिलक्ष्मी जयंती/),undefined);
   assert.equal(mohini.muhurtaRule,"ekadashi-parana");
   assert.match(mohini.articleUrl,/About-Ekadashi-Vrat-Vidhan/);
@@ -480,7 +481,7 @@ test("2030 October-November-December source audit covers same-tithi and annual o
   assert.equal(at(nov, "2030-11-18", /^मासिक कालाष्टमी$/)?.muhurtaRule, undefined);
   assert.equal(at(nov, "2030-11-18", /^मासिक कृष्ण जन्माष्टमी$/)?.muhurtaRule, "janmashtami-nishita");
   assert.ok(at(nov, "2030-11-22", /कृष्ण योगेश्वर द्वादशी/));
-  assert.ok(!at(nov, "2030-11-24", /^श्री बाला सिद्धविद्या जयंती$/));
+  assert.ok(at(nov, "2030-11-24", /^श्री बाला त्रिपुरसुंदरी जयंती$/));
   assert.ok(at(nov, "2030-11-24", /^दर्श अमावस्या$/));
   assert.ok(at(nov, "2030-11-25", /सोमवती अमावस्या/));
 

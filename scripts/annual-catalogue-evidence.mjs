@@ -1,3 +1,4 @@
+import {buildSiddhilakshmiReview} from "./review-siddhilakshmi-jayanti.mjs";
 // Bind existing offline calculations to reviewed catalogue identities. The source
 // date identifies a card only. The resolver receives the target Panchanga.
 import {reviewAnnualChandraDarshan,reviewAnnualDwitiyaNamaskara,chandraDarshanComponent} from "./annual-chandra-darshan-evidence.mjs";
@@ -137,8 +138,11 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
   const krishna=preferredKrishnaManvadiShraddha(normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(days)));
   for(const slot of krishnaManvadiShraddhaPreference)
     manvadiSlots.set(slot.name,{ruleId:"manvadi-krishna-shraddha",rows:krishna.filter(row=>row.id===slot.id)});
+  const siddhi=buildSiddhilakshmiReview(annual);
   const matangi = tritiya.components.find(c=>c.id==="matangi-jayanti");
   bind("मातंगी महाविद्या जयंती","वैशाख शुक्ल",2,matangi.id,[matangi],matangi.candidateDate);
+  for(const title of ["सिद्धिलक्ष्मी जयंती","श्री सिद्धिलक्ष्मी जयंती"])
+    bind(title,"वैशाख शुक्ल",10,"siddhilakshmi-jayanti",[siddhi],siddhi.candidateDate);
   for(const title of ["भैया दूज / यम द्वितीया",yama.contentKey])
     bind(title,"कार्तिक शुक्ल",1,yama.ruleId,[yama],yama.selectedDate);
   // The shraddha slot has independent geometry. The Yuga names remain disputed.
@@ -253,5 +257,5 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
     });
   }
   return {componentsFor,reports:{yamaDvitiya:yama,shuklaManvadi:manvadi,yugadiReview:yugadi,
-    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,sankrantiReview,varuniReview,nightRitualReview,holikaReview,narakReview,navratriReview,saraswatiReview,chandraDarshanReview,dwitiyaNamaskaraReview,shraddhaReview,darshaReview,purnimaReview,monthlySkandaReview,monthlyDurgashtamiReview,mahaAshtamiReview,autumnNightReview,daytimeObservanceReview}};
+    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,holikaReview,narakReview,navratriReview,saraswatiReview,chandraDarshanReview,dwitiyaNamaskaraReview,shraddhaReview,darshaReview,purnimaReview,monthlySkandaReview,monthlyDurgashtamiReview,mahaAshtamiReview,autumnNightReview,daytimeObservanceReview}};
 }

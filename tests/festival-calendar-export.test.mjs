@@ -85,8 +85,8 @@ test("monthly download includes more major vratas than individual Google Calenda
  const excluded=[event("सूरदास जयंती","संत जयंती"),event("तैलंग स्वामी जयंती","जयंती"),event("वामन द्वादशी","अवतार-पर्व"),event("श्री तारा महाविद्या जयंती","जयंती","2027-12-31","needs-review"),event("ISKCON मत्स्य जयंती","अवतार जयंती")];
  const links=createFestivalCalendarLinks();links.update(catalogue([...items,...excluded,items[0]]),2027,12);
  const exported=approvedCalendarEvents(catalogue([...items,...excluded,items[0]]),2027,12);
- const held=new Set(["श्री बाला सिद्धविद्या जयंती","कुब्जिका जयंती","पार्वती जयंती","दक्षिणामूर्ति जयंती"]);
- const expected=items.filter(e=>!held.has(e.title)).map(e=>e.title==="विन्ध्यवासिनी जयंती"?"श्री विन्ध्यवासिनी जयंती":e.title==="श्री अपराजिता सिद्धविद्या जयंती"?"श्री अपराजिता पूजन":e.title);
+ const held=new Set(["कुब्जिका जयंती","पार्वती जयंती","दक्षिणामूर्ति जयंती"]);
+ const expected=items.filter(e=>!held.has(e.title)).map(e=>e.title==="विन्ध्यवासिनी जयंती"?"श्री विन्ध्यवासिनी जयंती":e.title==="श्री अपराजिता सिद्धविद्या जयंती"?"श्री अपराजिता पूजन":e.title==="श्री बाला सिद्धविद्या जयंती"?"श्री बाला त्रिपुरसुंदरी जयंती":e.title);
  assert.deepEqual(exported.map(e=>e.title),expected);
  const content=links.monthlyDownload().content.replace(/\r\n /g,"");
  for(const title of expected)assert.ok(content.includes("SUMMARY:"+title),title);

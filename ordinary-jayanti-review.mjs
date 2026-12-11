@@ -6,7 +6,8 @@ const DAY=86400000;
 // Ordinary Jayanti policy is explicitly scoped to established tithi slots.
 // Special karmakala observances and unknown Jayantis must use separate review.
 const JAYANTI_SLOTS=Object.freeze({
-  "matangi-jayanti":Object.freeze({masa:"वैशाख",index:2})
+  "matangi-jayanti":Object.freeze({masa:"वैशाख",index:2}),
+  "siddhilakshmi-jayanti":Object.freeze({masa:"वैशाख",index:10})
 });
 export function reviewOrdinaryJayanti(days,id,sourcePolicy="regular-udaya"){
   const slot=typeof id==="string"&&Object.hasOwn(JAYANTI_SLOTS,id)?JAYANTI_SLOTS[id]:null;
