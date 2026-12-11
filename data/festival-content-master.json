@@ -1073,6 +1073,17 @@
       "muhurtaRule": "ekadashi-parana"
     },
     {
+      "key": "श्री सिद्धिलक्ष्मी जयंती",
+      "title": "श्री सिद्धिलक्ष्मी जयंती",
+      "category": "देवी जयंती",
+      "description": "वैशाख शुक्ल एकादशी को श्री सिद्धिलक्ष्मी की उपासना और जयंती का स्मरण किया जाता है।",
+      "articleUrl": "",
+      "articleLabel": "",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
       "key": "परशुराम द्वादशी",
       "title": "परशुराम द्वादशी",
       "category": "व्रत-पर्व",
@@ -3007,6 +3018,17 @@
       "secondaryArticleUrl": "http://ourhindudharm.blogspot.com/2014/10/About-Ekadashi-Vrat-Vidhan.html",
       "secondaryArticleLabel": "एकादशी व्रत का पवित्र विधान",
       "muhurtaRule": "ekadashi-parana"
+    },
+    {
+      "key": "श्री बाला त्रिपुरसुंदरी जयंती",
+      "title": "श्री बाला त्रिपुरसुंदरी जयंती",
+      "category": "देवी जयंती",
+      "description": "मार्गशीर्ष कृष्ण चतुर्दशी को श्री बाला त्रिपुरसुंदरी की जयंती मनाई जाती है। इस अवसर पर भगवती श्री बाला त्रिपुरसुंदरी की स्तोत्रात्मक उपासना करें।",
+      "articleUrl": "",
+      "articleLabel": "",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
     },
     {
       "key": "मार्गशीर्ष अमावस्या",

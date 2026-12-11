@@ -254,6 +254,18 @@
     {
       "date": "2027-05-16",
       "dateLabel": "16 मई",
+      "title": "श्री सिद्धिलक्ष्मी जयंती",
+      "description": "वैशाख शुक्ल एकादशी पर माँ सिद्धिलक्ष्मी की स्तोत्रात्मक उपासना और मंत्र-जप किया जाता है।",
+      "category": "देवी जयंती",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "वैशाख शुक्ल एकादशी",
+      "sourceName": "Drik Panchang — May 2027 Hindu Festivals",
+      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-may.html?year=2027"
+    },
+    {
+      "date": "2027-05-16",
+      "dateLabel": "16 मई",
       "title": "परशुराम द्वादशी",
       "description": "वैशाख शुक्ल द्वादशी को भगवान विष्णु के परशुराम स्वरूप का स्मरण और पूजन किया जाता है। इस दिन जप, दान और विष्णु-पूजन की परंपरा है।",
       "category": "व्रत",
