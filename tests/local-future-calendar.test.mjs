@@ -72,7 +72,10 @@ test("compact year edges and sunrise anchor reuse preserve every evidence day an
   const fullScope=calculateDirectAnnualScope(input);
   const expected=buildPartialRelease(fullScope,year,location.name), fullMs=performance.now()-fullStart;
   const fastStart=performance.now();
-  const result=await calculateLocalPartialFestivalYear({year,location,rules,catalogue,astronomy});
+  let yields=0;
+  const result=await calculateLocalPartialFestivalYear({year,location,rules,catalogue,astronomy,
+    yieldToWorker:async()=>{yields++;await new Promise(resolve=>setTimeout(resolve,0));}});
+  assert.ok(yields>=Math.floor((366+31)/8),"annual sampling services queued worker messages between small batches");
   const compactMs=performance.now()-fastStart;
   assert.deepEqual(result,expected);
 

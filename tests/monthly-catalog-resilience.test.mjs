@@ -205,3 +205,44 @@ test("a city-specific calculation failure never displays canonical dates for tha
   h.yearSelect.value="2031";await h.load();
   assert.equal(h.requests.length,0);assert.deepEqual(h.draws.at(-1).events,[]);
 });
+
+
+test("secondary special calendar waits for the requested month, but explicit special links do not",async()=>{
+  const start=widget.indexOf("  let specialCalendar;");
+  const end=widget.indexOf("  const partialAnnualCache",start);
+  assert.ok(start>=0&&end>start);
+  const source=widget.slice(start,end).replace(
+    'await import("./monthly-special-punya-kaal.mjs").catch(()=>import("https://ourhindudharm.github.io/Panchang/monthly-special-punya-kaal.mjs"))',
+    "await loadModule()");
+  assert.ok(source.includes("await loadModule()"));
+  function setup(search="",hash=""){
+    const calls=[],section={hidden:false};
+    const h=new Function("calls","section","search","hash",`
+      let requestToken=1;
+      const document={getElementById:()=>section},window={location:{search,hash}};
+      const yearSelect={value:"2032"},monthSelect={value:"1"};
+      const getLocalLocation=()=>({}),eventsEl={};
+      const loadModule=async()=>{calls.push("import");return {createMonthlySpecialCalendar:()=>()=>calls.push("render")}};
+      `+source+`
+      return {schedule:scheduleSpecialPunyaKaal,navigate:()=>++requestToken};
+    `)(calls,section,search,hash);
+    return {...h,calls,section};
+  }
+  let release;
+  const layout=new Promise(resolve=>{release=resolve;});
+  const normal=setup();
+  const pending=normal.schedule(2032,1,layout,1);
+  assert.equal(normal.section.hidden,true);
+  await Promise.resolve();
+  assert.deepEqual(normal.calls,[]);
+  release();await pending;
+  assert.deepEqual(normal.calls,["import","render"]);
+  let releaseOld;
+  const stale=setup(),oldLayout=new Promise(resolve=>{releaseOld=resolve;});
+  const old=stale.schedule(2032,1,oldLayout,1);
+  stale.navigate();releaseOld();await old;
+  assert.deepEqual(stale.calls,[]);
+  const focused=setup("?year=2032&month=01&special=mahapat");
+  await focused.schedule(2032,1,new Promise(()=>{}),1);
+  assert.deepEqual(focused.calls,["import","render"]);
+});

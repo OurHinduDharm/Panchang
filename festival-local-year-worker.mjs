@@ -53,7 +53,11 @@ self.onmessage=async ({data:{type,year,month,location,key}})=>{
     }catch{/* absence of the optional first batch still allows an annual result */}
     active.showMonth?.();
     const [{calculateLocalPartialFestivalYear},{annualDwadashiRules:rules}]=await annualModules;
-    const data=await calculateLocalPartialFestivalYear({year,location,rules,catalogue,astronomy,samplePanchang});
+    // A macrotask yield (not Promise.resolve) lets queued prioritize messages
+    // run while annual sampling is in progress. The same worker and sample
+    // cache remain active; no parallel recalculation of the year is started.
+    const yieldToWorker=()=>new Promise(resolve=>setTimeout(resolve,0));
+    const data=await calculateLocalPartialFestivalYear({year,location,rules,catalogue,astronomy,samplePanchang,yieldToWorker});
     self.postMessage({key,year,data});
   }catch(error){
     self.postMessage({key,year,error:error instanceof Error?error.message:String(error)});

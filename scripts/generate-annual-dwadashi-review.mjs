@@ -384,6 +384,9 @@ export async function generateYear(year, options = {}) {
     scanDays.push(annualDay);
     if (offset < yearDays) { currentYearDays.push(day); annualDays.push(annualDay); }
     allDwadashiDays.push(day);
+    // Browser worker only: allow pending month-priority messages to run.
+    // No dates, inputs or order of astronomical sampling are changed.
+    if(options.yieldToWorker&&(offset+1)%8===0)await options.yieldToWorker();
   }
 
   const sankrantis = computeSankrantiTimes(scanDays);
