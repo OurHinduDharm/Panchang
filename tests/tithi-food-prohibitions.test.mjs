@@ -33,23 +33,16 @@ for(const paksha of ["शुक्ल पक्ष","कृष्ण पक्�
   });
 }
 
-test("Kali Nityas follow Krishna-paksha sequence only, with primary source and lineage scope",()=>{
-  const expected=["काली","कपालिनी","कुल्ला","कुरुकुल्ला","विरोधिनी","विप्रचित्ता","उग्रा","उग्रप्रभा","दीप्ता","नीला","घना","बलाका","मात्रा","मुद्रा","मिता"];
+test("Sri Vidya Nityas remain unchanged; no unverified Kali tithi mapping is published",()=>{
   const sri=["कामेश्वरी","भगमालिनी","नित्यक्लिन्ना","भेरुण्डा","वह्निवासिनी","महावज्रेश्वरी","शिवदूती","त्वरिता","कुलसुन्दरी","नित्या","नीलपताका","विजया","सर्वमङ्गला","ज्वालामालिनी","चित्रा"];
   for(const paksha of ["शुक्ल पक्ष","कृष्ण पक्ष"]){
     const dark=paksha==="कृष्ण पक्ष";
     for(const [i,name] of [...tithis,dark?"अमावस्या":"पूर्णिमा"].entries()){
       const details=getShastriyaDetails("tithi",name,paksha);
-      const kali=details.rows.filter(([label])=>label==="कालीकुल की तिथि-नित्या");
-      const sriIndex=details.rows.findIndex(([label])=>label==="श्रीविद्या की तिथि-नित्या");
-      assert.ok(details.rows[sriIndex][1].startsWith(sri[dark?14-i:i]+" — "));
-      assert.equal(kali.length,dark?1:0);
-      assert.equal(details.additionalSources.some(s=>s.label.includes("शक्तिसंगम तन्त्र")),dark);
-      if(dark){
-        assert.equal(details.rows[sriIndex+1],kali[0]);
-        assert.ok(kali[0][1].startsWith(expected[i]+" — "));
-        assert.match(kali[0][1],/गुरु-सम्प्रदाय/);
-      }
+      const row=details.rows.find(([label])=>label==="श्रीविद्या की तिथि-नित्या");
+      assert.ok(row[1].startsWith(sri[dark?14-i:i]+" — "));
+      assert.ok(!details.rows.some(([label])=>/काली.*नित्या/.test(label)));
+      assert.ok(!details.additionalSources.some(s=>s.label.includes("शक्तिसंगम तन्त्र")));
     }
   }
 });
