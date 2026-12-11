@@ -715,7 +715,7 @@ function installQueryClear(input, label) {
     if(["राधाकुण्ड स्नान","राधाकुंड स्नान","राधा कुण्ड स्नान","राधा कुंड स्नान"].includes(String(item.title||"").trim())){
       return appendRadhaKundSnan(dateIso,content,token);
     }
-    // नक्षत्र-आधारित सरस्वती अनुष्ठानों का मुहूर्त सीधे पंचांग से निकला है।
+    // जहाँ शास्त्रीय समय-सीमा उपलब्ध है, वही स्थानीय पंचांग से निकालकर दिखाएँ।
     // इसे नियम-मॉड्यूल वाले पर्वों से स्वतंत्र दिखाएँ।
     if(item.muhurtaStart&&item.muhurtaEnd){
       var nakshatraStart=new Date(item.muhurtaStart),nakshatraEnd=new Date(item.muhurtaEnd);
@@ -948,7 +948,7 @@ function installQueryClear(input, label) {
     }
     return null;
   }
-  function setSaraswatiMuhurta(item,start,end,label){
+  function setSaraswatiTimeWindow(item,start,end,label){
     if(!(start instanceof Date)||!(end instanceof Date)||!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start)return;
     item.muhurtaStart=start.toISOString();
     item.muhurtaEnd=end.toISOString();
@@ -1024,7 +1024,7 @@ function installQueryClear(input, label) {
       // केवल दिन के मुख्य नक्षत्र-लेबल पर निर्भर न रहें।
       if(!avahanScheduled&&!avahanFallbackScheduled&&avahanStart&&avahanEnd&&avahanEnd>avahanStart){
         addSaraswatiEvent(found,iso,"देवी सरस्वती का आवाहन / स्थापना","मूल नक्षत्र में आवाहन / स्थापना। सूर्यास्त से तीन मुहूर्त पूर्व का समय।","avahana","मूल",values.location&&values.location.name);
-        setSaraswatiMuhurta(found[found.length-1],avahanStart,avahanEnd,"आवाहन का मुहूर्त");
+        setSaraswatiTimeWindow(found[found.length-1],avahanStart,avahanEnd,"आवाहन का मुहूर्त");
         found[found.length-1].muhurtaInstant=avahanStart.toISOString();
         avahanScheduled=true;
       }else if(!avahanScheduled&&!avahanFallbackScheduled&&mulaWindow){
@@ -1048,7 +1048,7 @@ function installQueryClear(input, label) {
               if(pada){
                 var padaStart=pada.start,padaEnd=pada.end;
                 addSaraswatiEvent(found,nextIso,"देवी सरस्वती का आवाहन / स्थापना","मूल नक्षत्र के द्वितीय पाद में विकल्प: "+clockRange(padaStart,padaEnd)+"।","avahana-fallback","मूल का द्वितीय पाद",nextValues.location&&nextValues.location.name);
-                setSaraswatiMuhurta(found[found.length-1],padaStart,padaEnd,"आवाहन का विकल्प-मुहूर्त");
+                setSaraswatiTimeWindow(found[found.length-1],padaStart,padaEnd,"आवाहन का विकल्प-मुहूर्त");
                 avahanFallbackScheduled=true;
                 avahanScheduled=true;
               }
@@ -1073,7 +1073,7 @@ function installQueryClear(input, label) {
       }
       if(!pujaScheduled&&purvaWindow){
         addSaraswatiEvent(found,iso,"देवी सरस्वती का मुख्य पूजन","पूर्वाषाढ़ा नक्षत्र के मुहूर्त में मुख्य पूजन।","puja","पूर्वाषाढ़ा",values.location&&values.location.name);
-        setSaraswatiMuhurta(found[found.length-1],purvaWindow.start,purvaWindow.end,"मुख्य पूजन का मुहूर्त");
+        setSaraswatiTimeWindow(found[found.length-1],purvaWindow.start,purvaWindow.end,"मुख्य पूजन का मुहूर्त");
         pujaScheduled=true;
       }
       // धर्मसिन्धु में बलिदान हेतु उत्तराषाढ़ा और उद्वासन हेतु श्रवण का
@@ -1102,7 +1102,7 @@ function installQueryClear(input, label) {
             var firstPada=shravanaFirstPadaWindow(shravanaSpan,shravanaMoonAt);
             if(firstPada){
               addSaraswatiEvent(found,iso,"देवी सरस्वती का विसर्जन / उद्वासन","श्रवण नक्षत्र के प्रथम पाद में विसर्जन / उद्वासन।","visarjana","श्रवण",values.location&&values.location.name);
-              setSaraswatiMuhurta(found[found.length-1],firstPada.start,firstPada.end,"श्रवण का प्रथम पाद");
+              setSaraswatiTimeWindow(found[found.length-1],firstPada.start,firstPada.end,"श्रवण का प्रथम पाद");
               visarjanaScheduled=true;
             }
           }catch(_){/* नक्षत्र-पाद की गणना न हो तो समय का अनुमान न दिखाएँ */}
