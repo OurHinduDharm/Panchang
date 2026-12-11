@@ -324,3 +324,26 @@ test("annual calculation excludes ambiguous Canopus events",()=>{
   const worker=readFileSync(new URL("../annual-tara-city-worker.mjs",import.meta.url),"utf8");
   assert.match(worker,/!unavailable\.some\(issue => issue\.event === entry\.event\)/);
 });
+
+test("annual Agastya card reports missing boundaries without inventing dates or exposing diagnostics", () => {
+  const source=readFileSync(new URL("../annual-tara-city-page.mjs",import.meta.url),"utf8");
+  const start=source.indexOf("function show("), end=source.indexOf("function calculateSelection(",start);
+  assert.ok(start>=0&&end>start);
+  const node=()=>({children:[],textContent:"",style:{},append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;},setAttribute(){}});
+  const cards=node(),status=node(),document={createElement:node,createDocumentFragment:node};
+  const addText=(parent,tag,value)=>{const child=node();child.textContent=value;parent.append(child);return child;};
+  const show=new Function("document","cards","status","addText","dateTime","clock","formatClock","eventLink","panchangIsoDate",source.slice(start,end)+";return show;")(
+    document,cards,status,addText,{format:()=>"1 सितम्बर"},{format:()=>"05:00"},v=>v,()=>{},()=>"2027-09-01"
+  );
+  const flatten=n=>[n.textContent,...n.children.flatMap(flatten)].join("\n");
+  show({events:[],unavailable:[{event:"Udaya",reason:"multiple-seasonal-crossings"},{event:"Asta",reason:"no-fitted-profile"}]}, {});
+  let output=flatten(cards);
+  assert.match(output,/अगस्त्य उदय का समय उपलब्ध नहीं है/);
+  assert.match(output,/अगस्त्य अस्त का समय उपलब्ध नहीं है/);
+  assert.doesNotMatch(output,/multiple-seasonal-crossings|no-fitted-profile/);
+  show({events:[{body:"Star1",event:"Udaya",utcMilliseconds:1819756800000}],unavailable:[{event:"Asta",reason:"no-fitted-profile"}]}, {});
+  output=flatten(cards);
+  assert.doesNotMatch(output,/अगस्त्य उदय का समय उपलब्ध नहीं है/);
+  assert.match(output,/अगस्त्य अस्त का समय उपलब्ध नहीं है/);
+  assert.match(output,/उदय — 1 सितम्बर/);
+});
