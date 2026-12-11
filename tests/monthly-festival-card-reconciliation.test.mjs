@@ -5,6 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync,readdirSync} from "node:fs";
 import {separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,navratriCardKeys,uniqueMonthlyFestivalCards} from "../festival-public-scope.mjs";
+import {shravanaFirstPadaWindow} from "../saraswati-muhurta.mjs";
 const root=new URL("../data/festivals/",import.meta.url);
 const month=name=>JSON.parse(readFileSync(new URL(name+".json",root),"utf8")).events;
 const dyn=(date,title,navratriFamily,navratriTithiIndex)=>({date,title,navratriFamily,navratriTithiIndex,calculationStatus:"tithi-derived",reviewStatus:"needs-review"});
@@ -64,16 +65,27 @@ test("reviewed dates remain at reference location; other city can use computed s
  assert.deepEqual(mergeMonthlyNavratriCards([original],{recognized:true,events:[generated]},false),[generated]);
  assert.deepEqual(mergeMonthlyNavratriCards([original],{recognized:false,events:[]}),[original]);
 });
-test("Saraswati Balidan and Visarjana do not invent an exact muhurta window",()=>{
+test("Saraswati Balidan has no invented muhurta; Visarjana uses the sourced Shravana first pada",()=>{
  const widget=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
  const start=widget.indexOf('// धर्मसिन्धु में बलिदान हेतु उत्तराषाढ़ा');
- const end=widget.indexOf('    return found.filter(item=>',start);
- assert.ok(start>=0&&end>start,"Saraswati ritual selection block exists");
- const block=widget.slice(start,end);
- assert.match(block,/findNakshatraInterval\(p,"उत्तराषाढ़ा",sunrise,sunset\)/);
- assert.match(block,/findNakshatraInterval\(p,"श्रवण",sunrise,sunset\)/);
- assert.doesNotMatch(block,/setSaraswatiMuhurta/);
- assert.doesNotMatch(block,/ritualWindowStart/);
+ const visarjana=widget.indexOf('// निर्णयसिन्धु: श्रवण के प्रथम पाद',start);
+ const end=widget.indexOf('    return found.filter(item=>',visarjana);
+ assert.ok(start>=0&&visarjana>start&&end>visarjana,"Saraswati ritual selection blocks exist");
+ const balidanBlock=widget.slice(start,visarjana);
+ const visarjanaBlock=widget.slice(visarjana,end);
+ assert.match(balidanBlock,/findNakshatraInterval\(p,"उत्तराषाढ़ा",sunrise,sunset\)/);
+ assert.doesNotMatch(balidanBlock,/setSaraswatiMuhurta/);
+ assert.match(visarjanaBlock,/findNakshatraCivilDayInterval\(p,iso,"श्रवण"\)/);
+ assert.match(visarjanaBlock,/shravanaFirstPadaWindow\(shravanaSpan/);
+ assert.match(visarjanaBlock,/श्रवण का प्रथम पाद/);
+});
+test("Shravana first-pada window is solved from angular boundaries",()=>{
+ const span={start:new Date(0),end:new Date(26667)};
+ const result=shravanaFirstPadaWindow(span,t=>266+2/3+t*0.0005);
+ assert.ok(result);
+ assert.ok(Math.abs(result.start.getTime())<500);
+ assert.ok(Math.abs(result.end.getTime()-6667)<500);
+ assert.equal(shravanaFirstPadaWindow(span,()=>280),null);
 });
 test("Saraswati approved and computed versions share one card per ritual, separate phases remain",()=>{
  const source=month("2027-10").filter(e=>/सरस्वती/.test(e.title));
