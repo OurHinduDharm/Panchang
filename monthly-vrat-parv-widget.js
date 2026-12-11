@@ -1057,8 +1057,17 @@ function installQueryClear(input, label) {
       var dayLength=sunset.getTime()-sunrise.getTime();
       var ritualWindowStart=new Date(sunrise.getTime()+dayLength*0.8);
       var purvaSpan=findNakshatraInterval(p,"पूर्वाषाढ़ा",sunrise,sunset,true);
-      var midnight=zonedDateTimeToUtc(iso,0,0,getLocationTimeZone());
-      var purvaWindow=purvaSpan?principalSaraswatiWindow(purvaSpan,sunrise,sunset,midnight):null;
+      var purvaWindow=null;
+      if(!pujaScheduled&&purvaSpan){
+        try{
+          var purvaAstro=await import("https://esm.sh/astronomy-engine@2.1.19");
+          if(token!==requestToken)return [];
+          purvaWindow=principalSaraswatiWindow(purvaSpan,sunrise,sunset,function(ms){
+            var instant=new Date(ms);
+            return purvaAstro.EclipticGeoMoon(instant).lon-values.panchangLib.getAyanamsa(instant);
+          });
+        }catch(_){/* No exact muhurta without valid longitude evidence. */}
+      }
       if(!pujaScheduled&&purvaWindow){
         addSaraswatiEvent(found,iso,"देवी सरस्वती का मुख्य पूजन","पूर्वाषाढ़ा नक्षत्र के मुहूर्त में मुख्य पूजन।","puja","पूर्वाषाढ़ा",values.location&&values.location.name);
         setSaraswatiMuhurta(found[found.length-1],purvaWindow.start,purvaWindow.end,"मुख्य पूजन का मुहूर्त");
