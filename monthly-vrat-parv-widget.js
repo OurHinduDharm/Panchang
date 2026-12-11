@@ -4,7 +4,7 @@ import {partialFestivalMonth,isPartialFestivalYear} from "./festival-partial-yea
 import {normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,loadLocalFestivalYear,cancelLocalFestivalYear} from "./festival-local-year-client.mjs";
 import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
 
-import {mulaSecondPadaWindow,principalSaraswatiWindow} from "./saraswati-muhurta.mjs";
+import {mulaSecondPadaWindow,principalSaraswatiWindow,shravanaFirstPadaWindow} from "./saraswati-muhurta.mjs";
 import tzLookup from "./vendor/tz-lookup-11.8.0.mjs";
 import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay,isValidTimeZone} from "./location-timezone.mjs";
 
@@ -986,14 +986,14 @@ function installQueryClear(input, label) {
     if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<start) return [];
     var found=[],avahanScheduled=false,avahanFallbackScheduled=false;
     var pujaScheduled=false,balidanScheduled=false,visarjanaScheduled=false;
-    function findMulaInterval(panchang,dateIso){
+    function findNakshatraCivilDayInterval(panchang,dateIso,name){
       var rows=Array.isArray(panchang&&panchang.nakshatras)?panchang.nakshatras:[];
       var timeZone=getLocationTimeZone();
       var dayStart=zonedDateTimeToUtc(dateIso,0,0,timeZone);
       var dayEnd=zonedDateTimeToUtc(addIsoCalendarDays(dateIso,1),0,0,timeZone);
       for(var ri=0;ri<rows.length;ri++){
         var row=rows[ri],a=new Date(row&&row.startTime),b=new Date(row&&row.endTime);
-        if(row&&normalizedPanchangName(row.index,"nakshatra")==="मूल"&&Number.isFinite(a.getTime())&&Number.isFinite(b.getTime())&&b>a&&b>dayStart&&a<dayEnd) return {start:a,end:b};
+        if(row&&normalizedPanchangName(row.index,"nakshatra")===name&&Number.isFinite(a.getTime())&&Number.isFinite(b.getTime())&&b>a&&b>dayStart&&a<dayEnd) return {start:a,end:b};
       }
       return null;
     }
@@ -1013,7 +1013,7 @@ function installQueryClear(input, label) {
       if(!Number.isFinite(sunrise.getTime())||!Number.isFinite(sunset.getTime())||sunset<=sunrise) continue;
       // मूल में स्थापना/आवाहन: धर्मसिंधु-पाठ के अनुसार सूर्यास्त से तीन मुहूर्त (144 मिनट) पहले।
       var avahanTime=new Date(sunset.getTime()-144*60000);
-      var mulaWindow=findMulaInterval(p,iso);
+      var mulaWindow=findNakshatraCivilDayInterval(p,iso,"मूल");
       var avahanStart=mulaWindow?new Date(Math.max(avahanTime.getTime(),mulaWindow.start.getTime())):null;
       var avahanEnd=mulaWindow?new Date(Math.min(sunset.getTime(),mulaWindow.end.getTime())):null;
       // आवाहन-मुहूर्त और मूल नक्षत्र का वास्तविक समय-संयोग जाँचें;
@@ -1030,7 +1030,7 @@ function installQueryClear(input, label) {
         if(nextCursor<=end){
           try{
             var nextValues=await getDatePanchang(nextIso);
-            var nextMula=findMulaInterval(nextValues.p,nextIso);
+            var nextMula=findNakshatraCivilDayInterval(nextValues.p,nextIso,"मूल");
             if(nextMula){
               // Angular boundaries of Mula's second pada: 243°20′–246°40′.
               // Solve with the project's pinned geocentric lunar engine.
@@ -1080,10 +1080,29 @@ function installQueryClear(input, label) {
         addSaraswatiEvent(found,iso,"देवी सरस्वती की उत्तरपूजा / बलिदान","उत्तराषाढ़ा नक्षत्र में उत्तरपूजा / बलिदान।","balidan","उत्तराषाढ़ा",values.location&&values.location.name);
         balidanScheduled=true;
       }
-      var shravanaWindow=findNakshatraInterval(p,"श्रवण",sunrise,sunset);
-      if(!visarjanaScheduled&&shravanaWindow){
-        addSaraswatiEvent(found,iso,"देवी सरस्वती का विसर्जन / उद्वासन","श्रवण नक्षत्र में विसर्जन / उद्वासन।","visarjana","श्रवण",values.location&&values.location.name);
-        visarjanaScheduled=true;
+      // निर्णयसिन्धु: श्रवण के प्रथम पाद में विसर्जन; ब्रह्माण्डपुराण-वचन
+      // में उसका आदि-भाग रात्रि में हो तो उसी रात्रि विसर्जन कहा गया है।
+      // अतः केवल दिन-प्रकाशकाल नहीं, स्थानीय नागरिक दिन में नक्षत्रारम्भ देखें।
+      var shravanaSpan=findNakshatraCivilDayInterval(p,iso,"श्रवण");
+      if(!visarjanaScheduled&&shravanaSpan){
+        var localDayStart=zonedDateTimeToUtc(iso,0,0,getLocationTimeZone());
+        var localDayEnd=zonedDateTimeToUtc(addIsoCalendarDays(iso,1),0,0,getLocationTimeZone());
+        if(shravanaSpan.start>=localDayStart&&shravanaSpan.start<localDayEnd){
+          try{
+            var shravanaAstro=await import("https://esm.sh/astronomy-engine@2.1.19");
+            if(token!==requestToken)return [];
+            var shravanaMoonAt=function(ms){
+              var d=new Date(ms);
+              return shravanaAstro.EclipticGeoMoon(d).lon-values.panchangLib.getAyanamsa(d);
+            };
+            var firstPada=shravanaFirstPadaWindow(shravanaSpan,shravanaMoonAt);
+            if(firstPada){
+              addSaraswatiEvent(found,iso,"देवी सरस्वती का विसर्जन / उद्वासन","श्रवण नक्षत्र के प्रथम पाद में विसर्जन / उद्वासन।","visarjana","श्रवण",values.location&&values.location.name);
+              setSaraswatiMuhurta(found[found.length-1],firstPada.start,firstPada.end,"श्रवण का प्रथम पाद");
+              visarjanaScheduled=true;
+            }
+          }catch(_){/* नक्षत्र-पाद की गणना न हो तो समय का अनुमान न दिखाएँ */}
+        }
       }
     }
     return found.filter(item=>Number(item.date.slice(0,4))===year&&Number(item.date.slice(5,7))===month);
