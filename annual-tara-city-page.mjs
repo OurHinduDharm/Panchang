@@ -85,7 +85,7 @@ function eventLink(card, label, date, location) {
   }
 }
 
-function show({events, arghya = [], kanyaCalendar = null, elevationSourceApproximate}, location) {
+function show({events, arghya = [], kanyaCalendar = null, unavailable = [], elevationSourceApproximate}, location) {
   const fragment = document.createDocumentFragment();
   for (const [body, name] of [["Jupiter", "गुरु"], ["Venus", "शुक्र"], ["Star1", "अगस्त्य"]]) {
     const card = document.createElement("section");
@@ -104,6 +104,13 @@ function show({events, arghya = [], kanyaCalendar = null, elevationSourceApproxi
     if (body === "Star1") {
       // Visibility is an astronomical result, not a reviewed ritual decision.
       if (bodyEvents.length) addText(card, "p", "दृश्यता-आधारित उदय-अस्त");
+      // The worker suppresses ambiguous or missing crossings. Show a plain
+      // availability message without exposing internal diagnostics or substituting dates.
+      for (const [event, label] of [["Udaya", "उदय"], ["Asta", "अस्त"]]) {
+        if (unavailable.some(issue => issue.event === event) && !bodyEvents.some(row => row.event === event)) {
+          addText(card, "p", "अगस्त्य " + label + " का समय उपलब्ध नहीं है।");
+        }
+      }
       for (const window of arghya) {
         const start = new Date(window.startUtcMilliseconds);
         const end = new Date(window.endUtcMilliseconds);
