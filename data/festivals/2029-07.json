@@ -244,6 +244,16 @@
       "sourceUrl": "https://www.drikpanchang.com/festivals/lunar-month/festivals-ashadha.html?lunar-year=2086"
     },
     {
+      "date": "2029-07-19",
+      "title": "श्री पार्वती जयंती",
+      "hinduTithi": "आषाढ़ शुक्ल अष्टमी",
+      "description": "माँ पार्वती की आराधना और शिव-पार्वती पूजन करें।",
+      "category": "देवी जयंती",
+      "reviewStatus": "approved",
+      "sourceName": "OurHinduDharm — local tithi calculation and traditional date reference",
+      "sourceUrl": "https://www.drikpanchang.com/hindu-goddesses/siddhividya/siddhividya-jayanti-dates.html?lang=hi&year=2029"
+    },
+    {
       "date": "2029-07-20",
       "dateLabel": "20 जुलाई",
       "title": "आषाढ़ गुप्त नवरात्र पारण एवं कलश विसर्जन",
@@ -316,6 +326,16 @@
       "manvadiMonthKind": "regular",
       "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
       "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
+    },
+    {
+      "date": "2029-07-25",
+      "title": "श्री दक्षिणामूर्ति शिव जयंती",
+      "hinduTithi": "आषाढ़ शुक्ल पूर्णिमा",
+      "description": "भगवान शिव के गुरु-स्वरूप दक्षिणामूर्ति की आराधना, स्तोत्र-पाठ और मंत्र-जप करें।",
+      "category": "देव जयंती",
+      "reviewStatus": "approved",
+      "sourceName": "OurHinduDharm — local tithi calculation and traditional date reference",
+      "sourceUrl": "https://www.drikpanchang.com/hindu-goddesses/siddhividya/siddhividya-jayanti-dates.html?lang=hi&year=2029"
     },
     {
       "date": "2029-07-28",

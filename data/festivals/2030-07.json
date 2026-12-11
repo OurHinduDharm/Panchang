@@ -113,6 +113,16 @@
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-july.html?year=2030"
     },
     {
+      "date": "2030-07-08",
+      "title": "श्री पार्वती जयंती",
+      "hinduTithi": "आषाढ़ शुक्ल अष्टमी",
+      "description": "माँ पार्वती की आराधना और शिव-पार्वती पूजन करें।",
+      "category": "देवी जयंती",
+      "reviewStatus": "approved",
+      "sourceName": "OurHinduDharm — local tithi calculation and traditional date reference",
+      "sourceUrl": "https://www.drikpanchang.com/hindu-goddesses/siddhividya/siddhividya-jayanti-dates.html?lang=hi&year=2030"
+    },
+    {
       "date": "2030-07-09",
       "dateLabel": "9 जुलाई",
       "title": "गुप्त नवरात्र नवमी — माँ सिद्धिदात्री / भड़ली नवमी",
@@ -233,6 +243,16 @@
       "manvadiMonthKind": "regular",
       "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
       "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
+    },
+    {
+      "date": "2030-07-15",
+      "title": "श्री दक्षिणामूर्ति शिव जयंती",
+      "hinduTithi": "आषाढ़ शुक्ल पूर्णिमा",
+      "description": "भगवान शिव के गुरु-स्वरूप दक्षिणामूर्ति की आराधना, स्तोत्र-पाठ और मंत्र-जप करें।",
+      "category": "देव जयंती",
+      "reviewStatus": "approved",
+      "sourceName": "OurHinduDharm — local tithi calculation and traditional date reference",
+      "sourceUrl": "https://www.drikpanchang.com/hindu-goddesses/siddhividya/siddhividya-jayanti-dates.html?lang=hi&year=2030"
     },
     {
       "date": "2030-07-16",
