@@ -720,14 +720,18 @@ function installQueryClear(input, label) {
     if(item.muhurtaStart&&item.muhurtaEnd){
       var nakshatraStart=new Date(item.muhurtaStart),nakshatraEnd=new Date(item.muhurtaEnd);
       if(Number.isFinite(nakshatraStart.getTime())&&Number.isFinite(nakshatraEnd.getTime())&&nakshatraEnd>nakshatraStart){
-        var timeFormatter=new Intl.DateTimeFormat("hi-IN",{timeZone:getLocationTimeZone(),hour:"2-digit",minute:"2-digit",hour12:true});
+        var localZone=getLocationTimeZone();
+        var timeFormatter=new Intl.DateTimeFormat("hi-IN",{timeZone:localZone,hour:"2-digit",minute:"2-digit",hour12:true});
+        var dateFormatter=new Intl.DateTimeFormat("hi-IN",{timeZone:localZone,day:"numeric",month:"short"});
         var startLabel=timeFormatter.format(nakshatraStart),endLabel=timeFormatter.format(nakshatraEnd);
+        var sameLocalDate=dateFormatter.format(nakshatraStart)===dateFormatter.format(nakshatraEnd);
+        var rangeLabel=sameLocalDate?startLabel+"–"+endLabel:dateFormatter.format(nakshatraStart)+" "+startLabel+" – "+dateFormatter.format(nakshatraEnd)+" "+endLabel;
         var timeBox=document.createElement("div");timeBox.className="desc";
         timeBox.style.cssText="margin-top:6px;font-size:12px;line-height:1.45";
         var timeTitle=document.createElement("strong");timeTitle.textContent=item.muhurtaLabel||"मुहूर्त";
         timeBox.appendChild(timeTitle);
         var timeText=document.createElement("div");
-        timeText.textContent=startLabel+"–"+endLabel+" (स्थानीय समय)";
+        timeText.textContent=rangeLabel+" (स्थानीय समय)";
         timeBox.appendChild(timeText);content.appendChild(timeBox);
       }
     }
