@@ -393,7 +393,8 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       2027:["2027-05-20","2027-06-18","2027-07-18","2027-12-13","2027-08-17"],
       2028:[null,null,null,"2028-12-01","2028-08-05"],
       2029:[null,null,null,"2029-12-20","2029-08-24"],
-      2030:["2030-05-17",null,"2030-07-15","2030-12-09","2030-08-13"]
+      // Owner-provided Drik Siddhividya calendar, Pithoragarh, 2030: all five local witnesses.
+      2030:["2030-05-17","2030-06-15","2030-07-15","2030-12-09","2030-08-13"]
     }[year]||[];
     for(const [i,[key,month]] of [
     ["श्री चण्डिका सिद्धविद्या जयंती","वैशाख"],
