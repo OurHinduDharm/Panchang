@@ -128,7 +128,7 @@ try{
    await page.locator("#monthSelect").selectOption("02");
    const february=await page.evaluate(()=>window.__testAnnualEvents.filter(id=>id.startsWith("2032-02-")));
    assert.ok(february.length>=22,"retain all earlier February festival coverage");
-   assert.ok(february.some(id=>id.includes("श्री षोडशी महाविद्या जयंती")),"merged Devi Jayanti must be available");
+   assert.ok(february.some(id=>id.endsWith("::श्री षोडशी महाविद्या जयंती")),"merged Devi Jayanti must be available");
    await waitForStage("02","ready",february.length);
    assert.deepEqual((await identities()).sort(),february.sort(),"render every independently audited February card exactly once");
    const warmMs=Date.now()-warm;
