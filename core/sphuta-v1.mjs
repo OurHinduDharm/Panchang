@@ -1,3 +1,5 @@
+import { bisectRoot } from "../mahapata-root-solver.mjs";
+
 // Browser / Node ESM. Supply the same pinned providers the host already uses.
 export const VERSION = "1.0.0-draft.1";
 export const PLANETS = Object.freeze([
@@ -79,7 +81,23 @@ export function createSphutaCore(astronomy, panchang) {
       }
       return result;
     }
-    return { position, meanAyanamsa, ayanamsa, ttDaysSinceJ2000: time.tt, ttMinusUtcSeconds, provenance: PROVENANCE };
+    function angle(kind) {
+      if (kind === "Nakshatra" || kind === "Pada") return position("Moon").sidereal;
+      if (kind === "Yoga") return normalizeDegrees(longitude("Moon") + longitude("Sun") - 2 * ayanamsa);
+      if (kind === "Karana" || kind === "Tithi") return normalizeDegrees(longitude("Moon") - longitude("Sun"));
+      return position(kind).sidereal;
+    }
+    return { position, angle, meanAyanamsa, ayanamsa, ttDaysSinceJ2000: time.tt, ttMinusUtcSeconds, provenance: PROVENANCE };
   }
-  return { at, provenance: PROVENANCE };
+  // Caller supplies a short monotonic bracket around one candidate transition.
+  // Both endpoint residuals must be on the same local branch of the circle.
+  function crossing({ kind, target, lo, hi, offset, direction }) {
+    if (![lo, hi, target, offset].every(Number.isFinite) || hi <= lo || ![1, -1].includes(direction))
+      throw new RangeError("Invalid UTC millisecond bracket, angle, offset or direction");
+    const residual = ms => signedDegrees(at(new Date(ms), offset).angle(kind) - target) * direction;
+    const left = residual(lo), right = residual(hi);
+    if (left > 0 || right < 0 || right - left >= 180) return null;
+    return bisectRoot(residual, lo, hi, {timeTolerance: 16, valueTolerance: 0});
+  }
+  return { at, crossing, provenance: PROVENANCE };
 }

@@ -51,3 +51,14 @@ test("a longitude-only request evaluates the requested body once; speed is opt-i
   assert.ok(at.position("Jupiter", {speed:true}).siderealSpeedDegPerDay < 0);
   assert.equal(calls, 4);
 });
+
+test("a bracket resolves a forward wrap, rejects the opposing direction and the antipode", () => {
+  const lo = Date.UTC(2026, 0, 1), hi = lo + 86400000;
+  const midpoint = (lo + hi) / 2;
+  const target = core.at(new Date(midpoint), offset).angle("Tithi");
+  const event = {kind:"Tithi", lo, hi, offset, target, direction:1};
+  assert.ok(Math.abs(core.crossing(event) - midpoint) <= 16);
+  assert.equal(core.crossing({...event, direction:-1}), null);
+  assert.equal(core.crossing({...event, target: target + 180, direction:-1}), null);
+  assert.throws(() => core.crossing({...event, hi:lo}));
+});
