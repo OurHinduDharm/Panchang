@@ -4,6 +4,7 @@ import {partialFestivalMonth,isPartialFestivalYear} from "./festival-partial-yea
 import {normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,loadLocalFestivalYear,cancelLocalFestivalYear} from "./festival-local-year-client.mjs";
 import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
 
+import {mulaSecondPadaWindow,principalSaraswatiWindow} from "./saraswati-muhurta.mjs";
 import tzLookup from "./vendor/tz-lookup-11.8.0.mjs";
 import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay,isValidTimeZone} from "./location-timezone.mjs";
 
@@ -1030,12 +1031,17 @@ function installQueryClear(input, label) {
             var nextValues=await getDatePanchang(nextIso);
             var nextMula=findMulaInterval(nextValues.p,nextIso);
             if(nextMula){
-              var mulaDuration=nextMula.end.getTime()-nextMula.start.getTime();
-              var padaStart=new Date(nextMula.start.getTime()+mulaDuration/4);
-              var padaEnd=new Date(nextMula.start.getTime()+mulaDuration/2);
-              var nextDayStart=new Date(nextIso+"T00:00:00"),nextDayEnd=new Date(nextIso+"T23:59:59.999");
-              if(padaStart>=nextDayStart&&padaStart<nextDayEnd&&padaEnd>nextDayStart){
-                if(padaEnd>nextDayEnd)padaEnd=nextDayEnd;
+              // Angular boundaries of Mula's second pada: 243°20′–246°40′.
+              // Solve with the project's pinned geocentric lunar engine.
+              var astro=await import("https://esm.sh/astronomy-engine@2.1.19");
+              if(token!==requestToken)return [];
+              var moonAt=function(ms){
+                var d=new Date(ms);
+                return astro.EclipticGeoMoon(d).lon-nextValues.panchangLib.getAyanamsa(d);
+              };
+              var pada=mulaSecondPadaWindow(nextMula,nextValues.p.sunrise,nextValues.p.sunset,moonAt);
+              if(pada){
+                var padaStart=pada.start,padaEnd=pada.end;
                 addSaraswatiEvent(found,nextIso,"देवी सरस्वती का आवाहन / स्थापना","मूल नक्षत्र के द्वितीय पाद में विकल्प: "+clockRange(padaStart,padaEnd)+"।","avahana-fallback","मूल का द्वितीय पाद",nextValues.location&&nextValues.location.name);
                 setSaraswatiMuhurta(found[found.length-1],padaStart,padaEnd,"आवाहन का विकल्प-मुहूर्त");
                 avahanFallbackScheduled=true;
@@ -1050,7 +1056,8 @@ function installQueryClear(input, label) {
       // नक्षत्र दो दिनों के मुहूर्त में फैला हो तो एक ही अनुष्ठान की दो प्रविष्टियाँ न बनाएँ।
       var dayLength=sunset.getTime()-sunrise.getTime();
       var ritualWindowStart=new Date(sunrise.getTime()+dayLength*0.8);
-      var purvaWindow=findNakshatraInterval(p,"पूर्वाषाढ़ा",ritualWindowStart,sunset);
+      var purvaSpan=findNakshatraInterval(p,"पूर्वाषाढ़ा",sunrise,sunset);
+      var purvaWindow=purvaSpan?principalSaraswatiWindow(purvaSpan,sunrise,sunset):null;
       if(!pujaScheduled&&purvaWindow){
         addSaraswatiEvent(found,iso,"देवी सरस्वती का मुख्य पूजन","पूर्वाषाढ़ा नक्षत्र के मुहूर्त में मुख्य पूजन।","puja","पूर्वाषाढ़ा",values.location&&values.location.name);
         setSaraswatiMuhurta(found[found.length-1],purvaWindow.start,purvaWindow.end,"मुख्य पूजन का मुहूर्त");
