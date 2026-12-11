@@ -137,6 +137,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     ["गोस्वामी तुलसीदास जयंती","श्रावण",6,"सप्तमी","udaya"],
     ["ललिता सप्तमी","भाद्रपद",6,"सप्तमी","udaya"],
     ["गोपाष्टमी","कार्तिक",7,"अष्टमी","udaya"],
+    ["श्री कुब्जिका जयंती","वैशाख",27,"त्रयोदशी","udaya"],
+    ["श्री पार्वती जयंती","आषाढ़",7,"अष्टमी","udaya"],
+    ["श्री बटुक भैरव जयंती","ज्येष्ठ",9,"दशमी","udaya"],
     ["लाभ पंचमी","कार्तिक",4,"पंचमी","udaya"],
     ["कंस वध","कार्तिक",9,"दशमी","udaya"],
     ["श्री बगलामुखी महाविद्या जयन्ती","वैशाख",7,"अष्टमी","udaya"],
@@ -190,7 +193,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         })){
           if(candidates.length===2&&["ललिता सप्तमी","नर्मदा जयंती"].includes(contentKey))
             date=completeSunriseDay(c,candidates)??undefined;
-          if(contentKey==="विवाह पंचमी"&&candidates.length===0&&i===j){
+          if(["विवाह पंचमी","श्री पार्वती जयंती"].includes(contentKey)&&candidates.length===0&&i===j){
             const a=Date.parse(days[i].sunrise),b=Date.parse(days[i].sunset),n=Date.parse(days[i+1].sunrise);
             const lo=Date.parse(c.start),hi=Date.parse(c.end);
             if(a<b&&b<n&&a<lo&&lo<=a+(b-a)*2/5&&hi>=a+(b-a)*3/5&&hi<n)
@@ -216,15 +219,14 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     expected.set(id,{contentKey,ruleId,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"2":"1",first:c?.first,last:c?.last,date,mustHold:!date});
   }
   // Independently reconstruct the ordinary regular Purnima date for
-  // separately identified Devi and Siddhavidya Jayantis, not the fasting date.
+  // separately identified Devi Jayantis, not the fasting date.
   for(const [contentKey,month] of [
     ["श्री षोडशी महाविद्या जयंती","माघ"],
     ["श्री महालक्ष्मी जयंती","फाल्गुन"],
     ["श्री त्रिपुरभैरवी महाविद्या जयंती","मार्गशीर्ष"],
-    ["श्री चण्डिका सिद्धविद्या जयंती","वैशाख"],
-    ["बटुक भैरवी सिद्धविद्या जयंती","ज्येष्ठ"],
-    ["श्री दक्षिणामूर्ति सिद्धविद्या जयंती","आषाढ़"],
-    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","मार्गशीर्ष"],
+    ["श्री अन्नपूर्णा जयंती","मार्गशीर्ष"],
+    ["श्री चण्डिका जयंती","वैशाख"],
+    ["श्री दक्षिणामूर्ति शिव जयंती","आषाढ़"],
     ["श्री गायत्री जयन्ती","श्रावण"]
   ]){
     const ruleId="ordinary-annual-devi-purnima";
@@ -254,7 +256,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   for(const [contentKey,month,index,window] of [
     ["श्री तारा महाविद्या जयंती","चैत्र",8,"sayahna"],
     ["श्री भुवनेश्वरी महाविद्या जयंती","भाद्रपद",11,"udaya"],
-    ["श्री बाला सिद्धविद्या जयंती","मार्गशीर्ष",28,"udaya"],
+    ["श्री बाला त्रिपुरसुंदरी जयंती","मार्गशीर्ष",28,"udaya"],
     ["श्री काली आद्याकाली महाविद्या जयंती","भाद्रपद",22,"nishita"],
     ["श्री कमला महाविद्या जयंती","कार्तिक",29,"pradosha"]
   ]){
@@ -424,7 +426,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     ["धुलण्डी रंगवाली होली","dhulandi-after-holika","फाल्गुन",14],
     ["रक्षाबंधन श्रावण पूर्णिमा","raksha-bandhan-three-muhurta","श्रावण",14],
     ["राधाष्टमी | श्री राधा जयन्ती","radhashtami-unique-madhyahna","भाद्रपद",7],
-    ["वसंत पंचमी श्री पंचमी सरस्वती सिद्धविद्या जयन्ती","vasant-panchami-purvahna-date","माघ",4],
+    ["वसंत पंचमी श्री पंचमी सरस्वती पूजन","vasant-panchami-purvahna-date","माघ",4],
     ["धनतेरस धन्वन्तरि जयंती","dhanteras-pradosha-date","कार्तिक",27],
     ["दीपावली लक्ष्मी पूजन","diwali-lakshmi-pradosha-date","कार्तिक",29],
     ["श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती","ganesh-chaturthi-madhyahna","भाद्रपद",3],

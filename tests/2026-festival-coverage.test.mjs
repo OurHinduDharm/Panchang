@@ -266,14 +266,12 @@ test("2026 Pithoragarh Drik annual-calendar anchor observances are present on th
 });
 
 
-test("Jyeshtha observances distinguish Batuka Bhairava Dashami from Batuka Bhairavi Siddhividya Purnima", async () => {
+test("Jyeshtha keeps independently established Batuka Bhairava Dashami", async () => {
   const june = await month("06");
   const batuka = find(june, "2026-06-24", /बटुक भैरव जयंती/);
   assert.equal(batuka.reviewStatus, "approved");
   assert.match(batuka.hinduTithi || "", /ज्येष्ठ शुक्ल दशमी/);
-  const bhairavi = find(june, "2026-06-29", /बटुक भैरवी सिद्धविद्या जयंती/);
-  assert.equal(bhairavi.reviewStatus, "approved");
-  assert.match(bhairavi.hinduTithi || "", /ज्येष्ठ शुक्ल पूर्णिमा/);
+  assert.ok(!june.events.some(e=>/बटुक भैरवी.*जय(?:ं|न्)ती/.test(e.title)));
 });
 
 
@@ -331,20 +329,13 @@ test("All ten Mahavidya Jayanti observances are represented with their legacy ar
 });
 
 
-test("All twelve Siddhividya Jayantis are represented", async () => {
+test("Independent Devi observances remain in the catalogue", async () => {
   const checks = [
-    ["01", "2026-01-23", /सरस्वती सिद्धविद्या जयन्ती/],
-    ["04", "2026-04-15", /कुब्जिका जयंती/],
-    ["04", "2026-04-27", /सिद्धिलक्ष्मी जयंती/],
-    ["05", "2026-05-01", /चण्डिका सिद्धविद्या जयंती/],
-    ["06", "2026-06-29", /बटुक भैरवी सिद्धविद्या जयंती/],
-    ["07", "2026-07-21", /पार्वती सिद्धविद्या जयंती/],
-    ["07", "2026-07-29", /दक्षिणामूर्ति सिद्धविद्या जयंती/],
+    ["01", "2026-01-23", /सरस्वती पूजन/],
     ["08", "2026-08-28", /गायत्री जयन्ती/],
     ["09", "2026-09-04", /विन्ध्यवासिनी जयंती/],
-    ["10", "2026-10-20", /अपराजिता सिद्धविद्या जयंती/],
-    ["12", "2026-12-07", /बाला सिद्धविद्या जयंती/],
-    ["12", "2026-12-23", /अन्नपूर्णा सिद्धविद्या जयंती/]
+    ["10", "2026-10-20", /अपराजिता पूजन/],
+    ["12", "2026-12-23", /अन्नपूर्णा जयंती/]
   ];
   for (const [monthNo, date, title] of checks) {
     const data = await month(monthNo);

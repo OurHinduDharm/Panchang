@@ -87,7 +87,7 @@ test("2030 July: the independently reviewed Saptami survives the stale composite
  assert.deepEqual(final.filter(e=>e.title.includes("कात्यायनी")).map(e=>e.date),[shashthi.date]);
  assert.deepEqual(final.filter(e=>e.title.includes("माँ महागौरी")).map(e=>[e.date,e.title]),[[ashtami.date,ashtami.title]]);
  assert.ok(final.some(e=>e.date===shashthi.date&&e.title==="भानु सप्तमी"));
- for(const title of ["मासिक दुर्गाष्टमी","पार्वती जयंती"])assert.ok(final.some(e=>e.date===saptami.date&&e.title===title));
+ for(const title of ["मासिक दुर्गाष्टमी","श्री पार्वती जयंती"])assert.ok(final.some(e=>e.date===saptami.date&&e.title===title));
  for(const events of [[shashthi,saptami],[shashthi,saptami,{...ashtami,navratriSunriseTithiIndex:7}]]){
    const fallback=mergeMonthlyNavratriCards(source,{recognized:true,events},true);
    assert.ok(fallback.some(e=>e.date===shashthi.date&&e.title.includes("कात्यायनी एवं कालरात्रि")));

@@ -1,3 +1,4 @@
+import {buildSiddhilakshmiReview} from "./review-siddhilakshmi-jayanti.mjs";
 // Bind existing offline calculations to reviewed catalogue identities. The source
 // date identifies a card only. The resolver receives the target Panchanga.
 import {reviewAnnualChandraDarshan,reviewAnnualDwitiyaNamaskara,chandraDarshanComponent} from "./annual-chandra-darshan-evidence.mjs";
@@ -12,14 +13,13 @@ import {reviewAnnualMahaAshtami,reviewAnnualMonthlyDurgashtami,monthlyDurgashtam
 import {getFestivalMuhurta} from "../festival-muhurta.js";
 import {buildVaruniCandidates} from "../special-punya-kaal.mjs";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
-import {GOVATSA_RULE_ID,selectGovatsaPradoshaDay,reviewExistingNightRituals,reviewAnnualKarakaChaturthi,reviewAnnualBala,reviewAnnualHolika,reviewAnnualNarak,reviewAnnualNavratri,navratriCatalogueComponent} from "./annual-existing-ritual-evidence.mjs";
+import {GOVATSA_RULE_ID,selectGovatsaPradoshaDay,reviewExistingNightRituals,reviewAnnualKarakaChaturthi,reviewAnnualHolika,reviewAnnualNarak,reviewAnnualNavratri,navratriCatalogueComponent} from "./annual-existing-ritual-evidence.mjs";
 import {reviewSaraswatiNakshatra,saraswatiCatalogueComponent} from "./annual-navratri-evidence.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {krishnaManvadiShraddhaPreference,preferredKrishnaManvadiShraddha,shuklaManvadi} from "../manvadi-observances.mjs";
 import {resolveFestivalObservanceFromAnnualPanchang,resolveAnnualShuklaManvadi,resolveAnnualYamaDvitiya,reviewAnnualYugadi} from "../festival-rule-engine.mjs";
 import {buildAvatarComponentReview} from "./review-avatar-components.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
-import {buildSiddhilakshmiReview} from "./review-siddhilakshmi-jayanti.mjs";
 
 import {findAnnualSolarIngress} from "./annual-solar-ingress.mjs";
 
@@ -96,14 +96,12 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
   const yama = resolveAnnualYamaDvitiya(days);
   const yugadi = reviewAnnualYugadi(days);
   const tritiya = buildVaishakhaTritiyaComponentReview(annual,yugadi);
-  const siddhi = buildSiddhilakshmiReview(annual);
   const avatars = buildAvatarComponentReview({annual,sourceMonths,year,manvadi});
   const sharedComponent = sharedSlotEvidence(annual,astronomy);
   const byName = new Map();
   const sankrantiReview=reviewAnnualSankranti(days,{fromEphemeris:true});
   const varuniReview=reviewAnnualVaruni(days,annual.location);
   const nightRitualReview=reviewExistingNightRituals(days);
-  const balaReview=reviewAnnualBala(days);
   const holikaReview=reviewAnnualHolika(days);
   const narakReview=reviewAnnualNarak(days);
   const navratriReview=reviewAnnualNavratri(days);
@@ -140,9 +138,11 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
   const krishna=preferredKrishnaManvadiShraddha(normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(days)));
   for(const slot of krishnaManvadiShraddhaPreference)
     manvadiSlots.set(slot.name,{ruleId:"manvadi-krishna-shraddha",rows:krishna.filter(row=>row.id===slot.id)});
+  const siddhi=buildSiddhilakshmiReview(annual);
   const matangi = tritiya.components.find(c=>c.id==="matangi-jayanti");
   bind("मातंगी महाविद्या जयंती","वैशाख शुक्ल",2,matangi.id,[matangi],matangi.candidateDate);
-  bind("सिद्धिलक्ष्मी जयंती","वैशाख शुक्ल",10,"siddhilakshmi-jayanti",[siddhi],siddhi.candidateDate);
+  for(const title of ["सिद्धिलक्ष्मी जयंती","श्री सिद्धिलक्ष्मी जयंती"])
+    bind(title,"वैशाख शुक्ल",10,"siddhilakshmi-jayanti",[siddhi],siddhi.candidateDate);
   for(const title of ["भैया दूज / यम द्वितीया",yama.contentKey])
     bind(title,"कार्तिक शुक्ल",1,yama.ruleId,[yama],yama.selectedDate);
   // The shraddha slot has independent geometry. The Yuga names remain disputed.
@@ -230,8 +230,6 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
           return [{title,ruleId:profile.ruleId,occurrences,selectedDate,publishable:false}];
         }
       }
-      if(title==="श्री बाला सिद्धविद्या जयंती"&&sourceMatches(event,"मार्गशीर्ष कृष्ण",28))
-        return [{title,ruleId:"bala-jayanti-udaya-evidence",occurrences:balaReview,selectedDate:null,publishable:false}];
       const match = avatar?.components.find(c=>c.title===title && c.selector && sourceMatches(event,c.selector.lunarMonth+" शुक्ल",c.selector.targetTithiIndex));
       if (match) return [{...match,ruleId:match.selector.ruleId}];
       const navratri=navratriCatalogueComponent(event,title,navratriReview);
@@ -259,5 +257,5 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
     });
   }
   return {componentsFor,reports:{yamaDvitiya:yama,shuklaManvadi:manvadi,yugadiReview:yugadi,
-    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,balaReview,holikaReview,narakReview,navratriReview,saraswatiReview,chandraDarshanReview,dwitiyaNamaskaraReview,shraddhaReview,darshaReview,purnimaReview,monthlySkandaReview,monthlyDurgashtamiReview,mahaAshtamiReview,autumnNightReview,daytimeObservanceReview}};
+    vaishakhaTritiyaComponents:tritiya,avatarComponents:avatars,siddhilakshmiReview:siddhi,sankrantiReview,varuniReview,nightRitualReview,holikaReview,narakReview,navratriReview,saraswatiReview,chandraDarshanReview,dwitiyaNamaskaraReview,shraddhaReview,darshaReview,purnimaReview,monthlySkandaReview,monthlyDurgashtamiReview,mahaAshtamiReview,autumnNightReview,daytimeObservanceReview}};
 }

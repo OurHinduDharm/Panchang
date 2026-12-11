@@ -131,15 +131,6 @@
     {
       "date": "2026-04-15",
       "dateLabel": "15 अप्रैल",
-      "title": "कुब्जिका जयंती",
-      "description": "वैशाख कृष्ण त्रयोदशी को देवी कुब्जिका की जयंती और उपासना का स्मरण किया जाता है।",
-      "category": "जयंती",
-      "hinduTithi": "वैशाख कृष्ण त्रयोदशी",
-      "reviewStatus": "approved"
-    },
-    {
-      "date": "2026-04-15",
-      "dateLabel": "15 अप्रैल",
       "title": "पोइला बैशाख / बंगाली नववर्ष",
       "description": "पोइला बैशाख बंगाली सौर नववर्ष का प्रथम दिन है। इस अवसर पर नववर्ष-पूजन, शुभारंभ और पारंपरिक उत्सव किए जाते हैं।",
       "category": "क्षेत्रीय पर्व",
@@ -180,6 +171,16 @@
       "description": "विषु के अवसर पर प्रातःकाल शुभ वस्तुओं के दर्शन को विषुक्कणी कहा जाता है। केरल की परंपरा में यह नववर्ष-मंगलदर्शन का प्रमुख अंग है।",
       "category": "क्षेत्रीय पर्व",
       "reviewStatus": "approved"
+    },
+    {
+      "date": "2026-04-15",
+      "title": "श्री कुब्जिका जयंती",
+      "hinduTithi": "वैशाख कृष्ण त्रयोदशी",
+      "description": "भगवती कुब्जिका की शाक्त परंपरा के अनुसार उपासना, मंत्र-जप और स्तोत्र-पाठ करें।",
+      "category": "देवी जयंती",
+      "reviewStatus": "approved",
+      "sourceName": "OurHinduDharm — local tithi calculation and traditional date reference",
+      "sourceUrl": "https://www.drikpanchang.com/hindu-goddesses/siddhividya/siddhividya-jayanti-dates.html?lang=hi&year=2026"
     },
     {
       "date": "2026-04-17",
@@ -365,7 +366,7 @@
       "dateLabel": "27 अप्रैल",
       "title": "श्री सिद्धिलक्ष्मी जयंती",
       "description": "वैशाख शुक्ल एकादशी को श्री सिद्धिलक्ष्मी की उपासना और जयंती का स्मरण किया जाता है।",
-      "category": "जयंती",
+      "category": "देवी जयंती",
       "hinduTithi": "वैशाख शुक्ल एकादशी",
       "reviewStatus": "approved"
     },

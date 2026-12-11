@@ -199,6 +199,16 @@
       "hinduTithi": "ज्येष्ठ शुक्ल दशमी"
     },
     {
+      "date": "2027-06-13",
+      "title": "श्री बटुक भैरव जयंती",
+      "hinduTithi": "ज्येष्ठ शुक्ल दशमी",
+      "description": "भगवान शिव के बाल-भैरव स्वरूप का पूजन, मंत्र-जप और नैवेद्य अर्पण करें।",
+      "category": "देव जयंती",
+      "reviewStatus": "approved",
+      "sourceName": "OurHinduDharm — local tithi calculation and traditional date reference",
+      "sourceUrl": "https://www.srimandir.com/hi/articles/vrat-prav-tyohar/batuk-bhairav-jayanti"
+    },
+    {
       "date": "2027-06-14",
       "dateLabel": "14 जून",
       "title": "निर्जला एकादशी",
@@ -277,18 +287,6 @@
       "title": "वट पूर्णिमा व्रत",
       "description": "वट पूर्णिमा व्रत में सावित्री-सत्यवान की कथा का श्रवण कर वटवृक्ष की पूजा की जाती है। यह व्रत विशेष रूप से महाराष्ट्र और पश्चिमी भारत में प्रचलित है।",
       "category": "व्रत",
-      "reviewStatus": "approved",
-      "showReviewStatus": false,
-      "hinduTithi": "ज्येष्ठ शुक्ल पूर्णिमा",
-      "sourceName": "Drik Panchang — June 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-june.html?year=2027"
-    },
-    {
-      "date": "2027-06-18",
-      "dateLabel": "18 जून",
-      "title": "बटुक भैरवी जयंती",
-      "description": "ज्येष्ठ पूर्णिमा पर माँ बटुक भैरवी की उपासना, मंत्र-जप और स्तोत्र-पाठ किया जाता है।",
-      "category": "महाविद्या जयंती",
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "hinduTithi": "ज्येष्ठ शुक्ल पूर्णिमा",

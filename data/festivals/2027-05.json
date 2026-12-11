@@ -61,15 +61,13 @@
     },
     {
       "date": "2027-05-04",
-      "dateLabel": "4 मई",
-      "title": "कुब्जिका जयंती",
-      "description": "कुब्जिका जयंती पर माँ कुब्जिका की तांत्रिक-शाक्त परंपरा के अनुसार उपासना, मंत्र-जप और स्तोत्र-पाठ किया जाता है।",
-      "category": "जयंती",
-      "reviewStatus": "approved",
-      "showReviewStatus": false,
+      "title": "श्री कुब्जिका जयंती",
       "hinduTithi": "वैशाख कृष्ण त्रयोदशी",
-      "sourceName": "Drik Panchang — May 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-may.html?year=2027"
+      "description": "भगवती कुब्जिका की शाक्त परंपरा के अनुसार उपासना, मंत्र-जप और स्तोत्र-पाठ करें।",
+      "category": "देवी जयंती",
+      "reviewStatus": "approved",
+      "sourceName": "OurHinduDharm — local tithi calculation and traditional date reference",
+      "sourceUrl": "https://www.drikpanchang.com/hindu-goddesses/siddhividya/siddhividya-jayanti-dates.html?lang=hi&year=2027"
     },
     {
       "date": "2027-05-06",
@@ -266,7 +264,7 @@
     {
       "date": "2027-05-16",
       "dateLabel": "16 मई",
-      "title": "सिद्धिलक्ष्मी जयंती",
+      "title": "श्री सिद्धिलक्ष्मी जयंती",
       "description": "वैशाख शुक्ल एकादशी पर माँ सिद्धिलक्ष्मी की स्तोत्रात्मक उपासना और मंत्र-जप किया जाता है।",
       "category": "देवी जयंती",
       "reviewStatus": "approved",
@@ -354,15 +352,13 @@
     },
     {
       "date": "2027-05-20",
-      "dateLabel": "20 मई",
-      "title": "चण्डिका जयंती",
-      "description": "वैशाख पूर्णिमा पर माँ चण्डिका की आराधना, देवी-मंत्र-जप और स्तोत्र-पाठ किया जाता है।",
+      "title": "श्री चण्डिका जयंती",
+      "hinduTithi": "वैशाख शुक्ल पूर्णिमा",
+      "description": "माँ चण्डिका का पूजन, दुर्गासप्तशती पाठ और मंत्र-जप करें।",
       "category": "देवी जयंती",
       "reviewStatus": "approved",
-      "showReviewStatus": false,
-      "hinduTithi": "वैशाख शुक्ल पूर्णिमा",
-      "sourceName": "Drik Panchang — May 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-may.html?year=2027"
+      "sourceName": "OurHinduDharm — local tithi calculation and traditional date reference",
+      "sourceUrl": "https://www.drikpanchang.com/hindu-goddesses/siddhividya/siddhividya-jayanti-dates.html?lang=hi&year=2027"
     },
     {
       "date": "2027-05-21",

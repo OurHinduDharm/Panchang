@@ -228,7 +228,8 @@ test("2029 Navratri days are independent from other same-tithi observances", () 
   assert.ok(has("2029-07-19", /आषाढ़ गुप्त नवरात्र अष्टमी — माँ महागौरी/));
   assert.equal(has("2029-07-18", /आषाढ़ गुप्त नवरात्र अष्टमी — माँ महागौरी/), undefined);
   assert.ok(has("2029-07-19", /आषाढ़ गुप्त नवरात्र नवमी \/ भड़ली नवमी — माँ सिद्धिदात्री/));
-  assert.ok(has("2029-07-18", /^मासिक दुर्गाष्टमी \/ पार्वती जयंती$/));
+  assert.ok(has("2029-07-18", /^मासिक दुर्गाष्टमी$/));
+  assert.ok(has("2029-07-19", /^श्री पार्वती जयंती$/));
   assert.equal(has("2029-07-19", /^मासिक दुर्गाष्टमी/), undefined);
   assert.ok(has("2029-10-09", /चन्द्र दर्शन/));
   assert.equal(has("2029-08-11", /^चन्द्र दर्शन$/).hinduTithi, "श्रावण शुक्ल द्वितीया");
@@ -381,14 +382,14 @@ test("2029 Pithoragarh Sharad Navratri combines Katyayani and Kalaratri on the S
 });
 
 
-test("2029 monthly catalog inventory contains 341 event cards with 33 November entries", () => {
+test("2029 monthly catalog inventory contains 346 event cards with 33 November entries", () => {
   let total = 0;
   for (let month = 1; month <= 12; month++) {
     const monthEvents = JSON.parse(readFileSync(join(folder, "2029-" + String(month).padStart(2, "0") + ".json"), "utf8")).events;
     total += monthEvents.length;
     if (month === 11) assert.equal(monthEvents.length, 33);
   }
-  assert.equal(total, 341); // General Purnima and fasting are separate; Kali Jayanti and Kalashtami are separate.
+  assert.equal(total, 346); // General Purnima and fasting are separate; Kali Jayanti and Kalashtami are separate.
 });
 
 // Pithoragarh Drik reference supplied by owner on 6 December 2026:
