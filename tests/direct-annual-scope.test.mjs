@@ -394,19 +394,9 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(row.date,deviPurnimaRefs[i],key);
       }
     }
-    const siddhaPurnimaRefs={
-      2026:["2026-05-01","2026-06-29","2026-07-29","2026-12-23","2026-08-28"],
-      2027:["2027-05-20","2027-06-18","2027-07-18","2027-12-13","2027-08-17"],
-      2028:[null,null,null,"2028-12-01","2028-08-05"],
-      2029:[null,null,null,"2029-12-20","2029-08-24"],
-      // Owner-provided Drik Siddhividya calendar, Pithoragarh, 2030: all five local witnesses.
-      2030:["2030-05-17","2030-06-15","2030-07-15","2030-12-09","2030-08-13"]
-    }[year]||[];
+    const independentDeviRefs={2026:["2026-12-23","2026-08-28"],2027:["2027-12-13","2027-08-17"],2028:["2028-12-01","2028-08-05"],2029:["2029-12-20","2029-08-24"],2030:["2030-12-09","2030-08-13"]}[year]||[];
     for(const [i,[key,month]] of [
-    ["श्री चण्डिका सिद्धविद्या जयंती","वैशाख"],
-    ["बटुक भैरवी सिद्धविद्या जयंती","ज्येष्ठ"],
-    ["श्री दक्षिणामूर्ति सिद्धविद्या जयंती","आषाढ़"],
-    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","मार्गशीर्ष"],
+    ["श्री अन्नपूर्णा जयंती","मार्गशीर्ष"],
     ["श्री गायत्री जयन्ती","श्रावण"]
     ].entries()){
       const row=ordinary.find(r=>r.contentKey===key);
@@ -414,12 +404,8 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(row&&full,key);
       assert.equal(row.calculationStatus,full.calculationStatus,key);
       if(full.calculationStatus==="selected")assert.equal(row.date,full.date,key);
-      if(siddhaPurnimaRefs[i]){assert.equal(row.calculationStatus,"selected",key);assert.equal(row.date,siddhaPurnimaRefs[i],key);}
+      if(independentDeviRefs[i]){assert.equal(row.calculationStatus,"selected",key);assert.equal(row.date,independentDeviRefs[i],key);}
     }
-    const bala=ordinary.find(r=>r.contentKey==="श्री बाला सिद्धविद्या जयंती");
-    assert.ok(bala);
-    const balaRef={2026:"2026-12-07",2027:"2027-11-27",2028:"2028-11-15",2029:"2029-12-04",2030:"2030-11-24",2031:"2031-12-13"}[year];
-    if(balaRef){assert.equal(bala.calculationStatus,"selected");assert.equal(bala.date,balaRef);}
     const mahavidyaRefs={
       2026:["2026-04-30","2026-06-22"],
       2027:["2027-05-18","2027-06-11"],
@@ -521,7 +507,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(x=>x.occurrenceId===row.occurrenceId&&x.reason==="date-outside-independent-occurrence"));
       }
     }
-    const vasantKey="वसंत पंचमी श्री पंचमी सरस्वती सिद्धविद्या जयन्ती";
+    const vasantKey="वसंत पंचमी श्री पंचमी सरस्वती पूजन";
     const vasantRows=data.automatic.records.filter(r=>r.contentKey===vasantKey);
     assert.equal(vasantRows.length,1);
     assert.deepEqual(data.catalogue.templates.find(t=>t.key===vasantKey),catalogue.templates.find(t=>t.key===vasantKey));
@@ -1736,7 +1722,7 @@ test("Samaveda direct annual binding requires local eclipse evidence and matches
 });
 
 
-test("Five Siddhividya Purnima bindings use local astronomical evidence across eight Indian cities", {timeout:120000}, async()=>{
+test("Independent Annapurna and Gayatri Purnima bindings use local astronomical evidence across eight Indian cities", {timeout:120000}, async()=>{
   const {sampleFestivalPanchangDays}=await import("../scripts/generate-annual-dwadashi-review.mjs");
   const {majorFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
   const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
@@ -1753,11 +1739,8 @@ test("Five Siddhividya Purnima bindings use local astronomical evidence across e
   // Reference dates locate the physical cycle for this bounded test only.
   // Only the Pithoragarh assertions use the supplied reference dates.
   const slots=[
-    ["श्री चण्डिका सिद्धविद्या जयंती","2030-05-17"],
-    ["बटुक भैरवी सिद्धविद्या जयंती","2030-06-15"],
-    ["श्री दक्षिणामूर्ति सिद्धविद्या जयंती","2030-07-15"],
     ["श्री गायत्री जयन्ती","2030-08-13"],
-    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","2030-12-09"]
+    ["श्री अन्नपूर्णा जयंती","2030-12-09"]
   ];
   const ms=Date.parse, dayMs=86400000, reports=[];
   for(const [name,latitude,longitude,elevation] of cities){
@@ -1793,9 +1776,9 @@ test("Five Siddhividya Purnima bindings use local astronomical evidence across e
       reports.push({name,key,actual:actual??null,sunrise:days.find(d=>d.date===reference).sunrise});
     }
   }
-  assert.equal(reports.length,40);
+  assert.equal(reports.length,16);
   for(const [key] of slots){
     assert.equal(new Set(reports.filter(r=>r.key===key).map(r=>r.sunrise)).size,8,"independent local sunrise per observer");
   }
-  console.log("SIDDHIVIDYA_MULTICITY="+JSON.stringify(reports));
+  console.log("DEVI_PURNIMA_MULTICITY="+JSON.stringify(reports));
 });
