@@ -74,7 +74,7 @@ test("Saraswati Balidan has no invented muhurta; Visarjana uses the sourced Shra
  const balidanBlock=widget.slice(start,visarjana);
  const visarjanaBlock=widget.slice(visarjana,end);
  assert.match(balidanBlock,/findNakshatraInterval\(p,"उत्तराषाढ़ा",sunrise,sunset\)/);
- assert.doesNotMatch(balidanBlock,/setSaraswatiMuhurta/);
+ assert.doesNotMatch(balidanBlock,/setSaraswatiTimeWindow/);
  assert.match(visarjanaBlock,/findNakshatraCivilDayInterval\(p,iso,"श्रवण"\)/);
  assert.match(visarjanaBlock,/shravanaFirstPadaWindow\(shravanaSpan/);
  assert.match(visarjanaBlock,/श्रवण का प्रथम पाद/);
