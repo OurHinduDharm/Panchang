@@ -127,10 +127,17 @@ test("2035 Mula second angular pada is clipped to local sunrise, not midnight",a
 });
 test("Principal Saraswati puja uses distinct overnight and daytime windows",async()=>{
  const {principalSaraswatiWindow}=await import("../saraswati-muhurta.mjs");
- const sunrise="2035-10-09T06:07:00+05:30",sunset="2035-10-09T18:05:00+05:30",midnight="2035-10-09T00:00:00+05:30";
- const w=principalSaraswatiWindow({start:"2035-10-08T22:36:00+05:30",end:"2035-10-10T01:36:00+05:30"},sunrise,sunset,midnight);
+ const {getAyanamsa}=await import("@ishubhamx/panchangam-js");
+ const {EclipticGeoMoon}=await import("astronomy-engine");
+ const at=t=>EclipticGeoMoon(new Date(t)).lon-getAyanamsa(new Date(t));
+ const sunrise="2035-10-09T06:07:00+05:30",sunset="2035-10-09T18:05:00+05:30";
+ const w=principalSaraswatiWindow({start:"2035-10-08T22:36:00+05:30",end:"2035-10-10T01:36:00+05:30"},sunrise,sunset,at);
  assert.equal(+w.start,Date.parse(sunrise));
  assert.equal(+w.end,Date.parse("2035-10-09T12:06:00+05:30"));
- const d=principalSaraswatiWindow({start:"2026-10-17T09:47:00+05:30",end:"2026-10-18T10:00:00+05:30"},"2026-10-17T06:21:00+05:30","2026-10-17T17:50:00+05:30","2026-10-17T00:00:00+05:30");
+ const d=principalSaraswatiWindow({start:"2026-10-17T09:47:00+05:30",end:"2026-10-18T10:00:00+05:30"},"2026-10-17T06:21:00+05:30","2026-10-17T17:50:00+05:30",at);
  assert.ok(Math.abs(+d.start-Date.parse("2026-10-17T15:32:00+05:30"))<=60000);
+ const early=principalSaraswatiWindow({start:"2027-10-07T04:28:00+05:30",end:"2027-10-08T07:15:00+05:30"},"2027-10-07T06:17:00+05:30","2027-10-07T17:51:00+05:30",at);
+ assert.ok(early);
+ assert.ok(Math.abs(+early.start-Date.parse("2027-10-07T11:09:00+05:30"))<=180000,early.start.toISOString());
+ assert.equal(+early.end,Date.parse("2027-10-07T17:51:00+05:30"));
 });
