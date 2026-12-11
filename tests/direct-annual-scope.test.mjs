@@ -346,7 +346,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     }
     console.log("ASHADHA_GUPT_DIRECT="+JSON.stringify({year,rows:gupt,parana}));
     const ordinary=data.automatic.records.filter(r=>r.ruleId.startsWith("ordinary-annual-")||r.ruleId==="independence-day-civil-date");
-    assert.equal(ordinary.length,30);
+    assert.equal(ordinary.length,31);
     const otherDeviRefs={
       2026:["2026-03-26","2026-09-23","2026-09-04","2026-11-08"],
       2027:["2027-04-14","2027-09-12","2027-08-24","2027-10-29"],
@@ -414,6 +414,11 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     assert.ok(bala);
     const balaRef={2026:"2026-12-07",2027:"2027-11-27",2028:"2028-11-15",2029:"2029-12-04",2030:"2030-11-24",2031:"2031-12-13"}[year];
     if(balaRef){assert.equal(bala.calculationStatus,"selected");assert.equal(bala.date,balaRef);}
+    // Local approved 2026/2027 and owner 2030; remaining dates are independent local sunrise witnesses, regionally corroborated, not local external references.
+    const kubjika=ordinary.find(r=>r.contentKey==="कुब्जिका जयंती");
+    assert.ok(kubjika);
+    const kubjikaRef={2026:"2026-04-15",2027:"2027-05-04",2028:"2028-04-22",2029:"2029-05-11",2030:"2030-04-30",2031:"2031-04-19"}[year];
+    if(kubjikaRef){assert.equal(kubjika.calculationStatus,"selected");assert.equal(kubjika.date,kubjikaRef);}
     const mahavidyaRefs={
       2026:["2026-04-30","2026-06-22"],
       2027:["2027-05-18","2027-06-11"],
@@ -430,7 +435,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(row.date,mahavidyaRefs[i],key);
       }
     }
-    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,30);
+    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,31);
     // Pithoragarh historical approved cards and unique local sunrise
     // witnesses, with Drik ordinary dates including 2030/2031 cross-check.
     const jayantiRefs={
@@ -1445,8 +1450,8 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       assert.equal(new Set(jayantis.map(r=>r.contentKey)).size,2);
       console.log("NARADA_SHANI_ANNUAL="+JSON.stringify({year,rows:jayantis}));
       const otherDevi=data.automatic.records.filter(r=>/^ordinary-annual-devi-(sayahna|udaya|nishita|pradosha)$/.test(r.ruleId));
-      assert.equal(otherDevi.length,5);
-      assert.equal(new Set(otherDevi.map(r=>r.contentKey)).size,5);
+      assert.equal(otherDevi.length,6);
+      assert.equal(new Set(otherDevi.map(r=>r.contentKey)).size,6);
       // Owner-supplied local Drik app references: 2034 has short first-day
       // sunset coverage but greater next-day Sayahna; 2035 has no sunset coverage.
       const taraReference={2034:"2034-03-28",2035:"2035-04-16"}[year];

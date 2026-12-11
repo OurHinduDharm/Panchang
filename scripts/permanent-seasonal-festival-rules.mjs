@@ -543,12 +543,13 @@ export const majorFestivalRules = [
     ["श्री तारा महाविद्या जयंती","चैत्र",8,"शुक्ल नवमी","sayahna"],
     ["श्री भुवनेश्वरी महाविद्या जयंती","भाद्रपद",11,"शुक्ल द्वादशी","udaya"],
     ["श्री बाला सिद्धविद्या जयंती","मार्गशीर्ष",28,"कृष्ण चतुर्दशी","udaya"],
+    ["कुब्जिका जयंती","वैशाख",27,"कृष्ण त्रयोदशी","udaya"],
     ["श्री काली आद्याकाली महाविद्या जयंती","भाद्रपद",22,"कृष्ण अष्टमी","nishita"],
     ["श्री कमला महाविद्या जयंती","कार्तिक",29,"कृष्ण अमावस्या","pradosha"]
   ].map(([contentKey,month,index,tithi,window])=>({
     contentKey,title:contentKey==="श्री काली आद्याकाली महाविद्या जयंती"?"श्री काली (आद्याकाली) महाविद्या जयंती":contentKey,
     ruleId:"ordinary-annual-devi-"+window,ruleVersion:"1",
-    source:contentKey==="श्री बाला सिद्धविद्या जयंती"?"Approved 2026–2030 local cards; six independent Swiss Ephemeris unique sunrise witnesses in data/references/bala-jayanti-date-review.md, owner 2030 local Drik calendar. Only unique regular sunrise is supported; no special karmakala or kshaya/vriddhi precedence claimed.":window==="sayahna"?"Pithoragarh historical 2026–2031 and dedicated owner Drik 2034 Mar 28 / 2035 Apr 16 witnesses; empirical greatest positive overlap with final fifth of daylight (Sayahna), distinct from Ram Navami. Near ties or no overlap held; Tara-ratri text does not itself specify this precedence.":"Existing local catalogue, dedicated Drik Panchang Pithoragarh owner references 2029 Kali, 2036 Kamala, and regular Bhuvaneshwari Dwadashi witnesses. Unique ritual-window selection; uncertain or competing windows held.",
+    source:contentKey==="कुब्जिका जयंती"?"Approved local 2026 April 15 and 2027 May 4 cards; owner Pithoragarh 2030 April 30 reference; six 2026–2031 local unique sunrise witnesses, Drik regional corroboration for 2028 April 22, 2029 May 11, 2031 April 19. Ordinary unique regular sunrise only; special karmakala and exceptional precedence not established.":contentKey==="श्री बाला सिद्धविद्या जयंती"?"Approved 2026–2030 local cards; six independent Swiss Ephemeris unique sunrise witnesses in data/references/bala-jayanti-date-review.md, owner 2030 local Drik calendar. Only unique regular sunrise is supported; no special karmakala or kshaya/vriddhi precedence claimed.":window==="sayahna"?"Pithoragarh historical 2026–2031 and dedicated owner Drik 2034 Mar 28 / 2035 Apr 16 witnesses; empirical greatest positive overlap with final fifth of daylight (Sayahna), distinct from Ram Navami. Near ties or no overlap held; Tara-ratri text does not itself specify this precedence.":"Existing local catalogue, dedicated Drik Panchang Pithoragarh owner references 2029 Kali, 2036 Kamala, and regular Bhuvaneshwari Dwadashi witnesses. Unique ritual-window selection; uncertain or competing windows held.",
     hinduTithi:month+" "+tithi,
     calculate({dailyPanchang}){
       if(contentKey==="श्री बाला सिद्धविद्या जयंती"){
