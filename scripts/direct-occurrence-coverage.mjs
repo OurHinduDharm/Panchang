@@ -745,6 +745,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           ["purnima-general-udaya-review", "", general], ["purnima-vrat-madhyahna-review", " व्रत", fast]
         ]) expect(ruleId + "::" + cycleId, c, {contentKey: suffix ? label + " पूर्णिमा" + suffix : generalPurnimaCard(label).key,
           ruleId, ruleVersion: "2", date, mustHold: !date});
+        if(label==="पौष"){
+          const ruleId="ordinary-annual-shakambhari-purnima";
+          expect(ruleId+"::"+cycleId,c,{contentKey:"श्री शाकंभरी माता जयंती",ruleId,ruleVersion:"1",date:general,mustHold:!general});
+        }
       } else if (label !== "भाद्रपद") {
         const ruleId = "vinayaka-chaturthi-madhyahna";
         const partitions = days.filter(d => d.date >= first && d.date <= c.last);

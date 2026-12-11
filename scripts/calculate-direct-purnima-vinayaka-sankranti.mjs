@@ -10,6 +10,7 @@ import {reviewAnnualSankranti, sankrantiContentKey} from "./annual-catalogue-evi
 import {months} from "./named-recurring-content.mjs";
 
 const purnima = "purnima-general-udaya-review", fasting = "purnima-vrat-madhyahna-review";
+const shakambhari = "ordinary-annual-shakambhari-purnima";
 const crescent = "chandra-darshan-first-visible-crescent";
 const namedAmavasya = "named-amavasya-unique-udaya";
 const vinayaka = "vinayaka-chaturthi-madhyahna", solar = "sankranti-punya-kala";
@@ -28,6 +29,7 @@ const sources = {
   [namedAmavasya]: "Approved local named Amavasya cards and sunrise-day calendar identity; only unique sunrise in complete physical cycle, separate from Darsha Shraddha and special rites",
   [purnima]: "धर्मसिन्धु, प्रथम परिच्छेद, उद्देश 21; एक उदयव्यापिनी अथवा एक सम्पूर्ण सावन दिन वाली पूर्णिमा",
   [fasting]: "दृक् पंचांग की पूर्णिमा उपवास पद्धति; research/monthly-purnima-decision.md",
+  [shakambhari]: "Sakrai Dham temple tradition https://shakambharimata-sakrai.in/pous-purnima-jayanti/; approved local 2026–2030 cards and general regular Pausha Purnima decision, not fasting. Temple source establishes lunar date, not an exceptional ritual precedence.",
   [vinayaka]: "धर्मसिन्धु और पुरुषार्थचिन्तामणि; research/vinayaka-madhyahna-review.md",
   [solar]: "स्थानीय राशि-प्रवेश और स्वीकृत संक्रान्ति पुण्यकाल; festival-muhurta.js"
 };
@@ -78,6 +80,13 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw, as
     add({...common, ruleId: purnima, key: generalCard.key, date: c.generalDate, reason: c.generalReason,
       evidence: {...evidence, selectionBasis: c.generalReason},
       fallback: generalCard.key===title ? {category: "पूर्णिमा", description: "पूर्णिमा पर स्नान, दान, जप और चंद्र-पूजन की परंपरा है।"} : undefined});
+    // Each physical regular Pausha Purnima is independent: a Gregorian year
+    // can contain zero, one or two. Keep the same local general Purnima
+    // decision, never the previous-day fast or an intercalary cycle.
+    if(c.month==="पौष"&&c.monthKind==="regular"){
+      add({...common,ruleId:shakambhari,key:"श्री शाकंभरी माता जयंती",date:c.generalDate,reason:c.generalReason,
+        evidence:{...evidence,selectionBasis:c.generalReason,observance:"shakambhari-navratri-conclusion"}});
+    }
     add({...common, ruleId: fasting, key: title + " व्रत", date: c.fastingDate, reason: c.fastingReason,
       evidence: {...evidence, selectionBasis: c.fastingReason},
       fallback: {category: "व्रत", description: "पूर्णिमा व्रत का दिन पूर्णिमा की तिथि-व्याप्ति के अनुसार निर्धारित होता है।"}});
