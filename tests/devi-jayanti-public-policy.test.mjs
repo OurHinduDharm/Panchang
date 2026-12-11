@@ -23,22 +23,15 @@ test("mixed historical cards retain independent festivals and calendar export ma
  const ics=approvedCalendarEvents({year:2030,month:7,status:"approved",events},2030,7);assert.ok(ics.some(e=>e.title===out[0].title));assert.ok(ics.every(e=>!/दक्षिणामूर्ति|पार्वती/.test(e.title)));
 });
 
- test("real legacy and annual-cache rows retain the independently named observance",()=>{
- for(const [file,oldTitle,newTitle] of [
- ["2026-01","वसंत पंचमी / श्री पंचमी / सरस्वती सिद्धविद्या जयन्ती","वसंत पंचमी / श्री पंचमी / सरस्वती पूजन"],
- ["2026-10","श्री अपराजिता सिद्धविद्या जयंती","श्री अपराजिता पूजन"],
- ["2030-05","वैशाख पूर्णिमा / बुद्ध पूर्णिमा / कूर्म अवतार जयंती / चण्डिका जयंती","वैशाख पूर्णिमा / बुद्ध पूर्णिमा / कूर्म अवतार जयंती"],
- ["2030-07","गुरु पूर्णिमा / आषाढ़ पूर्णिमा / दक्षिणामूर्ति जयंती / गौरी व्रत समापन","गुरु पूर्णिमा / आषाढ़ पूर्णिमा / गौरी व्रत समापन"],
- ["2030-07","मासिक दुर्गाष्टमी / गुप्त नवरात्र अष्टमी — माँ महागौरी / पार्वती जयंती","मासिक दुर्गाष्टमी / गुप्त नवरात्र अष्टमी — माँ महागौरी"],
- ["partial-2031","श्री बाला सिद्धविद्या जयंती",null],
- ["partial-2031","श्री अन्नपूर्णा सिद्धविद्या जयंती","श्री अन्नपूर्णा जयंती"]
- ]){
- const data=JSON.parse(readFileSync(new URL("../data/festivals/"+file+".json",import.meta.url),"utf8"));
- const original=data.events.find(e=>e.title===oldTitle);assert.ok(original,oldTitle);
- const result=publicDeviJayantiCard(original);
- if(newTitle===null){assert.equal(result,null);continue;}
- assert.equal(result.title,newTitle);assert.equal(result.date,original.date);
- assert.doesNotMatch(result.description,/सिद्धि?विद्या|दक्षिणामूर्ति जयंती|पार्वती जयंती|चण्डिका जयंती/);
- assert.equal(original.title,oldTitle);
+test("2026–2030 source cards and shared master contain no unsupported Devi group claims",()=>{
+ const retired=/^(?:श्री\s+)?(?:कुब्जिका|सिद्धि?लक्ष्मी|च[णं]्डिका|चंडिका|[बव]टुक\s+भैरवी|दक्षिणामूर्ति|पार्वती|बाला(?:\s+त्रिपुरसुंदरी)?)\s+जय(?:ं|न्)ती$/;
+ const group=/सिद्धि?विद्या|siddh[ai]?vidya/i;
+ const check=(e)=>{assert.doesNotMatch([e.title,e.description,e.category].join(" "),group,e.title);assert.ok(!e.title.split(/\s*\/\s*/).some(t=>retired.test(t)),e.title);};
+ for(let year=2026;year<=2030;year++)for(let month=1;month<=12;month++){
+  const data=JSON.parse(readFileSync(new URL("../data/festivals/"+year+"-"+String(month).padStart(2,"0")+".json",import.meta.url),"utf8"));
+  data.events.forEach(check);
  }
- });
+ const master=JSON.parse(readFileSync(new URL("../data/festival-content-master.json",import.meta.url),"utf8"));
+ master.templates.forEach(check);
+ for(const title of ["वसंत पंचमी / श्री पंचमी / सरस्वती पूजन","श्री अपराजिता पूजन","श्री अन्नपूर्णा जयंती","श्री विन्ध्यवासिनी जयंती","श्री गायत्री जयन्ती"])assert.ok(master.templates.some(e=>e.title===title),title);
+});

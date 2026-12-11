@@ -30,13 +30,13 @@ test("2030 catalog keeps distinct same-date observances on separate cards", () =
     ["2030-04-02|चैत्र कृष्ण अमावस्या", new Set(["चैत्र अमावस्या / दर्श अमावस्या", "चैत्र कृष्ण अमावस्या मन्वादि"])],
     ["2030-06-15|ज्येष्ठ शुक्ल पूर्णिमा", new Set(["आंशिक चंद्रग्रहण", "वैवस्वत मन्वादि तिथि"])],
     ["2030-07-10|आषाढ़ शुक्ल दशमी", new Set(["आषाढ़ गुप्त नवरात्र पारण एवं कलश विसर्जन / आशा दशमी व्रत", "रैवत मन्वादि तिथि"])],
-    ["2030-07-15|आषाढ़ शुक्ल पूर्णिमा", new Set(["गुरु पूर्णिमा / आषाढ़ पूर्णिमा / दक्षिणामूर्ति जयंती / गौरी व्रत समापन", "चाक्षुष मन्वादि तिथि"])],
+    ["2030-07-15|आषाढ़ शुक्ल पूर्णिमा", new Set(["गुरु पूर्णिमा / आषाढ़ पूर्णिमा / गौरी व्रत समापन", "चाक्षुष मन्वादि तिथि"])],
     ["2030-08-31|भाद्रपद शुक्ल तृतीया", new Set(["वराह जयंती / हरतालिका तीज", "रुद्रसावर्णि मन्वादि तिथि"])],
     ["2030-10-05|आश्विन शुक्ल नवमी", new Set(["महानवमी / माँ सिद्धिदात्री पूजन", "दक्षसावर्णि मन्वादि तिथि"])],
     ["2030-11-06|कार्तिक शुक्ल द्वादशी", new Set(["तुलसी विवाह", "तामस मन्वादि तिथि"])],
     ["2030-11-10|कार्तिक शुक्ल पूर्णिमा", new Set(["कार्तिक पूर्णिमा / गुरु नानक जयंती", "औत्तम मन्वादि तिथि"])],
     ["2030-02-06|माघ शुक्ल चतुर्थी", new Set(["गौरी गणेश चतुर्थी / गणेश जयंती", "माघ गुप्त नवरात्र चतुर्थ — माँ कूष्माण्डा"])],
-    ["2030-02-07|माघ शुक्ल पंचमी", new Set(["वसंत पंचमी / श्री पंचमी / सरस्वती सिद्धविद्या जयंती", "माघ गुप्त नवरात्र पंचमी — माँ स्कन्दमाता"])],
+    ["2030-02-07|माघ शुक्ल पंचमी", new Set(["वसंत पंचमी / श्री पंचमी / सरस्वती पूजन", "माघ गुप्त नवरात्र पंचमी — माँ स्कन्दमाता"])],
     ["2030-02-09|माघ शुक्ल सप्तमी", new Set(["रथ सप्तमी / सूर्य जयंती", "नर्मदा जयंती", "माघ गुप्त नवरात्र सप्तमी — माँ कालरात्रि", "ब्रह्मसावर्णि मन्वादि तिथि"])],
     ["2030-02-10|माघ शुक्ल अष्टमी", new Set(["भीष्म अष्टमी / भीष्म तर्पण", "मासिक दुर्गाष्टमी / माघ गुप्त नवरात्र अष्टमी — माँ महागौरी"])],
     ["2030-02-18|माघ शुक्ल पूर्णिमा", new Set(["माघ पूर्णिमा", "ललिता षोडशी महाविद्या जयंती", "गुरु रविदास जयंती"])],
@@ -70,7 +70,6 @@ test("2030 catalog keeps distinct same-date observances on separate cards", () =
     ["2030-11-18|मार्गशीर्ष कृष्ण अष्टमी", new Set(["कालभैरव जयंती", "मासिक कालाष्टमी", "मासिक कृष्ण जन्माष्टमी"])],
     ["2030-12-02|मार्गशीर्ष शुक्ल अष्टमी", new Set(["मासिक दुर्गाष्टमी", "बाबा नीब करौरी जयंती"])],
     ["2030-05-05|वैशाख शुक्ल तृतीया", new Set(["त्रेतायुगादि तिथि (त्रेतायुग का आरंभ)", "परशुराम जयंती", "अक्षय तृतीया", "मातंगी महाविद्या जयंती"])],
-    ["2030-05-13|वैशाख शुक्ल दशमी / एकादशी व्याप्ति", new Set(["मोहिनी एकादशी", "सिद्धिलक्ष्मी जयंती"])],
     ["2030-05-08|वैशाख शुक्ल पंचमी / षष्ठी", new Set(["आदि शंकराचार्य जयंती", "सूरदास जयंती", "मासिक स्कन्द षष्ठी"])],
     
     ["2030-12-17|पौष कृष्ण सप्तमी (अष्टमी व्याप्ति)", new Set(["मासिक कालाष्टमी", "मासिक कृष्ण जन्माष्टमी"])],
@@ -174,7 +173,7 @@ test("2030 same-tithi festival observances preserve distinct cards where require
   assert.ok(has("2030-02-03", /चन्द्र दर्शन.*माघ गुप्त नवरात्र प्रारंभ/));
   assert.ok(has("2030-02-06", /^गौरी गणेश चतुर्थी \/ गणेश जयंती$/));
   assert.ok(has("2030-02-06", /^माघ गुप्त नवरात्र चतुर्थ — माँ कूष्माण्डा$/));
-  assert.ok(has("2030-02-07", /^वसंत पंचमी \/ श्री पंचमी \/ सरस्वती सिद्धविद्या जयंती$/));
+  assert.ok(has("2030-02-07", /^वसंत पंचमी \/ श्री पंचमी \/ सरस्वती पूजन$/));
   assert.ok(has("2030-02-07", /^माघ गुप्त नवरात्र पंचमी — माँ स्कन्दमाता$/));
   assert.ok(has("2030-02-08", /मासिक स्कन्द षष्ठी.*कात्यायनी/));
   assert.ok(has("2030-02-09", /^रथ सप्तमी \/ सूर्य जयंती$/));
@@ -215,16 +214,12 @@ test("2030 same-tithi festival observances preserve distinct cards where require
   const mohini = has("2030-05-13", /^मोहिनी एकादशी$/);
   const siddhilakshmi = has("2030-05-13", /^सिद्धिलक्ष्मी जयंती$/);
   assert.ok(mohini);
-  assert.ok(siddhilakshmi);
+  assert.equal(siddhilakshmi,undefined);
   assert.equal(has("2030-05-13", /मोहिनी एकादशी.*सिद्धिलक्ष्मी जयंती/),undefined);
   assert.equal(mohini.muhurtaRule,"ekadashi-parana");
   assert.match(mohini.articleUrl,/About-Ekadashi-Vrat-Vidhan/);
   assert.match(mohini.secondaryArticleUrl,/About-Ekadashi-Vrat-Udyapan/);
-  assert.equal(siddhilakshmi.muhurtaRule,undefined);
-  assert.equal(siddhilakshmi.articleUrl,undefined);
-  assert.equal(siddhilakshmi.secondaryArticleUrl,undefined);
-  assert.match(siddhilakshmi.description,/माँ सिद्धिलक्ष्मी/);
-  assert.equal(mohini.hinduTithi,siddhilakshmi.hinduTithi);
+  assert.equal(mohini.hinduTithi,"वैशाख शुक्ल दशमी / एकादशी व्याप्ति");
   const madhavaDwadashi = has("2030-05-14", /^माधव-द्वादशी व्रत$/);
   const parashuramaDwadashi = has("2030-05-14", /^परशुराम-द्वादशी$/);
   assert.ok(madhavaDwadashi);
@@ -236,7 +231,7 @@ test("2030 same-tithi festival observances preserve distinct cards where require
   assert.equal(parashuramaDwadashi.muhurtaRule, undefined);
   assert.equal(parashuramaDwadashi.followingMorningActionDate, "2030-05-15");
   assert.equal(has("2030-05-14", /माधव-द्वादशी.*परशुराम-द्वादशी/), undefined);
-  assert.ok(has("2030-05-17", /वैशाख पूर्णिमा.*बुद्ध पूर्णिमा.*कूर्म अवतार जयंती.*चण्डिका जयंती/));
+  assert.ok(has("2030-05-17", /वैशाख पूर्णिमा.*बुद्ध पूर्णिमा.*कूर्म अवतार जयंती/));
   assert.ok(has("2030-05-30", /मासिक शिवरात्रि/)?.hinduTithi.includes("त्रयोदशी / चतुर्दशी"));
   assert.ok(has("2030-05-31", /वट सावित्री व्रत.*शनि जयंती.*ज्येष्ठ अमावस्या.*दर्श अमावस्या/));
   assert.ok(has("2030-06-01", /शनि जयंती.*वट सावित्री व्रत.*ज्येष्ठ अमावस्या/));
@@ -257,7 +252,7 @@ test("2030 same-tithi festival observances preserve distinct cards where require
   assert.ok(has("2030-07-01", /आषाढ़ गुप्त नवरात्र प्रारंभ/)?.muhurtaRule === "ghata-sthapana");
   assert.ok(has("2030-07-04", /अनिरुद्ध चतुर्थी.*विनायक चतुर्थी.*चन्द्रघंटा/)?.muhurtaRule === "vinayaka-chaturthi-madhyahna");
   assert.ok(has("2030-07-07", /भानु सप्तमी.*कात्यायनी.*कालरात्रि/));
-  assert.ok(has("2030-07-08", /मासिक दुर्गाष्टमी.*महागौरी.*पार्वती जयंती/));
+  assert.ok(has("2030-07-08", /मासिक दुर्गाष्टमी.*महागौरी/));
   assert.ok(has("2030-07-09", /सिद्धिदात्री.*भड़ली नवमी/));
   assert.ok(has("2030-07-10", /आशा दशमी व्रत/));
   assert.ok(has("2030-07-10", /^रैवत मन्वादि तिथि$/));
@@ -267,7 +262,7 @@ test("2030 same-tithi festival observances preserve distinct cards where require
   assert.ok(has("2030-07-17", /जयापार्वती व्रत समापन/));
   assert.ok(has("2030-07-14", /कोकिला व्रत.*व्यास पूजा/));
   assert.ok(has("2030-07-15", /^चाक्षुष मन्वादि तिथि$/));
-  assert.ok(has("2030-07-15", /गुरु पूर्णिमा.*दक्षिणामूर्ति जयंती/));
+  assert.ok(has("2030-07-15", /गुरु पूर्णिमा.*गौरी व्रत समापन/));
   assert.equal(has("2030-07-16", /कर्क संक्रांति.*श्रावण मासारम्भ.*प्रथम मंगला गौरी/)?.muhurtaRule, "sankranti-punya-kala");
   assert.ok(has("2030-07-16", /कर्क संक्रांति.*श्रावण मासारम्भ.*प्रथम मंगला गौरी/)?.description.includes("17 जुलाई को 00:16 बजे"));
   assert.equal(has("2030-07-18", /गजानन संकष्टी/)?.muhurtaRule, "sankashti-chaturthi-moonrise");
@@ -485,7 +480,7 @@ test("2030 October-November-December source audit covers same-tithi and annual o
   assert.equal(at(nov, "2030-11-18", /^मासिक कालाष्टमी$/)?.muhurtaRule, undefined);
   assert.equal(at(nov, "2030-11-18", /^मासिक कृष्ण जन्माष्टमी$/)?.muhurtaRule, "janmashtami-nishita");
   assert.ok(at(nov, "2030-11-22", /कृष्ण योगेश्वर द्वादशी/));
-  assert.ok(at(nov, "2030-11-24", /^श्री बाला सिद्धविद्या जयंती$/));
+  assert.ok(!at(nov, "2030-11-24", /^श्री बाला सिद्धविद्या जयंती$/));
   assert.ok(at(nov, "2030-11-24", /^दर्श अमावस्या$/));
   assert.ok(at(nov, "2030-11-25", /सोमवती अमावस्या/));
 

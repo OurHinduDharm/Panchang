@@ -730,7 +730,7 @@ test("existing festival puja rules bind only their own lunar components",async()
   const result=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
   const cases=[["काली चौदस","काली चौदस","kali-chaudas-nishita"],
     ["दीपावली / लक्ष्मी-गणेश पूजन","लक्ष्मी-गणेश पूजन","diwali-lakshmi-puja"],
-    ["वसंत पंचमी / श्री पंचमी / सरस्वती सिद्धविद्या जयंती","वसंत पंचमी","vasant-panchami-saraswati"]];
+    ["वसंत पंचमी / श्री पंचमी / सरस्वती पूजन","वसंत पंचमी","vasant-panchami-saraswati"]];
   for(const [title,component,ruleId] of cases){
    const row=result.decisions.find(r=>r.sourceTitle===title);
    assert.ok(row,title);
