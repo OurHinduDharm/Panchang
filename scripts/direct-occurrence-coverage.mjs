@@ -137,6 +137,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     ["गोस्वामी तुलसीदास जयंती","श्रावण",6,"सप्तमी","udaya"],
     ["ललिता सप्तमी","भाद्रपद",6,"सप्तमी","udaya"],
     ["गोपाष्टमी","कार्तिक",7,"अष्टमी","udaya"],
+    ["श्री कुब्जिका जयंती","वैशाख",27,"त्रयोदशी","udaya"],
+    ["श्री पार्वती जयंती","आषाढ़",7,"अष्टमी","udaya"],
+    ["श्री बटुक भैरव जयंती","ज्येष्ठ",9,"दशमी","udaya"],
     ["लाभ पंचमी","कार्तिक",4,"पंचमी","udaya"],
     ["कंस वध","कार्तिक",9,"दशमी","udaya"],
     ["श्री बगलामुखी महाविद्या जयन्ती","वैशाख",7,"अष्टमी","udaya"],
@@ -190,7 +193,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         })){
           if(candidates.length===2&&["ललिता सप्तमी","नर्मदा जयंती"].includes(contentKey))
             date=completeSunriseDay(c,candidates)??undefined;
-          if(contentKey==="विवाह पंचमी"&&candidates.length===0&&i===j){
+          if(["विवाह पंचमी","श्री पार्वती जयंती"].includes(contentKey)&&candidates.length===0&&i===j){
             const a=Date.parse(days[i].sunrise),b=Date.parse(days[i].sunset),n=Date.parse(days[i+1].sunrise);
             const lo=Date.parse(c.start),hi=Date.parse(c.end);
             if(a<b&&b<n&&a<lo&&lo<=a+(b-a)*2/5&&hi>=a+(b-a)*3/5&&hi<n)
@@ -222,6 +225,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     ["श्री महालक्ष्मी जयंती","फाल्गुन"],
     ["श्री त्रिपुरभैरवी महाविद्या जयंती","मार्गशीर्ष"],
     ["श्री अन्नपूर्णा जयंती","मार्गशीर्ष"],
+    ["श्री चण्डिका जयंती","वैशाख"],
+    ["श्री दक्षिणामूर्ति शिव जयंती","आषाढ़"],
     ["श्री गायत्री जयन्ती","श्रावण"]
   ]){
     const ruleId="ordinary-annual-devi-purnima";

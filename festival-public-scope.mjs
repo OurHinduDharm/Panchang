@@ -8,14 +8,14 @@ function isKrishnaPadmanabha(value) {
 }
 // A deity's existence does not establish a particular annual Jayanti.
 // Retain source/research records; this policy applies to every public reader.
-const heldDeviJayanti = /^(?:श्री\s+)?(?:कुब्जिका|च[णं]्डिका|चंडिका|[बव]टुक\s+भैरवी|दक्षिणामूर्ति|पार्वती)(?:\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/;
+const heldDeviJayanti = /^(?:श्री\s+)?(?:[बव]टुक\s+भैरवी)(?:\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/;
 const deviGroupLabel=/सिद्धि?विद्या/;
 const normalizedTitle=value=>String(value??"").normalize("NFC").trim().replace(/\s+/g," ");
 export function publicDeviJayantiCard(event){
   if(!event||typeof event!=="object"||typeof event.title!=="string")return event;
   const title=normalizedTitle(event.title);
   const parts=title.split(/\s*\/\s*/);
-  const kept=parts.filter(part=>!heldDeviJayanti.test(part));
+  const kept=parts.filter(part=>!heldDeviJayanti.test(part)&&!( /^(?:श्री\s+)?बटुक भैरव\s+जय(?:ं|न्)ती$/.test(part)&&!/ज्येष्ठ शुक्ल दशमी/.test(String(event.hinduTithi??"")) ));
   if(!kept.length)return null;
   let copy=event;
   if(kept.length!==parts.length){
@@ -26,7 +26,8 @@ export function publicDeviJayantiCard(event){
       ["गुरु पूर्णिमा / आषाढ़ पूर्णिमा / गौरी व्रत समापन","आषाढ़ पूर्णिमा पर गुरुजनों और आचार्यों का पूजन, व्यास-पूजा तथा गौरी व्रत का समापन करें।"],
       ["मासिक दुर्गाष्टमी","माँ दुर्गा की पूजा, दुर्गा-सप्तशती पाठ और जप करें।"],
       ["मासिक दुर्गाष्टमी / गुप्त नवरात्र अष्टमी — माँ महागौरी","माँ दुर्गा की पूजा और गुप्त नवरात्र में माँ महागौरी की आराधना करें।"],
-      ["मोहिनी एकादशी","एकादशी पर भगवान विष्णु की उपासना, व्रत, जप और दान करें।"]
+      ["मोहिनी एकादशी","एकादशी पर भगवान विष्णु की उपासना, व्रत, जप और दान करें।"],
+      ["ज्येष्ठ पूर्णिमा / वट पूर्णिमा व्रत / मिथुन संक्रांति","ज्येष्ठ पूर्णिमा पर वटवृक्ष का पूजन करें। मिथुन संक्रांति पर स्नान, दान और सूर्योपासना करें।"]
     ]);
     const remaining=kept.join(" / ");
     // Unknown mixed title: preserve the other identities, not the combined
@@ -37,6 +38,17 @@ export function publicDeviJayantiCard(event){
     }
   }
   const current=normalizedTitle(copy.title);
+  const independent=[
+    [/^(?:श्री\s+)?कुब्जिका(?:\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/,"श्री कुब्जिका जयंती","भगवती कुब्जिका की शाक्त परंपरा के अनुसार उपासना, मंत्र-जप और स्तोत्र-पाठ करें।","देवी जयंती"],
+    [/^(?:श्री\s+)?(?:चण्डिका|चंडिका)(?:\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/,"श्री चण्डिका जयंती","माँ चण्डिका का पूजन, दुर्गासप्तशती पाठ और मंत्र-जप करें।","देवी जयंती"],
+    [/^(?:श्री\s+)?पार्वती(?:\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/,"श्री पार्वती जयंती","माँ पार्वती की आराधना और शिव-पार्वती पूजन करें।","देवी जयंती"],
+    [/^(?:श्री\s+)?दक्षिणामूर्ति(?:\s+शिव|\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/,"श्री दक्षिणामूर्ति शिव जयंती","भगवान शिव के गुरु-स्वरूप दक्षिणामूर्ति की आराधना, स्तोत्र-पाठ और मंत्र-जप करें।","देव जयंती"]
+  ];
+  for(const [pattern,title,description,category] of independent)if(pattern.test(current))return {...copy,title,description,category};
+  if(/^(?:श्री\s+)?बटुक भैरव\s+जय(?:ं|न्)ती$/.test(current)){
+    if(!/ज्येष्ठ शुक्ल दशमी/.test(String(copy.hinduTithi??"")))return null;
+    return {...copy,title:"श्री बटुक भैरव जयंती",category:"देव जयंती",description:"भगवान शिव के बाल-भैरव स्वरूप का पूजन, मंत्र-जप और नैवेद्य अर्पण करें।"};
+  }
   // Keep these two independently named observances, including stale cached titles.
   if(/^(?:श्री\s+)?बाला(?:\s+त्रिपुरसुंदरी)?(?:\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/.test(current))
     return {...copy,title:"श्री बाला त्रिपुरसुंदरी जयंती",category:"देवी जयंती",description:"मार्गशीर्ष कृष्ण चतुर्दशी को श्री बाला त्रिपुरसुंदरी की जयंती मनाई जाती है। इस अवसर पर भगवती श्री बाला त्रिपुरसुंदरी की स्तोत्रात्मक उपासना करें।"};
