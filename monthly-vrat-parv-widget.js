@@ -1,4 +1,4 @@
-import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards} from "./festival-public-scope.mjs";
+import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,saraswatiCardKey,uniqueMonthlyFestivalCards} from "./festival-public-scope.mjs";
 import {publishedYearNavigation, syncPublishedYearOptions,isPartialPublishedYear} from "./festival-public-years.mjs";
 import {partialFestivalMonth,isPartialFestivalYear} from "./festival-partial-year.mjs";
 import {normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,loadLocalFestivalYear,cancelLocalFestivalYear} from "./festival-local-year-client.mjs";
@@ -1004,7 +1004,8 @@ function installQueryClear(input, label) {
     for(var cursor=new Date(start);cursor<=end;cursor.setUTCDate(cursor.getUTCDate()+1)){
       if(token!==requestToken) return [];
       var iso=cursor.getUTCFullYear()+"-"+String(cursor.getUTCMonth()+1).padStart(2,"0")+"-"+String(cursor.getUTCDate()).padStart(2,"0");
-      if(Number(iso.slice(5,7))!==month) continue;
+      // Scan the complete short ritual cycle across month boundaries;
+      // filter the output only after day selection.
       var values;
       try{values=await getDatePanchang(iso);}catch(_){continue;}
       if(token!==requestToken) return [];
@@ -1026,7 +1027,7 @@ function installQueryClear(input, label) {
         // धर्मसिंधु-पाठ का विकल्प: नियत समय पर मूल उपलब्ध न हो तो अगले दिन मूल का द्वितीय पाद।
         var nextCursor=new Date(cursor);nextCursor.setUTCDate(nextCursor.getUTCDate()+1);
         var nextIso=nextCursor.getUTCFullYear()+"-"+String(nextCursor.getUTCMonth()+1).padStart(2,"0")+"-"+String(nextCursor.getUTCDate()).padStart(2,"0");
-        if(nextCursor<=end&&Number(nextIso.slice(5,7))===month){
+        if(nextCursor<=end){
           try{
             var nextValues=await getDatePanchang(nextIso);
             var nextMula=findMulaInterval(nextValues.p,nextIso);
@@ -1088,7 +1089,7 @@ function installQueryClear(input, label) {
         visarjanaScheduled=true;
       }
     }
-    return found;
+    return found.filter(item=>Number(item.date.slice(0,4))===year&&Number(item.date.slice(5,7))===month);
   }
 
   // चारों नवरात्रों की प्रविष्टियाँ स्थिर Gregorian तारीख़ों से नहीं,
@@ -2049,11 +2050,21 @@ function installQueryClear(input, label) {
         render(partial,year,month,token);
         renderedCatalog=true;
         restoreViewportAnchor();focusFestivalCard();
-        const eclipse=await buildLocationEclipseEvents(year,month,token);
+        // Enrich only already independently selected Saraswati dates.
+        // Do not add or shift a future date from the legacy widget.
+        const [eclipse,localSaraswati]=await Promise.all([
+          buildLocationEclipseEvents(year,month,token),
+          (month===9||month===10)?buildSaraswatiNakshatraEvents(partial,year,month,token).catch(error=>{
+            console.warn("Saraswati timing unavailable",error);return [];
+          }):Promise.resolve([])
+        ]);
         if(token!==requestToken)return;
         locationEclipseCalculationFailed=eclipse.failed;
-        if(eclipse.events.length){
-          render({...partial,events:uniqueMonthlyFestivalCards(partial.events.concat(eclipse.events))},year,month,token);
+        const timedSaraswati=localSaraswati.filter(item=>partial.events.some(source=>
+          source.date===item.date&&saraswatiCardKey(source)===saraswatiCardKey(item)));
+        if(eclipse.events.length||timedSaraswati.length){
+          render({...partial,events:uniqueMonthlyFestivalCards(
+            mergeMonthlySaraswatiCards(partial.events,timedSaraswati,true).concat(eclipse.events))},year,month,token);
           restoreViewportAnchor();focusFestivalCard();
         }
         return;
