@@ -53,3 +53,25 @@ test("independent Devi and Shiva Jayantis retain their dates; Batuka uses only D
  }
  assert.equal(publicDeviJayantiCard(row("बटुक भैरव जयंती",{hinduTithi:"ज्येष्ठ शुक्ल पूर्णिमा"})),null);
 });
+
+test("independent deity descriptions agree across master, public rendering and calculated cache",()=>{
+ const titles=["श्री कुब्जिका जयंती","श्री चण्डिका जयंती","श्री पार्वती जयंती","श्री दक्षिणामूर्ति शिव जयंती","श्री बटुक भैरव जयंती","श्री बाला त्रिपुरसुंदरी जयंती","श्री सिद्धिलक्ष्मी जयंती","श्री अन्नपूर्णा जयंती","श्री विन्ध्यवासिनी जयंती","श्री अपराजिता पूजन","श्री गायत्री जयन्ती"];
+ const master=JSON.parse(readFileSync(new URL("../data/festival-content-master.json",import.meta.url),"utf8"));
+ const copy=new Map();
+ for(const title of titles){
+  const template=master.templates.find(e=>e.title===title);
+  assert.ok(template,title);
+  assert.ok(template.description.length>=80,title);
+  const input={...row(title),hinduTithi:title.includes("बटुक भैरव")?"ज्येष्ठ शुक्ल दशमी":"श्रावण शुक्ल पूर्णिमा"};
+  const output=publicDeviJayantiCard(input);
+  assert.equal(output.title,title);
+  assert.equal(output.date,input.date);
+  assert.equal(output.description,template.description,title);
+  copy.set(title,template.description);
+ }
+ for(let year=2031;year<=2040;year++){
+  const data=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+year+".json",import.meta.url),"utf8"));
+  for(const event of data.events.filter(e=>copy.has(e.title)))
+   assert.equal(event.description,copy.get(event.title),year+" "+event.title);
+ }
+});
