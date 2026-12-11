@@ -230,18 +230,6 @@
     {
       "date": "2027-07-11",
       "dateLabel": "11 जुलाई",
-      "title": "पार्वती जयंती",
-      "description": "आषाढ़ शुक्ल अष्टमी पर माँ पार्वती की आराधना, शिव-पार्वती पूजन और सौभाग्य तथा मंगल की कामना की जाती है।",
-      "category": "देवी जयंती",
-      "reviewStatus": "approved",
-      "showReviewStatus": false,
-      "hinduTithi": "आषाढ़ शुक्ल अष्टमी",
-      "sourceName": "Drik Panchang — July 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-july.html?year=2027"
-    },
-    {
-      "date": "2027-07-11",
-      "dateLabel": "11 जुलाई",
       "title": "आषाढ़ गुप्त नवरात्र अष्टमी — माँ महागौरी",
       "description": "गुप्त नवरात्र की अष्टमी पर माँ महागौरी की पूजा, कन्या-पूजन और मंत्र-जप किया जाता है।",
       "category": "गुप्त नवरात्र",
@@ -416,18 +404,6 @@
       "title": "गौरी व्रत समाप्ति",
       "description": "गुजरात की परंपरा में गौरी व्रत का समापन आषाढ़ शुक्ल पूर्णिमा पर होता है। माँ पार्वती की पूजा और व्रत-उद्यापन किया जाता है।",
       "category": "व्रत",
-      "reviewStatus": "approved",
-      "showReviewStatus": false,
-      "hinduTithi": "आषाढ़ शुक्ल पूर्णिमा",
-      "sourceName": "Drik Panchang — July 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-july.html?year=2027"
-    },
-    {
-      "date": "2027-07-18",
-      "dateLabel": "18 जुलाई",
-      "title": "दक्षिणामूर्ति जयंती",
-      "description": "आषाढ़ पूर्णिमा पर भगवान शिव के दक्षिणामूर्ति स्वरूप की आराधना, गुरु-पूजन और ज्ञान-प्राप्ति की कामना से मंत्र-जप किया जाता है।",
-      "category": "देव जयंती",
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "hinduTithi": "आषाढ़ शुक्ल पूर्णिमा",
