@@ -122,6 +122,14 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===rows[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
     }
+    const kojagara=data.automatic.records.filter(r=>r.ruleId==="kojagara-pradosha-nishita-date");
+    assert.equal(kojagara.length,1);
+    if(year===2027){
+      assert.equal(kojagara[0].calculationStatus,"selected");
+      assert.equal(kojagara[0].date,"2027-10-14");
+      const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===kojagara[0]?{...r,date:"2027-10-15",selectedDate:"2027-10-15"}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===kojagara[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+    }
     // Restore approved monthly names to the same existing physical cycle.
     for(const [month,key,date2030] of [
       ["फाल्गुन","ढुण्ढिराज चतुर्थी","2030-03-08"],
@@ -657,7 +665,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
       // Count the additional annual slot only where the monthly decision
       // could not be merged. Do not weaken the prior inventory assertion.
-      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length, totals[year]);
+      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);

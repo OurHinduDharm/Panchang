@@ -410,6 +410,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   // major rites; the calculation's inventory is not the source of this list.
   for (const [contentKey,ruleId,month,index] of [
     ["नरक चतुर्दशी रूप चौदस","narak-chaturdashi-abhyanga-date","कार्तिक",28],
+    ["कोजागरी पूर्णिमा शरद पूर्णिमा","kojagara-pradosha-nishita-date","आश्विन",14],
     ["काली चौदस","kali-chaudas-nishita-date","कार्तिक",28],
     ["कार्तिक पूर्णिमा देव दीपावली","dev-deepawali-pradosha-date","कार्तिक",14],
     ["छठ पूजा","chhath-kartika-unique-udaya","कार्तिक",5],
@@ -450,6 +451,17 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
            p.moon<=start&&q.moon>end)ritualDate=q.date;
       }
       mustHold=ritualDate?undefined:true;
+    }
+    if(cycle&&ruleId==="kojagara-pradosha-nishita-date"){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
+        const a=Date.parse(d.sunset),b=Date.parse(d.nextSunrise),night=b-a;
+        const overlap=(lo,hi)=>Math.max(0,Math.min(end,hi)-Math.max(start,lo));
+        return {date:d.date,p:a<b?overlap(a,a+night/5):NaN,n:a<b?overlap(a+night*7/15,a+night*8/15):NaN};
+      });
+      const both=spans.filter(v=>v.p>0&&v.n>0);
+      ritualDate=spans.every(v=>Number.isFinite(v.p)&&Number.isFinite(v.n))&&both.length===1&&both[0].p>60000&&both[0].n>60000?both[0].date:undefined;
+      mustHold=!ritualDate;
     }
     if(cycle&&["kali-chaudas-nishita-date","dev-deepawali-pradosha-date"].includes(ruleId)){
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
