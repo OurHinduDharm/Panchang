@@ -1459,8 +1459,8 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       }
       console.log("OTHER_MAHAVIDYA_ANNUAL="+JSON.stringify({year,rows:otherDevi}));
       const deviFull=data.automatic.records.filter(r=>r.ruleId==="ordinary-annual-devi-purnima");
-      assert.equal(deviFull.length,8);
-      assert.equal(new Set(deviFull.map(r=>r.contentKey)).size,8);
+      assert.equal(deviFull.length,7);
+      assert.equal(new Set(deviFull.map(r=>r.contentKey)).size,7);
       for(const row of deviFull){
         const full=data.automatic.records.find(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi===row.hinduTithi);
         assert.ok(full,row.contentKey);

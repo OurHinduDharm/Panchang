@@ -30,7 +30,10 @@ test("2030 catalog keeps distinct same-date observances on separate cards", () =
     ["2030-04-02|चैत्र कृष्ण अमावस्या", new Set(["चैत्र अमावस्या / दर्श अमावस्या", "चैत्र कृष्ण अमावस्या मन्वादि"])],
     ["2030-06-15|ज्येष्ठ शुक्ल पूर्णिमा", new Set(["आंशिक चंद्रग्रहण", "वैवस्वत मन्वादि तिथि"])],
     ["2030-07-10|आषाढ़ शुक्ल दशमी", new Set(["आषाढ़ गुप्त नवरात्र पारण एवं कलश विसर्जन / आशा दशमी व्रत", "रैवत मन्वादि तिथि"])],
-    ["2030-07-15|आषाढ़ शुक्ल पूर्णिमा", new Set(["गुरु पूर्णिमा / आषाढ़ पूर्णिमा / गौरी व्रत समापन", "चाक्षुष मन्वादि तिथि"])],
+    ["2030-07-15|आषाढ़ शुक्ल पूर्णिमा", new Set(["गुरु पूर्णिमा / आषाढ़ पूर्णिमा / गौरी व्रत समापन", "चाक्षुष मन्वादि तिथि","श्री दक्षिणामूर्ति शिव जयंती"])],
+    ["2030-05-17|वैशाख शुक्ल पूर्णिमा",new Set(["वैशाख पूर्णिमा / बुद्ध पूर्णिमा / कूर्म अवतार जयंती","श्री चण्डिका जयंती"])],
+    ["2030-06-11|ज्येष्ठ शुक्ल दशमी",new Set(["गंगा दशहरा","श्री बटुक भैरव जयंती"])],
+    ["2030-07-08|आषाढ़ शुक्ल अष्टमी",new Set(["मासिक दुर्गाष्टमी / गुप्त नवरात्र अष्टमी — माँ महागौरी","श्री पार्वती जयंती"])],
     ["2030-08-31|भाद्रपद शुक्ल तृतीया", new Set(["वराह जयंती / हरतालिका तीज", "रुद्रसावर्णि मन्वादि तिथि"])],
     ["2030-10-05|आश्विन शुक्ल नवमी", new Set(["महानवमी / माँ सिद्धिदात्री पूजन", "दक्षसावर्णि मन्वादि तिथि"])],
     ["2030-11-06|कार्तिक शुक्ल द्वादशी", new Set(["तुलसी विवाह", "तामस मन्वादि तिथि"])],
@@ -509,7 +512,7 @@ test("2030 October-November-December source audit covers same-tithi and annual o
     assert.equal(event.sourceName, undefined);
     assert.equal(event.sourceUrl, undefined);
   }
-  assert.equal(events.length, 364); // Krishna Padmanabha remains reference-only.
+  assert.equal(events.length, 369); // Krishna Padmanabha remains reference-only.
   assert.equal(events.filter(event => event.specialPunyaKaalProfile === "chaitra-krishna-trayodashi-shatabhisha").length, 1);
 
   // Every Pradosh observance must use the local sunset/tithi-overlap rule.

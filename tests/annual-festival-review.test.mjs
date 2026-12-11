@@ -342,7 +342,7 @@ test("2030 avatar components resolve independently without promoting combined so
     const annual=await read("ohd-annual-panchang-review-"+year+".json");
     const review=buildAvatarComponentReview({annual,sourceMonths,year});
     assert.equal(review.cards.length,4);
-    assert.equal(review.counts.components,9);
+    assert.equal(review.counts.components,8);
     for(const card of review.cards){
       assert.equal(card.selectedDate,null);
       assert.equal(card.publishable,false);
@@ -896,8 +896,8 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     const annual=await read("ohd-annual-panchang-review-"+year+".json");
     const review=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
     const all=[...review.decisions,...review.unmapped];
-    assert.equal(all.length,364); // Public source inventory excludes the former Krishna Padmanabha card.
-    assert.equal(new Set(all.map(row=>row.recordKey)).size,364);
+    assert.equal(all.length,369); // Public source inventory excludes the former Krishna Padmanabha card.
+    assert.equal(new Set(all.map(row=>row.recordKey)).size,369);
     assert.ok(!all.some(row=>row.sourceTitle==="कृष्ण पद्मनाभ द्वादशी"));
     assert.ok(all.every(row=>row.publishable===false));
     const selected=review.decisions.filter(row=>row.selectedDate);
