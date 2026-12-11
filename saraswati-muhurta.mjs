@@ -1,0 +1,38 @@
+// Pure helpers: dates and lunar longitudes supplied by the local Panchang.
+const ms=x=>new Date(x).getTime();
+const norm=x=>((x%360)+360)%360;
+const window=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&b>a?{start:new Date(a),end:new Date(b)}:null;
+
+// Find exact intersection with the second angular quarter of Mula.
+// No assumption of uniform lunar angular velocity, no device-local clock.
+export function mulaSecondPadaWindow(span,sunrise,sunset,moonAt){
+  const a=Math.max(ms(span?.start),ms(sunrise)),b=Math.min(ms(span?.end),ms(sunset));
+  if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a||typeof moonAt!=="function")return null;
+  const low=243+1/3,high=246+2/3;
+  const angle=t=>norm(moonAt(t));
+  const x=angle(a),y=angle(b);
+  if(![x,y].every(Number.isFinite)||y<x||y-x>20||x>=high||y<=low)return null;
+  const crossing=(target)=>{
+    let l=a,r=b;
+    for(let i=0;i<50&&r-l>500;i++){
+      const m=(l+r)/2,v=angle(m);
+      if(!Number.isFinite(v)||v<x-1e-7||v>y+1e-7)return NaN;
+      if(v<target)l=m;else r=m;
+    }
+    return (l+r)/2;
+  };
+  return window(x>=low?a:crossing(low),y<=high?b:crossing(high));
+}
+
+// Working date-window profile. For the overnight case the observed
+// sunrise-to-midpoint window is supported by 2035; do not claim a
+// universal textual rule for all early-morning nakshatra onsets.
+export function principalSaraswatiWindow(span,sunrise,sunset,localMidnight){
+  const a=ms(sunrise),b=ms(sunset),s=ms(span?.start),e=ms(span?.end);
+  if(![a,b,s,e].every(Number.isFinite)||b<=a||e<=s)return null;
+  const midnight=ms(localMidnight);
+  if(Number.isFinite(midnight)&&s<midnight&&s<=a){
+    return window(a,Math.min(e,a+(b-a)/2));
+  }
+  return window(Math.max(s,a+4*(b-a)/5),Math.min(e,b));
+}
