@@ -1,4 +1,4 @@
-import {inPublicFestivalScope,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards} from "./festival-public-scope.mjs";
+import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards} from "./festival-public-scope.mjs";
 import {publishedYearNavigation, syncPublishedYearOptions,isPartialPublishedYear} from "./festival-public-years.mjs";
 import {partialFestivalMonth,isPartialFestivalYear} from "./festival-partial-year.mjs";
 import {normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,loadLocalFestivalYear,cancelLocalFestivalYear} from "./festival-local-year-client.mjs";
@@ -1569,7 +1569,7 @@ function installQueryClear(input, label) {
     listTitle.textContent=months[month-1]+" "+year+" के व्रत-पर्व";
     var pageTitle=document.getElementById("pageTitle");
     if(pageTitle) pageTitle.textContent=months[month-1]+" "+year+" — व्रत एवं त्योहार";
-    var list=(data&&Array.isArray(data.events))?data.events.filter(inPublicFestivalScope):[];
+    var list=publicDeviJayantiCards(data?.events).filter(inPublicFestivalScope);
     // वर्ष के सामान्य ग्रहण-कैटलॉग कार्ड स्थान-विशिष्ट नहीं होते।
     // उन्हें हटाकर केवल ऊपर की स्थानीय दृश्यता-जाँच से बने कार्ड दिखाएँ।
     list=list.filter(function(item){

@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
-import { inPublicFestivalScope, separateAshtamiCards } from "../festival-public-scope.mjs";
+import { inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards } from "../festival-public-scope.mjs";
 
 const source = (await readFile(new URL("../festival-widget.js", import.meta.url), "utf8"))
-  .replace(/^import \{inPublicFestivalScope,separateAshtamiCards\}[^\n]+\n/m, "")
+  .replace(/^import \{inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards\}[^\n]+\n/m, "")
   .replace(/const tithiVyaptiModulePromise = import\([^\n]+\n[^\n]+\n  \}\);/,
     "const tithiVyaptiModulePromise = Promise.resolve(null);")
   .replaceAll("import.meta.url", '"https://widget.test/festival-widget.js"');
@@ -23,14 +23,27 @@ function node() {
 
 function fixture(fetchMonth, day = 25) {
   const mount = node();
-  const calls = new Map();
+  const calls = new Map(), listeners = {}, intervals = [], requestOptions=[];
+  let clock = new Date(2026,7,day,12);
   class AugustDate extends Date {
-    constructor(...args) { super(...(args.length ? args : [2026, 7, day, 12])); }
+    constructor(...args) { super(...(args.length ? args : [clock.getTime()])); }
   }
   runInNewContext(source, {
-    URL, Date: AugustDate, console, inPublicFestivalScope, separateAshtamiCards,
-    document: {getElementById: () => mount, createElement: node},
-    async fetch(url) {
+    URL, Date: AugustDate, console, AbortController, setTimeout, clearTimeout,
+    setInterval(fn){intervals.push(fn);}, window:{addEventListener(event,fn){listeners[event]=fn;}},
+    inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards,
+    Node: {TEXT_NODE:3,ELEMENT_NODE:1},
+    document: {visibilityState:"visible",addEventListener(event,fn){listeners[event]=fn;},getElementById: () => mount, createElement(tag) {
+      const el=node();
+      // This fixture only exercises plain-text descriptions.
+      if(tag==="template"){
+        el.content={childNodes:[]};
+        Object.defineProperty(el,"innerHTML",{set(value){el.content.childNodes=[{nodeType:3,nodeValue:String(value)}];}});
+      }
+      return el;
+    }, createTextNode(value){return { ...node(),textContent:String(value)};}},
+    async fetch(url, options) {
+      requestOptions.push(options);
       const path = new URL(url).pathname;
       if (!path.startsWith("/data/festivals/")) return {ok: false, status: 404};
       const key = path.split("/").at(-1).replace(".json", "");
@@ -46,7 +59,9 @@ function fixture(fetchMonth, day = 25) {
       if (match) return match;
     }
   }
-  return {find, calls, click(label) {
+  function count(predicate,root=mount){return Number(predicate(root))+root.children.reduce((sum,c)=>sum+count(predicate,c),0);}
+  return {find, count, calls, requestOptions, tick(){intervals.forEach(fn=>fn());},
+    advance(ms){clock=new Date(clock.getTime()+ms);}, emit(event){listeners[event]?.();}, click(label) {
     const button = find(n => n.type === "button" && n.textContent.includes(label));
     assert.ok(button, "expected button: " + label);
     button.listeners.click();
@@ -103,4 +118,50 @@ test("a failure affects only the 10-day page that needs the missing month", asyn
   assert.equal(findClass(h, "empty"), undefined);
   h.click("पिछले");
   assert.ok(findClass(h, "empty"));
+});
+
+ test("upcoming widget holds disputed Jayantis and displays one independent renamed card", async () => {
+ const h=fixture(key=>key==="2026-08"?month([
+   approved("2026-08-28","श्री बाला सिद्धविद्या जयंती"),
+   approved("2026-08-28","अन्नपूर्णा सिद्धविद्या जयंती"),
+   approved("2026-08-28","अन्नपूर्णा जयंती"),
+   approved("2026-08-29","सामान्य पर्व")
+ ]):month([]));
+ await settle();
+ assert.equal(findClass(h,"name")?.textContent,"श्री अन्नपूर्णा जयंती");
+ assert.equal(h.count(n=>n.className==="ohd-fw-name"&&n.textContent==="श्री अन्नपूर्णा जयंती"),1);
+ assert.equal(h.find(n=>n.textContent==="श्री बाला सिद्धविद्या जयंती"),undefined);
+ assert.equal(h.find(n=>n.textContent==="अन्नपूर्णा सिद्धविद्या जयंती"),undefined);
+ assert.ok(h.find(n=>n.textContent==="सामान्य पर्व"));
+ });
+
+test("returning to a tab after midnight reloads today and drops expired events", async()=>{
+ const h=fixture(key=>key==="2026-08"?month([approved("2026-08-25","पुराना पर्व"),approved("2026-08-26","नया पर्व")]):month([]));
+ await settle();
+ assert.equal(findClass(h,"name")?.textContent,"पुराना पर्व");
+ h.advance(24*60*60*1000);
+ h.emit("pageshow");h.emit("visibilitychange");
+ await settle();
+ assert.equal(h.calls.get("2026-08"),2);
+ assert.equal(findClass(h,"name")?.textContent,"नया पर्व");
+ assert.equal(findClass(h,"status")?.textContent,"आज");
+ assert.ok(h.requestOptions.every(o=>o?.cache==="no-cache"&&o.signal));
+});
+test("visible tab refreshes only after the freshness interval",async()=>{
+ const h=fixture((key,attempt)=>key==="2026-08"?month([approved("2026-08-28",attempt===1?"पहला संस्करण":"नया संस्करण")]):month([]));
+ await settle();
+ h.advance(14*60000);h.tick();await settle();
+ assert.equal(h.calls.get("2026-08"),1);
+ h.advance(60000);h.tick();await settle();
+ assert.equal(h.calls.get("2026-08"),2);
+ assert.equal(findClass(h,"name")?.textContent,"नया संस्करण");
+});
+test("failed visible month retries on reconnect without simultaneous loads",async()=>{
+ const h=fixture((key,attempt)=>key==="2026-08"?(attempt===1?{ok:false,status:503}:month([approved("2026-08-28","फिर उपलब्ध")])):month([]));
+ await settle();
+ assert.ok(findClass(h,"load-error"));
+ h.emit("online");h.emit("online");await settle();
+ assert.equal(h.calls.get("2026-08"),2);
+ assert.equal(findClass(h,"name")?.textContent,"फिर उपलब्ध");
+ assert.equal(findClass(h,"load-error"),undefined);
 });
