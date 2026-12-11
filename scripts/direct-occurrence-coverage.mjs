@@ -221,7 +221,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     ["श्री षोडशी महाविद्या जयंती","माघ"],
     ["श्री महालक्ष्मी जयंती","फाल्गुन"],
     ["श्री त्रिपुरभैरवी महाविद्या जयंती","मार्गशीर्ष"],
-    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","मार्गशीर्ष"],
+    ["श्री अन्नपूर्णा जयंती","मार्गशीर्ष"],
     ["श्री गायत्री जयन्ती","श्रावण"]
   ]){
     const ruleId="ordinary-annual-devi-purnima";
@@ -420,7 +420,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     ["धुलण्डी रंगवाली होली","dhulandi-after-holika","फाल्गुन",14],
     ["रक्षाबंधन श्रावण पूर्णिमा","raksha-bandhan-three-muhurta","श्रावण",14],
     ["राधाष्टमी | श्री राधा जयन्ती","radhashtami-unique-madhyahna","भाद्रपद",7],
-    ["वसंत पंचमी श्री पंचमी सरस्वती सिद्धविद्या जयन्ती","vasant-panchami-purvahna-date","माघ",4],
+    ["वसंत पंचमी श्री पंचमी सरस्वती पूजन","vasant-panchami-purvahna-date","माघ",4],
     ["धनतेरस धन्वन्तरि जयंती","dhanteras-pradosha-date","कार्तिक",27],
     ["दीपावली लक्ष्मी पूजन","diwali-lakshmi-pradosha-date","कार्तिक",29],
     ["श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती","ganesh-chaturthi-madhyahna","भाद्रपद",3],

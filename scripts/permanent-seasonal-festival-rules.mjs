@@ -521,7 +521,7 @@ export const majorFestivalRules = [
     ["श्री षोडशी महाविद्या जयंती","माघ"],
     ["श्री महालक्ष्मी जयंती","फाल्गुन"],
     ["श्री त्रिपुरभैरवी महाविद्या जयंती","मार्गशीर्ष"],
-    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","मार्गशीर्ष"],
+    ["श्री अन्नपूर्णा जयंती","मार्गशीर्ष"],
     ["श्री गायत्री जयन्ती","श्रावण"]
   ].map(([contentKey,month])=>({
     contentKey,ruleId:"ordinary-annual-devi-purnima",ruleVersion:"1",
@@ -684,7 +684,7 @@ export const majorFestivalRules = [
       const date=holikaCandidate.candidateDate;
       return date?{date:new Date(Date.parse(date)+86400000).toISOString().slice(0,10),evidence:"day-after-verified-holika"}:{};
     }},
-  {contentKey:"वसंत पंचमी श्री पंचमी सरस्वती सिद्धविद्या जयन्ती",title:"वसंत पंचमी / श्री पंचमी / सरस्वती सिद्धविद्या जयन्ती",
+  {contentKey:"वसंत पंचमी श्री पंचमी सरस्वती पूजन",title:"वसंत पंचमी / श्री पंचमी / सरस्वती पूजन",
     ruleId:"vasant-panchami-purvahna-date",ruleVersion:"1",
     source:"Existing Saraswati Puja Purvahna rule; local Drik Pithoragarh app 2031–2032 (owner references, Issue #546); unique regular Magha Shukla Panchami in first half of daylight only",
     hinduTithi:"माघ शुक्ल पंचमी",calculate({dailyPanchang}){

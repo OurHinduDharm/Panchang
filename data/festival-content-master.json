@@ -193,10 +193,10 @@
       "muhurtaRule": "vinayaka-chaturthi-madhyahna"
     },
     {
-      "key": "वसंत पंचमी श्री पंचमी सरस्वती सिद्धविद्या जयन्ती",
-      "title": "वसंत पंचमी / श्री पंचमी / सरस्वती सिद्धविद्या जयन्ती",
+      "key": "वसंत पंचमी श्री पंचमी सरस्वती पूजन",
+      "title": "वसंत पंचमी / श्री पंचमी / सरस्वती पूजन",
       "category": "पर्व",
-      "description": "द्वादश सिद्धविद्याओं की परंपरा में इस दिन सरस्वती जयन्ती भी मनाई जाती है। वसंत पंचमी पर माँ सरस्वती की पूजा, विद्यारम्भ, पुस्तक-पूजन और पीले वस्त्र/भोग की परंपरा है। इसे श्री पंचमी भी कहते हैं। <a href=\"http://ourhindudharm.blogspot.com/2014/02/AboutGoddessSaraswatiOnVasantPanchami.html\" target=\"_blank\" rel=\"noopener noreferrer\">सरस्वती पूजन की विधि पढ़ें</a>।",
+      "description": "वसंत पंचमी पर माँ सरस्वती की पूजा, विद्यारम्भ, पुस्तक-पूजन और पीले वस्त्र/भोग की परंपरा है। इसे श्री पंचमी भी कहते हैं। <a href=\"http://ourhindudharm.blogspot.com/2014/02/AboutGoddessSaraswatiOnVasantPanchami.html\" target=\"_blank\" rel=\"noopener noreferrer\">सरस्वती पूजन की विधि पढ़ें</a>।",
       "articleUrl": "http://ourhindudharm.blogspot.com/2014/02/AboutGoddessSaraswatiOnVasantPanchami.html",
       "articleLabel": "सरस्वती पूजन की विधि पढ़ें",
       "secondaryArticleUrl": "",
@@ -886,17 +886,6 @@
       "muhurtaRule": ""
     },
     {
-      "key": "कुब्जिका जयंती",
-      "title": "कुब्जिका जयंती",
-      "category": "जयंती",
-      "description": "वैशाख कृष्ण त्रयोदशी को देवी कुब्जिका की जयंती और उपासना का स्मरण किया जाता है।",
-      "articleUrl": "",
-      "articleLabel": "",
-      "secondaryArticleUrl": "",
-      "secondaryArticleLabel": "",
-      "muhurtaRule": ""
-    },
-    {
       "key": "पोइला बैशाख बंगाली नववर्ष",
       "title": "पोइला बैशाख / बंगाली नववर्ष",
       "category": "क्षेत्रीय पर्व",
@@ -1084,17 +1073,6 @@
       "muhurtaRule": "ekadashi-parana"
     },
     {
-      "key": "श्री सिद्धिलक्ष्मी जयंती",
-      "title": "श्री सिद्धिलक्ष्मी जयंती",
-      "category": "जयंती",
-      "description": "वैशाख शुक्ल एकादशी को श्री सिद्धिलक्ष्मी की उपासना और जयंती का स्मरण किया जाता है।",
-      "articleUrl": "",
-      "articleLabel": "",
-      "secondaryArticleUrl": "",
-      "secondaryArticleLabel": "",
-      "muhurtaRule": ""
-    },
-    {
       "key": "परशुराम द्वादशी",
       "title": "परशुराम द्वादशी",
       "category": "व्रत-पर्व",
@@ -1167,17 +1145,6 @@
       "description": "<a href=\"http://ourhindudharm.blogspot.com/2013/05/About-Lord-Koorma-on-ShriKurma-Jayanti.html\" target=\"_blank\">श्री कूर्म अवतार जयन्ती</a>",
       "articleUrl": "http://ourhindudharm.blogspot.com/2013/05/About-Lord-Koorma-on-ShriKurma-Jayanti.html",
       "articleLabel": "श्री कूर्म अवतार जयन्ती",
-      "secondaryArticleUrl": "",
-      "secondaryArticleLabel": "",
-      "muhurtaRule": ""
-    },
-    {
-      "key": "श्री चण्डिका सिद्धविद्या जयंती",
-      "title": "श्री चण्डिका सिद्धविद्या जयंती",
-      "category": "जयंती",
-      "description": "द्वादश सिद्धविद्याओं की परंपरा में वैशाख शुक्ल पूर्णिमा को श्री चण्डिका सिद्धविद्या जयंती मनाई जाती है।",
-      "articleUrl": "",
-      "articleLabel": "",
       "secondaryArticleUrl": "",
       "secondaryArticleLabel": "",
       "muhurtaRule": ""
@@ -1447,17 +1414,6 @@
       "muhurtaRule": ""
     },
     {
-      "key": "बटुक भैरवी सिद्धविद्या जयंती",
-      "title": "बटुक भैरवी सिद्धविद्या जयंती",
-      "category": "जयंती",
-      "description": "द्वादश सिद्धविद्याओं में श्री बटुक भैरवी की जयंती ज्येष्ठ शुक्ल पूर्णिमा को मनाई जाती है। इस अवसर पर देवी की उपासना, मंत्र-जप और पूजन किया जाता है।",
-      "articleUrl": "",
-      "articleLabel": "",
-      "secondaryArticleUrl": "",
-      "secondaryArticleLabel": "",
-      "muhurtaRule": ""
-    },
-    {
       "key": "कृष्णपिङ्गल संकष्टी चतुर्थी",
       "title": "कृष्णपिङ्गल संकष्टी चतुर्थी",
       "category": "व्रत",
@@ -1623,17 +1579,6 @@
       "muhurtaRule": ""
     },
     {
-      "key": "श्री पार्वती सिद्धविद्या जयंती",
-      "title": "श्री पार्वती सिद्धविद्या जयंती",
-      "category": "जयंती",
-      "description": "द्वादश सिद्धविद्याओं की परंपरा में आषाढ़ शुक्ल अष्टमी को श्री पार्वती सिद्धविद्या जयंती मनाई जाती है।",
-      "articleUrl": "",
-      "articleLabel": "",
-      "secondaryArticleUrl": "",
-      "secondaryArticleLabel": "",
-      "muhurtaRule": ""
-    },
-    {
       "key": "गुप्त नवरात्र नवमी सिद्धिदात्री",
       "title": "गुप्त नवरात्र नवमी - सिद्धिदात्री",
       "category": "नवरात्रि",
@@ -1693,17 +1638,6 @@
       "title": "आषाढ़ पूर्णिमा / गुरु पूर्णिमा",
       "category": "पूर्णिमा",
       "description": "गुरु पूर्णिमा",
-      "articleUrl": "",
-      "articleLabel": "",
-      "secondaryArticleUrl": "",
-      "secondaryArticleLabel": "",
-      "muhurtaRule": ""
-    },
-    {
-      "key": "श्री दक्षिणामूर्ति सिद्धविद्या जयंती",
-      "title": "श्री दक्षिणामूर्ति सिद्धविद्या जयंती",
-      "category": "जयंती",
-      "description": "द्वादश सिद्धविद्याओं की परंपरा में आषाढ़ शुक्ल पूर्णिमा को श्री दक्षिणामूर्ति सिद्धविद्या जयंती मनाई जाती है।",
       "articleUrl": "",
       "articleLabel": "",
       "secondaryArticleUrl": "",
@@ -1912,7 +1846,7 @@
       "key": "श्री गायत्री जयन्ती",
       "title": "श्री गायत्री जयन्ती",
       "category": "जयंती",
-      "description": "श्रावण शुक्ल पूर्णिमा को द्वादश सिद्धिविद्या परंपरा में श्री गायत्री जयंती का स्मरण किया जाता है। गायत्री मंत्र-जप, संध्या-वंदन और स्तोत्रात्मक उपासना करें।",
+      "description": "श्रावण पूर्णिमा की एक प्रचलित परंपरा में वेदमाता गायत्री का स्मरण, गायत्री मंत्र-जप और संध्या-वंदन करें।",
       "articleUrl": "https://ourhindudharm.blogspot.com/2018/08/About-Goddess-Gayatri-On-Gayatri-Jayanti.html",
       "articleLabel": "श्री गायत्री जयंती की महिमा पढ़ें",
       "secondaryArticleUrl": "",
@@ -1977,8 +1911,8 @@
     {
       "key": "श्री विन्ध्यवासिनी जयंती",
       "title": "श्री विन्ध्यवासिनी जयंती",
-      "category": "जयंती",
-      "description": "द्वादश सिद्धविद्या देवियों में से एक हैं भगवती विन्ध्यवासिनी। इनका प्राकट्योत्सव भाद्रपद कृष्ण अष्टमी को मनाया जाता है। श्रीमद्देवीभागवत - दशम स्कन्ध के अनुसार, स्वायम्भुव मनु ने अपने हाथों से देवी की मूर्ति निर्मित कर सौ वर्षों तक कठिन तप किया था। उनकी तपस्या से सन्तुष्ट होकर भगवती ने उन्हें निष्कण्टक राज्य, वंश-वृद्धि एवं परम पद प्राप्त करने का आशीर्वाद प्रदान किया। वर प्रदान करने के पश्चात् महादेवी विन्ध्याचल पर्वत पर चली गयीं।",
+      "category": "देवी जयंती",
+      "description": "भाद्रपद कृष्ण अष्टमी की प्रचलित परंपरा में भगवती योगमाया विन्ध्यवासिनी का स्मरण और पूजन करें।",
       "articleUrl": "",
       "articleLabel": "",
       "secondaryArticleUrl": "",
@@ -2646,10 +2580,10 @@
       "muhurtaRule": ""
     },
     {
-      "key": "श्री अपराजिता सिद्धविद्या जयंती",
-      "title": "श्री अपराजिता सिद्धविद्या जयंती",
-      "category": "जयंती",
-      "description": "द्वादश सिद्धविद्याओं की परंपरा में आश्विन शुक्ल दशमी, विजयादशमी को श्री अपराजिता सिद्धविद्या जयंती मनाई जाती है। इस दिन प्रचलित अपराजिता-पूजन का भी विशेष महत्व है।",
+      "key": "श्री अपराजिता पूजन",
+      "title": "श्री अपराजिता पूजन",
+      "category": "पर्व",
+      "description": "विजयादशमी पर देवी अपराजिता का पूजन किया जाता है।",
       "articleUrl": "",
       "articleLabel": "",
       "secondaryArticleUrl": "",
@@ -3075,17 +3009,6 @@
       "muhurtaRule": "ekadashi-parana"
     },
     {
-      "key": "श्री बाला सिद्धविद्या जयंती",
-      "title": "श्री बाला सिद्धविद्या जयंती",
-      "category": "जयंती",
-      "description": "मार्गशीर्ष कृष्ण चतुर्दशी को सिद्धविद्या श्री बाला त्रिपुरसुंदरी की जयंती मनाई जाती है। इस अवसर पर भगवती श्री बाला त्रिपुरसुंदरी की स्तोत्रात्मक उपासना करें।",
-      "articleUrl": "",
-      "articleLabel": "",
-      "secondaryArticleUrl": "",
-      "secondaryArticleLabel": "",
-      "muhurtaRule": ""
-    },
-    {
       "key": "मार्गशीर्ष अमावस्या",
       "title": "मार्गशीर्ष अमावस्या",
       "category": "अमावस्या",
@@ -3196,10 +3119,10 @@
       "muhurtaRule": ""
     },
     {
-      "key": "श्री अन्नपूर्णा सिद्धविद्या जयंती",
-      "title": "श्री अन्नपूर्णा सिद्धविद्या जयंती",
-      "category": "जयंती",
-      "description": "द्वादश सिद्धविद्याओं की परंपरा में मार्गशीर्ष शुक्ल पूर्णिमा को श्री अन्नपूर्णा सिद्धविद्या जयंती मनाई जाती है।",
+      "key": "श्री अन्नपूर्णा जयंती",
+      "title": "श्री अन्नपूर्णा जयंती",
+      "category": "देवी जयंती",
+      "description": "मार्गशीर्ष पूर्णिमा की प्रचलित परंपरा में माँ अन्नपूर्णा की पूजा, अन्नदान और स्तोत्रात्मक उपासना करें।",
       "articleUrl": "",
       "articleLabel": "",
       "secondaryArticleUrl": "",
