@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {publicDeviJayantiCards} from "../festival-public-scope.mjs";
 import {readFile} from "node:fs/promises";
 import {resolve,extname,sep} from "node:path";
 import {build} from "esbuild";
@@ -79,7 +80,7 @@ try{
          // Record the actual audited worker output for DOM parity, not a fixed
          // card count that becomes stale whenever another festival is integrated.
          if(e.data?.data?.status==="partial"&&!e.data.type&&Array.isArray(e.data.data.events))
-           window.__testAnnualEvents=e.data.data.events.map(x=>x.date+"::"+x.title);
+           window.__testAnnualEvents=e.data.data.events;
        });
      }
    };
@@ -126,7 +127,7 @@ try{
    assert.ok(firstJan.every(id=>january.includes(id)),"first cards remain unchanged in the audited list");
    const countAfter=workerRequests,warm=Date.now();
    await page.locator("#monthSelect").selectOption("02");
-   const february=await page.evaluate(()=>window.__testAnnualEvents.filter(id=>id.startsWith("2032-02-")));
+   const february=publicDeviJayantiCards(await page.evaluate(()=>window.__testAnnualEvents.filter(x=>x.date.startsWith("2032-02-")))).map(x=>x.date+"::"+x.title);
    assert.ok(february.length>=22,"retain all earlier February festival coverage");
    assert.ok(february.some(id=>id.endsWith("::श्री षोडशी महाविद्या जयंती")),"merged Devi Jayanti must be available");
    await waitForStage("02","ready",february.length);
@@ -171,7 +172,7 @@ try{
      assert.deepEqual(rendered,cached,"returning to Mumbai restores Mumbai's own dates");
    }else{
      assert.ok(workerRequests>workersBefore,"new city starts independent local worker");
-     const annualJanuary=await page.evaluate(()=>window.__testAnnualEvents.filter(x=>x.startsWith("2032-01-")).sort());
+     const annualJanuary=publicDeviJayantiCards(await page.evaluate(()=>window.__testAnnualEvents.filter(x=>x.date.startsWith("2032-01-")))).map(x=>x.date+"::"+x.title).sort();
      assert.deepEqual(rendered,annualJanuary,"displayed city cards equal the actual local worker output");
      cityJanuary.set(name,rendered);
    }
