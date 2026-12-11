@@ -8,7 +8,7 @@ function isKrishnaPadmanabha(value) {
 }
 // A deity's existence does not establish a particular annual Jayanti.
 // Retain source/research records; this policy applies to every public reader.
-const heldDeviJayanti = /^(?:श्री\s+)?(?:कुब्जिका|सिद्धि?लक्ष्मी|च[णं]्डिका|चंडिका|[बव]टुक\s+भैरवी|दक्षिणामूर्ति|पार्वती|बाला(?:\s+त्रिपुरसुंदरी)?)(?:\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/;
+const heldDeviJayanti = /^(?:श्री\s+)?(?:कुब्जिका|च[णं]्डिका|चंडिका|[बव]टुक\s+भैरवी|दक्षिणामूर्ति|पार्वती)(?:\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/;
 const deviGroupLabel=/सिद्धि?विद्या/;
 const normalizedTitle=value=>String(value??"").normalize("NFC").trim().replace(/\s+/g," ");
 export function publicDeviJayantiCard(event){
@@ -37,6 +37,11 @@ export function publicDeviJayantiCard(event){
     }
   }
   const current=normalizedTitle(copy.title);
+  // Keep these two independently named observances, including stale cached titles.
+  if(/^(?:श्री\s+)?बाला(?:\s+त्रिपुरसुंदरी)?(?:\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/.test(current))
+    return {...copy,title:"श्री बाला त्रिपुरसुंदरी जयंती",category:"देवी जयंती",description:"मार्गशीर्ष कृष्ण चतुर्दशी को श्री बाला त्रिपुरसुंदरी की जयंती मनाई जाती है। इस अवसर पर भगवती श्री बाला त्रिपुरसुंदरी की स्तोत्रात्मक उपासना करें।"};
+  if(/^(?:श्री\s+)?सिद्धि?लक्ष्मी(?:\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/.test(current))
+    return {...copy,title:"श्री सिद्धिलक्ष्मी जयंती",category:"देवी जयंती",description:"श्री सिद्धिलक्ष्मी जयंती पर भगवती की स्तोत्रात्मक उपासना, पूजन और मंत्र-जप करें।"};
   if(/(?:वसंत|वसन्त) पंचमी/.test(current)&&/सरस्वती\s+सिद्धि?विद्या/.test(current)){
     return {...copy,title:"वसंत पंचमी / श्री पंचमी / सरस्वती पूजन",
       description:"वसंत पंचमी पर माँ सरस्वती की पूजा, विद्यारम्भ, पुस्तक-पूजन और पीले वस्त्र एवं भोग की परंपरा है। इसे श्री पंचमी भी कहते हैं।"};

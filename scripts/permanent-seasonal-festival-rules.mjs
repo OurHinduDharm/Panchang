@@ -2,7 +2,7 @@
 // local Panchanga resolver. An unresolved calculation stays unresolved.
 import {reviewAnnualAutumnNights,reviewNightGeometry} from "./annual-autumn-night-evidence.mjs";
 import {selectShravanaWeekday} from "./annual-shared-slot-evidence.mjs";
-import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals,reviewAnnualNarak,reviewAnnualHolika,selectSpringFestivalCandidate,reviewAnnualRakshaBandhan} from "./annual-existing-ritual-evidence.mjs";
+import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals,reviewAnnualNarak,reviewAnnualHolika,selectSpringFestivalCandidate,reviewAnnualRakshaBandhan,reviewAnnualBala} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
 import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
@@ -539,14 +539,20 @@ export const majorFestivalRules = [
   ...[
     ["श्री तारा महाविद्या जयंती","चैत्र",8,"शुक्ल नवमी","sayahna"],
     ["श्री भुवनेश्वरी महाविद्या जयंती","भाद्रपद",11,"शुक्ल द्वादशी","udaya"],
+    ["श्री बाला त्रिपुरसुंदरी जयंती","मार्गशीर्ष",28,"कृष्ण चतुर्दशी","udaya"],
     ["श्री काली आद्याकाली महाविद्या जयंती","भाद्रपद",22,"कृष्ण अष्टमी","nishita"],
     ["श्री कमला महाविद्या जयंती","कार्तिक",29,"कृष्ण अमावस्या","pradosha"]
   ].map(([contentKey,month,index,tithi,window])=>({
     contentKey,title:contentKey==="श्री काली आद्याकाली महाविद्या जयंती"?"श्री काली (आद्याकाली) महाविद्या जयंती":contentKey,
     ruleId:"ordinary-annual-devi-"+window,ruleVersion:"1",
-    source:window==="sayahna"?"Pithoragarh historical 2026–2031 and dedicated owner Drik 2034 Mar 28 / 2035 Apr 16 witnesses; empirical greatest positive overlap with final fifth of daylight (Sayahna), distinct from Ram Navami. Near ties or no overlap held; Tara-ratri text does not itself specify this precedence.":"Existing local catalogue, dedicated Drik Panchang Pithoragarh owner references 2029 Kali, 2036 Kamala, and regular Bhuvaneshwari Dwadashi witnesses. Unique ritual-window selection; uncertain or competing windows held.",
+    source:contentKey==="श्री बाला त्रिपुरसुंदरी जयंती"?"Existing local 2026–2031 date witnesses; unique regular sunrise only; special precedence not inferred.":window==="sayahna"?"Pithoragarh historical 2026–2031 and dedicated owner Drik 2034 Mar 28 / 2035 Apr 16 witnesses; empirical greatest positive overlap with final fifth of daylight (Sayahna), distinct from Ram Navami. Near ties or no overlap held; Tara-ratri text does not itself specify this precedence.":"Existing local catalogue, dedicated Drik Panchang Pithoragarh owner references 2029 Kali, 2036 Kamala, and regular Bhuvaneshwari Dwadashi witnesses. Unique ritual-window selection; uncertain or competing windows held.",
     hinduTithi:month+" "+tithi,
     calculate({dailyPanchang}){
+      if(contentKey==="श्री बाला त्रिपुरसुंदरी जयंती"){
+        const regular=reviewAnnualBala(dailyPanchang).filter(c=>c.monthKind!=="adhika");
+        if(regular.length!==1||regular[0].monthKind!=="regular"||!regular[0].udayaCandidateDate)return {};
+        return {date:regular[0].udayaCandidateDate,evidence:"devi-regular-unique-udaya"};
+      }
       if(window==="pradosha")return uniqueEveningFestival("diwali-lakshmi-puja")({dailyPanchang});
       const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
       const cycles=reviewTithiWindowCycles(days,[[contentKey,month,index]],

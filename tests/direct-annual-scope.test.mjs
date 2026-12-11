@@ -406,6 +406,10 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       if(full.calculationStatus==="selected")assert.equal(row.date,full.date,key);
       if(independentDeviRefs[i]){assert.equal(row.calculationStatus,"selected",key);assert.equal(row.date,independentDeviRefs[i],key);}
     }
+    const bala=ordinary.find(r=>r.contentKey==="श्री बाला त्रिपुरसुंदरी जयंती");
+    assert.ok(bala);
+    const balaRef={2026:"2026-12-07",2027:"2027-11-27",2028:"2028-11-15",2029:"2029-12-04",2030:"2030-11-24",2031:"2031-12-13"}[year];
+    if(balaRef){assert.equal(bala.calculationStatus,"selected");assert.equal(bala.date,balaRef);}
     const mahavidyaRefs={
       2026:["2026-04-30","2026-06-22"],
       2027:["2027-05-18","2027-06-11"],

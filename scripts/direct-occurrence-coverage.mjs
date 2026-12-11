@@ -251,6 +251,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   for(const [contentKey,month,index,window] of [
     ["श्री तारा महाविद्या जयंती","चैत्र",8,"sayahna"],
     ["श्री भुवनेश्वरी महाविद्या जयंती","भाद्रपद",11,"udaya"],
+    ["श्री बाला त्रिपुरसुंदरी जयंती","मार्गशीर्ष",28,"udaya"],
     ["श्री काली आद्याकाली महाविद्या जयंती","भाद्रपद",22,"nishita"],
     ["श्री कमला महाविद्या जयंती","कार्तिक",29,"pradosha"]
   ]){

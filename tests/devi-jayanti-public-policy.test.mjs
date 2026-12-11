@@ -5,7 +5,7 @@ import {publicDeviJayantiCard,publicDeviJayantiCards} from "../festival-public-s
 import {approvedCalendarEvents} from "../festival-calendar-export.mjs";
 const row=(title,extra={})=>({title,date:"2030-07-15",reviewStatus:"approved",category:"जयंती",description:"द्वादश सिद्धविद्याओं की परंपरा",...extra});
 test("unsupported Jayanti identities are held without deleting the originals",()=>{
- for(const title of ["कुब्जिका जयंती","श्री सिद्धिलक्ष्मी जयंती","श्री चण्डिका सिद्धविद्या जयंती","बटुक भैरवी जयंती","श्री दक्षिणामूर्ति सिद्धविद्या जयंती","पार्वती जयंती","श्री बाला सिद्धविद्या जयंती"]){
+ for(const title of ["कुब्जिका जयंती","श्री चण्डिका सिद्धविद्या जयंती","बटुक भैरवी जयंती","श्री दक्षिणामूर्ति सिद्धविद्या जयंती","पार्वती जयंती"]){
   const event=row(title);assert.equal(publicDeviJayantiCard(event),null);assert.equal(event.title,title);
  }
 });
@@ -24,7 +24,7 @@ test("mixed historical cards retain independent festivals and calendar export ma
 });
 
 test("2026–2030 source cards and shared master contain no unsupported Devi group claims",()=>{
- const retired=/^(?:श्री\s+)?(?:कुब्जिका|सिद्धि?लक्ष्मी|च[णं]्डिका|चंडिका|[बव]टुक\s+भैरवी|दक्षिणामूर्ति|पार्वती|बाला(?:\s+त्रिपुरसुंदरी)?)\s+जय(?:ं|न्)ती$/;
+ const retired=/^(?:श्री\s+)?(?:कुब्जिका|च[णं]्डिका|चंडिका|[बव]टुक\s+भैरवी|दक्षिणामूर्ति|पार्वती)\s+जय(?:ं|न्)ती$/;
  const group=/सिद्धि?विद्या|siddh[ai]?vidya/i;
  const check=(e)=>{assert.doesNotMatch([e.title,e.description,e.category].join(" "),group,e.title);assert.ok(!e.title.split(/\s*\/\s*/).some(t=>retired.test(t)),e.title);};
  for(let year=2026;year<=2030;year++)for(let month=1;month<=12;month++){
@@ -33,5 +33,13 @@ test("2026–2030 source cards and shared master contain no unsupported Devi gro
  }
  const master=JSON.parse(readFileSync(new URL("../data/festival-content-master.json",import.meta.url),"utf8"));
  master.templates.forEach(check);
- for(const title of ["वसंत पंचमी / श्री पंचमी / सरस्वती पूजन","श्री अपराजिता पूजन","श्री अन्नपूर्णा जयंती","श्री विन्ध्यवासिनी जयंती","श्री गायत्री जयन्ती"])assert.ok(master.templates.some(e=>e.title===title),title);
+ for(const title of ["वसंत पंचमी / श्री पंचमी / सरस्वती पूजन","श्री अपराजिता पूजन","श्री अन्नपूर्णा जयंती","श्री विन्ध्यवासिनी जयंती","श्री गायत्री जयन्ती","श्री बाला त्रिपुरसुंदरी जयंती","श्री सिद्धिलक्ष्मी जयंती"])assert.ok(master.templates.some(e=>e.title===title),title);
+});
+
+test("Bala and Siddhilakshmi are independent cards, even with old cached wording",()=>{
+ for(const [title,expected] of [["श्री बाला सिद्धविद्या जयंती","श्री बाला त्रिपुरसुंदरी जयंती"],["सिद्धिलक्ष्मी जयंती","श्री सिद्धिलक्ष्मी जयंती"]]){
+  const event=row(title),out=publicDeviJayantiCard(event);
+  assert.equal(out.title,expected);assert.equal(out.date,event.date);assert.doesNotMatch(out.description,/सिद्धि?विद्या/);
+  assert.ok(approvedCalendarEvents({year:2030,month:7,status:"approved",events:[event]},2030,7).some(e=>e.title===expected));
+ }
 });

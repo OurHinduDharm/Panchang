@@ -373,3 +373,14 @@ export function reviewDirectKrishnaAshtami(annual,kind){
    status:selectedDate?"date-selected-needs-source-approval":"manual-review",publishable:false};
  });
 }
+
+export function reviewAnnualBala(dailyPanchang){
+ const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+ const byDate=new Map(days.map(d=>[d.date,d]));
+ const wholeDay=(day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)];
+ return reviewTithiWindowCycles(days,[["श्री बाला त्रिपुरसुंदरी जयंती","मार्गशीर्ष",28]],wholeDay,"local-day").map(row=>{
+  const sunriseDates=row.windows.filter(w=>Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise)).map(w=>w.date);
+  return {...row,sunriseDates,udayaCandidateDate:row.monthKind==="regular"&&sunriseDates.length===1?sunriseDates[0]:null,
+   selectedDate:null,status:"manual-review",reason:"unique-udaya-hypothesis-primary-rule-pending",publishable:false};
+ });
+}
