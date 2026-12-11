@@ -2,10 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
-import { inPublicFestivalScope, separateAshtamiCards } from "../festival-public-scope.mjs";
+import { inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards } from "../festival-public-scope.mjs";
 
 const source = (await readFile(new URL("../festival-widget.js", import.meta.url), "utf8"))
-  .replace(/^import \{inPublicFestivalScope,separateAshtamiCards\}[^\n]+\n/m, "")
+  .replace(/^import \{inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards\}[^\n]+\n/m, "")
   .replace(/const tithiVyaptiModulePromise = import\([^\n]+\n[^\n]+\n  \}\);/,
     "const tithiVyaptiModulePromise = Promise.resolve(null);")
   .replaceAll("import.meta.url", '"https://widget.test/festival-widget.js"');
@@ -28,7 +28,7 @@ function fixture(fetchMonth, day = 25) {
     constructor(...args) { super(...(args.length ? args : [2026, 7, day, 12])); }
   }
   runInNewContext(source, {
-    URL, Date: AugustDate, console, inPublicFestivalScope, separateAshtamiCards,
+    URL, Date: AugustDate, console, inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards,
     document: {getElementById: () => mount, createElement: node},
     async fetch(url) {
       const path = new URL(url).pathname;
@@ -104,3 +104,17 @@ test("a failure affects only the 10-day page that needs the missing month", asyn
   h.click("पिछले");
   assert.ok(findClass(h, "empty"));
 });
+
+ test("upcoming widget holds disputed Jayantis and displays one independent renamed card", async () => {
+ const h=fixture(key=>key==="2026-08"?month([
+   approved("2026-08-28","श्री बाला सिद्धविद्या जयंती"),
+   approved("2026-08-28","अन्नपूर्णा सिद्धविद्या जयंती"),
+   approved("2026-08-28","अन्नपूर्णा जयंती"),
+   approved("2026-08-29","सामान्य पर्व")
+ ]):month([]));
+ await settle();
+ assert.equal(findClass(h,"name")?.textContent,"श्री अन्नपूर्णा जयंती");
+ assert.equal(h.find(n=>n.textContent==="श्री बाला सिद्धविद्या जयंती"),undefined);
+ assert.equal(h.find(n=>n.textContent==="अन्नपूर्णा सिद्धविद्या जयंती"),undefined);
+ assert.ok(h.find(n=>n.textContent==="सामान्य पर्व"));
+ });

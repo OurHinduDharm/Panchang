@@ -1,7 +1,7 @@
 // OurHinduDharm compact upcoming-festivals widget.
 // Blogger snippet: <div id="ohd-festival-widget"></div>
 // Load this file as a module. Festival text/links come from approved monthly JSON data.
-import {inPublicFestivalScope,separateAshtamiCards} from "./festival-public-scope.mjs";
+import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards} from "./festival-public-scope.mjs";
 
 // The live Blogger page already loads this module. Keep the optional city relay
 // separate from the festival widget so no Blogger template edit is needed.
@@ -725,7 +725,7 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
       const responses = await Promise.all([...monthRequests].map(async ([key, request]) => [key, await request]));
       const failedMonths = responses.filter(([, data]) => !data).map(([key]) => key);
       const deduped = new Map();
-      responses.flatMap(([, data]) => data?.events ?? []).forEach(item=>{
+      publicDeviJayantiCards(responses.flatMap(([, data]) => data?.events ?? [])).forEach(item=>{
         const key = [item.date || "",item.title || ""].join("|");
         if (!deduped.has(key)) deduped.set(key,item);
       });
