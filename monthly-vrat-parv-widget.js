@@ -1055,8 +1055,6 @@ function installQueryClear(input, label) {
       // इन चार अनुष्ठानों में दिन-निर्णय नक्षत्र-विशेष के मुहूर्त से करें।
       // प्रधान पूजा में रात्रि से चली आ रही पूर्वाषाढ़ा के लिए पूर्वाह्न विकल्प; अन्य कर्मों के वर्तमान नियम अलग हैं।
       // नक्षत्र दो दिनों के मुहूर्त में फैला हो तो एक ही अनुष्ठान की दो प्रविष्टियाँ न बनाएँ।
-      var dayLength=sunset.getTime()-sunrise.getTime();
-      var ritualWindowStart=new Date(sunrise.getTime()+dayLength*0.8);
       var purvaSpan=findNakshatraInterval(p,"पूर्वाषाढ़ा",sunrise,sunset,true);
       var purvaWindow=null;
       if(!pujaScheduled&&purvaSpan){
@@ -1074,18 +1072,17 @@ function installQueryClear(input, label) {
         setSaraswatiMuhurta(found[found.length-1],purvaWindow.start,purvaWindow.end,"मुख्य पूजन का मुहूर्त");
         pujaScheduled=true;
       }
-      var uttaraWindow=findNakshatraInterval(p,"उत्तराषाढ़ा",ritualWindowStart,sunset);
+      // धर्मसिन्धु में बलिदान हेतु उत्तराषाढ़ा और उद्वासन हेतु श्रवण का
+      // उल्लेख है; इनके लिए पृथक निश्चित समय-खंड का प्रमाण उपलब्ध नहीं।
+      // अतः दिन के प्रकाशकाल में नक्षत्र-स्पर्श से तिथि चुनें, समय-मुहूर्त न गढ़ें।
+      var uttaraWindow=findNakshatraInterval(p,"उत्तराषाढ़ा",sunrise,sunset);
       if(!balidanScheduled&&uttaraWindow){
-        addSaraswatiEvent(found,iso,"देवी सरस्वती की उत्तरपूजा / बलिदान","उत्तराषाढ़ा नक्षत्र के मुहूर्त में उत्तरपूजा / बलिदान।","balidan","उत्तराषाढ़ा",values.location&&values.location.name);
-        setSaraswatiMuhurta(found[found.length-1],uttaraWindow.start,uttaraWindow.end,"उत्तरपूजा / बलिदान का मुहूर्त");
+        addSaraswatiEvent(found,iso,"देवी सरस्वती की उत्तरपूजा / बलिदान","उत्तराषाढ़ा नक्षत्र में उत्तरपूजा / बलिदान।","balidan","उत्तराषाढ़ा",values.location&&values.location.name);
         balidanScheduled=true;
       }
-      // विसर्जन श्रवण नक्षत्र के अपराह्न मुहूर्त में; दशमी अनिवार्य करने से
-      // 2026 जैसी स्थिति में वास्तविक विसर्जन प्रविष्टि छूट जाती है।
-      var shravanaWindow=findNakshatraInterval(p,"श्रवण",ritualWindowStart,sunset);
+      var shravanaWindow=findNakshatraInterval(p,"श्रवण",sunrise,sunset);
       if(!visarjanaScheduled&&shravanaWindow){
-        addSaraswatiEvent(found,iso,"देवी सरस्वती का विसर्जन / उद्वासन","श्रवण नक्षत्र के मुहूर्त में विसर्जन / उद्वासन।","visarjana","श्रवण",values.location&&values.location.name);
-        setSaraswatiMuhurta(found[found.length-1],shravanaWindow.start,shravanaWindow.end,"विसर्जन का मुहूर्त");
+        addSaraswatiEvent(found,iso,"देवी सरस्वती का विसर्जन / उद्वासन","श्रवण नक्षत्र में विसर्जन / उद्वासन।","visarjana","श्रवण",values.location&&values.location.name);
         visarjanaScheduled=true;
       }
     }
