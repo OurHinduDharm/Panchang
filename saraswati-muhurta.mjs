@@ -24,6 +24,27 @@ export function mulaSecondPadaWindow(span,sunrise,sunset,moonAt){
   return window(x>=low?a:crossing(low),y<=high?b:crossing(high));
 }
 
+// Nirnayasindhu cites the first pada of Shravana for visarjana.
+// Resolve its actual angular interval; do not substitute the whole nakshatra.
+export function shravanaFirstPadaWindow(span,moonAt){
+  const a=ms(span?.start),b=ms(span?.end);
+  if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a||typeof moonAt!=="function")return null;
+  const low=266+2/3,high=270;
+  const angle=t=>norm(moonAt(t));
+  const x=angle(a),y=angle(b);
+  if(![x,y].every(Number.isFinite)||y<x||y-x>20||x>=high||y<=low)return null;
+  const crossing=target=>{
+    let l=a,r=b;
+    for(let i=0;i<50&&r-l>500;i++){
+      const m=(l+r)/2,v=angle(m);
+      if(!Number.isFinite(v)||v<x-1e-7||v>y+1e-7)return NaN;
+      if(v<target)l=m;else r=m;
+    }
+    return (l+r)/2;
+  };
+  return window(x>=low?a:crossing(low),y<=high?b:crossing(high));
+}
+
 // Observational profile for principal puja. The 2026/2027 Delhi and
 // 2035 Pithoragarh witnesses support distinct branches; not a universal
 // scriptural precedence claim. Angles use actual geocentric longitude.
