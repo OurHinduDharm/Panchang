@@ -478,7 +478,8 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       if(row.contentKey==="स्वतंत्रता दिवस")assert.equal(row.date,year+"-08-15");
       if(references[row.contentKey]&&row.calculationStatus==="selected")assert.equal(row.date,references[row.contentKey],row.contentKey);
       if(result.coverage&&row.calculationStatus==="selected"){
-        const wrong=new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10);
+        // Keep tampered date within the year to exercise the occurrence mismatch.
+        const wrong=new Date(Date.parse(row.date)+(row.date.endsWith("-12-31")?-1:1)*86400000).toISOString().slice(0,10);
         const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===row?{...r,date:wrong,selectedDate:wrong}:r)}};
         assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }

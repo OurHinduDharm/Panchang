@@ -122,8 +122,13 @@ try{
    }finally{
      releaseAnnual();annualGate=null;
    }
-   await waitForStage("01","ready",18);
+   await page.waitForFunction(()=>Array.isArray(window.__testAnnualEvents)&&document.querySelector("#events .note")?.dataset.stage==="ready",{},{timeout:30000});
+   const expectedJanuary=publicDeviJayantiCards(await page.evaluate(()=>window.__testAnnualEvents.filter(x=>x.date.startsWith("2032-01-")))).map(x=>x.date+"::"+x.title);
+   assert.ok(expectedJanuary.length>=19,"retain earlier January coverage plus Shakambhari");
+   assert.ok(expectedJanuary.some(id=>id.endsWith("::श्री शाकंभरी माता जयंती")),"local annual Shakambhari is present");
+   await waitForStage("01","ready",expectedJanuary.length);
    const january=await identities();
+   assert.deepEqual([...january].sort(),expectedJanuary.sort(),"display every locally calculated January card exactly once");
    assert.ok(firstJan.every(id=>january.includes(id)),"first cards remain unchanged in the audited list");
    const countAfter=workerRequests,warm=Date.now();
    await page.locator("#monthSelect").selectOption("02");
@@ -147,8 +152,10 @@ try{
  assert.equal(await page.locator("#events .event").count(),12,"annual failure retains actual first cards");
  blockAnnualAsFailure=false;
  await retry.click();
- await page.waitForFunction(()=>document.querySelector("#events .note")?.dataset.stage==="ready"&&
-   document.querySelectorAll("#events .event").length===18,{},{timeout:30000});
+ await page.waitForFunction(()=>document.querySelector("#events .note")?.dataset.stage==="ready"&&Array.isArray(window.__testAnnualEvents),{},{timeout:30000});
+ const retryExpected=publicDeviJayantiCards(await page.evaluate(()=>window.__testAnnualEvents.filter(x=>x.date.startsWith("2032-01-")))).map(x=>x.date+"::"+x.title).sort();
+ assert.ok(retryExpected.length>=19);
+ assert.deepEqual(await page.locator("#events .event").evaluateAll(cards=>cards.map(c=>c.dataset.date+"::"+c.dataset.eventTitle).sort()),retryExpected);
  // Live search results must use actual public city centres, not OSM
  // district centroids or the default observer. Exercise the normal UI on
  // the Blogger markup with independent observers and no seeded ID change.
