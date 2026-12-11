@@ -194,6 +194,11 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         })){
           if(candidates.length===2&&["ललिता सप्तमी","नर्मदा जयंती"].includes(contentKey))
             date=completeSunriseDay(c,candidates)??undefined;
+          if(contentKey==="जगद्धात्री पूजा"&&candidates.length===0&&i===j){
+            const a=Date.parse(days[i].sunrise),b=Date.parse(days[i].sunset),n=Date.parse(days[i+1].sunrise);
+            const lo=Date.parse(c.start),hi=Date.parse(c.end),morningEnd=(4*a+b)/5;
+            if(a<b&&b<n&&a<lo&&lo<hi&&hi<n&&lo+2880000<=Math.min(hi,morningEnd))date=days[i].date;
+          }
           if(["विवाह पंचमी","श्री पार्वती जयंती"].includes(contentKey)&&candidates.length===0&&i===j){
             const a=Date.parse(days[i].sunrise),b=Date.parse(days[i].sunset),n=Date.parse(days[i+1].sunrise);
             const lo=Date.parse(c.start),hi=Date.parse(c.end);
@@ -217,7 +222,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
       }
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"2":"1",first:c?.first,last:c?.last,date,mustHold:!date});
+    expected.set(id,{contentKey,ruleId,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी","जगद्धात्री पूजा"].includes(contentKey)?"2":"1",first:c?.first,last:c?.last,date,mustHold:!date});
   }
   // Independently reconstruct the ordinary regular Purnima date for
   // separately identified Devi Jayantis, not the fasting date.
