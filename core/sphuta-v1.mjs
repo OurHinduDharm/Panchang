@@ -38,6 +38,19 @@ export function subdivisions(longitude) {
   return { rashi: Math.floor(angle / 30) + 1, nakshatra: Math.floor(quarter / 4) + 1, pada: quarter % 4 + 1 };
 }
 
+// Integer arcseconds form the portable Panchang/Kundli interchange record.
+// Sector membership always comes from the unrounded angles.
+export function toArcsecondRecord(position) {
+  const longitude = value => Math.round(normalizeDegrees(value) * 3600) % 1296000;
+  const result = {
+    tropicalArcsec: longitude(position.tropical), siderealArcsec: longitude(position.sidereal),
+    rashi: position.rashi, nakshatra: position.nakshatra, pada: position.pada
+  };
+  if (position.siderealSpeedDegPerDay !== undefined)
+    result.siderealArcsecPerDay = Math.round(position.siderealSpeedDegPerDay * 3600) || 0;
+  return result;
+}
+
 export function createSphutaCore(astronomy, panchang) {
   // Cross product r x v defines the instantaneous lunar orbital plane.
   function osculatingNode(time) {

@@ -62,3 +62,12 @@ test("a bracket resolves a forward wrap, rejects the opposing direction and the 
   assert.equal(core.crossing({...event, target: target + 180, direction:-1}), null);
   assert.throws(() => core.crossing({...event, hi:lo}));
 });
+
+test("portable longitude wraps when arcsecond rounding reaches 360 degrees", async () => {
+  const {toArcsecondRecord} = await import("../core/sphuta-v1.mjs");
+  const p = core.at(utc, offset).position("Sun");
+  const record = toArcsecondRecord({...p, tropical:359.999999, siderealSpeedDegPerDay:-0.000001});
+  assert.equal(record.tropicalArcsec, 0);
+  assert.equal(record.siderealArcsecPerDay, 0);
+  assert.equal(record.pada, p.pada);
+});
