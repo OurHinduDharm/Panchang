@@ -1,4 +1,6 @@
-import {EclipticGeoMoon} from "astronomy-engine";
+import {createRequire} from "node:module";
+const require=createRequire(import.meta.url);
+const {EclipticGeoMoon}=require("astronomy-engine");
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync,readdirSync} from "node:fs";
@@ -114,7 +116,7 @@ test("South Saraswati Puja and main Nakshatra Puja retain independent identities
 
 test("2035 Mula second angular pada is clipped to local sunrise, not midnight",async()=>{
  const {mulaSecondPadaWindow}=await import("../saraswati-muhurta.mjs");
- const {getAyanamsa}=await import("@ishubhamx/panchangam-js");
+ const {getAyanamsa}=require("@ishubhamx/panchangam-js");
  const at=t=>EclipticGeoMoon(new Date(t)).lon-getAyanamsa(new Date(t));
  const span={start:"2035-10-07T19:41:00+05:30",end:"2035-10-08T22:36:00+05:30"};
  const sunrise="2035-10-08T06:06:00+05:30",sunset="2035-10-08T18:06:00+05:30";
@@ -127,7 +129,7 @@ test("2035 Mula second angular pada is clipped to local sunrise, not midnight",a
 });
 test("Principal Saraswati puja uses distinct overnight and daytime windows",async()=>{
  const {principalSaraswatiWindow}=await import("../saraswati-muhurta.mjs");
- const {getAyanamsa}=await import("@ishubhamx/panchangam-js");
+ const {getAyanamsa}=require("@ishubhamx/panchangam-js");
  const at=t=>EclipticGeoMoon(new Date(t)).lon-getAyanamsa(new Date(t));
  const sunrise="2035-10-09T06:07:00+05:30",sunset="2035-10-09T18:05:00+05:30";
  const w=principalSaraswatiWindow({start:"2035-10-08T22:36:00+05:30",end:"2035-10-10T01:36:00+05:30"},sunrise,sunset,at);
