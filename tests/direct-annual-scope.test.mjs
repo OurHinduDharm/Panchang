@@ -346,7 +346,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     }
     console.log("ASHADHA_GUPT_DIRECT="+JSON.stringify({year,rows:gupt,parana}));
     const ordinary=data.automatic.records.filter(r=>r.ruleId.startsWith("ordinary-annual-")||r.ruleId==="independence-day-civil-date");
-    assert.equal(ordinary.length,24);
+    assert.equal(ordinary.length,29);
     const otherDeviRefs={
       2026:["2026-03-26","2026-09-23","2026-09-04","2026-11-08"],
       2027:["2027-04-14","2027-09-12","2027-08-24","2027-10-29"],
@@ -388,6 +388,28 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(row.date,deviPurnimaRefs[i],key);
       }
     }
+    const siddhaPurnimaRefs={
+      2026:["2026-05-01","2026-06-29","2026-07-29","2026-12-23","2026-08-28"],
+      2027:["2027-05-20","2027-06-18","2027-07-18","2027-12-13","2027-08-17"],
+      2028:[null,null,null,"2028-12-01","2028-08-05"],
+      2029:[null,null,null,"2029-12-20","2029-08-24"],
+      // Owner-provided Drik Siddhividya calendar, Pithoragarh, 2030: all five local witnesses.
+      2030:["2030-05-17","2030-06-15","2030-07-15","2030-12-09","2030-08-13"]
+    }[year]||[];
+    for(const [i,[key,month]] of [
+    ["श्री चण्डिका सिद्धविद्या जयंती","वैशाख"],
+    ["बटुक भैरवी सिद्धविद्या जयंती","ज्येष्ठ"],
+    ["श्री दक्षिणामूर्ति सिद्धविद्या जयंती","आषाढ़"],
+    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","मार्गशीर्ष"],
+    ["श्री गायत्री जयन्ती","श्रावण"]
+    ].entries()){
+      const row=ordinary.find(r=>r.contentKey===key);
+      const full=data.automatic.records.find(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi===month+" शुक्ल पूर्णिमा");
+      assert.ok(row&&full,key);
+      assert.equal(row.calculationStatus,full.calculationStatus,key);
+      if(full.calculationStatus==="selected")assert.equal(row.date,full.date,key);
+      if(siddhaPurnimaRefs[i]){assert.equal(row.calculationStatus,"selected",key);assert.equal(row.date,siddhaPurnimaRefs[i],key);}
+    }
     const mahavidyaRefs={
       2026:["2026-04-30","2026-06-22"],
       2027:["2027-05-18","2027-06-11"],
@@ -404,7 +426,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(row.date,mahavidyaRefs[i],key);
       }
     }
-    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,24);
+    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,29);
     // Pithoragarh historical approved cards and unique local sunrise
     // witnesses, with Drik ordinary dates including 2030/2031 cross-check.
     const jayantiRefs={
@@ -1436,8 +1458,8 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       }
       console.log("OTHER_MAHAVIDYA_ANNUAL="+JSON.stringify({year,rows:otherDevi}));
       const deviFull=data.automatic.records.filter(r=>r.ruleId==="ordinary-annual-devi-purnima");
-      assert.equal(deviFull.length,3);
-      assert.equal(new Set(deviFull.map(r=>r.contentKey)).size,3);
+      assert.equal(deviFull.length,8);
+      assert.equal(new Set(deviFull.map(r=>r.contentKey)).size,8);
       for(const row of deviFull){
         const full=data.automatic.records.find(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi===row.hinduTithi);
         assert.ok(full,row.contentKey);
@@ -1700,4 +1722,69 @@ test("Samaveda direct annual binding requires local eclipse evidence and matches
   const held=calculateDirectAnnualScope({...input,annual:missing});
   assert.ok(held.calculation,JSON.stringify(held.issues));
   assert.equal(held.calculation.automatic.records.find(r=>r.contentKey===rows[0].contentKey).calculationStatus,"unresolved");
+});
+
+
+test("Five Siddhividya Purnima bindings use local astronomical evidence across eight Indian cities", {timeout:120000}, async()=>{
+  const {sampleFestivalPanchangDays}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+  const {majorFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+  const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+  const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+  const {completeDay}=await import("../festival-tithi-partitions.mjs");
+  // Representative city centers; zero elevation is a controlled test
+  // observer, not a production DEM value. Pithoragarh uses its canonical observer.
+  const cities=[
+    ["Pithoragarh",29.5828,80.2182,1650],["Delhi",28.6139,77.209,0],
+    ["Mumbai",19.076,72.8777,0],["Varanasi",25.3176,82.9739,0],
+    ["Kolkata",22.5726,88.3639,0],["Chennai",13.0827,80.2707,0],
+    ["Guwahati",26.1445,91.7362,0],["Ahmedabad",23.0225,72.5714,0]
+  ];
+  // Reference dates locate the physical cycle for this bounded test only.
+  // Only the Pithoragarh assertions use the supplied reference dates.
+  const slots=[
+    ["श्री चण्डिका सिद्धविद्या जयंती","2030-05-17"],
+    ["बटुक भैरवी सिद्धविद्या जयंती","2030-06-15"],
+    ["श्री दक्षिणामूर्ति सिद्धविद्या जयंती","2030-07-15"],
+    ["श्री गायत्री जयन्ती","2030-08-13"],
+    ["श्री अन्नपूर्णा सिद्धविद्या जयंती","2030-12-09"]
+  ];
+  const ms=Date.parse, dayMs=86400000, reports=[];
+  for(const [name,latitude,longitude,elevation] of cities){
+    for(const [key,reference] of slots){
+      const offset=(ms(reference)-Date.UTC(2030,0,1))/dayMs-4;
+      const raw=sampleFestivalPanchangDays(2030,{name,latitude,longitude,elevation},offset,9);
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(raw));
+      const parts=days.flatMap(d=>d.tithis.filter(t=>t.index===14).map(t=>({d,a:ms(t.startTime),b:ms(t.endTime)})));
+      assert.ok(parts.length>=1&&parts.length<=3,name+" "+key+" full moon partitions");
+      const first=days.indexOf(parts[0].d),last=days.indexOf(parts.at(-1).d);
+      assert.ok(first>0&&last+1<days.length);
+      for(let i=first-1;i<=last;i++)assert.ok(completeDay(days[i],days[i+1]),name+" "+key+" complete local day");
+      for(let i=1;i<parts.length;i++)assert.equal(parts[i-1].b,parts[i].a,"contiguous lunar interval");
+      const lo=parts[0].a,hi=parts.at(-1).b;
+      const rises=days.filter(d=>lo<=ms(d.sunrise)&&ms(d.sunrise)<hi);
+      let expected;
+      if(rises.length===1)expected=rises[0].date;
+      else if(rises.length===2&&parts.length===3){
+        const [a,m,z]=parts,[r1,r2]=rises.map(d=>ms(d.sunrise));
+        if(ms(a.d.sunrise)<lo&&lo<r1-60000&&r1<ms(m.d.sunset)&&ms(m.d.sunset)<r2&&
+          r2+60000<hi&&hi<ms(z.d.sunset)&&a.b===r1&&m.a===r1&&m.b===r2&&z.a===r2)
+          expected=m.d.date;
+      }else if(rises.length===0&&parts.length===1){
+        const d=parts[0].d,a=ms(d.sunrise),b=ms(d.sunset),n=ms(d.nextSunrise);
+        if(a<b&&b<n&&a+60000<lo&&lo+60000<a+(b-a)*2/5&&a+(b-a)*3/5+60000<hi&&hi+60000<n)
+          expected=d.date;
+      }
+      const rule=majorFestivalRules.find(r=>r.contentKey===key&&r.ruleId==="ordinary-annual-devi-purnima");
+      assert.ok(rule,key);
+      const actual=rule.calculate({dailyPanchang:raw}).date;
+      assert.equal(actual,expected,name+" "+key+" local physical interval");
+      if(name==="Pithoragarh")assert.equal(actual,reference,key);
+      reports.push({name,key,actual:actual??null,sunrise:days.find(d=>d.date===reference).sunrise});
+    }
+  }
+  assert.equal(reports.length,40);
+  for(const [key] of slots){
+    assert.equal(new Set(reports.filter(r=>r.key===key).map(r=>r.sunrise)).size,8,"independent local sunrise per observer");
+  }
+  console.log("SIDDHIVIDYA_MULTICITY="+JSON.stringify(reports));
 });
