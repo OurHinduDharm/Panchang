@@ -29,7 +29,16 @@ function fixture(fetchMonth, day = 25) {
   }
   runInNewContext(source, {
     URL, Date: AugustDate, console, inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards,
-    document: {getElementById: () => mount, createElement: node},
+    Node: {TEXT_NODE:3,ELEMENT_NODE:1},
+    document: {getElementById: () => mount, createElement(tag) {
+      const el=node();
+      // This fixture only exercises plain-text descriptions.
+      if(tag==="template"){
+        el.content={childNodes:[]};
+        Object.defineProperty(el,"innerHTML",{set(value){el.content.childNodes=[{nodeType:3,nodeValue:String(value)}];}});
+      }
+      return el;
+    }, createTextNode(value){return { ...node(),textContent:String(value)};}},
     async fetch(url) {
       const path = new URL(url).pathname;
       if (!path.startsWith("/data/festivals/")) return {ok: false, status: 404};
@@ -46,7 +55,8 @@ function fixture(fetchMonth, day = 25) {
       if (match) return match;
     }
   }
-  return {find, calls, click(label) {
+  function count(predicate,root=mount){return Number(predicate(root))+root.children.reduce((sum,c)=>sum+count(predicate,c),0);}
+  return {find, count, calls, click(label) {
     const button = find(n => n.type === "button" && n.textContent.includes(label));
     assert.ok(button, "expected button: " + label);
     button.listeners.click();
@@ -114,6 +124,7 @@ test("a failure affects only the 10-day page that needs the missing month", asyn
  ]):month([]));
  await settle();
  assert.equal(findClass(h,"name")?.textContent,"श्री अन्नपूर्णा जयंती");
+ assert.equal(h.count(n=>n.className==="ohd-fw-name"&&n.textContent==="श्री अन्नपूर्णा जयंती"),1);
  assert.equal(h.find(n=>n.textContent==="श्री बाला सिद्धविद्या जयंती"),undefined);
  assert.equal(h.find(n=>n.textContent==="अन्नपूर्णा सिद्धविद्या जयंती"),undefined);
  assert.ok(h.find(n=>n.textContent==="सामान्य पर्व"));
