@@ -151,8 +151,10 @@ try{
  // Live search results must use actual public city centres, not OSM
  // district centroids or the default observer. Exercise the normal UI on
  // the Blogger markup with independent observers and no seeded ID change.
- for(const [query,name,id] of [["मुंबई","Mumbai","1275339"],["लखनऊ","Lucknow","1264733"],["वाराणसी","Varanasi","1253405"]]){
-   const before=mapSearches;
+ const cityJanuary=new Map();
+ for(const [query,name,id] of [["मुंबई","Mumbai","1275339"],["लखनऊ","Lucknow","1264733"],["मुंबई","Mumbai","1275339"],["वाराणसी","Varanasi","1253405"]]){
+   const before=mapSearches,workersBefore=workerRequests,canonicalBefore=canonicalRequests;
+   const cached=cityJanuary.get(name);
    await page.locator("#locationInput").fill(query);
    await page.locator("#locationSearchBtn").click();
    await page.getByRole("option",{name:new RegExp("^"+name+",")}).first().click();
@@ -162,7 +164,19 @@ try{
    assert.equal(await page.evaluate(()=>localStorage.getItem("ohdPanchangCityId")),"geonames:"+id);
    assert.doesNotMatch(await page.locator("#locationStatus").innerText(),/अज्ञात/);
    assert.equal(mapSearches,before,"known cities do not show same-name districts");
+   const rendered=await page.locator("#events .event").evaluateAll(cards=>cards.map(c=>c.dataset.date+"::"+c.dataset.eventTitle).sort());
+   assert.equal(canonicalRequests,canonicalBefore,"noncanonical city must not fetch Pithoragarh's calendar");
+   if(cached){
+     assert.equal(workerRequests,workersBefore,"return to cached Mumbai does not start another annual calculation");
+     assert.deepEqual(rendered,cached,"returning to Mumbai restores Mumbai's own dates");
+   }else{
+     assert.ok(workerRequests>workersBefore,"new city starts independent local worker");
+     const annualJanuary=await page.evaluate(()=>window.__testAnnualEvents.filter(x=>x.startsWith("2032-01-")).sort());
+     assert.deepEqual(rendered,annualJanuary,"displayed city cards equal the actual local worker output");
+     cityJanuary.set(name,rendered);
+   }
  }
+ console.log("LOCAL_CITY_CACHE_ISOLATION="+JSON.stringify([...cityJanuary].map(([name,cards])=>({name,cardCount:cards.length}))));
  await page.locator("#locationInput").fill("Unindexed village");
  await page.locator("#locationSearchBtn").click();
  await page.getByRole("option",{name:"Unindexed village, India"}).click();
