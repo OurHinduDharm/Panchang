@@ -8,11 +8,31 @@ import {assembleCalculatedFestivalYear, getHybridFestivalMonth} from "../scripts
 import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCatalogueBindings} from "../scripts/calculate-direct-annual-scope.mjs";
 
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
+import {calculateSaraswatiCycle} from "../scripts/annual-saraswati-cycle.mjs";
+import {mergeMonthlySaraswatiCards} from "../festival-public-scope.mjs";
 
 const astronomy = createRequire(import.meta.url)("astronomy-engine");
 const get = name => JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url)));
 const annual = year => get("ohd-annual-panchang-review-" + year + ".json");
 const catalogue = get("festival-content-master.json");
+
+test("Historical Saraswati six-rite cycle is independently calculated from Pithoragarh Panchanga 2026–2030",()=>{
+  const audit=[];
+  for(let year=2026;year<=2030;year++){
+    const source=annual(year);
+    assert.equal(source.location?.name,"पिथौरागढ़");
+    const calculated=calculateSaraswatiCycle(source.dailyPanchang);
+    const monthly=[9,10].flatMap(month=>{
+      const name=year+"-"+String(month).padStart(2,"0")+".json";
+      return get("festivals/"+name).events||[];
+    });
+    const legacy=monthly.filter(row=>/सरस्वती/.test(row.title||"")&&!/वसंत|बसंत|पंचमी/.test(row.title||""));
+    assert.equal(new Set(legacy.map(row=>row.date+"|"+row.title)).size,legacy.length,"legacy Saraswati cards must not be duplicated: "+year);
+    assert.deepEqual(mergeMonthlySaraswatiCards(legacy,[]),legacy,"all existing Saraswati cards/descriptions must remain untouched: "+year);
+    audit.push({year,calculated,legacy:legacy.map(row=>({date:row.date,title:row.title}))});
+  }
+  console.log("HISTORICAL_SARASWATI_PITHORAGARH_AUDIT="+JSON.stringify(audit));
+});
 
 test("enumerate the direct annual scopes through 2032 with adjacent Panchanga evidence", {timeout: 240000}, async () => {
   const years = new Map();
