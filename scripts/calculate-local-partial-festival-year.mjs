@@ -6,7 +6,7 @@ import {DIRECT_FESTIVAL_BOUNDARY_DAYS} from "./annual-adjacent-monthly-cycles.mj
 
 // The same rule engine, coverage audit and release gate as the offline cache.
 // No historical city-specific dates enter this calculation.
-export async function calculateLocalPartialFestivalYear({year,location,rules,catalogue,astronomy,onProgress=()=>{},samplePanchang}){
+export async function calculateLocalPartialFestivalYear({year,location,rules,catalogue,astronomy,onProgress=()=>{},samplePanchang,yieldToWorker}){
   if(!Number.isInteger(year)||year<2031||year>2040||
      !location||typeof location.name!=="string"||!location.name.trim()||
      ![location.latitude,location.longitude,location.elevation].every(Number.isFinite)||
@@ -17,13 +17,17 @@ export async function calculateLocalPartialFestivalYear({year,location,rules,cat
   // Keep the full target year; adjoining years contribute only the real
   // dates used to verify cycle ownership at the December/January boundaries.
   samplePanchang??=annualFestivalPanchangSampler(astronomy);
+  if(yieldToWorker)await yieldToWorker();
   onProgress(year-1);
   const previous=generateAnnualPanchangBoundary(year-1,location,"end",DIRECT_FESTIVAL_BOUNDARY_DAYS,samplePanchang);
+  if(yieldToWorker)await yieldToWorker();
   onProgress(year);
   const {annualReview:annual}=await generateYear(year,{location,rules,includeLegacyCatalogue:false,
-    includeLocalEclipseEvidence:true,reuseSunriseAnchor:true,samplePanchang});
+    includeLocalEclipseEvidence:true,reuseSunriseAnchor:true,samplePanchang,yieldToWorker});
+  if(yieldToWorker)await yieldToWorker();
   onProgress(year+1);
   const next=generateAnnualPanchangBoundary(year+1,location,"start",DIRECT_FESTIVAL_BOUNDARY_DAYS+1,samplePanchang);
+  if(yieldToWorker)await yieldToWorker();
   const result=calculateDirectAnnualScope({annual,previous,next,catalogue,astronomy});
   return buildPartialRelease(result,year,location.name);
 }

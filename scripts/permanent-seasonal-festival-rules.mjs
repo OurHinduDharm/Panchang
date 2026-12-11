@@ -1,6 +1,6 @@
 // Each binding carries a source decision and delegates to the existing
 // local Panchanga resolver. An unresolved calculation stays unresolved.
-import {reviewAnnualAutumnNights} from "./annual-autumn-night-evidence.mjs";
+import {reviewAnnualAutumnNights,reviewNightGeometry} from "./annual-autumn-night-evidence.mjs";
 import {selectShravanaWeekday} from "./annual-shared-slot-evidence.mjs";
 import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals,reviewAnnualNarak,reviewAnnualHolika,selectSpringFestivalCandidate,reviewAnnualRakshaBandhan} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
@@ -610,6 +610,24 @@ export const majorFestivalRules = [
     ruleId:"narak-chaturdashi-abhyanga-date",ruleVersion:"1",
     source:"Existing Dharma Sindhu ordinary and kshaya Abhyanga Snan muhurta rules; approved Pithoragarh 2026–2030 cards; distinct from Kali Chaudas. Unique ordinary overlap or verified single-partition kshaya only.",
     hinduTithi:"कार्तिक कृष्ण चतुर्दशी",calculate:({dailyPanchang})=>selectNarakAbhyangaDate(dailyPanchang)},
+  // Owner printed 2027–28 special nirnaya: both Pradosha and Nishitha.
+  // Do not promote an unverified fallback for absent or competing windows.
+  {contentKey:"कोजागरी पूर्णिमा शरद पूर्णिमा",title:"कोजागरी पूर्णिमा / शरद पूर्णिमा",
+    ruleId:"kojagara-pradosha-nishita-date",ruleVersion:"1",
+    source:"Owner printed 2027–28 Kojagari Vrat Nirnaya (Issue #546 comment 7597021903); 14 Oct 2027 both windows vs 15 Oct only Pradosha. Existing approved local card and independent ordinary Purnima remain distinct; unique dual overlap only, other cases held.",
+    hinduTithi:"आश्विन शुक्ल पूर्णिमा",calculate({dailyPanchang}){
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const cycles=reviewTithiWindowCycles(days,[["kojagara","आश्विन",14]],
+        (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
+      const geometry=reviewNightGeometry(cycles[0].windows,new Map(days.map(d=>[d.date,d])));
+      if(!geometry)return {};
+      const both=geometry.nishita.filter(n=>geometry.pradosh.some(p=>p.date===n.date));
+      const duration=w=>Date.parse(w.end)-Date.parse(w.start);
+      if(both.length!==1||duration(both[0])<=60000||
+         !geometry.pradosh.some(p=>p.date===both[0].date&&duration(p)>60000))return {};
+      return {date:both[0].date,evidence:"kojagara-unique-pradosha-nishita"};
+    }},
   {contentKey:"काली चौदस",ruleId:"kali-chaudas-nishita-date",ruleVersion:"1",
     source:"Existing kali-chaudas-nishita muhurta; Drik Kali Chaudas distinct from Narak Chaturdashi, 2030–2032 Delhi/Gurgaon references; unique local Nishita only",
     hinduTithi:"कार्तिक कृष्ण चतुर्दशी",calculate:uniqueNightRite("kali-chaudas-nishita","nishita")},
