@@ -2,7 +2,7 @@
 // local Panchanga resolver. An unresolved calculation stays unresolved.
 import {reviewAnnualAutumnNights,reviewNightGeometry} from "./annual-autumn-night-evidence.mjs";
 import {selectShravanaWeekday} from "./annual-shared-slot-evidence.mjs";
-import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals,reviewAnnualNarak,reviewAnnualHolika,selectSpringFestivalCandidate,reviewAnnualRakshaBandhan,reviewAnnualBala} from "./annual-existing-ritual-evidence.mjs";
+import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals,reviewAnnualNarak,reviewAnnualHolika,selectSpringFestivalCandidate,reviewAnnualRakshaBandhan} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
 import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
@@ -521,14 +521,11 @@ export const majorFestivalRules = [
     ["श्री षोडशी महाविद्या जयंती","माघ"],
     ["श्री महालक्ष्मी जयंती","फाल्गुन"],
     ["श्री त्रिपुरभैरवी महाविद्या जयंती","मार्गशीर्ष"],
-    ["श्री चण्डिका सिद्धविद्या जयंती","वैशाख"],
-    ["बटुक भैरवी सिद्धविद्या जयंती","ज्येष्ठ"],
-    ["श्री दक्षिणामूर्ति सिद्धविद्या जयंती","आषाढ़"],
     ["श्री अन्नपूर्णा सिद्धविद्या जयंती","मार्गशीर्ष"],
     ["श्री गायत्री जयन्ती","श्रावण"]
   ].map(([contentKey,month])=>({
     contentKey,ruleId:"ordinary-annual-devi-purnima",ruleVersion:"1",
-    source:contentKey==="श्री गायत्री जयन्ती"?"Approved local 2026 August 28 Shravana Purnima card and Drik Siddhividya calendar; ordinary regular Purnima, distinct from other Gayatri traditions.":contentKey.includes("सिद्धविद्या")?"Existing approved local tradition: 2026 May 1 Chandika, June 29 Batuk Bhairavi, July 29 Dakshinamurti, December 23 Annapurna; Annapurna 2027 Dec 13 and 2029 Dec 20, Chandika 2030 May 17. Match ordinary regular Purnima, not its fasting rule. Empirical historical catalogue convention; special ritual precedence not claimed.":"Approved Pithoragarh 2026–2030 cards and owner Drik dedicated local Jayanti pages (10 Dec 2026); ordinary regular Purnima, not the Purnima fast; shared general Purnima resolver; no separate textual karmakala asserted.",
+    source:contentKey==="श्री गायत्री जयन्ती"?"Approved local 2026 August 28 Shravana Purnima card and local Gayatri observance reference; ordinary regular Purnima, distinct from other Gayatri traditions.":"Approved Pithoragarh 2026–2030 cards and owner Drik dedicated local Jayanti pages (10 Dec 2026); ordinary regular Purnima, not the Purnima fast; shared general Purnima resolver; no separate textual karmakala asserted.",
     hinduTithi:month+" शुक्ल पूर्णिमा",
     calculate({dailyPanchang}){
       const cycles=reviewAnnualPurnima({dailyPanchang}).filter(c=>c.month===month&&c.monthKind!=="adhika");
@@ -542,20 +539,14 @@ export const majorFestivalRules = [
   ...[
     ["श्री तारा महाविद्या जयंती","चैत्र",8,"शुक्ल नवमी","sayahna"],
     ["श्री भुवनेश्वरी महाविद्या जयंती","भाद्रपद",11,"शुक्ल द्वादशी","udaya"],
-    ["श्री बाला सिद्धविद्या जयंती","मार्गशीर्ष",28,"कृष्ण चतुर्दशी","udaya"],
     ["श्री काली आद्याकाली महाविद्या जयंती","भाद्रपद",22,"कृष्ण अष्टमी","nishita"],
     ["श्री कमला महाविद्या जयंती","कार्तिक",29,"कृष्ण अमावस्या","pradosha"]
   ].map(([contentKey,month,index,tithi,window])=>({
     contentKey,title:contentKey==="श्री काली आद्याकाली महाविद्या जयंती"?"श्री काली (आद्याकाली) महाविद्या जयंती":contentKey,
     ruleId:"ordinary-annual-devi-"+window,ruleVersion:"1",
-    source:contentKey==="श्री बाला सिद्धविद्या जयंती"?"Approved 2026–2030 local cards; six independent Swiss Ephemeris unique sunrise witnesses in data/references/bala-jayanti-date-review.md, owner 2030 local Drik calendar. Only unique regular sunrise is supported; no special karmakala or kshaya/vriddhi precedence claimed.":window==="sayahna"?"Pithoragarh historical 2026–2031 and dedicated owner Drik 2034 Mar 28 / 2035 Apr 16 witnesses; empirical greatest positive overlap with final fifth of daylight (Sayahna), distinct from Ram Navami. Near ties or no overlap held; Tara-ratri text does not itself specify this precedence.":"Existing local catalogue, dedicated Drik Panchang Pithoragarh owner references 2029 Kali, 2036 Kamala, and regular Bhuvaneshwari Dwadashi witnesses. Unique ritual-window selection; uncertain or competing windows held.",
+    source:window==="sayahna"?"Pithoragarh historical 2026–2031 and dedicated owner Drik 2034 Mar 28 / 2035 Apr 16 witnesses; empirical greatest positive overlap with final fifth of daylight (Sayahna), distinct from Ram Navami. Near ties or no overlap held; Tara-ratri text does not itself specify this precedence.":"Existing local catalogue, dedicated Drik Panchang Pithoragarh owner references 2029 Kali, 2036 Kamala, and regular Bhuvaneshwari Dwadashi witnesses. Unique ritual-window selection; uncertain or competing windows held.",
     hinduTithi:month+" "+tithi,
     calculate({dailyPanchang}){
-      if(contentKey==="श्री बाला सिद्धविद्या जयंती"){
-        const regular=reviewAnnualBala(dailyPanchang).filter(c=>c.monthKind!=="adhika");
-        if(regular.length!==1||regular[0].monthKind!=="regular"||!regular[0].udayaCandidateDate)return {};
-        return {date:regular[0].udayaCandidateDate,evidence:"devi-regular-unique-udaya"};
-      }
       if(window==="pradosha")return uniqueEveningFestival("diwali-lakshmi-puja")({dailyPanchang});
       const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
       const cycles=reviewTithiWindowCycles(days,[[contentKey,month,index]],
