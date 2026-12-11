@@ -316,9 +316,11 @@ export function mergeMonthlyNavratriCards(stored,dynamic,preferReviewed=true){
 }
 export function saraswatiCardKey(e){
   const ritual=e?.saraswatiRitual;
-  if(["avahana","avahana-fallback","puja","balidan","visarjana"].includes(ritual))return ritual==="avahana-fallback"?"avahana":ritual;
+  if(["avahana","avahana-fallback","puja","balidan","visarjana","south-puja","vidyarambham"].includes(ritual))return ritual==="avahana-fallback"?"avahana":ritual;
   const title=titleOf(e);
+  if(/^(?:विद्यारम्भम्?|विद्यारंभम्?)(?:\s+का दिन)?$/.test(title))return "vidyarambham";
   if(!/सरस्वती/.test(title)||/जयंती|वसंत|बसंत|पंचमी/.test(title))return null;
+  if(/दक्षिण(?:\s+भारतीय)?\s+सरस्वती/.test(title))return "south-puja";
   if(/आवाहन|स्थापना/.test(title))return "avahana";
   if(/उत्तरपूजा|बलिदान/.test(title))return "balidan";
   if(/विसर्जन|उद्वासन/.test(title))return "visarjana";

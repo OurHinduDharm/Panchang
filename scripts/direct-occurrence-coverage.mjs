@@ -12,6 +12,7 @@ import {findAnnualSolarIngress} from "./annual-solar-ingress.mjs";
 import {namedRecurringContentKey} from "./named-recurring-content.mjs";
 import {crescentEvening} from "./annual-chandra-darshan-evidence.mjs";
 import {completeDay} from "../festival-tithi-partitions.mjs";
+import {SARASWATI_SLOTS,selectSaraswatiDates} from "./annual-saraswati-cycle.mjs";
 import {generalPurnimaCard} from "./annual-purnima-evidence.mjs";
 import {ordinarySamavedaWitness} from "./annual-samaveda-witness.mjs";
 import {DIRECT_FESTIVAL_BOUNDARY_DAYS} from "./annual-adjacent-monthly-cycles.mjs";
@@ -128,6 +129,17 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       Date.parse(one.sunset)<r2 && r2+60000<end && end<Date.parse(two.sunset) ? one.date : null;
   };
   const cycles = physicalTithis(days).filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  // Reconstruct physical Ashvina tithis independently of the annual adapter.
+  const saraswatiSpans={};
+  for(const index of [0,8,9,12]){
+    const rows=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has("आश्विन"));
+    if(rows.length===1)saraswatiSpans[index]=rows[0];
+  }
+  const saraswati=selectSaraswatiDates(days,saraswatiSpans);
+  for(const [contentKey,,ruleId] of SARASWATI_SLOTS){
+    const date=saraswati[ruleId]?.date;
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,mustHold:!date});
+  }
   // Independently enumerate the newly bound ordinary annual profiles
   // from physical cycles and local ritual windows.
   for(const [contentKey,month,index,,window] of [

@@ -102,3 +102,11 @@ test("October 2026: the two spellings of the same Sharad Tritiya keep one approv
  assert.match(tritiya[0].articleUrl,/ChadraghantaMaa/);
  assert.equal(tritiya[0].reviewStatus,"approved");
 });
+
+test("South Saraswati Puja and main Nakshatra Puja retain independent identities",()=>{
+ const stored=[{date:"2033-10-03",title:"दक्षिण सरस्वती पूजा",reviewStatus:"approved"},{date:"2033-10-03",title:"सरस्वती बलिदान",reviewStatus:"approved"},{date:"2033-10-03",title:"सरस्वती विसर्जन",reviewStatus:"approved"}];
+ const computed=[{date:"2033-10-02",title:"सरस्वती पूजा",saraswatiRitual:"puja"}];
+ const result=mergeMonthlySaraswatiCards(stored,computed);
+ assert.equal(result.length,4);
+ assert.ok(stored.every(e=>result.some(x=>x.date===e.date&&x.title===e.title)));
+});

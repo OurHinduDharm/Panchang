@@ -390,7 +390,13 @@ export function selectJagannathRathYatra(dailyPanchang){
   return full?{date:full,evidence:"rath-yatra-repeated-dwitiya-first-complete-sunrise"}:{};
 }
 
+import {SARASWATI_SLOTS,calculateSaraswatiCycle} from "./annual-saraswati-cycle.mjs";
+
 export const majorFestivalRules = [
+  ...SARASWATI_SLOTS.map(([contentKey,title,ruleId,hinduTithi])=>({contentKey,title,ruleId,hinduTithi,ruleVersion:"1",
+    source:"Nirnayasindhu Ashvina Shukla Saraswati: Devipurana and Brahmanda Purana; Dharmasindhu Navaratri Mula avahana; Drik 2026 and owner 2033 dates; guarded date-only local nakshatra/tithi geometry, precise pada timing not asserted.",
+    calculate({saraswati}){return saraswati[ruleId]??{};}
+  })),
   // Ordinary verified cases only; no global precedence is inferred for
   // repeated or missing ritual windows from a single historical witness.
   ...[
@@ -943,4 +949,4 @@ export const majorFestivalRules = [
   }))
 ];
 
-export const prepareMajorFestivalContext = input => ({...input,holikaCandidate:selectSpringFestivalCandidate(reviewAnnualHolika(input.dailyPanchang),"holika"),navratri:reviewAnnualNavratri(hydrateNavratriYogaEvidence(input.dailyPanchang,input.provenance))});
+export const prepareMajorFestivalContext = input => ({...input,saraswati:calculateSaraswatiCycle(input.dailyPanchang),holikaCandidate:selectSpringFestivalCandidate(reviewAnnualHolika(input.dailyPanchang),"holika"),navratri:reviewAnnualNavratri(hydrateNavratriYogaEvidence(input.dailyPanchang,input.provenance))});

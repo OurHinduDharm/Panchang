@@ -691,7 +691,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
       // Count the additional annual slot only where the monthly decision
       // could not be merged. Do not weaken the prior inventory assertion.
-      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length, totals[year]);
+      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-6, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
@@ -851,14 +851,14 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       // The 2031 bound-scope checkpoint is not a complete public calendar.
       // The documented morning-muhurta rule resolves skipped Navami.
       if(year===2031){
-        assert.equal(held.length,0,JSON.stringify(result.issues));
+        assert.equal(held.filter(r=>!r.ruleId.startsWith("saraswati-")).length,0,JSON.stringify(result.issues));
         const jagaddhatri=data.automatic.records.find(r=>r.contentKey==="जगद्धात्री पूजा");
         assert.equal(jagaddhatri.calculationStatus,"selected");
         assert.equal(jagaddhatri.date,"2031-11-22");
         assert.equal(jagaddhatri.calculationEvidence,"jagaddhatri-kshaya-pratah-muhurta");
         assert.equal(annual(year).dailyPanchang.find(d=>d.date==="2031-11-22").sunriseTithi.tithi,"अष्टमी");
         assert.equal(annual(year).dailyPanchang.find(d=>d.date==="2031-11-23").sunriseTithi.tithi,"दशमी");
-        assert.equal(data.automatic.records.every(r=>r.calculationStatus==="selected"),true);
+        assert.equal(data.automatic.records.filter(r=>!r.ruleId.startsWith("saraswati-")).every(r=>r.calculationStatus==="selected"),true);
         assert.equal(result.publishable,false);
       }
       console.log(JSON.stringify({year, independentlyExpected: result.coverage.expected,
@@ -1557,6 +1557,14 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       assert.equal(result.scopes.length,7);
       assert.equal(result.coverage.expected,data.inventory.records.length);
       assert.equal(data.inventory.records.length,data.automatic.records.length);
+      const saraswati=data.automatic.records.filter(r=>r.ruleId.startsWith("saraswati-"));
+      assert.equal(saraswati.length,6);
+      if(year===2033){
+        const refs=["2033-10-01","2033-10-02","2033-10-03","2033-10-03","2033-10-03","2033-10-04"];
+        const ids=["mula-avahana","purvashadha-puja","uttarashadha-balidan","shravana-visarjana","south-navami","vidyarambham-dashami"];
+        for(let i=0;i<ids.length;i++)assert.equal(saraswati.find(r=>r.ruleId==="saraswati-"+ids[i])?.date,refs[i],ids[i]);
+      }
+      console.log("SARASWATI_ANNUAL="+JSON.stringify({year,rows:saraswati}));
       // Owner screenshots: Pithoragarh local full-moon date and tithi
       // bounds. General date witnessed directly; fasting supported by
       // IGNOU Vrat Nirnaya, not claimed to be a separate app card.
