@@ -1,4 +1,4 @@
-import {inPublicFestivalScope} from "./festival-public-scope.mjs";
+import {inPublicFestivalScope,publicDeviJayantiCards} from "./festival-public-scope.mjs";
 import {validPanchangDate} from "./panchang-event-links.mjs";
 
 const escapeText = value => String(value).replace(/\\/g,"\\\\").replace(/\r\n|\r|\n/g,"\\n").replace(/;/g,"\\;").replace(/,/g,"\\,");
@@ -40,7 +40,7 @@ export function approvedCalendarEvents(data,year,month) {
       data?.year !== year || data?.month !== month || data.status !== "approved" || !Array.isArray(data.events)) return [];
   const prefix = year + "-" + String(month).padStart(2,"0") + "-";
   const seen = new Set();
-  return data.events.filter(item => {
+  return publicDeviJayantiCards(data.events).filter(item => {
     if (!item || item.reviewStatus !== "approved" || !validPanchangDate(item.date) ||
         !item.date.startsWith(prefix) || typeof item.title !== "string" || !item.title.trim() ||
         !inPublicFestivalScope(item) || !isMajorFestival(item) || /ग्रहण|grahan|eclipse/i.test(item.title + " " + (item.category || ""))) return false;

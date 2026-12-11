@@ -6,6 +6,59 @@ function isKrishnaPadmanabha(value) {
   const key = value.normalize("NFC").replace(/[\s\-–—_]+/g, "").toLowerCase();
   return /^(?:कृष्णपद्मनाभ(?:द्वादशी)?(?:व्रत)?|krishnapadmanabha(?:dwadashi)?(?:vrata)?)$/.test(key);
 }
+// A deity's existence does not establish a particular annual Jayanti.
+// Retain source/research records; this policy applies to every public reader.
+const heldDeviJayanti = /^(?:श्री\s+)?(?:कुब्जिका|सिद्धि?लक्ष्मी|च[णं]्डिका|चंडिका|[बव]टुक\s+भैरवी|दक्षिणामूर्ति|पार्वती|बाला(?:\s+त्रिपुरसुंदरी)?)(?:\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/;
+const deviGroupLabel=/सिद्धि?विद्या/;
+const normalizedTitle=value=>String(value??"").normalize("NFC").trim().replace(/\s+/g," ");
+export function publicDeviJayantiCard(event){
+  if(!event||typeof event!=="object"||typeof event.title!=="string")return event;
+  const title=normalizedTitle(event.title);
+  const parts=title.split(/\s*\/\s*/);
+  const kept=parts.filter(part=>!heldDeviJayanti.test(part));
+  if(!kept.length)return null;
+  let copy=event;
+  if(kept.length!==parts.length){
+    // Only known mixed cards: keep their independent observances and links,
+    // never the disputed ritual or date claim in the old description.
+    const safeDescriptions=new Map([
+      ["वैशाख पूर्णिमा / बुद्ध पूर्णिमा / कूर्म अवतार जयंती","वैशाख पूर्णिमा पर स्नान, दान, ध्यान और जप करें। भगवान बुद्ध एवं कूर्म अवतार का स्मरण करें।"],
+      ["गुरु पूर्णिमा / आषाढ़ पूर्णिमा / गौरी व्रत समापन","आषाढ़ पूर्णिमा पर गुरुजनों और आचार्यों का पूजन, व्यास-पूजा तथा गौरी व्रत का समापन करें।"],
+      ["मासिक दुर्गाष्टमी","माँ दुर्गा की पूजा, दुर्गा-सप्तशती पाठ और जप करें।"],
+      ["मासिक दुर्गाष्टमी / गुप्त नवरात्र अष्टमी — माँ महागौरी","माँ दुर्गा की पूजा और गुप्त नवरात्र में माँ महागौरी की आराधना करें।"],
+      ["मोहिनी एकादशी","एकादशी पर भगवान विष्णु की उपासना, व्रत, जप और दान करें।"]
+    ]);
+    const remaining=kept.join(" / ");
+    // Unknown mixed title: preserve the other identities, not the combined
+    // religious instructions. Existing linked articles on known cards remain.
+    copy={...event,title:remaining,description:safeDescriptions.get(remaining)??""};
+    if(!safeDescriptions.has(remaining)){
+      for(const key of ["articleUrl","articleLabel","secondaryArticleUrl","secondaryArticleLabel","muhurtaRule","muhurtaRules","muhurtaStart","muhurtaEnd","muhurtaDate"])delete copy[key];
+    }
+  }
+  const current=normalizedTitle(copy.title);
+  if(/(?:वसंत|वसन्त) पंचमी/.test(current)&&/सरस्वती\s+सिद्धि?विद्या/.test(current)){
+    return {...copy,title:"वसंत पंचमी / श्री पंचमी / सरस्वती पूजन",
+      description:"वसंत पंचमी पर माँ सरस्वती की पूजा, विद्यारम्भ, पुस्तक-पूजन और पीले वस्त्र एवं भोग की परंपरा है। इसे श्री पंचमी भी कहते हैं।"};
+  }
+  if(/^(?:श्री\s+)?अपराजिता(?:\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/.test(current))
+    return {...copy,title:"श्री अपराजिता पूजन",category:"पर्व",description:"विजयादशमी पर देवी अपराजिता का पूजन किया जाता है।"};
+  if(/^(?:श्री\s+)?अन्नपूर्णा(?:\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/.test(current))
+    return {...copy,title:"श्री अन्नपूर्णा जयंती",category:"देवी जयंती",description:"मार्गशीर्ष पूर्णिमा की प्रचलित परंपरा में माँ अन्नपूर्णा की पूजा, अन्नदान और स्तोत्रात्मक उपासना करें।"};
+  if(/^(?:श्री\s+)?(?:विन्ध्यवासिनी|विंध्यवासिनी)(?:\s+सिद्धि?विद्या)?\s+जय(?:ं|न्)ती$/.test(current))
+    return {...copy,title:"श्री विन्ध्यवासिनी जयंती",category:"देवी जयंती",description:"भाद्रपद कृष्ण अष्टमी की प्रचलित परंपरा में भगवती योगमाया विन्ध्यवासिनी का स्मरण और पूजन करें।"};
+  if(/^(?:श्री\s+)?गायत्री\s+जय(?:ं|न्)ती$/.test(current)&&/श्रावण शुक्ल पूर्णिमा/.test(String(copy.hinduTithi??"")))
+    return {...copy,title:"श्री गायत्री जयन्ती",description:"श्रावण पूर्णिमा की एक प्रचलित परंपरा में वेदमाता गायत्री का स्मरण, गायत्री मंत्र-जप और संध्या-वंदन करें।"};
+  // Other independently supported traditions are unaffected. Unknown
+  // Siddhavidya classifications are held rather than generically relabelled.
+  if(deviGroupLabel.test(current)||deviGroupLabel.test(String(copy.category??""))||
+     deviGroupLabel.test(String(copy.description??"")))return null;
+  return copy;
+}
+export function publicDeviJayantiCards(events){
+  return (Array.isArray(events)?events:[]).map(publicDeviJayantiCard).filter(Boolean);
+}
+
 export function inPublicFestivalScope(event) {
   if (typeof event === "string") return !excludedTradition.test(event) && !isKrishnaPadmanabha(event);
   if (!event || typeof event !== "object") return false;
