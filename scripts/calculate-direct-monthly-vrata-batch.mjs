@@ -68,8 +68,8 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
   if(matches.length!==1||matches[0].title!=="शारदीय नवरात्र महाष्टमी — माँ महागौरी"||!matches[0].description?.trim()||!inPublicFestivalScope(matches[0]))
    throw Error("Missing Mahashtami content");
   templates.push(matches[0]);
-  ruleBindings.push({contentKey:mahaKey,ruleId:mahaRule,ruleVersion:"1",
-   source:"पुरश्चरणार्णव 11.238 एवं टीका; निर्णयसिन्धु एक घटिका और समयप्रकाश तीन मुहूर्त; only agreement of existing annual source policies; separate from monthly fast"});
+  ruleBindings.push({contentKey:mahaKey,ruleId:mahaRule,ruleVersion:"2",
+   source:"पुरश्चरणार्णव 11.238 एवं टीका; निर्णयसिन्धु एक घटिका और समयप्रकाश तीन मुहूर्त; source agreement for an isolated sunrise; धर्मसिन्धु, आश्विन, for the separate complete first day of a repeated Ashtami"});
  }
  const seam=window?{boundaries:[]}:reviewAdjacentMonthlyCycles(annual,{previous,next});
  const verified=side=>seam.boundaries.some(b=>b.side===side&&b.status==="context-validated-review-only");
@@ -105,7 +105,7 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
    if(includeMahaAshtami&&rule.index===7&&c?.month==="आश्विन"&&c.monthKind==="regular"&&c.cycleId){
     const decision=reviewMahaAshtamiSourcePrecedence(c,byDate);
     const date=decision.selectedDate;
-    const identity={occurrenceId:mahaRule+"::"+c.cycleId,contentKey:mahaKey,ruleId:mahaRule,ruleVersion:"1"};
+    const identity={occurrenceId:mahaRule+"::"+c.cycleId,contentKey:mahaKey,ruleId:mahaRule,ruleVersion:"2"};
     inventory.records.push({...identity,mode:"automatic"});
     if(belongs(date)&&dates.includes(date)){
       automatic.records.push({...identity,date,selectedDate:date,calculationStatus:"selected",

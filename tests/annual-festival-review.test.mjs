@@ -2396,6 +2396,31 @@ test("Mahashtami distinguishes one-ghati and three-muhurta source readings, with
 });
 
 
+test("Sharad Mahashtami repeated sunrise requires an unbroken complete first Ashtami day and next Navami",async()=>{
+ const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+ const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+ const {reviewAnnualMonthlyDurgashtami,reviewMahaAshtamiSourcePrecedence}=await import("../scripts/annual-monthly-durgashtami-evidence.mjs");
+ const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2027.json",import.meta.url)));
+ const [cycle]=reviewAnnualMonthlyDurgashtami(annual).filter(c=>c.month==="आश्विन"&&c.monthKind==="regular");
+ assert.ok(cycle);
+ const days=new Map(normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang)).map(d=>[d.date,d]));
+ const result=reviewMahaAshtamiSourcePrecedence(cycle,days);
+ assert.equal(result.selectedDate,"2027-10-07");
+ assert.equal(result.reason,"dharmasindhu-mahashtami-shuddha-complete-first-day");
+ assert.equal(result.publishable,false);
+ const missing=new Map(days); missing.delete("2027-10-09");
+ assert.equal(reviewMahaAshtamiSourcePrecedence(cycle,missing).selectedDate,null);
+ const badTail=new Map(days);
+ const tail=structuredClone(badTail.get("2027-10-08"));
+ tail.tithis[1].index=9;
+ badTail.set(tail.date,tail);
+ assert.equal(reviewMahaAshtamiSourcePrecedence(cycle,badTail).selectedDate,null);
+ const gap=structuredClone(cycle); gap.windows[1].end=gap.windows[1].start;
+ assert.equal(reviewMahaAshtamiSourcePrecedence(gap,days).selectedDate,null);
+ assert.equal(reviewMahaAshtamiSourcePrecedence({...cycle,monthKind:"adhika"},days).selectedDate,null);
+});
+
+
 test("monthly Ashtami sensitivity distinguishes 0,24,48,144-minute hypotheses without final selection",async()=>{
  const {reviewMonthlyAshtamiPrecedence}=await import("../scripts/annual-monthly-durgashtami-evidence.mjs");
  const a="2031-11-21",b="2031-11-22";
