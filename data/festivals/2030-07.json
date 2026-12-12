@@ -209,7 +209,7 @@
     {
       "date": "2030-07-14",
       "dateLabel": "14 जुलाई",
-      "title": "कोकिला व्रत / व्यास पूजा / आषाढ़ पूर्णिमा व्रत",
+      "title": "कोकिला व्रत / व्यास पूजा",
       "description": "आषाढ़ शुक्ल पूर्णिमा की आरम्भिक व्याप्ति में कोकिला व्रत का पालन और भगवती सती-पार्वती का पूजन करें।",
       "category": "व्रत एवं पर्व",
       "reviewStatus": "approved",
@@ -217,6 +217,18 @@
       "hinduTithi": "आषाढ़ शुक्ल चतुर्दशी / पूर्णिमा व्याप्ति",
       "sourceName": "Drik Panchang — 2030 जुलाई पर्व सूची",
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-july.html?year=2030"
+    },
+    {
+      "date": "2030-07-14",
+      "dateLabel": "14 जुलाई",
+      "title": "आषाढ़ पूर्णिमा व्रत",
+      "description": "आषाढ़ पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आषाढ़ शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2030"
     },
     {
       "date": "2030-07-15",

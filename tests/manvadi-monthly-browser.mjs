@@ -159,7 +159,8 @@ try{
     await page.reload();
     await ch.waitFor({state:"visible"});
     assert.equal(await page.locator("#monthSelect").inputValue(),"07");
-    const kokila=byTitle("कोकिला व्रत / व्यास पूजा / आषाढ़ पूर्णिमा व्रत","2030-07-14");
+    const kokila=byTitle("कोकिला व्रत / व्यास पूजा","2030-07-14");
+    await byTitle("आषाढ़ पूर्णिमा व्रत","2030-07-14").waitFor({state:"visible"});
     assert.equal(await kokila.count(),1);
     assert.match(await ch.locator(".desc").first().innerText(),/14 जुलाई.*ग्राह्य है/);
     await page.locator("#monthSelect").selectOption("08");

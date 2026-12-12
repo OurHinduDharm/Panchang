@@ -216,15 +216,27 @@
       "sourceUrl": "https://www.drikpanchang.com/festivals/savitri/vat-purnima-date-time.html?lang=en&year=2029"
     },
     {
+      "date": "2029-06-25",
+      "dateLabel": "25 जून",
+      "title": "ज्येष्ठ पूर्णिमा व्रत",
+      "description": "ज्येष्ठ पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "ज्येष्ठ शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2029"
+    },
+    {
       "date": "2029-06-26",
       "dateLabel": "26 जून",
       "title": "ज्येष्ठ पूर्णिमा",
       "description": "ज्येष्ठ मास की उदयव्यापिनी पूर्णिमा पर स्नान, दान और जप का विशेष महत्व है।",
-      "category": "पूर्णिमा व्रत",
+      "category": "पूर्णिमा",
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "hinduTithi": "ज्येष्ठ शुक्ल पूर्णिमा (उदयव्यापिनी)",
-      "sourceName": "मासिक पूर्णिमा व्रत — उदयव्यापिनी नियम",
+      "sourceName": "ज्येष्ठ पूर्णिमा — उदयव्यापिनी तिथि",
       "sourceUrl": "https://egyankosh.ac.in/bitstream/123456789/80293/1/Block-4.pdf"
     },
     {

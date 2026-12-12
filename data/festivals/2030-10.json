@@ -263,6 +263,18 @@
       "secondarySourceUrl": "https://www.drikpanchang.com/calendars/indian/indiancalendar.html?lang=en&year=2030"
     },
     {
+      "date": "2030-10-11",
+      "dateLabel": "11 अक्टूबर",
+      "title": "आश्विन पूर्णिमा व्रत",
+      "description": "आश्विन पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2030"
+    },
+    {
       "date": "2030-10-15",
       "dateLabel": "15 अक्टूबर",
       "title": "करवा चौथ",

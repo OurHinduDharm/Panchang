@@ -59,6 +59,18 @@
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-december.html?lang=hi&year=2028"
     },
     {
+      "date": "2028-12-01",
+      "dateLabel": "1 दिसंबर",
+      "title": "मार्गशीर्ष पूर्णिमा व्रत",
+      "description": "मार्गशीर्ष पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "मार्गशीर्ष शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2028"
+    },
+    {
       "date": "2028-12-05",
       "dateLabel": "5 दिसंबर",
       "title": "संकष्टी चतुर्थी",
@@ -250,6 +262,20 @@
       "sourceUrl": "https://www.timeanddate.com/eclipse/in/india/pithoragarh?iso=20281231",
       "articleUrl": "https://ourhindudharm.blogspot.com/2022/10/About-Grahan-mantra-purashcharan.html",
       "articleLabel": "ग्रहण में मंत्र-पुरश्चरण का विधान पढ़ें"
+    },
+    {
+      "date": "2028-12-31",
+      "dateLabel": "31 दिसंबर",
+      "title": "पौष पूर्णिमा व्रत",
+      "description": "पौष पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "articleUrl": "https://ourhindudharm.blogspot.com/2014/12/About-Paush-Mahatmya.html",
+      "articleLabel": "पौष मास का माहात्म्य पढ़ें",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "पौष शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2028"
     }
   ]
 }

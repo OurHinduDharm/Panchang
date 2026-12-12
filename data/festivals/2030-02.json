@@ -276,6 +276,18 @@
       "muhurtaRule": "pradosh-kala"
     },
     {
+      "date": "2030-02-17",
+      "dateLabel": "17 फरवरी",
+      "title": "माघ पूर्णिमा व्रत",
+      "description": "माघ पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "माघ शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2030"
+    },
+    {
       "date": "2030-02-18",
       "dateLabel": "18 फ़रवरी",
       "title": "माघ पूर्णिमा",
