@@ -382,14 +382,14 @@ test("2029 Pithoragarh Sharad Navratri combines Katyayani and Kalaratri on the S
 });
 
 
-test("2029 monthly catalog inventory contains 346 event cards with 33 November entries", () => {
+test("2029 monthly catalog inventory contains 357 event cards with 34 November entries", () => {
   let total = 0;
   for (let month = 1; month <= 12; month++) {
     const monthEvents = JSON.parse(readFileSync(join(folder, "2029-" + String(month).padStart(2, "0") + ".json"), "utf8")).events;
     total += monthEvents.length;
-    if (month === 11) assert.equal(monthEvents.length, 33);
+    if (month === 11) assert.equal(monthEvents.length, 34);
   }
-  assert.equal(total, 346); // General Purnima and fasting are separate; Kali Jayanti and Kalashtami are separate.
+  assert.equal(total, 357); // General Purnima and fasting are separate; Kali Jayanti and Kalashtami are separate.
 });
 
 // Pithoragarh Drik reference supplied by owner on 6 December 2026:

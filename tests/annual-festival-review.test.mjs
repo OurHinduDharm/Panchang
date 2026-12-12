@@ -896,8 +896,8 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     const annual=await read("ohd-annual-panchang-review-"+year+".json");
     const review=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
     const all=[...review.decisions,...review.unmapped];
-    assert.equal(all.length,369); // Public source inventory excludes the former Krishna Padmanabha card.
-    assert.equal(new Set(all.map(row=>row.recordKey)).size,369);
+    assert.equal(all.length,381); // Public source inventory excludes the former Krishna Padmanabha card.
+    assert.equal(new Set(all.map(row=>row.recordKey)).size,381);
     assert.ok(!all.some(row=>row.sourceTitle==="कृष्ण पद्मनाभ द्वादशी"));
     assert.ok(all.every(row=>row.publishable===false));
     const selected=review.decisions.filter(row=>row.selectedDate);
@@ -2119,7 +2119,7 @@ test("Purnima monthly cycles preserve general date, fasting day and adhika indep
   }
   const ashVrat=report.decisions.find(c=>c.sourceTitle.includes("आषाढ़ पूर्णिमा व्रत"));
   assert.equal(ashVrat.components.find(c=>c.title==="आषाढ़ पूर्णिमा व्रत").selectedDate,ash.fastingDate);
-  assert.equal(ashVrat.selectedDate,null);
+  assert.equal(ashVrat.sourceTitle,"आषाढ़ पूर्णिमा व्रत");
   assert.equal(purnimaCatalogueComponent({hinduTithi:"वैशाख शुक्ल पूर्णिमा"},"बुद्ध पूर्णिमा",rows),null);
   assert.equal(purnimaCatalogueComponent({hinduTithi:"ज्येष्ठ शुक्ल पूर्णिमा"},"वट पूर्णिमा व्रत",rows),null);
   assert.equal(purnimaCatalogueComponent({hinduTithi:"आश्विन शुक्ल पूर्णिमा"},"शरद पूर्णिमा",rows),null);

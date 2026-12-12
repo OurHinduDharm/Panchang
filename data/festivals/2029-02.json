@@ -193,7 +193,7 @@
       "dateLabel": "28 फ़रवरी",
       "title": "फाल्गुन पूर्णिमा",
       "description": "फाल्गुन पूर्णिमा पर पवित्र स्नान, दान, जप और चंद्र-पूजन की परंपरा है।",
-      "category": "पूर्णिमा व्रत",
+      "category": "पूर्णिमा",
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "hinduTithi": "फाल्गुन शुक्ल पूर्णिमा",
@@ -241,6 +241,18 @@
       "manvadiMonthKind": "regular",
       "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
       "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
+    },
+    {
+      "date": "2029-02-28",
+      "dateLabel": "28 फरवरी",
+      "title": "फाल्गुन पूर्णिमा व्रत",
+      "description": "फाल्गुन पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "फाल्गुन शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2029"
     }
   ]
 }

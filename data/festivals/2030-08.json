@@ -155,6 +155,18 @@
       "muhurtaRule": "raksha-bandhan-thread"
     },
     {
+      "date": "2030-08-13",
+      "dateLabel": "13 अगस्त",
+      "title": "श्रावण पूर्णिमा व्रत",
+      "description": "श्रावण पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "श्रावण शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2030"
+    },
+    {
       "date": "2030-08-16",
       "dateLabel": "16 अगस्त",
       "title": "कजरी तीज",

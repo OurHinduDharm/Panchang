@@ -341,6 +341,18 @@
       "muhurtaRule": "pradosh-kala"
     },
     {
+      "date": "2030-04-17",
+      "dateLabel": "17 अप्रैल",
+      "title": "चैत्र पूर्णिमा व्रत",
+      "description": "चैत्र पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "चैत्र शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2030"
+    },
+    {
       "date": "2030-04-18",
       "dateLabel": "18 अप्रैल",
       "title": "हनुमान जयंती",
