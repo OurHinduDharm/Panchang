@@ -24,7 +24,7 @@ test("civil-date search accepts ISO and Indian date forms without matching quote
     assert.deepEqual(cards.map(card=>card.hidden),[false,true],value);
     assert.equal(countEl.textContent,"1 / 2 पर्व");
   }
-  for (const value of ["31/11/2030","12/25/2030","25/12/2029"]) {
+  for (const value of ["31/11/2030","12/25/2030","25/12/2029","25 दिसंबर 0000"]) {
     searchInput.value = value;
     apply();
     assert.deepEqual(cards.map(card=>card.hidden),[true,true],value);

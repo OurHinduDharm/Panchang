@@ -1451,7 +1451,7 @@ function installQueryClear(input, label) {
     var monthIndex=dayQuery?months.findIndex(function(name){return monthSpelling(name)===monthSpelling(dayQuery[2]);}):-1;
     var wantedDate=isoQuery?[Number(isoQuery[1]),Number(isoQuery[2]),Number(isoQuery[3])]
       :indianQuery?[Number(indianQuery[3]),Number(indianQuery[2]),Number(indianQuery[1])]
-      :monthIndex>=0?[Number(dayQuery[3])||null,monthIndex+1,Number(dayQuery[1])]:null;
+      :monthIndex>=0?[dayQuery[3]===undefined?null:Number(dayQuery[3]),monthIndex+1,Number(dayQuery[1])]:null;
     cards.forEach(function(card){
       var matches;
       if(wantedDate){
