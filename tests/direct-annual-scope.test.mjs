@@ -925,15 +925,20 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.equal(full.length, year === 2031 ? 13 : 12);
       assert.equal(fast.length, full.length);
       // Inspect the normal assembler's card projection after both independent
-      // decisions succeed. Three fasts fall on the preceding day each year.
+      // decisions succeed. Same-day fasts still need separate public cards.
       const selected = [...full, ...fast].filter(r => r.calculationStatus === "selected");
       const ids = new Set(selected.map(r => r.occurrenceId));
       const {annual: cards, report} = assembleCalculatedFestivalYear({...data, automatic: {year, records: selected},
         inventory: {year, records: data.inventory.records.filter(r => ids.has(r.occurrenceId))},
         exceptions: {year, schemaVersion: 1, records: []}});
       assert.deepEqual(report.issues, []);
-      assert.equal(cards.events.filter(c => c.title.endsWith(" व्रत")).length, 3);
-      assert.equal(cards.eventCount, year === 2031 ? 16 : 15);
+      assert.equal(cards.events.filter(c => c.title.endsWith(" पूर्णिमा व्रत")).length, fast.length);
+      assert.equal(cards.eventCount, full.length + fast.length);
+      const paired = fast.filter(r => full.some(f => f.date === r.date && f.hinduTithi === r.hinduTithi));
+      assert.ok(paired.length > 0);
+      for (const {date,contentKey} of paired) {
+        assert.equal(cards.events.filter(c => c.date === date && c.title === contentKey).length, 1);
+      }
       assert.equal(rows.filter(r => r.ruleId === "sankranti-punya-kala").length, 12);
       const vinayaka = rows.filter(r => r.ruleId === "vinayaka-chaturthi-madhyahna");
       assert.equal(vinayaka.length, 11);

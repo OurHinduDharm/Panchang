@@ -15,7 +15,8 @@ export function buildPartialRelease(result,year,locationScope="Pithoragarh, Indi
   const assembled=assembleCalculatedFestivalYear({...c,
     inventory:{year,records:c.inventory.records.filter(r=>ids.has(r.occurrenceId))},
     automatic:{year,records:selected},exceptions:{year,schemaVersion:1,records:[]}});
-  if(!assembled.annual||assembled.report.issues.length)throw new Error("Selected scope assembly failed: "+year);
+  if(!assembled.annual||assembled.report.issues.length||assembled.annual.events.length!==selected.length)
+    throw new Error("Selected scope assembly failed: "+year);
   const data={schemaVersion:1,year,status:"partial",completeYear:false,locationScope,
     registeredCount:c.inventory.records.length,heldCount:held.size,unboundKeyCount:result.catalogueOutsideBindings.length,
     eventCount:assembled.annual.events.length,events:assembled.annual.events};

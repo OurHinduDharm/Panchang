@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {isPartialFestivalYear,partialFestivalMonth} from "../festival-partial-year.mjs";
 import {buildPartialRelease} from "../scripts/generate-partial-festival-release.mjs";
 const year=2031;
@@ -23,4 +24,16 @@ test("independent mismatch, absent coverage, or a selected-row issue blocks expo
   assert.throws(()=>buildPartialRelease({...result,coverage:null},year));
   assert.throws(()=>buildPartialRelease({...result,coverage:{expected:13,issues:[{reason:"mismatch"}]}},year));
   assert.throws(()=>buildPartialRelease({...result,issues:[...result.issues,{occurrenceId:"e0",reason:"unverified"}]},year));
+});
+
+
+test("every selected occurrence reaches the committed partial cache, including same-day Purnima fasts",()=>{
+  for(let year=2031;year<=2040;year++){
+    const data=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+    assert.ok(isPartialFestivalYear(data,year),year);
+    assert.equal(data.eventCount+data.heldCount,data.registeredCount,year);
+    const purnimaFasts=data.events.filter(event=>event.title.endsWith(" पूर्णिमा व्रत"));
+    assert.ok(purnimaFasts.length>=11 && purnimaFasts.length<=13,year);
+    assert.equal(new Set(purnimaFasts.map(event=>event.date+"|"+event.title)).size,purnimaFasts.length,year);
+  }
 });
