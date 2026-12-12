@@ -143,6 +143,41 @@ try{
    assert.ok(await cards.first().evaluate(e=>e.scrollWidth<=e.clientWidth+1));
    console.log("LOCAL_BROWSER_TIMING="+JSON.stringify({host,firstMs,warmMs,firstCount:firstJan.length,janCount:january.length,canonicalRequests}));
  }
+ // Independently exercise the six Sharad Saraswati cards in the real
+ // monthly widget for the Pithoragarh observer, not only the annual cache.
+ await page.goto(blogger+"/p/masik-vrat-parv.html?year=2035&month=10");
+ await page.evaluate(()=>localStorage.setItem("ohdPanchangCityId","geonames:1259503"));
+ await page.reload();
+ await page.waitForFunction(()=>/Pithoragarh/i.test(document.querySelector("#locationStatus")?.textContent??""),{},{timeout:30000});
+ await page.waitForFunction(()=>document.querySelector("#events .note")?.dataset.stage==="ready",{},{timeout:60000});
+ const saraswati=await page.locator("#events .event").evaluateAll(nodes=>nodes.map(card=>({
+   date:card.dataset.date,title:card.dataset.eventTitle,text:card.innerText
+ })).filter(card=>/सरस्वती|विद्यारम्भम्/.test(card.title)));
+ const saraswatiExpected=[
+   ["2035-10-08","देवी सरस्वती का आवाहन / स्थापना"],
+   ["2035-10-09","सरस्वती पूजा"],
+   ["2035-10-10","सरस्वती बलिदान"],
+   ["2035-10-10","सरस्वती विसर्जन"],
+   ["2035-10-10","दक्षिण सरस्वती पूजा"],
+   ["2035-10-12","विद्यारम्भम्"]
+ ].map(([date,title])=>date+"::"+title).sort();
+ assert.deepEqual(saraswati.map(card=>card.date+"::"+card.title).sort(),saraswatiExpected,
+   "Pithoragarh monthly widget must render six separate 2035 Saraswati observances exactly once");
+ const byTitle=Object.fromEntries(saraswati.map(card=>[card.title,card.text]));
+ for(const title of ["देवी सरस्वती का आवाहन / स्थापना","सरस्वती पूजा","सरस्वती बलिदान",
+   "सरस्वती विसर्जन","दक्षिण सरस्वती पूजा","विद्यारम्भम्"])
+   assert.ok(byTitle[title],"missing Pithoragarh Saraswati card: "+title);
+ assert.match(byTitle["देवी सरस्वती का आवाहन / स्थापना"],/आवाहन का मुहूर्त/);
+ assert.match(byTitle["सरस्वती पूजा"],/मुख्य पूजन का मुहूर्त/);
+ assert.doesNotMatch(byTitle["सरस्वती बलिदान"],/मुहूर्त/,"do not invent a Balidan muhurta");
+ assert.match(byTitle["सरस्वती विसर्जन"],/श्रवण का प्रथम पाद/);
+ assert.doesNotMatch(byTitle["दक्षिण सरस्वती पूजा"],/मुहूर्त/);
+ assert.doesNotMatch(byTitle["विद्यारम्भम्"],/मुहूर्त/);
+ console.log("PITHORAGARH_SARASWATI_2035="+JSON.stringify({
+   location:await page.locator("#locationStatus").innerText(),
+   cards:saraswati.map(({date,title})=>({date,title}))
+ }));
+
  // Closing and reopening the page simulates an annual-only resource
  // failure without corrupting or shadowing the month evidence.
  blockAnnualAsFailure=true;
