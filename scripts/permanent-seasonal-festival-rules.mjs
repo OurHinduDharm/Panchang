@@ -392,9 +392,36 @@ export function selectJagannathRathYatra(dailyPanchang){
 
 const ordinaryUniqueNewRites=new Map([
   ["सीता नवमी जानकी नवमी","Vaishakha Shukla Navami and Madhyahna: Drik Panchang Sita Navami; use only a single local Madhyahna overlap."],
-  ["यमुना छठ यमुना जयंती","Chaitra Shukla Shashthi and morning observance: Drik Panchang Yamuna Chhath; approved calendar agreement in ordinary local sunrise cases only."],
-  ["हरियाली तीज","Shravana Shukla Tritiya: IGNCA and Ministry of Tourism; use only a single stable local sunrise. Keep conflicting or exceptional days for review."]
+  ["यमुना छठ यमुना जयंती","Chaitra Shukla Shashthi and morning worship: Drik Panchang; unique sunrise or full first morning with only a short second-morning tail."],
+  ["हरियाली तीज","Shravana Shukla Tritiya: IGNCA and Ministry of Tourism; unique sunrise or the verified skipped-day geometry (Pithoragarh 2027 precedent)."]
 ]);
+
+// Narrow sufficient cases based on the published calendars, not blanket
+// precedence for every Shashthi or Tritiya. The 60 s margin is numerical.
+function selectSeasonalSunriseException(contentKey,windows,candidates,days,byDate){
+  const ms=Date.parse, margin=60000;
+  if(contentKey==="यमुना छठ यमुना जयंती"&&candidates.length===2){
+    const first=uniqueCompleteSunriseDay(windows,byDate);
+    if(!first)return {};
+    const tail=windows.at(-1), second=byDate.get(tail.date);
+    const rise=ms(second.sunrise), set=ms(second.sunset), end=ms(tail.end);
+    // Whole first sunrise-to-sunrise day, but less than one seasonal
+    // muhurta (1/15 of daylight) on the second day. Not a puja-duration claim.
+    if(end+margin<rise+(set-rise)/15)
+      return {date:first,evidence:"yamuna-vriddhi-full-first-morning-short-second"};
+  }
+  if(contentKey==="हरियाली तीज"&&candidates.length===0&&windows.length===1){
+    const w=windows[0], d=byDate.get(w.date), next=days[days.indexOf(d)+1];
+    const rise=ms(d?.sunrise),set=ms(d?.sunset),nextRise=ms(next?.sunrise);
+    const start=ms(w.start),end=ms(w.end);
+    // Entire Madhyahna and the remaining daylight on one civil date;
+    // actual onset after its sunrise and actual end before the next one.
+    if(rise+margin<start&&start+margin<rise+(set-rise)*2/5&&
+       set+margin<end&&end+margin<nextRise)
+      return {date:w.date,evidence:"hariyali-teej-kshaya-one-day-full-madhyahna"};
+  }
+  return {};
+}
 
 export const majorFestivalRules = [
   // Ordinary verified cases only; no global precedence is inferred for
@@ -422,7 +449,7 @@ export const majorFestivalRules = [
     ["यमुना छठ यमुना जयंती","चैत्र",5,"षष्ठी","udaya"],
     ["हरियाली तीज","श्रावण",2,"तृतीया","udaya"]
   ].map(([contentKey,month,index,tithi,window])=>({
-    contentKey,ruleId:"ordinary-annual-"+window,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी","श्री शनि जयन्ती","जगद्धात्री पूजा"].includes(contentKey)?"2":"1",
+    contentKey,ruleId:"ordinary-annual-"+window,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी","श्री शनि जयन्ती","जगद्धात्री पूजा","यमुना छठ यमुना जयंती","हरियाली तीज"].includes(contentKey)?"2":"1",
     title:contentKey==="सीता नवमी जानकी नवमी"?"सीता नवमी / जानकी नवमी":
       contentKey==="यमुना छठ यमुना जयंती"?"यमुना छठ / यमुना जयंती":contentKey,
     source:ordinaryUniqueNewRites.get(contentKey)??("Approved Pithoragarh 2026–2030 festival catalogue; traditional regular lunar month and tithi; "+(contentKey==="ऋषि पंचमी"?"Dharmasindhu, Bhadrapada Rishi Panchami: sole Madhyahna overlap, earlier day for dual or absent overlap (https://www.transliteral.org/pages/z80503221318/view)":contentKey==="गंगा सप्तमी"?"Vratraja as cited by Drik Panchang: Madhyahna, Shashthi-viddha Saptami precedence (https://www.drikpanchang.com/festivals/ganga-saptami/ganga-saptami-date-time.html)":["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"Pithoragarh owner Drik 2035/2037/2038/2039 witnesses (PR #903); unique sunrise or festival-specific guarded full-day vriddhi / full-Madhyahna kshaya":contentKey==="लाभ पंचमी"?"Approved 2026–2030 catalogue; Kartika Shukla Panchami, sunrise and morning worship; https://www.mypanchang.com/labhpanchami/lucknow?yr=2026":contentKey==="जगद्धात्री पूजा"?"Approved Pithoragarh 7 Nov 2027 card; Ministry of Tourism https://utsav.gov.in/view-event/jagaddhatri-puja-1 confirms Kartika Shukla Navami; Saradapitha https://saradapitha.org/event/sri-sri-jagaddhatri-puja-2026/ records its distinct 19 Nov 2026 Vishuddha Siddhanta observance; unique local sunrise, or guarded skipped Navami with at least 48 minutes in the first fifth of daylight; Jnanamritasara quoted in Shabdakalpadruma (Jagaddhatri entry, https://sa.wikisource.org/wiki/शब्दकल्पद्रुमः/ज); repeated sunrise precedence held":contentKey==="कंस वध"?"Approved 2026–2030 catalogue; Kartika Shukla Dashami; https://www.drikpanchang.com/festivals/kansa-vadh/kansa-vadh-date-time.html; unique sunrise only":contentKey==="श्री बगलामुखी महाविद्या जयन्ती"?"Approved 2026, 2028, 2029 catalogue; Vaishakha Shukla Ashtami; https://www.drikpanchang.com/hindu-goddesses/parvati/mahavidya/bagalamukhi/goddess-bagalamukhi.html; unique sunrise only":["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].includes(contentKey)?"Purnimanta Jyeshtha Krishna Pratipada or Amavasya respectively; approved historical cards and unique local sunrise evidence; Drik 2026, 2030, 2031 ordinary date witnesses (https://www.drikpanchang.com/calendars/hindu/hinducalendar.html?year=2031); Shani Jayanti complete-day vriddhi additionally verified by owner Drik 2038 and 2039 screenshots and HinduCalculator annual lists; other exceptional precedence not inferred":"unique local sunrise witness; exceptional kshaya/vriddhi require independent precedence")),
@@ -444,7 +471,8 @@ export const majorFestivalRules = [
       if(ordinaryUniqueNewRites.has(contentKey)){
         // Do not borrow Rishi Panchami's earlier-day rule, another Navratri
         // rite's precedence, or assign a near-numerical-boundary date.
-        if(candidates.length!==1)return {};
+        if(candidates.length!==1)
+          return selectSeasonalSunriseException(contentKey,cycles[0].windows,candidates,days,byDate);
         const candidate=candidates[0];
         const a=Date.parse(candidate.start),b=Date.parse(candidate.end);
         if(window==="madhyahna" ? b-a<=60000 :

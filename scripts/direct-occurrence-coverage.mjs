@@ -198,7 +198,25 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             rise-lo>60000&&hi-rise>60000;
           if(usable)ordinaryDate=when.date;
         }
-        expected.set(id,{contentKey,ruleId,ruleVersion:window==="madhyahna"?"2":"1",
+        if(!ordinaryDate&&window==="udaya"&&candidates.length!==1){
+          const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+          const provenPartition=i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+            const next=days[i+k];
+            return completeDay(d,next)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(next.tithis[0]?.index);
+          });
+          if(provenPartition&&contentKey==="यमुना छठ यमुना जयंती"&&candidates.length===2){
+            const last=candidates[1], sunrise=Date.parse(last.sunrise), sunset=Date.parse(last.sunset);
+            if((Date.parse(c.end)-sunrise+60000)*15<sunset-sunrise)
+              ordinaryDate=completeSunriseDay(c,candidates)??undefined;
+          }
+          if(provenPartition&&contentKey==="हरियाली तीज"&&!candidates.length&&i===j){
+            const a=Date.parse(days[i].sunrise),b=Date.parse(days[i].sunset),n=Date.parse(days[i+1].sunrise);
+            const start=Date.parse(c.start),end=Date.parse(c.end);
+            if(a+60000<start&&5*(start+60000-a)<2*(b-a)&&b+60000<end&&end+60000<n)
+              ordinaryDate=days[i].date;
+          }
+        }
+        expected.set(id,{contentKey,ruleId,ruleVersion:"2",
           first:c.first,last:c.last,date:ordinaryDate,mustHold:!ordinaryDate});
         continue;
       }
