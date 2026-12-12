@@ -68,3 +68,60 @@ export function principalSaraswatiWindow(span,sunrise,sunset,moonAt){
   }
   return window(Math.max(s,a+4*(b-a)/5),Math.min(e,b));
 }
+
+
+// Apply the same local sunrise-ownership policy to Ashvina Shukla Navami
+// and Dashami in both the annual selector and the live monthly widget.
+export function selectSaraswatiTithiDate(span,days){
+  const start=ms(span?.start??span?.startTime),end=ms(span?.end??span?.endTime);
+  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||!Array.isArray(days))return null;
+  const valid=days.filter(d=>{
+    const sunrise=ms(d?.sunrise),sunset=ms(d?.sunset),nextSunrise=ms(d?.nextSunrise);
+    return /^\\d{4}-\\d{2}-\\d{2}$/.test(String(d?.date??""))&&
+      Number.isFinite(sunrise)&&Number.isFinite(sunset)&&Number.isFinite(nextSunrise)&&
+      sunrise<sunset&&sunset<nextSunrise;
+  });
+  const rises=valid.filter(d=>start<=ms(d.sunrise)&&ms(d.sunrise)<end);
+  if(rises.length===1)return rises[0].date;
+  if(rises.length===2){
+    const complete=rises.filter(d=>ms(d.nextSunrise)<=end);
+    if(complete.length===1)return complete[0].date;
+    return null;
+  }
+  if(rises.length!==0)return null;
+  const enclosed=valid.filter(d=>ms(d.sunrise)<start&&end<ms(d.nextSunrise));
+  if(enclosed.length!==1)return null;
+  const d=enclosed[0],rise=ms(d.sunrise),set=ms(d.sunset);
+  if(start+60000<rise+(set-rise)*2/5&&end>rise+(set-rise)*3/5+60000)return d.date;
+  return null;
+}
+
+export function selectSaraswatiSouthDates(navami,dashami,days){
+  const southDate=selectSaraswatiTithiDate(navami,days);
+  const dashamiDate=selectSaraswatiTithiDate(dashami,days);
+  if(!southDate||!dashamiDate)return {southDate,vidyarambhamDate:null,vidyarambhamEvidence:null};
+  const dayMs=86400000;
+  const dateMs=value=>Date.parse(String(value)+"T00:00:00.000Z");
+  const gap=dateMs(dashamiDate)-dateMs(southDate);
+  if(gap===dayMs)return {southDate,vidyarambhamDate:dashamiDate,vidyarambhamEvidence:"vidyarambham-next-local-dashami"};
+  if(gap!==2*dayMs)return {southDate,vidyarambhamDate:null,vidyarambhamEvidence:null};
+  const middle=days.find(d=>dateMs(d?.date)===dateMs(southDate)+dayMs);
+  const target=days.find(d=>d?.date===dashamiDate);
+  const navamiStart=ms(navami?.start??navami?.startTime),navamiEnd=ms(navami?.end??navami?.endTime);
+  const dashamiStart=ms(dashami?.start??dashami?.startTime),dashamiEnd=ms(dashami?.end??dashami?.endTime);
+  if(!middle||!target||![navamiStart,navamiEnd,dashamiStart,dashamiEnd].every(Number.isFinite))return {southDate,vidyarambhamDate:null,vidyarambhamEvidence:null};
+  const navamiRises=days.filter(d=>navamiStart<=ms(d.sunrise)&&ms(d.sunrise)<navamiEnd);
+  const dashamiRises=days.filter(d=>dashamiStart<=ms(d.sunrise)&&ms(d.sunrise)<dashamiEnd);
+  if(navamiRises.length!==2||navamiRises[0].date!==southDate||
+     navamiRises[1].date!==middle.date||middle.nextSunrise!==target.sunrise||
+     dashamiRises.length!==1||dashamiRises[0].date!==dashamiDate)
+    return {southDate,vidyarambhamDate:null,vidyarambhamEvidence:null};
+  const morningOverlap=d=>{
+    const rise=ms(d.sunrise),set=ms(d.sunset);
+    return Math.max(0,Math.min(dashamiEnd,rise+(set-rise)/5)-Math.max(dashamiStart,rise));
+  };
+  const earlier=morningOverlap(middle),later=morningOverlap(target);
+  if(earlier>later+60000)return {southDate,vidyarambhamDate:middle.date,vidyarambhamEvidence:"vidyarambham-repeated-navami-longer-morning"};
+  if(later>60000)return {southDate,vidyarambhamDate:dashamiDate,vidyarambhamEvidence:"vidyarambham-repeated-navami-unique-dashami"};
+  return {southDate,vidyarambhamDate:null,vidyarambhamEvidence:null};
+}
