@@ -896,8 +896,10 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     const annual=await read("ohd-annual-panchang-review-"+year+".json");
     const review=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
     const all=[...review.decisions,...review.unmapped];
-    assert.equal(all.length,384); // Public source inventory excludes the former Krishna Padmanabha card.
-    assert.equal(new Set(all.map(row=>row.recordKey)).size,384);
+    // The separate Aparajita Puja card is conserved alongside Vijayadashami.
+    assert.equal(all.length,385);
+    assert.equal(new Set(all.map(row=>row.recordKey)).size,385);
+    assert.equal(all.filter(row=>row.recordKey==="2030-10-06::श्री अपराजिता पूजन").length,1);
     assert.ok(!all.some(row=>row.sourceTitle==="कृष्ण पद्मनाभ द्वादशी"));
     assert.ok(all.every(row=>row.publishable===false));
     const selected=review.decisions.filter(row=>row.selectedDate);
