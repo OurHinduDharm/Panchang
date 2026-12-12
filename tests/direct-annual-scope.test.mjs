@@ -1794,3 +1794,25 @@ test("Independent Annapurna and Gayatri Purnima bindings use local astronomical 
   }
   console.log("DEVI_PURNIMA_MULTICITY="+JSON.stringify(reports));
 });
+
+test("Pithoragarh 2027 Sharad start uses real skipped Pratipada before midday", {timeout:60000}, async()=>{
+  const {annualReview}=await generateYear(2027,{includeLegacyCatalogue:false});
+  const approved="2027-09-30";
+  const review=days=>reviewAnnualNavratri(days).find(r=>r.month==="आश्विन"&&r.index===0&&r.monthKind==="regular");
+  const candidate=review(annualReview.dailyPanchang);
+  assert.equal(candidate.sunriseCount,0);
+  assert.deepEqual(candidate.sharadStartException,{date:approved,evidence:"sharad-skipped-pratipada-clear-morning"});
+  const scratched=(date,change)=>annualReview.dailyPanchang.map(d=>d.date===date?change(d):d);
+  assert.equal(review(scratched(approved,d=>({...d,yogaIntervals:[]}))).sharadStartException,null);
+  assert.equal(review(scratched(approved,d=>({...d,nakshatraIntervals:d.nakshatraIntervals.map(n=>({...n,index:13}))}))).sharadStartException,null);
+  assert.ok(!review(annualReview.dailyPanchang.filter(d=>d.date!=="2027-10-01"))?.sharadStartException);
+  const scope=calculateDirectAnnualScope({annual:annualReview,previous:annual(2026),next:annual(2028),catalogue,astronomy});
+  const direct=scope.calculation.automatic.records.filter(r=>r.ruleId==="navratri-unique-udaya"&&r.hinduTithi==="आश्विन शुक्ल प्रतिपदा");
+  assert.equal(direct.length,1);
+  assert.equal(direct[0].date,approved);
+  assert.equal(direct[0].ruleVersion,"2");
+  assert.deepEqual(scope.coverage.issues,[]);
+  const july=reviewAnnualNavratri(annualReview.dailyPanchang).find(r=>r.month==="आषाढ़"&&r.index===0&&r.monthKind==="regular");
+  assert.equal(july.sunriseCount,0);
+  assert.equal(july.guptStartException,undefined,"Sharad exception must not select a different family's rite");
+});
