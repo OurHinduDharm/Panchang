@@ -352,7 +352,31 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     assert.ok(shakambhari.every(r=>r.contentKey==="श्री शाकंभरी माता जयंती"));
     const shakambhariRefs={2026:["2026-01-03"],2027:["2027-01-22"],2028:["2028-01-12","2028-12-31"],2029:[],2030:["2030-01-19"],2031:["2031-01-08"]}[year];
     if(shakambhariRefs)assert.deepEqual(shakambhari.map(r=>r.date).sort(),shakambhariRefs);
-    assert.equal(ordinary.length,33+shakambhari.length);
+    assert.equal(ordinary.length,36+shakambhari.length);
+    const verified=[
+      ["सीता नवमी जानकी नवमी","ordinary-annual-madhyahna",[
+        "2026-04-25","2027-05-14","2028-05-03","2029-05-22","2030-05-11","2031-05-01","2032-05-18"]],
+      ["यमुना छठ यमुना जयंती","ordinary-annual-udaya",[
+        "2026-03-24","2027-04-12","2028-04-01","2029-04-20","2030-04-09","2031-03-29",null]],
+      ["हरियाली तीज","ordinary-annual-udaya",[
+        "2026-08-15",null,"2028-07-24","2029-08-12","2030-08-02","2031-07-22","2032-08-09"]]
+    ];
+    for(const [key,rule,dates] of verified){
+      const [row,...duplicates]=ordinary.filter(r=>r.contentKey===key);
+      assert.equal(duplicates.length,0,key);
+      assert.equal(row.ruleId,rule,key);
+      assert.equal(row.date??null,dates[year-2026],key+" "+year);
+      assert.deepEqual(data.catalogue.templates.find(r=>r.key===key),catalogue.templates.find(r=>r.key===key),key);
+      if(result.coverage){
+        const changed=data.automatic.records.map(r=>r===row?{
+          ...r,calculationStatus:"selected",
+          date:row.date?new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10):year+(key==="हरियाली तीज"?"-08-04":"-04-15"),
+          selectedDate:row.date?new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10):year+(key==="हरियाली तीज"?"-08-04":"-04-15")
+        }:r);
+        assert.ok(auditDirectOccurrenceCoverage(input,{...data,automatic:{...data.automatic,records:changed}},
+          result.adjacentOccurrences).issues.some(issue=>issue.occurrenceId===row.occurrenceId),key);
+      }
+    }
     const jagaddhatri=ordinary.filter(r=>r.contentKey==="जगद्धात्री पूजा");
     assert.equal(jagaddhatri.length,1);
     if(year===2027){assert.equal(jagaddhatri[0].calculationStatus,"selected");assert.equal(jagaddhatri[0].date,"2027-11-07");}
@@ -429,7 +453,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.equal(row.date,mahavidyaRefs[i],key);
       }
     }
-    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,33+Number(shakambhari.length>0));
+    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,36+Number(shakambhari.length>0));
     // Pithoragarh historical approved cards and unique local sunrise
     // witnesses, with Drik ordinary dates including 2030/2031 cross-check.
     const jayantiRefs={

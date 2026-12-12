@@ -148,7 +148,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     ["श्री शनि जयन्ती","ज्येष्ठ",29,"अमावस्या","udaya"],
     ["विवाह पंचमी","मार्गशीर्ष",4,"पंचमी","udaya"],
     ["गंगा सप्तमी","वैशाख",6,"सप्तमी","madhyahna"],
-    ["ऋषि पंचमी","भाद्रपद",4,"पंचमी","madhyahna"]
+    ["ऋषि पंचमी","भाद्रपद",4,"पंचमी","madhyahna"],
+    ["सीता नवमी जानकी नवमी","वैशाख",8,"नवमी","madhyahna"],
+    ["यमुना छठ यमुना जयंती","चैत्र",5,"षष्ठी","udaya"],
+    ["हरियाली तीज","श्रावण",2,"तृतीया","udaya"]
   ]){
     const ruleId="ordinary-annual-"+window,id=[year,ruleId,contentKey].join(":");
     if(["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].includes(contentKey)){
@@ -185,6 +188,20 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const a=Date.parse(d.sunrise),b=Date.parse(d.sunset),lo=Date.parse(c.start),hi=Date.parse(c.end);
         return window==="madhyahna"?Math.max(lo,a+(b-a)*2/5)<Math.min(hi,a+(b-a)*3/5):lo<=a&&a<hi;
       });
+      if(["सीता नवमी जानकी नवमी","यमुना छठ यमुना जयंती","हरियाली तीज"].includes(contentKey)){
+        let ordinaryDate;
+        if(candidates.length===1){
+          const when=candidates[0],rise=Date.parse(when.sunrise),set=Date.parse(when.sunset);
+          const lo=Date.parse(c.start),hi=Date.parse(c.end);
+          const middleStart=(3*rise+2*set)/5,middleEnd=(2*rise+3*set)/5;
+          const usable=window==="madhyahna"?Math.min(middleEnd,hi)-Math.max(middleStart,lo)>60000:
+            rise-lo>60000&&hi-rise>60000;
+          if(usable)ordinaryDate=when.date;
+        }
+        expected.set(id,{contentKey,ruleId,ruleVersion:window==="madhyahna"?"2":"1",
+          first:c.first,last:c.last,date:ordinaryDate,mustHold:!ordinaryDate});
+        continue;
+      }
       if(candidates.length===1)date=candidates[0].date;
       if(window==="udaya"&&!date){
         const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
