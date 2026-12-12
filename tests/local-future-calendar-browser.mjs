@@ -146,7 +146,7 @@ try{
  // Independently exercise the six Sharad Saraswati cards in the real
  // monthly widget for the Pithoragarh observer, not only the annual cache.
  await page.goto(blogger+"/p/masik-vrat-parv.html?year=2035&month=10");
- await page.evaluate(()=>localStorage.setItem("ohdPanchangCityId","geonames:1259503"));
+ await page.evaluate(()=>localStorage.setItem("ohdPanchangCityId","profile:pithoragarh-project-target"));
  await page.reload();
  await page.waitForFunction(()=>/Pithoragarh/i.test(document.querySelector("#locationStatus")?.textContent??""),{},{timeout:30000});
  await page.waitForFunction(()=>document.querySelector("#events .note")?.dataset.stage==="ready",{},{timeout:60000});
