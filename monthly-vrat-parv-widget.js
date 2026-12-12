@@ -4,7 +4,7 @@ import {partialFestivalMonth,isPartialFestivalYear} from "./festival-partial-yea
 import {normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,loadLocalFestivalYear,cancelLocalFestivalYear} from "./festival-local-year-client.mjs";
 import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
 
-import {mulaSecondPadaWindow,principalSaraswatiWindow,shravanaFirstPadaWindow} from "./saraswati-muhurta.mjs";
+import {mulaSecondPadaWindow,principalSaraswatiWindow,shravanaFirstPadaWindow,selectSaraswatiSouthDates} from "./saraswati-muhurta.mjs";
 import tzLookup from "./vendor/tz-lookup-11.8.0.mjs";
 import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay,isValidTimeZone} from "./location-timezone.mjs";
 
@@ -956,10 +956,10 @@ function installQueryClear(input, label) {
   }
 
   function panchangTithiAt(panchang){return normalizedPanchangName(panchang&&panchang.tithi,"tithi");}
-  function addSaraswatiEvent(events,iso,title,description,ritual,nakshatra,locationName){
+  function addSaraswatiEvent(events,iso,title,description,ritual,nakshatra,locationName,category){
     events.push({date:iso,dateLabel:iso.slice(8,10)+" "+months[Number(iso.slice(5,7))-1],title:title,
       description:description,
-      category:"नवरात्रि",calculationStatus:"nakshatra-derived",reviewStatus:"needs-review",showReviewStatus:true,
+      category:category||"नवरात्रि",calculationStatus:"nakshatra-derived",reviewStatus:"needs-review",showReviewStatus:true,
       saraswatiRitual:ritual,saraswatiNakshatra:nakshatra,
       saraswatiLocation:locationName||"चुना हुआ स्थान"});
   }
@@ -990,6 +990,28 @@ function installQueryClear(input, label) {
     if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<start) return [];
     var found=[],avahanScheduled=false,avahanFallbackScheduled=false;
     var pujaScheduled=false,balidanScheduled=false,visarjanaScheduled=false;
+    var localObservanceDays=[],tithiEvidence={8:new Map(),9:new Map()},observanceLocationName="";
+    function rememberTithiIntervals(panchang){
+      (Array.isArray(panchang&&panchang.tithis)?panchang.tithis:[]).forEach(function(row){
+        var index=Number(row&&row.index);
+        if(index!==8&&index!==9)return;
+        var a=new Date(row&&row.startTime),b=new Date(row&&row.endTime);
+        if(!Number.isFinite(a.getTime())||!Number.isFinite(b.getTime())||b<=a)return;
+        var key=a.getTime()+"|"+b.getTime();
+        tithiEvidence[index].set(key,{start:a,end:b});
+      });
+    }
+    function mergedTithiSpan(index){
+      var rows=Array.from(tithiEvidence[index].values()).sort(function(a,b){return a.start-b.start;});
+      if(!rows.length)return null;
+      var start=rows[0].start.getTime(),end=rows[0].end.getTime();
+      for(var i=1;i<rows.length;i++){
+        var a=rows[i].start.getTime(),b=rows[i].end.getTime();
+        if(a>end+60000)return null;
+        if(b>end)end=b;
+      }
+      return end>start?{start:new Date(start),end:new Date(end)}:null;
+    }
     function findNakshatraCivilDayInterval(panchang,dateIso,name){
       var rows=Array.isArray(panchang&&panchang.nakshatras)?panchang.nakshatras:[];
       var timeZone=getLocationTimeZone();
@@ -1015,6 +1037,13 @@ function installQueryClear(input, label) {
       if(token!==requestToken) return [];
       var p=values.p||{},sunrise=new Date(p.sunrise),sunset=new Date(p.sunset);
       if(!Number.isFinite(sunrise.getTime())||!Number.isFinite(sunset.getTime())||sunset<=sunrise) continue;
+      var nextSunrise=new Date(values.next&&values.next.sunrise);
+      if(Number.isFinite(nextSunrise.getTime())&&nextSunrise>sunrise){
+        localObservanceDays.push({date:iso,sunrise:p.sunrise,sunset:p.sunset,nextSunrise:nextSunrise.toISOString()});
+        rememberTithiIntervals(p);
+        rememberTithiIntervals(values.next);
+      }
+      if(values.location&&values.location.name)observanceLocationName=values.location.name;
       // मूल में स्थापना/आवाहन: धर्मसिंधु-पाठ के अनुसार सूर्यास्त से तीन मुहूर्त (144 मिनट) पहले।
       var avahanTime=new Date(sunset.getTime()-144*60000);
       var mulaWindow=findNakshatraCivilDayInterval(p,iso,"मूल");
@@ -1108,6 +1137,19 @@ function installQueryClear(input, label) {
           }catch(_){/* नक्षत्र-पाद की गणना न हो तो समय का अनुमान न दिखाएँ */}
         }
       }
+    }
+    // South Navami Puja and Vidyarambham are separate date-only observances.
+    // Derive them from full local tithi spans and sunrise ownership, not fixed dates.
+    var southern=selectSaraswatiSouthDates(mergedTithiSpan(8),mergedTithiSpan(9),localObservanceDays);
+    if(southern.southDate){
+      addSaraswatiEvent(found,southern.southDate,"दक्षिण सरस्वती पूजा",
+        "आश्विन शुक्ल नवमी पर दक्षिण भारत की परंपराओं में माँ सरस्वती की आराधना, पुस्तक-पूजन तथा विद्या और कला के साधनों का सम्मान किया जाता है।",
+        "south-puja","आश्विन शुक्ल नवमी",observanceLocationName,"क्षेत्रीय पर्व");
+    }
+    if(southern.vidyarambhamDate){
+      addSaraswatiEvent(found,southern.vidyarambhamDate,"विद्यारम्भम्",
+        "दक्षिण भारत की परंपरा में दशमी पर बच्चों का अक्षर-लेखन और विद्या-अध्ययन आरम्भ कराया जाता है।",
+        "vidyarambham","आश्विन शुक्ल दशमी",observanceLocationName,"क्षेत्रीय पर्व");
     }
     return found.filter(item=>Number(item.date.slice(0,4))===year&&Number(item.date.slice(5,7))===month);
   }
