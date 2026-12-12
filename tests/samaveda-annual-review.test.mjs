@@ -237,3 +237,38 @@ test("Pithoragarh 2029–2040 Samaveda date-only owner reference audit", {timeou
   assert.equal(reports.length,12);
   assert.deepEqual(reports.filter(r=>!r.dateMatches),[],"Independent date audit discrepancies must remain unresolved");
 });
+
+test("Pithoragarh 2027: only the second day has Hasta-Aparahna overlap", {timeout:60000}, async () => {
+  const {generateYear}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+  const {ordinarySamavedaWitness}=await import("../scripts/annual-samaveda-witness.mjs");
+  const {majorFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+  const year=2027;
+  const {annualReview:{dailyPanchang:days}}=await generateYear(year,{
+    includeLegacyCatalogue:false,includeLocalEclipseEvidence:true
+  });
+  const first="2027-09-02",date="2027-09-03";
+  const check=rows=>ordinarySamavedaWitness(year,rows);
+  assert.deepEqual(check(days),{date,first,last:date,fullAparahna:false});
+  const rule=majorFestivalRules.find(x=>x.ruleId==="samaveda-upakarma-aparahna");
+  assert.deepEqual(rule.calculate({year,dailyPanchang:days}),{
+    date,evidence:"samaveda-regular-hasta-second-day-partial-aparahna-local-dosha-checked"
+  });
+  const edit=(target,change)=>days.map(d=>d.date===target?change(d):d);
+  assert.equal(check(edit(first,d=>({...d,grahanaVisibilityChecked:false}))),null);
+  assert.equal(check(edit(date,d=>({...d,sankranti:true}))),null);
+  assert.equal(check(edit(date,d=>({...d,grahanaIntervals:[
+    {startTime:"2027-09-03T07:00:00.000Z",endTime:"2027-09-03T07:02:00.000Z"}
+  ]}))),null);
+  // Extend the first day's tail past its sunrise handoff without changing
+  // its Aparahna overlap. The witness must not accept disconnected pieces.
+  assert.equal(check(edit(first,d=>({...d,nakshatraIntervals:d.nakshatraIntervals.map(n=>
+    n.index===12?{...n,endTime:"2027-09-03T00:18:00.000Z"}:n
+  )}))),null);
+  // Keep complete, sequential partitions but end Hasta before Aparahna.
+  assert.equal(check(edit(date,d=>{
+    const boundary="2027-09-03T07:00:00.000Z";
+    return {...d,nakshatraIntervals:d.nakshatraIntervals.map(n=>
+      n.index===12?{...n,endTime:boundary}:n.index===13?{...n,startTime:boundary}:n
+    )};
+  })),null);
+});

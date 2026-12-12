@@ -607,14 +607,16 @@ export const majorFestivalRules = [
     source:"Approved 2026–2030 Pithoragarh cards; Ashadha Shukla Dwitiya; Drik Delhi June 24 2028 and July 2 2030, ordinary unique sunrise or first complete repeated Dwitiya day",
     hinduTithi:"आषाढ़ शुक्ल द्वितीया",calculate:({dailyPanchang})=>selectJagannathRathYatra(dailyPanchang)},
 
-  {contentKey:"सामवेदियों का उपाकर्म",ruleId:"samaveda-upakarma-aparahna",ruleVersion:"1",
-    source:"Existing Samaveda nirnaya; Pithoragarh owner Drik date witnesses 2029–2040; ordinary regular Bhadrapada full Hasta Aparahna, verified local dosha evidence",
+  {contentKey:"सामवेदियों का उपाकर्म",ruleId:"samaveda-upakarma-aparahna",ruleVersion:"2",
+    source:"Existing Samaveda nirnaya; Pithoragarh owner Drik date witnesses 2029–2040; ordinary regular Bhadrapada Hasta Aparahna, including sole second-day overlap, verified local dosha evidence",
     hinduTithi:"भाद्रपद शुक्ल हस्त नक्षत्र",calculate({year,dailyPanchang}){
       const witness=ordinarySamavedaWitness(year,dailyPanchang);
       if(!witness)return {};
       const result=resolveSamavedaAnnualDecision(dailyPanchang);
       return result.status==="selected"&&result.label==="भाद्रपद शुक्ल हस्त"&&result.date===witness.date
-        ?{date:result.date,evidence:"samaveda-regular-hasta-full-aparahna-local-dosha-checked"}:{};
+        ?{date:result.date,evidence:witness.fullAparahna
+            ?"samaveda-regular-hasta-full-aparahna-local-dosha-checked"
+            :"samaveda-regular-hasta-second-day-partial-aparahna-local-dosha-checked"}:{};
     }},
   {contentKey:"शारदीय नवरात्र महानवमी माँ सिद्धिदात्री",title:"शारदीय नवरात्र महानवमी — माँ सिद्धिदात्री",
     ruleId:"navratri-mahanavami-evening-udaya",ruleVersion:"1",

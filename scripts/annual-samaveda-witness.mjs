@@ -48,13 +48,21 @@ export function ordinarySamavedaWitness(year, dailyPanchang){
     if(hasta.length!==1)return null;
     const lo=a+(b-a)*3/5,hi=a+(b-a)*4/5;
     const start=Math.max(lo,ms(hasta[0].startTime)),end=Math.min(hi,ms(hasta[0].endTime));
-    candidates.push({day:d,overlap:end>start,full:start===lo&&end===hi});
+    candidates.push({day:d,overlap:end>start,full:start===lo&&end===hi,hasta:hasta[0]});
   }
   if(candidates.length!==1&&candidates.length!==2)return null;
   if(candidates.length===2&&ms(candidates[1].day.date)-ms(candidates[0].day.date)!==dayMs)return null;
   const chosen=candidates.length===1?candidates[0]:
     candidates[0].overlap&&!candidates[1].overlap?candidates[0]:candidates[1];
-  if(!chosen.full)return null;
+  // Documented ordinary case: only the second day has Hasta during
+  // Aparahna. A positive partial interval there determines the day if
+  // the two sunrise-clipped rows represent the same uninterrupted Hasta.
+  if(!chosen.full){
+    const [first,second]=candidates;
+    if(!second||chosen!==second||first.overlap||!second.overlap||
+       ms(first.hasta.endTime)!==ms(second.day.sunrise)||
+       ms(second.hasta.startTime)!==ms(second.day.sunrise))return null;
+  }
   const d=chosen.day,i=season.indexOf(d),prev=season[i-1],next=season[i+1];
   if(!prev||!next)return null;
   const before=(ms(prev.sunset)+ms(d.sunrise))/2,after=(ms(d.sunset)+ms(next.sunrise))/2;
@@ -63,5 +71,5 @@ export function ordinarySamavedaWitness(year, dailyPanchang){
     d.grahana||d.eclipse||d.sankranti||d.dosha?.grahana||d.dosha?.eclipse||d.dosha?.sankranti||
     [d.grahanaTimes,d.eclipseTimes,d.eclipseIntervals,d.sankrantiTimes].some(x=>Array.isArray(x)&&x.length)||
     d.grahanaTime||d.eclipseTime||d.sankrantiTime)return null;
-  return {date:d.date,first:candidates[0].day.date,last:candidates.at(-1).day.date};
+  return {date:d.date,first:candidates[0].day.date,last:candidates.at(-1).day.date,fullAparahna:chosen.full};
 }
