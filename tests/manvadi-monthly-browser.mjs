@@ -119,6 +119,12 @@ try{
     await search.fill("2030-04-06");
     await manu.waitFor({state:"visible"});
     await matsya.waitFor({state:"hidden"});
+    await search.fill("०५/०४/२०३०");
+    await matsya.waitFor({state:"visible"});
+    await manu.waitFor({state:"hidden"});
+    await search.fill("06.04.2030");
+    await manu.waitFor({state:"visible"});
+    await matsya.waitFor({state:"hidden"});
     const adDisplays=await matsya.evaluate(el=>{
       const mockAd=document.createElement("div");
       mockAd.className="google-auto-placed";

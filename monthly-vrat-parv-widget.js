@@ -1443,14 +1443,24 @@ function installQueryClear(input, label) {
     var cards=Array.from(eventsEl.querySelectorAll(".event"));
     var visible=0,total=cards.length;
     // Civil-date searches match the card date, not dates quoted in the description.
-    var isoQuery=query.match(/^(\d{4}) (\d{1,2}) (\d{1,2})$/);
+    var dateQuery=query.replace(/\s*[/.]\s*/g," ");
+    var isoQuery=dateQuery.match(/^(\d{4}) (\d{1,2}) (\d{1,2})$/);
+    var indianQuery=dateQuery.match(/^(\d{1,2}) (\d{1,2}) (\d{4})$/);
     var dayQuery=query.match(/^(\d{1,2}) (\S+)(?: (\d{4}))?$/);
-    var monthIndex=dayQuery?months.indexOf(dayQuery[2]):-1;
+    var monthSpelling=function(value){return value.replace(/\u093c/g,"").replace(/म्बर$/,"ंबर");};
+    var monthIndex=dayQuery?months.findIndex(function(name){return monthSpelling(name)===monthSpelling(dayQuery[2]);}):-1;
+    var wantedDate=isoQuery?[Number(isoQuery[1]),Number(isoQuery[2]),Number(isoQuery[3])]
+      :indianQuery?[Number(indianQuery[3]),Number(indianQuery[2]),Number(indianQuery[1])]
+      :monthIndex>=0?[dayQuery[3]===undefined?null:Number(dayQuery[3]),monthIndex+1,Number(dayQuery[1])]:null;
     cards.forEach(function(card){
-      var parts=card.dataset.date.split("-").map(Number);
-      var matchesDate=isoQuery?parts[0]===Number(isoQuery[1])&&parts[1]===Number(isoQuery[2])&&parts[2]===Number(isoQuery[3])
-        :monthIndex>=0?parts[1]===monthIndex+1&&parts[2]===Number(dayQuery[1])&&(!dayQuery[3]||parts[0]===Number(dayQuery[3])):false;
-      var hide=Boolean(query)&&!((isoQuery||monthIndex>=0)?matchesDate:card.dataset.search.includes(query)||card.dataset.dateSearch.includes(query));
+      var matches;
+      if(wantedDate){
+        var parts=card.dataset.date.split("-").map(Number);
+        matches=(wantedDate[0]===null||parts[0]===wantedDate[0])&&parts[1]===wantedDate[1]&&parts[2]===wantedDate[2];
+      }else{
+        matches=card.dataset.search.includes(query)||card.dataset.dateSearch.includes(query);
+      }
+      var hide=Boolean(query)&&!matches;
       if(card.hidden!==hide)card.hidden=hide;
       if(!hide)visible++;
     });
