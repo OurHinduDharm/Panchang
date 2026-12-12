@@ -8,6 +8,7 @@ import {assembleCalculatedFestivalYear, getHybridFestivalMonth} from "../scripts
 import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCatalogueBindings} from "../scripts/calculate-direct-annual-scope.mjs";
 
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
+import {majorFestivalRules} from "../scripts/permanent-seasonal-festival-rules.mjs";
 
 const astronomy = createRequire(import.meta.url)("astronomy-engine");
 const get = name => JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url)));
@@ -357,15 +358,37 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       ["सीता नवमी जानकी नवमी","ordinary-annual-madhyahna",[
         "2026-04-25","2027-05-14","2028-05-03","2029-05-22","2030-05-11","2031-05-01","2032-05-18"]],
       ["यमुना छठ यमुना जयंती","ordinary-annual-udaya",[
-        "2026-03-24","2027-04-12","2028-04-01","2029-04-20","2030-04-09","2031-03-29",null]],
+        "2026-03-24","2027-04-12","2028-04-01","2029-04-20","2030-04-09","2031-03-29","2032-04-15"]],
       ["हरियाली तीज","ordinary-annual-udaya",[
-        "2026-08-15",null,"2028-07-24","2029-08-12","2030-08-02","2031-07-22","2032-08-09"]]
+        "2026-08-15","2027-08-04","2028-07-24","2029-08-12","2030-08-02","2031-07-22","2032-08-09"]]
     ];
     for(const [key,rule,dates] of verified){
       const [row,...duplicates]=ordinary.filter(r=>r.contentKey===key);
       assert.equal(duplicates.length,0,key);
       assert.equal(row.ruleId,rule,key);
+      assert.equal(row.ruleVersion,"2",key);
       assert.equal(row.date??null,dates[year-2026],key+" "+year);
+      if(year===2032&&key==="यमुना छठ यमुना जयंती"){
+        assert.equal(row.calculationEvidence,"yamuna-vriddhi-full-first-morning-short-second");
+        const rule=majorFestivalRules.find(r=>r.contentKey===key);
+        const day="2032-04-16", daily=years.get(year).dailyPanchang;
+        assert.equal(rule.calculate({dailyPanchang:daily.filter(d=>d.date!==day)}).date,undefined);
+        // A full first morning does not decide a genuinely long second
+        // morning. Keep the tithi partition contiguous when extending it.
+        const longer=daily.map(d=>{
+          if(d.date!==day)return d;
+          const [shashthi,saptami,...rest]=d.tithiIntervals;
+          const end=new Date(Date.parse(d.sunrise)+7200000).toISOString();
+          return {...d,tithiIntervals:[{...shashthi,endTime:end},{...saptami,startTime:end},...rest]};
+        });
+        assert.equal(rule.calculate({dailyPanchang:longer}).date,undefined);
+      }
+      if(year===2027&&key==="हरियाली तीज"){
+        assert.equal(row.calculationEvidence,"hariyali-teej-kshaya-one-day-full-madhyahna");
+        const rule=majorFestivalRules.find(r=>r.contentKey===key);
+        const daily=years.get(year).dailyPanchang.filter(d=>d.date!=="2027-08-05");
+        assert.equal(rule.calculate({dailyPanchang:daily}).date,undefined);
+      }
       assert.deepEqual(data.catalogue.templates.find(r=>r.key===key),catalogue.templates.find(r=>r.key===key),key);
       if(result.coverage){
         const changed=data.automatic.records.map(r=>r===row?{
@@ -1506,6 +1529,10 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         const row=otherDevi.find(r=>r.contentKey==="श्री कमला महाविद्या जयंती");
         assert.equal(row?.calculationStatus,"selected");
         assert.equal(row?.date,"2036-10-18");
+        const teej=data.automatic.records.filter(r=>r.contentKey==="हरियाली तीज");
+        assert.equal(teej.length,1);
+        assert.equal(teej[0].date,"2036-07-25");
+        assert.equal(teej[0].calculationEvidence,"hariyali-teej-kshaya-one-day-full-madhyahna");
       }
       console.log("OTHER_MAHAVIDYA_ANNUAL="+JSON.stringify({year,rows:otherDevi}));
       const deviFull=data.automatic.records.filter(r=>r.ruleId==="ordinary-annual-devi-purnima");
