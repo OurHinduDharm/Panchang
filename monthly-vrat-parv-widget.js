@@ -304,6 +304,8 @@ function installQueryClear(input, label) {
         button.textContent=place.display_name||place.name||query;
         button.addEventListener("click",async function(){
           if(searchGeneration!==locationSearchGeneration)return;
+          // Even a rejected choice supersedes an earlier pending city lookup.
+          var selection=++locationSelectionGeneration,publicId=null;
           var address=place.address||{};
           var selected={
             name:place.display_name||place.name||query,
@@ -325,7 +327,6 @@ function installQueryClear(input, label) {
             locationStatus.textContent="इस स्थान का समय क्षेत्र निर्धारित नहीं हो सका। दूसरा परिणाम चुनें।";
             return;
           }
-          var selection=++locationSelectionGeneration,publicId=null;
           if(selected.countryCode==="in"){
             var publicCity=await withPublicCityPreference(module=>module.resolveShareablePublicCity(selected));
             if(selection!==locationSelectionGeneration||searchGeneration!==locationSearchGeneration)return;
@@ -1444,6 +1445,7 @@ function installQueryClear(input, label) {
     var visible=0,total=cards.length;
     // Civil-date searches match the card date, not dates quoted in the description.
     var dateQuery=query.replace(/\s*[/.]\s*/g," ");
+    var dayOnly=/^\d{1,2}$/.test(query)?Number(query):null;
     var isoQuery=dateQuery.match(/^(\d{4}) (\d{1,2}) (\d{1,2})$/);
     var indianQuery=dateQuery.match(/^(\d{1,2}) (\d{1,2}) (\d{4})$/);
     var dayQuery=query.match(/^(\d{1,2}) (\S+)(?: (\d{4}))?$/);
@@ -1454,7 +1456,9 @@ function installQueryClear(input, label) {
       :monthIndex>=0?[dayQuery[3]===undefined?null:Number(dayQuery[3]),monthIndex+1,Number(dayQuery[1])]:null;
     cards.forEach(function(card){
       var matches;
-      if(wantedDate){
+      if(dayOnly!==null){
+        matches=Number(card.dataset.date.split("-")[2])===dayOnly;
+      }else if(wantedDate){
         var parts=card.dataset.date.split("-").map(Number);
         matches=(wantedDate[0]===null||parts[0]===wantedDate[0])&&parts[1]===wantedDate[1]&&parts[2]===wantedDate[2];
       }else{
@@ -1635,10 +1639,11 @@ function installQueryClear(input, label) {
 
       var dateSearch=Number.isNaN(dateObj.getTime())?"":[item.date,dateObj.getUTCDate()+" "+monthName.textContent+" "+year,String(dateObj.getUTCDate()).padStart(2,"0")+" "+monthName.textContent].join(" ");
       card.dataset.dateSearch=normalizeSearch(dateSearch);
-      card.dataset.search=normalizeSearch([item.title,item.hinduTithi,item.description,item.category].join(" "));
       card.dataset.category=String(item.category||"");
       var content=document.createElement("div");content.className="content";
       var title=document.createElement("div");title.className="title";title.textContent=navratriDisplayTitle(item)||"व्रत-पर्व";
+      card.dataset.search=normalizeSearch([item.title,item.hinduTithi,item.description,item.category].join(" "));
+      if(title.textContent!==item.title)card.dataset.search+=" "+normalizeSearch(title.textContent);
       content.appendChild(title);
       if(item.hinduTithi){var tithi=document.createElement("div");tithi.className="hindu-tithi";tithi.textContent=item.hinduTithi;content.appendChild(tithi);}
       if(!isVaruniFestival(item))appendTithiVyapti(item,String(item.date||""),content,token);
