@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { reviewAnnualPurnima } from "../scripts/annual-purnima-evidence.mjs";
+import { getFestivalMuhurta } from "../festival-muhurta.js";
+import { buildFestivalRuleContexts } from "../festival-rule-engine.mjs";
+import { normalizeAnnualTrisprishaPartitions } from "../ekadashi-trisprisha.mjs";
 
 const folder = join(process.cwd(), "data", "festivals");
 const month = number => JSON.parse(readFileSync(join(folder, "2027-" + String(number).padStart(2,"0") + ".json"), "utf8"));
@@ -574,4 +577,26 @@ test("December Saphala Ekadashi retains its local parana rule and has the fastin
   assert.equal(saphala.muhurtaRule, "ekadashi-parana");
   assert.equal(saphala.articleUrl, "https://ourhindudharm.blogspot.com/2014/10/About-Ekadashi-Vrat-Vidhan.html");
   assert.equal(saphala.description.match(/पारण/g)?.length, 1);
+});
+
+test("2027 restores verified ordinary observances and exposes the calculated Ashadha parana", () => {
+  const annual = JSON.parse(readFileSync(new URL("../data/ohd-annual-panchang-review-2027.json", import.meta.url), "utf8"));
+  const days = new Map(normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang)).map(day => [day.date,day]));
+  for (const [monthNumber,date,title,tithi,index] of [
+    [2,"2027-02-26","यशोदा जयंती","फाल्गुन कृष्ण षष्ठी",20],
+    [2,"2027-02-27","शबरी जयंती","फाल्गुन कृष्ण सप्तमी",21],
+    [10,"2027-10-16","कार्तिक मास प्रारंभ","कार्तिक कृष्ण प्रतिपदा",15]
+  ]) {
+    const cards = month(monthNumber).events.filter(event => event.title === title);
+    assert.deepEqual(cards.map(card => [card.date,card.hinduTithi]), [[date,tithi]]);
+    assert.ok(days.get(date).tithis.some(t => t.index === index && Date.parse(t.startTime) === Date.parse(days.get(date).sunrise)));
+  }
+  const parana = find(7,"2027-07-12",/^आषाढ़ गुप्त नवरात्र पारण एवं कलश विसर्जन$/);
+  assert.equal(parana.muhurtaRule,"navratri-parana");
+  assert.equal(parana.articleUrl,"https://ourhindudharm.blogspot.com/p/kalashvisarjan.html");
+  const timing = getFestivalMuhurta(parana,days.get(parana.date));
+  assert.equal(timing.status,"calculated");
+  assert.ok(Math.abs(+timing.time-Date.parse("2027-07-12T11:40:00+05:30"))<=120000);
+  assert.ok(find(7,"2027-07-12",/माँ सिद्धिदात्री/));
+  assert.ok(find(7,"2027-07-12",/^भड़ली नवमी$/));
 });
