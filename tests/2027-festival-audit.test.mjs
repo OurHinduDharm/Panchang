@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { reviewAnnualPurnima } from "../scripts/annual-purnima-evidence.mjs";
 
 const folder = join(process.cwd(), "data", "festivals");
 const month = number => JSON.parse(readFileSync(join(folder, "2027-" + String(number).padStart(2,"0") + ".json"), "utf8"));
@@ -526,4 +527,51 @@ test("2027 descriptions contain no generic placeholder copy", () => {
         data.year + "-" + String(monthNumber).padStart(2, "0") + " " + event.title);
     }
   }
+});
+
+test("August describes the Smarta observance and Dahi Handi without implying consecutive dates", () => {
+  const smarta = find(8,"2027-08-24",/^श्रीकृष्ण जन्माष्टमी \(स्मार्त\)$/);
+  const handi = find(8,"2027-08-26",/^दही हांडी$/);
+  assert.ok(smarta && handi);
+  assert.match(smarta.description, /निशीथ.*प्रधान मानने वाली स्मार्त परंपरा/);
+  assert.doesNotMatch(handi.description, /अगले दिन/);
+});
+
+test("December labels both Bhanu Saptami cards without a contradictory month and names Akhuratha", () => {
+  const first = find(12,"2027-12-05",/^भानु सप्तमी$/);
+  const second = find(12,"2027-12-19",/^भानु सप्तमी$/);
+  assert.equal(first.hinduTithi, "मार्गशीर्ष शुक्ल सप्तमी");
+  assert.equal(second.hinduTithi, "पौष कृष्ण सप्तमी");
+  for (const event of [first, second]) {
+    assert.match(event.description, /रविवार और सप्तमी/);
+    assert.doesNotMatch(event.description, /मार्गशीर्ष|पौष/);
+  }
+  const akhuratha = find(12,"2027-12-16",/^अखुरथ संकष्टी चतुर्थी$/);
+  assert.equal(akhuratha.hinduTithi, "पौष कृष्ण चतुर्थी");
+  assert.equal(month(12).events.filter(event => event.date === "2027-12-16" && /संकष्टी/.test(event.title)).length, 1);
+});
+
+test("2027 has one distinct approved Purnima fast for each independently calculated cycle", () => {
+  const annual = JSON.parse(readFileSync(new URL("../data/ohd-annual-panchang-review-2027.json", import.meta.url), "utf8"));
+  const cycles = reviewAnnualPurnima(annual);
+  const names = new Set(cycles.map(c => c.month + " पूर्णिमा व्रत"));
+  const actual = events.filter(event => names.has(event.title) && event.category === "व्रत");
+  assert.equal(cycles.length, 12);
+  assert.equal(actual.length, 12);
+  for (const {month, fastingDate} of cycles) {
+    const title = month + " पूर्णिमा व्रत";
+    const [card] = actual.filter(event => event.title === title && event.date === fastingDate);
+    assert.equal(card?.reviewStatus, "approved", title);
+    assert.equal(card?.hinduTithi, month + " शुक्ल पूर्णिमा", title);
+  }
+  assert.ok(find(10,"2027-10-14",/कोजागरा पूजा/));
+  assert.ok(find(10,"2027-10-15",/^आश्विन पूर्णिमा व्रत$/));
+  assert.ok(find(6,"2027-06-18",/^वट पूर्णिमा व्रत$/));
+});
+
+test("December Saphala Ekadashi retains its local parana rule and has the fasting guide", () => {
+  const saphala = find(12,"2027-12-23",/^सफला एकादशी$/);
+  assert.equal(saphala.muhurtaRule, "ekadashi-parana");
+  assert.equal(saphala.articleUrl, "https://ourhindudharm.blogspot.com/2014/10/About-Ekadashi-Vrat-Vidhan.html");
+  assert.equal(saphala.description.match(/पारण/g)?.length, 1);
 });

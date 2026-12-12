@@ -26,6 +26,8 @@ export function isMajorFestival(item) {
   const category = String(item?.category || "").trim();
   if (/^(प्रमुख पर्व|एकादशी|पूर्णिमा|अमावस्या|संक्रांति|संक्रान्ति|सङ्क्रान्ति|श्रावण सोमवार|महाविद्या जय(?:ं|न्)ती|अवतार जय(?:ं|न्)ती)$/.test(category)) return true;
   if (hasNamedLunarVrata(item)) return true;
+  // Keep Gita Jayanti in the monthly export when a legacy Mokshada card is split.
+  if (namedComponents(item).some(part => /^गीता जय(?:ं|न्)ती$/.test(part))) return true;
   if (namedComponents(item).some(part => /(?:^|\s)श्रावण सोमवार(?:\s+व्रत)?(?:\s*\([^()]+\))?$/.test(part))) return true;
   // Catalogues use different labels across years; also recognize named observances.
   if (/संक्रां?ति|संक्रान्ति|सङ्क्रान्ति/.test(title)) return true;
