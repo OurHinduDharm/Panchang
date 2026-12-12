@@ -699,6 +699,19 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===annualMaha.occurrenceId?{...r,date:wrong,selectedDate:wrong}:r)}};
         assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===annualMaha.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
+      if(year===2027){
+        assert.equal(annualMaha.ruleVersion,"2");
+        assert.equal(annualMaha.date,"2027-10-07");
+        assert.equal(autumnMonthly.length,0);
+        assert.equal(JSON.parse(annualMaha.calculationEvidence).selectionBasis,"dharmasindhu-mahashtami-shuddha-complete-first-day");
+        const shifted={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===annualMaha.occurrenceId?
+          {...r,date:"2027-10-08",selectedDate:"2027-10-08"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,shifted,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===annualMaha.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+        const approved=get("festivals/2027-10.json").events;
+        assert.equal(approved.filter(e=>e.date==="2027-10-07"&&/महाष्टमी/.test(e.title)).length,1);
+        assert.equal(approved.filter(e=>e.date==="2027-10-08"&&/सन्धि|संधि/.test(e.title)).length,1);
+      }
       assert.deepEqual(data.catalogue.templates.find(t=>t.key===annualMaha.contentKey),catalogue.templates.find(t=>t.key===annualMaha.contentKey));
       console.log("MAHASHTAMI_DIRECT="+JSON.stringify({year,annualMaha,autumnMonthly}));
       const crescentRefs={
