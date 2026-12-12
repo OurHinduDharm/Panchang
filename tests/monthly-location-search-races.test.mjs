@@ -55,3 +55,25 @@ test("shared renderer uses the selected timezone without an external elevation r
   assert.equal(requests,1);
   assert.deepEqual(h.loads.map(x=>[x.city,x.elevation,x.elevationStatus,x.timeZone]),[["B",0,"unknown","Asia/Kolkata"]]);
 });
+
+test("monthly city search waits for Hindi keyboard composition to finish", () => {
+  const source = readFileSync(new URL("../monthly-vrat-parv-widget.js", import.meta.url), "utf8");
+  const start = source.indexOf('  locationInput.addEventListener("keydown"');
+  const end = source.indexOf("  ensureFooterMonthNav();", start);
+  assert.ok(start >= 0 && end > start);
+  let onKey, searches = 0, prevented = 0;
+  const input = {addEventListener(type, handler) {
+    assert.equal(type, "keydown");
+    onKey = handler;
+  }};
+  new Function("locationInput", "searchLocation", source.slice(start, end))(input, () => searches++);
+  const press = options => onKey({key: "Enter", preventDefault() { prevented++; }, ...options});
+
+  press({isComposing: true});
+  press({isComposing: false, keyCode: 229});
+  press({key: "ArrowDown"});
+  assert.deepEqual([searches, prevented], [0, 0]);
+
+  press({isComposing: false, keyCode: 13});
+  assert.deepEqual([searches, prevented], [1, 1]);
+});

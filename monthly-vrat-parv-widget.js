@@ -2355,7 +2355,9 @@ function installQueryClear(input, label) {
     syncLocationClear();syncLocationStatus();
   });
   locationInput.addEventListener("keydown",function(event){
-    if(event.key==="Enter"){event.preventDefault();searchLocation();}
+    if(event.key!=="Enter" || event.isComposing || event.keyCode===229) return;
+    event.preventDefault();
+    searchLocation();
   });
   ensureFooterMonthNav();
   syncLocationUI();
