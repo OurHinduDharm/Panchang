@@ -77,7 +77,7 @@ export function selectSaraswatiTithiDate(span,days){
   if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||!Array.isArray(days))return null;
   const valid=days.filter(d=>{
     const sunrise=ms(d?.sunrise),sunset=ms(d?.sunset),nextSunrise=ms(d?.nextSunrise);
-    return /^\\d{4}-\\d{2}-\\d{2}$/.test(String(d?.date??""))&&
+    return /^\d{4}-\d{2}-\d{2}$/.test(String(d?.date??""))&&
       Number.isFinite(sunrise)&&Number.isFinite(sunset)&&Number.isFinite(nextSunrise)&&
       sunrise<sunset&&sunset<nextSunrise;
   });
