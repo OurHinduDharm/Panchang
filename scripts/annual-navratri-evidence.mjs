@@ -87,16 +87,15 @@ function skippedMaghaStart(part, day, raw) {
   return {date:day.date, evidence:"magha-skipped-pratipada-abhijit"};
 }
 
-// Dharmasindhu, Ashvina: when Pratipada touches neither sunrise, the
-// preceding lunar-day label is not a reason to discard the actual Pratipada.
-// Verify only the straightforward daylight case. This narrower audit gate
-// does not decide Abhijit-only, Chitra/Vaidhriti or two-sunrise precedences.
-function skippedSharadStart(part,day,raw,next) {
+// Geometry shared by two independently sourced policies, not a default
+// for all four Navratras. Require one continuous morning Pratipada with
+// the surrounding tithi partitions and exact avoidance intervals.
+function clearSkippedPratipadaMorning(part,day,raw,next,minimumMuhurtaCount) {
   const rise=Date.parse(day?.sunrise),set=Date.parse(day?.sunset),nextRise=Date.parse(day?.nextSunrise);
   const from=Date.parse(part.start),to=Date.parse(part.end);
   const morningEnd=Math.min(to,Math.floor(rise+(set-rise)/3));
   if(!(rise+60000<from&&from<set&&set<nextRise&&from<to&&to+60000<nextRise&&
-       morningEnd-from>=2*(set-rise)/15))return null;
+       morningEnd-from>=minimumMuhurtaCount*(set-rise)/15))return null;
   const t=day.tithis,first=next?.tithis?.[0];
   if(t.length!==3||t[0].index!==29||t[1].index!==0||t[2].index!==1||first?.index!==1||
      Date.parse(t[0].startTime)!==rise||Date.parse(t[0].endTime)!==from||
@@ -107,7 +106,7 @@ function skippedSharadStart(part,day,raw,next) {
     const parts=completeNakshatraWindow(normalizeAnnualIndexedIntervals(intervals,27),from,morningEnd);
     if(!parts||parts.some(p=>p.index===avoided))return null;
   }
-  return {date:day.date,evidence:"sharad-skipped-pratipada-clear-morning"};
+  return day.date;
 }
 
 // The four Navratras share lunar geometry, NOT necessarily identical
@@ -135,7 +134,18 @@ export function reviewAnnualNavratri(dailyPanchang) {
       if (row.monthKind==="regular" && row.month==="आश्विन" && sunriseCount===0 && row.windows.length===1) {
         const part=row.windows[0],day=byDate.get(part.date);
         const next=nextByDate.get(part.date);
-        result.sharadStartException=skippedSharadStart(part,day,raw.get(part.date),next);
+        // Dharmasindhu, Ashvina: preserve the conservative two-muhurta guard.
+        const date=clearSkippedPratipadaMorning(part,day,raw.get(part.date),next,2);
+        result.sharadStartException=date?{date,evidence:"sharad-skipped-pratipada-clear-morning"}:null;
+      }
+      if (row.monthKind==="regular" && row.month==="आषाढ़" && sunriseCount===0 && row.windows.length===1) {
+        const part=row.windows[0],day=byDate.get(part.date);
+        // Nirnayasindhu's ritual-time precedence and the separately
+        // documented Ashadha morning observance. One full daylight
+        // muhurta here is a narrow audit guard, not a scriptural minimum.
+        // Do not admit an entirely avoided or Abhijit-only interval.
+        const date=clearSkippedPratipadaMorning(part,day,raw.get(part.date),nextByDate.get(part.date),1);
+        result.guptStartException=date?{date,evidence:"ashadha-skipped-pratipada-clear-morning"}:null;
       }
       if (row.monthKind==="regular" && row.month==="आषाढ़" && sunriseCount===2) {
         const first=uniqueCompleteSunriseDay(row.windows,byDate);
