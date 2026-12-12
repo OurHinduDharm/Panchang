@@ -8,8 +8,8 @@ import {assembleCalculatedFestivalYear, getHybridFestivalMonth} from "../scripts
 import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCatalogueBindings} from "../scripts/calculate-direct-annual-scope.mjs";
 
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
-import {calculateSaraswatiCycle} from "../scripts/annual-saraswati-cycle.mjs";
-import {mergeMonthlySaraswatiCards} from "../festival-public-scope.mjs";
+import {calculateSaraswatiCycle,SARASWATI_SLOTS} from "../scripts/annual-saraswati-cycle.mjs";
+import {mergeMonthlySaraswatiCards,saraswatiCardKey} from "../festival-public-scope.mjs";
 
 const astronomy = createRequire(import.meta.url)("astronomy-engine");
 const get = name => JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url)));
@@ -22,14 +22,34 @@ test("Historical Saraswati six-rite cycle is independently calculated from Pitho
     const source=annual(year);
     assert.equal(source.location?.name,"पिथौरागढ़");
     const calculated=calculateSaraswatiCycle(source.dailyPanchang);
+    const expectedKeys=["avahana","balidan","puja","south-puja","vidyarambham","visarjana"];
+    const computedEvents=SARASWATI_SLOTS.map(([,title,ruleId])=>{
+      const candidate=calculated[ruleId];
+      assert.ok(candidate?.date,year+" missing calculated Saraswati slot "+ruleId);
+      assert.equal(candidate.date.slice(0,4),String(year),year+" wrong-year Saraswati slot "+ruleId);
+      return {...candidate,title,calculationStatus:"nakshatra-derived",reviewStatus:"needs-review"};
+    });
+    assert.deepEqual([...new Set(computedEvents.map(saraswatiCardKey).filter(Boolean))].sort(),expectedKeys,
+      year+" must calculate six distinct Saraswati identities");
     const monthly=[9,10].flatMap(month=>{
       const name=year+"-"+String(month).padStart(2,"0")+".json";
       return get("festivals/"+name).events||[];
     });
-    const legacy=monthly.filter(row=>/सरस्वती/.test(row.title||"")&&!/वसंत|बसंत|पंचमी/.test(row.title||""));
+    const legacy=monthly.filter(row=>saraswatiCardKey(row));
     assert.equal(new Set(legacy.map(row=>row.date+"|"+row.title)).size,legacy.length,"legacy Saraswati cards must not be duplicated: "+year);
     assert.deepEqual(mergeMonthlySaraswatiCards(legacy,[]),legacy,"all existing Saraswati cards/descriptions must remain untouched: "+year);
-    audit.push({year,calculated,legacy:legacy.map(row=>({date:row.date,title:row.title}))});
+    const merged=mergeMonthlySaraswatiCards(legacy,computedEvents,true);
+    const identities=merged.filter(row=>saraswatiCardKey(row));
+    assert.equal(identities.length,6,year+" must merge to six separate Saraswati cards");
+    assert.deepEqual(identities.map(saraswatiCardKey).sort(),expectedKeys,year+" merged Saraswati identities");
+    for(const old of legacy){
+      const kept=identities.find(row=>row.date===old.date&&row.title===old.title);
+      assert.ok(kept,year+" lost approved Saraswati card "+old.title);
+      for(const field of ["description","category","articleUrl","articleLabel","secondaryArticleUrl","secondaryArticleLabel","reviewStatus"])
+        assert.equal(kept[field],old[field],year+" changed legacy Saraswati "+field+": "+old.title);
+    }
+    audit.push({year,calculated,legacy:legacy.map(row=>({date:row.date,title:row.title})),
+      merged:identities.map(row=>({date:row.date,title:row.title,identity:saraswatiCardKey(row)}))});
   }
   console.log("HISTORICAL_SARASWATI_PITHORAGARH_AUDIT="+JSON.stringify(audit));
 });
