@@ -26,6 +26,7 @@ test("2030 monthly festival files have approved records dated within their month
 test("2030 catalog keeps distinct same-date observances on separate cards", () => {
   const seen = new Map();
   const allowedSameDate = new Map([
+    ["2030-02-02|माघ कृष्ण अमावस्या", new Set(["मौनी अमावस्या","दर्श अमावस्या"])],
     ["2030-01-19|पौष शुक्ल पूर्णिमा", new Set(["पौष पूर्णिमा / शाकंभरी माता जयंती", "पौष पूर्णिमा व्रत"])],
     ["2030-08-13|श्रावण शुक्ल पूर्णिमा", new Set(["रक्षाबंधन / गायत्री जयंती / श्रावण पूर्णिमा", "श्रावण पूर्णिमा व्रत"])],
     ["2030-09-11|भाद्रपद शुक्ल पूर्णिमा", new Set(["भाद्रपद पूर्णिमा / पूर्णिमा श्राद्ध", "भाद्रपद पूर्णिमा व्रत"])],
@@ -65,7 +66,7 @@ test("2030 catalog keeps distinct same-date observances on separate cards", () =
     ["2030-12-31|पौष शुक्ल अष्टमी", new Set(["मासिक दुर्गाष्टमी", "शाकंभरी नवरात्रि प्रारंभ"])],
     ["2030-10-24|कार्तिक कृष्ण त्रयोदशी", new Set(["धनतेरस / धन्वन्तरि जयंती / यमदीपदान", "गुरु प्रदोष व्रत"])],
     ["2030-10-25|कार्तिक कृष्ण चतुर्दशी", new Set(["काली चौदस", "मासिक शिवरात्रि", "हनुमान पूजा"])],
-    ["2030-10-26|कार्तिक कृष्ण अमावस्या", new Set(["दीपावली / लक्ष्मी-गणेश पूजन", "श्री कमला महाविद्या जयंती", "काली पूजा"])],
+    ["2030-10-26|कार्तिक कृष्ण अमावस्या", new Set(["दीपावली / लक्ष्मी-गणेश पूजन", "श्री कमला महाविद्या जयंती", "काली पूजा", "दर्श अमावस्या"])],
     ["2030-06-22|आषाढ़ कृष्ण सप्तमी / अष्टमी व्याप्ति", new Set(["मासिक कालाष्टमी", "मासिक कृष्ण जन्माष्टमी"])],
     ["2030-07-22|श्रावण कृष्ण अष्टमी", new Set(["प्रथम श्रावण सोमवार", "मासिक कालाष्टमी", "मासिक कृष्ण जन्माष्टमी"])],
     ["2030-08-09|श्रावण शुक्ल एकादशी", new Set(["वरलक्ष्मी व्रत", "श्रावण पुत्रदा एकादशी (स्मार्त)"])],
@@ -441,11 +442,11 @@ test("2030 October-November-December source audit covers same-tithi and annual o
   const nov = months[10].events;
   const dec = months[11].events;
   const at = (list, date, pattern) => list.find(event => event.date === date && pattern.test(event.title || ""));
-  assert.equal(months[1].events.length, 33);
+  assert.equal(months[1].events.length, 34);
   assert.equal(months[2].events.length, 33);
   assert.ok(at(months[2].events, "2030-03-31", /^वारुणी योग$/));
   assert.equal(months[8].events.length, 36);
-  assert.equal(oct.length, 45); // Independent Krishna Padmanabha card removed by scope decision.
+  assert.equal(oct.length, 46); // Independent Krishna Padmanabha card removed by scope decision.
   assert.equal(nov.length, 31);
   assert.equal(dec.length, 27);
   assert.ok(at(dec, "2030-12-22", /^रूप-व्रत — द्वादशी प्रातः पूजन$/));
@@ -515,7 +516,7 @@ test("2030 October-November-December source audit covers same-tithi and annual o
     assert.equal(event.sourceName, undefined);
     assert.equal(event.sourceUrl, undefined);
   }
-  assert.equal(events.length, 381); // Krishna Padmanabha remains reference-only.
+  assert.equal(events.length, 384); // Krishna Padmanabha remains reference-only.
   assert.equal(events.filter(event => event.specialPunyaKaalProfile === "chaitra-krishna-trayodashi-shatabhisha").length, 1);
 
   // Every Pradosh observance must use the local sunset/tithi-overlap rule.

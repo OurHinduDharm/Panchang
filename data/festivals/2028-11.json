@@ -177,6 +177,18 @@
       "hinduTithi": "मार्गशीर्ष कृष्ण अमावस्या"
     },
     {
+      "date": "2028-11-16",
+      "dateLabel": "16 नवंबर",
+      "title": "दर्श अमावस्या",
+      "description": "अपराह्ण में अमावस्या की व्याप्ति के अनुसार दर्श-श्राद्ध का दिन। पितरों के निमित्त तर्पण और दान की परंपरा है।",
+      "category": "अमावस्या",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "मार्गशीर्ष कृष्ण अमावस्या",
+      "sourceName": "पिथौरागढ़ की गणना · धर्मसिन्धु, दर्श-निर्णय",
+      "sourceUrl": "https://whm.cdsharma.in/dharma-nirnay?g=ds&p=5&t=path"
+    },
+    {
       "date": "2028-11-18",
       "dateLabel": "18 नवंबर",
       "title": "चन्द्र दर्शन",
