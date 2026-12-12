@@ -115,13 +115,13 @@ export function reviewAnnualNavratri(dailyPanchang) {
       }
     }
     // Date-only ordinary Devi worship: restrict exceptions to the slots
-    // independently checked against Drik calendars. Do not extend this
+    // checked against Drik calendars or guarded review candidates for local comparison. Do not extend this
     // to Ghatasthapana, Saptami, Ashtami, Navami or Parana.
-    if(row.monthKind==="regular" && row.month==="चैत्र" && [1,5].includes(row.index) && sunriseCount===2){
+    if(row.monthKind==="regular" && ((row.month==="चैत्र" && [1,3,5].includes(row.index)) || (row.month==="आश्विन" && row.index===4)) && sunriseCount===2){
       const date=uniqueCompleteSunriseDay(row.windows,byDate);
-      if(date)result.deviWorshipException={date,evidence:row.index===1?"chaitra-dwitiya-first-complete-sunrise-day":"chaitra-shashthi-first-complete-sunrise-day"};
+      if(date)result.deviWorshipException={date,evidence:row.month==="आश्विन"?"sharad-panchami-first-complete-sunrise-day":row.index===1?"chaitra-dwitiya-first-complete-sunrise-day":row.index===3?"chaitra-chaturthi-first-complete-sunrise-day":"chaitra-shashthi-first-complete-sunrise-day"};
     }
-    if(row.monthKind==="regular" && ((row.month==="आश्विन" && [3,5].includes(row.index)) || (row.month==="चैत्र" && row.index===1)) &&
+    if(row.monthKind==="regular" && ((row.month==="आश्विन" && [3,5].includes(row.index)) || (row.month==="चैत्र" && [1,2,3].includes(row.index))) &&
       sunriseCount===0 && row.windows.length===1){
       const part=row.windows[0], day=byDate.get(part.date);
       const rise=Date.parse(day?.sunrise),set=Date.parse(day?.sunset),next=Date.parse(day?.nextSunrise);
@@ -130,7 +130,7 @@ export function reviewAnnualNavratri(dailyPanchang) {
       // with a minute margin; a clipped interval or brief overlap is not enough.
       if(rise<set&&set<next&&rise+60000<start&&start+60000<rise+duration*2/5&&
          rise+duration*3/5+60000<end&&end+60000<next)
-        result.deviWorshipException={date:part.date,evidence:row.month==="चैत्र"?"chaitra-skipped-dwitiya-full-madhyahna":"sharad-skipped-worship-tithi-full-madhyahna"};
+        result.deviWorshipException={date:part.date,evidence:row.month==="चैत्र"?(row.index===1?"chaitra-skipped-dwitiya-full-madhyahna":"chaitra-skipped-ordinary-worship-full-madhyahna"):"sharad-skipped-worship-tithi-full-madhyahna"};
     }
     return result;
   });
