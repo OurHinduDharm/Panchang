@@ -29,8 +29,32 @@ test("civil-date search accepts ISO and Indian date forms without matching quote
     apply();
     assert.deepEqual(cards.map(card=>card.hidden),[true,true],value);
   }
+  for(const value of ["१२","2","०३","26"]){
+    searchInput.value = value;
+    apply();
+    assert.deepEqual(cards.map(card=>card.hidden),[true,value!=="26"],value);
+  }
   searchInput.value = " - । ";
   apply();
   assert.deepEqual(cards.map(card=>card.hidden),[false,false]);
   assert.equal(countEl.textContent,"2 पर्व");
+});
+
+test("search indexes the visible Navratri title and the original catalogue name",()=>{
+  const normalize=widget.indexOf("  function normalizeSearch(");
+  const display=widget.indexOf("  function navratriDisplayTitle(");
+  const start=widget.indexOf("      card.dataset.dateSearch=");
+  const end=widget.indexOf("      content.appendChild(title);",start);
+  assert.ok(normalize>=0&&display>=0&&start>=0&&end>start);
+  const renderTitle=new Function("item","document",
+    widget.slice(normalize,widget.indexOf("\n  }",normalize)+4)+
+    widget.slice(display,widget.indexOf("  function render(",display))+
+    "const card={dataset:{}},dateSearch='';"+widget.slice(start,end)+
+    "return {shown:normalizeSearch(title.textContent),index:card.dataset.search};");
+  for(const name of ["महाष्टमी","महानवमी"]){
+    const item={title:"चैत्र नवरात्र "+name};
+    const {shown,index}=renderTitle(item,{createElement:()=>({})});
+    assert.ok(index.includes(shown),shown);
+    assert.ok(index.includes(item.title));
+  }
 });

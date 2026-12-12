@@ -77,3 +77,17 @@ test("monthly city search waits for Hindi keyboard composition to finish", () =>
   press({isComposing: false, keyCode: 13});
   assert.deepEqual([searches, prevented], [1, 1]);
 });
+
+test("a rejected second choice cancels pending resolution of the first Indian city",async()=>{
+  const first=place("Delhi");
+  first.address.country_code="in";
+  const h=harness("monthly-vrat-parv-widget.js",async()=>response([first,place("Invalid",null)]));
+  h.input.value="city";
+  await h.searchLocation();
+  const [delhi,invalid]=h.suggestions.children;
+  const pending=delhi.click();
+  await invalid.click();
+  await pending;
+  assert.match(h.status.textContent,/निर्देशांक/);
+  assert.equal(h.loads.length,0);
+});
