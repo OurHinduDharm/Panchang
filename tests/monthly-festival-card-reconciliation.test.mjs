@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync,readdirSync} from "node:fs";
 import {separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,navratriCardKeys,uniqueMonthlyFestivalCards} from "../festival-public-scope.mjs";
-import {shravanaFirstPadaWindow} from "../saraswati-muhurta.mjs";
+import {shravanaFirstPadaWindow,selectSaraswatiSouthDates} from "../saraswati-muhurta.mjs";
 const root=new URL("../data/festivals/",import.meta.url);
 const month=name=>JSON.parse(readFileSync(new URL(name+".json",root),"utf8")).events;
 const dyn=(date,title,navratriFamily,navratriTithiIndex)=>({date,title,navratriFamily,navratriTithiIndex,calculationStatus:"tithi-derived",reviewStatus:"needs-review"});
@@ -164,4 +164,45 @@ test("Principal Saraswati puja uses distinct overnight and daytime windows",asyn
  assert.ok(early);
  assert.ok(Math.abs(+early.start-Date.parse("2027-10-07T11:09:00+05:30"))<=180000,early.start.toISOString());
  assert.equal(+early.end,Date.parse("2027-10-07T17:51:00+05:30"));
+});
+
+
+test("South Saraswati Puja and Vidyarambham use local Navami/Dashami sunrise ownership",()=>{
+ const makeDays=()=>Array.from({length:5},(_,i)=>{
+  const date="2030-10-"+String(4+i).padStart(2,"0");
+  const next="2030-10-"+String(5+i).padStart(2,"0");
+  return {date,sunrise:date+"T06:00:00Z",sunset:date+"T18:00:00Z",nextSunrise:next+"T06:00:00Z"};
+ });
+ const days=makeDays();
+ const ordinary=selectSaraswatiSouthDates(
+  {start:"2030-10-05T01:00:00Z",end:"2030-10-06T01:00:00Z"},
+  {start:"2030-10-06T01:00:00Z",end:"2030-10-07T01:00:00Z"},days);
+ assert.deepEqual(ordinary,{southDate:"2030-10-05",vidyarambhamDate:"2030-10-06",vidyarambhamEvidence:"vidyarambham-next-local-dashami"});
+ const skipped=selectSaraswatiSouthDates(
+  {start:"2030-10-05T08:00:00Z",end:"2030-10-05T16:00:00Z"},
+  {start:"2030-10-05T16:00:00Z",end:"2030-10-06T07:00:00Z"},days);
+ assert.equal(skipped.southDate,"2030-10-05");
+ assert.equal(skipped.vidyarambhamDate,"2030-10-06");
+});
+
+test("repeated Navami Vidyarambham compares actual Dashami morning overlap",()=>{
+ const days=Array.from({length:5},(_,i)=>{
+  const date="2030-10-"+String(4+i).padStart(2,"0");
+  const next="2030-10-"+String(5+i).padStart(2,"0");
+  return {date,sunrise:date+"T06:00:00Z",sunset:date+"T18:00:00Z",nextSunrise:next+"T06:00:00Z"};
+ });
+ const navami={start:"2030-10-05T01:00:00Z",end:"2030-10-06T07:00:00Z"};
+ const earlier=selectSaraswatiSouthDates(navami,
+  {start:"2030-10-06T07:00:00Z",end:"2030-10-07T06:30:00Z"},days);
+ assert.deepEqual(earlier,{southDate:"2030-10-05",vidyarambhamDate:"2030-10-06",vidyarambhamEvidence:"vidyarambham-repeated-navami-longer-morning"});
+ const later=selectSaraswatiSouthDates(navami,
+  {start:"2030-10-06T10:00:00Z",end:"2030-10-07T08:00:00Z"},days);
+ assert.deepEqual(later,{southDate:"2030-10-05",vidyarambhamDate:"2030-10-07",vidyarambhamEvidence:"vidyarambham-repeated-navami-unique-dashami"});
+});
+
+test("live Saraswati monthly builder adds independent South Puja and Vidyarambham cards",()=>{
+ const widget=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
+ assert.match(widget,/selectSaraswatiSouthDates\\(mergedTithiSpan\\(8\\),mergedTithiSpan\\(9\\),localObservanceDays\\)/);
+ assert.match(widget,/addSaraswatiEvent\\(found,southern\\.southDate,"दक्षिण सरस्वती पूजा"/);
+ assert.match(widget,/addSaraswatiEvent\\(found,southern\\.vidyarambhamDate,"विद्यारम्भम्"/);
 });
