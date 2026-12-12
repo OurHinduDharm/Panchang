@@ -151,7 +151,8 @@ try{
  await page.waitForFunction(()=>/Pithoragarh/i.test(document.querySelector("#locationStatus")?.textContent??""),{},{timeout:30000});
  await page.waitForFunction(()=>document.querySelector("#events .note")?.dataset.stage==="ready",{},{timeout:60000});
  const saraswati=await page.locator("#events .event").evaluateAll(nodes=>nodes.map(card=>({
-   date:card.dataset.date,title:card.dataset.eventTitle,text:card.innerText
+   date:card.dataset.date,title:card.dataset.eventTitle,text:card.innerText,
+   location:card.querySelector(".saraswati-location")?.textContent??""
  })).filter(card=>/सरस्वती|विद्यारम्भम्/.test(card.title)));
  const saraswatiExpected=[
    ["2035-10-08","देवी सरस्वती का आवाहन / स्थापना"],
@@ -163,6 +164,8 @@ try{
  ].map(([date,title])=>date+"::"+title).sort();
  assert.deepEqual(saraswati.map(card=>card.date+"::"+card.title).sort(),saraswatiExpected,
    "Pithoragarh monthly widget must render six separate 2035 Saraswati observances exactly once");
+ assert.ok(saraswati.every(card=>card.location.trim()),
+   "all six cached Saraswati cards must be enriched from a same-date local Pithoragarh calculation");
  const byTitle=Object.fromEntries(saraswati.map(card=>[card.title,card.text]));
  for(const title of ["देवी सरस्वती का आवाहन / स्थापना","सरस्वती पूजा","सरस्वती बलिदान",
    "सरस्वती विसर्जन","दक्षिण सरस्वती पूजा","विद्यारम्भम्"])
