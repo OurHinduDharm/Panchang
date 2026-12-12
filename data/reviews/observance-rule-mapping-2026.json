@@ -1407,13 +1407,13 @@
     },
     {
       "date": "2026-12-20",
-      "title": "मोक्षदा एकादशी / गीता जयंती",
+      "title": "मोक्षदा एकादशी",
       "hinduTithi": "मार्गशीर्ष शुक्ल एकादशी",
       "observanceId": "ekadashi-smarta-udaya-2026-12-20",
       "ruleId": "ekadashi-smarta-udaya",
       "classification": "candidate-needs-source-approval",
       "reason": "स्मार्त उदयव्यापिनी एकादशी प्रोफ़ाइल; लगातार दो सूर्योदय, वृद्धि/क्षय और संबंधित निर्णय की गणितीय जाँच आवश्यक।",
-      "recordKey": "2026-12-20::मोक्षदा एकादशी / गीता जयंती",
+      "recordKey": "2026-12-20::मोक्षदा एकादशी",
       "lunarMonth": "मार्गशीर्ष",
       "paksha": "शुक्ल पक्ष",
       "targetTithiIndex": 10
