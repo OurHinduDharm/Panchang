@@ -852,8 +852,21 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         // beyond the guarded three-muhurta boundary in this sequence.
         if(atRise(p,6)&&atRise(n,8)&&remaining>145*60000)date=d.date;
         if(remaining>145*60000)monthlyDate=d.date;
+      }else if(rises.length===2){
+        // Rebuild the complete-day witness from the independent physical
+        // cycle, not the selected row or its serialized window evidence.
+        const [first,second]=rises,p=days[days.indexOf(first)-1],n=days[days.indexOf(second)+1];
+        const fullDate=completeSunriseDay(c,rises);
+        const tail=Date.parse(c.end)-Date.parse(second.sunrise);
+        if(fullDate&&completeDay(first,second)&&
+           first.tithis.length===1&&completeDay(second,n)&&atRise(first,7)&&atRise(second,7)&&
+           second.tithis[1]?.index===8&&Date.parse(second.tithis[1].startTime)===end){
+          if(tail<143*60000)monthlyDate=fullDate; // existing ordinary monthly guard
+          if(completeDay(p,first)&&atRise(p,6)&&p.tithis.length===2&&p.tithis[1].index===7&&
+             Date.parse(p.tithis[1].startTime)===start&&atRise(n,8))date=fullDate;
+        }
       }
-      expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey,ruleId,ruleVersion:"1",date,mustHold:!date});
+      expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey,ruleId,ruleVersion:"2",date,mustHold:!date});
       if(date&&date===monthlyDate)continue;
     }
     let rule = recurringRules.get(index);
