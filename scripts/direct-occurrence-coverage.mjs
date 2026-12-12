@@ -60,7 +60,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   // Independent regular Hasta evidence, without calling the date resolver.
   const samaveda=ordinarySamavedaWitness(year,dailyPanchang);
   const samavedaRule="samaveda-upakarma-aparahna",samavedaKey="सामवेदियों का उपाकर्म";
-  expected.set([year,samavedaRule,samavedaKey].join(":"),{contentKey:samavedaKey,ruleId:samavedaRule,ruleVersion:"1",...samaveda,mustHold:!samaveda});
+  expected.set([year,samavedaRule,samavedaKey].join(":"),{contentKey:samavedaKey,ruleId:samavedaRule,ruleVersion:"2",date:samaveda?.date,first:samaveda?.first,last:samaveda?.last,mustHold:!samaveda});
   if (!shravana) return {expected: null, issues: [{reason: "incomplete-regular-shravana-month"}]};
   for (const row of shravana.records) expected.set(row.occurrenceId, {...row, date: row.expectedDate});
   // One actual sunrise sign transition for each of the twelve annual slots.
