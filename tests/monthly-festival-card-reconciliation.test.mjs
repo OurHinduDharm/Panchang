@@ -65,27 +65,33 @@ test("reviewed dates remain at reference location; other city can use computed s
  assert.deepEqual(mergeMonthlyNavratriCards([original],{recognized:true,events:[generated]},false),[generated]);
  assert.deepEqual(mergeMonthlyNavratriCards([original],{recognized:false,events:[]}),[original]);
 });
-test("Saraswati Balidan has no invented muhurta; Visarjana uses the sourced Shravana first pada",()=>{
+test("Balidan has no invented time; Shravana onset belongs to its local sunrise day",()=>{
  const widget=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
- const start=widget.indexOf('// धर्मसिन्धु में बलिदान हेतु उत्तराषाढ़ा');
- const visarjana=widget.indexOf('// निर्णयसिन्धु: श्रवण के प्रथम पाद',start);
- const end=widget.indexOf('    return found.filter(item=>',visarjana);
- assert.ok(start>=0&&visarjana>start&&end>visarjana,"Saraswati ritual selection blocks exist");
+ const start=widget.indexOf('var uttaraWindow=');
+ const visarjana=widget.indexOf('var shravanaSpan=',start);
+ const end=widget.indexOf('var southern=',visarjana);
+ assert.ok(start>=0&&visarjana>start&&end>visarjana,"separate Saraswati selection blocks exist");
  const balidanBlock=widget.slice(start,visarjana);
  const visarjanaBlock=widget.slice(visarjana,end);
  assert.match(balidanBlock,/findNakshatraInterval\(p,"उत्तराषाढ़ा",sunrise,sunset\)/);
- assert.doesNotMatch(balidanBlock,/setSaraswatiTimeWindow/);
- assert.match(visarjanaBlock,/findNakshatraCivilDayInterval\(p,iso,"श्रवण"\)/);
+ assert.doesNotMatch(balidanBlock,/setSaraswatiTimeWindow|muhurtaStart|muhurtaEnd/);
+ assert.match(visarjanaBlock,/findNakshatraInterval\(p,"श्रवण",sunrise,nextSunrise,true\)/);
+ assert.match(visarjanaBlock,/shravanaSpan\.start>sunrise&&shravanaSpan\.start<nextSunrise/);
+ assert.match(visarjanaBlock,/continuation\.start\.getTime\(\)===shravanaSpan\.end\.getTime\(\)/);
  assert.match(visarjanaBlock,/shravanaFirstPadaWindow\(shravanaSpan/);
  assert.match(visarjanaBlock,/श्रवण का प्रथम पाद/);
 });
-test("Shravana first-pada window is solved from angular boundaries",()=>{
- const span={start:new Date(0),end:new Date(26667)};
- const result=shravanaFirstPadaWindow(span,t=>266+2/3+t*0.0005);
+test("Shravana first-pada solver locates both 280° and 283°20′ and rejects Uttarashadha",()=>{
+ const span={start:new Date(0),end:new Date(20000)};
+ // The fixture starts before Shravana so both edges must be solved.
+ const moonAt=t=>279+t*0.0005;
+ const result=shravanaFirstPadaWindow(span,moonAt);
  assert.ok(result);
- assert.ok(Math.abs(result.start.getTime())<500);
- assert.ok(Math.abs(result.end.getTime()-6667)<500);
- assert.equal(shravanaFirstPadaWindow(span,()=>280),null);
+ assert.ok(Math.abs(result.start.getTime()-2000)<500);
+ assert.ok(Math.abs(result.end.getTime()-8667)<500);
+ assert.equal(shravanaFirstPadaWindow(span,t=>266+2/3+t*0.0005),null);
+ assert.equal(shravanaFirstPadaWindow({start:span.start,end:new Date(4000)},moonAt),null,
+   "an interval that ends within the pada does not establish its end");
 });
 test("Saraswati approved and computed versions share one card per ritual, separate phases remain",()=>{
  const source=month("2027-10").filter(e=>/सरस्वती/.test(e.title));
