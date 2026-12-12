@@ -348,6 +348,18 @@
       "sourceUrl": "https://www.drikpanchang.com/calendars/purnima/purnima-calendar.html?year=2027"
     },
     {
+      "date": "2027-02-20",
+      "dateLabel": "20 फरवरी",
+      "title": "माघ पूर्णिमा व्रत",
+      "description": "माघ पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "माघ शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2027"
+    },
+    {
       "date": "2027-02-21",
       "dateLabel": "21 फ़रवरी",
       "title": "उपच्छाया चंद्रग्रहण",
@@ -375,6 +387,18 @@
       "sourceUrl": "https://www.drikpanchang.com/vrats/sankashti-chaturthi-dates.html?year=2027"
     },
     {
+      "date": "2027-02-26",
+      "dateLabel": "26 फरवरी",
+      "title": "यशोदा जयंती",
+      "description": "फाल्गुन कृष्ण षष्ठी को माता यशोदा का स्मरण करें। श्रीकृष्ण की बाल-लीलाओं का पाठ और भजन करें।",
+      "category": "जयंती",
+      "hinduTithi": "फाल्गुन कृष्ण षष्ठी",
+      "sourceName": "पिथौरागढ़ की सूर्योदय गणना · दृक् पंचांग यशोदा जयंती",
+      "sourceUrl": "https://www.drikpanchang.com/jayanti/yashoda/yashoda-jayanti-date-time.html?year=2027",
+      "reviewStatus": "approved",
+      "showReviewStatus": false
+    },
+    {
       "date": "2027-02-27",
       "dateLabel": "27 फ़रवरी",
       "title": "मासिक कृष्ण जन्माष्टमी",
@@ -382,6 +406,18 @@
       "category": "व्रत",
       "reviewStatus": "approved",
       "hinduTithi": "फाल्गुन कृष्ण अष्टमी"
+    },
+    {
+      "date": "2027-02-27",
+      "dateLabel": "27 फरवरी",
+      "title": "शबरी जयंती",
+      "description": "फाल्गुन कृष्ण सप्तमी को श्रीराम की भक्त शबरी का स्मरण किया जाता है। रामायण में वर्णित शबरी प्रसंग पढ़ें और श्रीराम का नाम-स्मरण करें।",
+      "category": "जयंती",
+      "hinduTithi": "फाल्गुन कृष्ण सप्तमी",
+      "sourceName": "पिथौरागढ़ की सूर्योदय गणना · दृक् पंचांग शबरी जयंती",
+      "sourceUrl": "https://www.drikpanchang.com/hindu-saints/shabari/shabari-jayanti-date-time.html?year=2027",
+      "reviewStatus": "approved",
+      "showReviewStatus": false
     },
     {
       "date": "2027-02-28",

@@ -346,6 +346,18 @@
       "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
     },
     {
+      "date": "2027-09-15",
+      "dateLabel": "15 सितंबर",
+      "title": "भाद्रपद पूर्णिमा व्रत",
+      "description": "भाद्रपद पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "भाद्रपद शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2027"
+    },
+    {
       "date": "2027-09-16",
       "dateLabel": "16 सितंबर",
       "title": "पितृपक्ष प्रारंभ / प्रतिपदा श्राद्ध",

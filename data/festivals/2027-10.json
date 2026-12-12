@@ -469,6 +469,30 @@
       "hinduTithi": "आश्विन शुक्ल पूर्णिमा"
     },
     {
+      "date": "2027-10-15",
+      "dateLabel": "15 अक्टूबर",
+      "title": "आश्विन पूर्णिमा व्रत",
+      "description": "आश्विन पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2027"
+    },
+    {
+      "date": "2027-10-16",
+      "dateLabel": "16 अक्टूबर",
+      "title": "कार्तिक मास प्रारंभ",
+      "description": "उत्तर भारत की पूर्णिमान्त गणना में आश्विन पूर्णिमा के बाद कृष्ण प्रतिपदा से कार्तिक मास का आरंभ होता है। कार्तिक में प्रातः स्नान और दीपदान की परंपरा है।",
+      "category": "मासारंभ",
+      "hinduTithi": "कार्तिक कृष्ण प्रतिपदा",
+      "sourceName": "पिथौरागढ़ की पूर्णिमान्त गणना · दृक् पंचांग अक्टूबर 2027",
+      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-october.html?year=2027",
+      "reviewStatus": "approved",
+      "showReviewStatus": false
+    },
+    {
       "date": "2027-10-18",
       "dateLabel": "18 अक्टूबर",
       "title": "करक चतुर्थी / करवा चौथ",

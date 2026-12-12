@@ -168,3 +168,14 @@ test("monthly download includes approved Shravana Mondays filed under generic vr
     for (const title of titles) assert.ok(content.includes("SUMMARY:" + title + "\r\n"), title);
   }
 });
+
+test("separate Gita Jayanti and Mokshada entries survive the December calendar export", () => {
+  for (const [year, day] of [[2026,20],[2027,9]]) {
+    const data = JSON.parse(readFileSync(new URL(`../data/festivals/${year}-12.json`, import.meta.url), "utf8"));
+    const date = `${year}-12-${String(day).padStart(2,"0")}`;
+    const matches = approvedCalendarEvents(data,year,12).filter(event => event.date === date);
+    assert.equal(matches.filter(event => event.title === "मोक्षदा एकादशी").length, 1);
+    assert.equal(matches.filter(event => event.title === "गीता जयंती").length, 1);
+    assert.ok(!matches.some(event => /मोक्षदा.*गीता/.test(event.title)));
+  }
+});
