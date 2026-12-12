@@ -148,7 +148,7 @@ try{
  await page.goto(blogger+"/p/masik-vrat-parv.html?year=2035&month=10");
  await page.evaluate(()=>localStorage.setItem("ohdPanchangCityId","profile:pithoragarh-project-target"));
  await page.reload();
- await page.waitForFunction(()=>/Pithoragarh/i.test(document.querySelector("#locationStatus")?.textContent??""),{},{timeout:30000});
+ await page.waitForFunction(()=>/पिथौरागढ़|Pithoragarh/i.test(document.querySelector("#locationStatus")?.textContent??""),{},{timeout:30000});
  await page.waitForFunction(()=>document.querySelector("#events .note")?.dataset.stage==="ready",{},{timeout:60000});
  const saraswati=await page.locator("#events .event").evaluateAll(nodes=>nodes.map(card=>({
    date:card.dataset.date,title:card.dataset.eventTitle,text:card.innerText,
