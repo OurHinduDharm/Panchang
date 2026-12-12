@@ -144,8 +144,7 @@ test("2029 annual review snapshot agrees with approved public dates for key loca
   assert.equal(junePurnima.sunriseTithi?.tithi,"चतुर्दशी");
   assert.equal(nextJunePurnima.sunriseTithi?.tithi,"पूर्णिमा");
   for(const [month,title,date,label] of [
-    [6,"ज्येष्ठ पूर्णिमा","2029-06-26","26 जून"],
-    [10,"मासिक स्कन्द षष्ठी","2029-10-13","13 अक्टूबर"]
+    [6,"ज्येष्ठ पूर्णिमा","2029-06-26","26 जून"]
   ]){
     const publicEvent=monthly(month,title);
     const reviewEvent=reviewed(month,title);
@@ -362,11 +361,6 @@ test("2029 monthly festival records remain in chronological civil-date order", (
 });
 
 test("2029 Pithoragarh Sharad Navratri combines Katyayani and Kalaratri on the Shashthi sunrise day when Saptami is kshaya", () => {
-  const skandaShashthi = has("2029-10-13", /^मासिक स्कन्द षष्ठी$/);
-  assert.ok(skandaShashthi);
-  assert.equal(skandaShashthi.hinduTithi, "आश्विन शुक्ल षष्ठी");
-  assert.equal(has("2029-10-12", /^मासिक स्कन्द षष्ठी$/), undefined);
-
   const dayFive = has("2029-10-12", /^शारदीय नवरात्र पंचमी — माँ स्कन्दमाता$/);
   assert.ok(dayFive);
   assert.equal(dayFive.hinduTithi, "आश्विन शुक्ल पंचमी");

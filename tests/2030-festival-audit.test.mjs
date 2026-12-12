@@ -290,7 +290,8 @@ test("2030 same-tithi festival observances preserve distinct cards where require
   assert.equal(has("2030-07-29", /द्वितीय श्रावण सोमवार/)?.hinduTithi, "श्रावण कृष्ण चतुर्दशी");
   assert.ok(has("2030-07-30", /हरियाली अमावस्या.*श्रावण अमावस्या.*दर्श अमावस्या.*तृतीय मंगला गौरी/));
   assert.ok(has("2030-08-04", /नाग पंचमी.*कल्कि जयंती/));
-  assert.equal(has("2030-08-05", /मासिक स्कन्द षष्ठी/)?.hinduTithi, "श्रावण शुक्ल षष्ठी");
+  assert.equal(has("2030-08-04", /^मासिक स्कन्द षष्ठी$/)?.hinduTithi, "श्रावण शुक्ल षष्ठी");
+  assert.equal(has("2030-08-05", /^मासिक स्कन्द षष्ठी$/), undefined);
   assert.equal(has("2030-08-09", /^वरलक्ष्मी व्रत$/)?.muhurtaRule, undefined);
   assert.equal(has("2030-08-09", /^श्रावण पुत्रदा एकादशी \(स्मार्त\)$/)?.muhurtaRule, "ekadashi-parana");
   assert.equal(has("2030-08-11", /रवि प्रदोष व्रत/)?.muhurtaRule, "pradosh-kala");
