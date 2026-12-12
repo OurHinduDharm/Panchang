@@ -3,6 +3,7 @@ import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,completeDay} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
+import {selectSaraswatiSouthDates} from "../saraswati-muhurta.mjs";
 export const SARASWATI_SLOTS=[
  ["देवी सरस्वती का आवाहन स्थापना","देवी सरस्वती का आवाहन / स्थापना","saraswati-mula-avahana","आश्विन, मूल नक्षत्र"],
  ["सरस्वती पूजा","सरस्वती पूजा","saraswati-purvashadha-puja","आश्विन, पूर्वाषाढ़ा नक्षत्र"],
@@ -67,50 +68,11 @@ export function selectSaraswatiDates(days,spans){
      }
    }
  }
- const tithiDate=(span)=>{
-   const a=ms(span.start),b=ms(span.end),rises=scope.filter(d=>a<=ms(d.sunrise)&&ms(d.sunrise)<b);
-   if(rises.length===1)return rises[0].date;
-   if(rises.length===2){
-     const full=rises.filter(d=>ms(d.nextSunrise)<=b);
-     if(full.length===1)return full[0].date;
-   }
-   if(!rises.length){
-     const d=scope.find(d=>ms(d.sunrise)<a&&b<ms(d.nextSunrise));
-     if(d&&a+60000<ms(d.sunrise)+(ms(d.sunset)-ms(d.sunrise))*2/5&&
-       b>ms(d.sunrise)+(ms(d.sunset)-ms(d.sunrise))*3/5+60000)return d.date;
-   }
- };
- const n=tithiDate(navami),v=tithiDate(dashami);
- set(4,n,"south-saraswati-local-navami");
- // Vidyarambham follows the southern Navami observance, not necessarily
- // Aparahna Dussehra. Require the verified Dashami.
- if(n&&v){
-   const gap=ms(v)-ms(n);
-   if(gap===dayMs)set(5,v,"vidyarambham-next-local-dashami");
-   // A verified repeated Navami can leave a whole extra local day
-   // between the South Puja card and the unique Dashami sunrise.
-   // Do not allow arbitrary gaps or dates inferred from the prior card.
-   if(gap===2*dayMs){
-     const middle=scope.find(d=>ms(d.date)===ms(n)+dayMs);
-     const target=scope.find(d=>d.date===v);
-     const navamiRises=scope.filter(d=>ms(navami.start)<=ms(d.sunrise)&&ms(d.sunrise)<ms(navami.end));
-     const dashamiRises=scope.filter(d=>ms(dashami.start)<=ms(d.sunrise)&&ms(d.sunrise)<ms(dashami.end));
-     if(middle&&target&&navamiRises.length===2&&navamiRises[0].date===n&&navamiRises[1].date===middle.date&&
-       middle.nextSunrise===target.sunrise&&dashamiRises.length===1&&dashamiRises[0].date===v){
-       // Date-only working policy for repeated Navami: compare actual
-       // Dashami overlap with local pratah-kala (first fifth of daylight).
-       // A few minutes of Dashami at the later sunrise must not outweigh
-       // a substantially longer morning on the preceding date.
-       const morningOverlap=d=>{
-         const a=ms(d.sunrise),b=ms(d.sunset);
-         return overlap(ms(dashami.start),ms(dashami.end),a,a+(b-a)/5);
-       };
-       const earlier=morningOverlap(middle),later=morningOverlap(target);
-       if(earlier>later+60000)set(5,middle.date,"vidyarambham-repeated-navami-longer-morning");
-       else if(later>60000)set(5,v,"vidyarambham-repeated-navami-unique-dashami");
-     }
-   }
- }
+ // South Puja is assigned by local Navami sunrise/complete-window
+ // geometry. Vidyarambham follows the selected Dashami, not Aparahna Dussehra.
+ const south=selectSaraswatiSouthDates(navami,dashami,scope);
+ set(4,south.southDate,"south-saraswati-local-navami");
+ set(5,south.vidyarambhamDate,south.vidyarambhamEvidence);
  return result;
 }
 export function calculateSaraswatiCycle(dailyPanchang){
