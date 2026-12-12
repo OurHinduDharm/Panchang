@@ -1,0 +1,55 @@
+name: Sphuta reference audit
+on:
+  pull_request:
+    paths:
+      - 'core/sphuta-v1.mjs'
+      - 'research/sphuta/**'
+      - 'tests/sphuta-v1.test.mjs'
+      - '.github/workflows/sphuta-reference.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install audit-only dependencies
+        run: |
+          npm install --no-save --no-package-lock astronomy-engine@2.1.19 @ishubhamx/panchangam-js@3.0.0 esbuild@0.25.12
+          pip install skyfield==1.53 jplephem==2.24 numpy==2.2.6 pyswisseph==2.10.3.2
+      - name: Core, real browser, and existing feature tests
+        env:
+          ESBUILD: ./node_modules/.bin/esbuild
+        run: |
+          node --test tests/sphuta-v1.test.mjs tests/mahapata-root-solver.test.mjs tests/eclipse-panchang-visibility.test.mjs tests/annual-tara-prediction.test.mjs tests/festival-observance-rules.test.mjs
+          node research/sphuta/browser-parity.mjs
+      - name: Fetch the pinned reference files
+        run: |
+          mkdir -p "$RUNNER_TEMP/sphuta"
+          cd "$RUNNER_TEMP/sphuta"
+          curl --fail --location --retry 3 -O https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp
+          for file in sepl_18.se1 semo_18.se1; do
+            curl --fail --location --retry 3 -O "https://raw.githubusercontent.com/aloistr/swisseph/e28c26536716e03c4530c93d08996e8d1fbb6a23/ephe/$file"
+          done
+      - name: Regenerate and check independent measurements
+        run: |
+          python research/sphuta/audit.py "$RUNNER_TEMP/sphuta" "$RUNNER_TEMP/sphuta/de440s.bsp" "$RUNNER_TEMP/sphuta-report.json"
+          python research/sphuta/check-report.py research/sphuta/measured.json "$RUNNER_TEMP/sphuta-report.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sphuta-reference-report
+          path: ${{ runner.temp }}/sphuta-report.json
+          if-no-files-found: warn

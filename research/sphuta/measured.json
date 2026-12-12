@@ -1,0 +1,1362 @@
+{
+  "ephemerisHashes": {
+    "sepl_18.se1": "9f057b316b1890a7f9340d0bf92db96edbab4939dbcc54762b62f6a70a059eb0",
+    "semo_18.se1": "1ca07bd67c24374d77226180c20a4f9996cba013697894810518e7eb582ca4f7",
+    "de440s.bsp": "c1c7feeab882263fc493a9d5a5b2ddd71b54826cdf65d8d17a76126b260a49f2"
+  },
+  "swissVersion": "2.10.03",
+  "grid": "daily 00:00 TT, 2026-01-01 through 2040-12-31",
+  "dailyEpochs": 5479,
+  "time": {
+    "legacyTTminusInputTTSeconds": {
+      "worstDateTT": "2040-12-31",
+      "n": 5479,
+      "medianAbs": 10.774039667690175,
+      "p95Abs": 15.727444312310778,
+      "maxAbs": 16.309253433378416,
+      "minSigned": 5.867443179836499,
+      "maxSigned": 16.309253433378416,
+      "signedAtWorst": 16.309253433378416,
+      "worstJdTT": 2466519.5
+    }
+  },
+  "ayanamsa": {
+    "meanVsSwissMean": {
+      "worstDateTT": "2040-12-31",
+      "n": 5479,
+      "medianAbs": 0.10081125228680321,
+      "p95Abs": 0.12136085756310422,
+      "maxAbs": 0.12364754857117077,
+      "minSigned": 0.07804296002404953,
+      "maxSigned": 0.12364754857117077,
+      "signedAtWorst": 0.12364754857117077,
+      "worstJdTT": 2466519.5
+    },
+    "correctedVsSwissTrue": {
+      "worstDateTT": "2038-03-15",
+      "n": 5479,
+      "medianAbs": 0.10298288696048985,
+      "p95Abs": 0.22395843915774089,
+      "maxAbs": 0.3725094090214043,
+      "minSigned": -0.1753236691570237,
+      "maxSigned": 0.3725094090214043,
+      "signedAtWorst": 0.3725094090214043,
+      "worstJdTT": 2465497.5
+    },
+    "legacyVsSwissTrue": {
+      "worstDateTT": "2038-11-12",
+      "n": 5479,
+      "medianAbs": 13.835344912581604,
+      "p95Abs": 17.950500368239087,
+      "maxAbs": 18.980401442649963,
+      "minSigned": -18.74615226241758,
+      "maxSigned": 18.980401442649963,
+      "signedAtWorst": 18.980401442649963,
+      "worstJdTT": 2465739.5
+    }
+  },
+  "bodies": {
+    "Sun": {
+      "vsSwiss": {
+        "worstDateTT": "2026-06-04",
+        "n": 5479,
+        "medianAbs": 0.48023659099953875,
+        "p95Abs": 1.3431064828841948,
+        "maxAbs": 2.061777651238117,
+        "minSigned": -2.061777651238117,
+        "maxSigned": 1.2788855278586198,
+        "signedAtWorst": -2.061777651238117,
+        "worstJdTT": 2461195.5
+      },
+      "siderealVsSwiss": {
+        "worstDateTT": "2035-03-18",
+        "n": 5479,
+        "medianAbs": 0.5387795707179066,
+        "p95Abs": 1.4211287127079684,
+        "maxAbs": 2.1576606606231508,
+        "minSigned": -2.1576606606231508,
+        "maxSigned": 1.2587675621716699,
+        "signedAtWorst": -2.1576606606231508,
+        "worstJdTT": 2464404.5
+      },
+      "differentNakshatra": 0,
+      "differentQuarter": 0,
+      "legacySiderealVsSwiss": {
+        "worstDateTT": "2038-10-30",
+        "n": 5479,
+        "medianAbs": 13.78685437113063,
+        "p95Abs": 18.054932957248866,
+        "maxAbs": 20.09442458556805,
+        "minSigned": -20.09442458556805,
+        "maxSigned": 19.73224905123061,
+        "signedAtWorst": -20.09442458556805,
+        "worstJdTT": 2465726.5
+      },
+      "vsDE440": {
+        "worstDateTT": "2026-06-04",
+        "n": 5479,
+        "medianAbs": 0.48053192897441477,
+        "p95Abs": 1.3429935874989942,
+        "maxAbs": 2.0616374615542554,
+        "minSigned": -2.0616374615542554,
+        "maxSigned": 1.2796871905948137,
+        "signedAtWorst": -2.0616374615542554,
+        "worstJdTT": 2461195.5
+      },
+      "legacyVsDE440": {
+        "worstDateTT": "2026-06-04",
+        "n": 5479,
+        "medianAbs": 0.3911185382094118,
+        "p95Abs": 1.293257704753614,
+        "maxAbs": 1.817195189460108,
+        "minSigned": -1.817195189460108,
+        "maxSigned": 1.748696595450383,
+        "signedAtWorst": -1.817195189460108,
+        "worstJdTT": 2461195.5
+      },
+      "DE440vsSwiss": {
+        "worstDateTT": "2028-02-08",
+        "n": 5479,
+        "medianAbs": 0.0003521309963616659,
+        "p95Abs": 0.0010773879068892702,
+        "maxAbs": 0.0024805841349007096,
+        "minSigned": -0.0024805841349007096,
+        "maxSigned": 0.0019877851173077943,
+        "signedAtWorst": -0.0024805841349007096,
+        "worstJdTT": 2461809.5
+      },
+      "dailyCardVsDE440": {
+        "worstDateTT": "2035-02-18",
+        "n": 5479,
+        "medianAbs": 0.40954753280857403,
+        "p95Abs": 1.2122804678108412,
+        "maxAbs": 1.724849314155108,
+        "minSigned": -1.724849314155108,
+        "maxSigned": 1.686819368524084,
+        "signedAtWorst": -1.724849314155108,
+        "worstJdTT": 2464376.5
+      },
+      "vsHorizons": {
+        "worstDateTT": "2035-03-21",
+        "n": 30,
+        "medianAbs": 0.28888936135444965,
+        "p95Abs": 1.0488015839587201,
+        "maxAbs": 1.8887913600906359,
+        "minSigned": -1.8887913600906359,
+        "maxSigned": 0.7741807475667883,
+        "signedAtWorst": -1.8887913600906359,
+        "worstJdTT": 2464407.5
+      }
+    },
+    "Moon": {
+      "vsSwiss": {
+        "worstDateTT": "2032-02-10",
+        "n": 5479,
+        "medianAbs": 0.5592303731646098,
+        "p95Abs": 1.663040378375626,
+        "maxAbs": 3.563175843441968,
+        "minSigned": -3.2874634161657923,
+        "maxSigned": 3.563175843441968,
+        "signedAtWorst": 3.563175843441968,
+        "worstJdTT": 2463272.5
+      },
+      "siderealVsSwiss": {
+        "worstDateTT": "2032-02-10",
+        "n": 5479,
+        "medianAbs": 0.6033264940697336,
+        "p95Abs": 1.7487887332345051,
+        "maxAbs": 3.4887851353460064,
+        "minSigned": -3.4726531422734297,
+        "maxSigned": 3.4887851353460064,
+        "signedAtWorst": 3.4887851353460064,
+        "worstJdTT": 2463272.5
+      },
+      "differentNakshatra": 0,
+      "differentQuarter": 1,
+      "legacySiderealVsSwiss": {
+        "worstDateTT": "2030-01-23",
+        "n": 5479,
+        "medianAbs": 10.424652119991151,
+        "p95Abs": 21.38819247008314,
+        "maxAbs": 24.79190722273188,
+        "minSigned": -13.027538461858512,
+        "maxSigned": 24.79190722273188,
+        "signedAtWorst": 24.79190722273188,
+        "worstJdTT": 2462524.5
+      },
+      "vsDE440": {
+        "worstDateTT": "2032-02-10",
+        "n": 5479,
+        "medianAbs": 0.5584175595913621,
+        "p95Abs": 1.6623116494213261,
+        "maxAbs": 3.5644292979213787,
+        "minSigned": -3.285539497528589,
+        "maxSigned": 3.5644292979213787,
+        "signedAtWorst": 3.5644292979213787,
+        "worstJdTT": 2463272.5
+      },
+      "legacyVsDE440": {
+        "worstDateTT": "2040-12-02",
+        "n": 5479,
+        "medianAbs": 5.4842778475745035,
+        "p95Abs": 8.621424135457119,
+        "maxAbs": 10.958450733596692,
+        "minSigned": 0.8012768357048117,
+        "maxSigned": 10.958450733596692,
+        "signedAtWorst": 10.958450733596692,
+        "worstJdTT": 2466490.5
+      },
+      "DE440vsSwiss": {
+        "worstDateTT": "2040-07-22",
+        "n": 5479,
+        "medianAbs": 0.0016509083252458367,
+        "p95Abs": 0.0035313239538936605,
+        "maxAbs": 0.005398744951889967,
+        "minSigned": -0.005398744951889967,
+        "maxSigned": 0.0015555236586806132,
+        "signedAtWorst": -0.005398744951889967,
+        "worstJdTT": 2466357.5
+      },
+      "dailyCardVsDE440": {
+        "worstDateTT": "2040-12-02",
+        "n": 5479,
+        "medianAbs": 5.4842778475745035,
+        "p95Abs": 8.621424135457119,
+        "maxAbs": 10.95845073369901,
+        "minSigned": 0.8012768357048117,
+        "maxSigned": 10.95845073369901,
+        "signedAtWorst": 10.95845073369901,
+        "worstJdTT": 2466490.5
+      },
+      "vsHorizons": {
+        "worstDateTT": "2034-03-21",
+        "n": 60,
+        "medianAbs": 0.6923457144807799,
+        "p95Abs": 1.5683429441639871,
+        "maxAbs": 1.9627597221756332,
+        "minSigned": -1.9627597221756332,
+        "maxSigned": 1.333843167935811,
+        "signedAtWorst": -1.9627597221756332,
+        "worstJdTT": 2464042.5
+      }
+    },
+    "Mercury": {
+      "vsSwiss": {
+        "worstDateTT": "2036-09-11",
+        "n": 5479,
+        "medianAbs": 1.6069052330294653,
+        "p95Abs": 5.161673011908761,
+        "maxAbs": 9.751917125777254,
+        "minSigned": -9.751917125777254,
+        "maxSigned": 8.653460264997648,
+        "signedAtWorst": -9.751917125777254,
+        "worstJdTT": 2464947.5
+      },
+      "siderealVsSwiss": {
+        "worstDateTT": "2036-09-11",
+        "n": 5479,
+        "medianAbs": 1.6311348030853878,
+        "p95Abs": 5.151302786204041,
+        "maxAbs": 9.854666539592927,
+        "minSigned": -9.854666539592927,
+        "maxSigned": 8.470648864522445,
+        "signedAtWorst": -9.854666539592927,
+        "worstJdTT": 2464947.5
+      },
+      "differentNakshatra": 1,
+      "differentQuarter": 2,
+      "legacySiderealVsSwiss": {
+        "worstDateTT": "2039-11-12",
+        "n": 5479,
+        "medianAbs": 13.201860172921442,
+        "p95Abs": 19.725523413353585,
+        "maxAbs": 24.097093845159634,
+        "minSigned": -24.097093845159634,
+        "maxSigned": 22.76493573924654,
+        "signedAtWorst": -24.097093845159634,
+        "worstJdTT": 2466104.5
+      },
+      "vsDE440": {
+        "worstDateTT": "2036-09-11",
+        "n": 5479,
+        "medianAbs": 1.6061684543274168,
+        "p95Abs": 5.160986680824634,
+        "maxAbs": 9.752590719847376,
+        "minSigned": -9.752590719847376,
+        "maxSigned": 8.652918531606701,
+        "signedAtWorst": -9.752590719847376,
+        "worstJdTT": 2464947.5
+      },
+      "legacyVsDE440": {
+        "worstDateTT": "2036-09-11",
+        "n": 5479,
+        "medianAbs": 1.6259536406550978,
+        "p95Abs": 5.099435309746239,
+        "maxAbs": 10.22329469392389,
+        "minSigned": -10.22329469392389,
+        "maxSigned": 8.311728769160709,
+        "signedAtWorst": -10.22329469392389,
+        "worstJdTT": 2464947.5
+      },
+      "DE440vsSwiss": {
+        "worstDateTT": "2035-11-12",
+        "n": 5479,
+        "medianAbs": 0.00036054799466000986,
+        "p95Abs": 0.0010947417513307296,
+        "maxAbs": 1.3136135057152387,
+        "minSigned": -1.3136135057152387,
+        "maxSigned": 0.00201903236529688,
+        "signedAtWorst": -1.3136135057152387,
+        "worstJdTT": 2464643.5
+      },
+      "vsHorizons": {
+        "worstDateTT": "2038-03-21",
+        "n": 74,
+        "medianAbs": 1.7932412767891037,
+        "p95Abs": 5.388501673863856,
+        "maxAbs": 7.343204640142176,
+        "minSigned": -6.878488878385269,
+        "maxSigned": 7.343204640142176,
+        "signedAtWorst": 7.343204640142176,
+        "worstJdTT": 2465503.5
+      }
+    },
+    "Venus": {
+      "vsSwiss": {
+        "worstDateTT": "2026-10-13",
+        "n": 5479,
+        "medianAbs": 1.0827022240164297,
+        "p95Abs": 6.584073303488358,
+        "maxAbs": 20.530240864479765,
+        "minSigned": -20.530240864479765,
+        "maxSigned": 10.630311504246492,
+        "signedAtWorst": -20.530240864479765,
+        "worstJdTT": 2461326.5
+      },
+      "siderealVsSwiss": {
+        "worstDateTT": "2026-10-13",
+        "n": 5479,
+        "medianAbs": 1.0973647452487967,
+        "p95Abs": 6.7010912343368965,
+        "maxAbs": 20.5324666260708,
+        "minSigned": -20.5324666260708,
+        "maxSigned": 10.432571767751142,
+        "signedAtWorst": -20.5324666260708,
+        "worstJdTT": 2461326.5
+      },
+      "differentNakshatra": 0,
+      "differentQuarter": 0,
+      "legacySiderealVsSwiss": {
+        "worstDateTT": "2030-01-27",
+        "n": 5479,
+        "medianAbs": 13.309020409292316,
+        "p95Abs": 19.191474155099964,
+        "maxAbs": 26.215050552787034,
+        "minSigned": -25.88790933614291,
+        "maxSigned": 26.215050552787034,
+        "signedAtWorst": 26.215050552787034,
+        "worstJdTT": 2462528.5
+      },
+      "vsDE440": {
+        "worstDateTT": "2026-10-13",
+        "n": 5479,
+        "medianAbs": 1.08215586666347,
+        "p95Abs": 6.584009460029837,
+        "maxAbs": 20.529753343646462,
+        "minSigned": -20.529753343646462,
+        "maxSigned": 10.630780766814496,
+        "signedAtWorst": -20.529753343646462,
+        "worstJdTT": 2461326.5
+      },
+      "legacyVsDE440": {
+        "worstDateTT": "2026-10-13",
+        "n": 5479,
+        "medianAbs": 1.1456858558176464,
+        "p95Abs": 6.578076601770132,
+        "maxAbs": 20.62958106963606,
+        "minSigned": -20.62958106963606,
+        "maxSigned": 10.416119651358713,
+        "signedAtWorst": -20.62958106963606,
+        "worstJdTT": 2461326.5
+      },
+      "DE440vsSwiss": {
+        "worstDateTT": "2032-06-02",
+        "n": 5479,
+        "medianAbs": 0.00036042531519342447,
+        "p95Abs": 0.0011008859462435774,
+        "maxAbs": 0.01829680813898449,
+        "minSigned": -0.01829680813898449,
+        "maxSigned": 0.009710917970551236,
+        "signedAtWorst": -0.01829680813898449,
+        "worstJdTT": 2463385.5
+      },
+      "vsHorizons": {
+        "worstDateTT": "2034-10-01",
+        "n": 72,
+        "medianAbs": 1.1870164287529406,
+        "p95Abs": 8.173381223532488,
+        "maxAbs": 12.62685782733115,
+        "minSigned": -12.62685782733115,
+        "maxSigned": 9.4398344406045,
+        "signedAtWorst": -12.62685782733115,
+        "worstJdTT": 2464236.5
+      }
+    },
+    "Mars": {
+      "vsSwiss": {
+        "worstDateTT": "2035-10-02",
+        "n": 5479,
+        "medianAbs": 0.8906104759148548,
+        "p95Abs": 5.9453202819304325,
+        "maxAbs": 12.620046905021809,
+        "minSigned": -5.088444191289909,
+        "maxSigned": 12.620046905021809,
+        "signedAtWorst": 12.620046905021809,
+        "worstJdTT": 2464602.5
+      },
+      "siderealVsSwiss": {
+        "worstDateTT": "2035-10-02",
+        "n": 5479,
+        "medianAbs": 0.9134538148600768,
+        "p95Abs": 5.874559323012817,
+        "maxAbs": 12.619786301297609,
+        "minSigned": -5.246594172797359,
+        "maxSigned": 12.619786301297609,
+        "signedAtWorst": 12.619786301297609,
+        "worstJdTT": 2464602.5
+      },
+      "differentNakshatra": 0,
+      "differentQuarter": 1,
+      "legacySiderealVsSwiss": {
+        "worstDateTT": "2031-07-19",
+        "n": 5479,
+        "medianAbs": 14.280990482461675,
+        "p95Abs": 19.798498429555586,
+        "maxAbs": 25.41552212468332,
+        "minSigned": -21.263276188619784,
+        "maxSigned": 25.41552212468332,
+        "signedAtWorst": 25.41552212468332,
+        "worstJdTT": 2463066.5
+      },
+      "vsDE440": {
+        "worstDateTT": "2035-10-02",
+        "n": 5479,
+        "medianAbs": 0.8905958571062911,
+        "p95Abs": 5.945618389596345,
+        "maxAbs": 12.620342155310027,
+        "minSigned": -5.088653870757298,
+        "maxSigned": 12.620342155310027,
+        "signedAtWorst": 12.620342155310027,
+        "worstJdTT": 2464602.5
+      },
+      "legacyVsDE440": {
+        "worstDateTT": "2035-10-02",
+        "n": 5479,
+        "medianAbs": 0.8723816499013992,
+        "p95Abs": 6.134954285089404,
+        "maxAbs": 12.531747807861393,
+        "minSigned": -4.716011052164504,
+        "maxSigned": 12.531747807861393,
+        "signedAtWorst": 12.531747807861393,
+        "worstJdTT": 2464602.5
+      },
+      "DE440vsSwiss": {
+        "worstDateTT": "2028-02-08",
+        "n": 5479,
+        "medianAbs": 0.0003475269863884023,
+        "p95Abs": 0.0010714278641898985,
+        "maxAbs": 0.0025333172743557952,
+        "minSigned": -0.0025333172743557952,
+        "maxSigned": 0.002466759417529829,
+        "signedAtWorst": -0.0025333172743557952,
+        "worstJdTT": 2461809.5
+      },
+      "vsHorizons": {
+        "worstDateTT": "2035-10-15",
+        "n": 60,
+        "medianAbs": 0.9498370654739574,
+        "p95Abs": 7.056301461597627,
+        "maxAbs": 11.272783822255406,
+        "minSigned": -3.8064293610204913,
+        "maxSigned": 11.272783822255406,
+        "signedAtWorst": 11.272783822255406,
+        "worstJdTT": 2464615.5
+      }
+    },
+    "Jupiter": {
+      "vsSwiss": {
+        "worstDateTT": "2034-07-31",
+        "n": 5479,
+        "medianAbs": 1.6924371593518117,
+        "p95Abs": 4.100205627617015,
+        "maxAbs": 4.827588345131062,
+        "minSigned": -3.9737713732165503,
+        "maxSigned": 4.827588345131062,
+        "signedAtWorst": 4.827588345131062,
+        "worstJdTT": 2464174.5
+      },
+      "siderealVsSwiss": {
+        "worstDateTT": "2034-08-14",
+        "n": 5479,
+        "medianAbs": 1.6679974883800242,
+        "p95Abs": 4.047954888186495,
+        "maxAbs": 4.703619679730764,
+        "minSigned": -4.126636170030906,
+        "maxSigned": 4.703619679730764,
+        "signedAtWorst": 4.703619679730764,
+        "worstJdTT": 2464188.5
+      },
+      "differentNakshatra": 0,
+      "differentQuarter": 0,
+      "legacySiderealVsSwiss": {
+        "worstDateTT": "2038-05-04",
+        "n": 5479,
+        "medianAbs": 13.897041483198791,
+        "p95Abs": 19.36086307552614,
+        "maxAbs": 21.764105539909906,
+        "minSigned": -21.764105539909906,
+        "maxSigned": 19.72073739862026,
+        "signedAtWorst": -21.764105539909906,
+        "worstJdTT": 2465547.5
+      },
+      "vsDE440": {
+        "worstDateTT": "2034-07-31",
+        "n": 5479,
+        "medianAbs": 1.692629307626703,
+        "p95Abs": 4.100285798638197,
+        "maxAbs": 4.827599261864179,
+        "minSigned": -3.9740956145351447,
+        "maxSigned": 4.827599261864179,
+        "signedAtWorst": 4.827599261864179,
+        "worstJdTT": 2464174.5
+      },
+      "legacyVsDE440": {
+        "worstDateTT": "2034-07-31",
+        "n": 5479,
+        "medianAbs": 1.7049341813162755,
+        "p95Abs": 4.093006775829053,
+        "maxAbs": 4.832577455874798,
+        "minSigned": -3.9959280172752187,
+        "maxSigned": 4.832577455874798,
+        "signedAtWorst": 4.832577455874798,
+        "worstJdTT": 2464174.5
+      },
+      "DE440vsSwiss": {
+        "worstDateTT": "2028-02-08",
+        "n": 5479,
+        "medianAbs": 0.00034644384641069337,
+        "p95Abs": 0.0010919284727606278,
+        "maxAbs": 0.0026984007604369253,
+        "minSigned": -0.0026984007604369253,
+        "maxSigned": 0.002162039686481876,
+        "signedAtWorst": -0.0026984007604369253,
+        "worstJdTT": 2461809.5
+      },
+      "vsHorizons": {
+        "worstDateTT": "2036-10-14",
+        "n": 64,
+        "medianAbs": 1.7149962031624,
+        "p95Abs": 3.968059493203099,
+        "maxAbs": 4.56914936519297,
+        "minSigned": -3.843220533190106,
+        "maxSigned": 4.56914936519297,
+        "signedAtWorst": 4.56914936519297,
+        "worstJdTT": 2464980.5
+      }
+    },
+    "Saturn": {
+      "vsSwiss": {
+        "worstDateTT": "2027-10-07",
+        "n": 5479,
+        "medianAbs": 3.963921167905937,
+        "p95Abs": 9.732072343678054,
+        "maxAbs": 10.7207235723763,
+        "minSigned": -10.7207235723763,
+        "maxSigned": 8.61196286006134,
+        "signedAtWorst": -10.7207235723763,
+        "worstJdTT": 2461685.5
+      },
+      "siderealVsSwiss": {
+        "worstDateTT": "2027-10-22",
+        "n": 5479,
+        "medianAbs": 3.969233079226342,
+        "p95Abs": 9.810025075328205,
+        "maxAbs": 10.699233020113752,
+        "minSigned": -10.699233020113752,
+        "maxSigned": 8.394746247927287,
+        "signedAtWorst": -10.699233020113752,
+        "worstJdTT": 2461700.5
+      },
+      "differentNakshatra": 1,
+      "differentQuarter": 4,
+      "legacySiderealVsSwiss": {
+        "worstDateTT": "2030-08-13",
+        "n": 5479,
+        "medianAbs": 9.3888716856668,
+        "p95Abs": 17.374018774155502,
+        "maxAbs": 19.619589711351182,
+        "minSigned": -17.41982121619685,
+        "maxSigned": 19.619589711351182,
+        "signedAtWorst": 19.619589711351182,
+        "worstJdTT": 2462726.5
+      },
+      "vsDE440": {
+        "worstDateTT": "2027-10-07",
+        "n": 5479,
+        "medianAbs": 3.964359509723181,
+        "p95Abs": 9.731924088806634,
+        "maxAbs": 10.7207190685358,
+        "minSigned": -10.7207190685358,
+        "maxSigned": 8.611957163600437,
+        "signedAtWorst": -10.7207190685358,
+        "worstJdTT": 2461685.5
+      },
+      "legacyVsDE440": {
+        "worstDateTT": "2027-10-07",
+        "n": 5479,
+        "medianAbs": 3.9459333562945176,
+        "p95Abs": 9.738890349401572,
+        "maxAbs": 10.743064883820352,
+        "minSigned": -10.743064883820352,
+        "maxSigned": 8.58766485993101,
+        "signedAtWorst": -10.743064883820352,
+        "worstJdTT": 2461685.5
+      },
+      "DE440vsSwiss": {
+        "worstDateTT": "2028-02-08",
+        "n": 5479,
+        "medianAbs": 0.00035029745504289167,
+        "p95Abs": 0.0010859729729872922,
+        "maxAbs": 0.0025857658670247474,
+        "minSigned": -0.0025857658670247474,
+        "maxSigned": 0.002084754794395849,
+        "signedAtWorst": -0.0025857658670247474,
+        "worstJdTT": 2461809.5
+      },
+      "vsHorizons": {
+        "worstDateTT": "2026-12-11",
+        "n": 67,
+        "medianAbs": 4.24746769565445,
+        "p95Abs": 9.678862018321297,
+        "maxAbs": 9.878536314408848,
+        "minSigned": -9.878536314408848,
+        "maxSigned": 8.428717291633347,
+        "signedAtWorst": -9.878536314408848,
+        "worstJdTT": 2461385.5
+      }
+    },
+    "Uranus": {
+      "vsSwiss": {
+        "worstDateTT": "2037-01-12",
+        "n": 5479,
+        "medianAbs": 2.9196214353419236,
+        "p95Abs": 6.873438570846702,
+        "maxAbs": 7.3564755124152725,
+        "minSigned": -7.3564755124152725,
+        "maxSigned": 2.7904083905468724,
+        "signedAtWorst": -7.3564755124152725,
+        "worstJdTT": 2465070.5
+      },
+      "siderealVsSwiss": {
+        "worstDateTT": "2037-01-21",
+        "n": 5479,
+        "medianAbs": 3.0148212176072775,
+        "p95Abs": 6.998477664227494,
+        "maxAbs": 7.36325032419245,
+        "minSigned": -7.36325032419245,
+        "maxSigned": 2.742720092487616,
+        "signedAtWorst": -7.36325032419245,
+        "worstJdTT": 2465079.5
+      },
+      "differentNakshatra": 1,
+      "differentQuarter": 2,
+      "legacySiderealVsSwiss": {
+        "worstDateTT": "2037-11-08",
+        "n": 5479,
+        "medianAbs": 14.169172211416026,
+        "p95Abs": 22.97842305271615,
+        "maxAbs": 24.740437498940082,
+        "minSigned": -24.740437498940082,
+        "maxSigned": 17.96843788465594,
+        "signedAtWorst": -24.740437498940082,
+        "worstJdTT": 2465370.5
+      },
+      "vsDE440": {
+        "worstDateTT": "2037-01-12",
+        "n": 5479,
+        "medianAbs": 2.920136333341361,
+        "p95Abs": 6.873658021124811,
+        "maxAbs": 7.3564986657856934,
+        "minSigned": -7.3564986657856934,
+        "maxSigned": 4.145717148287531,
+        "signedAtWorst": -7.3564986657856934,
+        "worstJdTT": 2465070.5
+      },
+      "legacyVsDE440": {
+        "worstDateTT": "2037-01-12",
+        "n": 5479,
+        "medianAbs": 2.9037711094133556,
+        "p95Abs": 6.872221012205271,
+        "maxAbs": 7.380428524174931,
+        "minSigned": -7.380428524174931,
+        "maxSigned": 4.163785943080711,
+        "signedAtWorst": -7.380428524174931,
+        "worstJdTT": 2465070.5
+      },
+      "DE440vsSwiss": {
+        "worstDateTT": "2028-05-31",
+        "n": 5479,
+        "medianAbs": 0.00037010931919212453,
+        "p95Abs": 0.001125866841675815,
+        "maxAbs": 1.3553087578429768,
+        "minSigned": -1.3553087578429768,
+        "maxSigned": 0.0129880994791165,
+        "signedAtWorst": -1.3553087578429768,
+        "worstJdTT": 2461922.5
+      },
+      "vsHorizons": {
+        "worstDateTT": "2037-12-31",
+        "n": 68,
+        "medianAbs": 3.0569293611904413,
+        "p95Abs": 6.94857979724361,
+        "maxAbs": 7.372807476906473,
+        "minSigned": -7.372807476906473,
+        "maxSigned": 0.8876050888716236,
+        "signedAtWorst": -7.372807476906473,
+        "worstJdTT": 2465423.5
+      }
+    },
+    "Neptune": {
+      "vsSwiss": {
+        "worstDateTT": "2026-10-26",
+        "n": 5479,
+        "medianAbs": 6.072898261834325,
+        "p95Abs": 11.497894041831387,
+        "maxAbs": 12.222947812699658,
+        "minSigned": 1.084985180636977,
+        "maxSigned": 12.222947812699658,
+        "signedAtWorst": 12.222947812699658,
+        "worstJdTT": 2461339.5
+      },
+      "siderealVsSwiss": {
+        "worstDateTT": "2026-10-10",
+        "n": 5479,
+        "medianAbs": 5.964318862947948,
+        "p95Abs": 11.429386783745485,
+        "maxAbs": 12.11043338653326,
+        "minSigned": 0.9237095972594034,
+        "maxSigned": 12.11043338653326,
+        "signedAtWorst": 12.11043338653326,
+        "worstJdTT": 2461323.5
+      },
+      "differentNakshatra": 0,
+      "differentQuarter": 3,
+      "legacySiderealVsSwiss": {
+        "worstDateTT": "2029-01-30",
+        "n": 5479,
+        "medianAbs": 15.403401809862771,
+        "p95Abs": 26.010036064242286,
+        "maxAbs": 27.28746293535096,
+        "minSigned": -16.564982676709405,
+        "maxSigned": 27.28746293535096,
+        "signedAtWorst": 27.28746293535096,
+        "worstJdTT": 2462166.5
+      },
+      "vsDE440": {
+        "worstDateTT": "2026-10-26",
+        "n": 5479,
+        "medianAbs": 6.0731182517997695,
+        "p95Abs": 11.498361227320402,
+        "maxAbs": 12.222409157038783,
+        "minSigned": 1.0852010321400485,
+        "maxSigned": 12.222409157038783,
+        "signedAtWorst": 12.222409157038783,
+        "worstJdTT": 2461339.5
+      },
+      "legacyVsDE440": {
+        "worstDateTT": "2026-10-26",
+        "n": 5479,
+        "medianAbs": 6.0732761492772624,
+        "p95Abs": 11.505773281819529,
+        "maxAbs": 12.216307517780933,
+        "minSigned": 1.0752987795285662,
+        "maxSigned": 12.216307517780933,
+        "signedAtWorst": 12.216307517780933,
+        "worstJdTT": 2461339.5
+      },
+      "DE440vsSwiss": {
+        "worstDateTT": "2035-12-23",
+        "n": 5479,
+        "medianAbs": 0.00035535698543753824,
+        "p95Abs": 0.0011291220732800858,
+        "maxAbs": 0.0023848181285757164,
+        "minSigned": -0.0023848181285757164,
+        "maxSigned": 0.002069803042559215,
+        "signedAtWorst": -0.0023848181285757164,
+        "worstJdTT": 2464684.5
+      },
+      "vsHorizons": {
+        "worstDateTT": "2026-12-13",
+        "n": 73,
+        "medianAbs": 6.222508154462503,
+        "p95Abs": 11.564209942212072,
+        "maxAbs": 12.001867284504897,
+        "minSigned": 1.2262987824556149,
+        "maxSigned": 12.001867284504897,
+        "signedAtWorst": 12.001867284504897,
+        "worstJdTT": 2461387.5
+      }
+    },
+    "Pluto": {
+      "vsSwiss": {
+        "worstDateTT": "2040-06-01",
+        "n": 5479,
+        "medianAbs": 2.3968360321759974,
+        "p95Abs": 3.43916156168234,
+        "maxAbs": 3.804328730029738,
+        "minSigned": -3.804328730029738,
+        "maxSigned": -1.210378449422933,
+        "signedAtWorst": -3.804328730029738,
+        "worstJdTT": 2466306.5
+      },
+      "siderealVsSwiss": {
+        "worstDateTT": "2040-06-15",
+        "n": 5479,
+        "medianAbs": 2.5071293689052254,
+        "p95Abs": 3.552576472404779,
+        "maxAbs": 3.7826652367584757,
+        "minSigned": -3.7826652367584757,
+        "maxSigned": -1.4130201815532928,
+        "signedAtWorst": -3.7826652367584757,
+        "worstJdTT": 2466320.5
+      },
+      "differentNakshatra": 0,
+      "differentQuarter": 3,
+      "legacySiderealVsSwiss": {
+        "worstDateTT": "2039-05-08",
+        "n": 5479,
+        "medianAbs": 13.289053296375641,
+        "p95Abs": 20.758800626899756,
+        "maxAbs": 22.05319324971242,
+        "minSigned": -22.05319324971242,
+        "maxSigned": 16.8257151852913,
+        "signedAtWorst": -22.05319324971242,
+        "worstJdTT": 2465916.5
+      },
+      "vsDE440": {
+        "worstDateTT": "2040-06-01",
+        "n": 5479,
+        "medianAbs": 2.3964815920635374,
+        "p95Abs": 3.4375138408540793,
+        "maxAbs": 3.8037240708717945,
+        "minSigned": -3.8037240708717945,
+        "maxSigned": -1.2102363141593742,
+        "signedAtWorst": -3.8037240708717945,
+        "worstJdTT": 2466306.5
+      },
+      "legacyVsDE440": {
+        "worstDateTT": "2040-06-01",
+        "n": 5479,
+        "medianAbs": 2.3957651079626885,
+        "p95Abs": 3.4461755461143184,
+        "maxAbs": 3.8049916008503715,
+        "minSigned": -3.8049916008503715,
+        "maxSigned": -1.2055708891466566,
+        "signedAtWorst": -3.8049916008503715,
+        "worstJdTT": 2466306.5
+      },
+      "DE440vsSwiss": {
+        "worstDateTT": "2028-02-08",
+        "n": 5479,
+        "medianAbs": 0.0003955822421630728,
+        "p95Abs": 0.001174876388176926,
+        "maxAbs": 0.0028384496545186266,
+        "minSigned": -0.0028384496545186266,
+        "maxSigned": 0.002189729025303677,
+        "signedAtWorst": -0.0028384496545186266,
+        "worstJdTT": 2461809.5
+      },
+      "vsHorizons": {
+        "worstDateTT": "2040-05-28",
+        "n": 70,
+        "medianAbs": 2.380855271269411,
+        "p95Abs": 3.3815198262936974,
+        "maxAbs": 3.60424395046266,
+        "minSigned": -3.60424395046266,
+        "maxSigned": -1.3606588269794884,
+        "signedAtWorst": -3.60424395046266,
+        "worstJdTT": 2466302.5
+      }
+    },
+    "MeanRahu": {
+      "vsSwiss": {
+        "worstDateTT": "2028-09-26",
+        "n": 5479,
+        "medianAbs": 0.06734702068342813,
+        "p95Abs": 0.180868707520858,
+        "maxAbs": 0.3314985872748366,
+        "minSigned": -0.3314985872748366,
+        "maxSigned": 0.20604856639465652,
+        "signedAtWorst": -0.3314985872748366,
+        "worstJdTT": 2462040.5
+      },
+      "siderealVsSwiss": {
+        "worstDateTT": "2040-12-31",
+        "n": 5479,
+        "medianAbs": 0.16133586974547143,
+        "p95Abs": 0.16870369113462402,
+        "maxAbs": 0.16952632296352022,
+        "minSigned": -0.16952632296352022,
+        "maxSigned": -0.1532271455062073,
+        "signedAtWorst": -0.16952632296352022,
+        "worstJdTT": 2466519.5
+      },
+      "differentNakshatra": 0,
+      "differentQuarter": 0,
+      "legacySiderealVsSwiss": {
+        "worstDateTT": "2040-12-31",
+        "n": 5479,
+        "medianAbs": 0.008577625521866139,
+        "p95Abs": 0.015945465635240907,
+        "maxAbs": 0.016768100022090948,
+        "minSigned": -0.016768100022090948,
+        "maxSigned": -0.00046888092128938297,
+        "signedAtWorst": -0.016768100022090948,
+        "worstJdTT": 2466519.5
+      }
+    },
+    "TrueRahu": {
+      "vsSwiss": {
+        "worstDateTT": "2028-08-27",
+        "n": 5479,
+        "medianAbs": 5.8819067073841325,
+        "p95Abs": 11.026760314339297,
+        "maxAbs": 18.515522796224104,
+        "minSigned": -18.515522796224104,
+        "maxSigned": 8.873807545592172,
+        "signedAtWorst": -18.515522796224104,
+        "worstJdTT": 2462010.5
+      },
+      "siderealVsSwiss": {
+        "worstDateTT": "2028-08-27",
+        "n": 5479,
+        "medianAbs": 5.987543672108586,
+        "p95Abs": 11.136042950236059,
+        "maxAbs": 18.463054610037943,
+        "minSigned": -18.463054610037943,
+        "maxSigned": 8.821748415414277,
+        "signedAtWorst": -18.463054610037943,
+        "worstJdTT": 2462010.5
+      },
+      "differentNakshatra": 0,
+      "differentQuarter": 1
+    }
+  },
+  "events": {
+    "Sun": {
+      "discovered": 180,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2035-03-15",
+        "n": 180,
+        "medianAbs": 12.120249999999999,
+        "p95Abs": 35.444500000000005,
+        "maxAbs": 49.586,
+        "minSigned": -26.549,
+        "maxSigned": 49.586,
+        "signedAtWorst": 49.586,
+        "worstJdTT": 2464401.615506023
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2035-03-15",
+        "n": 180,
+        "medianAbs": 12.120249999999999,
+        "p95Abs": 35.43935015869141,
+        "maxAbs": 49.57055047607422,
+        "minSigned": -26.56444952392578,
+        "maxSigned": 49.57055047607422,
+        "signedAtWorst": 49.57055047607422,
+        "worstJdTT": 2464401.615506023
+      }
+    },
+    "Moon": {
+      "discovered": 2406,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2029-03-27",
+        "n": 2406,
+        "medianAbs": 1.1285,
+        "p95Abs": 3.09425,
+        "maxAbs": 5.625,
+        "minSigned": -4.6695,
+        "maxSigned": 5.625,
+        "signedAtWorst": 5.625,
+        "worstJdTT": 2462222.587299317
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2029-03-27",
+        "n": 2406,
+        "medianAbs": 1.129048834323883,
+        "p95Abs": 3.091338784694672,
+        "maxAbs": 5.621499717235565,
+        "minSigned": -4.672879583358765,
+        "maxSigned": 5.621499717235565,
+        "signedAtWorst": 5.621499717235565,
+        "worstJdTT": 2462222.587299317
+      }
+    },
+    "Mercury": {
+      "discovered": 226,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2036-08-23",
+        "n": 226,
+        "medianAbs": 22.847749999999998,
+        "p95Abs": 142.60812499999997,
+        "maxAbs": 558.1115,
+        "minSigned": -517.855,
+        "maxSigned": 558.1115,
+        "signedAtWorst": 558.1115,
+        "worstJdTT": 2464928.9075675905
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2036-08-23",
+        "n": 226,
+        "medianAbs": 22.842600158691404,
+        "p95Abs": 142.64417388916013,
+        "maxAbs": 558.1887476196289,
+        "minSigned": -517.8395504760742,
+        "maxSigned": 558.1887476196289,
+        "signedAtWorst": 558.1887476196289,
+        "worstJdTT": 2464928.9075675905
+      }
+    },
+    "Venus": {
+      "discovered": 190,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2026-11-05",
+        "n": 190,
+        "medianAbs": 18.5905,
+        "p95Abs": 112.57337499999986,
+        "maxAbs": 1112.671,
+        "minSigned": -1112.671,
+        "maxSigned": 604.686,
+        "signedAtWorst": -1112.671,
+        "worstJdTT": 2461350.316319376
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2026-11-05",
+        "n": 190,
+        "medianAbs": 18.611099365234374,
+        "p95Abs": 112.55689550781236,
+        "maxAbs": 1112.6658501586915,
+        "minSigned": -1112.6658501586915,
+        "maxSigned": 604.7014495239258,
+        "signedAtWorst": -1112.6658501586915,
+        "worstJdTT": 2461350.316319376
+      }
+    },
+    "Mars": {
+      "discovered": 102,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2035-09-10",
+        "n": 102,
+        "medianAbs": 27.631500000000003,
+        "p95Abs": 276.2996999999994,
+        "maxAbs": 945.9155,
+        "minSigned": -655.263,
+        "maxSigned": 945.9155,
+        "signedAtWorst": 945.9155,
+        "worstJdTT": 2464580.720074564
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2035-09-10",
+        "n": 102,
+        "medianAbs": 27.631500000000003,
+        "p95Abs": 276.2873403808588,
+        "maxAbs": 945.8794511108398,
+        "minSigned": -655.3299479370118,
+        "maxSigned": 945.8794511108398,
+        "signedAtWorst": 945.8794511108398,
+        "worstJdTT": 2464580.720074564
+      }
+    },
+    "Jupiter": {
+      "discovered": 36,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2036-09-09",
+        "n": 36,
+        "medianAbs": 225.57625000000002,
+        "p95Abs": 788.737375,
+        "maxAbs": 983.565,
+        "minSigned": -983.565,
+        "maxSigned": 937.5925,
+        "signedAtWorst": -983.565,
+        "worstJdTT": 2464946.2679157555
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2036-09-09",
+        "n": 36,
+        "medianAbs": 225.61744873046877,
+        "p95Abs": 788.7940232543946,
+        "maxAbs": 983.3847555541993,
+        "minSigned": -983.3847555541993,
+        "maxSigned": 937.6182492065429,
+        "signedAtWorst": -983.3847555541993,
+        "worstJdTT": 2464946.2679157555
+      }
+    },
+    "Saturn": {
+      "discovered": 12,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2027-10-20",
+        "n": 12,
+        "medianAbs": 1079.606,
+        "p95Abs": 2637.362999999999,
+        "maxAbs": 3223.839,
+        "minSigned": -3223.839,
+        "maxSigned": 2157.519,
+        "signedAtWorst": -3223.839,
+        "worstJdTT": 2461698.5717274845
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2027-10-20",
+        "n": 12,
+        "medianAbs": 1079.4566546020508,
+        "p95Abs": 2637.21983441162,
+        "maxAbs": 3223.5145599975585,
+        "minSigned": -3223.5145599975585,
+        "maxSigned": 2157.5241498413084,
+        "signedAtWorst": -3223.5145599975585,
+        "worstJdTT": 2461698.5717274845
+      }
+    },
+    "Uranus": {
+      "discovered": 4,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2038-07-16",
+        "n": 4,
+        "medianAbs": 2109.1997499999998,
+        "p95Abs": 2399.0152749999997,
+        "maxAbs": 2427.7525,
+        "minSigned": -2236.171,
+        "maxSigned": 2427.7525,
+        "signedAtWorst": 2427.7525,
+        "worstJdTT": 2465620.557726711
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2038-07-16",
+        "n": 4,
+        "medianAbs": 2109.0349550781248,
+        "p95Abs": 2398.9977655395505,
+        "maxAbs": 2427.71645111084,
+        "minSigned": -2236.258547302246,
+        "maxSigned": 2427.71645111084,
+        "signedAtWorst": 2427.71645111084,
+        "worstJdTT": 2465620.557726711
+      }
+    },
+    "Neptune": {
+      "discovered": 5,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2035-06-26",
+        "n": 5,
+        "medianAbs": 2710.962,
+        "p95Abs": 4496.7034,
+        "maxAbs": 4502.06,
+        "minSigned": -4502.06,
+        "maxSigned": 4475.277,
+        "signedAtWorst": -4502.06,
+        "worstJdTT": 2464505.311780125
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2035-06-26",
+        "n": 5,
+        "medianAbs": 2711.1216450805664,
+        "p95Abs": 4497.318291052246,
+        "maxAbs": 4502.672831115723,
+        "minSigned": -4502.672831115723,
+        "maxSigned": 4475.90013079834,
+        "signedAtWorst": -4502.672831115723,
+        "worstJdTT": 2464505.311780125
+      }
+    },
+    "Pluto": {
+      "discovered": 3,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2039-08-23",
+        "n": 3,
+        "medianAbs": 3068.175,
+        "p95Abs": 3751.5607499999996,
+        "maxAbs": 3827.4925,
+        "minSigned": -3827.4925,
+        "maxSigned": 3068.175,
+        "signedAtWorst": -3827.4925,
+        "worstJdTT": 2466023.8213965
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2039-08-23",
+        "n": 3,
+        "medianAbs": 3068.9217269897463,
+        "p95Abs": 3752.131352416992,
+        "maxAbs": 3828.0435330200194,
+        "minSigned": -3828.0435330200194,
+        "maxSigned": 3068.9217269897463,
+        "signedAtWorst": -3828.0435330200194,
+        "worstJdTT": 2466023.8213965
+      }
+    },
+    "Nakshatra": {
+      "discovered": 5414,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2029-03-26",
+        "n": 5414,
+        "medianAbs": 1.1265,
+        "p95Abs": 3.1035,
+        "maxAbs": 5.782,
+        "minSigned": -5.517,
+        "maxSigned": 5.782,
+        "signedAtWorst": 5.782,
+        "worstJdTT": 2462221.6541390643
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2029-03-26",
+        "n": 5414,
+        "medianAbs": 1.1233623809814453,
+        "p95Abs": 3.1022125396728515,
+        "maxAbs": 5.778137619018555,
+        "minSigned": -5.518287460327149,
+        "maxSigned": 5.778137619018555,
+        "signedAtWorst": 5.778137619018555,
+        "worstJdTT": 2462221.6541390643
+      }
+    },
+    "Pada": {
+      "discovered": 21657,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2029-03-26",
+        "n": 21657,
+        "medianAbs": 1.1215,
+        "p95Abs": 3.0936000000000003,
+        "maxAbs": 6.0775,
+        "minSigned": -5.515,
+        "maxSigned": 6.0775,
+        "signedAtWorst": 6.0775,
+        "worstJdTT": 2462222.124466203
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2029-03-26",
+        "n": 21657,
+        "medianAbs": 1.118902331352234,
+        "p95Abs": 3.0911090991973875,
+        "maxAbs": 6.073879017829895,
+        "minSigned": -5.516850724220276,
+        "maxSigned": 6.073879017829895,
+        "signedAtWorst": 6.073879017829895,
+        "worstJdTT": 2462222.124466203
+      }
+    },
+    "Yoga": {
+      "discovered": 5819,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2026-06-15",
+        "n": 5819,
+        "medianAbs": 1.754,
+        "p95Abs": 4.143,
+        "maxAbs": 7.2025,
+        "minSigned": -4.796,
+        "maxSigned": 7.2025,
+        "signedAtWorst": 7.2025,
+        "worstJdTT": 2461207.4655203745
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2026-06-15",
+        "n": 5819,
+        "medianAbs": 1.7527125396728516,
+        "p95Abs": 4.134514984130858,
+        "maxAbs": 7.201212539672851,
+        "minSigned": -4.797287460327149,
+        "maxSigned": 7.201212539672851,
+        "signedAtWorst": 7.201212539672851,
+        "worstJdTT": 2461207.4655203745
+      }
+    },
+    "Tithi": {
+      "discovered": 5565,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2035-03-02",
+        "n": 5565,
+        "medianAbs": 1.294,
+        "p95Abs": 3.608,
+        "maxAbs": 6.7225,
+        "minSigned": -6.7225,
+        "maxSigned": 6.5645,
+        "signedAtWorst": -6.7225,
+        "worstJdTT": 2464389.178443961
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2035-03-02",
+        "n": 5565,
+        "medianAbs": 1.2978623809814454,
+        "p95Abs": 3.6087724761962896,
+        "maxAbs": 6.7263623809814455,
+        "minSigned": -6.7263623809814455,
+        "maxSigned": 6.5606376190185545,
+        "signedAtWorst": -6.7263623809814455,
+        "worstJdTT": 2464389.178443961
+      }
+    },
+    "Karana": {
+      "discovered": 11131,
+      "unmatchedCore": 0,
+      "unmatchedDE440": 0,
+      "vsSwissSeconds": {
+        "worstDateTT": "2035-03-03",
+        "n": 11131,
+        "medianAbs": 1.294,
+        "p95Abs": 3.6165,
+        "maxAbs": 6.907,
+        "minSigned": -6.907,
+        "maxSigned": 6.572,
+        "signedAtWorst": -6.907,
+        "worstJdTT": 2464389.7296365723
+      },
+      "vsDE440Seconds": {
+        "worstDateTT": "2035-03-03",
+        "n": 11131,
+        "medianAbs": 1.2938212995529175,
+        "p95Abs": 3.6154597668647765,
+        "maxAbs": 6.909816319465637,
+        "minSigned": -6.909816319465637,
+        "maxSigned": 6.568137619018555,
+        "signedAtWorst": -6.909816319465637,
+        "worstJdTT": 2464389.7296365723
+      }
+    }
+  }
+}
