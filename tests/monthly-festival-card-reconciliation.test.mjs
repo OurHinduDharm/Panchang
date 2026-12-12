@@ -202,7 +202,7 @@ test("repeated Navami Vidyarambham compares actual Dashami morning overlap",()=>
 
 test("live Saraswati monthly builder adds independent South Puja and Vidyarambham cards",()=>{
  const widget=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
- assert.match(widget,/selectSaraswatiSouthDates\\(mergedTithiSpan\\(8\\),mergedTithiSpan\\(9\\),localObservanceDays\\)/);
- assert.match(widget,/addSaraswatiEvent\\(found,southern\\.southDate,"दक्षिण सरस्वती पूजा"/);
- assert.match(widget,/addSaraswatiEvent\\(found,southern\\.vidyarambhamDate,"विद्यारम्भम्"/);
+ assert.match(widget,/selectSaraswatiSouthDates\(mergedTithiSpan\(8\\),mergedTithiSpan\(9\\),localObservanceDays\\)/);
+ assert.match(widget,/addSaraswatiEvent\(found,southern\\.southDate,"दक्षिण सरस्वती पूजा"/);
+ assert.match(widget,/addSaraswatiEvent\(found,southern\\.vidyarambhamDate,"विद्यारम्भम्"/);
 });
