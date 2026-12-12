@@ -364,7 +364,7 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
     }
   }
 
-  function render(items, today, chaturmasEvents, chaturmasConfig, pageOffset, failedMonths) {
+  function render(items, today, chaturmas, pageOffset, failedMonths) {
     refreshState.pageOffset = pageOffset;
     mount.replaceChildren();
     mount.classList.add("ohd-festival-widget");
@@ -498,8 +498,7 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
       return rankDiff || a.index - b.index;
     }).map(function (entry) { return entry.item; });
 
-    const chaturmas = makeChaturmasCard(chaturmasEvents, todayKey, chaturmasConfig);
-    if (chaturmas) list.appendChild(chaturmas);
+    if (chaturmas.card) list.appendChild(chaturmas.card);
 
     if (incomplete) {
       const notice = element("div", "ohd-fw-load-error", "इस अवधि की पूरी सूची लोड नहीं हुई।");
@@ -611,7 +610,7 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
       const previous = element("button", "ohd-fw-page-button", "← पिछले १० दिन");
       previous.type = "button";
       previous.addEventListener("click", function () {
-        render(items, today, chaturmasEvents, chaturmasConfig, Math.max(0, pageOffset - 10), failedMonths);
+        render(items, today, chaturmas, Math.max(0, pageOffset - 10), failedMonths);
       });
       nav.appendChild(previous);
     }
@@ -619,7 +618,7 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
       const next = element("button", "ohd-fw-page-button", "अगले १० दिन →");
       next.type = "button";
       next.addEventListener("click", function () {
-        render(items, today, chaturmasEvents, chaturmasConfig, Math.min(DAYS_AHEAD - 10, pageOffset + 10), failedMonths);
+        render(items, today, chaturmas, Math.min(DAYS_AHEAD - 10, pageOffset + 10), failedMonths);
       });
       nav.appendChild(next);
     }
@@ -686,7 +685,7 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
     }
   }
 
-  const refreshState = {loading:false,day:"",lastAttempt:0,failed:false,rendered:false,pageOffset:0};
+  const refreshState = {loading:false,day:"",lastAttempt:0,failed:false,rendered:false,pageOffset:0,chaturmas:null};
   async function load(pageOffset = 0) {
     if (refreshState.loading) return;
     refreshState.loading = true;
@@ -713,48 +712,64 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
     ];
     if (!refreshState.rendered) mount.textContent = "आगामी पर्व लोड हो रहे हैं…";
     try {
-      // Read the small date window and annual config concurrently.
-      const [, chaturmasConfig] = await Promise.all([
-        Promise.all(visibleMonths.map(requestMonth)),
-        fetchChaturmasConfig(currentChaturmasYear)
-      ]);
-      const start = chaturmasConfig && parseDate(chaturmasConfig.startDate);
-      const end = chaturmasConfig && parseDate(chaturmasConfig.endDate);
-      const through = chaturmasConfig && parseDate(chaturmasConfig.cardVisibleThroughDate);
-      const approvedWindow = chaturmasConfig && chaturmasConfig.status === "approved" &&
-        Number(chaturmasConfig.year) === currentChaturmasYear && start && end && through &&
-        dateKey(start) <= dateKey(end) && dateKey(end) <= dateKey(through);
-      if (approvedWindow) {
-        // The card is hidden outside the approved window. Fetch only its boundary
-        // months (and preceding dates in case the Ekadashi is in the prior month).
-        if (dateKey(start) <= todayKey && todayKey <= dateKey(through)) {
-          for (const date of [start,end]) {
-            requestMonth(date);
-            requestMonth(new Date(date.getFullYear(),date.getMonth(),date.getDate()-1));
-          }
-        }
-      } else {
-        // Preserve the original current-year catalogue fallback when config is unavailable.
-        for (let month = 5; month <= 10; month++) requestMonth(new Date(currentChaturmasYear,month,1));
+      // Render the date window independently. Optional Chaturmas requests
+      // must not keep the ordinary festival list on the loading message.
+      const chaturmasConfigPromise = fetchChaturmasConfig(currentChaturmasYear);
+      async function readRequestedMonths() {
+        return Promise.all([...monthRequests].map(async ([key, request]) => [key, await request]));
       }
-      const responses = await Promise.all([...monthRequests].map(async ([key, request]) => [key, await request]));
-      const failedMonths = responses.filter(([, data]) => !data).map(([key]) => key);
-      const deduped = new Map();
-      publicDeviJayantiCards(responses.flatMap(([, data]) => data?.events ?? [])).forEach(item=>{
-        const key = [item.date || "",item.title || ""].join("|");
-        if (!deduped.has(key)) deduped.set(key,item);
-      });
-      const items = separateAshtamiCards(Array.from(deduped.values()));
-      // Next year's Chaturmas cannot be visible today; do not download its catalogue.
-      const chaturmasEvents = approvedWindow && (todayKey < dateKey(start) || todayKey > dateKey(through))
-        ? [] : items.filter(item=>{
-          const d = parseDate(item.date);
-          return d && d.getFullYear() === currentChaturmasYear;
+      function itemsFrom(responses) {
+        const deduped = new Map();
+        publicDeviJayantiCards(responses.flatMap(([, data]) => data?.events ?? [])).forEach(item=>{
+          const key = [item.date || "",item.title || ""].join("|");
+          if (!deduped.has(key)) deduped.set(key,item);
         });
+        return separateAshtamiCards(Array.from(deduped.values()));
+      }
+      visibleMonths.forEach(requestMonth);
+      const responses = await readRequestedMonths();
+      const failedMonths = responses.filter(([, data]) => !data).map(([key]) => key);
+      const chaturmas = {
+        card:refreshState.day === todayKey ? refreshState.chaturmas?.card ?? null : null
+      };
+      refreshState.chaturmas = chaturmas;
       refreshState.day = todayKey;
       refreshState.failed = failedMonths.some(key => key >= monthKey(today) && key <= monthKey(lastVisible));
-      render(items, today, chaturmasEvents, chaturmasConfig, refreshState.pageOffset, failedMonths);
+      render(itemsFrom(responses), today, chaturmas, refreshState.pageOffset, failedMonths);
       refreshState.rendered = true;
+      void chaturmasConfigPromise.then(async chaturmasConfig => {
+        if (refreshState.chaturmas !== chaturmas) return;
+        const start = chaturmasConfig && parseDate(chaturmasConfig.startDate);
+        const end = chaturmasConfig && parseDate(chaturmasConfig.endDate);
+        const through = chaturmasConfig && parseDate(chaturmasConfig.cardVisibleThroughDate);
+        const approvedWindow = chaturmasConfig && chaturmasConfig.status === "approved" &&
+          Number(chaturmasConfig.year) === currentChaturmasYear && start && end && through &&
+          dateKey(start) <= dateKey(end) && dateKey(end) <= dateKey(through);
+        if (approvedWindow) {
+          // Fetch only the boundary months (including preceding dates), and
+          // only while the approved Chaturmas card can actually be visible.
+          if (dateKey(start) <= todayKey && todayKey <= dateKey(through)) {
+            for (const date of [start,end]) {
+              requestMonth(date);
+              requestMonth(new Date(date.getFullYear(),date.getMonth(),date.getDate()-1));
+            }
+          }
+        } else {
+          // Preserve the legacy Chaturmas fallback if configuration is missing.
+          for (let month = 5; month <= 10; month++) requestMonth(new Date(currentChaturmasYear,month,1));
+        }
+        const chaturmasEvents = approvedWindow && (todayKey < dateKey(start) || todayKey > dateKey(through))
+          ? [] : itemsFrom(await readRequestedMonths()).filter(item=>{
+            const d = parseDate(item.date);
+            return d && d.getFullYear() === currentChaturmasYear;
+          });
+        if (refreshState.chaturmas !== chaturmas) return;
+        const card = makeChaturmasCard(chaturmasEvents, todayKey, chaturmasConfig);
+        chaturmas.card?.remove();
+        chaturmas.card = card;
+        // Update just this card; don’t reset the reader’s pagination or focus.
+        if (card) mount.querySelector(".ohd-fw-list")?.prepend(card);
+      }).catch(() => {});
     } catch (_) {
       refreshState.failed = true;
       if (!refreshState.rendered) {

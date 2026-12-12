@@ -156,16 +156,36 @@ test("upcoming widget limits requests to visible months outside approved Chaturm
     const monthKey=date=>dateKey(date).slice(0,7);
     const parseDate=value=>value?new FixedDate(value+"T12:00:00"):null;
     const requests=[],draws=[];
-    const mount={textContent:""};
-    const load=new Function("Date","localMidnight","dateKey","monthKey","parseDate","fetchMonth","fetchChaturmasConfig","mount","render","DAYS_AHEAD","separateAshtamiCards","publicDeviJayantiCards",source+"\nreturn load;")(
+    const inserts=[];
+    let releaseAnnual, finishEnrichment;
+    const gate=new Promise(resolve=>{releaseAnnual=resolve;});
+    const enriched=new Promise(resolve=>{finishEnrichment=resolve;});
+    const mount={textContent:"",querySelector:()=>({prepend:card=>inserts.push(card)})};
+    const load=new Function("Date","localMidnight","dateKey","monthKey","parseDate","fetchMonth","fetchChaturmasConfig","mount","render","DAYS_AHEAD","separateAshtamiCards","publicDeviJayantiCards","makeChaturmasCard",source+"\nreturn load;")(
       FixedDate,date=>new FixedDate(date.getFullYear(),date.getMonth(),date.getDate()),dateKey,monthKey,parseDate,
       async date=>{requests.push(monthKey(date));return {events:[{date:monthKey(date)+"-15",title:"पर्व"}]}},
-      async()=>annual,mount,(...args)=>draws.push(args),20,separateAshtamiCards,publicDeviJayantiCards
+      ()=>gate,mount,(...args)=>draws.push(args),20,separateAshtamiCards,publicDeviJayantiCards,
+      (events,_day,resolvedConfig)=>{
+        const card={events,resolvedConfig};
+        finishEnrichment(card);
+        return card;
+      }
     );
     await load();
+    // The ordinary list and its controls are functional while the optional
+    // annual data is still pending; a slow lookup may not block first paint.
     assert.equal(draws.length,1);
+    assert.ok(draws[0][0].length);
+    assert.equal(draws[0][2].card,null);
+    assert.equal(inserts.length,0);
+    assert.ok(requests.length<=3);
+    releaseAnnual(annual);
+    const card=await enriched;
+    assert.equal(draws.length,1,"Chaturmas enrichment must not rerender the paginated list");
+    assert.deepEqual(inserts,[card]);
+    assert.equal(draws[0][2].card,card);
     assert.equal(requests.length,new Set(requests).size);
-    return {requests:requests.sort(),chaturmasEvents:draws[0][2]};
+    return {requests:requests.sort(),chaturmasEvents:card.events};
   }
   const after=await simulate("2026-11-28",config);
   assert.deepEqual(after.requests,["2026-10","2026-11","2026-12"]);
