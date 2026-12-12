@@ -38,9 +38,9 @@ test("every selected occurrence reaches the committed partial cache, including s
   }
 });
 
-test("ordinary Navratri parana and Aparajita publish once; repeated Sharad Navami is held",()=>{
+test("ordinary and witnessed repeated-Navami parana and Aparajita publish once",()=>{
  const chaitra=["04-02","04-19","04-08","03-28","04-16","04-05","03-26","04-14","04-03","04-21"];
- const sharad=["10-25","10-14","10-03",null,null,"09-29","10-18","10-07","10-26","10-15"];
+ const sharad=["10-25","10-14","10-03","10-22","10-11","09-29","10-18","10-07","10-26","10-15"];
  for(let year=2031;year<=2040;year++){
    const data=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
    const at=(title)=>data.events.filter(event=>event.title===title);

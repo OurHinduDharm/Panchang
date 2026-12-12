@@ -1948,3 +1948,32 @@ test("Pithoragarh 2027 Ashadha start uses its own skipped-Pratipada morning rule
   assert.equal(kansa[0].calculationStatus,"unresolved");
   assert.deepEqual(get("festivals/2027-11.json").events.filter(e=>e.title==="कंस वध").map(e=>e.date),["2027-11-08"]);
 });
+
+test("witnessed repeated Sharadiya Navami permits next morning Dashami parana, not a new general Navami rule",()=>{
+  const sharad=majorFestivalRules.find(r=>r.ruleId==="sharadiya-navratri-dashami-parana");
+  const chaitra=majorFestivalRules.find(r=>r.ruleId==="chaitra-navratri-dashami-parana");
+  assert.equal(sharad.ruleVersion,"2");
+  assert.equal(chaitra.ruleVersion,"1");
+  for(const [first,second,onset] of [
+    ["2000-10-06","2000-10-07","02:54:43"],
+    ["2034-10-21","2034-10-22","01:05:21"],
+    ["2035-10-10","2035-10-11","01:21:58"]
+  ]){
+    const rise="T00:38:00Z",set="T12:00:00Z",from=second+"T"+onset+"Z";
+    const make=(month="आश्विन",start=from,kind="regular")=>({
+      dailyPanchang:[{date:first,sunrise:first+rise,sunset:first+set},{date:second,sunrise:second+rise,sunset:second+set}],
+      navratri:[{month,index:8,monthKind:kind,sunriseCount:2,sunriseDates:[first,second],
+        windows:[{date:first,start:first+rise,end:second+rise},{date:second,start:second+rise,end:start}]},
+        {month,index:9,monthKind:kind,windows:[{date:second,start,end:second+"T15:00:00Z"}]}]
+    });
+    const expected={date:second,evidence:"sharad-repeated-navami-second-morning-dashami"};
+    assert.deepEqual(sharad.calculate(make()),expected);
+    assert.deepEqual(chaitra.calculate(make("चैत्र")),{});
+    assert.deepEqual(sharad.calculate(make("आश्विन",second+"T09:30:00Z")),{});
+    assert.deepEqual(sharad.calculate(make("आश्विन",second+"T00:38:45Z")),{});
+    assert.deepEqual(sharad.calculate(make("आश्विन",from,"adhika")),{});
+    const incomplete=make();
+    incomplete.navratri[0].windows.at(-1).end=second+"T00:45:00Z";
+    assert.deepEqual(sharad.calculate(incomplete),{});
+  }
+});

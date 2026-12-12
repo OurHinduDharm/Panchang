@@ -426,16 +426,29 @@ function selectSeasonalSunriseException(contentKey,windows,candidates,days,byDat
 // Nirnaya Sindhu II, Navaratraparana: Dashami after the nine-tithi
 // fast. Pithoragarh witnesses for both festivals include same-day daylight
 // onset (2027), pre-dawn onset (2029 Sharad) and next-rise after a night onset
-// (2030, 2031). Do not infer a policy for skipped or repeated Navami.
-function ordinaryNavratriParana(month) {
+// (2030, 2031). In the Sharadiya nine-tithi convention, local witnesses
+// (2000, 2034 and 2035) also place Parana after Dashami starts on the
+// second Navami sunrise date. The morning guard limits this extension
+// to the witnessed geometry; it is not a general ritual cutoff.
+function navratriDashamiParana(month) {
   return ({dailyPanchang, navratri}) => {
     const slots = index => navratri.filter(row => row.month === month && row.index === index && row.monthKind !== "adhika");
     const [navami, dashami] = [slots(8), slots(9)];
     if (navami.length !== 1 || dashami.length !== 1) return {};
     const [n, d] = [navami[0], dashami[0]];
-    if (n.monthKind !== "regular" || d.monthKind !== "regular" || n.sunriseCount !== 1 ||
+    if (n.monthKind !== "regular" || d.monthKind !== "regular" ||
         !n.windows.length || !d.windows.length || n.windows.at(-1).end !== d.windows[0].start) return {};
     const days = new Map(dailyPanchang.map(day => [day.date, day]));
+    const repeated = month === "आश्विन" && n.sunriseCount === 2;
+    if (n.sunriseCount !== 1 && !repeated) return {};
+    const worship = n.sunriseDates[0];
+    if (repeated) {
+      const second = n.sunriseDates[1];
+      const rise = Date.parse(days.get(second)?.sunrise), set = Date.parse(days.get(second)?.sunset);
+      const dashami = Date.parse(d.windows[0].start);
+      if (Date.parse(second) - Date.parse(worship) !== 86400000 || d.windows[0].date !== second ||
+          !(rise + 60000 < dashami && dashami + 60000 < rise + (set - rise) * 2 / 5)) return {};
+    }
     for (const span of d.windows) {
       const day = days.get(span.date);
       const sunrise = Date.parse(day?.sunrise), sunset = Date.parse(day?.sunset);
@@ -443,8 +456,8 @@ function ordinaryNavratriParana(month) {
       const start = Math.max(sunrise, Date.parse(span.start)), end = Math.min(sunset, Date.parse(span.end));
       if (end <= start) continue;
       // One minute is a numerical boundary guard, not a ritual minimum.
-      if (end - start <= 60000 || ![0, 86400000].includes(Date.parse(span.date) - Date.parse(n.sunriseDates[0]))) return {};
-      return {date:span.date,evidence:"ordinary-navami-first-local-daylight-dashami"};
+      if (end - start <= 60000 || ![0, 86400000].includes(Date.parse(span.date) - Date.parse(worship))) return {};
+      return {date:span.date,evidence:repeated?"sharad-repeated-navami-second-morning-dashami":"ordinary-navami-first-local-daylight-dashami"};
     }
     return {};
   };
@@ -481,10 +494,10 @@ function ordinaryAparajita(input) {
 export const majorFestivalRules = [
   {contentKey:"चैत्र नवरात्र पारण",ruleId:"chaitra-navratri-dashami-parana",ruleVersion:"1",
     source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; Drik Pithoragarh Chaitra 2026–2031. First local daylight Dashami after unique sunrise Navami.",
-    hinduTithi:"चैत्र शुक्ल दशमी",calculate:ordinaryNavratriParana("चैत्र")},
-  {contentKey:"शारदीय नवरात्र पारण",ruleId:"sharadiya-navratri-dashami-parana",ruleVersion:"1",
-    source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; Drik Pithoragarh Sharadiya 2026–2031. First local daylight Dashami after unique sunrise Navami.",
-    hinduTithi:"आश्विन शुक्ल दशमी",calculate:ordinaryNavratriParana("आश्विन")},
+    hinduTithi:"चैत्र शुक्ल दशमी",calculate:navratriDashamiParana("चैत्र")},
+  {contentKey:"शारदीय नवरात्र पारण",ruleId:"sharadiya-navratri-dashami-parana",ruleVersion:"2",
+    source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; Drik Pithoragarh 2026–2031; AstroSage Pithoragarh 2000, 2034 and 2035 for repeated Navami, under the Dashami Parana convention only.",
+    hinduTithi:"आश्विन शुक्ल दशमी",calculate:navratriDashamiParana("आश्विन")},
   {contentKey:"श्री अपराजिता पूजन",ruleId:"aparajita-vijayadashami-aparahna",ruleVersion:"1",
     source:"निर्णयसिन्धु II, विजयादशमी; धर्मसिन्धु, आश्विन विजयादशमी. Unique full Aparahna on the independently resolved Vijayadashami.",
     hinduTithi:"आश्विन शुक्ल दशमी",calculate:ordinaryAparajita},

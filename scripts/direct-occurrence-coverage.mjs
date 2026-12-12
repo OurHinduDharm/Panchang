@@ -727,9 +727,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     }
     expected.set(id,{contentKey:key,ruleId,ruleVersion:"2",date,mustHold:!date});
   }
-  // Independent physical cycles for ordinary Navratri Parana. The
-  // release date is the first daylight part of physically contiguous Dashami,
-  // but a repeated/missing Navami sunrise cannot become a public card.
+  // Independent physical cycles for Navratri Parana. For the separately
+  // sourced Sharadiya exception, verify two consecutive Navami sunrises
+  // and early Dashami on the second date before authorizing that day.
   for(const [month,ruleId,contentKey] of [
     ["चैत्र","chaitra-navratri-dashami-parana","चैत्र नवरात्र पारण"],
     ["आश्विन","sharadiya-navratri-dashami-parana","शारदीय नवरात्र पारण"]
@@ -744,11 +744,17 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const rise=Date.parse(day.sunrise), set=Date.parse(day.sunset);
         return {date:day.date,overlap:rise<set?Math.min(c,set)-Math.max(b,rise):NaN};
       });
+      const [firstRise, secondRise]=rises;
       const first=twilight.find(day=>day.overlap>0);
-      if(rises.length===1&&first?.overlap>60000&&twilight.every(day=>Number.isFinite(day.overlap))&&
-        [0,86400000].includes(Date.parse(first.date)-Date.parse(rises[0].date)))date=first.date;
+      const secondDateRise=Date.parse(secondRise?.sunrise), secondDateSet=Date.parse(secondRise?.sunset);
+      const morningLimit=(3 * secondDateRise + 2 * secondDateSet) / 5;
+      const verifiedSecond=month==="आश्विन"&&rises.length===2&&first?.date===secondRise.date&&
+        Date.parse(secondRise.date)-Date.parse(firstRise.date)===86400000&&
+        b-secondDateRise>60000&&morningLimit-b>60000;
+      if((rises.length===1||verifiedSecond)&&first?.overlap>60000&&twilight.every(day=>Number.isFinite(day.overlap))&&
+        [0,86400000].includes(Date.parse(first.date)-Date.parse(firstRise.date)))date=first.date;
     }
-    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,mustHold:!date});
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:month==="आश्विन"?"2":"1",date,mustHold:!date});
   }
   {
     const contentKey="श्री अपराजिता पूजन",ruleId="aparajita-vijayadashami-aparahna";
