@@ -1,4 +1,3 @@
-import {generalPurnimaCard} from "./annual-purnima-evidence.mjs";
 /**
  * Offline annual hybrid assembly. It consumes explicit occurrence IDs from
  * a reviewed yearly plan, never infers a date or promotes review candidates.
@@ -234,23 +233,8 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
   const result=assembleHybridFestivalYear({year,plan:{year,status:"approved",records:inventory.records},
     automatic:{year,records},exceptions:expandedExceptions});
   if(!result.annual)return result;
-  // Count both verified decisions in the report. Share the general card only
-  // when the fasting rule independently selected that exact cycle and day.
-  const sharedFastCards = new Set();
-  const fastingRule = "purnima-vrat-madhyahna-review";
-  for (const row of calculated.values()) {
-    if (row.ruleId !== fastingRule || !row.occurrenceId.startsWith(fastingRule + "::")) continue;
-    const cycle = row.occurrenceId.slice(fastingRule.length + 2);
-    const general = calculated.get("purnima-general-udaya-review::" + cycle);
-    if (general?.ruleId === "purnima-general-udaya-review" && general.date === row.date &&
-        row.contentKey.endsWith(" पूर्णिमा व्रत") &&
-        general.contentKey === generalPurnimaCard(row.contentKey.slice(0,-" पूर्णिमा व्रत".length)).key)
-      sharedFastCards.add(row.date + "::" + templates.get(row.contentKey).title);
-  }
-  if (sharedFastCards.size) {
-    result.annual.events = result.annual.events.filter(e => !sharedFastCards.has(e.date + "::" + e.title));
-    result.annual.eventCount = result.annual.events.length;
-  }
+  // Purnima and Purnima Vrat have separate rules and purposes.
+  // A same-day decision is not a duplicate; retain each selected card.
   if(releaseCheck&&!hasEveryMonth(result.annual.events)){
     return {annual:null,report:{year,status:"calculation-incomplete",issues:[{reason:"annual-month-coverage-incomplete"}]}};
   }

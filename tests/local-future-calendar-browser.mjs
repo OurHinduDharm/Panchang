@@ -91,6 +91,13 @@ try{
      }
    };
  });
+ // The Pithoragarh cache must show fasting separately from the ordinary
+ // Purnima even when both use the same civil day, including the last year.
+ await page.goto(blogger+"/p/masik-vrat-parv.html?m=1&year=2040&month=12");
+ const purnimaPair=page.locator('#events article.event[data-date="2040-12-18"] .title');
+ await purnimaPair.filter({hasText:/^मार्गशीर्ष पूर्णिमा व्रत$/}).waitFor({timeout:30000});
+ assert.equal(await purnimaPair.filter({hasText:/^मार्गशीर्ष पूर्णिमा$/}).count(),1);
+ assert.equal(await purnimaPair.filter({hasText:/^मार्गशीर्ष पूर्णिमा व्रत$/}).count(),1);
  // The regular approved July card gets the chosen city's window,
  // not a sunrise-time guess or a second Ashadha start card.
  await page.goto(blogger+"/p/masik-vrat-parv.html?m=1&year=2027&month=07");
