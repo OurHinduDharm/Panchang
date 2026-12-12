@@ -427,7 +427,7 @@ test("2027 August includes Vedic, regional, Smarta and seasonal observances", ()
     ["2027-08-24", /^शीतला सतम$/, "भाद्रपद कृष्ण अष्टमी"],
     ["2027-08-24", /^विन्ध्यवासिनी जयंती$/, "भाद्रपद कृष्ण अष्टमी"],
     ["2027-08-25", /^भाद्रपद कृष्ण अष्टमी मन्वादि$/, "भाद्रपद कृष्ण अष्टमी"],
-    ["2027-08-25", /^मासिक कालाष्टमी$/, "भाद्रपद कृष्ण अष्टमी"],
+    ["2027-08-24", /^मासिक कालाष्टमी$/, "भाद्रपद कृष्ण अष्टमी"],
     ["2027-08-26", /^दही हांडी$/, "भाद्रपद कृष्ण नवमी"],
     ["2027-08-26", /^श्री गोगा नवमी$/, "भाद्रपद कृष्ण नवमी"],
     ["2027-08-28", /^कृष्ण दामोदर द्वादशी$/, "भाद्रपद कृष्ण द्वादशी"],
@@ -492,6 +492,22 @@ test("2027 September to December includes the verified Shraddha sequence and maj
   }
 });
 
+
+test("2027 Pithoragarh fasting dates remain distinct from the next day's rites", () => {
+  const kala = month(8).events.filter(e => e.title === "मासिक कालाष्टमी");
+  assert.deepEqual(kala.map(e => e.date), ["2027-08-24"]);
+  assert.match(kala[0].sourceUrl, /geoname-id=1259503/);
+  assert.ok(find(8, "2027-08-25", /^भाद्रपद कृष्ण अष्टमी मन्वादि$/));
+  for (const [m, date, title, following, festival] of [
+    [8, "2027-08-16", /^श्रावण पूर्णिमा व्रत$/, "2027-08-17", /^रक्षाबंधन \/ श्रावण पूर्णिमा$/],
+    [11, "2027-11-13", /^कार्तिक पूर्णिमा व्रत$/, "2027-11-14", /^कार्तिक पूर्णिमा$/],
+  ]) {
+    const fasting = month(m).events.filter(e => title.test(e.title));
+    assert.deepEqual(fasting.map(e => e.date), [date]);
+    assert.match(fasting[0].sourceUrl, /purnimasidates\.html\?geoname-id=1259503/);
+    assert.ok(find(m, following, festival));
+  }
+});
 
 test("2027 descriptions contain no generic placeholder copy", () => {
   for (let monthNumber = 1; monthNumber <= 12; monthNumber++) {
