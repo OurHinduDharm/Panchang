@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { reviewAnnualPurnima } from "../scripts/annual-purnima-evidence.mjs";
 import { getFestivalMuhurta } from "../festival-muhurta.js";
+import { mergeMonthlyNavratriCards, navratriCardKeys } from "../festival-public-scope.mjs";
 import { buildFestivalRuleContexts } from "../festival-rule-engine.mjs";
 import { normalizeAnnualTrisprishaPartitions } from "../ekadashi-trisprisha.mjs";
 
@@ -599,4 +600,32 @@ test("2027 restores verified ordinary observances and exposes the calculated Ash
   assert.ok(Math.abs(+timing.time-Date.parse("2027-07-12T11:40:00+05:30"))<=120000);
   assert.ok(find(7,"2027-07-12",/माँ सिद्धिदात्री/));
   assert.ok(find(7,"2027-07-12",/^भड़ली नवमी$/));
+});
+
+test("2027 Chaitra and Sharadiya parana are present in the first catalogue with local Dashami times", () => {
+  const annual = JSON.parse(readFileSync(new URL("../data/ohd-annual-panchang-review-2027.json", import.meta.url), "utf8"));
+  const days = new Map(normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang)).map(day => [day.date, day]));
+  for (const [m, date, title, masa, expected, role, existing] of [
+    [4, "2027-04-15", "चैत्र नवरात्र पारण", "चैत्र", "13:20", "vasanta", /^राम नवमी$/],
+    [10, "2027-10-09", "शारदीय नवरात्र पारण", "आश्विन", "09:01", "sharad", /^विजयादशमी \/ दशहरा$/]
+  ]) {
+    const matching = events.filter(event => event.title === title);
+    assert.deepEqual(matching.map(event => event.date), [date], title);
+    const [card] = matching;
+    assert.equal(card.reviewStatus, "approved");
+    assert.equal(card.hinduTithi, masa + " शुक्ल दशमी");
+    assert.equal(card.muhurtaRule, "navratri-parana");
+    assert.equal(new URL(card.sourceUrl).searchParams.get("geoname-id"), "1259503");
+    assert.doesNotMatch(card.description, /\d{1,2}:\d{2}/);
+    assert.ok(find(m, date, existing));
+    const today = days.get(date);
+    const result = getFestivalMuhurta(card, today);
+    assert.equal(result.status, "calculated");
+    assert.ok(Date.parse(today.sunrise) < +result.time && +result.time < Date.parse(today.sunset));
+    assert.ok(Math.abs(+result.time - Date.parse(date + "T" + expected + ":00+05:30")) < 120000);
+    const dynamic = { date, title: title + " एवं कलश-विसर्जन", navratriFamily: role, navratriTithiIndex: 9,
+      navratriParanaVerified: true, calculationStatus: "tithi-derived" };
+    const merged = mergeMonthlyNavratriCards(month(m).events, { recognized: true, events: [dynamic] });
+    assert.deepEqual(merged.filter(event => navratriCardKeys(event).join(",") === role + ":9"), [card]);
+  }
 });
