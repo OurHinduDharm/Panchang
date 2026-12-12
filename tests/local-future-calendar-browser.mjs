@@ -150,6 +150,10 @@ try{
  await page.reload();
  await page.waitForFunction(()=>/पिथौरागढ़|Pithoragarh/i.test(document.querySelector("#locationStatus")?.textContent??""),{},{timeout:30000});
  await page.waitForFunction(()=>document.querySelector("#events .note")?.dataset.stage==="ready",{},{timeout:60000});
+ // The audited list renders before same-date timing enrichment. Wait
+ // for all six reconciled cards, and fail if any one is never enriched.
+ await page.waitForFunction(()=>[...document.querySelectorAll("#events .saraswati-location")]
+   .filter(el=>/पिथौरागढ़|Pithoragarh/i.test(el.textContent)).length===6,{},{timeout:30000});
  const saraswati=await page.locator("#events .event").evaluateAll(nodes=>nodes.map(card=>({
    date:card.dataset.date,title:card.dataset.eventTitle,text:card.innerText,
    location:card.querySelector(".saraswati-location")?.textContent??""
@@ -170,10 +174,13 @@ try{
  for(const title of ["देवी सरस्वती का आवाहन / स्थापना","सरस्वती पूजा","सरस्वती बलिदान",
    "सरस्वती विसर्जन","दक्षिण सरस्वती पूजा","विद्यारम्भम्"])
    assert.ok(byTitle[title],"missing Pithoragarh Saraswati card: "+title);
- assert.match(byTitle["देवी सरस्वती का आवाहन / स्थापना"],/आवाहन का मुहूर्त/);
+ assert.match(byTitle["देवी सरस्वती का आवाहन / स्थापना"],/आवाहन का विकल्प-मुहूर्त/);
+ assert.match(byTitle["देवी सरस्वती का आवाहन / स्थापना"],/06:06.*09:07/);
  assert.match(byTitle["सरस्वती पूजा"],/मुख्य पूजन का मुहूर्त/);
  assert.doesNotMatch(byTitle["सरस्वती बलिदान"],/मुहूर्त/,"do not invent a Balidan muhurta");
  assert.match(byTitle["सरस्वती विसर्जन"],/श्रवण का प्रथम पाद/);
+ // Its panchang day is Oct 10 but the actual window is on Oct 11.
+ assert.match(byTitle["सरस्वती विसर्जन"],/11\s+\S+\s*·\s*04:2[67].*11:06/i);
  assert.doesNotMatch(byTitle["दक्षिण सरस्वती पूजा"],/मुहूर्त/);
  assert.doesNotMatch(byTitle["विद्यारम्भम्"],/मुहूर्त/);
  console.log("PITHORAGARH_SARASWATI_2035="+JSON.stringify({
@@ -181,8 +188,21 @@ try{
    cards:saraswati.map(({date,title})=>({date,title}))
  }));
 
+ // 2033 starts in September. A direct October load should not wait
+ // for a legacy monthly file or lose the local Navami/Dashami evidence.
+ await page.goto(blogger+"/p/masik-vrat-parv.html?year=2033&month=10");
+ await page.waitForFunction(()=>["दक्षिण सरस्वती पूजा","विद्यारम्भम्"].every(title=>
+   [...document.querySelectorAll("#events .event")].some(card=>
+     card.dataset.eventTitle===title&&card.querySelector(".saraswati-location"))),{},{timeout:30000});
+ const boundaryCards=await page.locator("#events .event").evaluateAll(nodes=>
+   nodes.filter(card=>/सरस्वती|विद्यारम्भम्/.test(card.dataset.eventTitle)).map(card=>card.dataset.eventTitle));
+ assert.equal(boundaryCards.length,6,"keep all October Saraswati cards across the September start");
+ assert.equal(new Set(boundaryCards).size,6,"do not repeat any card across a month boundary");
+ console.log("PITHORAGARH_SARASWATI_CROSS_MONTH="+JSON.stringify(boundaryCards));
+
  // Closing and reopening the page simulates an annual-only resource
  // failure without corrupting or shadowing the month evidence.
+ await page.evaluate(()=>localStorage.setItem("ohdPanchangCityId","geonames:1253405"));
  blockAnnualAsFailure=true;
  await page.goto(blogger+"/p/masik-vrat-parv.html?year=2032&month=01");
  const retry=page.getByRole("button",{name:"फिर कोशिश करें"});

@@ -4,7 +4,7 @@ import {partialFestivalMonth,isPartialFestivalYear} from "./festival-partial-yea
 import {normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,loadLocalFestivalYear,cancelLocalFestivalYear} from "./festival-local-year-client.mjs";
 import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
 
-import {mulaSecondPadaWindow,principalSaraswatiWindow,shravanaFirstPadaWindow,selectSaraswatiSouthDates} from "./saraswati-muhurta.mjs";
+import {mulaFirstPadaAvahanaWindow,mulaSecondPadaWindow,principalSaraswatiWindow,shravanaFirstPadaWindow,selectSaraswatiSouthDates} from "./saraswati-muhurta.mjs";
 import tzLookup from "./vendor/tz-lookup-11.8.0.mjs";
 import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay,isValidTimeZone} from "./location-timezone.mjs";
 
@@ -725,7 +725,11 @@ function installQueryClear(input, label) {
         var dateFormatter=new Intl.DateTimeFormat("hi-IN",{timeZone:localZone,day:"numeric",month:"short"});
         var startLabel=timeFormatter.format(nakshatraStart),endLabel=timeFormatter.format(nakshatraEnd);
         var sameLocalDate=dateFormatter.format(nakshatraStart)===dateFormatter.format(nakshatraEnd);
-        var rangeLabel=sameLocalDate?startLabel+"–"+endLabel:dateFormatter.format(nakshatraStart)+" "+startLabel+" – "+dateFormatter.format(nakshatraEnd)+" "+endLabel;
+        var cardDay=zonedDateTimeToUtc(dateIso,12,0,localZone);
+        var rangeLabel=sameLocalDate
+          ?(Number.isFinite(cardDay.getTime())&&dateFormatter.format(cardDay)!==dateFormatter.format(nakshatraStart)
+            ?dateFormatter.format(nakshatraStart)+" · ":"")+startLabel+"–"+endLabel
+          :dateFormatter.format(nakshatraStart)+" "+startLabel+" – "+dateFormatter.format(nakshatraEnd)+" "+endLabel;
         var timeBox=document.createElement("div");timeBox.className="desc";
         timeBox.style.cssText="margin-top:6px;font-size:12px;line-height:1.45";
         var timeTitle=document.createElement("strong");timeTitle.textContent=item.muhurtaLabel||"मुहूर्त";
@@ -968,6 +972,7 @@ function installQueryClear(input, label) {
     var events=Array.isArray(data&&data.events)?data.events:[];
     var startEvent=events.find(function(item){return /शारदीय नवरात्र.*प्रारम्भ|शारदीय नवरात्र.*प्रारंभ/.test(String(item.title||""));});
     // नवरात्रि सितंबर में आरम्भ होकर अक्टूबर में हो तो अक्टूबर सूची पिछले महीने का आरम्भ पढ़े।
+    if(!startEvent&&data?.previousSharadStart)startEvent=data.previousSharadStart;
     if(!startEvent){
       try{
         var previousMonth=month===1?12:month-1;
@@ -988,7 +993,10 @@ function installQueryClear(input, label) {
     var endIso=/^\d{4}-\d{2}-\d{2}$/.test(String(startEvent.endDate||""))?startEvent.endDate:"";
     var end=endIso?new Date(endIso+"T12:00:00.000Z"):new Date(start.getTime()+9*86400000);
     if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<start) return [];
-    var found=[],avahanScheduled=false,avahanFallbackScheduled=false;
+    // Repeated Navami can put the only Dashami sunrise just beyond this
+    // default range. Include that local day, not just its tithi fragments.
+    end.setUTCDate(end.getUTCDate()+1);
+    var found=[],avahanScheduled=false;
     var pujaScheduled=false,balidanScheduled=false,visarjanaScheduled=false;
     var localObservanceDays=[],tithiEvidence={8:new Map(),9:new Map()},observanceLocationName="";
     function rememberTithiIntervals(panchang){
@@ -1044,45 +1052,53 @@ function installQueryClear(input, label) {
         rememberTithiIntervals(values.next);
       }
       if(values.location&&values.location.name)observanceLocationName=values.location.name;
-      // मूल में स्थापना/आवाहन: धर्मसिंधु-पाठ के अनुसार सूर्यास्त से तीन मुहूर्त (144 मिनट) पहले।
-      var avahanTime=new Date(sunset.getTime()-144*60000);
+      // Dharmasindhu requires Mula's FIRST pada throughout all six
+      // ghatis before sunset. Any overlap with the whole nakshatra is insufficient.
       var mulaWindow=findNakshatraCivilDayInterval(p,iso,"मूल");
-      var avahanStart=mulaWindow?new Date(Math.max(avahanTime.getTime(),mulaWindow.start.getTime())):null;
-      var avahanEnd=mulaWindow?new Date(Math.min(sunset.getTime(),mulaWindow.end.getTime())):null;
-      // आवाहन-मुहूर्त और मूल नक्षत्र का वास्तविक समय-संयोग जाँचें;
-      // केवल दिन के मुख्य नक्षत्र-लेबल पर निर्भर न रहें।
-      if(!avahanScheduled&&!avahanFallbackScheduled&&avahanStart&&avahanEnd&&avahanEnd>avahanStart){
-        addSaraswatiEvent(found,iso,"देवी सरस्वती का आवाहन / स्थापना","मूल नक्षत्र में आवाहन / स्थापना। सूर्यास्त से तीन मुहूर्त पूर्व का समय।","avahana","मूल",values.location&&values.location.name);
-        setSaraswatiTimeWindow(found[found.length-1],avahanStart,avahanEnd,"आवाहन का मुहूर्त");
-        found[found.length-1].muhurtaInstant=avahanStart.toISOString();
-        avahanScheduled=true;
-      }else if(!avahanScheduled&&!avahanFallbackScheduled&&mulaWindow){
-        // धर्मसिंधु-पाठ का विकल्प: नियत समय पर मूल उपलब्ध न हो तो अगले दिन मूल का द्वितीय पाद।
-        var nextCursor=new Date(cursor);nextCursor.setUTCDate(nextCursor.getUTCDate()+1);
-        var nextIso=nextCursor.getUTCFullYear()+"-"+String(nextCursor.getUTCMonth()+1).padStart(2,"0")+"-"+String(nextCursor.getUTCDate()).padStart(2,"0");
-        if(nextCursor<=end){
-          try{
-            var nextValues=await getDatePanchang(nextIso);
-            var nextMula=findNakshatraCivilDayInterval(nextValues.p,nextIso,"मूल");
-            if(nextMula){
-              // Angular boundaries of Mula's second pada: 243°20′–246°40′.
-              // Solve with the project's pinned geocentric lunar engine.
-              var astro=await import("https://esm.sh/astronomy-engine@2.1.19");
-              if(token!==requestToken)return [];
-              var moonAt=function(ms){
-                var d=new Date(ms);
-                return astro.EclipticGeoMoon(d).lon-nextValues.panchangLib.getAyanamsa(d);
-              };
-              var pada=mulaSecondPadaWindow(nextMula,nextValues.p.sunrise,nextValues.p.sunset,moonAt);
-              if(pada){
-                var padaStart=pada.start,padaEnd=pada.end;
-                addSaraswatiEvent(found,nextIso,"देवी सरस्वती का आवाहन / स्थापना","मूल नक्षत्र के द्वितीय पाद में विकल्प: "+clockRange(padaStart,padaEnd)+"।","avahana-fallback","मूल का द्वितीय पाद",nextValues.location&&nextValues.location.name);
-                setSaraswatiTimeWindow(found[found.length-1],padaStart,padaEnd,"आवाहन का विकल्प-मुहूर्त");
-                avahanFallbackScheduled=true;
-                avahanScheduled=true;
+      if(!avahanScheduled&&mulaWindow&&
+        mulaWindow.start>=zonedDateTimeToUtc(iso,0,0,getLocationTimeZone())){
+        try{
+          var mulaAstro=await import("https://esm.sh/astronomy-engine@2.1.19");
+          if(token!==requestToken)return [];
+          var primaryAvahana=mulaFirstPadaAvahanaWindow(mulaWindow,sunrise,sunset,function(ms){
+            var instant=new Date(ms);
+            return mulaAstro.EclipticGeoMoon(instant).lon-values.panchangLib.getAyanamsa(instant);
+          });
+          if(primaryAvahana){
+            addSaraswatiEvent(found,iso,"देवी सरस्वती का आवाहन / स्थापना","मूल नक्षत्र के प्रथम पाद में आवाहन / स्थापना। सूर्यास्त से पहले के तीन मुहूर्त।","avahana","मूल का प्रथम पाद",values.location&&values.location.name);
+            setSaraswatiTimeWindow(found[found.length-1],primaryAvahana.start,primaryAvahana.end,"आवाहन का मुहूर्त");
+            found[found.length-1].muhurtaInstant=primaryAvahana.start.toISOString();
+            avahanScheduled=true;
+          }
+        }catch(_){/* No primary time without valid astronomical evidence. */}
+        // The source allows later padas. Only the vetted second-pada time
+        // template is displayed by this widget; no exact third-pada claim.
+        if(!avahanScheduled){
+          var nextCursor=new Date(cursor);nextCursor.setUTCDate(nextCursor.getUTCDate()+1);
+          var nextIso=nextCursor.getUTCFullYear()+"-"+String(nextCursor.getUTCMonth()+1).padStart(2,"0")+"-"+String(nextCursor.getUTCDate()).padStart(2,"0");
+          if(nextCursor<=end){
+            try{
+              var nextValues=await getDatePanchang(nextIso);
+              var nextMula=findNakshatraCivilDayInterval(nextValues.p,nextIso,"मूल");
+              if(nextMula){
+                // Angular boundaries of Mula's second pada: 243°20′–246°40′.
+                // Solve with the project's pinned geocentric lunar engine.
+                var astro=await import("https://esm.sh/astronomy-engine@2.1.19");
+                if(token!==requestToken)return [];
+                var moonAt=function(ms){
+                  var d=new Date(ms);
+                  return astro.EclipticGeoMoon(d).lon-nextValues.panchangLib.getAyanamsa(d);
+                };
+                var pada=mulaSecondPadaWindow(nextMula,nextValues.p.sunrise,nextValues.p.sunset,moonAt);
+                if(pada){
+                  var padaStart=pada.start,padaEnd=pada.end;
+                  addSaraswatiEvent(found,nextIso,"देवी सरस्वती का आवाहन / स्थापना","मूल नक्षत्र के द्वितीय पाद में विकल्प: "+clockRange(padaStart,padaEnd)+"।","avahana-fallback","मूल का द्वितीय पाद",nextValues.location&&nextValues.location.name);
+                  setSaraswatiTimeWindow(found[found.length-1],padaStart,padaEnd,"आवाहन का विकल्प-मुहूर्त");
+                  avahanScheduled=true;
+                }
               }
-            }
-          }catch(_){/* मूल-द्वितीय-पाद का समय न निकले तो अनुमान न दिखाएँ */}
+            }catch(_){/* मूल-द्वितीय-पाद का समय न निकले तो अनुमान न दिखाएँ */}
+          }
         }
       }
       // आवाहन/मुख्य पूजन के समय-खंड अलग हैं; बलिदान उत्तराषाढ़ा में और उद्वासन श्रवण के प्रथम पाद में है।
@@ -1113,29 +1129,29 @@ function installQueryClear(input, label) {
         addSaraswatiEvent(found,iso,"देवी सरस्वती की उत्तरपूजा / बलिदान","उत्तराषाढ़ा नक्षत्र में उत्तरपूजा / बलिदान।","balidan","उत्तराषाढ़ा",values.location&&values.location.name);
         balidanScheduled=true;
       }
-      // निर्णयसिन्धु: श्रवण के प्रथम पाद में विसर्जन; ब्रह्माण्डपुराण-वचन
-      // में उसका आदि-भाग रात्रि में हो तो उसी रात्रि विसर्जन कहा गया है।
-      // अतः केवल दिन-प्रकाशकाल नहीं, स्थानीय नागरिक दिन में नक्षत्रारम्भ देखें।
-      var shravanaSpan=findNakshatraCivilDayInterval(p,iso,"श्रवण");
-      if(!visarjanaScheduled&&shravanaSpan){
-        var localDayStart=zonedDateTimeToUtc(iso,0,0,getLocationTimeZone());
-        var localDayEnd=zonedDateTimeToUtc(addIsoCalendarDays(iso,1),0,0,getLocationTimeZone());
-        if(shravanaSpan.start>=localDayStart&&shravanaSpan.start<localDayEnd){
-          try{
-            var shravanaAstro=await import("https://esm.sh/astronomy-engine@2.1.19");
-            if(token!==requestToken)return [];
-            var shravanaMoonAt=function(ms){
-              var d=new Date(ms);
-              return shravanaAstro.EclipticGeoMoon(d).lon-values.panchangLib.getAyanamsa(d);
-            };
-            var firstPada=shravanaFirstPadaWindow(shravanaSpan,shravanaMoonAt);
-            if(firstPada){
-              addSaraswatiEvent(found,iso,"देवी सरस्वती का विसर्जन / उद्वासन","श्रवण नक्षत्र के प्रथम पाद में विसर्जन / उद्वासन।","visarjana","श्रवण",values.location&&values.location.name);
-              setSaraswatiTimeWindow(found[found.length-1],firstPada.start,firstPada.end,"श्रवण का प्रथम पाद");
-              visarjanaScheduled=true;
-            }
-          }catch(_){/* नक्षत्र-पाद की गणना न हो तो समय का अनुमान न दिखाएँ */}
-        }
+      // Follow the annual selector: the sunrise day owns Shravana's
+      // actual onset, including after civil midnight but before next sunrise.
+      var shravanaSpan=findNakshatraInterval(p,"श्रवण",sunrise,nextSunrise,true);
+      if(!visarjanaScheduled&&shravanaSpan&&shravanaSpan.start>sunrise&&shravanaSpan.start<nextSunrise){
+        try{
+          var shravanaAstro=await import("https://esm.sh/astronomy-engine@2.1.19");
+          if(token!==requestToken)return [];
+          // Panchang rows end at next sunrise. Rejoin the contiguous part
+          // before solving the angular end; never cap the time at sunrise.
+          var continuation=shravanaSpan.end.getTime()===nextSunrise.getTime()
+            ?findNakshatraInterval(values.next,"श्रवण",nextSunrise,new Date(nextSunrise.getTime()+1),true):null;
+          if(continuation&&continuation.start.getTime()===shravanaSpan.end.getTime())
+            shravanaSpan={start:shravanaSpan.start,end:continuation.end};
+          var firstPada=shravanaFirstPadaWindow(shravanaSpan,function(ms){
+            var instant=new Date(ms);
+            return shravanaAstro.EclipticGeoMoon(instant).lon-values.panchangLib.getAyanamsa(instant);
+          });
+          if(firstPada){
+            addSaraswatiEvent(found,iso,"देवी सरस्वती का विसर्जन / उद्वासन","श्रवण नक्षत्र के प्रथम पाद में विसर्जन / उद्वासन।","visarjana","श्रवण",values.location&&values.location.name);
+            setSaraswatiTimeWindow(found[found.length-1],firstPada.start,firstPada.end,"श्रवण का प्रथम पाद");
+            visarjanaScheduled=true;
+          }
+        }catch(_){/* No timing is shown without the full angular boundary. */}
       }
     }
     // South Navami Puja and Vidyarambham are separate date-only observances.
@@ -2056,7 +2072,11 @@ function installQueryClear(input, label) {
     }
     const result=partialFestivalMonth(data,year,month,scope);
     if(!result)throw new Error("Invalid partial month");
-    return {...result,locationName:location.name};
+    // Keep the adjacent month’s start evidence from the same location
+    // and year; future calendars do not have legacy per-month JSON files.
+    const previousSharadStart=month===10?data.events.find(item=>
+      String(item.date).startsWith(year+"-09-")&&/शारदीय नवरात्र.*प्रारम्?भ/.test(String(item.title||""))):null;
+    return {...result,locationName:location.name,previousSharadStart};
   }
   async function loadMonth(preserveViewportAnchor){
     var anchorTop=preserveViewportAnchor&&preserveViewportAnchor.isConnected

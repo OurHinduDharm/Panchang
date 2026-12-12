@@ -5,6 +5,8 @@ on:
       - "festival-local-year-*.mjs"
       - "festival-partial-year.mjs"
       - "monthly-vrat-parv-widget.js"
+      - "saraswati-muhurta.mjs"
+      - "tests/saraswati-muhurta.test.mjs"
       - "scripts/annual-*.mjs"
       - "scripts/generate-annual-*.mjs"
       - "scripts/calculate-local-partial-festival-year.mjs"
@@ -31,5 +33,5 @@ jobs:
           node-version: 20
       - run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19 esbuild@0.25.12 playwright@1.56.1
       - run: npx playwright install --with-deps chromium
-      - run: node --test tests/local-future-calendar.test.mjs tests/shared-public-city-preference.test.mjs
+      - run: node --test tests/local-future-calendar.test.mjs tests/shared-public-city-preference.test.mjs tests/saraswati-muhurta.test.mjs
       - run: node tests/local-future-calendar-browser.mjs

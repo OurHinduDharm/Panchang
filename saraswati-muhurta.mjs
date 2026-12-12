@@ -3,6 +3,17 @@ const ms=x=>new Date(x).getTime();
 const norm=x=>((x%360)+360)%360;
 const window=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&b>a?{start:new Date(a),end:new Date(b)}:null;
 
+// Dharmasindhu, Ashvina/Saraswati-pujana: the first pada must span
+// all three muhurta (six ghati) before sunset, not merely overlap them.
+export function mulaFirstPadaAvahanaWindow(span,sunrise,sunset,moonAt){
+  const rise=ms(sunrise),b=ms(sunset),a=b-144*60000;
+  const lo=ms(span?.start),hi=ms(span?.end);
+  if(![rise,a,b,lo,hi].every(Number.isFinite)||a<rise||lo>a||hi<b||typeof moonAt!=="function")return null;
+  const x=norm(moonAt(a)),y=norm(moonAt(b));
+  if(![x,y].every(Number.isFinite)||x<240||y<x||y>243+1/3)return null;
+  return window(a,b);
+}
+
 // Find exact intersection with the second angular quarter of Mula.
 // No assumption of uniform lunar angular velocity, no device-local clock.
 export function mulaSecondPadaWindow(span,sunrise,sunset,moonAt){
@@ -29,10 +40,10 @@ export function mulaSecondPadaWindow(span,sunrise,sunset,moonAt){
 export function shravanaFirstPadaWindow(span,moonAt){
   const a=ms(span?.start),b=ms(span?.end);
   if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a||typeof moonAt!=="function")return null;
-  const low=266+2/3,high=270;
+  const low=21*360/27,high=low+360/108;
   const angle=t=>norm(moonAt(t));
   const x=angle(a),y=angle(b);
-  if(![x,y].every(Number.isFinite)||y<x||y-x>20||x>=high||y<=low)return null;
+  if(![x,y].every(Number.isFinite)||y<x||y-x>20||x>=high||y<high)return null;
   const crossing=target=>{
     let l=a,r=b;
     for(let i=0;i<50&&r-l>500;i++){
@@ -113,7 +124,7 @@ export function selectSaraswatiSouthDates(navami,dashami,days){
   const navamiRises=days.filter(d=>navamiStart<=ms(d.sunrise)&&ms(d.sunrise)<navamiEnd);
   const dashamiRises=days.filter(d=>dashamiStart<=ms(d.sunrise)&&ms(d.sunrise)<dashamiEnd);
   if(navamiRises.length!==2||navamiRises[0].date!==southDate||
-     navamiRises[1].date!==middle.date||middle.nextSunrise!==target.sunrise||
+     navamiRises[1].date!==middle.date||ms(middle.nextSunrise)!==ms(target.sunrise)||
      dashamiRises.length!==1||dashamiRises[0].date!==dashamiDate)
     return {southDate,vidyarambhamDate:null,vidyarambhamEvidence:null};
   const morningOverlap=d=>{
