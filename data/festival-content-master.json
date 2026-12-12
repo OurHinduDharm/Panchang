@@ -3568,6 +3568,39 @@
       "secondaryArticleUrl": "",
       "secondaryArticleLabel": "",
       "muhurtaRule": ""
+    },
+    {
+      "key": "सरस्वती बलिदान",
+      "title": "सरस्वती बलिदान",
+      "category": "पूजन",
+      "description": "उत्तराषाढ़ा नक्षत्र में देवी सरस्वती की उत्तरपूजा और परंपरानुसार नैवेद्य-बलि समर्पित की जाती है।",
+      "articleUrl": "",
+      "articleLabel": "",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "दक्षिण सरस्वती पूजा",
+      "title": "दक्षिण सरस्वती पूजा",
+      "category": "क्षेत्रीय पर्व",
+      "description": "दक्षिण भारत की परंपराओं में आश्विन शुक्ल नवमी पर माँ सरस्वती की आराधना, पुस्तक-पूजन तथा विद्या और कला के साधनों का सम्मान किया जाता है।",
+      "articleUrl": "",
+      "articleLabel": "",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
+    },
+    {
+      "key": "विद्यारम्भम्",
+      "title": "विद्यारम्भम्",
+      "category": "क्षेत्रीय पर्व",
+      "description": "केरल सहित दक्षिण भारत की परंपरा में सरस्वती पूजन के पश्चात् दशमी पर बच्चों का अक्षर-लेखन और विद्या-अध्ययन आरम्भ कराया जाता है।",
+      "articleUrl": "",
+      "articleLabel": "",
+      "secondaryArticleUrl": "",
+      "secondaryArticleLabel": "",
+      "muhurtaRule": ""
     }
   ],
   "events": [

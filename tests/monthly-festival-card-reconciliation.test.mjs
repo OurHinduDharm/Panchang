@@ -1,7 +1,11 @@
+import {createRequire} from "node:module";
+const require=createRequire(import.meta.url);
+const {EclipticGeoMoon}=require("astronomy-engine");
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync,readdirSync} from "node:fs";
 import {separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,navratriCardKeys,uniqueMonthlyFestivalCards} from "../festival-public-scope.mjs";
+import {shravanaFirstPadaWindow,selectSaraswatiSouthDates} from "../saraswati-muhurta.mjs";
 const root=new URL("../data/festivals/",import.meta.url);
 const month=name=>JSON.parse(readFileSync(new URL(name+".json",root),"utf8")).events;
 const dyn=(date,title,navratriFamily,navratriTithiIndex)=>({date,title,navratriFamily,navratriTithiIndex,calculationStatus:"tithi-derived",reviewStatus:"needs-review"});
@@ -61,6 +65,34 @@ test("reviewed dates remain at reference location; other city can use computed s
  assert.deepEqual(mergeMonthlyNavratriCards([original],{recognized:true,events:[generated]},false),[generated]);
  assert.deepEqual(mergeMonthlyNavratriCards([original],{recognized:false,events:[]}),[original]);
 });
+test("Balidan has no invented time; Shravana onset belongs to its local sunrise day",()=>{
+ const widget=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
+ const start=widget.indexOf('var uttaraWindow=');
+ const visarjana=widget.indexOf('var shravanaSpan=',start);
+ const end=widget.indexOf('var southern=',visarjana);
+ assert.ok(start>=0&&visarjana>start&&end>visarjana,"separate Saraswati selection blocks exist");
+ const balidanBlock=widget.slice(start,visarjana);
+ const visarjanaBlock=widget.slice(visarjana,end);
+ assert.match(balidanBlock,/findNakshatraInterval\(p,"उत्तराषाढ़ा",sunrise,sunset\)/);
+ assert.doesNotMatch(balidanBlock,/setSaraswatiTimeWindow|muhurtaStart|muhurtaEnd/);
+ assert.match(visarjanaBlock,/findNakshatraInterval\(p,"श्रवण",sunrise,nextSunrise,true\)/);
+ assert.match(visarjanaBlock,/shravanaSpan\.start>sunrise&&shravanaSpan\.start<nextSunrise/);
+ assert.match(visarjanaBlock,/continuation\.start\.getTime\(\)===shravanaSpan\.end\.getTime\(\)/);
+ assert.match(visarjanaBlock,/shravanaFirstPadaWindow\(shravanaSpan/);
+ assert.match(visarjanaBlock,/श्रवण का प्रथम पाद/);
+});
+test("Shravana first-pada solver locates both 280° and 283°20′ and rejects Uttarashadha",()=>{
+ const span={start:new Date(0),end:new Date(20000)};
+ // The fixture starts before Shravana so both edges must be solved.
+ const moonAt=t=>279+t*0.0005;
+ const result=shravanaFirstPadaWindow(span,moonAt);
+ assert.ok(result);
+ assert.ok(Math.abs(result.start.getTime()-2000)<500);
+ assert.ok(Math.abs(result.end.getTime()-8667)<500);
+ assert.equal(shravanaFirstPadaWindow(span,t=>266+2/3+t*0.0005),null);
+ assert.equal(shravanaFirstPadaWindow({start:span.start,end:new Date(4000)},moonAt),null,
+   "an interval that ends within the pada does not establish its end");
+});
 test("Saraswati approved and computed versions share one card per ritual, separate phases remain",()=>{
  const source=month("2027-10").filter(e=>/सरस्वती/.test(e.title));
  const computed=[{date:"2027-10-06",title:"देवी सरस्वती का आवाहन / स्थापना",saraswatiRitual:"avahana",muhurtaStart:"2027-10-06T09:00:00Z",muhurtaEnd:"2027-10-06T10:00:00Z"},
@@ -101,4 +133,82 @@ test("October 2026: the two spellings of the same Sharad Tritiya keep one approv
  assert.match(tritiya[0].title,/चन्द्रघण्टा/);
  assert.match(tritiya[0].articleUrl,/ChadraghantaMaa/);
  assert.equal(tritiya[0].reviewStatus,"approved");
+});
+
+test("South Saraswati Puja and main Nakshatra Puja retain independent identities",()=>{
+ const stored=[{date:"2033-10-03",title:"दक्षिण सरस्वती पूजा",reviewStatus:"approved"},{date:"2033-10-03",title:"सरस्वती बलिदान",reviewStatus:"approved"},{date:"2033-10-03",title:"सरस्वती विसर्जन",reviewStatus:"approved"}];
+ const computed=[{date:"2033-10-02",title:"सरस्वती पूजा",saraswatiRitual:"puja"}];
+ const result=mergeMonthlySaraswatiCards(stored,computed);
+ assert.equal(result.length,4);
+ assert.ok(stored.every(e=>result.some(x=>x.date===e.date&&x.title===e.title)));
+});
+
+test("2035 Mula second angular pada is clipped to local sunrise, not midnight",async()=>{
+ const {mulaSecondPadaWindow}=await import("../saraswati-muhurta.mjs");
+ const {getAyanamsa}=require("@ishubhamx/panchangam-js");
+ const at=t=>EclipticGeoMoon(new Date(t)).lon-getAyanamsa(new Date(t));
+ const span={start:"2035-10-07T19:41:00+05:30",end:"2035-10-08T22:36:00+05:30"};
+ const sunrise="2035-10-08T06:06:00+05:30",sunset="2035-10-08T18:06:00+05:30";
+ const w=mulaSecondPadaWindow(span,sunrise,sunset,at);
+ assert.ok(w);
+ assert.equal(+w.start,Date.parse(sunrise));
+ assert.ok(Math.abs(+w.end-Date.parse("2035-10-08T09:08:00+05:30"))<=120000,w.end.toISOString());
+ assert.equal(mulaSecondPadaWindow(span,sunrise,sunset,()=>NaN),null);
+ assert.equal(mulaSecondPadaWindow(span,"2035-10-08T12:00:00+05:30",sunset,at),null);
+});
+test("Principal Saraswati puja uses distinct overnight and daytime windows",async()=>{
+ const {principalSaraswatiWindow}=await import("../saraswati-muhurta.mjs");
+ const {getAyanamsa}=require("@ishubhamx/panchangam-js");
+ const at=t=>EclipticGeoMoon(new Date(t)).lon-getAyanamsa(new Date(t));
+ const sunrise="2035-10-09T06:07:00+05:30",sunset="2035-10-09T18:05:00+05:30";
+ const w=principalSaraswatiWindow({start:"2035-10-08T22:36:00+05:30",end:"2035-10-10T01:36:00+05:30"},sunrise,sunset,at);
+ assert.equal(+w.start,Date.parse(sunrise));
+ assert.equal(+w.end,Date.parse("2035-10-09T12:06:00+05:30"));
+ const d=principalSaraswatiWindow({start:"2026-10-17T09:47:00+05:30",end:"2026-10-18T10:00:00+05:30"},"2026-10-17T06:21:00+05:30","2026-10-17T17:50:00+05:30",at);
+ assert.ok(Math.abs(+d.start-Date.parse("2026-10-17T15:32:00+05:30"))<=60000);
+ const early=principalSaraswatiWindow({start:"2027-10-07T04:28:00+05:30",end:"2027-10-08T07:15:00+05:30"},"2027-10-07T06:17:00+05:30","2027-10-07T17:51:00+05:30",at);
+ assert.ok(early);
+ assert.ok(Math.abs(+early.start-Date.parse("2027-10-07T11:09:00+05:30"))<=180000,early.start.toISOString());
+ assert.equal(+early.end,Date.parse("2027-10-07T17:51:00+05:30"));
+});
+
+
+test("South Saraswati Puja and Vidyarambham use local Navami/Dashami sunrise ownership",()=>{
+ const makeDays=()=>Array.from({length:5},(_,i)=>{
+  const date="2030-10-"+String(4+i).padStart(2,"0");
+  const next="2030-10-"+String(5+i).padStart(2,"0");
+  return {date,sunrise:date+"T06:00:00Z",sunset:date+"T18:00:00Z",nextSunrise:next+"T06:00:00Z"};
+ });
+ const days=makeDays();
+ const ordinary=selectSaraswatiSouthDates(
+  {start:"2030-10-05T01:00:00Z",end:"2030-10-06T01:00:00Z"},
+  {start:"2030-10-06T01:00:00Z",end:"2030-10-07T01:00:00Z"},days);
+ assert.deepEqual(ordinary,{southDate:"2030-10-05",vidyarambhamDate:"2030-10-06",vidyarambhamEvidence:"vidyarambham-next-local-dashami"});
+ const skipped=selectSaraswatiSouthDates(
+  {start:"2030-10-05T08:00:00Z",end:"2030-10-05T16:00:00Z"},
+  {start:"2030-10-05T16:00:00Z",end:"2030-10-06T07:00:00Z"},days);
+ assert.equal(skipped.southDate,"2030-10-05");
+ assert.equal(skipped.vidyarambhamDate,"2030-10-06");
+});
+
+test("repeated Navami Vidyarambham compares actual Dashami morning overlap",()=>{
+ const days=Array.from({length:5},(_,i)=>{
+  const date="2030-10-"+String(4+i).padStart(2,"0");
+  const next="2030-10-"+String(5+i).padStart(2,"0");
+  return {date,sunrise:date+"T06:00:00Z",sunset:date+"T18:00:00Z",nextSunrise:next+"T06:00:00Z"};
+ });
+ const navami={start:"2030-10-05T01:00:00Z",end:"2030-10-06T07:00:00Z"};
+ const earlier=selectSaraswatiSouthDates(navami,
+  {start:"2030-10-06T07:00:00Z",end:"2030-10-07T06:30:00Z"},days);
+ assert.deepEqual(earlier,{southDate:"2030-10-05",vidyarambhamDate:"2030-10-06",vidyarambhamEvidence:"vidyarambham-repeated-navami-longer-morning"});
+ const later=selectSaraswatiSouthDates(navami,
+  {start:"2030-10-06T10:00:00Z",end:"2030-10-07T08:00:00Z"},days);
+ assert.deepEqual(later,{southDate:"2030-10-05",vidyarambhamDate:"2030-10-07",vidyarambhamEvidence:"vidyarambham-repeated-navami-unique-dashami"});
+});
+
+test("live Saraswati monthly builder adds independent South Puja and Vidyarambham cards",()=>{
+ const widget=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
+ assert.match(widget,/selectSaraswatiSouthDates\(mergedTithiSpan\(8\),mergedTithiSpan\(9\),localObservanceDays\)/);
+ assert.match(widget,/addSaraswatiEvent\(found,southern\.southDate,"दक्षिण सरस्वती पूजा"/);
+ assert.match(widget,/addSaraswatiEvent\(found,southern\.vidyarambhamDate,"विद्यारम्भम्"/);
 });
