@@ -8,7 +8,7 @@ import {selectYamaDvitiyaDay} from "./yama-dvitiya.mjs";
 import { getNightPraharWindows } from "./night-prahar.js";
 import { calculateEkadashiParanaWindow } from "./ekadashi-parana.mjs";
 import {resolvePradoshaFallbackWindow} from "./pradosha-decision.mjs";
-import {normalizeAnnualIndexedIntervals} from "./festival-tithi-partitions.mjs";
+import {completeDay,normalizeAnnualIndexedIntervals} from "./festival-tithi-partitions.mjs";
 
 function validDate(value) {
   if (value == null || typeof value === "boolean" || (typeof value === "string" && !value.trim())) return null;
@@ -333,6 +333,74 @@ export function isSharadiyaMahashtamiEvent(event) {
   return isNavratriMahashtamiEvent(event);
 }
 
+// The pinned browser Panchang scanner clips its timelines at local
+// sunrise and advances the cursor by one minute after each transition.
+// Accept only well-formed rows; normalize exactly that known cursor gap.
+function indexedPanchangTimeline(rows, size) {
+  if (!Array.isArray(rows) || !rows.length) return null;
+  const result = [];
+  for (const row of rows) {
+    const start = validDate(row?.startTime), end = validDate(row?.endTime);
+    if (!Number.isInteger(row?.index) || row.index < 0 || row.index >= size ||
+        !start || !end || start >= end) return null;
+    result.push({index:row.index,startTime:start.toISOString(),endTime:end.toISOString()});
+  }
+  return normalizeAnnualIndexedIntervals(result, size);
+}
+
+function isClearGhataWindow(rows, start, end, excludedIndex) {
+  const timeline = indexedPanchangTimeline(rows, 27);
+  if (!timeline) return false;
+  let cursor = start, previous = null;
+  for (const part of timeline) {
+    const a = Math.max(start, Date.parse(part.startTime));
+    const b = Math.min(end, Date.parse(part.endTime));
+    if (b <= a) continue;
+    if (a !== cursor || part.index === excludedIndex ||
+        (previous !== null && part.index !== (previous + 1) % 27)) return false;
+    cursor = b;
+    previous = part.index;
+  }
+  return cursor === end;
+}
+
+function ashadhaGhataPreferredWindow(context) {
+  const timeZone = context.timeZone || "Asia/Kolkata";
+  const [day, next] = context.ashadhaGhataDays ?? [];
+  const date = validDate(context.date), rise = validDate(day?.sunrise);
+  const set = validDate(day?.sunset), nextRise = validDate(next?.sunrise);
+  if (timeZone !== "Asia/Kolkata" || !date || !rise || !set || !nextRise ||
+      day?.masa?.index !== 3 || day.masa.isAdhika !== false) return null;
+  const key = localIsoDate(date, timeZone), nextKey = addLocalIsoDays(key, 1);
+  if (localIsoDate(rise, timeZone) !== key || localIsoDate(set, timeZone) !== key ||
+      localIsoDate(nextRise, timeZone) !== nextKey) return null;
+  const tithis = indexedPanchangTimeline(day.tithis, 30);
+  if (!tithis || !completeDay({date:key,sunrise:rise.toISOString(),sunset:set.toISOString(),tithis},
+    {date:nextKey,sunrise:nextRise.toISOString()})) return null;
+  const firstNext = next.tithis?.[0];
+  const last = tithis.at(-1).index;
+  if (validDate(firstNext?.startTime)?.getTime() !== nextRise.getTime() ||
+      ![last, (last + 1) % 30].includes(firstNext?.index)) return null;
+  const starts = tithis.filter(part => part.index === 0);
+  if (starts.length !== 1) return null;
+  const start = Date.parse(starts[0].startTime), tithiEnd = Date.parse(starts[0].endTime);
+  const daylight = set - rise;
+  const end = Math.min(tithiEnd, Math.floor(rise.getTime() + daylight / 3));
+  // A post-sunrise start must fit the independently reviewed skipped
+  // Pratipada case, not an unreviewed choice between two civil days.
+  if (start > rise.getTime() && !(tithis.length === 3 &&
+      tithis[0].index === 29 && tithis[2].index === 1 && firstNext.index === 1 &&
+      rise.getTime() + 60000 < start && tithiEnd + 60000 < nextRise.getTime() &&
+      end - start >= daylight / 15)) return null;
+  // Show only the exact preferred interval, no guessed Abhijit option.
+  if (!(start < end) ||
+      !isClearGhataWindow(day.nakshatras, start, end, 13) ||
+      !isClearGhataWindow(day.yogas, start, end, 26)) return null;
+  // Round toward the inside of the actual window for minute-only display.
+  return interval(Math.ceil(start / 60000) * 60000, Math.floor(end / 60000) * 60000,
+    "घटस्थापना मुहूर्त", "चुने हुए स्थान पर प्रतिपदा के दौरान, स्थानीय दिन के पहले तिहाई भाग में।");
+}
+
 /*
  * Rule IDs are attached to event records as muhurtaRule.
  * Add a new reviewed rule here; do not store location-specific clock times in JSON.
@@ -591,6 +659,12 @@ const rules = {
       status: "calculated",
       note: "अष्टमी के अंतिम 24 मिनट और नवमी के प्रथम 24 मिनट। तिथि-संधि का समय चयनित पंचांग-गणना पर निर्भर है।"
     };
+  },
+
+  "ashadha-ghata-pratipada"(context) {
+    const preferred = ashadhaGhataPreferredWindow(context);
+    return preferred ? {...preferred, status:"calculated"} :
+      {label:"घटस्थापना मुहूर्त",status:"unavailable",message:"इस स्थान पर प्रतिपदा का स्पष्ट पूर्वाह्न मुहूर्त सत्यापित नहीं हुआ।"};
   },
 
   "ghata-sthapana"(context) {
