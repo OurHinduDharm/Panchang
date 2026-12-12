@@ -896,8 +896,8 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     const annual=await read("ohd-annual-panchang-review-"+year+".json");
     const review=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
     const all=[...review.decisions,...review.unmapped];
-    assert.equal(all.length,381); // Public source inventory excludes the former Krishna Padmanabha card.
-    assert.equal(new Set(all.map(row=>row.recordKey)).size,381);
+    assert.equal(all.length,384); // Public source inventory excludes the former Krishna Padmanabha card.
+    assert.equal(new Set(all.map(row=>row.recordKey)).size,384);
     assert.ok(!all.some(row=>row.sourceTitle==="कृष्ण पद्मनाभ द्वादशी"));
     assert.ok(all.every(row=>row.publishable===false));
     const selected=review.decisions.filter(row=>row.selectedDate);
@@ -2067,7 +2067,7 @@ test("monthly Darsha uses independent Aparahna cycles and distinguishes adhika, 
    assert.notEqual(bhadra[0].cycleId,bhadra[1].cycleId);
    assert.equal(selected.length,12);
   }
-  const standalone=report.decisions.find(c=>c.sourceTitle==="दर्श अमावस्या");
+  const standalone=report.decisions.find(c=>c.recordKey==="2030-11-24::दर्श अमावस्या");
   assert.ok(standalone?.components.some(c=>c.ruleId==="darsha-amavasya-aparahna-review"));
   if(year===2030){
    // The historical card is a valid earlier-tradition witness, not a
@@ -2082,7 +2082,9 @@ test("monthly Darsha uses independent Aparahna cycles and distinguishes adhika, 
    ]);
   }
   const jyeshtha=report.independentCompositeCalendar.held.filter(c=>c.title==="दर्श अमावस्या"&&c.reason==="duplicate-target-date-title");
-  assert.ok(jyeshtha.length>=2);
+  assert.equal(jyeshtha.length,0,"The corrected May/June source no longer duplicates Darsha");
+  const jyeshthaCard=report.decisions.find(c=>c.recordKey.startsWith("2030-05-31::"));
+  assert.ok(jyeshthaCard.components.some(c=>c.title==="दर्श अमावस्या"));
   assert.equal(darshaCatalogueComponent({hinduTithi:"आश्विन कृष्ण अमावस्या"},"आश्विन अमावस्या",rows),null);
   assert.equal(darshaCatalogueComponent({hinduTithi:"आश्विन कृष्ण चतुर्दशी"},"दर्श अमावस्या",rows),null);
   assert.equal(darshaCatalogueComponent({hinduTithi:"भाद्रपद कृष्ण अमावस्या"},"अधिक दर्श अमावस्या",rows),null);

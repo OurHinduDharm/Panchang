@@ -107,6 +107,18 @@
       "sourceUrl": "https://www.drikpanchang.com/panchang/month-panchang.html?date=13/02/2029"
     },
     {
+      "date": "2029-02-13",
+      "dateLabel": "13 फरवरी",
+      "title": "दर्श अमावस्या",
+      "description": "अपराह्ण में अमावस्या की व्याप्ति के अनुसार दर्श-श्राद्ध का दिन। पितरों के निमित्त तर्पण और दान की परंपरा है।",
+      "category": "अमावस्या",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "फाल्गुन कृष्ण अमावस्या",
+      "sourceName": "पिथौरागढ़ की गणना · धर्मसिन्धु, दर्श-निर्णय",
+      "sourceUrl": "https://whm.cdsharma.in/dharma-nirnay?g=ds&p=5&t=path"
+    },
+    {
       "date": "2029-02-14",
       "dateLabel": "14 फरवरी",
       "title": "चन्द्र दर्शन",
