@@ -727,6 +727,48 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     }
     expected.set(id,{contentKey:key,ruleId,ruleVersion:"2",date,mustHold:!date});
   }
+  // Independent physical cycles for ordinary Navratri Parana. The
+  // release date is the first daylight part of physically contiguous Dashami,
+  // but a repeated/missing Navami sunrise cannot become a public card.
+  for(const [month,ruleId,contentKey] of [
+    ["चैत्र","chaitra-navratri-dashami-parana","चैत्र नवरात्र पारण"],
+    ["आश्विन","sharadiya-navratri-dashami-parana","शारदीय नवरात्र पारण"]
+  ]){
+    const unique=index=>cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
+    const n=unique(8), d=unique(9);
+    let date;
+    if(n.length===1&&d.length===1&&n[0].end===d[0].start){
+      const a=Date.parse(n[0].start), b=Date.parse(n[0].end), c=Date.parse(d[0].end);
+      const rises=days.filter(day=>a<=Date.parse(day.sunrise)&&Date.parse(day.sunrise)<b);
+      const twilight=days.filter(day=>day.date>=d[0].first&&day.date<=d[0].last).map(day=>{
+        const rise=Date.parse(day.sunrise), set=Date.parse(day.sunset);
+        return {date:day.date,overlap:rise<set?Math.min(c,set)-Math.max(b,rise):NaN};
+      });
+      const first=twilight.find(day=>day.overlap>0);
+      if(rises.length===1&&first?.overlap>60000&&twilight.every(day=>Number.isFinite(day.overlap))&&
+        [0,86400000].includes(Date.parse(first.date)-Date.parse(rises[0].date)))date=first.date;
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,mustHold:!date});
+  }
+  {
+    const contentKey="श्री अपराजिता पूजन",ruleId="aparajita-vijayadashami-aparahna";
+    const matches=cycles.filter(c=>c.index===9&&c.months.size===1&&c.months.has("आश्विन"));
+    let date;
+    if(matches.length===1){
+      const cycle=matches[0],start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const afternoons=days.filter(day=>day.date>=cycle.first&&day.date<=cycle.last).map(day=>{
+        const a=Date.parse(day.sunrise),b=Date.parse(day.sunset),mid=(a+b)/2;
+        const lo=mid+(b-a)/10,hi=mid+3*(b-a)/10;
+        return {date:day.date,lo,hi,valid:a<b};
+      });
+      const active=afternoons.filter(day=>day.lo<end&&start<day.hi);
+      if(afternoons.every(day=>day.valid)&&active.length===1&&start+60000<=active[0].lo&&active[0].hi+60000<=end)
+        date=active[0].date;
+    }
+    // Independent full-window check constrains the date; the main
+    // Vijayadashami resolver may still hold the chosen city/year.
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,mustHold:date?undefined:true});
+  }
   const navratriSlots=[...navratriStarts.map(([m,k])=>[m,k,0]),...navratriDaily.flatMap(([m,keys])=>keys.map((k,i)=>[m,k,i+1])),
     ["चैत्र","चैत्र नवरात्र नवमी सिद्धिदात्री पूजन",8]];
   for(const [month,contentKey,index] of navratriSlots){
