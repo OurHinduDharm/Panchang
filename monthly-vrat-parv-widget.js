@@ -710,6 +710,11 @@ function installQueryClear(input, label) {
     }catch(error){console.warn("Radha Kund local muhurta unavailable",error);}
   }
 
+  function isAshadhaGhataStart(item){
+    if(item.navratriFamily==="ashadha-gupta"&&item.navratriTithiIndex===0) return true;
+    return /^आषाढ़\s+शुक्ल\s+प्रतिपदा(?:\s|$)/.test(String(item.hinduTithi||"").trim()) &&
+      /^आषाढ़\s+गुप्त\s+नवरात्र(?:ि)?\s+प्रार(?:ंभ|म्भ)(?=$|[\s—–-])/.test(String(item.title||"").trim());
+  }
   async function appendMuhurta(item,dateIso,content,token){
     if(["राधाकुण्ड स्नान","राधाकुंड स्नान","राधा कुण्ड स्नान","राधा कुंड स्नान"].includes(String(item.title||"").trim())){
       return appendRadhaKundSnan(dateIso,content,token);
@@ -737,6 +742,10 @@ function installQueryClear(input, label) {
       if(ruleIds.indexOf("masik-shivaratri-four-prahar")===-1) ruleIds.push("masik-shivaratri-four-prahar");
     }
     var eventTitle=String(item.title||"");
+    if(isAshadhaGhataStart(item)){
+      ruleIds=ruleIds.filter(function(rule){return rule!=="ghata-sthapana"&&rule!=="ashadha-ghata-pratipada";});
+      ruleIds.push("ashadha-ghata-pratipada");
+    }
     // कालाष्टमी का प्रदोष-पूजन जन्माष्टमी के निशीथ मुहूर्त से अलग है।
     // सार्वजनिक प्रक्षेपण में दोनों अनुष्ठानों के अलग कार्ड होते हैं।
     if(/कालाष्टमी|कालभैरव/i.test(eventTitle)&&ruleIds.indexOf("kalashtami-pradosh")===-1){
@@ -780,6 +789,9 @@ function installQueryClear(input, label) {
         followingDate.setUTCDate(followingDate.getUTCDate()+2);
         return values.panchangLib.getPanchangam(followingDate,values.observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(followingDate,values.location.timeZone),calendarType:"purnimanta"});
       },values.location.timeZone);
+      if(usableRules.some(function(ruleItem){return ruleItem.muhurtaRule==="ashadha-ghata-pratipada";})){
+        context.ashadhaGhataDays=[values.p,values.next];
+      }
       if(usableRules.some(function(ruleItem){return ruleItem.muhurtaRule==="sankranti-punya-kala";})){
         context.sankrantiMoment=findSankrantiMoment(values,item,dateIso);
         context.sankrantiRashiIndex=getSankrantiRashiIndex(item);

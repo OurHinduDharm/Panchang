@@ -35,6 +35,12 @@ try{
    let path=url.pathname;
    if(url.origin==="https://nominatim.openstreetmap.org"){
      mapSearches++;
+     if(url.searchParams.get("q")==="मुंबई"){
+       return route.fulfill({headers,contentType:"application/json",body:JSON.stringify([{
+         display_name:"Mumbai, Maharashtra, India",name:"Mumbai",lat:"19.07283",lon:"72.88261",
+         address:{city:"Mumbai",state:"Maharashtra",country:"भारत",country_code:"in"}
+       }])});
+     }
      return route.fulfill({headers,contentType:"application/json",body:JSON.stringify([{
        display_name:"Unindexed village, India",name:"Unindexed village",lat:"25",lon:"83",
        address:{village:"Unindexed village",country_code:"in"}
@@ -85,6 +91,27 @@ try{
      }
    };
  });
+ // The regular approved July card gets the chosen city's window,
+ // not a sunrise-time guess or a second Ashadha start card.
+ await page.goto(blogger+"/p/masik-vrat-parv.html?m=1&year=2027&month=07");
+ const ashadaCard=page.locator('#events .event[data-date="2027-07-04"]').filter({hasText:/आषाढ़ गुप्त नवरात्र प्रारं/});
+ const ashadaMuhurta=ashadaCard.locator(".muhurta-box").filter({hasText:"घटस्थापना मुहूर्त"});
+ await ashadaMuhurta.waitFor({timeout:30000});
+ assert.equal(await ashadaCard.count(),1);
+ assert.equal(await ashadaMuhurta.count(),1);
+ assert.match(await ashadaMuhurta.innerText(),/0?8:32.*0?9:53/s);
+ assert.match(await ashadaCard.getByRole("link",{name:"Google Calendar में जोड़ें"}).getAttribute("href"),/20270704(?:%2F|\/)20270705/);
+ assert.equal(await page.locator('#events .event[data-date="2027-07-04"]').filter({hasText:/आषाढ़ कृष्ण अमावस्या/}).locator(".muhurta-box").count(),0);
+ await page.locator("#locationInput").fill("मुंबई");
+ await page.locator("#locationSearchBtn").click();
+ await page.getByRole("option",{name:/^Mumbai,/}).first().click();
+ await page.waitForFunction(()=>[...document.querySelectorAll('#events .event[data-date="2027-07-04"] .muhurta-box')]
+   .some(b=>b.textContent.includes("घटस्थापना मुहूर्त")&&b.textContent.includes("10:30")),{},{timeout:30000});
+ assert.match(await page.locator("#locationStatus").innerText(),/Mumbai/);
+ assert.equal(await ashadaMuhurta.count(),1);
+ assert.match(await ashadaMuhurta.innerText(),/0?8:32.*10:30/s);
+ console.log("ASHADHA_CARD_CITY_WINDOWS=2027-07-04 Pithoragarh 08:32–09:53; Mumbai 08:32–10:30");
+
  for(const host of [site+"/monthly-vrat-parv.html",blogger+"/p/masik-vrat-parv.html"]){
    // Restore an existing selected city ID using the same real page mechanism.
    // Use the existing supported Varanasi preset, not a mocked annual reply.
