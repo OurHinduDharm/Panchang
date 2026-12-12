@@ -57,7 +57,7 @@ test("2030 catalog keeps distinct same-date observances on separate cards", () =
     ["2030-04-18|चैत्र शुक्ल पूर्णिमा", new Set(["हनुमान जयंती", "चैत्र पूर्णिमा", "स्वरोचिष मन्वादि तिथि"])],
     ["2030-04-28|वैशाख कृष्ण एकादशी", new Set(["वरुथिनी एकादशी", "श्री वल्लभाचार्य जयंती"])],
     ["2030-10-04|आश्विन शुक्ल अष्टमी", new Set(["दुर्गाष्टमी / माँ महागौरी पूजन", "सरस्वती पूजा"])],
-    ["2030-10-06|आश्विन शुक्ल दशमी", new Set(["विजयादशमी / दशहरा", "नवरात्रि पारण एवं कलश विसर्जन", "मध्वाचार्य जयंती"])],
+    ["2030-10-06|आश्विन शुक्ल दशमी", new Set(["विजयादशमी / दशहरा", "नवरात्रि पारण एवं कलश विसर्जन", "मध्वाचार्य जयंती", "श्री अपराजिता पूजन"])],
     ["2030-10-11|आश्विन शुक्ल पूर्णिमा", new Set(["वाल्मीकि जयंती", "मीराबाई जयंती", "आश्विन पूर्णिमा", "आश्विन पूर्णिमा व्रत"])],
     ["2030-10-15|कार्तिक कृष्ण चतुर्थी", new Set(["करवा चौथ", "वक्रतुण्ड संकष्टी चतुर्थी"])],
     ["2030-10-28|कार्तिक शुक्ल द्वितीया", new Set(["भैया दूज / यम द्वितीया", "चन्द्र दर्शन", "चित्रगुप्त पूजा"])],
@@ -447,7 +447,7 @@ test("2030 October-November-December source audit covers same-tithi and annual o
   assert.equal(months[2].events.length, 33);
   assert.ok(at(months[2].events, "2030-03-31", /^वारुणी योग$/));
   assert.equal(months[8].events.length, 36);
-  assert.equal(oct.length, 46); // Independent Krishna Padmanabha card removed by scope decision.
+  assert.equal(oct.length, 47); // Includes the distinct Aparajita Puja card.
   assert.equal(nov.length, 31);
   assert.equal(dec.length, 27);
   assert.ok(at(dec, "2030-12-22", /^रूप-व्रत — द्वादशी प्रातः पूजन$/));
@@ -517,7 +517,7 @@ test("2030 October-November-December source audit covers same-tithi and annual o
     assert.equal(event.sourceName, undefined);
     assert.equal(event.sourceUrl, undefined);
   }
-  assert.equal(events.length, 384); // Krishna Padmanabha remains reference-only.
+  assert.equal(events.length, 385); // Krishna Padmanabha remains reference-only.
   assert.equal(events.filter(event => event.specialPunyaKaalProfile === "chaitra-krishna-trayodashi-shatabhisha").length, 1);
 
   // Every Pradosh observance must use the local sunset/tithi-overlap rule.

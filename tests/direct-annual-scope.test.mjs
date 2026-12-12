@@ -48,6 +48,35 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(!owners.has(row.occurrenceId), "duplicate across years: " + row.occurrenceId);
       owners.set(row.occurrenceId, {year, date: row.date});
     }
+    // Local Drik pages prove the ordinary day and night-onset variants
+    // through 2031; 2032 values are independently calculated controls.
+    const rites = [
+      ["चैत्र नवरात्र पारण", "chaitra-navratri-dashami-parana", ["03-27","04-15","04-04","04-23","04-13","04-02","04-19"]],
+      ["शारदीय नवरात्र पारण", "sharadiya-navratri-dashami-parana", ["10-20","10-09","09-27","10-16","10-06","10-25","10-14"]],
+      ["श्री अपराजिता पूजन", "aparajita-vijayadashami-aparahna", [null,"10-09","09-27","10-16","10-06","10-25","10-14"]]
+    ];
+    for (const [key, ruleId, dates] of rites) {
+      const candidates=data.automatic.records.filter(row=>row.contentKey===key);
+      assert.equal(candidates.length,1,key);
+      const [row]=candidates;
+      assert.equal(row.ruleId,ruleId);
+      const wanted=dates[year-2026];
+      if (wanted) {
+        assert.equal(row.date,year+"-"+wanted,key);
+        assert.equal(row.calculationStatus,"selected");
+      } else {
+        // 2026 already has a reviewed card; don't imply a general rule
+        // for the two-day overlap in the independent automatic scope.
+        assert.equal(row.calculationStatus,"unresolved");
+        assert.equal(row.date,undefined);
+      }
+      if (year===2027) {
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===row?{...r,date:r.date==="2027-04-15"?"2027-04-16":"2027-10-10",selectedDate:r.date==="2027-04-15"?"2027-04-16":"2027-10-10"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+    }
     // The original five approved cards and Drik Delhi/Pune list agree.
     // Named regular Magha rite replaces its generic Vinayaka occurrence.
     const maghaGanesh=data.automatic.records.filter(row=>row.ruleId==="vinayaka-chaturthi-madhyahna"&&row.hinduTithi==="माघ शुक्ल चतुर्थी");
@@ -738,7 +767,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
       // Count the additional annual slot only where the monthly decision
       // could not be merged. Do not weaken the prior inventory assertion.
-      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length, totals[year]);
+      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);

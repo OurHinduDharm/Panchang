@@ -423,7 +423,71 @@ function selectSeasonalSunriseException(contentKey,windows,candidates,days,byDat
   return {};
 }
 
+// Nirnaya Sindhu II, Navaratraparana: Dashami after the nine-tithi
+// fast. Pithoragarh witnesses for both festivals include same-day daylight
+// onset (2027), pre-dawn onset (2029 Sharad) and next-rise after a night onset
+// (2030, 2031). Do not infer a policy for skipped or repeated Navami.
+function ordinaryNavratriParana(month) {
+  return ({dailyPanchang, navratri}) => {
+    const slots = index => navratri.filter(row => row.month === month && row.index === index && row.monthKind !== "adhika");
+    const [navami, dashami] = [slots(8), slots(9)];
+    if (navami.length !== 1 || dashami.length !== 1) return {};
+    const [n, d] = [navami[0], dashami[0]];
+    if (n.monthKind !== "regular" || d.monthKind !== "regular" || n.sunriseCount !== 1 ||
+        !n.windows.length || !d.windows.length || n.windows.at(-1).end !== d.windows[0].start) return {};
+    const days = new Map(dailyPanchang.map(day => [day.date, day]));
+    for (const span of d.windows) {
+      const day = days.get(span.date);
+      const sunrise = Date.parse(day?.sunrise), sunset = Date.parse(day?.sunset);
+      if (!(sunrise < sunset)) return {};
+      const start = Math.max(sunrise, Date.parse(span.start)), end = Math.min(sunset, Date.parse(span.end));
+      if (end <= start) continue;
+      // One minute is a numerical boundary guard, not a ritual minimum.
+      if (end - start <= 60000 || ![0, 86400000].includes(Date.parse(span.date) - Date.parse(n.sunriseDates[0]))) return {};
+      return {date:span.date,evidence:"ordinary-navami-first-local-daylight-dashami"};
+    }
+    return {};
+  };
+}
+
+const vijayadashamiDecision = annualTithiDecision({
+  ruleId:"vijayadashami-aparahna", lunarMonth:"आश्विन", targetTithiIndex:9
+});
+
+function ordinaryAparajita(input) {
+  const parent = vijayadashamiDecision(input);
+  // Nirnaya Sindhu II and Dharma Sindhu place this rite in Aparahna on
+  // Vijayadashami. Bind only the unique, complete local Aparahna on
+  // that date; leave exceptional precedence to the existing festival rule.
+  const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(input.dailyPanchang));
+  const cycles = reviewTithiWindowCycles(days, [["aparajita", "आश्विन", 9]],
+    (day, next) => [Date.parse(day.sunrise), Date.parse(next.sunrise)], "local-day")
+    .filter(cycle => cycle.monthKind !== "adhika");
+  if (!parent.date || cycles.length !== 1 || cycles[0].monthKind !== "regular" || !cycles[0].windows.length) return {};
+  const byDate = new Map(days.map(day => [day.date, day]));
+  const covered = [];
+  for (const span of cycles[0].windows) {
+    const day = byDate.get(span.date);
+    const from = Date.parse(day?.sunrise), to = Date.parse(day?.sunset);
+    if (!(from < to)) return {};
+    const a = from + (to - from) * 3 / 5, b = from + (to - from) * 4 / 5;
+    const start = Date.parse(span.start), end = Date.parse(span.end);
+    if (start < b && a < end) covered.push({date:span.date, full:start + 60000 <= a && b + 60000 <= end});
+  }
+  return covered.length === 1 && covered[0].date === parent.date && covered[0].full
+    ? {date:parent.date,evidence:"unique-full-ashwin-dashami-aparahna-on-vijayadashami"} : {};
+}
+
 export const majorFestivalRules = [
+  {contentKey:"चैत्र नवरात्र पारण",ruleId:"chaitra-navratri-dashami-parana",ruleVersion:"1",
+    source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; Drik Pithoragarh Chaitra 2026–2031. First local daylight Dashami after unique sunrise Navami.",
+    hinduTithi:"चैत्र शुक्ल दशमी",calculate:ordinaryNavratriParana("चैत्र")},
+  {contentKey:"शारदीय नवरात्र पारण",ruleId:"sharadiya-navratri-dashami-parana",ruleVersion:"1",
+    source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; Drik Pithoragarh Sharadiya 2026–2031. First local daylight Dashami after unique sunrise Navami.",
+    hinduTithi:"आश्विन शुक्ल दशमी",calculate:ordinaryNavratriParana("आश्विन")},
+  {contentKey:"श्री अपराजिता पूजन",ruleId:"aparajita-vijayadashami-aparahna",ruleVersion:"1",
+    source:"निर्णयसिन्धु II, विजयादशमी; धर्मसिन्धु, आश्विन विजयादशमी. Unique full Aparahna on the independently resolved Vijayadashami.",
+    hinduTithi:"आश्विन शुक्ल दशमी",calculate:ordinaryAparajita},
   // Ordinary verified cases only; no global precedence is inferred for
   // repeated or missing ritual windows from a single historical witness.
   ...[
@@ -787,7 +851,7 @@ export const majorFestivalRules = [
     hinduTithi:"वैशाख शुक्ल चतुर्दशी",calculate:annualTithiDecision({ruleId:"narasimha-jayanti-smarta-review",lunarMonth:"वैशाख",targetTithiIndex:13})},
   {contentKey:"दशहरा विजयादशमी",title:"दशहरा / विजयादशमी",ruleId:"vijayadashami-aparahna",ruleVersion:"1",
     source:"धर्मसिन्धु, आश्विन विजयादशमी; existing Aparahna resolver with Shravana evidence; unresolved two-day ties held",
-    hinduTithi:"आश्विन शुक्ल दशमी",calculate:annualTithiDecision({ruleId:"vijayadashami-aparahna",lunarMonth:"आश्विन",targetTithiIndex:9})},
+    hinduTithi:"आश्विन शुक्ल दशमी",calculate:vijayadashamiDecision},
   {contentKey:"श्रीकृष्ण जन्माष्टमी श्री कृष्ण जयंती",title:"श्रीकृष्ण जन्माष्टमी, श्री कृष्ण जयंती",ruleId:"janmashtami-smarta-nishita",ruleVersion:"2",
     source:"धर्मसिन्धु, जन्माष्टमी निर्णय एवं रोहिणीयोग; माधवमत, later or both days Rohini in viddhadhika Ashtami; unresolved dual-night ties held",
     hinduTithi:"भाद्रपद कृष्ण अष्टमी",calculate:annualTithiDecision({ruleId:"janmashtami-smarta-nishita",lunarMonth:"भाद्रपद",paksha:"कृष्ण पक्ष",targetTithiIndex:22})},

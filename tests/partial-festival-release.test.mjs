@@ -37,3 +37,20 @@ test("every selected occurrence reaches the committed partial cache, including s
     assert.equal(new Set(purnimaFasts.map(event=>event.date+"|"+event.title)).size,purnimaFasts.length,year);
   }
 });
+
+test("ordinary Navratri parana and Aparajita publish once; repeated Sharad Navami is held",()=>{
+ const chaitra=["04-02","04-19","04-08","03-28","04-16","04-05","03-26","04-14","04-03","04-21"];
+ const sharad=["10-25","10-14","10-03",null,null,"09-29","10-18","10-07","10-26","10-15"];
+ for(let year=2031;year<=2040;year++){
+   const data=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+   const at=(title)=>data.events.filter(event=>event.title===title);
+   const ci=at("चैत्र नवरात्र पारण"), sh=at("शारदीय नवरात्र पारण");
+   assert.deepEqual(ci.map(x=>x.date),[year+"-"+chaitra[year-2031]]);
+   assert.deepEqual(sh.map(x=>x.date),sharad[year-2031]?[year+"-"+sharad[year-2031]]:[]);
+   for(const card of [...ci,...sh])assert.equal(card.muhurtaRule,"navratri-parana");
+   const vi=at("दशहरा / विजयादशमी"), aa=at("श्री अपराजिता पूजन");
+   assert.equal(vi.length,1);
+   assert.deepEqual(aa.map(x=>x.date),vi.map(x=>x.date));
+   assert.equal(aa[0].hinduTithi,"आश्विन शुक्ल दशमी");
+ }
+});
