@@ -9,6 +9,15 @@ const year = Array.from({length:12}, (_,i) => month(i+1));
 const events = year.flatMap(data => data.events);
 const find = (m, date, pattern) => month(m).events.find(event => event.date === date && pattern.test(event.title || ""));
 
+test("January Saphala Ekadashi has one guide link without changing its parana rule", () => {
+  const saphala = find(1, "2027-01-03", /^सफला एकादशी$/);
+  assert.ok(saphala);
+  assert.equal(saphala.articleUrl, "https://ourhindudharm.blogspot.com/2014/10/About-Ekadashi-Vrat-Vidhan.html");
+  assert.equal(saphala.articleLabel, "एकादशी व्रत की विधि पढ़ें");
+  assert.doesNotMatch(saphala.description, /About-Ekadashi-Vrat-Vidhan/);
+  assert.equal(saphala.muhurtaRule, "ekadashi-parana");
+});
+
 test("2027 festival catalog excludes Vaishnava/Gauna Ekadashi cards", () => {
   const excluded = events.filter(event =>
     event.category === "एकादशी" && /(गौण|वैष्णव)/.test(event.title || ""));
