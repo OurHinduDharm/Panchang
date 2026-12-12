@@ -224,7 +224,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         const row=navratri.find(r=>r.contentKey===key);
         assert.equal(row.date,date);
         assert.equal(row.calculationEvidence,basis);
-        assert.equal(row.ruleVersion,"2");
+        assert.equal(row.ruleVersion,key.startsWith("आषाढ़")?"3":"2");
       }
     }
     if(year===2030){
@@ -1827,5 +1827,39 @@ test("Pithoragarh 2027 Sharad start uses real skipped Pratipada before midday", 
   assert.deepEqual(scope.coverage.issues,[]);
   const july=reviewAnnualNavratri(annualReview.dailyPanchang).find(r=>r.month==="आषाढ़"&&r.index===0&&r.monthKind==="regular");
   assert.equal(july.sunriseCount,0);
-  assert.equal(july.guptStartException,undefined,"Sharad exception must not select a different family's rite");
+  assert.equal(july.sharadStartException,undefined,"Sharad exception must not select a different family's rite");
+});
+
+
+test("Pithoragarh 2027 Ashadha start uses its own skipped-Pratipada morning rule", {timeout:60000}, async()=>{
+  const {annualReview}=await generateYear(2027,{includeLegacyCatalogue:false});
+  const approved="2027-07-04";
+  const review=days=>reviewAnnualNavratri(days).find(r=>r.month==="आषाढ़"&&r.index===0&&r.monthKind==="regular");
+  const candidate=review(annualReview.dailyPanchang);
+  assert.equal(candidate.sunriseCount,0);
+  assert.deepEqual(candidate.guptStartException,{date:approved,evidence:"ashadha-skipped-pratipada-clear-morning"});
+  const scratch=change=>annualReview.dailyPanchang.map(d=>d.date===approved?change(d):d);
+  assert.equal(review(scratch(d=>({...d,yogaIntervals:[]}))).guptStartException,null);
+  assert.equal(review(scratch(d=>({...d,yogaIntervals:d.yogaIntervals.map(y=>({...y,index:26}))}))).guptStartException,null);
+  assert.equal(review(scratch(d=>({...d,nakshatraIntervals:d.nakshatraIntervals.map(n=>({...n,index:13}))}))).guptStartException,null);
+  assert.ok(!review(annualReview.dailyPanchang.filter(d=>d.date!=="2027-07-05"))?.guptStartException);
+  const input={annual:annualReview,previous:annual(2026),next:annual(2028),catalogue,astronomy};
+  const scope=calculateDirectAnnualScope(input);
+  const data=scope.calculation;
+  const direct=data.automatic.records.filter(r=>r.ruleId==="navratri-unique-udaya"&&r.hinduTithi==="आषाढ़ शुक्ल प्रतिपदा");
+  assert.equal(direct.length,1);
+  assert.equal(direct[0].date,approved);
+  assert.equal(direct[0].ruleVersion,"3");
+  assert.deepEqual(scope.coverage.issues,[]);
+  const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+    r===direct[0]?{...r,date:"2027-07-05",selectedDate:"2027-07-05"}:r)}};
+  assert.ok(auditDirectOccurrenceCoverage(input,tampered,scope.adjacentOccurrences).issues.some(i=>
+    i.occurrenceId===direct[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+  assert.equal(get("festivals/2027-07.json").events.filter(e=>e.date===approved&&/आषाढ़ गुप्त नवरात्र प्रारं/.test(e.title)).length,1);
+  // The same audit must not infer a two-sunrise Kansa Vadh rule merely
+  // because Drik confirms the existing November 8 card for this year.
+  const kansa=data.automatic.records.filter(r=>r.contentKey==="कंस वध");
+  assert.equal(kansa.length,1);
+  assert.equal(kansa[0].calculationStatus,"unresolved");
+  assert.deepEqual(get("festivals/2027-11.json").events.filter(e=>e.title==="कंस वध").map(e=>e.date),["2027-11-08"]);
 });
