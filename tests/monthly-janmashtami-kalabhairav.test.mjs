@@ -31,7 +31,7 @@ test("Margashirsha Kalashtami is represented by annual Kalabhairavashtami, not a
 
 test("annual Janmashtami is not duplicated as monthly Krishna Janmashtami", () => {
   for (const [file, date] of [
-    ["2027-08.json", "2027-08-25"],
+    ["2027-08.json", "2027-08-24"],
     ["2028-08.json", "2028-08-13"]
   ]) {
     const data = JSON.parse(readFileSync(new URL("../data/festivals/" + file, import.meta.url), "utf8"));
