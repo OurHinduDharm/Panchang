@@ -21,6 +21,7 @@ on:
       - 'tests/recurring-muhurta-rule-coverage-2026-2030.test.mjs'
       - 'monthly-vrat-parv-widget.js'
       - 'tests/monthly-focus-before-enrichment.test.mjs'
+      - 'tests/monthly-civil-date-search.test.mjs'
       - 'festival-muhurta.js'
       - 'scripts/generate-annual-dwadashi-review.mjs'
       - 'scripts/diagnose-2028-pithoragarh-festival-dates.mjs'
@@ -54,6 +55,7 @@ on:
       - 'tests/2029-jan-aug-followup-audit.test.mjs'
       - 'monthly-vrat-parv-widget.js'
       - 'tests/monthly-focus-before-enrichment.test.mjs'
+      - 'tests/monthly-civil-date-search.test.mjs'
       - 'festival-muhurta.js'
       - 'scripts/generate-annual-dwadashi-review.mjs'
       - 'scripts/diagnose-2028-pithoragarh-festival-dates.mjs'
@@ -104,8 +106,8 @@ jobs:
         run: node --test tests/2029-festival-audit.test.mjs tests/2029-jan-aug-followup-audit.test.mjs
       - name: Run 2030 annual festival and muhurta regression audit
         run: node --test tests/2030-festival-audit.test.mjs
-      - name: Run recurring Pradosh and Masik Shivaratri muhurta rule coverage
-        run: node --test tests/recurring-muhurta-rule-coverage-2026-2030.test.mjs tests/monthly-focus-before-enrichment.test.mjs
+      - name: Run recurring Pradosh and Masik Shivaratri muhurta rule coverage and monthly reader regressions
+        run: node --test tests/recurring-muhurta-rule-coverage-2026-2030.test.mjs tests/monthly-focus-before-enrichment.test.mjs tests/monthly-civil-date-search.test.mjs
       - name: Run monthly festival data integrity tests
         run: node --test tests/festival-data-integrity.test.mjs
       - name: Audit every monthly festival catalog from 2026 through 2030
