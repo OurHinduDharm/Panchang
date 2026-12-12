@@ -1856,3 +1856,17 @@ test("Independent Annapurna and Gayatri Purnima bindings use local astronomical 
   }
   console.log("DEVI_PURNIMA_MULTICITY="+JSON.stringify(reports));
 });
+
+
+test("2031–2040 partial calendars retain six approved, separate Saraswati cards",()=>{
+  const expected=["avahana","balidan","puja","south-puja","vidyarambham","visarjana"];
+  for(let year=2031;year<=2040;year++){
+    const data=get("festivals/partial-"+year+".json");
+    const cards=(data.events||[]).filter(row=>saraswatiCardKey(row));
+    assert.equal(cards.length,6,year+" must contain six Sharad Saraswati cards");
+    assert.deepEqual(cards.map(saraswatiCardKey).sort(),expected,year+" Saraswati identity coverage");
+    assert.ok(cards.every(row=>row.reviewStatus==="approved"),year+" Saraswati cards must retain approved status");
+    assert.ok(cards.every(row=>typeof row.date==="string"&&row.date.startsWith(year+"-")),year+" Saraswati dates must remain in their Gregorian year");
+    assert.equal(new Set(cards.map(row=>saraswatiCardKey(row)+"|"+row.date)).size,6,year+" duplicate Saraswati identity/date");
+  }
+});
