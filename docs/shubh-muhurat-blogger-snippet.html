@@ -1,0 +1,27 @@
+<!-- Preview: publish only after the PR and GitHub Pages deployment are verified. -->
+<div id="ohd-muhurta-embed" style="max-width:960px;margin:auto">
+  <iframe id="ohd-muhurta-frame" title="शुभ मुहूर्त एवं पाताधिकार" src="https://ourhindudharm.github.io/Panchang/shubh-muhurat.html" loading="lazy" style="display:block;width:100%;height:1250px;border:0;border-radius:12px" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+  <p><a href="https://ourhindudharm.github.io/Panchang/shubh-muhurat.html" target="_blank" rel="noopener noreferrer">पूर्ण स्क्रीन में शुभ मुहूर्त देखें</a></p>
+</div>
+<script>
+(function(){
+ var frame=document.getElementById("ohd-muhurta-frame");
+ if(!frame)return;
+ var url=new URL(frame.src),q=new URLSearchParams(location.search);
+ var year=q.get("year"),month=q.get("month"),focus=q.get("specialFocus"),type=q.get("specialType");
+ if(/^202[6-9]$|^2030$/.test(year||""))url.searchParams.set("year",year);
+ if(/^(0?[1-9]|1[0-2])$/.test(month||""))url.searchParams.set("month",month);
+ if(/^\d{4}-\d{2}-\d{2}$/.test(focus||"")&&["vyatipata-mahapat","vaidhriti-mahapat"].includes(type)){
+   url.searchParams.set("specialFocus",focus);url.searchParams.set("specialType",type);
+ }
+ if(q.get("special")==="mahapat")url.searchParams.set("special","mahapat");
+ if(location.hash==="#special-punya-kaal")url.hash="special-punya-kaal";
+ if(url.href!==frame.src)frame.src=url.href;
+ window.addEventListener("message",function(e){
+  if(e.origin!=="https://ourhindudharm.github.io"||e.source!==frame.contentWindow)return;
+  var d=e.data;
+  if(!d||d.type!=="ohd-muhurta-height"||!Number.isFinite(d.height)||d.height<200||d.height>20000)return;
+  frame.style.height=Math.ceil(d.height)+"px";
+ });
+})();
+</script>
