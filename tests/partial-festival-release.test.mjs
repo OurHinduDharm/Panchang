@@ -111,3 +111,25 @@ test("Magha Shraddha retains its nakshatra identity and separate cards through 2
    if(year===2027)assert.ok(events.some(e=>e.date===date&&e.title==="द्वादशी श्राद्ध"));
  }
 });
+
+test("Chaturdashi Shraddha is distinct from the ordinary rites and holds unverified Aparahna cases",()=>{
+ const dates=["09-28","09-17","10-06","09-26",null,"10-03","09-22","10-10","09-30","09-18",null,"09-27",null,"10-04"];
+ for(let year=2027;year<=2040;year++){
+   const day=dates[year-2027],date=day&&year+"-"+day;
+   const name=year<2031?date.slice(0,7):"partial-"+year;
+   const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/${name}.json`,import.meta.url),"utf8"));
+   const cards=events.filter(e=>e.title==="चतुर्दशी श्राद्ध");
+   assert.deepEqual(cards.map(e=>e.date),date?[date]:[],year);
+   if(!date)continue;
+   assert.equal(cards[0].hinduTithi,"आश्विन कृष्ण चतुर्दशी");
+   assert.match(cards[0].description,/अपराह्ण-व्यापिनी.*शस्त्रादि से दुर्मरण/);
+   assert.equal(cards[0].muhurtaRule,undefined);
+   if(year===2027){
+     assert.ok(cards[0].articleUrl.endsWith("About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html"));
+     assert.equal(cards[0].secondaryArticleUrl,"https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html");
+     assert.ok(events.some(e=>e.date===date&&e.title==="त्रयोदशी श्राद्ध"));
+     assert.ok(events.some(e=>e.date===date&&e.muhurtaRule==="masik-shivaratri-nishita"));
+   }else assert.equal(cards[0].articleUrl,"https://www.transliteral.org/pages/z80503222830/view");
+   if(year===2028||year===2036)assert.ok(events.some(e=>e.date===date&&e.title==="मघा श्राद्ध"));
+ }
+});

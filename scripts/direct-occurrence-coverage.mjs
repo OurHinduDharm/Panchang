@@ -756,6 +756,36 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",
       first:window?.first,last:window?.last,date,mustHold:!date});
   }
+  // Chaturdashi Shraddha: start at Krishna Chaturdashi and verify the
+  // complete regular Mahalaya chain back to Pratipada and on to Amavasya.
+  // Independently intersect physical Chaturdashi with the local fourth fifth.
+  {
+    const contentKey="चतुर्दशी श्राद्ध",ruleId="dharmasindhu-chaturdashi-shraddha-aparahna";
+    const candidates=physicalCycles.flatMap((c,i)=>{
+      if(c.index!==28||i<13||!c.months.has("आश्विन")||!c.first.startsWith(year+"-"))return [];
+      const seq=physicalCycles.slice(i-13,i+2);
+      if(seq.length!==15||!seq[1].months.has("आश्विन")||
+        seq.some((v,j)=>v.index!==j+15||(j>0&&seq[j-1].end!==v.start)||
+          [...v.months].some(m=>m.startsWith("अधिक "))))return [];
+      const j=days.findIndex(d=>d.date===c.first),k=days.findIndex(d=>d.date===c.last);
+      if(j<=0||k<j||k+1>=days.length||
+        !days.slice(j-1,k+1).every((d,n)=>completeDay(d,days[j+n])))return [];
+      const hits=[];
+      for(const d of days.slice(j,k+1)){
+        const rise=Date.parse(d.sunrise),set=Date.parse(d.sunset);
+        if(!(rise<set))return [];
+        const from=Math.floor(rise+(set-rise)*.6),to=Math.floor(rise+(set-rise)*.8);
+        const overlap=Math.min(to,Date.parse(c.end))-Math.max(from,Date.parse(c.start));
+        if(overlap>0)hits.push({date:d.date,overlap,full:overlap===to-from});
+      }
+      const full=hits.filter(v=>v.full);
+      const choice=hits.length===1?hits[0]:hits.length===2&&full.length===1?full[0]:null;
+      return [{first:c.first,last:c.last,date:choice?.overlap>60000?choice.date:undefined}];
+    });
+    const slot=candidates.length===1?candidates[0]:null;
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",
+      first:slot?.first,last:slot?.last,date:slot?.date,mustHold:!slot?.date});
+  }
   // Independent Maha Navami audit from continuous physical intervals.
   {
     const ruleId="navratri-mahanavami-evening-udaya",contentKey="शारदीय नवरात्र महानवमी माँ सिद्धिदात्री",id=[year,ruleId,contentKey].join(":");

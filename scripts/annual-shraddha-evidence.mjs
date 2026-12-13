@@ -193,6 +193,17 @@ export function reviewAnnualShraddha(annual){
  }
  const bharaniDates=[...new Set(bharaniWindows.map(w=>w.date))];
  const fullPaksha=!!chain;
+ // Dharmasindhu, Chaturdashi Shraddha: this distinct rite uses
+ // Aparahna, not the ordinary Ekoddishta midday or Darsha analogy.
+ const chaturdashiOverlaps=chain?.find(c=>c.index===28)?.aparahna??[];
+ const chaturdashiPositive=chaturdashiOverlaps.filter(o=>o.durationMs>0);
+ const chaturdashiFull=chaturdashiPositive.filter(o=>o.full);
+ const chaturdashiChoice=chaturdashiPositive.length===1?chaturdashiPositive[0]:
+   chaturdashiPositive.length===2&&chaturdashiFull.length===1?chaturdashiFull[0]:null;
+ const chaturdashiDate=chaturdashiChoice?.durationMs>60000?chaturdashiChoice.date:null;
+ const chaturdashi={selectedDate:chaturdashiDate,overlaps:chaturdashiOverlaps,
+   reason:!fullPaksha?"incomplete-regular-paksha":!chaturdashiDate?"unverified-chaturdashi-aparahna":
+     chaturdashiPositive.length===1?"unique-chaturdashi-aparahna":"unique-full-chaturdashi-aparahna"};
  const missing=[...new Set(missingNakshatraDates)];
  // Dharmasindhu requires Aparahna-vyapini Bharani. The local 2038
  // and 2039 comparison confirms a unique complete Aparahna over a
@@ -218,7 +229,7 @@ export function reviewAnnualShraddha(annual){
  const magha={selectedDate:maghaDate,overlaps:maghaOverlap.overlaps,
    reason:!fullPaksha?"incomplete-regular-paksha":missing.length?"incomplete-nakshatra-coverage":
      !maghaDate?"ambiguous-or-absent-magha-aparahna":maghaPositive.length===1?"unique-magha-aparahna":"unique-full-magha-aparahna"};
- return {tithis,magha,bharani:{windows:bharaniWindows,missingNakshatraDates:missing,completeRegularPaksha:fullPaksha,pakshaIntegrity,aparahna:bharaniOverlap.overlaps,
+ return {tithis,magha,chaturdashi,bharani:{windows:bharaniWindows,missingNakshatraDates:missing,completeRegularPaksha:fullPaksha,pakshaIntegrity,aparahna:bharaniOverlap.overlaps,
   ritualCandidateDate:bharaniDate,
   selectedDate:bharaniDate,selectionBasis:bharaniDate?"dharmasindhu-bharani-aparahna":null,
   publishable:false,status:bharaniDate?"date-selected-needs-source-approval":"manual-review",
