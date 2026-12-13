@@ -1,7 +1,7 @@
 name: Agriculture source profile research
 on:
   pull_request:
-    paths: ['agriculture-source-profiles.mjs','tests/agriculture-source-profiles.test.mjs','research/agriculture-source-profiles.md','.github/workflows/agriculture-source-profiles.yml']
+    paths: ['agriculture-source-profiles.mjs','agriculture-source-intervals.mjs','tests/agriculture-source-intervals.test.mjs','tests/agriculture-source-profiles.test.mjs','research/agriculture-source-profiles.md','.github/workflows/agriculture-source-profiles.yml']
 permissions:
   contents: read
 jobs:
@@ -12,4 +12,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test tests/agriculture-source-profiles.test.mjs
+      - run: node --test tests/agriculture-source-profiles.test.mjs tests/agriculture-source-intervals.test.mjs
