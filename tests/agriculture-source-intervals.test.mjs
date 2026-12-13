@@ -28,3 +28,14 @@ test("four condition intersection and coverage, unknown stays unavailable",()=>{
  const gap=[{start:sunrise,end:mid,index:1},{start:mid+1,end:sunset,index:2}];
  assert.equal(day("kpPlough",date,3,{tithis,lagnas:gap}).status,"unavailable");
 });
+
+test("harvest and storage request different interval families and keep explicit exclusions",()=>{
+ assert.deepEqual(agricultureSourceFields("mcHarvest"),["nakshatras","tithis","lagnas"]);
+ assert.deepEqual(agricultureSourceFields("mcStorage"),["nakshatras","lagnas"]);
+ const date="2027-06-21",start=Date.parse(date+"T06:00:00+05:30"),end=start+12*3600000,mid=start+6*3600000;
+ const lagna=[{start,end:mid,index:1},{start:mid,end,index:2}];
+ const h=agricultureSourceDay({id:"mcHarvest",date,sunrise:start,sunset:end,intervals:{nakshatras:[{start,end,index:4}],tithis:[{start,end,index:1}],lagnas:lagna}});
+ assert.equal(h.notSpecified.length,1);assert.equal(h.windows.length,1);assert.equal(h.windows[0].start,mid);
+ const st=agricultureSourceDay({id:"mcStorage",date,sunrise:start,sunset:end,intervals:{nakshatras:[{start,end,index:3}],lagnas:lagna}});
+ assert.equal(st.prohibited.length,1);assert.equal(st.windows.length,1);assert.equal(st.windows[0].start,mid);
+});
