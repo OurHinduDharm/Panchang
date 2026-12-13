@@ -33,10 +33,16 @@ try{
  await page.locator("#date").fill("2027-06-21");
  await page.locator("#run").click();
  await page.locator("#panchaka-result .panchaka-clear").first().waitFor();
- assert.ok(await page.locator("#result").getByText("दैनिक शुभ-अशुभ काल",{exact:true}).count());
+ for(const text of ["दैनिक शुभ-अशुभ काल","दिन के चौघड़िया","रात्रि के चौघड़िया","दिशाशूल","नक्षत्रशूल"])assert.equal(await page.locator("#result").getByText(text,{exact:true}).count(),0);
+ assert.equal(await page.getByRole("link",{name:"दैनिक पंचांग — चौघड़िया, राहुकाल एवं दिशाशूल देखें"}).count(),1);
  const rows=await page.locator("#panchaka-result .panchaka-row").evaluateAll(nodes=>nodes.map(n=>({start:+n.dataset.start,end:+n.dataset.end,remainder:+n.dataset.remainder,clear:n.dataset.clear==="true"})));
  rows.sort((a,b)=>a.start-b.start);
  assert.ok(rows.length>=12);
+ const tt=page.locator("#trade-result");
+ await tt.waitFor();
+ assert.equal(await page.locator("#travel-direction").count(),0);
+ await tt.getByText("क्रय एवं विक्रय के नक्षत्र",{exact:true}).click();
+ assert.ok(await tt.getByText(/^क्रय —/).count()>0);
  for(let i=0;i<rows.length;i++){
   const r=rows[i];assert.equal(r.clear,[0,3,5,7].includes(r.remainder));
   assert.ok(r.end>r.start);if(i)assert.equal(r.start,rows[i-1].end);

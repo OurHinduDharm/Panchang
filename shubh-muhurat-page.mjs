@@ -1,11 +1,11 @@
 import * as Panchang from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
 import {dailyPanchakaReport} from "./shubh-panchaka-core.mjs";
+import {dailyTradeIntervals} from "./shubh-travel-trade-core.mjs";
 const {getPanchangam,Observer}=Panchang;
 import {locations} from "./annual-tara-locations.mjs";
 import {searchTaraPlaces} from "./annual-tara-place-search.mjs";
 import {resolveCityObserver} from "./panchang-city-observer.mjs";
 import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay} from "./location-timezone.mjs";
-import {dailyMuhurtaWindows} from "./shubh-muhurat-core.mjs";
 const $=id=>document.getElementById(id),zone="Asia/Kolkata";
 const fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:true});
 const dayfmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,day:"numeric",month:"short"});
@@ -35,15 +35,6 @@ $("city").addEventListener("input",async()=>{
   }
  }catch{if(ticket===token)$("choices").textContent="शहर सूची अभी उपलब्ध नहीं।"}
 });
-function table(title,rows){
- const card=el("section");card.className="card";card.append(el("h2",title));
- if(!rows){card.append(el("p","सम्पूर्ण समय उपलब्ध नहीं है।"));return card}
- const t=el("table"),head=el("thead"),hr=el("tr");
- for(const v of ["काल","समय"]){const th=el("th",v);th.scope="col";hr.append(th)}head.append(hr);t.append(head);
- const body=el("tbody");
- for(const r of rows){const tr=el("tr"),name=el("td",r.label);if(r.status==="wednesday")name.append(el("small","बुधवार — शुभ प्रयोग मान्य नहीं (दैनिक पंचांग पद्धति)"));if(r.status==="avoid")name.append(el("small","शुभ आरम्भ में परिहार"));tr.append(name,el("td",r.window?time(r.window.start)+" – "+time(r.window.end):"उपलब्ध नहीं"));body.append(tr)}
- t.append(body);card.append(t);return card;
-}
 const stars=["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशीर्ष","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वाफाल्गुनी","उत्तराफाल्गुनी","हस्त","चित्रा","स्वाती","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती"];
 const signs=["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
 const tithiNames=["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पञ्चमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा"];
@@ -65,6 +56,19 @@ function renderPanchaka(card,report){
  if(bad.length){const details=el("details");details.append(el("summary","पंचक दोष के समय ("+bad.length+")"));for(const r of bad)details.append(row(r));card.append(details)}
  card.append(el("small","पंचक-रहित होना सभी कार्यों का पूर्ण मुहूर्त निर्णय नहीं है।"));
 }
+function renderTrade(report,date){
+ const r=dailyTradeIntervals({date,report});
+ const card=el("section");card.className="card";card.id="trade-result";
+ card.append(el("h2","क्रय-विक्रय"));
+ if(r.status!=="calculated"){card.append(el("p","सम्पूर्ण नक्षत्र समय उपलब्ध नहीं।"));return card}
+ const trade=el("details");trade.append(el("summary","क्रय एवं विक्रय के नक्षत्र"),el("p","प्रमाण — मुहूर्तचिन्तामणि 2.16–17।"));
+ const status={prescribed:"इस नक्षत्र में विधान",prohibited:"इस नक्षत्र में निषेध","not-specified":"इस नियम में विधान नहीं",incomplete:"नक्षत्र अनुकूल; अन्य नियम शेष"};
+ for(const w of r.rows){
+  const row=el("div");row.className="panchaka-row";
+  row.append(el("p",time(w.start)+" – "+time(w.end)),el("small",stars[w.nakshatra]+" नक्षत्र"),el("p","क्रय — "+status[w.buy.status]),el("p","विक्रय — "+status[w.sell.status]));trade.append(row);
+ }
+ trade.append(el("small","विक्रय का पूर्ण निर्णय तिथि, लग्न और ग्रहस्थिति के विचार पर निर्भर है।"));card.append(trade);return card;
+}
 $("form").addEventListener("submit",async e=>{
  e.preventDefault();invalidate();if(!selected)return;
  const ticket=calculation;
@@ -74,8 +78,6 @@ $("form").addEventListener("submit",async e=>{
   const observer=new Observer(latitude,longitude,elevation),date=$("date").value;
   const calc=d=>{const at=zonedDateTimeToUtc(d,12,0,zone);return getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"})};
   const p=calc(date),q=calc(addIsoCalendarDays(date,1));
-  const m=dailyMuhurtaWindows(p,q,date);
-  $("result").append(table("दैनिक शुभ-अशुभ काल",m.rows),table("दिन के चौघड़िया",m.day),table("रात्रि के चौघड़िया",m.night));
   $("status").textContent=selected.name+" · "+date+" · भारतीय मानक समय";
   const card=el("section");card.className="card";card.id="panchaka-result";card.append(el("h2","पंचक-रहित मुहूर्त"),el("p","समय की गणना हो रही है।"));$("result").append(card);
   try{
@@ -83,7 +85,8 @@ $("form").addEventListener("submit",async e=>{
    const ayanamsa=typeof Panchang.getAyanamsa==="function"?Panchang.getAyanamsa:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/ephemeris/ayanamsa.js")).getAyanamsa;
    if(ticket!==calculation)return;
    const intervalProvider=createMuhurtaIntervalProvider({astronomy,ayanamsa,latitude,longitude});
-   renderPanchaka(card,dailyPanchakaReport({date,sunrise:p?.sunrise==null?NaN:+new Date(p.sunrise),nextSunrise:q?.sunrise==null?NaN:+new Date(q.sunrise),intervalProvider}));
+   const report=dailyPanchakaReport({date,sunrise:p?.sunrise==null?NaN:+new Date(p.sunrise),nextSunrise:q?.sunrise==null?NaN:+new Date(q.sunrise),intervalProvider});
+   renderPanchaka(card,report);$("result").append(renderTrade(report,date));
   }catch{if(ticket===calculation)renderPanchaka(card,{status:"unavailable"})}
  }catch{$("status").textContent="गणना उपलब्ध नहीं। स्थान और दिनांक जाँचें।"}
 });
