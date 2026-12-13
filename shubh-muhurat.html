@@ -3,9 +3,36 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>शुभ मुहूर्त | OurHinduDharm</title><link rel="canonical" href="https://ourhindudharm.blogspot.com/p/shubh-muhurat.html">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#fff8ec;color:#482b16;font:16px/1.65 Arial,"Noto Sans Devanagari",sans-serif}main{max-width:760px;margin:auto;padding:12px}header{background:linear-gradient(125deg,#923700,#df690a);color:white;border-radius:16px;padding:18px;text-align:center}h1,h2,p{margin:0 0 10px}h1{font-size:27px}h2{font-size:19px;color:#8b410d}.card{background:#fffdf7;border:1px solid #e4c799;border-radius:12px;padding:14px;margin:12px 0}label{display:block;font-weight:600;margin:8px 0 4px}input,button{font:inherit;padding:10px;min-height:44px;border:1px solid #cba36e;border-radius:8px;width:100%;min-width:0}button{background:#a74808;color:white;font-weight:600;cursor:pointer}button:disabled{opacity:.65}#choices button{background:white;color:#783d11;text-align:left;margin-top:5px}#selected{font-weight:bold}#status{color:#8b410d}table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 5px;text-align:left;border-bottom:1px solid #ead5b6;vertical-align:top}th{background:#f8e4c5}td:last-child{font-variant-numeric:tabular-nums}a{color:#91400b}small{display:block}summary{cursor:pointer;font-weight:bold;color:#8b410d}[hidden]{display:none!important}:focus-visible{outline:3px solid #a74808;outline-offset:2px}
+#mahapata-panel #special-punya-kaal[hidden]{display:none}
+#mahapata-panel .special-calendar{margin:1rem 0}
+#mahapata-panel .special-calendar summary{cursor:pointer;font-weight:700}
+#mahapata-panel .special-kaal-card{padding:.65rem 0}
+#mahapata-panel .special-kaal-title{font-weight:700}
+#mahapata-panel .special-punya-kaal-sentinel{height:1px;scroll-margin-top:80px}
+#mahapata-panel .special-calendar{border:1px solid #e6cba4;border-radius:12px;padding:12px;background:#fff}
+#mahapata-panel .special-calendar-content{display:grid;gap:10px;margin-top:10px}
+#mahapata-panel .special-kaal-card{border:1px solid #e6cba4;border-radius:10px;padding:10px;background:#fffaf2;overflow-wrap:anywhere}
+#mahapata-panel .special-mahapata-guide{padding:12px;border:1px solid #e6cba4;border-radius:10px;background:#fffaf2;color:#78350f;line-height:1.65;overflow-wrap:anywhere}
+#mahapata-panel .special-mahapata-guide > summary{display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;font-size:1rem;margin:0;cursor:pointer}
+#mahapata-panel .special-mahapata-guide > summary::-webkit-details-marker{display:none}
+#mahapata-panel .special-mahapata-guide > summary::after{content:"";flex:0 0 8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 4px 4px 0}
+#mahapata-panel .special-mahapata-guide[open] > summary::after{transform:rotate(225deg);margin:4px 4px 0 0}
+#mahapata-panel .special-mahapata-guide > summary:focus-visible{outline:2px solid #c27816;outline-offset:4px}
+#mahapata-panel .special-mahapata-guide p{margin:.5rem 0 0;font-size:.9rem}
+#mahapata-panel .special-mahapata-guide blockquote{margin:.5rem 0;font-size:.95rem;font-weight:600;padding:.5rem;border-inline-start:3px solid #c27816}
+#mahapata-panel .special-kaal-zone{margin:0;color:#80501f;font-size:.8rem}
+#mahapata-panel .special-kaal-middle,#mahapata-panel .special-kaal-duration{font-size:.85rem;margin-top:.25rem}
+#mahapata-panel .month-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mahapata-panel select{font:inherit;width:100%;min-height:44px;background:white;color:#482b16;border:1px solid #cba36e;border-radius:8px;padding:7px}#mahapata-panel .special-kaal-title{color:#8b410d;font-size:18px}
 </style></head>
 <body><main><header><h1>शुभ मुहूर्त</h1><p>स्थान एवं दिनांक के अनुसार दैनिक काल विचार</p></header>
 <form class="card" id="form"><label for="city">जन्मस्थान नहीं, कार्य करने का स्थान</label><input id="city" type="search" autocomplete="off" placeholder="शहर खोजें" maxlength="100"><div id="choices" aria-live="polite"></div><p id="selected"></p><label for="date">दिनांक</label><input id="date" type="date" required min="2026-01-01" max="2040-12-31"><button id="run" type="submit" style="margin-top:12px">मुहूर्त देखें</button></form>
 <p id="status" role="status">गणना उपकरण लोड हो रहा है।</p><div id="result" aria-live="polite"></div>
+<section class="card" id="mahapata-panel" aria-labelledby="mahapata-title">
+<h2 id="mahapata-title">पाताधिकार — महापात पुण्यकाल</h2>
+<p>व्यतीपात एवं वैधृति महापात के स्वीकृत समय (2026–2030)। स्थान बदलने की आवश्यकता नहीं; गणना भूकेन्द्रीय है और समय भारतीय मानक समय में है।</p>
+<div class="month-controls"><label>मास<select id="mahapata-month"></select></label><label>वर्ष<select id="mahapata-year"></select></label></div>
+<p id="mahapata-status" role="status">महापात काल लोड हो रहा है।</p>
+<div id="mahapata-events"></div>
+</section>
 <section class="card"><h2>मुहूर्त विचार का आधार</h2><p>ये दैनिक पंचांग के कालखण्ड हैं, विवाह, गृहप्रवेश या अन्य संस्कार का सम्पूर्ण मुहूर्त निर्णय नहीं। कार्यविशेष में तिथि, नक्षत्र, योग, करण, लग्न तथा आवश्यक परिहार का पृथक विचार होता है।</p><a href="https://ourhindudharm.blogspot.com/p/panchang-today.html" target="_blank" rel="noopener">दैनिक पंचांग देखें</a></section>
-<noscript>गणना के लिए JavaScript आवश्यक है।</noscript></main><script type="module" src="./shubh-muhurat-page.mjs"></script></body></html>
+<noscript>गणना के लिए JavaScript आवश्यक है।</noscript></main><script type="module" src="./shubh-muhurat-page.mjs"></script><script type="module" src="./shubh-mahapata-calendar.mjs"></script></body></html>
