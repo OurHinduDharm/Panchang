@@ -324,6 +324,36 @@ export function resolveFestivalObservanceFromAnnualPanchang(observance, year, da
   if (!candidateContexts.length) {
     return fail("candidate-not-supported", observance, ["no-annual-day-contains-the-profile-tithi"]);
   }
+  // Vaishakha Chaturdashi can begin after sunrise and end before the next
+  // sunrise, but still contain the entire Pradosha. The profile needs two
+  // days so compare with the real preceding day; do not invent a day or
+  // activate the both/neither-day fallback in this single-partition case.
+  if (profile.id === "narasimha-jayanti-smarta-review" && candidateContexts.length === 1 &&
+      monthKind === "regular" && targetIndices.length === 1 && targetIndices[0] === 13) {
+    const normalized = normalizeAnnualTrisprishaPartitions(contexts);
+    const i = normalized.findIndex(day => day.date === candidateContexts[0].date);
+    const [before, day, after] = [normalized[i-1], normalized[i], normalized[i+1]];
+    if (completeDay(before, day) && completeDay(day, after)) {
+      const position = day.tithis.findIndex(row => row.index === 13);
+      const tithi = day.tithis[position];
+      const set = Date.parse(day.sunset), nextRise = Date.parse(after.sunrise);
+      const start = Date.parse(tithi?.startTime), end = Date.parse(tithi?.endTime);
+      const pradoshEnd = set + (nextRise - set) / 5;
+      const margin = 60000; // scanner uncertainty, not a ritual minimum
+      const localNoon = Date.parse(day.date + "T06:30:00Z");
+      if (day.date.startsWith(String(year) + "-") &&
+          before.masa === "वैशाख" && day.masa === "वैशाख" && start <= localNoon && localNoon < end &&
+          before.tithis.at(-1)?.index === 12 && !before.tithis.some(row => row.index === 13) &&
+          day.tithis[position-1]?.index === 12 && day.tithis[position+1]?.index === 14 &&
+          after.tithis[0]?.index === 14 &&
+          Date.parse(day.sunrise) + margin <= start && start + margin <= set &&
+          pradoshEnd + margin <= end && end + margin <= nextRise) {
+        const decision = resolveFestivalObservance(observance, year, [before, day]);
+        if (decision.selectedDate === day.date && decision.selectionBasis === "unique-pradosh-vyapini-chaturdashi")
+          return {...decision, selectionBasis: "dharmasindhu-narasimha-single-day-full-pradosha"};
+      }
+    }
+  }
   // A sunrise-only rule must not silently approve a Dvadashi-ksaya exception.
   // Only an explicitly scoped, single-cycle Smarta householder policy can
   // select the earlier candidate; other traditions remain separate evidence.
