@@ -11,3 +11,9 @@ Compare Muhurta Chintamani 2.28–33, especially 2.29 seed-sowing and phani/hala
 Panchaka-rahita (five remainder defects) is distinct from lunar Panchaka; no implementation until exact source/counter convention, rising-sign engine and interval transitions are verified.
 
 Traditional timing is optional cultural information, not a crop-yield forecast. Actual sowing and field operations depend on local season, weather, soil moisture, crop guidance and safety. No public UI until coverage and real-city regression are verified.
+
+## Public wording decision
+For seed sowing, distinguish prescribed (बीज बोएँ), explicit prohibited (मंगल/शनिवार — बीजवपन निषिद्ध), and no prescription in selected verse (इस नियम में विधान नहीं), with unavailable a separate calculation state. A non-listed nakshatra is not by itself an explicit prohibition. Other tasks must similarly distinguish source silence from prohibition. Do not treat timing as actual farm advice overriding local agronomy.
+
+## Ghagh–Bhaddari separate editorial track
+Locate the original Ramnaresh Tripathi compilation घाघ और भड्डरी (Hindustani Academy, 1931), noted by https://hindi.indiawaterportal.org/sabdkosh/ghaagha . Collect crop-specific proverbs with page, dialect, interpretation, and seasonal context. Do not interpret solar seasonal nakshatra as the daily lunar nakshatra; no automated crop-date or weather prediction until original text and meaning are verified. Historical local units not universal seeding rates. Separate optional folk-knowledge section at page end, not mixed with Purana or Muhurta Chintamani rules.
