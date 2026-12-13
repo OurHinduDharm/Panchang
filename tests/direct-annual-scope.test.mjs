@@ -59,6 +59,26 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
         i.occurrenceId===shraddha[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
     }
+    const chaturdashi=data.automatic.records.filter(row=>row.ruleId==="dharmasindhu-chaturdashi-shraddha-aparahna");
+    assert.equal(chaturdashi.length,1);
+    const chaturdashiRefs=["10-09","09-28","09-17","10-06","09-26",null,"10-03"];
+    const chaturdashiDate=chaturdashiRefs[year-2026];
+    assert.equal(chaturdashi[0].date,chaturdashiDate?`${year}-${chaturdashiDate}`:undefined);
+    assert.equal(chaturdashi[0].calculationStatus,chaturdashiDate?"selected":"unresolved");
+    if(year===2031||year===2032){
+      const wrong=year===2031?"2031-10-14":"2032-10-02";
+      const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+        r===chaturdashi[0]?{...r,date:wrong,selectedDate:wrong,calculationStatus:"selected"}:r)}};
+      const audit=changed=>auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues;
+      assert.ok(audit(altered).some(i=>i.occurrenceId===chaturdashi[0].occurrenceId&&
+        i.reason===(year===2031?"unresolved-independent-ritual-date":"date-outside-independent-occurrence")));
+      if(year===2032){
+        const {occurrenceId,contentKey,ruleId,ruleVersion}=chaturdashi[0];
+        const missing={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===chaturdashi[0]?{occurrenceId,contentKey,ruleId,ruleVersion,calculationStatus:"unresolved"}:r)}};
+        assert.ok(audit(missing).some(i=>i.occurrenceId===occurrenceId&&i.reason==="missing-independently-selected-date"));
+      }
+    }
     const magha=data.automatic.records.filter(row=>row.ruleId==="magha-shraddha-nakshatra-aparahna");
     const maghaDate=year+"-"+["10-07","09-27","09-17","10-04","09-25","10-12","10-01"][year-2026];
     assert.deepEqual(magha.map(row=>row.date),[maghaDate]);
@@ -829,7 +849,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
       // Count the additional annual slot only where the monthly decision
       // could not be merged. Do not weaken the prior inventory assertion.
-      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length, totals[year]);
+      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);

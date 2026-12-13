@@ -450,8 +450,9 @@ test("2030 October-November-December source audit covers same-tithi and annual o
   const september = months[8].events;
   const magha = september.filter(event => event.title === "मघा श्राद्ध");
   assert.deepEqual(magha.map(event => event.date), ["2030-09-25"]);
-  assert.equal(september.filter(event => event.title !== "मघा श्राद्ध").length, 44);
-  assert.equal(september.length, 45);
+  assert.deepEqual(september.filter(event => event.title === "चतुर्दशी श्राद्ध").map(event=>event.date),["2030-09-26"]);
+  assert.equal(september.filter(event => !["मघा श्राद्ध","चतुर्दशी श्राद्ध"].includes(event.title)).length, 44);
+  assert.equal(september.length, 46);
   assert.equal(oct.length, 47); // Includes the distinct Aparajita Puja card.
   assert.equal(nov.length, 31);
   assert.equal(dec.length, 27);
@@ -524,8 +525,9 @@ test("2030 October-November-December source audit covers same-tithi and annual o
   }
   assert.deepEqual(events.filter(event => event.title === "मघा श्राद्ध").map(event => event.date), ["2030-09-25"]);
   // Earlier inventory includes eight restored Mahalaya cards; Krishna Padmanabha stays reference-only.
-  assert.equal(events.filter(event => event.title !== "मघा श्राद्ध").length, 394);
-  assert.equal(events.length, 395);
+  assert.deepEqual(events.filter(event => event.title === "चतुर्दशी श्राद्ध").map(event=>event.date),["2030-09-26"]);
+  assert.equal(events.filter(event => !["मघा श्राद्ध","चतुर्दशी श्राद्ध"].includes(event.title)).length, 394);
+  assert.equal(events.length, 396);
   assert.equal(events.filter(event => event.specialPunyaKaalProfile === "chaitra-krishna-trayodashi-shatabhisha").length, 1);
 
   // Every Pradosh observance must use the local sunset/tithi-overlap rule.

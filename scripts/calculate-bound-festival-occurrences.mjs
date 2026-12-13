@@ -295,7 +295,30 @@ function withMaghaShraddhaContent(catalogue) {
   }]};
 }
 
-const permanentRules = [...rules, ...seasonalFestivalRules, ...additionalMahalayaRules, purnimaShraddha, maghaShraddha];
+const chaturdashiShraddha = {
+  contentKey:"चतुर्दशी श्राद्ध",
+  ruleId:"dharmasindhu-chaturdashi-shraddha-aparahna",
+  ruleVersion:"1",
+  source:"धर्मसिन्धु, चतुर्दशीश्राद्ध; https://www.transliteral.org/pages/z80503222830/view",
+  hinduTithi:"आश्विन कृष्ण चतुर्दशी",
+  calculate({mahalaya}) {
+    return {date:mahalaya.chaturdashi.selectedDate,evidence:mahalaya.chaturdashi.reason};
+  }
+};
+
+function withChaturdashiShraddhaContent(catalogue) {
+  if (catalogue.templates.some(t=>t.key===chaturdashiShraddha.contentKey)) return catalogue;
+  return {...catalogue,templates:[...catalogue.templates,{
+    key:chaturdashiShraddha.contentKey,title:chaturdashiShraddha.contentKey,category:"श्राद्ध",
+    description:"पितृपक्ष की अपराह्ण-व्यापिनी कृष्ण चतुर्दशी पर शस्त्रादि से दुर्मरण पाए पितरों के निमित्त यह विशेष श्राद्ध है। केवल चतुर्दशी तिथि को निधन होने से यह विशेष विधान लागू नहीं होता।",
+    articleUrl:"https://www.transliteral.org/pages/z80503222830/view",
+    articleLabel:"धर्मसिन्धु में चतुर्दशी श्राद्ध का विधान",
+    secondaryArticleUrl:"https://whm.cdsharma.in/dharma-nirnay?g=ns&p=19&t=path",
+    secondaryArticleLabel:"निर्णयसिन्धु का महालय प्रकरण"
+  }]};
+}
+
+const permanentRules = [...rules, ...seasonalFestivalRules, ...additionalMahalayaRules, purnimaShraddha, maghaShraddha, chaturdashiShraddha];
 export function enumeratePermanentAnnualSlots(year) {
   return permanentRules.filter(rule => rule.contentKey !== "प्रथम श्रावण सोमवार")
     .map(({ruleId, ruleVersion, contentKey}) => ({occurrenceId: [year, ruleId, contentKey].join(":"),
@@ -304,7 +327,9 @@ export function enumeratePermanentAnnualSlots(year) {
 
 /** Scoped direct assembly of annual bindings, not a full year. */
 export function calculateExtendedPermanentFestivalOccurrences(input) {
-  return calculateFestivalOccurrences({...input, catalogue: withMaghaShraddhaContent(withPurnimaShraddhaContent(withAdditionalMahalayaContent(input.catalogue)))},
+  const catalogue = withChaturdashiShraddhaContent(withMaghaShraddhaContent(
+    withPurnimaShraddhaContent(withAdditionalMahalayaContent(input.catalogue))));
+  return calculateFestivalOccurrences({...input, catalogue},
     permanentRules, context => ({
       ...context, mahalaya: reviewAnnualShraddha({dailyPanchang: context.dailyPanchang})
     }));
