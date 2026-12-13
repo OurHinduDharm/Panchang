@@ -417,6 +417,48 @@
       "showReviewStatus": false
     },
     {
+      "date": "2029-09-23",
+      "dateLabel": "23 सितंबर",
+      "title": "प्रतिपदा श्राद्ध",
+      "description": "पितृपक्ष की आश्विन कृष्ण प्रतिपदा पर जिन पितरों का निधन प्रतिपदा तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।",
+      "category": "श्राद्ध",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण प्रतिपदा",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
+    },
+    {
+      "date": "2029-09-24",
+      "dateLabel": "24 सितंबर",
+      "title": "द्वितीया श्राद्ध",
+      "description": "पितृपक्ष की आश्विन कृष्ण द्वितीया पर जिन पितरों का निधन द्वितीया तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।",
+      "category": "श्राद्ध",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण द्वितीया",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
+    },
+    {
+      "date": "2029-09-25",
+      "dateLabel": "25 सितंबर",
+      "title": "तृतीया श्राद्ध",
+      "description": "पितृपक्ष की आश्विन कृष्ण तृतीया पर जिन पितरों का निधन तृतीया तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।",
+      "category": "श्राद्ध",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण तृतीया",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
+    },
+    {
       "date": "2029-09-26",
       "dateLabel": "26 सितंबर",
       "title": "विघ्नराज संकष्टी चतुर्थी",
@@ -425,6 +467,62 @@
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "hinduTithi": "आश्विन कृष्ण चतुर्थी"
+    },
+    {
+      "date": "2029-09-26",
+      "dateLabel": "26 सितंबर",
+      "title": "चतुर्थी श्राद्ध",
+      "description": "पितृपक्ष की आश्विन कृष्ण चतुर्थी पर जिन पितरों का निधन चतुर्थी तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।",
+      "category": "श्राद्ध",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण चतुर्थी",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
+    },
+    {
+      "date": "2029-09-27",
+      "dateLabel": "27 सितंबर",
+      "title": "पंचमी श्राद्ध",
+      "description": "पितृपक्ष की आश्विन कृष्ण पंचमी पर जिन पितरों का निधन पंचमी तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।",
+      "category": "श्राद्ध",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण पंचमी",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
+    },
+    {
+      "date": "2029-09-28",
+      "dateLabel": "28 सितंबर",
+      "title": "षष्ठी श्राद्ध",
+      "description": "पितृपक्ष की आश्विन कृष्ण षष्ठी पर जिन पितरों का निधन षष्ठी तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।",
+      "category": "श्राद्ध",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण षष्ठी",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
+    },
+    {
+      "date": "2029-09-29",
+      "dateLabel": "29 सितंबर",
+      "title": "सप्तमी श्राद्ध",
+      "description": "पितृपक्ष की आश्विन कृष्ण सप्तमी पर जिन पितरों का निधन सप्तमी तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।",
+      "category": "श्राद्ध",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण सप्तमी",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
     },
     {
       "date": "2029-09-30",
@@ -437,6 +535,20 @@
       "hinduTithi": "आश्विन कृष्ण सप्तमी (अष्टमी व्याप्ति)",
       "articleUrl": "http://ourhindudharm.blogspot.com/2013/11/AboutBhairavashtamiOn-BhairavaJayanti.html",
       "articleLabel": "भैरवाष्टमी की महिमा पढ़ें"
+    },
+    {
+      "date": "2029-09-30",
+      "dateLabel": "30 सितंबर",
+      "title": "अष्टमी श्राद्ध",
+      "description": "पितृपक्ष की आश्विन कृष्ण अष्टमी पर जिन पितरों का निधन अष्टमी तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।",
+      "category": "श्राद्ध",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण अष्टमी",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
     }
   ]
 }

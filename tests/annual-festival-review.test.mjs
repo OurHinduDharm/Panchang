@@ -897,8 +897,8 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     const review=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
     const all=[...review.decisions,...review.unmapped];
     // The separate Aparajita Puja card is conserved alongside Vijayadashami.
-    assert.equal(all.length,386);
-    assert.equal(new Set(all.map(row=>row.recordKey)).size,386);
+    assert.equal(all.length,394);
+    assert.equal(new Set(all.map(row=>row.recordKey)).size,394);
     assert.equal(all.filter(row=>row.recordKey==="2030-10-06::श्री अपराजिता पूजन").length,1);
     assert.ok(!all.some(row=>row.sourceTitle==="कृष्ण पद्मनाभ द्वादशी"));
     assert.ok(all.every(row=>row.publishable===false));
@@ -1178,7 +1178,8 @@ test("2030 and 2031 shraddha slots remain separate from unrelated combined obser
    assert.equal(card.publishable,false);
   }
   const ordinary=report.decisions.flatMap(row=>(row.components??[]).filter(c=>c.ruleId==="mahalaya-tithi-aparahna-review"&&c.selectedDate).map(c=>({title:c.title,date:c.selectedDate})));
-  assert.equal(ordinary.length,5);
+  assert.equal(ordinary.length,13);
+  assert.equal(new Set(ordinary.map(c=>c.title)).size,13);
   assert.ok(ordinary.some(c=>c.title==="प्रतिपदा श्राद्ध"&&c.date===(year===2030?"2030-09-12":"2031-10-01")));
   assert.ok(ordinary.some(c=>c.title==="द्वादशी श्राद्ध"&&c.date===(year===2030?"2030-09-24":"2031-10-12")));
   assert.equal(shraddhaCatalogueComponent({hinduTithi:"आश्विन कृष्ण प्रतिपदा"},"पितृपक्ष प्रारम्भ",review).selectedDate,null);
