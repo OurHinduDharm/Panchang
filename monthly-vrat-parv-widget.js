@@ -1668,7 +1668,7 @@ function installQueryClear(input, label) {
             .replace(/\s{2,}/g," ")
             .trim();
         }
-        if (/(?:स्तोत्र|स्तुति)/.test(description) && !/ourhindudharm\\.blogspot\\.com\\/p\\/stotra\\.html/i.test(description)) {
+        if (/(?:स्तोत्र|स्तुति)/.test(description) && !description.includes("/p/stotra.html")) {
           description+=" <a href=\"https://ourhindudharm.blogspot.com/p/stotra.html?m=1\" target=\"_blank\" rel=\"noopener noreferrer\">स्तोत्रात्मक उपासना के आलेखों की सूची</a>।";
         }
         renderDescription(desc,description,cardLinkUrls);content.appendChild(desc);
