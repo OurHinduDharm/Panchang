@@ -18,6 +18,8 @@ import {
   SunPosition
 } from "https://esm.sh/astronomy-engine@2.1.19";
 
+import {permitPublicWidget} from "./public-host-guard.mjs";
+if(!permitPublicWidget(window,document,"#ohdPanchang","https://ourhindudharm.blogspot.com/p/panchang-today.html"))throw new Error("Unauthorized Panchang host");
 let selectedLocation = null;
 let currentSankalpContext = null;
 let liveTimePeriodContext = null;
