@@ -26,6 +26,7 @@ test("2030 monthly festival files have approved records dated within their month
 test("2030 catalog keeps distinct same-date observances on separate cards", () => {
   const seen = new Map();
   const allowedSameDate = new Map([
+    ["2030-09-25|आश्विन कृष्ण त्रयोदशी", new Set(["कलियुगादि तिथि (कलियुग का आरंभ)", "त्रयोदशी श्राद्ध"])],
     ["2030-02-02|माघ कृष्ण अमावस्या", new Set(["मौनी अमावस्या","दर्श अमावस्या"])],
     ["2030-01-19|पौष शुक्ल पूर्णिमा", new Set(["पौष पूर्णिमा / शाकंभरी माता जयंती", "पौष पूर्णिमा व्रत"])],
     ["2030-08-13|श्रावण शुक्ल पूर्णिमा", new Set(["रक्षाबंधन / गायत्री जयंती / श्रावण पूर्णिमा", "श्रावण पूर्णिमा व्रत"])],
@@ -446,7 +447,7 @@ test("2030 October-November-December source audit covers same-tithi and annual o
   assert.equal(months[1].events.length, 34);
   assert.equal(months[2].events.length, 33);
   assert.ok(at(months[2].events, "2030-03-31", /^वारुणी योग$/));
-  assert.equal(months[8].events.length, 36);
+  assert.equal(months[8].events.length, 44);
   assert.equal(oct.length, 47); // Includes the distinct Aparajita Puja card.
   assert.equal(nov.length, 31);
   assert.equal(dec.length, 27);
@@ -517,7 +518,7 @@ test("2030 October-November-December source audit covers same-tithi and annual o
     assert.equal(event.sourceName, undefined);
     assert.equal(event.sourceUrl, undefined);
   }
-  assert.equal(events.length, 386); // Includes the Magha marker; Krishna Padmanabha remains reference-only.
+  assert.equal(events.length, 394); // Includes eight restored Mahalaya cards; Krishna Padmanabha remains reference-only.
   assert.equal(events.filter(event => event.specialPunyaKaalProfile === "chaitra-krishna-trayodashi-shatabhisha").length, 1);
 
   // Every Pradosh observance must use the local sunset/tithi-overlap rule.
