@@ -562,6 +562,9 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
               !/shivratri-prahar-pooja-vidhi/i.test(descriptionHtml + " " + String(item.articleUrl || "") + " " + String(item.secondaryArticleUrl || ""))) {
             descriptionHtml += ' <a href="https://ourhindudharm.blogspot.com/p/shivratri-prahar-pooja-vidhi.html" target="_blank" rel="noopener noreferrer">चारों प्रहर की पूजा-विधि पढ़ें</a>।';
           }
+          if (/(?:स्तोत्र|स्तुति)/.test(descriptionHtml) && !/ourhindudharm\\.blogspot\\.com\\/p\\/stotra\\.html/i.test(descriptionHtml)) {
+            descriptionHtml += ' <a href="https://ourhindudharm.blogspot.com/p/stotra.html?m=1" target="_blank" rel="noopener noreferrer">स्तोत्रात्मक उपासना के आलेखों की सूची</a>।';
+          }
           appendSafeDescription(description, descriptionHtml, cardLinkUrls);
           content.appendChild(description);
         }
