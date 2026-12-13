@@ -1,0 +1,15 @@
+name: General muhurta source rule tests
+on:
+  pull_request:
+    paths: ['muhurta-source-rules.mjs','tests/muhurta-source-rules.test.mjs','research/muhurta-source-rules.md','.github/workflows/muhurta-source-rules.yml']
+permissions:
+  contents: read
+jobs:
+  source-rules:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/muhurta-source-rules.test.mjs
