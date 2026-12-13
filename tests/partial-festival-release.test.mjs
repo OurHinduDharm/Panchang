@@ -54,3 +54,20 @@ test("ordinary and witnessed repeated-Navami parana and Aparajita publish once",
    assert.equal(aa[0].hinduTithi,"आश्विन शुक्ल दशमी");
  }
 });
+
+test("Dattatreya Jayanti is distinct from general Purnima and held on competing Pradosha evenings",()=>{
+  const dates=["12-28","12-16","12-05","12-24","12-14","12-03",null,"12-11",null,null];
+  for(let year=2031;year<=2040;year++){
+    const data=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+    const cards=data.events.filter(event=>event.title==="दत्तात्रेय जयंती");
+    const date=dates[year-2031];
+    assert.deepEqual(cards.map(e=>e.date),date?[`${year}-${date}`]:[],year);
+    if(date){
+      assert.equal(cards[0].hinduTithi,"मार्गशीर्ष शुक्ल पूर्णिमा");
+      assert.match(cards[0].articleUrl,/About-Lord-Dattatreya-On-DattJayanti/);
+    }
+    const general=data.events.filter(e=>e.title==="मार्गशीर्ष पूर्णिमा");
+    assert.equal(general.length,1,year);
+    if(year===2034)assert.equal(general[0].date,"2034-12-25");
+  }
+});
