@@ -12,7 +12,9 @@ const sources=Object.freeze({
  agniHindiSeed:"Agni Purana 121.48cd–49ab (selected Hindi translation)",
  mcSeed:"Muhurta Chintamani 2.29 + Piyushadhara",
  mcTransplant:"Muhurta Chintamani 2.32 + Piyushadhara",
- bsTree:"Brihat Samhita 54.31 (55.31 in some editions)"
+ bsTree:"Brihat Samhita 54.31 (55.31 in some editions)",
+ mcHarvest:"Muhurta Chintamani 2.31 + Piyushadhara",
+ mcStorage:"Muhurta Chintamani 2.33 + Piyushadhara"
 });
 const rules={
  kpPlough:{nak:[3,4,6,7,11,12,14,18,20,21,25],week:[1,3,4,5],badWeek:[0,2,6],tithi:[2,3,5,7,10,11,13],badTithi:[1,4,6,8,9,12,14],badAmavasya:true,lagna:[2,3,6,8,9,12],badLagna:[1,4,5,7,10,11]},
@@ -21,7 +23,12 @@ const rules={
  agniHindiSeed:{nak:[2,3,11,12,16,17,20,25,26],badWeek:[2,6],pending:["tithi-scope","personal-tara-chandra"]},
  mcSeed:{nak:[0,3,4,7,9,11,12,13,14,16,18,20,22,25,26],badWeek:[2],pending:["phani","lagna-purity","ardra-first-pada"]},
  mcTransplant:{nak:[3,11,15,18,23,24],badWeek:[2,6]},
- bsTree:{nak:[0,3,4,7,11,12,13,15,16,18,20,21,25,26]}
+ bsTree:{nak:[0,3,4,7,11,12,13,15,16,18,20,21,25,26]},
+ // MC 2.31: mature grain, 19 stars; Saturn/Mars and Rikta excluded; fixed ascendant.
+ mcHarvest:{nak:[1,2,4,5,7,8,9,11,12,13,14,17,18,19,20,21,22,24,25],badWeek:[2,6],badTithi:[4,9,14],lagna:[2,5,8,11]},
+ // MC 2.33: grain storage, not grain lending (dhanyavriddhi).
+ // Explicitly excluded ten stars and three signs; benefic weekdays.
+ mcStorage:{nak:[0,3,4,6,7,11,12,13,14,16,18,20,21,22,23,25,26],badNak:[1,2,5,8,9,10,15,17,19,24],week:[1,3,4,5],lagna:[2,3,5,6,8,9,10,11,12],badLagna:[1,4,7]}
 };
 export const agricultureSourceIds=Object.freeze(Object.keys(rules));
 export function agricultureSourceFields(id){
@@ -41,7 +48,8 @@ export function evaluateAgricultureSource(id,{nakshatra,weekday,tithi=null,lagna
  const prohibited=[],notPrescribed=[],missing=[];
  if(r.badWeek?.includes(weekday))prohibited.push("weekday");
  if(r.week&&!r.week.includes(weekday)&&!prohibited.includes("weekday"))notPrescribed.push("weekday");
- if(!r.nak.includes(nakshatra))notPrescribed.push("nakshatra");
+ if(r.badNak?.includes(nakshatra))prohibited.push("nakshatra");
+ else if(!r.nak.includes(nakshatra))notPrescribed.push("nakshatra");
  if(r.badTithi||r.tithi||r.badAmavasya){
   if(tithi===null)missing.push("tithi");
   else if(r.badTithi?.includes(phase)||r.badAmavasya&&tithi===29)prohibited.push("tithi");
