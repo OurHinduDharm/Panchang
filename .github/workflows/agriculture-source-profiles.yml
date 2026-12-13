@@ -1,0 +1,15 @@
+name: Agriculture source profile research
+on:
+  pull_request:
+    paths: ['agriculture-source-profiles.mjs','tests/agriculture-source-profiles.test.mjs','research/agriculture-source-profiles.md','.github/workflows/agriculture-source-profiles.yml']
+permissions:
+  contents: read
+jobs:
+  source-rules:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/agriculture-source-profiles.test.mjs
