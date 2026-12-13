@@ -85,3 +85,15 @@ test("Magha month markers publish once, including the first sunrise after skippe
  const december=JSON.parse(readFileSync(new URL("../data/festivals/2028-12.json",import.meta.url),"utf8"));
  assert.ok(!december.events.some(e=>e.title===title));
 });
+
+test("the regular Bhadrapada Purnima Shraddha is separate from its fast through 2040",()=>{
+ const dates=["09-30","09-19","09-08","09-27","09-17","09-05","09-24","09-13","09-02","09-20"];
+ for(let year=2031;year<=2040;year++){
+   const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+   const cards=events.filter(e=>e.title==="पूर्णिमा श्राद्ध");
+   assert.deepEqual(cards.map(e=>e.date),[year+"-"+dates[year-2031]]);
+   assert.equal(cards[0].hinduTithi,"भाद्रपद शुक्ल पूर्णिमा");
+   assert.ok(cards[0].articleUrl.includes("Shraaddhs-and-Pitripaksha"));
+   assert.ok(events.some(e=>e.title==="भाद्रपद पूर्णिमा व्रत" && !e.title.includes("श्राद्ध")));
+ }
+});

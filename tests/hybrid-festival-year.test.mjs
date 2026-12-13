@@ -620,12 +620,24 @@ test("eight remaining ordinary Mahalaya tithis join direct permanent calculation
     const extra = calculateAdditionalMahalayaOccurrences(input);
     const old = calculatePermanentFestivalOccurrences(input);
     const combined = calculateExtendedPermanentFestivalOccurrences(input);
+    const isPurnimaShraddha = row => row.contentKey === "पूर्णिमा श्राद्ध";
+    const purnimaRule = "proshthapadi-purnima-shraddha-aparahna";
+    const purnimaId = year + ":" + purnimaRule + ":पूर्णिमा श्राद्ध";
+    const purnimaDate = year + "-" + ["09-26","09-15","09-03","09-22","09-11","09-30"][year-2026];
     assert.equal(extra.inventory.records.length,8);
-    assert.equal(combined.inventory.records.length,28);
-    assert.equal(new Set(combined.inventory.records.map(r=>r.occurrenceId)).size,28);
-    for (const field of ["inventory","automatic"])
-      assert.deepEqual(combined[field].records,[...old[field].records,...extra[field].records]);
-    assert.deepEqual(combined.ruleBindings,[...old.ruleBindings,...extra.ruleBindings]);
+    assert.equal(combined.inventory.records.length,29);
+    assert.equal(new Set(combined.inventory.records.map(r=>r.occurrenceId)).size,29);
+    for (const field of ["inventory","automatic"]) {
+      const records = combined[field].records;
+      assert.deepEqual(records.filter(row=>!isPurnimaShraddha(row)),[...old[field].records,...extra[field].records]);
+      assert.deepEqual(records.filter(isPurnimaShraddha).map(row=>row.occurrenceId),[purnimaId]);
+    }
+    assert.deepEqual(combined.ruleBindings.filter(row=>!isPurnimaShraddha(row)),[...old.ruleBindings,...extra.ruleBindings]);
+    assert.deepEqual(combined.ruleBindings.filter(isPurnimaShraddha).map(row=>[row.ruleId,row.ruleVersion]),[[purnimaRule,"1"]]);
+    const purnima = combined.automatic.records.find(isPurnimaShraddha);
+    assert.equal(purnima.calculationStatus,"selected");
+    assert.equal(purnima.selectedDate,purnimaDate);
+    assert.equal(purnima.hinduTithi,"भाद्रपद शुक्ल पूर्णिमा");
     for (const [index,tithi] of slots) {
       const key=tithi+" श्राद्ध";
       const row=extra.automatic.records.find(r=>r.contentKey===key);
@@ -646,11 +658,12 @@ test("eight remaining ordinary Mahalaya tithis join direct permanent calculation
     assert.deepEqual(catalogue,originalCatalogue);
     assert.ok(!extra.ruleBindings.some(r=>/पूर्णिमा|चतुर्दशी|अमावस्या/.test(r.contentKey)));
     const batch=assembleExtendedPermanentFestivalBatch(input);
-    if(combined.automatic.records.every(r=>r.calculationStatus==="selected"))
-      assert.equal(batch.events?.length,28);
-    else assert.equal(batch.events,null);
+    if(combined.automatic.records.every(r=>r.calculationStatus==="selected")) {
+      assert.equal(batch.events?.length,29);
+      assert.deepEqual(batch.events.filter(row=>row.title==="पूर्णिमा श्राद्ध").map(row=>row.date),[purnimaDate]);
+    } else assert.equal(batch.events,null);
     assert.equal(getHybridFestivalMonth(batch,year,9),null);
-    console.log("EXTENDED_PERMANENT_MAHALAYA="+JSON.stringify({year,expected:28,selected:combined.automatic.records.filter(r=>r.calculationStatus==="selected").length}));
+    console.log("EXTENDED_PERMANENT_MAHALAYA="+JSON.stringify({year,expected:28,selected:combined.automatic.records.filter(r=>!isPurnimaShraddha(r)&&r.calculationStatus==="selected").length}));
   }
   assert.ok(selectedTotal>0);
   const year=2031;

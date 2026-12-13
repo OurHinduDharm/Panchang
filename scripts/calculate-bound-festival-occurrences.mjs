@@ -6,7 +6,7 @@ import {resolveAnnualYamaDvitiya} from "../festival-rule-engine.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
-import {reviewAnnualShraddha, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
+import {reviewAnnualShraddha, selectPurnimaShraddhaAparahna, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
 import {seasonalFestivalRules,majorFestivalRules,prepareMajorFestivalContext} from "./permanent-seasonal-festival-rules.mjs";
 import {assembleDirectShravanaWeekdays, calculateDirectShravanaWeekdays, enumerateShravanaWeekdayInventory} from "./calculate-direct-shravana-weekdays.mjs";
 
@@ -250,7 +250,30 @@ export function calculateAdditionalMahalayaOccurrences(input) {
 
 // Settled one-per-year contracts. Ordinal Shravana weekdays have a separate
 // physical-week enumerator, including the first Monday.
-const permanentRules = [...rules, ...seasonalFestivalRules, ...additionalMahalayaRules];
+const purnimaShraddha = {
+  contentKey:"पूर्णिमा श्राद्ध",
+  ruleId:"proshthapadi-purnima-shraddha-aparahna",
+  ruleVersion:"1",
+  source:"निर्णयसिन्धु, महालयप्रकरण; धर्मसिन्धु, पार्वण श्राद्ध का अपराह्ण निर्णय",
+  hinduTithi:"भाद्रपद शुक्ल पूर्णिमा",
+  calculate({mahalaya}) {
+    const row=selectPurnimaShraddhaAparahna(mahalaya);
+    return {date:row?.ritualCandidateDate,evidence:row?.reason};
+  }
+};
+
+function withPurnimaShraddhaContent(catalogue) {
+  if (catalogue.templates.some(t=>t.key===purnimaShraddha.contentKey)) return catalogue;
+  const shared=catalogue.templates.find(t=>t.key==="चतुर्थी श्राद्ध");
+  return {...catalogue,templates:[...catalogue.templates,{
+    key:purnimaShraddha.contentKey,title:purnimaShraddha.contentKey,category:"श्राद्ध",
+    description:"भाद्रपद शुक्ल पूर्णिमा का प्रौष्ठपदी श्राद्ध पितृपक्ष की कृष्ण प्रतिपदा से पहले होता है। इस दिन पितरों के निमित्त श्राद्ध और तर्पण की परंपरा है।",
+    articleUrl:shared?.articleUrl,articleLabel:shared?.articleLabel,
+    secondaryArticleUrl:shared?.secondaryArticleUrl,secondaryArticleLabel:shared?.secondaryArticleLabel
+  }]};
+}
+
+const permanentRules = [...rules, ...seasonalFestivalRules, ...additionalMahalayaRules, purnimaShraddha];
 export function enumeratePermanentAnnualSlots(year) {
   return permanentRules.filter(rule => rule.contentKey !== "प्रथम श्रावण सोमवार")
     .map(({ruleId, ruleVersion, contentKey}) => ({occurrenceId: [year, ruleId, contentKey].join(":"),
@@ -259,7 +282,7 @@ export function enumeratePermanentAnnualSlots(year) {
 
 /** Scoped direct assembly of 28 single-occurrence bindings, not a full year. */
 export function calculateExtendedPermanentFestivalOccurrences(input) {
-  return calculateFestivalOccurrences({...input, catalogue: withAdditionalMahalayaContent(input.catalogue)},
+  return calculateFestivalOccurrences({...input, catalogue: withPurnimaShraddhaContent(withAdditionalMahalayaContent(input.catalogue))},
     permanentRules, context => ({
       ...context, mahalaya: reviewAnnualShraddha({dailyPanchang: context.dailyPanchang})
     }));

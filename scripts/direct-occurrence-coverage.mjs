@@ -692,6 +692,36 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:month==="माघ"?"2":"1",
       first,last,date,mustHold:!date,monthStartTithi:tithi});
   }
+  // Proshthapadi: start from the physical stretch of the regular
+  // Ashwin Krishna fortnight and its immediately preceding full moon,
+  // rather than the selector's already-clipped Aparahna result.
+  {
+    const contentKey="पूर्णिमा श्राद्ध",ruleId="proshthapadi-purnima-shraddha-aparahna";
+    const candidates=physicalCycles.flatMap((c,i)=>{
+      if(c.index!==14||!c.months.has("भाद्रपद")||!c.first.startsWith(year+"-"))return [];
+      const seq=physicalCycles.slice(i+1,i+16);
+      if(seq.length!==15||seq[0].start!==c.end||!seq[1].months.has("आश्विन")||
+         seq.some((d,n)=>d.index!==n+15||(n>0&&seq[n-1].end!==d.start)||
+           [...d.months].some(m=>m.startsWith("अधिक "))))return [];
+      const j=days.findIndex(d=>d.date===c.first), k=days.findIndex(d=>d.date===c.last);
+      if(j<=0||k<j||k+1>=days.length||
+         !days.slice(j-1,k+1).every((d,n)=>completeDay(d,days[j+n])))return [];
+      const windows=days.slice(j,k+1).map(d=>{
+        const r=Date.parse(d.sunrise),s=Date.parse(d.sunset);
+        const a=Math.floor(r+(s-r)*.6), b=Math.floor(r+(s-r)*.8);
+        return {date:d.date,from:a,to:b,lo:Math.max(a,Date.parse(c.start)),hi:Math.min(b,Date.parse(c.end))};
+      });
+      if(!windows.every(w=>w.from<w.to))return [];
+      const positive=windows.filter(w=>w.lo<w.hi);
+      const full=positive.filter(w=>w.lo===w.from&&w.hi===w.to);
+      const chosen=positive.length===1?positive[0]:
+        positive.length===2&&full.length===1?full[0]:null;
+      return [{first:c.first,last:c.last,date:chosen&&chosen.hi-chosen.lo>60000?chosen.date:undefined}];
+    });
+    const c=candidates.length===1?candidates[0]:null;
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",
+      first:c?.first,last:c?.last,date:c?.date,mustHold:!c?.date});
+  }
   // Independent Maha Navami audit from continuous physical intervals.
   {
     const ruleId="navratri-mahanavami-evening-udaya",contentKey="शारदीय नवरात्र महानवमी माँ सिद्धिदात्री",id=[year,ruleId,contentKey].join(":");
