@@ -1,6 +1,7 @@
 // Shared by the standalone page and the Blogger widget. Older Blogger snippets
 // have no section markup; install it next to the event list at first use.
-export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, monthSelect, eventsEl) {
+export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, monthSelect, eventsEl, options = {}) {
+  const sectionTitle = options.sectionTitle || "इस महीने — विशेष साधना काल";
   if (!document.getElementById("special-punya-kaal")) {
     eventsEl.insertAdjacentHTML("afterend", `<div id="special-punya-kaal-sentinel" class="special-punya-kaal-sentinel" aria-hidden="true"></div>
 <section id="special-punya-kaal" class="special-calendar" aria-label="इस महीने — विशेष साधना काल" hidden>
@@ -16,9 +17,9 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
   }
   // Normalize pre-existing markup too, including older Blogger snippets.
   const specialSection=document.getElementById("special-punya-kaal");
-  specialSection.setAttribute("aria-label","इस महीने — विशेष साधना काल");
+  specialSection.setAttribute("aria-label",sectionTitle);
   const specialHeading=document.getElementById("specialPunyaKaalDetails")?.querySelector("summary");
-  if(specialHeading)specialHeading.textContent="इस महीने — विशेष साधना काल";
+  if(specialHeading)specialHeading.textContent=sectionTitle;
   // Keep old fragment links and query-only links working. A bounded landing
   // correction handles late Blogger headers/ads/fonts, never a user's scroll.
   const params=new URLSearchParams(window.location.search);
