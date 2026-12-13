@@ -377,14 +377,20 @@ test("2029 Pithoragarh Sharad Navratri combines Katyayani and Kalaratri on the S
 });
 
 
-test("2029 monthly catalog inventory contains 387 event cards with 35 November entries", () => {
-  let total = 0;
+test("2029 inventory preserves 387 earlier cards and adds one separate Magha Shraddha", () => {
+  let earlier = 0, total = 0;
+  const magha = [];
   for (let month = 1; month <= 12; month++) {
     const monthEvents = JSON.parse(readFileSync(join(folder, "2029-" + String(month).padStart(2, "0") + ".json"), "utf8")).events;
+    const matches = monthEvents.filter(event => event.title === "मघा श्राद्ध");
+    magha.push(...matches.map(event => [month, event.date]));
     total += monthEvents.length;
+    earlier += monthEvents.length - matches.length;
     if (month === 11) assert.equal(monthEvents.length, 35);
   }
-  assert.equal(total, 387); // Includes the ordinary Mahalaya, Purnima and Maha Bharani cards.
+  assert.deepEqual(magha, [[10, "2029-10-04"]]);
+  assert.equal(earlier, 387); // Includes ordinary Mahalaya, Purnima and Maha Bharani.
+  assert.equal(total, 388);
 });
 
 // Pithoragarh Drik reference supplied by owner on 6 December 2026:
