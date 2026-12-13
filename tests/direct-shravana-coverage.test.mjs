@@ -21,8 +21,14 @@ test("real 2026–2031 regular Shravana weekday scope assembles without per-year
     assert.equal(getHybridFestivalMonth(result, year, 8), null, "not a public year");
     const combined = calculateExtendedPermanentWithShravana(data);
     assert.deepEqual(combined.shravanaIndependentInventory.records, records);
-    assert.equal(combined.calculation.inventory.records.length, 27 + records.length);
-    const first = combined.calculation.inventory.records.filter(row => row.contentKey === "प्रथम श्रावण सोमवार");
+    const inventory = combined.calculation.inventory.records;
+    const isPurnimaShraddha = row => row.contentKey === "पूर्णिमा श्राद्ध";
+    assert.deepEqual(inventory.filter(isPurnimaShraddha).map(row => row.occurrenceId),
+      [year + ":proshthapadi-purnima-shraddha-aparahna:पूर्णिमा श्राद्ध"]);
+    assert.equal(inventory.filter(row => !isPurnimaShraddha(row)).length, 27 + records.length);
+    assert.deepEqual(inventory.filter(row => row.ruleId === "shravana-month-weekday").map(row => row.occurrenceId),
+      records.map(row => row.occurrenceId));
+    const first = inventory.filter(row => row.contentKey === "प्रथम श्रावण सोमवार");
     assert.equal(first.length, 1);
     assert.equal(first[0].occurrenceId, year + ":shravana-month-weekday:प्रथम श्रावण सोमवार");
   }
