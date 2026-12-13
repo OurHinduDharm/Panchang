@@ -37,6 +37,15 @@ try{
  const rows=await page.locator("#panchaka-result .panchaka-row").evaluateAll(nodes=>nodes.map(n=>({start:+n.dataset.start,end:+n.dataset.end,remainder:+n.dataset.remainder,clear:n.dataset.clear==="true"})));
  rows.sort((a,b)=>a.start-b.start);
  assert.ok(rows.length>=12);
+ const tt=page.locator("#travel-trade-result");
+ await tt.waitFor();
+ await tt.getByText("यात्रा — दिशाशूल एवं नक्षत्रशूल",{exact:true}).click();
+ await page.locator("#travel-direction").selectOption("E");
+ assert.ok(await page.locator("#travel-direction-result").getByText(/वारशूल: है/).count()>0);
+ await page.locator("#travel-direction").selectOption("W");
+ assert.ok(await page.locator("#travel-direction-result").getByText(/वारशूल: नहीं/).count()>0);
+ await tt.getByText("क्रय एवं विक्रय के नक्षत्र",{exact:true}).click();
+ assert.ok(await tt.getByText(/^क्रय —/).count()>0);
  for(let i=0;i<rows.length;i++){
   const r=rows[i];assert.equal(r.clear,[0,3,5,7].includes(r.remainder));
   assert.ok(r.end>r.start);if(i)assert.equal(r.start,rows[i-1].end);
