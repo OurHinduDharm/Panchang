@@ -11,7 +11,8 @@ import {RASHI_NAMES, sankrantiContentKey} from "./annual-catalogue-evidence.mjs"
 import {findAnnualSolarIngress} from "./annual-solar-ingress.mjs";
 import {namedRecurringContentKey} from "./named-recurring-content.mjs";
 import {crescentEvening} from "./annual-chandra-darshan-evidence.mjs";
-import {completeDay} from "../festival-tithi-partitions.mjs";
+import {completeDay, normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
+import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 import {generalPurnimaCard} from "./annual-purnima-evidence.mjs";
 import {ordinarySamavedaWitness} from "./annual-samaveda-witness.mjs";
 import {DIRECT_FESTIVAL_BOUNDARY_DAYS} from "./annual-adjacent-monthly-cycles.mjs";
@@ -721,6 +722,39 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const c=candidates.length===1?candidates[0]:null;
     expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",
       first:c?.first,last:c?.last,date:c?.date,mustHold:!c?.date});
+  }
+  // Magha: derive the regular physical fortnight independently of the
+  // proposed date. Inspect every intersecting civil Aparahna directly.
+  {
+    const contentKey="मघा श्राद्ध",ruleId="magha-shraddha-nakshatra-aparahna";
+    const ranges=physicalCycles.flatMap((c,i)=>{
+      if(c.index!==14||!c.months.has("भाद्रपद")||!c.last.startsWith(year+"-"))return [];
+      const seq=physicalCycles.slice(i+1,i+16);
+      if(seq.length!==15||seq[0].start!==c.end||!seq[1].months.has("आश्विन")||
+         seq.some((v,j)=>v.index!==j+15||(j&&seq[j-1].end!==v.start)||
+          [...v.months].some(m=>m.startsWith("अधिक "))))return [];
+      return [{first:seq[0].first,last:seq.at(-1).last,start:Date.parse(c.end),end:Date.parse(seq.at(-1).end)}];
+    });
+    const window=ranges.length===1?ranges[0]:null;
+    const hits=[];
+    let complete=!!window;
+    if(window)for(const [i,d] of days.entries()){
+      if(d.date<window.first||d.date>window.last)continue;
+      if(!completeDay(d,days[i+1])){complete=false;break;}
+      const rise=Date.parse(d.sunrise),set=Date.parse(d.sunset);
+      const from=Math.floor(rise+(set-rise)*.6),to=Math.floor(rise+(set-rise)*.8);
+      const a=Math.max(window.start,from),b=Math.min(window.end,to);
+      if(!(a<b))continue;
+      const nak=completeNakshatraWindow(normalizeAnnualIndexedIntervals(d.nakshatraIntervals,27),a,b);
+      if(!nak){complete=false;break;}
+      const ms=nak.reduce((n,v)=>n+(v.index===9?v.end-v.start:0),0);
+      if(ms>0)hits.push({date:d.date,ms,full:ms===to-from});
+    }
+    const full=hits.filter(v=>v.full);
+    const chosen=complete?(hits.length===1?hits[0]:hits.length===2&&full.length===1?full[0]:null):null;
+    const date=chosen?.ms>60000?chosen.date:undefined;
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",
+      first:window?.first,last:window?.last,date,mustHold:!date});
   }
   // Independent Maha Navami audit from continuous physical intervals.
   {

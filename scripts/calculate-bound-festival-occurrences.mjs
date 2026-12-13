@@ -273,16 +273,38 @@ function withPurnimaShraddhaContent(catalogue) {
   }]};
 }
 
-const permanentRules = [...rules, ...seasonalFestivalRules, ...additionalMahalayaRules, purnimaShraddha];
+const maghaShraddha = {
+  contentKey:"मघा श्राद्ध",
+  ruleId:"magha-shraddha-nakshatra-aparahna",
+  ruleVersion:"1",
+  source:"निर्णयसिन्धु, त्रयोदशीश्राद्धम्; पितृपक्ष में मघा नक्षत्र का अपराह्ण",
+  hinduTithi:"आश्विन कृष्ण मघा नक्षत्र",
+  calculate({mahalaya}) {
+    return {date:mahalaya.magha.selectedDate,evidence:mahalaya.magha.reason};
+  }
+};
+
+function withMaghaShraddhaContent(catalogue) {
+  if (catalogue.templates.some(t=>t.key===maghaShraddha.contentKey)) return catalogue;
+  const shared=catalogue.templates.find(t=>t.key==="चतुर्थी श्राद्ध");
+  return {...catalogue,templates:[...catalogue.templates,{
+    key:maghaShraddha.contentKey,title:maghaShraddha.contentKey,category:"श्राद्ध",
+    description:"पितृपक्ष में अपराह्ण-व्यापिनी मघा नक्षत्र पर पितरों के निमित्त मघा श्राद्ध किया जाता है। इसका दिन नक्षत्र से तय होता है, किसी एक तिथि से नहीं।",
+    articleUrl:shared?.articleUrl,articleLabel:shared?.articleLabel,
+    secondaryArticleUrl:shared?.secondaryArticleUrl,secondaryArticleLabel:shared?.secondaryArticleLabel
+  }]};
+}
+
+const permanentRules = [...rules, ...seasonalFestivalRules, ...additionalMahalayaRules, purnimaShraddha, maghaShraddha];
 export function enumeratePermanentAnnualSlots(year) {
   return permanentRules.filter(rule => rule.contentKey !== "प्रथम श्रावण सोमवार")
     .map(({ruleId, ruleVersion, contentKey}) => ({occurrenceId: [year, ruleId, contentKey].join(":"),
       ruleId, ruleVersion, contentKey}));
 }
 
-/** Scoped direct assembly of 28 single-occurrence bindings, not a full year. */
+/** Scoped direct assembly of annual bindings, not a full year. */
 export function calculateExtendedPermanentFestivalOccurrences(input) {
-  return calculateFestivalOccurrences({...input, catalogue: withPurnimaShraddhaContent(withAdditionalMahalayaContent(input.catalogue))},
+  return calculateFestivalOccurrences({...input, catalogue: withMaghaShraddhaContent(withPurnimaShraddhaContent(withAdditionalMahalayaContent(input.catalogue)))},
     permanentRules, context => ({
       ...context, mahalaya: reviewAnnualShraddha({dailyPanchang: context.dailyPanchang})
     }));

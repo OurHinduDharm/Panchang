@@ -621,19 +621,28 @@ test("eight remaining ordinary Mahalaya tithis join direct permanent calculation
     const old = calculatePermanentFestivalOccurrences(input);
     const combined = calculateExtendedPermanentFestivalOccurrences(input);
     const isPurnimaShraddha = row => row.contentKey === "पूर्णिमा श्राद्ध";
+    const isMaghaShraddha = row => row.contentKey === "मघा श्राद्ध";
+    const isOrdinary = row => !isPurnimaShraddha(row) && !isMaghaShraddha(row);
+    const maghaRule = "magha-shraddha-nakshatra-aparahna";
+    const maghaId = year + ":" + maghaRule + ":मघा श्राद्ध";
+    const maghaDate = year + "-" + ["10-07","09-27","09-17","10-04","09-25","10-12"][year-2026];
     const purnimaRule = "proshthapadi-purnima-shraddha-aparahna";
     const purnimaId = year + ":" + purnimaRule + ":पूर्णिमा श्राद्ध";
     const purnimaDate = year + "-" + ["09-26","09-15","09-03","09-22","09-11","09-30"][year-2026];
     assert.equal(extra.inventory.records.length,8);
-    assert.equal(combined.inventory.records.length,29);
-    assert.equal(new Set(combined.inventory.records.map(r=>r.occurrenceId)).size,29);
+    assert.equal(combined.inventory.records.length,30);
+    assert.equal(new Set(combined.inventory.records.map(r=>r.occurrenceId)).size,30);
     for (const field of ["inventory","automatic"]) {
       const records = combined[field].records;
-      assert.deepEqual(records.filter(row=>!isPurnimaShraddha(row)),[...old[field].records,...extra[field].records]);
+      assert.deepEqual(records.filter(isOrdinary),[...old[field].records,...extra[field].records]);
       assert.deepEqual(records.filter(isPurnimaShraddha).map(row=>row.occurrenceId),[purnimaId]);
+      assert.deepEqual(records.filter(isMaghaShraddha).map(row=>row.occurrenceId),[maghaId]);
     }
-    assert.deepEqual(combined.ruleBindings.filter(row=>!isPurnimaShraddha(row)),[...old.ruleBindings,...extra.ruleBindings]);
+    assert.deepEqual(combined.ruleBindings.filter(isOrdinary),[...old.ruleBindings,...extra.ruleBindings]);
     assert.deepEqual(combined.ruleBindings.filter(isPurnimaShraddha).map(row=>[row.ruleId,row.ruleVersion]),[[purnimaRule,"1"]]);
+    assert.deepEqual(combined.ruleBindings.filter(isMaghaShraddha).map(row=>[row.ruleId,row.ruleVersion]),[[maghaRule,"1"]]);
+    assert.equal(combined.automatic.records.find(isMaghaShraddha).selectedDate,maghaDate);
+    assert.equal(combined.automatic.records.find(isMaghaShraddha).hinduTithi,"आश्विन कृष्ण मघा नक्षत्र");
     const purnima = combined.automatic.records.find(isPurnimaShraddha);
     assert.equal(purnima.calculationStatus,"selected");
     assert.equal(purnima.selectedDate,purnimaDate);
@@ -659,11 +668,12 @@ test("eight remaining ordinary Mahalaya tithis join direct permanent calculation
     assert.ok(!extra.ruleBindings.some(r=>/पूर्णिमा|चतुर्दशी|अमावस्या/.test(r.contentKey)));
     const batch=assembleExtendedPermanentFestivalBatch(input);
     if(combined.automatic.records.every(r=>r.calculationStatus==="selected")) {
-      assert.equal(batch.events?.length,29);
+      assert.equal(batch.events?.length,30);
       assert.deepEqual(batch.events.filter(row=>row.title==="पूर्णिमा श्राद्ध").map(row=>row.date),[purnimaDate]);
+      assert.deepEqual(batch.events.filter(row=>row.title==="मघा श्राद्ध").map(row=>row.date),[maghaDate]);
     } else assert.equal(batch.events,null);
     assert.equal(getHybridFestivalMonth(batch,year,9),null);
-    console.log("EXTENDED_PERMANENT_MAHALAYA="+JSON.stringify({year,expected:28,selected:combined.automatic.records.filter(r=>!isPurnimaShraddha(r)&&r.calculationStatus==="selected").length}));
+    console.log("EXTENDED_PERMANENT_MAHALAYA="+JSON.stringify({year,expected:28,selected:combined.automatic.records.filter(r=>isOrdinary(r)&&r.calculationStatus==="selected").length}));
   }
   assert.ok(selectedTotal>0);
   const year=2031;
@@ -901,4 +911,17 @@ test("named recurring content rejects excluded exact cards and reports invalid s
   {message:"Invalid named recurring content: "+explicit});
  const noGeneric=noExact.filter(t=>t.key!=="जया एकादशी");
  assert.throws(()=>run(noGeneric),{message:"Missing named recurring content: "+explicit+" (shared source unavailable: जया एकादशी)"});
+});
+
+test("Magha Shraddha requires complete independent nakshatra coverage during the regular fortnight",async()=>{
+  const {reviewAnnualShraddha}=await import("../scripts/annual-shraddha-evidence.mjs");
+  const {dailyPanchang}=await targetFestivalPanchanga(2027);
+  const good=reviewAnnualShraddha({dailyPanchang});
+  assert.equal(good.magha.selectedDate,"2027-09-27");
+  for (const date of ["2027-09-27","2027-09-25"]){
+    const evidence=reviewAnnualShraddha({dailyPanchang:dailyPanchang.map(d=>d.date===date?
+      {...d,nakshatraIntervals:[]}:d)});
+    assert.equal(evidence.magha.selectedDate,null);
+    assert.equal(evidence.magha.reason,"incomplete-nakshatra-coverage");
+  }
 });
