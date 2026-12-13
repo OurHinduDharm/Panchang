@@ -1,21 +1,42 @@
-import {getPanchangam,Observer} from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
+import * as Panchang from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
+import * as astronomy from "https://esm.sh/astronomy-engine@2.1.19";
 import {locations} from "./annual-tara-locations.mjs";
 import {searchTaraPlaces} from "./annual-tara-place-search.mjs";
 import {resolveCityObserver} from "./panchang-city-observer.mjs";
-import {getIsoDateInTimeZone,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay} from "./location-timezone.mjs";
-import {agricultureDailyReport} from "./krishi-panchang-core.mjs";
+import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay} from "./location-timezone.mjs";
+import {createMuhurtaIntervalProvider} from "./muhurta-intervals.mjs";
+import {muhurtaSearchDates,selectedAgniDay,searchMuhurtaRange} from "./muhurta-range-search.mjs";
 const $=id=>document.getElementById(id),zone="Asia/Kolkata";
-const fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true});
-const dayfmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,day:"numeric",month:"short"});
-const time=v=>fmt.format(v)+" ("+dayfmt.format(v)+")";
-let selected=locations["pithoragarh-project-target"],token=0;
+const fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:true});
+const dayfmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const dateLabel=d=>dayfmt.format(new Date(d+"T12:00:00+05:30"));
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
-function invalidate(){ $("result").replaceChildren();$("status").textContent="कृषि समय देखने के लिए बटन दबाएँ।"; }
-function showSelected(){ $("selected").textContent=selected?.name||"सूची से शहर चुनें।";$("run").disabled=!selected; }
-$("date").value=getIsoDateInTimeZone(new Date(),zone);showSelected();
-$("date").addEventListener("input",invalidate);
+const stars=["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशीर्ष","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वाफाल्गुनी","उत्तराफाल्गुनी","हस्त","चित्रा","स्वाती","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती"];
+const rashis=["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
+const tithis=["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पञ्चमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा"];
+let selected=locations["pithoragarh-project-target"],token=0,controller=null;
+function showSelected(){ $("selected").textContent=selected?.name||"सूची से शहर चुनें।";$("run").disabled=!selected||!!controller; }
+function setBusy(){showSelected();$("cancel").hidden=!controller;$("result").setAttribute("aria-busy",String(!!controller))}
+function invalidate(){
+ if(controller){controller.abort();controller=null}
+ $("result").replaceChildren();$("status").textContent="कृषि समय देखने के लिए बटन दबाएँ।";setBusy();
+}
+const today=getIsoDateInTimeZone(new Date(),zone);
+$("date").value=today<"2026-01-01"?"2026-01-01":today>"2040-12-31"?"2040-12-31":today;
+$("from").value=$("date").value;$("to").value=$("date").value;
+function updateMode(){
+ const custom=$("mode").value==="custom";
+ $("date-wrap").hidden=custom;$("date").disabled=custom;
+ $("custom-wrap").hidden=!custom;
+ for(const id of ["from","to"]){$(id).disabled=!custom;$(id).required=custom}
+ $("date-label").textContent=({month:"इस मास की कोई दिनांक चुनें",year:"इस वर्ष की कोई दिनांक चुनें",week:"आरम्भ दिनांक",next:"इस दिनांक से खोजें"})[$("mode").value]||"दिनांक";
+ invalidate();
+}
+$("mode").addEventListener("change",updateMode);
+for(const id of ["date","from","to","activity"])$(id).addEventListener("input",invalidate);
+$("cancel").addEventListener("click",()=>{invalidate();$("status").textContent="खोज रोक दी गई।"});
 $("city").addEventListener("input",async()=>{
- const q=$("city").value.trim(),ticket=++token;selected=null;showSelected();invalidate();$("choices").replaceChildren();
+ const q=$("city").value.trim(),ticket=++token;selected=null;invalidate();$("choices").replaceChildren();
  if(q.length<2)return;
  try{
   const places=await searchTaraPlaces(q);if(ticket!==token)return;
@@ -23,45 +44,82 @@ $("city").addEventListener("input",async()=>{
   for(const place of places){
    const b=el("button",place.name);b.type="button";b.addEventListener("click",async()=>{
     const choice=++token;$("choices").replaceChildren();
-    const resolved=await resolveCityObserver({...place,lat:place.latitude,lon:place.longitude});
-    if(choice!==token)return;
-    selected={...place,latitude:resolved.lat,longitude:resolved.lon,elevation:resolved.elevation,elevationStatus:resolved.elevationStatus};
-    $("city").value=place.name;showSelected();invalidate();
+    try{
+     const resolved=await resolveCityObserver({...place,lat:place.latitude,lon:place.longitude});
+     if(choice!==token)return;
+     selected={...place,latitude:resolved.lat,longitude:resolved.lon,elevation:resolved.elevation,elevationStatus:resolved.elevationStatus};
+     $("city").value=place.name;invalidate();
+    }catch{if(choice===token){$("choices").textContent="स्थान का विवरण उपलब्ध नहीं।";showSelected()}}
    });$("choices").append(b);
   }
  }catch{if(ticket===token)$("choices").textContent="शहर सूची अभी उपलब्ध नहीं।"}
 });
-const stars=["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशीर्ष","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वाफाल्गुनी","उत्तराफाल्गुनी","हस्त","चित्रा","स्वाती","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती"];
-const labels={prescribed:"बीजवपन का विधान",prohibited:"बीजवपन निषिद्ध",unresolved:"संक्रमण अनिर्णीत","not-specified":"इस नियम में विधान नहीं"};
-function render(m){
- const card=el("section");card.className="card";card.append(el("h2","बीजवपन एवं सामान्य कृषि कर्म"),el("p","प्रमाण — अग्निपुराण 121.45–49"));
- if(m.status==="unavailable"){card.append(el("p","सम्पूर्ण दिन के नक्षत्र समय उपलब्ध नहीं; निर्णय नहीं दिखाया गया।"));return card}
- card.append(el("p","दिनमान: "+time(m.rise)+" – "+time(m.set)));
- if(m.status==="partial")card.append(el("p","नक्षत्र संक्रमण में एक मिनट का अंतर है; उसे अनिर्णीत रखा गया है।"));
- for(const r of m.rows){
-  const item=el("section");item.className="card";
-  const h=el("h2",labels[r.sowingStatus]);h.className=r.sowingStatus;
-  const timing=el("p",time(r.start)+" – "+time(r.end));timing.className="time-range";
-  item.append(h,timing,el("p",r.nakshatra===null?"नक्षत्र सीमा अनिर्णीत":stars[r.nakshatra]+" नक्षत्र"),
-   el("p",r.sowingStatus==="prohibited"?"मंगलवार / शनिवार का स्पष्ट निषेध।":r.sowingStatus==="prescribed"?"इस नक्षत्र में बीजवपन का विधान है।":""),
-   el("small",r.general===true?"सामान्य कृषि कर्म का भी विधान":r.general===false?"सामान्य कृषि कर्म का इस नियम में विधान नहीं":"सामान्य कृषि कर्म का निर्णय शेष"));
-  card.append(item);
- }
- return card;
+function resultRow(w,heading){
+ const row=el("div");row.className="result-row";
+ row.append(el("p",dateLabel(w.date)),el("p",heading),el("p",fmt.format(w.start)+" – "+fmt.format(w.end)));
+ const info=[stars[w.nakshatra]+" नक्षत्र"];
+ if(w.tithi!=null)info.push((w.tithi<15?"शुक्ल ":"कृष्ण ")+(w.tithi===29?"अमावस्या":tithis[w.tithi%15]));
+ if(w.lagna!=null)info.push(rashis[w.lagna-1]+" लग्न");
+ const detail=el("small",info.join(" · "));row.append(detail);return row;
 }
-$("form").addEventListener("submit",e=>{
+function card(title){const c=el("section");c.className="card";c.append(el("h2",title));return c}
+function disclosure(title){const d=el("details");d.append(el("summary",title));return d}
+function render(r,activity,firstOnly){
+ const root=$("result"),title=activity==="agni-hindi-seed"?"बीजवपन":"हलप्रवहण";
+ if(firstOnly){
+  const c=card("निकटतम अनुकूल समय — "+title);
+  if(r.nextStatus==="found")c.append(resultRow(r.next,r.next.phase==="active"?"अभी अनुकूल अंतराल चल रहा है":"आगामी अनुकूल अंतराल"));
+  else c.append(el("p",r.nextStatus==="unresolved"?"पहले की किसी दिनांक की गणना उपलब्ध नहीं; निकटतम समय की पुष्टि नहीं हो सकी।":"खोजी गई अवधि में इस नियम का अनुकूल समय नहीं मिला।"));
+  root.append(c);
+ }else{
+  const c=card(title+" — चयनित नियम के अनुकूल समय");
+  c.append(el("p",r.matches.length+" अंतराल · "+r.scanned+" दिन जाँचे"));
+  if(!r.matches.length)c.append(el("p",r.status==="partial"?"उपलब्ध दिनों में कोई अनुकूल समय नहीं मिला।":"इस अवधि में इस नियम का अनुकूल समय नहीं मिला।"));
+  for(const w of r.matches)c.append(resultRow(w,"विधान के अनुरूप"));
+  root.append(c);
+  if(r.prohibitions.length){
+   const d=disclosure("बीजवपन निषिद्ध — "+r.prohibitions.length+" अंतराल");
+   for(const w of r.prohibitions)d.append(resultRow(w,"मंगलवार / शनिवार का स्पष्ट निषेध"));
+   const c=card("निषिद्ध काल");c.append(d);root.append(c);
+  }
+  const empty=r.days.filter(x=>x.status==="no-match");
+  if(empty.length){const c=card("अन्य दिन");const d=disclosure("इस नियम में अनुकूल समय नहीं — "+empty.length+" दिन");for(const v of empty)d.append(el("p",dateLabel(v.date)));c.append(d);root.append(c)}
+ }
+ if(r.unavailableDates.length){const c=card("गणना उपलब्ध नहीं — "+r.unavailableDates.length+" दिन");const d=disclosure("दिनांक देखें");for(const date of r.unavailableDates)d.append(el("p",dateLabel(date)));c.append(d);root.append(c)}
+}
+$("form").addEventListener("submit",async e=>{
  e.preventDefault();invalidate();if(!selected)return;
+ const current=new AbortController();controller=current;setBusy();
  try{
   const {latitude,longitude,elevation}=selected;
   if(![latitude,longitude,elevation].every(Number.isFinite)||selected.elevationStatus==="unknown")throw Error("observer");
-  const observer=new Observer(latitude,longitude,elevation),date=$("date").value;
-  const calc=d=>{const at=zonedDateTimeToUtc(d,12,0,zone);return getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"})};
-  const m=agricultureDailyReport(calc(date),date);
-  $("result").append(render(m));
-  $("status").textContent=selected.name+" · "+date+" · भारतीय मानक समय";
- }catch{$("status").textContent="गणना उपलब्ध नहीं। स्थान और दिनांक जाँचें।"}
+  const observer=new Panchang.Observer(latitude,longitude,elevation),activity=$("activity").value,mode=$("mode").value,date=$("date").value,firstOnly=mode==="next";
+  const after=firstOnly?Math.max(Date.now(),Date.parse(date+"T00:00:00+05:30")):null;
+  const nextFrom=firstOnly?getIsoDateInTimeZone(after,zone):null;
+  const nextTo=firstOnly?addIsoCalendarDays(nextFrom,365):null;
+  const range=firstOnly?{mode:"custom",from:nextFrom,to:nextTo>"2040-12-31"?"2040-12-31":nextTo}:{mode,date,from:$("from").value,to:$("to").value};
+  const bounds=muhurtaSearchDates(range);
+  $("status").textContent="गणना 0 / "+bounds.count+" दिन";
+  const ayanamsa=typeof Panchang.getAyanamsa==="function"?Panchang.getAyanamsa:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/ephemeris/ayanamsa.js")).getAyanamsa;
+  if(controller!==current)return;
+  const provider=createMuhurtaIntervalProvider({astronomy,ayanamsa,latitude,longitude});
+  const fields=activity==="agni-hindi-seed"?["nakshatras"]:["nakshatras","tithis","lagnas"];
+  const result=await searchMuhurtaRange({range,after,firstOnly,signal:current.signal,
+   calculateDay:d=>{
+    const at=zonedDateTimeToUtc(d,12,0,zone);
+    const p=Panchang.getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"});
+    const sunrise=p?.sunrise==null?NaN:+new Date(p.sunrise),sunset=p?.sunset==null?NaN:+new Date(p.sunset);
+    return selectedAgniDay({activity,date:d,sunrise,sunset,intervals:provider({start:sunrise,end:sunset,fields})});
+   },
+   onProgress:({scanned,total})=>{if(controller===current)$("status").textContent="गणना "+scanned+" / "+total+" दिन"},
+   yieldControl:()=>new Promise(resolve=>setTimeout(resolve,0))});
+  if(controller!==current)return;
+  render(result,activity,firstOnly);
+  $("status").textContent=selected.name+" · "+result.from+" से "+result.to+" · भारतीय मानक समय";
+ }catch(error){if(controller===current&&!current.signal.aborted)$("status").textContent="गणना उपलब्ध नहीं। स्थान, दिनांक एवं अधिकतम 366 दिन की अवधि जाँचें।"}
+ finally{if(controller===current){controller=null;setBusy()}}
 });
-$("status").textContent="कृषि समय देखने के लिए बटन दबाएँ।";
+updateMode();
 if(window.parent!==window&&typeof ResizeObserver==="function"){
  const notify=()=>window.parent.postMessage({type:"ohd-krishi-height",height:Math.ceil(document.querySelector("main").getBoundingClientRect().height)},"https://ourhindudharm.blogspot.com");
  new ResizeObserver(notify).observe(document.querySelector("main"));notify();
