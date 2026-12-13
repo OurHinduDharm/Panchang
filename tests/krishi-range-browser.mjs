@@ -51,6 +51,18 @@ try{
  await page.locator("#to").fill("2027-06-23");
  await page.locator("#run").click();
  await page.locator("#result").getByText(/3 दिन जाँचे/).waitFor();
+ for(const [id,title,proof] of [["mcTransplant","सस्यरोपण","2.32"],["bsTree","वृक्षारोपण","54.31"],["mcHarvest","धान्यच्छेदन","2.31"],["mcStorage","धान्य संग्रह","2.33"]]){
+  await page.locator("#activity").selectOption(id);
+  await page.locator("#mode").selectOption("month");
+  await page.locator("#date").fill("2027-06-21");
+  await page.locator("#run").click();
+  await page.locator("#result").getByText(title+" — चयनित नियम के अनुकूल समय",{exact:true}).waitFor();
+  await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
+  assert.ok((await page.locator("#result .muted").textContent()).includes(proof));
+  assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं/).count(),0);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ }
+ assert.equal(await page.getByRole("link",{name:"अपने क्षेत्र का मौसम — मौसमग्राम"}).getAttribute("href"),"https://mausamgram.imd.gov.in/");
  await page.locator("#activity").selectOption("agni-hindi-seed");
  await page.locator("#mode").selectOption("next");
  await page.locator("#date").fill("2027-06-21");
