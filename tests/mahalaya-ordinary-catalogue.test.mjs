@@ -48,3 +48,36 @@ for (const year of [2028,2029,2030]) {
     }
   });
 }
+
+test("reviewed monthly Purnima Shraddha and allied Bharani remain separate identities", async()=>{
+  const {selectPurnimaShraddhaAparahna}=await import("../scripts/annual-shraddha-evidence.mjs");
+  for (const [year,date] of [[2027,"09-15"],[2028,"09-03"],[2029,"09-22"],[2030,"09-11"],[2031,"09-30"]]){
+    const review=reviewAnnualShraddha(read("ohd-annual-panchang-review-"+year+".json"));
+    const row=selectPurnimaShraddhaAparahna(review);
+    assert.equal(row?.ritualCandidateDate,year+"-"+date);
+    if(year<=2030){
+      const month=read(`festivals/${year}-09.json`);
+      assert.deepEqual(findCards(month.events,"पूर्णिमा श्राद्ध").map(e=>e.date),[year+"-"+date]);
+      if(year===2029){
+        assert.deepEqual(findCards(month.events,"महा भरणी श्राद्ध").map(e=>e.date),[review.bharani.selectedDate]);
+        assert.equal(review.bharani.selectedDate,"2029-09-26");
+      }
+    }
+    if(year===2031){
+      assert.ok(review.tithis.some(c=>c.index===14&&c.monthKind==="adhika"));
+      const clone=()=>structuredClone(review);
+      const withoutChain=clone(); withoutChain.bharani.completeRegularPaksha=false;
+      assert.equal(selectPurnimaShraddhaAparahna(withoutChain),null);
+      const detached=clone(); detached.tithis.find(c=>c.mahalayaPakshaMember&&c.index===15).windows[0].start="2031-10-01T01:40:00.000Z";
+      assert.equal(selectPurnimaShraddhaAparahna(detached),null);
+      const both=clone();
+      const full=both.tithis.find(c=>c.index===14&&c.monthKind==="regular").aparahna;
+      full.forEach(x=>Object.assign(x,{durationMs:120*60000,full:true}));
+      assert.equal(selectPurnimaShraddhaAparahna(both),null);
+      const partial=clone();
+      const windows=partial.tithis.find(c=>c.index===14&&c.monthKind==="regular").aparahna;
+      windows.forEach(x=>Object.assign(x,{durationMs:300000,full:false}));
+      assert.equal(selectPurnimaShraddhaAparahna(partial),null);
+    }
+  }
+});

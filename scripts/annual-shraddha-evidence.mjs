@@ -210,6 +210,24 @@ export function reviewAnnualShraddha(annual){
   reason:!fullPaksha?"incomplete-regular-paksha":missing.length?"incomplete-nakshatra-coverage":bharaniDates.length===1?"unique-bharani-aparahna":twoDayFull?"unique-full-bharani-aparahna":"absent-or-multiple-bharani-aparahna"}};
 }
 
+// Proshthapadi is the regular Bhadrapada full moon immediately
+// before the verified Ashwin Mahalaya chain, not any full-moon fast.
+// Restrict the Parvana Aparahna decision to one positive interval or
+// one full interval against a partial one; do not extend Darsha ties.
+export function selectPurnimaShraddhaAparahna(review) {
+ if (!review.bharani?.completeRegularPaksha) return null;
+ const regular=review.tithis.filter(c=>c.monthKind==="regular");
+ const [purnima,...extra]=regular.filter(c=>c.index===14&&c.month==="भाद्रपद");
+ const [pratipada,...extraPratipada]=regular.filter(c=>c.index===15&&c.mahalayaPakshaMember===true);
+ if (!purnima||extra.length||!pratipada||extraPratipada.length||
+     !purnima.windows?.length||purnima.windows.at(-1).end!==pratipada.windows?.[0]?.start) return null;
+ const positive=purnima.aparahna.filter(o=>o.durationMs>0);
+ const full=positive.filter(o=>o.full);
+ const chosen=positive.length===1?positive[0]:
+   positive.length===2&&full.length===1?full[0]:null;
+ return chosen?.durationMs>60000&&chosen.date===purnima.ritualCandidateDate ? purnima : null;
+}
+
 export function selectSarvapitriAparahna(review) {
  if (!review.bharani.completeRegularPaksha) return null;
  const regular = review.tithis.filter(c => c.index === 29 && c.monthKind === "regular" && c.mahalayaPakshaMember === true);
