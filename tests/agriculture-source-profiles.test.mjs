@@ -39,3 +39,24 @@ test("Hala Piyushadhara Ardra example including Abhijit",()=>{
  }
  assert.throws(()=>halaChakra({sunIndex:27,moonIndex:0,mode:"kashyapa-27"}));
 });
+
+test("MC 2.31 harvest: 19 stars, both paksha Rikta, Mars/Saturn, fixed lagna",()=>{
+ const stars=[1,2,4,5,7,8,9,11,12,13,14,17,18,19,20,21,22,24,25];
+ assert.equal(new Set(stars).size,19);
+ for(let n=0;n<27;n++)for(let w=0;w<7;w++)for(let t=0;t<30;t++)for(let l=1;l<=12;l++){
+  const a=e("mcHarvest",{nakshatra:n,weekday:w,tithi:t,lagna:l});
+  const expected=[2,6].includes(w)||[4,9,14].includes(t%15+1)?"prohibited":stars.includes(n)&&[2,5,8,11].includes(l)?"prescribed":"not-specified";
+  assert.equal(a.status,expected);
+ }
+ assert.equal(e("mcHarvest",{nakshatra:4,weekday:1,tithi:1}).status,"incomplete");
+});
+test("MC 2.33 storage: 17 stars, nine lagnas and four benefic weekdays; no invented tithi restriction",()=>{
+ const excluded=[1,2,5,8,9,10,15,17,19,24];
+ for(let n=0;n<27;n++)for(let w=0;w<7;w++)for(let l=1;l<=12;l++){
+  const a=e("mcStorage",{nakshatra:n,weekday:w,lagna:l});
+  const expected=excluded.includes(n)||[1,4,7].includes(l)?"prohibited":[1,3,4,5].includes(w)?"prescribed":"not-specified";
+  assert.equal(a.status,expected);
+ }
+ assert.equal(e("mcStorage",{nakshatra:3,weekday:1,lagna:10}).status,"prescribed");
+ assert.equal(e("mcStorage",{nakshatra:3,weekday:1,lagna:10,tithi:29}).status,"prescribed");
+});
