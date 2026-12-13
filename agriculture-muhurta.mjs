@@ -16,6 +16,7 @@ export function agricultureConditions({nakshatra,weekday,tithi=null,lagna=null}=
   tithi:tithi===null?null:ploughTithi.has(tithi%15+1),lagna:lagna===null?null:ploughLagna.has(lagna)};
  const values=Object.values(tests);
  return {general:general.has(nakshatra),sowing:sow.has(nakshatra)&&weekday!==2&&weekday!==6,
+  sowingStatus:weekday===2||weekday===6?"prohibited":sow.has(nakshatra)?"prescribed":"not-specified",
   ploughing:values.includes(false)?"excluded":values.includes(null)?"incomplete":"matches",ploughingConditions:tests};
 }
 // Only daytime windows. A caller must supply actual complete nakshatra coverage;
@@ -24,7 +25,7 @@ export function agricultureDayWindows({sunrise,sunset,nakshatras,weekday}={}){
  const instant=v=>v==null?NaN:+new Date(v);
  const start=instant(sunrise),end=instant(sunset);
  if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end||!integer(weekday,0,6))throw new RangeError("Invalid day boundaries");
- const unavailable={status:"unavailable",general:[],sowing:[]};
+ const unavailable={status:"unavailable",general:[],sowing:[],sowingProhibited:[],sowingUnspecified:[]};
  if(!Array.isArray(nakshatras))return unavailable;
  const rows=[];
  for(const r of nakshatras){
@@ -36,5 +37,7 @@ export function agricultureDayWindows({sunrise,sunset,nakshatras,weekday}={}){
  if(!rows.length||rows[0].start!==start||rows.at(-1).end!==end)return unavailable;
  if(rows.some((r,i)=>i>0&&(r.start!==rows[i-1].end||r.nakshatra!==(rows[i-1].nakshatra+1)%27)))return unavailable;
  return {status:"calculated",general:rows.filter(r=>agricultureConditions({...r,weekday}).general),
-  sowing:rows.filter(r=>agricultureConditions({...r,weekday}).sowing)};
+  sowing:rows.filter(r=>agricultureConditions({...r,weekday}).sowing),
+  sowingProhibited:rows.filter(r=>agricultureConditions({...r,weekday}).sowingStatus==="prohibited"),
+  sowingUnspecified:rows.filter(r=>agricultureConditions({...r,weekday}).sowingStatus==="not-specified")};
 }
