@@ -6,6 +6,9 @@ import {resolveCityObserver} from "./panchang-city-observer.mjs";
 import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay} from "./location-timezone.mjs";
 import {createMuhurtaIntervalProvider} from "./muhurta-intervals.mjs";
 import {muhurtaSearchDates,selectedAgniDay,searchMuhurtaRange} from "./muhurta-range-search.mjs";
+import {agricultureSourceFields} from "./agriculture-source-profiles.mjs";
+import {agricultureSourceDay} from "./agriculture-source-intervals.mjs";
+const activities=Object.freeze({"agni-hindi-seed":{title:"बीजवपन",source:"अग्निपुराण 121.48–49 — चयनित हिन्दी व्याख्या",fields:["nakshatras"]},"agni-hindi-plough":{title:"हलप्रवहण",source:"अग्निपुराण 121.46–48 — चयनित हिन्दी व्याख्या",fields:["nakshatras","tithis","lagnas"]},mcTransplant:{title:"सस्यरोपण",source:"मुहूर्तचिन्तामणि 2.32 एवं पीयूषधारा"},bsTree:{title:"वृक्षारोपण",source:"बृहत्संहिता 54.31 (अन्य संस्करण 55.31)"},mcHarvest:{title:"धान्यच्छेदन",source:"मुहूर्तचिन्तामणि 2.31 एवं पीयूषधारा"},mcStorage:{title:"धान्य संग्रह",source:"मुहूर्तचिन्तामणि 2.33 एवं पीयूषधारा"}});
 const $=id=>document.getElementById(id),zone="Asia/Kolkata";
 const fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:true});
 const dayfmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -65,7 +68,8 @@ function resultRow(w,heading){
 function card(title){const c=el("section");c.className="card";c.append(el("h2",title));return c}
 function disclosure(title){const d=el("details");d.append(el("summary",title));return d}
 function render(r,activity,firstOnly){
- const root=$("result"),title=activity==="agni-hindi-seed"?"बीजवपन":"हलप्रवहण";
+ const root=$("result"),{title,source}=activities[activity];
+ const proof=el("p","प्रमाण — "+source);proof.className="muted";root.append(proof);
  if(firstOnly){
   const c=card("निकटतम अनुकूल समय — "+title);
   if(r.nextStatus==="found")c.append(resultRow(r.next,r.next.phase==="active"?"अभी अनुकूल अंतराल चल रहा है":"आगामी अनुकूल अंतराल"));
@@ -78,8 +82,9 @@ function render(r,activity,firstOnly){
   for(const w of r.matches)c.append(resultRow(w,"विधान के अनुरूप"));
   root.append(c);
   if(r.prohibitions.length){
-   const d=disclosure("बीजवपन निषिद्ध — "+r.prohibitions.length+" अंतराल");
-   for(const w of r.prohibitions)d.append(resultRow(w,"मंगलवार / शनिवार का स्पष्ट निषेध"));
+   const d=disclosure(title+" निषिद्ध — "+r.prohibitions.length+" अंतराल");
+   const reasons={weekday:"वार",nakshatra:"नक्षत्र",tithi:"तिथि",lagna:"लग्न"};
+   for(const w of r.prohibitions)d.append(resultRow(w,w.prohibited?.length?w.prohibited.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध":"मंगलवार / शनिवार का स्पष्ट निषेध"));
    const c=card("निषिद्ध काल");c.append(d);root.append(c);
   }
   const empty=r.days.filter(x=>x.status==="no-match");
@@ -103,13 +108,18 @@ $("form").addEventListener("submit",async e=>{
   const ayanamsa=typeof Panchang.getAyanamsa==="function"?Panchang.getAyanamsa:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/ephemeris/ayanamsa.js")).getAyanamsa;
   if(controller!==current)return;
   const provider=createMuhurtaIntervalProvider({astronomy,ayanamsa,latitude,longitude});
-  const fields=activity==="agni-hindi-seed"?["nakshatras"]:["nakshatras","tithis","lagnas"];
+  if(!Object.hasOwn(activities,activity))throw Error("activity");
+  const fields=activities[activity].fields||agricultureSourceFields(activity);
   const result=await searchMuhurtaRange({range,after,firstOnly,signal:current.signal,
    calculateDay:d=>{
     const at=zonedDateTimeToUtc(d,12,0,zone);
     const p=Panchang.getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"});
     const sunrise=p?.sunrise==null?NaN:+new Date(p.sunrise),sunset=p?.sunset==null?NaN:+new Date(p.sunset);
-    return selectedAgniDay({activity,date:d,sunrise,sunset,intervals:provider({start:sunrise,end:sunset,fields})});
+    const intervals=provider({start:sunrise,end:sunset,fields});
+    if(activities[activity].fields)return selectedAgniDay({activity,date:d,sunrise,sunset,intervals});
+    const day=agricultureSourceDay({id:activity,date:d,sunrise,sunset,intervals});
+    // Future profiles with pending criteria must not be treated as complete.
+    return day.incomplete.length?null:day;
    },
    onProgress:({scanned,total})=>{if(controller===current)$("status").textContent="गणना "+scanned+" / "+total+" दिन"},
    yieldControl:()=>new Promise(resolve=>setTimeout(resolve,0))});
