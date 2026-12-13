@@ -897,8 +897,8 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     const review=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
     const all=[...review.decisions,...review.unmapped];
     // The separate Aparajita Puja card is conserved alongside Vijayadashami.
-    assert.equal(all.length,385);
-    assert.equal(new Set(all.map(row=>row.recordKey)).size,385);
+    assert.equal(all.length,386);
+    assert.equal(new Set(all.map(row=>row.recordKey)).size,386);
     assert.equal(all.filter(row=>row.recordKey==="2030-10-06::श्री अपराजिता पूजन").length,1);
     assert.ok(!all.some(row=>row.sourceTitle==="कृष्ण पद्मनाभ द्वादशी"));
     assert.ok(all.every(row=>row.publishable===false));

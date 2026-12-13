@@ -137,9 +137,9 @@ function calculateFestivalOccurrences(input, bindings, prepare) {
     const identity = {occurrenceId, contentKey, ruleId, ruleVersion};
     ruleBindings.push({contentKey, ruleId, ruleVersion, source});
     inventory.records.push({...identity, mode: "automatic"});
-    const {date, evidence} = calculate(context);
+    const {date, evidence, hinduTithi: selectedTithi} = calculate(context);
     automatic.records.push(date
-      ? {...identity, date, selectedDate: date, hinduTithi, calculationStatus: "selected", calculationEvidence: evidence}
+      ? {...identity, date, selectedDate: date, hinduTithi: selectedTithi ?? hinduTithi, calculationStatus: "selected", calculationEvidence: evidence}
       : {...identity, calculationStatus: "unresolved"});
   }
   return {year, inventory, automatic, ruleBindings, catalogue: {...catalogue, templates: boundTemplates}};

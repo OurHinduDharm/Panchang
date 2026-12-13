@@ -8,7 +8,7 @@ import {assembleCalculatedFestivalYear, getHybridFestivalMonth} from "../scripts
 import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCatalogueBindings} from "../scripts/calculate-direct-annual-scope.mjs";
 
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
-import {majorFestivalRules} from "../scripts/permanent-seasonal-festival-rules.mjs";
+import {majorFestivalRules,selectPurnimantaMaghaStart} from "../scripts/permanent-seasonal-festival-rules.mjs";
 
 const astronomy = createRequire(import.meta.url)("astronomy-engine");
 const get = name => JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url)));
@@ -678,14 +678,25 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     assert.equal(monthStarts.length,2);
     // 2027 geometry witness: Nov 14 noon retains Kartika but Nov 15
     // sunrise is Margashirsha. It must not suppress the Oct 16 marker.
-    const monthRefs={2026:["2026-01-04","2026-10-27"],2027:["2027-01-23","2027-10-16"],2030:["2030-01-20","2030-10-12"],2031:["2031-01-09","2031-10-31"]}[year];
+    const monthRefs={2026:["2026-01-04","2026-10-27"],2027:["2027-01-23","2027-10-16"],
+      2028:["2028-01-13"],2029:["2029-01-01"],2030:["2030-01-20","2030-10-12"],2031:["2031-01-09","2031-10-31"]}[year];
     for(const [i,key] of ["माघ मास प्रारम्भ","कार्तिक मास प्रारंभ"].entries()){
       const row=monthStarts.find(r=>r.contentKey===key);
       assert.ok(row);
       assert.deepEqual(data.catalogue.templates.find(t=>t.key===key),catalogue.templates.find(t=>t.key===key));
-      if(monthRefs){
+      if(monthRefs?.[i]){
         assert.equal(row.date,monthRefs[i]);
         assert.equal(row.calculationStatus,"selected");
+        assert.equal(row.ruleVersion,i===0?"2":"1");
+        if(i===0&&year===2028){
+          assert.equal(row.hinduTithi,"माघ कृष्ण द्वितीया");
+          assert.equal(row.calculationEvidence,"purnimanta-magha-first-sunrise-after-pratipada-kshaya");
+          const mislabeled={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+            r===row?{...r,hinduTithi:"माघ कृष्ण प्रतिपदा"}:r)}};
+          assert.ok(auditDirectOccurrenceCoverage(input,mislabeled,result.adjacentOccurrences).issues.some(i=>
+            i.occurrenceId===row.occurrenceId&&i.reason==="independent-month-start-sunrise-tithi-mismatch"));
+        }
+        if(i===0&&year===2029)assert.equal(row.calculationEvidence,"purnimanta-magha-complete-civil-year-seam");
         // 2026 has no adjacent 2025 review; only run the independent
         // mutation audit when the same coverage contract is available.
         if(result.coverage){
@@ -1164,6 +1175,17 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const id = row.cycleId ? row.ruleId + "::" + row.cycleId : [row.ruleId, row.targetTithiIndex, row.firstEvidenceDate].join("::");
     assert.deepEqual(owners.get(id), {year: row.ownerYear, date: row.selectedDate});
   }
+});
+
+test("Purnimanta Magha year-boundary marker requires the complete previous day's tithi evidence",()=>{
+  const year=2029,dailyPanchang=annual(year).dailyPanchang;
+  const [day]=annual(2028).dailyPanchang.slice(-1);
+  assert.deepEqual(selectPurnimantaMaghaStart({year,dailyPanchang}),{});
+  assert.equal(selectPurnimantaMaghaStart({year,dailyPanchang,maghaBoundaryPanchang:[day,...dailyPanchang]}).date,"2029-01-01");
+  const incomplete={...day,tithiIntervals:day.tithiIntervals.slice(1)};
+  assert.deepEqual(selectPurnimantaMaghaStart({year,dailyPanchang,maghaBoundaryPanchang:[incomplete,...dailyPanchang]}),{});
+  const wrongMonth={...day,sunriseTithi:{...day.sunriseTithi,masa:"माघ"}};
+  assert.deepEqual(selectPurnimantaMaghaStart({year,dailyPanchang,maghaBoundaryPanchang:[wrongMonth,...dailyPanchang]}),{});
 });
 
 function synthetic(scope, contentKey, occurrenceId, title = contentKey) {

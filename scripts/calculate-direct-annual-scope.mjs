@@ -109,7 +109,6 @@ export function calculateDirectAnnualScope(input) {
   const {annual, catalogue, astronomy} = input;
   const year = annual.year;
   const permanent = calculateExtendedPermanentWithShravana({year, dailyPanchang: annual.dailyPanchang, catalogue, astronomy});
-  const major = calculateMajorFestivalOccurrences({year,dailyPanchang:annual.dailyPanchang,catalogue,astronomy,provenance:{library:annual.library,location:annual.location}});
   const manvadi = calculateDirectManvadiBatch(input);
   const monthly = calculateDirectMonthlyVrataBatch({...input, includeDarsha: true, includeAshtami: true, includeMahaAshtami: true});
   const shiva = calculateDirectPradoshaShivaratriBatch({...input, includeMahashivaratri: true});
@@ -119,6 +118,10 @@ export function calculateDirectAnnualScope(input) {
     ...annual.dailyPanchang,
     ...(input.next && !monthly.issues.some(i => i.side === "next") ? input.next.dailyPanchang.slice(0, 4) : [])
   ];
+  // Use only the adjacent evidence already validated by the monthly
+  // calculation; other annual rites keep their existing year-only input.
+  const major = calculateMajorFestivalOccurrences({year,dailyPanchang:annual.dailyPanchang,
+    maghaBoundaryPanchang:raw,catalogue,astronomy,provenance:{library:annual.library,location:annual.location}});
   const crescentRaw=[
     ...(input.previous && !monthly.issues.some(i=>i.side==="previous")?input.previous.dailyPanchang.slice(-5):[]),
     ...annual.dailyPanchang,

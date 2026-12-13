@@ -376,14 +376,14 @@ test("2029 Pithoragarh Sharad Navratri combines Katyayani and Kalaratri on the S
 });
 
 
-test("2029 monthly catalog inventory contains 371 event cards with 35 November entries", () => {
+test("2029 monthly catalog inventory contains 372 event cards with 35 November entries", () => {
   let total = 0;
   for (let month = 1; month <= 12; month++) {
     const monthEvents = JSON.parse(readFileSync(join(folder, "2029-" + String(month).padStart(2, "0") + ".json"), "utf8")).events;
     total += monthEvents.length;
     if (month === 11) assert.equal(monthEvents.length, 35);
   }
-  assert.equal(total, 371); // Includes the separately verified Chaitra parana and Aparajita Puja.
+  assert.equal(total, 372); // Includes the independently verified Jan 1 Magha month marker.
 });
 
 // Pithoragarh Drik reference supplied by owner on 6 December 2026:

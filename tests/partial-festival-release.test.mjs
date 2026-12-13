@@ -71,3 +71,17 @@ test("Dattatreya Jayanti is distinct from general Purnima and held on competing 
     if(year===2034)assert.equal(general[0].date,"2034-12-25");
   }
 });
+
+test("Magha month markers publish once, including the first sunrise after skipped Pratipada",()=>{
+ const title="माघ मास प्रारम्भ";
+ for(const [year,date,tithi] of [[2028,"01-13","द्वितीया"],[2029,"01-01","प्रतिपदा"],[2030,"01-20","प्रतिपदा"],[2037,"01-03","द्वितीया"]]){
+   const file=year>=2031?`partial-${year}.json`:`${year}-01.json`;
+   const data=JSON.parse(readFileSync(new URL(`../data/festivals/${file}`,import.meta.url),"utf8"));
+   const cards=data.events.filter(event=>event.title===title);
+   assert.deepEqual(cards.map(e=>e.date),[`${year}-${date}`]);
+   assert.equal(cards[0].hinduTithi,`माघ कृष्ण ${tithi}`);
+   assert.match(cards[0].articleUrl,/About-Bathing-On-Maagh/);
+ }
+ const december=JSON.parse(readFileSync(new URL("../data/festivals/2028-12.json",import.meta.url),"utf8"));
+ assert.ok(!december.events.some(e=>e.title===title));
+});
