@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import * as astronomy from "astronomy-engine";
-import {getPanchangam,Observer} from "@ishubhamx/panchangam-js";
-import {getAyanamsa} from "@ishubhamx/panchangam-js/dist/ephemeris/ayanamsa.js";
+import {createRequire} from "node:module";
+const require=createRequire(import.meta.url);
+const {getPanchangam,Observer}=require("@ishubhamx/panchangam-js");
+const astronomy=require("astronomy-engine");
+const {getAyanamsa}=require("@ishubhamx/panchangam-js/dist/ephemeris/ayanamsa.js");
 import {calculateLagna} from "../muhurta-lagna-geometry.mjs";
 import {lagnaIntervals,halPravahanReport,createMuhurtaLagnaAt} from "../hal-pravahan.mjs";
 test("Swiss geometry reference from Kundli",()=>{
@@ -34,6 +36,44 @@ test("real-provider lagna partitions and selected agriculture profile across Ind
    for(const x of segments){assert.equal(at(x.start),x.index);assert.equal(at(x.end-1),x.index);}
    const report=halPravahanReport(p,date,at);assert.notEqual(report.status,"unavailable",date+" "+latitude);
    for(const w of report.windows){assert.ok([2,3,6].includes(w.lagna));assert.equal(at(w.start),w.lagna);}
+  }
+ }
+});
+
+test("shared angular scanner: wrap and exact half-open coverage",async()=>{
+ const {forwardAngleIntervals}=await import("../muhurta-intervals.mjs");
+ const rows=forwardAngleIntervals({start:0,end:1200000,divisions:30,angleAt:t=>359+t/600000});
+ assert.deepEqual(rows,[{start:0,end:600000,index:29},{start:600000,end:1200000,index:0}]);
+ assert.throws(()=>forwardAngleIntervals({start:0,end:1200000,divisions:30,angleAt:t=>30-t/10000}));
+});
+test("shared real intervals for 3 cities; end-point and independent provider checks",async()=>{
+ const {createMuhurtaIntervalProvider}=await import("../muhurta-intervals.mjs");
+ for(const [latitude,longitude,elevation] of [[29.5828,80.2182,1650],[28.6139,77.209,216],[19.076,72.8777,14]]){
+  const obs=new Observer(latitude,longitude,elevation);
+  const provider=createMuhurtaIntervalProvider({astronomy,ayanamsa:getAyanamsa,latitude,longitude});
+  for(const date of ["2026-12-14","2027-06-21","2040-12-30"]){
+   const at=new Date(date+"T12:00:00+05:30");
+   const p=getPanchangam(at,obs,{timezoneOffset:330,calendarType:"purnimanta"});
+   const q=getPanchangam(new Date(+at+86400000),obs,{timezoneOffset:330,calendarType:"purnimanta"});
+   const start=+new Date(p.sunrise),end=+new Date(q.sunrise);
+   const r=provider({start,end});
+   for(const key of ["tithis","nakshatras","padas","yogas","karanaHalves","moonSigns","sunSigns","sunNakshatras","lagnas"]){
+    const a=r[key];assert.equal(a[0].start,start);assert.equal(a.at(-1).end,end);
+    for(let i=1;i<a.length;i++)assert.equal(a[i].start,a[i-1].end);
+   }
+   const norm=x=>((x%360)+360)%360;
+   for(const [key,fn] of [["tithis",d=>Math.floor(norm(astronomy.EclipticGeoMoon(d).lon-astronomy.SunPosition(d).elon)/12)],["nakshatras",d=>Math.floor(norm(astronomy.EclipticGeoMoon(d).lon-getAyanamsa(d))*27/360)]]){
+    for(const seg of r[key])assert.equal(fn(new Date(Math.floor((seg.start+seg.end)/2))),seg.index);
+   }
+   // Away from upstream minute boundaries, both must give the same index.
+   for(const [key,legacy] of [["tithis",p.tithis],["nakshatras",p.nakshatras]]){
+    for(const seg of legacy){
+     const a=Math.max(start,+new Date(seg.startTime))+120000,b=Math.min(end,+new Date(seg.endTime))-120000;
+     if(b<=a)continue;
+     const t=Math.floor((a+b)/2);
+     assert.equal(r[key].find(x=>x.start<=t&&t<x.end)?.index,seg.index,key+" "+date);
+    }
+   }
   }
  }
 });
