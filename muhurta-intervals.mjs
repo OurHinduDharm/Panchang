@@ -27,7 +27,7 @@ export function forwardAngleIntervals({start,end,divisions,angleAt,stepMs=900000
 export function createMuhurtaIntervalProvider({astronomy,ayanamsa,latitude,longitude}){
  if(typeof astronomy?.EclipticGeoMoon!=="function"||typeof astronomy?.SunPosition!=="function"||typeof ayanamsa!=="function")throw new TypeError("explicit providers required");
  const lagnaAt=createMuhurtaLagnaAt({astronomy,ayanamsa,latitude,longitude});
- return ({start,end})=>{
+ return ({start,end,fields=null})=>{
   const cache=new Map();
   const at=t=>{
    if(cache.has(t))return cache.get(t);
@@ -37,16 +37,25 @@ export function createMuhurtaIntervalProvider({astronomy,ayanamsa,latitude,longi
    cache.set(t,x);return x;
   };
   if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<=start||end-start>30*3600000)throw new RangeError("invalid day");
-  const scan=(key,divisions)=>forwardAngleIntervals({start,end,divisions,angleAt:t=>at(t)[key]});
-  // Local sunrise-to-next-sunrise can marginally exceed 24h. Lagna solver
-  // supports at most 24h, so join split intervals without inventing a boundary.
-  const boundary=Math.min(end,start+DAY);
-  const lagnas=lagnaIntervals({start,end:boundary,lagnaAt});
-  if(boundary<end){
-   const tail=lagnaIntervals({start:boundary,end,lagnaAt});
-   if(lagnas.at(-1).index===tail[0].index)lagnas.at(-1).end=tail.shift().end;
-   lagnas.push(...tail);
+  const specs={tithis:["phase",30],nakshatras:["moon",27],padas:["moon",108],yogas:["yoga",27],karanaHalves:["phase",60],moonSigns:["moon",12],sunSigns:["sun",12],sunNakshatras:["sun",27]};
+  const allowed=[...Object.keys(specs),"lagnas"],requested=fields===null?allowed:fields;
+  if(!Array.isArray(requested)||!requested.length||requested.some(k=>!allowed.includes(k)))throw new RangeError("invalid interval fields");
+  const result={status:"calculated-model-preview",start,end};
+  for(const key of new Set(requested)){
+   if(key!=="lagnas"){
+    const [kind,divisions]=specs[key];
+    result[key]=forwardAngleIntervals({start,end,divisions,angleAt:t=>at(t)[kind]});
+    continue;
+   }
+   // The next sunrise may fall marginally beyond 24h.
+   const boundary=Math.min(end,start+DAY),lagnas=lagnaIntervals({start,end:boundary,lagnaAt});
+   if(boundary<end){
+    const tail=lagnaIntervals({start:boundary,end,lagnaAt});
+    if(lagnas.at(-1).index===tail[0].index)lagnas.at(-1).end=tail.shift().end;
+    lagnas.push(...tail);
+   }
+   result.lagnas=lagnas;
   }
-  return {status:"calculated-model-preview",start,end,tithis:scan("phase",30),nakshatras:scan("moon",27),padas:scan("moon",108),yogas:scan("yoga",27),karanaHalves:scan("phase",60),moonSigns:scan("moon",12),sunSigns:scan("sun",12),sunNakshatras:scan("sun",27),lagnas};
+  return result;
  };
 }
