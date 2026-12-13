@@ -77,3 +77,24 @@ test("shared real intervals for 3 cities; end-point and independent provider che
   }
  }
 });
+
+test("real monthly Agni seed preview only requests relevant angular fields",async()=>{
+ const {createMuhurtaIntervalProvider}=await import("../muhurta-intervals.mjs");
+ const {selectedAgniDay,searchMuhurtaRange}=await import("../muhurta-range-search.mjs");
+ const latitude=29.5828,longitude=80.2182,observer=new Observer(latitude,longitude,1650);
+ const provider=createMuhurtaIntervalProvider({astronomy,ayanamsa:getAyanamsa,latitude,longitude});
+ const seen=new Set();
+ const r=await searchMuhurtaRange({range:{mode:"month",date:"2027-06-15"},calculateDay:date=>{
+  const p=getPanchangam(new Date(date+"T12:00:00+05:30"),observer,{timezoneOffset:330,calendarType:"purnimanta"});
+  const sunrise=+new Date(p.sunrise),sunset=+new Date(p.sunset);
+  const intervals=provider({start:sunrise,end:sunset,fields:["nakshatras"]});
+  assert.deepEqual(Object.keys(intervals).sort(),["end","nakshatras","start","status"]);
+  const result=selectedAgniDay({activity:"agni-hindi-seed",date,sunrise,sunset,intervals});
+  seen.add(date);return result;
+ }});
+ assert.equal(r.status,"calculated");assert.equal(r.scanned,30);assert.equal(seen.size,30);
+ assert.ok(r.matches.length>0);assert.ok(r.prohibitions.length>0);
+ assert.ok(r.days.some(x=>x.status==="no-match"));
+ for(const w of r.matches)assert.ok(![2,6].includes(new Date(w.date+"T00:00:00Z").getUTCDay()));
+ for(const w of r.prohibitions)assert.ok([2,6].includes(new Date(w.date+"T00:00:00Z").getUTCDay()));
+});
