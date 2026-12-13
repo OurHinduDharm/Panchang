@@ -105,7 +105,7 @@ test("monthly geocentric Mahapata renders before lazy local work and common guid
 
 
 test("daily special calendar links are canonical Blogger URLs and no empty month-only card is rendered",()=>{
-  assert.match(daily,/new URL\("https:\/\/ourhindudharm\.blogspot\.com\/p\/masik-vrat-parv\.html"\)/);
+  assert.match(daily,/new URL\(event\?\.isMahapata\s*\?"https:\/\/ourhindudharm\.blogspot\.com\/p\/shubh-muhurat\.html"\s*:"https:\/\/ourhindudharm\.blogspot\.com\/p\/masik-vrat-parv\.html"\)/);
   assert.match(daily,/link\.href=specialPunyaKaalMonthUrl\(year,month,visible\.find\(item=>item\.isMahapata\)\)/);
   assert.match(daily,/link\.href=specialPunyaKaalMonthUrl\(linkDate\.slice\(0,4\),linkDate\.slice\(5,7\),event\)/);
   assert.match(daily,/const visible=todays\.filter/);
@@ -165,6 +165,9 @@ test("daily Mahapata URL carries exact target across Blogger query rewriting and
   const end=daily.indexOf("function syncSpecialPunyaKaalLinks(",start);
   const make=new Function(daily.slice(start,end)+"\\nreturn specialPunyaKaalMonthUrl;".replace("\\n","\n"))();
   const url=new URL(make(2026,12,{isMahapata:true,date:"2026-11-30",type:"vaidhriti-mahapat"}));
+  assert.equal(url.pathname,"/p/shubh-muhurat.html");
+  assert.equal(new URL(make(2026,3)).pathname,"/p/masik-vrat-parv.html");
+  assert.equal(new URL(make(2026,3,{isMahapata:false})).pathname,"/p/masik-vrat-parv.html");
   assert.equal(url.searchParams.get("year"),"2026");
   assert.equal(url.searchParams.get("month"),"12");
   assert.equal(url.searchParams.get("specialFocus"),"2026-11-30");
