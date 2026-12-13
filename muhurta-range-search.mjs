@@ -84,7 +84,7 @@ export async function searchMuhurtaRange({range,calculateDay,signal,onProgress,y
    for(const w of prohibited)prohibitions.push({...w,date});
    days.push({date,status:windows.length?"matches":prohibited.length?"prohibited-intervals":"no-match",matchCount:windows.length,prohibitedCount:prohibited.length});
   }
-  onProgress?.({scanned,total:count,date});
+  onProgress?.({scanned,total:count,date});check();
   if(firstOnly&&matches.length)break;
   if(yieldControl&&scanned%4===0){await yieldControl();check()}
  }
