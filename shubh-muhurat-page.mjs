@@ -53,7 +53,4 @@ $("form").addEventListener("submit",e=>{
  }catch{$("status").textContent="गणना उपलब्ध नहीं। स्थान और दिनांक जाँचें।"}
 });
 $("status").textContent="मुहूर्त देखने के लिए बटन दबाएँ।";
-if(window.parent!==window&&typeof ResizeObserver==="function"){
- const notify=()=>window.parent.postMessage({type:"ohd-muhurta-height",height:Math.ceil(document.documentElement.scrollHeight)},"https://ourhindudharm.blogspot.com");
- new ResizeObserver(notify).observe(document.body);notify();
-}
+// The independent Mahapata module manages iframe sizing for the whole page.
