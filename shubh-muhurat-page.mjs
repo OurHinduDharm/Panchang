@@ -1,5 +1,6 @@
 import * as Panchang from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
 import {dailyPanchakaReport} from "./shubh-panchaka-core.mjs";
+import {dailyTravelTrade} from "./shubh-travel-trade-core.mjs";
 const {getPanchangam,Observer}=Panchang;
 import {locations} from "./annual-tara-locations.mjs";
 import {searchTaraPlaces} from "./annual-tara-place-search.mjs";
@@ -65,6 +66,34 @@ function renderPanchaka(card,report){
  if(bad.length){const details=el("details");details.append(el("summary","पंचक दोष के समय ("+bad.length+")"));for(const r of bad)details.append(row(r));card.append(details)}
  card.append(el("small","पंचक-रहित होना सभी कार्यों का पूर्ण मुहूर्त निर्णय नहीं है।"));
 }
+function renderTravelTrade(report,date){
+ const r=dailyTravelTrade({date,report});
+ const card=el("section");card.className="card";card.id="travel-trade-result";
+ card.append(el("h2","यात्रा एवं क्रय-विक्रय"));
+ if(r.status!=="calculated"){card.append(el("p","सम्पूर्ण नक्षत्र समय उपलब्ध नहीं।"));return card}
+ const travel=el("details");travel.append(el("summary","यात्रा — दिशाशूल एवं नक्षत्रशूल"),el("p","प्रमाण — मुहूर्तचिन्तामणि 11.10, 38।"));
+ const label=el("label","यात्रा की दिशा");label.htmlFor="travel-direction";
+ const select=el("select");select.id="travel-direction";
+ for(const [v,name] of [["E","पूर्व"],["S","दक्षिण"],["W","पश्चिम"],["N","उत्तर"]]){const o=el("option",name);o.value=v;select.append(o)}
+ const output=el("div");output.id="travel-direction-result";
+ function update(){
+  output.replaceChildren();
+  for(const w of r.rows){
+   const x=w.directions[select.value],row=el("div");row.className="panchaka-row";
+   row.append(el("p",time(w.start)+" – "+time(w.end)),el("small",stars[w.nakshatra]+" नक्षत्र"),el("p","वारशूल: "+(x.weekdayShoola?"है":"नहीं")+" · नक्षत्रशूल: "+(x.nakshatraShoola?"है":"नहीं")));
+   if(x.allDirectionStar)row.append(el("small","सर्वदिशा-प्रशस्त नक्षत्र का पृथक विधान।"));
+   output.append(row);
+  }
+ }
+ select.addEventListener("change",update);travel.append(label,select,output,el("small","ये मूल शूल नियम हैं; यात्रा-विशेष के परिहार और अपवाद अलग हैं।"));update();
+ const trade=el("details");trade.append(el("summary","क्रय एवं विक्रय के नक्षत्र"),el("p","प्रमाण — मुहूर्तचिन्तामणि 2.16–17।"));
+ const status={prescribed:"इस नक्षत्र में विधान",prohibited:"इस नक्षत्र में निषेध","not-specified":"इस नियम में विधान नहीं",incomplete:"नक्षत्र अनुकूल; अन्य नियम शेष"};
+ for(const w of r.rows){
+  const row=el("div");row.className="panchaka-row";
+  row.append(el("p",time(w.start)+" – "+time(w.end)),el("small",stars[w.nakshatra]+" नक्षत्र"),el("p","क्रय — "+status[w.buy.status]),el("p","विक्रय — "+status[w.sell.status]));trade.append(row);
+ }
+ trade.append(el("small","विक्रय का पूर्ण निर्णय तिथि, लग्न और ग्रहस्थिति के विचार पर निर्भर है।"));card.append(travel,trade);return card;
+}
 $("form").addEventListener("submit",async e=>{
  e.preventDefault();invalidate();if(!selected)return;
  const ticket=calculation;
@@ -83,7 +112,8 @@ $("form").addEventListener("submit",async e=>{
    const ayanamsa=typeof Panchang.getAyanamsa==="function"?Panchang.getAyanamsa:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/ephemeris/ayanamsa.js")).getAyanamsa;
    if(ticket!==calculation)return;
    const intervalProvider=createMuhurtaIntervalProvider({astronomy,ayanamsa,latitude,longitude});
-   renderPanchaka(card,dailyPanchakaReport({date,sunrise:p?.sunrise==null?NaN:+new Date(p.sunrise),nextSunrise:q?.sunrise==null?NaN:+new Date(q.sunrise),intervalProvider}));
+   const report=dailyPanchakaReport({date,sunrise:p?.sunrise==null?NaN:+new Date(p.sunrise),nextSunrise:q?.sunrise==null?NaN:+new Date(q.sunrise),intervalProvider});
+   renderPanchaka(card,report);$("result").append(renderTravelTrade(report,date));
   }catch{if(ticket===calculation)renderPanchaka(card,{status:"unavailable"})}
  }catch{$("status").textContent="गणना उपलब्ध नहीं। स्थान और दिनांक जाँचें।"}
 });
