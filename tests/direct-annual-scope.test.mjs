@@ -59,6 +59,16 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
         i.occurrenceId===shraddha[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
     }
+    const magha=data.automatic.records.filter(row=>row.ruleId==="magha-shraddha-nakshatra-aparahna");
+    const maghaDate=year+"-"+["10-07","09-27","09-17","10-04","09-25","10-12","10-01"][year-2026];
+    assert.deepEqual(magha.map(row=>row.date),[maghaDate]);
+    if(year===2029){
+      const wrong="2029-10-05";
+      const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(row=>
+        row===magha[0]?{...row,date:wrong,selectedDate:wrong}:row)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>
+        i.occurrenceId===magha[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+    }
     const nrisimha=data.automatic.records.filter(row=>row.ruleId==="narasimha-jayanti-smarta-review");
     const nrisimhaDate=year+"-"+["04-30","05-18","05-07","05-26","05-16","05-05","05-23"][year-2026];
     assert.equal(nrisimha.length,1);
@@ -819,7 +829,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
       // Count the additional annual slot only where the monthly decision
       // could not be merged. Do not weaken the prior inventory assertion.
-      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length, totals[year]);
+      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);

@@ -97,3 +97,17 @@ test("the regular Bhadrapada Purnima Shraddha is separate from its fast through 
    assert.ok(events.some(e=>e.title==="भाद्रपद पूर्णिमा व्रत" && !e.title.includes("श्राद्ध")));
  }
 });
+
+test("Magha Shraddha retains its nakshatra identity and separate cards through 2040",()=>{
+ const dates=["09-27","09-17","10-04","09-25","10-12","10-01","09-21","10-08","09-28","09-18","10-06","09-26","09-16","10-02"];
+ for(let year=2027;year<=2040;year++){
+   const date=year+"-"+dates[year-2027];
+   const name=year<2031?date.slice(0,7):"partial-"+year;
+   const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/${name}.json`,import.meta.url),"utf8"));
+   const cards=events.filter(e=>e.title==="मघा श्राद्ध");
+   assert.deepEqual(cards.map(e=>e.date),[date]);
+   assert.ok(cards[0].articleUrl.includes("Shraaddhs-and-Pitripaksha"));
+   if(year>2027)assert.equal(cards[0].hinduTithi,"आश्विन कृष्ण मघा नक्षत्र");
+   if(year===2027)assert.ok(events.some(e=>e.date===date&&e.title==="द्वादशी श्राद्ध"));
+ }
+});

@@ -169,9 +169,9 @@ export function reviewAnnualShraddha(annual){
   row.selectionBasis="dharmasindhu-mahalaya-darsha-aparahna";
   row.status="date-selected-needs-source-approval";
  }
- // Collect the actual intersections of Bharani, Aparahna and the
+ // Collect the actual intersections of Bharani or Magha, Aparahna and the
  // verified regular Ashwin Krishna tithi intervals, not source dates.
- const bharaniWindows=[],missingNakshatraDates=[];
+ const bharaniWindows=[],maghaWindows=[],missingNakshatraDates=[];
  const eligible=chain??tithis.filter(c=>c.index>=15&&c.monthKind==="regular");
  const dates=[...new Set(eligible.flatMap(c=>c.windows.map(w=>w.date)))].sort();
  for(const date of dates){
@@ -185,7 +185,10 @@ export function reviewAnnualShraddha(annual){
   for(const tithi of paksha){
    const partition=completeNakshatraWindow(nakshatras,tithi.start,tithi.end);
    if(!partition){missingNakshatraDates.push(date);continue;}
-   for(const n of partition.filter(n=>n.index===1))bharaniWindows.push({date,tithiIndex:tithi.index,start:iso(n.start),end:iso(n.end)});
+   for(const n of partition){
+    const target=n.index===1?bharaniWindows:n.index===9?maghaWindows:null;
+    if(target)target.push({date,tithiIndex:tithi.index,start:iso(n.start),end:iso(n.end)});
+   }
   }
  }
  const bharaniDates=[...new Set(bharaniWindows.map(w=>w.date))];
@@ -203,7 +206,19 @@ export function reviewAnnualShraddha(annual){
    bharaniDates.length===1?bharaniDates[0]:twoDayFull?fullBharani[0].date:null:null;
  // The nakshatra, not a fixed Panchami/Chaturthi, determines this rite.
  // Dharmasindhu, Mahalaya and Shraddhe Bharanyadi Nakshatra.
- return {tithis,bharani:{windows:bharaniWindows,missingNakshatraDates:missing,completeRegularPaksha:fullPaksha,pakshaIntegrity,aparahna:bharaniOverlap.overlaps,
+ // Nirnayasindhu, Trayodashi Shraddha: Magha is a distinct nimitta.
+ // Use only the verified regular Pitru Paksha. The corroborated one-day
+ // and one-full-against-partial forms do not imply other tie-breaks.
+ const maghaOverlap=reviewAparahnaOverlap(maghaWindows,byDate);
+ const maghaPositive=maghaOverlap.overlaps.filter(o=>o.durationMs>0);
+ const maghaFull=maghaPositive.filter(o=>o.full);
+ const maghaChoice=maghaPositive.length===1?maghaPositive[0]:
+   maghaPositive.length===2&&maghaFull.length===1?maghaFull[0]:null;
+ const maghaDate=fullPaksha&&!missing.length&&maghaChoice?.durationMs>60000?maghaChoice.date:null;
+ const magha={selectedDate:maghaDate,overlaps:maghaOverlap.overlaps,
+   reason:!fullPaksha?"incomplete-regular-paksha":missing.length?"incomplete-nakshatra-coverage":
+     !maghaDate?"ambiguous-or-absent-magha-aparahna":maghaPositive.length===1?"unique-magha-aparahna":"unique-full-magha-aparahna"};
+ return {tithis,magha,bharani:{windows:bharaniWindows,missingNakshatraDates:missing,completeRegularPaksha:fullPaksha,pakshaIntegrity,aparahna:bharaniOverlap.overlaps,
   ritualCandidateDate:bharaniDate,
   selectedDate:bharaniDate,selectionBasis:bharaniDate?"dharmasindhu-bharani-aparahna":null,
   publishable:false,status:bharaniDate?"date-selected-needs-source-approval":"manual-review",
