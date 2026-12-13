@@ -127,7 +127,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       Date.parse(prev?.sunrise)<start && start<r1-60000 && r1<Date.parse(one.sunset) &&
       Date.parse(one.sunset)<r2 && r2+60000<end && end<Date.parse(two.sunset) ? one.date : null;
   };
-  const cycles = physicalTithis(days).filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  const physicalCycles=physicalTithis(days);
+  const cycles = physicalCycles.filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
   // Independently enumerate the newly bound ordinary annual profiles
   // from physical cycles and local ritual windows.
   for(const [contentKey,month,index,,window] of [
@@ -648,8 +649,31 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const candidate=matching.length===1?matching[0]:null;
     const cycle=candidate?.cycle;
     const interior=cycle&&cycle.first>year+"-01-01"&&cycle.last<year+"-12-31";
-    const date=interior&&candidate.rises.length===1?candidate.rises[0].date:undefined;
-    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
+    let date=interior&&candidate.rises.length===1?candidate.rises[0].date:undefined;
+    let first=cycle?.first,last=cycle?.last,tithi=date?month+" कृष्ण प्रतिपदा":undefined;
+    if(month==="माघ"&&!date){
+      // For the two Magha forms, independently locate the first sunrise
+      // after the physical Purnima -> Pratipada boundary. Do not use the
+      // calculator's output, an annual cutoff, or a stale noon label.
+      const exceptions=physicalCycles.flatMap((c,j)=>{
+        const a=Date.parse(c.start),b=Date.parse(c.end),p=physicalCycles[j-1],q=physicalCycles[j+1];
+        if(c.index!==15||p?.index!==14||q?.index!==16||p.end!==c.start||q.start!==c.end)return [];
+        const i=days.findIndex(d=>Date.parse(d.sunrise)>a);
+        if(i<=0||i+1>=days.length)return [];
+        const [before,d,after]=days.slice(i-1,i+2);
+        const s=Date.parse(d.sunrise);
+        if(!d.date.startsWith(year+"-")||before.sunriseMasa!=="पौष"||d.sunriseMasa!=="माघ"||
+           a-Date.parse(before.sunrise)<=60000||!completeDay(before,d)||!completeDay(d,after))return [];
+        if(s+60000<b&&b<Date.parse(after.sunrise)&&d.tithis[0]?.index===15)
+          return [{date:d.date,tithi:"माघ कृष्ण प्रतिपदा"}];
+        if(b+60000<s&&s<Date.parse(q.end)&&d.tithis[0]?.index===16)
+          return [{date:d.date,tithi:"माघ कृष्ण द्वितीया"}];
+        return [];
+      });
+      if(exceptions.length===1){({date,tithi}=exceptions[0]);first=last=date;}
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:month==="माघ"?"2":"1",
+      first,last,date,mustHold:!date,monthStartTithi:tithi});
   }
   // Independent Maha Navami audit from continuous physical intervals.
   {
@@ -1123,6 +1147,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId: id, reason: "invalid-scoped-calculation-date"});
       else if ((ref.first && (date < ref.first || date > ref.last)) || (ref.date && date !== ref.date))
         issues.push({occurrenceId: id, reason: "date-outside-independent-occurrence"});
+      else if (ref.monthStartTithi && result.hinduTithi!==ref.monthStartTithi)
+        issues.push({occurrenceId:id,reason:"independent-month-start-sunrise-tithi-mismatch"});
       else if (ref.trisprishaParana) {
         const e=ref.trisprishaParana;
         let parana;

@@ -346,6 +346,35 @@ export function selectPurnimantaMonthStart(dailyPanchang,month,index=15){
   }
   return {};
 }
+
+// A civil first sunrise of the Purnimanta month, not a vrata decision.
+// Preserve ordinary dates. Extend only to a complete Pausha -> Magha seam
+// or a documented Pratipada wholly between two local sunrises.
+export function selectPurnimantaMaghaStart({year,dailyPanchang,maghaBoundaryPanchang=dailyPanchang}){
+  const ordinary=selectPurnimantaMonthStart(dailyPanchang,"माघ");
+  if(ordinary.date)return ordinary;
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(maghaBoundaryPanchang));
+  const candidates=[];
+  const ms=Date.parse;
+  for(let i=1;i+1<days.length;i++){
+    const [previous,day,next]=days.slice(i-1,i+2);
+    if(!day.date.startsWith(year+"-")||previous.sunriseMasa!=="पौष"||day.sunriseMasa!=="माघ"||
+       !completeDay(previous,day)||!completeDay(day,next))continue;
+    const j=previous.tithis.findIndex(t=>t.index===15);
+    if(j<1||previous.tithis[j-1].index!==14)continue;
+    const pratipada=previous.tithis[j], sunrise=ms(day.sunrise), first=day.tithis[0];
+    if(ms(pratipada.startTime)<=ms(previous.sunrise)+60000)continue;
+    if(first.index===15&&j===previous.tithis.length-1&&
+       ms(first.endTime)>sunrise+60000&&day.tithis[1]?.index===16){
+      candidates.push({date:day.date,evidence:"purnimanta-magha-complete-civil-year-seam"});
+    }else if(first.index===16&&j===previous.tithis.length-2&&previous.tithis[j+1].index===16&&
+       ms(pratipada.endTime)+60000<sunrise){
+      candidates.push({date:day.date,hinduTithi:"माघ कृष्ण द्वितीया",
+        evidence:"purnimanta-magha-first-sunrise-after-pratipada-kshaya"});
+    }
+  }
+  return candidates.length===1?candidates[0]:{};
+}
 // Existing Navami Ashtami-viddha profile: entire six ghatis after
 // sunset, with Ashtami at sunrise. Otherwise use the unique Navami
 // sunrise, only with complete physical cycles. Do not generalize to
@@ -749,9 +778,12 @@ export const majorFestivalRules = [
     source:"Existing navratri-navami-ashtami-viddha and navratri-navami-udaya profiles; Pithoragarh approved 2026–2030 cards; six-ghati evening precedence or unique Navami sunrise",
     hinduTithi:"आश्विन शुक्ल नवमी",calculate:({dailyPanchang})=>selectSharadiyaMahaNavami(dailyPanchang)},
   ...[["माघ","माघ मास प्रारम्भ"],["कार्तिक","कार्तिक मास प्रारंभ"]].map(([month,contentKey])=>({
-    contentKey,ruleId:"purnimanta-month-start-unique-udaya",ruleVersion:"1",
-    source:"Approved 2026 Pithoragarh month-start cards; Purnimanta Krishna Pratipada; Delhi Drik 2030 Magha and 2031 Kartika comparison; only unique sunrise",
-    hinduTithi:month+" कृष्ण प्रतिपदा",calculate:({dailyPanchang})=>selectPurnimantaMonthStart(dailyPanchang,month)
+    contentKey,ruleId:"purnimanta-month-start-unique-udaya",ruleVersion:month==="माघ"?"2":"1",
+    source:month==="माघ"
+      ?"Purnimanta first sunrise after Pausha Purnima; existing Pithoragarh cards and Drik northern-month markers for 2028/2029/2030; guarded zero-sunrise Pratipada and fully witnessed civil-year seams, not Magha Snan."
+      :"Approved 2026 Pithoragarh month-start cards; Purnimanta Krishna Pratipada; Delhi Drik 2031 Kartika comparison; only unique sunrise",
+    hinduTithi:month+" कृष्ण प्रतिपदा",calculate:month==="माघ"
+      ?selectPurnimantaMaghaStart:({dailyPanchang})=>selectPurnimantaMonthStart(dailyPanchang,month)
   })),
   {contentKey:"नरक चतुर्दशी रूप चौदस",title:"नरक चतुर्दशी / रूप चौदस",
     ruleId:"narak-chaturdashi-abhyanga-date",ruleVersion:"1",

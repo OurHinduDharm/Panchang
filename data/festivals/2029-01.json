@@ -7,6 +7,20 @@
   "locationScope": "सामान्य उत्तर भारतीय पर्व-तिथियाँ; विशिष्ट पूजा-मुहूर्त चुने गए नगर के अनुसार मुहूर्त निकाला जाता है।",
   "events": [
     {
+      "date": "2029-01-01",
+      "dateLabel": "1 जनवरी",
+      "title": "माघ मास प्रारम्भ",
+      "description": "पूर्णिमान्त गणना के अनुसार माघ मास का प्रारम्भ। माघ मास में स्नान, दान और उपासना की परंपरा है।",
+      "category": "व्रत-पर्व",
+      "hinduTithi": "माघ कृष्ण प्रतिपदा",
+      "articleUrl": "https://ourhindudharm.blogspot.com/2014/01/About-Bathing-On-Maagh-The-Hindu-Month.html?m=1",
+      "articleLabel": "माघ मास माहात्म्य",
+      "sourceName": "पिथौरागढ़ की स्वतंत्र गणना · दृक् पंचांग, नई दिल्ली (उत्तर भारतीय मासारंभ)",
+      "sourceUrl": "https://www.drikpanchang.com/iskcon/panchang/iskcon-detailed-day-panchang.html?date=01%2F01%2F2029",
+      "reviewStatus": "approved",
+      "showReviewStatus": false
+    },
+    {
       "date": "2029-01-03",
       "dateLabel": "3 जनवरी",
       "title": "संकष्टी चतुर्थी / लम्बोदर संकष्टी चतुर्थी",
