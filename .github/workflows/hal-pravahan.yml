@@ -1,0 +1,19 @@
+name: Hal pravahan interval tests
+on:
+  pull_request:
+    paths: ['hal-pravahan.mjs','muhurta-lagna-geometry.mjs','tests/hal-pravahan.test.mjs','research/hal-pravahan.md','.github/workflows/hal-pravahan.yml']
+  push:
+    branches: [main]
+    paths: ['hal-pravahan.mjs','muhurta-lagna-geometry.mjs','tests/hal-pravahan.test.mjs','research/hal-pravahan.md','.github/workflows/hal-pravahan.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
+      - run: node --test tests/hal-pravahan.test.mjs
