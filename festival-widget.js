@@ -10,7 +10,9 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
   import("./annual-tara-blogger-city.mjs").then(module => module.installAnnualCityRelay()).catch(() => {});
 }
 
+import {permitPublicWidget} from "./public-host-guard.mjs";
 (function () {
+  if(!permitPublicWidget(window,document,"#ohd-festival-widget","https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html"))return;
   const mount = document.getElementById("ohd-festival-widget");
   if (!mount) return;
 
