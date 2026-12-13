@@ -24,3 +24,14 @@ test("daylight clips at actual transition; no missing or overlapping windows",()
  assert.equal(agricultureDayWindows({...ctx,weekday:2}).sowing.length,0);
  for(const rows of [[a],[a,{...b,startTime:new Date(+mid+1)}],[a,{...b,startTime:new Date(+mid-1)}],[a,{...b,index:5}]])assert.equal(agricultureDayWindows({...ctx,nakshatras:rows}).status,"unavailable");
 });
+
+test("explicit prohibition is distinct from no prescription",()=>{
+ for(let n=0;n<27;n++)for(let w=0;w<7;w++){
+  const a=agricultureConditions({nakshatra:n,weekday:w});
+  assert.equal(a.sowingStatus,[2,6].includes(w)?"prohibited":a.sowing?"prescribed":"not-specified");
+ }
+ const sunrise=new Date("2027-06-21T06:00:00+05:30"),sunset=new Date("2027-06-21T18:00:00+05:30");
+ const nakshatras=[{index:0,startTime:sunrise,endTime:sunset}];
+ assert.equal(agricultureDayWindows({sunrise,sunset,nakshatras,weekday:2}).sowingProhibited.length,1);
+ assert.equal(agricultureDayWindows({sunrise,sunset,nakshatras,weekday:1}).sowingUnspecified.length,1);
+});
