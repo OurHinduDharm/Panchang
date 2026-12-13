@@ -24,6 +24,13 @@ const rules={
  bsTree:{nak:[0,3,4,7,11,12,13,15,16,18,20,21,25,26]}
 };
 export const agricultureSourceIds=Object.freeze(Object.keys(rules));
+export function agricultureSourceFields(id){
+ if(!Object.hasOwn(rules,id))throw new RangeError("Unknown source");
+ const r=rules[id],fields=["nakshatras"];
+ if(r.tithi||r.badTithi||r.badAmavasya)fields.push("tithis");
+ if(r.lagna||r.badLagna)fields.push("lagnas");
+ return fields;
+}
 /** Evaluate only the cited subset, never a final verdict with pending criteria. */
 export function evaluateAgricultureSource(id,{nakshatra,weekday,tithi=null,lagna=null}={}){
  if(!Object.hasOwn(rules,id))throw new RangeError("Unknown source");
