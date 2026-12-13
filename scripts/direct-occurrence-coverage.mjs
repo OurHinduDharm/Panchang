@@ -622,7 +622,24 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         if(!mustHold)ritualDate=delta>=0?spans[1].date:spans[0].date;
       }
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(ritualDate?{date:ritualDate}:{})});
+    if(cycle&&ruleId==="narasimha-jayanti-smarta-review"&&cycle.first===cycle.last){
+      // Independently audit the bounded Chaturdashi cycle. Use the physical
+      // cycle's timestamps, not the resolver's reported window or date.
+      const pos=days.findIndex(d=>d.date===cycle.first);
+      const prev=days[pos-1], day=days[pos], next=days[pos+1];
+      if(completeDay(prev,day)&&completeDay(day,next)){
+        const rise=Date.parse(day.sunrise), dusk=Date.parse(day.sunset), nextRise=Date.parse(next.sunrise);
+        const a=Date.parse(cycle.start), b=Date.parse(cycle.end), noon=Date.parse(day.date+"T06:30:00Z");
+        const windowEnd=dusk+(nextRise-dusk)*.2;
+        if(day.masa===month&&prev.masa===month&&a<=noon&&noon<b&&rise+60000<=a&&
+           a+60000<=dusk&&windowEnd+60000<=b&&b+60000<=nextRise&&
+           prev.tithis.at(-1)?.index===12&&day.tithis.some((part,i)=>part.index===13&&
+             day.tithis[i-1]?.index===12&&day.tithis[i+1]?.index===14)&&next.tithis[0]?.index===14)
+          ritualDate=day.date;
+      }
+      mustHold=!ritualDate;
+    }
+    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(ritualDate?{date:ritualDate}:{})});
   }
   // Dahi Handi is dependent on the annual Krishna rite, not another
   // physical Ashtami or Navami selection. Audit the day offset and

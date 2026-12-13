@@ -48,6 +48,19 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(!owners.has(row.occurrenceId), "duplicate across years: " + row.occurrenceId);
       owners.set(row.occurrenceId, {year, date: row.date});
     }
+    const nrisimha=data.automatic.records.filter(row=>row.ruleId==="narasimha-jayanti-smarta-review");
+    const nrisimhaDate=year+"-"+["04-30","05-18","05-07","05-26","05-16","05-05","05-23"][year-2026];
+    assert.equal(nrisimha.length,1);
+    assert.equal(nrisimha[0].ruleVersion,"2");
+    assert.equal(nrisimha[0].date,nrisimhaDate);
+    if(year===2028||year===2029){
+      assert.equal(nrisimha[0].calculationEvidence,"dharmasindhu-narasimha-single-day-full-pradosha");
+      const wrong=new Date(Date.parse(nrisimhaDate)+86400000).toISOString().slice(0,10);
+      const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+        r===nrisimha[0]?{...r,date:wrong,selectedDate:wrong}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>
+        i.occurrenceId===nrisimha[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+    }
     const datta=data.automatic.records.filter(row=>row.contentKey==="दत्तात्रेय जयंती");
     assert.equal(datta.length,1);
     assert.equal(datta[0].ruleId,"dattatreya-margashirsha-purnima-pradosha");
