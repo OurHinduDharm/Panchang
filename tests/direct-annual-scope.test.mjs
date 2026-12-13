@@ -48,6 +48,23 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(!owners.has(row.occurrenceId), "duplicate across years: " + row.occurrenceId);
       owners.set(row.occurrenceId, {year, date: row.date});
     }
+    const datta=data.automatic.records.filter(row=>row.contentKey==="दत्तात्रेय जयंती");
+    assert.equal(datta.length,1);
+    assert.equal(datta[0].ruleId,"dattatreya-margashirsha-purnima-pradosha");
+    const dattaDate=year+"-"+["12-23","12-13","12-01","12-20","12-09","12-28","12-16"][year-2026];
+    assert.equal(datta[0].calculationStatus,"selected");
+    assert.equal(datta[0].date,dattaDate);
+    if(year<=2030){
+      const current=get(`festivals/${year}-12.json`).events.filter(e=>e.title==="दत्तात्रेय जयंती");
+      assert.deepEqual(current.map(e=>e.date),[dattaDate]);
+    }
+    if(year===2027){
+      const wrongDate="2027-12-14";
+      const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+        r===datta[0]?{...r,date:wrongDate,selectedDate:wrongDate}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
+        i.occurrenceId===datta[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+    }
     // Local Drik pages prove the ordinary day and night-onset variants
     // through 2031; 2032 values are independently calculated controls.
     const rites = [
@@ -767,7 +784,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
       // Count the additional annual slot only where the monthly decision
       // could not be merged. Do not weaken the prior inventory assertion.
-      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length, totals[year]);
+      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
