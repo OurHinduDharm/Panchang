@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {resolve,extname,sep} from "node:path";
+import {build} from "esbuild";
+import {chromium} from "playwright";
+// Serve real checkout modules and pinned npm dependencies; no CDN availability
+// assumed. This verifies rendering, not the live CDN or source certification.
+const root=resolve("."),origin="https://muhurta.test",astronomyUrl="https://esm.sh/astronomy-engine@2.1.19";
+const bundle=await build({
+ stdin:{contents:'export {getPanchangam} from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export {getAyanamsa} from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export {Observer} from "astronomy-engine";',resolveDir:root},
+ bundle:true,write:false,platform:"browser",format:"esm",
+ banner:{js:'import * as sharedAstronomy from "https://esm.sh/astronomy-engine@2.1.19"; const require = name => { if(name === "https://esm.sh/astronomy-engine@2.1.19") return sharedAstronomy; throw new Error("Unexpected require: "+name); };'},
+ plugins:[{name:"shared-observer",setup(b){b.onResolve({filter:/^astronomy-engine$/},()=>({path:astronomyUrl,external:true}))}}]
+});
+const browser=await chromium.launch();
+try{
+ const page=await browser.newPage({viewport:{width:360,height:800},timezoneId:"Asia/Kolkata"});
+ await page.route("**/*",async route=>{
+  const u=new URL(route.request().url());
+  const headers={"Access-Control-Allow-Origin":"*"};
+  if(u.href==="https://esm.sh/@ishubhamx/panchangam-js@3.0.0")return route.fulfill({headers,contentType:"text/javascript",body:bundle.outputFiles[0].text});
+  const pathname=u.href===astronomyUrl?"/node_modules/astronomy-engine/esm/astronomy.js":u.origin===origin?u.pathname:null;
+  if(!pathname)return route.abort();
+  const f=resolve(root,"."+pathname);
+  if(!f.startsWith(root+sep))return route.abort();
+  try{return route.fulfill({headers,contentType:extname(f)===".html"?"text/html":extname(f)===".json"?"application/json":"text/javascript",body:await readFile(f)})}
+  catch{return route.fulfill({status:404})}
+ });
+
+ await page.clock.setFixedTime(new Date("2026-12-14T06:00:00+05:30"));
+ await page.goto(origin+"/shubh-muhurat.html");
+ await page.locator("#selected").getByText(/पिथौरागढ़/).waitFor();
+ await page.locator("#date").fill("2027-06-21");
+ await page.locator("#run").click();
+ await page.locator("#panchaka-result .panchaka-clear").first().waitFor();
+ assert.ok(await page.locator("#result").getByText("दैनिक शुभ-अशुभ काल",{exact:true}).count());
+ const rows=await page.locator("#panchaka-result .panchaka-row").evaluateAll(nodes=>nodes.map(n=>({start:+n.dataset.start,end:+n.dataset.end,remainder:+n.dataset.remainder,clear:n.dataset.clear==="true"})));
+ rows.sort((a,b)=>a.start-b.start);
+ assert.ok(rows.length>=12);
+ for(let i=0;i<rows.length;i++){
+  const r=rows[i];assert.equal(r.clear,[0,3,5,7].includes(r.remainder));
+  assert.ok(r.end>r.start);if(i)assert.equal(r.start,rows[i-1].end);
+ }
+ assert.ok(rows.at(-1).end-rows[0].start>23*3600000);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.locator("#date").fill("2040-12-31");
+ assert.equal(await page.locator("#panchaka-result").count(),0);
+ await page.locator("#run").click();
+ await page.locator("#panchaka-result .panchaka-clear").first().waitFor();
+ assert.ok(await page.locator("#mahapata-panel").isVisible());
+}finally{await browser.close()}
