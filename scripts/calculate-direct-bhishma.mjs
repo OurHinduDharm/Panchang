@@ -39,7 +39,15 @@ export function reviewBhishmaAshtami(dailyPanchang) {
   // of the previous partition, for a stable uniquely witnessed dawn.
   const onset=local[0].start;
   const ta=rises.length===1&&onset+60000<rises[0].rise&&rises[0].rise+60000<rises[0].end?rises[0]:null;
-  if(ta?.date===sh.date)return {kind:"common",date:sh.date};
+  const raw=new Map(dailyPanchang.map(d=>[d.date,d]));
+  // Even when the two windows agree, do not publish an ordinary decision
+  // for a two-day cycle with the later sunrise in Kumbha. The textual
+  // Kumbha clause may change both rites; verify its precedence separately.
+  if(ta?.date===sh.date){
+    if(windows.length===2&&local.every(d=>raw.get(d.date)?.sunRashiIndex===9))
+      return {kind:"common",date:sh.date};
+    return {kind:"held"};
+  }
 
   if(!rises.length&&windows.length===1){
     // The whole Ashtami is between adjacent sunrises. It supplies
@@ -54,7 +62,6 @@ export function reviewBhishmaAshtami(dailyPanchang) {
   // two-sunrise Tarpana exceptions as if they were this case.
   if(ta&&windows.length===2&&ms(ta.date)-ms(sh.date)===86400000&&onset>sh.rise+60000&&
      ta.end+60000<ta.midStart){
-    const raw=new Map(dailyPanchang.map(d=>[d.date,d]));
     if(raw.get(sh.date)?.sunRashiIndex===9&&raw.get(ta.date)?.sunRashiIndex===9)
       return {kind:"split",shraddha:sh.date,tarpana:ta.date};
   }

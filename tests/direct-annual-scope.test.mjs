@@ -1686,9 +1686,16 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
           i.occurrenceId===gita.occurrenceId&&i.reason==="independent-gita-mokshada-companion-mismatch"));
       }
       const bhishma=data.automatic.records.filter(r=>/^bhishma-/.test(r.ruleId));
-      const same={2034:"01-27",2036:"02-05",2038:"02-12",2039:"02-01",2040:"02-20"}[year];
+      const same={2034:"01-27",2036:"02-05",2038:"02-12",2039:"02-01"}[year];
       if(same){
         assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date]),[["भीष्माष्टमी एवं भीष्म तर्पण",year+"-"+same]]);
+      }else if(year===2040){
+        assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date,r.calculationStatus]),
+          [["भीष्माष्टमी एवं भीष्म तर्पण",undefined,"unresolved"]]);
+        const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===bhishma[0]?{...r,date:"2040-02-20",selectedDate:"2040-02-20",calculationStatus:"selected"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===bhishma[0].occurrenceId));
       }else if(year===2033||year===2035){
         assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date]),[
           ["भीष्माष्टमी श्राद्ध",year===2033?"2033-02-06":"2035-02-15"],["भीष्म तर्पण",undefined]
@@ -2109,8 +2116,12 @@ test("Bhishma's Shraddha and Tarpana use independent local windows, not the same
     {kind:"held"},"do not apply the Makara split as a Kumbha ruling");
   const noDawn=sampleFestivalPanchangDays(2035,loc,36,17);
   assert.deepEqual(reviewBhishmaAshtami(noDawn),{kind:"split",shraddha:"2035-02-15"});
-  const ordinary=sampleFestivalPanchangDays(2040,loc,43,17);
-  assert.deepEqual(reviewBhishmaAshtami(ordinary),{kind:"common",date:"2040-02-20"});
+  const ordinary=sampleFestivalPanchangDays(2031,loc,19,16);
+  assert.deepEqual(reviewBhishmaAshtami(ordinary),{kind:"common",date:"2031-01-30"});
+  for(const [year,start] of [[2032,43],[2040,43]]){
+    const kumbha=sampleFestivalPanchangDays(year,loc,start,17);
+    assert.deepEqual(reviewBhishmaAshtami(kumbha),{kind:"held"},year+" Kumbha precedence is not yet confirmed");
+  }
   // The dual-partial 2028 geometry needs a native precedence rule.
   assert.deepEqual(reviewBhishmaAshtami(annual(2028).dailyPanchang),{kind:"held"});
 });
