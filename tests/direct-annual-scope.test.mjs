@@ -2859,3 +2859,14 @@ test("Ratha Saptami partial/full Arunodaya requires a complete three-part Magha 
   assert.deepEqual(selectRathaSaptamiDualArunodaya(setFirst(30_000),byDate),{});
   assert.deepEqual(selectRathaSaptamiDualArunodaya(setFirst(97*60_000),byDate),{});
 });
+
+test("Kojagara uses full first Nishitha when only the next day has Pradosha",()=>{
+  const rule=majorFestivalRules.find(r=>r.ruleId==="kojagara-pradosha-nishita-date");
+  const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const offset=(Date.UTC(2034,9,22)-Date.UTC(2034,0,1))/86400000;
+  const dailyPanchang=sampleFestivalPanchangDays(2034,location,offset,10);
+  assert.deepEqual(rule.calculate({dailyPanchang}),{date:"2034-10-26",evidence:"dharmasindhu-kojagara-full-first-nishitha-before-pradosha"});
+  for(const day of ["2034-10-26","2034-10-27"]){
+    assert.deepEqual(rule.calculate({dailyPanchang:dailyPanchang.filter(d=>d.date!==day)}),{});
+  }
+});

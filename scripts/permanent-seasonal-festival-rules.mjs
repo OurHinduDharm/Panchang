@@ -853,10 +853,10 @@ export const majorFestivalRules = [
     source:"Existing Dharma Sindhu ordinary and kshaya Abhyanga Snan muhurta rules; approved Pithoragarh 2026–2030 cards; distinct from Kali Chaudas. Unique ordinary overlap or verified single-partition kshaya only.",
     hinduTithi:"कार्तिक कृष्ण चतुर्दशी",calculate:({dailyPanchang})=>selectNarakAbhyangaDate(dailyPanchang)},
   // Owner printed 2027–28 special nirnaya: both Pradosha and Nishitha.
-  // Do not promote an unverified fallback for absent or competing windows.
+  // Dharmasindhu primary rule for the verified full-Nishitha / next-Pradosha split.
   {contentKey:"कोजागरी पूर्णिमा शरद पूर्णिमा",title:"कोजागरी पूर्णिमा / शरद पूर्णिमा",
-    ruleId:"kojagara-pradosha-nishita-date",ruleVersion:"1",
-    source:"Owner printed 2027–28 Kojagari Vrat Nirnaya (Issue #546 comment 7597021903); 14 Oct 2027 both windows vs 15 Oct only Pradosha. Existing approved local card and independent ordinary Purnima remain distinct; unique dual overlap only, other cases held.",
+    ruleId:"kojagara-pradosha-nishita-date",ruleVersion:"2",
+    source:"Owner printed 2027–28 Kojagari Vrat Nirnaya (Issue #546 comment 7597021903); 14 Oct 2027 both windows vs 15 Oct only Pradosha. Existing approved local card and independent ordinary Purnima remain distinct; unique dual overlap or complete first Nishitha with sole Pradosha on the following day, as in Dharmasindhu’s principal rule (Pithoragarh 2034); other cases held.",
     hinduTithi:"आश्विन शुक्ल पूर्णिमा",calculate({dailyPanchang}){
       const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
       const cycles=reviewTithiWindowCycles(days,[["kojagara","आश्विन",14]],
@@ -866,9 +866,16 @@ export const majorFestivalRules = [
       if(!geometry)return {};
       const both=geometry.nishita.filter(n=>geometry.pradosh.some(p=>p.date===n.date));
       const duration=w=>Date.parse(w.end)-Date.parse(w.start);
-      if(both.length!==1||duration(both[0])<=60000||
-         !geometry.pradosh.some(p=>p.date===both[0].date&&duration(p)>60000))return {};
-      return {date:both[0].date,evidence:"kojagara-unique-pradosha-nishita"};
+      if(both.length===1&&duration(both[0])>60000&&
+         geometry.pradosh.some(p=>p.date===both[0].date&&duration(p)>60000))
+        return {date:both[0].date,evidence:"kojagara-unique-pradosha-nishita"};
+      const [first]=geometry.nishita,[later]=geometry.pradosh;
+      if(both.length||geometry.nishita.length!==1||geometry.pradosh.length!==1||
+         Date.parse(later.date)-Date.parse(first.date)!==86400000||duration(later)<=60000)return {};
+      const day=days.find(d=>d.date===first.date);
+      const wholeNight=Date.parse(day?.nextSunrise)-Date.parse(day?.sunset);
+      if(!(wholeNight>0)||duration(first)<=60000||Math.abs(duration(first)-wholeNight/15)>2)return {};
+      return {date:first.date,evidence:"dharmasindhu-kojagara-full-first-nishitha-before-pradosha"};
     }},
   {contentKey:"काली चौदस",ruleId:"kali-chaudas-nishita-date",ruleVersion:"1",
     source:"Existing kali-chaudas-nishita muhurta; Drik Kali Chaudas distinct from Narak Chaturdashi, 2030–2032 Delhi/Gurgaon references; unique local Nishita only",

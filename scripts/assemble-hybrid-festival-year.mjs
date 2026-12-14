@@ -232,6 +232,13 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
           event.description="इस बार कालभैरव जयंती का प्राकट्य-स्मरण उस दिन है जिसके पूरे मध्याह्न में कृष्ण अष्टमी है। यह तारीख है, प्रदोष पूजा या पारण का समय नहीं।";
       }
     }
+    if(rule.ruleId==="kojagara-pradosha-nishita-date"&&
+       row.calculationEvidence==="dharmasindhu-kojagara-full-first-nishitha-before-pradosha"){
+      event.title="कोजागर पूजा";
+      event.description="आश्विन शुक्ल पूर्णिमा के निशीथ में लक्ष्मी और इन्द्र की पूजा तथा रात्रि-जागरण का विधान है। इस बार पूर्णिमा पहली रात के पूरे निशीथ में और अगले दिन के प्रदोष में है। यह कार्ड निशीथ वाली पूजा के लिए है; सामान्य पूर्णिमा की तारीख अलग है।";
+      event.muhurtaRule="kojagara-purnima-nishita";
+      delete event.muhurtaRules;
+    }
     if(rule.ruleId==="dharmasindhu-ratha-saptami-arunodaya"&&
        row.calculationEvidence==="dharmasindhu-ratha-saptami-dual-arunodaya-first-partial"){
       event.description+=" इस बार अरुणोदय के बीच सप्तमी लगती है। स्नान सप्तमी लगने के बाद करें।";
