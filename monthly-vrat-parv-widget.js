@@ -25,8 +25,10 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
   document.getElementById("special-punya-kaal-sentinel")?.remove();
   var pageParams=new URLSearchParams(window.location.search);
   // Preserve bookmarks to the former Mahapata section, not ordinary festival links.
-  var legacyDate=pageParams.get("specialFocus")||"",legacyType=pageParams.get("specialType")||"";
-  var legacyPrecise= /^202[6-9]-\d{2}-\d{2}$|^2030-\d{2}-\d{2}$/.test(legacyDate)&&["vyatipata-mahapat","vaidhriti-mahapat"].includes(legacyType);
+  var oldVaruniType=({"वारुणी योग":"varuni","महावारुणी योग":"mahavaruni","महामहावारुणी योग":"mahamahavaruni"})[pageParams.get("focusTitle")];
+  var oldVaruniDate=pageParams.get("focus")||"";
+  var legacyDate=pageParams.get("specialFocus")||(oldVaruniType?oldVaruniDate:""),legacyType=pageParams.get("specialType")||oldVaruniType||"";
+  var legacyPrecise= /^202[6-9]-\d{2}-\d{2}$|^2030-\d{2}-\d{2}$/.test(legacyDate)&&["vyatipata-mahapat","vaidhriti-mahapat","varuni","mahavaruni","mahamahavaruni"].includes(legacyType);
   var legacyRequested=pageParams.has("specialFocus")||pageParams.has("specialType");
   if(legacyPrecise||(!legacyRequested&&(window.location.hash==="#special-punya-kaal"||pageParams.get("special")==="mahapat"))){
     var target=new URL("https://ourhindudharm.blogspot.com/p/shubh-muhurat.html");
@@ -1621,7 +1623,7 @@ function installQueryClear(input, label) {
     listTitle.textContent=months[month-1]+" "+year+" के व्रत-पर्व";
     var pageTitle=document.getElementById("pageTitle");
     if(pageTitle) pageTitle.textContent=months[month-1]+" "+year+" — व्रत एवं त्योहार";
-    var list=publicDeviJayantiCards(data?.events).filter(inPublicFestivalScope);
+    var list=publicDeviJayantiCards(data?.events).filter(inPublicFestivalScope).filter(item=>!isVaruniFestival(item));
     // वर्ष के सामान्य ग्रहण-कैटलॉग कार्ड स्थान-विशिष्ट नहीं होते।
     // उन्हें हटाकर केवल ऊपर की स्थानीय दृश्यता-जाँच से बने कार्ड दिखाएँ।
     list=list.filter(function(item){
