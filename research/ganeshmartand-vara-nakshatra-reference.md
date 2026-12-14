@@ -1,0 +1,6 @@
+# गणेशमार्तण्ड पंचांग — वार एवं नक्षत्र-संज्ञा
+Owner-supplied printed page photograph, 14 Dec 2026. Headings: नक्षत्र-संज्ञा एवं तदनुसार कार्यों का विवरण; सूर्यादि सात वारों में कार्याकार्य विवरण; आयु विचार. Page number not reliably read. The printed source is an editorial reference, not a substitute for the primary texts already cited.
+- Seven groups match the existing 27-star classification. Additional Abhijit belongs to the Kshipra group in the print; not an extra ordinary daily nakshatra sector. Same-category weekday is educational, not a rule that all activities become auspicious on that weekday. Keep task-specific muhurta rules and agricultural exceptions separate.
+- Incorporate useful non-redundant weekday and class descriptions in the existing lazy-loaded Panchang Gyan module. Keep earlier source links, tithi rules, deity, birth profile and interval calculations. Do not add a separate daily card or introduce new calculation filters.
+- The photograph also contains historical descriptions of harsh activities. Do not publish operational harmful advice; use the existing neutral classification.
+- The separate Jaimini longevity table compares lagnesha/ashtamesha, natal Lagna/Moon and Lagna/Hora Lagna. Not used in daily Panchang or as a factual life expectancy prediction; separate historical research only. No extraction of lifespan forecasts into UI.
