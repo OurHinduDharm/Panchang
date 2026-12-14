@@ -177,3 +177,14 @@ test("Bhishma cards separate different Shraddha and Tarpana dates and omit unres
    for(const e of cards)assert.equal(e.hinduTithi,"माघ शुक्ल अष्टमी");
  }
 });
+
+test("All ten Govardhan dates are separate date-only cards in the partial release",()=>{
+ const dates=["11-15","11-03","10-24","11-11","10-31","10-20","11-08","10-28","11-16","11-05"];
+ for(let year=2031;year<=2040;year++){
+   const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+   const found=events.filter(e=>/^(गोवर्धन पूजा|अन्नकूट)(?:$|\s*[\/|])/u.test(e.title));
+   assert.deepEqual(found.map(e=>[e.date,e.title,e.hinduTithi,e.muhurtaRule]),[
+     [year+"-"+dates[year-2031],"गोवर्धन पूजा / अन्नकूट","कार्तिक शुक्ल प्रतिपदा",""]
+   ]);
+ }
+});

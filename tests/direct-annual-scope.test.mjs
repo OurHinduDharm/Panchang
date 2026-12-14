@@ -8,6 +8,7 @@ import {assembleCalculatedFestivalYear, getHybridFestivalMonth} from "../scripts
 import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCatalogueBindings} from "../scripts/calculate-direct-annual-scope.mjs";
 
 import {reviewBhishmaAshtami} from "../scripts/calculate-direct-bhishma.mjs";
+import {reviewGovardhanPuja} from "../scripts/calculate-direct-govardhan.mjs";
 import {calculateGitaJayantiCompanion} from "../scripts/calculate-direct-named-vrata-batch.mjs";
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
 import {majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart} from "../scripts/permanent-seasonal-festival-rules.mjs";
@@ -82,7 +83,24 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const data = result.calculation;
     assert.ok(data, JSON.stringify(result.issues));
     assertGitaCompanion(result,input.annual);
-    assert.equal(result.scopes.length, 9);
+    assert.equal(result.scopes.length, 10);
+    const gov=data.automatic.records.filter(row=>row.ruleId==="govardhan-kartika-pratipada");
+    assert.deepEqual(gov.map(row=>[row.date,row.contentKey,row.hinduTithi]),[[
+      year+"-"+["11-10","10-30","10-18","11-06","10-27","11-15","11-03"][year-2026],
+      "गोवर्धन पूजा अन्नकूट","कार्तिक शुक्ल प्रतिपदा"
+    ]]);
+    if(year===2032){
+      for(const [fields,reason] of [
+        [{date:"2032-11-04",selectedDate:"2032-11-04"},"date-outside-independent-occurrence"],
+        [{calculationEvidence:"later-sunrise-clearly-covers-nine-muhurtas"},"independent-govardhan-basis-mismatch"],
+        [{calculationStatus:"unresolved",date:undefined,selectedDate:undefined},"missing-independently-selected-date"]
+      ]){
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===gov[0]?{...r,...fields}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===gov[0].occurrenceId&&i.reason===reason),reason);
+      }
+    }
     assert.equal(data.inventory.records.length, result.scopes.reduce((sum, scope) => sum + scope.expected, 0));
     if (year === 2026) assert.equal(result.coverage, null);
     else {
@@ -901,7 +919,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.deepEqual(bhishmaHolds.map(r=>[r.contentKey,r.date]),
         year===2032?[["भीष्माष्टमी एवं भीष्म तर्पण",undefined]]:[]);
 
-      assert.equal(result.coverage.expected-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
+      assert.equal(result.coverage.expected-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
@@ -1870,7 +1888,11 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       }
       assert.ok(result.coverage,"independent coverage missing");
       assert.deepEqual(result.coverage.issues,[]);
-      assert.equal(result.scopes.length,9);
+      assert.equal(result.scopes.length,10);
+      const govardhan=data.automatic.records.filter(r=>r.ruleId==="govardhan-kartika-pratipada");
+      assert.deepEqual(govardhan.map(r=>[r.date,r.hinduTithi]),[
+        [year+"-"+["10-24","11-11","10-31","10-20","11-08","10-28","11-16","11-05"][year-2033],"कार्तिक शुक्ल प्रतिपदा"]
+      ]);
       assert.equal(result.coverage.expected,data.inventory.records.length);
       assert.equal(data.inventory.records.length,data.automatic.records.length);
       // Owner screenshots: Pithoragarh local full-moon date and tithi
@@ -2109,6 +2131,31 @@ test("Independent Annapurna and Gayatri Purnima bindings use local astronomical 
     assert.equal(new Set(reports.filter(r=>r.key===key).map(r=>r.sunrise)).size,8,"independent local sunrise per observer");
   }
   console.log("DEVI_PURNIMA_MULTICITY="+JSON.stringify(reports));
+});
+
+test("Govardhan follows the short or skipped Kartika Pratipada, not ordinary sunrise only",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const y32=sampleFestivalPanchangDays(2032,loc,297,20);
+  const unique="unique-evening-between-adjacent-sunrises",short="short-later-pratipada-earlier-complete-evening";
+  const later="later-sunrise-clearly-covers-nine-muhurtas";
+  assert.deepEqual(reviewGovardhanPuja(y32),{date:"2032-11-03",basis:short});
+  assert.equal(reviewGovardhanPuja(y32.filter(d=>d.date!=="2032-11-04")),null);
+  assert.equal(reviewGovardhanPuja(y32.filter(d=>d.date!=="2032-11-02")),null);
+  const withTail=minutes=>y32.map(d=>{
+    if(d.date!=="2032-11-04")return d;
+    const [one,two]=d.tithiIntervals,end=Date.parse(d.sunrise)+minutes*60000;
+    const tithiEndTime=new Date(end).toISOString();
+    return {...d,sunriseTithi:{...d.sunriseTithi,tithiEndTime},
+      tithiIntervals:[{...one,endTime:tithiEndTime},{...two,startTime:new Date(end+60000).toISOString()}]};
+  });
+  assert.equal(reviewGovardhanPuja(withTail(416)),null,"fixed and proportional ninth muhurta disagree");
+  assert.deepEqual(reviewGovardhanPuja(withTail(460)),{date:"2032-11-04",basis:later});
+
+  assert.deepEqual(reviewGovardhanPuja(sampleFestivalPanchangDays(2038,loc,292,20)),{date:"2038-10-28",basis:unique});
+  assert.deepEqual(reviewGovardhanPuja(sampleFestivalPanchangDays(2037,loc,300,20)),{date:"2037-11-08",basis:later});
+  assert.deepEqual(reviewGovardhanPuja(sampleFestivalPanchangDays(2035,loc,294,20)),{date:"2035-10-31",basis:short});
+  const adhika=y32.map(day=>({...day,masa:"अधिक कार्तिक",sunriseMasa:"अधिक कार्तिक"}));
+  assert.equal(reviewGovardhanPuja(adhika),null);
 });
 
 test("Bhishma's Shraddha and Tarpana use independent local windows, not the same festival label",()=>{
