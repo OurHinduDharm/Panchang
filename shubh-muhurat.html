@@ -23,10 +23,39 @@
 #mahapata-panel .special-kaal-zone{margin:0;color:#80501f;font-size:.8rem}
 #mahapata-panel .special-kaal-middle,#mahapata-panel .special-kaal-duration{font-size:.85rem;margin-top:.25rem}
 #mahapata-panel .month-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mahapata-panel select{font:inherit;width:100%;min-height:44px;background:white;color:#482b16;border:1px solid #cba36e;border-radius:8px;padding:7px}#mahapata-panel .special-kaal-title{color:#8b410d;font-size:18px}
-.panchaka-clear{color:#285c23;font-weight:700}.panchaka-defect{color:#9a3c17;font-weight:600}.panchaka-row{border-bottom:1px solid #ead5b6;padding:8px 0}.panchaka-row:last-child{border-bottom:0}.panchaka-row p{margin:0 0 3px}#form{display:grid;gap:8px}#form label{margin:4px 0 0}#mahapata-panel .month-controls label{display:grid;gap:6px}.panchaka-row small{margin:3px 0}#muhurta-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 12px}#muhurta-categories button{background:#fff8ec;color:#783d11;line-height:1.4;padding:10px 6px;overflow-wrap:anywhere}#muhurta-categories button[aria-pressed="true"]{background:#a74808;color:white;border-color:#a74808}#daily-overview{margin:12px 0}#daily-overview summary{padding:8px 0}#range-form{display:grid;gap:6px}#range-form label{margin:4px 0 0}</style></head>
-<body><main><header><h1>शुभ मुहूर्त</h1><p>पंचक-रहित, साधना एवं विशेष मुहूर्त</p></header>
-<form class="card" id="form"><label for="city">जन्मस्थान नहीं, कार्य करने का स्थान</label><input id="city" type="search" autocomplete="off" placeholder="शहर खोजें" maxlength="100"><div id="choices" aria-live="polite"></div><p id="selected"></p><label for="date">दिनांक</label><input id="date" type="date" required min="2026-01-01" max="2040-12-31"></form>
-<section class="card" id="range-panel"><h2>कार्यविशेष के मुहूर्त खोजें</h2><p>ऊपर चुने हुए स्थान एवं दिनांक के अनुसार। दिन के समय खोजें।</p><form id="range-form"><div id="category-title" style="font-weight:600">मुहूर्त की श्रेणी</div><div id="muhurta-categories" role="group" aria-labelledby="category-title"></div><label for="search-activity">कार्य चुनें</label><select id="search-activity" required></select><label for="search-mode">अवधि</label><select id="search-mode"><option value="day">चयनित दिन</option><option value="week">आगामी सात दिन</option><option value="month">सम्पूर्ण मास</option><option value="year">सम्पूर्ण वर्ष</option><option value="next">निकटतम अनुकूल समय</option></select><button type="submit" style="margin-top:12px">शुभ समय खोजें</button><button type="button" id="search-cancel" hidden>खोज रोकें</button></form><p id="search-status" role="status"></p><div id="search-result" aria-live="polite"></div></section>
+.panchaka-clear{color:#285c23;font-weight:700}.panchaka-defect{color:#9a3c17;font-weight:600}.panchaka-row{border-bottom:1px solid #ead5b6;padding:8px 0}.panchaka-row:last-child{border-bottom:0}.panchaka-row p{margin:0 0 3px}#form{display:grid;gap:8px}#form label{margin:4px 0 0}#mahapata-panel .month-controls label{display:grid;gap:6px}.panchaka-row small{margin:3px 0}#muhurta-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 12px}#muhurta-categories button{background:#fff8ec;color:#783d11;line-height:1.4;padding:10px 6px;overflow-wrap:anywhere}#muhurta-categories button[aria-pressed="true"]{background:#a74808;color:white;border-color:#a74808}#daily-overview{margin:12px 0}#daily-overview summary{padding:8px 0}#range-form{display:grid;gap:6px}#range-form label{margin:4px 0 0}
+/* One quiet visual hierarchy; no external font or icon dependencies. */
+:root{--ink:#43291c;--muted:#795c45;--accent:#a7470b;--line:#ead7bd;--paper:#fffdf8}
+body{color:var(--ink);background:#fff9ef}
+main{max-width:780px;padding:12px}
+header{padding:22px 16px 20px;background:linear-gradient(135deg,#9c3908,#c55a12);border-radius:16px;box-shadow:0 3px 10px #7c3a1014}
+header h1{font-size:clamp(26px,5vw,32px);margin:2px 0 4px;line-height:1.35}header p{margin:0;font-size:14px;color:#fff6e7}
+.site-kicker{font-size:12px;letter-spacing:.08em;color:#fff2da;font-weight:600}
+.card{border-color:var(--line);background:var(--paper);padding:16px;border-radius:14px;margin:12px 0;box-shadow:0 2px 8px #75401908}
+h2{font-size:20px;line-height:1.4;margin:0 0 8px}
+.section-intro{color:var(--muted);font-size:14px;margin:0 0 12px}
+input,select,button{border-color:#d7b995;min-height:46px}
+#selected{color:#79512e;font-size:14px;margin:0}
+#muhurta-categories{gap:8px;margin:4px 0 12px}
+#muhurta-categories button{min-height:54px;border:1px solid #e2c6a1;border-radius:10px;font-size:15px}
+#muhurta-categories button[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #a74808}
+#range-form button[type=submit]{min-height:50px;border:none;background:var(--accent);margin-top:10px}
+#search-cancel,#search-more{background:var(--paper);color:var(--accent);border:1px solid #d7b995}
+#search-status:not(:empty){margin:12px 0;color:var(--muted);font-size:14px}
+.result-heading{font-weight:700;color:#43291c;margin:12px 0 6px}
+.result-context{color:var(--muted);font-size:13px;margin-bottom:10px}
+.result-day{border-top:1px solid var(--line);padding:10px 0 2px}
+.result-day h3{font-size:15px;font-weight:700;margin:0 0 7px;color:#78401b}
+.result-slot{border-left:3px solid #548044;padding:5px 10px;margin:0 0 9px;background:#f4f8ef;border-radius:0 7px 7px 0}
+.result-slot p{font-size:16px;line-height:1.5;margin:0;color:#285c23;font-weight:700;font-variant-numeric:tabular-nums}
+.result-slot small{font-size:13px;color:#57694c}
+#daily-overview>summary{padding:3px 0;line-height:1.55}
+#daily-overview #result .card{box-shadow:none;margin:10px 0;border-radius:10px}
+@media(min-width:640px){main{padding:18px}.card{padding:20px}#muhurta-categories{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head>
+<body><main><header><div class="site-kicker">OurHinduDharm</div><h1>शुभ मुहूर्त</h1><p>कार्य चुनें और अपने स्थान के अनुसार शुभ समय जानें</p></header>
+<form class="card" id="form"><label for="city">कार्य का स्थान</label><input id="city" type="search" autocomplete="off" placeholder="शहर खोजें" maxlength="100"><div id="choices" aria-live="polite"></div><p id="selected"></p><label for="date">दिनांक</label><input id="date" type="date" required min="2026-01-01" max="2040-12-31"></form>
+<section class="card" id="range-panel"><h2>शुभ समय की खोज</h2><p class="section-intro">श्रेणी, कार्य और अवधि चुनें। परिणाम दिनमान के अनुसार हैं।</p><form id="range-form"><div id="category-title" style="font-weight:600">मुहूर्त की श्रेणी</div><div id="muhurta-categories" role="group" aria-labelledby="category-title"></div><label for="search-activity">कार्य चुनें</label><select id="search-activity" required></select><label for="search-mode">अवधि</label><select id="search-mode"><option value="day">चयनित दिन</option><option value="week">आगामी सात दिन</option><option value="month">सम्पूर्ण मास</option><option value="year">सम्पूर्ण वर्ष</option><option value="next">निकटतम अनुकूल समय</option></select><button type="submit" style="margin-top:12px">शुभ समय खोजें</button><button type="button" id="search-cancel" hidden>खोज रोकें</button></form><p id="search-status" role="status"></p><div id="search-result" aria-live="polite"></div></section>
 <details class="card" id="daily-overview"><summary>चयनित दिन के सभी उपलब्ध मुहूर्त</summary><button id="run" form="form" type="submit" style="margin-top:12px">एक दिन के मुहूर्त देखें</button><p id="status" role="status">गणना उपकरण लोड हो रहा है।</p><div id="result" aria-live="polite"></div></details>
 <section class="card" id="mahapata-panel" aria-labelledby="mahapata-title">
 <h2 id="mahapata-title">पाताधिकार — महापात पुण्यकाल</h2>
