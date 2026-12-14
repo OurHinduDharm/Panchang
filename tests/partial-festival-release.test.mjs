@@ -230,3 +230,13 @@ test("Gangaur is one distinct Chaitra Gauri Puja card, including the 2034 skippe
     assert.doesNotMatch(cards[0].title,/मत्स्य|मन्वादि|हरतालिका/);
   }
 });
+
+
+test("2033 Bhadrapada Siddhivinayaka uses the complete first Madhyahna",()=>{
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-2033.json",import.meta.url),"utf8"));
+  const cards=events.filter(e=>e.title.startsWith("श्री गणेश चतुर्थी"));
+  assert.deepEqual(cards.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[
+    ["2033-08-28","भाद्रपद शुक्ल चतुर्थी","vinayaka-chaturthi-madhyahna"]
+  ]);
+  assert.deepEqual(events.filter(e=>e.title==="श्रीगणेश विसर्जन").map(e=>e.date),["2033-09-08"]);
+});

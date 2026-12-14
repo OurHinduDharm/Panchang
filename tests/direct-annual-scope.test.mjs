@@ -52,6 +52,19 @@ function assertVisarjanCompanion(data,anant){
   return rows[0];
 }
 
+test("Bhadrapada Siddhivinayaka keeps a complete first Madhyahna over a partial second",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const dailyPanchang=sampleFestivalPanchangDays(2033,loc,225,45);
+  const rule=majorFestivalRules.find(r=>r.ruleId==="ganesh-chaturthi-madhyahna");
+  assert.equal(rule.ruleVersion,"2");
+  const out=rule.calculate({year:2033,dailyPanchang});
+  assert.deepEqual(out,{date:"2033-08-28",evidence:"dharmasindhu-ganesh-full-first-madhyahna-over-later-partial"});
+  for(const omit of ["2033-08-28","2033-08-29"]){
+    const incomplete=dailyPanchang.filter(d=>d.date!==omit);
+    assert.equal(rule.calculate({year:2033,dailyPanchang:incomplete}).date,undefined);
+  }
+});
+
 test("Final Ganesh Visarjan requires the unique verified regular Anant occurrence",()=>{
   const year=2031,date="2031-09-29",ruleId="anant-bhadrapada-chaturdashi-udaya",key="अनंत चतुर्दशी";
   const parent={date,selectedDate:date,contentKey:key,ruleId,ruleVersion:"1",
@@ -1796,6 +1809,21 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         completeYear:false,publishable:false}));
       assert.ok(data,"direct composition unavailable");
       const gita=assertGitaCompanion(result,input.annual);
+      if(year===2033){
+        const rows=data.automatic.records.filter(r=>r.ruleId==="ganesh-chaturthi-madhyahna");
+        assert.deepEqual(rows.map(r=>[r.date,r.ruleVersion,r.hinduTithi,r.calculationEvidence]),[
+          ["2033-08-28","2","भाद्रपद शुक्ल चतुर्थी","dharmasindhu-ganesh-full-first-madhyahna-over-later-partial"]
+        ]);
+        for(const [fields,reason] of [
+          [{date:"2033-08-29",selectedDate:"2033-08-29"},"date-outside-independent-occurrence"],
+          [{calculationEvidence:"ordinary-madhyahna"},"independent-ganesh-madhyahna-basis-mismatch"]
+        ]){
+          const invalid={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+            r===rows[0]?{...r,...fields}:r)}};
+          assert.ok(auditDirectOccurrenceCoverage(input,invalid,result.adjacentOccurrences).issues.some(i=>
+            i.occurrenceId===rows[0].occurrenceId&&i.reason===reason),reason);
+        }
+      }
       if(year===2034||year===2039){
         const changed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
           r===gita?{...r,date:year+"-"+(year===2034?"12-22":"12-25"),

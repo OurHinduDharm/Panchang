@@ -36,6 +36,17 @@ function annualTithiDecision(observance) {
       const [first,later]=local;
       const ms=Date.parse;
       const overlap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+      if(ruleId==="vinayaka-chaturthi-madhyahna"&&lunarMonth==="भाद्रपद"&&targetTithiIndex===3){
+        // Dharmasindhu, Siddhivinayaka Vrat: a complete first Madhyahna
+        // is not displaced by the next day's partial remainder (2033).
+        // Do not infer an answer when both overlaps are partial.
+        const [u,v]=windows,m=60000;
+        const a=ms(first?.sunrise),b=ms(first?.sunset),c=ms(later?.sunrise),d=ms(later?.sunset);
+        const start=ms(u.start),end=ms(v.end),f0=a+(b-a)*2/5,s0=c+(d-c)*2/5,s1=c+(d-c)*3/5;
+        if(a<b&&b<c&&c<d&&ms(u.end)===c&&ms(v.start)===c&&
+           a+m<start&&start+m<f0&&s0+m<end&&end+m<s1)
+          return {date:first.date,evidence:"dharmasindhu-ganesh-full-first-madhyahna-over-later-partial"};
+      }
       if(ruleId==="varaha-jayanti-aparahna"){
         // Dharmasindhu I.4 (sakalya when the selected tithi is absent
         // at the karma window), I.9 (Tritiya paraviddha after three
@@ -926,8 +937,8 @@ export const majorFestivalRules = [
   {contentKey:"दीपावली लक्ष्मी पूजन",title:"दीपावली / लक्ष्मी पूजन",ruleId:"diwali-lakshmi-pradosha-date",ruleVersion:"1",
     source:"निर्णयसिन्धु II, कार्तिक अमावस्या प्रदोष-व्याप्ति; Drik Pithoragarh 2030–2032, unique local Pradosha only",
     hinduTithi:"कार्तिक कृष्ण अमावस्या",calculate:uniqueEveningFestival("diwali-lakshmi-puja")},
-  {contentKey:"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती",title:"श्री गणेश चतुर्थी / सिद्धिविनायक चतुर्थी — गणेश जयंती",ruleId:"ganesh-chaturthi-madhyahna",ruleVersion:"1",
-    source:"निर्णयसिन्धु II, भाद्रपद शुक्ल चतुर्थी; धर्मसिन्धु, सिद्धिविनायकव्रत; existing unique Madhyahna resolver; dual/neither cases held",
+  {contentKey:"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती",title:"श्री गणेश चतुर्थी / सिद्धिविनायक चतुर्थी — गणेश जयंती",ruleId:"ganesh-chaturthi-madhyahna",ruleVersion:"2",
+    source:"निर्णयसिन्धु II, भाद्रपद शुक्ल चतुर्थी; धर्मसिन्धु, सिद्धिविनायकव्रत; unique Madhyahna, or complete first over later partial as verified in Pithoragarh",
     hinduTithi:"भाद्रपद शुक्ल चतुर्थी",calculate:annualTithiDecision({ruleId:"vinayaka-chaturthi-madhyahna",lunarMonth:"भाद्रपद",targetTithiIndex:3})},
   {contentKey:"श्री मत्स्य अवतार जयन्ती",title:"श्री मत्स्य-अवतार जयन्ती",ruleId:"matsya-jayanti-aparahna",ruleVersion:"2",
     source:"धर्मसिन्धु, चैत्र जयन्ती; निर्णयसिन्धु, दशावतार; empirical 25-minute precedence with one-minute uncertainty guard (Issue #546, Drik owner references)",
