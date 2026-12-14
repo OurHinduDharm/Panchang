@@ -626,7 +626,7 @@ test("eight remaining ordinary Mahalaya tithis join direct permanent calculation
     const isOrdinary = row => !isPurnimaShraddha(row) && !isMaghaShraddha(row) && !isChaturdashiShraddha(row);
     const chaturdashiRule = "dharmasindhu-chaturdashi-shraddha-aparahna";
     const chaturdashiId = year + ":" + chaturdashiRule + ":चतुर्दशी श्राद्ध";
-    const chaturdashiDate = year===2031?undefined:year + "-" + ["10-09","09-28","09-17","10-06","09-26"][year-2026];
+    const chaturdashiDate = year + "-" + ["10-09","09-28","09-17","10-06","09-26","10-14"][year-2026];
     const maghaRule = "magha-shraddha-nakshatra-aparahna";
     const maghaId = year + ":" + maghaRule + ":मघा श्राद्ध";
     const maghaDate = year + "-" + ["10-07","09-27","09-17","10-04","09-25","10-12"][year-2026];
@@ -648,7 +648,7 @@ test("eight remaining ordinary Mahalaya tithis join direct permanent calculation
     assert.deepEqual(combined.ruleBindings.filter(isMaghaShraddha).map(row=>[row.ruleId,row.ruleVersion]),[[maghaRule,"1"]]);
     assert.equal(combined.automatic.records.find(isMaghaShraddha).selectedDate,maghaDate);
     assert.equal(combined.automatic.records.find(isMaghaShraddha).hinduTithi,"आश्विन कृष्ण मघा नक्षत्र");
-    assert.deepEqual(combined.ruleBindings.filter(isChaturdashiShraddha).map(row=>[row.ruleId,row.ruleVersion]),[[chaturdashiRule,"1"]]);
+    assert.deepEqual(combined.ruleBindings.filter(isChaturdashiShraddha).map(row=>[row.ruleId,row.ruleVersion]),[[chaturdashiRule,"2"]]);
     assert.equal(combined.automatic.records.find(isChaturdashiShraddha).selectedDate,chaturdashiDate);
     assert.equal(combined.automatic.records.find(isChaturdashiShraddha).calculationStatus,chaturdashiDate?"selected":"unresolved");
     assert.equal(review.tithis.find(r=>r.index===28&&r.mahalayaPakshaMember)?.selectedDate,null);

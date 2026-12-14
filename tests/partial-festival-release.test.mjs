@@ -113,7 +113,7 @@ test("Magha Shraddha retains its nakshatra identity and separate cards through 2
 });
 
 test("Chaturdashi Shraddha is distinct from the ordinary rites and holds unverified Aparahna cases",()=>{
- const dates=["09-28","09-17","10-06","09-26",null,"10-03","09-22","10-10","09-30","09-18",null,"09-27",null,"10-04"];
+ const dates=["09-28","09-17","10-06","09-26","10-14","10-03","09-22","10-10","09-30","09-18",null,"09-27","09-17","10-04"];
  for(let year=2027;year<=2040;year++){
    const day=dates[year-2027],date=day&&year+"-"+day;
    const name=year<2031?date.slice(0,7):"partial-"+year;
