@@ -23,7 +23,9 @@ function makeCard(key,label,now){
  for(const button of [prev,next])button.type="button";
  prev.setAttribute("aria-label",label+" — पिछला योग");next.setAttribute("aria-label",label+" — अगला योग");
  nav.append(prev,next);
- card.append(el("h4",label),body,nav,notice);
+ const title=el("h4",label);
+ if(key==="mahamahavaruni")title.append(el("span","अति दुर्लभ","varuni-rare-tag"));
+ card.append(title,body,nav,notice);
  const exact=isVaruniFocus&&type===key?findVaruniEvent(key,{now,date:focus}):null;
  let row=exact||findVaruniEvent(key,{now});
  function show(){
