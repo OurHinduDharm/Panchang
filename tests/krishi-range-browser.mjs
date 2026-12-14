@@ -62,11 +62,20 @@ try{
   if(id==="bsTree"){
    const results=page.locator("#result section").first(),rows=results.locator(".result-row"),more=results.locator(".result-more");
    const total=Number((await results.locator("p").first().textContent()).match(/^([0-9]+) अंतराल/)[1]);
-   assert.equal(await rows.count(),Math.min(total,12));
-   assert.ok(total>12,"Monthly tree planting fixture must exercise pagination");
+   const groups=results.locator(".result-day");
+   assert.equal(await groups.count(),12);
+   assert.ok(await more.isVisible(),"Monthly tree planting fixture must exercise pagination");
+   assert.ok(await rows.count()>=12);
+   assert.equal(await groups.locator("h3.result-date").count(),await groups.count());
+   assert.equal(await rows.locator(".result-date").count(),0);
    const first=await rows.first().textContent();
    while(await more.isVisible())await more.click();
    assert.equal(await rows.count(),total);
+   const dates=await groups.evaluateAll(nodes=>nodes.map(n=>n.dataset.date));
+   assert.equal(new Set(dates).size,dates.length);
+   assert.ok(dates.length>12);
+   assert.equal(await groups.locator("h3.result-date").count(),dates.length);
+   assert.equal(await rows.locator(".result-date").count(),0);
    assert.equal(await rows.first().textContent(),first);
    assert.equal(await more.isVisible(),false);
   }
