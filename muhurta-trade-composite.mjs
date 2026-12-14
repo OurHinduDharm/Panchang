@@ -1,0 +1,63 @@
+// MC 2.16–17 and Satika/Piyushadhara. Distinct source profiles.
+// Explicit chart inputs, no guessed planetary class or house convention.
+const buy=new Set([0,13,14,21,23,26]);
+const sell=new Set([1,2,8,10,15,19,24]);
+const shop=new Set([0,3,4,7,11,12,13,16,20,25,26]);
+const grahas=["sun","moon","mars","mercury","jupiter","venus","saturn","rahu","ketu"];
+const valid=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+const unavailable=()=>({status:"unavailable",rows:[],windows:[]});
+export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=null,grahas:chart}={}){
+ if(!["buy","sell","shop"].includes(activity))throw new RangeError("activity");
+ if(!valid(nakshatra,0,26)||!valid(tithi,0,29)||!valid(weekday,0,6)||!valid(lagna,1,12))return {status:"unavailable",failed:[],missing:["panchanga"]};
+ if(abhijit!==null&&typeof abhijit!=="boolean")throw new TypeError("abhijit");
+ const failed=[],missing=[];
+ const check=(condition,name)=>{if(!condition)failed.push(name)};
+ if(activity==="buy"){
+  if(!buy.has(nakshatra))return {source:"MC 2.16",status:sell.has(nakshatra)?"not-matched":"not-specified",failed:["nakshatra"],missing:[]};
+  return {source:"MC 2.16",status:"matched",failed:[],missing:[]};
+ }
+ const rikta=[4,9,14].includes(tithi%15+1);
+ check(!rikta,"rikta-tithi");check(lagna!==11,"aquarius-lagna");
+ if(activity==="sell")check(sell.has(nakshatra),"nakshatra");
+ else {
+  check(weekday!==2,"tuesday");
+  if(!shop.has(nakshatra)&&abhijit!==true){if(abhijit===null)missing.push("abhijit");else failed.push("nakshatra")}
+ }
+ // Natural classification must be supplied by a source-reviewed provider.
+ // Mercury and Moon are conditional; absence is NOT equivalent to benefic.
+ const complete=chart&&grahas.every(k=>valid(chart[k]?.house,1,12)&&["benefic","malefic"].includes(chart[k]?.nature));
+ if(!complete)missing.push("planetary-houses-and-nature");
+ else {
+  const benefics=grahas.filter(k=>chart[k].nature==="benefic");
+  const malefics=grahas.filter(k=>chart[k].nature==="malefic");
+  if(activity==="sell"){
+   check(benefics.length>0&&benefics.every(k=>[1,4,5,7,9,10].includes(chart[k].house)),"benefics-kendra-trikona");
+   check(malefics.every(k=>[3,6,11].includes(chart[k].house)),"malefics-3-6-11");
+  }else{
+   check(chart.moon.house===1&&chart.venus.house===1,"moon-venus-lagna");
+   check(malefics.every(k=>![8,12].includes(chart[k].house)),"malefics-not-8-12");
+   // Moon and Venus separately enjoined at lagna. The remaining benefics
+   // occupy the stated favorable set; do not require three distinct houses.
+   const remaining=benefics.filter(k=>k!=="moon"&&k!=="venus");
+   check(remaining.length>0&&remaining.every(k=>[2,10,11].includes(chart[k].house)),"remaining-benefics-2-10-11");
+  }
+ }
+ return {source:"MC 2.17 Satika",status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing};
+}
+// Intersect already validated panchanga/planetary partitions. This adapter
+// requires exact, contiguous chart intervals (including nature changes).
+// It is intentionally not a sampled/noon chart generator.
+export function tradeCompositeIntervals({activity,start,end,weekday,panchanga,charts}={}){
+ if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<=start||end-start>108000000||!valid(weekday,0,6))return unavailable();
+ const partition=rows=>Array.isArray(rows)&&rows.length&&rows[0].start===start&&rows.at(-1).end===end&&rows.every((r,i)=>r&&Number.isSafeInteger(r.start)&&Number.isSafeInteger(r.end)&&r.start<r.end&&(!i||rows[i-1].end===r.start));
+ if(!partition(panchanga)||(activity!=="buy"&&!partition(charts)))return unavailable();
+ const edges=[...new Set([start,end,...panchanga.map(r=>r.end),...(activity==="buy"?[]:charts.map(r=>r.end))])].sort((a,b)=>a-b),rows=[],windows=[];
+ for(let i=0;i<edges.length-1;i++){
+  const a=edges[i],b=edges[i+1],p=panchanga.find(r=>r.start<=a&&r.end>=b),c=activity==="buy"?null:charts.find(r=>r.start<=a&&r.end>=b);
+  if(!p||(activity!=="buy"&&!c))return unavailable();
+  const r=tradeDecision({activity,nakshatra:p.nakshatra,tithi:p.tithi,lagna:p.lagna,weekday,abhijit:c?.abhijit??null,grahas:c?.grahas});
+  rows.push({start:a,end:b,...r});
+  if(r.status==="matched"){const prev=windows.at(-1);if(prev?.end===a)prev.end=b;else windows.push({start:a,end:b})}
+ }
+ return {status:rows.some(r=>r.status==="unavailable")?"partial":"calculated",rows,windows};
+}
