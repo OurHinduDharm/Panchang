@@ -2,9 +2,9 @@
   "integration": {
     "model": "NAIF-DE440s",
     "days": 5479,
-    "rows": 129321,
+    "rows": 129582,
     "barred": 2873,
-    "relieved": 14362,
+    "relieved": 14391,
     "unknown": 0,
     "dates": []
   },

@@ -8,6 +8,10 @@ import {analyzeKartari} from "./kundli/kartari-yogas.mjs";
 import {grahaBala,shadvarga} from "./strength.mjs";
 
 export const DAY=86400000;
+// MC 6.55, Piyushadhara 6.53. Last quarter of Uttara Ashadha
+// plus the first fifteenth of Shravana, in unrounded sidereal degrees.
+export const ABHIJIT_END=280+8/9;
+export const inAbhijit=x=>x>=83*360/108&&x<ABHIJIT_END;
 const J2000=Date.UTC(2000,0,1,12);
 const ERA_RATE=360*1.00273781191135448;
 const key=id=>id.replace(/^(Mean|True)/,"").toLowerCase();
@@ -45,7 +49,7 @@ export function createSky({astronomy,panchang,observer,nodeModel,timeAt,kernel=n
     }
     return {instant,frame};
   }
-  function snapshot(ms,{detail=true,speed=false}={}) {
+  function snapshot(ms,{detail=true,speed=false,withVargas=false}={}) {
     const {instant,frame}=epoch(ms),frames=frame();
     const lagna=calculateLagna(frames);
     const chart=buildKundli({core:{at:()=>instant},utc:new Date(ms),speed,nodeModel,lagna,
@@ -53,9 +57,14 @@ export function createSky({astronomy,panchang,observer,nodeModel,timeAt,kernel=n
     const limbs=birthLunarLimbs(instant),kartari=analyzeKartari(chart);
     const grahas=Object.fromEntries(chart.graha.map(g=>{
       const id=g.id.replace(/^(Mean|True)/,"");
-      return [key(id),{rashi:g.rashi,nakshatra:g.nakshatra,house:g.house,navamsha:g.navamshaRashi,nature:kartari.classification[id]}];
+      return [key(id),{rashi:g.rashi,nakshatra:g.nakshatra,pada:g.pada,abhijit:inAbhijit(g.longitude),
+        house:g.house,navamsha:g.navamshaRashi,nature:kartari.classification[id]}];
     }));
     const state={ms,lagna:chart.lagna,limbs,grahas,kartari};
+    if(withVargas){
+      state.shadvarga={lagna:shadvarga(lagna.sidereal)};
+      for(const g of chart.graha)state.shadvarga[key(g.id)]=shadvarga(g.longitude);
+    }
     if(!detail)return state;
     const sripati=calculateSripati(frames);
     const positions=chart.graha.map(g=>({...g,shadvarga:shadvarga(g.longitude),

@@ -1,7 +1,8 @@
+import {durmuhurta} from "./vivaha.mjs";
 import {createSky} from "./astronomy.mjs";
 import {createLunarMonth,createMahapataCalendar} from "./calendar.mjs";
 import {createVisibility} from "./visibility.mjs";
-import {transitions,joinPartitions} from "./transitions.mjs";
+import {transitions,joinPartitions,extraAngularCuts} from "./transitions.mjs";
 import {activities,evaluateRow} from "./rules.mjs";
 import {personalStrength} from "./personal.mjs";
 import {findLocalRiseSet} from "../local-horizon-events.mjs";
@@ -59,21 +60,24 @@ export function createMuhurtaEngine(options){
     const bounds=solar(date);
     const {sunrise:start,sunset,nextSunrise:end,midday}=bounds;
     const weekday=getWeekdayForIsoDate(date);
-    const lagnaNavamsha=["annaprashana","vivaha","grihapraveshaNew","grihapraveshaRestored"].includes(request.activity)||request.lagnaNavamsha===true;
+    const withVargas=request.shadvarga===true;
+    const lagnaNavamsha=withVargas||["annaprashana","vivaha","grihapraveshaNew","grihapraveshaRestored"].includes(request.activity)||request.lagnaNavamsha===true;
     const parts=transitions(sky,start,end,{lagnaNavamsha});
     const phases=visibility(Number(date.slice(0,4)),start,end);
-    const extra=[sunset,midday];
+    const extra=[sunset,midday,...extraAngularCuts(sky,parts,withVargas)];
     if(request.activity==="upanayana"){
       bounds.aparahna=start+Math.ceil(2*(sunset-start)/3);
       extra.push(bounds.aparahna);
     }
     const calendar=["vivaha","upanayana","grihapraveshaNew","grihapraveshaRestored","devapratishtha",
       "annaprashana","akshararambha","namakarana","vrata-start","vrata-udyapana"].includes(request.activity);
+    const durmuhurtas=calendar&&!request.activity.startsWith("vrata-")?durmuhurta(bounds,weekday):[];
+    for(const slot of durmuhurtas)extra.push(slot.start,slot.end);
     const contacts=calendar?mahapatas(date,start,end):[];
     for(const contact of contacts)extra.push(contact.start,contact.end);
     const times=joinPartitions(start,end,{...parts,guruVisibility:phases.Jupiter,shukraVisibility:phases.Venus},extra);
     const tithis=tithiRows(parts.karana);
-    const context={...bounds,tithis,tithiKshaya:tithis.length===3,contacts};
+    const context={...bounds,tithis,tithiKshaya:tithis.length===3,contacts,durmuhurtas};
     if(calendar){
       // MC 1.34, Piyushadhara. Distinguish the middle tithi of a
       // three-tithi sunrise day from a tithi touching three sunrise days.
@@ -91,7 +95,7 @@ export function createMuhurtaEngine(options){
     const rows=[];
     for(let i=1;i<times.length;i++){
       const a=times[i-1],b=times[i];
-      const chart=sky.snapshot(a,{detail:false});
+      const chart=sky.snapshot(a,{detail:false,withVargas});
       const {limbs,grahas,lagna}=chart;
       const yoga=rowAt(parts.yoga,a);
       if(yoga.index!==limbs.yoga-1||rowAt(parts.karana,a).index!==limbs.karanaIndex-1)
@@ -101,7 +105,9 @@ export function createMuhurtaEngine(options){
           navamshaPart:((lagna.nakshatra-1)*4+lagna.pada-1)%9+1}:{rashi:lagna.rashi},
         limbs,grahas,yoga,guruPhase:phaseName(rowAt(phases.Jupiter,a).phase),
         shukraPhase:phaseName(rowAt(phases.Venus,a).phase)};
+      if(withVargas)row.shadvarga=chart.shadvarga;
       if(calendar){
+        row.durmuhurta=rowAt(durmuhurtas,a)??null;
         const t=rowAt(tithis,a);
         row.calendar={masa:t.masa,kshaya:t.kshaya,vriddhi:t.vriddhi,
           mahapata:rowAt(contacts,a)?.type??null};
@@ -149,5 +155,5 @@ export function createMuhurtaEngine(options){
 export function tradeInputs({start,end,weekday,rows}){
   return {start,end,weekday,
     panchanga:rows.map(({start,end,tithi,nakshatra,lagna})=>({start,end,tithi,nakshatra,lagna:lagna.rashi})),
-    charts:rows.map(({start,end,grahas})=>({start,end,grahas,abhijit:null}))};
+    charts:rows.map(({start,end,grahas})=>({start,end,grahas,abhijit:grahas.moon.abhijit}))};
 }

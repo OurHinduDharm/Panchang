@@ -73,3 +73,21 @@ test("reject unavailable location and invalid date or task",()=>{
   const incomplete=createMuhurtaEngine({...options,observer:{...options.observer,elevation:null}});
   assert.throws(()=>incomplete.day("2026-01-01",{activity:"buy"}));
 });
+
+test("optional D1, 2, 3, 9, 12 and unequal D30 rows remain constant for the ascendant and all nine grahas",()=>{
+  const day=engine.day("2026-12-14",{activity:"buy",shadvarga:true});
+  // D9 and D12 share 36 edges. D30 contributes 12 independent edges.
+  assert.ok(day.rows.length>=108+144-36+12);
+  const counts={D1:0,D2:0,D3:0,D9:0,D12:0,D30:0};
+  let prev;
+  for(const row of day.rows){
+    const vars=row.shadvarga;
+    assert.equal(Object.keys(vars).length,10);
+    const last=engine.at(row.end-1,{withVargas:true,detail:false});
+    assert.deepEqual(vars,last.shadvarga);
+    if(prev)for(const k of Object.keys(counts))if(vars.lagna[k]!==prev[k])counts[k]++;
+    prev=vars.lagna;
+  }
+  for(const [key,n] of Object.entries({D1:12,D2:12,D3:36,D9:108,D12:144,D30:60}))
+    assert.ok(Math.abs(counts[key]-n)<=2,key+" "+counts[key]);
+});

@@ -35,18 +35,26 @@ export function guruBala(birthRashi,{rashi,navamsha}){
   return {source:"MC 5.46–47, Piyushadhara",house,base,relief,adverse,status};
 }
 
+const sunVedha={6:12,10:4,3:9,11:5};
 const moonVedha={1:5,3:9,6:12,7:2,10:4,11:8};
 const shuklaVedha={2:6,9:8,5:4};
 const guruVedha={2:12,5:4,7:3,9:10,11:8};
 function vedha(grahas,birthRashi,body,map){
   const house=wholeSignHouse(grahas[body].rashi,birthRashi);
   const at=n=>Object.entries(grahas)
-    .filter(([key,g])=>key!==body&&!(body==="moon"&&key==="mercury")&&wholeSignHouse(g.rashi,birthRashi)===n)
+    .filter(([key,g])=>key!==body&&!(body==="moon"&&key==="mercury")&&
+      !(body==="sun"&&key==="saturn")&&wholeSignHouse(g.rashi,birthRashi)===n)
     .map(([key])=>key);
   const obstruction=map[house]??null;
   const reverse=Object.keys(map).filter(n=>map[n]===house).flatMap(n=>at(Number(n)));
   const blockers=obstruction===null?[]:at(obstruction);
   return {house,obstruction,blockers,reverse,source:"MC 4.1–5, janma-rashi reckoning"};
+}
+
+export function sunBala(birthRashi,grahas){
+  const transit=vedha(grahas,birthRashi,"sun",sunVedha);
+  const ok=transit.obstruction==null?transit.reverse.length>0:!transit.blockers.length;
+  return {...transit,status:ok?"favorable":"unfavorable"};
 }
 
 export function chandraBala(birthRashi,grahas,tithi){
@@ -81,6 +89,7 @@ export function personalStrength({grahas,limbs},birth={}){
     (4*nakshatra<=9*(rashi-1)||4*(nakshatra-1)>=9*rashi))throw new RangeError("Birth sign and star do not overlap");
   return {
     tara:nakshatra==null?null:taraBala(nakshatra,limbs.nakshatra,limbs.pada),
+    sun:rashi==null?null:sunBala(rashi,grahas),
     chandra:rashi==null?null:chandraBala(rashi,grahas,limbs.tithi),
     guru:rashi==null?null:guruBala(rashi,grahas.jupiter),
     guruTransit:rashi==null?null:vedha(grahas,rashi,"jupiter",guruVedha)

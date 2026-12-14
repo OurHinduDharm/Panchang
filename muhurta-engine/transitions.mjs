@@ -2,7 +2,7 @@ import {forwardAngleIntervals} from "../muhurta-intervals.mjs";
 import {lagnaIntervals} from "../hal-pravahan.mjs";
 import {calculateLagna} from "../muhurta-lagna-geometry.mjs";
 import {subdivisions} from "./sphuta-v1.mjs";
-import {DAY} from "./astronomy.mjs";
+import {DAY,ABHIJIT_END} from "./astronomy.mjs";
 
 const HOUR=3600000;
 const sector=x=>{
@@ -14,6 +14,13 @@ const sector=x=>{
 // brackets and subdivide even equal-sector endpoints near a possible turning
 // point. The curvature guard is a numerical search heuristic, not an orbit law.
 export function movingPadaIntervals({start,end,angleAt}) {
+  return movingIntervals(start,end,angleAt,x=>{
+    const index=sector(x);
+    return {index,margin:Math.min(x-index*360/108,(index+1)*360/108-x)};
+  });
+}
+
+function movingIntervals(start,end,angleAt,measure) {
   if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<=start||end-start>30*HOUR)
     throw new RangeError("One observing day required");
   const rows=[],cache=new Map();
@@ -21,8 +28,7 @@ export function movingPadaIntervals({start,end,angleAt}) {
     if(cache.has(t))return cache.get(t);
     const x=angleAt(t);
     if(!Number.isFinite(x)||x<0||x>=360)throw new RangeError("Invalid planetary angle");
-    const index=sector(x);
-    const p={index,margin:Math.min(x-index*360/108,(index+1)*360/108-x)};
+    const p=measure(x);
     cache.set(t,p);
     return p;
   }
@@ -47,6 +53,36 @@ export function movingPadaIntervals({start,end,angleAt}) {
   for(let a=start;a<end-1;a+=HOUR)scan(a,Math.min(end-1,a+HOUR));
   rows.push({start:from,end,index});
   return rows;
+}
+
+// The beginning of Abhijit is already a pada boundary. Its end falls
+// inside quarter 84. For six-varga detail, D9 covers D1 and D3, and D12
+// covers D2 and all but one unequal D30 cut per sign (BPHS ch. 7).
+export function extraAngularCuts(sky,parts,withVargas){
+  const cuts=[];
+  const bodies=["Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn",sky.nodeModel+"Rahu",sky.nodeModel+"Ketu"];
+  if(withVargas)bodies.push("lagnaPada");
+  for(const body of bodies){
+    const angleAt=body==="lagnaPada"?t=>calculateLagna(sky.epoch(t).frame()).sidereal:
+      t=>sky.epoch(t).instant.angle(body);
+    for(const {index,start,end} of parts[body]){
+      const targets=[];
+      if(index===84&&body!=="lagnaPada")targets.push(ABHIJIT_END);
+      if(withVargas){
+        const sign=Math.floor(index/9);
+        const left=index*360/108,right=(index+1)*360/108;
+        const inside=x=>{if(x>left&&x<right)targets.push(x)};
+        for(let i=1;i<12;i++)inside(30*sign+2.5*i);
+        inside(30*sign+(sign%2===0?18:12));
+      }
+      for(const target of targets){
+        const spans=movingIntervals(start,end,angleAt,
+          x=>({index:Number(x>=target),margin:Math.abs(x-target)}));
+        for(const p of spans.slice(1))cuts.push(p.start);
+      }
+    }
+  }
+  return cuts;
 }
 
 const GHATI=24*60000;

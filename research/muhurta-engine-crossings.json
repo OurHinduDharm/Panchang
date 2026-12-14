@@ -2,9 +2,9 @@
   "integration": {
     "model": "Astronomy Engine",
     "days": 5479,
-    "rows": 129321,
+    "rows": 129582,
     "barred": 2872,
-    "relieved": 14363,
+    "relieved": 14392,
     "unknown": 0,
     "dates": []
   },

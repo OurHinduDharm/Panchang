@@ -60,6 +60,6 @@ export function entryConditions(row,request,decision){
   decision.placementMatches=Object.fromEntries(Object.entries(g).map(([key,p])=>
     [key,p.nature==="benefic"?[2,3,4,5,7,9,10,11].includes(p.house):
       p.nature==="malefic"?[3,6,11].includes(p.house):null]));
-  pending.push("benefic-malefic-group-scope","upachaya-and-fixed-sign-variants","nakshatra-vedha",
+  pending.push("benefic-malefic-group-scope","upachaya-and-fixed-sign-variants","historical-star-occupation",
     "venus-direction","other-entry-doshas");
 }

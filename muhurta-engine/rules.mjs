@@ -3,6 +3,7 @@ import {ceremonyScreen,ceremonyScreenIds} from "../muhurta-ceremony-screens.mjs"
 import {shantiAnushthanaScreen,vrataFirstOrUdyapanaScreen} from "../devotional-muhurta.mjs";
 import {panchakaRahita,tradeNakshatra,travelShoola} from "../muhurta-source-rules.mjs";
 import {wholeSignHouse} from "./kundli/kundli.mjs";
+import {vivahaConditions,saptaShalaka} from "./vivaha.mjs";
 import {entryConditions} from "./entry.mjs";
 import {personalStrength} from "./personal.mjs";
 
@@ -70,7 +71,7 @@ function annaprashana(row,request,day,decision){
   // the placement evidence without declaring an unverified node exception.
   decision.placementMatches=Object.fromEntries(Object.entries(g).map(([k,p])=>
     [k,p.nature==="benefic"?[1,3,4,5,7,9].includes(p.house):p.nature==="malefic"?[3,6,11].includes(p.house):null]));
-  pending.push("benefic-malefic-group-scope","nakshatra-vedha");
+  pending.push("benefic-malefic-group-scope","historical-star-occupation");
 }
 
 function requirePhases(row,{failed,missing}){
@@ -90,7 +91,7 @@ export function evaluateRow(row,request,day){
   const {activity,birth={}}=request;
   if(!activities.includes(activity))throw new RangeError("Unknown muhurta activity");
   const {grahas:g,limbs,lagna,weekday,tithi,nakshatra}=row;
-  const personal=personalStrength(row,birth);
+  const personal=personalStrength(row,activity==="vivaha"?request.bride??birth:birth);
   const panchaka=panchakaRahita({tithi,weekday,nakshatra,lagna:lagna.rashi});
   const vishti=bhadra(row,day);
   const result={failed:[],missing:[],pending:[],relieved:[],personal,panchaka,bhadra:vishti};
@@ -119,6 +120,13 @@ export function evaluateRow(row,request,day){
     // A Mahapata excludes this mangala interval. Do not extend it to japa,
     // snana, dana or a prescribed vrata. No universal day-long exclusion.
     if(!vratas.includes(activity)){
+      if(activity!=="vivaha"){
+        if(row.durmuhurta)failed.push("durmuhurta");
+        result.vedha=saptaShalaka(g);
+        for(const k of result.vedha.blocked)failed.push("sapta-shalaka-"+k);
+        for(const k of result.vedha.uncertain)missing.push("sapta-shalaka-"+k);
+        for(const k of result.vedha.clearPada)relieved.push("different-pada-"+k);
+      }
       if(mahapata)failed.push("mahapata-"+mahapata);
       if(limbs.tithi===30)failed.push("amavasya");
       if(kshaya)failed.push("tithi-kshaya");
@@ -161,7 +169,7 @@ export function evaluateRow(row,request,day){
       else if(tithi!==target)failed.push("outside-target-tithi");
     }
   }else if(anushthana.includes(activity)){
-    apply(shantiAnushthanaScreen({activity,ritualScope:request.ritualScope,nakshatra,
+    apply(shantiAnushthanaScreen({activity,ritualScope:request.ritualScope,nakshatra,abhijit:g.moon.abhijit,
       sunHouse:g.sun.house,moonHouse:g.moon.house,jupiterHouse:g.jupiter.house,
       guruPhase:row.guruPhase,shukraPhase:row.shukraPhase}));
     if(result.pending.includes("maitra-reading-variant"))missing.push("maitra-reading");
@@ -170,7 +178,7 @@ export function evaluateRow(row,request,day){
     checkGuru(personal,result);
     if(activity==="vivaha"){
       apply(marriagePlacements(g,lagna.rashi));
-      result.source="MC 5.46–47, 6.85–88";
+      vivahaConditions(row,request,result);
       if(lagna.navamshaPart===9){
         if(lagna.navamshaRashi===lagna.rashi)relieved.push("vargottama-last-navamsha");
         else failed.push("last-navamsha");
@@ -178,7 +186,6 @@ export function evaluateRow(row,request,day){
       const movable=r=>[1,4,7,10].includes(r);
       if([7,10].includes(g.moon.rashi)&&movable(lagna.rashi)&&movable(lagna.navamshaRashi))
         failed.push("movable-lagna-and-navamsha");
-      pending.push("couple-specific-conditions","calendar-and-other-vivaha-doshas");
     }else{
       result.source="MC 5.40–41,46–48";
       if(![0,1,3,4,5].includes(weekday))failed.push("weekday");
