@@ -59,6 +59,17 @@ try{
   await page.locator("#result").getByText(title+" — चयनित नियम के अनुकूल समय",{exact:true}).waitFor();
   await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
   assert.ok((await page.locator("#result .muted").textContent()).includes(proof));
+  if(id==="bsTree"){
+   const results=page.locator("#result section").first(),rows=results.locator(".result-row"),more=results.locator(".result-more");
+   const total=Number((await results.locator("p").first().textContent()).match(/^([0-9]+) अंतराल/)[1]);
+   assert.equal(await rows.count(),Math.min(total,12));
+   assert.ok(total>12,"Monthly tree planting fixture must exercise pagination");
+   const first=await rows.first().textContent();
+   while(await more.isVisible())await more.click();
+   assert.equal(await rows.count(),total);
+   assert.equal(await rows.first().textContent(),first);
+   assert.equal(await more.isVisible(),false);
+  }
   assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं/).count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
