@@ -2870,3 +2870,23 @@ test("Kojagara uses full first Nishitha when only the next day has Pradosha",()=
     assert.deepEqual(rule.calculate({dailyPanchang:dailyPanchang.filter(d=>d.date!==day)}),{});
   }
 });
+
+test("Magha Ganesh uses greater partial Madhyahna, not the later sunrise", async()=>{
+  const {reviewVinayakaCycle,selectMaghaGaneshDate}=await import("../vinayaka-madhyahna-review.mjs");
+  const basis="magha-ganesh-jayanti-greater-partial-madhyahna";
+  for(const [year,first,name,latitude,longitude,elevation,wanted] of [
+    [2035,11,"Pithoragarh",29.5828,80.2182,1650,12],
+    [2040,15,"Pithoragarh",29.5828,80.2182,1650,16],
+    [2040,15,"Bhiwani",28.79304,76.13968,0,15],
+    [2040,15,"Porur",13.038,80.156,0,16]
+  ]){
+    const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(sampleFestivalPanchangDays(
+      year,{name,latitude,longitude,elevation},30+first-3,8)));
+    const review=reviewVinayakaCycle(days.filter(d=>[year+"-02-"+first,year+"-02-"+(first+1)].includes(d.date)));
+    assert.deepEqual(review.evidence.map(w=>[w.full,w.udayaCovered]),[[false,false],[false,true]]);
+    assert.deepEqual(selectMaghaGaneshDate(review),{date:year+"-02-"+wanted,basis});
+    const near={...review,evidence:review.evidence.map(w=>({...w,coverageMs:1800000+(w.udayaCovered?60000:0)}))};
+    assert.equal(selectMaghaGaneshDate(near),null);
+    assert.equal(selectMaghaGaneshDate({...review,evidence:review.evidence.map(w=>({...w,full:true}))}),null);
+  }
+});

@@ -3,7 +3,7 @@ import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles,uniqueCompleteSunriseDay} from "../festival-tithi-partitions.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
-import {reviewVinayakaCycle, selectMonthlyVinayakaDate} from "../vinayaka-madhyahna-review.mjs";
+import {reviewVinayakaCycle, selectMaghaGaneshDate, selectMonthlyVinayakaDate} from "../vinayaka-madhyahna-review.mjs";
 import {reviewAnnualChandraDarshan} from "./annual-chandra-darshan-evidence.mjs";
 import {reviewAnnualPurnima,generalPurnimaCard} from "./annual-purnima-evidence.mjs";
 import {reviewAnnualSankranti, sankrantiContentKey} from "./annual-catalogue-evidence.mjs";
@@ -97,14 +97,14 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw, as
       return;
     }
     const occurrenceId = ruleId + "::" + cycleId;
-    const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: [vinayaka,purnima,fasting,namedAmavasya].includes(ruleId) || (ruleId === solar && ["मकर","कर्क"].some(sign=>key===sankrantiContentKey(sign))) ? "2" : "1"};
+    const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: key === maghaGaneshKey ? "3" : [vinayaka,purnima,fasting,namedAmavasya].includes(ruleId) || (ruleId === solar && ["मकर","कर्क"].some(sign=>key===sankrantiContentKey(sign))) ? "2" : "1"};
     if (!templates.has(key)) {
       const template = sourceTemplates.get(key) ?? (fallback && {key, title: key, ...fallback});
       if (!template?.title?.trim() || (ruleId !== solar && template.title !== (key === maghaGaneshKey ? maghaGaneshTitle : key === "प्रद्युम्न चतुर्थी विनायक चतुर्थी" ? "प्रद्युम्न चतुर्थी / विनायक चतुर्थी" : ["चैत्र","वैशाख","आषाढ़","आश्विन","अधिक ज्येष्ठ"].map(generalPurnimaCard).find(card=>card.key===key)?.title ?? key)) ||
           !template.description?.trim() || !inPublicFestivalScope(template))
         throw Error("Missing or invalid festival content: " + key);
       templates.set(key, ruleId === solar ? {...template, muhurtaRule: solar} : ruleId === crescent ? {...template, description: "अमावस्या के बाद नवचन्द्र के प्रथम सम्भावित दर्शन का पर्व। चन्द्रमा के दर्शन एवं अर्घ्य देने की परंपरा है।"} : template);
-      ruleBindings.push({contentKey: key, ruleId, ruleVersion: identity.ruleVersion, source: ruleId === solar && key === sankrantiContentKey("मकर") ? sources[ruleId] + "; निर्णयसिन्धु अयननिर्णय; दृक् पंचांग मकर संक्रान्ति नियम" : ruleId === solar && key === sankrantiContentKey("कर्क") ? sources[ruleId] + "; धर्मसिन्धु प्रथम परिच्छेद, संक्रान्तिनिर्णय; आरम्भिक रात्रि में केवल संक्रान्ति की तारीख़" : key === maghaGaneshKey ? sources[ruleId] + "; माघ गणेश जयंती: दृक् पंचांग, मध्याह्नव्यापिनी पूर्वविद्धा; केवल एक व्याप्ति प्रमाणित" : sources[ruleId]});
+      ruleBindings.push({contentKey: key, ruleId, ruleVersion: identity.ruleVersion, source: ruleId === solar && key === sankrantiContentKey("मकर") ? sources[ruleId] + "; निर्णयसिन्धु अयननिर्णय; दृक् पंचांग मकर संक्रान्ति नियम" : ruleId === solar && key === sankrantiContentKey("कर्क") ? sources[ruleId] + "; धर्मसिन्धु प्रथम परिच्छेद, संक्रान्तिनिर्णय; आरम्भिक रात्रि में केवल संक्रान्ति की तारीख़" : key === maghaGaneshKey ? sources[ruleId] + "; माघ गणेश जयंती: पुरुषार्थचिन्तामणि का अधिक मध्याह्न-व्याप्ति निर्णय; स्थानीय और अलग शहरों के प्रचलित पर्व-दिनों से पुष्ट" : sources[ruleId]});
     }
     inventory.records.push({...identity, mode: "automatic"});
     if (!date) {
@@ -165,7 +165,6 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw, as
     const prefix = c.monthKind === "adhika" ? "अधिक " : "";
     // The regular Magha cycle already exists in monthly Vinayaka. Restore
     // its specific approved historical card instead of adding a duplicate.
-    // Only the unique Madhyahna case is validated for this named Jayanti.
     const maghaGanesh = c.monthKind === "regular" && c.month === "माघ";
     // Approved adhika Jyeshtha 2026 and adhika Chaitra 2029 cards
     // both use Varada Chaturthi with this same Madhyahna rule.
@@ -173,14 +172,14 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw, as
       c.monthKind === "regular" ? namedVinayaka.get(c.month) : undefined;
     if(named && sourceTemplates.get(named)?.muhurtaRule!==vinayaka)
       throw Error("Missing named Vinayaka ritual binding: "+named);
-    const covered = decision.evidence.filter(w => w.coverageMs > 0);
-    const date = maghaGanesh ? (covered.length === 1 ? covered[0].date : null) : selectMonthlyVinayakaDate(decision);
+    const maghaDecision = maghaGanesh ? selectMaghaGaneshDate(decision) : null;
+    const date = maghaGanesh ? maghaDecision?.date : selectMonthlyVinayakaDate(decision);
     add({ruleId: vinayaka, firstEvidenceDate: c.firstEvidenceDate, cycleId: c.windows[0].start + "/" + c.windows.at(-1).end,
       key: maghaGanesh ? maghaGaneshKey : named ?? prefix + "विनायक चतुर्थी", hinduTithi: prefix + c.month + " शुक्ल चतुर्थी",
       date,
-      reason: maghaGanesh ? "magha-ganesh-jayanti-unique-madhyahna-required" : decision.textualDisagreement ? "vinayaka-textual-precedence-disagreement" : decision.sourceReason ?? decision.reason,
+      reason: maghaGanesh ? "magha-ganesh-jayanti-unresolved-madhyahna" : decision.textualDisagreement ? "vinayaka-textual-precedence-disagreement" : decision.sourceReason ?? decision.reason,
       evidence: {windows: decision.evidence, dharmasindhu: decision.sourceCandidateDate,
-        purusharthachintamani: decision.purusharthaCandidateDate, selectionBasis: maghaGanesh ? "magha-ganesh-jayanti-unique-madhyahna" : decision.purusharthaReason},
+        purusharthachintamani: decision.purusharthaCandidateDate, selectionBasis: maghaGanesh ? maghaDecision?.basis : decision.purusharthaReason},
       fallback: maghaGanesh ? undefined : {category: "व्रत", description: "शुक्ल पक्ष की चतुर्थी को भगवान गणेश की पूजा और व्रत किया जाता है।",
         muhurtaRule: vinayaka}});
   }

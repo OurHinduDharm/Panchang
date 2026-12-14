@@ -1271,11 +1271,17 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const ruleId = "vinayaka-chaturthi-madhyahna";
         const partitions = days.filter(d => d.date >= first && d.date <= c.last);
         const maghaGanesh = label === "माघ";
-        const covered = maghaGanesh ? partitions.filter(d=>{
+        const spans = maghaGanesh ? partitions.map(d=>{
           const a=Date.parse(d.sunrise),b=Date.parse(d.sunset);
-          return Math.min(Math.floor(a+(b-a)*3/5),Date.parse(c.end))>Math.max(Math.floor(a+(b-a)*2/5),Date.parse(c.start));
+          const lo=Math.floor(a+(b-a)*2/5),hi=Math.floor(a+(b-a)*3/5);
+          const ms=Math.min(hi,Date.parse(c.end))-Math.max(lo,Date.parse(c.start));
+          return {date:d.date,ms,full:ms===hi-lo};
         }) : [];
-        const date = maghaGanesh ? (covered.length===1?covered[0].date:null) : selectMonthlyVinayakaDate(reviewVinayakaCycle(partitions));
+        const active=spans.filter(d=>d.ms>0).sort((a,b)=>b.ms-a.ms);
+        const maghaBasis=active.length===1?"magha-ganesh-jayanti-unique-madhyahna":
+          spans.length===2&&active.length===2&&active.every(d=>!d.full)&&active[0].ms-active[1].ms>120000?
+            "magha-ganesh-jayanti-greater-partial-madhyahna":undefined;
+        const date = maghaGanesh ? (maghaBasis?active[0].date:null) : selectMonthlyVinayakaDate(reviewVinayakaCycle(partitions));
         const namedKeys={"फाल्गुन":"ढुण्ढिराज चतुर्थी","चैत्र":"वासुदेव चतुर्थी",
           "श्रावण":"दूर्वा गणपति चतुर्थी","कार्तिक":"लाभ चतुर्थी",
           "वैशाख":"संकर्षण चतुर्थी","ज्येष्ठ":"प्रद्युम्न चतुर्थी विनायक चतुर्थी",
@@ -1283,7 +1289,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const contentKey=maghaGanesh?"गौरी गणेश चतुर्थी गणेश जयंती":
           kind==="adhika"?"वरद चतुर्थी":namedKeys[label]??"विनायक चतुर्थी";
         expect(ruleId + "::" + cycleId, c, {date, mustHold: !date, contentKey,
-          ruleId, ruleVersion: "2"});
+          ruleId, ruleVersion: maghaGanesh?"3":"2",maghaBasis});
       }
     }
     if(index===22){
@@ -1629,6 +1635,11 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           (ref.rathaSaptamiBasis ? result.calculationEvidence!==ref.rathaSaptamiBasis :
             result.calculationEvidence==="dharmasindhu-ratha-saptami-dual-arunodaya-first-partial"))
         issues.push({occurrenceId:id,reason:"independent-ratha-saptami-basis-mismatch"});
+      else if(ref.maghaBasis){
+        let ev;try{ev=JSON.parse(result.calculationEvidence);}catch{}
+        if(ev?.selectionBasis!==ref.maghaBasis)
+          issues.push({occurrenceId:id,reason:"independent-magha-ganesh-madhyahna-basis-mismatch"});
+      }
       else if (ref.ruleId==="kojagara-pradosha-nishita-date"&&
           result.calculationEvidence!==(ref.kojagaraBasis??"kojagara-unique-pradosha-nishita"))
         issues.push({occurrenceId:id,reason:"independent-kojagara-nishitha-basis-mismatch"});
