@@ -12,6 +12,7 @@ try{
  await page.route("**/*",async route=>{
   const u=new URL(route.request().url());
   if(u.origin!==origin)return route.abort();
+  if(u.pathname==="/embed-test.html")return route.fulfill({contentType:"text/html",body:'<iframe id="preview" src="/shubh-muhurat.html" style="width:100%;height:4000px;border:0"></iframe>'});
   const file=resolve(root,"."+u.pathname);
   if(!file.startsWith(root+sep))return route.abort();
   try{return route.fulfill({contentType:extname(file)===".html"?"text/html":"text/javascript",body:await readFile(file)})}
@@ -37,7 +38,7 @@ try{
  assert.match(await popup.innerText(),/सूर्यसिद्धान्त/);
  assert.equal(await popup.locator("a[href*='stotra.html']").count(),1);
  await popup.getByRole("button",{name:"बंद करें"}).click();
- assert.equal(await popup.count(),0);
+ await popup.waitFor({state:"detached"});
  assert.equal(await mahaGyan.evaluate(el=>document.activeElement===el),true);
  await page.locator("#mahapata-month").selectOption("12");
  await page.waitForFunction(n=>document.querySelectorAll("#special-punya-kaal .special-kaal-card").length===n&&document.querySelector("#special-punya-kaal .special-kaal-date")?.textContent.match(/दिसंबर|दिसम्बर/),publicSpecialPunyaKaalMonth(null,2026,12).length);
@@ -131,4 +132,14 @@ try{
  await page.goto(origin+"/shubh-muhurat.html?year=2040&month=12");
  await page.locator("#mahapata-status").getByText("स्वीकृत वर्ष 2026–2030 और मास चुनें।").waitFor();
  assert.equal(await section.locator(".special-kaal-card").count(),0);
+ await page.goto(origin+"/embed-test.html");
+ const embedded=page.frameLocator("#preview");
+ const book=embedded.locator("#varuni-title .punya-gyan-button");
+ await book.click();
+ const embeddedDialog=embedded.locator("dialog.punya-gyan-dialog");
+ await embeddedDialog.waitFor({state:"visible"});
+ const closeBox=await embeddedDialog.getByRole("button",{name:"बंद करें"}).boundingBox();
+ assert.ok(closeBox&&closeBox.y>=0&&closeBox.y+closeBox.height<=800,"Embedded popup close button stays in mobile viewport");
+ await embeddedDialog.getByRole("button",{name:"बंद करें"}).click();
+ await embeddedDialog.waitFor({state:"detached"});
 }finally{await browser.close()}
