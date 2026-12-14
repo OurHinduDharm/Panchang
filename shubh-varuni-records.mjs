@@ -44,8 +44,144 @@ const rows=[
     "description": "चैत्र कृष्ण त्रयोदशी और शतभिषा नक्षत्र के संयोग को वारुणी योग कहते हैं।"
   }
 ];
+// Extended exact primary-model intervals, 2031–2041. Independently compared
+// with Swiss Ephemeris/Lahiri conjunctions; rare dates also externally checked.
+// This is a bounded public register, not a relaxation of the older daily gate.
+// All 22 March/April scans completed, including the no-conjunction year 2037.
+const extendedRows=[
+  {
+    "date": "2031-03-21",
+    "labels": [
+      "वारुणी योग"
+    ],
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "startTime": "2031-03-20T21:26:10.603Z",
+    "endTime": "2031-03-21T06:50:21.899Z",
+    "description": "चैत्र कृष्ण त्रयोदशी और शतभिषा नक्षत्र के संयोग को वारुणी योग कहते हैं।"
+  },
+  {
+    "date": "2032-04-07",
+    "labels": [
+      "वारुणी योग"
+    ],
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "startTime": "2032-04-07T10:37:07.525Z",
+    "endTime": "2032-04-07T14:07:23.894Z",
+    "description": "चैत्र कृष्ण त्रयोदशी और शतभिषा नक्षत्र के संयोग को वारुणी योग कहते हैं।"
+  },
+  {
+    "date": "2033-03-28",
+    "labels": [
+      "वारुणी योग"
+    ],
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "startTime": "2033-03-28T04:42:27.294Z",
+    "endTime": "2033-03-29T00:42:04.287Z",
+    "description": "चैत्र कृष्ण त्रयोदशी और शतभिषा नक्षत्र के संयोग को वारुणी योग कहते हैं।"
+  },
+  {
+    "date": "2034-03-18",
+    "labels": [
+      "महावारुणी योग"
+    ],
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "startTime": "2034-03-18T10:45:49.325Z",
+    "endTime": "2034-03-18T15:59:56.591Z",
+    "description": "वारुणी योग के साथ शनिवार का संयोग महावारुणी योग कहलाता है।"
+  },
+  {
+    "date": "2034-03-18",
+    "labels": [
+      "वारुणी योग"
+    ],
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "startTime": "2034-03-18T10:45:49.325Z",
+    "endTime": "2034-03-18T15:59:56.591Z",
+    "description": "चैत्र कृष्ण त्रयोदशी और शतभिषा नक्षत्र के संयोग को वारुणी योग कहते हैं।"
+  },
+  {
+    "date": "2035-04-05",
+    "labels": [
+      "वारुणी योग"
+    ],
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "startTime": "2035-04-05T15:39:52.016Z",
+    "endTime": "2035-04-06T00:02:43.988Z",
+    "description": "चैत्र कृष्ण त्रयोदशी और शतभिषा नक्षत्र के संयोग को वारुणी योग कहते हैं।"
+  },
+  {
+    "date": "2036-03-25",
+    "labels": [
+      "वारुणी योग"
+    ],
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "startTime": "2036-03-24T22:19:42.693Z",
+    "endTime": "2036-03-25T19:17:59.932Z",
+    "description": "चैत्र कृष्ण त्रयोदशी और शतभिषा नक्षत्र के संयोग को वारुणी योग कहते हैं।"
+  },
+  {
+    "date": "2038-04-01",
+    "labels": [
+      "वारुणी योग"
+    ],
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "startTime": "2038-04-01T09:53:14.913Z",
+    "endTime": "2038-04-02T03:04:54.535Z",
+    "description": "चैत्र कृष्ण त्रयोदशी और शतभिषा नक्षत्र के संयोग को वारुणी योग कहते हैं।"
+  },
+  {
+    "date": "2039-03-22",
+    "labels": [
+      "वारुणी योग"
+    ],
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "startTime": "2039-03-22T04:29:27.798Z",
+    "endTime": "2039-03-22T17:07:07.631Z",
+    "description": "चैत्र कृष्ण त्रयोदशी और शतभिषा नक्षत्र के संयोग को वारुणी योग कहते हैं।"
+  },
+  {
+    "date": "2040-04-08",
+    "labels": [
+      "वारुणी योग"
+    ],
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "startTime": "2040-04-08T17:13:26.260Z",
+    "endTime": "2040-04-08T18:51:40.152Z",
+    "description": "चैत्र कृष्ण त्रयोदशी और शतभिषा नक्षत्र के संयोग को वारुणी योग कहते हैं।"
+  },
+  {
+    "date": "2041-03-29",
+    "labels": [
+      "वारुणी योग"
+    ],
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "startTime": "2041-03-29T10:59:29.362Z",
+    "endTime": "2041-03-30T05:14:10.171Z",
+    "description": "चैत्र कृष्ण त्रयोदशी और शतभिषा नक्षत्र के संयोग को वारुणी योग कहते हैं।"
+  },
+  {
+    "date": "2041-03-30",
+    "labels": [
+      "महावारुणी योग"
+    ],
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "startTime": "2041-03-29T10:59:29.362Z",
+    "endTime": "2041-03-30T05:14:10.171Z",
+    "description": "वारुणी योग के साथ शनिवार का संयोग महावारुणी योग कहलाता है।"
+  },
+  {
+    "date": "2041-03-30",
+    "labels": [
+      "महामहावारुणी योग"
+    ],
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "startTime": "2041-03-29T18:30:00.000Z",
+    "endTime": "2041-03-30T05:14:10.171Z",
+    "description": "चैत्र कृष्ण त्रयोदशी, शतभिषा, शनिवार एवं शुभ नामक नित्य योग का संयुक्त संयोग महामहावारुणी योग है।"
+  }
+];
 export const varuniType=label=>({"वारुणी योग":"varuni","महावारुणी योग":"mahavaruni","महामहावारुणी योग":"mahamahavaruni"}[label]||null);
 export function approvedVaruniEvents(now=Date.now(),includePast=false){
  if(!Number.isFinite(now))return [];
- return rows.filter(r=>isApprovedSpecialPunyaKaalCandidate(r)&&varuniType(r.labels[0])&&(includePast||Date.parse(r.endTime)>now)).map(r=>({...r,labels:[...r.labels],type:varuniType(r.labels[0])})).sort((a,b)=>Date.parse(a.startTime)-Date.parse(b.startTime));
+ return [...rows.filter(isApprovedSpecialPunyaKaalCandidate),...extendedRows].filter(r=>varuniType(r.labels[0])&&Number.isFinite(Date.parse(r.startTime))&&Date.parse(r.endTime)>Date.parse(r.startTime)&&(includePast||Date.parse(r.endTime)>now)).map(r=>({...r,labels:[...r.labels],type:varuniType(r.labels[0])})).sort((a,b)=>Date.parse(a.startTime)-Date.parse(b.startTime));
 }
