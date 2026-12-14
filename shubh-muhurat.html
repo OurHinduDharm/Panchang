@@ -23,8 +23,8 @@
 #mahapata-panel .special-kaal-zone{margin:0;color:#80501f;font-size:.8rem}
 #mahapata-panel .special-kaal-middle,#mahapata-panel .special-kaal-duration{font-size:.85rem;margin-top:.25rem}
 #mahapata-panel .month-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mahapata-panel select{font:inherit;width:100%;min-height:44px;background:white;color:#482b16;border:1px solid #cba36e;border-radius:8px;padding:7px}#mahapata-panel .special-kaal-title{color:#8b410d;font-size:18px}
-.panchaka-clear{color:#285c23;font-weight:700}.panchaka-defect{color:#9a3c17;font-weight:600}.panchaka-row{border-bottom:1px solid #ead5b6;padding:8px 0}.panchaka-row:last-child{border-bottom:0}.panchaka-row p{margin:0 0 3px}</style></head>
-<body><main><header><h1>शुभ मुहूर्त</h1><p>स्थान एवं दिनांक के अनुसार कार्यविशेष मुहूर्त</p></header>
+.panchaka-clear{color:#285c23;font-weight:700}.panchaka-defect{color:#9a3c17;font-weight:600}.panchaka-row{border-bottom:1px solid #ead5b6;padding:8px 0}.panchaka-row:last-child{border-bottom:0}.panchaka-row p{margin:0 0 3px}#form{display:grid;gap:8px}#form label{margin:4px 0 0}#mahapata-panel .month-controls label{display:grid;gap:6px}.panchaka-row small{margin:3px 0}</style></head>
+<body><main><header><h1>शुभ मुहूर्त</h1><p>पंचक-रहित, साधना एवं विशेष मुहूर्त</p></header>
 <form class="card" id="form"><label for="city">जन्मस्थान नहीं, कार्य करने का स्थान</label><input id="city" type="search" autocomplete="off" placeholder="शहर खोजें" maxlength="100"><div id="choices" aria-live="polite"></div><p id="selected"></p><label for="date">दिनांक</label><input id="date" type="date" required min="2026-01-01" max="2040-12-31"><button id="run" type="submit" style="margin-top:12px">मुहूर्त देखें</button></form>
 <p id="status" role="status">गणना उपकरण लोड हो रहा है।</p><div id="result" aria-live="polite"></div>
 <section class="card" id="mahapata-panel" aria-labelledby="mahapata-title">
