@@ -5396,17 +5396,18 @@ function specialPunyaKaalDateTime(value){
 }
 // Both GitHub Pages and Blogger direct readers to the canonical Blogger page.
 function specialPunyaKaalMonthUrl(year,month,event){
-  const url=new URL(event?.isMahapata
+  const varuniType=event?.ruleProfile==="chaitra-krishna-trayodashi-shatabhisha"?({"वारुणी योग":"varuni","महावारुणी योग":"mahavaruni","महामहावारुणी योग":"mahamahavaruni"})[event.labels?.[0]]:null;
+  const url=new URL(event?.isMahapata||varuniType
     ?"https://ourhindudharm.blogspot.com/p/shubh-muhurat.html"
     :"https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html");
   url.searchParams.set("year",String(year));
   url.searchParams.set("month",String(month).padStart(2,"0"));
-  if(event?.isMahapata&&/^\d{4}-\d{2}-\d{2}$/.test(event.date)&&["vyatipata-mahapat","vaidhriti-mahapat"].includes(event.type)){
+  if((event?.isMahapata||varuniType)&&/^\d{4}-\d{2}-\d{2}$/.test(event.date)&&["vyatipata-mahapat","vaidhriti-mahapat","varuni","mahavaruni","mahamahavaruni"].includes(varuniType||event.type)){
     // The approved monthly register owns the event by its sparsha date.
     url.searchParams.set("year",event.date.slice(0,4));
     url.searchParams.set("month",event.date.slice(5,7));
     url.searchParams.set("specialFocus",event.date);
-    url.searchParams.set("specialType",event.type);
+    url.searchParams.set("specialType",varuniType||event.type);
   }
   url.hash="special-punya-kaal";
   return url.href;
@@ -5477,8 +5478,8 @@ async function appendSpecialPunyaKaalMonthLink(dateString,request){
       card.appendChild(detail);
     });
     const link=document.createElement("a");
-    link.href=specialPunyaKaalMonthUrl(year,month,visible.find(item=>item.isMahapata));
-    if(visible.every(item=>!item.isMahapata)){
+    link.href=specialPunyaKaalMonthUrl(year,month,visible.find(item=>item.isMahapata)||visible[0]);
+    if(visible.every(item=>!item.isMahapata&&item.ruleProfile!=="chaitra-krishna-trayodashi-shatabhisha")){
       const target=visible[0];
       const url=new URL(specialPunyaKaalMonthUrl(target.date.slice(0,4),target.date.slice(5,7)));
       url.searchParams.set("focus",target.date);
