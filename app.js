@@ -1,3 +1,4 @@
+import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
 import { bhadraDisplayState, bhadraPartDisplaySegments, selectBhadraInterval, findBhadraTithi, bhadraResidencePeriods, bhadraDisplayWithResidence } from "./bhadra-display-policy.mjs";
 import { normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 import { resolveCityObserver } from "./panchang-city-observer.mjs";
@@ -7405,6 +7406,7 @@ window.useMyLocation = function(){
 /* =========================================================
    FOOTER
    ========================================================= */
+ensureRelatedMuhurtaFooter(document.getElementById("ohdPanchang"));
 document.getElementById(
   "current-year"
 ).textContent = new Date().getFullYear();
