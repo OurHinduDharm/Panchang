@@ -5,6 +5,15 @@ const sell=new Set([1,2,8,10,15,19,24]);
 const shop=new Set([0,3,4,7,11,12,13,16,20,25,26]);
 export const SALE_PROFILES=Object.freeze(["nss-2016-eight-grahas","strict-nine-graha-research"]);
 const grahas=["sun","moon","mars","mercury","jupiter","venus","saturn","rahu","ketu"];
+// MC 2.16–17: explicit mutual exclusions and unlisted (middling in
+// Piyushadhara) stars are distinct from chart-level failures.
+export function tradeNakshatraPrescription(activity,nakshatra){
+ if(!["buy","sell"].includes(activity))throw new RangeError("activity");
+ if(!Number.isInteger(nakshatra)||nakshatra<0||nakshatra>26)return "unavailable";
+ const favored=activity==="buy"?buy:sell, barred=activity==="buy"?sell:buy;
+ return favored.has(nakshatra)?"favored":barred.has(nakshatra)?"prohibited":"unlisted";
+}
+
 const valid=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
 const unavailable=()=>({status:"unavailable",rows:[],windows:[]});
 export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=null,saleProfile=null,grahas:chart}={}){
@@ -21,6 +30,8 @@ export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=nu
  check(!rikta,"rikta-tithi");check(lagna!==11,"aquarius-lagna");
  if(activity==="sell"){
   check(sell.has(nakshatra),"nakshatra");
+  // Satika on MC 2.17 glosses sat-tithi as free from Rikta and Ama.
+  check(tithi!==29,"amavasya");
   if(saleProfile===null)missing.push("sale-source-profile");
   else if(!SALE_PROFILES.includes(saleProfile))throw new RangeError("sale source profile");
   if(saleProfile==="nss-2016-eight-grahas")check([1,2,3,5,7,10,11,13].includes(tithi%15+1),"sale-source-tithi");
@@ -116,5 +127,5 @@ export function tradeCompositeDay(engine,date,{activity,saleProfile=null}={}){
  const generalResearch=result.status==="unavailable"?{rows:[],windows:[],status:"unavailable"}:intersectGeneral(result.rows,rows);
  return {...result,generalResearch,date,activity,saleProfile:activity==="sell"?saleProfile:null,start,end,weekday,
   observer:day.observer,provenance:day.provenance,nodeModel:day.nodeModel,timeSource:day.timeSource,
-  scope:"trade-source-conditions-only",publicationApproved:false};
+  scope:"trade-source-conditions-only",activityScope:activity==="shop"?"vipani-trade-in-shop":activity==="buy"?"general-purchase":"general-sale",publicationApproved:false};
 }
