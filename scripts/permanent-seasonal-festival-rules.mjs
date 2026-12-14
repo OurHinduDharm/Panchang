@@ -932,14 +932,44 @@ export const majorFestivalRules = [
       return date?{date:new Date(Date.parse(date)+86400000).toISOString().slice(0,10),evidence:"day-after-verified-holika"}:{};
     }},
   {contentKey:"वसंत पंचमी श्री पंचमी सरस्वती पूजन",title:"वसंत पंचमी / श्री पंचमी / सरस्वती पूजन",
-    ruleId:"vasant-panchami-purvahna-date",ruleVersion:"1",
-    source:"Existing Saraswati Puja Purvahna rule; local Drik Pithoragarh app 2031–2032 (owner references, Issue #546); unique regular Magha Shukla Panchami in first half of daylight only",
+    ruleId:"vasant-panchami-purvahna-date",ruleVersion:"2",
+    source:"देवीभागवत 9.4.33–36: Magha Shukla Panchami Saraswati Puja; existing Purvahna rule; Pithoragarh Drik (2028) and Shiv Panchang (2034/2040) confirm the guarded dual-Purvahna date choice",
     hinduTithi:"माघ शुक्ल पंचमी",calculate({dailyPanchang}){
       const cycles=reviewExistingNightRituals(dailyPanchang,"vasant-panchami-saraswati")[0]?.occurrences.filter(c=>c.monthKind!=="adhika")??[];
       if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
       const candidates=cycles[0].evaluations.filter(e=>e.windows.some(w=>Date.parse(w.end)>Date.parse(w.start)));
-      if(candidates.length!==1||!candidates[0].windows.some(w=>Date.parse(w.end)-Date.parse(w.start)>60000))return {};
-      return {date:candidates[0].date,evidence:"unique-regular-purvahna-panchami"};
+      const ms=Date.parse,m=60000;
+      if(candidates.length===1&&candidates[0].windows.some(w=>ms(w.end)-ms(w.start)>m))
+        return {date:candidates[0].date,evidence:"unique-regular-purvahna-panchami"};
+      if(candidates.length!==2)return {};
+      // The review windows are clipped to daylight. Rebuild the physical
+      // two-day interval so continuity through the night is also required.
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const physical=reviewTithiWindowCycles(days,[["vasant-physical","माघ",4]],
+        (day,next)=>[ms(day.sunrise),ms(next.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+      const windows=physical[0]?.windows??[];
+      if(physical.length!==1||physical[0].monthKind!=="regular"||windows.length!==2||
+         windows.some((w,i)=>w.date!==candidates[i].date))return {};
+      const [first,later]=windows.map(w=>dailyPanchang.find(d=>d.date===w.date));
+      const dawn=ms(first?.sunrise),dusk=ms(first?.sunset),rise=ms(later?.sunrise),set=ms(later?.sunset);
+      const a=ms(windows[0].start),b=ms(windows[1].end);
+      // For this Saraswati Puja card only: when both mornings have
+      // Panchami, the three local witnesses select the one covering the
+      // entire second fifth of daylight (mid-morning). Require an early
+      // onset or no first-day mid-morning overlap, not just a longer
+      // fraction of either morning. This guard is not a definition of
+      // Purvahna or a general Panchami injunction. One minute is tolerance
+      // for transition sampling. Do not alter the display muhurta rule.
+      if(ms(later?.date)-ms(first?.date)!==86400000||!(dawn<dusk&&dusk<rise&&rise<set)||
+         ms(windows[0].end)!==rise||ms(windows[1].start)!==rise||
+         !(dawn+m<a&&a+m<(dawn+dusk)/2&&rise<b&&b+m<(rise+set)/2))return {};
+      const lo1=dawn+(dusk-dawn)/5,hi1=dawn+(dusk-dawn)*2/5;
+      const hi2=rise+(set-rise)*2/5;
+      if(a+m<lo1&&b+m<hi2)
+        return {date:first.date,evidence:"vasant-dual-purvahna-full-first-midmorning"};
+      if(a-m>hi1&&b-m>hi2)
+        return {date:later.date,evidence:"vasant-dual-purvahna-full-later-midmorning"};
+      return {};
     }},
   {contentKey:"धनतेरस धन्वन्तरि जयंती",title:"धनतेरस / धन्वन्तरि जयंती",ruleId:"dhanteras-pradosha-date",ruleVersion:"1",
     source:"Drik Dhantrayodashi Pradosha worship; regular Kartika Krishna Trayodashi, unique local Pradosha only",
