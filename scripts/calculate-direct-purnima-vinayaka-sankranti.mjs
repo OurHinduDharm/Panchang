@@ -65,6 +65,21 @@ export function selectNamedAmavasyaCalendar(c,byDate){
     ...(date&&rises.length!==1&&{calendarLabelOnly:true})};
 }
 
+// A date marker is safe for the verified early-evening Karka geometry, not
+// a new clock-time rule. The inner 1–24 minute window is an evidence guard,
+// not a scriptural threshold or an extension to dawn or late-night cases.
+export function selectEarlyEveningKarkaCalendar(c, byDate) {
+  if (c.index !== 3 || !c.ingressDate || c.candidates.length !== 1 || c.transitions.length !== 1) return null;
+  const {moment,before,after}=c.candidates[0];
+  const day=byDate.get(before), next=byDate.get(after);
+  if (before!==c.ingressDate || Date.parse(after)-Date.parse(before)!==86400000 ||
+      day?.sunRashiIndex!==2 || next?.sunRashiIndex!==3) return null;
+  const [rise,set,ingress,nextRise,nextSet]=[day.sunrise,day.sunset,moment,next.sunrise,next.sunset].map(Date.parse);
+  if (!(rise<set && set+60000<ingress && ingress<set+24*60000 && ingress<nextRise && nextRise<nextSet)) return null;
+  return {selectionBasis:"karka-early-evening-ingress-calendar",calendarLabelOnly:true,
+    moment,ingressDate:before,sunset:day.sunset,nextSunrise:next.sunrise,ritualDate:null,windows:[]};
+}
+
 export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw, astronomy, crescentRaw=raw}) {
   const {year} = annual;
   const belongs = date => date?.startsWith(year + "-");
@@ -82,14 +97,14 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw, as
       return;
     }
     const occurrenceId = ruleId + "::" + cycleId;
-    const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: [vinayaka,purnima,fasting,namedAmavasya].includes(ruleId) || (ruleId === solar && key === sankrantiContentKey("मकर")) ? "2" : "1"};
+    const identity = {occurrenceId, contentKey: key, ruleId, ruleVersion: [vinayaka,purnima,fasting,namedAmavasya].includes(ruleId) || (ruleId === solar && ["मकर","कर्क"].some(sign=>key===sankrantiContentKey(sign))) ? "2" : "1"};
     if (!templates.has(key)) {
       const template = sourceTemplates.get(key) ?? (fallback && {key, title: key, ...fallback});
       if (!template?.title?.trim() || (ruleId !== solar && template.title !== (key === maghaGaneshKey ? maghaGaneshTitle : key === "प्रद्युम्न चतुर्थी विनायक चतुर्थी" ? "प्रद्युम्न चतुर्थी / विनायक चतुर्थी" : ["चैत्र","वैशाख","आषाढ़","आश्विन","अधिक ज्येष्ठ"].map(generalPurnimaCard).find(card=>card.key===key)?.title ?? key)) ||
           !template.description?.trim() || !inPublicFestivalScope(template))
         throw Error("Missing or invalid festival content: " + key);
       templates.set(key, ruleId === solar ? {...template, muhurtaRule: solar} : ruleId === crescent ? {...template, description: "अमावस्या के बाद नवचन्द्र के प्रथम सम्भावित दर्शन का पर्व। चन्द्रमा के दर्शन एवं अर्घ्य देने की परंपरा है।"} : template);
-      ruleBindings.push({contentKey: key, ruleId, ruleVersion: identity.ruleVersion, source: ruleId === solar && key === sankrantiContentKey("मकर") ? sources[ruleId] + "; निर्णयसिन्धु अयननिर्णय; दृक् पंचांग मकर संक्रान्ति नियम" : key === maghaGaneshKey ? sources[ruleId] + "; माघ गणेश जयंती: दृक् पंचांग, मध्याह्नव्यापिनी पूर्वविद्धा; केवल एक व्याप्ति प्रमाणित" : sources[ruleId]});
+      ruleBindings.push({contentKey: key, ruleId, ruleVersion: identity.ruleVersion, source: ruleId === solar && key === sankrantiContentKey("मकर") ? sources[ruleId] + "; निर्णयसिन्धु अयननिर्णय; दृक् पंचांग मकर संक्रान्ति नियम" : ruleId === solar && key === sankrantiContentKey("कर्क") ? sources[ruleId] + "; धर्मसिन्धु प्रथम परिच्छेद, संक्रान्तिनिर्णय; आरम्भिक रात्रि में केवल संक्रान्ति की तारीख़" : key === maghaGaneshKey ? sources[ruleId] + "; माघ गणेश जयंती: दृक् पंचांग, मध्याह्नव्यापिनी पूर्वविद्धा; केवल एक व्याप्ति प्रमाणित" : sources[ruleId]});
     }
     inventory.records.push({...identity, mode: "automatic"});
     if (!date) {
@@ -199,17 +214,19 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw, as
         actualSunsetTithiIndex:e?.sunsetTithiIndex,publicationReviewRequired:true},
       fallback:{category:"पर्व",description:"अमावस्या के बाद नवचन्द्र के प्रथम सम्भावित दर्शन का पर्व।"}});
   }
+  const solarDays=new Map(annual.dailyPanchang.map(day=>[day.date,day]));
   for (const c of reviewAnnualSankranti(annual.dailyPanchang, {fromEphemeris: true})) {
     if (c.rashi === "मीन") continue; // Owned by the permanent single-occurrence rule.
     // Makara's religious observance follows its already calculated daylight
     // punya window, not necessarily the civil date of the physical ingress.
     // Keep other divergent signs held until their own policy is verified.
-    const selected = c.ingressDate && c.ritualCandidateDate && c.windows.length &&
-      (c.rashi === "मकर" || c.ingressDate === c.ritualCandidateDate) ? c.ritualCandidateDate : null;
+    const calendarOnly=selectEarlyEveningKarkaCalendar(c,solarDays);
+    const selected = calendarOnly?.ingressDate ?? (c.ingressDate && c.ritualCandidateDate && c.windows.length &&
+      (c.rashi === "मकर" || c.ingressDate === c.ritualCandidateDate) ? c.ritualCandidateDate : null);
     add({ruleId: solar, cycleId: year + "/" + c.index, key: sankrantiContentKey(c.rashi),
       date: selected, hinduTithi: "सूर्य का " + c.rashi + " राशि में प्रवेश",
       reason: c.ritualCandidateDate ? "distinct-ingress-and-punya-day-policy-required" : c.reason,
-      evidence: {moment: c.candidates[0]?.moment, ingressDate: c.ingressDate, ritualDate: c.ritualCandidateDate, windows: c.windows}});
+      evidence: calendarOnly ?? {moment: c.candidates[0]?.moment, ingressDate: c.ingressDate, ritualDate: c.ritualCandidateDate, windows: c.windows}});
   }
   return {scope: "purnima-vinayaka-sankranti", inventory, automatic, ruleBindings,
     catalogue: {templates: [...templates.values()]}, issues, adjacentOccurrences};

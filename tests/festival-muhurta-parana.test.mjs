@@ -1420,3 +1420,16 @@ test("Missing local moonrise or sunrise is never converted into a 1970 ritual ti
   const missing=calculate({nextSunrise:null,nextSunset:date("2026-10-22T17:45:00+05:30"),tithis:[{index:11,startTime:date("2026-10-21T14:00:00+05:30"),endTime:date("2026-10-22T15:00:00+05:30")}]});
   assert.equal(missing.status,"unavailable");
 });
+
+test("Karka date-only cards suppress the generic next-day timing rule", () => {
+  const context={
+    sankrantiMoment:date("2037-07-16T19:25:40+05:30"),sankrantiRashiIndex:3,
+    sunrise:date("2037-07-16T05:20:13+05:30"),sunset:date("2037-07-16T19:10:01+05:30"),
+    nextSunrise:date("2037-07-17T05:20:46+05:30"),nextSunset:date("2037-07-17T19:09:39+05:30")
+  };
+  const dateOnly=getFestivalMuhurta({muhurtaRule:"karka-sankranti-calendar-only"},context);
+  assert.equal(dateOnly.status,"rule-pending");
+  assert.equal(dateOnly.windows,undefined);
+  const makara=getFestivalMuhurta({muhurtaRule:"sankranti-punya-kala"},{...context,sankrantiRashiIndex:9});
+  assert.equal(makara.windows[0].start.toISOString(),context.nextSunrise.toISOString());
+});

@@ -17,7 +17,7 @@ import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-covera
 import {buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
-import {selectNamedAmavasyaCalendar} from "../scripts/calculate-direct-purnima-vinayaka-sankranti.mjs";
+import {selectEarlyEveningKarkaCalendar,selectNamedAmavasyaCalendar} from "../scripts/calculate-direct-purnima-vinayaka-sankranti.mjs";
 import {majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart,selectJagannathRathYatra} from "../scripts/permanent-seasonal-festival-rules.mjs";
 
 const astronomy = createRequire(import.meta.url)("astronomy-engine");
@@ -1944,6 +1944,30 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
           ?{...t,endTime:nearSunrise}:isDvitiya(t)?{...t,startTime:nearSunrise}:t)}));
         assert.deepEqual(selectPurnimantaKartikaStart({year,dailyPanchang:near}),{});
       }
+      const karka=data.automatic.records.find(r=>r.contentKey==="कर्क संक्रान्ति");
+      assert.equal(karka.ruleVersion,"2");
+      assert.equal(karka.calculationStatus,"selected");
+      const karkaEvidence=JSON.parse(karka.calculationEvidence);
+      if(year===2037){
+        assert.equal(karka.date,"2037-07-16");
+        assert.equal(karkaEvidence.calendarLabelOnly,true);
+        assert.equal(karkaEvidence.ritualDate,null);
+        assert.deepEqual(karkaEvidence.windows,[]);
+        const tamper=fields=>({...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===karka?{...r,...fields}:r)}});
+        for(const [fields,reason] of [
+          [{date:"2037-07-17",selectedDate:"2037-07-17"},"date-outside-independent-occurrence"],
+          [{calculationStatus:"unresolved",date:undefined,selectedDate:undefined},"missing-independently-selected-date"],
+          [{calculationEvidence:JSON.stringify({...karkaEvidence,windows:[{start:karkaEvidence.nextSunrise}]})},
+            "independent-karka-calendar-basis-mismatch"]
+        ]){
+          assert.ok(auditDirectOccurrenceCoverage(input,tamper(fields),result.adjacentOccurrences)
+            .issues.some(i=>i.occurrenceId===karka.occurrenceId&&i.reason===reason),reason);
+        }
+      }else{
+        assert.equal(karkaEvidence.calendarLabelOnly,undefined);
+        assert.ok(karkaEvidence.windows.length>0);
+      }
       if(year===2037){
         const start=data.automatic.records.find(r=>r.contentKey==="चैत्र नवरात्रि प्रारंभ");
         assert.equal(start.date,"2037-03-17");
@@ -2779,4 +2803,25 @@ test("Independent inventory rejects a wrong date or false Nishitha for the month
     assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(i=>
       i.occurrenceId===row.occurrenceId&&i.reason===reason),reason);
   }
+});
+
+test("Karka date-only decision requires an intact early-evening local ingress bracket", () => {
+  const before="2037-07-16",after="2037-07-17";
+  const days=new Map([
+    [before,{date:before,sunRashiIndex:2,sunrise:before+"T05:20:13+05:30",sunset:before+"T19:10:01+05:30"}],
+    [after,{date:after,sunRashiIndex:3,sunrise:after+"T05:20:46+05:30",sunset:after+"T19:09:39+05:30"}]
+  ]);
+  const c={index:3,ingressDate:before,candidates:[{before,after,moment:before+"T19:25:40+05:30"}],
+    transitions:[{before,after}]};
+  const result=selectEarlyEveningKarkaCalendar(c,days);
+  assert.equal(result.ingressDate,before);
+  assert.equal(result.calendarLabelOnly,true);
+  assert.deepEqual(result.windows,[]);
+  for(const time of [before+"T12:00:00+05:30",before+"T19:11:01+05:30",before+"T19:34:01+05:30",
+      before+"T23:36:08+05:30",after+"T05:19:00+05:30"]){
+    assert.equal(selectEarlyEveningKarkaCalendar({...c,candidates:[{before,after,moment:time}]},days),null,time);
+  }
+  assert.equal(selectEarlyEveningKarkaCalendar({...c,index:9},days),null);
+  assert.equal(selectEarlyEveningKarkaCalendar({...c,candidates:[...c.candidates,...c.candidates]},days),null);
+  assert.equal(selectEarlyEveningKarkaCalendar(c,new Map([[before,days.get(before)]])),null);
 });

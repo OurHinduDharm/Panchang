@@ -232,6 +232,16 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
           event.description="इस बार कालभैरव जयंती का प्राकट्य-स्मरण उस दिन है जिसके पूरे मध्याह्न में कृष्ण अष्टमी है। यह तारीख है, प्रदोष पूजा या पारण का समय नहीं।";
       }
     }
+    if(rule.ruleId==="sankranti-punya-kala"&&row.contentKey==="कर्क संक्रान्ति"){
+      let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
+      if(ev?.calendarLabelOnly===true&&ev.selectionBasis==="karka-early-evening-ingress-calendar"){
+        event.description="सूर्य इस तारीख़ को सूर्यास्त के बाद कर्क राशि में प्रवेश करता है। यह संक्रान्ति की तारीख़ है; स्नान-दान का पुण्यकाल यहाँ नहीं दिया गया है।";
+        // Explicit timing opt-out also works in old cached widgets; removing
+        // the field would re-enable their generic Sankranti title fallback.
+        event.muhurtaRule="karka-sankranti-calendar-only";
+        delete event.muhurtaRules;
+      }
+    }
     if(rule.ruleId==="named-amavasya-unique-udaya"){
       let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
       if(ev?.calendarLabelOnly===true){
