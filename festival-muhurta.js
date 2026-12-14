@@ -1869,6 +1869,18 @@ const rules = {
     return { label: "होलिका-दहन मुहूर्त", status: "calculated", date: sunset, dateLabel: formatDateLabel(sunset, context.timeZone), windows, note: bhadraNote };
   },
 
+  "kojagara-purnima-nishita"(context) {
+    const label = "कोजागर पूजा: निशीथ काल";
+    const sunset = validDate(context.sunset);
+    const nextSunrise = validDate(context.nextSunrise);
+    const nishita = sunset && nextSunrise && fractionInterval(sunset, nextSunrise, 7 / 15, 8 / 15, label);
+    const purnima = collectNamedIntervals(context.tithis, item => tithiIndex(item) === 14);
+    const puja = nishita && windowWithin(nishita.start, nishita.end, purnima, label);
+    if (!puja || puja.start.getTime() !== nishita.start.getTime() ||
+        puja.end.getTime() !== nishita.end.getTime()) return { label, status: "unavailable" };
+    return { label, status: "calculated", date: sunset, dateLabel: formatDateLabel(sunset, context.timeZone), windows: [puja] };
+  },
+
   "kali-chaudas-nishita"(context) {
     const sunset = validDate(context.sunset);
     const nextSunrise = validDate(context.nextSunrise);

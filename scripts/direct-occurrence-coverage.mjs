@@ -674,7 +674,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const matching=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
     const cycle=matching.length===1?matching[0]:null;
     if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
-    let mustHold=!cycle, ritualDate,dattaBasis,ganeshBasis,vamanaBasis,vasantBasis;
+    let mustHold=!cycle, ritualDate,dattaBasis,ganeshBasis,vamanaBasis,vasantBasis,kojagaraBasis;
     if(cycle&&ruleId==="narak-chaturdashi-abhyanga-date"){
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
       const first=days.findIndex(d=>d.date===cycle.first),last=days.findIndex(d=>d.date===cycle.last);
@@ -697,10 +697,19 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
         const a=Date.parse(d.sunset),b=Date.parse(d.nextSunrise),night=b-a;
         const overlap=(lo,hi)=>Math.max(0,Math.min(end,hi)-Math.max(start,lo));
-        return {date:d.date,p:a<b?overlap(a,a+night/5):NaN,n:a<b?overlap(a+night*7/15,a+night*8/15):NaN};
+        return {date:d.date,p:a<b?overlap(a,a+night/5):NaN,n:a<b?overlap(a+night*7/15,a+night*8/15):NaN,night};
       });
       const both=spans.filter(v=>v.p>0&&v.n>0);
-      ritualDate=spans.every(v=>Number.isFinite(v.p)&&Number.isFinite(v.n))&&both.length===1&&both[0].p>60000&&both[0].n>60000?both[0].date:undefined;
+      const complete=spans.every(v=>Number.isFinite(v.p)&&Number.isFinite(v.n));
+      ritualDate=complete&&both.length===1&&both[0].p>60000&&both[0].n>60000?both[0].date:undefined;
+      if(complete&&!both.length&&spans.length===2){
+        const [first,later]=spans;
+        if(Date.parse(later.date)-Date.parse(first.date)===86400000&&first.p===0&&later.n===0&&
+           later.p>60000&&first.n>60000&&Math.abs(first.n-first.night/15)<=2){
+          ritualDate=first.date;
+          kojagaraBasis="dharmasindhu-kojagara-full-first-nishitha-before-pradosha";
+        }
+      }
       mustHold=!ritualDate;
     }
     if(cycle&&["kali-chaudas-nishita-date","dev-deepawali-pradosha-date","dattatreya-margashirsha-purnima-pradosha"].includes(ruleId)){
@@ -903,7 +912,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
       }
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review","dattatreya-margashirsha-purnima-pradosha","ganesh-chaturthi-madhyahna","vamana-jayanti-madhyahna-review","vasant-panchami-purvahna-date"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(dattaBasis?{dattaBasis}:{}),...(ganeshBasis?{ganeshBasis}:{}),...(vamanaBasis?{vamanaBasis,hinduTithi:"भाद्रपद शुक्ल द्वादशी"}:{}),...(vasantBasis?{vasantBasis,hinduTithi:"माघ शुक्ल पंचमी"}:{}),...(ritualDate?{date:ritualDate}:{})});
+    expected.set(id,{contentKey,ruleId,ruleVersion:["kojagara-pradosha-nishita-date","ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review","dattatreya-margashirsha-purnima-pradosha","ganesh-chaturthi-madhyahna","vamana-jayanti-madhyahna-review","vasant-panchami-purvahna-date"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(kojagaraBasis?{kojagaraBasis}:{}),...(dattaBasis?{dattaBasis}:{}),...(ganeshBasis?{ganeshBasis}:{}),...(vamanaBasis?{vamanaBasis,hinduTithi:"भाद्रपद शुक्ल द्वादशी"}:{}),...(vasantBasis?{vasantBasis,hinduTithi:"माघ शुक्ल पंचमी"}:{}),...(ritualDate?{date:ritualDate}:{})});
   }
   // Dahi Handi is dependent on the annual Krishna rite, not another
   // physical Ashtami or Navami selection. Audit the day offset and
@@ -1620,6 +1629,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           (ref.rathaSaptamiBasis ? result.calculationEvidence!==ref.rathaSaptamiBasis :
             result.calculationEvidence==="dharmasindhu-ratha-saptami-dual-arunodaya-first-partial"))
         issues.push({occurrenceId:id,reason:"independent-ratha-saptami-basis-mismatch"});
+      else if (ref.ruleId==="kojagara-pradosha-nishita-date"&&
+          result.calculationEvidence!==(ref.kojagaraBasis??"kojagara-unique-pradosha-nishita"))
+        issues.push({occurrenceId:id,reason:"independent-kojagara-nishitha-basis-mismatch"});
       else if (ref.anantBasis && result.calculationEvidence!==ref.anantBasis)
         issues.push({occurrenceId:id,reason:"independent-anant-basis-mismatch"});
       else if (ref.visarjanCompanion && result.calculationEvidence!==ref.visarjanCompanion)

@@ -1467,3 +1467,18 @@ test("Daytime Karka ends both windows at ingress, clipping dawn and retaining Ma
   assert.deepEqual(edges(run("19:26"))[0][0], nextSunrise);
   assert.equal(run("05:20").status,"unavailable"); // No nonzero pre-ingress daylight.
 });
+
+test("Kojagara puja uses Purnima covering the entire local Nishitha, across midnight", () => {
+  const run = (start, end, index=14) => getFestivalMuhurta({muhurtaRule:"kojagara-purnima-nishita"}, {
+    sunset:date("2034-10-26T17:27:40+05:30"),nextSunrise:date("2034-10-27T06:18:58+05:30"),
+    tithis:[{index,start:date(start),end:date(end)}]
+  });
+  const high="2034-10-27T18:12:20+05:30", low="2034-10-26T21:41:00+05:30";
+  const result=run(low,high);
+  assert.equal(result.status,"calculated");
+  assert.equal(result.windows[0].start.toISOString(),"2034-10-26T17:57:36.400Z");
+  assert.equal(result.windows[0].end.toISOString(),"2034-10-26T18:49:01.600Z");
+  assert.equal(run("2034-10-26T23:55:00+05:30",high).status,"unavailable");
+  assert.equal(run(low,high,13).status,"unavailable");
+  assert.equal(getFestivalMuhurta({muhurtaRule:"kojagara-purnima-nishita"},{}).status,"unavailable");
+});
