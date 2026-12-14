@@ -1,6 +1,12 @@
 import {findVaruniEvent} from "./shubh-varuni-records.mjs";
 const root=document.getElementById("varuni-events"),status=document.getElementById("varuni-status");
 const types=[["varuni","वारुणी योग"],["mahavaruni","महावारुणी योग"],["mahamahavaruni","महामहावारुणी योग"]];
+// Skanda citation in Nirnayasindhu, Chaitra-masa; Devi Bhagavata 9.11.35–37.
+const significance={
+ varuni:"इस योग में गंगास्नान को सौ सूर्यग्रहणों के स्नान के तुल्य कहा गया है।",
+ mahavaruni:"इस योग में गंगास्नान का फल करोड़ सूर्यग्रहणों के स्नान के तुल्य बताया गया है।",
+ mahamahavaruni:"इस दुर्लभ योग में गंगास्नान से कुलोद्धार की विशेष महिमा कही गई है।"
+};
 const params=new URLSearchParams(location.search),focus=params.get("specialFocus"),type=params.get("specialType");
 const isVaruniFocus=types.some(([key])=>key===type)&&/^\d{4}-\d{2}-\d{2}$/.test(focus||"");
 const dateFmt=new Intl.DateTimeFormat("hi-IN",{timeZone:"Asia/Kolkata",weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -35,7 +41,7 @@ function makeCard(key,label,now){
   const start=row.type==="varuni"?Date.parse(row.startTime):Math.max(Date.parse(row.startTime),civilStart);
   const end=row.type==="varuni"?Date.parse(row.endTime):Math.min(Date.parse(row.endTime),civilStart+86400000);
   body.append(el("div",dateFmt.format(new Date(row.date+"T12:00:00+05:30")),"special-kaal-date"),
-   el("p",row.description),el("div","संयोग आरम्भ : "+hindiTime(start)),el("div","संयोग समाप्ति : "+hindiTime(end)));
+   el("p",row.description),el("p",significance[key],"varuni-significance"),el("div","संयोग आरम्भ : "+hindiTime(start)),el("div","संयोग समाप्ति : "+hindiTime(end)));
   if(Date.parse(row.endTime)<=Date.now())body.append(el("p","पूर्व संयोग","varuni-past"));
  }
  function step(direction){
