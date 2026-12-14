@@ -179,3 +179,7 @@ test("separate Gita Jayanti and Mokshada entries survive the December calendar e
     assert.ok(!matches.some(event => /मोक्षदा.*गीता/.test(event.title)));
   }
 });
+test("calendar groups equivalent Hindi titles on the same date only",()=>{
+ const data=catalogue([event("बड़ी एकादशी","एकादशी"),event("बड़ी  एकादशी","एकादशी"),event("बड़ी एकादशी","एकादशी","2027-12-30")]);
+ assert.equal(approvedCalendarEvents(data,2027,12).length,2);
+});
