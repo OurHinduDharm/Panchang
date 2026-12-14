@@ -5,7 +5,10 @@ import vm from "node:vm";
 for(const [file,type] of [["shubh-muhurat","ohd-muhurta-height"],["krishi-panchang","ohd-krishi-height"]]){
  test(file+" Blogger resize validates origin/source/type and bounds",async()=>{
   const html=await readFile(new URL("../docs/"+file+"-blogger-snippet.html",import.meta.url),"utf8");
-  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const opening="<script>",closing="</"+"script>";
+  const start=html.indexOf(opening),end=html.lastIndexOf(closing);
+  assert.ok(start>=0&&end>start);
+  const script=html.slice(start+opening.length,end);
   const frame={src:"https://ourhindudharm.github.io/Panchang/"+file+".html",contentWindow:{},style:{height:"1250px"}};
   let handler;
   vm.runInNewContext(script,{document:{getElementById:()=>frame},window:{addEventListener:(event,fn)=>{assert.equal(event,"message");handler=fn}},location:{search:"?year=2027&month=03&specialFocus=2027-03-01&specialType=vyatipata-mahapat",hash:"#special-punya-kaal"},URL,URLSearchParams});
