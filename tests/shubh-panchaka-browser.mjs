@@ -7,7 +7,7 @@ import {chromium} from "playwright";
 // assumed. This verifies rendering, not the live CDN or source certification.
 const root=resolve("."),origin="https://muhurta.test",astronomyUrl="https://esm.sh/astronomy-engine@2.1.19";
 const bundle=await build({
- stdin:{contents:'export {getPanchangam} from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export {getAyanamsa} from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export {Observer} from "astronomy-engine";',resolveDir:root},
+ stdin:{contents:'export {getPanchangam} from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export {getAyanamsa} from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export {getRahuPosition} from "@ishubhamx/panchangam-js"; export {Observer} from "astronomy-engine";',resolveDir:root},
  bundle:true,write:false,platform:"browser",format:"esm",
  banner:{js:'import * as sharedAstronomy from "https://esm.sh/astronomy-engine@2.1.19"; const require = name => { if(name === "https://esm.sh/astronomy-engine@2.1.19") return sharedAstronomy; throw new Error("Unexpected require: "+name); };'},
  plugins:[{name:"shared-observer",setup(b){b.onResolve({filter:/^astronomy-engine$/},()=>({path:astronomyUrl,external:true}))}}]
@@ -50,8 +50,12 @@ try{
  const tt=page.locator("#trade-result");
  await tt.waitFor();
  assert.equal(await page.locator("#travel-direction").count(),0);
- await tt.getByText("क्रय एवं विक्रय के नक्षत्र",{exact:true}).click();
- assert.ok(await tt.getByText(/^क्रय —/).count()>0);
+ await tt.getByText("वस्तु क्रय मुहूर्त",{exact:true}).waitFor();
+ assert.ok(await tt.getByText(/क्रय —|विहित क्रय समय नहीं मिला/).count()>0);
+ await page.locator("#search-mode").selectOption("week");
+ await page.locator("#range-form button[type=submit]").click();
+ await page.locator("#search-status").getByText("7 दिन जाँचे",{exact:true}).waitFor({timeout:60000});
+ assert.ok(await page.locator("#search-result p").count()>0);
  for(let i=0;i<rows.length;i++){
   const r=rows[i];assert.equal(r.clear,[0,3,5,7].includes(r.remainder));
   assert.ok(r.end>r.start);if(i)assert.equal(r.start,rows[i-1].end);
