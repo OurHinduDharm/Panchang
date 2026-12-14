@@ -2658,3 +2658,65 @@ test("Haritalika checks the later Chaturthi-associated Tritiya and distinguishes
   assert.deepEqual(reviewGangaur(y29),{date:"2029-04-17",basis},"different from Matsya Jayanti");
   assert.equal(reviewGangaur(y29.filter(d=>d.date<"2029-04-01")),null,"Adhika Chaitra excluded");
 });
+
+test("Ordinary monthly Shivaratri without Nishitha requires both calendar readings to agree", async()=>{
+  const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+  const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+  const {reviewShivaratriSourcePrecedence,resolveMonthlyShivaWithoutNishitha,monthlyShivaPradoshaBasis}=await import("../shivaratri-nishita-review.mjs");
+  const {getFestivalMuhurta}=await import("../festival-muhurta.js");
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  for(const [year,early,later,approved] of [
+    [2028,"2028-11-14","2028-11-15",false],
+    [2037,"2037-11-05","2037-11-06",false],
+    [2038,"2038-11-24","2038-11-25",true],
+    [2040,"2040-02-10","2040-02-11",true],
+  ]){
+    const offset=(Date.parse(early)-Date.UTC(year,0,1))/86400000-5;
+    const dailyPanchang=sampleFestivalPanchangDays(year,loc,offset,12);
+    const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang))
+      .filter(d=>d.date===early||d.date===later);
+    const review=reviewShivaratriSourcePrecedence(days);
+    assert.equal(review.pattern,"no-nishita-overlap");
+    assert.equal(review.sourceCandidateDate,later);
+    const chosen=resolveMonthlyShivaWithoutNishitha(days);
+    if(!approved){assert.equal(chosen,null);continue;}
+    assert.deepEqual([chosen.selectedDate,chosen.reason,chosen.calendarLabelOnly],[later,monthlyShivaPradoshaBasis,true]);
+    assert.equal(resolveMonthlyShivaWithoutNishitha(days.slice(1)),null);
+    for(const label of ["अधिक "+review.sourceMonth,"फाल्गुन"]){
+      const other=days.map(d=>({...d,masa:label,sunriseMasa:label}));
+      assert.equal(resolveMonthlyShivaWithoutNishitha(other),null);
+    }
+    for(const muhurtaRule of ["masik-shivaratri-nishita","masik-shivaratri-four-prahar"]){
+      const result=getFestivalMuhurta({muhurtaRule},{
+        sunset:days[1].sunset,nextSunrise:days[1].nextSunrise,tithis:days[1].tithis,timeZone:"Asia/Kolkata",
+      });
+      assert.equal(result.status,"unavailable");
+      assert.match(result.message,/निशीथ काल/);
+      assert.ok(!result.windows?.length);
+    }
+  }
+  assert.ok(get("festivals/2028-11.json").events.some(e=>e.date==="2028-11-15"&&e.muhurtaRule==="masik-shivaratri-nishita"));
+});
+
+test("Independent inventory rejects a wrong date or false Nishitha for the monthly Pradosha label", {timeout:180000}, async()=>{
+  const years=await Promise.all([2037,2038,2039].map(year=>generateYear(year,{includeLegacyCatalogue:false})));
+  const [previous,annual,next]=years.map(x=>x.annualReview);
+  const input={annual,previous,next,catalogue,astronomy};
+  const result=calculateDirectAnnualScope(input), data=result.calculation;
+  assert.deepEqual(result.coverage.issues,[]);
+  const row=data.automatic.records.find(r=>r.occurrenceId==="masik-shivaratri-nishita::28::2038-11-24");
+  assert.equal(row.date,"2038-11-25");
+  assert.equal(row.ruleVersion,"2");
+  const ev=JSON.parse(row.calculationEvidence);
+  assert.equal(ev.sourcePrecedence.calendarLabelOnly,true);
+  for(const [patch,reason] of [
+    [{date:"2038-11-24",selectedDate:"2038-11-24"},"date-outside-independent-occurrence"],
+    [{calculationEvidence:JSON.stringify({...ev,sourcePrecedence:{...ev.sourcePrecedence,calendarLabelOnly:false}})},
+      "independent-monthly-shivaratri-calendar-evidence-mismatch"],
+    [{date:undefined,selectedDate:undefined,calculationStatus:"unresolved"},"missing-independently-selected-date"],
+  ]){
+    const changed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===row?{...r,...patch}:r)}};
+    assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(i=>
+      i.occurrenceId===row.occurrenceId&&i.reason===reason),reason);
+  }
+});

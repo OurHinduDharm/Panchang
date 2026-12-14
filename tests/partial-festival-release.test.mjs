@@ -240,3 +240,20 @@ test("2033 Bhadrapada Siddhivinayaka uses the complete first Madhyahna",()=>{
   ]);
   assert.deepEqual(events.filter(e=>e.title==="श्रीगणेश विसर्जन").map(e=>e.date),["2033-09-08"]);
 });
+
+test("Only the two verified monthly Shivaratri dates get a calendar-only Pradosha note",()=>{
+  const actual=[];
+  for(let year=2031;year<=2040;year++){
+    const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+    for(const card of events.filter(e=>e.description.includes("इस बार चतुर्दशी दोनों रातों के निशीथ में नहीं है"))) {
+      actual.push([card.date,card.title,card.hinduTithi]);
+      assert.equal(card.muhurtaRule,"masik-shivaratri-nishita");
+      assert.match(card.description,/इसे निशीथ पूजा या पारण का समय न समझें/);
+    }
+    if(year===2037)assert.ok(!events.some(e=>e.title==="मासिक शिवरात्रि"&&/^2037-11-0[56]$/.test(e.date)));
+  }
+  assert.deepEqual(actual,[
+    ["2038-11-25","मासिक शिवरात्रि","मार्गशीर्ष कृष्ण चतुर्दशी"],
+    ["2040-02-11","मासिक शिवरात्रि","माघ कृष्ण चतुर्दशी"],
+  ]);
+});

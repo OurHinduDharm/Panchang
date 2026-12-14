@@ -1348,6 +1348,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         rule = "mahashivaratri-nishita";
         id = [rule, index, first].join("::");
         contentKey = "महाशिवरात्रि मासिक शिवरात्रि व्रत";
+      } else if (index === 28 && label) {
+        contentKey = "मासिक शिवरात्रि";
       }
       if (contentKey === "विकट संकष्टी चतुर्थी") {
         // This physical cycle is owned by the permanent, once-yearly rule.
@@ -1361,21 +1363,32 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const onset=days.find(d=>d.date===c.first);
         const date=Date.parse(c.start)>Date.parse(onset?.sunset)+60000?completeSunriseDay(c,rises):null;
         expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",...(date?{date,mustHold:false}:{})});
-      } else if(index===28&&rule==="masik-shivaratri-nishita"&&label&&kind==="regular"){
-        // Independently intersect the physical Chaturdashi interval with
-        // the two local Nishitha windows; do not reuse its date selector.
-        const partitions=days.filter(d=>d.date>=c.first&&d.date<=c.last);
+      } else if(index===28&&rule==="masik-shivaratri-nishita"){
+        // Independently intersect the physical interval with the two
+        // Nishithas and the two nights rather than call the date selector.
         const start=Date.parse(c.start),end=Date.parse(c.end);
-        const spans=partitions.map(d=>{
-          const set=Date.parse(d.sunset),rise=Date.parse(d.nextSunrise);
-          if(!(set<rise))return null;
+        const spans=days.filter(d=>d.date>=c.first&&d.date<=c.last).map(d=>{
+          const dawn=Date.parse(d.sunrise),set=Date.parse(d.sunset),rise=Date.parse(d.nextSunrise);
+          if(!(dawn<set&&set<rise))return null;
           const a=Math.floor(set+(rise-set)*7/15),b=Math.floor(set+(rise-set)*8/15);
           const overlap=Math.max(0,Math.min(end,b)-Math.max(start,a));
-          return {date:d.date,overlap,full:overlap===b-a};
+          return {date:d.date,dawn,set,rise,a,b,overlap,full:overlap===b-a,
+            night:Math.max(0,Math.min(rise,end)-Math.max(set,start))};
         });
         const full=spans.filter(s=>s?.full);
-        const date=spans.length===2&&spans.every(s=>s?.overlap>0)&&full.length===1?full[0].date:null;
-        expect(id,c,{contentKey,ruleId:rule,ruleVersion:recurringRuleVersion,...(date?{date,mustHold:false}:{})});
+        let date=label&&kind==="regular"&&spans.length===2&&spans.every(s=>s?.overlap>0)&&full.length===1?full[0].date:null;
+        let shivaCalendarOnly=false,mustHold=false;
+        const [p,q]=spans;
+        if(label&&kind==="regular"&&spans.length===2&&p&&q&&p.rise===q.dawn&&
+           p.b<start&&start<=q.dawn&&end<=q.a&&!p.overlap&&!q.overlap){
+          shivaCalendarOnly=start-p.b>60000&&q.a-end>60000&&q.set-start>60000&&
+            end-Math.floor(q.set+(q.rise-q.set)/5)>60000&&q.night-p.night>60000;
+          if(shivaCalendarOnly)date=q.date;
+          else mustHold=true;
+        }
+        expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",
+          ...(date?{date,mustHold:false}:mustHold?{mustHold:true}:{}),
+          ...(shivaCalendarOnly?{shivaCalendarOnly,hinduTithi:month+" कृष्ण चतुर्दशी"}:{})});
       } else if(index===29){
         // Independent absence-of-Aparahna witness. Preserve both personal
         // tradition alternatives in the calculation; the calendar label
@@ -1547,6 +1560,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
            Date.parse(parana?.alternate?.window?.start)!==e.lateStart||
            Date.parse(parana?.alternate?.window?.end)!==e.lateEnd)
           issues.push({occurrenceId:id,reason:"independent-trisprisha-parana-mismatch"});
+      }
+      else if (ref.shivaCalendarOnly) {
+        let ev;try{ev=JSON.parse(result.calculationEvidence);}catch{}
+        if(ev?.selectionBasis!=="nirnayasindhu-monthly-no-nishitha-full-later-pradosha"||
+           ev?.sourcePrecedence?.selectedDate!==ref.date||ev?.sourcePrecedence?.calendarLabelOnly!==true)
+          issues.push({occurrenceId:id,reason:"independent-monthly-shivaratri-calendar-evidence-mismatch"});
       }
       else if (ref.darshaCalendar) {
         let ev;try{ev=JSON.parse(result.calculationEvidence);}catch{}

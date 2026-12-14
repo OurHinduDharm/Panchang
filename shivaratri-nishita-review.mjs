@@ -95,3 +95,32 @@ export function reviewShivaratriSourcePrecedence(days){
   }
   return result;
 }
+
+// Nirnayasindhu II applies the Maha date principles to ordinary monthly
+// Shivaratri (माघेतरप्रतिमासशिवरात्रिस्तु). When both Nishithas miss
+// Chaturdashi, the preceding decision takes the later night's sole
+// Pradosha. Hemadri's distinct monthly reading takes greater night overlap.
+// Use the later *calendar date* only when both readings agree, with the
+// full later Pradosha actually covered. The minute margin is numerical,
+// not a scriptural minimum. No worship window or Parana is set here.
+// https://whm.cdsharma.in/dharma-nirnay?g=ns&p=32&t=path
+export const monthlyShivaPradoshaBasis="nirnayasindhu-monthly-no-nishitha-full-later-pradosha";
+export function resolveMonthlyShivaWithoutNishitha(days){
+  const review=reviewShivaratriSourcePrecedence(days);
+  if(review.sourceScope!=="monthly-comparison"||review.evidence.length!==2||
+     review.pattern!=="no-nishita-overlap")return null;
+  const [a,b]=review.evidence;
+  const [earlier,later]=[a,b].map(e=>days.find(d=>d.date===e.date));
+  const start=ms(review.tithiStart),end=ms(review.tithiEnd);
+  const set1=ms(earlier.sunset),set2=ms(later.sunset);
+  const dawn1=ms(earlier.nextSunrise),dawn2=ms(later.nextSunrise);
+  if(!(ms(earlier.sunrise)<set1&&set1<dawn1&&dawn1<set2&&set2<dawn2))return null;
+  const margin=60000;
+  const pradoshaEnd=Math.floor(set2+(dawn2-set2)/5);
+  const night1=dawn1-start,night2=end-set2;
+  if(!(start>ms(a.nishitaEnd)+margin&&end<ms(b.nishitaStart)-margin&&
+       a.pradoshaCoverageMs===0&&b.udayaCovered&&
+       start<set2-margin&&end>pradoshaEnd+margin&&night2-night1>margin))return null;
+  return {selectedDate:b.date,reason:monthlyShivaPradoshaBasis,calendarLabelOnly:true,
+    evidence:review.evidence};
+}
