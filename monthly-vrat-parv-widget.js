@@ -20,7 +20,22 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
     var cssLink=document.createElement("link");
     cssLink.rel="stylesheet";cssLink.href=cssHref;document.head.appendChild(cssLink);
   }
+  // The separate Shubh Muhurat page is now the only Mahapata calendar.
+  document.getElementById("special-punya-kaal")?.remove();
+  document.getElementById("special-punya-kaal-sentinel")?.remove();
   var pageParams=new URLSearchParams(window.location.search);
+  // Preserve bookmarks to the former Mahapata section, not ordinary festival links.
+  var legacyDate=pageParams.get("specialFocus")||"",legacyType=pageParams.get("specialType")||"";
+  var legacyPrecise= /^202[6-9]-\d{2}-\d{2}$|^2030-\d{2}-\d{2}$/.test(legacyDate)&&["vyatipata-mahapat","vaidhriti-mahapat"].includes(legacyType);
+  var legacyRequested=pageParams.has("specialFocus")||pageParams.has("specialType");
+  if(legacyPrecise||(!legacyRequested&&(window.location.hash==="#special-punya-kaal"||pageParams.get("special")==="mahapat"))){
+    var target=new URL("https://ourhindudharm.blogspot.com/p/shubh-muhurat.html");
+    var legacyYear=legacyPrecise?legacyDate.slice(0,4):pageParams.get("year"),legacyMonth=legacyPrecise?legacyDate.slice(5,7):pageParams.get("month");
+    if(/^202[6-9]$|^2030$/.test(legacyYear||""))target.searchParams.set("year",legacyYear);
+    if(/^(0?[1-9]|1[0-2])$/.test(legacyMonth||""))target.searchParams.set("month",String(legacyMonth).padStart(2,"0"));
+    if(legacyPrecise){target.searchParams.set("specialFocus",legacyDate);target.searchParams.set("specialType",legacyType);}
+    target.hash="special-punya-kaal";window.location.replace(target.href);return;
+  }
   var focusDate=pageParams.get("focus")||"";
   var focusTitle=pageParams.get("focusTitle")||"";
   var focusPending=/^\d{4}-\d{2}-\d{2}$/.test(focusDate);
@@ -1967,31 +1982,6 @@ function installQueryClear(input, label) {
     return Object.assign({},data,{events:events});
   }
 
-  let specialCalendar;
-  async function scheduleSpecialPunyaKaal(year,month,layoutReady,token){
-    // Hide the previous month's cards immediately; the dynamic import below
-    // yields, and stale Mahapata dates must not remain visible during navigation.
-    const existingSection=document.getElementById("special-punya-kaal");
-    if(existingSection)existingSection.hidden=true;
-    // Do not compete with the selected month for network or main-thread time.
-    // Layout resolves after the primary list (or its error/fallback) is ready.
-    const params=new URLSearchParams(window.location.search);
-    const directFocus=(window.location.hash==="#special-punya-kaal"||params.get("special")==="mahapat"||params.has("specialFocus"))&&
-      (!params.get("year")||Number(params.get("year"))===year)&&(!params.get("month")||Number(params.get("month"))===month);
-    // A direct link to this section is itself the visitor\u0027s requested content.
-    if(!directFocus){
-      await layoutReady;
-      if(token!==requestToken)return;
-      await new Promise(resolve=>setTimeout(resolve,0));
-    }
-    if(token!==requestToken)return;
-    try{
-      const {createMonthlySpecialCalendar}=await import("./monthly-special-punya-kaal.mjs").catch(()=>import("https://ourhindudharm.github.io/Panchang/monthly-special-punya-kaal.mjs"));
-      if(token!==requestToken||Number(yearSelect.value)!==year||Number(monthSelect.value)!==month)return;
-      specialCalendar??=createMonthlySpecialCalendar(getLocalLocation,yearSelect,monthSelect,eventsEl);
-      specialCalendar(year,month,layoutReady);
-    }catch(error){console.warn("Special calendar unavailable",error);}
-  }
   const partialAnnualCache=new Map();
   async function loadPartialMonth(year,month,signal,onFirstMonth){
     const location=normalizeFestivalObserver(getLocalLocation());
@@ -2043,9 +2033,6 @@ function installQueryClear(input, label) {
     var year=Number(yearSelect.value),month=Number(monthSelect.value);
     var timeoutId=setTimeout(function(){controller.abort();},isPartialPublishedYear(year)?185000:15000);
     if(!isPartialPublishedYear(year))cancelLocalFestivalYear();
-    var finishSpecialLayout;
-    var specialLayoutReady=new Promise(resolve=>{finishSpecialLayout=resolve;});
-    scheduleSpecialPunyaKaal(year,month,specialLayoutReady,token);
     syncMonthNavigationButtons();
     listTitle.textContent=months[month-1]+" "+year+" के व्रत-पर्व";
     countEl.textContent="लोड हो रहा है…";
@@ -2201,7 +2188,6 @@ function installQueryClear(input, label) {
         }
       }
     }finally{
-      finishSpecialLayout();
       clearTimeout(timeoutId);
       if(token===requestToken)activeMonthRequest=null;
     }
