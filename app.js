@@ -2789,6 +2789,12 @@ function bindShastriyaDetails(tithi, nakshatra, paksha, panchang){
       try{dialog.showModal();document.body.style.overflow="hidden";close.focus();}
       catch(error){cleanup();return;}
       try{
+        if(kind==="daily-kundli"){
+          const card=trigger.closest("#dailyKundliCard");
+          if(card?.showKundliKnowledge)await card.showKundliKnowledge(output);
+          else output.textContent="कुण्डली विवरण उपलब्ध नहीं है।";
+          return;
+        }
         const mod = await loadShastriyaDetails();
         if(!dialog.isConnected || !dialog.open) return;
         const data = mod.getShastriyaDetails(kind,name,paksha);
@@ -7087,7 +7093,7 @@ function appendDailyKundliCard(sunrise){
   const card=document.createElement("section");
   card.id="dailyKundliCard";card.className="card full";
   card.style.cssText="margin:12px 0 0;padding:12px;min-width:0;overflow-wrap:anywhere";
-  const title=document.createElement("h3");title.textContent="दैनिक कुण्डली एवं ग्रह-स्फुट";
+  const title=document.createElement("h3");title.innerHTML="दैनिक कुण्डली एवं ग्रह-स्फुट"+renderShastriyaDisclosure("daily-kundli","दैनिक कुण्डली","दैनिक कुण्डली");
   title.style.cssText="margin:0 0 6px;font-size:16px;color:#78401b";
   const button=document.createElement("button");button.type="button";
   button.textContent="सूर्योदय की कुण्डली देखें";
@@ -7098,6 +7104,12 @@ function appendDailyKundliCard(sunrise){
   link.textContent="अपनी जन्म कुण्डली बनाएँ ›";
   link.style.cssText="display:inline-flex;align-items:center;min-height:44px;color:#934009;font-weight:600;text-decoration:underline;text-underline-offset:3px";
   card.append(title,button,panel,link);result.append(card);
+  const loadModule=()=>import("./daily-kundli-card.mjs");
+  card.showKundliKnowledge=async output=>{
+    const mod=await loadModule();
+    if(!card.isConnected||!output.isConnected)return;
+    await mod.showDailyKundliKnowledge(output,context,PanchangLibrary);
+  };
   let loaded=false;
   const setOpen=open=>{panel.hidden=!open;button.setAttribute("aria-expanded",String(open));button.textContent=open?"कुण्डली बन्द करें":"सूर्योदय की कुण्डली देखें"};
   button.addEventListener("click",async()=>{
@@ -7106,7 +7118,7 @@ function appendDailyKundliCard(sunrise){
     if(loaded)return;
     button.disabled=true;panel.textContent="कुण्डली की गणना हो रही है…";
     try{
-      const {loadDailySunriseChart}=await import("./daily-kundli-card.mjs");
+      const {loadDailySunriseChart}=await loadModule();
       if(!card.isConnected)return;
       loaded=await loadDailySunriseChart(panel,context,PanchangLibrary);
     }catch(error){
