@@ -8,7 +8,7 @@ import {assembleCalculatedFestivalYear, getHybridFestivalMonth} from "../scripts
 import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCatalogueBindings} from "../scripts/calculate-direct-annual-scope.mjs";
 
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
-import {majorFestivalRules,selectPurnimantaMaghaStart} from "../scripts/permanent-seasonal-festival-rules.mjs";
+import {majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart} from "../scripts/permanent-seasonal-festival-rules.mjs";
 
 const astronomy = createRequire(import.meta.url)("astronomy-engine");
 const get = name => JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url)));
@@ -740,7 +740,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       if(monthRefs?.[i]){
         assert.equal(row.date,monthRefs[i]);
         assert.equal(row.calculationStatus,"selected");
-        assert.equal(row.ruleVersion,i===0?"2":"1");
+        assert.equal(row.ruleVersion,"2");
         if(i===0&&year===2028){
           assert.equal(row.hinduTithi,"माघ कृष्ण द्वितीया");
           assert.equal(row.calculationEvidence,"purnimanta-magha-first-sunrise-after-pratipada-kshaya");
@@ -1628,6 +1628,33 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         blockers:result.issues.map(r=>({contentKey:r.contentKey,occurrenceId:r.occurrenceId,reason:r.reason,side:r.side})),
         completeYear:false,publishable:false}));
       assert.ok(data,"direct composition unavailable");
+      const kartikaRows=data.automatic.records.filter(r=>r.contentKey==="कार्तिक मास प्रारंभ");
+      const kartikaDates=["10-09","10-28","10-18","10-06","10-25","10-14","11-01","10-21"];
+      assert.deepEqual(kartikaRows.map(r=>r.date),[year+"-"+kartikaDates[year-2033]]);
+      const kartika=kartikaRows[0];
+      assert.equal(kartika.ruleVersion,"2");
+      assert.equal(kartika.hinduTithi,"कार्तिक कृष्ण "+(year===2035?"द्वितीया":"प्रतिपदा"));
+      if(year===2035){
+        assert.equal(kartika.calculationEvidence,"purnimanta-kartika-first-sunrise-after-pratipada-kshaya");
+        const tamper=overrides=>({...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===kartika?{...r,...overrides}:r)}});
+        assert.ok(auditDirectOccurrenceCoverage(input,tamper({date:"2035-10-17",selectedDate:"2035-10-17"}),result.adjacentOccurrences)
+          .issues.some(i=>i.occurrenceId===kartika.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+        assert.ok(auditDirectOccurrenceCoverage(input,tamper({hinduTithi:"कार्तिक कृष्ण प्रतिपदा"}),result.adjacentOccurrences)
+          .issues.some(i=>i.occurrenceId===kartika.occurrenceId&&i.reason==="independent-month-start-sunrise-tithi-mismatch"));
+        const seam=input.annual.dailyPanchang.filter(d=>d.date>="2035-10-17"&&d.date<="2035-10-19");
+        assert.equal(selectPurnimantaKartikaStart({year,dailyPanchang:seam}).date,kartika.date);
+        assert.deepEqual(selectPurnimantaKartikaStart({year,dailyPanchang:seam.slice(1)}),{});
+        const editSeam=(i,edit)=>seam.map((d,j)=>i===j?edit(d):d);
+        const adhika=editSeam(1,d=>({...d,sunriseTithi:{...d.sunriseTithi,masa:"अधिक कार्तिक"}}));
+        assert.deepEqual(selectPurnimantaKartikaStart({year,dailyPanchang:adhika}),{});
+        const gap=editSeam(0,d=>({...d,tithiIntervals:d.tithiIntervals.filter(t=>t.index!==15)}));
+        assert.deepEqual(selectPurnimantaKartikaStart({year,dailyPanchang:gap}),{});
+        const nearSunrise=new Date(Date.parse(seam[1].sunrise)-30000).toISOString();
+        const near=editSeam(0,d=>({...d,tithiIntervals:d.tithiIntervals.map(t=>t.index===15
+          ?{...t,endTime:nearSunrise}:t.index===16?{...t,startTime:nearSunrise}:t)}));
+        assert.deepEqual(selectPurnimantaKartikaStart({year,dailyPanchang:near}),{});
+      }
       if(year===2033)assert.equal(data.automatic.records.find(r=>r.contentKey==="ऋषि पंचमी")?.calculationStatus,"selected");
       const batchTwo=data.automatic.records.filter(r=>["लाभ पंचमी","कंस वध","श्री बगलामुखी महाविद्या जयन्ती"].includes(r.contentKey));
       assert.equal(batchTwo.length,3);

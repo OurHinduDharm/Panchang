@@ -86,6 +86,16 @@ test("Magha month markers publish once, including the first sunrise after skippe
  assert.ok(!december.events.some(e=>e.title===title));
 });
 
+test("Kartika month starts publish exactly once per future year with the local sunrise tithi",()=>{
+ const dates=["10-31","10-19","10-09","10-28","10-18","10-06","10-25","10-14","11-01","10-21"];
+ for(let year=2031;year<=2040;year++){
+   const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+   const cards=events.filter(event=>event.title==="कार्तिक मास प्रारंभ");
+   assert.deepEqual(cards.map(e=>e.date),[`${year}-${dates[year-2031]}`]);
+   assert.equal(cards[0].hinduTithi,`कार्तिक कृष्ण ${year===2035?"द्वितीया":"प्रतिपदा"}`);
+ }
+});
+
 test("the regular Bhadrapada Purnima Shraddha is separate from its fast through 2040",()=>{
  const dates=["09-30","09-19","09-08","09-27","09-17","09-05","09-24","09-13","09-02","09-20"];
  for(let year=2031;year<=2040;year++){
