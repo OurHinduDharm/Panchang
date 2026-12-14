@@ -1,11 +1,12 @@
 import * as Panchang from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
 import {dailyPanchakaReport} from "./shubh-panchaka-core.mjs";
+import {kamyaHomaMuhurta,durationLabel} from "./shubh-homa-core.mjs";
 import {dailyTradeIntervals} from "./shubh-travel-trade-core.mjs";
 const {getPanchangam,Observer}=Panchang;
 import {locations} from "./annual-tara-locations.mjs";
 import {searchTaraPlaces} from "./annual-tara-place-search.mjs";
 import {resolveCityObserver} from "./panchang-city-observer.mjs";
-import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay} from "./location-timezone.mjs";
+import {getIsoDateInTimeZone,getWeekdayForIsoDate,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay} from "./location-timezone.mjs";
 const $=id=>document.getElementById(id),zone="Asia/Kolkata";
 const fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:true});
 const dayfmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,day:"numeric",month:"short"});
@@ -49,12 +50,12 @@ function renderPanchaka(card,report){
   const title=el("p",r.clear?"पंचक-रहित":defects[r.defect]);title.className=r.clear?"panchaka-clear":"panchaka-defect";
   const tithi=r.tithi===29?"अमावस्या":(r.tithi<15?"शुक्ल ":"कृष्ण ")+tithiNames[r.tithi%15];
   d.dataset.start=String(r.start);d.dataset.end=String(r.end);d.dataset.remainder=String(r.remainder);d.dataset.clear=String(r.clear);
-  d.append(title,el("p",time(r.start)+" – "+time(r.end)),el("small",tithi+" · "+stars[r.nakshatra]+" · "+signs[r.lagna-1]+" लग्न"));return d;
+  d.append(title,el("p",time(r.start)+" – "+time(r.end)),el("small","अवधि: "+durationLabel(r.end-r.start)+(r.end-r.start<300000?" · अल्पकालिक":"")),el("small",tithi+" · "+stars[r.nakshatra]+" · "+signs[r.lagna-1]+" लग्न"));return d;
  }
  if(!clear.length)card.append(el("p","इस दिन पंचक-रहित अंतराल नहीं मिला।"));
  for(const r of clear)card.append(row(r));
  if(bad.length){const details=el("details");details.append(el("summary","पंचक दोष के समय ("+bad.length+")"));for(const r of bad)details.append(row(r));card.append(details)}
- card.append(el("small","पंचक-रहित होना सभी कार्यों का पूर्ण मुहूर्त निर्णय नहीं है।"));
+ 
 }
 function renderTrade(report,date){
  const r=dailyTradeIntervals({date,report});
@@ -67,7 +68,23 @@ function renderTrade(report,date){
   const row=el("div");row.className="panchaka-row";
   row.append(el("p",time(w.start)+" – "+time(w.end)),el("small",stars[w.nakshatra]+" नक्षत्र"),el("p","क्रय — "+status[w.buy.status]),el("p","विक्रय — "+status[w.sell.status]));trade.append(row);
  }
- trade.append(el("small","विक्रय का पूर्ण निर्णय तिथि, लग्न और ग्रहस्थिति के विचार पर निर्भर है।"));card.append(trade);return card;
+ trade.append(el("small","क्रय एवं विक्रय के लिए कार्यानुसार अन्य शास्त्रीय नियम भी देखें। विक्रय में तिथि, लग्न तथा ग्रहस्थिति का विशेष विचार है।"));card.append(trade);return card;
+}
+const grahaNames={surya:"सूर्य",budha:"बुध",shukra:"शुक्र",shani:"शनि",chandra:"चन्द्र",mangala:"मंगल",guru:"गुरु",rahu:"राहु",ketu:"केतु"};
+function renderHoma(card,report){
+ card.replaceChildren(el("h2","काम्य हवन के मुहूर्त"));
+ if(report.status!=="calculated"){card.append(el("p","हवन मुहूर्त की गणना उपलब्ध नहीं।"));return}
+ card.append(el("p","मुहूर्तचिन्तामणि 2.35–36 के अनुसार अग्निवास और ग्रहमुख दोनों का संयुक्त विचार।"));
+ if(!report.windows.length)card.append(el("p","इस दिन दोनों नियमों से अनुकूल समय नहीं मिला।"));
+ for(const w of report.windows){const p=el("p","अनुकूल समय: "+time(w.start)+" – "+time(w.end)+" · "+durationLabel(w.end-w.start));p.className="panchaka-clear";card.append(p)}
+ const details=el("details");details.append(el("summary","गणना का आधार और समय-विभाजन"));
+ for(const r of report.rows){
+  const row=el("div");row.className="panchaka-row";
+  const h=el("p",grahaNames[r.planet]+" मुख · अग्निवास "+r.agnivasa+" — "+(r.eligible?"अनुकूल":"प्रतिकूल"));h.className=r.eligible?"panchaka-clear":"panchaka-defect";row.dataset.eligible=String(r.eligible);
+  row.dataset.start=String(r.start);row.dataset.end=String(r.end);row.dataset.planet=r.planet;
+  row.append(h,el("p",time(r.start)+" – "+time(r.end)),el("small","सूर्य: "+stars[r.sunNakshatra]+" · चन्द्र: "+stars[r.nakshatra]));details.append(row);
+ }
+ card.append(details,el("small","अग्निवास की गणना सूर्योदय की तिथि से है। संस्कार, नित्य-नैमित्तिक तथा वैष्णव होम में अग्निवास का यह नियम लागू नहीं होता।"));
 }
 $("form").addEventListener("submit",async e=>{
  e.preventDefault();invalidate();if(!selected)return;
@@ -86,7 +103,14 @@ $("form").addEventListener("submit",async e=>{
    if(ticket!==calculation)return;
    const intervalProvider=createMuhurtaIntervalProvider({astronomy,ayanamsa,latitude,longitude});
    const report=dailyPanchakaReport({date,sunrise:p?.sunrise==null?NaN:+new Date(p.sunrise),nextSunrise:q?.sunrise==null?NaN:+new Date(q.sunrise),intervalProvider});
-   renderPanchaka(card,report);$("result").append(renderTrade(report,date));
+   renderPanchaka(card,report);
+   const homa=el("section");homa.className="card";homa.id="homa-result";$("result").append(homa);
+   try{
+    const start=+new Date(p.sunrise),end=+new Date(q.sunrise);
+    const intervals=intervalProvider({start,end,fields:["sunNakshatras","nakshatras"]});
+    renderHoma(homa,kamyaHomaMuhurta({start,end,...intervals,sunriseTithi:report.status==="calculated"?report.rows[0].tithi:undefined,weekday:getWeekdayForIsoDate(date)}));
+   }catch{renderHoma(homa,{status:"unavailable"})}
+   $("result").append(renderTrade(report,date));
   }catch{if(ticket===calculation)renderPanchaka(card,{status:"unavailable"})}
  }catch{$("status").textContent="गणना उपलब्ध नहीं। स्थान और दिनांक जाँचें।"}
 });
