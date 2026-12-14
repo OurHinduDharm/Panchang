@@ -1,0 +1,15 @@
+name: Panchang Gyan printed reference regression
+on:
+  pull_request:
+    paths: ['panchang-shastriya-details.mjs','tests/panchang-gyan-ganeshmartand.test.mjs','.github/workflows/panchang-gyan-reference.yml']
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/panchang-gyan-ganeshmartand.test.mjs tests/muhurta-card-gyan.test.mjs tests/tithi-food-prohibitions.test.mjs
