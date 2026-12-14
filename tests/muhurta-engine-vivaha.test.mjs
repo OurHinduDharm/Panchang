@@ -1,0 +1,69 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createMuhurtaEngine,tradeInputs} from "../muhurta-engine/index.mjs";
+import {ABHIJIT_END,inAbhijit} from "../muhurta-engine/astronomy.mjs";
+import {sunBala} from "../muhurta-engine/personal.mjs";
+import {durmuhurta,panchaShalaka,saptaShalaka} from "../muhurta-engine/vivaha.mjs";
+import {options} from "./muhurta-engine-helpers.mjs";
+
+const engine=createMuhurtaEngine(options);
+
+test("abhijit arc and trade input split at the end inside Shravana",()=>{
+  const start=83*360/108;
+  assert.equal(inAbhijit(start-1e-9),false);
+  assert.equal(inAbhijit(start),true);
+  assert.equal(inAbhijit(ABHIJIT_END-1e-9),true);
+  assert.equal(inAbhijit(ABHIJIT_END),false);
+  const day=engine.day("2026-12-13",{activity:"buy"});
+  const input=tradeInputs(day);
+  const i=input.charts.findIndex((x,i,a)=>i&&a[i-1].abhijit&&!x.abhijit);
+  assert.ok(i>0);
+  const t=input.charts[i].start;
+  for(const ms of [t-1,t]){
+    const {grahas:{moon}}=engine.at(ms,{detail:false});
+    assert.equal(moon.abhijit,ms<t);
+    assert.equal(moon.nakshatra,22);
+    assert.equal(moon.pada,1);
+  }
+});
+test("different shalakas, opposite quarters for benefics, whole star for malefics",()=>{
+  const moon={nakshatra:17,pada:1};
+  const jupiter={nakshatra:2,pada:3,nature:"benefic"};
+  const saturn={nakshatra:9,pada:1,nature:"malefic"};
+  const g={moon,jupiter,saturn};
+  assert.deepEqual(panchaShalaka(g).clearPada,["jupiter"]);
+  assert.deepEqual(saptaShalaka(g).blocked,["saturn"]);
+  jupiter.pada=4;
+  assert.deepEqual(panchaShalaka(g).blocked,["jupiter"]);
+  moon.nakshatra=4;jupiter.abhijit=true;
+  assert.deepEqual(panchaShalaka(g).uncertain,["jupiter"]);
+  const opposite=n=>saptaShalaka({moon:{nakshatra:n,abhijit:n===28}}).opposite;
+  for(let n=1;n<=28;n++)assert.equal(opposite(opposite(n)),n);
+});
+test("groom solar vedha exempts Saturn in direct and reverse direction",()=>{
+  const g={sun:{rashi:6},saturn:{rashi:12}};
+  assert.equal(sunBala(1,g).status,"favorable");
+  g.venus={rashi:12};
+  assert.equal(sunBala(1,g).status,"unfavorable");
+  g.sun.rashi=12;g.saturn.rashi=6;
+  assert.equal(sunBala(1,g).status,"unfavorable");
+  g.venus.rashi=6;
+  assert.equal(sunBala(1,g).status,"favorable");
+});
+test("separate parties, day/night 15ths and weekday decisions",()=>{
+  const bounds={sunrise:0,sunset:1500,nextSunrise:4500};
+  assert.deepEqual(durmuhurta(bounds,2),[{start:300,end:400,ordinal:4,night:false},
+    {start:2700,end:2900,ordinal:7,night:true}]);
+  assert.equal(durmuhurta(bounds,3)[0].ordinal,8);
+  const request={activity:"vivaha",bride:{rashi:1},groom:{rashi:5}};
+  const day=engine.day("2026-12-15",request);
+  assert.ok(day.rows.every(r=>r.decision.failed.includes("vivaha-tuesday")));
+  for(const r of day.rows){
+    assert.equal(r.decision.personal.chandra.house,r.grahas.moon.rashi);
+    assert.equal(r.decision.groom.chandra.house,(r.grahas.moon.rashi+7)%12+1);
+    assert.equal(r.decision.failed.includes("durmuhurta"),day.durmuhurtas.some(m=>m.start<=r.start&&m.end>r.start));
+  }
+  const missing=engine.day("2026-12-14",{activity:"vivaha",bride:{rashi:1}});
+  assert.ok(missing.rows.every(r=>r.decision.missing.includes("groom-sun")));
+  assert.equal(missing.windows.length,0);
+});

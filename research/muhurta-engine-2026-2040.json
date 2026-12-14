@@ -1,0 +1,231 @@
+{
+  "model": "Astronomy Engine",
+  "mismatches": [
+    {
+      "ms": 1785283200000,
+      "pada": [
+        "Mercury"
+      ],
+      "sign": [],
+      "limbs": []
+    },
+    {
+      "ms": 1807056000000,
+      "pada": [
+        "Saturn"
+      ],
+      "sign": [],
+      "limbs": []
+    },
+    {
+      "ms": 1811980800000,
+      "pada": [
+        "Saturn"
+      ],
+      "sign": [
+        "Saturn"
+      ],
+      "limbs": []
+    },
+    {
+      "ms": 1842134400000,
+      "pada": [
+        "Saturn"
+      ],
+      "sign": [],
+      "limbs": []
+    },
+    {
+      "ms": 1848787200000,
+      "pada": [
+        "Saturn"
+      ],
+      "sign": [],
+      "limbs": []
+    },
+    {
+      "ms": 1998950400000,
+      "pada": [
+        "TrueRahu",
+        "TrueKetu"
+      ],
+      "sign": [],
+      "limbs": []
+    },
+    {
+      "ms": 2142979200000,
+      "pada": [
+        "Mars"
+      ],
+      "sign": [
+        "Mars"
+      ],
+      "limbs": []
+    },
+    {
+      "ms": 2149372800000,
+      "pada": [
+        "Venus"
+      ],
+      "sign": [],
+      "limbs": []
+    },
+    {
+      "ms": 2212444800000,
+      "pada": [],
+      "sign": [],
+      "limbs": [
+        0,
+        4
+      ]
+    }
+  ],
+  "epochs": 5479,
+  "swissVersion": "2.10.03",
+  "swissLahiri": {
+    "Sun": {
+      "maxArcsec": 2.1577,
+      "p95Arcsec": 1.4211,
+      "worstUTCms": 2057788800000,
+      "signDifferences": 0,
+      "padaDifferences": 0
+    },
+    "Moon": {
+      "maxArcsec": 3.489,
+      "p95Arcsec": 1.7493,
+      "worstUTCms": 1959984000000,
+      "signDifferences": 0,
+      "padaDifferences": 0
+    },
+    "Mercury": {
+      "maxArcsec": 9.8544,
+      "p95Arcsec": 5.1519,
+      "worstUTCms": 2104704000000,
+      "signDifferences": 0,
+      "padaDifferences": 1
+    },
+    "Venus": {
+      "maxArcsec": 20.5325,
+      "p95Arcsec": 6.7012,
+      "worstUTCms": 1791849600000,
+      "signDifferences": 0,
+      "padaDifferences": 1
+    },
+    "Mars": {
+      "maxArcsec": 12.6198,
+      "p95Arcsec": 5.8746,
+      "worstUTCms": 2074896000000,
+      "signDifferences": 1,
+      "padaDifferences": 1
+    },
+    "Jupiter": {
+      "maxArcsec": 4.7036,
+      "p95Arcsec": 4.048,
+      "worstUTCms": 2039126400000,
+      "signDifferences": 0,
+      "padaDifferences": 0
+    },
+    "Saturn": {
+      "maxArcsec": 10.6992,
+      "p95Arcsec": 9.81,
+      "worstUTCms": 1824163200000,
+      "signDifferences": 1,
+      "padaDifferences": 4
+    },
+    "MeanRahu": {
+      "maxArcsec": 0.1695,
+      "p95Arcsec": 0.1687,
+      "worstUTCms": 2240524800000,
+      "signDifferences": 0,
+      "padaDifferences": 0
+    },
+    "MeanKetu": {
+      "maxArcsec": 0.1695,
+      "p95Arcsec": 0.1687,
+      "worstUTCms": 2240524800000,
+      "signDifferences": 0,
+      "padaDifferences": 0
+    },
+    "TrueRahu": {
+      "maxArcsec": 18.4716,
+      "p95Arcsec": 11.1347,
+      "worstUTCms": 1850947200000,
+      "signDifferences": 0,
+      "padaDifferences": 1
+    },
+    "TrueKetu": {
+      "maxArcsec": 18.4716,
+      "p95Arcsec": 11.1347,
+      "worstUTCms": 1850947200000,
+      "signDifferences": 0,
+      "padaDifferences": 1
+    }
+  },
+  "lagna": [
+    {
+      "maxArcsec": 0.1737,
+      "p95Arcsec": 0.132,
+      "worstUTCms": 2226268800000,
+      "signDifferences": 0,
+      "padaDifferences": 0
+    },
+    {
+      "maxArcsec": 0.1732,
+      "p95Arcsec": 0.1318,
+      "worstUTCms": 2226268800000,
+      "signDifferences": 0,
+      "padaDifferences": 0
+    },
+    {
+      "maxArcsec": 0.1637,
+      "p95Arcsec": 0.1291,
+      "worstUTCms": 2226355200000,
+      "signDifferences": 0,
+      "padaDifferences": 0
+    }
+  ],
+  "limbDifferences": [
+    1,
+    0,
+    0,
+    0,
+    1
+  ],
+  "jplDE440sTropical": {
+    "Sun": {
+      "maxArcsec": 2.0616,
+      "p95Arcsec": 1.343,
+      "worstUTCms": 1780531200000
+    },
+    "Moon": {
+      "maxArcsec": 3.5647,
+      "p95Arcsec": 1.6623,
+      "worstUTCms": 1959984000000
+    },
+    "Mercury": {
+      "maxArcsec": 9.7523,
+      "p95Arcsec": 5.1605,
+      "worstUTCms": 2104704000000
+    },
+    "Venus": {
+      "maxArcsec": 20.5298,
+      "p95Arcsec": 6.5841,
+      "worstUTCms": 1791849600000
+    },
+    "Mars": {
+      "maxArcsec": 12.6203,
+      "p95Arcsec": 5.9456,
+      "worstUTCms": 2074896000000
+    },
+    "Jupiter": {
+      "maxArcsec": 4.8276,
+      "p95Arcsec": 4.1003,
+      "worstUTCms": 2037916800000
+    },
+    "Saturn": {
+      "maxArcsec": 10.7207,
+      "p95Arcsec": 9.7319,
+      "worstUTCms": 1822867200000
+    }
+  }
+}
