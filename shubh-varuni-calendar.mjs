@@ -5,10 +5,10 @@ const params=new URLSearchParams(location.search),focus=params.get("specialFocus
 const isVaruniFocus=types.some(([key])=>key===type)&&/^\d{4}-\d{2}-\d{2}$/.test(focus||"");
 const dateFmt=new Intl.DateTimeFormat("hi-IN",{timeZone:"Asia/Kolkata",weekday:"long",day:"numeric",month:"long",year:"numeric"});
 const timeFmt=new Intl.DateTimeFormat("hi-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hourCycle:"h23",numberingSystem:"latn"});
-function hindiTime(value){
+function hindiTime(value,showDate=true){
  const p=Object.fromEntries(timeFmt.formatToParts(new Date(value)).map(x=>[x.type,x.value]));
  const hour=Number(p.hour),period=hour<4?"रात्रि":hour<12?"प्रातः":hour===12?"मध्याह्न":hour<16?"अपराह्ण":hour<19?"सायं":"रात्रि";
- return p.day+" "+p.month+", "+period+" "+(hour%12||12)+":"+p.minute+" बजे";
+ return (showDate?p.day+" "+p.month+", ":"")+period+" "+(hour%12||12)+":"+p.minute+" बजे";
 }
 let cancelled=false;
 for(const event of ["wheel","touchmove","keydown"])window.addEventListener(event,()=>{cancelled=true},{passive:true});
@@ -34,8 +34,9 @@ function makeCard(key,label,now){
   const civilStart=Date.parse(row.date+"T00:00:00+05:30");
   const start=row.type==="varuni"?Date.parse(row.startTime):Math.max(Date.parse(row.startTime),civilStart);
   const end=row.type==="varuni"?Date.parse(row.endTime):Math.min(Date.parse(row.endTime),civilStart+86400000);
+  const localDay=t=>new Date(t+330*60000).toISOString().slice(0,10);
   body.append(el("div",dateFmt.format(new Date(row.date+"T12:00:00+05:30")),"special-kaal-date"),
-   el("div","संयोग आरम्भ : "+hindiTime(start)),el("div","संयोग समाप्ति : "+hindiTime(end)));
+   el("div","आरम्भ : "+hindiTime(start,localDay(start)!==row.date)),el("div","समाप्ति : "+hindiTime(end,localDay(end)!==row.date)));
   if(Date.parse(row.endTime)<=Date.now())body.append(el("p","पूर्व संयोग","varuni-past"));
  }
  function step(direction){
@@ -57,6 +58,12 @@ function makeCard(key,label,now){
 if(root&&status){
  const now=Date.now(),cards=types.map(([key,label])=>makeCard(key,label,now));
  root.replaceChildren(...cards.map(c=>c.card));status.textContent="";
+ const toggle=document.getElementById("varuni-toggle"),content=document.getElementById("varuni-content"),preview=document.getElementById("varuni-preview");
+ const upcoming=findVaruniEvent("varuni",{now});
+ if(preview)preview.textContent=upcoming?"आगामी: "+dateFmt.format(new Date(upcoming.date+"T12:00:00+05:30")):"योगों का विवरण देखें";
+ function setOpen(open){if(toggle&&content){toggle.setAttribute("aria-expanded",String(open));content.hidden=!open;}}
+ toggle?.addEventListener("click",()=>setOpen(toggle.getAttribute("aria-expanded")!=="true"));
+ setOpen(isVaruniFocus);
  const target=cards.find(c=>c.exact)?.card;
  if(target){
   target.style.outline="3px solid #d97706";
