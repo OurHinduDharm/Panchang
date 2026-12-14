@@ -656,7 +656,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   expected.set([year,dahiRule,dahiKey].join(":"),{contentKey:dahiKey,ruleId:dahiRule,ruleVersion:"1",
     date:dahiDate,first:dahiDate,last:dahiDate,mustHold:!dahiDate});
   // Independently enumerate the two registered regular month starts.
-  for(const [month,contentKey] of [["माघ","माघ मास प्रारम्भ"],["कार्तिक","कार्तिक मास प्रारंभ"]]){
+  for(const [month,previousMonth,contentKey] of [["माघ","पौष","माघ मास प्रारम्भ"],["कार्तिक","आश्विन","कार्तिक मास प्रारंभ"]]){
     const ruleId="purnimanta-month-start-unique-udaya";
     // Independently intersect the physical tithi with actual sunrises.
     // The sunrise month, not a potentially stale noon label, owns this
@@ -669,10 +669,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const interior=cycle&&cycle.first>year+"-01-01"&&cycle.last<year+"-12-31";
     let date=interior&&candidate.rises.length===1?candidate.rises[0].date:undefined;
     let first=cycle?.first,last=cycle?.last,tithi=date?month+" कृष्ण प्रतिपदा":undefined;
-    if(month==="माघ"&&!date){
-      // For the two Magha forms, independently locate the first sunrise
-      // after the physical Purnima -> Pratipada boundary. Do not use the
-      // calculator's output, an annual cutoff, or a stale noon label.
+    if(!date){
+      // Independently locate the first sunrise after the physical
+      // Purnima -> Pratipada boundary. Only Magha may use the civil-year
+      // seam. Neither check uses a calculated decision or the noon label.
       const exceptions=physicalCycles.flatMap((c,j)=>{
         const a=Date.parse(c.start),b=Date.parse(c.end),p=physicalCycles[j-1],q=physicalCycles[j+1];
         if(c.index!==15||p?.index!==14||q?.index!==16||p.end!==c.start||q.start!==c.end)return [];
@@ -680,17 +680,17 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         if(i<=0||i+1>=days.length)return [];
         const [before,d,after]=days.slice(i-1,i+2);
         const s=Date.parse(d.sunrise);
-        if(!d.date.startsWith(year+"-")||before.sunriseMasa!=="पौष"||d.sunriseMasa!=="माघ"||
+        if(!d.date.startsWith(year+"-")||before.sunriseMasa!==previousMonth||d.sunriseMasa!==month||
            a-Date.parse(before.sunrise)<=60000||!completeDay(before,d)||!completeDay(d,after))return [];
-        if(s+60000<b&&b<Date.parse(after.sunrise)&&d.tithis[0]?.index===15)
-          return [{date:d.date,tithi:"माघ कृष्ण प्रतिपदा"}];
+        if(month==="माघ"&&s+60000<b&&b<Date.parse(after.sunrise)&&d.tithis[0]?.index===15)
+          return [{date:d.date,tithi:month+" कृष्ण प्रतिपदा"}];
         if(b+60000<s&&s<Date.parse(q.end)&&d.tithis[0]?.index===16)
-          return [{date:d.date,tithi:"माघ कृष्ण द्वितीया"}];
+          return [{date:d.date,tithi:month+" कृष्ण द्वितीया"}];
         return [];
       });
       if(exceptions.length===1){({date,tithi}=exceptions[0]);first=last=date;}
     }
-    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:month==="माघ"?"2":"1",
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"2",
       first,last,date,mustHold:!date,monthStartTithi:tithi});
   }
   // Proshthapadi: start from the physical stretch of the regular
