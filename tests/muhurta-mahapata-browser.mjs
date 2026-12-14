@@ -30,7 +30,7 @@ try{
  assert.equal(await section.locator(".special-kaal-verse").isVisible(),true);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.locator("#mahapata-month").selectOption("12");
- await page.waitForFunction(n=>document.querySelectorAll("#mahapata-panel .special-kaal-card").length===n&&document.querySelector("#mahapata-panel .special-kaal-date")?.textContent.match(/दिसंबर|दिसम्बर/),publicSpecialPunyaKaalMonth(null,2026,12).length);
+ await page.waitForFunction(n=>document.querySelectorAll("#special-punya-kaal .special-kaal-card").length===n&&document.querySelector("#special-punya-kaal .special-kaal-date")?.textContent.match(/दिसंबर|दिसम्बर/),publicSpecialPunyaKaalMonth(null,2026,12).length);
  assert.equal(await section.locator(".special-mahapata-guide").evaluate(x=>x.open),true);
  // Day and month controls stay independent, including when the CDN is blocked.
  assert.equal(await page.locator("#mahapata-title").innerText(),"साधना हेतु विशेष पुण्यकाल");
@@ -61,6 +61,22 @@ try{
  await page.locator("#date").fill("2026-01-01");
  assert.equal(await page.locator("#day-prev").isDisabled(),true);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ const varuni=page.locator("#varuni-events .varuni-yoga-card");
+ await varuni.first().waitFor();
+ assert.equal(await varuni.count(),3);
+ assert.equal(await varuni.first().getAttribute("data-special-date"),"2027-04-04");
+ await page.locator("#varuni-history").check();
+ assert.equal(await varuni.count(),4);
+ assert.equal(await varuni.first().getAttribute("data-special-date"),"2026-03-17");
+ assert.match(await varuni.first().innerText(),/आरम्भ.*प्रातः.*6:22/);
+ assert.match(await varuni.first().innerText(),/समाप्ति.*प्रातः.*9:23/);
+ await page.locator("#varuni-history").uncheck();
+ assert.equal(await varuni.count(),3);
+ await page.goto(origin+"/shubh-muhurat.html?year=2026&month=03&specialFocus=2026-03-17&specialType=varuni#special-punya-kaal");
+ await page.waitForFunction(()=>document.querySelector(".varuni-yoga-card[data-special-date='2026-03-17']")?.style.outline);
+ assert.equal(await page.locator("#varuni-history").isChecked(),true);
+ assert.equal(await page.locator("#special-punya-kaal .special-kaal-card").evaluateAll(cards=>cards.some(card=>!!card.style.outline)),false);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.goto(origin+"/shubh-muhurat.html?year=2040&month=12");
  await page.locator("#mahapata-status").getByText("स्वीकृत वर्ष 2026–2030 और मास चुनें।").waitFor();
  assert.equal(await section.locator(".special-kaal-card").count(),0);
