@@ -38,3 +38,14 @@ test("explicit source scope, realistic opposite nodes, and sale-specific good ti
  assert.ok(tradeDecision({...sale,grahas:{...sellChart,ketu:{house:6,nature:"malefic"}}}).missing.includes("node-opposition-whole-sign"));
  for(let t=0;t<30;t++)assert.equal(tradeDecision({...sale,tithi:t}).failed.includes("sale-source-tithi"),![1,2,3,5,7,10,11,13].includes(t%15+1));
 });
+
+test("malformed boundary rows fail closed without throwing",()=>{
+ const p={start:0,end:1000,nakshatra:1,tithi:2,lagna:1};
+ const c={start:0,end:1000,grahas:sellChart};
+ const input={activity:"sell",saleProfile:"nss-2016-eight-grahas",start:0,end:1000,weekday:2,panchanga:[p],charts:[c]};
+ for(const key of ["panchanga","charts"]){
+  for(const bad of [[null],[null,key==="panchanga"?p:c],[key==="panchanga"?p:c,null]]){
+   assert.deepEqual(tradeCompositeIntervals({...input,[key]:bad}),{status:"unavailable",rows:[],windows:[]});
+  }
+ }
+});
