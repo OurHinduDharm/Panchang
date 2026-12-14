@@ -6,6 +6,8 @@ import { locations } from "./annual-tara-locations.mjs";
 import { taraObserverKey } from "./research/tara-location-observer.mjs";
 
 import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
+import {permitPublicWidget} from "./public-host-guard.mjs";
+if(!permitPublicWidget(window,document,"main","https://ourhindudharm.blogspot.com/p/guru-shukra-agastya-tara-uday-ast.html"))throw new Error("Unauthorized annual Panchang host");
 const element = id => document.getElementById(id);
 ensureRelatedMuhurtaFooter(document.querySelector("main"),{currentPath:"/p/guru-shukra-agastya-tara-uday-ast.html"});
 const city = element("city"), year = element("forecast-year");
