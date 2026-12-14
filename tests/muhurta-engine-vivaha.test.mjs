@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {createMuhurtaEngine,tradeInputs} from "../muhurta-engine/index.mjs";
 import {ABHIJIT_END,inAbhijit} from "../muhurta-engine/astronomy.mjs";
 import {sunBala} from "../muhurta-engine/personal.mjs";
-import {durmuhurta,panchaShalaka,saptaShalaka} from "../muhurta-engine/vivaha.mjs";
+import {durmuhurta,panchaShalaka,saptaShalaka,marriageWeekdayTithiDefect} from "../muhurta-engine/vivaha.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 
 const engine=createMuhurtaEngine(options);
@@ -100,4 +100,13 @@ test("2027 marriage intervals retain exact new evidence and independent exclusio
   assert.equal(end.lagna.navamshaRashi,r.lagna.navamshaRashi);
   assert.equal(end.limbs.tithi,r.limbs.tithi);
  }
+});
+
+test("Vasistha weekday-tithi pairs: only Sunday Trayodashi and Saturday Dvadashi",()=>{
+ for(let w=0;w<7;w++)for(let t=0;t<30;t++){
+  const expected=(w===0&&[12,27].includes(t))||(w===6&&[11,26].includes(t));
+  assert.equal(marriageWeekdayTithiDefect(w,t),expected);
+ }
+ assert.throws(()=>marriageWeekdayTithiDefect(7,0));
+ assert.throws(()=>marriageWeekdayTithiDefect(0,30));
 });
