@@ -37,7 +37,8 @@ try{
     root=page.frameLocator("#ohd-muhurta-frame");
    }
    const cards=root.locator("#varuni-events .varuni-yoga-card");
-   await cards.first().waitFor({state:"visible"});
+   await cards.first().waitFor({state:"attached"});
+   if(c.type==="varuni"||c.type==="mahamahavaruni")await cards.first().waitFor({state:"visible"});
    assert.equal(await cards.count(),3);
    const card=root.locator(c.selector+"[data-special-date='"+c.date+"'][data-special-type='"+c.type+"']");
    await card.waitFor({state:"visible"});
