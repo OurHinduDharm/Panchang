@@ -8,8 +8,8 @@ const blogger = await readFile(new URL("../monthly-vrat-parv-widget.js", import.
 const daily = await readFile(new URL("../app.js", import.meta.url), "utf8");
 const schema = JSON.parse(await readFile(new URL("../data/special-punya-kaal/schema.json", import.meta.url), "utf8"));
 
-test("monthly special section uses only approved Mahapata and never starts a Varuni ephemeris scan", () => {
-  assert.match(monthly, /id="special-punya-kaal"[^>]*hidden/);
+test("Dedicated special section uses only approved Mahapata; monthly does not render it", () => {
+  assert.doesNotMatch(monthly, /id="special-punya-kaal"/);
   assert.doesNotMatch(component, /special-punya-kaal-runtime|panchangam-js|IntersectionObserver|calculateSpecialPunyaKaalMonth/);
   assert.match(component, /if\(!approved\.length\)return/);
   assert.match(component, /approval\.publicSpecialPunyaKaalMonth\(null,year,month\)/);
@@ -25,8 +25,8 @@ test("monthly section uses the selected year/month from its navigation URL", () 
   assert.match(component, /card\.dataset\.specialDate===focusDate&&card\.dataset\.specialType===focusType/);
 });
 
-test("monthly special section uses the approved practice-focused title", () => {
-  assert.match(monthly, /इस महीने — विशेष साधना काल/);
+test("Shared Mahapata renderer retains its default title without monthly markup", () => {
+  assert.doesNotMatch(monthly, /id="specialPunyaKaalContent"/);
   assert.match(component, /इस महीने — विशेष साधना काल/);
   assert.doesNotMatch(monthly, /विशेष पुण्यकाल एवं धार्मिक साधना/);
 });
@@ -64,10 +64,10 @@ test("public data schema permits only reviewed special punya-kaal types, never S
   assert.match(schema.properties.events.items.properties.start.pattern, /Z\|\[\+\-\]/);
 });
 
-test("Blogger and GitHub Pages schedule the same monthly component", () => {
+test("Old monthly Mahapata URLs redirect instead of rendering duplicate calendar", () => {
   for (const host of [blogger]) {
-    assert.match(host, /import\("\.\/monthly-special-punya-kaal\.mjs"\)/);
-    assert.match(host, /scheduleSpecialPunyaKaal\(year,month,specialLayoutReady,token\);/);
+    assert.doesNotMatch(host, /import\("\.\/monthly-special-punya-kaal\.mjs"\)/);
+    assert.match(host, /window\.location\.replace\(target\.href\)/);
   }
 });
 
@@ -100,7 +100,7 @@ test("monthly geocentric Mahapata renders before lazy local work and common guid
   assert.doesNotMatch(cards,/स्नानदानजपश्राद्ध|special-kaal-verse|special-kaal-guidance/);
   assert.equal((component.match(/स्नानदानजपश्राद्धव्रतहोमादिकर्मभिः/g)||[]).length,1);
   assert.match(component,/content\.appendChild\(guide\)/);
-  assert.match(blogger,/import\("https:\/\/ourhindudharm\.github\.io\/Panchang\/monthly-special-punya-kaal\.mjs"\)/);
+  assert.doesNotMatch(blogger,/import\("https:\/\/ourhindudharm\.github\.io\/Panchang\/monthly-special-punya-kaal\.mjs"\)/);
 });
 
 
@@ -169,14 +169,13 @@ test("daily Mahapata URL carries exact target across Blogger query rewriting and
   assert.equal(new URL(make(2026,3)).pathname,"/p/masik-vrat-parv.html");
   assert.equal(new URL(make(2026,3,{isMahapata:false})).pathname,"/p/masik-vrat-parv.html");
   assert.equal(url.searchParams.get("year"),"2026");
-  assert.equal(url.searchParams.get("month"),"12");
+  assert.equal(url.searchParams.get("month"),"11");
   assert.equal(url.searchParams.get("specialFocus"),"2026-11-30");
   assert.equal(url.searchParams.get("specialType"),"vaidhriti-mahapat");
   assert.equal(url.hash,"#special-punya-kaal");
   for(const host of [blogger]){
-    assert.match(host,/specialLayoutReady=new Promise/);
-    assert.match(host,/specialCalendar\(year,month,layoutReady\)/);
-    assert.match(host,/finally\{\s*finishSpecialLayout\(\);/);
+    assert.doesNotMatch(host,/scheduleSpecialPunyaKaal\(/);
+    assert.match(host,/legacyDate\.slice\(5,7\)/);
   }
 });
 
