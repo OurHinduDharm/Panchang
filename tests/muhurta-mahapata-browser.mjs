@@ -81,6 +81,7 @@ try{
  assert.match(await knowledge.innerText(),/गंगास्नान/);
  assert.match(await knowledge.innerText(),/निर्णयसिन्धु/);
  assert.match(await knowledge.innerText(),/सामान्य भक्तिपरक कर्म/);
+ assert.match(await knowledge.locator("blockquote").innerText(),/त्रिकोटिकुलमुद्धरेत्/);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await knowledge.locator("summary").click();
  assert.equal(await page.locator('#varuni-events [data-special-date="2028-03-23"]').count(),0);
