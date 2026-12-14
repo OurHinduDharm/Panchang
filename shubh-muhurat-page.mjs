@@ -62,7 +62,7 @@ async function newEngine(location,astronomy){
  if(engineCache?.key===key)return engineCache.engine;
  const {createMuhurtaEngine,planningTime}=await import("./muhurta-engine/index.mjs");
  const ayanamsa=typeof Panchang.getAyanamsa==="function"?Panchang.getAyanamsa:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/core/ayanamsa.js")).getAyanamsa;
- const rahu=typeof Panchang.getRahuPosition==="function"?Panchang.getRahuPosition:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/ephemeris/planets.js")).getRahuPosition;
+ const rahu=typeof Panchang.getRahuPosition==="function"?Panchang.getRahuPosition:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/core/planetary.js")).getRahuPosition;
  const engine=createMuhurtaEngine({astronomy,panchang:{getAyanamsa:ayanamsa,getRahuPosition:rahu},observer:location,nodeModel:"Mean",timeAt:planningTime});
  engineCache={key,engine};return engine;
 }
@@ -102,7 +102,7 @@ $("form").addEventListener("submit",async e=>{
   const card=el("section");card.className="card";card.id="panchaka-result";card.append(el("h2","पंचक-रहित मुहूर्त"),el("p","समय की गणना हो रही है।"));$("result").append(card);
   try{
    const [astronomy,{createMuhurtaIntervalProvider}]=await Promise.all([import("https://esm.sh/astronomy-engine@2.1.19"),import("./muhurta-intervals.mjs")]);
-   const ayanamsa=typeof Panchang.getAyanamsa==="function"?Panchang.getAyanamsa:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/ephemeris/ayanamsa.js")).getAyanamsa;
+   const ayanamsa=typeof Panchang.getAyanamsa==="function"?Panchang.getAyanamsa:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/core/ayanamsa.js")).getAyanamsa;
    if(ticket!==calculation)return;
    const intervalProvider=createMuhurtaIntervalProvider({astronomy,ayanamsa,latitude,longitude});
    const report=dailyPanchakaReport({date,sunrise:p?.sunrise==null?NaN:+new Date(p.sunrise),nextSunrise:q?.sunrise==null?NaN:+new Date(q.sunrise),intervalProvider});
@@ -124,7 +124,7 @@ $("form").addEventListener("submit",async e=>{
 $("status").textContent="मुहूर्त देखने के लिए बटन दबाएँ।";
 
 $("search-cancel").addEventListener("click",()=>searchController?.abort());
-$("search-activity").addEventListener("change",()=>{searchController?.abort();$("search-result").replaceChildren();$("search-status").textContent=""});
+$("search-activity").addEventListener("change",()=>{searchController?.abort();searchController=null;$("search-cancel").hidden=true;$("search-result").replaceChildren();$("search-status").textContent=""});
 $("search-mode").addEventListener("change",()=>{searchController?.abort();$("search-result").replaceChildren();$("search-status").textContent=""});
 $("range-form").addEventListener("submit",async e=>{
  e.preventDefault();searchController?.abort();const controller=new AbortController();searchController=controller;
