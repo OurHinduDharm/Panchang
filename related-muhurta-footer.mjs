@@ -1,9 +1,37 @@
 // Shared footer navigation; no requests, stored data, or calculation changes.
 const origin="https://ourhindudharm.blogspot.com";
-const pages=[
- {path:"/p/shubh-muhurat.html",title:"शुभ मुहूर्त",description:"स्थान एवं कार्य के अनुसार शुभ समय देखें।"},
- {path:"/p/krishi-panchang.html",title:"भारतीय कृषि पंचांग",description:"बीजवपन, रोपाई, कटाई एवं अन्य कृषि मुहूर्त।"}
-];
+export const pages=Object.freeze([
+ {
+  "path": "/p/panchang-today.html",
+  "title": "आज का पंचांग",
+  "description": "स्थानानुसार दैनिक पंचांग एवं संकल्प।"
+ },
+ {
+  "path": "/p/masik-vrat-parv.html",
+  "title": "मासिक व्रत-पर्व",
+  "description": "महीने के व्रत, पर्व और जयन्तियाँ।"
+ },
+ {
+  "path": "/p/shubh-muhurat.html",
+  "title": "शुभ मुहूर्त",
+  "description": "स्थान एवं कार्य के अनुसार शुभ समय।"
+ },
+ {
+  "path": "/p/krishi-panchang.html",
+  "title": "भारतीय कृषि पंचांग",
+  "description": "बीजवपन, रोपाई और अन्य कृषि मुहूर्त।"
+ },
+ {
+  "path": "/p/grahan-panchang.html",
+  "title": "ग्रहण पंचांग",
+  "description": "सूर्यग्रहण एवं चन्द्रग्रहण।"
+ },
+ {
+  "path": "/p/guru-shukra-agastya-tara-uday-ast.html",
+  "title": "गुरु-शुक्र-अगस्त्य उदय-अस्त",
+  "description": "स्थानानुसार वार्षिक तारा पंचांग।"
+ }
+].map(Object.freeze));
 export function generalToolPath(href,base=origin){
  try{
   const url=new URL(href,base);
@@ -14,15 +42,16 @@ export function generalToolPath(href,base=origin){
   return pages.some(page=>page.path===path)?path:null;
  }catch{return null}
 }
-export function ensureRelatedMuhurtaFooter(root){
+export function ensureRelatedMuhurtaFooter(root,{currentPath=null,excludePaths=[],target=null}={}){
  if(!root)return;
  const doc=root.ownerDocument;
  const present=new Set(Array.from(doc.querySelectorAll("a[href]"),a=>generalToolPath(a.getAttribute("href"),doc.baseURI)).filter(Boolean));
- const current=generalToolPath(doc.location?.href||doc.baseURI);
+ const current=currentPath||generalToolPath((doc.location?.href||doc.baseURI).split(/[?#]/)[0]);
  if(current)present.add(current);
+ for(const path of excludePaths)present.add(path);
  const missing=pages.filter(page=>!present.has(page.path));
  if(!missing.length)return;
- const footer=root.querySelector(".footer, footer")||root;
+ const footer=target||root.querySelector(".footer, footer")||root;
  let nav=root.querySelector("[data-ohd-muhurta-footer]");
  if(!nav){
   nav=doc.createElement("nav");
@@ -39,6 +68,7 @@ export function ensureRelatedMuhurtaFooter(root){
  const grid=nav.querySelector(".ohd-muhurta-footer-grid");
  for(const page of missing){
   const a=doc.createElement("a");a.href=origin+page.path;
+  if(doc.defaultView&&doc.defaultView.parent!==doc.defaultView){a.target="_blank";a.rel="noopener noreferrer";}
   a.style.cssText="display:block;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #ead2ad;border-radius:8px;background:#fffdf7;color:#934009;text-decoration:none;line-height:1.5;font-size:14px";
   const strong=doc.createElement("strong");strong.textContent=page.title;strong.style.display="block";
   const detail=doc.createElement("span");detail.textContent=page.description;detail.style.cssText="display:block;color:#695643;font-size:12px;font-weight:normal;margin-top:3px";
