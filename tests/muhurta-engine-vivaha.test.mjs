@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {createMuhurtaEngine,tradeInputs} from "../muhurta-engine/index.mjs";
 import {ABHIJIT_END,inAbhijit} from "../muhurta-engine/astronomy.mjs";
 import {sunBala} from "../muhurta-engine/personal.mjs";
-import {durmuhurta,panchaShalaka,saptaShalaka,marriageWeekdayTithi} from "../muhurta-engine/vivaha.mjs";
+import {durmuhurta,panchaShalaka,saptaShalaka,marriageWeekdayTithi,marriageHarishayana} from "../muhurta-engine/vivaha.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 
 const engine=createMuhurtaEngine(options);
@@ -119,4 +119,35 @@ test("Nirnayasagar commentary distinguishes Sunday Trayodashi and Saturday Dvada
     assert.equal(r.decision.failed.includes("vivaha-weekday-tithi-pradosha"),marriageWeekdayTithi(r.weekday,r.tithi).pradosha);
     assert.ok(!r.decision.missing.includes("intermediate-weekday-tithi-reading"));
   }
+});
+
+test("Purnimanta Harishayana boundaries retain Ashadha Krishna before the Shukla start",()=>{
+ const state=(month,tithi,kind="ordinary")=>marriageHarishayana({month,kind},tithi);
+ assert.equal(state("ashadha",9),"outside");
+ assert.equal(state("ashadha",10),"barred");
+ assert.equal(state("ashadha",14),"barred");
+ assert.equal(state("ashadha",15),"outside");
+ assert.equal(state("ashadha",29),"outside");
+ for(const month of ["shravana","bhadrapada","ashvina"]){
+  for(const tithi of [0,14,15,29])assert.equal(state(month,tithi),"barred");
+ }
+ for(const tithi of [0,9,15,29])assert.equal(state("kartika",tithi),"barred");
+ assert.equal(state("kartika",10),"devotthana-unresolved");
+ assert.equal(state("kartika",11),"outside");
+ assert.equal(state("margashirsha",0),"outside");
+ assert.equal(state("ashadha",10,"adhika"),"unresolved");
+ assert.equal(state(null,10),"unresolved");
+ assert.throws(()=>state("kartika",30));
+});
+test("ordinary seasonal result accompanies every calculated marriage row",()=>{
+ for(const date of ["2027-07-01","2027-07-20","2027-11-10","2027-11-20"]){
+  const day=engine.day(date,{activity:"vivaha"});
+  assert.ok(day.rows.length);
+  for(const r of day.rows){
+   const expected=marriageHarishayana(r.calendar.masa,r.tithi);
+   assert.equal(r.decision.harishayana,expected);
+   assert.equal(r.decision.failed.includes("vivaha-harishayana"),expected==="barred");
+   assert.equal(r.decision.missing.includes("vivaha-harishayana-boundary"),!["outside","barred"].includes(expected));
+  }
+ }
 });
