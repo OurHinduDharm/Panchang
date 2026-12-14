@@ -51,7 +51,7 @@ try{
  await page.locator("#to").fill("2027-06-23");
  await page.locator("#run").click();
  await page.locator("#result").getByText(/3 दिन जाँचे/).waitFor();
- for(const [id,title,proof] of [["mcTransplant","सस्यरोपण","2.32"],["bsTree","वृक्षारोपण","54.31"],["mcHarvest","धान्यच्छेदन","2.31"],["mcStorage","धान्य संग्रह","2.33"]]){
+ for(const [id,title,proof] of [["mcTransplant","सस्यरोपण","2.32"],["bsTree","वृक्षारोपण","54.31"],["mcHarvest","धान्यच्छेदन","2.31"],["mcThresh","कणमर्दन (मड़ाई)","2.32"],["mcStorage","धान्य संग्रह","2.33"]]){
   await page.locator("#activity").selectOption(id);
   await page.locator("#mode").selectOption("month");
   await page.locator("#date").fill("2027-06-21");
