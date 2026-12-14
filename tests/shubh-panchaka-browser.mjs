@@ -64,6 +64,12 @@ try{
  await page.locator("#range-form button[type=submit]").click();
  await page.locator("#search-status").getByText("7 दिन जाँचे",{exact:true}).waitFor({timeout:60000});
  assert.ok(await page.locator("#search-result p").count()>0);
+ if(await page.locator("#search-result .result-day").count()){
+  assert.ok(await page.locator("#search-result .result-day").count()<=7);
+  assert.equal(await page.locator("#search-result .result-heading").textContent(),"काम्य हवन");
+  assert.ok(await page.locator("#search-result .result-slot small").count()>0);
+ }
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.getByRole("button",{name:"व्यापार एवं क्रय-विक्रय",exact:true}).click();
  assert.equal(await page.locator("#search-result p").count(),0);
  assert.equal(await page.locator("#search-activity").inputValue(),"buy");
