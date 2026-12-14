@@ -204,6 +204,50 @@ const rareNavigationRows=[
     "source": "Swiss Ephemeris 2.10.03 Moshier Lahiri; civil Saturday overlap; primary-engine parity required"
   },
   {
+    "date": "2044-03-26",
+    "labels": [
+      "महावारुणी योग"
+    ],
+    "startTime": "2044-03-26T13:03:20.001Z",
+    "endTime": "2044-03-26T18:30:00.000Z",
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "description": "वारुणी योग के साथ शनिवार का संयोग महावारुणी योग कहलाता है।",
+    "source": "Swiss Ephemeris 2.10.03 Moshier Lahiri; civil Saturday overlap; primary-engine parity required"
+  },
+  {
+    "date": "2047-03-23",
+    "labels": [
+      "महावारुणी योग"
+    ],
+    "startTime": "2047-03-23T15:03:50.533Z",
+    "endTime": "2047-03-23T18:30:00.000Z",
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "description": "वारुणी योग के साथ शनिवार का संयोग महावारुणी योग कहलाता है।",
+    "source": "Swiss Ephemeris 2.10.03 Moshier Lahiri; civil Saturday overlap; primary-engine parity required"
+  },
+  {
+    "date": "2051-04-08",
+    "labels": [
+      "महावारुणी योग"
+    ],
+    "startTime": "2051-04-08T12:50:42.194Z",
+    "endTime": "2051-04-08T15:56:45.243Z",
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "description": "वारुणी योग के साथ शनिवार का संयोग महावारुणी योग कहलाता है।",
+    "source": "Swiss Ephemeris 2.10.03 Moshier Lahiri; civil Saturday overlap; primary-engine parity required"
+  },
+  {
+    "date": "2061-03-19",
+    "labels": [
+      "महावारुणी योग"
+    ],
+    "startTime": "2061-03-19T14:09:28.823Z",
+    "endTime": "2061-03-19T18:30:00.000Z",
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "description": "वारुणी योग के साथ शनिवार का संयोग महावारुणी योग कहलाता है।",
+    "source": "Swiss Ephemeris 2.10.03 Moshier Lahiri; civil Saturday overlap; primary-engine parity required"
+  },
+  {
     "date": "2068-03-31",
     "labels": [
       "महामहावारुणी योग"
@@ -211,6 +255,17 @@ const rareNavigationRows=[
     "startTime": "2068-03-30T19:36:50.325Z",
     "endTime": "2068-03-31T11:13:12.592Z",
     "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "source": "Swiss Ephemeris 2.10.03 Moshier Lahiri; civil Saturday overlap; primary-engine parity required"
+  },
+  {
+    "date": "2068-03-31",
+    "labels": [
+      "महावारुणी योग"
+    ],
+    "startTime": "2068-03-30T19:36:50.325Z",
+    "endTime": "2068-03-31T11:22:09.226Z",
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "description": "वारुणी योग के साथ शनिवार का संयोग महावारुणी योग कहलाता है।",
     "source": "Swiss Ephemeris 2.10.03 Moshier Lahiri; civil Saturday overlap; primary-engine parity required"
   }
 ];
