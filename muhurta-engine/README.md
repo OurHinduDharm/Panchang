@@ -102,3 +102,7 @@ See [standard samples](../research/muhurta-engine-2026-2040.json), [standard cro
 * The [workflow](../.github/workflows/muhurta-engine.yml) pins packages and reference files, runs regressions, times cold and cached days, verifies cached visibility scans, compares both daily grids, and checks the precision crossing sweep. Reproduce the standard crossing report by omitting the kernel argument to `scripts/check-muhurta-days.mjs`. Timing excludes file transfer and kernel verification. No Swiss binaries or Python packages are deployed to the site.
 
 Before UI adoption, review the named pending rules with the relevant text and family inputs, test the chosen observer and time source, and decide how to display incomplete days. Keep the production page and existing PRs independent.
+
+### Additional marriage decision evidence (not a veto)
+
+`decision.subtleDosha` supplies Ekargala (MC 6.62, Muhurtraj p79) under separate Abhijit-inclusive and Narada 27-star conventions, Latha targets and same-pada matches (MC 6.59,64), and Simhastha Guru first-five-pada versus Leo-navamsha facts (MC 1.49–51). These are computed from existing interval state, not fixed dates. Sources: https://www.peterffreund.com/Vedic_Literature/jyotish/muhurta_chinmani.html and https://jainqq.org/booktext/Muhurtraj/001933 . Regional precedence, Sun/Moon/lagna strength relief and full-Moon Latha eligibility remain open; evidence is not a new automatic exclusion or complete clearance. No change to visible pages.
