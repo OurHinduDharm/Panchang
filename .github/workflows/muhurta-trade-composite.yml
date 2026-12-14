@@ -15,8 +15,9 @@ jobs:
           node-version: 22
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
       - run: node --test tests/muhurta-trade-composite.test.mjs
-      - name: Audit all days of 2027 and monthly samples across 2026–2040
-        run: node scripts/audit-trade-muhurta-years.mjs | tee trade-year-audit.jsonl
+      - name: Audit every sunrise day of 2026–2040
+        shell: bash
+        run: node scripts/audit-trade-muhurta-years.mjs --all | tee trade-year-audit.jsonl
       - uses: actions/upload-artifact@v4
         with:
           name: trade-year-audit-research-only
