@@ -281,5 +281,10 @@ test("Anandadi public knowledge retains original-text tyajya references, not ins
   assert.equal(partial.travel,undefined);
   const char=ctx.classicalYogaKnowledgeFor(item("चर"),"आनन्दादि योग");
   assert.match(char.source,/ज्योतिःसारसागर/);
-  assert.equal(ctx.classicalYogaKnowledgeFor(item("आनन्द"),"आनन्दादि योग").travel,undefined);
+  for(const name of ["आनन्द","धाता","सौम्य","मित्र","सिद्धि","शुभ","अमृत","सुस्थिर","प्रवर्धमान"]){
+    const info=ctx.classicalYogaKnowledgeFor(item(name),"आनन्दादि योग");
+    assert.equal(info.source,"मुहूर्त्तचिन्तामणि १.२३–२४");
+    assert.ok(info.meaning);
+    assert.equal(info.travel,undefined);
+  }
 });
