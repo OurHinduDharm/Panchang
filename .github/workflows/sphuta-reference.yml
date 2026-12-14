@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'core/sphuta-v1.mjs'
+      - 'mahapata-root-solver.mjs'
       - 'research/sphuta/**'
       - 'tests/sphuta-v1.test.mjs'
       - '.github/workflows/sphuta-reference.yml'
