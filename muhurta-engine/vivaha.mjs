@@ -45,6 +45,16 @@ function starVedha(grahas,paired){
 const preferred=[5,13,19,17,10,4,27,12,21,26,15];
 const solarSigns=[3,11,10,8,2,1];
 
+// Vasistha cited in Piyushadhara on MC 6.53 (Nirnayasagar p.275).
+// https://jainqq.org/pagetext/Muhurt_Chintamani/002342/291
+// Sunday/Trayodashi and Saturday/Dvadashi, in either paksha.
+export function marriageWeekdayTithiDefect(weekday,tithi){
+  if(!Number.isInteger(weekday)||weekday<0||weekday>6||
+     !Number.isInteger(tithi)||tithi<0||tithi>29)throw new RangeError("Invalid weekday or tithi");
+  const phase=tithi%15+1;
+  return weekday===0&&phase===13||weekday===6&&phase===12;
+}
+
 export function vivahaConditions(row,request,decision){
   const {grahas:g,limbs,calendar,weekday}=row;
   const {failed,missing,relieved,pending,personal}=decision;
@@ -56,7 +66,7 @@ export function vivahaConditions(row,request,decision){
   if(weekday===2)failed.push("vivaha-tuesday");
   if([0,6].includes(weekday)){
     decision.weekdayGrade="intermediate";
-    if([12,13].includes(row.tithi%15+1))missing.push("intermediate-weekday-tithi-reading");
+    if(marriageWeekdayTithiDefect(weekday,row.tithi))failed.push("vivaha-weekday-tithi-pradosha");
   }else decision.weekdayGrade=weekday===2?"excluded":"preferred";
   decision.subtleDosha=subtleMarriageEvidence(row);
   // Evidence remains separate from the approved exclusion list; no
