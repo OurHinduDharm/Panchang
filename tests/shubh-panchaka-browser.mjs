@@ -38,6 +38,12 @@ try{
  const rows=await page.locator("#panchaka-result .panchaka-row").evaluateAll(nodes=>nodes.map(n=>({start:+n.dataset.start,end:+n.dataset.end,remainder:+n.dataset.remainder,clear:n.dataset.clear==="true"})));
  rows.sort((a,b)=>a.start-b.start);
  assert.ok(rows.length>=12);
+ assert.equal(await page.locator("#panchaka-result").getByText(/^अवधि:/).count(),rows.length);
+ const homa=page.locator("#homa-result");
+ await homa.locator(".panchaka-row").first().waitFor();
+ const hs=await homa.locator(".panchaka-row").evaluateAll(nodes=>nodes.map(n=>({start:+n.dataset.start,end:+n.dataset.end})));
+ assert.equal(hs[0].start,rows[0].start);assert.equal(hs.at(-1).end,rows.at(-1).end);
+ for(let i=1;i<hs.length;i++)assert.equal(hs[i].start,hs[i-1].end);
  const tt=page.locator("#trade-result");
  await tt.waitFor();
  assert.equal(await page.locator("#travel-direction").count(),0);
