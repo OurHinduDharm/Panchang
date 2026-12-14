@@ -78,3 +78,18 @@ test("relocated upcoming register exactly mirrors approved calculated catalogue"
  const source=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
  assert.match(source,/filter\(item=>!isVaruniFestival\(item\)\)/);
 });
+
+import {findVaruniEvent} from "../shubh-varuni-records.mjs";
+test("single-entry navigation selects the next of the requested type only",()=>{
+ const now=Date.parse("2026-12-14T00:00:00Z");
+ assert.equal(findVaruniEvent("varuni",{now}).date,"2027-04-04");
+ assert.equal(findVaruniEvent("mahavaruni",{now}).date,"2034-03-18");
+ assert.equal(findVaruniEvent("mahamahavaruni",{now}).date,"2041-03-30");
+ assert.equal(findVaruniEvent("varuni",{now,date:"2027-04-04",direction:1}).date,"2028-03-23");
+ assert.equal(findVaruniEvent("varuni",{now,date:"2028-03-23",direction:-1}).date,"2027-04-04");
+ assert.equal(findVaruniEvent("varuni",{now,date:"2026-03-17"}).date,"2026-03-17");
+ assert.equal(findVaruniEvent("mahamahavaruni",{now,date:"2041-03-30",direction:1}),null);
+ assert.equal(findVaruniEvent("varuni",{now:Date.parse("2042-01-01")}),null);
+ assert.equal(findVaruniEvent("invalid",{now}),null);
+ assert.equal(findVaruniEvent("varuni",{now,date:"2027-01-01"}),null);
+});
