@@ -94,6 +94,7 @@ try{
  await varuniGyan.click();
  await popup.waitFor({state:"visible"});
  for(const phrase of ["गंगास्नान","निर्णयसिन्धु","सौ सूर्यग्रहणों","करोड़ सूर्यग्रहणों","मन्त्र-जप","स्तोत्रात्मक उपासना","नारदपुराण २.४१.४४"])assert.ok((await popup.innerText()).includes(phrase),phrase);
+ assert.doesNotMatch(await popup.innerText(),/स्तोत्रपाठ सामान्य|पृथक गुणित फल/);
  const link=popup.getByRole("link",{name:"स्तोत्रात्मक उपासना"});
  assert.equal(await link.getAttribute("href"),"https://ourhindudharm.blogspot.com/p/stotra.html?m=1");
  assert.equal(await link.getAttribute("target"),"_blank");
