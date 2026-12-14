@@ -10,6 +10,7 @@ import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCata
 import {reviewBhishmaAshtami} from "../scripts/calculate-direct-bhishma.mjs";
 import {reviewGovardhanPuja} from "../scripts/calculate-direct-govardhan.mjs";
 import {reviewAnantChaturdashi} from "../scripts/calculate-direct-anant.mjs";
+import {reviewHaritalikaTeej,reviewGangaur} from "../scripts/calculate-direct-gauri-tritiya.mjs";
 import {calculateGitaJayantiCompanion} from "../scripts/calculate-direct-named-vrata-batch.mjs";
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
 import {majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart} from "../scripts/permanent-seasonal-festival-rules.mjs";
@@ -84,7 +85,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const data = result.calculation;
     assert.ok(data, JSON.stringify(result.issues));
     assertGitaCompanion(result,input.annual);
-    assert.equal(result.scopes.length, 11);
+    assert.equal(result.scopes.length, 12);
     const anant=data.automatic.records.filter(r=>r.ruleId==="anant-bhadrapada-chaturdashi-udaya");
     assert.deepEqual(anant.map(r=>[r.date,r.contentKey,r.hinduTithi]),[[
       year+"-"+["09-25","09-14","09-02","09-21","09-10","09-29","09-18"][year-2026],
@@ -100,6 +101,28 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
           r===anant[0]?{...r,...fields}:r)}};
         assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
           i.occurrenceId===anant[0].occurrenceId&&i.reason===reason),reason);
+      }
+    }
+    const haritalika=data.automatic.records.filter(r=>r.ruleId==="haritalika-bhadrapada-tritiya-chaturthi");
+    const haritalikaDay=["09-14","09-03","08-22","09-11","08-31","09-19","09-08"][year-2026];
+    assert.deepEqual(haritalika.map(r=>[r.date,r.calculationStatus]),[[
+      haritalikaDay?year+"-"+haritalikaDay:undefined,haritalikaDay?"selected":"unresolved"
+    ]]);
+    const gangaur=data.automatic.records.filter(r=>r.ruleId==="gangaur-chaitra-tritiya-chaturthi");
+    assert.deepEqual(gangaur.map(r=>[r.date,r.hinduTithi]),[[
+      year+"-"+["03-21","04-09","03-29","04-17","04-06","03-26","04-12"][year-2026],
+      "चैत्र शुक्ल तृतीया"
+    ]]);
+    if(year===2031){
+      for(const [fields,reason] of [
+        [{date:"2031-08-21",selectedDate:"2031-08-21"},"date-outside-independent-occurrence"],
+        [{calculationEvidence:"ordinary-sunrise"},"independent-gauri-tritiya-basis-mismatch"],
+        [{calculationStatus:"unresolved",date:undefined,selectedDate:undefined},"missing-independently-selected-date"]
+      ]){
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===haritalika[0]?{...r,...fields}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===haritalika[0].occurrenceId&&i.reason===reason),reason);
       }
     }
     const gov=data.automatic.records.filter(row=>row.ruleId==="govardhan-kartika-pratipada");
@@ -945,7 +968,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
           i.occurrenceId===sha.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
 
-      assert.equal(result.coverage.expected-anant.length-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
+      assert.equal(result.coverage.expected-gangaur.length-haritalika.length-anant.length-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
@@ -1914,12 +1937,29 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       }
       assert.ok(result.coverage,"independent coverage missing");
       assert.deepEqual(result.coverage.issues,[]);
-      assert.equal(result.scopes.length,11);
+      assert.equal(result.scopes.length,12);
       const anant=data.automatic.records.filter(r=>r.ruleId==="anant-bhadrapada-chaturdashi-udaya");
       assert.deepEqual(anant.map(r=>[r.date,r.contentKey,r.hinduTithi]),[[
         year+"-"+["09-08","09-27","09-16","09-04","09-23","09-12","09-01","09-19"][year-2033],
         "अनंत चतुर्दशी","भाद्रपद शुक्ल चतुर्दशी"
       ]]);
+      const haritalika=data.automatic.records.filter(r=>r.ruleId==="haritalika-bhadrapada-tritiya-chaturthi");
+      assert.deepEqual(haritalika.map(r=>[r.date,r.hinduTithi]),[[
+        year+"-"+["08-28","09-15","09-04","08-24","09-12","09-02","08-22","09-09"][year-2033],
+        "भाद्रपद शुक्ल तृतीया"
+      ]]);
+      const gangaur=data.automatic.records.filter(r=>r.ruleId==="gangaur-chaitra-tritiya-chaturthi");
+      assert.deepEqual(gangaur.map(r=>[r.date,r.hinduTithi]),[[
+        year+"-"+["04-02","03-22","04-11","03-30","03-20","04-07","03-27","04-14"][year-2033],
+        "चैत्र शुक्ल तृतीया"
+      ]]);
+      if(year===2034){
+        assert.equal(gangaur[0].calculationEvidence,"dharmasindhu-gauri-tritiya-no-later-dawn");
+        const wrong={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===gangaur[0]?{...r,date:"2034-03-23",selectedDate:"2034-03-23"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,wrong,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===gangaur[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
       const govardhan=data.automatic.records.filter(r=>r.ruleId==="govardhan-kartika-pratipada");
       assert.deepEqual(govardhan.map(r=>[r.date,r.hinduTithi]),[
         [year+"-"+["10-24","11-11","10-31","10-20","11-08","10-28","11-16","11-05"][year-2033],"कार्तिक शुक्ल प्रतिपदा"]
@@ -2330,4 +2370,32 @@ test("witnessed repeated Sharadiya Navami permits next morning Dashami parana, n
     incomplete.navratri[0].windows.at(-1).end=second+"T00:45:00Z";
     assert.deepEqual(sharad.calculate(incomplete),{});
   }
+});
+
+
+test("Haritalika checks the later Chaturthi-associated Tritiya and distinguishes short, skipped and uncertain dawns",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const samp=(y,a,n)=>sampleFestivalPanchangDays(y,loc,a,n);
+  const basis="nirnayasindhu-regular-chaturthi-associated-tritiya";
+  const y31=samp(2031,225,55);
+  assert.deepEqual(reviewHaritalikaTeej(y31),{date:"2031-09-19",basis});
+  assert.equal(reviewHaritalikaTeej(y31.filter(d=>d.date<"2031-09-01")),null,"Adhika is not accepted");
+  assert.equal(reviewHaritalikaTeej(y31.filter(d=>d.date!=="2031-09-18")),null,"broken previous partition");
+  const y38=samp(2038,233,30);
+  assert.deepEqual(reviewHaritalikaTeej(y38),{date:"2038-09-02",basis},"a little over a muhurta is enough");
+  assert.equal(reviewHaritalikaTeej(y38.map(d=>{
+    if(d.date!=="2038-09-02")return d;
+    const [first,next,...later]=d.tithiIntervals;
+    const end=Date.parse(d.sunrise)+30000,endTime=new Date(end).toISOString();
+    return {...d,sunriseTithi:{...d.sunriseTithi,tithiEndTime:endTime},
+      tithiIntervals:[{...first,endTime},{...next,startTime:new Date(end+60000).toISOString()},...later]};
+  })),null);
+  assert.deepEqual(reviewHaritalikaTeej(samp(2028,220,35)),{date:"2028-08-22",basis:"dharmasindhu-gauri-tritiya-no-later-dawn"});
+  assert.deepEqual(reviewHaritalikaTeej(samp(2029,240,35)),{date:"2029-09-11",basis},"seventeen-minute tail in established practice");
+  const y34=samp(2034,70,25);
+  assert.deepEqual(reviewGangaur(y34),{date:"2034-03-22",basis:"dharmasindhu-gauri-tritiya-no-later-dawn"});
+  assert.equal(reviewGangaur(y34.filter(d=>d.date!=="2034-03-23")),null,"missing next dawn is not tithi-kshaya");
+  const y29=samp(2029,73,43);
+  assert.deepEqual(reviewGangaur(y29),{date:"2029-04-17",basis},"different from Matsya Jayanti");
+  assert.equal(reviewGangaur(y29.filter(d=>d.date<"2029-04-01")),null,"Adhika Chaitra excluded");
 });

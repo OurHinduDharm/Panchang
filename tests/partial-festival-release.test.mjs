@@ -200,3 +200,28 @@ test("Anant Chaturdashi is one regular date-only vrat card per year, not Ganesh 
    assert.doesNotMatch(found[0].description,/गणेश|विसर्जन/);
  }
 });
+
+
+test("Haritalika is a standalone regular-month date-only fast for all ten released years",()=>{
+  const dates=["09-19","09-08","08-28","09-15","09-04","08-24","09-12","09-02","08-22","09-09"];
+  for(let year=2031;year<=2040;year++){
+    const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+    const cards=events.filter(e=>e.title.includes("हरतालिका"));
+    assert.deepEqual(cards.map(e=>[e.date,e.title,e.hinduTithi,e.muhurtaRule,e.category.trim()]),[
+      [year+"-"+dates[year-2031],"हरतालिका तीज","भाद्रपद शुक्ल तृतीया","","व्रत"]
+    ]);
+  }
+});
+
+
+test("Gangaur is one distinct Chaitra Gauri Puja card, including the 2034 skipped dawn",()=>{
+  const dates=["03-26","04-12","04-02","03-22","04-11","03-30","03-20","04-07","03-27","04-14"];
+  for(let year=2031;year<=2040;year++){
+    const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+    const cards=events.filter(e=>e.title.includes("गणगौर"));
+    assert.deepEqual(cards.map(e=>[e.date,e.title,e.hinduTithi,e.muhurtaRule,e.category.trim()]),[
+      [year+"-"+dates[year-2031],"गौरी पूजा / गणगौर","चैत्र शुक्ल तृतीया","","पर्व"]
+    ]);
+    assert.doesNotMatch(cards[0].title,/मत्स्य|मन्वादि|हरतालिका/);
+  }
+});
