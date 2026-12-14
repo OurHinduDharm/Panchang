@@ -1,9 +1,14 @@
-import {approvedVaruniEvents,varuniType} from "./shubh-varuni-records.mjs";
+import {approvedVaruniEvents} from "./shubh-varuni-records.mjs";
 const root=document.getElementById("varuni-events"),toggle=document.getElementById("varuni-history"),status=document.getElementById("varuni-status");
 const params=new URLSearchParams(location.search),focus=params.get("specialFocus"),type=params.get("specialType");
 const isVaruniFocus=["varuni","mahavaruni","mahamahavaruni"].includes(type)&&/^\d{4}-\d{2}-\d{2}$/.test(focus||"");
 const dateFmt=new Intl.DateTimeFormat("hi-IN",{timeZone:"Asia/Kolkata",weekday:"long",day:"numeric",month:"long",year:"numeric"});
-const timeFmt=new Intl.DateTimeFormat("hi-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"long",hour:"numeric",minute:"2-digit",hour12:true});
+const timeFmt=new Intl.DateTimeFormat("hi-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hourCycle:"h23",numberingSystem:"latn"});
+function hindiTime(value){
+ const p=Object.fromEntries(timeFmt.formatToParts(new Date(value)).map(x=>[x.type,x.value]));
+ const hour=Number(p.hour),period=hour<4?"रात्रि":hour<12?"प्रातः":hour===12?"मध्याह्न":hour<16?"अपराह्ण":hour<19?"सायं":"रात्रि";
+ return p.day+" "+p.month+", "+period+" "+(hour%12||12)+":"+p.minute+" बजे";
+}
 let cancelled=false;
 for(const event of ["wheel","touchmove","keydown"])window.addEventListener(event,()=>{cancelled=true},{passive:true});
 function el(tag,text,cls){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
@@ -15,8 +20,8 @@ function render(){
   const card=el("article","","varuni-yoga-card special-kaal-card");
   card.dataset.specialDate=row.date;card.dataset.specialType=row.type;
   card.append(el("h4",row.labels[0]),el("div",dateFmt.format(new Date(row.date+"T12:00:00+05:30")),"special-kaal-date"),
-   el("p",row.description),el("div","संयोग आरम्भ : "+timeFmt.format(new Date(row.startTime))),
-   el("div","संयोग समाप्ति : "+timeFmt.format(new Date(row.endTime))));
+   el("p",row.description),el("div","संयोग आरम्भ : "+hindiTime(row.startTime)),
+   el("div","संयोग समाप्ति : "+hindiTime(row.endTime)));
   root.append(card);
  }
 }
