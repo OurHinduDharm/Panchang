@@ -29,7 +29,7 @@ function makeCard(key,label,now){
  function show(){
   body.replaceChildren();notice.textContent="";
   prev.disabled=false;next.disabled=!row;
-  if(!row){delete card.dataset.specialDate;body.append(el("p","2041 तक कोई आगामी स्वीकृत संयोग उपलब्ध नहीं है।"));return;}
+  if(!row){delete card.dataset.specialDate;body.append(el("p","इस सूची में आगामी संयोग उपलब्ध नहीं है।"));return;}
   card.dataset.specialDate=row.date;
   const civilStart=Date.parse(row.date+"T00:00:00+05:30");
   const start=row.type==="varuni"?Date.parse(row.startTime):Math.max(Date.parse(row.startTime),civilStart);
@@ -44,7 +44,7 @@ function makeCard(key,label,now){
   const date=row?.date||new Date(Date.now()+330*60000).toISOString().slice(0,10);
   const found=findVaruniEvent(key,{now:Date.now(),date,direction});
   if(!found){
-   notice.textContent=direction===1?"2041 तक अगला स्वीकृत संयोग उपलब्ध नहीं है।":"2026 से पहले का स्वीकृत संयोग उपलब्ध नहीं है।";
+   notice.textContent=direction===1?"इस सूची में अगला संयोग उपलब्ध नहीं है।":"इस सूची में पिछला संयोग उपलब्ध नहीं है।";
    (direction===1?next:prev).disabled=true;
    return;
   }
