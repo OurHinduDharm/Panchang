@@ -275,11 +275,30 @@ test("Anandadi public knowledge retains original-text tyajya references, not ins
   vm.runInNewContext(extra.slice(from,to),ctx);
   const item=name=>({name,intervals:[{start:new Date(base),end:new Date(base+180*60000)}]});
   const partial=ctx.classicalYogaKnowledgeFor(item("पद्म"),"आनन्दादि योग");
-  assert.equal(partial.source,"मुहूर्त्तचिन्तामणि १.२६");
+  assert.equal(partial.source,"मुहूर्त्तचिन्तामणि १.२३–२६");
+  assert.match(partial.nameMeaning,/समृद्धि/);
   assert.match(partial.meaning,/4 घटी/);
   assert.equal(partial.tyajyaPeriods.length,1);
   assert.equal(partial.travel,undefined);
   const char=ctx.classicalYogaKnowledgeFor(item("चर"),"आनन्दादि योग");
   assert.match(char.source,/ज्योतिःसारसागर/);
-  assert.equal(ctx.classicalYogaKnowledgeFor(item("आनन्द"),"आनन्दादि योग").travel,undefined);
+  const names=["आनन्द","कालदण्ड","धूम्र","धाता","सौम्य","ध्वाङ्क्ष","केतु","श्रीवत्स","वज्र","मुद्गर","छत्र","मित्र","मानस","पद्म","लुम्बक","उत्पात","मृत्यु","काण","सिद्धि","शुभ","अमृत","मुसल","गद","मातंग","राक्षस","चर","सुस्थिर","प्रवर्धमान"];
+  const counts={none:0,partial:0,full:0};
+  for(const name of names){
+    const info=ctx.classicalYogaKnowledgeFor(item(name),"आनन्दादि योग");
+    assert.match(info.source,/मुहूर्त्तचिन्तामणि १\.२३/);
+    assert.ok(info.nameMeaning,name);
+    assert.ok(info.meaning,name);
+    assert.equal(info.travel,undefined);
+    const rule=sandbox.window.OHDPanchangClassicalYogas.anandadiTyajya(name,item(name).intervals);
+    if(!rule){counts.none++;assert.match(info.meaning,/कोई विशिष्ट त्याज्य घटी नहीं/);}
+    else {
+      counts[rule.ghati===null?"full":"partial"]++;
+      assert.equal(info.tyajyaPeriods.length,rule.periods.length);
+      assert.equal(info.tyajyaPeriods[0].end.getTime(),rule.periods[0].end.getTime());
+    }
+  }
+  assert.deepEqual(counts,{none:14,partial:10,full:4});
+  assert.match(ctx.classicalYogaKnowledgeFor(item("लुम्बक"),"आनन्दादि योग").nameMeaning,/निश्चित नहीं/);
+  assert.match(extra,/नामानुसार अर्थ \/ फल/);
 });
