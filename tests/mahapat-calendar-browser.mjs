@@ -90,7 +90,7 @@ try {
       const href=await card.locator("a").getAttribute("href");
       const targetUrl=new URL(href);
       assert.equal(targetUrl.origin,"https://ourhindudharm.blogspot.com");
-      assert.equal(targetUrl.pathname,"/p/masik-vrat-parv.html");
+      assert.equal(targetUrl.pathname,"/p/shubh-muhurat.html");
       assert.equal(targetUrl.searchParams.get("year"),"2026");
       assert.equal(targetUrl.searchParams.get("month"),"11");
       assert.equal(targetUrl.searchParams.get("specialType"),"vaidhriti-mahapat");
@@ -101,7 +101,10 @@ try {
       assert.equal(await page.locator(".special-punya-kaal-card").count(),0);
       assert.equal(await page.locator(".upcoming-mahapata-card a:visible").count(),1);
       assert.equal(localRuntimeRequests,0,"November daily page must not request the local runtime");
-      await page.goto(new URL(href,origin).href);
+      // The destination is tested independently by muhurta-mahapata-browser.mjs.
+      // Also exercise the legacy calendar deep link during the staged migration.
+      const legacyTarget=new URL(href);legacyTarget.pathname="/p/masik-vrat-parv.html";
+      await page.goto(legacyTarget.href);
       await page.locator("#special-punya-kaal").waitFor({state:"visible"});
       await page.waitForFunction(({date,type})=>{
         const card=Array.from(document.querySelectorAll(".special-kaal-card")).find(el=>el.dataset.specialDate===date&&el.dataset.specialType===type);
@@ -424,17 +427,18 @@ try {
       const daily = await page.locator(".special-punya-kaal-card").innerText();
       assert.match(daily,/वैधृति महापात/);
       assert.match(daily,/स्पर्श [^\n]+मोक्ष /);
-      assert.equal(await page.locator(".special-punya-kaal-card a").getAttribute("href"),"https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year=2026&month=03&specialFocus=2026-03-19&specialType=vaidhriti-mahapat#special-punya-kaal");
+      assert.equal(await page.locator(".special-punya-kaal-card a").getAttribute("href"),"https://ourhindudharm.blogspot.com/p/shubh-muhurat.html?year=2026&month=03&specialFocus=2026-03-19&specialType=vaidhriti-mahapat#special-punya-kaal");
     }else{
       await page.waitForTimeout(1000);
       assert.equal(await page.locator(".special-punya-kaal-card").count(),0);
     }
     await page.goto(origin + "/p/panchang-today.html?date=2026-03-19");
     await page.locator(".special-punya-kaal-sentinel").last().scrollIntoViewIfNeeded();
-    const canonical="https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year=2026&month=03&specialFocus=2026-03-19&specialType=vaidhriti-mahapat#special-punya-kaal";
+    const canonical="https://ourhindudharm.blogspot.com/p/shubh-muhurat.html?year=2026&month=03&specialFocus=2026-03-19&specialType=vaidhriti-mahapat#special-punya-kaal";
     if(staged)assert.equal(await page.locator(".special-punya-kaal-card a").getAttribute("href"),canonical);
     const runtimeBeforeMonthly=localRuntimeRequests;
-    await page.goto(canonical);
+    // Varuni is intentionally retained on the Vrat-Parv page.
+    await page.goto("https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year=2026&month=03");
     const bloggerVaruni=page.locator("#events .event").filter({hasText:"वारुणी योग"});
     await bloggerVaruni.first().waitFor({state:"visible"});
     assert.equal(await bloggerVaruni.count(),1);
@@ -456,7 +460,7 @@ try {
       await page.goto(origin + "/index.html?date=2026-03-19");
       await upcoming.waitFor({state:"visible"});
       assert.match(await upcoming.innerText(),/आगामी महापात पुण्यकाल/);
-      assert.equal(await upcoming.locator("a").getAttribute("href"),"https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year=2026&month=04&specialFocus=2026-04-01&specialType=vyatipata-mahapat#special-punya-kaal");
+      assert.equal(await upcoming.locator("a").getAttribute("href"),"https://ourhindudharm.blogspot.com/p/shubh-muhurat.html?year=2026&month=04&specialFocus=2026-04-01&specialType=vyatipata-mahapat#special-punya-kaal");
     }else{
       await page.locator(".special-punya-kaal-sentinel").last().scrollIntoViewIfNeeded();
       assert.equal(await page.locator(".upcoming-mahapata-card").isVisible(),false);
