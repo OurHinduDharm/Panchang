@@ -55,8 +55,8 @@ test("ordinary and witnessed repeated-Navami parana and Aparajita publish once",
  }
 });
 
-test("Dattatreya Jayanti is distinct from general Purnima and held on competing Pradosha evenings",()=>{
-  const dates=["12-28","12-16","12-05","12-24","12-14","12-03",null,"12-11",null,null];
+test("Dattatreya Jayanti is distinct from general Purnima including three independently verified two-evening outcomes",()=>{
+  const dates=["12-28","12-16","12-05","12-24","12-14","12-03","12-22","12-11","12-29","12-17"];
   for(let year=2031;year<=2040;year++){
     const data=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
     const cards=data.events.filter(event=>event.title==="दत्तात्रेय जयंती");

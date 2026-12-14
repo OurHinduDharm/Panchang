@@ -822,18 +822,40 @@ export const majorFestivalRules = [
   {contentKey:"कार्तिक पूर्णिमा देव दीपावली",title:"देव दीपावली",ruleId:"dev-deepawali-pradosha-date",ruleVersion:"1",
     source:"Existing dev-deepawali-pradosh muhurta; Drik Varanasi 2031–2032 and 2030 approved card; unique local Pradosha independent of general Purnima",
     hinduTithi:"कार्तिक शुक्ल पूर्णिमा",calculate:uniqueNightRite("dev-deepawali-pradosh","pradosha")},
-  {contentKey:"दत्तात्रेय जयंती",ruleId:"dattatreya-margashirsha-purnima-pradosha",ruleVersion:"1",
-    source:"धर्मसिन्धु, द्वितीय परिच्छेद, दत्तात्रेयोत्पत्तिः: मार्गशीर्ष पूर्णिमा प्रदोषव्यापिनी (transliteral.org/pages/z80502033118/view). Unique regular Pradosha only; no general Purnima-date fallback.",
+  {contentKey:"दत्तात्रेय जयंती",ruleId:"dattatreya-margashirsha-purnima-pradosha",ruleVersion:"2",
+    source:"Dharmasindhu, Dattatreyotpatti: Margashirsha Purnima at Pradosha (transliteral.org/pages/z80502033118/view). Guarded two-evening cases corroborated in Pithoragarh.",
     hinduTithi:"मार्गशीर्ष शुक्ल पूर्णिमा",calculate({dailyPanchang}){
       const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
       const cycles=reviewTithiWindowCycles(days,[["dattatreya","मार्गशीर्ष",14]],
         (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
       if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
-      const geometry=reviewNightGeometry(cycles[0].windows,new Map(days.map(d=>[d.date,d])));
-      const spans=geometry?.pradosh??[];
-      // Numerical boundary guard, not a prescribed ritual minimum.
-      if(spans.length!==1||Date.parse(spans[0].end)-Date.parse(spans[0].start)<=60000)return {};
-      return {date:spans[0].date,evidence:"unique-regular-margashirsha-purnima-pradosha"};
+      const byDate=new Map(days.map(d=>[d.date,d]));
+      const geometry=reviewNightGeometry(cycles[0].windows,byDate);
+      const spans=geometry?.pradosh??[],minute=60000,ms=Date.parse;
+      if(spans.length===1&&ms(spans[0].end)-ms(spans[0].start)>minute)
+        return {date:spans[0].date,evidence:"unique-regular-margashirsha-purnima-pradosha"};
+      if(spans.length!==2||ms(spans[1].date)-ms(spans[0].date)!==86400000)return {};
+      const two=spans.map(span=>{
+        const d=byDate.get(span.date),sunset=ms(d?.sunset),next=ms(d?.nextSunrise);
+        const tithi=cycles[0].windows.find(w=>w.date===span.date);
+        const on=ms(tithi?.start),off=ms(tithi?.end);
+        const n=sunset+(next-sunset)/5,f=sunset+144*minute;
+        const overlap=end=>Math.max(0,Math.min(off,end)-Math.max(on,sunset));
+        return {date:span.date,n:overlap(n),f:overlap(f),present:on+minute<sunset&&sunset+minute<off,
+          startsLate:sunset+minute<on,full:off>Math.max(n,f)+minute&&on+minute<sunset,
+          endsEarly:sunset+minute<off&&off+minute<Math.min(n,f)};
+      });
+      // Recognize only two locally witnessed geometries. Complete Pradosha
+      // beats the shorter one if Purnima begins before both sunsets.
+      // If it first starts after sunset, prefer the next sunset only when
+      // that evening clearly has more Purnima under both window conventions.
+      const [first,second]=two;
+      const larger=(a,b)=>a.n>b.n+minute&&a.f>b.f+minute&&b.n>minute&&b.f>minute;
+      if(first.full&&second.present&&second.endsEarly&&larger(first,second))
+        return {date:first.date,evidence:"dattatreya-complete-pradosha-over-next-short-tail"};
+      if(first.startsLate&&second.present&&second.endsEarly&&larger(second,first))
+        return {date:second.date,evidence:"dattatreya-sunset-and-greater-pradosha-after-late-onset"};
+      return {};
     }},
   {contentKey:"छठ पूजा",ruleId:"chhath-kartika-unique-udaya",ruleVersion:"1",
     source:"Drik Chhath four-day regional practice; 2026–2030 approved cards and owner 2030–2032 app references in Issue #546; 2030 Drik Delhi Shashthi ends before sunset; unique local sunrise only",

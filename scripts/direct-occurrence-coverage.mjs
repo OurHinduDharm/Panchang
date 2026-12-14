@@ -620,7 +620,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const matching=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
     const cycle=matching.length===1?matching[0]:null;
     if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
-    let mustHold=!cycle, ritualDate;
+    let mustHold=!cycle, ritualDate,dattaBasis;
     if(cycle&&ruleId==="narak-chaturdashi-abhyanga-date"){
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
       const first=days.findIndex(d=>d.date===cycle.first),last=days.findIndex(d=>d.date===cycle.last);
@@ -659,6 +659,24 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       });
       const positive=spans.filter(v=>v.ms>0);
       ritualDate=spans.every(v=>Number.isFinite(v.ms))&&positive.length===1&&positive[0].ms>60000?positive[0].date:undefined;
+      if(ruleId==="dattatreya-margashirsha-purnima-pradosha"){
+        if(ritualDate)dattaBasis="unique-regular-margashirsha-purnima-pradosha";
+        else if(positive.length===2&&Date.parse(positive[1].date)-Date.parse(positive[0].date)===86400000){
+          const [a,b]=positive.map(p=>{
+            const d=days.find(d=>d.date===p.date),set=Date.parse(d.sunset),tomorrow=Date.parse(d.nextSunrise);
+            const fixed=144*60000,local=(tomorrow-set)/5;
+            return {date:p.date,set,local,fixed,fx:Math.max(0,Math.min(fixed,end-set)-Math.max(0,start-set)),lx:p.ms};
+          }),m=60000;
+          const earlyTithiEnd=end-b.set;
+          if(start+m<a.set&&earlyTithiEnd>m&&earlyTithiEnd+m<Math.min(b.fixed,b.local)&&
+             Math.max(a.fixed,a.local)+a.set+m<end&&a.fx>b.fx+m&&a.lx>b.lx+m&&b.fx>m&&b.lx>m){
+            ritualDate=a.date;dattaBasis="dattatreya-complete-pradosha-over-next-short-tail";
+          }else if(a.set+m<start&&start+m<b.set&&earlyTithiEnd>m&&earlyTithiEnd+m<Math.min(b.fixed,b.local)&&
+             b.fx>a.fx+m&&b.lx>a.lx+m&&a.fx>m&&a.lx>m){
+            ritualDate=b.date;dattaBasis="dattatreya-sunset-and-greater-pradosha-after-late-onset";
+          }
+        }
+      }
       mustHold=!ritualDate;
     }
     if(cycle&&ruleId==="chhath-kartika-unique-udaya"){
@@ -774,7 +792,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       }
       mustHold=!ritualDate;
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(ritualDate?{date:ritualDate}:{})});
+    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review","dattatreya-margashirsha-purnima-pradosha"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(dattaBasis?{dattaBasis}:{}),...(ritualDate?{date:ritualDate}:{})});
   }
   // Dahi Handi is dependent on the annual Krishna rite, not another
   // physical Ashtami or Navami selection. Audit the day offset and
@@ -1423,6 +1441,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId:id,reason:"independent-ritual-tithi-mismatch"});
       else if (ref.anantBasis && result.calculationEvidence!==ref.anantBasis)
         issues.push({occurrenceId:id,reason:"independent-anant-basis-mismatch"});
+      else if (ref.dattaBasis && result.calculationEvidence!==ref.dattaBasis)
+        issues.push({occurrenceId:id,reason:"independent-dattatreya-pradosha-basis-mismatch"});
       else if (ref.gauriBasis && result.calculationEvidence!==ref.gauriBasis)
         issues.push({occurrenceId:id,reason:"independent-gauri-tritiya-basis-mismatch"});
       else if (ref.govardhanBasis && result.calculationEvidence!==ref.govardhanBasis)
