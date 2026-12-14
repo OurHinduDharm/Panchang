@@ -198,6 +198,11 @@ test("Anant Chaturdashi is one regular date-only vrat card per year, not Ganesh 
      [year+"-"+dates[year-2031],"अनंत चतुर्दशी","भाद्रपद शुक्ल चतुर्दशी","","व्रत"]
    ]);
    assert.doesNotMatch(found[0].description,/गणेश|विसर्जन/);
+   const visarjan=events.filter(e=>e.title.includes("गणेश विसर्जन"));
+   assert.deepEqual(visarjan.map(e=>[e.date,e.title,e.hinduTithi,e.muhurtaRule,e.category]),[
+     [found[0].date,"श्रीगणेश विसर्जन","भाद्रपद शुक्ल चतुर्दशी","","पर्व"]
+   ]);
+   if(year===2031)assert.ok(!events.some(e=>e.date==="2031-08-31"&&/अनंत चतुर्दशी|गणेश विसर्जन/.test(e.title)));
  }
 });
 

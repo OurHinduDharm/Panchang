@@ -231,8 +231,14 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
       }
     }
-    expected.set([year,ruleId,key].join(":"),{contentKey:key,ruleId,ruleVersion:"1",date,
-      first:cycle?.first,last:cycle?.last,mustHold:!date,hinduTithi:"भाद्रपद शुक्ल चतुर्दशी",anantBasis});
+    const anantId=[year,ruleId,key].join(":");
+    const physical={date,first:cycle?.first,last:cycle?.last,mustHold:!date,hinduTithi:"भाद्रपद शुक्ल चतुर्दशी"};
+    expected.set(anantId,{contentKey:key,ruleId,ruleVersion:"1",...physical,anantBasis});
+    // The final immersion and the fast are separate obligations in the inventory.
+    // Their date is reconstructed above without trusting either resolver output.
+    const visarjanKey="श्रीगणेश विसर्जन",visarjanRule="ganesh-visarjan-final-anant-companion";
+    expected.set([year,visarjanRule,visarjanKey].join(":"),{contentKey:visarjanKey,ruleId:visarjanRule,
+      ruleVersion:"1",...physical,visarjanCompanion:date?anantId:undefined});
   }
   // Reconstruct the physical Tritiya independently for each ritual.
   for(const [key,month,ruleId] of [
@@ -1441,6 +1447,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId:id,reason:"independent-ritual-tithi-mismatch"});
       else if (ref.anantBasis && result.calculationEvidence!==ref.anantBasis)
         issues.push({occurrenceId:id,reason:"independent-anant-basis-mismatch"});
+      else if (ref.visarjanCompanion && result.calculationEvidence!==ref.visarjanCompanion)
+        issues.push({occurrenceId:id,reason:"independent-visarjan-companion-mismatch"});
       else if (ref.dattaBasis && result.calculationEvidence!==ref.dattaBasis)
         issues.push({occurrenceId:id,reason:"independent-dattatreya-pradosha-basis-mismatch"});
       else if (ref.gauriBasis && result.calculationEvidence!==ref.gauriBasis)
