@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
-import {generateYear} from "../scripts/generate-annual-dwadashi-review.mjs";
+import {generateYear,sampleFestivalPanchangDays} from "../scripts/generate-annual-dwadashi-review.mjs";
 import {hydrateNavratriYogaEvidence,reviewAnnualNavratri} from "../scripts/annual-navratri-evidence.mjs";
 import {assembleCalculatedFestivalYear, getHybridFestivalMonth} from "../scripts/assemble-hybrid-festival-year.mjs";
 import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCatalogueBindings} from "../scripts/calculate-direct-annual-scope.mjs";
@@ -1712,6 +1712,16 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
           ?{...t,endTime:nearSunrise}:isDvitiya(t)?{...t,startTime:nearSunrise}:t)}));
         assert.deepEqual(selectPurnimantaKartikaStart({year,dailyPanchang:near}),{});
       }
+      if(year===2037){
+        const start=data.automatic.records.find(r=>r.contentKey==="चैत्र नवरात्रि प्रारंभ");
+        assert.equal(start.date,"2037-03-17");
+        assert.equal(start.ruleVersion,"2");
+        assert.equal(start.calculationEvidence,"chaitra-repeated-pratipada-first-complete-sunrise-ghata");
+        const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===start?
+          {...r,date:"2037-03-18",selectedDate:"2037-03-18"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===start.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
       if(year===2033)assert.equal(data.automatic.records.find(r=>r.contentKey==="ऋषि पंचमी")?.calculationStatus,"selected");
       const batchTwo=data.automatic.records.filter(r=>["लाभ पंचमी","कंस वध","श्री बगलामुखी महाविद्या जयन्ती"].includes(r.contentKey));
       assert.equal(batchTwo.length,3);
@@ -2069,6 +2079,23 @@ test("Independent Annapurna and Gayatri Purnima bindings use local astronomical 
     assert.equal(new Set(reports.filter(r=>r.key===key).map(r=>r.sunrise)).size,8,"independent local sunrise per observer");
   }
   console.log("DEVI_PURNIMA_MULTICITY="+JSON.stringify(reports));
+});
+
+test("Chaitra full first Pratipada wins over the second sunrise with a short morning tail",()=>{
+  const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const days=sampleFestivalPanchangDays(2037,location,70,17);
+  const first="2037-03-17",second="2037-03-18";
+  const review=raw=>reviewAnnualNavratri(raw).find(r=>r.month==="चैत्र"&&r.index===0&&r.monthKind==="regular");
+  const candidate=review(days),pick=candidate.chaitraStartException;
+  assert.deepEqual(candidate.sunriseDates,[first,second]);
+  assert.deepEqual(pick,{date:first,evidence:"chaitra-repeated-pratipada-first-complete-sunrise-ghata"});
+  const edit=change=>days.map(day=>day.date===first?change(day):day);
+  assert.equal(review(edit(d=>({...d,yogaIntervals:[]}))).chaitraStartException,null);
+  assert.equal(review(edit(d=>({...d,nakshatraIntervals:d.nakshatraIntervals.map(n=>({...n,index:13}))}))).chaitraStartException,null);
+  assert.ok(!review(days.filter(d=>d.date!==second))?.chaitraStartException);
+  const skipped=review(sampleFestivalPanchangDays(2026,location,70,20));
+  assert.equal(skipped.sunriseCount,0);
+  assert.equal(skipped.chaitraStartException,undefined);
 });
 
 test("Pithoragarh 2027 Sharad start uses real skipped Pratipada before midday", {timeout:60000}, async()=>{
