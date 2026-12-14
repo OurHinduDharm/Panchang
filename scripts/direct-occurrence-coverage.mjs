@@ -11,7 +11,7 @@ import {RASHI_NAMES, sankrantiContentKey} from "./annual-catalogue-evidence.mjs"
 import {findAnnualSolarIngress} from "./annual-solar-ingress.mjs";
 import {namedRecurringContentKey} from "./named-recurring-content.mjs";
 import {crescentEvening} from "./annual-chandra-darshan-evidence.mjs";
-import {completeDay, normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
+import {completeDay, nextIndex, normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 import {generalPurnimaCard} from "./annual-purnima-evidence.mjs";
 import {ordinarySamavedaWitness} from "./annual-samaveda-witness.mjs";
@@ -168,6 +168,41 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     for(const [contentKey,ruleId,date] of entries)
       expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,
         first:c?.first,last:c?.last,mustHold:!date,hinduTithi:"माघ शुक्ल अष्टमी"});
+  }
+  // Construct the independent Govardhan occurrence directly from a physical
+  // Kartika Pratipada. Do not consume the date selector or its event list.
+  {
+    const matches=cycles.filter(x=>x.index===0&&x.months.size===1&&x.months.has("कार्तिक"));
+    const cycle=matches.length===1?matches[0]:null;
+    const contentKey="गोवर्धन पूजा अन्नकूट",ruleId="govardhan-kartika-pratipada";
+    let date,govardhanBasis;
+    if(cycle){
+      const i=days.findIndex(d=>d.date===cycle.first),j=days.findIndex(d=>d.date===cycle.last);
+      if(i>0&&j>=i&&j<=i+1&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+        const n=days[i+k],end=d.tithis.at(-1)?.index,start=n.tithis[0]?.index;
+        return completeDay(d,n)&&(end===start||nextIndex(end)===start);
+      })){
+        const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+        const a=Date.parse(days[i].sunrise),b=Date.parse(days[i].sunset);
+        const rise=Date.parse(days[j].sunrise),set=Date.parse(days[j].sunset),next=Date.parse(days[j+1].sunrise);
+        const evening=a+60000<start&&5*(start+60000-a)<4*(b-a)&&b+60000<end;
+        if(end+60000<next){
+          if(j===i&&evening){
+            date=cycle.first;govardhanBasis="unique-evening-between-adjacent-sunrises";
+          }else if(j===i+1&&a+60000<start&&start+60000<rise&&rise+60000<end){
+            const minutes=(end-rise)/60000;
+            const fixed=minutes/48, proportional=15*(end-rise)/(set-rise);
+            if(fixed>9+1/48&&proportional>9+900000/(set-rise)){
+              date=cycle.last;govardhanBasis="later-sunrise-clearly-covers-nine-muhurtas";
+            }else if(fixed<8-1/48&&proportional<8-900000/(set-rise)&&evening){
+              date=cycle.first;govardhanBasis="short-later-pratipada-earlier-complete-evening";
+            }
+          }
+        }
+      }
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",
+      first:cycle?.first,last:cycle?.last,date,mustHold:!date,hinduTithi:"कार्तिक शुक्ल प्रतिपदा",govardhanBasis});
   }
   // Independently enumerate the newly bound ordinary annual profiles
   // from physical cycles and local ritual windows.
@@ -1326,6 +1361,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId: id, reason: "date-outside-independent-occurrence"});
       else if (ref.hinduTithi && result.hinduTithi!==ref.hinduTithi)
         issues.push({occurrenceId:id,reason:"independent-ritual-tithi-mismatch"});
+      else if (ref.govardhanBasis && result.calculationEvidence!==ref.govardhanBasis)
+        issues.push({occurrenceId:id,reason:"independent-govardhan-basis-mismatch"});
       else if (ref.monthStartTithi && result.hinduTithi!==ref.monthStartTithi)
         issues.push({occurrenceId:id,reason:"independent-month-start-sunrise-tithi-mismatch"});
       else if (ref.trisprishaParana) {
