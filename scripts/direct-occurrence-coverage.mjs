@@ -148,9 +148,13 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const rises=span.filter(x=>a<=x.r&&x.r<b);
         const sh=mids.length===1&&a+60000<mids[0].start&&mids[0].end+60000<b?mids[0]:null;
         const ta=rises.length===1&&a+60000<rises[0].r&&rises[0].r+60000<b?rises[0]:null;
-        if(sh&&ta?.d.date===sh.d.date&&ds.length===2&&
-           ds.every(x=>dailyPanchang.find(d=>d.date===x.date)?.sunRashiIndex===9)){
-          kind="common";shraddha=sh.d.date;
+        if(sh&&ta?.d.date===sh.d.date&&ds.length===2){
+          const signs=ds.map(x=>dailyPanchang.find(d=>d.date===x.date)?.sunRashiIndex);
+          if(signs.every(sign=>sign===9)){
+            kind="common";shraddha=sh.d.date;
+          }else if(signs.every(sign=>sign===10)&&sh.d.date===c.last&&a>span[0].end+60000){
+            kind="split";shraddha=sh.d.date;
+          }
         }
         if(sh&&!rises.length&&ds.length===1&&sh.r+60000<a&&b+60000<Date.parse(days[j+1].sunrise)){
           kind="split";shraddha=sh.d.date;

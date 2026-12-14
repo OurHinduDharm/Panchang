@@ -40,12 +40,19 @@ export function reviewBhishmaAshtami(dailyPanchang) {
   const onset=local[0].start;
   const ta=rises.length===1&&onset+60000<rises[0].rise&&rises[0].rise+60000<rises[0].end?rises[0]:null;
   const raw=new Map(dailyPanchang.map(d=>[d.date,d]));
-  // Even when the two windows agree, do not publish an ordinary decision
-  // for a two-day cycle with the later sunrise in Kumbha. The textual
-  // Kumbha clause may change both rites; verify its precedence separately.
   if(ta?.date===sh.date){
     if(windows.length===2&&local.every(d=>raw.get(d.date)?.sunRashiIndex===9))
       return {kind:"common",date:sh.date};
+    // Pithoragarh's published ekoddishta practice confirms this narrow
+    // Madhyahna case: Kumbha is already present on both days, with
+    // Ashtami starting after the first Madhyahna and fully covering the
+    // second. Do not resolve a Makara→Kumbha ingress or assign Tarpana.
+    const [prior,dawn]=local;
+    if(windows.length===2&&dawn.date===sh.date&&
+       local.every(d=>raw.get(d.date)?.sunRashiIndex===10)&&
+       ms(dawn.date)-ms(prior.date)===86400000&&prior.end===dawn.rise&&
+       prior.midEnd+60000<onset)
+      return {kind:"split",shraddha:sh.date};
     return {kind:"held"};
   }
 
