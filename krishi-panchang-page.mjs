@@ -67,6 +67,22 @@ function resultRow(w,heading){
 }
 function card(title){const c=el("section");c.className="card";c.append(el("h2",title));return c}
 function disclosure(title){const d=el("details");d.append(el("summary",title));return d}
+// Keep annual results readable on small screens; all calculated rows remain accessible.
+function appendPagedRows(container,rows,renderRow){
+ const batchSize=12;
+ let offset=0;
+ const more=el("button");more.type="button";more.className="result-more";
+ const appendBatch=()=>{
+  const fragment=document.createDocumentFragment();
+  for(const row of rows.slice(offset,offset+batchSize))fragment.append(renderRow(row));
+  offset=Math.min(offset+batchSize,rows.length);
+  container.insertBefore(fragment,more);
+  more.hidden=offset>=rows.length;
+  more.textContent="और समय देखें ("+(rows.length-offset)+" शेष)";
+ };
+ more.addEventListener("click",appendBatch);
+ container.append(more);appendBatch();
+}
 function render(r,activity,firstOnly){
  const root=$("result"),{title,source}=activities[activity];
  const proof=el("p","प्रमाण — "+source);proof.className="muted";root.append(proof);
@@ -79,12 +95,12 @@ function render(r,activity,firstOnly){
   const c=card(title+" — चयनित नियम के अनुकूल समय");
   c.append(el("p",r.matches.length+" अंतराल · "+r.scanned+" दिन जाँचे"));
   if(!r.matches.length)c.append(el("p",r.status==="partial"?"उपलब्ध दिनों में कोई अनुकूल समय नहीं मिला।":"इस अवधि में इस नियम का अनुकूल समय नहीं मिला।"));
-  for(const w of r.matches)c.append(resultRow(w,"विधान के अनुरूप"));
+  if(r.matches.length)appendPagedRows(c,r.matches,w=>resultRow(w,"विधान के अनुरूप"));
   root.append(c);
   if(r.prohibitions.length){
    const d=disclosure(title+" निषिद्ध — "+r.prohibitions.length+" अंतराल");
    const reasons={weekday:"वार",nakshatra:"नक्षत्र",tithi:"तिथि",lagna:"लग्न"};
-   for(const w of r.prohibitions)d.append(resultRow(w,w.prohibited?.length?w.prohibited.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध":"मंगलवार / शनिवार का स्पष्ट निषेध"));
+   appendPagedRows(d,r.prohibitions,w=>resultRow(w,w.prohibited?.length?w.prohibited.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध":"मंगलवार / शनिवार का स्पष्ट निषेध"));
    const c=card("निषिद्ध काल");c.append(d);root.append(c);
   }
   const empty=r.days.filter(x=>x.status==="no-match");
