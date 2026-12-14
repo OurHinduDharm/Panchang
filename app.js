@@ -7059,6 +7059,9 @@ praharHtml += `
   `;
 
   normalizeDailyCardOrder(result.querySelector(".grid"));
+  // The chart is outside the reorderable daily grid; late-arriving cards
+  // cannot push it upward. No chart module is imported until a real click.
+  appendDailyKundliCard(p.sunrise);
   liveTimePeriodContext = timePeriodContext;
   scheduleLiveTimePeriods();
   bindDailySiderealTransitions(p, nextSunrise);
@@ -7076,6 +7079,43 @@ praharHtml += `
 /* =========================================================
    COPY SANKALP
    ========================================================= */
+// Each daily render owns its own immutable context and lazy result.
+// A new date/location replaces the old DOM, including an in-flight chart.
+function appendDailyKundliCard(sunrise){
+  const context={sunrise,latitude:selectedLocation.lat,longitude:selectedLocation.lon,
+    name:selectedLocation.name,date:dateInput.value,timeZone:selectedLocation.timeZone};
+  const card=document.createElement("section");
+  card.id="dailyKundliCard";card.className="card full";
+  card.style.cssText="margin:12px 0 0;padding:12px;min-width:0;overflow-wrap:anywhere";
+  const title=document.createElement("h3");title.textContent="दैनिक कुण्डली एवं ग्रह-स्फुट";
+  title.style.cssText="margin:0 0 6px;font-size:16px;color:#78401b";
+  const button=document.createElement("button");button.type="button";
+  button.textContent="सूर्योदय की कुण्डली देखें";
+  button.style.cssText="display:block;width:100%;min-height:44px;padding:8px 10px;border:1px solid #c78849;background:#fff3dd;color:#78401b;border-radius:8px;font:inherit;font-weight:600;cursor:pointer";
+  button.setAttribute("aria-controls","dailyKundliResult");button.setAttribute("aria-expanded","false");
+  const panel=document.createElement("div");panel.id="dailyKundliResult";panel.hidden=true;panel.setAttribute("aria-live","polite");
+  const link=document.createElement("a");link.href="https://ourhindudharm.blogspot.com/p/janam-kundli.html";
+  link.textContent="अपनी जन्म कुण्डली बनाएँ ›";
+  link.style.cssText="display:inline-flex;align-items:center;min-height:44px;color:#934009;font-weight:600;text-decoration:underline;text-underline-offset:3px";
+  card.append(title,button,panel,link);result.append(card);
+  let loaded=false;
+  const setOpen=open=>{panel.hidden=!open;button.setAttribute("aria-expanded",String(open));button.textContent=open?"कुण्डली बन्द करें":"सूर्योदय की कुण्डली देखें"};
+  button.addEventListener("click",async()=>{
+    if(!panel.hidden){setOpen(false);return}
+    setOpen(true);
+    if(loaded)return;
+    button.disabled=true;panel.textContent="कुण्डली की गणना हो रही है…";
+    try{
+      const {loadDailySunriseChart}=await import("./daily-kundli-card.mjs");
+      if(!card.isConnected)return;
+      loaded=await loadDailySunriseChart(panel,context,PanchangLibrary);
+    }catch(error){
+      if(card.isConnected)panel.textContent="इस दिन की सूर्योदय कुण्डली उपलब्ध नहीं हो सकी। पुनः प्रयास करें।";
+    }finally{
+      if(card.isConnected){button.disabled=false;if(!loaded)button.textContent="कुण्डली बन्द करें";}
+    }
+  });
+}
 const sankalpCopyFeedback = new WeakMap();
 window.copySankalp = async function(){
   const element = document.getElementById(
