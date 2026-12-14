@@ -15,6 +15,11 @@ function openKnowledge(source,title,trigger){
  header.append(heading,close);
  const body=document.createElement("div");body.className="punya-gyan-body";
  for(const child of source.children)if(child.tagName!=="SUMMARY")body.append(child.cloneNode(true));
+ // Bind each danda to the preceding word without changing Sanskrit text.
+ for(const verse of body.querySelectorAll("blockquote")){
+  const walker=document.createTreeWalker(verse,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode())walker.currentNode.nodeValue=walker.currentNode.nodeValue.replace(/ +([।॥])/g,"\u00a0$1");
+ }
  dialog.append(header,body);document.body.append(dialog);
  const cleanup=()=>{dialog.remove();activeDialog=null;if(trigger.isConnected)trigger.focus({preventScroll:true})};
  dialog.addEventListener("close",cleanup,{once:true});
@@ -53,7 +58,7 @@ function connect(source,heading,title){
  source.hidden=true;heading.append(button);
 }
 const varuni=document.getElementById("varuni-knowledge");
-connect(varuni,document.getElementById("varuni-title"),"वारुणी, महावारुणी एवं महामहावारुणी योग");
+connect(varuni,document.getElementById("varuni-gyan-slot")||document.getElementById("varuni-title"),"वारुणी, महावारुणी एवं महामहावारुणी योग");
 // The shared calendar inserts its section AFTER mahapata-events, not inside it.
 const events=document.getElementById("mahapata-panel"),mahapataHeading=document.getElementById("mahapata-title");
 if(events&&mahapataHeading){
