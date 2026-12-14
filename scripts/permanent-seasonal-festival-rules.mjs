@@ -16,6 +16,22 @@ import {resolveSamavedaAnnualDecision} from "../samaveda-annual-review.js";
 import {ordinarySamavedaWitness} from "./annual-samaveda-witness.mjs";
 import {reviewAnnualPurnima} from "./annual-purnima-evidence.mjs";
 
+export function selectRathaSaptamiDualArunodaya(windows,byDate) {
+  const date=uniqueCompleteSunriseDay(windows,byDate);
+  if(!date)return {};
+  const [onset,full,tail]=windows;
+  const start=Date.parse(onset.start),end=Date.parse(tail.end);
+  const first=Date.parse(full.start),later=Date.parse(tail.start);
+  const arunodaya=96*60000,guard=60000;
+  // Dharmasindhu II, Ratha Saptami: prefer the first of two Arunodayas
+  // with Saptami. Here the first has partial and the later full coverage.
+  // Require substantial clearance from the seams; do not change the
+  // independent kshaya/both-starts cases or publish any exact window.
+  if(start<=first-arunodaya+guard||start>=first-guard||
+     end<=later+guard||end>=later+arunodaya-guard)return {};
+  return {date,evidence:"dharmasindhu-ratha-saptami-dual-arunodaya-first-partial"};
+}
+
 function annualTithiDecision(observance) {
   return ({year, dailyPanchang}) => {
     const {ruleId, lunarMonth, targetTithiIndex} = observance;
@@ -31,6 +47,10 @@ function annualTithiDecision(observance) {
       id: observance.ruleId, dateType: "tithi", paksha: "शुक्ल पक्ष", monthKind: "regular", ...observance
     }, year, dailyPanchang);
     const windows=cycles[0].windows;
+    if(ruleId==="ratha-saptami-review"&&windows.length===3){
+      const choice=selectRathaSaptamiDualArunodaya(windows,new Map(days.map(day=>[day.date,day])));
+      if(choice.date)return choice;
+    }
     if(windows.length===2&&Date.parse(windows[1].date)-Date.parse(windows[0].date)===86400000){
       const local=windows.map(w=>days.find(d=>d.date===w.date));
       const [first,later]=local;
@@ -123,8 +143,8 @@ export const seasonalFestivalRules = [
   {
     contentKey: "रथ सप्तमी / सूर्य जयंती",
     ruleId: "dharmasindhu-ratha-saptami-arunodaya",
-    ruleVersion: "1",
-    source: "धर्मसिन्धु, माघ शुक्ल सप्तमी; मौजूदा अरुणोदय एवं क्षय नियम",
+    ruleVersion: "2",
+    source: "धर्मसिन्धु द्वितीय परिच्छेद, रथसप्तमी; दो अरुणोदय में पहले दिन का नियम; मौजूदा क्षय नियम अपरिवर्तित",
     hinduTithi: "माघ शुक्ल सप्तमी",
     calculate: annualTithiDecision({
       ruleId: "ratha-saptami-review", lunarMonth: "माघ", targetTithiIndex: 6

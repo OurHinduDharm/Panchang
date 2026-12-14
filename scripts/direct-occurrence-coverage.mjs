@@ -137,6 +137,27 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       Date.parse(one.sunset)<r2 && r2+60000<end && end<Date.parse(two.sunset) ? one.date : null;
   };
   const physicalCycles=physicalTithis(days);
+  const rathaKey="रथ सप्तमी / सूर्य जयंती",rathaRule="dharmasindhu-ratha-saptami-arunodaya";
+  const rathaId=[year,rathaRule,rathaKey].join(":");
+  const maghaSaptami=physicalCycles.filter(c=>c.index===6&&c.months.size===1&&c.months.has("माघ")&&
+    c.first.startsWith(year+"-"));
+  if(maghaSaptami.length===1){
+    const [c]=maghaSaptami,i=days.findIndex(d=>d.date===c.first);
+    const [previous,first,later,after]=days.slice(i,i+4);
+    if(i>0&&after&&later.date===c.last&&[previous,first,later].every((d,j)=>completeDay(d,[first,later,after][j]))){
+      const a=Date.parse(first.sunrise),b=Date.parse(later.sunrise),lo=Date.parse(c.start),hi=Date.parse(c.end);
+      const aruna=5760000,m=60000;
+      const firstSpan=Math.min(hi,a)-Math.max(lo,a-aruna);
+      const laterSpan=Math.min(hi,b)-Math.max(lo,b-aruna);
+      if(previous.tithis.at(-1).index===6&&first.tithis.length===1&&first.tithis[0].index===6&&
+         later.tithis[0].index===6&&later.tithis[1]?.index===7&&
+         firstSpan>m&&firstSpan<aruna-m&&laterSpan===aruna&&b+m<hi&&hi<b+aruna-m){
+        expected.set(rathaId,{...expected.get(rathaId),date:first.date,mustHold:false,
+          hinduTithi:"माघ शुक्ल सप्तमी",rathaSaptamiBasis:"dharmasindhu-ratha-saptami-dual-arunodaya-first-partial"});
+      }
+    }
+  }
+
   const cycles = physicalCycles.filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
   // Independently enumerate Bhishma's two different rite windows from
   // the actual Magha Ashtami, not from the resolver's label or result.
@@ -1595,6 +1616,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             !ev || ev.calendarLabelOnly!==undefined || ev.selectionBasis!==undefined)
           issues.push({occurrenceId:id,reason:"independent-karka-calendar-basis-mismatch"});
       }
+      else if (ref.ruleId===rathaRule&&
+          (ref.rathaSaptamiBasis ? result.calculationEvidence!==ref.rathaSaptamiBasis :
+            result.calculationEvidence==="dharmasindhu-ratha-saptami-dual-arunodaya-first-partial"))
+        issues.push({occurrenceId:id,reason:"independent-ratha-saptami-basis-mismatch"});
       else if (ref.anantBasis && result.calculationEvidence!==ref.anantBasis)
         issues.push({occurrenceId:id,reason:"independent-anant-basis-mismatch"});
       else if (ref.visarjanCompanion && result.calculationEvidence!==ref.visarjanCompanion)

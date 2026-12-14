@@ -1433,3 +1433,11 @@ test("Karka date-only cards suppress the generic next-day timing rule", () => {
   const makara=getFestivalMuhurta({muhurtaRule:"sankranti-punya-kala"},{...context,sankrantiRashiIndex:9});
   assert.equal(makara.windows[0].start.toISOString(),context.nextSunrise.toISOString());
 });
+
+test("Ratha Saptami partial-Arunodaya date-only marker has no early bath time",()=>{
+ const context={sunrise:date("2037-01-23T07:03:17+05:30"),
+   tithis:[{index:6,start:date("2037-01-23T06:06:48+05:30"),end:date("2037-01-24T07:48:49+05:30")}]};
+ const special=getFestivalMuhurta({muhurtaRule:"ratha-saptami-calendar-only"},context);
+ assert.equal(special.status,"rule-pending");
+ assert.equal(special.times,undefined);
+});

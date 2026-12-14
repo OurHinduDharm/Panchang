@@ -446,6 +446,11 @@ const rules = {
     return { label: "वसंत पंचमी — सरस्वती पूजा मुहूर्त", status: "calculated", windows: [window] };
   },
 
+  // A partial Arunodaya must not show a bath at the start of Shashthi.
+  "ratha-saptami-calendar-only"() {
+    return { label: "रथ सप्तमी", status: "rule-pending" };
+  },
+
   "ratha-saptami-arunodaya"(context) {
     const sunrise = validDate(context.sunrise);
     const saptami = collectNamedIntervals(context.tithis, item => {
