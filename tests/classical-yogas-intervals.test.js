@@ -263,3 +263,23 @@ test("short Anandadi intervals are wholly tyajya rather than partially favorable
   assert.equal(classify("आनन्द",30),"शुभ");
   assert.equal(classify("कालदण्ड",180,"अशुभ"),"अशुभ");
 });
+
+
+test("Anandadi public knowledge retains original-text tyajya references, not institution-only travel fruits",()=>{
+  const extra=fs.readFileSync("extra-panchang.js","utf8");
+  assert.doesNotMatch(extra,/ANANDADI_TRAVEL|श्रीमदुत्तरादिमठ|travelSource/);
+  const from=extra.indexOf("function classicalYogaKnowledgeFor(");
+  const to=extra.indexOf("function classicalYogaDisplayCategory(",from);
+  assert.ok(from>=0&&to>from);
+  const ctx={window:sandbox.window};
+  vm.runInNewContext(extra.slice(from,to),ctx);
+  const item=name=>({name,intervals:[{start:new Date(base),end:new Date(base+180*60000)}]});
+  const partial=ctx.classicalYogaKnowledgeFor(item("पद्म"),"आनन्दादि योग");
+  assert.equal(partial.source,"मुहूर्त्तचिन्तामणि १.२६");
+  assert.match(partial.meaning,/4 घटी/);
+  assert.equal(partial.tyajyaPeriods.length,1);
+  assert.equal(partial.travel,undefined);
+  const char=ctx.classicalYogaKnowledgeFor(item("चर"),"आनन्दादि योग");
+  assert.match(char.source,/ज्योतिःसारसागर/);
+  assert.equal(ctx.classicalYogaKnowledgeFor(item("आनन्द"),"आनन्दादि योग").travel,undefined);
+});
