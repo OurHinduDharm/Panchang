@@ -1960,6 +1960,24 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         assert.ok(auditDirectOccurrenceCoverage(input,wrong,result.adjacentOccurrences).issues.some(i=>
           i.occurrenceId===gangaur[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
+      const dd=["12-05","12-24","12-14","12-03","12-22","12-11","12-29","12-17"][year-2033];
+      const datta=data.automatic.records.filter(r=>r.ruleId==="dattatreya-margashirsha-purnima-pradosha");
+      const db=year===2037?"dattatreya-sunset-and-greater-pradosha-after-late-onset":
+        [2039,2040].includes(year)?"dattatreya-complete-pradosha-over-next-short-tail":
+        "unique-regular-margashirsha-purnima-pradosha";
+      assert.deepEqual(datta.map(r=>[r.date,r.ruleVersion,r.calculationEvidence]),[[year+"-"+dd,"2",db]]);
+      if([2037,2039,2040].includes(year)){
+        const wrong=new Date(Date.parse(datta[0].date)+(year===2037?-1:1)*86400000).toISOString().slice(0,10);
+        for(const [fields,reason] of [
+          [{date:wrong,selectedDate:wrong},"date-outside-independent-occurrence"],
+          [{calculationEvidence:"unique-regular-margashirsha-purnima-pradosha"},"independent-dattatreya-pradosha-basis-mismatch"]
+        ]){
+          const changed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+            r===datta[0]?{...r,...fields}:r)}};
+          assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(i=>
+            i.occurrenceId===datta[0].occurrenceId&&i.reason===reason),reason);
+        }
+      }
       const govardhan=data.automatic.records.filter(r=>r.ruleId==="govardhan-kartika-pratipada");
       assert.deepEqual(govardhan.map(r=>[r.date,r.hinduTithi]),[
         [year+"-"+["10-24","11-11","10-31","10-20","11-08","10-28","11-16","11-05"][year-2033],"कार्तिक शुक्ल प्रतिपदा"]
