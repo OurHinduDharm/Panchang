@@ -74,3 +74,18 @@ export function tradeCompositeIntervals({activity,start,end,weekday,panchanga,ch
  }
  return {status:rows.some(r=>r.status==="unavailable")?"partial":"calculated",rows,windows};
 }
+
+// Research integration with the shared astronomical engine. "buy" selects
+// its existing geometry partition; its decision is NOT a sale/shop filter.
+// These are source-specific windows, not complete elective clearance.
+export function tradeCompositeDay(engine,date,{activity,saleProfile=null}={}){
+ if(!["buy","sell","shop"].includes(activity))throw new RangeError("activity");
+ const day=engine.day(date,{activity:"buy"});
+ const {start,end,weekday,rows}=day;
+ const panchanga=rows.map(r=>({start:r.start,end:r.end,tithi:r.tithi,nakshatra:r.nakshatra,lagna:r.lagna?.rashi}));
+ const charts=rows.map(r=>({start:r.start,end:r.end,grahas:r.grahas,abhijit:r.grahas?.moon?.abhijit??null}));
+ const result=tradeCompositeIntervals({activity,saleProfile,start,end,weekday,panchanga,charts});
+ return {...result,date,activity,saleProfile:activity==="sell"?saleProfile:null,start,end,weekday,
+  observer:day.observer,provenance:day.provenance,nodeModel:day.nodeModel,timeSource:day.timeSource,
+  scope:"trade-source-conditions-only",publicationApproved:false};
+}
