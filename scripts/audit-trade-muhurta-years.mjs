@@ -4,8 +4,9 @@ import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
 import {tradeCompositeDay} from "../muhurta-trade-composite.mjs";
 import {options} from "../tests/muhurta-engine-helpers.mjs";
 const yearArg=process.argv[2];
-if(yearArg!==undefined&&(!/^\d{4}$/.test(yearArg)||Number(yearArg)<2026||Number(yearArg)>2040))throw new RangeError("year 2026–2040");
-const years=yearArg?[Number(yearArg)]:Array.from({length:15},(_,i)=>2026+i);
+const fullSweep=yearArg==="--all";
+if(yearArg!==undefined&&!fullSweep&&(!/^\d{4}$/.test(yearArg)||Number(yearArg)<2026||Number(yearArg)>2040))throw new RangeError("year 2026–2040 or --all");
+const years=yearArg&&!fullSweep?[Number(yearArg)]:Array.from({length:15},(_,i)=>2026+i);
 const engine=createMuhurtaEngine(options);
 const profiles=[["buy","buy",null],["sellNss","sell","nss-2016-eight-grahas"],["sellStrict","sell","strict-nine-graha-research"],["shop","shop",null]];
 const count=()=>({daysWithSourceMatch:0,daysWithGeneralMatch:0,sourceWindows:0,generalWindows:0,sourceMs:0,generalMs:0,unknownRows:0,failed:{},missing:{},firstSource:null,firstGeneral:null});
@@ -24,6 +25,7 @@ function check(rows,windows,key,day,date){
 for(const year of years){
  const totals=Object.fromEntries(profiles.map(([name])=>[name,count()]));
  let days=0,rows=0;
+ const saleHouseDiagnostic={maleficBlockers:{},blockerCounts:{},onlyOneMaleficOutside:{},allMaleficsPlacedRows:0,closest:null};
  // Default CI: full 2027 plus one representative day per month in all
  // other years. Explicit year argument scans every day in that year.
  for(let t=Date.UTC(year,0,1);t<Date.UTC(year+1,0,1);t+=86400000){
@@ -32,6 +34,19 @@ for(const year of years){
   const day=engine.day(date,{activity:"buy"});
   days++;rows+=day.rows.length;
   const shared={day:()=>day};
+  // Diagnose the eight-graha research profile, without weakening it.
+  // Ketu is deliberately absent from this comparison profile; Mercury is
+  // treated as benefic by its source. All original chart inputs stay intact.
+  for(const row of day.rows){
+   const malefics=Object.entries(row.grahas).filter(([id,g])=>id!=="ketu"&&id!=="mercury"&&g.nature==="malefic");
+   const outside=malefics.filter(([,g])=>![3,6,11].includes(g.house));
+   const ids=outside.map(([id])=>id);
+   tally(saleHouseDiagnostic.maleficBlockers,ids);
+   tally(saleHouseDiagnostic.blockerCounts,[String(ids.length)]);
+   if(!ids.length)saleHouseDiagnostic.allMaleficsPlacedRows++;
+   if(ids.length===1)tally(saleHouseDiagnostic.onlyOneMaleficOutside,ids);
+   if(!saleHouseDiagnostic.closest||ids.length<saleHouseDiagnostic.closest.outside.length)saleHouseDiagnostic.closest={date,start:row.start,end:row.end,outside:ids,malefics:Object.fromEntries(malefics.map(([id,g])=>[id,g.house]))};
+  }
   for(const [name,activity,saleProfile] of profiles){
    const r=tradeCompositeDay(shared,date,{activity,saleProfile}),s=totals[name];
    assert.equal(r.publicationApproved,false);
@@ -47,6 +62,7 @@ for(const year of years){
    for(const row of r.rows){if(row.status==="unavailable")s.unknownRows++;tally(s.failed,row.failed);tally(s.missing,row.missing)}
   }
  }
+ assert.equal(saleHouseDiagnostic.allMaleficsPlacedRows,rows-(totals.sellNss.failed["malefics-3-6-11"]??0),"Independent house predicate parity");
  assert.equal(days,yearArg||year===2027?(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000:12);
- console.log(JSON.stringify({year,days,rows,coverage:yearArg||year===2027?"full-year":"monthly-sample",observer:options.observer,nodeModel:options.nodeModel,totals,publicationApproved:false}));
+ console.log(JSON.stringify({year,days,rows,coverage:yearArg||year===2027?"full-year":"monthly-sample",observer:options.observer,nodeModel:options.nodeModel,totals,saleHouseDiagnostic,publicationApproved:false}));
 }
