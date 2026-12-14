@@ -180,10 +180,44 @@ const extendedRows=[
     "description": "चैत्र कृष्ण त्रयोदशी, शतभिषा, शनिवार एवं शुभ नामक नित्य योग का संयुक्त संयोग महामहावारुणी योग है।"
   }
 ];
+// Selected rare-event navigation extensions, not a complete annual catalogue.
+// Independent Swiss/Moshier Lahiri roots; require primary-engine parity test before release.
+const rareNavigationRows=[
+  {
+    "date": "2014-03-29",
+    "labels": [
+      "महामहावारुणी योग"
+    ],
+    "startTime": "2014-03-28T18:30:00.000Z",
+    "endTime": "2014-03-28T23:21:24.730Z",
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "source": "Swiss Ephemeris 2.10.03 Moshier Lahiri; civil Saturday overlap; primary-engine parity required"
+  },
+  {
+    "date": "2024-04-06",
+    "labels": [
+      "महावारुणी योग"
+    ],
+    "startTime": "2024-04-06T04:49:46.860Z",
+    "endTime": "2024-04-06T10:09:36.690Z",
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "source": "Swiss Ephemeris 2.10.03 Moshier Lahiri; civil Saturday overlap; primary-engine parity required"
+  },
+  {
+    "date": "2068-03-31",
+    "labels": [
+      "महामहावारुणी योग"
+    ],
+    "startTime": "2068-03-30T19:36:50.325Z",
+    "endTime": "2068-03-31T11:13:12.592Z",
+    "ruleProfile": "chaitra-krishna-trayodashi-shatabhisha",
+    "source": "Swiss Ephemeris 2.10.03 Moshier Lahiri; civil Saturday overlap; primary-engine parity required"
+  }
+];
 export const varuniType=label=>({"वारुणी योग":"varuni","महावारुणी योग":"mahavaruni","महामहावारुणी योग":"mahamahavaruni"}[label]||null);
 export function approvedVaruniEvents(now=Date.now(),includePast=false){
  if(!Number.isFinite(now))return [];
- return [...rows.filter(isApprovedSpecialPunyaKaalCandidate),...extendedRows].filter(r=>varuniType(r.labels[0])&&Number.isFinite(Date.parse(r.startTime))&&Date.parse(r.endTime)>Date.parse(r.startTime)&&(includePast||Date.parse(r.endTime)>now)).map(r=>({...r,labels:[...r.labels],type:varuniType(r.labels[0])})).sort((a,b)=>Date.parse(a.startTime)-Date.parse(b.startTime));
+ return [...rows.filter(isApprovedSpecialPunyaKaalCandidate),...extendedRows,...rareNavigationRows].filter(r=>varuniType(r.labels[0])&&Number.isFinite(Date.parse(r.startTime))&&Date.parse(r.endTime)>Date.parse(r.startTime)&&(includePast||Date.parse(r.endTime)>now)).map(r=>({...r,labels:[...r.labels],type:varuniType(r.labels[0])})).sort((a,b)=>Date.parse(a.startTime)-Date.parse(b.startTime));
 }
 
 // Select just one matching row on demand. No future card list is constructed.
@@ -192,7 +226,7 @@ export function findVaruniEvent(type,{now=Date.now(),date=null,direction=0}={}){
  if(!["varuni","mahavaruni","mahamahavaruni"].includes(type)||!Number.isFinite(now)||![-1,0,1].includes(direction))return null;
  if(date!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
  let selected=null;
- for(const group of [rows,extendedRows])for(const r of group){
+ for(const group of [rows,extendedRows,rareNavigationRows])for(const r of group){
   if(group===rows&&!isApprovedSpecialPunyaKaalCandidate(r))continue;
   if(varuniType(r.labels[0])!==type||!Number.isFinite(Date.parse(r.startTime))||!(Date.parse(r.endTime)>Date.parse(r.startTime)))continue;
   if(date===null){if(direction!==0||Date.parse(r.endTime)<=now)continue;}
