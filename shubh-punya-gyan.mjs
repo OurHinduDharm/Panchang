@@ -54,10 +54,11 @@ function connect(source,heading,title){
 }
 const varuni=document.getElementById("varuni-knowledge");
 connect(varuni,document.getElementById("varuni-title"),"वारुणी, महावारुणी एवं महामहावारुणी योग");
-const events=document.getElementById("mahapata-events"),mahapataHeading=document.getElementById("mahapata-title");
+// The shared calendar inserts its section AFTER mahapata-events, not inside it.
+const events=document.getElementById("mahapata-panel"),mahapataHeading=document.getElementById("mahapata-title");
 if(events&&mahapataHeading){
  const refresh=()=>{
-  const source=events.querySelector(".special-mahapata-guide");
+  const source=events.querySelector("#special-punya-kaal .special-mahapata-guide");
   if(source)connect(source,mahapataHeading,"महापात पुण्यकाल");
   else mahapataHeading.querySelector(".punya-gyan-button")?.remove();
  };
