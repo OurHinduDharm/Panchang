@@ -29,7 +29,7 @@ export function marriagePlacements(g,lagna){
   for(const [id,p] of Object.entries(g)){
     if(p.house===7)flag(id,"seventh");
     if(p.house===1&&(p.nature==="malefic"||id==="moon"))flag(id,"first");
-    if(p.house===8&&(id===lord||["jupiter","mercury","venus"].includes(id)))flag(id,"eighth");
+    if(p.house===8&&(id===lord||["jupiter","mercury","venus"].includes(id)))flag(id,id===lord?"lagna-lord-eighth":"eighth");
     if(p.house===6&&id===lord)flag(id,"lagna-lord-sixth");
   }
   if(g.saturn.house===12)flag("saturn","twelfth");
@@ -133,7 +133,8 @@ export function evaluateRow(row,request,day){
     }
   }else if(vratas.includes(activity)){
     apply(vrataFirstOrUdyapanaScreen({activity,ruleScope:request.ruleScope??"unknown",
-      targetTithi:request.targetTithi,monthKind:request.monthKind,...day,
+      targetTithi:request.targetTithi,monthKind:request.monthKind,
+      sunrise:day.sunrise,sunset:day.sunset,tithis:day.tithis,
       guruPhase:row.guruPhase,shukraPhase:row.shukraPhase}),["nitya-yoga-early-ghati","bhadra-exceptions"]);
     if(!specialVrata&&tithi!==request.targetTithi)failed.push("outside-target-tithi");
   }else if(anushthana.includes(activity)){
@@ -146,21 +147,32 @@ export function evaluateRow(row,request,day){
     checkGuru(personal,result);
     if(activity==="vivaha"){
       apply(marriagePlacements(g,lagna.rashi));
+      result.source="MC 5.46–47, 6.85–88";
+      if(lagna.navamshaPart===9){
+        if(lagna.navamshaRashi===lagna.rashi)relieved.push("vargottama-last-navamsha");
+        else failed.push("last-navamsha");
+      }
+      const movable=r=>[1,4,7,10].includes(r);
+      if([7,10].includes(g.moon.rashi)&&movable(lagna.rashi)&&movable(lagna.navamshaRashi))
+        failed.push("movable-lagna-and-navamsha");
       pending.push("couple-specific-conditions","calendar-and-other-vivaha-doshas");
     }else{
       result.source="MC 5.40–41,46–48";
       if(![0,1,3,4,5].includes(weekday))failed.push("weekday");
       if(![2,3,5,10,11,12].includes(tithi%15+1)||tithi>19)failed.push("upanayana-tithi");
-      if(![0,3,4,5,6,7,8,10,11,12,13,14,16,18,19,20,21,22,23,24,25,26].includes(nakshatra))
-        missing.push("upanayana-star-or-abhijit");
+      // Piyushadhara explicitly lists the five excluded stars and
+      // the last third of daylight. Branch-specific variants stay separate.
+      if([1,2,9,15,17].includes(nakshatra))failed.push("upanayana-star");
+      if(g.sun.rashi>=4&&g.sun.rashi<=9)failed.push("dakshinayana");
       if(row.start>=day.sunset)failed.push("night");
+      else if(row.start>=day.aparahna)failed.push("aparahna");
       const lord=lords[lagna.rashi-1];
       for(const [id,p] of Object.entries(g)){
         if([6,8].includes(p.house)&&["venus","jupiter","moon",lord].includes(id))failed.push(id+"-six-eight");
         if(p.house===12&&["moon","venus"].includes(id))failed.push(id+"-twelfth");
         if([1,5,8].includes(p.house)&&p.nature==="malefic")failed.push(id+"-malefic-placement");
       }
-      pending.push("age-season-shakha","anadhyaya-aparahna-and-other-conditions");
+      pending.push("age-season-shakha","anadhyaya-and-other-conditions");
     }
   }else{
     const screen=ceremonyScreen(activity,{weekday,tithi,nakshatra,lagna:lagna.rashi,

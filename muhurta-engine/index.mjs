@@ -55,10 +55,15 @@ export function createMuhurtaEngine(options){
     const bounds=solar(date);
     const {sunrise:start,sunset,nextSunrise:end,midday}=bounds;
     const weekday=getWeekdayForIsoDate(date);
-    const lagnaNavamsha=request.activity==="annaprashana"||request.lagnaNavamsha===true;
+    const lagnaNavamsha=["annaprashana","vivaha"].includes(request.activity)||request.lagnaNavamsha===true;
     const parts=transitions(sky,start,end,{lagnaNavamsha});
     const phases=visibility(Number(date.slice(0,4)),start,end);
-    const times=joinPartitions(start,end,{...parts,guruVisibility:phases.Jupiter,shukraVisibility:phases.Venus},[sunset,midday]);
+    const extra=[sunset,midday];
+    if(request.activity==="upanayana"){
+      bounds.aparahna=start+Math.ceil(2*(sunset-start)/3);
+      extra.push(bounds.aparahna);
+    }
+    const times=joinPartitions(start,end,{...parts,guruVisibility:phases.Jupiter,shukraVisibility:phases.Venus},extra);
     const tithis=tithiRows(parts.karana);
     const context={...bounds,tithis,tithiKshaya:tithis.some(t=>t.start>start&&t.end<=end)};
     const rows=[];
@@ -70,7 +75,8 @@ export function createMuhurtaEngine(options){
       if(yoga.index!==limbs.yoga-1||rowAt(parts.karana,a).index!==limbs.karanaIndex-1)
         throw new Error("Inconsistent lunar partition");
       const row={start:a,end:b,weekday,tithi:limbs.tithi-1,nakshatra:limbs.nakshatra-1,
-        lagna:lagnaNavamsha?{rashi:lagna.rashi,navamshaRashi:lagna.navamshaRashi}:{rashi:lagna.rashi},
+        lagna:lagnaNavamsha?{rashi:lagna.rashi,navamshaRashi:lagna.navamshaRashi,
+          navamshaPart:((lagna.nakshatra-1)*4+lagna.pada-1)%9+1}:{rashi:lagna.rashi},
         limbs,grahas,yoga,guruPhase:phaseName(rowAt(phases.Jupiter,a).phase),
         shukraPhase:phaseName(rowAt(phases.Venus,a).phase)};
       rows.push({...row,decision:evaluateRow(row,request,context)});
