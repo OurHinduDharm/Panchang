@@ -44,6 +44,16 @@ function starVedha(grahas,paired){
 const preferred=[5,13,19,17,10,4,27,12,21,26,15];
 const solarSigns=[3,11,10,8,2,1];
 
+// Nirnayasagar edition, Vivaha 6.53 commentary, printed p.275:
+ // "तौ सूर्यार्किवारौ त्रयोदशीद्वादश्योः प्रदोषौ" — Sunday/13, Saturday/12.
+ // https://jainqq.org/pagetext/Muhurt_Chintamani/002342/291
+export function marriageWeekdayTithi(weekday,tithi){
+  if(!Number.isInteger(weekday)||weekday<0||weekday>6||!Number.isInteger(tithi)||tithi<0||tithi>29)throw new RangeError("Invalid weekday or tithi");
+  const phase=tithi%15+1;
+  return {grade:weekday===2?"excluded":[0,6].includes(weekday)?"intermediate":"preferred",
+    pradosha:(weekday===0&&phase===13)||(weekday===6&&phase===12)};
+}
+
 export function vivahaConditions(row,request,decision){
   const {grahas:g,limbs,calendar,weekday}=row;
   const {failed,missing,relieved,pending,personal}=decision;
@@ -52,11 +62,10 @@ export function vivahaConditions(row,request,decision){
   if(!preferred.includes(limbs.nakshatra))failed.push("vivaha-star");
   if(g.moon.abhijit)missing.push("vivaha-abhijit-overlap");
   if([4,9,14].includes(row.tithi%15+1)||limbs.tithi===30)failed.push("vivaha-tithi");
-  if(weekday===2)failed.push("vivaha-tuesday");
-  if([0,6].includes(weekday)){
-    decision.weekdayGrade="intermediate";
-    if([12,13].includes(row.tithi%15+1))missing.push("intermediate-weekday-tithi-reading");
-  }else decision.weekdayGrade=weekday===2?"excluded":"preferred";
+  const weekdayRule=marriageWeekdayTithi(weekday,row.tithi);
+  decision.weekdayGrade=weekdayRule.grade;
+  if(weekdayRule.grade==="excluded")failed.push("vivaha-tuesday");
+  if(weekdayRule.pradosha)failed.push("vivaha-weekday-tithi-pradosha");
   decision.vedha=panchaShalaka(g);
   for(const k of decision.vedha.blocked)failed.push("pancha-shalaka-"+k);
   for(const k of decision.vedha.uncertain)missing.push("pancha-shalaka-"+k);
