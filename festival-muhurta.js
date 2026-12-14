@@ -1654,7 +1654,9 @@ const rules = {
       : rashi === 3 || rashi === 9 ? "अयन संक्रान्ति"
       : [1, 4, 7, 10].includes(rashi) ? "विष्णुपदी संक्रान्ति"
       : "षडशीति मुख संक्रान्ति";
-    const ghatiDescription = rashi === 0 || rashi === 6 ? "10 घटी पूर्व और 10 घटी पश्चात"
+    const isDaytimeKarka = rashi === 3 && moment >= sunrise && moment < sunset;
+    const ghatiDescription = isDaytimeKarka ? "30 घटी पूर्व"
+      : rashi === 0 || rashi === 6 ? "10 घटी पूर्व और 10 घटी पश्चात"
       : rashi === 3 || rashi === 9 ? "40 घटी पश्चात"
       : [1, 4, 7, 10].includes(rashi) ? "16 घटी पूर्व"
       : "16 घटी पश्चात";
@@ -1662,13 +1664,17 @@ const rules = {
       return { label: "संक्रांति पुण्यकाल", status: "unavailable", message: "इस संक्रांति का स्थानीय संक्रमण-क्षण और दिनमान उपलब्ध नहीं है; समय नहीं दिखाया जा रहा है।" };
     }
     // Drik's Sankranti rules use ghatis measured against the local day.
-    // Mesha/Tula: 10 before + 10 after; Ayan: 40 after;
+    // Mesha/Tula: 10 before + 10 after; Makara: 40 after.
+    // Daytime Karka: 30 before (Nirnayasindhu, Ayana-nirnaya).
+    // This does not decide Karka's distinct night/twilight observance dates.
     // Vishnupadi: 16 before; Shadashitimukhi: 16 after.
     const dayGhati = (sunset.getTime() - sunrise.getTime()) / 30;
     let before = 0;
     let after = 16;
     if (rashi === 0 || rashi === 6) {
       before = 10; after = 10;
+    } else if (isDaytimeKarka) {
+      before = 30; after = 0;
     } else if (rashi === 3 || rashi === 9) {
       before = 0; after = 40;
     } else if (rashi === 1 || rashi === 4 || rashi === 7 || rashi === 10) {

@@ -1441,3 +1441,29 @@ test("Ratha Saptami partial-Arunodaya date-only marker has no early bath time",(
  assert.equal(special.status,"rule-pending");
  assert.equal(special.times,undefined);
 });
+
+test("Daytime Karka ends both windows at ingress, clipping dawn and retaining Makara", () => {
+  const sunrise = date("2036-07-16T05:20:00+05:30");
+  const sunset = date("2036-07-16T19:10:00+05:30");
+  const nextSunrise = date("2036-07-17T05:20:00+05:30");
+  const run = (clock, sign = 3) => getFestivalMuhurta({muhurtaRule:"sankranti-punya-kala"}, {
+    sunrise, sunset, nextSunrise, sankrantiRashiIndex:sign,
+    sankrantiMoment: date(`2036-07-16T${clock}:00+05:30`)
+  });
+  const local = clock => date(`2036-07-16T${clock}+05:30`);
+  const edges = r => r.windows.map(w => [w.start,w.end]);
+  assert.deepEqual(edges(run("05:43")), [[sunrise,local("05:43:00")],[sunrise,local("05:43:00")]]);
+  const afternoon = run("13:16");
+  assert.equal(afternoon.ghatiDescription,"30 घटी पूर्व");
+  assert.deepEqual(edges(afternoon), [
+    [sunrise,local("13:16:00")],[local("10:57:40"),local("13:16:00")]
+  ]);
+  assert.deepEqual(edges(run("18:41"))[0],[sunrise,local("18:41:00")]);
+  const makara = run("13:16",9);
+  assert.equal(makara.ghatiDescription,"40 घटी पश्चात");
+  assert.deepEqual(edges(makara), [
+    [local("13:16:00"),sunset],[local("13:16:00"),local("15:34:20")]
+  ]);
+  assert.deepEqual(edges(run("19:26"))[0][0], nextSunrise);
+  assert.equal(run("05:20").status,"unavailable"); // No nonzero pre-ingress daylight.
+});
