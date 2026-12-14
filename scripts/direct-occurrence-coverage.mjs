@@ -1321,9 +1321,33 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       const contentKey=keys[label];
       if(contentKey){
         const ruleId="named-amavasya-unique-udaya";
-        const rises=days.filter(d=>Date.parse(c.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(c.end));
-        const date=rises.length===1?rises[0].date:undefined;
-        expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey,ruleId,ruleVersion:"1",date,mustHold:!date});
+        const ms=Date.parse,start=ms(c.start),end=ms(c.end),guard=60000;
+        const rises=days.filter(d=>start<=ms(d.sunrise)&&ms(d.sunrise)<end);
+        let date=rises.length===1?rises[0].date:undefined,namedAmavasyaBasis;
+        if(["श्रावण","कार्तिक","मार्गशीर्ष"].includes(label)){
+          const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+          if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+            const n=days[i+k];
+            return completeDay(d,n)&&[d.tithis.at(-1).index,nextIndex(d.tithis.at(-1).index)].includes(n.tithis[0]?.index);
+          })){
+            if(rises.length===2&&j===i+2){
+              const [p,q]=rises,a=ms(p.sunrise),b=ms(q.sunrise),set=ms(q.sunset);
+              if(p===days[i+1]&&q===days[j]&&ms(days[i].sunrise)<start&&start+guard<a&&
+                 a<ms(p.sunset)&&ms(p.sunset)<b&&q.tithis[0]?.index===29&&p.tithis.length===1&&
+                 p.tithis[0].index===29&&b+guard<end&&end<b+(set-b)/5-guard){
+                date=p.date;namedAmavasyaBasis="named-amavasya-complete-first-day-calendar";
+              }
+            }else if(rises.length===0&&i===j){
+              const d=days[i],n=days[i+1],a=ms(d.sunrise),b=ms(d.sunset);
+              if(d.tithis[0]?.index===28&&n.tithis[0]?.index===0&&
+                 start-a>guard&&start-a+guard<(b-a)/5&&end-b>guard&&ms(n.sunrise)-end>guard){
+                date=d.date;namedAmavasyaBasis="named-amavasya-sole-day-without-sunrise-calendar";
+              }
+            }
+          }
+        }
+        expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey,ruleId,ruleVersion:"2",date,mustHold:!date,namedAmavasyaBasis,
+          ...(namedAmavasyaBasis&&{hinduTithi:label+" कृष्ण अमावस्या"})});
       }
     }
     if(index===7&&label==="आश्विन"){
@@ -1597,6 +1621,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         if(ev?.calendarLabelOnly!==true||ev?.selectionBasis!==ref.ashtamiCalendarBasis||
            !Array.isArray(ev?.ritualWindows)||ev.ritualWindows.length!==0)
           issues.push({occurrenceId:id,reason:"independent-ashtami-calendar-evidence-mismatch"});
+      }
+      else if (ref.ruleId==="named-amavasya-unique-udaya") {
+        let ev;try{ev=JSON.parse(result.calculationEvidence);}catch{}
+        if(ev?.selectionBasis!==(ref.namedAmavasyaBasis??"named-amavasya-unique-sunrise")||
+           (ev?.calendarLabelOnly===true)!==Boolean(ref.namedAmavasyaBasis))
+          issues.push({occurrenceId:id,reason:"independent-named-amavasya-calendar-basis-mismatch"});
       }
       else if (ref.shivaCalendarOnly) {
         let ev;try{ev=JSON.parse(result.calculationEvidence);}catch{}

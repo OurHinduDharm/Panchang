@@ -232,6 +232,15 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
           event.description="इस बार कालभैरव जयंती का प्राकट्य-स्मरण उस दिन है जिसके पूरे मध्याह्न में कृष्ण अष्टमी है। यह तारीख है, प्रदोष पूजा या पारण का समय नहीं।";
       }
     }
+    if(rule.ruleId==="named-amavasya-unique-udaya"){
+      let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
+      if(ev?.calendarLabelOnly===true){
+        if(ev.selectionBasis==="named-amavasya-complete-first-day-calendar")
+          event.description="दो सूर्योदयों पर अमावस्या है। मास की अमावस्या की तारीख़ उस दिन दी गई है जिसमें यह पूरे दिन रहती है। यह दर्श श्राद्ध या किसी अनुष्ठान का समय नहीं है।";
+        if(ev.selectionBasis==="named-amavasya-sole-day-without-sunrise-calendar")
+          event.description="इस बार अमावस्या किसी सूर्योदय पर नहीं है। यह तारीख़ उस दिन की है जिस दिन तिथि सुबह शुरू होकर सूर्यास्त के बाद तक रहती है। यह दर्श श्राद्ध या किसी अनुष्ठान का समय नहीं है।";
+      }
+    }
     // Compatibility marker for the existing public renderer; no manual
     // occurrence approval is requested. The source is the permanent binding.
     records.push({occurrenceId:id,ruleId:rule.ruleId,ruleVersion:rule.ruleVersion,
