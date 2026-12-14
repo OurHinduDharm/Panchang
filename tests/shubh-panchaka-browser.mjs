@@ -30,7 +30,23 @@ try{
  await page.clock.setFixedTime(new Date("2026-12-14T06:00:00+05:30"));
  await page.goto(origin+"/shubh-muhurat.html");
  await page.locator("#selected").getByText(/पिथौरागढ़/).waitFor();
+ // The range form shares a date input owned by a separate form. Validate it before computing.
+ for(const invalid of ["","2041-01-01"]){
+  await page.locator("#date").fill(invalid);
+  await page.locator("#range-form button[type=submit]").click();
+  await page.locator("#search-status").getByText("2026 से 2040 के बीच मान्य दिनांक चुनें।",{exact:true}).waitFor();
+  assert.equal(await page.locator("#search-result").textContent(),"");
+  assert.equal(await page.locator("#search-cancel").isVisible(),false);
+ }
  await page.locator("#date").fill("2027-06-21");
+ assert.equal(await page.locator("#daily-overview").getAttribute("open"),null);
+ assert.equal(await page.locator("#muhurta-categories button").count(),2);
+ assert.equal(await page.locator("#search-activity").inputValue(),"homa");
+ await page.getByRole("button",{name:"व्यापार एवं क्रय-विक्रय",exact:true}).click();
+ assert.equal(await page.locator("#search-activity").inputValue(),"buy");
+ await page.getByRole("button",{name:"पूजा एवं साधना",exact:true}).click();
+ assert.equal(await page.locator("#search-activity").inputValue(),"homa");
+ await page.locator("#daily-overview summary").click();
  await page.locator("#run").click();
  await page.locator("#panchaka-result .panchaka-clear").first().waitFor();
  for(const text of ["दैनिक शुभ-अशुभ काल","दिन के चौघड़िया","रात्रि के चौघड़िया","दिशाशूल","नक्षत्रशूल"])assert.equal(await page.locator("#result").getByText(text,{exact:true}).count(),0);
@@ -56,6 +72,15 @@ try{
  await page.locator("#range-form button[type=submit]").click();
  await page.locator("#search-status").getByText("7 दिन जाँचे",{exact:true}).waitFor({timeout:60000});
  assert.ok(await page.locator("#search-result p").count()>0);
+ if(await page.locator("#search-result .result-day").count()){
+  assert.ok(await page.locator("#search-result .result-day").count()<=7);
+  assert.equal(await page.locator("#search-result .result-heading").textContent(),"काम्य हवन");
+  assert.ok(await page.locator("#search-result .result-slot small").count()>0);
+ }
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.getByRole("button",{name:"व्यापार एवं क्रय-विक्रय",exact:true}).click();
+ assert.equal(await page.locator("#search-result p").count(),0);
+ assert.equal(await page.locator("#search-activity").inputValue(),"buy");
  for(let i=0;i<rows.length;i++){
   const r=rows[i];assert.equal(r.clear,[0,3,5,7].includes(r.remainder));
   assert.ok(r.end>r.start);if(i)assert.equal(r.start,rows[i-1].end);

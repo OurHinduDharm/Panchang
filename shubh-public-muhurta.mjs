@@ -2,8 +2,8 @@
 // No unknown or pending ritual condition is silently converted to approval.
 import {searchMuhurtaRange} from "./muhurta-range-search.mjs";
 import {kamyaHomaMuhurta} from "./shubh-homa-core.mjs";
+import {isPublicMuhurtaActivity} from "./shubh-muhurta-categories.mjs";
 const unavailable=()=>({status:"unavailable",windows:[],prohibited:[]});
-const supported=new Set(["buy","homa"]);
 function combine(rows){
  const out=[];
  for(const r of rows){const prev=out.at(-1);if(prev?.end===r.start)prev.end=r.end;else out.push({start:r.start,end:r.end})}
@@ -38,12 +38,12 @@ export function publicHomaDay(day){
  return {status:"calculated",sunrise:day.sunrise,sunset:day.sunset,windows:result.windows,prohibited:combine(result.rows.filter(r=>!r.eligible))};
 }
 export function publicMuhurtaDay(engine,date,activity){
- if(!supported.has(activity))throw new RangeError("Activity not approved for public search");
+ if(!isPublicMuhurtaActivity(activity))throw new RangeError("Activity not approved for public search");
  const day=engine.day(date,{activity:"buy"});
  return activity==="buy"?publicPurchaseDay(day):publicHomaDay(day);
 }
 export function searchPublicMuhurta({engine,activity,range,...controls}){
- if(!supported.has(activity))throw new RangeError("Activity not approved");
+ if(!isPublicMuhurtaActivity(activity))throw new RangeError("Activity not approved");
  return searchMuhurtaRange({...controls,range,calculateDay:date=>{
   const d=publicMuhurtaDay(engine,date,activity);
   if(d.status!=="calculated")return null;
