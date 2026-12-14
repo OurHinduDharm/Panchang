@@ -75,6 +75,34 @@ export function tradeCompositeIntervals({activity,start,end,weekday,panchanga,ch
  return {status:rows.some(r=>r.status==="unavailable")?"partial":"calculated",rows,windows};
 }
 
+// MC 1.34–45 evidence from the common engine. This is a separate
+// research screen, not a declaration that every trade rite uses it.
+export function tradeGeneralScreen(row){
+ const failed=[],missing=[],relieved=[];
+ if(row?.yoga?.barred===true)failed.push("nitya-yoga");
+ else if(row?.yoga?.barred!==false)missing.push("nitya-yoga");
+ const bhadra=row?.decision?.bhadra;
+ if(bhadra?.state==="avoid")failed.push("bhadra");
+ else if(bhadra?.state==="relief")relieved.push("bhadra-"+(bhadra.reason??"relief"));
+ else if(bhadra?.state!=="absent")missing.push("bhadra");
+ return {source:"MC 1.34–45",status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing,relieved};
+}
+function intersectGeneral(rows,sourceRows){
+ const windows=[];
+ const evidence=rows.map((row,i)=>{
+  const source=sourceRows[i];
+  const general=source?.start===row.start&&source?.end===row.end?tradeGeneralScreen(source):tradeGeneralScreen(null);
+  const combinedStatus=[row.status,general.status].includes("not-matched")?"not-matched":
+   [row.status,general.status].includes("unavailable")?"unavailable":row.status;
+  if(combinedStatus==="matched"){
+   const prev=windows.at(-1);
+   if(prev?.end===row.start)prev.end=row.end;else windows.push({start:row.start,end:row.end});
+  }
+  return {...row,general,combinedStatus};
+ });
+ return {rows:evidence,windows,status:evidence.some(r=>r.combinedStatus==="unavailable")?"partial":"calculated"};
+}
+
 // Research integration with the shared astronomical engine. "buy" selects
 // its existing geometry partition; its decision is NOT a sale/shop filter.
 // These are source-specific windows, not complete elective clearance.
@@ -85,7 +113,8 @@ export function tradeCompositeDay(engine,date,{activity,saleProfile=null}={}){
  const panchanga=rows.map(r=>({start:r.start,end:r.end,tithi:r.tithi,nakshatra:r.nakshatra,lagna:r.lagna?.rashi}));
  const charts=rows.map(r=>({start:r.start,end:r.end,grahas:r.grahas,abhijit:r.grahas?.moon?.abhijit??null}));
  const result=tradeCompositeIntervals({activity,saleProfile,start,end,weekday,panchanga,charts});
- return {...result,date,activity,saleProfile:activity==="sell"?saleProfile:null,start,end,weekday,
+ const generalResearch=result.status==="unavailable"?{rows:[],windows:[],status:"unavailable"}:intersectGeneral(result.rows,rows);
+ return {...result,generalResearch,date,activity,saleProfile:activity==="sell"?saleProfile:null,start,end,weekday,
   observer:day.observer,provenance:day.provenance,nodeModel:day.nodeModel,timeSource:day.timeSource,
   scope:"trade-source-conditions-only",publicationApproved:false};
 }
