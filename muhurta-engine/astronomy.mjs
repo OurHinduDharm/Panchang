@@ -17,13 +17,15 @@ export function planningTime() {
   return {ttMinusUtcSeconds:69.184,ut1MinusUtcSeconds:0,timeSource:"forecast: TT−UTC held at 69.184 s, UT1≈UTC"};
 }
 
-export function createSky({astronomy,panchang,observer,nodeModel,timeAt}) {
+export function createSky({astronomy,panchang,observer,nodeModel,timeAt,kernel=null}) {
   const location=normalizeTaraObserver(observer);
   if(location.latitude<0||location.latitude>40||location.longitude<60||location.longitude>100)
     throw new RangeError("India observer required");
   if(!["Mean","True"].includes(nodeModel)||typeof timeAt!=="function")
     throw new TypeError("Explicit Mean/True node model and time provider required");
-  const core=createSphutaCore(astronomy,panchang);
+  const core=createSphutaCore(kernel===null?astronomy:kernel.provider(astronomy),panchang);
+  const provenance=Object.freeze({...core.provenance,ephemeris:kernel?.id??"Astronomy Engine",
+    kernelSha256:kernel?.sha256??null});
   function epoch(ms) {
     if(!Number.isSafeInteger(ms))throw new RangeError("Integer UTC milliseconds required");
     const utc=new Date(ms);
@@ -57,9 +59,9 @@ export function createSky({astronomy,panchang,observer,nodeModel,timeAt}) {
     const sripati=calculateSripati(frames);
     const positions=chart.graha.map(g=>({...g,shadvarga:shadvarga(g.longitude),
       tropical:normalizeDegrees(g.longitude+instant.ayanamsa),sripati:sripatiPlacement(sripati,g.longitude)}));
-    return {...state,observer:location,frames,provenance:core.provenance,nodeModel,
+    return {...state,observer:location,frames,provenance,nodeModel,
       lagna:{...chart.lagna,shadvarga:shadvarga(lagna.sidereal),tropical:lagna.tropical},
       houseSystem:chart.houseSystem,positions,sripati,bala:grahaBala(chart,sripati,kartari.classification)};
   }
-  return {epoch,snapshot,nodeModel,location};
+  return {epoch,snapshot,nodeModel,location,provenance};
 }

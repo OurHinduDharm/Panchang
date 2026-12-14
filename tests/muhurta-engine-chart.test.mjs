@@ -63,3 +63,8 @@ test("waning Moon changes associated Mercury, isolated Mercury and exact phase",
   assert.equal(classify(0,35).Moon,"uncertain");
   assert.equal(classify(180,35).Moon,"uncertain");
 });
+test("JPL precision mode rejects missing or unverified binary data",async()=>{
+  const {loadDE440s}=await import("../muhurta-engine/de440s.mjs");
+  await assert.rejects(loadDE440s(new Uint8Array(100)),/original/);
+  await assert.rejects(loadDE440s(new Uint8Array(32726016)),/checksum/);
+});

@@ -89,3 +89,11 @@ for row in stats.values():
     row.update(matched=len(err),maxSeconds=round(err[-1][0],3),worstMs=err[-1][1],
                p95Seconds=round(err[math.ceil(.95*len(err))-1][0],3))
 print(json.dumps(dict(integration=data,swissVersion=swe.version,results=stats),indent=2))
+if data["unknown"] or any(row["unmatched"] for row in stats.values()):
+    raise RuntimeError("Incomplete transition audit")
+if data["model"]=="NAIF-DE440s":
+    expected_counts = {"tithi":5566, "karana":11132, "nakshatra":5414, "yoga":5819, "lagna":65928}
+    if any(stats[k]["matched"]!=v or stats[k]["maxSeconds"]>1 for k,v in expected_counts.items()):
+        raise RuntimeError("Investigate principal transition changes")
+    if any(v["maxSeconds"]>300 for v in stats.values()):
+        raise RuntimeError("Investigate slow planet timing drift")

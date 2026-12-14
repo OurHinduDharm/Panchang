@@ -1,7 +1,10 @@
 // Full integration sweep. Run outside latency-sensitive UI or the fast unit job.
 import assert from "node:assert/strict";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
-import {options} from "../tests/muhurta-engine-helpers.mjs";
+import {readFile} from "node:fs/promises";
+import {loadDE440s} from "../muhurta-engine/de440s.mjs";
+import {options as base} from "../tests/muhurta-engine-helpers.mjs";
+const options=process.argv[2]?{...base,kernel:await loadDE440s(await readFile(process.argv[2]))}:base;
 const engine=createMuhurtaEngine(options);
 let days=0,rows=0,barred=0,relieved=0,unknown=0;
 const periods=[],dates=[];
@@ -33,4 +36,4 @@ for(let t=Date.UTC(2026,0,1);t<Date.UTC(2041,0,1);t+=86400000){
   if(date.endsWith("-12-31"))console.error(date,days,rows);
 }
 assert.equal(days,5479);
-console.log(JSON.stringify({days,rows,barred,relieved,unknown,dates:[...new Set(dates)],periods}));
+console.log(JSON.stringify({model:options.kernel?.id??'Astronomy Engine',days,rows,barred,relieved,unknown,dates:[...new Set(dates)],periods}));

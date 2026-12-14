@@ -1,5 +1,6 @@
 {
   "integration": {
+    "model": "Astronomy Engine",
     "days": 5479,
     "rows": 129321,
     "barred": 2872,

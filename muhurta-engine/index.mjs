@@ -8,6 +8,7 @@ import {addIsoCalendarDays,getWeekdayForIsoDate} from "../location-timezone.mjs"
 import {muhurtaSearchDates,searchMuhurtaRange} from "../muhurta-range-search.mjs";
 
 export {activities,personalStrength};
+export {loadDE440s} from "./de440s.mjs";
 export {planningTime} from "./astronomy.mjs";
 export const VERSION="0.1.0";
 const phaseName=phase=>phase==="visible"?"clear":phase;
@@ -82,7 +83,7 @@ export function createMuhurtaEngine(options){
       rows.push({...row,decision:evaluateRow(row,request,context)});
     }
     const unresolved=windows(rows,"unresolved");
-    return {version:VERSION,date,activity:request.activity,observer:sky.location,nodeModel:sky.nodeModel,
+    return {version:VERSION,date,activity:request.activity,provenance:sky.provenance,observer:sky.location,nodeModel:sky.nodeModel,
       timeSource:sky.epoch(start).frame().timeSource,scope:"selected-source-conditions",weekday,
       status:unresolved.length?"partial":"calculated",...context,start,end,parts,phases,rows,
       windows:windows(rows,"matched"),prohibited:windows(rows,"excluded"),unresolved};

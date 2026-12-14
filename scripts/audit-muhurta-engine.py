@@ -83,10 +83,14 @@ for r, ref, angles in zip(rows, expected, limbs):
         mismatches.append(dict(ms=r["ms"], pada=differences,
                                sign=[k for k in differences if int(ref[k]//30)!=int(r["longitudes"][k]//30)],
                                limbs=[i for i,v in enumerate(angles) if v!=r["limbs"][i]]))
-print(json.dumps(dict(mismatches=mismatches,epochs=len(rows),swissVersion=swe.version,swissLahiri=swiss,
+print(json.dumps(dict(model=data["model"],mismatches=mismatches,epochs=len(rows),swissVersion=swe.version,swissLahiri=swiss,
                       lagna=lagna,limbDifferences=diffs,jplDE440sTropical=jpl),indent=2))
 
 # Regression limits on this fixed grid, not claimed bounds between samples.
+if data["model"] == "NAIF-DE440s":
+    if (mismatches or any(v["maxArcsec"] > 2 for v in swiss.values())
+            or any(v["maxArcsec"] > 0.5 for v in jpl.values())):
+        raise RuntimeError("Investigate DE440s reference drift")
 if (any(v["maxArcsec"] > 25 for v in [*swiss.values(), *jpl.values()])
         or any(v["maxArcsec"] > 1 for v in lagna)
         or sum(v["signDifferences"] for v in swiss.values()) > 2
