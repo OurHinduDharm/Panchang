@@ -3712,6 +3712,14 @@ function installQueryClear(input, label) {
 
     renderStyles();
 
+    // Outside the result container so recalculating an eclipse never removes navigation.
+    if(cityPreferenceScript && container.parentElement){
+      import(new URL("./related-muhurta-footer.mjs",cityPreferenceScript).href)
+        .then(function(module){
+          module.ensureRelatedMuhurtaFooter(container.parentElement,{currentPath:"/p/grahan-panchang.html"});
+        }).catch(function(){ /* Optional navigation must not block eclipse calculations. */ });
+    }
+
     /*
      * Reuse controller if already initialized.
      */
