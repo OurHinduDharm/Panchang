@@ -71,6 +71,18 @@ try{
  assert.equal(await maha.getAttribute("data-special-date"),"2034-03-18");
  assert.equal(await rare.getAttribute("data-special-date"),"2041-03-30");
  assert.match(await rare.innerText(),/प्रातः 10:44/);
+ assert.match(await ordinary.locator(".varuni-significance").innerText(),/सौ सूर्यग्रहणों/);
+ assert.match(await maha.locator(".varuni-significance").innerText(),/करोड़ सूर्यग्रहणों/);
+ assert.match(await rare.locator(".varuni-significance").innerText(),/कुलोद्धार/);
+ const knowledge=page.locator("#varuni-knowledge");
+ assert.equal(await knowledge.evaluate(el=>el.open),false);
+ await knowledge.locator("summary").click();
+ assert.equal(await knowledge.evaluate(el=>el.open),true);
+ assert.match(await knowledge.innerText(),/गंगास्नान/);
+ assert.match(await knowledge.innerText(),/निर्णयसिन्धु/);
+ assert.match(await knowledge.innerText(),/सामान्य भक्तिपरक कर्म/);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await knowledge.locator("summary").click();
  assert.equal(await page.locator('#varuni-events [data-special-date="2028-03-23"]').count(),0);
  await ordinary.locator(".varuni-next").click();
  assert.equal(await ordinary.getAttribute("data-special-date"),"2028-03-23");
