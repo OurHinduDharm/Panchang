@@ -1,3 +1,15 @@
+import {ensureRelatedMuhurtaFooter,generalToolPath} from "./related-muhurta-footer.mjs";
+const navigationRoot=document.querySelector("main");
+if(window.parent===window){
+ ensureRelatedMuhurtaFooter(navigationRoot,{currentPath:"/p/krishi-panchang.html"});
+}else{
+ // The Blogger article owns general navigation when the new outer snippet is used.
+ const outerOwnsNav=new URLSearchParams(location.search).get("outerNav")==="1";
+ if(navigationRoot)for(const link of navigationRoot.querySelectorAll("a[href]")){
+  const path=generalToolPath(link.getAttribute("href"),document.baseURI);
+  if(path&&(outerOwnsNav||path==="/p/shubh-muhurat.html"))link.remove();
+ }
+}
 import * as Panchang from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
 import * as astronomy from "https://esm.sh/astronomy-engine@2.1.19";
 import {locations} from "./annual-tara-locations.mjs";
