@@ -1712,6 +1712,9 @@ function classicalYogaKnowledgeFor(item, section){
     };
     const nameMeaning = Object.hasOwn(meanings,item.name) ? meanings[item.name] : null;
     const rule = window.OHDPanchangClassicalYogas?.anandadiTyajya?.(item.name,item.intervals);
+    if(typeof window.OHDPanchangClassicalYogas?.anandadiTyajya !== "function" || !nameMeaning){
+      return {heading:section,nameMeaning,meaning:"इस योग का त्याज्य काल निर्धारित नहीं हो सका।",source:"मुहूर्त्तचिन्तामणि १.२३–२६"};
+    }
     if(rule){
       const meaning = rule.ghati === null
         ? "शुभ कार्यारम्भ में इस योग की सम्पूर्ण अवधि त्याज्य है।"
