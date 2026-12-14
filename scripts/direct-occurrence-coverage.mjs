@@ -204,6 +204,32 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",
       first:cycle?.first,last:cycle?.last,date,mustHold:!date,hinduTithi:"कार्तिक शुक्ल प्रतिपदा",govardhanBasis});
   }
+  // No data from the Anant resolver is used to define the independent
+  // expected regular Bhadrapada occurrence or the dawn boundary.
+  {
+    const key="अनंत चतुर्दशी",ruleId="anant-bhadrapada-chaturdashi-udaya";
+    const matches=cycles.filter(x=>x.index===13&&x.months.size===1&&x.months.has("भाद्रपद"));
+    const cycle=matches.length===1?matches[0]:null;
+    let date,anantBasis;
+    if(cycle){
+      const i=days.findIndex(d=>d.date===cycle.first),next=days[i+2];
+      const a=days[i],b=days[i+1];
+      if(i>0&&next&&b.date===cycle.last&&[days[i-1],a,b].every((d,k)=>{
+        const n=days[i+k],end=d.tithis.at(-1)?.index,start=n.tithis[0]?.index;
+        return completeDay(d,n)&&(end===start||nextIndex(end)===start);
+      })){
+        const on=Date.parse(cycle.start),off=Date.parse(cycle.end);
+        const dawn=Date.parse(b.sunrise),stop=Date.parse(b.sunset);
+        const remain=off-dawn-60000;
+        if(Date.parse(a.sunrise)+60000<on&&on+60000<dawn&&
+           off+60000<Date.parse(next.sunrise)&&remain/60000>144&&5*remain>stop-dawn){
+          date=b.date;anantBasis="dharmasindhu-regular-unique-six-ghatika-sunrise";
+        }
+      }
+    }
+    expected.set([year,ruleId,key].join(":"),{contentKey:key,ruleId,ruleVersion:"1",date,
+      first:cycle?.first,last:cycle?.last,mustHold:!date,hinduTithi:"भाद्रपद शुक्ल चतुर्दशी",anantBasis});
+  }
   // Independently enumerate the newly bound ordinary annual profiles
   // from physical cycles and local ritual windows.
   for(const [contentKey,month,index,,window] of [
@@ -1361,6 +1387,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId: id, reason: "date-outside-independent-occurrence"});
       else if (ref.hinduTithi && result.hinduTithi!==ref.hinduTithi)
         issues.push({occurrenceId:id,reason:"independent-ritual-tithi-mismatch"});
+      else if (ref.anantBasis && result.calculationEvidence!==ref.anantBasis)
+        issues.push({occurrenceId:id,reason:"independent-anant-basis-mismatch"});
       else if (ref.govardhanBasis && result.calculationEvidence!==ref.govardhanBasis)
         issues.push({occurrenceId:id,reason:"independent-govardhan-basis-mismatch"});
       else if (ref.monthStartTithi && result.hinduTithi!==ref.monthStartTithi)

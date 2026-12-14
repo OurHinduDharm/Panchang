@@ -188,3 +188,15 @@ test("All ten Govardhan dates are separate date-only cards in the partial releas
    ]);
  }
 });
+
+test("Anant Chaturdashi is one regular date-only vrat card per year, not Ganesh Visarjan",()=>{
+ const dates=["09-29","09-18","09-08","09-27","09-16","09-04","09-23","09-12","09-01","09-19"];
+ for(let year=2031;year<=2040;year++){
+   const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+   const found=events.filter(e=>e.title.includes("अनंत चतुर्दशी"));
+   assert.deepEqual(found.map(e=>[e.date,e.title,e.hinduTithi,e.muhurtaRule,e.category]),[
+     [year+"-"+dates[year-2031],"अनंत चतुर्दशी","भाद्रपद शुक्ल चतुर्दशी","","व्रत"]
+   ]);
+   assert.doesNotMatch(found[0].description,/गणेश|विसर्जन/);
+ }
+});
