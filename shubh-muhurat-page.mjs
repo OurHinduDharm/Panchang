@@ -20,6 +20,7 @@ import {locations} from "./annual-tara-locations.mjs";
 import {searchTaraPlaces} from "./annual-tara-place-search.mjs";
 import {resolveCityObserver} from "./panchang-city-observer.mjs";
 import {getIsoDateInTimeZone,getWeekdayForIsoDate,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay} from "./location-timezone.mjs";
+import {formatMuhurtaDate} from "./shubh-muhurat-date-nav.mjs";
 const $=id=>document.getElementById(id),zone="Asia/Kolkata";
 const fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:true});
 const dayfmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,day:"numeric",month:"short"});
@@ -29,8 +30,17 @@ let selected=locations["pithoragarh-project-target"],token=0,calculation=0,searc
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
 function invalidate(){ searchController?.abort();searchController=null;$("search-result").replaceChildren();$("search-status").textContent="";$("search-cancel").hidden=true; ++calculation; $("result").replaceChildren();$("status").textContent="मुहूर्त देखने के लिए बटन दबाएँ।"; }
 function showSelected(){ $("selected").textContent=selected?.name||"सूची से शहर चुनें।";$("run").disabled=!selected; }
-$("date").value=getIsoDateInTimeZone(new Date(),zone);showSelected();
-$("date").addEventListener("input",invalidate);
+showSelected();
+// Recalculate a previously opened single-day result, never restart a costly
+// week/month/year search merely because the anchor date changed.
+$("date").addEventListener("input",()=>{
+ const repeatDaySearch=$("search-mode").value==="day"&&(searchController!==null||$("search-result").childElementCount>0||$("search-status").textContent.includes("दिन जाँचे"));
+ const repeatOverview=$("result").childElementCount>0&&$("daily-overview").open;
+ invalidate();
+ if(!selected||!$("date").checkValidity())return;
+ if(repeatDaySearch)$("range-form").requestSubmit();
+ else if(repeatOverview)$("form").requestSubmit();
+});
 $("city").addEventListener("input",async()=>{
  const q=$("city").value.trim(),ticket=++token;selected=null;showSelected();invalidate();$("choices").replaceChildren();
  if(q.length<2)return;
@@ -112,7 +122,7 @@ $("form").addEventListener("submit",async e=>{
   const observer=new Observer(latitude,longitude,elevation),date=$("date").value;
   const calc=d=>{const at=zonedDateTimeToUtc(d,12,0,zone);return getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"})};
   const p=calc(date),q=calc(addIsoCalendarDays(date,1));
-  $("status").textContent=selected.name+" · "+date+" · भारतीय मानक समय";
+  $("status").textContent=selected.name+" · "+formatMuhurtaDate(date)+" · भारतीय मानक समय";
   const card=el("section");card.className="card";card.id="panchaka-result";card.append(el("h2","पंचक-रहित मुहूर्त"),el("p","समय की गणना हो रही है।"));$("result").append(card);
   try{
    const [astronomy,{createMuhurtaIntervalProvider}]=await Promise.all([import("https://esm.sh/astronomy-engine@2.1.19"),import("./muhurta-intervals.mjs")]);
