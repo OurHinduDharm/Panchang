@@ -234,6 +234,36 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     expected.set([year,ruleId,key].join(":"),{contentKey:key,ruleId,ruleVersion:"1",date,
       first:cycle?.first,last:cycle?.last,mustHold:!date,hinduTithi:"भाद्रपद शुक्ल चतुर्दशी",anantBasis});
   }
+  // Reconstruct the physical Tritiya independently for each ritual.
+  for(const [key,month,ruleId] of [
+    ["⭐ हरतालिका तीज","भाद्रपद","haritalika-bhadrapada-tritiya-chaturthi"],
+    ["गौरी पूजा गणगौर","चैत्र","gangaur-chaitra-tritiya-chaturthi"]
+  ]){
+    const matches=cycles.filter(c=>c.index===2&&c.months.size===1&&c.months.has(month));
+    const cycle=matches.length===1?matches[0]:null,m=60000,ms=Date.parse;
+    let date,gauriBasis;
+    if(cycle){
+      const first=days.findIndex(d=>d.date===cycle.first),a=days[first],b=days[first+1],c=days[first+2];
+      const on=ms(cycle.start),off=ms(cycle.end),dawn=ms(b?.sunrise);
+      const seams=last=>first>0&&days[last+1]&&days.slice(first-1,last+1).every((d,k)=>{
+        const n=days[first+k],tail=d.tithis.at(-1)?.index,head=n.tithis[0]?.index;
+        return completeDay(d,n)&&(tail===head||nextIndex(tail)===head);
+      });
+      const previousPhase=a?.tithis.find(p=>ms(p.endTime)===on);
+      if(b&&previousPhase?.index===1&&ms(a.sunrise)+m<on&&on+m<dawn){
+        if(cycle.last===a.date&&seams(first)&&b.tithis[0]?.index===3&&
+           on+m<ms(a.sunset)&&ms(a.sunset)+m<off&&off+m<dawn&&
+           a.tithis.some(p=>p.index===3&&ms(p.startTime)===off)){
+          date=a.date;gauriBasis="dharmasindhu-gauri-tritiya-no-later-dawn";
+        }else if(cycle.last===b.date&&seams(first+1)&&dawn+m<off&&off+m<ms(c?.sunrise)&&
+                 b.tithis.some(p=>p.index===3&&ms(p.startTime)===off)){
+          date=b.date;gauriBasis="nirnayasindhu-regular-chaturthi-associated-tritiya";
+        }
+      }
+    }
+    expected.set([year,ruleId,key].join(":"),{contentKey:key,ruleId,ruleVersion:"1",date,
+      first:cycle?.first,last:cycle?.last,mustHold:!date,hinduTithi:month+" शुक्ल तृतीया",gauriBasis});
+  }
   // Independently enumerate the newly bound ordinary annual profiles
   // from physical cycles and local ritual windows.
   for(const [contentKey,month,index,,window] of [
@@ -1393,6 +1423,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId:id,reason:"independent-ritual-tithi-mismatch"});
       else if (ref.anantBasis && result.calculationEvidence!==ref.anantBasis)
         issues.push({occurrenceId:id,reason:"independent-anant-basis-mismatch"});
+      else if (ref.gauriBasis && result.calculationEvidence!==ref.gauriBasis)
+        issues.push({occurrenceId:id,reason:"independent-gauri-tritiya-basis-mismatch"});
       else if (ref.govardhanBasis && result.calculationEvidence!==ref.govardhanBasis)
         issues.push({occurrenceId:id,reason:"independent-govardhan-basis-mismatch"});
       else if (ref.monthStartTithi && result.hinduTithi!==ref.monthStartTithi)
