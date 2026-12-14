@@ -62,11 +62,11 @@ test("relocated upcoming register exactly mirrors approved calculated catalogue"
  }
  const rows=approvedVaruniEvents(0,true);
  assert.deepEqual(rows.filter(r=>r.date>="2026-01-01"&&r.date<"2031-01-01").map(r=>[r.date,r.labels[0],r.startTime,r.endTime]),expected);
- assert.equal(rows.length,20);
- assert.equal(approvedVaruniEvents(Date.parse("2026-12-14T00:00:00Z")).length,17);
+ assert.equal(rows.length,25);
+ assert.equal(approvedVaruniEvents(Date.parse("2026-12-14T00:00:00Z")).length,22);
  assert.equal(approvedVaruniEvents(Date.parse(rows[0].endTime)).some(r=>r.date===rows[0].date),false);
- assert.equal(approvedVaruniEvents(Date.parse("2031-01-01")).length,14);
- assert.deepEqual(approvedVaruniEvents(Date.parse("2042-01-01")).map(r=>r.date),["2068-03-31"]);
+ assert.equal(approvedVaruniEvents(Date.parse("2031-01-01")).length,19);
+ assert.deepEqual(approvedVaruniEvents(Date.parse("2042-01-01")).map(r=>r.date),["2044-03-26","2047-03-23","2051-04-08","2061-03-19","2068-03-31","2068-03-31"]);
  const rare=rows.filter(r=>r.type==="mahamahavaruni");
  assert.deepEqual(rare.map(r=>r.date),["2014-03-29","2041-03-30","2068-03-31"]);
  assert.equal(rare[1].startTime,"2041-03-29T18:30:00.000Z");
@@ -91,6 +91,12 @@ test("single-entry navigation selects the next of the requested type only",()=>{
  assert.equal(findVaruniEvent("mahamahavaruni",{now,date:"2041-03-30",direction:-1}).date,"2014-03-29");
  assert.equal(findVaruniEvent("mahavaruni",{now,date:"2034-03-18",direction:-1}).date,"2024-04-06");
  assert.equal(findVaruniEvent("varuni",{now:Date.parse("2042-01-01")}),null);
+ const future=["2041-03-30","2044-03-26","2047-03-23","2051-04-08","2061-03-19","2068-03-31"];
+ for(let i=0;i<future.length-1;i++){
+  assert.equal(findVaruniEvent("mahavaruni",{now,date:future[i],direction:1}).date,future[i+1]);
+  assert.equal(findVaruniEvent("mahavaruni",{now,date:future[i+1],direction:-1}).date,future[i]);
+ }
+ assert.equal(findVaruniEvent("mahavaruni",{now,date:future.at(-1),direction:1}),null);
  assert.equal(findVaruniEvent("invalid",{now}),null);
  assert.equal(findVaruniEvent("varuni",{now,date:"2027-01-01"}),null);
 });
