@@ -14,6 +14,7 @@ const sources=Object.freeze({
  mcTransplant:"Muhurta Chintamani 2.32 + Piyushadhara",
  bsTree:"Brihat Samhita 54.31 (55.31 in some editions)",
  mcHarvest:"Muhurta Chintamani 2.31 + Piyushadhara",
+ mcThresh:"Muhurta Chintamani 2.32 + Piyushadhara",
  mcStorage:"Muhurta Chintamani 2.33 + Piyushadhara"
 });
 const rules={
@@ -26,6 +27,8 @@ const rules={
  bsTree:{nak:[0,3,4,7,11,12,13,15,16,18,20,21,25,26]},
  // MC 2.31: mature grain, 19 stars; Saturn/Mars and Rikta excluded; fixed ascendant.
  mcHarvest:{nak:[1,2,4,5,7,8,9,11,12,13,14,17,18,19,20,21,22,24,25],badWeek:[2,6],badTithi:[4,9,14],lagna:[2,5,8,11]},
+ // MC 2.32a: nine stars for threshing/dehusking. No independent weekday, tithi or lagna condition is stated here.
+ mcThresh:{nak:[3,9,10,11,16,17,18,21,26]},
  // MC 2.33: grain storage, not grain lending (dhanyavriddhi).
  // Explicitly excluded ten stars and three signs; benefic weekdays.
  mcStorage:{nak:[0,3,4,6,7,11,12,13,14,16,18,20,21,22,23,25,26],badNak:[1,2,5,8,9,10,15,17,19,24],week:[1,3,4,5],lagna:[2,3,5,6,8,9,10,11,12],badLagna:[1,4,7]}
