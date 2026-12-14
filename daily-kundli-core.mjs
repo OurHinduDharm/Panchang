@@ -3,6 +3,7 @@
 import {createSphutaCore,normalizeDegrees} from "./core/sphuta-v1.mjs";
 import {calculateLagna} from "./muhurta-lagna-geometry.mjs";
 import {buildKundli,RASHI} from "./muhurta-engine/kundli/kundli.mjs";
+import {analyzeClassicalPlacements} from "./muhurta-engine/kundli/graha-classical.mjs";
 export {RASHI};
 export const NAKSHATRA=Object.freeze(["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशीर्ष","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वाफाल्गुनी","उत्तराफाल्गुनी","हस्त","चित्रा","स्वाती","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती"]);
 const J2000=Date.UTC(2000,0,1,12),DAY=86400000,ERA_RATE=360*1.00273781191135448;
@@ -34,4 +35,13 @@ export function signDms(longitude,rashi){
 export function dailyChartHouses(chart){
  if(!chart?.lagna||!Array.isArray(chart.graha)||chart.graha.length!==9)throw new RangeError("Incomplete chart");
  return Array.from({length:12},(_,i)=>({house:i+1,rashi:(chart.lagna.rashi+i-1)%12+1,graha:chart.graha.filter(g=>g.house===i+1)}));
+}
+
+ // Traditional descriptive results from the already computed instant.
+ // Same-sign grouping is not an exact conjunction or a yoga verdict.
+export function dailyChartKnowledge(chart){
+ const placements=analyzeClassicalPlacements(chart);
+ const groups=dailyChartHouses(chart).filter(h=>h.graha.length>1).map(h=>({rashi:h.rashi,names:h.graha.map(g=>g.name)}));
+ return {lagnaNavamsha:chart.lagna.navamshaRashi,lagnaVargottama:chart.lagna.rashi===chart.lagna.navamshaRashi,
+  groups,grahas:chart.graha.map((g,i)=>({id:g.id,name:g.name,navamsha:g.navamshaRashi,...placements[i]}))};
 }
