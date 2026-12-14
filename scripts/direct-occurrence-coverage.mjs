@@ -637,7 +637,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const matching=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
     const cycle=matching.length===1?matching[0]:null;
     if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
-    let mustHold=!cycle, ritualDate,dattaBasis,ganeshBasis;
+    let mustHold=!cycle, ritualDate,dattaBasis,ganeshBasis,vamanaBasis;
     if(cycle&&ruleId==="narak-chaturdashi-abhyanga-date"){
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
       const first=days.findIndex(d=>d.date===cycle.first),last=days.findIndex(d=>d.date===cycle.last);
@@ -822,7 +822,30 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       }
       mustHold=!ritualDate;
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review","dattatreya-margashirsha-purnima-pradosha","ganesh-chaturthi-madhyahna"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(dattaBasis?{dattaBasis}:{}),...(ganeshBasis?{ganeshBasis}:{}),...(ritualDate?{date:ritualDate}:{})});
+    if(cycle&&ruleId==="vamana-jayanti-madhyahna-review"&&cycle.first!==cycle.last){
+      // Reconstruct the dual sunrise-day pattern from the physical
+      // Dwadashi and the complete nakshatra partitions, not from a date
+      // or window supplied by the published-card resolver.
+      const i=days.findIndex(d=>d.date===cycle.first);
+      const [before,first,later,after]=days.slice(Math.max(0,i-1),i+3);
+      if(i>0&&later?.date===cycle.last&&completeDay(before,first)&&
+         completeDay(first,later)&&completeDay(later,after)){
+        const ms=Date.parse,m=60000;
+        const seam=ms(later.sunrise),start=ms(cycle.start),end=ms(cycle.end);
+        const daylight=ms(later.sunset)-seam;
+        const midnight=ms(later.date+"T00:00:00+05:30");
+        const shravana=(d,a,b)=>completeNakshatraWindow(
+          normalizeAnnualIndexedIntervals(d.nakshatraIntervals,27),a,b)?.filter(n=>n.index===21);
+        const early=shravana(first,start,seam),late=shravana(later,seam,end);
+        if(early?.length===1&&late?.length===1&&early[0].end===seam&&late[0].start===seam&&
+           early[0].start-midnight>m&&early[0].end-early[0].start>m&&2*daylight>5*m&&
+           5*(late[0].end-seam-m)>3*daylight){
+          ritualDate=later.date;
+          vamanaBasis="vamana-prakatya-joint-madhyahna-after-predawn-only";
+        }
+      }
+    }
+    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review","dattatreya-margashirsha-purnima-pradosha","ganesh-chaturthi-madhyahna","vamana-jayanti-madhyahna-review"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(dattaBasis?{dattaBasis}:{}),...(ganeshBasis?{ganeshBasis}:{}),...(vamanaBasis?{vamanaBasis,hinduTithi:"भाद्रपद शुक्ल द्वादशी"}:{}),...(ritualDate?{date:ritualDate}:{})});
   }
   // Dahi Handi is dependent on the annual Krishna rite, not another
   // physical Ashtami or Navami selection. Audit the day offset and
@@ -1477,6 +1500,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId:id,reason:"independent-dattatreya-pradosha-basis-mismatch"});
       else if (ref.ganeshBasis && result.calculationEvidence!==ref.ganeshBasis)
         issues.push({occurrenceId:id,reason:"independent-ganesh-madhyahna-basis-mismatch"});
+      else if(ref.ruleId==="vamana-jayanti-madhyahna-review"&&
+              (ref.vamanaBasis||result.calculationEvidence==="vamana-prakatya-joint-madhyahna-after-predawn-only")&&
+              result.calculationEvidence!==ref.vamanaBasis)
+        issues.push({occurrenceId:id,reason:"independent-vamana-prakatya-basis-mismatch"});
       else if(ref.kansaBasis&&result.calculationEvidence!==ref.kansaBasis)
         issues.push({occurrenceId:id,reason:"independent-kansa-vadh-basis-mismatch"});
       else if (ref.gauriBasis && result.calculationEvidence!==ref.gauriBasis)
