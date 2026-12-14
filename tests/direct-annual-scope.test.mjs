@@ -10,6 +10,7 @@ import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCata
 import {reviewBhishmaAshtami} from "../scripts/calculate-direct-bhishma.mjs";
 import {reviewGovardhanPuja} from "../scripts/calculate-direct-govardhan.mjs";
 import {reviewAnantChaturdashi} from "../scripts/calculate-direct-anant.mjs";
+import {calculateGaneshVisarjanCompanion} from "../scripts/calculate-direct-ganesh-visarjan.mjs";
 import {reviewHaritalikaTeej,reviewGangaur} from "../scripts/calculate-direct-gauri-tritiya.mjs";
 import {calculateGitaJayantiCompanion} from "../scripts/calculate-direct-named-vrata-batch.mjs";
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
@@ -38,6 +39,41 @@ function assertGitaCompanion(result,annual){
   assert.equal(dawns.length,{2032:0,2034:0,2039:2}[year]??1);
   return row;
 }
+
+function assertVisarjanCompanion(data,anant){
+  assert.equal(anant.length,1);
+  const rows=data.automatic.records.filter(r=>r.contentKey==="श्रीगणेश विसर्जन");
+  assert.deepEqual(rows.map(r=>[r.date,r.hinduTithi,r.calculationStatus,r.calculationEvidence]),
+    [[anant[0].date,"भाद्रपद शुक्ल चतुर्दशी","selected",anant[0].occurrenceId]]);
+  assert.notEqual(rows[0].occurrenceId,anant[0].occurrenceId);
+  const template=data.catalogue.templates.find(t=>t.key===rows[0].contentKey);
+  assert.equal(template.category,"पर्व");
+  assert.equal(template.muhurtaRule,"");
+  return rows[0];
+}
+
+test("Final Ganesh Visarjan requires the unique verified regular Anant occurrence",()=>{
+  const year=2031,date="2031-09-29",ruleId="anant-bhadrapada-chaturdashi-udaya",key="अनंत चतुर्दशी";
+  const parent={date,selectedDate:date,contentKey:key,ruleId,ruleVersion:"1",
+    occurrenceId:[year,ruleId,key].join(":"),hinduTithi:"भाद्रपद शुक्ल चतुर्दशी",
+    calculationStatus:"selected",calculationEvidence:"dharmasindhu-regular-unique-six-ghatika-sunrise"};
+  const run=(...records)=>calculateGaneshVisarjanCompanion({year,automatic:{records}},catalogue);
+  assertVisarjanCompanion(run(parent),[parent]);
+  for(const parents of [
+    [],[parent,parent],[{...parent,date:"2031-02-30",selectedDate:"2031-02-30"}],
+    [{...parent,selectedDate:"2031-09-28"}],[{...parent,hinduTithi:"अधिक भाद्रपद शुक्ल चतुर्दशी"}],
+    [{...parent,contentKey:"गौरी गणेश चतुर्थी गणेश जयंती"}],
+    [{...parent,occurrenceId:"2031:adhika:अनंत चतुर्दशी"}],
+    [{...parent,calculationEvidence:"ordinary-sunrise"}],[{...parent,calculationStatus:"unresolved"}]
+  ]){
+    const data=run(...parents);
+    assert.equal(data.inventory.records.length,1);
+    const [row]=data.automatic.records;
+    assert.equal(row.calculationStatus,"unresolved");
+    assert.equal(row.date,undefined);
+    assert.equal(row.selectedDate,undefined);
+  }
+});
 
 test("Gita Jayanti cannot adopt an intercalary or unresolved Mokshada fast",()=>{
   const year=2039,date="2039-12-26",tithi="मार्गशीर्ष शुक्ल एकादशी";
@@ -85,13 +121,24 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const data = result.calculation;
     assert.ok(data, JSON.stringify(result.issues));
     assertGitaCompanion(result,input.annual);
-    assert.equal(result.scopes.length, 12);
+    assert.equal(result.scopes.length, 13);
     const anant=data.automatic.records.filter(r=>r.ruleId==="anant-bhadrapada-chaturdashi-udaya");
     assert.deepEqual(anant.map(r=>[r.date,r.contentKey,r.hinduTithi]),[[
       year+"-"+["09-25","09-14","09-02","09-21","09-10","09-29","09-18"][year-2026],
       "अनंत चतुर्दशी","भाद्रपद शुक्ल चतुर्दशी"
     ]]);
+    const visarjan=assertVisarjanCompanion(data,anant);
     if(year===2031){
+      for(const [fields,reason] of [
+        [{date:"2031-08-31",selectedDate:"2031-08-31"},"date-outside-independent-occurrence"],
+        [{calculationEvidence:"2031:ganesh-chaturthi:ordinary"},"independent-visarjan-companion-mismatch"],
+        [{calculationStatus:"unresolved",date:undefined,selectedDate:undefined},"missing-independently-selected-date"]
+      ]){
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===visarjan?{...r,...fields}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===visarjan.occurrenceId&&i.reason===reason),reason);
+      }
       for(const [fields,reason] of [
         [{date:"2031-08-31",selectedDate:"2031-08-31"},"date-outside-independent-occurrence"],
         [{calculationEvidence:"ordinary-sunrise"},"independent-anant-basis-mismatch"],
@@ -968,7 +1015,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
           i.occurrenceId===sha.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
 
-      assert.equal(result.coverage.expected-gangaur.length-haritalika.length-anant.length-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
+      assert.equal(result.coverage.expected-gangaur.length-haritalika.length-anant.length-Number(Boolean(visarjan))-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
@@ -1937,12 +1984,13 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       }
       assert.ok(result.coverage,"independent coverage missing");
       assert.deepEqual(result.coverage.issues,[]);
-      assert.equal(result.scopes.length,12);
+      assert.equal(result.scopes.length,13);
       const anant=data.automatic.records.filter(r=>r.ruleId==="anant-bhadrapada-chaturdashi-udaya");
       assert.deepEqual(anant.map(r=>[r.date,r.contentKey,r.hinduTithi]),[[
         year+"-"+["09-08","09-27","09-16","09-04","09-23","09-12","09-01","09-19"][year-2033],
         "अनंत चतुर्दशी","भाद्रपद शुक्ल चतुर्दशी"
       ]]);
+      assertVisarjanCompanion(data,anant);
       const haritalika=data.automatic.records.filter(r=>r.ruleId==="haritalika-bhadrapada-tritiya-chaturthi");
       assert.deepEqual(haritalika.map(r=>[r.date,r.hinduTithi]),[[
         year+"-"+["08-28","09-15","09-04","08-24","09-12","09-02","08-22","09-09"][year-2033],
