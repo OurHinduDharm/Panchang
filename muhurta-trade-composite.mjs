@@ -1,0 +1,131 @@
+// MC 2.16–17 and Satika/Piyushadhara. Distinct source profiles.
+// Explicit chart inputs, no guessed planetary class or house convention.
+const buy=new Set([0,13,14,21,23,26]);
+const sell=new Set([1,2,8,10,15,19,24]);
+const shop=new Set([0,3,4,7,11,12,13,16,20,25,26]);
+export const SALE_PROFILES=Object.freeze(["nss-2016-eight-grahas","strict-nine-graha-research"]);
+const grahas=["sun","moon","mars","mercury","jupiter","venus","saturn","rahu","ketu"];
+// MC 2.16–17: explicit mutual exclusions and unlisted (middling in
+// Piyushadhara) stars are distinct from chart-level failures.
+export function tradeNakshatraPrescription(activity,nakshatra){
+ if(!["buy","sell"].includes(activity))throw new RangeError("activity");
+ if(!Number.isInteger(nakshatra)||nakshatra<0||nakshatra>26)return "unavailable";
+ const favored=activity==="buy"?buy:sell, barred=activity==="buy"?sell:buy;
+ return favored.has(nakshatra)?"favored":barred.has(nakshatra)?"prohibited":"unlisted";
+}
+
+const valid=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+const unavailable=()=>({status:"unavailable",rows:[],windows:[]});
+export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=null,saleProfile=null,grahas:chart}={}){
+ if(!["buy","sell","shop"].includes(activity))throw new RangeError("activity");
+ if(!valid(nakshatra,0,26)||!valid(tithi,0,29)||!valid(weekday,0,6)||!valid(lagna,1,12))return {status:"unavailable",failed:[],missing:["panchanga"]};
+ if(abhijit!==null&&typeof abhijit!=="boolean")throw new TypeError("abhijit");
+ const failed=[],missing=[];
+ const check=(condition,name)=>{if(!condition)failed.push(name)};
+ if(activity==="buy"){
+  if(!buy.has(nakshatra))return {source:"MC 2.16",status:sell.has(nakshatra)?"not-matched":"not-specified",failed:["nakshatra"],missing:[]};
+  return {source:"MC 2.16",status:"matched",failed:[],missing:[]};
+ }
+ const rikta=[4,9,14].includes(tithi%15+1);
+ check(!rikta,"rikta-tithi");check(lagna!==11,"aquarius-lagna");
+ if(activity==="sell"){
+  check(sell.has(nakshatra),"nakshatra");
+  // Satika on MC 2.17 glosses sat-tithi as free from Rikta and Ama.
+  check(tithi!==29,"amavasya");
+  if(saleProfile===null)missing.push("sale-source-profile");
+  else if(!SALE_PROFILES.includes(saleProfile))throw new RangeError("sale source profile");
+  if(saleProfile==="nss-2016-eight-grahas")check([1,2,3,5,7,10,11,13].includes(tithi%15+1),"sale-source-tithi");
+ }
+ else {
+  check(weekday!==2,"tuesday");
+  if(!shop.has(nakshatra)&&abhijit!==true){if(abhijit===null)missing.push("abhijit");else failed.push("nakshatra")}
+ }
+ // Natural classification must be supplied by a source-reviewed provider.
+ // Mercury and Moon are conditional; absence is NOT equivalent to benefic.
+ const complete=chart&&grahas.every(k=>valid(chart[k]?.house,1,12)&&["benefic","malefic"].includes(chart[k]?.nature));
+ if(!complete)missing.push("planetary-houses-and-nature");
+ else if((chart.ketu.house-chart.rahu.house+12)%12!==6)missing.push("node-opposition-whole-sign");
+ else {
+  // NSS 2016 teaching explicitly lists Rahu, not Ketu, for sale.
+  // Retain all nine chart inputs and never generalize that list to other rites.
+  const group=activity==="sell"&&saleProfile==="nss-2016-eight-grahas"?grahas.filter(k=>k!=="ketu"):grahas;
+  const nature=k=>activity==="sell"&&saleProfile==="nss-2016-eight-grahas"&&k==="mercury"?"benefic":chart[k].nature;
+  const benefics=group.filter(k=>nature(k)==="benefic");
+  const malefics=group.filter(k=>nature(k)==="malefic");
+  if(activity==="sell"){
+   if(saleProfile!==null){
+    check(benefics.length>0&&benefics.every(k=>[1,4,5,7,9,10].includes(chart[k].house)),"benefics-kendra-trikona");
+    check(malefics.every(k=>[3,6,11].includes(chart[k].house)),"malefics-3-6-11");
+   }
+  }else{
+   check(chart.moon.house===1&&chart.venus.house===1,"moon-venus-lagna");
+   check(malefics.every(k=>![8,12].includes(chart[k].house)),"malefics-not-8-12");
+   // Moon and Venus separately enjoined at lagna. The remaining benefics
+   // occupy the stated favorable set; do not require three distinct houses.
+   const remaining=benefics.filter(k=>k!=="moon"&&k!=="venus");
+   check(remaining.length>0&&remaining.every(k=>[2,10,11].includes(chart[k].house)),"remaining-benefics-2-10-11");
+  }
+ }
+ return {source:activity==="sell"&&saleProfile==="nss-2016-eight-grahas"?"MC 2.17; NSS 2016, printed pp.18–19":"MC 2.17 Satika",saleProfile:activity==="sell"?saleProfile:null,status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing};
+}
+// Intersect already validated panchanga/planetary partitions. This adapter
+// requires exact, contiguous chart intervals (including nature changes).
+// It is intentionally not a sampled/noon chart generator.
+export function tradeCompositeIntervals({activity,start,end,weekday,panchanga,charts,saleProfile=null}={}){
+ if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<=start||end-start>108000000||!valid(weekday,0,6))return unavailable();
+ const partition=rows=>Array.isArray(rows)&&rows.length&&rows[0]?.start===start&&rows.at(-1)?.end===end&&rows.every((r,i)=>r&&Number.isSafeInteger(r.start)&&Number.isSafeInteger(r.end)&&r.start<r.end&&(!i||rows[i-1].end===r.start));
+ if(!partition(panchanga)||(activity!=="buy"&&!partition(charts)))return unavailable();
+ const edges=[...new Set([start,end,...panchanga.map(r=>r.end),...(activity==="buy"?[]:charts.map(r=>r.end))])].sort((a,b)=>a-b),rows=[],windows=[];
+ for(let i=0;i<edges.length-1;i++){
+  const a=edges[i],b=edges[i+1],p=panchanga.find(r=>r.start<=a&&r.end>=b),c=activity==="buy"?null:charts.find(r=>r.start<=a&&r.end>=b);
+  if(!p||(activity!=="buy"&&!c))return unavailable();
+  const r=tradeDecision({activity,nakshatra:p.nakshatra,tithi:p.tithi,lagna:p.lagna,weekday,saleProfile,abhijit:c?.abhijit??null,grahas:c?.grahas});
+  rows.push({start:a,end:b,...r});
+  if(r.status==="matched"){const prev=windows.at(-1);if(prev?.end===a)prev.end=b;else windows.push({start:a,end:b})}
+ }
+ return {status:rows.some(r=>r.status==="unavailable")?"partial":"calculated",rows,windows};
+}
+
+// MC 1.34–45 evidence from the common engine. This is a separate
+// research screen, not a declaration that every trade rite uses it.
+export function tradeGeneralScreen(row){
+ const failed=[],missing=[],relieved=[];
+ if(row?.yoga?.barred===true)failed.push("nitya-yoga");
+ else if(row?.yoga?.barred!==false)missing.push("nitya-yoga");
+ const bhadra=row?.decision?.bhadra;
+ if(bhadra?.state==="avoid")failed.push("bhadra");
+ else if(bhadra?.state==="relief")relieved.push("bhadra-"+(bhadra.reason??"relief"));
+ else if(bhadra?.state!=="absent")missing.push("bhadra");
+ return {source:"MC 1.34–45",status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing,relieved};
+}
+function intersectGeneral(rows,sourceRows){
+ const windows=[];
+ const evidence=rows.map((row,i)=>{
+  const source=sourceRows[i];
+  const general=source?.start===row.start&&source?.end===row.end?tradeGeneralScreen(source):tradeGeneralScreen(null);
+  const combinedStatus=[row.status,general.status].includes("not-matched")?"not-matched":
+   [row.status,general.status].includes("unavailable")?"unavailable":row.status;
+  if(combinedStatus==="matched"){
+   const prev=windows.at(-1);
+   if(prev?.end===row.start)prev.end=row.end;else windows.push({start:row.start,end:row.end});
+  }
+  return {...row,general,combinedStatus};
+ });
+ return {rows:evidence,windows,status:evidence.some(r=>r.combinedStatus==="unavailable")?"partial":"calculated"};
+}
+
+// Research integration with the shared astronomical engine. "buy" selects
+// its existing geometry partition; its decision is NOT a sale/shop filter.
+// These are source-specific windows, not complete elective clearance.
+export function tradeCompositeDay(engine,date,{activity,saleProfile=null}={}){
+ if(!["buy","sell","shop"].includes(activity))throw new RangeError("activity");
+ const day=engine.day(date,{activity:"buy"});
+ const {start,end,weekday,rows}=day;
+ const panchanga=rows.map(r=>({start:r.start,end:r.end,tithi:r.tithi,nakshatra:r.nakshatra,lagna:r.lagna?.rashi}));
+ const charts=rows.map(r=>({start:r.start,end:r.end,grahas:r.grahas,abhijit:r.grahas?.moon?.abhijit??null}));
+ const result=tradeCompositeIntervals({activity,saleProfile,start,end,weekday,panchanga,charts});
+ const generalResearch=result.status==="unavailable"?{rows:[],windows:[],status:"unavailable"}:intersectGeneral(result.rows,rows);
+ return {...result,generalResearch,date,activity,saleProfile:activity==="sell"?saleProfile:null,start,end,weekday,
+  observer:day.observer,provenance:day.provenance,nodeModel:day.nodeModel,timeSource:day.timeSource,
+  scope:"trade-source-conditions-only",activityScope:activity==="shop"?"vipani-trade-in-shop":activity==="buy"?"general-purchase":"general-sale",publicationApproved:false};
+}
