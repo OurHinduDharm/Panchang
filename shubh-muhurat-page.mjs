@@ -189,6 +189,7 @@ $("range-form").addEventListener("submit",async e=>{
  e.preventDefault();searchController?.abort();const controller=new AbortController();searchController=controller;
  const output=$("search-result"),status=$("search-status");output.replaceChildren();
  if(!selected){status.textContent="पहले कार्य का स्थान चुनें।";return}
+ if(!$("date").checkValidity()){status.textContent="2026 से 2040 के बीच मान्य दिनांक चुनें।";$("date").reportValidity();return}
  const date=$("date").value,activity=$("search-activity").value,mode=$("search-mode").value;
  const location={latitude:selected.latitude,longitude:selected.longitude,elevation:selected.elevation},locationName=selected.name;
  if(!Object.values(location).every(Number.isFinite)||selected.elevationStatus==="unknown"){status.textContent="स्थान की ऊँचाई उपलब्ध नहीं।";return}
