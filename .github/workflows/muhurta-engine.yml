@@ -48,6 +48,7 @@ jobs:
           python scripts/audit-muhurta-engine.py "$RUNNER_TEMP/precise.json" "$RUNNER_TEMP" "$RUNNER_TEMP/de440s.bsp"
           node tests/muhurta-engine-performance.mjs "$RUNNER_TEMP/de440s.bsp"
           node tests/muhurta-engine-cities.mjs "$RUNNER_TEMP/de440s.bsp"
+          node tests/muhurta-engine-calendar.mjs "$RUNNER_TEMP/de440s.bsp"
       - name: Check the sunrise-day partition and independent transition times
         run: |
           node scripts/check-muhurta-days.mjs "$RUNNER_TEMP/de440s.bsp" > "$RUNNER_TEMP/intervals.json"

@@ -3,6 +3,7 @@ import {ceremonyScreen,ceremonyScreenIds} from "../muhurta-ceremony-screens.mjs"
 import {shantiAnushthanaScreen,vrataFirstOrUdyapanaScreen} from "../devotional-muhurta.mjs";
 import {panchakaRahita,tradeNakshatra,travelShoola} from "../muhurta-source-rules.mjs";
 import {wholeSignHouse} from "./kundli/kundli.mjs";
+import {entryConditions} from "./entry.mjs";
 import {personalStrength} from "./personal.mjs";
 
 const anushthana=["shantika","mangalika","paushtika"];
@@ -51,7 +52,7 @@ function annaprashana(row,request,day,decision){
   if(!["grhya-primary","elective"].includes(request.timing))missing.push("timing");
   else if(request.timing==="grhya-primary")relieved.push("grhya-primary-planet-phases");
   else requirePhases(row,decision);
-  if(day.tithiKshaya)failed.push("tithi-kshaya");
+
   if(limbs.tithi>15)failed.push("krishna");
   if(row.start>=day.midday)failed.push("outside-forenoon");
   if(Object.values(g).some(p=>p.house===10))failed.push("occupied-tenth");
@@ -68,7 +69,7 @@ function annaprashana(row,request,day,decision){
   // Both opposed nodes cannot simultaneously occupy 3/6/11. Retain
   // the placement evidence without declaring an unverified node exception.
   decision.placementMatches=Object.fromEntries(Object.entries(g).map(([k,p])=>
-    [k,p.nature==="benefic"?[1,3,4,5,7,9].includes(p.house):[3,6,11].includes(p.house)]));
+    [k,p.nature==="benefic"?[1,3,4,5,7,9].includes(p.house):p.nature==="malefic"?[3,6,11].includes(p.house):null]));
   pending.push("benefic-malefic-group-scope","nakshatra-vedha");
 }
 
@@ -94,6 +95,9 @@ export function evaluateRow(row,request,day){
   const vishti=bhadra(row,day);
   const result={failed:[],missing:[],pending:[],relieved:[],personal,panchaka,bhadra:vishti};
   const {failed,missing,pending,relieved}=result;
+  const entry=["grihapraveshaNew","grihapraveshaRestored"].includes(activity);
+  if((entry||["vivaha","upanayana","annaprashana"].includes(activity)||request.require?.includes("chandra"))&&
+     Object.values(g).some(p=>p.nature==="uncertain"))missing.push("graha-nature");
   function apply(screen,resolved=[]){
     result.source=screen.source;
     failed.push(...screen.failed);
@@ -110,10 +114,25 @@ export function evaluateRow(row,request,day){
     if(vishti.state==="unknown")missing.push("bhadra");
     if(vishti.state==="relief")relieved.push("bhadra-"+vishti.reason);
   }
+  if(row.calendar&&!specialVrata){
+    const {masa,mahapata,kshaya,vriddhi}=row.calendar;
+    // A Mahapata excludes this mangala interval. Do not extend it to japa,
+    // snana, dana or a prescribed vrata. No universal day-long exclusion.
+    if(!vratas.includes(activity)){
+      if(mahapata)failed.push("mahapata-"+mahapata);
+      if(limbs.tithi===30)failed.push("amavasya");
+      if(kshaya)failed.push("tithi-kshaya");
+      if(vriddhi)failed.push("tithi-vriddhi");
+      if(masa.kind!=="ordinary")failed.push("month-"+masa.kind);
+    }
+    if(request.month!=null&&request.month!==masa.month)missing.push("month-disagreement");
+    if(request.monthKind!=null&&request.monthKind!==masa.kind)missing.push("month-kind-disagreement");
+  }
   if(activity==="buy"){
     const screen=tradeNakshatra({activity,nakshatra});
     result.source=screen.source;
-    if(screen.status!=="prescribed")failed.push("buy-"+screen.status);
+    if(screen.status==="prohibited")failed.push("buy-prohibited");
+    if(screen.status==="not-specified")missing.push("buy-star-not-specified");
   }else if(activity==="travel"){
     result.source="MC 11.8–10,38";
     if(request.sameDayEntry===true)missing.push("destination-entry-muhurta");
@@ -133,10 +152,14 @@ export function evaluateRow(row,request,day){
     }
   }else if(vratas.includes(activity)){
     apply(vrataFirstOrUdyapanaScreen({activity,ruleScope:request.ruleScope??"unknown",
-      targetTithi:request.targetTithi,monthKind:request.monthKind,
+      targetTithi:request.targetTithi,monthKind:row.calendar?.masa.kind??request.monthKind,
       sunrise:day.sunrise,sunset:day.sunset,tithis:day.tithis,
       guruPhase:row.guruPhase,shukraPhase:row.shukraPhase}),["nitya-yoga-early-ghati","bhadra-exceptions"]);
-    if(!specialVrata&&tithi!==request.targetTithi)failed.push("outside-target-tithi");
+    if(!specialVrata){
+      const target=request.targetTithi;
+      if(!Number.isInteger(target)||target<0||target>29)missing.push("target-tithi");
+      else if(tithi!==target)failed.push("outside-target-tithi");
+    }
   }else if(anushthana.includes(activity)){
     apply(shantiAnushthanaScreen({activity,ritualScope:request.ritualScope,nakshatra,
       sunHouse:g.sun.house,moonHouse:g.moon.house,jupiterHouse:g.jupiter.house,
@@ -176,9 +199,10 @@ export function evaluateRow(row,request,day){
     }
   }else{
     const screen=ceremonyScreen(activity,{weekday,tithi,nakshatra,lagna:lagna.rashi,
-      ayana:g.sun.rashi>=10||g.sun.rashi<=3?"U":"D",month:request.month});
+      ayana:g.sun.rashi>=10||g.sun.rashi<=3?"U":"D",month:row.calendar?row.calendar.masa.month:request.month});
     apply(screen,activity==="annaprashana"?["birth-relative-lagna-navamsa","planetary-houses","tithi-kshaya"]:
-      activity==="grihapraveshaNew"?["guru-shukra-phases"]:[]);
+      entry?["guru-shukra-phases","door-direction-nakshatra","birth-relative-lagna","house-4-8-purity"]:[]);
+    if(entry)entryConditions(row,request,result);
     if(activity==="annaprashana")annaprashana(row,request,day,result);
     if(["devapratishtha","grihapraveshaNew"].includes(activity))requirePhases(row,result);
     if(activity==="grihapraveshaRestored"){

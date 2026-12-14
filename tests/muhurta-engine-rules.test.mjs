@@ -82,6 +82,11 @@ test("every activity produces explained partitions including missing inputs",()=
 test("range search retains unavailability and clips windows to daylight",async()=>{
   const r=await engine.search({mode:"day",date:"2026-12-14"},{activity:"buy"});
   assert.ok(r.matches.length);
+  assert.equal(r.status,"partial");
+  assert.ok(r.unresolved.length);
+  const first=await engine.search({mode:"day",date:"2026-12-14"},{activity:"buy"},
+    {firstOnly:true,after:Date.parse("2026-12-14T00:00:00Z")});
+  assert.equal(first.nextStatus,r.unresolved[0].start<r.matches[0].start?"unresolved":"found");
   const day=engine.day("2026-12-14",{activity:"buy"});
   assert.ok(r.matches.every(w=>w.start>=day.sunrise&&w.end<=day.sunset));
   const partial=await engine.search({mode:"day",date:"2026-12-14"},{activity:"buy",require:["tara"]});
@@ -98,4 +103,50 @@ test("vivaha D9 exception has precise edges, upanayana excludes last third of da
   const u=engine.day("2026-12-14",{activity:"upanayana"});
   assert.ok(u.rows.find(r=>r.start===u.aparahna).decision.failed.includes("aparahna"));
   assert.ok(!u.rows.find(r=>r.end===u.aparahna).decision.failed.includes("aparahna"));
+});
+test("MC month type and tithi conditions use the actual lunation and sunrise day",()=>{
+  const adhika=engine.day("2026-05-25",{activity:"vrata-start",ruleScope:"general-discretionary",targetTithi:8});
+  assert.equal(adhika.rows[0].calendar.masa.kind,"adhika");
+  assert.equal(adhika.rows[0].calendar.masa.month,"jyeshtha");
+  assert.ok(adhika.rows.every(r=>r.decision.failed.includes("monthKind")));
+  const dec=engine.day("2026-12-23",{activity:"namakarana"});
+  assert.equal(dec.rows[0].calendar.masa.month,"margashirsha");
+  assert.equal(dec.tithis.length,3);
+  assert.deepEqual(dec.tithis.map(t=>t.kshaya),[false,true,false]);
+  assert.ok(dec.rows.filter(r=>r.calendar.kshaya).every(r=>r.decision.failed.includes("tithi-kshaya")));
+});
+test("Mahapata remains distinct from the nitya yoga and carries across midnight",()=>{
+  const day=engine.day("2026-11-02",{activity:"namakarana"});
+  const [pata]=day.contacts;
+  assert.equal(pata.type,"Vaidhriti");
+  assert.ok(Math.abs(pata.start-1793630814000)<60000&&Math.abs(pata.end-1793646585000)<60000);
+  const active=day.rows.find(r=>r.start===pata.start);
+  assert.ok(active.decision.failed.includes("mahapata-Vaidhriti"));
+  assert.equal(day.rows.find(r=>r.start===pata.end).calendar.mahapata,null);
+  assert.ok(!engine.day("2026-11-02",{activity:"vrata-start",ruleScope:"fixed-or-special"}).rows
+    .some(r=>r.decision.failed.includes("mahapata-Vaidhriti")));
+});
+test("a vriddhi tithi is identified on all three sunrise days but no neighbours",()=>{
+  for(const date of ["2026-12-08","2026-12-09","2026-12-10"]){
+    const day=engine.day(date,{activity:"namakarana"});
+    assert.ok(day.tithis.some(t=>t.vriddhi));
+    for(const r of day.rows)assert.equal(r.decision.failed.includes("tithi-vriddhi"),r.tithi===0);
+  }
+  const ordinary=engine.day("2026-12-14",{activity:"annaprashana"});
+  assert.ok(ordinary.rows.every(r=>!r.decision.failed.includes("tithi-kshaya")));
+});
+
+test("unresolved conditions are never substituted by an invented prohibition or approval",()=>{
+  const day=engine.day("2026-12-14",{activity:"vrata-start",ruleScope:"general-discretionary"});
+  for(const {decision} of day.rows){
+    assert.ok(decision.missing.includes("target-tithi"));
+    assert.ok(!decision.failed.includes("outside-target-tithi"));
+  }
+  const r=day.rows[0];
+  const g={...r.grahas,moon:{...r.grahas.moon,nature:"uncertain"}};
+  for(const activity of ["vivaha","annaprashana","upanayana","grihapraveshaNew"])
+    assert.ok(evaluateRow({...r,grahas:g},{activity},day).missing.includes("graha-nature"));
+  const star=evaluateRow({...r,nakshatra:3},{activity:"buy"},day);
+  assert.ok(star.missing.includes("buy-star-not-specified"));
+  assert.ok(!star.failed.some(k=>k.startsWith("buy-")));
 });

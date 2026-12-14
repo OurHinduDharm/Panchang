@@ -23,7 +23,8 @@ export function createSky({astronomy,panchang,observer,nodeModel,timeAt,kernel=n
     throw new RangeError("India observer required");
   if(!["Mean","True"].includes(nodeModel)||typeof timeAt!=="function")
     throw new TypeError("Explicit Mean/True node model and time provider required");
-  const core=createSphutaCore(kernel===null?astronomy:kernel.provider(astronomy),panchang);
+  const vectors=kernel===null?astronomy:kernel.provider(astronomy);
+  const core=createSphutaCore(vectors,panchang);
   const provenance=Object.freeze({...core.provenance,ephemeris:kernel?.id??"Astronomy Engine",
     kernelSha256:kernel?.sha256??null});
   function epoch(ms) {
@@ -52,7 +53,7 @@ export function createSky({astronomy,panchang,observer,nodeModel,timeAt,kernel=n
     const limbs=birthLunarLimbs(instant),kartari=analyzeKartari(chart);
     const grahas=Object.fromEntries(chart.graha.map(g=>{
       const id=g.id.replace(/^(Mean|True)/,"");
-      return [key(id),{rashi:g.rashi,house:g.house,navamsha:g.navamshaRashi,nature:kartari.classification[id]}];
+      return [key(id),{rashi:g.rashi,nakshatra:g.nakshatra,house:g.house,navamsha:g.navamshaRashi,nature:kartari.classification[id]}];
     }));
     const state={ms,lagna:chart.lagna,limbs,grahas,kartari};
     if(!detail)return state;
@@ -63,5 +64,5 @@ export function createSky({astronomy,panchang,observer,nodeModel,timeAt,kernel=n
       lagna:{...chart.lagna,shadvarga:shadvarga(lagna.sidereal),tropical:lagna.tropical},
       houseSystem:chart.houseSystem,positions,sripati,bala:grahaBala(chart,sripati,kartari.classification)};
   }
-  return {epoch,snapshot,nodeModel,location,provenance};
+  return {epoch,snapshot,nodeModel,location,provenance,vectors};
 }

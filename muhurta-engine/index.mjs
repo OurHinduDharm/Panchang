@@ -1,4 +1,5 @@
 import {createSky} from "./astronomy.mjs";
+import {createLunarMonth,createMahapataCalendar} from "./calendar.mjs";
 import {createVisibility} from "./visibility.mjs";
 import {transitions,joinPartitions} from "./transitions.mjs";
 import {activities,evaluateRow} from "./rules.mjs";
@@ -35,6 +36,8 @@ function windows(rows,status){
 export function createMuhurtaEngine(options){
   const sky=createSky(options),{astronomy}=options;
   const visibility=createVisibility(astronomy,sky.location);
+  const monthAt=createLunarMonth(sky,options);
+  const mahapatas=createMahapataCalendar(sky);
   const {latitude,longitude,elevation}=sky.location;
   function solar(date){
     if(elevation===null)throw new RangeError("Local sunrise requires an explicit elevation");
@@ -56,7 +59,7 @@ export function createMuhurtaEngine(options){
     const bounds=solar(date);
     const {sunrise:start,sunset,nextSunrise:end,midday}=bounds;
     const weekday=getWeekdayForIsoDate(date);
-    const lagnaNavamsha=["annaprashana","vivaha"].includes(request.activity)||request.lagnaNavamsha===true;
+    const lagnaNavamsha=["annaprashana","vivaha","grihapraveshaNew","grihapraveshaRestored"].includes(request.activity)||request.lagnaNavamsha===true;
     const parts=transitions(sky,start,end,{lagnaNavamsha});
     const phases=visibility(Number(date.slice(0,4)),start,end);
     const extra=[sunset,midday];
@@ -64,9 +67,27 @@ export function createMuhurtaEngine(options){
       bounds.aparahna=start+Math.ceil(2*(sunset-start)/3);
       extra.push(bounds.aparahna);
     }
+    const calendar=["vivaha","upanayana","grihapraveshaNew","grihapraveshaRestored","devapratishtha",
+      "annaprashana","akshararambha","namakarana","vrata-start","vrata-udyapana"].includes(request.activity);
+    const contacts=calendar?mahapatas(date,start,end):[];
+    for(const contact of contacts)extra.push(contact.start,contact.end);
     const times=joinPartitions(start,end,{...parts,guruVisibility:phases.Jupiter,shukraVisibility:phases.Venus},extra);
     const tithis=tithiRows(parts.karana);
-    const context={...bounds,tithis,tithiKshaya:tithis.some(t=>t.start>start&&t.end<=end)};
+    const context={...bounds,tithis,tithiKshaya:tithis.length===3,contacts};
+    if(calendar){
+      // MC 1.34, Piyushadhara. Distinguish the middle tithi of a
+      // three-tithi sunrise day from a tithi touching three sunrise days.
+      const before=solar(addIsoCalendarDays(date,-1)).sunrise;
+      const after=solar(addIsoCalendarDays(date,1)).nextSunrise;
+      const phase=t=>Math.floor(sky.epoch(t).instant.angle("Tithi")/12);
+      for(const [i,t] of tithis.entries()){
+        t.kshaya=i===1&&tithis.length===3;
+        t.vriddhi=(t.start===start&&phase(before-1)===t.index)||
+          (t.start===start&&phase(start-1)===t.index&&phase(end)===t.index)||
+          (t.end===end&&phase(after)===t.index);
+        t.masa=monthAt(t.start);
+      }
+    }
     const rows=[];
     for(let i=1;i<times.length;i++){
       const a=times[i-1],b=times[i];
@@ -80,25 +101,45 @@ export function createMuhurtaEngine(options){
           navamshaPart:((lagna.nakshatra-1)*4+lagna.pada-1)%9+1}:{rashi:lagna.rashi},
         limbs,grahas,yoga,guruPhase:phaseName(rowAt(phases.Jupiter,a).phase),
         shukraPhase:phaseName(rowAt(phases.Venus,a).phase)};
+      if(calendar){
+        const t=rowAt(tithis,a);
+        row.calendar={masa:t.masa,kshaya:t.kshaya,vriddhi:t.vriddhi,
+          mahapata:rowAt(contacts,a)?.type??null};
+      }
       rows.push({...row,decision:evaluateRow(row,request,context)});
     }
     const unresolved=windows(rows,"unresolved");
     return {version:VERSION,date,activity:request.activity,provenance:sky.provenance,observer:sky.location,nodeModel:sky.nodeModel,
       timeSource:sky.epoch(start).frame().timeSource,scope:"selected-source-conditions",weekday,
       status:unresolved.length?"partial":"calculated",...context,start,end,parts,phases,rows,
+      pending:[...new Set(rows.flatMap(r=>r.decision.pending))],
       windows:windows(rows,"matched"),prohibited:windows(rows,"excluded"),unresolved};
   }
   // The existing range contract is daylight-only. Preserve a partial day's
   // unknown status instead of silently interpreting it as "no match".
-  function search(range,request,controls={}){
+  async function search(range,request,controls={}){
     if(!activities.includes(request?.activity))throw new RangeError("Unsupported activity");
-    return searchMuhurtaRange({...controls,range,calculateDay:date=>{
-      const result=day(date,request);
-      const clip=items=>items.filter(x=>x.start<result.sunset)
-        .map(x=>({...x,end:Math.min(x.end,result.sunset)}));
-      return {...result,status:clip(result.unresolved).length?"partial":"calculated",
-        windows:clip(result.windows),prohibited:clip(result.prohibited)};
+    const unresolved=[],pending=new Set();
+    const result=await searchMuhurtaRange({...controls,range,calculateDay:date=>{
+      const data=day(date,request);
+      const clip=items=>items.filter(x=>x.start<data.sunset)
+        .map(x=>({...x,end:Math.min(x.end,data.sunset)}));
+      const windows=clip(data.windows),prohibited=clip(data.prohibited);
+      for(const label of data.pending)pending.add(label);
+      for(const w of clip(data.unresolved)){
+        if(controls.after==null||w.end>controls.after)unresolved.push({...w,date});
+      }
+      // Pass the known portions to the existing search. An unresolved
+      // morning must not discard a known afternoon interval.
+      return {sunrise:data.sunrise,sunset:data.sunset,status:"calculated",windows,prohibited};
     }});
+    const partial=new Set(unresolved.map(w=>w.date));
+    const unavailableDates=[...new Set([...result.unavailableDates,...partial])].sort();
+    const days=result.days.map(d=>partial.has(d.date)?{...d,status:"partial"}:d);
+    const unknownFirst=controls.firstOnly&&unresolved.some(w=>!result.next||w.start<result.next.start);
+    return {...result,days,unavailableDates,unresolved,pending:[...pending],
+      status:unavailableDates.length?"partial":"calculated",
+      next:unknownFirst?null:result.next,nextStatus:unknownFirst?"unresolved":result.nextStatus};
   }
   return Object.freeze({version:VERSION,at,day,search});
 }
