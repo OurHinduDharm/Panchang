@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {ekargalaEvidence,lathaTarget,lathaEvidence,simhasthaEvidence} from "../muhurta-engine/subtle-dosha.mjs";
+import {ekargalaEvidence,lathaTarget,lathaEvidence,simhasthaEvidence,masaDagdhaEvidence,jamitraEvidence,solarLunarReliefEvidence} from "../muhurta-engine/subtle-dosha.mjs";
 const g=(nakshatra,pada=1,abhijit=false)=>({nakshatra,pada,abhijit});
 test("Ekargala: all yoga indices, inclusive count, 27/28 distinct and wrap",()=>{
  for(let y=1;y<=27;y++){
@@ -36,4 +36,33 @@ test("Simhastha five padas and Leo navamsha are distinct; no regional verdict",(
  assert.equal(f(10,21,2,11).capricorn,true);
  assert.equal(f(5,10,1,1,2).ariesSun,false);
  assert.equal(f(5,10,1,1).region,"not-adjudicated");
+});
+
+test("Masa dagdha: twelve solar signs and both pakshas",()=>{
+ const expected=[6,4,8,6,10,8,12,10,2,12,4,2];
+ for(let sign=1;sign<=12;sign++)for(let t=1;t<=30;t++){
+  const e=masaDagdhaEvidence(sign,t);
+  assert.equal(e.hit,(t-1)%15+1===expected[sign-1]);
+ }
+});
+test("Jamitra distinguishes seventh sign from the 55th navamsha, including wrap",()=>{
+ const graha=q=>({rashi:Math.floor(q/9)+1,nakshatra:Math.floor(q/4)+1,pada:q%4+1});
+ for(let q=0;q<108;q++){
+  const opposite=(q+54)%108,other=(opposite%9===8?opposite-1:opposite+1);
+  const moon=graha(q),lagna={rashi:moon.rashi,navamshaPart:q%9+1};
+  const e=jamitraEvidence({moon,mars:graha(opposite),jupiter:graha(other)},lagna);
+  assert.deepEqual(e.moonSeventh,["mars","jupiter"]);
+  assert.deepEqual(e.lagnaSeventh,["mars","jupiter"]);
+  assert.deepEqual(e.moonExactNavamsha,["mars"]);
+  assert.deepEqual(e.lagnaExactNavamsha,["mars"]);
+ }
+ assert.equal(jamitraEvidence({moon:graha(0)},{rashi:1}).lagnaExactNavamsha,null);
+});
+test("MC 6.68 relief evidence, no global override",()=>{
+ const f=(s,m)=>solarLunarReliefEvidence({sun:{rashi:s},moon:{rashi:m}});
+ assert.equal(f(1,2).bothSupported,true);
+ assert.equal(f(5,4).bothSupported,true);
+ assert.equal(f(1,8).bothSupported,false);
+ assert.equal(f(7,2).bothSupported,false);
+ assert.equal(f(1,2).scope,"candidate-relief-only");
 });
