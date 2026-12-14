@@ -7,6 +7,7 @@ import {calculateDirectMonthlyVrataBatch} from "./calculate-direct-monthly-vrata
 import {calculateDirectPradoshaShivaratriBatch} from "./calculate-direct-pradosha-shivaratri.mjs";
 import {calculateDirectNamedVrataBatch,calculateGitaJayantiCompanion} from "./calculate-direct-named-vrata-batch.mjs";
 import {calculateDirectLunarSolarOccurrences} from "./calculate-direct-purnima-vinayaka-sankranti.mjs";
+import {calculateDirectBhishma} from "./calculate-direct-bhishma.mjs";
 import {auditDirectOccurrenceCoverage} from "./direct-occurrence-coverage.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 
@@ -130,7 +131,7 @@ export function calculateDirectAnnualScope(input) {
   const lunarSolar = calculateDirectLunarSolarOccurrences({annual, catalogue, raw, astronomy, crescentRaw});
   const batches = [
     {...manvadi, catalogue: {templates: catalogue.templates.filter(row => manvadi.ruleBindings.some(rule => rule.contentKey === row.key))}},
-    monthly, shiva, named, calculateGitaJayantiCompanion(named,catalogue), lunarSolar, {...major,scope:"major-festivals"}
+    monthly, shiva, named, calculateGitaJayantiCompanion(named,catalogue), calculateDirectBhishma(input), lunarSolar, {...major,scope:"major-festivals"}
   ];
   if (permanent.calculation) batches.unshift({...permanent.calculation, scope: "permanent-and-regular-shravana"});
   const combined = combineDirectFestivalScopes(year, batches);
