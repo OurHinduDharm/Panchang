@@ -2301,7 +2301,7 @@ function installQueryClear(input, label) {
     searchLocation();
   });
   ensureFooterMonthNav();
-  ensureRelatedMuhurtaFooter(widgetRoot);
+  ensureRelatedMuhurtaFooter(widgetRoot,{currentPath:"/p/masik-vrat-parv.html"});
   syncLocationUI();
   searchInput.addEventListener("input",applyFilters);
   monthSelect.addEventListener("change",()=>loadSelectedMonth());
