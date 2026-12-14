@@ -25,6 +25,7 @@ function makeCard(key,label,now){
  nav.append(prev,next);
  const title=el("h4",label);
  if(key==="mahamahavaruni")title.append(el("span","अति दुर्लभ","varuni-rare-tag"));
+ else if(key==="mahavaruni")title.append(el("span","दुर्लभ","varuni-rare-tag"));
  card.append(title,body,nav,notice);
  const exact=isVaruniFocus&&type===key?findVaruniEvent(key,{now,date:focus}):null;
  let row=exact||findVaruniEvent(key,{now});
