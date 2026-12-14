@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {tradeDecision,tradeCompositeIntervals,tradeCompositeDay,tradeGeneralScreen} from "../muhurta-trade-composite.mjs";
+import {tradeDecision,tradeCompositeIntervals,tradeCompositeDay,tradeGeneralScreen,tradeNakshatraPrescription} from "../muhurta-trade-composite.mjs";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 const sellChart={sun:{house:3,nature:"malefic"},moon:{house:4,nature:"benefic"},mars:{house:6,nature:"malefic"},mercury:{house:7,nature:"benefic"},jupiter:{house:9,nature:"benefic"},venus:{house:10,nature:"benefic"},saturn:{house:11,nature:"malefic"},rahu:{house:3,nature:"malefic"},ketu:{house:9,nature:"malefic"}};
@@ -64,6 +64,7 @@ test("shared real ephemeris partitions feed all trade activities without publica
    const r=tradeCompositeDay(host,date,{activity,saleProfile});
    assert.equal(r.publicationApproved,false);
    assert.equal(r.scope,"trade-source-conditions-only");
+   assert.equal(r.activityScope,activity==="shop"?"vipani-trade-in-shop":activity==="buy"?"general-purchase":"general-sale");
    assert.equal(r.rows.length,day.rows.length);
    assert.equal(r.rows[0].start,day.start);
    assert.equal(r.rows.at(-1).end,day.end);
@@ -96,4 +97,22 @@ test("general research screen preserves Bhadra relief without overriding unrelat
  assert.equal(tradeGeneralScreen(row(false,"unknown")).status,"unavailable");
  assert.equal(tradeGeneralScreen(null).status,"unavailable");
  assert.equal(tradeGeneralScreen(row(undefined,"absent")).status,"unavailable");
+});
+
+test("primary nakshatra prescription separates favored, mutually prohibited and unlisted stars",()=>{
+ const counts={favored:0,prohibited:0,unlisted:0};
+ for(let n=0;n<27;n++){
+  const b=tradeNakshatraPrescription("buy",n),v=tradeNakshatraPrescription("sell",n);
+  counts[b]++;
+  assert.equal(v,b==="favored"?"prohibited":b==="prohibited"?"favored":"unlisted");
+ }
+ assert.deepEqual(counts,{favored:6,prohibited:7,unlisted:14});
+ assert.equal(tradeNakshatraPrescription("sell",27),"unavailable");
+});
+test("Satika sale Amavasya exclusion is distinct from vipani Rikta rule",()=>{
+ for(const saleProfile of ["nss-2016-eight-grahas","strict-nine-graha-research"]){
+  assert.ok(tradeDecision({...sale,saleProfile,tithi:29}).failed.includes("amavasya"));
+  assert.ok(!tradeDecision({...sale,saleProfile,tithi:14}).failed.includes("amavasya"));
+ }
+ assert.ok(!tradeDecision({...shop,tithi:29}).failed.includes("amavasya"));
 });
