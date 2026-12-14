@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'muhurta-engine/**'
+      - 'core/sphuta-v1.mjs'
+      - 'mahapata-root-solver.mjs'
       - 'scripts/*muhurta-engine*'
       - 'scripts/check-muhurta-days.mjs'
       - 'scripts/audit-muhurta-crossings.py'
