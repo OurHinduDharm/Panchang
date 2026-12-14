@@ -15,7 +15,7 @@ import {reviewHaritalikaTeej,reviewGangaur} from "../scripts/calculate-direct-ga
 import {calculateGitaJayantiCompanion} from "../scripts/calculate-direct-named-vrata-batch.mjs";
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
 import {resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
-import {majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart} from "../scripts/permanent-seasonal-festival-rules.mjs";
+import {majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart,selectJagannathRathYatra} from "../scripts/permanent-seasonal-festival-rules.mjs";
 
 const astronomy = createRequire(import.meta.url)("astronomy-engine");
 const get = name => JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url)));
@@ -52,6 +52,25 @@ function assertVisarjanCompanion(data,anant){
   assert.equal(template.muhurtaRule,"");
   return rows[0];
 }
+
+test("Ratha Yatra keeps the only daylight of Ashadha Dwitiya when no sunrise has Dwitiya",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const rows=[
+    ["2027-07-05","rath-yatra-regular-dwitiya-unique-sunrise"],
+    ["2030-07-02","rath-yatra-repeated-dwitiya-first-complete-sunrise"],
+    ["2036-06-25","rath-yatra-dwitiya-early-onset-no-udaya-calendar"],
+    ["2037-07-14","rath-yatra-dwitiya-early-onset-no-udaya-calendar"]
+  ];
+  for(const [date,evidence] of rows){
+    const year=Number(date.slice(0,4)),start=(Date.parse(date)-Date.UTC(year,0,1))/86400000-4;
+    const data=sampleFestivalPanchangDays(year,loc,start,10);
+    assert.deepEqual(selectJagannathRathYatra(data),{date,evidence});
+    if(year>=2036){
+      const next=new Date(Date.parse(date)+86400000).toISOString().slice(0,10);
+      assert.deepEqual(selectJagannathRathYatra(data.filter(d=>d.date!==next)),{});
+    }
+  }
+});
 
 test("Bhadrapada Siddhivinayaka keeps a complete first Madhyahna over a partial second",()=>{
   const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
@@ -930,14 +949,23 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     assert.equal(navami.length,1);
     const ratha=data.automatic.records.filter(r=>r.ruleId==="jagannath-rath-yatra-dwitiya");
     assert.equal(ratha.length,1);
-    const rathaRef={2026:"2026-07-16",2027:"2027-07-05",2028:"2028-06-24",2029:"2029-07-13",2030:"2030-07-02",2031:"2031-06-22"}[year];
+    const rathaRef={2026:"2026-07-16",2027:"2027-07-05",2028:"2028-06-24",2029:"2029-07-13",2030:"2030-07-02",2031:"2031-06-22",
+      2036:"2036-06-25",2037:"2037-07-14"}[year];
     if(rathaRef){
       assert.equal(ratha[0].date,rathaRef);
-      assert.equal(ratha[0].calculationEvidence,year===2030?"rath-yatra-repeated-dwitiya-first-complete-sunrise":"rath-yatra-regular-dwitiya-unique-sunrise");
+      const noUdaya=year===2036||year===2037;
+      assert.equal(ratha[0].calculationEvidence,noUdaya?"rath-yatra-dwitiya-early-onset-no-udaya-calendar":
+        year===2030?"rath-yatra-repeated-dwitiya-first-complete-sunrise":"rath-yatra-regular-dwitiya-unique-sunrise");
       if(result.coverage){
         const wrong=new Date(Date.parse(rathaRef)+86400000).toISOString().slice(0,10);
         const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===ratha[0]?{...r,date:wrong,selectedDate:wrong}:r)}};
         assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===ratha[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+        if(noUdaya){
+          const forged={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===ratha[0]?
+            {...r,calculationEvidence:"rath-yatra-regular-dwitiya-unique-sunrise"}:r)}};
+          assert.ok(auditDirectOccurrenceCoverage(input,forged,result.adjacentOccurrences).issues.some(i=>
+            i.occurrenceId===ratha[0].occurrenceId&&i.reason==="independent-ratha-calendar-basis-mismatch"));
+        }
       }
     }
     assert.deepEqual(data.catalogue.templates.find(t=>t.key===ratha[0].contentKey),catalogue.templates.find(t=>t.key===ratha[0].contentKey));
