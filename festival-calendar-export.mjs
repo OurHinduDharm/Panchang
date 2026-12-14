@@ -46,7 +46,7 @@ export function approvedCalendarEvents(data,year,month) {
   return publicDeviJayantiCards(data.events).filter(item => {
     if (!item || item.reviewStatus !== "approved" || !validPanchangDate(item.date) ||
         !item.date.startsWith(prefix) || typeof item.title !== "string" || !item.title.trim() ||
-        !inPublicFestivalScope(item) || !isMajorFestival(item) || /ग्रहण|grahan|eclipse/i.test(item.title + " " + (item.category || ""))) return false;
+        !inPublicFestivalScope(item) || (item.specialPunyaKaalProfile==="chaitra-krishna-trayodashi-shatabhisha"&&["वारुणी योग","महावारुणी योग","महामहावारुणी योग"].includes(item.title)) || !isMajorFestival(item) || /ग्रहण|grahan|eclipse/i.test(item.title + " " + (item.category || ""))) return false;
     const key = calendarKey(item);
     if (seen.has(key)) return false;
     seen.add(key); return true;
