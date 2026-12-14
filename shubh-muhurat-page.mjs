@@ -1,12 +1,12 @@
 import * as Panchang from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
 import {dailyPanchakaReport} from "./shubh-panchaka-core.mjs";
-import {homaGrahamukhaIntervals,durationLabel} from "./shubh-homa-core.mjs";
+import {kamyaHomaMuhurta,durationLabel} from "./shubh-homa-core.mjs";
 import {dailyTradeIntervals} from "./shubh-travel-trade-core.mjs";
 const {getPanchangam,Observer}=Panchang;
 import {locations} from "./annual-tara-locations.mjs";
 import {searchTaraPlaces} from "./annual-tara-place-search.mjs";
 import {resolveCityObserver} from "./panchang-city-observer.mjs";
-import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay} from "./location-timezone.mjs";
+import {getIsoDateInTimeZone,getWeekdayForIsoDate,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay} from "./location-timezone.mjs";
 const $=id=>document.getElementById(id),zone="Asia/Kolkata";
 const fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:true});
 const dayfmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,day:"numeric",month:"short"});
@@ -55,7 +55,7 @@ function renderPanchaka(card,report){
  if(!clear.length)card.append(el("p","इस दिन पंचक-रहित अंतराल नहीं मिला।"));
  for(const r of clear)card.append(row(r));
  if(bad.length){const details=el("details");details.append(el("summary","पंचक दोष के समय ("+bad.length+")"));for(const r of bad)details.append(row(r));card.append(details)}
- card.append(el("small","पंचक-रहित होना सभी कार्यों का पूर्ण मुहूर्त निर्णय नहीं है।"));
+ 
 }
 function renderTrade(report,date){
  const r=dailyTradeIntervals({date,report});
@@ -72,16 +72,19 @@ function renderTrade(report,date){
 }
 const grahaNames={surya:"सूर्य",budha:"बुध",shukra:"शुक्र",shani:"शनि",chandra:"चन्द्र",mangala:"मंगल",guru:"गुरु",rahu:"राहु",ketu:"केतु"};
 function renderHoma(card,report){
- card.replaceChildren(el("h2","हवन — ग्रहमुख विचार"));
- if(report.status!=="calculated"){card.append(el("p","सम्पूर्ण ग्रहमुख समय उपलब्ध नहीं।"));return}
- card.append(el("p","मुहूर्तचिन्तामणि 2.35 — सूर्य के नक्षत्र से चन्द्र के नक्षत्र तक त्रिक गणना। यह अग्निवास से पृथक विचार है।"));
+ card.replaceChildren(el("h2","काम्य हवन के मुहूर्त"));
+ if(report.status!=="calculated"){card.append(el("p","हवन मुहूर्त की गणना उपलब्ध नहीं।"));return}
+ card.append(el("p","मुहूर्तचिन्तामणि 2.35–36 के अनुसार अग्निवास और ग्रहमुख दोनों का संयुक्त विचार।"));
+ if(!report.windows.length)card.append(el("p","इस दिन दोनों नियमों से अनुकूल समय नहीं मिला।"));
+ for(const w of report.windows){const p=el("p","अनुकूल समय: "+time(w.start)+" – "+time(w.end)+" · "+durationLabel(w.end-w.start));p.className="panchaka-clear";card.append(p)}
+ const details=el("details");details.append(el("summary","गणना का आधार और समय-विभाजन"));
  for(const r of report.rows){
   const row=el("div");row.className="panchaka-row";
-  const h=el("p",grahaNames[r.planet]+" मुख — "+(r.status==="anukula"?"इस नियम में अनुकूल":"इस नियम में प्रतिकूल"));h.className=r.status==="anukula"?"panchaka-clear":"panchaka-defect";
+  const h=el("p",grahaNames[r.planet]+" मुख · अग्निवास "+r.agnivasa+" — "+(r.eligible?"अनुकूल":"प्रतिकूल"));h.className=r.eligible?"panchaka-clear":"panchaka-defect";row.dataset.eligible=String(r.eligible);
   row.dataset.start=String(r.start);row.dataset.end=String(r.end);row.dataset.planet=r.planet;
-  row.append(h,el("p",time(r.start)+" – "+time(r.end)),el("small","सूर्य: "+stars[r.sunNakshatra]+" · चन्द्र: "+stars[r.nakshatra]));card.append(row);
+  row.append(h,el("p",time(r.start)+" – "+time(r.end)),el("small","सूर्य: "+stars[r.sunNakshatra]+" · चन्द्र: "+stars[r.nakshatra]));details.append(row);
  }
- card.append(el("small","यह काम्य होम के ग्रहमुख का विचार है, सम्पूर्ण हवन मुहूर्त नहीं। नित्य-नैमित्तिक कर्म पर सामान्य निषेध न समझें।"));
+ card.append(details,el("small","अग्निवास की गणना सूर्योदय की तिथि से है। संस्कार, नित्य-नैमित्तिक तथा वैष्णव होम में अग्निवास का यह नियम लागू नहीं होता।"));
 }
 $("form").addEventListener("submit",async e=>{
  e.preventDefault();invalidate();if(!selected)return;
@@ -105,7 +108,7 @@ $("form").addEventListener("submit",async e=>{
    try{
     const start=+new Date(p.sunrise),end=+new Date(q.sunrise);
     const intervals=intervalProvider({start,end,fields:["sunNakshatras","nakshatras"]});
-    renderHoma(homa,homaGrahamukhaIntervals({start,end,...intervals}));
+    renderHoma(homa,kamyaHomaMuhurta({start,end,...intervals,sunriseTithi:report.status==="calculated"?report.rows[0].tithi:undefined,weekday:getWeekdayForIsoDate(date)}));
    }catch{renderHoma(homa,{status:"unavailable"})}
    $("result").append(renderTrade(report,date));
   }catch{if(ticket===calculation)renderPanchaka(card,{status:"unavailable"})}
