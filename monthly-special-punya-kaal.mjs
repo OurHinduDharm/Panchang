@@ -75,6 +75,7 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
       if(generation!==focusGeneration||!currentRequest(token,year,month)||!destination.isConnected||section.hidden||!details.open)return;
       const top=destination.getBoundingClientRect().top+window.pageYOffset-100;
       if(Math.abs(window.pageYOffset-Math.max(0,top))>8)window.scrollTo({top:Math.max(0,top),behavior:"auto"});
+      options.onFocus?.(destination);
     }
     window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{
       if(!focusPending||generation!==focusGeneration||!currentRequest(token,year,month)||!destination.isConnected||section.hidden)return;
