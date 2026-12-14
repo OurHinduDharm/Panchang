@@ -55,6 +55,22 @@ export function marriageWeekdayTithi(weekday,tithi){
     pradosha:(weekday===0&&phase===13)||(weekday===6&&phase===12)};
 }
 
+// MC 6.13 and 5.24 Piyushadhara: Harishayana from Ashadha Shukla
+// Ekadashi through Kartika Shukla Ekadashi. Purnimanta month labels.
+// https://jainqq.org/pagetext/Muhurt_Chintamani/002342/251
+// This is the ordinary-lunation seasonal screen, not a vrata boundary
+// or a decision on the precise Devotthana worship time.
+export function marriageHarishayana(masa,tithi){
+  if(!Number.isInteger(tithi)||tithi<0||tithi>29)throw new RangeError("Invalid tithi");
+  if(masa?.kind!=="ordinary"||!masa.month)return "unresolved";
+  const month=masa.month;
+  if(month==="ashadha")return tithi>=10&&tithi<15?"barred":"outside";
+  if(["shravana","bhadrapada","ashvina"].includes(month))return "barred";
+  if(month==="kartika")return tithi===10?"devotthana-unresolved":tithi<10||tithi>=15?"barred":"outside";
+  if(["chaitra","vaishakha","jyeshtha","margashirsha","pausha","magha","phalguna"].includes(month))return "outside";
+  return "unresolved";
+}
+
 export function vivahaConditions(row,request,decision){
   const {grahas:g,limbs,calendar,weekday}=row;
   const {failed,missing,relieved,pending,personal}=decision;
@@ -81,7 +97,9 @@ export function vivahaConditions(row,request,decision){
   if(!month)missing.push("vivaha-month");
   if(g.sun.rashi===7&&month==="kartika")missing.push("devotthana-and-tula-variant");
   else if(!solarSigns.includes(g.sun.rashi))failed.push("vivaha-solar-month");
-  if(month==="ashadha"&&row.tithi>=10&&row.tithi<15)failed.push("after-ashadha-shukla-dashami");
+  decision.harishayana=marriageHarishayana(calendar?.masa,row.tithi);
+  if(decision.harishayana==="barred")failed.push("vivaha-harishayana");
+  else if(decision.harishayana!=="outside")missing.push("vivaha-harishayana-boundary");
   if([5,6,7].includes(g.sun.rashi))pending.push("lunar-month-variant");
   // Guru for the bride is handled by the shared checkGuru. Both require
   // Chandra, and the groom's Sun is tested separately with vedha.
@@ -92,5 +110,5 @@ export function vivahaConditions(row,request,decision){
     if(!component||component.status==="conflict")missing.push(label);
     else if(component.status!=="favorable")failed.push(label);
   }
-  pending.push("couple-specific-exceptions","harishayana-calendar","remaining-vivaha-doshas");
+  pending.push("couple-specific-exceptions","remaining-vivaha-doshas");
 }
