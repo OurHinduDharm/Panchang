@@ -6,7 +6,9 @@ import {pathToFileURL} from "node:url";
 const presentationOnly=new Set([
  "related-muhurta-footer.mjs",
  "docs/shubh-muhurat-blogger-snippet.html",
- "docs/krishi-panchang-blogger-snippet.html"
+ "docs/krishi-panchang-blogger-snippet.html",
+ "monthly-vrat-parv-widget.css",
+ "docs/monthly-vrat-parv-blogger-snippet.html"
 ]);
 
 // Git diff --name-status --no-renames -z emits alternating status and path.
