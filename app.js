@@ -7406,7 +7406,7 @@ window.useMyLocation = function(){
 /* =========================================================
    FOOTER
    ========================================================= */
-ensureRelatedMuhurtaFooter(document.getElementById("ohdPanchang"));
+ensureRelatedMuhurtaFooter(document.getElementById("ohdPanchang"),{currentPath:"/p/panchang-today.html"});
 document.getElementById(
   "current-year"
 ).textContent = new Date().getFullYear();
