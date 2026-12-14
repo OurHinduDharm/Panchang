@@ -1,3 +1,4 @@
+import {naturalRelationship} from "./kundli/graha-classical.mjs";
 // Source-specific evidence for marriage elections, not automatic exclusions.
 // MC 6.59, 62, 64, 68–69; Muhurtraj pp. 69–71,79,83–84.
 // MC 1.49–51. Keep regional precedence and strength relief unresolved.
@@ -60,7 +61,52 @@ export function simhasthaEvidence({sun,jupiter}){
   leoNavamsha:leo&&navamsha===5,ariesSun:solarSign===1,
   region:"not-adjudicated",scope:"evidence-only"};
 }
-export function subtleMarriageEvidence({grahas,limbs}){
+// MC 6.66–68, Piyushadhara (Satik, digital p.162).
+// https://jainqq.org/pagetext/Muhurt_Chintamani_Satik/034207/162
+const monthlyDagdha=Object.freeze([6,4,8,6,10,8,12,10,2,12,4,2]);
+export function masaDagdhaEvidence(solarSign,tithi){
+ const sign=check(solarSign,1,12,"Solar sign");
+ const withinPaksha=mod(check(tithi,1,30,"Tithi")-1,15)+1;
+ return {source:"MC 6.66",withinPaksha,dagdhaTithi:monthlyDagdha[sign-1],
+  hit:withinPaksha===monthlyDagdha[sign-1],region:"not-adjudicated",scope:"evidence-only"};
+}
+const sector=g=>(star(g)-1)*4+pada(g)-1;
+export function jamitraEvidence(grahas,lagna){
+ const moon=grahas.moon;
+ const moonSign=check(moon.rashi,1,12,"Moon sign");
+ const lagnaSign=check(lagna?.rashi,1,12,"Lagna sign");
+ // 55th navamsha inclusive = 54 sectors ahead; not just D9 sign.
+ const moonSector=sector(moon);
+ const lagnaSector=lagna.navamshaPart==null?null:
+  (lagnaSign-1)*9+check(lagna.navamshaPart,1,9,"Lagna navamsha part")-1;
+ const matches={moonSeventh:[],lagnaSeventh:[],moonExactNavamsha:[],lagnaExactNavamsha:lagnaSector===null?null:[]};
+ for(const [key,g] of Object.entries(grahas)){
+  const sign=check(g.rashi,1,12,"Graha sign"),q=sector(g);
+  if(key!=="moon"&&mod(sign-moonSign,12)===6)matches.moonSeventh.push(key);
+  if(mod(sign-lagnaSign,12)===6)matches.lagnaSeventh.push(key);
+  if(key!=="moon"&&mod(moonSector-q,108)===54)matches.moonExactNavamsha.push(key);
+  if(lagnaSector!==null&&mod(lagnaSector-q,108)===54)matches.lagnaExactNavamsha.push(key);
+ }
+ return {source:"MC 6.67; Piyushadhara",...matches,scope:"evidence-only"};
+}
+const lords=["Mars","Venus","Mercury","Moon","Sun","Mercury","Venus","Mars","Jupiter","Saturn","Saturn","Jupiter"];
+// Commentary names own, exaltation and friendly signs. These are facts,
+// not a numeric strength threshold or a universal override.
+function dignityEvidence(id,g){
+ const sign=check(g?.rashi,1,12,"Graha sign"),owner=lords[sign-1];
+ const own=owner===id,exalted=sign===(id==="Sun"?1:2);
+ const friendly=naturalRelationship(id,owner)===1;
+ return {sign,own,exalted,friendly,supports:own||exalted||friendly};
+}
+export function solarLunarReliefEvidence({sun,moon}){
+ const a=dignityEvidence("Sun",sun),b=dignityEvidence("Moon",moon);
+ return {source:"MC 6.68; Piyushadhara",sun:a,moon:b,
+  bothSupported:a.supports&&b.supports,scope:"candidate-relief-only"};
+}
+
+export function subtleMarriageEvidence({grahas,limbs,lagna}){
  return {ekargala:ekargalaEvidence({sun:grahas.sun,moon:grahas.moon,yoga:limbs.yoga}),
-  latha:lathaEvidence(grahas),simhastha:simhasthaEvidence(grahas)};
+  latha:lathaEvidence(grahas),simhastha:simhasthaEvidence(grahas),
+  masaDagdha:masaDagdhaEvidence(grahas.sun.rashi,limbs.tithi),
+  jamitra:jamitraEvidence(grahas,lagna),solarLunarRelief:solarLunarReliefEvidence(grahas)};
 }
