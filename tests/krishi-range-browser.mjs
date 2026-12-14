@@ -29,11 +29,29 @@ try{
  await page.clock.setFixedTime(new Date("2026-12-14T06:00:00+05:30"));
  await page.goto(origin+"/krishi-panchang.html");
  await page.locator("#selected").getByText(/पिथौरागढ़/).waitFor();
+ assert.equal(await page.locator("#date").inputValue(),"2026-12-14");
+ await page.locator("#day-next").click();
+ assert.equal(await page.locator("#date").inputValue(),"2026-12-15");
+ assert.match(await page.locator("#selected-date").textContent(),/15.*2026/);
+ await page.locator("#day-prev").click();
+ assert.equal(await page.locator("#date").inputValue(),"2026-12-14");
+ await page.locator("#date").fill("2026-01-01");
+ assert.equal(await page.locator("#day-prev").isDisabled(),true);
+ await page.locator("#date").fill("2040-12-31");
+ assert.equal(await page.locator("#day-next").isDisabled(),true);
+ await page.locator("#day-today").click();
+ assert.equal(await page.locator("#date").inputValue(),"2026-12-14");
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ const guide=await readFile(resolve(root,"docs/krishi-panchang-blogger-snippet.html"),"utf8");
+ assert.match(guide,/<h3>कणमर्दन \(मड़ाई\)<\/h3>/);
  await page.locator("#date").fill("2027-06-22"); // Tuesday, explicit seed prohibition.
  await page.locator("#run").click();
  await page.locator("#result").getByText("निषिद्ध काल",{exact:true}).waitFor();
  assert.equal(await page.locator("#result section").first().getByText(/0 अंतराल/).count(),1);
  assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं/).count(),0);
+ await page.locator("#day-next").click();
+ assert.equal(await page.locator("#result section").count(),0);
+ await page.locator("#day-prev").click();
  await page.locator("#mode").selectOption("month");
  await page.locator("#run").click();
  await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
@@ -47,6 +65,7 @@ try{
  assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं/).count(),0);
  await page.locator("#mode").selectOption("custom");
  assert.equal(await page.locator("#date").isVisible(),false);
+ assert.equal(await page.locator("#day-next").isVisible(),false);
  await page.locator("#from").fill("2027-06-21");
  await page.locator("#to").fill("2027-06-23");
  await page.locator("#run").click();
