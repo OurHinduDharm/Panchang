@@ -109,6 +109,30 @@ function clearSkippedPratipadaMorning(part,day,raw,next,minimumMuhurtaCount) {
   return day.date;
 }
 
+// Nirnayasindhu II, Chaitra: ordinary Udaya; both-day Pratipada
+// prefers the earlier civil day when it has a clear Ghata window.
+// Restrict this exception to a complete first sunrise day and a short
+// morning tail on the second. It does not resolve a skipped Pratipada
+// or transfer the Chaitra rule to another Navratra.
+function repeatedChaitraStart(row,byDate,raw,ghataReview) {
+  const date=uniqueCompleteSunriseDay(row.windows,byDate);
+  if(!date)return null;
+  const [,,tail]=row.windows,second=byDate.get(tail.date),day=byDate.get(date),evidence=raw.get(date);
+  const rise=Date.parse(day?.sunrise),set=Date.parse(day?.sunset);
+  const secondRise=Date.parse(second?.sunrise),secondSet=Date.parse(second?.sunset);
+  const window=ghataReview.find(c=>c.date===date)?.window;
+  const morningEnd=Math.floor(rise+(set-rise)/3);
+  // The 1-minute guard and morning-tail bound are release safeguards,
+  // not quoted limits on the verse's civil-day decision.
+  if(!(Date.parse(tail.end)+60000<secondRise+(secondSet-secondRise)/3&&
+       Date.parse(window?.start)===rise&&Date.parse(window?.end)>=morningEnd))return null;
+  for(const [intervals,avoided] of [[evidence?.nakshatraIntervals,13],[evidence?.yogaIntervals,26]]){
+    const parts=completeNakshatraWindow(normalizeAnnualIndexedIntervals(intervals,27),rise,morningEnd);
+    if(!parts||parts.some(p=>p.index===avoided))return null;
+  }
+  return {date,evidence:"chaitra-repeated-pratipada-first-complete-sunrise-ghata"};
+}
+
 // The four Navratras share lunar geometry, NOT necessarily identical
 // textual day-selection or parana rules. Keep all tithi parts and the
 // number of sunrises; no fixed nine-day offsets or borrowed Gupt authority.
@@ -147,6 +171,8 @@ export function reviewAnnualNavratri(dailyPanchang) {
         const date=clearSkippedPratipadaMorning(part,day,raw.get(part.date),nextByDate.get(part.date),1);
         result.guptStartException=date?{date,evidence:"ashadha-skipped-pratipada-clear-morning"}:null;
       }
+      if (row.monthKind==="regular" && row.month==="चैत्र" && sunriseCount===2)
+        result.chaitraStartException=repeatedChaitraStart(row,byDate,raw,result.ghataReview);
       if (row.monthKind==="regular" && row.month==="आषाढ़" && sunriseCount===2) {
         const first=uniqueCompleteSunriseDay(row.windows,byDate);
         if (first && result.ghataReview.some(candidate=>candidate.date===first && candidate.window))

@@ -158,3 +158,9 @@ test("Chaturdashi Shraddha is distinct from the ordinary rites and holds unverif
    if(year===2028||year===2036)assert.ok(events.some(e=>e.date===date&&e.title==="मघा श्राद्ध"));
  }
 });
+
+test("2037 Chaitra opening appears once on the first of the two Pratipada sunrises",()=>{
+ const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-2037.json",import.meta.url),"utf8"));
+ const rows=events.filter(e=>e.title==="चैत्र नवरात्रि प्रारंभ");
+ assert.deepEqual(rows.map(e=>[e.date,e.hinduTithi]),[["2037-03-17","चैत्र शुक्ल प्रतिपदा"]]);
+});

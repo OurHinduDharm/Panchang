@@ -1107,8 +1107,9 @@ export const majorFestivalRules = [
     5
   ]
 ].map(([contentKey,title,month,index])=>({
-    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:index===0&&month==="आषाढ़"?"3":(index===0 && ["माघ","आश्विन"].includes(month)) || (month==="चैत्र"&&[1,5].includes(index)) || (month==="आश्विन"&&[3,5].includes(index))?"2":"1",
+    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:index===0&&month==="आषाढ़"?"3":(index===0 && ["माघ","चैत्र","आश्विन"].includes(month)) || (month==="चैत्र"&&[1,5].includes(index)) || (month==="आश्विन"&&[3,5].includes(index))?"2":"1",
     source:index===0 && month==="माघ"?"Drik Magha Gupta Ghatasthapana: sunrise or skipped Pratipada with verified Abhijit":
+      index===0 && month==="चैत्र"?"Nirnayasindhu II, Chaitra lunar-year and Navratra decisions; Pithoragarh AstroSage Ghatasthapana 2037, first complete sunrise day with verified clear Ghata morning":
       index===0 && month==="आषाढ़"?"Nirnayasindhu I general ritual-time precedence and Drik Ashadha Gupta Ghatasthapana: verified local sunrise, complete first day when repeated, or clear morning within a uniquely skipped Pratipada":
       index===0 && month==="आश्विन"?"Dharmasindhu Ashvina and local Pithoragarh Drik Ghatasthapana: full clear morning portion within a uniquely skipped regular Pratipada":
       month==="चैत्र"&&[1,5].includes(index)?"Chaitra Navratri calendar comparison: repeated ordinary worship tithi, first complete sunrise day; skipped Dwitiya with full Madhyahna; local 2032 owner reference":
@@ -1118,7 +1119,7 @@ export const majorFestivalRules = [
     calculate({dailyPanchang,navratri}){
       const rows=navratri.filter(row=>row.month===month&&row.index===index&&row.monthKind!=="adhika");
       if(rows.length!==1||rows[0].monthKind!=="regular")return {};
-      if(rows[0].sunriseCount!==1)return rows[0].guptStartException??rows[0].sharadStartException??rows[0].deviWorshipException??{};
+      if(rows[0].sunriseCount!==1)return rows[0].guptStartException??rows[0].sharadStartException??rows[0].chaitraStartException??rows[0].deviWorshipException??{};
       const row=rows[0],date=row.sunriseDates[0];
       if(index===0&&!row.ghataReview?.some(v=>v.date===date&&v.window))return {};
       return {date,evidence:"navratri-unique-regular-sunrise"+(index===0?"-ghata-window":"")};

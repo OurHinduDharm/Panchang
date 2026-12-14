@@ -923,6 +923,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const rises=cycle?days.filter(d=>Date.parse(d.sunrise)>=Date.parse(cycle.start)&&Date.parse(d.sunrise)<Date.parse(cycle.end)):[];
     let date=rises.length===1?rises[0].date:null;
     if(index===0 && month==="आषाढ़" && cycle && rises.length===2)date=completeSunriseDay(cycle,rises);
+    if(index===0&&month==="चैत्र"&&cycle&&rises.length===2){
+      const second=rises[1],r=Date.parse(second.sunrise),s=Date.parse(second.sunset);
+      // Verify physical dates independently. A missing or avoided Ghata
+      // window can hold this candidate, not move it to the shorter tail.
+      if(Date.parse(cycle.end)+60000<r+(s-r)/3)date=completeSunriseDay(cycle,rises);
+    }
     if(index===0 && month==="माघ" && cycle && !rises.length && cycle.first===cycle.last){
       const i=days.findIndex(d=>d.date===cycle.first),day=days[i];
       const rise=Date.parse(day.sunrise),daylight=Date.parse(day.sunset)-rise;
@@ -950,7 +956,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       if(rise<set&&set<next&&rise+60000<start&&start+60000<rise+(set-rise)*2/5&&
         rise+(set-rise)*3/5+60000<end&&end+60000<next)date=day.date;
     }
-    const ruleVersion=index===0&&month==="आषाढ़"?"3":(index===0&&["माघ","आश्विन"].includes(month))||(month==="चैत्र"&&[1,5].includes(index))||(month==="आश्विन"&&[3,5].includes(index))?"2":"1";
+    const ruleVersion=index===0&&month==="आषाढ़"?"3":(index===0&&["माघ","चैत्र","आश्विन"].includes(month))||(month==="चैत्र"&&[1,5].includes(index))||(month==="आश्विन"&&[3,5].includes(index))?"2":"1";
     expected.set(id,{contentKey,ruleId,ruleVersion,first:cycle?.first,last:cycle?.last,date,
       mustHold:!date?true:index===0?undefined:false});
   }
