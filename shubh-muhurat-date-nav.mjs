@@ -32,6 +32,7 @@ export function installMuhurtaDateNavigation(doc,now=()=>new Date()){
  }
  function sync(){
   label.textContent=formatMuhurtaDate(date.value)||"मान्य दिनांक चुनें।";
+  const summary=get("daily-selected-date");if(summary)summary.textContent=formatMuhurtaDate(date.value);
   prev.disabled=!step(-1);next.disabled=!step(1);
   today.disabled=!stepMuhurtaDay(current(),0,date.min,date.max);
  }
