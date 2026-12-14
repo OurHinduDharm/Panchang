@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {createMuhurtaEngine,tradeInputs} from "../muhurta-engine/index.mjs";
 import {ABHIJIT_END,inAbhijit} from "../muhurta-engine/astronomy.mjs";
 import {sunBala} from "../muhurta-engine/personal.mjs";
-import {durmuhurta,panchaShalaka,saptaShalaka} from "../muhurta-engine/vivaha.mjs";
+import {durmuhurta,panchaShalaka,saptaShalaka,marriageWeekdayTithi} from "../muhurta-engine/vivaha.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 
 const engine=createMuhurtaEngine(options);
@@ -66,4 +66,23 @@ test("separate parties, day/night 15ths and weekday decisions",()=>{
   const missing=engine.day("2026-12-14",{activity:"vivaha",bride:{rashi:1}});
   assert.ok(missing.rows.every(r=>r.decision.missing.includes("groom-sun")));
   assert.equal(missing.windows.length,0);
+});
+
+test("Nirnayasagar commentary distinguishes Sunday Trayodashi and Saturday Dvadashi",()=>{
+  for(const offset of [0,15]){
+    assert.deepEqual(marriageWeekdayTithi(0,11+offset),{grade:"intermediate",pradosha:false});
+    assert.deepEqual(marriageWeekdayTithi(0,12+offset),{grade:"intermediate",pradosha:true});
+    assert.deepEqual(marriageWeekdayTithi(6,11+offset),{grade:"intermediate",pradosha:true});
+    assert.deepEqual(marriageWeekdayTithi(6,12+offset),{grade:"intermediate",pradosha:false});
+  }
+  assert.equal(marriageWeekdayTithi(2,11).grade,"excluded");
+  assert.equal(marriageWeekdayTithi(1,12).pradosha,false);
+  assert.throws(()=>marriageWeekdayTithi(7,11));
+  assert.throws(()=>marriageWeekdayTithi(0,30));
+  const day=engine.day("2027-04-18",{activity:"vivaha"});
+  assert.ok(day.rows.length);
+  for(const r of day.rows){
+    assert.equal(r.decision.failed.includes("vivaha-weekday-tithi-pradosha"),marriageWeekdayTithi(r.weekday,r.tithi).pradosha);
+    assert.ok(!r.decision.missing.includes("intermediate-weekday-tithi-reading"));
+  }
 });
