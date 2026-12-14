@@ -40,7 +40,10 @@ try{
  assert.ok(rows.length>=12);
  assert.equal(await page.locator("#panchaka-result").getByText(/^अवधि:/).count(),rows.length);
  const homa=page.locator("#homa-result");
+ await homa.getByText("काम्य हवन के मुहूर्त",{exact:true}).waitFor();
+ await homa.getByText("गणना का आधार और समय-विभाजन",{exact:true}).click();
  await homa.locator(".panchaka-row").first().waitFor();
+ assert.ok(await homa.getByText(/अनुकूल समय:|इस दिन दोनों नियमों से अनुकूल समय नहीं मिला/).count());
  const hs=await homa.locator(".panchaka-row").evaluateAll(nodes=>nodes.map(n=>({start:+n.dataset.start,end:+n.dataset.end})));
  assert.equal(hs[0].start,rows[0].start);assert.equal(hs.at(-1).end,rows.at(-1).end);
  for(let i=1;i<hs.length;i++)assert.equal(hs[i].start,hs[i-1].end);
