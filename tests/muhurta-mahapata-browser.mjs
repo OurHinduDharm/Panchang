@@ -87,6 +87,13 @@ try{
  assert.match(await knowledge.innerText(),/करोड़ सूर्यग्रहणों/);
  assert.match(await knowledge.innerText(),/मन्त्र-जप/);
  assert.match(await knowledge.innerText(),/स्तोत्रात्मक उपासना/);
+ for(const guide of [knowledge,section.locator(".special-mahapata-guide")]){
+  const link=guide.getByRole("link",{name:"स्तोत्रात्मक उपासना",includeHidden:true});
+  assert.equal(await link.count(),1);
+  assert.equal(await link.getAttribute("href"),"https://ourhindudharm.blogspot.com/p/stotra.html?m=1");
+  assert.equal(await link.getAttribute("target"),"_blank");
+ }
+ assert.equal(await page.locator(".varuni-yoga-card a[href*='stotra.html'], #special-punya-kaal .special-kaal-card a[href*='stotra.html']").count(),0);
  assert.match(await knowledge.innerText(),/नारदपुराण २.४१.४४/);
  assert.equal(await knowledge.locator("summary svg").count(),1);
  assert.match(await knowledge.locator("blockquote").innerText(),/त्रिकोटिकुलमुद्धरेत्/);
