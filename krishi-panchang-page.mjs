@@ -57,9 +57,11 @@ $("city").addEventListener("input",async()=>{
   }
  }catch{if(ticket===token)$("choices").textContent="शहर सूची अभी उपलब्ध नहीं।"}
 });
-function resultRow(w,heading){
+function resultRow(w,heading,{showDate=true}={}){
  const row=el("div");row.className="result-row";
- row.append(el("p",dateLabel(w.date)),el("p",heading),el("p",fmt.format(w.start)+" – "+fmt.format(w.end)));
+ if(showDate){const date=el("h3",dateLabel(w.date));date.className="result-date";row.append(date)}
+ if(heading)row.append(el("p",heading));
+ const time=el("p",fmt.format(w.start)+" – "+fmt.format(w.end));time.className="result-time";row.append(time);
  const info=[stars[w.nakshatra]+" नक्षत्र"];
  if(w.tithi!=null)info.push((w.tithi<15?"शुक्ल ":"कृष्ण ")+(w.tithi===29?"अमावस्या":tithis[w.tithi%15]));
  if(w.lagna!=null)info.push(rashis[w.lagna-1]+" लग्न");
@@ -69,16 +71,26 @@ function card(title){const c=el("section");c.className="card";c.append(el("h2",t
 function disclosure(title){const d=el("details");d.append(el("summary",title));return d}
 // Keep annual results readable on small screens; all calculated rows remain accessible.
 function appendPagedRows(container,rows,renderRow){
- const batchSize=12;
+ const batchSize=12,byDate=new Map();
+ for(const row of rows){
+  if(!byDate.has(row.date))byDate.set(row.date,[]);
+  byDate.get(row.date).push(row);
+ }
+ const groups=[...byDate.entries()];
  let offset=0;
  const more=el("button");more.type="button";more.className="result-more";
  const appendBatch=()=>{
   const fragment=document.createDocumentFragment();
-  for(const row of rows.slice(offset,offset+batchSize))fragment.append(renderRow(row));
-  offset=Math.min(offset+batchSize,rows.length);
+  for(const [date,dayRows] of groups.slice(offset,offset+batchSize)){
+   const group=el("section");group.className="result-day";group.dataset.date=date;
+   const heading=el("h3",dateLabel(date));heading.className="result-date";group.append(heading);
+   for(const row of dayRows)group.append(renderRow(row));
+   fragment.append(group);
+  }
+  offset=Math.min(offset+batchSize,groups.length);
   container.insertBefore(fragment,more);
-  more.hidden=offset>=rows.length;
-  more.textContent="और समय देखें ("+(rows.length-offset)+" शेष)";
+  more.hidden=offset>=groups.length;
+  more.textContent="और दिन देखें ("+(groups.length-offset)+" शेष)";
  };
  more.addEventListener("click",appendBatch);
  container.append(more);appendBatch();
@@ -95,12 +107,12 @@ function render(r,activity,firstOnly){
   const c=card(title+" — चयनित नियम के अनुकूल समय");
   c.append(el("p",r.matches.length+" अंतराल · "+r.scanned+" दिन जाँचे"));
   if(!r.matches.length)c.append(el("p",r.status==="partial"?"उपलब्ध दिनों में कोई अनुकूल समय नहीं मिला।":"इस अवधि में इस नियम का अनुकूल समय नहीं मिला।"));
-  if(r.matches.length)appendPagedRows(c,r.matches,w=>resultRow(w,"विधान के अनुरूप"));
+  if(r.matches.length)appendPagedRows(c,r.matches,w=>resultRow(w,null,{showDate:false}));
   root.append(c);
   if(r.prohibitions.length){
    const d=disclosure(title+" निषिद्ध — "+r.prohibitions.length+" अंतराल");
    const reasons={weekday:"वार",nakshatra:"नक्षत्र",tithi:"तिथि",lagna:"लग्न"};
-   appendPagedRows(d,r.prohibitions,w=>resultRow(w,w.prohibited?.length?w.prohibited.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध":"मंगलवार / शनिवार का स्पष्ट निषेध"));
+   appendPagedRows(d,r.prohibitions,w=>resultRow(w,w.prohibited?.length?w.prohibited.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध":"मंगलवार / शनिवार का स्पष्ट निषेध",{showDate:false}));
    const c=card("निषिद्ध काल");c.append(d);root.append(c);
   }
   const empty=r.days.filter(x=>x.status==="no-match");
