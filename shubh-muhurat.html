@@ -53,6 +53,8 @@ input,select,button{border-color:#d7b995;min-height:46px}
 #daily-overview #result .card{box-shadow:none;margin:10px 0;border-radius:10px}
 @media(min-width:640px){main{padding:18px}.card{padding:20px}#muhurta-categories{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .period-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}.period-nav button{background:#fff8ec;color:#783d11;border-color:#d7b995;font-size:14px;line-height:1.35;padding:8px 3px;min-height:46px}.period-nav button:disabled{opacity:.45;cursor:default}.period-nav .current-period{background:#a74808;color:white}.selected-period{font-weight:700;color:#78401b;text-align:center;margin:6px 0 0;font-size:16px;overflow-wrap:anywhere}#daily-selected-date{display:block;font-size:14px;color:var(--muted);font-weight:500}
+#varuni-events .period-nav{grid-template-columns:repeat(2,minmax(0,1fr))}#varuni-events .varuni-notice:empty{display:none}#varuni-events .varuni-notice,#varuni-events .varuni-past{font-size:13px;color:#76502d}
+.punya-gyan-summary{display:flex;align-items:center;gap:8px;min-height:44px;color:#7a2500;cursor:pointer}.punya-gyan-summary svg{flex:none;width:19px;height:19px}.punya-gyan-summary:focus-visible{outline:2px solid #c27816;outline-offset:3px}#varuni-knowledge{margin-top:12px}#varuni-knowledge p{margin:8px 0;line-height:1.6}
 </style></head>
 <body><main><header><div class="site-kicker">OurHinduDharm</div><h1>शुभ मुहूर्त</h1><p>कार्य चुनें और अपने स्थान के अनुसार शुभ समय जानें</p></header>
 <form class="card" id="form"><label for="city">कार्य का स्थान</label><input id="city" type="search" autocomplete="off" placeholder="शहर खोजें" maxlength="100"><div id="choices" aria-live="polite"></div><p id="selected"></p><label for="date">दिनांक</label><input id="date" type="date" required min="2026-01-01" max="2040-12-31"><div class="period-nav" role="group" aria-label="दिन बदलें"><button type="button" id="day-prev">‹ पिछला दिन</button><button type="button" id="day-today" class="current-period">आज</button><button type="button" id="day-next">अगला दिन ›</button></div><p id="selected-date" class="selected-period" aria-live="polite"></p></form>
@@ -65,6 +67,24 @@ input,select,button{border-color:#d7b995;min-height:46px}
 <div class="period-nav" role="group" aria-label="महापात का मास बदलें"><button type="button" id="mahapata-prev">‹ पिछला मास</button><button type="button" id="mahapata-current" class="current-period">वर्तमान मास</button><button type="button" id="mahapata-next">अगला मास ›</button></div><p id="mahapata-selected-month" class="selected-period" aria-live="polite"></p>
 <p id="mahapata-status" role="status">महापात काल लोड हो रहा है।</p>
 <div id="mahapata-events"></div>
+<div id="varuni-panel" class="special-calendar" aria-labelledby="varuni-title">
+<h3 id="varuni-title">आगामी वारुणी, महावारुणी एवं महामहावारुणी योग</h3>
+<p>चैत्र कृष्ण त्रयोदशी और शतभिषा के संयोग पर आधारित स्वीकृत गणना। पिथौरागढ़ · भारतीय मानक समय · 2026–2041</p>
+<p>प्रत्येक योग का एक संयोग देखें। अगला या पिछला योग बटन दबाने पर ही उसकी प्रविष्टि दिखाई जाएगी।</p>
+<p id="varuni-status" role="status"></p>
+<div id="varuni-events" class="special-calendar-content"></div>
+<details id="varuni-knowledge" class="special-calendar">
+<summary class="punya-gyan-summary" title="पंचांग ज्ञान"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 3.8 5.5 3.8 2.5 5v14c3-1.2 6.5-1.2 9.5 1 3-2.2 6.5-2.2 9.5-1V5c-3-1.2-6.5-1.2-9.5 1Zm0 0v14"/></svg>पंचांग ज्ञान — वारुणी योग</summary>
+<p><strong>वारुणी योग</strong> — चैत्र कृष्ण त्रयोदशी और शतभिषा का संयोग। निर्णयसिन्धु के अनुसार इस काल में गंगास्नान सौ सूर्यग्रहणों के स्नान के तुल्य है।</p>
+<p><strong>महावारुणी योग</strong> — वारुणी के साथ शनिवार का संयोग। गंगास्नान करोड़ सूर्यग्रहणों के स्नान के तुल्य कहा गया है।</p>
+<p><strong>महामहावारुणी योग</strong> — महावारुणी के साथ शुभ नामक नित्य योग का संयोग। इसमें कुलोद्धार की विशेष महिमा कही गई है।</p>
+<p><strong>क्या करें?</strong> योगकाल में श्रद्धापूर्वक गंगास्नान एवं यथाशक्ति दान करें। गंगा जाना सम्भव न हो तो घर पर स्नान करके गंगा का स्मरण करें। इष्टदेव का पूजन, अपने अधिकार के अनुसार मन्त्र-जप, नामस्मरण एवं <a href="https://ourhindudharm.blogspot.com/p/stotra.html?m=1" target="_blank" rel="noopener noreferrer">स्तोत्रात्मक उपासना</a> भी कर सकते हैं।</p>
+<p>धर्मसिन्धु में वारुणी के स्नानादि कर्म ग्रहणादि पर्व के तुल्य फलदायी कहे गए हैं। नारदपुराण २.४१.४४ में गंगा में किए गए जप, तप, दान और देवपूजन की विशेष महिमा है। स्तोत्रपाठ सामान्य भक्तिपरक साधना है; उसके लिए वारुणी-विशेष का पृथक गुणित फल यहाँ नहीं कहा गया है।</p>
+<blockquote class="special-kaal-verse">शुभयोगसमायुक्ता शनौ शतभिषा यदि । महामहेति विख्याता त्रिकोटिकुलमुद्धरेत् ॥</blockquote>
+<p><strong>अर्थ</strong> — शनिवार को शतभिषा तथा शुभ योग के संयोग से महामहावारुणी होती है; इसमें तीन करोड़ कुलों के उद्धार की महिमा कही गई है।</p>
+<p><strong>शास्त्रीय आधार</strong> — निर्णयसिन्धु, चैत्रमास प्रकरण (स्कन्दपुराण का उद्धरण); श्रीमद्देवीभागवत ९.११.३५–३७; धर्मसिन्धु, चैत्रमास; नारदपुराण २.४१.४४।</p>
+</details>
+</div>
 </section>
 <section class="card"><h2>मुहूर्त विचार का आधार</h2><p>कार्य के अनुसार शास्त्रीय नियमों का संयुक्त विचार करके समय निकाले जाते हैं।</p><p><a href="https://ourhindudharm.blogspot.com/p/krishi-panchang.html" target="_blank" rel="noopener">भारतीय कृषि पंचांग देखें</a></p><a href="https://ourhindudharm.blogspot.com/p/panchang-today.html" target="_blank" rel="noopener">दैनिक पंचांग — चौघड़िया, राहुकाल एवं दिशाशूल देखें</a></section>
-<noscript>गणना के लिए JavaScript आवश्यक है।</noscript></main><script type="module" src="./shubh-muhurat-date-nav.mjs"></script><script type="module" src="./shubh-muhurat-page.mjs"></script><script type="module" src="./shubh-mahapata-calendar.mjs"></script></body></html>
+<noscript>गणना के लिए JavaScript आवश्यक है।</noscript></main><script type="module" src="./shubh-muhurat-date-nav.mjs"></script><script type="module" src="./shubh-muhurat-page.mjs"></script><script type="module" src="./shubh-mahapata-calendar.mjs"></script><script type="module" src="./shubh-varuni-calendar.mjs"></script></body></html>
