@@ -1,0 +1,17 @@
+<!-- Preview: verify GitHub Pages and Blogger mobile rendering before publication. -->
+<div id="ohd-krishi-embed" style="max-width:960px;margin:auto">
+  <iframe id="ohd-krishi-frame" title="भारतीय कृषि पंचांग" src="https://ourhindudharm.github.io/Panchang/krishi-panchang.html" loading="lazy" style="display:block;width:100%;height:1250px;border:0;border-radius:12px" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+  <p><a href="https://ourhindudharm.github.io/Panchang/krishi-panchang.html" target="_blank" rel="noopener noreferrer">पूर्ण स्क्रीन में कृषि पंचांग देखें</a></p>
+</div>
+<script>
+(function(){
+ var frame=document.getElementById("ohd-krishi-frame");
+ if(!frame)return;
+ window.addEventListener("message",function(e){
+  if(e.origin!=="https://ourhindudharm.github.io"||e.source!==frame.contentWindow)return;
+  var d=e.data;
+  if(!d||d.type!=="ohd-krishi-height"||!Number.isFinite(d.height)||d.height<200)return;
+  frame.style.height=Math.min(20000,Math.ceil(d.height))+"px";
+ });
+})();
+</script>
