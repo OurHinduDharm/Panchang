@@ -80,3 +80,24 @@ test("subtle evidence accompanies actual marriage intervals without invented vet
   assert.ok(!r.decision.failed.some(k=>/^(ekargala|latha|simhastha)-/.test(k)));
  }
 });
+
+test("2027 marriage intervals retain exact new evidence and independent exclusions",()=>{
+ const day=engine.day("2027-07-01",{activity:"vivaha",bride:{rashi:1},groom:{rashi:5}});
+ assert.ok(day.rows.length>0);
+ const expected=[6,4,8,6,10,8,12,10,2,12,4,2];
+ for(const r of day.rows){
+  const e=r.decision.subtleDosha;
+  assert.equal(e.masaDagdha.hit,(r.limbs.tithi-1)%15+1===expected[r.grahas.sun.rashi-1]);
+  assert.ok(Array.isArray(e.jamitra.lagnaExactNavamsha));
+  assert.equal(e.solarLunarRelief.scope,"candidate-relief-only");
+  assert.ok(!r.decision.failed.some(k=>/^(masa-dagdha|jamitra|solar-lunar-relief)-/.test(k)));
+  for(const body of e.jamitra.lagnaExactNavamsha)
+   assert.ok(e.jamitra.lagnaSeventh.includes(body));
+ }
+ // The row edges, not midnight samples, supply the exact navamsha.
+ for(const r of [day.rows[0],day.rows[Math.floor(day.rows.length/2)],day.rows.at(-1)]){
+  const end=engine.at(r.end-1,{detail:false});
+  assert.equal(end.lagna.navamshaRashi,r.lagna.navamshaRashi);
+  assert.equal(end.limbs.tithi,r.limbs.tithi);
+ }
+});
