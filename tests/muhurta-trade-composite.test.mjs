@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {tradeDecision,tradeCompositeIntervals} from "../muhurta-trade-composite.mjs";
+import {tradeDecision,tradeCompositeIntervals,tradeCompositeDay} from "../muhurta-trade-composite.mjs";
+import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
+import {options} from "./muhurta-engine-helpers.mjs";
 const sellChart={sun:{house:3,nature:"malefic"},moon:{house:4,nature:"benefic"},mars:{house:6,nature:"malefic"},mercury:{house:7,nature:"benefic"},jupiter:{house:9,nature:"benefic"},venus:{house:10,nature:"benefic"},saturn:{house:11,nature:"malefic"},rahu:{house:3,nature:"malefic"},ketu:{house:9,nature:"malefic"}};
 const sale={activity:"sell",saleProfile:"nss-2016-eight-grahas",nakshatra:1,tithi:2,weekday:2,lagna:1,grahas:sellChart};
 test("MC 2.16 purchase, sale separate from shop",()=>{
@@ -46,6 +48,33 @@ test("malformed boundary rows fail closed without throwing",()=>{
  for(const key of ["panchanga","charts"]){
   for(const bad of [[null],[null,key==="panchanga"?p:c],[key==="panchanga"?p:c,null]]){
    assert.deepEqual(tradeCompositeIntervals({...input,[key]:bad}),{status:"unavailable",rows:[],windows:[]});
+  }
+ }
+});
+
+test("shared real ephemeris partitions feed all trade activities without publication approval",()=>{
+ const engine=createMuhurtaEngine(options);
+ // A single real sunrise day is reused across activities; buy decisions
+ // must not become a gate on sale or shop.
+ for(const date of ["2026-12-14","2033-07-23","2040-12-30"]){
+  const day=engine.day(date,{activity:"buy"});
+  const host={day:(d,request)=>{assert.equal(d,date);assert.equal(request.activity,"buy");return day}};
+  for(const activity of ["buy","sell","shop"]){
+   const saleProfile=activity==="sell"?"nss-2016-eight-grahas":null;
+   const r=tradeCompositeDay(host,date,{activity,saleProfile});
+   assert.equal(r.publicationApproved,false);
+   assert.equal(r.scope,"trade-source-conditions-only");
+   assert.equal(r.rows.length,day.rows.length);
+   assert.equal(r.rows[0].start,day.start);
+   assert.equal(r.rows.at(-1).end,day.end);
+   for(const [i,row] of r.rows.entries()){
+    const source=day.rows[i];
+    assert.equal(row.start,source.start);
+    assert.equal(row.end,source.end);
+    const expected=tradeDecision({activity,saleProfile,nakshatra:source.nakshatra,tithi:source.tithi,lagna:source.lagna.rashi,weekday:day.weekday,abhijit:source.grahas.moon.abhijit,grahas:source.grahas});
+    assert.equal(row.status,expected.status);
+    if(row.status==="matched")assert.ok(r.windows.some(w=>w.start<=row.start&&w.end>=row.end));
+   }
   }
  }
 });
