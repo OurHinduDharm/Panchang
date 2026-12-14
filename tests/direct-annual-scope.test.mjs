@@ -897,6 +897,10 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       // could not be merged. Do not weaken the prior inventory assertion.
       const bhishma=data.inventory.records.filter(r=>/^bhishma-/.test(r.ruleId));
       assert.equal(bhishma.length,1);
+      const bhishmaHolds=data.automatic.records.filter(r=>/^bhishma-/.test(r.ruleId)&&r.calculationStatus==="unresolved");
+      assert.deepEqual(bhishmaHolds.map(r=>[r.contentKey,r.date]),
+        year===2032?[["भीष्माष्टमी एवं भीष्म तर्पण",undefined]]:[]);
+
       assert.equal(result.coverage.expected-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
@@ -1019,7 +1023,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
       assert.deepEqual(held.filter(r=>r.ruleId==="dharmasindhu-chaturdashi-shraddha-aparahna").map(r=>r.contentKey),
         []);
-      assert.equal(held.filter(r=>r.ruleId!=="dharmasindhu-chaturdashi-shraddha-aparahna"&&!r.ruleId.startsWith("ordinary-annual-")&&r.ruleId!=="ashadha-gupta-dashami-parana"&&r.ruleId!=="jagannath-rath-yatra-dwitiya"&&r.ruleId!=="ashadha-gupt-navratri-worship-udaya"&&r.ruleId!=="samaveda-upakarma-aparahna"&&r.ruleId!=="navratri-mahanavami-evening-udaya"&&r.ruleId!=="navratri-mahashtami-source-consensus"&&r.ruleId!=="purnimanta-month-start-unique-udaya"&&r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
+      assert.equal(held.filter(r=>!bhishmaHolds.includes(r)&&r.ruleId!=="dharmasindhu-chaturdashi-shraddha-aparahna"&&!r.ruleId.startsWith("ordinary-annual-")&&r.ruleId!=="ashadha-gupta-dashami-parana"&&r.ruleId!=="jagannath-rath-yatra-dwitiya"&&r.ruleId!=="ashadha-gupt-navratri-worship-udaya"&&r.ruleId!=="samaveda-upakarma-aparahna"&&r.ruleId!=="navratri-mahanavami-evening-udaya"&&r.ruleId!=="navratri-mahashtami-source-consensus"&&r.ruleId!=="purnimanta-month-start-unique-udaya"&&r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
