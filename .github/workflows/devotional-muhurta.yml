@@ -1,0 +1,15 @@
+name: Devotional muhurta source screens
+on:
+  pull_request:
+    paths: ['devotional-muhurta.mjs','tests/devotional-muhurta.test.mjs','research/devotional-muhurta.md','.github/workflows/devotional-muhurta.yml']
+permissions:
+  contents: read
+jobs:
+  source-rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/devotional-muhurta.test.mjs
