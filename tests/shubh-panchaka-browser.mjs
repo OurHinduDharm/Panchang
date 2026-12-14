@@ -7,7 +7,7 @@ import {chromium} from "playwright";
 // assumed. This verifies rendering, not the live CDN or source certification.
 const root=resolve("."),origin="https://muhurta.test",astronomyUrl="https://esm.sh/astronomy-engine@2.1.19";
 const bundle=await build({
- stdin:{contents:'export {getPanchangam} from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export {getAyanamsa} from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export {getRahuPosition} from "@ishubhamx/panchangam-js"; export {Observer} from "astronomy-engine";',resolveDir:root},
+ stdin:{contents:'export {getPanchangam} from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export {getAyanamsa} from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export {getRahuPosition} from "@ishubhamx/panchangam-js/dist/core/planetary.js"; export {Observer} from "astronomy-engine";',resolveDir:root},
  bundle:true,write:false,platform:"browser",format:"esm",
  banner:{js:'import * as sharedAstronomy from "https://esm.sh/astronomy-engine@2.1.19"; const require = name => { if(name === "https://esm.sh/astronomy-engine@2.1.19") return sharedAstronomy; throw new Error("Unexpected require: "+name); };'},
  plugins:[{name:"shared-observer",setup(b){b.onResolve({filter:/^astronomy-engine$/},()=>({path:astronomyUrl,external:true}))}}]
