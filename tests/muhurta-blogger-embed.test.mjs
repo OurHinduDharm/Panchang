@@ -22,3 +22,19 @@ for(const [file,type] of [["shubh-muhurat","ohd-muhurta-height"],["krishi-pancha
   if(file==="shubh-muhurat"){const u=new URL(frame.src);assert.equal(u.searchParams.get("specialType"),"vyatipata-mahapat");assert.equal(u.searchParams.get("year"),"2027");assert.equal(u.hash,"#special-punya-kaal")}
  });
 }
+
+test("Public muhurta navigation stays on OurHinduDharm Blogger",async()=>{
+ for(const file of ["shubh-muhurat","krishi-panchang"]){
+  for(const relative of ["../docs/"+file+"-blogger-snippet.html","../"+file+".html"]){
+   const html=await readFile(new URL(relative,import.meta.url),"utf8");
+   const links=[...html.matchAll(/<a\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)];
+   assert.ok(links.length>0,relative+" retains useful Blogger navigation");
+   for(const match of links){
+    const href=match[1]??match[2]??match[3];
+    if(href.startsWith("#"))continue;
+    const url=new URL(href,"https://ourhindudharm.blogspot.com/");
+    assert.equal(url.origin,"https://ourhindudharm.blogspot.com",relative+" must not direct readers to another host");
+   }
+  }
+ }
+});
