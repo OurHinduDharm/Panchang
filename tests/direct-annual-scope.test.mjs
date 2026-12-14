@@ -757,11 +757,10 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.equal(row?.calculationStatus,"selected",key);
       assert.equal(row?.date,jayantiRefs[i],key);
     }
-    // Approved local 2026–2030 cards, not date overrides. The Kansa
-    // 2027 double-sunrise case is deliberately separate from ordinary cases.
+    // Recomputed approved local 2026–2030 cards, not date overrides.
     const batchTwoRefs={
       2026:{"लाभ पंचमी":"2026-11-14","कंस वध":"2026-11-20","श्री बगलामुखी महाविद्या जयन्ती":"2026-04-24"},
-      2027:{"लाभ पंचमी":"2027-11-03"},
+      2027:{"लाभ पंचमी":"2027-11-03","कंस वध":"2027-11-08"},
       2028:{"लाभ पंचमी":"2028-10-22","कंस वध":"2028-10-27","श्री बगलामुखी महाविद्या जयन्ती":"2028-05-02"},
       2029:{"कंस वध":"2029-11-15","श्री बगलामुखी महाविद्या जयन्ती":"2029-05-21"},
       2030:{"लाभ पंचमी":"2030-10-31","कंस वध":"2030-11-04"}
@@ -2429,12 +2428,46 @@ test("Pithoragarh 2027 Ashadha start uses its own skipped-Pratipada morning rule
   assert.ok(auditDirectOccurrenceCoverage(input,tampered,scope.adjacentOccurrences).issues.some(i=>
     i.occurrenceId===direct[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
   assert.equal(get("festivals/2027-07.json").events.filter(e=>e.date===approved&&/आषाढ़ गुप्त नवरात्र प्रारं/.test(e.title)).length,1);
-  // The same audit must not infer a two-sunrise Kansa Vadh rule merely
-  // because Drik confirms the existing November 8 card for this year.
+});
+
+test("Kansa Vadh 2027 reconciles the existing 8 November card without treating Pradosha as its day rule",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const rule=majorFestivalRules.find(r=>r.contentKey==="कंस वध");
+  const date="2027-11-08", evidence="kansa-vadh-full-first-sunrise-short-next-tail";
+  assert.equal(rule.ruleVersion,"2");
+  const d27=sampleFestivalPanchangDays(2027,loc,299,32);
+  const d26=sampleFestivalPanchangDays(2026,loc,305,32);
+  const review=dailyPanchang=>rule.calculate({dailyPanchang});
+  assert.deepEqual(review(d27),{date,evidence});
+  // 2026 had Dashami the previous evening, but only the next sunrise.
+  // Keep its original 20 November card and ordinary selection.
+  assert.deepEqual(review(d26),{date:"2026-11-20",evidence:"ordinary-regular-unique-udaya"});
+  for(const omit of ["2027-11-07","2027-11-08","2027-11-09","2027-11-10"])
+    assert.equal(review(d27.filter(d=>d.date!==omit)).date,undefined);
+  const longerTail=d27.map(d=>{
+    if(d.date!=="2027-11-09")return d;
+    const [first,next,...later]=d.tithiIntervals;
+    const endTime=new Date(Date.parse(d.sunrise)+3*3600000).toISOString();
+    return {...d,tithiEndTime:endTime,sunriseTithi:{...d.sunriseTithi,tithiEndTime:endTime},
+      tithiIntervals:[{...first,endTime},{...next,startTime:endTime},...later]};
+  });
+  assert.equal(review(longerTail).date,undefined,"long second-day remainder is not covered by the witness");
+  const input={annual:annual(2027),previous:annual(2026),next:annual(2028),catalogue,astronomy};
+  const scope=calculateDirectAnnualScope(input), data=scope.calculation;
+  assert.deepEqual(scope.coverage.issues,[]);
   const kansa=data.automatic.records.filter(r=>r.contentKey==="कंस वध");
-  assert.equal(kansa.length,1);
-  assert.equal(kansa[0].calculationStatus,"unresolved");
-  assert.deepEqual(get("festivals/2027-11.json").events.filter(e=>e.title==="कंस वध").map(e=>e.date),["2027-11-08"]);
+  assert.deepEqual(kansa.map(r=>[r.date,r.hinduTithi,r.calculationStatus,r.calculationEvidence]),
+    [[date,"कार्तिक शुक्ल दशमी","selected",evidence]]);
+  for(const [changed,reason] of [
+    [{date:"2027-11-09",selectedDate:"2027-11-09"},"date-outside-independent-occurrence"],
+    [{calculationEvidence:"ordinary-regular-unique-udaya"},"independent-kansa-vadh-basis-mismatch"]
+  ]){
+    const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+      r===kansa[0]?{...r,...changed}:r)}};
+    assert.ok(auditDirectOccurrenceCoverage(input,altered,scope.adjacentOccurrences).issues.some(i=>
+      i.occurrenceId===kansa[0].occurrenceId&&i.reason===reason));
+  }
+  assert.deepEqual(get("festivals/2027-11.json").events.filter(e=>e.title==="कंस वध").map(e=>e.date),[date]);
 });
 
 test("witnessed repeated Sharadiya Navami permits next morning Dashami parana, not a new general Navami rule",()=>{
