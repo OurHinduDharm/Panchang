@@ -53,6 +53,7 @@ input,select,button{border-color:#d7b995;min-height:46px}
 #daily-overview #result .card{box-shadow:none;margin:10px 0;border-radius:10px}
 @media(min-width:640px){main{padding:18px}.card{padding:20px}#muhurta-categories{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .period-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}.period-nav button{background:#fff8ec;color:#783d11;border-color:#d7b995;font-size:14px;line-height:1.35;padding:8px 3px;min-height:46px}.period-nav button:disabled{opacity:.45;cursor:default}.period-nav .current-period{background:#a74808;color:white}.selected-period{font-weight:700;color:#78401b;text-align:center;margin:6px 0 0;font-size:16px;overflow-wrap:anywhere}#daily-selected-date{display:block;font-size:14px;color:var(--muted);font-weight:500}
+#varuni-events .period-nav{grid-template-columns:repeat(2,minmax(0,1fr))}#varuni-events .varuni-notice:empty{display:none}#varuni-events .varuni-notice,#varuni-events .varuni-past{font-size:13px;color:#76502d}
 </style></head>
 <body><main><header><div class="site-kicker">OurHinduDharm</div><h1>शुभ मुहूर्त</h1><p>कार्य चुनें और अपने स्थान के अनुसार शुभ समय जानें</p></header>
 <form class="card" id="form"><label for="city">कार्य का स्थान</label><input id="city" type="search" autocomplete="off" placeholder="शहर खोजें" maxlength="100"><div id="choices" aria-live="polite"></div><p id="selected"></p><label for="date">दिनांक</label><input id="date" type="date" required min="2026-01-01" max="2040-12-31"><div class="period-nav" role="group" aria-label="दिन बदलें"><button type="button" id="day-prev">‹ पिछला दिन</button><button type="button" id="day-today" class="current-period">आज</button><button type="button" id="day-next">अगला दिन ›</button></div><p id="selected-date" class="selected-period" aria-live="polite"></p></form>
@@ -68,7 +69,7 @@ input,select,button{border-color:#d7b995;min-height:46px}
 <div id="varuni-panel" class="special-calendar" aria-labelledby="varuni-title">
 <h3 id="varuni-title">आगामी वारुणी, महावारुणी एवं महामहावारुणी योग</h3>
 <p>चैत्र कृष्ण त्रयोदशी और शतभिषा के संयोग पर आधारित स्वीकृत गणना। पिथौरागढ़ · भारतीय मानक समय · 2026–2041</p>
-<label><input id="varuni-history" type="checkbox"> पिछले स्वीकृत योग भी देखें</label>
+<p>प्रत्येक योग का एक संयोग देखें। अगला या पिछला योग बटन दबाने पर ही उसकी प्रविष्टि दिखाई जाएगी।</p>
 <p id="varuni-status" role="status"></p>
 <div id="varuni-events" class="special-calendar-content"></div>
 </div>
