@@ -5402,6 +5402,9 @@ function specialPunyaKaalMonthUrl(year,month,event){
   url.searchParams.set("year",String(year));
   url.searchParams.set("month",String(month).padStart(2,"0"));
   if(event?.isMahapata&&/^\d{4}-\d{2}-\d{2}$/.test(event.date)&&["vyatipata-mahapat","vaidhriti-mahapat"].includes(event.type)){
+    // The approved monthly register owns the event by its sparsha date.
+    url.searchParams.set("year",event.date.slice(0,4));
+    url.searchParams.set("month",event.date.slice(5,7));
     url.searchParams.set("specialFocus",event.date);
     url.searchParams.set("specialType",event.type);
   }
