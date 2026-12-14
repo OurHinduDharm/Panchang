@@ -1,3 +1,4 @@
+import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
 import { bhadraDisplayState, bhadraPartDisplaySegments, selectBhadraInterval, findBhadraTithi, bhadraResidencePeriods, bhadraDisplayWithResidence } from "./bhadra-display-policy.mjs";
 import { normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 import { resolveCityObserver } from "./panchang-city-observer.mjs";
@@ -18,6 +19,8 @@ import {
   SunPosition
 } from "https://esm.sh/astronomy-engine@2.1.19";
 
+import {permitPublicWidget} from "./public-host-guard.mjs";
+if(!permitPublicWidget(window,document,"#ohdPanchang","https://ourhindudharm.blogspot.com/p/panchang-today.html"))throw new Error("Unauthorized Panchang host");
 let selectedLocation = null;
 let currentSankalpContext = null;
 let liveTimePeriodContext = null;
@@ -7405,6 +7408,7 @@ window.useMyLocation = function(){
 /* =========================================================
    FOOTER
    ========================================================= */
+ensureRelatedMuhurtaFooter(document.getElementById("ohdPanchang"),{currentPath:"/p/panchang-today.html"});
 document.getElementById(
   "current-year"
 ).textContent = new Date().getFullYear();

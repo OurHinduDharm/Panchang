@@ -60,3 +60,11 @@ test("MC 2.33 storage: 17 stars, nine lagnas and four benefic weekdays; no inven
  assert.equal(e("mcStorage",{nakshatra:3,weekday:1,lagna:10}).status,"prescribed");
  assert.equal(e("mcStorage",{nakshatra:3,weekday:1,lagna:10,tithi:29}).status,"prescribed");
 });
+
+
+test("MC 2.32a threshing: nine stars, no transplanted weekday restriction",()=>{
+ const stars=[3,9,10,11,16,17,18,21,26];
+ for(let n=0;n<27;n++)for(let w=0;w<7;w++)assert.equal(e("mcThresh",{nakshatra:n,weekday:w}).status,stars.includes(n)?"prescribed":"not-specified");
+ assert.equal(e("mcThresh",{nakshatra:3,weekday:6,tithi:29,lagna:1}).status,"prescribed");
+ assert.equal(e("mcThresh",{nakshatra:4,weekday:1}).status,"not-specified");
+});

@@ -1,3 +1,15 @@
+import {ensureRelatedMuhurtaFooter,generalToolPath} from "./related-muhurta-footer.mjs";
+const navigationRoot=document.querySelector("main");
+if(window.parent===window){
+ ensureRelatedMuhurtaFooter(navigationRoot,{currentPath:"/p/krishi-panchang.html"});
+}else{
+ // The Blogger article owns general navigation when the new outer snippet is used.
+ const outerOwnsNav=new URLSearchParams(location.search).get("outerNav")==="1";
+ if(navigationRoot)for(const link of navigationRoot.querySelectorAll("a[href]")){
+  const path=generalToolPath(link.getAttribute("href"),document.baseURI);
+  if(path&&(outerOwnsNav||path==="/p/shubh-muhurat.html"))link.remove();
+ }
+}
 import * as Panchang from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
 import * as astronomy from "https://esm.sh/astronomy-engine@2.1.19";
 import {locations} from "./annual-tara-locations.mjs";
@@ -8,7 +20,7 @@ import {createMuhurtaIntervalProvider} from "./muhurta-intervals.mjs";
 import {muhurtaSearchDates,selectedAgniDay,searchMuhurtaRange} from "./muhurta-range-search.mjs";
 import {agricultureSourceFields} from "./agriculture-source-profiles.mjs";
 import {agricultureSourceDay} from "./agriculture-source-intervals.mjs";
-const activities=Object.freeze({"agni-hindi-seed":{title:"बीजवपन",source:"अग्निपुराण 121.48–49 — चयनित हिन्दी व्याख्या",fields:["nakshatras"]},"agni-hindi-plough":{title:"हलप्रवहण",source:"अग्निपुराण 121.46–48 — चयनित हिन्दी व्याख्या",fields:["nakshatras","tithis","lagnas"]},mcTransplant:{title:"सस्यरोपण",source:"मुहूर्तचिन्तामणि 2.32 एवं पीयूषधारा"},bsTree:{title:"वृक्षारोपण",source:"बृहत्संहिता 54.31 (अन्य संस्करण 55.31)"},mcHarvest:{title:"धान्यच्छेदन",source:"मुहूर्तचिन्तामणि 2.31 एवं पीयूषधारा"},mcStorage:{title:"धान्य संग्रह",source:"मुहूर्तचिन्तामणि 2.33 एवं पीयूषधारा"}});
+const activities=Object.freeze({"agni-hindi-seed":{title:"बीजवपन",source:"अग्निपुराण 121.48–49 — चयनित हिन्दी व्याख्या",fields:["nakshatras"]},"agni-hindi-plough":{title:"हलप्रवहण",source:"अग्निपुराण 121.46–48 — चयनित हिन्दी व्याख्या",fields:["nakshatras","tithis","lagnas"]},mcTransplant:{title:"सस्यरोपण",source:"मुहूर्तचिन्तामणि 2.32 एवं पीयूषधारा"},bsTree:{title:"वृक्षारोपण",source:"बृहत्संहिता 54.31 (अन्य संस्करण 55.31)"},mcHarvest:{title:"धान्यच्छेदन",source:"मुहूर्तचिन्तामणि 2.31 एवं पीयूषधारा"},mcThresh:{title:"कणमर्दन (मड़ाई)",source:"मुहूर्तचिन्तामणि 2.32 एवं पीयूषधारा"},mcStorage:{title:"धान्य संग्रह",source:"मुहूर्तचिन्तामणि 2.33 एवं पीयूषधारा"}});
 const $=id=>document.getElementById(id),zone="Asia/Kolkata";
 const fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:true});
 const dayfmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -57,9 +69,11 @@ $("city").addEventListener("input",async()=>{
   }
  }catch{if(ticket===token)$("choices").textContent="शहर सूची अभी उपलब्ध नहीं।"}
 });
-function resultRow(w,heading){
+function resultRow(w,heading,{showDate=true}={}){
  const row=el("div");row.className="result-row";
- row.append(el("p",dateLabel(w.date)),el("p",heading),el("p",fmt.format(w.start)+" – "+fmt.format(w.end)));
+ if(showDate){const date=el("h3",dateLabel(w.date));date.className="result-date";row.append(date)}
+ if(heading)row.append(el("p",heading));
+ const time=el("p",fmt.format(w.start)+" – "+fmt.format(w.end));time.className="result-time";row.append(time);
  const info=[stars[w.nakshatra]+" नक्षत्र"];
  if(w.tithi!=null)info.push((w.tithi<15?"शुक्ल ":"कृष्ण ")+(w.tithi===29?"अमावस्या":tithis[w.tithi%15]));
  if(w.lagna!=null)info.push(rashis[w.lagna-1]+" लग्न");
@@ -67,6 +81,32 @@ function resultRow(w,heading){
 }
 function card(title){const c=el("section");c.className="card";c.append(el("h2",title));return c}
 function disclosure(title){const d=el("details");d.append(el("summary",title));return d}
+// Keep annual results readable on small screens; all calculated rows remain accessible.
+function appendPagedRows(container,rows,renderRow){
+ const batchSize=12,byDate=new Map();
+ for(const row of rows){
+  if(!byDate.has(row.date))byDate.set(row.date,[]);
+  byDate.get(row.date).push(row);
+ }
+ const groups=[...byDate.entries()];
+ let offset=0;
+ const more=el("button");more.type="button";more.className="result-more";
+ const appendBatch=()=>{
+  const fragment=document.createDocumentFragment();
+  for(const [date,dayRows] of groups.slice(offset,offset+batchSize)){
+   const group=el("section");group.className="result-day";group.dataset.date=date;
+   const heading=el("h3",dateLabel(date));heading.className="result-date";group.append(heading);
+   for(const row of dayRows)group.append(renderRow(row));
+   fragment.append(group);
+  }
+  offset=Math.min(offset+batchSize,groups.length);
+  container.insertBefore(fragment,more);
+  more.hidden=offset>=groups.length;
+  more.textContent="और दिन देखें ("+(groups.length-offset)+" शेष)";
+ };
+ more.addEventListener("click",appendBatch);
+ container.append(more);appendBatch();
+}
 function render(r,activity,firstOnly){
  const root=$("result"),{title,source}=activities[activity];
  const proof=el("p","प्रमाण — "+source);proof.className="muted";root.append(proof);
@@ -79,12 +119,12 @@ function render(r,activity,firstOnly){
   const c=card(title+" — चयनित नियम के अनुकूल समय");
   c.append(el("p",r.matches.length+" अंतराल · "+r.scanned+" दिन जाँचे"));
   if(!r.matches.length)c.append(el("p",r.status==="partial"?"उपलब्ध दिनों में कोई अनुकूल समय नहीं मिला।":"इस अवधि में इस नियम का अनुकूल समय नहीं मिला।"));
-  for(const w of r.matches)c.append(resultRow(w,"विधान के अनुरूप"));
+  if(r.matches.length)appendPagedRows(c,r.matches,w=>resultRow(w,null,{showDate:false}));
   root.append(c);
   if(r.prohibitions.length){
    const d=disclosure(title+" निषिद्ध — "+r.prohibitions.length+" अंतराल");
    const reasons={weekday:"वार",nakshatra:"नक्षत्र",tithi:"तिथि",lagna:"लग्न"};
-   for(const w of r.prohibitions)d.append(resultRow(w,w.prohibited?.length?w.prohibited.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध":"मंगलवार / शनिवार का स्पष्ट निषेध"));
+   appendPagedRows(d,r.prohibitions,w=>resultRow(w,w.prohibited?.length?w.prohibited.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध":"मंगलवार / शनिवार का स्पष्ट निषेध",{showDate:false}));
    const c=card("निषिद्ध काल");c.append(d);root.append(c);
   }
   const empty=r.days.filter(x=>x.status==="no-match");

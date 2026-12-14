@@ -55,8 +55,8 @@ test("ordinary and witnessed repeated-Navami parana and Aparajita publish once",
  }
 });
 
-test("Dattatreya Jayanti is distinct from general Purnima and held on competing Pradosha evenings",()=>{
-  const dates=["12-28","12-16","12-05","12-24","12-14","12-03",null,"12-11",null,null];
+test("Dattatreya Jayanti is distinct from general Purnima including three independently verified two-evening outcomes",()=>{
+  const dates=["12-28","12-16","12-05","12-24","12-14","12-03","12-22","12-11","12-29","12-17"];
   for(let year=2031;year<=2040;year++){
     const data=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
     const cards=data.events.filter(event=>event.title==="दत्तात्रेय जयंती");
@@ -84,6 +84,31 @@ test("Magha month markers publish once, including the first sunrise after skippe
  }
  const december=JSON.parse(readFileSync(new URL("../data/festivals/2028-12.json",import.meta.url),"utf8"));
  assert.ok(!december.events.some(e=>e.title===title));
+});
+
+test("Gita Jayanti has its own article and same date as Smarta Mokshada, but no Parana",()=>{
+ const dates=["12-24","12-12","12-02","12-21","12-11","11-29","12-18","12-07","12-26","12-14"];
+ for(let year=2031;year<=2040;year++){
+   const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+   const cards=events.filter(event=>event.title==="गीता जयंती");
+   const fast=events.filter(event=>event.title==="मोक्षदा एकादशी");
+   assert.deepEqual(cards.map(e=>e.date),[`${year}-${dates[year-2031]}`]);
+   assert.ok(cards[0].articleUrl.endsWith("About-ShimadbhagvatGita-On-Mokshada-Ekadashi.html"));
+   assert.ok(!cards[0].muhurtaRule);
+   assert.deepEqual(fast.map(e=>e.date),cards.map(e=>e.date));
+   assert.equal(fast[0].muhurtaRule,"ekadashi-parana");
+   assert.equal(cards[0].hinduTithi,"मार्गशीर्ष शुक्ल एकादशी");
+ }
+});
+
+test("Kartika month starts publish exactly once per future year with the local sunrise tithi",()=>{
+ const dates=["10-31","10-19","10-09","10-28","10-18","10-06","10-25","10-14","11-01","10-21"];
+ for(let year=2031;year<=2040;year++){
+   const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+   const cards=events.filter(event=>event.title==="कार्तिक मास प्रारंभ");
+   assert.deepEqual(cards.map(e=>e.date),[`${year}-${dates[year-2031]}`]);
+   assert.equal(cards[0].hinduTithi,`कार्तिक कृष्ण ${year===2035?"द्वितीया":"प्रतिपदा"}`);
+ }
 });
 
 test("the regular Bhadrapada Purnima Shraddha is separate from its fast through 2040",()=>{
@@ -132,4 +157,86 @@ test("Chaturdashi Shraddha is distinct from the ordinary rites and holds unverif
    }else assert.equal(cards[0].articleUrl,"https://www.transliteral.org/pages/z80503222830/view");
    if(year===2028||year===2036)assert.ok(events.some(e=>e.date===date&&e.title==="मघा श्राद्ध"));
  }
+});
+
+test("2037 Chaitra opening appears once on the first of the two Pratipada sunrises",()=>{
+ const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-2037.json",import.meta.url),"utf8"));
+ const rows=events.filter(e=>e.title==="चैत्र नवरात्रि प्रारंभ");
+ assert.deepEqual(rows.map(e=>[e.date,e.hinduTithi]),[["2037-03-17","चैत्र शुक्ल प्रतिपदा"]]);
+});
+
+test("Bhishma cards separate different Shraddha and Tarpana dates and omit unresolved Tarpana",()=>{
+ const common={2031:"01-30",2034:"01-27",2036:"02-05",2038:"02-12",2039:"02-01"};
+ const shraddha={2032:"02-18",2033:"02-06",2035:"02-15",2037:"01-24",2040:"02-20"};
+ for(let year=2031;year<=2040;year++){
+   const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+   const expected=common[year]?[["भीष्माष्टमी एवं भीष्म तर्पण",year+"-"+common[year]]]:
+     shraddha[year]?[["भीष्माष्टमी श्राद्ध",year+"-"+shraddha[year]],...(year===2037?[["भीष्म तर्पण","2037-01-25"]]:[])]:[];
+   const cards=events.filter(e=>["भीष्माष्टमी एवं भीष्म तर्पण","भीष्माष्टमी श्राद्ध","भीष्म तर्पण"].includes(e.title));
+   assert.deepEqual(cards.map(e=>[e.title,e.date]),expected,year);
+   for(const e of cards)assert.equal(e.hinduTithi,"माघ शुक्ल अष्टमी");
+ }
+});
+
+test("All ten Govardhan dates are separate date-only cards in the partial release",()=>{
+ const dates=["11-15","11-03","10-24","11-11","10-31","10-20","11-08","10-28","11-16","11-05"];
+ for(let year=2031;year<=2040;year++){
+   const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+   const found=events.filter(e=>/^(गोवर्धन पूजा|अन्नकूट)(?:$|\s*[\/|])/u.test(e.title));
+   assert.deepEqual(found.map(e=>[e.date,e.title,e.hinduTithi,e.muhurtaRule]),[
+     [year+"-"+dates[year-2031],"गोवर्धन पूजा / अन्नकूट","कार्तिक शुक्ल प्रतिपदा",""]
+   ]);
+ }
+});
+
+test("Anant Chaturdashi is one regular date-only vrat card per year, not Ganesh Visarjan",()=>{
+ const dates=["09-29","09-18","09-08","09-27","09-16","09-04","09-23","09-12","09-01","09-19"];
+ for(let year=2031;year<=2040;year++){
+   const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+   const found=events.filter(e=>e.title.includes("अनंत चतुर्दशी"));
+   assert.deepEqual(found.map(e=>[e.date,e.title,e.hinduTithi,e.muhurtaRule,e.category]),[
+     [year+"-"+dates[year-2031],"अनंत चतुर्दशी","भाद्रपद शुक्ल चतुर्दशी","","व्रत"]
+   ]);
+   assert.doesNotMatch(found[0].description,/गणेश|विसर्जन/);
+   const visarjan=events.filter(e=>e.title.includes("गणेश विसर्जन"));
+   assert.deepEqual(visarjan.map(e=>[e.date,e.title,e.hinduTithi,e.muhurtaRule,e.category]),[
+     [found[0].date,"श्रीगणेश विसर्जन","भाद्रपद शुक्ल चतुर्दशी","","पर्व"]
+   ]);
+   if(year===2031)assert.ok(!events.some(e=>e.date==="2031-08-31"&&/अनंत चतुर्दशी|गणेश विसर्जन/.test(e.title)));
+ }
+});
+
+
+test("Haritalika is a standalone regular-month date-only fast for all ten released years",()=>{
+  const dates=["09-19","09-08","08-28","09-15","09-04","08-24","09-12","09-02","08-22","09-09"];
+  for(let year=2031;year<=2040;year++){
+    const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+    const cards=events.filter(e=>e.title.includes("हरतालिका"));
+    assert.deepEqual(cards.map(e=>[e.date,e.title,e.hinduTithi,e.muhurtaRule,e.category.trim()]),[
+      [year+"-"+dates[year-2031],"हरतालिका तीज","भाद्रपद शुक्ल तृतीया","","व्रत"]
+    ]);
+  }
+});
+
+
+test("Gangaur is one distinct Chaitra Gauri Puja card, including the 2034 skipped dawn",()=>{
+  const dates=["03-26","04-12","04-02","03-22","04-11","03-30","03-20","04-07","03-27","04-14"];
+  for(let year=2031;year<=2040;year++){
+    const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+    const cards=events.filter(e=>e.title.includes("गणगौर"));
+    assert.deepEqual(cards.map(e=>[e.date,e.title,e.hinduTithi,e.muhurtaRule,e.category.trim()]),[
+      [year+"-"+dates[year-2031],"गौरी पूजा / गणगौर","चैत्र शुक्ल तृतीया","","पर्व"]
+    ]);
+    assert.doesNotMatch(cards[0].title,/मत्स्य|मन्वादि|हरतालिका/);
+  }
+});
+
+
+test("2033 Bhadrapada Siddhivinayaka uses the complete first Madhyahna",()=>{
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-2033.json",import.meta.url),"utf8"));
+  const cards=events.filter(e=>e.title.startsWith("श्री गणेश चतुर्थी"));
+  assert.deepEqual(cards.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[
+    ["2033-08-28","भाद्रपद शुक्ल चतुर्थी","vinayaka-chaturthi-madhyahna"]
+  ]);
+  assert.deepEqual(events.filter(e=>e.title==="श्रीगणेश विसर्जन").map(e=>e.date),["2033-09-08"]);
 });

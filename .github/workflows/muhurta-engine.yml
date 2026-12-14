@@ -1,0 +1,57 @@
+name: Muhurta engine precision and performance
+on:
+  pull_request:
+    paths:
+      - 'muhurta-engine/**'
+      - 'core/sphuta-v1.mjs'
+      - 'mahapata-root-solver.mjs'
+      - 'scripts/*muhurta-engine*'
+      - 'scripts/check-muhurta-days.mjs'
+      - 'scripts/audit-muhurta-crossings.py'
+      - 'tests/muhurta-engine-*'
+      - '.github/workflows/muhurta-engine.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  numerical:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned providers for offline comparisons
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
+          python -m pip install skyfield==1.55 jplephem==2.24 numpy==2.3.5 pyswisseph==2.10.3.2
+      - name: Regress integrated and reused modules
+        run: |
+          node --test tests/muhurta-engine-*.test.mjs tests/muhurta-independent-ephemeris.test.mjs tests/muhurta-source-rules.test.mjs tests/muhurta-ceremony-screens.test.mjs tests/devotional-muhurta.test.mjs
+          node tests/muhurta-engine-performance.mjs
+      - name: Obtain public ephemerides outside the distribution
+        working-directory: ${{ runner.temp }}
+        run: |
+          for file in semo_18.se1 sepl_18.se1; do
+            curl -fsSL --retry 3 --max-time 120 -O "https://raw.githubusercontent.com/aloistr/swisseph/e28c26536716e03c4530c93d08996e8d1fbb6a23/ephe/$file"
+          done
+          curl -fsSL --retry 3 --max-time 180 -O https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp
+      - name: Verify both models over every year against Swiss files and Skyfield
+        run: |
+          node scripts/muhurta-engine-samples.mjs > "$RUNNER_TEMP/model.json"
+          python scripts/audit-muhurta-engine.py "$RUNNER_TEMP/model.json" "$RUNNER_TEMP" "$RUNNER_TEMP/de440s.bsp"
+          node scripts/muhurta-engine-samples.mjs "$RUNNER_TEMP/de440s.bsp" > "$RUNNER_TEMP/precise.json"
+          python scripts/audit-muhurta-engine.py "$RUNNER_TEMP/precise.json" "$RUNNER_TEMP" "$RUNNER_TEMP/de440s.bsp"
+          node tests/muhurta-engine-performance.mjs "$RUNNER_TEMP/de440s.bsp"
+          node tests/muhurta-engine-cities.mjs "$RUNNER_TEMP/de440s.bsp"
+          node tests/muhurta-engine-calendar.mjs "$RUNNER_TEMP/de440s.bsp"
+      - name: Check the sunrise-day partition and independent transition times
+        run: |
+          node scripts/check-muhurta-days.mjs "$RUNNER_TEMP/de440s.bsp" > "$RUNNER_TEMP/intervals.json"
+          python scripts/audit-muhurta-crossings.py "$RUNNER_TEMP/intervals.json" "$RUNNER_TEMP"

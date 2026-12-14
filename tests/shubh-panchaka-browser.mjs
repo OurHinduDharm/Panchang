@@ -7,7 +7,7 @@ import {chromium} from "playwright";
 // assumed. This verifies rendering, not the live CDN or source certification.
 const root=resolve("."),origin="https://muhurta.test",astronomyUrl="https://esm.sh/astronomy-engine@2.1.19";
 const bundle=await build({
- stdin:{contents:'export {getPanchangam} from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export {getAyanamsa} from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export {Observer} from "astronomy-engine";',resolveDir:root},
+ stdin:{contents:'export {getPanchangam} from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export {getAyanamsa} from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export {getRahuPosition} from "@ishubhamx/panchangam-js/dist/core/planetary.js"; export {Observer} from "astronomy-engine";',resolveDir:root},
  bundle:true,write:false,platform:"browser",format:"esm",
  banner:{js:'import * as sharedAstronomy from "https://esm.sh/astronomy-engine@2.1.19"; const require = name => { if(name === "https://esm.sh/astronomy-engine@2.1.19") return sharedAstronomy; throw new Error("Unexpected require: "+name); };'},
  plugins:[{name:"shared-observer",setup(b){b.onResolve({filter:/^astronomy-engine$/},()=>({path:astronomyUrl,external:true}))}}]
@@ -30,7 +30,23 @@ try{
  await page.clock.setFixedTime(new Date("2026-12-14T06:00:00+05:30"));
  await page.goto(origin+"/shubh-muhurat.html");
  await page.locator("#selected").getByText(/पिथौरागढ़/).waitFor();
+ // The range form shares a date input owned by a separate form. Validate it before computing.
+ for(const invalid of ["","2041-01-01"]){
+  await page.locator("#date").fill(invalid);
+  await page.locator("#range-form button[type=submit]").click();
+  await page.locator("#search-status").getByText("2026 से 2040 के बीच मान्य दिनांक चुनें।",{exact:true}).waitFor();
+  assert.equal(await page.locator("#search-result").textContent(),"");
+  assert.equal(await page.locator("#search-cancel").isVisible(),false);
+ }
  await page.locator("#date").fill("2027-06-21");
+ assert.equal(await page.locator("#daily-overview").getAttribute("open"),null);
+ assert.equal(await page.locator("#muhurta-categories button").count(),2);
+ assert.equal(await page.locator("#search-activity").inputValue(),"homa");
+ await page.getByRole("button",{name:"व्यापार एवं क्रय-विक्रय",exact:true}).click();
+ assert.equal(await page.locator("#search-activity").inputValue(),"buy");
+ await page.getByRole("button",{name:"पूजा एवं साधना",exact:true}).click();
+ assert.equal(await page.locator("#search-activity").inputValue(),"homa");
+ await page.locator("#daily-overview summary").click();
  await page.locator("#run").click();
  await page.locator("#panchaka-result .panchaka-clear").first().waitFor();
  for(const text of ["दैनिक शुभ-अशुभ काल","दिन के चौघड़िया","रात्रि के चौघड़िया","दिशाशूल","नक्षत्रशूल"])assert.equal(await page.locator("#result").getByText(text,{exact:true}).count(),0);
@@ -38,20 +54,50 @@ try{
  const rows=await page.locator("#panchaka-result .panchaka-row").evaluateAll(nodes=>nodes.map(n=>({start:+n.dataset.start,end:+n.dataset.end,remainder:+n.dataset.remainder,clear:n.dataset.clear==="true"})));
  rows.sort((a,b)=>a.start-b.start);
  assert.ok(rows.length>=12);
+ assert.equal(await page.locator("#panchaka-result").getByText(/^अवधि:/).count(),rows.length);
+ const homa=page.locator("#homa-result");
+ await homa.getByText("काम्य हवन के मुहूर्त",{exact:true}).waitFor();
+ await homa.getByText("गणना का आधार और समय-विभाजन",{exact:true}).click();
+ await homa.locator(".panchaka-row").first().waitFor();
+ assert.ok(await homa.getByText(/अनुकूल समय:|इस दिन दोनों नियमों से अनुकूल समय नहीं मिला/).count());
+ const hs=await homa.locator(".panchaka-row").evaluateAll(nodes=>nodes.map(n=>({start:+n.dataset.start,end:+n.dataset.end})));
+ assert.equal(hs[0].start,rows[0].start);assert.equal(hs.at(-1).end,rows.at(-1).end);
+ for(let i=1;i<hs.length;i++)assert.equal(hs[i].start,hs[i-1].end);
  const tt=page.locator("#trade-result");
  await tt.waitFor();
  assert.equal(await page.locator("#travel-direction").count(),0);
- await tt.getByText("क्रय एवं विक्रय के नक्षत्र",{exact:true}).click();
- assert.ok(await tt.getByText(/^क्रय —/).count()>0);
+ await tt.getByText("वस्तु क्रय मुहूर्त",{exact:true}).waitFor();
+ assert.ok(await tt.getByText(/क्रय —|विहित क्रय समय नहीं मिला/).count()>0);
+ await page.locator("#search-mode").selectOption("week");
+ await page.locator("#range-form button[type=submit]").click();
+ await page.locator("#search-status").getByText("7 दिन जाँचे",{exact:true}).waitFor({timeout:60000});
+ assert.ok(await page.locator("#search-result p").count()>0);
+ if(await page.locator("#search-result .result-day").count()){
+  assert.ok(await page.locator("#search-result .result-day").count()<=7);
+  assert.equal(await page.locator("#search-result .result-heading").textContent(),"काम्य हवन");
+  assert.ok(await page.locator("#search-result .result-slot small").count()>0);
+ }
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.getByRole("button",{name:"व्यापार एवं क्रय-विक्रय",exact:true}).click();
+ assert.equal(await page.locator("#search-result p").count(),0);
+ assert.equal(await page.locator("#search-activity").inputValue(),"buy");
  for(let i=0;i<rows.length;i++){
   const r=rows[i];assert.equal(r.clear,[0,3,5,7].includes(r.remainder));
   assert.ok(r.end>r.start);if(i)assert.equal(r.start,rows[i-1].end);
  }
  assert.ok(rows.at(-1).end-rows[0].start>23*3600000);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ // A previously open daily overview recalculates on date navigation.
  await page.locator("#date").fill("2040-12-31");
- assert.equal(await page.locator("#panchaka-result").count(),0);
- await page.locator("#run").click();
  await page.locator("#panchaka-result .panchaka-clear").first().waitFor();
+ assert.match(await page.locator("#status").textContent(),/31.*2040/);
+ const nextRows=await page.locator("#panchaka-result .panchaka-row").evaluateAll(nodes=>nodes.map(n=>+n.dataset.start));
+ assert.ok(nextRows.length>0&&Math.min(...nextRows)>=Date.parse("2040-12-31T00:00:00+05:30"));
+ assert.equal(await page.locator("#day-next").isDisabled(),true);
+ await page.locator("#day-prev").click();
+ await page.locator("#panchaka-result .panchaka-clear").first().waitFor();
+ assert.equal(await page.locator("#date").inputValue(),"2040-12-30");
+ const previousRows=await page.locator("#panchaka-result .panchaka-row").evaluateAll(nodes=>nodes.map(n=>+n.dataset.start));
+ assert.ok(previousRows.length>0&&Math.min(...previousRows)>=Date.parse("2040-12-30T00:00:00+05:30")&&Math.min(...previousRows)<Date.parse("2040-12-31T00:00:00+05:30"));
  assert.ok(await page.locator("#mahapata-panel").isVisible());
 }finally{await browser.close()}

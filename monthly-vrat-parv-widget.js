@@ -1,3 +1,4 @@
+import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
 import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards} from "./festival-public-scope.mjs";
 import {publishedYearNavigation, syncPublishedYearOptions,isPartialPublishedYear} from "./festival-public-years.mjs";
 import {partialFestivalMonth,isPartialFestivalYear} from "./festival-partial-year.mjs";
@@ -7,8 +8,10 @@ import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
 import tzLookup from "./vendor/tz-lookup-11.8.0.mjs";
 import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay,isValidTimeZone} from "./location-timezone.mjs";
 
+import {permitPublicWidget} from "./public-host-guard.mjs";
 (function(){
   "use strict";
+  if(!permitPublicWidget(window,document,"#ohd-monthly-festivals","https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html"))return;
   // सार्वजनिक दृश्य में केवल स्वीकृत प्रविष्टियाँ; ?review=1 से समीक्षा संकेत दिखते हैं।
   // Blogger page editor may drop or ignore a stylesheet link in the page body.
   // Ensure the shared stylesheet is attached even when the HTML link is stripped.
@@ -233,6 +236,7 @@ function installQueryClear(input, label) {
     return Number.isFinite(value)&&Math.abs(value)<=limit?value:NaN;
   }
   function chooseMonthlyCity(location,id){
+    ++locationSearchGeneration;
     if(id){
       try{window.localStorage.setItem(publicCityPreferenceKey,id);}catch(_){}
     }
@@ -279,7 +283,8 @@ function installQueryClear(input, label) {
     try{
       if(isPartialPublishedYear(Number(yearSelect.value))){
         var indexed=await withPublicCityPreference(module=>module.searchPublicFestivalCities(query));
-        if(searchGeneration!==locationSearchGeneration||controller.signal.aborted)return;
+        if(searchGeneration!==locationSearchGeneration)return;
+        if(controller.signal.aborted)throw new Error("Location search timed out");
         if(indexed?.length){
           indexed.forEach(choice=>locationSuggestions.appendChild(publicCityOption(choice,searchGeneration)));
           locationStatus.textContent="नीचे दिए शहरों में से अपना शहर चुनें।";
@@ -291,25 +296,29 @@ function installQueryClear(input, label) {
       if(!response.ok) throw new Error("HTTP_"+response.status);
       var places=await response.json();
       if(searchGeneration!==locationSearchGeneration)return;
+      if(controller.signal.aborted)throw new Error("Location search timed out");
       if(!Array.isArray(places))throw new Error("Invalid location search response");
-      if(!places.length){
-        locationStatus.textContent="स्थान नहीं मिला। नाम थोड़ा बदलकर खोजें।";
-        return;
-      }
+      var seenPlaces=new Set();
       places.forEach(function(place){
-        if(!place||typeof place!=="object")return;
+        if(!place||typeof place!=="object"||Array.isArray(place))return;
+        var label=String(place.display_name||place.name||"").trim();
+        if(!label)return;
+        var lat=parseSearchCoordinate(place.lat,90),lon=parseSearchCoordinate(place.lon,180);
+        var key=JSON.stringify([label.normalize("NFC"),lat,lon]);
+        if(seenPlaces.has(key))return;
+        seenPlaces.add(key);
         var button=document.createElement("button");
         button.type="button";
         button.setAttribute("role","option");
-        button.textContent=place.display_name||place.name||query;
+        button.textContent=label;
         button.addEventListener("click",async function(){
           if(searchGeneration!==locationSearchGeneration)return;
           // Even a rejected choice supersedes an earlier pending city lookup.
           var selection=++locationSelectionGeneration,publicId=null;
           var address=place.address||{};
           var selected={
-            name:place.display_name||place.name||query,
-            lat:parseSearchCoordinate(place.lat,90),lon:parseSearchCoordinate(place.lon,180),elevation:0,elevationStatus:"unknown",
+            name:label,
+            lat:lat,lon:lon,elevation:0,elevationStatus:"unknown",
             state:address.state||address.state_district||address.region||"",
             city:address.city||address.town||address.village||address.municipality||place.name||query,
             country:address.country||"",
@@ -349,7 +358,7 @@ function installQueryClear(input, label) {
         });
         locationSuggestions.appendChild(button);
       });
-      locationStatus.textContent="नीचे दिए परिणामों में से अपना स्थान चुनें।";
+      locationStatus.textContent=seenPlaces.size?"नीचे दिए परिणामों में से अपना स्थान चुनें।":"स्थान नहीं मिला। नाम थोड़ा बदलकर खोजें।";
     }catch(error){
       if(searchGeneration!==locationSearchGeneration)return;
       console.warn("Location search failed:",error);
@@ -1362,7 +1371,7 @@ function installQueryClear(input, label) {
       .replace(/[०-९]/g,function(d){return String(d.charCodeAt(0)-0x0966);})
       .toLocaleLowerCase("hi")
       .replace(/[।॥,;:()\[\]{}·—–-]+/g," ")
-      .replace(/[\s\u200b\u200c\u200d]+/g," ")
+      .replace(/[\u200c\u200d]/g,"").replace(/[\s\u200b]+/g," ")
       .trim();
   }
   // डीप-लिंक डेटा तैयार होने के दौरान यूज़र स्क्रोल करे तो फोकस रद्द नहीं होगा।
@@ -1396,7 +1405,8 @@ function installQueryClear(input, label) {
 
     var wanted=normalizeSearch(focusTitle);
     var target=wanted?sameDate.find(function(card){
-      return normalizeSearch(card.dataset.eventTitle)===wanted;
+      return normalizeSearch(card.dataset.eventTitle)===wanted||
+        normalizeSearch(card.querySelector?.(".title")?.textContent)===wanted;
     }):null;
     // Festival titles can be normalized/expanded by dynamic monthly rules.
     // If exact matching fails, prefer a title containing the other title, then the date's first card.
@@ -1443,16 +1453,17 @@ function installQueryClear(input, label) {
     var query=normalizeSearch(searchInput.value);
     var cards=Array.from(eventsEl.querySelectorAll(".event"));
     var visible=0,total=cards.length;
+    if(!total)return;
     // Civil-date searches match the card date, not dates quoted in the description.
     var dateQuery=query.replace(/\s*[/.]\s*/g," ");
     var dayOnly=/^\d{1,2}$/.test(query)?Number(query):null;
     var isoQuery=dateQuery.match(/^(\d{4}) (\d{1,2}) (\d{1,2})$/);
-    var indianQuery=dateQuery.match(/^(\d{1,2}) (\d{1,2}) (\d{4})$/);
+    var indianQuery=dateQuery.match(/^(\d{1,2}) (\d{1,2})(?: (\d{4}))?$/);
     var dayQuery=query.match(/^(\d{1,2}) (\S+)(?: (\d{4}))?$/);
     var monthSpelling=function(value){return value.replace(/\u093c/g,"").replace(/म्बर$/,"ंबर");};
     var monthIndex=dayQuery?months.findIndex(function(name){return monthSpelling(name)===monthSpelling(dayQuery[2]);}):-1;
     var wantedDate=isoQuery?[Number(isoQuery[1]),Number(isoQuery[2]),Number(isoQuery[3])]
-      :indianQuery?[Number(indianQuery[3]),Number(indianQuery[2]),Number(indianQuery[1])]
+      :indianQuery?[indianQuery[3]===undefined?null:Number(indianQuery[3]),Number(indianQuery[2]),Number(indianQuery[1])]
       :monthIndex>=0?[dayQuery[3]===undefined?null:Number(dayQuery[3]),monthIndex+1,Number(dayQuery[1])]:null;
     cards.forEach(function(card){
       var matches;
@@ -2222,7 +2233,10 @@ function installQueryClear(input, label) {
     focusPending=false;
     for(const key of ["focus","focusTitle","specialFocus","specialType","special"])url.searchParams.delete(key);
     if(url.hash==="#events"||url.hash==="#special-punya-kaal")url.hash="";
-    if(url.href!==window.location.href)window.history.replaceState(window.history.state,"",url);
+    if(url.href!==window.location.href){
+      try{window.history.replaceState(window.history.state,"",url);}
+      catch(_){/* Embedded browsers can block history changes. Keep loading the month. */}
+    }
     loadMonth(anchor);
   }
   function shiftMonth(delta,shouldScrollToHeading,preserveViewportAnchor){
@@ -2300,6 +2314,7 @@ function installQueryClear(input, label) {
     searchLocation();
   });
   ensureFooterMonthNav();
+  ensureRelatedMuhurtaFooter(widgetRoot,{currentPath:"/p/masik-vrat-parv.html"});
   syncLocationUI();
   searchInput.addEventListener("input",applyFilters);
   monthSelect.addEventListener("change",()=>loadSelectedMonth());
