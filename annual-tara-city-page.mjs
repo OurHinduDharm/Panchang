@@ -5,7 +5,9 @@ import { findTaraPlace, searchTaraPlaces } from "./annual-tara-place-search.mjs"
 import { locations } from "./annual-tara-locations.mjs";
 import { taraObserverKey } from "./research/tara-location-observer.mjs";
 
+import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
 const element = id => document.getElementById(id);
+ensureRelatedMuhurtaFooter(document.querySelector("main"),{currentPath:"/p/guru-shukra-agastya-tara-uday-ast.html"});
 const city = element("city"), year = element("forecast-year");
 const cards = element("city-events"), status = element("city-status"), retry = element("city-retry");
 // Lightweight local control: no imports, network requests, or observers.
