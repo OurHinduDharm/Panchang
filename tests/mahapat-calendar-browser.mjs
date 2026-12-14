@@ -155,17 +155,8 @@ try {
       continue;
     }
     await page.goto(origin + "/monthly-vrat-parv.html?year=2026&month=03");
-    const varuniCard=page.locator("#events .event").filter({hasText:"वारुणी योग"});
-    await varuniCard.first().waitFor({state:"visible"});
-    assert.equal(await varuniCard.count(),1);
-    assert.match(await varuniCard.innerText(),/पिथौरागढ़/);
-    await page.setViewportSize({width:320,height:844});
-    const conjunction=varuniCard.locator(".varuni-conjunction");
-    assert.equal(await conjunction.count(),1);
-    assert.match(await conjunction.innerText(),/आरम्भ.*प्रातः.*6:22/);
-    assert.match(await conjunction.innerText(),/समाप्ति.*प्रातः.*9:23/);
-    assert.ok(await conjunction.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"Varuni time panel must fit a 320px viewport");
-    await page.setViewportSize({width:390,height:844});
+    await page.locator("#events .event").first().waitFor({state:"visible"});
+    assert.equal(await page.locator("#events .event").filter({hasText:"वारुणी योग"}).count(),0);
     assert.equal(localRuntimeRequests,0,"monthly March must not load the local runtime");
     assert.equal(await page.locator("#special-punya-kaal, .special-mahapata-guide").count(),0);
     await page.goto(origin + "/index.html?date=2026-03-19");
@@ -330,11 +321,11 @@ try {
     const canonical="https://ourhindudharm.blogspot.com/p/shubh-muhurat.html?year=2026&month=03&specialFocus=2026-03-19&specialType=vaidhriti-mahapat#special-punya-kaal";
     if(staged)assert.equal(await page.locator(".special-punya-kaal-card a").getAttribute("href"),canonical);
     const runtimeBeforeMonthly=localRuntimeRequests;
-    // Varuni is intentionally retained on the Vrat-Parv page.
+    // Varuni is relocated with Mahapata. Ordinary monthly cards remain.
     await page.goto("https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year=2026&month=03");
     const bloggerVaruni=page.locator("#events .event").filter({hasText:"वारुणी योग"});
-    await bloggerVaruni.first().waitFor({state:"visible"});
-    assert.equal(await bloggerVaruni.count(),1);
+    await page.locator("#events .event").first().waitFor({state:"visible"});
+    assert.equal(await bloggerVaruni.count(),0);
     assert.equal(localRuntimeRequests,runtimeBeforeMonthly,"Blogger monthly must not request the local runtime");
     assert.equal(await page.locator("#special-punya-kaal").count(),0);
     // Test the real daily card on a fixed current IST date, not the host's date.
