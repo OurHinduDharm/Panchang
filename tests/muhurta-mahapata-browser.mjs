@@ -93,7 +93,9 @@ try{
  assert.equal(await rare.getAttribute("data-special-date"),"2041-03-30");
  assert.match(await rare.innerText(),/प्रातः 10:44/);
  assert.equal(await rare.locator(".varuni-rare-tag").innerText(),"अति दुर्लभ");
- assert.equal(await varuni.locator(".varuni-rare-tag").count(),1);
+ assert.equal(await maha.locator(".varuni-rare-tag").innerText(),"दुर्लभ");
+ assert.equal(await ordinary.locator(".varuni-rare-tag").count(),0);
+ assert.equal(await varuni.locator(".varuni-rare-tag").count(),2);
  assert.equal(await varuni.locator(".varuni-significance").count(),0);
  assert.doesNotMatch(await ordinary.innerText(),/सूर्यग्रहणों|गंगास्नान|त्रयोदशी/);
  assert.doesNotMatch(await rare.innerText(),/कुलोद्धार/);
