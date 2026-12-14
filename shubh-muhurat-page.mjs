@@ -1,7 +1,7 @@
 import * as Panchang from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
 import {dailyPanchakaReport} from "./shubh-panchaka-core.mjs";
 import {kamyaHomaMuhurta,durationLabel} from "./shubh-homa-core.mjs";
-import {dailyTradeIntervals} from "./shubh-travel-trade-core.mjs";
+import {publicMuhurtaDay,searchPublicMuhurta} from "./shubh-public-muhurta.mjs";
 const {getPanchangam,Observer}=Panchang;
 import {locations} from "./annual-tara-locations.mjs";
 import {searchTaraPlaces} from "./annual-tara-place-search.mjs";
@@ -11,9 +11,9 @@ const $=id=>document.getElementById(id),zone="Asia/Kolkata";
 const fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:true});
 const dayfmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,day:"numeric",month:"short"});
 const time=v=>fmt.format(v)+" ("+dayfmt.format(v)+")";
-let selected=locations["pithoragarh-project-target"],token=0,calculation=0;
+let selected=locations["pithoragarh-project-target"],token=0,calculation=0,searchController=null,engineCache=null;
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
-function invalidate(){ ++calculation; $("result").replaceChildren();$("status").textContent="मुहूर्त देखने के लिए बटन दबाएँ।"; }
+function invalidate(){ searchController?.abort();searchController=null;$("search-result").replaceChildren();$("search-status").textContent="";$("search-cancel").hidden=true; ++calculation; $("result").replaceChildren();$("status").textContent="मुहूर्त देखने के लिए बटन दबाएँ।"; }
 function showSelected(){ $("selected").textContent=selected?.name||"सूची से शहर चुनें।";$("run").disabled=!selected; }
 $("date").value=getIsoDateInTimeZone(new Date(),zone);showSelected();
 $("date").addEventListener("input",invalidate);
@@ -57,18 +57,21 @@ function renderPanchaka(card,report){
  if(bad.length){const details=el("details");details.append(el("summary","पंचक दोष के समय ("+bad.length+")"));for(const r of bad)details.append(row(r));card.append(details)}
  
 }
-function renderTrade(report,date){
- const r=dailyTradeIntervals({date,report});
- const card=el("section");card.className="card";card.id="trade-result";
- card.append(el("h2","क्रय-विक्रय"));
- if(r.status!=="calculated"){card.append(el("p","सम्पूर्ण नक्षत्र समय उपलब्ध नहीं।"));return card}
- const trade=el("details");trade.append(el("summary","क्रय एवं विक्रय के नक्षत्र"),el("p","प्रमाण — मुहूर्तचिन्तामणि 2.16–17।"));
- const status={prescribed:"इस नक्षत्र में विधान",prohibited:"इस नक्षत्र में निषेध","not-specified":"इस नियम में विधान नहीं",incomplete:"नक्षत्र अनुकूल; अन्य नियम शेष"};
- for(const w of r.rows){
-  const row=el("div");row.className="panchaka-row";
-  row.append(el("p",time(w.start)+" – "+time(w.end)),el("small",stars[w.nakshatra]+" नक्षत्र"),el("p","क्रय — "+status[w.buy.status]),el("p","विक्रय — "+status[w.sell.status]));trade.append(row);
- }
- trade.append(el("small","क्रय एवं विक्रय के लिए कार्यानुसार अन्य शास्त्रीय नियम भी देखें। विक्रय में तिथि, लग्न तथा ग्रहस्थिति का विशेष विचार है।"));card.append(trade);return card;
+async function newEngine(location,astronomy){
+ const key=[location.latitude,location.longitude,location.elevation].join("/");
+ if(engineCache?.key===key)return engineCache.engine;
+ const {createMuhurtaEngine,planningTime}=await import("./muhurta-engine/index.mjs");
+ const ayanamsa=typeof Panchang.getAyanamsa==="function"?Panchang.getAyanamsa:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/core/ayanamsa.js")).getAyanamsa;
+ const rahu=typeof Panchang.getRahuPosition==="function"?Panchang.getRahuPosition:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/ephemeris/planets.js")).getRahuPosition;
+ const engine=createMuhurtaEngine({astronomy,panchang:{getAyanamsa:ayanamsa,getRahuPosition:rahu},observer:location,nodeModel:"Mean",timeAt:planningTime});
+ engineCache={key,engine};return engine;
+}
+function renderPurchase(day){
+ const card=el("section");card.className="card";card.id="trade-result";card.append(el("h2","वस्तु क्रय मुहूर्त"));
+ if(day.status!=="calculated"){card.append(el("p","क्रय मुहूर्त की गणना उपलब्ध नहीं।"));return card}
+ if(!day.windows.length)card.append(el("p","इस दिन विहित क्रय समय नहीं मिला।"));
+ for(const w of day.windows){const p=el("p","क्रय — "+time(w.start)+" – "+time(w.end));p.className="panchaka-clear";card.append(p)}
+ card.append(el("small","मुहूर्तचिन्तामणि 2.16; नक्षत्र, योग एवं भद्रा का संयुक्त विचार।"));return card;
 }
 const grahaNames={surya:"सूर्य",budha:"बुध",shukra:"शुक्र",shani:"शनि",chandra:"चन्द्र",mangala:"मंगल",guru:"गुरु",rahu:"राहु",ketu:"केतु"};
 function renderHoma(card,report){
@@ -110,9 +113,43 @@ $("form").addEventListener("submit",async e=>{
     const intervals=intervalProvider({start,end,fields:["sunNakshatras","nakshatras"]});
     renderHoma(homa,kamyaHomaMuhurta({start,end,...intervals,sunriseTithi:report.status==="calculated"?report.rows[0].tithi:undefined,weekday:getWeekdayForIsoDate(date)}));
    }catch{renderHoma(homa,{status:"unavailable"})}
-   $("result").append(renderTrade(report,date));
+   try{
+    const engine=await newEngine({latitude,longitude,elevation},astronomy);
+    if(ticket===calculation)$("result").append(renderPurchase(publicMuhurtaDay(engine,date,"buy")));
+   }catch{if(ticket===calculation)$("result").append(renderPurchase({status:"unavailable"}))}
+
   }catch{if(ticket===calculation)renderPanchaka(card,{status:"unavailable"})}
  }catch{$("status").textContent="गणना उपलब्ध नहीं। स्थान और दिनांक जाँचें।"}
 });
 $("status").textContent="मुहूर्त देखने के लिए बटन दबाएँ।";
+
+$("search-cancel").addEventListener("click",()=>searchController?.abort());
+$("search-activity").addEventListener("change",()=>{searchController?.abort();$("search-result").replaceChildren();$("search-status").textContent=""});
+$("search-mode").addEventListener("change",()=>{searchController?.abort();$("search-result").replaceChildren();$("search-status").textContent=""});
+$("range-form").addEventListener("submit",async e=>{
+ e.preventDefault();searchController?.abort();const controller=new AbortController();searchController=controller;
+ const output=$("search-result"),status=$("search-status");output.replaceChildren();
+ if(!selected){status.textContent="पहले कार्य का स्थान चुनें।";return}
+ const date=$("date").value,activity=$("search-activity").value,mode=$("search-mode").value;
+ const location={latitude:selected.latitude,longitude:selected.longitude,elevation:selected.elevation};
+ if(!Object.values(location).every(Number.isFinite)||selected.elevationStatus==="unknown"){status.textContent="स्थान की ऊँचाई उपलब्ध नहीं।";return}
+ const max="2040-12-31",next=mode==="next";
+ let range={mode,date},after=null;
+ if(next){const today=getIsoDateInTimeZone(new Date(),zone),from=date<today?today:date;
+  if(from>max){status.textContent="स्वीकृत वर्ष सीमा समाप्त।";return}
+  const to=addIsoCalendarDays(from,365);range={mode:"custom",from,to:to>max?max:to};after=Math.max(Date.now(),Date.parse(from+"T00:00:00+05:30"));
+ }
+ status.textContent="मुहूर्त खोजे जा रहे हैं…";$("search-cancel").hidden=false;
+ try{
+  const astronomy=await import("https://esm.sh/astronomy-engine@2.1.19"),engine=await newEngine(location,astronomy);
+  if(controller.signal.aborted)return;
+  const result=await searchPublicMuhurta({engine,activity,range,after,firstOnly:next,signal:controller.signal,yieldControl:()=>new Promise(r=>setTimeout(r,0)),onProgress:({scanned,total})=>{if(searchController===controller)status.textContent=scanned+" / "+total+" दिन जाँचे"}});
+  if(searchController!==controller||controller.signal.aborted)return;
+  const rows=next?(result.next?[result.next]:[]):result.matches;
+  if(!rows.length)output.append(el("p",result.status==="partial"?"कुछ दिनों की गणना उपलब्ध नहीं; निकटतम समय निश्चित नहीं।":"चयनित अवधि में अनुकूल समय नहीं मिला।"));
+  for(const w of rows){const p=el("p",time(w.start)+" – "+time(w.end)+" · "+durationLabel(w.end-w.start));p.className="panchaka-clear";output.append(p)}
+  status.textContent=result.scanned+" दिन जाँचे"+(result.unavailableDates.length?" · "+result.unavailableDates.length+" दिन अनुपलब्ध":"");
+ }catch(error){if(searchController===controller)status.textContent=error?.name==="AbortError"?"खोज रोक दी गई।":"गणना उपलब्ध नहीं।"}
+ finally{if(searchController===controller){$("search-cancel").hidden=true;searchController=null}}
+});
 // The independent Mahapata module manages iframe sizing for the whole page.
