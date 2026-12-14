@@ -116,3 +116,15 @@ test("Satika sale Amavasya exclusion is distinct from vipani Rikta rule",()=>{
  }
  assert.ok(!tradeDecision({...shop,tithi:29}).failed.includes("amavasya"));
 });
+
+test("both traditional commentaries allow benefics in second house for sale",()=>{
+ const allowed=[1,2,4,5,7,9,10];
+ for(let house=1;house<=12;house++){
+  const grahas={...sellChart,jupiter:{house,nature:"benefic"}};
+  for(const saleProfile of ["nss-2016-eight-grahas","strict-nine-graha-research"]){
+   const result=tradeDecision({...sale,saleProfile,grahas});
+   assert.equal(result.failed.includes("benefics-kendra-trikona"),!allowed.includes(house),saleProfile+" house "+house);
+   if(saleProfile==="strict-nine-graha-research")assert.ok(result.failed.includes("malefics-3-6-11"));
+  }
+ }
+});
