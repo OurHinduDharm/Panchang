@@ -87,9 +87,17 @@ try{
  }
  assert.ok(rows.at(-1).end-rows[0].start>23*3600000);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ // A previously open daily overview recalculates on date navigation.
  await page.locator("#date").fill("2040-12-31");
- assert.equal(await page.locator("#panchaka-result").count(),0);
- await page.locator("#run").click();
  await page.locator("#panchaka-result .panchaka-clear").first().waitFor();
+ assert.match(await page.locator("#status").textContent(),/31.*2040/);
+ const nextRows=await page.locator("#panchaka-result .panchaka-row").evaluateAll(nodes=>nodes.map(n=>+n.dataset.start));
+ assert.ok(nextRows.length>0&&Math.min(...nextRows)>=Date.parse("2040-12-31T00:00:00+05:30"));
+ assert.equal(await page.locator("#day-next").isDisabled(),true);
+ await page.locator("#day-prev").click();
+ await page.locator("#panchaka-result .panchaka-clear").first().waitFor();
+ assert.equal(await page.locator("#date").inputValue(),"2040-12-30");
+ const previousRows=await page.locator("#panchaka-result .panchaka-row").evaluateAll(nodes=>nodes.map(n=>+n.dataset.start));
+ assert.ok(previousRows.length>0&&Math.min(...previousRows)>=Date.parse("2040-12-30T00:00:00+05:30")&&Math.min(...previousRows)<Date.parse("2040-12-31T00:00:00+05:30"));
  assert.ok(await page.locator("#mahapata-panel").isVisible());
 }finally{await browser.close()}

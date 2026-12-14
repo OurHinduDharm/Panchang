@@ -1,6 +1,7 @@
 import {createMonthlySpecialCalendar} from "./monthly-special-punya-kaal.mjs";
 import {publicSpecialPunyaKaalMonth} from "./special-punya-kaal-public-approval.mjs";
 import {getIsoDateInTimeZone} from "./location-timezone.mjs";
+import {stepMahapataMonth,formatMahapataMonth} from "./shubh-muhurat-date-nav.mjs";
 const $=id=>document.getElementById(id),y=$("mahapata-year"),m=$("mahapata-month"),status=$("mahapata-status");
 const now=getIsoDateInTimeZone(new Date(),"Asia/Kolkata");
 const params=new URLSearchParams(location.search);
@@ -10,13 +11,33 @@ for(let i=2026;i<=2030;i++){const o=document.createElement("option");o.value=Str
 const requestedYear=Number(params.get("year")||now.slice(0,4)),requestedMonth=Number(params.get("month")||now.slice(5,7));
 const validYear=Number.isInteger(requestedYear)&&requestedYear>=2026&&requestedYear<=2030;
 const validMonth=Number.isInteger(requestedMonth)&&requestedMonth>=1&&requestedMonth<=12;
-const render=createMonthlySpecialCalendar(()=>null,y,m,$("mahapata-events"),{sectionTitle:"इस महीने — महापात पुण्यकाल",onFocus:destination=>{
+const render=createMonthlySpecialCalendar(()=>null,y,m,$("mahapata-events"),{sectionTitle:"चयनित मास — महापात पुण्यकाल",onFocus:destination=>{
  if(window.parent!==window){
   const top=destination.getBoundingClientRect().top+window.scrollY;
   window.parent.postMessage({type:"ohd-muhurta-focus",top,date:destination.dataset.specialDate||"",eventType:destination.dataset.specialType||""},"https://ourhindudharm.blogspot.com");
  }
 }});
+const prev=$("mahapata-prev"),current=$("mahapata-current"),next=$("mahapata-next"),monthLabel=$("mahapata-selected-month");
+const step=delta=>stepMahapataMonth(Number(y.value),Number(m.value),delta);
+function todayMonth(){
+ const date=getIsoDateInTimeZone(new Date(),"Asia/Kolkata");
+ return stepMahapataMonth(Number(date.slice(0,4)),Number(date.slice(5,7)),0);
+}
+function syncNavigation(){
+ if(prev)prev.disabled=!step(-1);
+ if(next)next.disabled=!step(1);
+ if(current)current.disabled=!todayMonth();
+ if(monthLabel)monthLabel.textContent=formatMahapataMonth(Number(y.value),Number(m.value));
+}
+function selectMonth(period){
+ if(!period)return;
+ y.value=String(period.year);m.value=String(period.month).padStart(2,"0");refresh();
+}
+prev?.addEventListener("click",()=>selectMonth(step(-1)));
+next?.addEventListener("click",()=>selectMonth(step(1)));
+current?.addEventListener("click",()=>selectMonth(todayMonth()));
 function refresh(){
+ syncNavigation();
  const year=Number(y.value),month=Number(m.value);
  if(!year||!month){status.textContent="स्वीकृत वर्ष 2026–2030 और मास चुनें।";return}
  const records=publicSpecialPunyaKaalMonth(null,year,month);
