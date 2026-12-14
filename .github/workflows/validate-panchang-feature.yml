@@ -2,11 +2,13 @@ name: Validate Panchang feature
 on:
   pull_request:
     branches: [main]
+  workflow_dispatch:
   push:
     branches: [feature/hindu-festivals-card, feature/nakshatra-saraswati-puja]
 
 # Expensive candidate generation and comparison are covered by special-punya-kaal-tests.yml.
-# Keep all tracked unit tests, including public integration and pinned reference checks.
+# Keep the complete suite for shared/runtime changes and manual runs.
+# Only reviewed, isolated presentation paths qualify for focused checks.
 permissions:
   contents: read
 
@@ -15,9 +17,34 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Select relevant regression scope
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          scope=full
+          if [[ "$EVENT_NAME" == pull_request && "$BASE_SHA" =~ ^[0-9a-f]{40}$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            set -o pipefail
+            scope="$(git diff --name-status --no-renames -z "$BASE_SHA...$HEAD_SHA" | node scripts/select-validation-scope.mjs)" || scope=full
+          fi
+          [[ "$scope" == presentation ]] || scope=full
+          echo "mode=$scope" >> "$GITHUB_OUTPUT"
+          echo "Regression scope: $scope"
+      - name: Test CI scope selection
+        run: node --test tests/select-validation-scope.test.mjs
+      - name: Run focused presentation and link regression
+        if: steps.scope.outputs.mode == 'presentation'
+        run: |
+          node --check related-muhurta-footer.mjs
+          node --test tests/related-muhurta-footer.test.mjs tests/muhurta-blogger-embed.test.mjs tests/review-page-html-syntax.test.mjs
       - name: Audit tracked repository layout and archived paths
         run: node scripts/audit-repository-layout.mjs
       - name: Check JavaScript syntax
@@ -43,10 +70,14 @@ jobs:
           node --check scripts/compare-mahapat-ephemeris.mjs
           node --experimental-default-type=module --check festival-muhurta.js
       - name: Install pinned astronomy engines for regression tests
+        if: steps.scope.outputs.mode == 'full'
         run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
       - name: Run complete JavaScript module regression suite
+        if: steps.scope.outputs.mode == 'full'
         run: node --experimental-default-type=module --test $(find tests -maxdepth 1 -name "*.test.mjs")
       - name: Smoke-test real Astronomy Engine local horizon events
+        if: steps.scope.outputs.mode == 'full'
         run: node tests/local-horizon-engine-smoke.mjs
       - name: Run planetary Asta/Udaya direction regression tests
+        if: steps.scope.outputs.mode == 'full'
         run: node --experimental-default-type=module --test tests/planetary-asta-udaya-direction.test.js
