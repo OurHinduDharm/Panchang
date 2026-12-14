@@ -10,7 +10,12 @@ for(let i=2026;i<=2030;i++){const o=document.createElement("option");o.value=Str
 const requestedYear=Number(params.get("year")||now.slice(0,4)),requestedMonth=Number(params.get("month")||now.slice(5,7));
 const validYear=Number.isInteger(requestedYear)&&requestedYear>=2026&&requestedYear<=2030;
 const validMonth=Number.isInteger(requestedMonth)&&requestedMonth>=1&&requestedMonth<=12;
-const render=createMonthlySpecialCalendar(()=>null,y,m,$("mahapata-events"),{sectionTitle:"इस महीने — महापात पुण्यकाल"});
+const render=createMonthlySpecialCalendar(()=>null,y,m,$("mahapata-events"),{sectionTitle:"इस महीने — महापात पुण्यकाल",onFocus:destination=>{
+ if(window.parent!==window){
+  const top=destination.getBoundingClientRect().top+window.scrollY;
+  window.parent.postMessage({type:"ohd-muhurta-focus",top,date:destination.dataset.specialDate||"",eventType:destination.dataset.specialType||""},"https://ourhindudharm.blogspot.com");
+ }
+}});
 function refresh(){
  const year=Number(y.value),month=Number(m.value);
  if(!year||!month){status.textContent="स्वीकृत वर्ष 2026–2030 और मास चुनें।";return}
