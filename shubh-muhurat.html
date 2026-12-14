@@ -69,6 +69,27 @@ button.punya-gyan-close{width:auto;min-width:44px;min-height:44px;padding:0 4px;
 .punya-gyan-body{padding:14px 16px 18px;line-height:1.7;font-size:16px;overflow-wrap:anywhere}
 .punya-gyan-body p{margin:8px 0}
 .punya-gyan-body blockquote{margin:10px 0;padding:8px 12px;border-inline-start:3px solid #c27816;background:#fff7e9}
+
+/* Compact mobile Varuni disclosure; book remains an independent button. */
+#mahapata-panel #varuni-panel{padding:10px;margin:12px 0 0}
+.varuni-heading{display:flex;align-items:center;gap:4px}
+#varuni-title{flex:1;min-width:0;margin:0;font-size:17px;line-height:1.35}
+#varuni-toggle{position:relative;display:block;text-align:left;width:100%;background:transparent;color:#783d11;border:0;padding:4px 24px 4px 0;min-height:44px;font-size:17px;line-height:1.35}
+#varuni-preview{font-weight:500;color:#795c45;font-size:13px;line-height:1.4;margin-top:3px}
+.varuni-chevron{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:20px}
+#varuni-toggle[aria-expanded="true"] .varuni-chevron{transform:translateY(-50%) rotate(180deg)}
+.varuni-context{font-size:13px;color:#795c45;margin:8px 0 4px}
+#varuni-events{gap:8px;margin-top:6px}
+#varuni-events .varuni-yoga-card{padding:10px;font-size:14px;line-height:1.5}
+#varuni-events h4{margin:0 0 4px;font-size:16px;color:#783d11;line-height:1.4}
+#varuni-events .special-kaal-date{font-weight:600;margin:0 0 3px}
+#varuni-events .period-nav{margin:6px 0 0;gap:5px}
+#varuni-events .period-nav button{min-height:44px;padding:4px 3px;font-size:13px}
+#varuni-events .varuni-notice,#varuni-events .varuni-past{margin:4px 0 0;font-size:12px}
+.punya-gyan-body blockquote{overflow-wrap:normal;word-break:normal;line-height:1.65}
+.punya-gyan-dialog-header{position:sticky;top:0;z-index:1}
+
+#varuni-events .varuni-rare-tag{display:inline-block;margin-inline-start:6px;padding:2px 7px;border:1px solid #d9b57e;border-radius:999px;background:#fff2d8;color:#8b410d;font-size:11px;line-height:1.45;font-weight:600;vertical-align:middle;white-space:nowrap}
 </style></head>
 <body><main><header><div class="site-kicker">OurHinduDharm</div><h1>शुभ मुहूर्त</h1><p>कार्य चुनें और अपने स्थान के अनुसार शुभ समय जानें</p></header>
 <form class="card" id="form"><label for="city">कार्य का स्थान</label><input id="city" type="search" autocomplete="off" placeholder="शहर खोजें" maxlength="100"><div id="choices" aria-live="polite"></div><p id="selected"></p><label for="date">दिनांक</label><input id="date" type="date" required min="2026-01-01" max="2040-12-31"><div class="period-nav" role="group" aria-label="दिन बदलें"><button type="button" id="day-prev">‹ पिछला दिन</button><button type="button" id="day-today" class="current-period">आज</button><button type="button" id="day-next">अगला दिन ›</button></div><p id="selected-date" class="selected-period" aria-live="polite"></p></form>
@@ -82,11 +103,12 @@ button.punya-gyan-close{width:auto;min-width:44px;min-height:44px;padding:0 4px;
 <p id="mahapata-status" role="status">महापात काल लोड हो रहा है।</p>
 <div id="mahapata-events"></div>
 <div id="varuni-panel" class="special-calendar" aria-labelledby="varuni-title">
-<h3 id="varuni-title">आगामी वारुणी, महावारुणी एवं महामहावारुणी योग</h3>
-<p>चैत्र कृष्ण त्रयोदशी और शतभिषा के संयोग पर आधारित स्वीकृत गणना। पिथौरागढ़ · भारतीय मानक समय · 2026–2041</p>
-<p>प्रत्येक योग का एक संयोग देखें। अगला या पिछला योग बटन दबाने पर ही उसकी प्रविष्टि दिखाई जाएगी।</p>
+<div class="varuni-heading"><h3 id="varuni-title"><button type="button" id="varuni-toggle" aria-expanded="false" aria-controls="varuni-content"><span>वारुणी आदि योग</span><small id="varuni-preview"></small><span class="varuni-chevron" aria-hidden="true">⌄</span></button></h3><span id="varuni-gyan-slot"></span></div>
+<div id="varuni-content" hidden>
+<p class="varuni-context">पिथौरागढ़ · भारतीय मानक समय</p>
 <p id="varuni-status" role="status"></p>
 <div id="varuni-events" class="special-calendar-content"></div>
+</div>
 <details id="varuni-knowledge" class="special-calendar">
 <summary class="punya-gyan-summary" title="पंचांग ज्ञान"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C9 3.8 5.5 3.8 2.5 5v14c3-1.2 6.5-1.2 9.5 1 3-2.2 6.5-2.2 9.5-1V5c-3-1.2-6.5-1.2-9.5 1Zm0 0v14"/></svg>पंचांग ज्ञान — वारुणी योग</summary>
 <p><strong>वारुणी योग</strong> — चैत्र कृष्ण त्रयोदशी और शतभिषा का संयोग। निर्णयसिन्धु के अनुसार इस काल में गंगास्नान सौ सूर्यग्रहणों के स्नान के तुल्य है।</p>
@@ -94,7 +116,7 @@ button.punya-gyan-close{width:auto;min-width:44px;min-height:44px;padding:0 4px;
 <p><strong>महामहावारुणी योग</strong> — महावारुणी के साथ शुभ नामक नित्य योग का संयोग। इसमें कुलोद्धार की विशेष महिमा कही गई है।</p>
 <p><strong>क्या करें?</strong> योगकाल में श्रद्धापूर्वक गंगास्नान एवं यथाशक्ति दान करें। गंगा जाना सम्भव न हो तो घर पर स्नान करके गंगा का स्मरण करें। इष्टदेव का पूजन, अपने अधिकार के अनुसार मन्त्र-जप, नामस्मरण एवं <a href="https://ourhindudharm.blogspot.com/p/stotra.html?m=1" target="_blank" rel="noopener noreferrer">स्तोत्रात्मक उपासना</a> भी कर सकते हैं।</p>
 <p>धर्मसिन्धु में वारुणी के स्नानादि कर्म ग्रहणादि पर्व के तुल्य फलदायी कहे गए हैं। नारदपुराण २.४१.४४ में गंगा में किए गए जप, तप, दान और देवपूजन की विशेष महिमा है।</p>
-<blockquote class="special-kaal-verse">शुभयोगसमायुक्ता शनौ शतभिषा यदि । महामहेति विख्याता त्रिकोटिकुलमुद्धरेत् ॥</blockquote>
+<blockquote class="special-kaal-verse">शुभयोगसमायुक्ता शनौ शतभिषा यदि&nbsp;।<br>महामहेति विख्याता त्रिकोटिकुलमुद्धरेत्&nbsp;॥</blockquote>
 <p><strong>अर्थ</strong> — शनिवार को शतभिषा तथा शुभ योग के संयोग से महामहावारुणी होती है; इसमें तीन करोड़ कुलों के उद्धार की महिमा कही गई है।</p>
 <p><strong>शास्त्रीय आधार</strong> — निर्णयसिन्धु, चैत्रमास प्रकरण (स्कन्दपुराण का उद्धरण); श्रीमद्देवीभागवत ९.११.३५–३७; धर्मसिन्धु, चैत्रमास; नारदपुराण २.४१.४४।</p>
 </details>
