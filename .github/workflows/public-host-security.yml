@@ -1,0 +1,29 @@
+name: Public widget host security
+on:
+  pull_request:
+    paths:
+      - 'public-host-guard.mjs'
+      - 'app.js'
+      - 'extra-panchang.js'
+      - 'monthly-vrat-parv-widget.js'
+      - 'festival-widget.js'
+      - 'annual-tara-city-page.mjs'
+      - 'eclipse-panchang.js'
+      - 'janma-nakshatra.html'
+      - 'tests/public-host-guard*'
+      - '.github/workflows/public-host-security.yml'
+permissions:
+  contents: read
+jobs:
+  host-policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/public-host-guard.test.mjs
+      - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/public-host-guard-browser.mjs
