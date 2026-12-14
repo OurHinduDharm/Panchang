@@ -43,3 +43,10 @@ test("Public muhurta navigation stays on OurHinduDharm Blogger",async()=>{
   }
  }
 });
+
+test("Shubh Muhurat guidance describes available features without obsolete limitation prose",async()=>{
+ const html=await readFile(new URL("../docs/shubh-muhurat-blogger-snippet.html",import.meta.url),"utf8");
+ const reading=html.slice(html.indexOf('<section class="ohd-reading"'));
+ for(const phrase of ["पंचक-रहित मुहूर्त","अग्निवास और ग्रहमुख","वस्तु क्रय","साधना हेतु विशेष पुण्यकाल","महामहावारुणी","गणना का शास्त्रीय आधार","निकटतम अनुकूल समय"])assert.ok(reading.includes(phrase),phrase);
+ assert.doesNotMatch(reading,/गणना का आधार और सीमाएँ|अभी उपलब्ध नहीं है|सम्पूर्ण विधान का विकल्प नहीं|केवल एक अनुकूल योग/);
+});
