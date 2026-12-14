@@ -637,7 +637,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const matching=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
     const cycle=matching.length===1?matching[0]:null;
     if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
-    let mustHold=!cycle, ritualDate,dattaBasis,ganeshBasis,vamanaBasis;
+    let mustHold=!cycle, ritualDate,dattaBasis,ganeshBasis,vamanaBasis,vasantBasis;
     if(cycle&&ruleId==="narak-chaturdashi-abhyanga-date"){
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
       const first=days.findIndex(d=>d.date===cycle.first),last=days.findIndex(d=>d.date===cycle.last);
@@ -760,6 +760,27 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       });
       const positive=spans.filter(v=>v.ms>0);
       ritualDate=spans.every(v=>Number.isFinite(v.ms))&&positive.length===1&&positive[0].ms>60000?positive[0].date:undefined;
+      if(ritualDate)vasantBasis="unique-regular-purvahna-panchami";
+      if(positive.length===2&&spans.length===2){
+        // Derive from the physical regular Magha Panchami and the three
+        // actual sunrise seams. Do not use the proposed card or its window.
+        const i=days.findIndex(d=>d.date===cycle.first);
+        const first=days[i],later=days[i+1],nextDay=days[i+2],previousDay=days[i-1];
+        const dawn=Date.parse(first?.sunrise),rise=Date.parse(later?.sunrise);
+        const light=Date.parse(first?.sunset)-dawn,secondLight=Date.parse(later?.sunset)-rise;
+        const onset=start-dawn,tail=end-rise,m=60000;
+        if(later?.date===cycle.last&&first?.tithis[0]?.index===3&&
+           first.tithis[1]?.index===4&&Date.parse(first.tithis[1].startTime)===start&&
+           later.tithis[0]?.index===4&&Date.parse(later.tithis[0].endTime)===end&&later.tithis[1]?.index===5&&
+           completeDay(previousDay,first)&&completeDay(first,later)&&completeDay(later,nextDay)&&
+           onset>m&&2*(onset+m)<light&&tail>0&&2*(tail+m)<secondLight){
+          if(5*(onset+m)<light&&5*(tail+m)<2*secondLight){
+            ritualDate=first.date;vasantBasis="vasant-dual-purvahna-full-first-midmorning";
+          }else if(5*(onset-m)>2*light&&5*(tail-m)>2*secondLight){
+            ritualDate=later.date;vasantBasis="vasant-dual-purvahna-full-later-midmorning";
+          }
+        }
+      }
       mustHold=!ritualDate;
     }
     if(cycle&&["dhanteras-pradosha-date","diwali-lakshmi-pradosha-date"].includes(ruleId)){
@@ -845,7 +866,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
       }
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review","dattatreya-margashirsha-purnima-pradosha","ganesh-chaturthi-madhyahna","vamana-jayanti-madhyahna-review"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(dattaBasis?{dattaBasis}:{}),...(ganeshBasis?{ganeshBasis}:{}),...(vamanaBasis?{vamanaBasis,hinduTithi:"भाद्रपद शुक्ल द्वादशी"}:{}),...(ritualDate?{date:ritualDate}:{})});
+    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review","dattatreya-margashirsha-purnima-pradosha","ganesh-chaturthi-madhyahna","vamana-jayanti-madhyahna-review","vasant-panchami-purvahna-date"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(dattaBasis?{dattaBasis}:{}),...(ganeshBasis?{ganeshBasis}:{}),...(vamanaBasis?{vamanaBasis,hinduTithi:"भाद्रपद शुक्ल द्वादशी"}:{}),...(vasantBasis?{vasantBasis,hinduTithi:"माघ शुक्ल पंचमी"}:{}),...(ritualDate?{date:ritualDate}:{})});
   }
   // Dahi Handi is dependent on the annual Krishna rite, not another
   // physical Ashtami or Navami selection. Audit the day offset and
@@ -1504,6 +1525,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
               (ref.vamanaBasis||result.calculationEvidence==="vamana-prakatya-joint-madhyahna-after-predawn-only")&&
               result.calculationEvidence!==ref.vamanaBasis)
         issues.push({occurrenceId:id,reason:"independent-vamana-prakatya-basis-mismatch"});
+      else if(ref.vasantBasis&&result.calculationEvidence!==ref.vasantBasis)
+        issues.push({occurrenceId:id,reason:"independent-vasant-purvahna-basis-mismatch"});
       else if(ref.kansaBasis&&result.calculationEvidence!==ref.kansaBasis)
         issues.push({occurrenceId:id,reason:"independent-kansa-vadh-basis-mismatch"});
       else if (ref.gauriBasis && result.calculationEvidence!==ref.gauriBasis)

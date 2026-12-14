@@ -830,7 +830,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const vasantRows=data.automatic.records.filter(r=>r.contentKey===vasantKey);
     assert.equal(vasantRows.length,1);
     assert.deepEqual(data.catalogue.templates.find(t=>t.key===vasantKey),catalogue.templates.find(t=>t.key===vasantKey));
-    const vasantRef={2031:"2031-01-27",2032:"2032-02-15"}[year];
+    const vasantRef={2028:"2028-01-31",2031:"2031-01-27",2032:"2032-02-15"}[year];
     if(vasantRef){
       const row=vasantRows[0];
       assert.equal(row.calculationStatus,"selected");
@@ -2429,6 +2429,71 @@ test("Pithoragarh 2027 Ashadha start uses its own skipped-Pratipada morning rule
   assert.ok(auditDirectOccurrenceCoverage(input,tampered,scope.adjacentOccurrences).issues.some(i=>
     i.occurrenceId===direct[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
   assert.equal(get("festivals/2027-07.json").events.filter(e=>e.date===approved&&/आषाढ़ गुप्त नवरात्र प्रारं/.test(e.title)).length,1);
+});
+
+const vasantKey="वसंत पंचमी श्री पंचमी सरस्वती पूजन";
+const vasantRuleId="vasant-panchami-purvahna-date";
+const firstVasantBasis="vasant-dual-purvahna-full-first-midmorning";
+const laterVasantBasis="vasant-dual-purvahna-full-later-midmorning";
+
+test("Vasant Panchami dual Purvahna needs a complete physical cycle and a witnessed mid-morning pattern",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const rule=majorFestivalRules.find(row=>row.ruleId===vasantRuleId);
+  assert.equal(rule.ruleVersion,"2");
+  for(const [year,early,late,expectedDate,evidence] of [
+    [2028,"2028-01-31","2028-02-01","2028-01-31",firstVasantBasis],
+    [2034,"2034-01-24","2034-01-25","2034-01-24",firstVasantBasis],
+    [2040,"2040-02-16","2040-02-17","2040-02-17",laterVasantBasis],
+  ]){
+    const start=(Date.parse(early)-Date.UTC(year,0,1))/86400000-7;
+    const dailyPanchang=sampleFestivalPanchangDays(year,loc,start,17);
+    const decide=days=>rule.calculate({dailyPanchang:days});
+    assert.deepEqual(decide(dailyPanchang),{date:expectedDate,evidence});
+    for(const removed of [early,late])
+      assert.equal(decide(dailyPanchang.filter(d=>d.date!==removed)).date,undefined);
+    assert.equal(decide(dailyPanchang.map(d=>d.date===late?{...d,sunset:null}:d)).date,undefined);
+    // A partial first mid-morning with a short tail next sunrise does
+    // not become an approval merely by having the greater overlap.
+    if(year===2034){
+      const partial=dailyPanchang.map(d=>{
+        if(d.date!==early)return d;
+        const ms=Date.parse,a=ms(d.sunrise),b=ms(d.sunset);
+        const t=a+(b-a)*.3, at=new Date(t).toISOString(), after=new Date(t+60000).toISOString();
+        const [chaturthi,panchami]=d.tithiIntervals;
+        return {...d,tithiEndTime:at,noonTithiStartTime:at,sunriseTithi:{...d.sunriseTithi,tithiEndTime:at},
+          tithiIntervals:[{...chaturthi,endTime:at},{...panchami,startTime:after}]};
+      });
+      assert.equal(decide(partial).date,undefined);
+    }
+  }
+});
+
+test("Vasant Panchami protects 2028's approved card and rejects a wrong day or basis in the independent audit",()=>{
+  const input={annual:annual(2028),previous:annual(2027),next:annual(2029),catalogue,astronomy};
+  const result=calculateDirectAnnualScope(input),data=result.calculation;
+  assert.deepEqual(result.coverage.issues,[]);
+  const rows=data.automatic.records.filter(r=>r.contentKey===vasantKey);
+  assert.deepEqual(rows.map(r=>[r.date,r.ruleVersion,r.calculationEvidence]),
+    [["2028-01-31","2",firstVasantBasis]]);
+  const [row]=rows;
+  for(const [patch,reason] of [
+    [{date:"2028-02-01",selectedDate:"2028-02-01"},"date-outside-independent-occurrence"],
+    [{calculationEvidence:laterVasantBasis},"independent-vasant-purvahna-basis-mismatch"],
+    [{date:undefined,selectedDate:undefined,calculationStatus:"unresolved"},"missing-independently-selected-date"],
+  ]){
+    const changed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===row?{...r,...patch}:r)}};
+    assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(i=>
+      i.occurrenceId===row.occurrenceId&&i.reason===reason),reason);
+  }
+  assert.deepEqual(get("festivals/2028-01.json").events.filter(e=>/^वसंत पंचमी/.test(e.title)).map(e=>e.date),["2028-01-31"]);
+});
+
+test("Published Vasant Panchami adds one January 2034 and one February 2040 card using the existing Puja rule",()=>{
+  for(const [year,date] of [[2034,"2034-01-24"],[2040,"2040-02-17"]]){
+    const rows=get("festivals/partial-"+year+".json").events.filter(e=>e.title==="वसंत पंचमी / श्री पंचमी / सरस्वती पूजन");
+    assert.deepEqual(rows.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),
+      [[date,"माघ शुक्ल पंचमी","vasant-panchami-saraswati"]]);
+  }
 });
 
 const vamanaKey="श्री वामनावतार भगवान का प्राकट्य";
