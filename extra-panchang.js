@@ -1675,17 +1675,50 @@ const CLASSICAL_YOGA_KNOWLEDGE = {
   }
 };
 
-// Travel fruits require independent original-text/commentary verification before public display.
+// MC 1.23–24: फलदाः स्वनाम्ना. These are brief name interpretations,
+// not separately quoted predictions or a travel-specific fruit table.
+// Ambiguous names keep the general source statement instead of guessed results.
 function classicalYogaKnowledgeFor(item, section){
   if(section === "आनन्दादि योग"){
+    const meanings = {
+      "आनन्द":"आनन्द और प्रसन्नता",
+      "कालदण्ड":"दण्ड और कष्ट",
+      "धूम्र":"धूमिलता और अस्पष्टता",
+      "धाता":"धारण और पोषण",
+      "सौम्य":"सौम्यता और शान्ति",
+      "ध्वाङ्क्ष":"कौए का बोधक नाम; विशिष्ट फल निश्चित नहीं",
+      "केतु":"ध्वज का बोधक नाम; विशिष्ट फल निश्चित नहीं",
+      "श्रीवत्स":"श्री का मंगलचिह्न",
+      "वज्र":"वज्र का बोधक नाम; विशिष्ट फल निश्चित नहीं",
+      "मुद्गर":"प्रहार करने वाले आयुध का बोधक नाम",
+      "छत्र":"छत्र और संरक्षण",
+      "मित्र":"मैत्री और सौहार्द",
+      "मानस":"मन से सम्बन्धित नाम; विशिष्ट फल निश्चित नहीं",
+      "पद्म":"कमल और समृद्धि का संकेत",
+      "लुम्बक":"नाम का विशिष्ट फल निश्चित नहीं",
+      "उत्पात":"उपद्रव",
+      "मृत्यु":"नाश का संकेत",
+      "काण":"दृष्टिदोष का बोधक नाम; विशिष्ट फल निश्चित नहीं",
+      "सिद्धि":"कार्यसिद्धि",
+      "शुभ":"मंगल और कल्याण",
+      "अमृत":"अमृतत्व का मंगलसूचक नाम",
+      "मुसल":"प्रहार करने वाले आयुध का बोधक नाम",
+      "गद":"रोग का संकेत",
+      "मातंग":"हाथी का बोधक नाम; विशिष्ट फल निश्चित नहीं",
+      "राक्षस":"राक्षस का बोधक नाम; विशिष्ट फल निश्चित नहीं",
+      "चर":"गति और परिवर्तन",
+      "सुस्थिर":"स्थिरता",
+      "प्रवर्धमान":"वृद्धि"
+    };
+    const nameMeaning = Object.hasOwn(meanings,item.name) ? meanings[item.name] : null;
     const rule = window.OHDPanchangClassicalYogas?.anandadiTyajya?.(item.name,item.intervals);
     if(rule){
       const meaning = rule.ghati === null
         ? "शुभ कार्यारम्भ में इस योग की सम्पूर्ण अवधि त्याज्य है।"
         : "शुभ कर्मों में इस योग की आरम्भिक " + rule.ghati + " घटी (" + rule.ghati*24 + " मिनट) त्याज्य हैं।";
-      return {heading:section,meaning,tyajyaPeriods:rule.periods,source:item.name === "चर" ? "ज्योतिःसारसागर — मुहूर्त्तचिन्तामणि १.२६ की टीका में उद्धृत" : "मुहूर्त्तचिन्तामणि १.२६"};
+      return {heading:section,nameMeaning,meaning,tyajyaPeriods:rule.periods,source:item.name === "चर" ? "मुहूर्त्तचिन्तामणि १.२३–२४; ज्योतिःसारसागर — मुहूर्त्तचिन्तामणि १.२६ की टीका में उद्धृत" : "मुहूर्त्तचिन्तामणि १.२३–२६"};
     }
-    return {heading:section,meaning:item.name === "मित्र" ? "मित्रता और सौहार्द का सूचक फल (नामानुसार)।" : "मुहूर्त्तचिन्तामणि में आनन्दादि योग अपने नाम के अनुरूप फल देने वाले कहे गए हैं।",source:"मुहूर्त्तचिन्तामणि १.२३–२४"};
+    return {heading:section,nameMeaning,meaning:"मुहूर्त्तचिन्तामणि में आनन्दादि योग अपने नाम के अनुरूप फल देने वाले कहे गए हैं। इस योग के लिए उक्त विधान में कोई विशिष्ट त्याज्य घटी नहीं बताई गई है।",source:"मुहूर्त्तचिन्तामणि १.२३–२६"};
   }
   return {...(CLASSICAL_YOGA_KNOWLEDGE[item.name] || {}),heading:"शास्त्रीय योग"};
 }
@@ -1780,7 +1813,7 @@ function openClassicalYogaKnowledge(item, section, trigger){
   status.textContent = displayCategory + " • " + info.heading;
   status.style.cssText = "font-weight:700;color:" + (displayCategory === "अशुभ" ? "#b42318" : displayCategory === "शुभ" ? "#188038" : displayCategory === "आंशिक त्याज्य" ? "#b45309" : "#666") + ";margin-bottom:10px;";
   body.append(status);
-  for(const [label,value] of [["शास्त्रीय विधान एवं उपयोग",info.meaning],["tyajya-timeline",info.tyajyaPeriods],["विशेष निषेध / मत",info.note],["ग्रंथ-संदर्भ",info.source]]){
+  for(const [label,value] of [["नामानुसार अर्थ / फल",info.nameMeaning],["शास्त्रीय विधान एवं उपयोग",info.meaning],["tyajya-timeline",info.tyajyaPeriods],["विशेष निषेध / मत",info.note],["ग्रंथ-संदर्भ",info.source]]){
     if(label === "tyajya-timeline"){
       for(const period of value || []){
         const timeline = createClassicalYogaTyajyaTimeline(period);
