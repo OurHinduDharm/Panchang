@@ -44,7 +44,7 @@ jobs:
         if: steps.scope.outputs.mode == 'presentation'
         run: |
           node --check related-muhurta-footer.mjs
-          node --test tests/related-muhurta-footer.test.mjs tests/muhurta-blogger-embed.test.mjs tests/review-page-html-syntax.test.mjs
+          node --test tests/related-muhurta-footer.test.mjs tests/muhurta-blogger-embed.test.mjs tests/review-page-html-syntax.test.mjs tests/monthly-year-and-eclipse-link-dedup.test.mjs
       - name: Audit tracked repository layout and archived paths
         run: node scripts/audit-repository-layout.mjs
       - name: Check JavaScript syntax
