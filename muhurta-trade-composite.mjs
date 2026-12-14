@@ -62,7 +62,7 @@ export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=nu
 // It is intentionally not a sampled/noon chart generator.
 export function tradeCompositeIntervals({activity,start,end,weekday,panchanga,charts,saleProfile=null}={}){
  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||end<=start||end-start>108000000||!valid(weekday,0,6))return unavailable();
- const partition=rows=>Array.isArray(rows)&&rows.length&&rows[0].start===start&&rows.at(-1).end===end&&rows.every((r,i)=>r&&Number.isSafeInteger(r.start)&&Number.isSafeInteger(r.end)&&r.start<r.end&&(!i||rows[i-1].end===r.start));
+ const partition=rows=>Array.isArray(rows)&&rows.length&&rows[0]?.start===start&&rows.at(-1)?.end===end&&rows.every((r,i)=>r&&Number.isSafeInteger(r.start)&&Number.isSafeInteger(r.end)&&r.start<r.end&&(!i||rows[i-1].end===r.start));
  if(!partition(panchanga)||(activity!=="buy"&&!partition(charts)))return unavailable();
  const edges=[...new Set([start,end,...panchanga.map(r=>r.end),...(activity==="buy"?[]:charts.map(r=>r.end))])].sort((a,b)=>a-b),rows=[],windows=[];
  for(let i=0;i<edges.length-1;i++){
