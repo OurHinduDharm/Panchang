@@ -86,6 +86,21 @@ test("Magha month markers publish once, including the first sunrise after skippe
  assert.ok(!december.events.some(e=>e.title===title));
 });
 
+test("Gita Jayanti has its own article and same date as Smarta Mokshada, but no Parana",()=>{
+ const dates=["12-24","12-12","12-02","12-21","12-11","11-29","12-18","12-07","12-26","12-14"];
+ for(let year=2031;year<=2040;year++){
+   const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+   const cards=events.filter(event=>event.title==="गीता जयंती");
+   const fast=events.filter(event=>event.title==="मोक्षदा एकादशी");
+   assert.deepEqual(cards.map(e=>e.date),[`${year}-${dates[year-2031]}`]);
+   assert.ok(cards[0].articleUrl.endsWith("About-ShimadbhagvatGita-On-Mokshada-Ekadashi.html"));
+   assert.ok(!cards[0].muhurtaRule);
+   assert.deepEqual(fast.map(e=>e.date),cards.map(e=>e.date));
+   assert.equal(fast[0].muhurtaRule,"ekadashi-parana");
+   assert.equal(cards[0].hinduTithi,"मार्गशीर्ष शुक्ल एकादशी");
+ }
+});
+
 test("Kartika month starts publish exactly once per future year with the local sunrise tithi",()=>{
  const dates=["10-31","10-19","10-09","10-28","10-18","10-06","10-25","10-14","11-01","10-21"];
  for(let year=2031;year<=2040;year++){

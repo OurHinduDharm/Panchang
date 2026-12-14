@@ -1189,6 +1189,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
         expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",...(special?{date:special.date,mustHold:false,trisprishaParana:special}:
           both?(near?{mustHold:true}:{date:rises[1].date,mustHold:false}):{})});
+        // Independently enumerate only a physical regular Margashirsha
+        // Shukla Ekadashi owned by this year. The separately audited
+        // Smarta parent, not a copied date or the sunrise alone, owns the rite.
+        if(index===10&&month==="मार्गशीर्ष"&&kind==="regular"&&expected.has(id)){
+          const parent=expected.get(id),ruleId="gita-jayanti-smarta-mokshada";
+          const childId=ruleId+"::"+first;
+          if(expected.has(childId))issues.push({occurrenceId:childId,reason:"duplicate-independent-occurrence"});
+          expected.set(childId,{contentKey:"गीता जयंती",ruleId,ruleVersion:"1",first:c.first,last:c.last,
+            date:parent.date,mustHold:parent.mustHold,requiredMokshadaOccurrence:id});
+        }
       } else expect(id, c, {contentKey, ruleId: rule, ruleVersion: recurringRuleVersion,
         ...([12,27].includes(index)?{pradoshaPaksha:index===12?"शुक्ल":"कृष्ण"}:{})});
     }
@@ -1236,6 +1246,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   const results = indexRows(calculation.automatic.records, "calculation");
   for (const [id, ref] of expected) {
     const slot = slots.get(id), result = results.get(id);
+    if(ref.requiredMokshadaOccurrence&&result){
+      const parent=results.get(ref.requiredMokshadaOccurrence);
+      const selected=parent?.calculationStatus==="selected";
+      if(!parent||parent.contentKey!=="मोक्षदा एकादशी"||
+         (result.calculationStatus==="selected")!==selected||
+         (selected&&(result.date!==parent.date||result.calculationEvidence!==ref.requiredMokshadaOccurrence||
+          result.hinduTithi!=="मार्गशीर्ष शुक्ल एकादशी")))
+        issues.push({occurrenceId:id,reason:"independent-gita-mokshada-companion-mismatch"});
+    }
     if (!slot || !result) issues.push({occurrenceId: id, reason: "missing-independently-expected-occurrence"});
     else if (ref.contentKey && ref.contentKey !== slot.contentKey)
       issues.push({occurrenceId: id, reason: "independent-content-mismatch"});
