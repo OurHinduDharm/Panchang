@@ -230,7 +230,7 @@ $("range-form").addEventListener("submit",async e=>{
   const rows=next?(result.next?[result.next]:[]):result.matches;
   if(!rows.length)output.append(el("p",result.status==="partial"?"कुछ दिनों की गणना उपलब्ध नहीं; निकटतम समय निश्चित नहीं।":"चयनित अवधि में अनुकूल समय नहीं मिला।"));
   if(rows.length)renderRangeWindows(output,rows,activity,locationName);
-  status.textContent=result.scanned+" दिन जाँचे"+(result.unavailableDates.length?" · "+result.unavailableDates.length+" दिन अनुपलब्ध":"");
+  status.textContent=(mode==="day"?formatMuhurtaDate(date)+" · ":"")+result.scanned+" दिन जाँचे"+(result.unavailableDates.length?" · "+result.unavailableDates.length+" दिन अनुपलब्ध":"");
  }catch(error){if(searchController===controller)status.textContent=error?.name==="AbortError"?"खोज रोक दी गई।":"गणना उपलब्ध नहीं।"}
  finally{if(searchController===controller){$("search-cancel").hidden=true;searchController=null}}
 });
