@@ -38,7 +38,7 @@
  var year=q.get("year"),month=q.get("month"),focus=q.get("specialFocus"),type=q.get("specialType");
  if(/^202[6-9]$|^2030$/.test(year||""))url.searchParams.set("year",year);
  if(/^(0?[1-9]|1[0-2])$/.test(month||""))url.searchParams.set("month",month);
- if(/^\d{4}-\d{2}-\d{2}$/.test(focus||"")&&["vyatipata-mahapat","vaidhriti-mahapat"].includes(type)){
+ if(/^\d{4}-\d{2}-\d{2}$/.test(focus||"")&&["vyatipata-mahapat","vaidhriti-mahapat","varuni","mahavaruni","mahamahavaruni"].includes(type)){
    url.searchParams.set("specialFocus",focus);url.searchParams.set("specialType",type);
  }
  if(q.get("special")==="mahapat")url.searchParams.set("special","mahapat");
