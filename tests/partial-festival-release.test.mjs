@@ -232,6 +232,21 @@ test("Gangaur is one distinct Chaitra Gauri Puja card, including the 2034 skippe
 });
 
 
+test("five named Amavasya labels stay separate from Darsha and do not advertise ritual times",()=>{
+ for(const [date,masa] of [["2033-11-21","मार्गशीर्ष"],["2034-11-10","कार्तिक"],
+   ["2036-11-17","मार्गशीर्ष"],["2037-12-06","मार्गशीर्ष"],["2040-08-07","श्रावण"]]){
+  const year=date.slice(0,4),title=masa+" अमावस्या";
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+year+".json",import.meta.url),"utf8"));
+  const onDate=events.filter(e=>e.date===date),cards=onDate.filter(e=>e.title===title);
+  assert.equal(cards.length,1,date);
+  assert.equal(onDate.filter(e=>e.title==="दर्श अमावस्या").length,1,date);
+  assert.equal(cards[0].hinduTithi,masa+" कृष्ण अमावस्या");
+  assert.match(cards[0].description,/यह दर्श श्राद्ध या किसी अनुष्ठान का समय नहीं है।/);
+  assert.ok(!cards[0].muhurtaRule&&!["muhurtaDate","muhurtaStart","muhurtaEnd"].some(k=>Object.hasOwn(cards[0],k)));
+  if(year==="2034")assert.equal(onDate.filter(e=>e.title==="दीपावली / लक्ष्मी पूजन").length,1);
+ }
+});
+
 test("two verified no-sunrise Ratha Yatra cards stay separate from Chandra Darshan and Navratri",()=>{
  for(const date of ["2036-06-25","2037-07-14"]){
   const year=date.slice(0,4);

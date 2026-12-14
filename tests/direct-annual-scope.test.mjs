@@ -14,7 +14,10 @@ import {calculateGaneshVisarjanCompanion} from "../scripts/calculate-direct-gane
 import {reviewHaritalikaTeej,reviewGangaur} from "../scripts/calculate-direct-gauri-tritiya.mjs";
 import {calculateGitaJayantiCompanion} from "../scripts/calculate-direct-named-vrata-batch.mjs";
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
-import {resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
+import {buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
+import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {selectNamedAmavasyaCalendar} from "../scripts/calculate-direct-purnima-vinayaka-sankranti.mjs";
 import {majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart,selectJagannathRathYatra} from "../scripts/permanent-seasonal-festival-rules.mjs";
 
 const astronomy = createRequire(import.meta.url)("astronomy-engine");
@@ -52,6 +55,29 @@ function assertVisarjanCompanion(data,anant){
   assert.equal(template.muhurtaRule,"");
   return rows[0];
 }
+
+test("Named Amavasya uses only the verified complete daylight or sole daytime without sunrise",()=>{
+ const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650},ms=Date.parse;
+ for(const [date,masa,twoRises] of [
+   ["2033-11-21","मार्गशीर्ष",true],["2034-11-10","कार्तिक",true],["2036-11-17","मार्गशीर्ष",false],
+   ["2037-12-06","मार्गशीर्ष",false],["2040-08-07","श्रावण",true]
+ ]){
+   const year=Number(date.slice(0,4)),offset=(ms(date)-Date.UTC(year,0,1))/86400000-4;
+   const raw=sampleFestivalPanchangDays(year,loc,offset,9);
+   const decide=(r,mutate=c=>c)=>{
+     const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(r));
+     const byDate=new Map(days.map(d=>[d.date,d]));
+     return reviewTithiWindowCycles(days,[["name",masa,29]],(d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day")
+       .map(c=>selectNamedAmavasyaCalendar(mutate(c),byDate));
+   };
+   const next=new Date(ms(date)+86400000).toISOString().slice(0,10),[c]=decide(raw);
+   assert.deepEqual(c,{date,sunriseDates:twoRises?[date,next]:[],
+     selectionBasis:twoRises?"named-amavasya-complete-first-day-calendar":"named-amavasya-sole-day-without-sunrise-calendar",calendarLabelOnly:true});
+   assert.ok(decide(raw.filter(d=>d.date!==next)).every(r=>!r.date),date+" missing next partition");
+   assert.ok(decide(raw,c=>({...c,month:"माघ"})).every(r=>!r.date),date+" kept out of Mauni rules");
+   assert.ok(decide(raw,c=>({...c,monthKind:"adhika"})).every(r=>!r.date),date+" kept out of adhika");
+ }
+});
 
 test("Ratha Yatra keeps the only daylight of Ashadha Dwitiya when no sunrise has Dwitiya",()=>{
   const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
@@ -1106,6 +1132,12 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
           "आषाढ़ अमावस्या":"06-19","श्रावण अमावस्या":"07-19","भाद्रपद अमावस्या":"08-18",
           "कार्तिक अमावस्या":"11-14","मार्गशीर्ष अमावस्या":"12-14"};
         for(const r of namedAmavasya)assert.equal(r.date,year+"-"+refs[r.contentKey]);
+        const ordinary=namedAmavasya.find(r=>r.contentKey==="मार्गशीर्ष अमावस्या");
+        const wronglySpecial={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===ordinary?
+          {...r,calculationEvidence:JSON.stringify({...JSON.parse(r.calculationEvidence),
+            selectionBasis:"named-amavasya-complete-first-day-calendar",calendarLabelOnly:true})}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,wronglySpecial,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===ordinary.occurrenceId&&i.reason==="independent-named-amavasya-calendar-basis-mismatch"));
       }
       console.log("NAMED_AMAVASYA_DIRECT="+JSON.stringify({year,rows:namedAmavasya}));
       assert.ok(ashtami.length>=22);
