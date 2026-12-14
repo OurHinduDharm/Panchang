@@ -5396,7 +5396,9 @@ function specialPunyaKaalDateTime(value){
 }
 // Both GitHub Pages and Blogger direct readers to the canonical Blogger page.
 function specialPunyaKaalMonthUrl(year,month,event){
-  const url=new URL("https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html");
+  const url=new URL(event?.isMahapata
+    ?"https://ourhindudharm.blogspot.com/p/shubh-muhurat.html"
+    :"https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html");
   url.searchParams.set("year",String(year));
   url.searchParams.set("month",String(month).padStart(2,"0"));
   if(event?.isMahapata&&/^\d{4}-\d{2}-\d{2}$/.test(event.date)&&["vyatipata-mahapat","vaidhriti-mahapat"].includes(event.type)){
@@ -5481,7 +5483,7 @@ async function appendSpecialPunyaKaalMonthLink(dateString,request){
       url.hash="events";
       link.href=url.href;
     }
-    link.textContent="विशेष पुण्यकाल देखें →";
+    link.textContent=visible.some(item=>item.isMahapata)?"महापात पुण्यकाल देखें →":"विशेष पुण्यकाल देखें →";
     card.appendChild(link);
     insertDailyCard(resultGrid,card);
     syncSpecialPunyaKaalLinks(resultGrid);
