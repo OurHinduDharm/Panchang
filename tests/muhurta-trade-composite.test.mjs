@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {tradeDecision,tradeCompositeIntervals,tradeCompositeDay} from "../muhurta-trade-composite.mjs";
+import {tradeDecision,tradeCompositeIntervals,tradeCompositeDay,tradeGeneralScreen} from "../muhurta-trade-composite.mjs";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 const sellChart={sun:{house:3,nature:"malefic"},moon:{house:4,nature:"benefic"},mars:{house:6,nature:"malefic"},mercury:{house:7,nature:"benefic"},jupiter:{house:9,nature:"benefic"},venus:{house:10,nature:"benefic"},saturn:{house:11,nature:"malefic"},rahu:{house:3,nature:"malefic"},ketu:{house:9,nature:"malefic"}};
@@ -73,8 +73,27 @@ test("shared real ephemeris partitions feed all trade activities without publica
     assert.equal(row.end,source.end);
     const expected=tradeDecision({activity,saleProfile,nakshatra:source.nakshatra,tithi:source.tithi,lagna:source.lagna.rashi,weekday:day.weekday,abhijit:source.grahas.moon.abhijit,grahas:source.grahas});
     assert.equal(row.status,expected.status);
+    const evidence=r.generalResearch.rows[i];
+    assert.deepEqual(evidence.general,tradeGeneralScreen(source));
+    if(evidence.combinedStatus==="matched"){
+     assert.equal(row.status,"matched");
+     assert.equal(evidence.general.status,"matched");
+     assert.ok(r.generalResearch.windows.some(w=>w.start<=row.start&&w.end>=row.end));
+    }
     if(row.status==="matched")assert.ok(r.windows.some(w=>w.start<=row.start&&w.end>=row.end));
    }
   }
  }
+});
+
+test("general research screen preserves Bhadra relief without overriding unrelated yoga",()=>{
+ const row=(barred,state)=>({yoga:{barred},decision:{bhadra:{state,reason:"fixture"}}});
+ assert.equal(tradeGeneralScreen(row(false,"absent")).status,"matched");
+ assert.equal(tradeGeneralScreen(row(false,"relief")).status,"matched");
+ assert.deepEqual(tradeGeneralScreen(row(true,"relief")).failed,["nitya-yoga"]);
+ assert.deepEqual(tradeGeneralScreen(row(true,"relief")).relieved,["bhadra-fixture"]);
+ assert.equal(tradeGeneralScreen(row(false,"avoid")).status,"not-matched");
+ assert.equal(tradeGeneralScreen(row(false,"unknown")).status,"unavailable");
+ assert.equal(tradeGeneralScreen(null).status,"unavailable");
+ assert.equal(tradeGeneralScreen(row(undefined,"absent")).status,"unavailable");
 });
