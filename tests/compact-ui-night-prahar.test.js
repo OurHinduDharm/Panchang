@@ -1051,10 +1051,11 @@ test("Tithi Nityas reverse by paksha, with independent name and order citations"
    assert.equal(data.rows.find(r=>r[0]==="श्रीविद्या की तिथि-नित्या")[1].split(" — ")[0],nityas[paksha==="शुक्ल पक्ष"?i:14-i]);
    assert.ok(data.additionalSources.some(s=>s.label.includes("ललितोपाख्यान")));
    assert.ok(data.additionalSources.some(s=>s.label.includes("सेतुबन्ध")));
-   const food=data.rows.find(r=>r[0]==="आहार-वर्ज्यता"||r[0]==="आहार-विधान");
-   const tithiFoodExpected=["कूष्माण्ड (कुम्हड़ा) का सेवन निषिद्ध।","बृहती (वनभाँटा, बड़ी कटेरी — Solanum anguivi)","पटोल (परवल) का सेवन निषिद्ध।","मूलक (मूली) का सेवन निषिद्ध।","बिल्व (बेल) का सेवन निषिद्ध।","निम्ब (नीम) का सेवन निषिद्ध।","तालफल (ताड़ का फल — Borassus flabellifer) का सेवन निषिद्ध।","नारिकेल (नारियल) का सेवन निषिद्ध।","तुम्बी (लौकी) का सेवन निषिद्ध।","कलम्बिका शाक (प्रचलित पहचान: कलमी/करमी साग — Ipomoea aquatica) का सेवन निषिद्ध।","शिम्बी (सेम — Lablab purpureus) का सेवन निषिद्ध।","पूतिका शाक (पोई साग, Malabar Spinach — Basella alba) का सेवन निषिद्ध।","वार्ताकी (बैंगन) का सेवन निषिद्ध।","माष (उड़द) का सेवन निषिद्ध।","मांस का सेवन निषिद्ध।"];
-   if(i===1){assert.equal(food?.[0],"आहार-विधान");assert.equal(food[1],"बृहती (वनभाँटा, बड़ी कटेरी — Solanum anguivi) के सेवन के साथ हरि-स्मरण।");}
-   else {assert.equal(food?.[0],"आहार-वर्ज्यता");if(i===14){assert.equal(food[1],"ब्रह्मवैवर्तपुराण १.२७.३५ के अनुसार गृहस्थों के लिए अमावस्या को मांस अभक्ष्य है। अगले श्लोक (१.२७.३६) में अन्य दिनों के प्रोक्षित मांस का पृथक उल्लेख है।");}else{assert.equal(food[1],tithiFoodExpected[i]);}}
+   const food=data.rows.find(r=>r[0]==="आहार-वर्ज्यता");
+   const tithiFoodExpected=["कूष्माण्ड (कुम्हड़ा)","बृहती (वनभाँटा, बड़ी कटेरी — Solanum anguivi)","पटोल (परवल)","मूलक (मूली)","बिल्व (बेल)","निम्ब (नीम)","तालफल (ताड़ का फल — Borassus flabellifer)","नारिकेल (नारियल)","तुम्बी (लौकी)","कलम्बिका शाक (प्रचलित पहचान: कलमी/करमी साग — Ipomoea aquatica)","शिम्बी (सेम — Lablab purpureus)","पूतिका शाक (पोई साग, Malabar Spinach — Basella alba)","वार्ताकी (बैंगन)","माष (उड़द)","मांस"];
+   assert.ok(food);
+   if(i===14)assert.equal(food[1],"ब्रह्मवैवर्तपुराण १.२७.३५ के अनुसार गृहस्थों के लिए "+name+" को मांस का सेवन निषिद्ध है। अगले श्लोक (१.२७.३६) में अन्य दिनों के प्रोक्षित मांस का पृथक उल्लेख है।");
+   else assert.equal(food[1],tithiFoodExpected[i]+" का सेवन निषिद्ध है।"+(i===1?" भूलवश सेवन हो जाए तो श्रीहरि का स्मरण करें।":""));
    const foodCitation=data.additionalSources.find(s=>s.label.includes("ब्रह्मवैवर्तपुराण"));
    assert.ok(foodCitation);
    assert.doesNotMatch(foodCitation.label,/ब्राह्मण|गृहस्थ-विधान/);
@@ -1090,7 +1091,7 @@ test("shared Janma Nakshatra profiles, source verses and all daily links",async(
   names.add(p.name);
   const info=getShastriyaDetails("nakshatra",p.name);
   assert.ok(info,p.name);assert.equal(info.rows.find(r=>r[0]==="जन्मफल (परंपरागत)")[1],p.short);
-  assert.ok(info.additionalSources.some(s=>s.url.endsWith("?nakshatra="+(i+1)+"#jnProfileCard")));
+  assert.ok(info.additionalSources.some(s=>s.url?.endsWith("?nakshatra="+(i+1)+"#jnProfileCard")));
  }
  assert.equal(names.size,27);assert.equal(getJanmaNakshatraProfile(-1),null);assert.equal(getJanmaNakshatraProfile(27),null);
 });
@@ -1122,7 +1123,8 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
  const nak=getShastriyaDetails("nakshatra","अश्विनी");
  const groups=getShastriyaSourceGroups(nak);
  const byId=new Map(groups.map(group=>[group.id,group]));
- assert.equal(groups.length,4,"Brihat Samhita, one Muhurta Chintamani group, Brihat Jataka and the OHD internal page");
+ assert.equal(groups.length,5,"Four existing groups plus the printed Ganeshmartand reference");
+ assert.equal(byId.get("ganesh-martand-panchang").kind,"text");
  assert.ok(byId.has("brihat-samhita"));
  assert.ok(byId.has("muhurta-chintamani"));
  assert.ok(byId.has("brihat-jataka"));
@@ -1141,7 +1143,7 @@ test("Panchang Gyan groups citations by classical work and removes duplicate wor
  const yoga=getShastriyaSourceGroups(getShastriyaDetails("yoga","विष्कम्भ"));
  assert.deepEqual(yoga.map(group=>group.id),["narada-purana","muhurta-chintamani"]);
  const vara=getShastriyaSourceGroups(getShastriyaDetails("vara","गुरुवार"));
- assert.deepEqual(vara.map(group=>group.id),["narada-purana","surya-siddhanta"]);
+ assert.deepEqual(vara.map(group=>group.id),["narada-purana","surya-siddhanta","ganesh-martand-panchang"]);
  const sundayVara=getShastriyaSourceGroups(getShastriyaDetails("vara","रविवार"));
  assert.ok(sundayVara.some(group=>group.id==="smriti-chandrika"));
  const bhadra=getShastriyaSourceGroups(getShastriyaDetails("bhadra","विष्टि"));

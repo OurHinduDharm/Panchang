@@ -1,3 +1,4 @@
+import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
 import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards} from "./festival-public-scope.mjs";
 import {publishedYearNavigation, syncPublishedYearOptions,isPartialPublishedYear} from "./festival-public-years.mjs";
 import {partialFestivalMonth,isPartialFestivalYear} from "./festival-partial-year.mjs";
@@ -2300,6 +2301,7 @@ function installQueryClear(input, label) {
     searchLocation();
   });
   ensureFooterMonthNav();
+  ensureRelatedMuhurtaFooter(widgetRoot,{currentPath:"/p/masik-vrat-parv.html"});
   syncLocationUI();
   searchInput.addEventListener("input",applyFilters);
   monthSelect.addEventListener("change",()=>loadSelectedMonth());

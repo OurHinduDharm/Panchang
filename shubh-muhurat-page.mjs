@@ -1,3 +1,15 @@
+import {ensureRelatedMuhurtaFooter,generalToolPath} from "./related-muhurta-footer.mjs";
+const navigationRoot=document.querySelector("main");
+if(window.parent===window){
+ ensureRelatedMuhurtaFooter(navigationRoot,{currentPath:"/p/shubh-muhurat.html"});
+}else{
+ // The Blogger article owns general navigation when the new outer snippet is used.
+ const outerOwnsNav=new URLSearchParams(location.search).get("outerNav")==="1";
+ if(navigationRoot)for(const link of navigationRoot.querySelectorAll("a[href]")){
+  const path=generalToolPath(link.getAttribute("href"),document.baseURI);
+  if(path&&(outerOwnsNav||path==="/p/panchang-today.html"))link.remove();
+ }
+}
 import * as Panchang from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
 import {dailyPanchakaReport} from "./shubh-panchaka-core.mjs";
 import {kamyaHomaMuhurta,durationLabel} from "./shubh-homa-core.mjs";
