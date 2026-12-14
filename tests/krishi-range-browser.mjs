@@ -1,0 +1,100 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import {resolve,extname,sep} from "node:path";
+import {build} from "esbuild";
+import {chromium} from "playwright";
+// Serve real checkout modules and pinned npm dependencies; no CDN availability
+// assumed. This verifies rendering, not the live CDN or source certification.
+const root=resolve("."),origin="https://krishi.test",astronomyUrl="https://esm.sh/astronomy-engine@2.1.19";
+const bundle=await build({
+ stdin:{contents:'export {getPanchangam} from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export {getAyanamsa} from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export {Observer} from "astronomy-engine";',resolveDir:root},
+ bundle:true,write:false,platform:"browser",format:"esm",
+ banner:{js:'import * as sharedAstronomy from "https://esm.sh/astronomy-engine@2.1.19"; const require = name => { if(name === "https://esm.sh/astronomy-engine@2.1.19") return sharedAstronomy; throw new Error("Unexpected require: "+name); };'},
+ plugins:[{name:"shared-observer",setup(b){b.onResolve({filter:/^astronomy-engine$/},()=>({path:astronomyUrl,external:true}))}}]
+});
+const browser=await chromium.launch();
+try{
+ const page=await browser.newPage({viewport:{width:360,height:800},timezoneId:"Asia/Kolkata"});
+ await page.route("**/*",async route=>{
+  const u=new URL(route.request().url());
+  const headers={"Access-Control-Allow-Origin":"*"};
+  if(u.href==="https://esm.sh/@ishubhamx/panchangam-js@3.0.0")return route.fulfill({headers,contentType:"text/javascript",body:bundle.outputFiles[0].text});
+  const pathname=u.href===astronomyUrl?"/node_modules/astronomy-engine/esm/astronomy.js":u.origin===origin?u.pathname:null;
+  if(!pathname)return route.abort();
+  const f=resolve(root,"."+pathname);
+  if(!f.startsWith(root+sep))return route.abort();
+  try{return route.fulfill({headers,contentType:extname(f)===".html"?"text/html":extname(f)===".json"?"application/json":"text/javascript",body:await readFile(f)})}
+  catch{return route.fulfill({status:404})}
+ });
+ await page.clock.setFixedTime(new Date("2026-12-14T06:00:00+05:30"));
+ await page.goto(origin+"/krishi-panchang.html");
+ await page.locator("#selected").getByText(/पिथौरागढ़/).waitFor();
+ await page.locator("#date").fill("2027-06-22"); // Tuesday, explicit seed prohibition.
+ await page.locator("#run").click();
+ await page.locator("#result").getByText("निषिद्ध काल",{exact:true}).waitFor();
+ assert.equal(await page.locator("#result section").first().getByText(/0 अंतराल/).count(),1);
+ assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं/).count(),0);
+ await page.locator("#mode").selectOption("month");
+ await page.locator("#run").click();
+ await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
+ assert.ok(await page.locator("#result .result-row").count()>0);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.locator("#activity").selectOption("agni-hindi-plough");
+ assert.equal(await page.locator("#result section").count(),0);
+ await page.locator("#mode").selectOption("week");
+ await page.locator("#run").click();
+ await page.locator("#result").getByText(/7 दिन जाँचे/).waitFor();
+ assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं/).count(),0);
+ await page.locator("#mode").selectOption("custom");
+ assert.equal(await page.locator("#date").isVisible(),false);
+ await page.locator("#from").fill("2027-06-21");
+ await page.locator("#to").fill("2027-06-23");
+ await page.locator("#run").click();
+ await page.locator("#result").getByText(/3 दिन जाँचे/).waitFor();
+ for(const [id,title,proof] of [["mcTransplant","सस्यरोपण","2.32"],["bsTree","वृक्षारोपण","54.31"],["mcHarvest","धान्यच्छेदन","2.31"],["mcThresh","कणमर्दन (मड़ाई)","2.32"],["mcStorage","धान्य संग्रह","2.33"]]){
+  await page.locator("#activity").selectOption(id);
+  await page.locator("#mode").selectOption("month");
+  await page.locator("#date").fill("2027-06-21");
+  await page.locator("#run").click();
+  await page.locator("#result").getByText(title+" — चयनित नियम के अनुकूल समय",{exact:true}).waitFor();
+  await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
+  assert.ok((await page.locator("#result .muted").textContent()).includes(proof));
+  if(id==="bsTree"){
+   const results=page.locator("#result section").first(),rows=results.locator(".result-row"),more=results.locator(".result-more");
+   const total=Number((await results.locator("p").first().textContent()).match(/^([0-9]+) अंतराल/)[1]);
+   const groups=results.locator(".result-day");
+   assert.equal(await groups.count(),12);
+   assert.ok(await more.isVisible(),"Monthly tree planting fixture must exercise pagination");
+   assert.ok(await rows.count()>=12);
+   assert.equal(await groups.locator("h3.result-date").count(),await groups.count());
+   assert.equal(await rows.locator(".result-date").count(),0);
+   const first=await rows.first().textContent();
+   while(await more.isVisible())await more.click();
+   assert.equal(await rows.count(),total);
+   const dates=await groups.evaluateAll(nodes=>nodes.map(n=>n.dataset.date));
+   assert.equal(new Set(dates).size,dates.length);
+   assert.ok(dates.length>12);
+   assert.equal(await groups.locator("h3.result-date").count(),dates.length);
+   assert.equal(await rows.locator(".result-date").count(),0);
+   assert.equal(await rows.first().textContent(),first);
+   assert.equal(await more.isVisible(),false);
+  }
+  assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं/).count(),0);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ }
+
+ assert.equal(await page.locator("#weather-title").count(),0);
+ await page.locator("#activity").selectOption("agni-hindi-seed");
+ await page.locator("#mode").selectOption("next");
+ await page.locator("#date").fill("2027-06-21");
+ await page.locator("#run").click();
+ await page.locator("#result").getByText("आगामी अनुकूल अंतराल",{exact:true}).waitFor();
+ await page.locator("#mode").selectOption("year");
+ await page.locator("#run").click();
+ await page.locator("#cancel").waitFor({state:"visible"});
+ await page.locator("#cancel").click();
+ await page.locator("#status").getByText("खोज रोक दी गई।",{exact:true}).waitFor();
+ await page.waitForTimeout(300);
+ assert.equal(await page.locator("#result section").count(),0);
+ assert.equal(await page.locator("#run").isEnabled(),true);
+}finally{await browser.close()}

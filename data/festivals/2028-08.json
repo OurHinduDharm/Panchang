@@ -57,6 +57,18 @@
       "sourceUrl": "https://www.drikpanchang.com/hindu-gods/trimurti/lord-vishnu/avatara/hayagriva/jayanti/hayagriva-jayanti-date-time.html?year=2028"
     },
     {
+      "date": "2028-08-04",
+      "dateLabel": "4 अगस्त",
+      "title": "श्रावण पूर्णिमा व्रत",
+      "description": "श्रावण पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "श्रावण शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2028"
+    },
+    {
       "date": "2028-08-05",
       "dateLabel": "5 अगस्त",
       "title": "श्रावण पूर्णिमा / रक्षाबंधन",
@@ -123,7 +135,9 @@
       "sourceName": "Drik Panchang — 2028 Festival Calendar",
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-august.html?lang=en&year=2028",
       "articleUrl": "http://ourhindudharm.blogspot.com/2013/08/About-NagPanchami.html",
-      "articleLabel": "नाग पंचमी का महत्व पढ़ें"
+      "articleLabel": "नाग पंचमी का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/2026/08/About-Naag-Stotratmak-Upasana-on-Naag-Panchami.html",
+      "secondaryArticleLabel": "नागों की स्तोत्रात्मक उपासना"
     },
     {
       "date": "2028-08-11",
@@ -311,6 +325,18 @@
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "hinduTithi": "भाद्रपद कृष्ण अमावस्या"
+    },
+    {
+      "date": "2028-08-20",
+      "dateLabel": "20 अगस्त",
+      "title": "दर्श अमावस्या",
+      "description": "अपराह्ण में अमावस्या की व्याप्ति के अनुसार दर्श-श्राद्ध का दिन। पितरों के निमित्त तर्पण और दान की परंपरा है।",
+      "category": "अमावस्या",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "भाद्रपद कृष्ण अमावस्या",
+      "sourceName": "पिथौरागढ़ की गणना · धर्मसिन्धु, दर्श-निर्णय",
+      "sourceUrl": "https://whm.cdsharma.in/dharma-nirnay?g=ds&p=5&t=path"
     },
     {
       "date": "2028-08-22",

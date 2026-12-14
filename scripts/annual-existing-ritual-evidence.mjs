@@ -82,16 +82,6 @@ export function selectGovatsaPradoshaDay(occurrences) {
     ? regular[0].ritualWindowCandidateDate : null;
 }
 
-export function reviewAnnualBala(dailyPanchang){
- const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
- const byDate=new Map(days.map(d=>[d.date,d]));
- const wholeDay=(day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)];
- return reviewTithiWindowCycles(days,[["श्री बाला सिद्धविद्या जयंती","मार्गशीर्ष",28]],wholeDay,"local-day").map(row=>{
-  const sunriseDates=row.windows.filter(w=>Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise)).map(w=>w.date);
-  return {...row,sunriseDates,udayaCandidateDate:row.monthKind==="regular"&&sunriseDates.length===1?sunriseDates[0]:null,
-   selectedDate:null,status:"manual-review",reason:"unique-udaya-hypothesis-primary-rule-pending",publishable:false};
- });
-}
 
 const localDate = time => Number.isFinite(Date.parse(time))
   ? new Date(Date.parse(time)+330*60000).toISOString().slice(0,10) : null;
@@ -124,6 +114,33 @@ export function reviewAnnualKarakaChaturthi(dailyPanchang) {
 
 const serializeWindows = result => result?.status==="calculated" && Array.isArray(result.windows)
   ? result.windows.map(w=>({label:w.label,start:w.start.toISOString(),end:w.end.toISOString()})) : [];
+
+// Only the pinned annual scanner has the documented exact 60-second
+// cursor gap. Bridge it inside a single day's sequence, and only for
+// a recognised consecutive Karana transition. Do not relax the
+// generic strict coverage validator or fill any other missing interval.
+const ANNUAL_KARANA_NAMES=[
+ ["bava","बव"],["balava","बालव"],["kaulava","कौलव"],["taitila","तैतिल"],
+ ["gara","garaja","गर","गरज"],["vanija","वणिज"],["vishti","विष्टि"],
+ ["shakuni","शकुनि"],["chatushpada","चतुष्पद"],["naga","नाग"],
+ ["kimstughna","kinstughna","किंस्तुघ्न"]
+];
+const karanaNameIndex=row=>ANNUAL_KARANA_NAMES.findIndex(group=>group.includes(String(row?.name??"").trim().toLowerCase()));
+export function normalizeAnnualKaranaIntervals(rows){
+ if(!Array.isArray(rows))return [];
+ const out=rows.map(row=>({...row}));
+ for(let i=1;i<out.length;i++){
+  const prev=out[i-1],cur=out[i],p=karanaNameIndex(prev),q=karanaNameIndex(cur);
+  const a=Date.parse(prev.startTime??prev.start),b=Date.parse(prev.endTime??prev.end);
+  const x=Date.parse(cur.startTime??cur.start),y=Date.parse(cur.endTime??cur.end);
+  const consecutive=p>=0&&q>=0&&(p===6?(q===0||q===7):p===10?q===0:q===p+1);
+  if(consecutive&&a<b&&x<y&&x-b===60000){
+   if("startTime" in cur||!("start" in cur))cur.startTime=new Date(b).toISOString();
+   else cur.start=new Date(b).toISOString();
+  }
+ }
+ return out;
+}
 
 // Missing Karana evidence must not be interpreted as the absence of Bhadra.
 // Merge repeated/sunrise-split intervals without extending them across gaps.
@@ -166,11 +183,14 @@ export function reviewAnnualHolika(dailyPanchang) {
       const i=byDate.get(w.date),d=days[i];
       const start=Math.min(Date.parse(d.sunrise),Date.parse(tithis[0].startTime));
       const end=Math.max(Date.parse(d.nextSunrise),Date.parse(tithis[0].endTime));
-      const rows=days.slice(Math.max(0,i-2),i+3).flatMap(day=>raw.get(day.date)?.karanaIntervals??[]);
+      const rows=days.slice(Math.max(0,i-2),i+3).flatMap(day=>normalizeAnnualKaranaIntervals(raw.get(day.date)?.karanaIntervals));
       const karanas=completeKaranaEvidence(rows,start,end);
       const result=karanas?getFestivalMuhurta({title:"होलिका दहन",muhurtaRule:"holika-dahan-pradosh"},
         {date:d.date+"T06:30:00Z",sunrise:d.sunrise,sunset:d.sunset,nextSunrise:d.nextSunrise,tithis,karanas,timeZone:"Asia/Kolkata"}):null;
-      return {date:d.date,karanaEvidenceComplete:karanas!==null,windows:serializeWindows(result)};
+      const sunset=Date.parse(d.sunset),nextSunrise=Date.parse(d.nextSunrise);
+      const pradoshaOverlapMs=sunset<nextSunrise?
+        Math.max(0,Math.min(Date.parse(w.end),sunset+(nextSunrise-sunset)/5)-Math.max(Date.parse(w.start),sunset)):null;
+      return {date:d.date,karanaEvidenceComplete:karanas!==null,pradoshaOverlapMs,windows:serializeWindows(result)};
     });
     return {...row,evaluations,selectedDate:null,status:"manual-review",publishable:false};
   });
@@ -199,5 +219,168 @@ export function reviewAnnualNarak(dailyPanchang) {
   });
 }
 
+// Release candidate selectors only. Do not promote a ritual window into a
+// calendar date in a dual/no-overlap case without its own precedence rule.
+export function selectSpringFestivalCandidate(cycles,kind){
+ const held=reason=>({candidateDate:null,reason,publishable:false});
+ if(!["vasant","holika"].includes(kind))return held("unsupported-festival");
+ const regular=cycles.filter(c=>c.monthKind!=="adhika");
+ if(regular.length!==1||regular[0].monthKind!=="regular"||!regular[0].windows?.length||
+    !Array.isArray(regular[0].evaluations)||!regular[0].evaluations.length)
+   return held("complete-regular-cycle-required");
+ const rows=regular[0].evaluations;
+ if(new Set(rows.map(e=>e.date)).size!==rows.length)return held("duplicate-day-evidence");
+ if(kind==="holika"&&rows.some(e=>e.karanaEvidenceComplete!==true||
+   !Number.isFinite(e.pradoshaOverlapMs)||e.pradoshaOverlapMs<0))
+   return held("complete-karana-and-pradosha-required");
+ const duration=w=>Date.parse(w.end)-Date.parse(w.start);
+ const candidates=rows.filter(e=>kind==="holika"?e.pradoshaOverlapMs>0:
+   e.windows.some(w=>duration(w)>0));
+ if(candidates.length!==1)return held("dual-or-absent-ritual-window");
+ const e=candidates[0];
+ if(kind==="holika"&&e.pradoshaOverlapMs<=60000)return held("boundary-uncertain");
+ const windows=e.windows.filter(w=>Number.isFinite(duration(w))&&duration(w)>60000&&
+   (kind!=="holika"||w.label.startsWith("होलिका-दहन —")));
+ if(!windows.length)return held("valid-primary-muhurta-required");
+ return {candidateDate:e.date,reason:kind==="holika"?"unique-pradosha-with-primary-holika-muhurta":
+   "unique-purvahna-panchami",windows,publishable:false};
+}
+export function reviewSpringFestivalCandidates(dailyPanchang){
+ const vasant=reviewExistingNightRituals(dailyPanchang,"vasant-panchami-saraswati")[0]?.occurrences??[];
+ const holika=reviewAnnualHolika(dailyPanchang);
+ return {vasant:selectSpringFestivalCandidate(vasant,"vasant"),
+   holika:selectSpringFestivalCandidate(holika,"holika"),evidence:{vasant,holika},publishable:false};
+}
+
+// Dharmasindhu II, Rakshabandhana: Shravana Purnima with
+// more than three muhurtas after sunrise; otherwise prior day.
+// The date rule is distinct from the general Purnima calendar label.
+// A genuine Bhadra-free window from the existing muhurta engine is
+// required; never infer absence of Vishti from missing Karana evidence.
+export function reviewAnnualRakshaBandhan(dailyPanchang){
+ const held=reason=>({candidateDate:null,reason,windows:[]});
+ const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+ const byDate=new Map(days.map((d,i)=>[d.date,i]));
+ const raw=new Map(dailyPanchang.map(d=>[d.date,d]));
+ const cycles=reviewTithiWindowCycles(days,[["raksha","श्रावण",14]],(d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+ if(cycles.length!==1||cycles[0].monthKind!=="regular"||cycles[0].windows.length!==2)
+  return held("two-part-regular-purnima-required");
+ const [first,last]=cycles[0].windows;
+ const i=byDate.get(first.date),j=byDate.get(last.date),p=days[i],q=days[j];
+ const start=Date.parse(first.start),end=Date.parse(last.end),rise=Date.parse(q?.sunrise);
+ if(!p||!q||j!==i+1||Date.parse(q.date)-Date.parse(p.date)!==86400000||
+    Date.parse(first.end)!==rise||Date.parse(last.start)!==rise||
+    p.tithis[0]?.index!==13||q.tithis[0]?.index!==14||
+    !(Date.parse(p.sunrise)<start&&start<rise&&rise<end&&end<Date.parse(q.nextSunrise)))
+  return held("unique-later-sunrise-required");
+ const delta=end-rise-144*60000;
+ if(Math.abs(delta)<=60000)return held("three-muhurta-boundary-review");
+ const day=delta>0?q:p;
+ const rows=days.slice(Math.max(0,i-1),j+2).flatMap(d=>normalizeAnnualKaranaIntervals(raw.get(d.date)?.karanaIntervals));
+ const karanas=completeKaranaEvidence(rows,start,end);
+ if(!karanas)return held("complete-purnima-karana-required");
+ const result=getFestivalMuhurta({muhurtaRule:"raksha-bandhan-thread"},{
+    date:day.date+"T06:30:00Z",sunrise:day.sunrise,sunset:day.sunset,nextSunrise:day.nextSunrise,
+    tithis:[{index:14,startTime:first.start,endTime:last.end}],karanas,timeZone:"Asia/Kolkata"
+ });
+ const windows=serializeWindows(result);
+ if(!windows.length||windows.some(w=>Date.parse(w.start)<start||Date.parse(w.end)>end||
+    Date.parse(w.end)-Date.parse(w.start)<=60000))return held("verified-bhadra-free-window-required");
+ return {candidateDate:day.date,reason:delta>0?"dharmasindhu-three-muhurta-udaya":"dharmasindhu-short-udaya-prior-day",windows};
+}
+
 // Compatibility exports; new Navratri work belongs in the dedicated module.
 export {reviewNavratriGhata,reviewAnnualNavratri,navratriCatalogueComponent} from "./annual-navratri-evidence.mjs";
+
+
+// Calendar-day decisions are deliberately separate from the worship window.
+// A unique qualified window is the guarded selected case; ambiguous, absent
+// or minute-boundary cases remain explicit release blockers.
+export function reviewDirectKrishnaAshtami(annual,kind){
+ if(!["kala","krishna","bhairava"].includes(kind))throw new Error("Unknown Ashtami profile");
+ const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
+ const byDate=new Map(days.map(d=>[d.date,d]));
+ const months=kind==="bhairava"?["मार्गशीर्ष"]:MONTHS;
+ return reviewTithiWindowCycles(days,months.map(m=>[kind,m,22]),localDayWindow,"local-day").map(c=>{
+  const start=c.windows[0]?.start,end=c.windows.at(-1)?.end;
+  const cycleId=start&&end?start+"/"+end:null;
+  const eligible=cycleId&&["regular","adhika"].includes(c.monthKind);
+  const tithis=eligible?[{index:22,startTime:start,endTime:end}]:[];
+  const rule=kind==="krishna"?"janmashtami-nishita":"kalashtami-pradosh";
+  const windows=c.windows.flatMap(w=>{
+   const d=byDate.get(w.date);
+   if(!eligible||!(Date.parse(d?.sunrise)<Date.parse(d?.sunset)&&Date.parse(d.sunset)<Date.parse(d.nextSunrise)))return [];
+   if(kind==="bhairava"){
+    // Vrataraja explicitly establishes night prevalence. Do not promote
+    // the disputed later-night opinion without local date reconciliation.
+    const a=Math.max(Date.parse(start),Date.parse(d.sunset)),b=Math.min(Date.parse(end),Date.parse(d.nextSunrise));
+    return b>a?[{date:d.date,start:new Date(a).toISOString(),end:new Date(b).toISOString()}]:[];
+   }
+   const result=getFestivalMuhurta({title:kind==="kala"?"मासिक कालाष्टमी":"मासिक कृष्ण जन्माष्टमी",muhurtaRule:rule},
+    {sunrise:d.sunrise,sunset:d.sunset,nextSunrise:d.nextSunrise,tithis,timeZone:"Asia/Kolkata"});
+   return serializeWindows(result).map(w=>({...w,date:d.date}));
+  });
+  let selectedDate=windows.length===1&&Date.parse(windows[0].end)-Date.parse(windows[0].start)>60000?windows[0].date:null;
+  let basis=kind==="bhairava"?"unique-regular-ashtami-night":kind==="kala"?"unique-pradosha-plus-ghati":"unique-nishita-ashtami";
+  // Calendar selection is not the same as the clipped worship muhurta.
+  // Owner's Pithoragarh 2030–31 references witness these geometries.
+  const nights=c.windows.flatMap(w=>{
+   const d=byDate.get(w.date),a=Date.parse(d?.sunset),b=Date.parse(d?.nextSunrise);
+   if(!eligible||!(a<b))return [];
+   const lo=Math.max(a,Date.parse(start)),hi=Math.min(b,Date.parse(end));
+   return hi>lo?[{date:d.date,lo,hi,a,b}]:[];
+  });
+  const consecutive=rows=>rows.length===2&&Date.parse(rows[1].date)-Date.parse(rows[0].date)===86400000;
+  if(!selectedDate&&kind==="bhairava"&&consecutive(nights)){
+   // A short second-night tail is not equivalent to a qualified Pradosha.
+   // Cross-city Drik 2032 witnesses support the unique qualified night.
+   const qualified=nights.filter(n=>n.hi>=n.a+(n.b-n.a)/5+1440000&&n.lo+60000<n.a+(n.b-n.a)/5);
+   if(qualified.length===1){
+    selectedDate=qualified[0].date;basis="bhairava-unique-pradosha-plus-ghati";
+   }else if(qualified.length===2&&nights.every(n=>n.hi-n.lo>60000&&(n.lo>n.a||n.hi<n.b))){
+    selectedDate=nights[1].date;basis="vrataraja-two-partial-nights-later";
+   }
+  }
+  if(!selectedDate&&kind==="kala"&&consecutive(windows)&&windows.every(w=>Date.parse(w.end)-Date.parse(w.start)>60000)){
+   const [p,q]=windows.map(w=>byDate.get(w.date));
+   // Guarded dual-qualified case: onset after the first sunset, and
+   // Ashtami at the second sunrise. Cross-city Drik Kartika 2032 witness.
+   if(Date.parse(p.sunset)+60000<Date.parse(start)&&
+      Date.parse(start)+60000<Date.parse(q.sunrise)&&Date.parse(q.sunrise)+60000<Date.parse(end)){
+    selectedDate=q.date;basis="dual-qualified-pradosha-later-ashtami-sunrise";
+   }
+  }
+  if(!selectedDate&&kind==="krishna"){
+   if(!windows.length&&nights.length===1&&nights[0].hi-nights[0].lo>60000){
+    selectedDate=nights[0].date;basis="unique-ashtami-night-no-nishita";
+   }else if(!windows.length&&consecutive(nights)&&nights.every(n=>n.hi-n.lo>60000)){
+    const [p,q]=nights;
+    const rise=Date.parse(byDate.get(q.date)?.sunrise);
+    if(Date.parse(start)>p.a+(p.b-p.a)*8/15+60000&&
+       Date.parse(end)<q.a+(q.b-q.a)*7/15-60000&&Date.parse(start)<rise&&rise<Date.parse(end)){
+      selectedDate=q.date;basis="both-nishita-absent-later-ashtami-sunrise";
+    }
+   }else if(consecutive(windows)&&windows.every(w=>Date.parse(w.end)-Date.parse(w.start)>60000)){
+    const sunrise=Date.parse(byDate.get(windows[1].date)?.sunrise);
+    const previous=Date.parse(byDate.get(windows[0].date)?.sunrise);
+    if(previous<Date.parse(start)&&Date.parse(start)+60000<sunrise&&sunrise+60000<Date.parse(end)){
+     selectedDate=windows[1].date;basis="dual-nishita-later-ashtami-sunrise";
+    }
+   }
+  }
+  return {...c,cycleId,selectedDate,selectionBasis:selectedDate?basis:null,ritualWindows:windows,
+   reason:selectedDate?basis:"ambiguous-absent-or-boundary-ashtami-window",
+   status:selectedDate?"date-selected-needs-source-approval":"manual-review",publishable:false};
+ });
+}
+
+export function reviewAnnualBala(dailyPanchang){
+ const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+ const byDate=new Map(days.map(d=>[d.date,d]));
+ const wholeDay=(day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)];
+ return reviewTithiWindowCycles(days,[["श्री बाला त्रिपुरसुंदरी जयंती","मार्गशीर्ष",28]],wholeDay,"local-day").map(row=>{
+  const sunriseDates=row.windows.filter(w=>Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise)).map(w=>w.date);
+  return {...row,sunriseDates,udayaCandidateDate:row.monthKind==="regular"&&sunriseDates.length===1?sunriseDates[0]:null,
+   selectedDate:null,status:"manual-review",reason:"unique-udaya-hypothesis-primary-rule-pending",publishable:false};
+ });
+}

@@ -2,21 +2,128 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
-import {generateYear} from "../scripts/generate-annual-dwadashi-review.mjs";
+import {generateYear,sampleFestivalPanchangDays} from "../scripts/generate-annual-dwadashi-review.mjs";
 import {hydrateNavratriYogaEvidence,reviewAnnualNavratri} from "../scripts/annual-navratri-evidence.mjs";
 import {assembleCalculatedFestivalYear, getHybridFestivalMonth} from "../scripts/assemble-hybrid-festival-year.mjs";
 import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCatalogueBindings} from "../scripts/calculate-direct-annual-scope.mjs";
 
+import {reviewBhishmaAshtami} from "../scripts/calculate-direct-bhishma.mjs";
+import {reviewGovardhanPuja} from "../scripts/calculate-direct-govardhan.mjs";
+import {reviewAnantChaturdashi} from "../scripts/calculate-direct-anant.mjs";
+import {calculateGaneshVisarjanCompanion} from "../scripts/calculate-direct-ganesh-visarjan.mjs";
+import {reviewHaritalikaTeej,reviewGangaur} from "../scripts/calculate-direct-gauri-tritiya.mjs";
+import {calculateGitaJayantiCompanion} from "../scripts/calculate-direct-named-vrata-batch.mjs";
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
+import {resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
+import {majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart} from "../scripts/permanent-seasonal-festival-rules.mjs";
 
 const astronomy = createRequire(import.meta.url)("astronomy-engine");
 const get = name => JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url)));
 const annual = year => get("ohd-annual-panchang-review-" + year + ".json");
 const catalogue = get("festival-content-master.json");
+const gitaDates=["12-20","12-09","11-27","12-16","12-05","12-24","12-12","12-02","12-21","12-11","11-29","12-18","12-07","12-26","12-14"];
+function assertGitaCompanion(result,annual){
+  const {year,calculation:data}=result;
+  const childrens=data.automatic.records.filter(r=>r.contentKey==="गीता जयंती");
+  assert.deepEqual(childrens.map(r=>r.date),[year+"-"+gitaDates[year-2026]]);
+  const row=childrens[0];
+  const parents=data.automatic.records.filter(r=>r.contentKey==="मोक्षदा एकादशी"&&r.ruleId==="ekadashi-smarta-udaya");
+  assert.equal(parents.length,1);
+  assert.equal(row.calculationEvidence,parents[0].occurrenceId);
+  assert.equal(row.date,parents[0].date);
+  assert.equal(row.calculationStatus,"selected");
+  assert.equal(row.hinduTithi,"मार्गशीर्ष शुक्ल एकादशी");
+  assert.equal(data.catalogue.templates.find(t=>t.key===row.contentKey).muhurtaRule,"");
+  const {windows}=JSON.parse(parents[0].calculationEvidence);
+  const start=Date.parse(windows[0].start),end=Date.parse(windows.at(-1).end);
+  const dawns=annual.dailyPanchang.filter(d=>start<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<end);
+  assert.equal(dawns.length,{2032:0,2034:0,2039:2}[year]??1);
+  return row;
+}
+
+function assertVisarjanCompanion(data,anant){
+  assert.equal(anant.length,1);
+  const rows=data.automatic.records.filter(r=>r.contentKey==="श्रीगणेश विसर्जन");
+  assert.deepEqual(rows.map(r=>[r.date,r.hinduTithi,r.calculationStatus,r.calculationEvidence]),
+    [[anant[0].date,"भाद्रपद शुक्ल चतुर्दशी","selected",anant[0].occurrenceId]]);
+  assert.notEqual(rows[0].occurrenceId,anant[0].occurrenceId);
+  const template=data.catalogue.templates.find(t=>t.key===rows[0].contentKey);
+  assert.equal(template.category,"पर्व");
+  assert.equal(template.muhurtaRule,"");
+  return rows[0];
+}
+
+test("Bhadrapada Siddhivinayaka keeps a complete first Madhyahna over a partial second",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const dailyPanchang=sampleFestivalPanchangDays(2033,loc,225,45);
+  const rule=majorFestivalRules.find(r=>r.ruleId==="ganesh-chaturthi-madhyahna");
+  assert.equal(rule.ruleVersion,"2");
+  const out=rule.calculate({year:2033,dailyPanchang});
+  assert.deepEqual(out,{date:"2033-08-28",evidence:"dharmasindhu-ganesh-full-first-madhyahna-over-later-partial"});
+  for(const omit of ["2033-08-28","2033-08-29"]){
+    const incomplete=dailyPanchang.filter(d=>d.date!==omit);
+    assert.equal(rule.calculate({year:2033,dailyPanchang:incomplete}).date,undefined);
+  }
+});
+
+test("Final Ganesh Visarjan requires the unique verified regular Anant occurrence",()=>{
+  const year=2031,date="2031-09-29",ruleId="anant-bhadrapada-chaturdashi-udaya",key="अनंत चतुर्दशी";
+  const parent={date,selectedDate:date,contentKey:key,ruleId,ruleVersion:"1",
+    occurrenceId:[year,ruleId,key].join(":"),hinduTithi:"भाद्रपद शुक्ल चतुर्दशी",
+    calculationStatus:"selected",calculationEvidence:"dharmasindhu-regular-unique-six-ghatika-sunrise"};
+  const run=(...records)=>calculateGaneshVisarjanCompanion({year,automatic:{records}},catalogue);
+  assertVisarjanCompanion(run(parent),[parent]);
+  for(const parents of [
+    [],[parent,parent],[{...parent,date:"2031-02-30",selectedDate:"2031-02-30"}],
+    [{...parent,selectedDate:"2031-09-28"}],[{...parent,hinduTithi:"अधिक भाद्रपद शुक्ल चतुर्दशी"}],
+    [{...parent,contentKey:"गौरी गणेश चतुर्थी गणेश जयंती"}],
+    [{...parent,occurrenceId:"2031:adhika:अनंत चतुर्दशी"}],
+    [{...parent,calculationEvidence:"ordinary-sunrise"}],[{...parent,calculationStatus:"unresolved"}]
+  ]){
+    const data=run(...parents);
+    assert.equal(data.inventory.records.length,1);
+    const [row]=data.automatic.records;
+    assert.equal(row.calculationStatus,"unresolved");
+    assert.equal(row.date,undefined);
+    assert.equal(row.selectedDate,undefined);
+  }
+});
+
+test("Gita Jayanti cannot adopt an intercalary or unresolved Mokshada fast",()=>{
+  const year=2039,date="2039-12-26",tithi="मार्गशीर्ष शुक्ल एकादशी";
+  const evidence={index:10,month:"मार्गशीर्ष",monthKind:"regular",windows:[
+    {date,start:"2039-12-26T01:25:00Z",end:"2039-12-26T02:14:00Z"}
+  ]};
+  const parent={occurrenceId:"ekadashi-smarta-udaya::10::2039-12-24",contentKey:"मोक्षदा एकादशी",
+    ruleId:"ekadashi-smarta-udaya",ruleVersion:"2",date,selectedDate:date,hinduTithi:tithi,
+    calculationStatus:"selected",calculationEvidence:JSON.stringify(evidence)};
+  const run=(...records)=>calculateGitaJayantiCompanion({year,automatic:{records}},catalogue);
+  assert.equal(run(parent).automatic.records[0].date,date);
+  assert.equal(run().inventory.records.length,0);
+  assert.equal(run({...parent,contentKey:"पद्मिनी एकादशी"}).inventory.records.length,0);
+  assert.equal(run({...parent,contentKey:"गौण मोक्षदा एकादशी"}).inventory.records.length,0);
+  for(const check of [
+    {...parent,calculationStatus:"unresolved"},
+    {...parent,calculationEvidence:JSON.stringify({...evidence,monthKind:"adhika"})},
+    {...parent,date:"2039-12-25",selectedDate:"2039-12-25"}
+  ]) {
+    const actual=run(check).automatic.records[0];
+    assert.equal(actual.calculationStatus,"unresolved");
+    assert.equal(actual.date,undefined);
+  }
+});
+
 
 test("enumerate the direct annual scopes through 2032 with adjacent Panchanga evidence", {timeout: 240000}, async () => {
   const years = new Map();
   for (let year = 2026; year <= 2031; year++) years.set(year, annual(year));
+  // The archived 2031 review predates local eclipse visibility evidence.
+  // Use the existing audited eclipse pipeline on the actual observer;
+  // never replace the missing flags with an assumed absence of eclipses.
+  const {collectLocalEclipseEvidence,attachLocalEclipseEvidence}=await import("../scripts/annual-local-eclipse-evidence.mjs");
+  const raw2031=years.get(2031);
+  years.set(2031,{...raw2031,dailyPanchang:attachLocalEclipseEvidence(raw2031.dailyPanchang,
+    await collectLocalEclipseEvidence(2031,raw2031.location),2031)});
   for (const year of [2032, 2033]) years.set(year, (await generateYear(year)).annualReview);
   const owners = new Map(), transfers = [];
   for (let year = 2026; year <= 2032; year++) {
@@ -27,7 +134,75 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     assert.equal(getHybridFestivalMonth(result, year, 1), null);
     const data = result.calculation;
     assert.ok(data, JSON.stringify(result.issues));
-    assert.equal(result.scopes.length, 7);
+    assertGitaCompanion(result,input.annual);
+    assert.equal(result.scopes.length, 13);
+    const anant=data.automatic.records.filter(r=>r.ruleId==="anant-bhadrapada-chaturdashi-udaya");
+    assert.deepEqual(anant.map(r=>[r.date,r.contentKey,r.hinduTithi]),[[
+      year+"-"+["09-25","09-14","09-02","09-21","09-10","09-29","09-18"][year-2026],
+      "अनंत चतुर्दशी","भाद्रपद शुक्ल चतुर्दशी"
+    ]]);
+    const visarjan=assertVisarjanCompanion(data,anant);
+    if(year===2031){
+      for(const [fields,reason] of [
+        [{date:"2031-08-31",selectedDate:"2031-08-31"},"date-outside-independent-occurrence"],
+        [{calculationEvidence:"2031:ganesh-chaturthi:ordinary"},"independent-visarjan-companion-mismatch"],
+        [{calculationStatus:"unresolved",date:undefined,selectedDate:undefined},"missing-independently-selected-date"]
+      ]){
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===visarjan?{...r,...fields}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===visarjan.occurrenceId&&i.reason===reason),reason);
+      }
+      for(const [fields,reason] of [
+        [{date:"2031-08-31",selectedDate:"2031-08-31"},"date-outside-independent-occurrence"],
+        [{calculationEvidence:"ordinary-sunrise"},"independent-anant-basis-mismatch"],
+        [{calculationStatus:"unresolved",date:undefined,selectedDate:undefined},"missing-independently-selected-date"]
+      ]){
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===anant[0]?{...r,...fields}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===anant[0].occurrenceId&&i.reason===reason),reason);
+      }
+    }
+    const haritalika=data.automatic.records.filter(r=>r.ruleId==="haritalika-bhadrapada-tritiya-chaturthi");
+    const haritalikaDay=["09-14","09-03","08-22","09-11","08-31","09-19","09-08"][year-2026];
+    assert.deepEqual(haritalika.map(r=>[r.date,r.calculationStatus]),[[
+      haritalikaDay?year+"-"+haritalikaDay:undefined,haritalikaDay?"selected":"unresolved"
+    ]]);
+    const gangaur=data.automatic.records.filter(r=>r.ruleId==="gangaur-chaitra-tritiya-chaturthi");
+    assert.deepEqual(gangaur.map(r=>[r.date,r.hinduTithi]),[[
+      year+"-"+["03-21","04-09","03-29","04-17","04-06","03-26","04-12"][year-2026],
+      "चैत्र शुक्ल तृतीया"
+    ]]);
+    if(year===2031){
+      for(const [fields,reason] of [
+        [{date:"2031-08-21",selectedDate:"2031-08-21"},"date-outside-independent-occurrence"],
+        [{calculationEvidence:"ordinary-sunrise"},"independent-gauri-tritiya-basis-mismatch"],
+        [{calculationStatus:"unresolved",date:undefined,selectedDate:undefined},"missing-independently-selected-date"]
+      ]){
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===haritalika[0]?{...r,...fields}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===haritalika[0].occurrenceId&&i.reason===reason),reason);
+      }
+    }
+    const gov=data.automatic.records.filter(row=>row.ruleId==="govardhan-kartika-pratipada");
+    assert.deepEqual(gov.map(row=>[row.date,row.contentKey,row.hinduTithi]),[[
+      year+"-"+["11-10","10-30","10-18","11-06","10-27","11-15","11-03"][year-2026],
+      "गोवर्धन पूजा अन्नकूट","कार्तिक शुक्ल प्रतिपदा"
+    ]]);
+    if(year===2032){
+      for(const [fields,reason] of [
+        [{date:"2032-11-04",selectedDate:"2032-11-04"},"date-outside-independent-occurrence"],
+        [{calculationEvidence:"later-sunrise-clearly-covers-nine-muhurtas"},"independent-govardhan-basis-mismatch"],
+        [{calculationStatus:"unresolved",date:undefined,selectedDate:undefined},"missing-independently-selected-date"]
+      ]){
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===gov[0]?{...r,...fields}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===gov[0].occurrenceId&&i.reason===reason),reason);
+      }
+    }
     assert.equal(data.inventory.records.length, result.scopes.reduce((sum, scope) => sum + scope.expected, 0));
     if (year === 2026) assert.equal(result.coverage, null);
     else {
@@ -39,6 +214,105 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     for (const row of data.automatic.records) {
       assert.ok(!owners.has(row.occurrenceId), "duplicate across years: " + row.occurrenceId);
       owners.set(row.occurrenceId, {year, date: row.date});
+    }
+    const shraddha=data.automatic.records.filter(row=>row.ruleId==="proshthapadi-purnima-shraddha-aparahna");
+    const shraddhaDate=year+"-"+["09-26","09-15","09-03","09-22","09-11","09-30","09-19"][year-2026];
+    assert.deepEqual(shraddha.map(row=>row.date),[shraddhaDate]);
+    assert.equal(shraddha[0].hinduTithi,"भाद्रपद शुक्ल पूर्णिमा");
+    if(year===2029){
+      const wrong="2029-09-23";
+      const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(row=>
+        row===shraddha[0]?{...row,date:wrong,selectedDate:wrong}:row)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
+        i.occurrenceId===shraddha[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+    }
+    const chaturdashi=data.automatic.records.filter(row=>row.ruleId==="dharmasindhu-chaturdashi-shraddha-aparahna");
+    assert.equal(chaturdashi.length,1);
+    const chaturdashiRefs=["10-09","09-28","09-17","10-06","09-26","10-14","10-03"];
+    const chaturdashiDate=chaturdashiRefs[year-2026];
+    assert.equal(chaturdashi[0].date,chaturdashiDate?`${year}-${chaturdashiDate}`:undefined);
+    assert.equal(chaturdashi[0].calculationStatus,chaturdashiDate?"selected":"unresolved");
+    if(year===2031||year===2032){
+      const wrong=year===2031?"2031-10-15":"2032-10-02";
+      const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+        r===chaturdashi[0]?{...r,date:wrong,selectedDate:wrong,calculationStatus:"selected"}:r)}};
+      const audit=changed=>auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues;
+      assert.ok(audit(altered).some(i=>i.occurrenceId===chaturdashi[0].occurrenceId&&
+        i.reason==="date-outside-independent-occurrence"));
+      if(year===2031)assert.equal(chaturdashi[0].calculationEvidence,"greater-partial-chaturdashi-aparahna");
+      const {occurrenceId,contentKey,ruleId,ruleVersion}=chaturdashi[0];
+      const missing={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+        r===chaturdashi[0]?{occurrenceId,contentKey,ruleId,ruleVersion,calculationStatus:"unresolved"}:r)}};
+      assert.ok(audit(missing).some(i=>i.occurrenceId===occurrenceId&&i.reason==="missing-independently-selected-date"));
+    }
+    const magha=data.automatic.records.filter(row=>row.ruleId==="magha-shraddha-nakshatra-aparahna");
+    const maghaDate=year+"-"+["10-07","09-27","09-17","10-04","09-25","10-12","10-01"][year-2026];
+    assert.deepEqual(magha.map(row=>row.date),[maghaDate]);
+    if(year===2029){
+      const wrong="2029-10-05";
+      const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(row=>
+        row===magha[0]?{...row,date:wrong,selectedDate:wrong}:row)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>
+        i.occurrenceId===magha[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+    }
+    const nrisimha=data.automatic.records.filter(row=>row.ruleId==="narasimha-jayanti-smarta-review");
+    const nrisimhaDate=year+"-"+["04-30","05-18","05-07","05-26","05-16","05-05","05-23"][year-2026];
+    assert.equal(nrisimha.length,1);
+    assert.equal(nrisimha[0].ruleVersion,"2");
+    assert.equal(nrisimha[0].date,nrisimhaDate);
+    if(year===2028||year===2029){
+      assert.equal(nrisimha[0].calculationEvidence,"dharmasindhu-narasimha-single-day-full-pradosha");
+      const wrong=new Date(Date.parse(nrisimhaDate)+86400000).toISOString().slice(0,10);
+      const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+        r===nrisimha[0]?{...r,date:wrong,selectedDate:wrong}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>
+        i.occurrenceId===nrisimha[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+    }
+    const datta=data.automatic.records.filter(row=>row.contentKey==="दत्तात्रेय जयंती");
+    assert.equal(datta.length,1);
+    assert.equal(datta[0].ruleId,"dattatreya-margashirsha-purnima-pradosha");
+    const dattaDate=year+"-"+["12-23","12-13","12-01","12-20","12-09","12-28","12-16"][year-2026];
+    assert.equal(datta[0].calculationStatus,"selected");
+    assert.equal(datta[0].date,dattaDate);
+    if(year<=2030){
+      const current=get(`festivals/${year}-12.json`).events.filter(e=>e.title==="दत्तात्रेय जयंती");
+      assert.deepEqual(current.map(e=>e.date),[dattaDate]);
+    }
+    if(year===2027){
+      const wrongDate="2027-12-14";
+      const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+        r===datta[0]?{...r,date:wrongDate,selectedDate:wrongDate}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
+        i.occurrenceId===datta[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+    }
+    // Local Drik pages prove the ordinary day and night-onset variants
+    // through 2031; 2032 values are independently calculated controls.
+    const rites = [
+      ["चैत्र नवरात्र पारण", "chaitra-navratri-dashami-parana", ["03-27","04-15","04-04","04-23","04-13","04-02","04-19"]],
+      ["शारदीय नवरात्र पारण", "sharadiya-navratri-dashami-parana", ["10-20","10-09","09-27","10-16","10-06","10-25","10-14"]],
+      ["श्री अपराजिता पूजन", "aparajita-vijayadashami-aparahna", [null,"10-09","09-27","10-16","10-06","10-25","10-14"]]
+    ];
+    for (const [key, ruleId, dates] of rites) {
+      const candidates=data.automatic.records.filter(row=>row.contentKey===key);
+      assert.equal(candidates.length,1,key);
+      const [row]=candidates;
+      assert.equal(row.ruleId,ruleId);
+      const wanted=dates[year-2026];
+      if (wanted) {
+        assert.equal(row.date,year+"-"+wanted,key);
+        assert.equal(row.calculationStatus,"selected");
+      } else {
+        // 2026 already has a reviewed card; don't imply a general rule
+        // for the two-day overlap in the independent automatic scope.
+        assert.equal(row.calculationStatus,"unresolved");
+        assert.equal(row.date,undefined);
+      }
+      if (year===2027) {
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===row?{...r,date:r.date==="2027-04-15"?"2027-04-16":"2027-10-10",selectedDate:r.date==="2027-04-15"?"2027-04-16":"2027-10-10"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
     }
     // The original five approved cards and Drik Delhi/Pune list agree.
     // Named regular Magha rite replaces its generic Vinayaka occurrence.
@@ -52,6 +326,128 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     assert.deepEqual(maghaTemplate,catalogue.templates.find(r=>r.key===maghaGanesh[0].contentKey));
     assert.equal(JSON.parse(maghaGanesh[0].calculationEvidence).selectionBasis,"magha-ganesh-jayanti-unique-madhyahna");
     if(year>=2030)console.log("MAGHA_GANESH_DIRECT="+JSON.stringify({year,rows:maghaGanesh}));
+    // Owner's local Pithoragarh Bhai Dooj witnesses, 8 Dec 2026.
+    // 2032 Dvitiya begins Nov 4 at 11:44 IST and ends Nov 5 at 11:46:
+    // sunrise-only selection would be wrong. The dates are assertions only.
+    const yamaRef={2030:"2030-10-28",2031:"2031-11-16",2032:"2032-11-04"}[year];
+    if(yamaRef){
+      const yama=data.automatic.records.filter(row=>row.contentKey==="भाई दूज");
+      assert.equal(yama.length,1);
+      assert.equal(yama[0].ruleId,"dharmasindhu-yama-dvitiya");
+      assert.equal(yama[0].calculationStatus,"selected");
+      assert.equal(yama[0].date,yamaRef);
+      assert.equal(data.inventory.records.filter(row=>row.contentKey==="भाई दूज").length,1);
+      assert.deepEqual(data.catalogue.templates.find(row=>row.key==="भाई दूज"),catalogue.templates.find(row=>row.key==="भाई दूज"));
+      const wrongYama=new Date(Date.parse(yama[0].date)+86400000).toISOString().slice(0,10);
+      const tamperedYama={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===yama[0].occurrenceId?{...r,date:wrongYama,selectedDate:wrongYama}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,tamperedYama,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===yama[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      console.log("YAMA_DVITIYA_DIRECT="+JSON.stringify({year,rows:yama}));
+    }
+    const narak=data.automatic.records.filter(r=>r.ruleId==="narak-chaturdashi-abhyanga-date");
+    assert.equal(narak.length,1);
+    const narakRef={2026:"2026-11-08",2027:"2027-10-28",2028:"2028-10-17",2029:"2029-11-05",2030:"2030-10-26",2031:"2031-11-13"}[year];
+    if(narakRef){
+      assert.equal(narak[0].date,narakRef);
+      assert.equal(narak[0].calculationEvidence,year===2030?"narak-kshaya-abhyanga":"narak-ordinary-abhyanga");
+      const template=data.catalogue.templates.find(t=>t.key===narak[0].contentKey);
+      assert.equal(template.muhurtaRule,year===2030?"narak-chaturdashi-kshaya-abhyanga":"narak-chaturdashi-abhyanga");
+      assert.equal(template.articleUrl,catalogue.templates.find(t=>t.key===narak[0].contentKey).articleUrl);
+      assert.equal(data.inventory.records.filter(r=>r.contentKey==="काली चौदस").length,1);
+    }
+    console.log("NARAK_DIRECT="+JSON.stringify({year,rows:narak}));
+    // Owner 2030–2032 app dates and approved earlier cards; no runtime date overrides.
+    const chhathRefs={2026:"2026-11-15",2027:"2027-11-04",2028:"2028-10-23",2029:"2029-11-11",2030:"2030-11-01",2031:"2031-11-20",2032:"2032-11-09"};
+    const chhath=data.automatic.records.filter(row=>row.contentKey==="छठ पूजा");
+    assert.equal(chhath.length,1);
+    assert.equal(chhath[0].date,chhathRefs[year]);
+    assert.equal(chhath[0].ruleId,"chhath-kartika-unique-udaya");
+    assert.equal(data.inventory.records.filter(row=>row.contentKey==="छठ पूजा").length,1);
+    assert.deepEqual(data.catalogue.templates.find(row=>row.key==="छठ पूजा"),catalogue.templates.find(row=>row.key==="छठ पूजा"));
+    if(year===2030||year===2031){
+      const d=years.get(year).dailyPanchang.find(row=>row.date===chhath[0].date);
+      assert.ok(Date.parse(d.sunrise)<Date.parse(d.tithiEndTime));
+      assert.ok(Date.parse(d.tithiEndTime)<Date.parse(d.sunset),"Arghya remains at sunset even after Shashthi ends");
+    }
+    if(year>=2030)console.log("CHHATH_DIRECT="+JSON.stringify({year,rows:chhath}));
+    // Existing annual partitions and Drik cross-city witnesses, not date inputs.
+    const kaliRefs={2030:"2030-10-25",2031:"2031-11-13",2032:"2032-11-01"};
+    const devRefs={2030:"2030-11-09",2031:"2031-11-28",2032:"2032-11-16"};
+    for(const [key,id,refs] of [
+      ["काली चौदस","kali-chaudas-nishita-date",kaliRefs],
+      ["कार्तिक पूर्णिमा देव दीपावली","dev-deepawali-pradosha-date",devRefs]
+    ]){
+      const rows=data.automatic.records.filter(r=>r.contentKey===key);
+      assert.equal(rows.length,1);
+      assert.equal(rows[0].ruleId,id);
+      const template=data.catalogue.templates.find(r=>r.key===key);
+      const original=catalogue.templates.find(r=>r.key===key);
+      assert.deepEqual(template,key.startsWith("कार्तिक")?{...original,title:"देव दीपावली"}:original);
+      if(refs[year]){
+        assert.equal(rows[0].date,refs[year]);
+        const wrong=new Date(Date.parse(rows[0].date)+86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===rows[0].occurrenceId?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===rows[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+    }
+    const kojagara=data.automatic.records.filter(r=>r.ruleId==="kojagara-pradosha-nishita-date");
+    assert.equal(kojagara.length,1);
+    if(year===2027){
+      assert.equal(kojagara[0].calculationStatus,"selected");
+      assert.equal(kojagara[0].date,"2027-10-14");
+      const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===kojagara[0]?{...r,date:"2027-10-15",selectedDate:"2027-10-15"}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===kojagara[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+    }
+    // Restore approved monthly names to the same existing physical cycle.
+    for(const [month,key,date2030] of [
+      ["फाल्गुन","ढुण्ढिराज चतुर्थी","2030-03-08"],
+      ["चैत्र","वासुदेव चतुर्थी","2030-04-06"],
+      ["श्रावण","दूर्वा गणपति चतुर्थी","2030-08-03"],
+      ["कार्तिक","लाभ चतुर्थी","2030-10-30"]
+    ]){
+      const rows=data.automatic.records.filter(r=>r.ruleId==="vinayaka-chaturthi-madhyahna"&&r.hinduTithi===month+" शुक्ल चतुर्थी");
+      // Civil-year ownership can contain zero or two instances of a lunar month.
+      for(const row of rows)assert.equal(row.contentKey,key);
+      if(rows.length)assert.deepEqual(data.catalogue.templates.find(r=>r.key===key),catalogue.templates.find(r=>r.key===key));
+      if(year===2030){
+        assert.equal(rows.length,1);
+        assert.equal(rows[0].date,date2030);
+      }
+    }
+    // Approved 2026 master/archived cards share the monthly Madhyahna
+    // rule. Named regular rites replace, rather than duplicate, generic cards.
+    for(const [month,key,reference] of [
+      ["वैशाख","संकर्षण चतुर्थी","2026-04-20"],
+      ["ज्येष्ठ","प्रद्युम्न चतुर्थी विनायक चतुर्थी","2026-06-18"],
+      ["आषाढ़","अनिरुद्ध चतुर्थी","2026-07-17"],
+      ["आश्विन","कपर्दीश चतुर्थी","2026-10-14"],
+      ["मार्गशीर्ष","कृच्छ्र चतुर्थी","2026-12-13"]
+    ]){
+      const rows=data.automatic.records.filter(r=>r.ruleId==="vinayaka-chaturthi-madhyahna"&&r.hinduTithi===month+" शुक्ल चतुर्थी");
+      for(const row of rows)assert.equal(row.contentKey,key);
+      if(rows.length)assert.deepEqual(data.catalogue.templates.find(r=>r.key===key),catalogue.templates.find(r=>r.key===key));
+      if(year===2026){
+        assert.equal(rows.length,1);
+        assert.equal(rows[0].date,reference);
+      }
+      const selected=rows.filter(r=>r.calculationStatus==="selected");
+      if(year>=2030)assert.ok(selected.length>=1,key);
+    }
+    // Approved adhika cards from two different months use the
+    // same physical cycle and the same original Varada template.
+    const varada=data.automatic.records.filter(r=>r.ruleId==="vinayaka-chaturthi-madhyahna"&&r.contentKey==="वरद चतुर्थी");
+    const adhikaRef={2026:"2026-05-20",2029:"2029-03-19"}[year];
+    if(adhikaRef){
+      assert.equal(varada.length,1);
+      assert.equal(varada[0].date,adhikaRef);
+    }
+    if(year===2031){
+      assert.equal(varada.length,1);
+      assert.equal(varada[0].calculationStatus,"selected");
+      assert.equal(varada[0].hinduTithi,"अधिक भाद्रपद शुक्ल चतुर्थी");
+    }
+    for(const row of varada)if(row.calculationStatus==="selected")assert.ok(row.hinduTithi.startsWith("अधिक "));
+    if(varada.length)assert.deepEqual(data.catalogue.templates.find(r=>r.key==="वरद चतुर्थी"),catalogue.templates.find(r=>r.key==="वरद चतुर्थी"));
+    assert.ok(!data.automatic.records.some(r=>r.contentKey==="अधिक विनायक चतुर्थी"));
     const ganesh=data.automatic.records.filter(row=>row.ruleId==="ganesh-chaturthi-madhyahna");
     assert.equal(ganesh.length,1);
     assert.equal(ganesh[0].contentKey,"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती");
@@ -95,7 +491,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         const row=navratri.find(r=>r.contentKey===key);
         assert.equal(row.date,date);
         assert.equal(row.calculationEvidence,basis);
-        assert.equal(row.ruleVersion,"2");
+        assert.equal(row.ruleVersion,key.startsWith("आषाढ़")?"3":"2");
       }
     }
     if(year===2030){
@@ -147,18 +543,430 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
     }
     if(year>=2030)console.log("NAVRATRI_DIRECT="+JSON.stringify({year,rows:navratri}));
+    const gupt=data.automatic.records.filter(r=>r.ruleId==="ashadha-gupt-navratri-worship-udaya");
+    const guptKeys=["गुप्त नवरात्र द्वितीया ब्रह्मचारिणी","गुप्त नवरात्र तृतीया चन्द्रघंटा","गुप्त नवरात्र पंचमी स्कन्दमाता","गुप्त नवरात्र षष्ठी कात्यायनी","गुप्त नवरात्र सप्तमी कालरात्रि","गुप्त नवरात्र अष्टमी महागौरी","गुप्त नवरात्र नवमी सिद्धिदात्री"];
+    assert.equal(gupt.length,guptKeys.length+1);
+    const guptRefs={
+      2026:["2026-07-16","2026-07-17","2026-07-18","2026-07-19"],
+      2027:["2027-07-05","2027-07-06","2027-07-08","2027-07-09"],
+      2028:["2028-06-24","2028-06-25","2028-06-27","2028-06-28"],
+      2029:["2029-07-13","2029-07-14","2029-07-16","2029-07-17"],
+      2030:["2030-07-02","2030-07-04","2030-07-06","2030-07-07"],
+      2031:["2031-06-22","2031-06-23","2031-06-25","2031-06-26"]
+    }[year];
+    for(const [i,key] of guptKeys.entries()){
+      const row=gupt.find(r=>r.contentKey===key);
+      assert.ok(row);
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key===key),catalogue.templates.find(t=>t.key===key));
+      if(guptRefs&&i<4){
+        assert.equal(row.date,guptRefs[i],key);
+        assert.equal(row.calculationEvidence,year===2030&&i===0?"ashadha-gupt-dwitiya-first-complete-sunrise":"ashadha-gupt-worship-unique-udaya");
+        if(result.coverage){
+          const wrong=new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10);
+          const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===row?{...r,date:wrong,selectedDate:wrong}:r)}};
+          assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+        }
+      }
+    }
+    // Pithoragarh Drik app evidence supplied 9 Dec 2026: 8 July
+    // Saptami sunrise + skipped Ashtami; 9 July Navami.
+    const laterRefs={2026:["2026-07-20","2026-07-21",null],2027:["2027-07-10","2027-07-11","2027-07-12"],
+      2028:["2028-06-29","2028-06-29","2028-06-30"],2029:["2029-07-18","2029-07-19","2029-07-19"],
+      2030:["2030-07-08","2030-07-08","2030-07-09"],2031:["2031-06-27","2031-06-28","2031-06-29"]}[year];
+    if(laterRefs)for(const [i,expected] of laterRefs.entries()){
+      if(!expected)continue;
+      const row=gupt.find(r=>r.contentKey===guptKeys[i+4]);
+      assert.equal(row.date,expected,row.contentKey);
+      if(year===2030&&i===1)assert.equal(row.calculationEvidence,"ashadha-gupt-skipped-worship-preceding-sunrise");
+      if(result.coverage){
+        const wrong=new Date(Date.parse(row.date)-86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===row?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+    }
+    const chaturthi=gupt.find(r=>r.contentKey==="गुप्त नवरात्र तृतीया क्षय चतुर्थी कूष्माण्डा");
+    assert.ok(chaturthi);
+    const chaturthiRefs={2026:"2026-07-17",2027:"2027-07-07",2028:"2028-06-26",2029:"2029-07-15",2030:"2030-07-05",2031:"2031-06-24"};
+    if(chaturthiRefs[year])assert.equal(chaturthi.date,chaturthiRefs[year]);
+    const chaturthiCard=data.catalogue.templates.find(t=>t.key===chaturthi.contentKey);
+    assert.equal(chaturthiCard.title,"गुप्त नवरात्र चतुर्थी — माँ कूष्माण्डा");
+    assert.equal(chaturthiCard.articleUrl,catalogue.templates.find(t=>t.key===chaturthi.contentKey).articleUrl);
+    const parana=data.automatic.records.filter(r=>r.ruleId==="ashadha-gupta-dashami-parana");
+    assert.equal(parana.length,1);
+    const paranaRefs={2026:"2026-07-23",2027:"2027-07-12",2028:"2028-07-01",2029:"2029-07-20",2030:"2030-07-10",2031:"2031-06-29"};
+    if(paranaRefs[year]){
+      assert.equal(parana[0].date,paranaRefs[year]);
+      assert.equal(parana[0].calculationStatus,"selected");
+      const ev=JSON.parse(parana[0].calculationEvidence);
+      assert.ok(Date.parse(ev.paranaStart)>=Date.parse(ev.navamiEnd));
+      assert.ok(Date.parse(ev.paranaStart)<Date.parse(ev.dashamiEnd));
+      const reference={2027:"2027-07-12T11:40:00+05:30",2031:"2031-06-29T17:14:00+05:30"}[year];
+      if(reference){
+        assert.equal(ev.navamiWorshipDate,paranaRefs[year]);
+        assert.ok(Math.abs(Date.parse(ev.paranaStart)-Date.parse(reference))<=120000,JSON.stringify(ev));
+      }
+      if(result.coverage){
+        const wrong=new Date(Date.parse(parana[0].date)+86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===parana[0]?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===parana[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+    }
+    console.log("ASHADHA_GUPT_DIRECT="+JSON.stringify({year,rows:gupt,parana}));
+    const ordinary=data.automatic.records.filter(r=>r.ruleId.startsWith("ordinary-annual-")||r.ruleId==="independence-day-civil-date");
+    const shakambhari=ordinary.filter(r=>r.ruleId==="ordinary-annual-shakambhari-purnima");
+    const pausha=data.automatic.records.filter(r=>r.ruleId==="purnima-general-udaya-review"&&r.contentKey==="पौष पूर्णिमा");
+    assert.deepEqual(shakambhari.map(r=>[r.calculationStatus,r.date??null]).sort(),pausha.map(r=>[r.calculationStatus,r.date??null]).sort());
+    assert.ok(shakambhari.every(r=>r.contentKey==="श्री शाकंभरी माता जयंती"));
+    const shakambhariRefs={2026:["2026-01-03"],2027:["2027-01-22"],2028:["2028-01-12","2028-12-31"],2029:[],2030:["2030-01-19"],2031:["2031-01-08"]}[year];
+    if(shakambhariRefs)assert.deepEqual(shakambhari.map(r=>r.date).sort(),shakambhariRefs);
+    assert.equal(ordinary.length,36+shakambhari.length);
+    const verified=[
+      ["सीता नवमी जानकी नवमी","ordinary-annual-madhyahna",[
+        "2026-04-25","2027-05-14","2028-05-03","2029-05-22","2030-05-11","2031-05-01","2032-05-18"]],
+      ["यमुना छठ यमुना जयंती","ordinary-annual-udaya",[
+        "2026-03-24","2027-04-12","2028-04-01","2029-04-20","2030-04-09","2031-03-29","2032-04-15"]],
+      ["हरियाली तीज","ordinary-annual-udaya",[
+        "2026-08-15","2027-08-04","2028-07-24","2029-08-12","2030-08-02","2031-07-22","2032-08-09"]]
+    ];
+    for(const [key,rule,dates] of verified){
+      const [row,...duplicates]=ordinary.filter(r=>r.contentKey===key);
+      assert.equal(duplicates.length,0,key);
+      assert.equal(row.ruleId,rule,key);
+      assert.equal(row.ruleVersion,"2",key);
+      assert.equal(row.date??null,dates[year-2026],key+" "+year);
+      if(year===2032&&key==="यमुना छठ यमुना जयंती"){
+        assert.equal(row.calculationEvidence,"yamuna-vriddhi-full-first-morning-short-second");
+        const rule=majorFestivalRules.find(r=>r.contentKey===key);
+        const day="2032-04-16", daily=years.get(year).dailyPanchang;
+        assert.equal(rule.calculate({dailyPanchang:daily.filter(d=>d.date!==day)}).date,undefined);
+        // A full first morning does not decide a genuinely long second
+        // morning. Keep the tithi partition contiguous when extending it.
+        const longer=daily.map(d=>{
+          if(d.date!==day)return d;
+          const [shashthi,saptami,...rest]=d.tithiIntervals;
+          const end=new Date(Date.parse(d.sunrise)+7200000).toISOString();
+          return {...d,tithiIntervals:[{...shashthi,endTime:end},{...saptami,startTime:end},...rest]};
+        });
+        assert.equal(rule.calculate({dailyPanchang:longer}).date,undefined);
+      }
+      if(year===2027&&key==="हरियाली तीज"){
+        assert.equal(row.calculationEvidence,"hariyali-teej-kshaya-one-day-full-madhyahna");
+        const rule=majorFestivalRules.find(r=>r.contentKey===key);
+        const daily=years.get(year).dailyPanchang.filter(d=>d.date!=="2027-08-05");
+        assert.equal(rule.calculate({dailyPanchang:daily}).date,undefined);
+      }
+      assert.deepEqual(data.catalogue.templates.find(r=>r.key===key),catalogue.templates.find(r=>r.key===key),key);
+      if(result.coverage){
+        const changed=data.automatic.records.map(r=>r===row?{
+          ...r,calculationStatus:"selected",
+          date:row.date?new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10):year+(key==="हरियाली तीज"?"-08-04":"-04-15"),
+          selectedDate:row.date?new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10):year+(key==="हरियाली तीज"?"-08-04":"-04-15")
+        }:r);
+        assert.ok(auditDirectOccurrenceCoverage(input,{...data,automatic:{...data.automatic,records:changed}},
+          result.adjacentOccurrences).issues.some(issue=>issue.occurrenceId===row.occurrenceId),key);
+      }
+    }
+    const jagaddhatri=ordinary.filter(r=>r.contentKey==="जगद्धात्री पूजा");
+    assert.equal(jagaddhatri.length,1);
+    if(year===2027){assert.equal(jagaddhatri[0].calculationStatus,"selected");assert.equal(jagaddhatri[0].date,"2027-11-07");}
+    const otherDeviRefs={
+      2026:["2026-03-26","2026-09-23","2026-09-04","2026-11-08"],
+      2027:["2027-04-14","2027-09-12","2027-08-24","2027-10-29"],
+      2028:["2028-04-03","2028-08-31","2028-08-13","2028-10-17"],
+      2029:["2029-04-22","2029-09-19","2029-08-31","2029-11-05"],
+      2030:["2030-04-12","2030-09-09","2030-08-20","2030-10-26"],
+      2031:["2031-04-01",null,null,null]
+    }[year]||[];
+    const otherDeviKeys=["श्री तारा महाविद्या जयंती","श्री भुवनेश्वरी महाविद्या जयंती","श्री काली आद्याकाली महाविद्या जयंती","श्री कमला महाविद्या जयंती"];
+    for(const [i,key] of otherDeviKeys.entries()){
+      const row=ordinary.find(r=>r.contentKey===key);
+      assert.ok(row,key);
+      if(otherDeviRefs[i]){
+        assert.equal(row.calculationStatus,"selected",key);
+        assert.equal(row.date,otherDeviRefs[i],key);
+      }
+    }
+    // Owner-confirmed dedicated Pithoragarh Tara Jayanti reference: 2030 Apr 12;
+    // Navami Apr 11 21:00 to Apr 12 21:33 IST. Assert selected status above.
+    const deviPurnimaRefs={
+      2026:["2026-02-01","2026-03-03","2026-12-23"],
+      2027:["2027-02-20","2027-03-22","2027-12-13"],
+      2028:["2028-02-10","2028-03-11","2028-12-01"], // Owner verified Pithoragarh dedicated Lakshmi page; Purnima ends 06:35 IST.
+      2031:[null,"2031-03-09","2031-12-28"],
+      2032:["2032-02-26",null,null]
+    }[year]||[];
+    for(const [i,[key,month]] of [
+      ["श्री षोडशी महाविद्या जयंती","माघ"],
+      ["श्री महालक्ष्मी जयंती","फाल्गुन"],
+      ["श्री त्रिपुरभैरवी महाविद्या जयंती","मार्गशीर्ष"]
+    ].entries()){
+      const row=ordinary.find(r=>r.contentKey===key);
+      const full=data.automatic.records.find(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi===month+" शुक्ल पूर्णिमा");
+      assert.ok(row&&full,key);
+      assert.equal(row.calculationStatus,full.calculationStatus,key);
+      if(full.calculationStatus==="selected")assert.equal(row.date,full.date,key);
+      if(deviPurnimaRefs[i]){
+        assert.equal(row.calculationStatus,"selected",key);
+        assert.equal(row.date,deviPurnimaRefs[i],key);
+      }
+    }
+    const independentDeviRefs={2026:["2026-12-23","2026-08-28"],2027:["2027-12-13","2027-08-17"],2028:["2028-12-01","2028-08-05"],2029:["2029-12-20","2029-08-24"],2030:["2030-12-09","2030-08-13"]}[year]||[];
+    for(const [i,[key,month]] of [
+    ["श्री अन्नपूर्णा जयंती","मार्गशीर्ष"],
+    ["श्री गायत्री जयन्ती","श्रावण"]
+    ].entries()){
+      const row=ordinary.find(r=>r.contentKey===key);
+      const full=data.automatic.records.find(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi===month+" शुक्ल पूर्णिमा");
+      assert.ok(row&&full,key);
+      assert.equal(row.calculationStatus,full.calculationStatus,key);
+      if(full.calculationStatus==="selected")assert.equal(row.date,full.date,key);
+      if(independentDeviRefs[i]){assert.equal(row.calculationStatus,"selected",key);assert.equal(row.date,independentDeviRefs[i],key);}
+    }
+    const bala=ordinary.find(r=>r.contentKey==="श्री बाला त्रिपुरसुंदरी जयंती");
+    assert.ok(bala);
+    const balaRef={2026:"2026-12-07",2027:"2027-11-27",2028:"2028-11-15",2029:"2029-12-04",2030:"2030-11-24",2031:"2031-12-13"}[year];
+    if(balaRef){assert.equal(bala.calculationStatus,"selected");assert.equal(bala.date,balaRef);}
+    const mahavidyaRefs={
+      2026:["2026-04-30","2026-06-22"],
+      2027:["2027-05-18","2027-06-11"],
+      2028:["2028-05-07","2028-05-31"],
+      2029:["2029-05-26","2029-06-19"],
+      2030:["2030-05-16","2030-06-09"],
+      2031:["2031-05-05","2031-05-29"]
+    }[year];
+    if(mahavidyaRefs)for(const [i,key] of ["श्री छिन्नमस्ता महाविद्या जयंती","श्री धूमावती महाविद्या जयंती"].entries()){
+      const row=ordinary.find(r=>r.contentKey===key);
+      assert.ok(row,key);
+      if(mahavidyaRefs[i]){
+        assert.equal(row.calculationStatus,"selected",key);
+        assert.equal(row.date,mahavidyaRefs[i],key);
+      }
+    }
+    assert.equal(new Set(ordinary.map(r=>r.contentKey)).size,36+Number(shakambhari.length>0));
+    // Pithoragarh historical approved cards and unique local sunrise
+    // witnesses, with Drik ordinary dates including 2030/2031 cross-check.
+    const jayantiRefs={
+      2026:["2026-05-02","2026-05-16"],
+      2027:["2027-05-21","2027-06-04"],
+      2028:["2028-05-09","2028-05-24"],
+      2029:["2029-05-28","2029-06-12"],
+      2030:["2030-05-18","2030-06-01"],
+      2031:["2031-05-08","2031-05-21"]
+    }[year];
+    if(jayantiRefs)for(const [i,key] of ["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].entries()){
+      const row=ordinary.find(r=>r.contentKey===key);
+      assert.equal(row?.calculationStatus,"selected",key);
+      assert.equal(row?.date,jayantiRefs[i],key);
+    }
+    // Recomputed approved local 2026–2030 cards, not date overrides.
+    const batchTwoRefs={
+      2026:{"लाभ पंचमी":"2026-11-14","कंस वध":"2026-11-20","श्री बगलामुखी महाविद्या जयन्ती":"2026-04-24"},
+      2027:{"लाभ पंचमी":"2027-11-03","कंस वध":"2027-11-08"},
+      2028:{"लाभ पंचमी":"2028-10-22","कंस वध":"2028-10-27","श्री बगलामुखी महाविद्या जयन्ती":"2028-05-02"},
+      2029:{"कंस वध":"2029-11-15","श्री बगलामुखी महाविद्या जयन्ती":"2029-05-21"},
+      2030:{"लाभ पंचमी":"2030-10-31","कंस वध":"2030-11-04"}
+    }[year]||{};
+    for(const [key,date] of Object.entries(batchTwoRefs)){
+      const row=ordinary.find(r=>r.contentKey===key);
+      assert.equal(row?.calculationStatus,"selected",key);
+      assert.equal(row?.date,date,key);
+    }
+    const references={
+      2026:{"नर्मदा जयंती":"2026-01-25","यशोदा जयन्ती":"2026-02-07","शबरी जयंती":"2026-02-08","गोस्वामी तुलसीदास जयंती":"2026-08-19","ललिता सप्तमी":"2026-09-18","गोपाष्टमी":"2026-11-17","विवाह पंचमी":"2026-12-14","गंगा सप्तमी":"2026-04-23","ऋषि पंचमी":"2026-09-15"},
+      2027:{"नर्मदा जयंती":"2027-02-13","गोस्वामी तुलसीदास जयंती":"2027-08-08","ललिता सप्तमी":"2027-09-07","गोपाष्टमी":"2027-11-06","विवाह पंचमी":"2027-12-03","गंगा सप्तमी":"2027-05-12","ऋषि पंचमी":"2027-09-04"},
+      2028:{"नर्मदा जयंती":"2028-02-03","गोस्वामी तुलसीदास जयंती":"2028-07-28","ललिता सप्तमी":"2028-08-26","गोपाष्टमी":"2028-10-25","विवाह पंचमी":"2028-11-21","गंगा सप्तमी":"2028-05-01","ऋषि पंचमी":"2028-08-24"},
+      2029:{"नर्मदा जयंती":"2029-01-22","गोस्वामी तुलसीदास जयंती":"2029-08-16","गोपाष्टमी":"2029-11-13","विवाह पंचमी":"2029-12-10","गंगा सप्तमी":"2029-05-20","ऋषि पंचमी":"2029-09-12"},
+      2030:{"नर्मदा जयंती":"2030-02-09","शबरी जयंती":"2030-02-24","गोस्वामी तुलसीदास जयंती":"2030-08-06","ललिता सप्तमी":"2030-09-04","गोपाष्टमी":"2030-11-02","विवाह पंचमी":"2030-11-29","गंगा सप्तमी":"2030-05-09","ऋषि पंचमी":"2030-09-02"}
+    }[year]||{};
+    for(const row of ordinary){
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key===row.contentKey),catalogue.templates.find(t=>t.key===row.contentKey));
+      if(row.contentKey==="स्वतंत्रता दिवस")assert.equal(row.date,year+"-08-15");
+      if(references[row.contentKey]&&row.calculationStatus==="selected")assert.equal(row.date,references[row.contentKey],row.contentKey);
+      if(result.coverage&&row.calculationStatus==="selected"){
+        // Keep tampered date within the year to exercise the occurrence mismatch.
+        const wrong=new Date(Date.parse(row.date)+(row.date.endsWith("-12-31")?-1:1)*86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===row?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+    }
+    // Earlier-day Madhyahna precedence is mandatory, not a conditional
+    // assertion on the subset which the resolver happened to select.
+    const madhyahnaRefs={2027:{"ऋषि पंचमी":"2027-09-04"},2031:{"गंगा सप्तमी":"2031-04-28"}}[year]||{};
+    for(const [key,date] of Object.entries(madhyahnaRefs)){
+      const row=ordinary.find(r=>r.contentKey===key);
+      assert.equal(row?.calculationStatus,"selected",key);
+      assert.equal(row?.date,date,key);
+    }
+    if(year===2032)assert.equal(ordinary.find(r=>r.contentKey==="ऋषि पंचमी")?.calculationStatus,"selected");
+    console.log("ORDINARY_ANNUAL_BATCH="+JSON.stringify({year,rows:ordinary}));
     transfers.push(...result.adjacentOccurrences);
     // Owner supplied exact Pithoragarh Drik records, 6 Dec 2026.
     const ramaRef={2029:"2029-04-23",2030:"2030-04-12",2031:"2031-04-01"}[year];
-    const vamanaRef={2030:"2030-09-08",2031:"2031-09-27"}[year];
+    const vamanaRef={2027:"2027-09-12",2030:"2030-09-08",2031:"2031-09-27",2032:"2032-09-16"}[year];
     if(ramaRef)assert.equal(data.automatic.records.find(r=>r.contentKey==="श्रीरामनवमी स्मार्त")?.date,ramaRef);
     if(vamanaRef)assert.equal(data.automatic.records.find(r=>r.contentKey==="श्री वामनावतार भगवान का प्राकट्य")?.date,vamanaRef);
     if(year===2032){
       const rama=data.automatic.records.find(r=>r.contentKey==="श्रीरामनवमी स्मार्त");
       if(rama.calculationStatus==="selected")assert.equal(rama.date,"2032-04-19"); // Drik Palanpur reference, not local
     }
+    // Local Pithoragarh Diwali list, and Delhi/Khatima Dhanteras
+    // comparison; independently computed local Pradosha geometry.
+    const eveningRefs={2030:["2030-10-24","2030-10-26"],2031:["2031-11-12","2031-11-14"],2032:["2032-10-31","2032-11-02"]}[year];
+    const eveningKeys=["धनतेरस धन्वन्तरि जयंती","दीपावली लक्ष्मी पूजन"];
+    for(const [i,key] of eveningKeys.entries()){
+      const rows=data.automatic.records.filter(r=>r.contentKey===key);
+      assert.equal(rows.length,1,key);
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key===key),catalogue.templates.find(t=>t.key===key));
+      if(eveningRefs){
+        const row=rows[0];
+        assert.equal(row.calculationStatus,"selected",key);
+        assert.equal(row.date,eveningRefs[i],key);
+        const wrongDate=new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10);
+        const changed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===row.occurrenceId?{...r,date:wrongDate,selectedDate:wrongDate}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(x=>x.occurrenceId===row.occurrenceId&&x.reason==="date-outside-independent-occurrence"));
+      }
+    }
+    const vasantKey="वसंत पंचमी श्री पंचमी सरस्वती पूजन";
+    const vasantRows=data.automatic.records.filter(r=>r.contentKey===vasantKey);
+    assert.equal(vasantRows.length,1);
+    assert.deepEqual(data.catalogue.templates.find(t=>t.key===vasantKey),catalogue.templates.find(t=>t.key===vasantKey));
+    const vasantRef={2028:"2028-01-31",2031:"2031-01-27",2032:"2032-02-15"}[year];
+    if(vasantRef){
+      const row=vasantRows[0];
+      assert.equal(row.calculationStatus,"selected");
+      assert.equal(row.date,vasantRef);
+      const wrongDate=new Date(Date.parse(vasantRef)+86400000).toISOString().slice(0,10);
+      const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===row.occurrenceId?{...r,date:wrongDate,selectedDate:wrongDate}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+    }
+    const holiKeys=["होलिका दहन","धुलण्डी रंगवाली होली"];
+    const holiRows=holiKeys.map(key=>data.automatic.records.filter(r=>r.contentKey===key));
+    for(const [i,rows] of holiRows.entries()){
+      assert.equal(rows.length,1,holiKeys[i]);
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key===holiKeys[i]),catalogue.templates.find(t=>t.key===holiKeys[i]));
+    }
+    const [dahan,rang]=holiRows.map(rows=>rows[0]);
+    assert.equal(rang.calculationStatus,dahan.calculationStatus);
+    if(dahan.calculationStatus==="selected")
+      assert.equal(rang.date,new Date(Date.parse(dahan.date)+86400000).toISOString().slice(0,10));
+    const holiRefs={2031:["2031-03-08","2031-03-09"],2032:["2032-03-26","2032-03-27"]}[year];
+    if(holiRefs){
+      for(const [i,row] of [dahan,rang].entries()){
+        assert.equal(row.calculationStatus,"selected");
+        assert.equal(row.date,holiRefs[i]);
+        const wrongDate=new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===row.occurrenceId?{...r,date:wrongDate,selectedDate:wrongDate}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+    }
+    const radhaKey="राधाष्टमी | श्री राधा जयन्ती";
+    const radhaRows=data.automatic.records.filter(r=>r.contentKey===radhaKey);
+    assert.equal(radhaRows.length,1);
+    assert.deepEqual(data.catalogue.templates.find(t=>t.key===radhaKey),catalogue.templates.find(t=>t.key===radhaKey));
+    const radhaRef={2030:"2030-09-05",2031:"2031-09-24",2032:"2032-09-13"}[year];
+    if(radhaRef){
+      const row=radhaRows[0];
+      // Owner's Pithoragarh app witnesses, 8 Dec 2026.
+      // 2032 has two partial Madhyahna overlaps; the later day is
+      // the sole Ashtami sunrise, not a hardcoded date override.
+      assert.equal(row.calculationStatus,"selected");
+      if(year===2032)assert.equal(row.calculationEvidence,"shukla-ashtami-para-dual-partial-madhyahna");
+      {
+        assert.equal(row.date,radhaRef);
+        const wrongDate=new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===row.occurrenceId?{...r,date:wrongDate,selectedDate:wrongDate}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+      console.log("RADHASHTAMI_DIRECT="+JSON.stringify({year,row}));
+    }
+    const rakshaKey="रक्षाबंधन श्रावण पूर्णिमा";
+    const rakshaRows=data.automatic.records.filter(r=>r.contentKey===rakshaKey);
+    assert.equal(rakshaRows.length,1);
+    assert.deepEqual(data.catalogue.templates.find(t=>t.key===rakshaKey),catalogue.templates.find(t=>t.key===rakshaKey));
+    const rakshaRef={2030:"2030-08-13",2031:"2031-08-02",2032:"2032-08-20"}[year];
+    if(rakshaRef){
+      const row=rakshaRows[0];
+      assert.equal(row.calculationStatus,"selected",rakshaKey);
+      assert.equal(row.date,rakshaRef);
+      assert.equal(row.calculationEvidence,year===2030?"dharmasindhu-three-muhurta-udaya":"dharmasindhu-short-udaya-prior-day");
+      const wrongDate=new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10);
+      const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===row.occurrenceId?{...r,date:wrongDate,selectedDate:wrongDate}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+    }
+    const monthStarts=data.automatic.records.filter(r=>r.ruleId==="purnimanta-month-start-unique-udaya");
+    assert.equal(monthStarts.length,2);
+    // 2027 geometry witness: Nov 14 noon retains Kartika but Nov 15
+    // sunrise is Margashirsha. It must not suppress the Oct 16 marker.
+    const monthRefs={2026:["2026-01-04","2026-10-27"],2027:["2027-01-23","2027-10-16"],
+      2028:["2028-01-13"],2029:["2029-01-01"],2030:["2030-01-20","2030-10-12"],2031:["2031-01-09","2031-10-31"]}[year];
+    for(const [i,key] of ["माघ मास प्रारम्भ","कार्तिक मास प्रारंभ"].entries()){
+      const row=monthStarts.find(r=>r.contentKey===key);
+      assert.ok(row);
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key===key),catalogue.templates.find(t=>t.key===key));
+      if(monthRefs?.[i]){
+        assert.equal(row.date,monthRefs[i]);
+        assert.equal(row.calculationStatus,"selected");
+        assert.equal(row.ruleVersion,"2");
+        if(i===0&&year===2028){
+          assert.equal(row.hinduTithi,"माघ कृष्ण द्वितीया");
+          assert.equal(row.calculationEvidence,"purnimanta-magha-first-sunrise-after-pratipada-kshaya");
+          const mislabeled={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+            r===row?{...r,hinduTithi:"माघ कृष्ण प्रतिपदा"}:r)}};
+          assert.ok(auditDirectOccurrenceCoverage(input,mislabeled,result.adjacentOccurrences).issues.some(i=>
+            i.occurrenceId===row.occurrenceId&&i.reason==="independent-month-start-sunrise-tithi-mismatch"));
+        }
+        if(i===0&&year===2029)assert.equal(row.calculationEvidence,"purnimanta-magha-complete-civil-year-seam");
+        // 2026 has no adjacent 2025 review; only run the independent
+        // mutation audit when the same coverage contract is available.
+        if(result.coverage){
+          const wrong=new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10);
+          const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===row.occurrenceId?{...r,date:wrong,selectedDate:wrong}:r)}};
+          assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+        }
+      }
+    }
+    console.log("MONTH_START_DIRECT="+JSON.stringify({year,rows:monthStarts}));
+    const navami=data.automatic.records.filter(r=>r.ruleId==="navratri-mahanavami-evening-udaya");
+    assert.equal(navami.length,1);
+    const ratha=data.automatic.records.filter(r=>r.ruleId==="jagannath-rath-yatra-dwitiya");
+    assert.equal(ratha.length,1);
+    const rathaRef={2026:"2026-07-16",2027:"2027-07-05",2028:"2028-06-24",2029:"2029-07-13",2030:"2030-07-02",2031:"2031-06-22"}[year];
+    if(rathaRef){
+      assert.equal(ratha[0].date,rathaRef);
+      assert.equal(ratha[0].calculationEvidence,year===2030?"rath-yatra-repeated-dwitiya-first-complete-sunrise":"rath-yatra-regular-dwitiya-unique-sunrise");
+      if(result.coverage){
+        const wrong=new Date(Date.parse(rathaRef)+86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===ratha[0]?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===ratha[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+    }
+    assert.deepEqual(data.catalogue.templates.find(t=>t.key===ratha[0].contentKey),catalogue.templates.find(t=>t.key===ratha[0].contentKey));
+    console.log("RATH_YATRA_DIRECT="+JSON.stringify({year,rows:ratha}));
+
+    const samaveda=data.automatic.records.filter(r=>r.ruleId==="samaveda-upakarma-aparahna");
+    assert.equal(samaveda.length,1);
+    if(year===2031){
+      assert.equal(samaveda[0].calculationStatus,"selected");
+      assert.equal(samaveda[0].date,"2031-09-18");
+      assert.equal(samaveda[0].calculationEvidence,"samaveda-regular-hasta-full-aparahna-local-dosha-checked");
+    }else assert.equal(samaveda[0].calculationStatus,"unresolved","legacy annual data lack local eclipse checks");
+    assert.equal(data.catalogue.templates.find(t=>t.key===samaveda[0].contentKey).muhurtaRule,"samaveda-upakarma-aparahna");
+    const navamiRef={2026:"2026-10-19",2027:"2027-10-08",2028:"2028-09-26",2029:"2029-10-15",2030:"2030-10-05",2031:"2031-10-24"}[year];
+    if(navamiRef){
+      assert.equal(navami[0].date,navamiRef);
+      assert.equal(navami[0].calculationEvidence,year<=2028?"navami-ashtami-viddha-six-ghatis-after-sunset":"navami-unique-udaya-no-ashtami-viddha-window");
+      if(result.coverage){
+        const wrong=new Date(Date.parse(navamiRef)+86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===navami[0].occurrenceId?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===navami[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+    }
+    const navamiCard=data.catalogue.templates.find(t=>t.key===navami[0].contentKey),navamiSource=catalogue.templates.find(t=>t.key===navami[0].contentKey);
+    for(const k of ["title","articleUrl","articleLabel","secondaryArticleUrl","secondaryArticleLabel"])assert.equal(navamiCard[k],navamiSource[k]);
+    assert.ok(!navamiCard.description.includes("सूर्योदय पर अष्टमी और दिन में नवमी"));
+    console.log("MAHANAVAMI_DIRECT="+JSON.stringify({year,rows:navami}));
     if (year >= 2030) {
-      const totals = {2030: 234, 2031: 232, 2032: 231};
+      const totals = {2030: 248, 2031: 246, 2032: 245};
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
@@ -192,7 +1000,127 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
       if(year===2030)assert.deepEqual(darsha.map(r=>r.date).sort(),["01-03","02-02","03-03","04-02","05-02","05-31","06-30","07-30","08-28","09-27","10-26","11-24","12-24"].map(d=>"2030-"+d));
       if (year === 2030) assert.equal(darsha.filter(row => row.hinduTithi?.startsWith("पौष ")).length, 2);
-      assert.equal(result.coverage.expected, totals[year]);
+      const ashtami=data.inventory.records.filter(r=>/^ashtami-(kala|krishna|bhairava)-guarded-date$/.test(r.ruleId));
+      const namedAmavasya=data.automatic.records.filter(r=>r.ruleId==="named-amavasya-unique-udaya");
+      const crescents=data.automatic.records.filter(r=>r.ruleId==="chandra-darshan-first-visible-crescent");
+      const maha=data.automatic.records.filter(r=>r.ruleId==="navratri-mahashtami-source-consensus");
+      assert.equal(maha.length,1);
+      const annualMaha=maha[0];
+      const autumnMonthly=data.automatic.records.filter(r=>r.ruleId==="monthly-durgashtami-shukla-para-review"&&r.hinduTithi==="आश्विन शुक्ल अष्टमी");
+      if(annualMaha.calculationStatus==="selected"){
+        assert.ok(autumnMonthly.every(r=>r.date!==annualMaha.date));
+        const ev=JSON.parse(annualMaha.calculationEvidence);
+        assert.ok(ev.alternatives.every(a=>a.date===annualMaha.date));
+      }
+      // Count the additional annual slot only where the monthly decision
+      // could not be merged. Do not weaken the prior inventory assertion.
+      const bhishma=data.inventory.records.filter(r=>/^bhishma-/.test(r.ruleId));
+      assert.equal(bhishma.length,year===2032?2:1);
+      const bhishmaHolds=data.automatic.records.filter(r=>/^bhishma-/.test(r.ruleId)&&r.calculationStatus==="unresolved");
+      assert.deepEqual(bhishmaHolds.map(r=>[r.contentKey,r.date]),
+        year===2032?[["भीष्म तर्पण",undefined]]:[]);
+      if(year===2032){
+        const sha=data.automatic.records.find(r=>r.ruleId==="bhishma-ashtami-shraddha-madhyahna");
+        assert.equal(sha?.date,"2032-02-18");
+        const early={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===sha?{...r,date:"2032-02-17",selectedDate:"2032-02-17"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,early,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===sha.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+
+      assert.equal(result.coverage.expected-gangaur.length-haritalika.length-anant.length-Number(Boolean(visarjan))-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
+      if(year===2030||year===2031){
+        assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
+        assert.equal(autumnMonthly.length,0);
+        const wrong=new Date(Date.parse(annualMaha.date)+86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===annualMaha.occurrenceId?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===annualMaha.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+      if(year===2027){
+        assert.equal(annualMaha.ruleVersion,"2");
+        assert.equal(annualMaha.date,"2027-10-07");
+        assert.equal(autumnMonthly.length,0);
+        assert.equal(JSON.parse(annualMaha.calculationEvidence).selectionBasis,"dharmasindhu-mahashtami-shuddha-complete-first-day");
+        const shifted={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===annualMaha.occurrenceId?
+          {...r,date:"2027-10-08",selectedDate:"2027-10-08"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,shifted,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===annualMaha.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+        const approved=get("festivals/2027-10.json").events;
+        assert.equal(approved.filter(e=>e.date==="2027-10-07"&&/महाष्टमी/.test(e.title)).length,1);
+        assert.equal(approved.filter(e=>e.date==="2027-10-08"&&/सन्धि|संधि/.test(e.title)).length,1);
+      }
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key===annualMaha.contentKey),catalogue.templates.find(t=>t.key===annualMaha.contentKey));
+      console.log("MAHASHTAMI_DIRECT="+JSON.stringify({year,annualMaha,autumnMonthly}));
+      const crescentRefs={
+       2030:["01-05","02-03","03-05","04-04","05-03","06-02","07-02","08-01","08-30","09-29","10-28","11-26","12-25"],
+       2031:["01-24","02-22","03-24","04-23","05-22","06-21","07-21","08-20","09-18","10-18","11-16","12-15"],
+       2032:["01-13","02-12","03-12","04-11","05-10","06-09","07-09","08-08","09-06","10-06","11-04","12-04"]
+      }[year].map(d=>year+"-"+d);
+      assert.deepEqual(crescents.map(r=>r.date).sort(),crescentRefs);
+      for(const row of crescents){
+       const ev=JSON.parse(row.calculationEvidence);
+       assert.equal(ev.publicationReviewRequired,true);
+       assert.ok(Date.parse(ev.displayWindow.start)<Date.parse(ev.displayWindow.end));
+       assert.ok(row.hinduTithi.startsWith(row.contentKey.startsWith("अधिक ")?"अधिक ":"")&&row.hinduTithi.includes("शुक्ल "));
+      }
+      if(year===2031)assert.equal(crescents.find(r=>r.date==="2031-08-20").contentKey,"अधिक भाद्रपद चन्द्र दर्शन");
+      const witness=crescents[0],wrong=new Date(Date.parse(witness.date)+86400000).toISOString().slice(0,10);
+      const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===witness.occurrenceId?{...r,date:wrong,selectedDate:wrong}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===witness.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      console.log("CHANDRA_DARSHAN_DIRECT="+JSON.stringify({year,count:crescents.length,dates:crescents.map(r=>r.date).sort()}));
+      assert.equal(namedAmavasya.length,8);
+      for(const r of namedAmavasya){
+        assert.deepEqual(data.catalogue.templates.find(t=>t.key===r.contentKey),catalogue.templates.find(t=>t.key===r.contentKey));
+        assert.notEqual(r.contentKey,"दर्श अमावस्या");
+      }
+      if(year===2031){
+        const refs={"मौनी अमावस्या":"01-23","फाल्गुन अमावस्या":"02-21","वैशाख अमावस्या":"04-21",
+          "आषाढ़ अमावस्या":"06-19","श्रावण अमावस्या":"07-19","भाद्रपद अमावस्या":"08-18",
+          "कार्तिक अमावस्या":"11-14","मार्गशीर्ष अमावस्या":"12-14"};
+        for(const r of namedAmavasya)assert.equal(r.date,year+"-"+refs[r.contentKey]);
+      }
+      console.log("NAMED_AMAVASYA_DIRECT="+JSON.stringify({year,rows:namedAmavasya}));
+      assert.ok(ashtami.length>=22);
+      assert.equal(ashtami.filter(r=>r.ruleId==="ashtami-bhairava-guarded-date").length,1);
+      for(const r of ashtami){
+        const card=data.catalogue.templates.find(t=>t.key===r.contentKey);
+        assert.equal(card.muhurtaRule,r.ruleId==="ashtami-krishna-guarded-date"?"janmashtami-nishita":"kalashtami-pradosh");
+        if(r.ruleId==="ashtami-bhairava-guarded-date")assert.equal(card.title,"कालभैरव जयंती");
+      }
+      // Owner supplied complete Pithoragarh Drik lists on 8 Dec 2026.
+      // Annual Krishna and Bhairava replace only their own monthly card.
+      const refs={
+        2030:{kala:["01-26","02-24","03-26","04-24","05-24","06-22","07-22","08-20","09-19","10-19","12-17"],krishna:["01-26","02-24","03-26","04-24","05-23","06-22","07-22","09-19","10-19","11-18","12-17"],bhairava:["11-18"]},
+        2031:{kala:["01-16","02-14","03-16","04-14","05-13","06-11","07-11","08-09","09-08","10-08","11-07"],krishna:["01-16","02-14","03-16","04-14","05-13","06-11","07-11","09-08","10-08","11-07","12-06"],bhairava:["12-07"]}
+      }[year];
+      if(refs)for(const [kind,dates] of Object.entries(refs)){
+        const rows=data.automatic.records.filter(r=>r.ruleId==="ashtami-"+kind+"-guarded-date");
+        assert.deepEqual(rows.map(r=>r.date).sort(),dates.map(d=>year+"-"+d),kind+" "+year);
+      }
+      if(year===2031){
+        const rows=data.automatic.records.filter(r=>r.ruleId==="ashtami-krishna-guarded-date");
+        const march=JSON.parse(rows.find(r=>r.date==="2031-03-16").calculationEvidence);
+        assert.equal(march.selectionBasis,"both-nishita-absent-later-ashtami-sunrise");
+        assert.deepEqual(march.ritualWindows,[]);
+        assert.equal(JSON.parse(rows.find(r=>r.date==="2031-11-07").calculationEvidence).selectionBasis,"dual-nishita-later-ashtami-sunrise");
+        for(const kind of ["kala","krishna"]){
+          const row=data.automatic.records.find(r=>r.ruleId==="ashtami-"+kind+"-guarded-date"&&r.date==="2031-09-08");
+          assert.ok(row.contentKey.startsWith("अधिक "));
+        }
+      }
+      if(year===2032){
+        const rows=data.automatic.records.filter(r=>/^ashtami-/.test(r.ruleId));
+        // Cross-city Drik witnesses, Jagdishpur Kartika and Babrala Margashirsha;
+        // local Pithoragarh source still unavailable. These are not date inputs.
+        assert.equal(rows.filter(r=>r.calculationStatus!=="selected").length,0);
+        const kala=rows.find(r=>r.ruleId==="ashtami-kala-guarded-date"&&r.date==="2032-10-26");
+        assert.ok(kala);
+        assert.equal(JSON.parse(kala.calculationEvidence).selectionBasis,"dual-qualified-pradosha-later-ashtami-sunrise");
+        const bhairava=rows.find(r=>r.ruleId==="ashtami-bhairava-guarded-date");
+        assert.equal(bhairava.date,"2032-11-24");
+        assert.equal(JSON.parse(bhairava.calculationEvidence).selectionBasis,"bhairava-unique-pradosha-plus-ghati");
+      }
+      console.log("ASHTAMI_DIRECT="+JSON.stringify({year,rows:data.automatic.records.filter(r=>/^ashtami-/.test(r.ruleId))}));
       const held = data.automatic.records.filter(row => row.calculationStatus !== "selected");
       const majorKeys=["श्रीरामनवमी स्मार्त","नृसिंह जयंती नृसिंह चतुर्दशी व्रत","दशहरा विजयादशमी"];
       const additionalKeys=["श्रीकृष्ण जन्माष्टमी श्री कृष्ण जयंती","अक्षय तृतीया परशुराम जयंती","श्री वामनावतार भगवान का प्राकट्य"];
@@ -206,13 +1134,23 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       for(const row of extraRows)if(row.calculationStatus==="selected"&&additionalKeys.indexOf(row.contentKey)<2)assert.equal(row.date,newRefs[additionalKeys.indexOf(row.contentKey)],row.contentKey);
       const janmashtami=extraRows.find(r=>r.ruleId==="janmashtami-smarta-nishita");
       assert.equal(janmashtami.date,newRefs[0]);
+      const dahi=data.automatic.records.filter(r=>r.ruleId==="dahi-handi-after-janmashtami");
+      assert.equal(dahi.length,1);
+      assert.equal(dahi[0].calculationStatus,"selected");
+      assert.equal(dahi[0].date,new Date(Date.parse(janmashtami.date)+86400000).toISOString().slice(0,10));
+      assert.equal(dahi[0].date,{2030:"2030-08-22",2031:"2031-08-10",2032:"2032-08-29"}[year]);
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key==="दही हांडी"),catalogue.templates.find(t=>t.key==="दही हांडी"));
+      const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===dahi[0].occurrenceId?{...r,date:janmashtami.date,selectedDate:janmashtami.date}:r)}};
+      assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===dahi[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       if(year===2030||year===2032)assert.equal(janmashtami.calculationEvidence,
         year===2030?"dharmasindhu-madhava-unique-later-rohini-jayanti":"dharmasindhu-madhava-both-days-rohini-viddhadhika-later");
       console.log("MAJOR_SECOND_BATCH="+JSON.stringify({year,rows:extraRows}));
       const majorRows=data.automatic.records.filter(r=>majorKeys.includes(r.contentKey));
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
-      assert.equal(held.filter(r=>!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
+      assert.deepEqual(held.filter(r=>r.ruleId==="dharmasindhu-chaturdashi-shraddha-aparahna").map(r=>r.contentKey),
+        []);
+      assert.equal(held.filter(r=>!bhishmaHolds.includes(r)&&r.ruleId!=="dharmasindhu-chaturdashi-shraddha-aparahna"&&!r.ruleId.startsWith("ordinary-annual-")&&r.ruleId!=="ashadha-gupta-dashami-parana"&&r.ruleId!=="jagannath-rath-yatra-dwitiya"&&r.ruleId!=="ashadha-gupt-navratri-worship-udaya"&&r.ruleId!=="samaveda-upakarma-aparahna"&&r.ruleId!=="navratri-mahanavami-evening-udaya"&&r.ruleId!=="navratri-mahashtami-source-consensus"&&r.ruleId!=="purnimanta-month-start-unique-udaya"&&r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
       if(reference) for(const row of majorRows) if(row.calculationStatus==="selected")
@@ -262,8 +1200,62 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
 
       }
       assert.deepEqual(held.map(r => r.occurrenceId).sort(), result.issues.map(i => i.occurrenceId).sort());
+      // The 2031 bound-scope checkpoint is not a complete public calendar.
+      // The documented morning-muhurta rule resolves skipped Navami.
+      if(year===2031){
+        assert.deepEqual(held.map(r=>r.occurrenceId),[],JSON.stringify(result.issues));
+        const jagaddhatri=data.automatic.records.find(r=>r.contentKey==="जगद्धात्री पूजा");
+        assert.equal(jagaddhatri.calculationStatus,"selected");
+        assert.equal(jagaddhatri.date,"2031-11-22");
+        assert.equal(jagaddhatri.calculationEvidence,"jagaddhatri-kshaya-pratah-muhurta");
+        assert.equal(annual(year).dailyPanchang.find(d=>d.date==="2031-11-22").sunriseTithi.tithi,"अष्टमी");
+        assert.equal(annual(year).dailyPanchang.find(d=>d.date==="2031-11-23").sunriseTithi.tithi,"दशमी");
+        assert.ok(data.automatic.records.every(r=>r.calculationStatus==="selected"));
+        assert.equal(result.publishable,false);
+      }
       console.log(JSON.stringify({year, independentlyExpected: result.coverage.expected,
         held: result.issues, catalogueKeysOutsideBindings: result.catalogueOutsideBindings.length}));
+    }
+    // Composite general Purnima cards retain their historical master
+    // content without a duplicate physical cycle. Fasts and adhika
+    // Purnima retain independent identities and independently chosen dates.
+    if(year===2026){
+      const rows=data.automatic.records.filter(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi==="अधिक ज्येष्ठ शुक्ल पूर्णिमा");
+      assert.equal(rows.length,1);
+      assert.equal(rows[0].contentKey,"ज्येष्ठ अधिक पूर्णिमा");
+      assert.equal(rows[0].date,"2026-05-31");
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key===rows[0].contentKey),catalogue.templates.find(t=>t.key===rows[0].contentKey));
+    }
+    const nag=data.catalogue.templates.find(t=>t.key==="नाग पंचमी");
+    const nagAlias=catalogue.templates.find(t=>t.key==="नाग पंचमी नाग पंचमी व्रत");
+    assert.equal(nag.secondaryArticleUrl,nagAlias.secondaryArticleUrl);
+    assert.equal(nag.secondaryArticleLabel,nagAlias.secondaryArticleLabel);
+    for(const [key,canonicalKey] of [["नाग पंचमी नाग पंचमी व्रत","नाग पंचमी"],["श्री वराह अवतार जयंती प्राकट्य","वराह अवतार जयंती"]]){
+      const audit=auditDirectCatalogueBindings(catalogue,data);
+      const row=audit.entries.find(r=>r.contentKey===key);
+      assert.equal(row.status,"bound-alias");
+      assert.equal(row.canonicalKey,canonicalKey);
+      assert.equal(data.inventory.records.filter(r=>r.contentKey===canonicalKey).length,1);
+      assert.ok(!data.inventory.records.some(r=>r.contentKey===key));
+    }
+    const compositeRefs=[
+      ["चैत्र","श्री हनुमान जयंती चैत्र पूर्णिमा","2030-04-18","2031-04-07"],
+      ["वैशाख","वैशाख पूर्णिमा बुद्ध पूर्णिमा","2030-05-17","2031-05-07"],
+      ["आषाढ़","आषाढ़ पूर्णिमा गुरु पूर्णिमा","2030-07-15",null],
+      ["आश्विन","आश्विन पूर्णिमा वाल्मीकि जयंती एवं मीराबाई जयंती","2030-10-11","2031-10-30"]
+    ];
+    for(const [month,key,ref2030,ref2031] of compositeRefs){
+      const matching=data.automatic.records.filter(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi===month+" शुक्ल पूर्णिमा");
+      const row=matching[0];
+      assert.equal(matching.length,1,key);
+      assert.equal(row.contentKey,key);
+      assert.equal(row.calculationStatus,"selected");
+      assert.deepEqual(data.catalogue.templates.find(t=>t.key===key),catalogue.templates.find(t=>t.key===key));
+      assert.equal(result.catalogueOutsideBindings.includes(key),false);
+      const reference=year===2030?ref2030:year===2031?ref2031:null;
+      if(reference)assert.equal(row.date,reference,key);
+      assert.equal(data.automatic.records.filter(r=>r.contentKey===month+" पूर्णिमा व्रत").length,1);
+      assert.ok(!data.automatic.records.some(r=>r.contentKey===month+" पूर्णिमा"));
     }
     if (year === 2031 || year === 2032) {
       const rows = data.automatic.records;
@@ -272,15 +1264,20 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.equal(full.length, year === 2031 ? 13 : 12);
       assert.equal(fast.length, full.length);
       // Inspect the normal assembler's card projection after both independent
-      // decisions succeed. Three fasts fall on the preceding day each year.
+      // decisions succeed. Same-day fasts still need separate public cards.
       const selected = [...full, ...fast].filter(r => r.calculationStatus === "selected");
       const ids = new Set(selected.map(r => r.occurrenceId));
       const {annual: cards, report} = assembleCalculatedFestivalYear({...data, automatic: {year, records: selected},
         inventory: {year, records: data.inventory.records.filter(r => ids.has(r.occurrenceId))},
         exceptions: {year, schemaVersion: 1, records: []}});
       assert.deepEqual(report.issues, []);
-      assert.equal(cards.events.filter(c => c.title.endsWith(" व्रत")).length, 3);
-      assert.equal(cards.eventCount, year === 2031 ? 16 : 15);
+      assert.equal(cards.events.filter(c => c.title.endsWith(" पूर्णिमा व्रत")).length, fast.length);
+      assert.equal(cards.eventCount, full.length + fast.length);
+      const paired = fast.filter(r => full.some(f => f.date === r.date && f.hinduTithi === r.hinduTithi));
+      assert.ok(paired.length > 0);
+      for (const {date,contentKey} of paired) {
+        assert.equal(cards.events.filter(c => c.date === date && c.title === contentKey).length, 1);
+      }
       assert.equal(rows.filter(r => r.ruleId === "sankranti-punya-kala").length, 12);
       const vinayaka = rows.filter(r => r.ruleId === "vinayaka-chaturthi-madhyahna");
       assert.equal(vinayaka.length, 11);
@@ -322,7 +1319,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(data.automatic.records.some(row => row.contentKey === key && row.date));
       // Dropping the same rite from the plan and its decisions used to pass a self-comparison.
       for (const key of ["गोवत्स द्वादशी व्रत", "पद्मिनी एकादशी", "दक्षसावर्णि मन्वादि तिथि", "अधिक दर्श अमावस्या",
-        "अधिक भाद्रपद पूर्णिमा व्रत", "अधिक विनायक चतुर्थी", "मकर संक्रांति सूर्य उत्तरायण प्रारम्भ"]) {
+        "अधिक भाद्रपद पूर्णिमा व्रत", "वरद चतुर्थी", "मकर संक्रांति सूर्य उत्तरायण प्रारम्भ"]) {
         const omit = rows => rows.filter(row => row.contentKey !== key);
         const partial = {inventory: {records: omit(data.inventory.records)}, automatic: {records: omit(data.automatic.records)}};
         const audit = auditDirectOccurrenceCoverage(input, partial, result.adjacentOccurrences);
@@ -413,6 +1410,17 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const id = row.cycleId ? row.ruleId + "::" + row.cycleId : [row.ruleId, row.targetTithiIndex, row.firstEvidenceDate].join("::");
     assert.deepEqual(owners.get(id), {year: row.ownerYear, date: row.selectedDate});
   }
+});
+
+test("Purnimanta Magha year-boundary marker requires the complete previous day's tithi evidence",()=>{
+  const year=2029,dailyPanchang=annual(year).dailyPanchang;
+  const [day]=annual(2028).dailyPanchang.slice(-1);
+  assert.deepEqual(selectPurnimantaMaghaStart({year,dailyPanchang}),{});
+  assert.equal(selectPurnimantaMaghaStart({year,dailyPanchang,maghaBoundaryPanchang:[day,...dailyPanchang]}).date,"2029-01-01");
+  const incomplete={...day,tithiIntervals:day.tithiIntervals.slice(1)};
+  assert.deepEqual(selectPurnimantaMaghaStart({year,dailyPanchang,maghaBoundaryPanchang:[incomplete,...dailyPanchang]}),{});
+  const wrongMonth={...day,sunriseTithi:{...day.sunriseTithi,masa:"माघ"}};
+  assert.deepEqual(selectPurnimantaMaghaStart({year,dailyPanchang,maghaBoundaryPanchang:[wrongMonth,...dailyPanchang]}),{});
 });
 
 function synthetic(scope, contentKey, occurrenceId, title = contentKey) {
@@ -518,6 +1526,33 @@ test("reject duplicate content ownership, duplicate IDs and cross-scope date/tit
   assert.equal(getHybridFestivalMonth(result, 2031, 2), null);
 });
 
+test("held direct decisions must retain the exact slot and rule identity", () => {
+  const batch = () => {
+    const s = synthetic("first", "a", "1");
+    const {date, selectedDate, calculationEvidence, ...row} = s.automatic.records[0];
+    s.automatic.records = [{...row, calculationStatus: "unresolved"}];
+    return s;
+  };
+  const run = s => combineDirectFestivalScopes(2031, [s]);
+  const valid = run(batch());
+  assert.ok(valid.calculation);
+  assert.equal(valid.scopes[0].held, 1);
+  assert.ok(valid.issues.some(r => r.reason === "calculation-unresolved"));
+  for (const [key, value] of [["contentKey", "wrong-card"], ["ruleId", "wrong-rule"], ["ruleVersion", "2"]]) {
+    const s = batch();
+    s.automatic.records[0][key] = value;
+    const result = run(s);
+    assert.equal(result.calculation, null);
+    assert.ok(result.issues.some(r => r.reason === "calculation-occurrence-identity-mismatch"));
+  }
+  const wrongSlot = batch();
+  wrongSlot.inventory.records[0].ruleVersion = "2";
+  wrongSlot.automatic.records[0].ruleVersion = "2";
+  const result = run(wrongSlot);
+  assert.equal(result.calculation, null);
+  assert.ok(result.issues.some(r => r.reason === "occurrence-rule-binding-mismatch"));
+});
+
 test("solar ingresses cross the sidereal boundary, including older exports with a clipped noon", async () => {
   const {getPanchangam, Observer} = await import("@ishubhamx/panchangam-js");
   const {reviewAnnualSankranti} = await import("../scripts/annual-catalogue-evidence.mjs");
@@ -556,7 +1591,7 @@ test("a single Purnima cycle can assign its fast and general day to different ci
   const left = run(2031), right = run(2032);
   const rites = b => b.automatic.records.filter(r => r.ruleId.startsWith("purnima-")).map(r => [r.contentKey, r.date]);
   assert.deepEqual(rites(left), [["वैशाख पूर्णिमा व्रत", "2031-12-31"]]);
-  assert.deepEqual(rites(right), [["वैशाख पूर्णिमा", "2032-01-01"]]);
+  assert.deepEqual(rites(right), [["वैशाख पूर्णिमा बुद्ध पूर्णिमा", "2032-01-01"]]);
   assert.equal(left.adjacentOccurrences[0].cycleId, right.adjacentOccurrences[0].cycleId);
 });
 
@@ -773,9 +1808,256 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         blockers:result.issues.map(r=>({contentKey:r.contentKey,occurrenceId:r.occurrenceId,reason:r.reason,side:r.side})),
         completeYear:false,publishable:false}));
       assert.ok(data,"direct composition unavailable");
+      const gita=assertGitaCompanion(result,input.annual);
+      if(year===2033){
+        const rows=data.automatic.records.filter(r=>r.ruleId==="ganesh-chaturthi-madhyahna");
+        assert.deepEqual(rows.map(r=>[r.date,r.ruleVersion,r.hinduTithi,r.calculationEvidence]),[
+          ["2033-08-28","2","भाद्रपद शुक्ल चतुर्थी","dharmasindhu-ganesh-full-first-madhyahna-over-later-partial"]
+        ]);
+        for(const [fields,reason] of [
+          [{date:"2033-08-29",selectedDate:"2033-08-29"},"date-outside-independent-occurrence"],
+          [{calculationEvidence:"ordinary-madhyahna"},"independent-ganesh-madhyahna-basis-mismatch"]
+        ]){
+          const invalid={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+            r===rows[0]?{...r,...fields}:r)}};
+          assert.ok(auditDirectOccurrenceCoverage(input,invalid,result.adjacentOccurrences).issues.some(i=>
+            i.occurrenceId===rows[0].occurrenceId&&i.reason===reason),reason);
+        }
+      }
+      if(year===2034||year===2039){
+        const changed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===gita?{...r,date:year+"-"+(year===2034?"12-22":"12-25"),
+            selectedDate:year+"-"+(year===2034?"12-22":"12-25")}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===gita.occurrenceId&&i.reason==="independent-gita-mokshada-companion-mismatch"));
+      }
+      const bhishma=data.automatic.records.filter(r=>/^bhishma-/.test(r.ruleId));
+      const same={2034:"01-27",2036:"02-05",2038:"02-12",2039:"02-01"}[year];
+      if(same){
+        assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date]),[["भीष्माष्टमी एवं भीष्म तर्पण",year+"-"+same]]);
+      }else if(year===2040){
+        assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date,r.calculationStatus]),
+          [["भीष्माष्टमी श्राद्ध","2040-02-20","selected"],["भीष्म तर्पण",undefined,"unresolved"]]);
+        const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===bhishma[1]?{...r,date:"2040-02-20",selectedDate:"2040-02-20",calculationStatus:"selected"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===bhishma[1].occurrenceId&&i.reason==="unresolved-independent-ritual-date"));
+      }else if(year===2033||year===2035){
+        assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date]),[
+          ["भीष्माष्टमी श्राद्ध",year===2033?"2033-02-06":"2035-02-15"],["भीष्म तर्पण",undefined]
+        ]);
+        assert.equal(bhishma[1].calculationStatus,"unresolved");
+      }else if(year===2037){
+        assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date]),[["भीष्माष्टमी श्राद्ध","2037-01-24"],["भीष्म तर्पण","2037-01-25"]]);
+        const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===bhishma[1]?{...r,date:"2037-01-24",selectedDate:"2037-01-24"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===bhishma[1].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+      const kartikaRows=data.automatic.records.filter(r=>r.contentKey==="कार्तिक मास प्रारंभ");
+      const kartikaDates=["10-09","10-28","10-18","10-06","10-25","10-14","11-01","10-21"];
+      assert.deepEqual(kartikaRows.map(r=>r.date),[year+"-"+kartikaDates[year-2033]]);
+      const kartika=kartikaRows[0];
+      assert.equal(kartika.ruleVersion,"2");
+      assert.equal(kartika.hinduTithi,"कार्तिक कृष्ण "+(year===2035?"द्वितीया":"प्रतिपदा"));
+      if(year===2035){
+        assert.equal(kartika.calculationEvidence,"purnimanta-kartika-first-sunrise-after-pratipada-kshaya");
+        const tamper=overrides=>({...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===kartika?{...r,...overrides}:r)}});
+        assert.ok(auditDirectOccurrenceCoverage(input,tamper({date:"2035-10-17",selectedDate:"2035-10-17"}),result.adjacentOccurrences)
+          .issues.some(i=>i.occurrenceId===kartika.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+        assert.ok(auditDirectOccurrenceCoverage(input,tamper({hinduTithi:"कार्तिक कृष्ण प्रतिपदा"}),result.adjacentOccurrences)
+          .issues.some(i=>i.occurrenceId===kartika.occurrenceId&&i.reason==="independent-month-start-sunrise-tithi-mismatch"));
+        const seam=input.annual.dailyPanchang.filter(d=>d.date>="2035-10-17"&&d.date<="2035-10-19");
+        assert.equal(selectPurnimantaKartikaStart({year,dailyPanchang:seam}).date,kartika.date);
+        assert.deepEqual(selectPurnimantaKartikaStart({year,dailyPanchang:seam.slice(1)}),{});
+        const editSeam=(i,edit)=>seam.map((d,j)=>i===j?edit(d):d);
+        const adhika=editSeam(1,d=>({...d,sunriseTithi:{...d.sunriseTithi,masa:"अधिक कार्तिक"}}));
+        assert.deepEqual(selectPurnimantaKartikaStart({year,dailyPanchang:adhika}),{});
+        const isPratipada=t=>t.tithi==="प्रतिपदा",isDvitiya=t=>t.tithi==="द्वितीया";
+        assert.equal(seam[0].tithiIntervals.filter(isPratipada).length,1);
+        assert.equal(seam[0].tithiIntervals.filter(isDvitiya).length,1);
+        const gap=editSeam(0,d=>({...d,tithiIntervals:d.tithiIntervals.filter(t=>!isPratipada(t))}));
+        assert.deepEqual(selectPurnimantaKartikaStart({year,dailyPanchang:gap}),{});
+        const nearSunrise=new Date(Date.parse(seam[1].sunrise)-30000).toISOString();
+        const near=editSeam(0,d=>({...d,tithiIntervals:d.tithiIntervals.map(t=>isPratipada(t)
+          ?{...t,endTime:nearSunrise}:isDvitiya(t)?{...t,startTime:nearSunrise}:t)}));
+        assert.deepEqual(selectPurnimantaKartikaStart({year,dailyPanchang:near}),{});
+      }
+      if(year===2037){
+        const start=data.automatic.records.find(r=>r.contentKey==="चैत्र नवरात्रि प्रारंभ");
+        assert.equal(start.date,"2037-03-17");
+        assert.equal(start.ruleVersion,"2");
+        assert.equal(start.calculationEvidence,"chaitra-repeated-pratipada-first-complete-sunrise-ghata");
+        const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===start?
+          {...r,date:"2037-03-18",selectedDate:"2037-03-18"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===start.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+      if(year===2033)assert.equal(data.automatic.records.find(r=>r.contentKey==="ऋषि पंचमी")?.calculationStatus,"selected");
+      const batchTwo=data.automatic.records.filter(r=>["लाभ पंचमी","कंस वध","श्री बगलामुखी महाविद्या जयन्ती"].includes(r.contentKey));
+      assert.equal(batchTwo.length,3);
+      assert.equal(new Set(batchTwo.map(r=>r.contentKey)).size,3);
+      console.log("ORDINARY_ANNUAL_BATCH_TWO="+JSON.stringify({year,rows:batchTwo}));
+      const jayantis=data.automatic.records.filter(r=>["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].includes(r.contentKey));
+      assert.equal(jayantis.length,2);
+      assert.equal(new Set(jayantis.map(r=>r.contentKey)).size,2);
+      console.log("NARADA_SHANI_ANNUAL="+JSON.stringify({year,rows:jayantis}));
+      const otherDevi=data.automatic.records.filter(r=>/^ordinary-annual-devi-(sayahna|udaya|nishita|pradosha)$/.test(r.ruleId));
+      assert.equal(otherDevi.length,5);
+      assert.equal(new Set(otherDevi.map(r=>r.contentKey)).size,5);
+      // Owner-supplied local Drik app references: 2034 has short first-day
+      // sunset coverage but greater next-day Sayahna; 2035 has no sunset coverage.
+      const taraReference={2034:"2034-03-28",2035:"2035-04-16"}[year];
+      if(taraReference){
+        const tara=otherDevi.find(r=>r.contentKey==="श्री तारा महाविद्या जयंती");
+        assert.equal(tara?.calculationStatus,"selected");
+        assert.equal(tara?.date,taraReference);
+      }
+      if(year===2036){
+        const row=otherDevi.find(r=>r.contentKey==="श्री कमला महाविद्या जयंती");
+        assert.equal(row?.calculationStatus,"selected");
+        assert.equal(row?.date,"2036-10-18");
+        const teej=data.automatic.records.filter(r=>r.contentKey==="हरियाली तीज");
+        assert.equal(teej.length,1);
+        assert.equal(teej[0].date,"2036-07-25");
+        assert.equal(teej[0].calculationEvidence,"hariyali-teej-kshaya-one-day-full-madhyahna");
+      }
+      console.log("OTHER_MAHAVIDYA_ANNUAL="+JSON.stringify({year,rows:otherDevi}));
+      const deviFull=data.automatic.records.filter(r=>r.ruleId==="ordinary-annual-devi-purnima");
+      assert.equal(deviFull.length,7);
+      assert.equal(new Set(deviFull.map(r=>r.contentKey)).size,7);
+      for(const row of deviFull){
+        const full=data.automatic.records.find(r=>r.ruleId==="purnima-general-udaya-review"&&r.hinduTithi===row.hinduTithi);
+        assert.ok(full,row.contentKey);
+        assert.equal(row.calculationStatus,full.calculationStatus,row.contentKey);
+        if(full.calculationStatus==="selected")assert.equal(row.date,full.date,row.contentKey);
+      }
+      console.log("DEVI_PURNIMA_ANNUAL="+JSON.stringify({year,rows:deviFull}));
+      const mahavidya=data.automatic.records.filter(r=>r.ruleId.startsWith("ordinary-annual-mahavidya-"));
+      assert.equal(mahavidya.length,2);
+      assert.equal(new Set(mahavidya.map(r=>r.contentKey)).size,2);
+      const mahavidyaWitnesses={
+        2035:{"श्री छिन्नमस्ता महाविद्या जयंती":"2035-05-20","श्री धूमावती महाविद्या जयंती":"2035-06-13"},
+        2036:{"श्री धूमावती महाविद्या जयंती":"2036-06-01"},
+        2038:{"श्री छिन्नमस्ता महाविद्या जयंती":"2038-05-17"}
+      }[year]||{};
+      for(const [key,date] of Object.entries(mahavidyaWitnesses)){
+        const row=mahavidya.find(r=>r.contentKey===key);
+        assert.equal(row?.calculationStatus,"selected",key);
+        assert.equal(row?.date,date,key);
+      }
+      if(year===2035)assert.equal(mahavidya.find(r=>r.contentKey==="श्री धूमावती महाविद्या जयंती")?.calculationEvidence,"mahavidya-madhyahna-dual-later-sunrise-longer");
+      console.log("MAHAVIDYA_ANNUAL="+JSON.stringify({year,rows:mahavidya}));
+      // Record physical and ritual-window evidence for the remaining
+      // ordinary annual exceptions without changing any date decision.
+      const ordinaryException={
+        2035:["ललिता सप्तमी","भाद्रपद",6],
+        2037:["नर्मदा जयंती","माघ",6],
+        2038:["विवाह पंचमी","मार्गशीर्ष",4],
+        2039:["विवाह पंचमी","मार्गशीर्ष",4]
+      }[year];
+      if(ordinaryException){
+        const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+        const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+        const {reviewTithiWindowCycles}=await import("../festival-tithi-partitions.mjs");
+        const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(input.annual.dailyPanchang));
+        const [key,month,index]=ordinaryException;
+        const local=reviewTithiWindowCycles(days,[ordinaryException],
+          (day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day");
+        const midday=reviewTithiWindowCycles(days,[ordinaryException],day=>{
+          const a=Date.parse(day.sunrise),b=Date.parse(day.sunset);
+          return [a+(b-a)*2/5,a+(b-a)*3/5];
+        },"madhyahna");
+        const dates=new Set(local.flatMap(c=>[c.firstEvidenceDate,...c.windows.map(w=>w.date)]));
+        const geometry=days.filter(d=>dates.has(d.date)).map(d=>({
+          date:d.date,sunrise:d.sunrise,sunset:d.sunset,masa:d.masa,sunriseMasa:d.sunriseMasa,
+          target:d.tithis.filter(t=>t.index===index)
+        }));
+        const actual=data.automatic.records.filter(r=>r.contentKey===key);
+        assert.equal(actual.length,1);
+        // Owner screenshots of Drik Panchang for Pithoragarh, Dec 9 2026.
+        // Daily pages show Saptami through the following sunrise, but
+        // do not show exact start/end. Vivaha pages give both endpoints.
+        const refs={
+          2035:{date:"2035-09-08",sunrise:"2035-09-08T05:50:00+05:30",basis:"ordinary-vriddhi-complete-sunrise-day"},
+          2037:{date:"2037-01-23",sunrise:"2037-01-23T07:03:00+05:30",basis:"ordinary-vriddhi-complete-sunrise-day"},
+          2038:{date:"2038-11-30",start:"2038-11-30T07:37:00+05:30",end:"2038-12-01T06:15:00+05:30",basis:"vivaha-panchami-kshaya-full-madhyahna"},
+          2039:{date:"2039-12-19",start:"2039-12-19T08:23:00+05:30",end:"2039-12-20T06:04:00+05:30",basis:"vivaha-panchami-kshaya-full-madhyahna"}
+        };
+        const ref=refs[year],cycle=local.filter(c=>c.monthKind==="regular");
+        assert.equal(cycle.length,1);
+        const windows=cycle[0].windows;
+        assert.equal(actual[0].date,ref.date,key);
+        assert.equal(actual[0].calculationStatus,"selected");
+        assert.equal(actual[0].calculationEvidence,ref.basis);
+        assert.equal(actual[0].ruleVersion,"2");
+        assert.equal(data.inventory.records.filter(r=>r.contentKey===key).length,1);
+        assert.deepEqual(data.catalogue.templates.find(t=>t.key===key),catalogue.templates.find(t=>t.key===key));
+        if(ref.sunrise){
+          assert.equal(windows.length,3);
+          assert.equal(windows[1].date,ref.date);
+          assert.equal(windows[1].start,geometry.find(d=>d.date===ref.date).sunrise);
+          assert.equal(windows[1].end,windows[2].start);
+          assert.ok(Math.abs(Date.parse(windows[1].start)-Date.parse(ref.sunrise))<=120000);
+        }else{
+          assert.equal(windows.length,1);
+          for(const [actualTime,expectedTime] of [[windows[0].start,ref.start],[windows[0].end,ref.end]])
+            assert.ok(Math.abs(Date.parse(actualTime)-Date.parse(expectedTime))<=120000,JSON.stringify({actualTime,expectedTime}));
+        }
+        const wrong=new Date(Date.parse(ref.date)+86400000).toISOString().slice(0,10);
+        const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r.occurrenceId===actual[0].occurrenceId?{...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===actual[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+        console.log("ORDINARY_SUNRISE_EXCEPTION="+JSON.stringify({year,key,month,index,local,midday,geometry,actual}));
+      }
       assert.ok(result.coverage,"independent coverage missing");
       assert.deepEqual(result.coverage.issues,[]);
-      assert.equal(result.scopes.length,7);
+      assert.equal(result.scopes.length,13);
+      const anant=data.automatic.records.filter(r=>r.ruleId==="anant-bhadrapada-chaturdashi-udaya");
+      assert.deepEqual(anant.map(r=>[r.date,r.contentKey,r.hinduTithi]),[[
+        year+"-"+["09-08","09-27","09-16","09-04","09-23","09-12","09-01","09-19"][year-2033],
+        "अनंत चतुर्दशी","भाद्रपद शुक्ल चतुर्दशी"
+      ]]);
+      assertVisarjanCompanion(data,anant);
+      const haritalika=data.automatic.records.filter(r=>r.ruleId==="haritalika-bhadrapada-tritiya-chaturthi");
+      assert.deepEqual(haritalika.map(r=>[r.date,r.hinduTithi]),[[
+        year+"-"+["08-28","09-15","09-04","08-24","09-12","09-02","08-22","09-09"][year-2033],
+        "भाद्रपद शुक्ल तृतीया"
+      ]]);
+      const gangaur=data.automatic.records.filter(r=>r.ruleId==="gangaur-chaitra-tritiya-chaturthi");
+      assert.deepEqual(gangaur.map(r=>[r.date,r.hinduTithi]),[[
+        year+"-"+["04-02","03-22","04-11","03-30","03-20","04-07","03-27","04-14"][year-2033],
+        "चैत्र शुक्ल तृतीया"
+      ]]);
+      if(year===2034){
+        assert.equal(gangaur[0].calculationEvidence,"dharmasindhu-gauri-tritiya-no-later-dawn");
+        const wrong={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===gangaur[0]?{...r,date:"2034-03-23",selectedDate:"2034-03-23"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,wrong,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===gangaur[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
+      const dd=["12-05","12-24","12-14","12-03","12-22","12-11","12-29","12-17"][year-2033];
+      const datta=data.automatic.records.filter(r=>r.ruleId==="dattatreya-margashirsha-purnima-pradosha");
+      const db=year===2037?"dattatreya-sunset-and-greater-pradosha-after-late-onset":
+        [2039,2040].includes(year)?"dattatreya-complete-pradosha-over-next-short-tail":
+        "unique-regular-margashirsha-purnima-pradosha";
+      assert.deepEqual(datta.map(r=>[r.date,r.ruleVersion,r.calculationEvidence]),[[year+"-"+dd,"2",db]]);
+      if([2037,2039,2040].includes(year)){
+        const wrong=new Date(Date.parse(datta[0].date)+(year===2037?-1:1)*86400000).toISOString().slice(0,10);
+        for(const [fields,reason] of [
+          [{date:wrong,selectedDate:wrong},"date-outside-independent-occurrence"],
+          [{calculationEvidence:"unique-regular-margashirsha-purnima-pradosha"},"independent-dattatreya-pradosha-basis-mismatch"]
+        ]){
+          const changed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+            r===datta[0]?{...r,...fields}:r)}};
+          assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(i=>
+            i.occurrenceId===datta[0].occurrenceId&&i.reason===reason),reason);
+        }
+      }
+      const govardhan=data.automatic.records.filter(r=>r.ruleId==="govardhan-kartika-pratipada");
+      assert.deepEqual(govardhan.map(r=>[r.date,r.hinduTithi]),[
+        [year+"-"+["10-24","11-11","10-31","10-20","11-08","10-28","11-16","11-05"][year-2033],"कार्तिक शुक्ल प्रतिपदा"]
+      ]);
       assert.equal(result.coverage.expected,data.inventory.records.length);
       assert.equal(data.inventory.records.length,data.automatic.records.length);
       // Owner screenshots: Pithoragarh local full-moon date and tithi
@@ -800,6 +2082,43 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
           for(const [actual,expected] of [[ev.windows[0].start,start],[ev.windows[0].end,end]])
             assert.ok(Math.abs(Date.parse(actual)-Date.parse(expected))<=120000,JSON.stringify({actual,expected}));
         }
+      }
+      if([2033,2034].includes(year)){
+        const {reviewAnnualShraddha}=await import("../scripts/annual-shraddha-evidence.mjs");
+        const evidence=reviewAnnualShraddha(input.annual);
+        const head=evidence.tithis.find(c=>c.index===15&&c.mahalayaPakshaMember);
+        assert.equal(evidence.bharani.completeRegularPaksha,true);
+        assert.equal(head?.monthEvidence?.basis,"contiguous-regular-ashwin-dwitiya-through-amavasya");
+        const next=evidence.tithis.find(c=>c.index===16&&c.mahalayaPakshaMember);
+        assert.equal(head.windows.at(-1).end,next.windows[0].start);
+        const reference=year===2033?
+          ["2033-09-09","2033-09-09T07:49:00+05:30","2033-09-10T04:14:00+05:30"]:
+          ["2034-09-28","2034-09-28T08:26:00+05:30","2034-09-29T05:31:00+05:30"];
+        assert.equal(head.selectedDate,reference[0]);
+        for(const [actual,expected] of [[head.windows[0].start,reference[1]],[head.windows.at(-1).end,reference[2]]])
+          assert.ok(Math.abs(Date.parse(actual)-Date.parse(expected))<=120000,JSON.stringify({actual,expected}));
+
+        for(const key of ["प्रतिपदा श्राद्ध","महा भरणी श्राद्ध","सर्वपितृ अमावस्या"]){
+          const row=data.automatic.records.find(r=>r.contentKey===key);
+          assert.equal(row?.calculationStatus,"selected",key);
+        }
+        console.log("MAHALAYA_RECOVERED="+JSON.stringify({year,pratipada:head.selectedDate,monthEvidence:head.monthEvidence,
+          bharani:evidence.bharani.selectedDate,amavasya:evidence.tithis.find(c=>c.index===29&&c.mahalayaPakshaMember)?.ritualCandidateDate}));
+      }
+      if([2038,2039].includes(year)){
+        const {reviewAnnualShraddha}=await import("../scripts/annual-shraddha-evidence.mjs");
+        const {bharani}=reviewAnnualShraddha(input.annual);
+        const expected=year===2038?"2038-09-18":"2039-09-07";
+        assert.equal(bharani.selectedDate,expected);
+        assert.equal(bharani.reason,"unique-full-bharani-aparahna");
+        assert.equal(bharani.aparahna.length,2);
+        assert.equal(bharani.aparahna.filter(o=>o.full).length,1);
+        assert.ok(bharani.aparahna.every(o=>o.durationMs>0));
+        assert.equal(bharani.aparahna.find(o=>o.full).date,expected);
+        const row=data.automatic.records.find(r=>r.contentKey==="महा भरणी श्राद्ध");
+        assert.equal(row?.date,expected);
+        assert.equal(row?.calculationStatus,"selected");
+        console.log("BHARANI_FULL_APARAHNA="+JSON.stringify({year,expected,overlaps:bharani.aparahna}));
       }
       if(result.issues.some(i=>/श्राद्ध|सर्वपितृ/.test(i.contentKey??""))){
         const {reviewAnnualShraddha}=await import("../scripts/annual-shraddha-evidence.mjs");
@@ -897,4 +2216,460 @@ test("Smarta ubhayadhikya uses later day for local Drik references and holds sec
   assert.equal(row.calculationStatus,"unresolved");
   assert.equal(row.date,undefined);
   assert.ok(result.issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="ubhayadhikya-sunrise-boundary-refinement-required"));
+});
+
+
+test("Chhath ordinary sunrise rule holds incomplete Kartika evidence",async()=>{
+  const {majorFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+  const rule=majorFestivalRules.find(r=>r.ruleId==="chhath-kartika-unique-udaya");
+  const rows=annual(2030).dailyPanchang;
+  assert.equal(rule.calculate({dailyPanchang:rows}).date,"2030-11-01");
+  const broken=rows.map(d=>d.date==="2030-10-31"?{...d,tithiIntervals:[]}:d);
+  assert.equal(rule.calculate({dailyPanchang:broken}).date,undefined);
+});
+
+
+test("Samaveda direct annual binding requires local eclipse evidence and matches independent ordinary Hasta witness", {timeout:120000},async()=>{
+  const {collectLocalEclipseEvidence,attachLocalEclipseEvidence}=await import("../scripts/annual-local-eclipse-evidence.mjs");
+  const year=2031;
+  const raw=annual(year);
+  const checked={...raw,dailyPanchang:attachLocalEclipseEvidence(raw.dailyPanchang,await collectLocalEclipseEvidence(year,raw.location),year)};
+  const input={annual:checked,previous:annual(2030),next:(await generateYear(2032)).annualReview,catalogue,astronomy};
+  const result=calculateDirectAnnualScope(input);
+  assert.ok(result.calculation,JSON.stringify(result.issues));
+  assert.deepEqual(result.coverage.issues,[]);
+  const data=result.calculation,rows=data.automatic.records.filter(r=>r.contentKey==="सामवेदियों का उपाकर्म");
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].date,"2031-09-18");
+  assert.equal(rows[0].calculationStatus,"selected");
+  assert.equal(result.publishable,false);
+  const forged={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===rows[0]?{...r,date:"2031-09-17",selectedDate:"2031-09-17"}:r)}};
+  assert.ok(auditDirectOccurrenceCoverage(input,forged,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===rows[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+  const missing={...checked,dailyPanchang:checked.dailyPanchang.map(d=>d.date===rows[0].date?{...d,grahanaVisibilityChecked:false}:d)};
+  const held=calculateDirectAnnualScope({...input,annual:missing});
+  assert.ok(held.calculation,JSON.stringify(held.issues));
+  assert.equal(held.calculation.automatic.records.find(r=>r.contentKey===rows[0].contentKey).calculationStatus,"unresolved");
+});
+
+
+test("Independent Annapurna and Gayatri Purnima bindings use local astronomical evidence across eight Indian cities", {timeout:120000}, async()=>{
+  const {sampleFestivalPanchangDays}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+  const {majorFestivalRules}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+  const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+  const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+  const {completeDay}=await import("../festival-tithi-partitions.mjs");
+  // Representative city centers; zero elevation is a controlled test
+  // observer, not a production DEM value. Pithoragarh uses its canonical observer.
+  const cities=[
+    ["Pithoragarh",29.5828,80.2182,1650],["Delhi",28.6139,77.209,0],
+    ["Mumbai",19.076,72.8777,0],["Varanasi",25.3176,82.9739,0],
+    ["Kolkata",22.5726,88.3639,0],["Chennai",13.0827,80.2707,0],
+    ["Guwahati",26.1445,91.7362,0],["Ahmedabad",23.0225,72.5714,0]
+  ];
+  // Reference dates locate the physical cycle for this bounded test only.
+  // Only the Pithoragarh assertions use the supplied reference dates.
+  const slots=[
+    ["श्री गायत्री जयन्ती","2030-08-13"],
+    ["श्री अन्नपूर्णा जयंती","2030-12-09"]
+  ];
+  const ms=Date.parse, dayMs=86400000, reports=[];
+  for(const [name,latitude,longitude,elevation] of cities){
+    for(const [key,reference] of slots){
+      const offset=(ms(reference)-Date.UTC(2030,0,1))/dayMs-4;
+      const raw=sampleFestivalPanchangDays(2030,{name,latitude,longitude,elevation},offset,9);
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(raw));
+      const parts=days.flatMap(d=>d.tithis.filter(t=>t.index===14).map(t=>({d,a:ms(t.startTime),b:ms(t.endTime)})));
+      assert.ok(parts.length>=1&&parts.length<=3,name+" "+key+" full moon partitions");
+      const first=days.indexOf(parts[0].d),last=days.indexOf(parts.at(-1).d);
+      assert.ok(first>0&&last+1<days.length);
+      for(let i=first-1;i<=last;i++)assert.ok(completeDay(days[i],days[i+1]),name+" "+key+" complete local day");
+      for(let i=1;i<parts.length;i++)assert.equal(parts[i-1].b,parts[i].a,"contiguous lunar interval");
+      const lo=parts[0].a,hi=parts.at(-1).b;
+      const rises=days.filter(d=>lo<=ms(d.sunrise)&&ms(d.sunrise)<hi);
+      let expected;
+      if(rises.length===1)expected=rises[0].date;
+      else if(rises.length===2&&parts.length===3){
+        const [a,m,z]=parts,[r1,r2]=rises.map(d=>ms(d.sunrise));
+        if(ms(a.d.sunrise)<lo&&lo<r1-60000&&r1<ms(m.d.sunset)&&ms(m.d.sunset)<r2&&
+          r2+60000<hi&&hi<ms(z.d.sunset)&&a.b===r1&&m.a===r1&&m.b===r2&&z.a===r2)
+          expected=m.d.date;
+      }else if(rises.length===0&&parts.length===1){
+        const d=parts[0].d,a=ms(d.sunrise),b=ms(d.sunset),n=ms(d.nextSunrise);
+        if(a<b&&b<n&&a+60000<lo&&lo+60000<a+(b-a)*2/5&&a+(b-a)*3/5+60000<hi&&hi+60000<n)
+          expected=d.date;
+      }
+      const rule=majorFestivalRules.find(r=>r.contentKey===key&&r.ruleId==="ordinary-annual-devi-purnima");
+      assert.ok(rule,key);
+      const actual=rule.calculate({dailyPanchang:raw}).date;
+      assert.equal(actual,expected,name+" "+key+" local physical interval");
+      if(name==="Pithoragarh")assert.equal(actual,reference,key);
+      reports.push({name,key,actual:actual??null,sunrise:days.find(d=>d.date===reference).sunrise});
+    }
+  }
+  assert.equal(reports.length,16);
+  for(const [key] of slots){
+    assert.equal(new Set(reports.filter(r=>r.key===key).map(r=>r.sunrise)).size,8,"independent local sunrise per observer");
+  }
+  console.log("DEVI_PURNIMA_MULTICITY="+JSON.stringify(reports));
+});
+
+test("Anant uses six-ghatika dawn in regular Bhadrapada, not Adhika or a short unsupported dawn",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const monthPair=sampleFestivalPanchangDays(2031,loc,233,46);
+  const basis="dharmasindhu-regular-unique-six-ghatika-sunrise";
+  assert.deepEqual(reviewAnantChaturdashi(monthPair),{date:"2031-09-29",basis});
+  assert.equal(reviewAnantChaturdashi(monthPair.filter(d=>d.date<"2031-09-07")),null);
+  assert.equal(reviewAnantChaturdashi(monthPair.filter(d=>d.date!=="2031-09-28")),null);
+  const y34=sampleFestivalPanchangDays(2034,loc,259,20);
+  assert.deepEqual(reviewAnantChaturdashi(y34),{date:"2034-09-27",basis});
+  const withTail=minutes=>y34.map(d=>{
+    if(d.date!=="2034-09-27")return d;
+    const [first,next,...later]=d.tithiIntervals;
+    const end=Date.parse(d.sunrise)+minutes*60000,endTime=new Date(end).toISOString();
+    return {...d,sunriseTithi:{...d.sunriseTithi,tithiEndTime:endTime},
+      tithiIntervals:[{...first,endTime},{...next,startTime:new Date(end+60000).toISOString()},...later]};
+  });
+  assert.equal(reviewAnantChaturdashi(withTail(135)),null,"do not force the short-fallback case");
+  assert.deepEqual(reviewAnantChaturdashi(withTail(160)),{date:"2034-09-27",basis});
+});
+
+test("Govardhan follows the short or skipped Kartika Pratipada, not ordinary sunrise only",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const y32=sampleFestivalPanchangDays(2032,loc,297,20);
+  const unique="unique-evening-between-adjacent-sunrises",short="short-later-pratipada-earlier-complete-evening";
+  const later="later-sunrise-clearly-covers-nine-muhurtas";
+  assert.deepEqual(reviewGovardhanPuja(y32),{date:"2032-11-03",basis:short});
+  assert.equal(reviewGovardhanPuja(y32.filter(d=>d.date!=="2032-11-04")),null);
+  assert.equal(reviewGovardhanPuja(y32.filter(d=>d.date!=="2032-11-02")),null);
+  const withTail=minutes=>y32.map(d=>{
+    if(d.date!=="2032-11-04")return d;
+    const [one,two]=d.tithiIntervals,end=Date.parse(d.sunrise)+minutes*60000;
+    const tithiEndTime=new Date(end).toISOString();
+    return {...d,sunriseTithi:{...d.sunriseTithi,tithiEndTime},
+      tithiIntervals:[{...one,endTime:tithiEndTime},{...two,startTime:new Date(end+60000).toISOString()}]};
+  });
+  assert.equal(reviewGovardhanPuja(withTail(416)),null,"fixed and proportional ninth muhurta disagree");
+  assert.deepEqual(reviewGovardhanPuja(withTail(460)),{date:"2032-11-04",basis:later});
+
+  assert.deepEqual(reviewGovardhanPuja(sampleFestivalPanchangDays(2038,loc,292,20)),{date:"2038-10-28",basis:unique});
+  assert.deepEqual(reviewGovardhanPuja(sampleFestivalPanchangDays(2037,loc,300,20)),{date:"2037-11-08",basis:later});
+  assert.deepEqual(reviewGovardhanPuja(sampleFestivalPanchangDays(2035,loc,294,20)),{date:"2035-10-31",basis:short});
+  const adhika=y32.map(day=>({...day,masa:"अधिक कार्तिक",sunriseMasa:"अधिक कार्तिक"}));
+  assert.equal(reviewGovardhanPuja(adhika),null);
+});
+
+test("Bhishma's Shraddha and Tarpana use independent local windows, not the same festival label",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const y37=sampleFestivalPanchangDays(2037,loc,17,14);
+  assert.deepEqual(reviewBhishmaAshtami(y37),{kind:"split",shraddha:"2037-01-24",tarpana:"2037-01-25"});
+  assert.deepEqual(reviewBhishmaAshtami(y37.filter(d=>d.date!=="2037-01-25")),{kind:"held"});
+  assert.deepEqual(reviewBhishmaAshtami(y37.map(d=>d.date==="2037-01-25"?{...d,sunRashiIndex:10}:d)),
+    {kind:"held"},"do not apply the Makara split as a Kumbha ruling");
+  const noDawn=sampleFestivalPanchangDays(2035,loc,36,17);
+  assert.deepEqual(reviewBhishmaAshtami(noDawn),{kind:"split",shraddha:"2035-02-15"});
+  const ordinary=sampleFestivalPanchangDays(2031,loc,19,16);
+  assert.deepEqual(reviewBhishmaAshtami(ordinary),{kind:"common",date:"2031-01-30"});
+  for(const [year,day] of [[2032,18],[2040,20]]){
+    const kumbha=sampleFestivalPanchangDays(year,loc,43,17);
+    assert.deepEqual(reviewBhishmaAshtami(kumbha),{kind:"split",shraddha:year+"-02-"+day});
+    const ingress=kumbha.map(d=>d.date===year+"-02-"+(day-1)?{...d,sunRashiIndex:9}:d);
+    assert.deepEqual(reviewBhishmaAshtami(ingress),{kind:"held"},"no assumption about Makara-to-Kumbha transitions");
+  }
+  // The dual-partial 2028 geometry needs a native precedence rule.
+  assert.deepEqual(reviewBhishmaAshtami(annual(2028).dailyPanchang),{kind:"held"});
+});
+
+test("Chaitra full first Pratipada wins over the second sunrise with a short morning tail",()=>{
+  const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const days=sampleFestivalPanchangDays(2037,location,70,17);
+  const first="2037-03-17",second="2037-03-18";
+  const review=raw=>reviewAnnualNavratri(raw).find(r=>r.month==="चैत्र"&&r.index===0&&r.monthKind==="regular");
+  const candidate=review(days),pick=candidate.chaitraStartException;
+  assert.deepEqual(candidate.sunriseDates,[first,second]);
+  assert.deepEqual(pick,{date:first,evidence:"chaitra-repeated-pratipada-first-complete-sunrise-ghata"});
+  const edit=change=>days.map(day=>day.date===first?change(day):day);
+  assert.equal(review(edit(d=>({...d,yogaIntervals:[]}))).chaitraStartException,null);
+  assert.equal(review(edit(d=>({...d,nakshatraIntervals:d.nakshatraIntervals.map(n=>({...n,index:13}))}))).chaitraStartException,null);
+  assert.ok(!review(days.filter(d=>d.date!==second))?.chaitraStartException);
+  const skipped=review(sampleFestivalPanchangDays(2026,location,70,20));
+  assert.equal(skipped.sunriseCount,0);
+  assert.equal(skipped.chaitraStartException,undefined);
+});
+
+test("Pithoragarh 2027 Sharad start uses real skipped Pratipada before midday", {timeout:60000}, async()=>{
+  const {annualReview}=await generateYear(2027,{includeLegacyCatalogue:false});
+  const approved="2027-09-30";
+  const review=days=>reviewAnnualNavratri(days).find(r=>r.month==="आश्विन"&&r.index===0&&r.monthKind==="regular");
+  const candidate=review(annualReview.dailyPanchang);
+  assert.equal(candidate.sunriseCount,0);
+  assert.deepEqual(candidate.sharadStartException,{date:approved,evidence:"sharad-skipped-pratipada-clear-morning"});
+  const scratched=(date,change)=>annualReview.dailyPanchang.map(d=>d.date===date?change(d):d);
+  assert.equal(review(scratched(approved,d=>({...d,yogaIntervals:[]}))).sharadStartException,null);
+  assert.equal(review(scratched(approved,d=>({...d,nakshatraIntervals:d.nakshatraIntervals.map(n=>({...n,index:13}))}))).sharadStartException,null);
+  assert.ok(!review(annualReview.dailyPanchang.filter(d=>d.date!=="2027-10-01"))?.sharadStartException);
+  const scope=calculateDirectAnnualScope({annual:annualReview,previous:annual(2026),next:annual(2028),catalogue,astronomy});
+  const direct=scope.calculation.automatic.records.filter(r=>r.ruleId==="navratri-unique-udaya"&&r.hinduTithi==="आश्विन शुक्ल प्रतिपदा");
+  assert.equal(direct.length,1);
+  assert.equal(direct[0].date,approved);
+  assert.equal(direct[0].ruleVersion,"2");
+  assert.deepEqual(scope.coverage.issues,[]);
+  const july=reviewAnnualNavratri(annualReview.dailyPanchang).find(r=>r.month==="आषाढ़"&&r.index===0&&r.monthKind==="regular");
+  assert.equal(july.sunriseCount,0);
+  assert.equal(july.sharadStartException,undefined,"Sharad exception must not select a different family's rite");
+});
+
+
+test("Pithoragarh 2027 Ashadha start uses its own skipped-Pratipada morning rule", {timeout:60000}, async()=>{
+  const {annualReview}=await generateYear(2027,{includeLegacyCatalogue:false});
+  const approved="2027-07-04";
+  const review=days=>reviewAnnualNavratri(days).find(r=>r.month==="आषाढ़"&&r.index===0&&r.monthKind==="regular");
+  const candidate=review(annualReview.dailyPanchang);
+  assert.equal(candidate.sunriseCount,0);
+  assert.deepEqual(candidate.guptStartException,{date:approved,evidence:"ashadha-skipped-pratipada-clear-morning"});
+  const scratch=change=>annualReview.dailyPanchang.map(d=>d.date===approved?change(d):d);
+  assert.equal(review(scratch(d=>({...d,yogaIntervals:[]}))).guptStartException,null);
+  assert.equal(review(scratch(d=>({...d,yogaIntervals:d.yogaIntervals.map(y=>({...y,index:26}))}))).guptStartException,null);
+  assert.equal(review(scratch(d=>({...d,nakshatraIntervals:d.nakshatraIntervals.map(n=>({...n,index:13}))}))).guptStartException,null);
+  assert.ok(!review(annualReview.dailyPanchang.filter(d=>d.date!=="2027-07-05"))?.guptStartException);
+  const input={annual:annualReview,previous:annual(2026),next:annual(2028),catalogue,astronomy};
+  const scope=calculateDirectAnnualScope(input);
+  const data=scope.calculation;
+  const direct=data.automatic.records.filter(r=>r.ruleId==="navratri-unique-udaya"&&r.hinduTithi==="आषाढ़ शुक्ल प्रतिपदा");
+  assert.equal(direct.length,1);
+  assert.equal(direct[0].date,approved);
+  assert.equal(direct[0].ruleVersion,"3");
+  assert.deepEqual(scope.coverage.issues,[]);
+  const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+    r===direct[0]?{...r,date:"2027-07-05",selectedDate:"2027-07-05"}:r)}};
+  assert.ok(auditDirectOccurrenceCoverage(input,tampered,scope.adjacentOccurrences).issues.some(i=>
+    i.occurrenceId===direct[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+  assert.equal(get("festivals/2027-07.json").events.filter(e=>e.date===approved&&/आषाढ़ गुप्त नवरात्र प्रारं/.test(e.title)).length,1);
+});
+
+const vasantKey="वसंत पंचमी श्री पंचमी सरस्वती पूजन";
+const vasantRuleId="vasant-panchami-purvahna-date";
+const firstVasantBasis="vasant-dual-purvahna-full-first-midmorning";
+const laterVasantBasis="vasant-dual-purvahna-full-later-midmorning";
+
+test("Vasant Panchami dual Purvahna needs a complete physical cycle and a witnessed mid-morning pattern",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const rule=majorFestivalRules.find(row=>row.ruleId===vasantRuleId);
+  assert.equal(rule.ruleVersion,"2");
+  for(const [year,early,late,expectedDate,evidence] of [
+    [2028,"2028-01-31","2028-02-01","2028-01-31",firstVasantBasis],
+    [2034,"2034-01-24","2034-01-25","2034-01-24",firstVasantBasis],
+    [2040,"2040-02-16","2040-02-17","2040-02-17",laterVasantBasis],
+  ]){
+    const start=(Date.parse(early)-Date.UTC(year,0,1))/86400000-7;
+    const dailyPanchang=sampleFestivalPanchangDays(year,loc,start,17);
+    const decide=days=>rule.calculate({dailyPanchang:days});
+    assert.deepEqual(decide(dailyPanchang),{date:expectedDate,evidence});
+    for(const removed of [early,late])
+      assert.equal(decide(dailyPanchang.filter(d=>d.date!==removed)).date,undefined);
+    assert.equal(decide(dailyPanchang.map(d=>d.date===late?{...d,sunset:null}:d)).date,undefined);
+    // A partial first mid-morning with a short tail next sunrise does
+    // not become an approval merely by having the greater overlap.
+    if(year===2034){
+      const partial=dailyPanchang.map(d=>{
+        if(d.date!==early)return d;
+        const ms=Date.parse,a=ms(d.sunrise),b=ms(d.sunset);
+        const t=a+(b-a)*.3, at=new Date(t).toISOString(), after=new Date(t+60000).toISOString();
+        const [chaturthi,panchami]=d.tithiIntervals;
+        return {...d,tithiEndTime:at,noonTithiStartTime:at,sunriseTithi:{...d.sunriseTithi,tithiEndTime:at},
+          tithiIntervals:[{...chaturthi,endTime:at},{...panchami,startTime:after}]};
+      });
+      assert.equal(decide(partial).date,undefined);
+    }
+  }
+});
+
+test("Vasant Panchami protects 2028's approved card and rejects a wrong day or basis in the independent audit",()=>{
+  const input={annual:annual(2028),previous:annual(2027),next:annual(2029),catalogue,astronomy};
+  const result=calculateDirectAnnualScope(input),data=result.calculation;
+  assert.deepEqual(result.coverage.issues,[]);
+  const rows=data.automatic.records.filter(r=>r.contentKey===vasantKey);
+  assert.deepEqual(rows.map(r=>[r.date,r.ruleVersion,r.calculationEvidence]),
+    [["2028-01-31","2",firstVasantBasis]]);
+  const [row]=rows;
+  for(const [patch,reason] of [
+    [{date:"2028-02-01",selectedDate:"2028-02-01"},"date-outside-independent-occurrence"],
+    [{calculationEvidence:laterVasantBasis},"independent-vasant-purvahna-basis-mismatch"],
+    [{date:undefined,selectedDate:undefined,calculationStatus:"unresolved"},"missing-independently-selected-date"],
+  ]){
+    const changed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===row?{...r,...patch}:r)}};
+    assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(i=>
+      i.occurrenceId===row.occurrenceId&&i.reason===reason),reason);
+  }
+  assert.deepEqual(get("festivals/2028-01.json").events.filter(e=>/^वसंत पंचमी/.test(e.title)).map(e=>e.date),["2028-01-31"]);
+});
+
+test("Published Vasant Panchami adds one January 2034 and one February 2040 card using the existing Puja rule",()=>{
+  for(const [year,date] of [[2034,"2034-01-24"],[2040,"2040-02-17"]]){
+    const rows=get("festivals/partial-"+year+".json").events.filter(e=>e.title==="वसंत पंचमी / श्री पंचमी / सरस्वती पूजन");
+    assert.deepEqual(rows.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),
+      [[date,"माघ शुक्ल पंचमी","vasant-panchami-saraswati"]]);
+  }
+});
+
+const vamanaKey="श्री वामनावतार भगवान का प्राकट्य";
+const vamanaRuleId="vamana-jayanti-madhyahna-review";
+const vamanaPrakatyaBasis="vamana-prakatya-joint-madhyahna-after-predawn-only";
+
+test("Vamana Prakatya uses full joint Madhyahna only when the prior overlap is entirely predawn",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const rule=majorFestivalRules.find(r=>r.ruleId===vamanaRuleId);
+  assert.equal(rule.ruleVersion,"2");
+  for(const [year,early,later] of [
+    [2027,"2027-09-11","2027-09-12"],
+    [2032,"2032-09-15","2032-09-16"],
+    [2038,"2038-09-09","2038-09-10"]
+  ]){
+    const offset=(Date.parse(early)-Date.UTC(year,0,1))/86400000-5;
+    const dailyPanchang=sampleFestivalPanchangDays(year,loc,offset,13);
+    const review=days=>rule.calculate({year,dailyPanchang:days});
+    assert.deepEqual(review(dailyPanchang),{date:later,evidence:vamanaPrakatyaBasis});
+    // The canonical candidate and its unapproved Parana are not changed.
+    const original=resolveFestivalObservanceFromAnnualPanchang({id:"vamana-jayanti",
+      dateType:"tithi",ruleId:vamanaRuleId,lunarMonth:"भाद्रपद",monthKind:"regular"},year,dailyPanchang);
+    assert.equal(original.selectedDate,early);
+    assert.equal(original.publishable,false);
+    assert.ok(original.warnings.includes("vamana-parana-separate-review-required"));
+    for(const date of [early,later]){
+      assert.equal(review(dailyPanchang.filter(d=>d.date!==date)).date,undefined);
+      const withoutNakshatra=dailyPanchang.map(d=>d.date===date?{...d,nakshatraIntervals:[]}:d);
+      assert.equal(review(withoutNakshatra).date,undefined);
+    }
+  }
+  // 2035 also has a complete next Madhyahna, but the prior date
+  // has joint overlap before midnight. 2034 is still unresolved.
+  const days35=sampleFestivalPanchangDays(2035,loc,248,17);
+  assert.deepEqual(rule.calculate({year:2035,dailyPanchang:days35}),
+    {date:"2035-09-13",evidence:"dharmasindhu-two-shravana-days-earlier"});
+  const days34=sampleFestivalPanchangDays(2034,loc,258,18);
+  assert.equal(rule.calculate({year:2034,dailyPanchang:days34}).date,undefined);
+});
+
+test("Published Vamana Prakatya remains a standalone date-only card",()=>{
+  for(const [year,dates] of [[2032,["2032-09-16"]],[2034,[]],[2035,["2035-09-13"]],[2038,["2038-09-10"]]]){
+    const rows=get("festivals/partial-"+year+".json").events.filter(e=>e.title===vamanaKey);
+    assert.deepEqual(rows.map(e=>e.date),dates);
+    assert.ok(rows.every(e=>!e.muhurtaRule&&e.hinduTithi==="भाद्रपद शुक्ल द्वादशी"));
+  }
+});
+
+test("Vamana Prakatya has an exact independent date and evidence audit in 2027",()=>{
+  const input={annual:annual(2027),previous:annual(2026),next:annual(2028),catalogue,astronomy};
+  const result=calculateDirectAnnualScope(input), data=result.calculation;
+  assert.deepEqual(result.coverage.issues,[]);
+  const rows=data.automatic.records.filter(r=>r.contentKey===vamanaKey);
+  assert.deepEqual(rows.map(r=>[r.date,r.ruleVersion,r.calculationEvidence]),
+    [["2027-09-12","2",vamanaPrakatyaBasis]]);
+  const [row]=rows;
+  for(const [patch,reason] of [
+    [{date:"2027-09-11",selectedDate:"2027-09-11"},"date-outside-independent-occurrence"],
+    [{calculationEvidence:"dharmasindhu-two-shravana-days-earlier"},"independent-vamana-prakatya-basis-mismatch"],
+    [{date:undefined,selectedDate:undefined,calculationStatus:"unresolved"},"missing-independently-selected-date"]
+  ]){
+    const changed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===row?{...r,...patch}:r)}};
+    assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(i=>
+      i.occurrenceId===row.occurrenceId&&i.reason===reason),reason);
+  }
+  assert.deepEqual(get("festivals/2027-09.json").events.filter(e=>e.title==="वामन जयंती").map(e=>e.date),["2027-09-12"]);
+});
+
+test("Kansa Vadh 2027 reconciles the existing 8 November card without treating Pradosha as its day rule",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const rule=majorFestivalRules.find(r=>r.contentKey==="कंस वध");
+  const date="2027-11-08", evidence="kansa-vadh-full-first-sunrise-short-next-tail";
+  assert.equal(rule.ruleVersion,"2");
+  const d27=sampleFestivalPanchangDays(2027,loc,299,32);
+  const d26=sampleFestivalPanchangDays(2026,loc,305,32);
+  const review=dailyPanchang=>rule.calculate({dailyPanchang});
+  assert.deepEqual(review(d27),{date,evidence});
+  // 2026 had Dashami the previous evening, but only the next sunrise.
+  // Keep its original 20 November card and ordinary selection.
+  assert.deepEqual(review(d26),{date:"2026-11-20",evidence:"ordinary-regular-unique-udaya"});
+  for(const omit of ["2027-11-07","2027-11-08","2027-11-09","2027-11-10"])
+    assert.equal(review(d27.filter(d=>d.date!==omit)).date,undefined);
+  const longerTail=d27.map(d=>{
+    if(d.date!=="2027-11-09")return d;
+    const [first,next,...later]=d.tithiIntervals;
+    const endTime=new Date(Date.parse(d.sunrise)+3*3600000).toISOString();
+    return {...d,tithiEndTime:endTime,sunriseTithi:{...d.sunriseTithi,tithiEndTime:endTime},
+      tithiIntervals:[{...first,endTime},{...next,startTime:endTime},...later]};
+  });
+  assert.equal(review(longerTail).date,undefined,"long second-day remainder is not covered by the witness");
+  const input={annual:annual(2027),previous:annual(2026),next:annual(2028),catalogue,astronomy};
+  const scope=calculateDirectAnnualScope(input), data=scope.calculation;
+  assert.deepEqual(scope.coverage.issues,[]);
+  const kansa=data.automatic.records.filter(r=>r.contentKey==="कंस वध");
+  assert.deepEqual(kansa.map(r=>[r.date,r.hinduTithi,r.calculationStatus,r.calculationEvidence]),
+    [[date,"कार्तिक शुक्ल दशमी","selected",evidence]]);
+  for(const [changed,reason] of [
+    [{date:"2027-11-09",selectedDate:"2027-11-09"},"date-outside-independent-occurrence"],
+    [{calculationEvidence:"ordinary-regular-unique-udaya"},"independent-kansa-vadh-basis-mismatch"]
+  ]){
+    const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+      r===kansa[0]?{...r,...changed}:r)}};
+    assert.ok(auditDirectOccurrenceCoverage(input,altered,scope.adjacentOccurrences).issues.some(i=>
+      i.occurrenceId===kansa[0].occurrenceId&&i.reason===reason));
+  }
+  assert.deepEqual(get("festivals/2027-11.json").events.filter(e=>e.title==="कंस वध").map(e=>e.date),[date]);
+});
+
+test("witnessed repeated Sharadiya Navami permits next morning Dashami parana, not a new general Navami rule",()=>{
+  const sharad=majorFestivalRules.find(r=>r.ruleId==="sharadiya-navratri-dashami-parana");
+  const chaitra=majorFestivalRules.find(r=>r.ruleId==="chaitra-navratri-dashami-parana");
+  assert.equal(sharad.ruleVersion,"2");
+  assert.equal(chaitra.ruleVersion,"1");
+  for(const [first,second,onset] of [
+    ["2000-10-06","2000-10-07","02:54:43"],
+    ["2034-10-21","2034-10-22","01:05:21"],
+    ["2035-10-10","2035-10-11","01:21:58"]
+  ]){
+    const rise="T00:38:00Z",set="T12:00:00Z",from=second+"T"+onset+"Z";
+    const make=(month="आश्विन",start=from,kind="regular")=>({
+      dailyPanchang:[{date:first,sunrise:first+rise,sunset:first+set},{date:second,sunrise:second+rise,sunset:second+set}],
+      navratri:[{month,index:8,monthKind:kind,sunriseCount:2,sunriseDates:[first,second],
+        windows:[{date:first,start:first+rise,end:second+rise},{date:second,start:second+rise,end:start}]},
+        {month,index:9,monthKind:kind,windows:[{date:second,start,end:second+"T15:00:00Z"}]}]
+    });
+    const expected={date:second,evidence:"sharad-repeated-navami-second-morning-dashami"};
+    assert.deepEqual(sharad.calculate(make()),expected);
+    assert.deepEqual(chaitra.calculate(make("चैत्र")),{});
+    assert.deepEqual(sharad.calculate(make("आश्विन",second+"T09:30:00Z")),{});
+    assert.deepEqual(sharad.calculate(make("आश्विन",second+"T00:38:45Z")),{});
+    assert.deepEqual(sharad.calculate(make("आश्विन",from,"adhika")),{});
+    const incomplete=make();
+    incomplete.navratri[0].windows.at(-1).end=second+"T00:45:00Z";
+    assert.deepEqual(sharad.calculate(incomplete),{});
+  }
+});
+
+
+test("Haritalika checks the later Chaturthi-associated Tritiya and distinguishes short, skipped and uncertain dawns",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const samp=(y,a,n)=>sampleFestivalPanchangDays(y,loc,a,n);
+  const basis="nirnayasindhu-regular-chaturthi-associated-tritiya";
+  const y31=samp(2031,225,55);
+  assert.deepEqual(reviewHaritalikaTeej(y31),{date:"2031-09-19",basis});
+  assert.equal(reviewHaritalikaTeej(y31.filter(d=>d.date<"2031-09-01")),null,"Adhika is not accepted");
+  assert.equal(reviewHaritalikaTeej(y31.filter(d=>d.date!=="2031-09-18")),null,"broken previous partition");
+  const y38=samp(2038,233,30);
+  assert.deepEqual(reviewHaritalikaTeej(y38),{date:"2038-09-02",basis},"a little over a muhurta is enough");
+  assert.equal(reviewHaritalikaTeej(y38.map(d=>{
+    if(d.date!=="2038-09-02")return d;
+    const [first,next,...later]=d.tithiIntervals;
+    const end=Date.parse(d.sunrise)+30000,endTime=new Date(end).toISOString();
+    return {...d,sunriseTithi:{...d.sunriseTithi,tithiEndTime:endTime},
+      tithiIntervals:[{...first,endTime},{...next,startTime:new Date(end+60000).toISOString()},...later]};
+  })),null);
+  assert.deepEqual(reviewHaritalikaTeej(samp(2028,220,35)),{date:"2028-08-22",basis:"dharmasindhu-gauri-tritiya-no-later-dawn"});
+  assert.deepEqual(reviewHaritalikaTeej(samp(2029,240,35)),{date:"2029-09-11",basis},"seventeen-minute tail in established practice");
+  const y34=samp(2034,70,25);
+  assert.deepEqual(reviewGangaur(y34),{date:"2034-03-22",basis:"dharmasindhu-gauri-tritiya-no-later-dawn"});
+  assert.equal(reviewGangaur(y34.filter(d=>d.date!=="2034-03-23")),null,"missing next dawn is not tithi-kshaya");
+  const y29=samp(2029,73,43);
+  assert.deepEqual(reviewGangaur(y29),{date:"2029-04-17",basis},"different from Matsya Jayanti");
+  assert.equal(reviewGangaur(y29.filter(d=>d.date<"2029-04-01")),null,"Adhika Chaitra excluded");
 });

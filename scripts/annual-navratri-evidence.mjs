@@ -4,7 +4,7 @@ import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,uniqueCompleteSunriseDay} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
-import {getPanchangam,Observer} from "@ishubhamx/panchangam-js";
+import {getPanchangam,Observer} from "./annual-panchang-engine.mjs";
 import {extractAnnualPanchangDay} from "./generate-annual-dwadashi-review.mjs";
 
 // Older pinned annual reviews omit the yoga intervals, but retain the
@@ -87,12 +87,59 @@ function skippedMaghaStart(part, day, raw) {
   return {date:day.date, evidence:"magha-skipped-pratipada-abhijit"};
 }
 
+// Geometry shared by two independently sourced policies, not a default
+// for all four Navratras. Require one continuous morning Pratipada with
+// the surrounding tithi partitions and exact avoidance intervals.
+function clearSkippedPratipadaMorning(part,day,raw,next,minimumMuhurtaCount) {
+  const rise=Date.parse(day?.sunrise),set=Date.parse(day?.sunset),nextRise=Date.parse(day?.nextSunrise);
+  const from=Date.parse(part.start),to=Date.parse(part.end);
+  const morningEnd=Math.min(to,Math.floor(rise+(set-rise)/3));
+  if(!(rise+60000<from&&from<set&&set<nextRise&&from<to&&to+60000<nextRise&&
+       morningEnd-from>=minimumMuhurtaCount*(set-rise)/15))return null;
+  const t=day.tithis,first=next?.tithis?.[0];
+  if(t.length!==3||t[0].index!==29||t[1].index!==0||t[2].index!==1||first?.index!==1||
+     Date.parse(t[0].startTime)!==rise||Date.parse(t[0].endTime)!==from||
+     Date.parse(t[1].startTime)!==from||Date.parse(t[1].endTime)!==to||
+     Date.parse(t[2].startTime)!==to||Date.parse(t[2].endTime)!==nextRise||
+     Date.parse(first.startTime)!==nextRise)return null;
+  for(const [intervals,avoided] of [[raw?.nakshatraIntervals,13],[raw?.yogaIntervals,26]]){
+    const parts=completeNakshatraWindow(normalizeAnnualIndexedIntervals(intervals,27),from,morningEnd);
+    if(!parts||parts.some(p=>p.index===avoided))return null;
+  }
+  return day.date;
+}
+
+// Nirnayasindhu II, Chaitra: ordinary Udaya; both-day Pratipada
+// prefers the earlier civil day when it has a clear Ghata window.
+// Restrict this exception to a complete first sunrise day and a short
+// morning tail on the second. It does not resolve a skipped Pratipada
+// or transfer the Chaitra rule to another Navratra.
+function repeatedChaitraStart(row,byDate,raw,ghataReview) {
+  const date=uniqueCompleteSunriseDay(row.windows,byDate);
+  if(!date)return null;
+  const [,,tail]=row.windows,second=byDate.get(tail.date),day=byDate.get(date),evidence=raw.get(date);
+  const rise=Date.parse(day?.sunrise),set=Date.parse(day?.sunset);
+  const secondRise=Date.parse(second?.sunrise),secondSet=Date.parse(second?.sunset);
+  const window=ghataReview.find(c=>c.date===date)?.window;
+  const morningEnd=Math.floor(rise+(set-rise)/3);
+  // The 1-minute guard and morning-tail bound are release safeguards,
+  // not quoted limits on the verse's civil-day decision.
+  if(!(Date.parse(tail.end)+60000<secondRise+(secondSet-secondRise)/3&&
+       Date.parse(window?.start)===rise&&Date.parse(window?.end)>=morningEnd))return null;
+  for(const [intervals,avoided] of [[evidence?.nakshatraIntervals,13],[evidence?.yogaIntervals,26]]){
+    const parts=completeNakshatraWindow(normalizeAnnualIndexedIntervals(intervals,27),rise,morningEnd);
+    if(!parts||parts.some(p=>p.index===avoided))return null;
+  }
+  return {date,evidence:"chaitra-repeated-pratipada-first-complete-sunrise-ghata"};
+}
+
 // The four Navratras share lunar geometry, NOT necessarily identical
 // textual day-selection or parana rules. Keep all tithi parts and the
 // number of sunrises; no fixed nine-day offsets or borrowed Gupt authority.
 export function reviewAnnualNavratri(dailyPanchang) {
   const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
   const byDate=new Map(days.map(d=>[d.date,d]));
+  const nextByDate=new Map(days.slice(0,-1).map((d,i)=>[d.date,days[i+1]]));
   const raw=new Map(dailyPanchang.map(d=>[d.date,d]));
   const slots=NAVRATRI_MONTHS.flatMap(month=>TITHI_NAMES.map((name,index)=>[name,month,index]));
   slots.push(["शाकंभरी आरम्भ","पौष",7],["शाकंभरी समापन","पौष",14]);
@@ -108,6 +155,24 @@ export function reviewAnnualNavratri(dailyPanchang) {
         const part=row.windows[0];
         result.guptStartException=skippedMaghaStart(part,byDate.get(part.date),raw.get(part.date));
       }
+      if (row.monthKind==="regular" && row.month==="आश्विन" && sunriseCount===0 && row.windows.length===1) {
+        const part=row.windows[0],day=byDate.get(part.date);
+        const next=nextByDate.get(part.date);
+        // Dharmasindhu, Ashvina: preserve the conservative two-muhurta guard.
+        const date=clearSkippedPratipadaMorning(part,day,raw.get(part.date),next,2);
+        result.sharadStartException=date?{date,evidence:"sharad-skipped-pratipada-clear-morning"}:null;
+      }
+      if (row.monthKind==="regular" && row.month==="आषाढ़" && sunriseCount===0 && row.windows.length===1) {
+        const part=row.windows[0],day=byDate.get(part.date);
+        // Nirnayasindhu's ritual-time precedence and the separately
+        // documented Ashadha morning observance. One full daylight
+        // muhurta here is a narrow audit guard, not a scriptural minimum.
+        // Do not admit an entirely avoided or Abhijit-only interval.
+        const date=clearSkippedPratipadaMorning(part,day,raw.get(part.date),nextByDate.get(part.date),1);
+        result.guptStartException=date?{date,evidence:"ashadha-skipped-pratipada-clear-morning"}:null;
+      }
+      if (row.monthKind==="regular" && row.month==="चैत्र" && sunriseCount===2)
+        result.chaitraStartException=repeatedChaitraStart(row,byDate,raw,result.ghataReview);
       if (row.monthKind==="regular" && row.month==="आषाढ़" && sunriseCount===2) {
         const first=uniqueCompleteSunriseDay(row.windows,byDate);
         if (first && result.ghataReview.some(candidate=>candidate.date===first && candidate.window))

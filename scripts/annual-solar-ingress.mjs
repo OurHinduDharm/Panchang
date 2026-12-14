@@ -1,6 +1,6 @@
 // The annual sign is sampled at sunrise. The Sun's instantaneous sidereal
 // longitude must cross the same sign boundary inside those two sunrises.
-import {getAyanamsa, getPlanetaryPosition} from "@ishubhamx/panchangam-js";
+import {getAyanamsa, getPlanetaryPosition} from "./annual-panchang-engine.mjs";
 
 export function findAnnualSolarIngress(previous, current) {
   const from = previous.sunRashiIndex, to = current.sunRashiIndex;

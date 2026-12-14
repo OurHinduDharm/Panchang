@@ -1,0 +1,15 @@
+name: Blogger muhurta embedding regression
+on:
+  pull_request:
+    paths: ['docs/shubh-muhurat-blogger-snippet.html','docs/krishi-panchang-blogger-snippet.html','tests/muhurta-blogger-embed.test.mjs','.github/workflows/muhurta-blogger-embed.yml']
+permissions:
+  contents: read
+jobs:
+  embed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/muhurta-blogger-embed.test.mjs

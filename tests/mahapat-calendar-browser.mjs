@@ -8,7 +8,7 @@ import { chromium } from "playwright";
 // This isolates rendering from CDN availability. The injected approval exists
 // in one browser context only. The second context explicitly injects an empty register. The third uses the actual release data.
 const root = resolve(".");
-const origin = "https://calendar.test";
+const origin = "https://ourhindudharm.github.io";
 const panchang = await build({
   stdin: { contents: 'export { getPanchangam } from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export { getAyanamsa } from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export { Observer } from "astronomy-engine";', resolveDir: root },
   bundle: true, write: false, platform: "browser", format: "esm",

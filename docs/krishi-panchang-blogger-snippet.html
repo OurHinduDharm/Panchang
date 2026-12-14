@@ -1,0 +1,84 @@
+<!-- Preview: verify GitHub Pages and Blogger mobile rendering before publication. -->
+<style>
+.ohd-muhurta-guide{--ohd-ink:#482b16;--ohd-accent:#9a400b;--ohd-line:#ead2ad;max-width:960px;margin:0 auto;color:var(--ohd-ink);font:inherit;font-size:16px;line-height:1.75;overflow-wrap:anywhere}
+.ohd-muhurta-guide *{box-sizing:border-box}
+.ohd-muhurta-guide .ohd-intro{background:#fff7e9;border:1px solid var(--ohd-line);border-inline-start:4px solid #cf650f;border-radius:12px;padding:16px 18px;margin:0 0 14px}
+.ohd-muhurta-guide .ohd-intro p{margin:0}
+.ohd-muhurta-guide .ohd-eyebrow{display:block;color:var(--ohd-accent);font-weight:700;font-size:.88em;letter-spacing:.025em;margin-bottom:6px}
+.ohd-muhurta-guide .ohd-calculator{background:#fffaf2;border:1px solid var(--ohd-line);border-radius:14px;padding:4px;margin:0 auto 20px}
+.ohd-muhurta-guide a{color:#934009;text-decoration:underline;text-underline-offset:3px}
+.ohd-muhurta-guide a:focus-visible{outline:2px solid #934009;outline-offset:4px}
+.ohd-muhurta-guide .ohd-reading{padding:0 2px}
+.ohd-muhurta-guide .ohd-topic{background:#fffdf8;border:1px solid var(--ohd-line);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+.ohd-muhurta-guide .ohd-topic h2{font-size:1.2em;line-height:1.5;color:#873509;border-bottom:1px solid var(--ohd-line);padding:0 0 8px;margin:0 0 12px}
+.ohd-muhurta-guide .ohd-topic h3{font-size:1.04em;line-height:1.5;color:#804219;margin:16px 0 6px}
+.ohd-muhurta-guide .ohd-topic p{margin:0 0 12px}
+.ohd-muhurta-guide .ohd-topic p:last-child{margin-bottom:0}
+.ohd-muhurta-guide .ohd-topic ol{padding-inline-start:1.5em;margin:0}
+.ohd-muhurta-guide .ohd-topic li{padding-inline-start:3px;margin:0 0 8px}
+.ohd-muhurta-guide .ohd-topic li:last-child{margin-bottom:0}
+.ohd-muhurta-guide .ohd-links{display:flex;flex-wrap:wrap;gap:8px}
+.ohd-muhurta-guide .ohd-links a{display:inline-flex;align-items:center;min-height:44px;padding:7px 12px;background:#fff3df;border:1px solid var(--ohd-line);border-radius:8px;text-decoration:none;font-weight:600}
+@media(max-width:480px){.ohd-muhurta-guide .ohd-topic,.ohd-muhurta-guide .ohd-intro{padding:13px}.ohd-muhurta-guide .ohd-calculator{padding:0}.ohd-muhurta-guide .ohd-reading{padding:0}}
+</style>
+<div class="ohd-muhurta-guide" lang="hi">
+<section class="ohd-intro" aria-label="भारतीय कृषि पंचांग परिचय">
+  <span class="ohd-eyebrow">भारतीय कृषि परम्परा</span>
+  <p>भारतीय कृषि परम्परा में खेती के विविध कार्यों के आरम्भ के लिए वार, तिथि, नक्षत्र और लग्न का विचार मिलता है। इस कृषि पंचांग में अपने नगर और अपेक्षित दिनांक के अनुसार बीजवपन, हलप्रवहण, सस्यरोपण, वृक्षारोपण, फसल कटाई और धान्य संग्रह के चयनित शास्त्रीय नियमों के अनुकूल समय खोजें।</p>
+</section>
+<div id="ohd-krishi-embed" class="ohd-calculator">
+  <iframe id="ohd-krishi-frame" title="भारतीय कृषि पंचांग" src="https://ourhindudharm.github.io/Panchang/krishi-panchang.html?outerNav=1" loading="lazy" style="display:block;width:100%;height:1250px;border:0;border-radius:12px" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+
+</div>
+<script>
+(function(){
+ var frame=document.getElementById("ohd-krishi-frame");
+ if(!frame)return;
+ window.addEventListener("message",function(e){
+  if(e.origin!=="https://ourhindudharm.github.io"||e.source!==frame.contentWindow)return;
+  var d=e.data;
+  if(!d||d.type!=="ohd-krishi-height"||!Number.isFinite(d.height)||d.height<200)return;
+  frame.style.height=Math.min(20000,Math.ceil(d.height))+"px";
+ });
+})();
+</script>
+<section class="ohd-reading" aria-label="कृषि पंचांग की जानकारी">
+  <div class="ohd-topic">
+  <h2>कृषि पंचांग का उपयोग कैसे करें?</h2>
+  <ol>
+    <li>खेती करने का स्थान चुनें, न कि केवल अपना निवास स्थान।</li>
+    <li>जिस कृषि कार्य के लिए समय चाहिए, उसे सूची में चुनें।</li>
+    <li>एक दिन, सप्ताह, मास, वर्ष अथवा इच्छित अवधि चुनकर गणना करें।</li>
+    <li>स्थानीय सूर्योदय से सूर्यास्त के बीच उपलब्ध समय देखें। एक दिन के कई अंतराल उसी दिनांक के अंतर्गत मिलेंगे।</li>
+  </ol>
+  </div>
+  <div class="ohd-topic">
+  <h2>कृषि कार्य और उनके पारम्परिक मुहूर्त</h2>
+  <h3>बीजवपन और हलप्रवहण</h3>
+  <p>बीजवपन अर्थात खेत में बीज बोना और हलप्रवहण अर्थात हल चलाने का आरम्भ। अग्निपुराण के कृषि-विषयक अध्याय में इनके लिए नक्षत्र तथा अन्य काल-विधानों का उल्लेख मिलता है। इस सुविधा में अग्निपुराण अध्याय 121 की चयनित हिन्दी व्याख्या के नियम प्रयोग किए गए हैं। दोनों कार्यों के चयनित नियम एक जैसे नहीं हैं।</p>
+  <h3>सस्यरोपण और वृक्षारोपण</h3>
+  <p>सस्यरोपण में पौध की रोपाई का विचार किया जाता है, जैसे तैयार धान की पौध को खेत में लगाना। वृक्षारोपण के लिए पृथक विधान है। इन दोनों के चयनित नियम क्रमशः मुहूर्तचिन्तामणि और बृहत्संहिता पर आधारित हैं।</p>
+  <h3>धान्यच्छेदन और धान्य संग्रह</h3>
+  <p>धान्यच्छेदन का अर्थ पकी फसल की कटाई है। धान्य संग्रह में अनाज को सुरक्षित रखने का आरम्भ देखा जाता है। मुहूर्तचिन्तामणि के चयनित नियमों में दोनों कार्यों के लिए अलग नक्षत्र, वार या लग्न का विचार मिलता है। संग्रह से पहले अनाज की नमी, सफाई और भण्डारण की उपयुक्तता अवश्य देखें।</p>
+  </div>
+  <div class="ohd-topic">
+  <h2>गणना की विशेषता</h2>
+  <p>प्रत्येक कृषि कार्य के साथ उसके चयनित शास्त्रीय प्रमाण का उल्लेख किया गया है। स्थानीय सूर्यकाल तथा आवश्यक पंचांग अंगों के संक्रमण से समय-अंतराल निकाले जाते हैं। यह शोध पूर्वावलोकन है: कुछ अतिरिक्त शास्त्रीय शुद्धियाँ और पाठभेद अभी परीक्षणाधीन हैं। स्पष्ट निषेध तथा किसी नियम में विधान न मिलने की स्थिति को अलग रखा गया है।</p>
+  </div>
+  <div class="ohd-topic">
+  <h2>खेती में मुहूर्त के साथ व्यावहारिक परिस्थितियाँ</h2>
+  <p>किसी फसल की वास्तविक बुवाई का समय उसके प्रकार, क्षेत्र की जलवायु, वर्षा, सिंचाई, मिट्टी, तापमान और उपलब्ध श्रम पर निर्भर करता है। पारम्परिक मुहूर्त इन परिस्थितियों के अनुकूल दिन में समय चुनने का एक अतिरिक्त आधार है; यह कृषि विज्ञान, स्थानीय कृषि विशेषज्ञ की सलाह या मौसम पूर्वानुमान का विकल्प नहीं है। पकी फसल को नुकसान होने की आशंका में केवल मुहूर्त की प्रतीक्षा न करें।</p>
+  </div>
+  <div class="ohd-topic">
+  <h2>सामान्य प्रश्न</h2>
+  <h3>क्या यह सब्जियों की बुवाई का मासवार कैलेंडर है?</h3>
+  <p>नहीं। यह कार्यविशेष के लिए पारम्परिक समय-अंतराल खोजने की सुविधा है। फसल और स्थान के अनुसार उचित बुवाई ऋतु अलग से निर्धारित करें।</p>
+  <h3>क्या यह समय सभी स्थानों के लिए समान है?</h3>
+  <p>नहीं। स्थानीय सूर्योदय, सूर्यास्त और जहाँ आवश्यक हो लग्न के अनुसार समय बदलता है। इसलिए गणना से पहले सही नगर चुनें।</p>
+  </div>
+  <div class="ohd-topic">
+  <h2>सम्बन्धित पंचांग सुविधाएँ</h2>
+  <p class="ohd-links"><a href="https://ourhindudharm.blogspot.com/p/panchang-today.html">आज का पंचांग</a> <a href="https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html">मासिक व्रत-पर्व</a> <a href="https://ourhindudharm.blogspot.com/p/shubh-muhurat.html">शुभ मुहूर्त</a> <a href="https://ourhindudharm.blogspot.com/p/grahan-panchang.html">ग्रहण पंचांग</a> <a href="https://ourhindudharm.blogspot.com/p/guru-shukra-agastya-tara-uday-ast.html">गुरु-शुक्र-अगस्त्य उदय-अस्त</a></p>
+  </div>
+</section>
+</div>

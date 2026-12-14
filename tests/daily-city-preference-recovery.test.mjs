@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
+import {normalizeSavedCityId} from "../annual-tara-pithoragarh-identity.mjs";
+import {locations} from "../annual-tara-locations.mjs";
+
 const app=readFileSync(new URL("../app.js",import.meta.url),"utf8");
 const start=app.indexOf("async function restorePublicCity()");
 const end=app.indexOf("\ntry{",start);
@@ -14,9 +17,9 @@ const place={id:1253405,name:"Varanasi",city:"Varanasi",admin1:"Uttar Pradesh",c
 function fixture(findTaraPlace, {event=false,shared=false}={}) {
   const memory=new Map([[key,saved]]);
   const localStorage={getItem:k=>memory.get(k),removeItem:k=>memory.delete(k)};
-  const make=new Function("localStorage","cityPreferenceKey","annualCityProfiles","findTaraPlace","hasEventLocation","hasSharedLocation",
+  const make=new Function("localStorage","cityPreferenceKey","annualCityProfiles","normalizeSavedCityId","findTaraPlace","hasEventLocation","hasSharedLocation",
     "let gpsRequest=0;\n"+app.slice(start,end)+"\nreturn {restorePublicCity,bump:()=>++gpsRequest};");
-  return {memory,...make(localStorage,key,{},findTaraPlace,event,shared)};
+  return {memory,...make(localStorage,key,locations,normalizeSavedCityId,findTaraPlace,event,shared)};
 }
 
 test("a temporary catalogue failure does not erase the last saved city",async()=>{
@@ -60,4 +63,11 @@ test("links and newer in-page choices still take priority",async()=>{
   h.bump();
   finish(place);
   assert.equal(await restore,undefined);
+});
+
+test("daily restore uses the annual Pithoragarh observer for an existing catalogue preference", async () => {
+  const h = fixture(async () => { throw new Error("unexpected catalogue lookup"); });
+  h.memory.set(key, "geonames:1259503");
+  const city = await h.restorePublicCity();
+  assert.deepEqual([city.lat, city.lon, city.elevation, city.elevationStatus], [29.5828, 80.2182, 1650, "provided"]);
 });

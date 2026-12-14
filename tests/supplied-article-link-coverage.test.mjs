@@ -208,3 +208,33 @@ test("Festival card renderers add the requested article links and muhurta rules"
   assert.match(widget, /getKundli/);
   assert.match(widget, /fixedNames=\{1:"Vrishabha",4:"Simha",7:"Vrishchika",10:"Kumbha"\}/);
 });
+
+
+test("Matsya Dwadashi and regional Naga cards retain related OurHinduDharm articles", async () => {
+  const master = JSON.parse(await readFile(new URL("../data/festival-content-master.json", import.meta.url), "utf8"));
+  const matsya = master.templates.find(t => t.key === "श्री मत्स्य अवतार जयन्ती").articleUrl;
+  const naga = master.templates.find(t => t.key === "नाग पंचमी नाग पंचमी व्रत").secondaryArticleUrl;
+  for (const key of ["मत्स्य द्वादशी", "कृष्ण मत्स्य द्वादशी"])
+    assert.equal(master.templates.find(t => t.key === key).articleUrl, matsya);
+  for (const key of ["नाग पंचमी", "नाग पंचमी तेलुगु परंपरा"])
+    assert.equal(master.templates.find(t => t.key === key).secondaryArticleUrl, naga);
+  let count = 0;
+  for (let year = 2026; year <= 2030; year++) {
+    for (let m = 1; m <= 12; m++) {
+      for (const event of (await month(year,m)).events) {
+        if (/^(?:कृष्ण )?मत्स्य द्वादशी$/.test(event.title)) {
+          assert.ok(allLinks(event).includes(matsya), event.date + " " + event.title);
+          count++;
+        }
+        if (/नाग पंचमी/.test(event.title))
+          assert.ok(allLinks(event).includes(naga), event.date + " " + event.title);
+      }
+    }
+  }
+  assert.ok(count >= 7);
+  const regional = await find(2026,12,"2026-12-14",/^नाग पंचमी \(तेलुगु परंपरा\)$/);
+  assert.equal(regional.hinduTithi, "मार्गशीर्ष शुक्ल पंचमी");
+  assert.ok(allLinks(regional).includes(naga));
+  const vivaha = await find(2026,12,"2026-12-14",/^विवाह पंचमी$/);
+  assert.ok(!allLinks(vivaha).includes(naga), "Do not attach Naga links to unrelated same-day rites");
+});

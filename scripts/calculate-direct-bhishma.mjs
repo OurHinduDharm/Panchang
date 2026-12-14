@@ -1,0 +1,104 @@
+import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
+import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
+import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {inPublicFestivalScope} from "../festival-public-scope.mjs";
+
+const combinedKey="भीष्माष्टमी एवं भीष्म तर्पण";
+const shraddhaKey="भीष्माष्टमी श्राद्ध";
+const tarpanaKey="भीष्म तर्पण";
+const version="1",label="माघ शुक्ल अष्टमी",ms=Date.parse;
+const byRite=[
+  [combinedKey,"bhishma-ashtami-common"],
+  [shraddhaKey,"bhishma-ashtami-shraddha-madhyahna"],
+  [tarpanaKey,"bhishma-tarpana-udaya"]
+];
+const shastra="Nirnayasindhu II Magha; Vishnudharmottara as cited by Smritiratnakara (Bhishmashtami): Madhyahna for Shraddha, sunrise for Tarpana, separate Kumbha rules.";
+const calcNote={
+  [combinedKey]:"both-rites-same-verified-local-day",
+  [shraddhaKey]:"sole-complete-local-madhyahna",
+  [tarpanaKey]:"unique-regular-makara-ashtami-at-local-sunrise"
+};
+
+export function reviewBhishmaAshtami(dailyPanchang) {
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const rows=reviewTithiWindowCycles(days,[["bhishma","माघ",7]],
+    (day,next)=>[ms(day.sunrise),ms(next.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+  if(rows.length!==1||rows[0].monthKind!=="regular"||!rows[0].windows.length)return {kind:"held"};
+  const {windows}=rows[0],dates=new Map(days.map(d=>[d.date,d]));
+  const local=windows.map(w=>{
+    const day=dates.get(w.date),rise=ms(day.sunrise),set=ms(day.sunset);
+    const start=ms(w.start),end=ms(w.end);
+    const midStart=Math.floor(rise+(set-rise)*2/5),midEnd=Math.floor(rise+(set-rise)*3/5);
+    return {date:w.date,rise,start,end,midStart,midEnd,positive:start<midEnd&&midStart<end,
+      full:start+60000<midStart&&midEnd+60000<end};
+  });
+  const mids=local.filter(d=>d.positive),rises=local.filter(d=>d.start===d.rise);
+  const sh=mids.length===1&&mids[0].full?mids[0]:null;
+  if(!sh)return {kind:"held"};
+  // Search the complete physical cycle, including the pre-sunrise part
+  // of the previous partition, for a stable uniquely witnessed dawn.
+  const onset=local[0].start;
+  const ta=rises.length===1&&onset+60000<rises[0].rise&&rises[0].rise+60000<rises[0].end?rises[0]:null;
+  const raw=new Map(dailyPanchang.map(d=>[d.date,d]));
+  if(ta?.date===sh.date){
+    if(windows.length===2&&local.every(d=>raw.get(d.date)?.sunRashiIndex===9))
+      return {kind:"common",date:sh.date};
+    // Pithoragarh's published ekoddishta practice confirms this narrow
+    // Madhyahna case: Kumbha is already present on both days, with
+    // Ashtami starting after the first Madhyahna and fully covering the
+    // second. Do not resolve a Makara→Kumbha ingress or assign Tarpana.
+    const [prior,dawn]=local;
+    if(windows.length===2&&dawn.date===sh.date&&
+       local.every(d=>raw.get(d.date)?.sunRashiIndex===10)&&
+       ms(dawn.date)-ms(prior.date)===86400000&&prior.end===dawn.rise&&
+       prior.midEnd+60000<onset)
+      return {kind:"split",shraddha:sh.date};
+    return {kind:"held"};
+  }
+
+  if(!rises.length&&windows.length===1){
+    // The whole Ashtami is between adjacent sunrises. It supplies
+    // Madhyahna evidence for Shraddha, not a substitute Tarpana date.
+    const d=dates.get(sh.date);
+    if(sh.rise+60000<sh.start&&sh.end+60000<ms(d.nextSunrise))
+      return {kind:"split",shraddha:sh.date};
+  }
+  // Agreeing classical day-specific witnesses for a narrow split:
+  // full Madhyahna on the onset day, the following morning Ashtami,
+  // and Makara on both days. Do not resolve the separate Kumbha or
+  // two-sunrise Tarpana exceptions as if they were this case.
+  if(ta&&windows.length===2&&ms(ta.date)-ms(sh.date)===86400000&&onset>sh.rise+60000&&
+     ta.end+60000<ta.midStart){
+    if(raw.get(sh.date)?.sunRashiIndex===9&&raw.get(ta.date)?.sunRashiIndex===9)
+      return {kind:"split",shraddha:sh.date,tarpana:ta.date};
+  }
+  return {kind:"held"};
+}
+
+export function calculateDirectBhishma({annual,catalogue}){
+  const {year,dailyPanchang}=annual;
+  const [old]=catalogue.templates.filter(t=>t.key===combinedKey);
+  if(!old?.description?.trim()||!old.articleUrl||!inPublicFestivalScope(old)||
+     catalogue.templates.filter(t=>t.key===combinedKey).length!==1)throw Error("Invalid Bhishma Ashtami catalogue template");
+  const templates=[
+    {...old,description:"माघ शुक्ल अष्टमी पर भीष्म पितामह का स्मरण किया जाता है। इस दिन श्राद्ध के लिए मध्याह्न और तर्पण के लिए उदयव्यापिनी अष्टमी, दोनों का योग मिलता है।",muhurtaRule:""},
+    {...old,key:shraddhaKey,title:shraddhaKey,description:"भीष्म पितामह के निमित्त श्राद्ध के लिए मध्याह्न में व्याप्त माघ शुक्ल अष्टमी ली जाती है। यह तर्पण की तारीख़ का निर्णय नहीं है।",
+      articleUrl:"https://whm.cdsharma.in/dharma-nirnay?g=ns&p=32&t=path",articleLabel:"निर्णयसिन्धु: भीष्माष्टमी",muhurtaRule:""},
+    {...old,key:tarpanaKey,title:tarpanaKey,description:"माघ शुक्ल अष्टमी सूर्योदय पर होने से भीष्म पितामह के लिए प्रातः तर्पण का दिन है। श्राद्ध के लिए मध्याह्न का अलग विचार है।",
+      articleLabel:"भीष्म तर्पण की विधि",muhurtaRule:""}
+  ];
+  const evidence=reviewBhishmaAshtami(dailyPanchang);
+  const withDates=evidence.kind==="split"?[[shraddhaKey,evidence.shraddha],[tarpanaKey,evidence.tarpana]]:
+    [[combinedKey,evidence.date]];
+  const inventory={year,records:[]},automatic={year,records:[]};
+  for(const [contentKey,date] of withDates){
+    const ruleId=byRite.find(r=>r[0]===contentKey)[1];
+    const identity={occurrenceId:[year,ruleId,contentKey].join(":"),contentKey,ruleId,ruleVersion:version};
+    inventory.records.push({...identity,mode:"automatic"});
+    automatic.records.push(date?.startsWith(year+"-")?
+      {...identity,date,selectedDate:date,hinduTithi:label,calculationStatus:"selected",calculationEvidence:calcNote[contentKey]}:
+      {...identity,calculationStatus:"unresolved"});
+  }
+  return {year,scope:"bhishma-ashtami",inventory,automatic,catalogue:{templates},
+    ruleBindings:byRite.map(([contentKey,ruleId])=>({contentKey,ruleId,ruleVersion:version,source:shastra}))};
+}

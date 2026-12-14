@@ -10,6 +10,12 @@ import {getPermanentManvadiBindings} from "./permanent-festival-rule-bindings.mj
 import {RASHI_NAMES, sankrantiContentKey} from "./annual-catalogue-evidence.mjs";
 import {findAnnualSolarIngress} from "./annual-solar-ingress.mjs";
 import {namedRecurringContentKey} from "./named-recurring-content.mjs";
+import {crescentEvening} from "./annual-chandra-darshan-evidence.mjs";
+import {completeDay, nextIndex, normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
+import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
+import {generalPurnimaCard} from "./annual-purnima-evidence.mjs";
+import {ordinarySamavedaWitness} from "./annual-samaveda-witness.mjs";
+import {DIRECT_FESTIVAL_BOUNDARY_DAYS} from "./annual-adjacent-monthly-cycles.mjs";
 
 // These scoped recurring selectors currently implement version 1. A version
 // change must update the independently enumerated contract as well.
@@ -42,15 +48,20 @@ function physicalTithis(days) {
   return cycles;
 }
 
-export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue}, calculation, adjacentOccurrences) {
+export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue, astronomy}, calculation, adjacentOccurrences) {
   const {year, dailyPanchang} = annual;
   const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts([
-    ...previous.dailyPanchang.slice(-40), ...dailyPanchang, ...next.dailyPanchang.slice(0, 40)
+    ...previous.dailyPanchang.slice(-DIRECT_FESTIVAL_BOUNDARY_DAYS), ...dailyPanchang,
+    ...next.dailyPanchang.slice(0,DIRECT_FESTIVAL_BOUNDARY_DAYS)
   ]));
   const annualSlots = enumeratePermanentAnnualSlots(year);
   const shravana = enumerateShravanaWeekdayInventory({year, dailyPanchang});
   const expected = new Map(annualSlots.map(row => [row.occurrenceId, row]));
   const issues = [];
+  // Independent regular Hasta evidence, without calling the date resolver.
+  const samaveda=ordinarySamavedaWitness(year,dailyPanchang);
+  const samavedaRule="samaveda-upakarma-aparahna",samavedaKey="सामवेदियों का उपाकर्म";
+  expected.set([year,samavedaRule,samavedaKey].join(":"),{contentKey:samavedaKey,ruleId:samavedaRule,ruleVersion:"2",date:samaveda?.date,first:samaveda?.first,last:samaveda?.last,mustHold:!samaveda});
   if (!shravana) return {expected: null, issues: [{reason: "incomplete-regular-shravana-month"}]};
   for (const row of shravana.records) expected.set(row.occurrenceId, {...row, date: row.expectedDate});
   // One actual sunrise sign transition for each of the twelve annual slots.
@@ -117,10 +128,502 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       Date.parse(prev?.sunrise)<start && start<r1-60000 && r1<Date.parse(one.sunset) &&
       Date.parse(one.sunset)<r2 && r2+60000<end && end<Date.parse(two.sunset) ? one.date : null;
   };
-  const cycles = physicalTithis(days).filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  const physicalCycles=physicalTithis(days);
+  const cycles = physicalCycles.filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  // Independently enumerate Bhishma's two different rite windows from
+  // the actual Magha Ashtami, not from the resolver's label or result.
+  {
+    const matches=cycles.filter(c=>c.index===7&&c.months.size===1&&c.months.has("माघ"));
+    const c=matches.length===1?matches[0]:null;
+    let shraddha,tarpana,kind;
+    if(c){
+      const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+      if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>completeDay(d,days[i+k]))){
+        const a=Date.parse(c.start),b=Date.parse(c.end),ds=days.slice(i,j+1);
+        const span=ds.map(d=>{
+          const r=Date.parse(d.sunrise),z=Date.parse(d.sunset);
+          return {d,r,z,start:Math.floor((3*r+2*z)/5),end:Math.floor((2*r+3*z)/5)};
+        });
+        const mids=span.filter(x=>a<x.end&&x.start<b);
+        const rises=span.filter(x=>a<=x.r&&x.r<b);
+        const sh=mids.length===1&&a+60000<mids[0].start&&mids[0].end+60000<b?mids[0]:null;
+        const ta=rises.length===1&&a+60000<rises[0].r&&rises[0].r+60000<b?rises[0]:null;
+        if(sh&&ta?.d.date===sh.d.date&&ds.length===2){
+          const signs=ds.map(x=>dailyPanchang.find(d=>d.date===x.date)?.sunRashiIndex);
+          if(signs.every(sign=>sign===9)){
+            kind="common";shraddha=sh.d.date;
+          }else if(signs.every(sign=>sign===10)&&sh.d.date===c.last&&a>span[0].end+60000){
+            kind="split";shraddha=sh.d.date;
+          }
+        }
+        if(sh&&!rises.length&&ds.length===1&&sh.r+60000<a&&b+60000<Date.parse(days[j+1].sunrise)){
+          kind="split";shraddha=sh.d.date;
+        }
+        if(sh&&ta&&ds.length===2&&Date.parse(ta.d.date)-Date.parse(sh.d.date)===86400000&&
+           sh.r+60000<a&&b+60000<ta.start&&
+           dailyPanchang.find(d=>d.date===sh.d.date)?.sunRashiIndex===9&&dailyPanchang.find(d=>d.date===ta.d.date)?.sunRashiIndex===9){
+          kind="split";shraddha=sh.d.date;tarpana=ta.d.date;
+        }
+      }
+    }
+    const entries=kind==="split"?
+      [["भीष्माष्टमी श्राद्ध","bhishma-ashtami-shraddha-madhyahna",shraddha],["भीष्म तर्पण","bhishma-tarpana-udaya",tarpana]]:
+      [["भीष्माष्टमी एवं भीष्म तर्पण","bhishma-ashtami-common",kind==="common"?shraddha:undefined]];
+    for(const [contentKey,ruleId,date] of entries)
+      expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,
+        first:c?.first,last:c?.last,mustHold:!date,hinduTithi:"माघ शुक्ल अष्टमी"});
+  }
+  // Construct the independent Govardhan occurrence directly from a physical
+  // Kartika Pratipada. Do not consume the date selector or its event list.
+  {
+    const matches=cycles.filter(x=>x.index===0&&x.months.size===1&&x.months.has("कार्तिक"));
+    const cycle=matches.length===1?matches[0]:null;
+    const contentKey="गोवर्धन पूजा अन्नकूट",ruleId="govardhan-kartika-pratipada";
+    let date,govardhanBasis;
+    if(cycle){
+      const i=days.findIndex(d=>d.date===cycle.first),j=days.findIndex(d=>d.date===cycle.last);
+      if(i>0&&j>=i&&j<=i+1&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+        const n=days[i+k],end=d.tithis.at(-1)?.index,start=n.tithis[0]?.index;
+        return completeDay(d,n)&&(end===start||nextIndex(end)===start);
+      })){
+        const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+        const a=Date.parse(days[i].sunrise),b=Date.parse(days[i].sunset);
+        const rise=Date.parse(days[j].sunrise),set=Date.parse(days[j].sunset),next=Date.parse(days[j+1].sunrise);
+        const evening=a+60000<start&&5*(start+60000-a)<4*(b-a)&&b+60000<end;
+        if(end+60000<next){
+          if(j===i&&evening){
+            date=cycle.first;govardhanBasis="unique-evening-between-adjacent-sunrises";
+          }else if(j===i+1&&a+60000<start&&start+60000<rise&&rise+60000<end){
+            const minutes=(end-rise)/60000;
+            const fixed=minutes/48, proportional=15*(end-rise)/(set-rise);
+            if(fixed>9+1/48&&proportional>9+900000/(set-rise)){
+              date=cycle.last;govardhanBasis="later-sunrise-clearly-covers-nine-muhurtas";
+            }else if(fixed<8-1/48&&proportional<8-900000/(set-rise)&&evening){
+              date=cycle.first;govardhanBasis="short-later-pratipada-earlier-complete-evening";
+            }
+          }
+        }
+      }
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",
+      first:cycle?.first,last:cycle?.last,date,mustHold:!date,hinduTithi:"कार्तिक शुक्ल प्रतिपदा",govardhanBasis});
+  }
+  // No data from the Anant resolver is used to define the independent
+  // expected regular Bhadrapada occurrence or the dawn boundary.
+  {
+    const key="अनंत चतुर्दशी",ruleId="anant-bhadrapada-chaturdashi-udaya";
+    const matches=cycles.filter(x=>x.index===13&&x.months.size===1&&x.months.has("भाद्रपद"));
+    const cycle=matches.length===1?matches[0]:null;
+    let date,anantBasis;
+    if(cycle){
+      const i=days.findIndex(d=>d.date===cycle.first),next=days[i+2];
+      const a=days[i],b=days[i+1];
+      if(i>0&&next&&b.date===cycle.last&&[days[i-1],a,b].every((d,k)=>{
+        const n=days[i+k],end=d.tithis.at(-1)?.index,start=n.tithis[0]?.index;
+        return completeDay(d,n)&&(end===start||nextIndex(end)===start);
+      })){
+        const on=Date.parse(cycle.start),off=Date.parse(cycle.end);
+        const dawn=Date.parse(b.sunrise),stop=Date.parse(b.sunset);
+        const remain=off-dawn-60000;
+        if(Date.parse(a.sunrise)+60000<on&&on+60000<dawn&&
+           off+60000<Date.parse(next.sunrise)&&remain/60000>144&&5*remain>stop-dawn){
+          date=b.date;anantBasis="dharmasindhu-regular-unique-six-ghatika-sunrise";
+        }
+      }
+    }
+    const anantId=[year,ruleId,key].join(":");
+    const physical={date,first:cycle?.first,last:cycle?.last,mustHold:!date,hinduTithi:"भाद्रपद शुक्ल चतुर्दशी"};
+    expected.set(anantId,{contentKey:key,ruleId,ruleVersion:"1",...physical,anantBasis});
+    // The final immersion and the fast are separate obligations in the inventory.
+    // Their date is reconstructed above without trusting either resolver output.
+    const visarjanKey="श्रीगणेश विसर्जन",visarjanRule="ganesh-visarjan-final-anant-companion";
+    expected.set([year,visarjanRule,visarjanKey].join(":"),{contentKey:visarjanKey,ruleId:visarjanRule,
+      ruleVersion:"1",...physical,visarjanCompanion:date?anantId:undefined});
+  }
+  // Reconstruct the physical Tritiya independently for each ritual.
+  for(const [key,month,ruleId] of [
+    ["⭐ हरतालिका तीज","भाद्रपद","haritalika-bhadrapada-tritiya-chaturthi"],
+    ["गौरी पूजा गणगौर","चैत्र","gangaur-chaitra-tritiya-chaturthi"]
+  ]){
+    const matches=cycles.filter(c=>c.index===2&&c.months.size===1&&c.months.has(month));
+    const cycle=matches.length===1?matches[0]:null,m=60000,ms=Date.parse;
+    let date,gauriBasis;
+    if(cycle){
+      const first=days.findIndex(d=>d.date===cycle.first),a=days[first],b=days[first+1],c=days[first+2];
+      const on=ms(cycle.start),off=ms(cycle.end),dawn=ms(b?.sunrise);
+      const seams=last=>first>0&&days[last+1]&&days.slice(first-1,last+1).every((d,k)=>{
+        const n=days[first+k],tail=d.tithis.at(-1)?.index,head=n.tithis[0]?.index;
+        return completeDay(d,n)&&(tail===head||nextIndex(tail)===head);
+      });
+      const previousPhase=a?.tithis.find(p=>ms(p.endTime)===on);
+      if(b&&previousPhase?.index===1&&ms(a.sunrise)+m<on&&on+m<dawn){
+        if(cycle.last===a.date&&seams(first)&&b.tithis[0]?.index===3&&
+           on+m<ms(a.sunset)&&ms(a.sunset)+m<off&&off+m<dawn&&
+           a.tithis.some(p=>p.index===3&&ms(p.startTime)===off)){
+          date=a.date;gauriBasis="dharmasindhu-gauri-tritiya-no-later-dawn";
+        }else if(cycle.last===b.date&&seams(first+1)&&dawn+m<off&&off+m<ms(c?.sunrise)&&
+                 b.tithis.some(p=>p.index===3&&ms(p.startTime)===off)){
+          date=b.date;gauriBasis="nirnayasindhu-regular-chaturthi-associated-tritiya";
+        }
+      }
+    }
+    expected.set([year,ruleId,key].join(":"),{contentKey:key,ruleId,ruleVersion:"1",date,
+      first:cycle?.first,last:cycle?.last,mustHold:!date,hinduTithi:month+" शुक्ल तृतीया",gauriBasis});
+  }
+  // Independently enumerate the newly bound ordinary annual profiles
+  // from physical cycles and local ritual windows.
+  for(const [contentKey,month,index,,window] of [
+    ["नर्मदा जयंती","माघ",6,"सप्तमी","udaya"],
+    ["यशोदा जयन्ती","फाल्गुन",20,"षष्ठी","udaya"],
+    ["शबरी जयंती","फाल्गुन",21,"सप्तमी","udaya"],
+    ["गोस्वामी तुलसीदास जयंती","श्रावण",6,"सप्तमी","udaya"],
+    ["ललिता सप्तमी","भाद्रपद",6,"सप्तमी","udaya"],
+    ["गोपाष्टमी","कार्तिक",7,"अष्टमी","udaya"],
+    ["जगद्धात्री पूजा","कार्तिक",8,"नवमी","udaya"],
+    ["श्री कुब्जिका जयंती","वैशाख",27,"त्रयोदशी","udaya"],
+    ["श्री पार्वती जयंती","आषाढ़",7,"अष्टमी","udaya"],
+    ["श्री बटुक भैरव जयंती","ज्येष्ठ",9,"दशमी","udaya"],
+    ["लाभ पंचमी","कार्तिक",4,"पंचमी","udaya"],
+    ["कंस वध","कार्तिक",9,"दशमी","udaya"],
+    ["श्री बगलामुखी महाविद्या जयन्ती","वैशाख",7,"अष्टमी","udaya"],
+    ["देवर्षि नारद जी की जयन्ती","ज्येष्ठ",15,"प्रतिपदा","udaya"],
+    ["श्री शनि जयन्ती","ज्येष्ठ",29,"अमावस्या","udaya"],
+    ["विवाह पंचमी","मार्गशीर्ष",4,"पंचमी","udaya"],
+    ["गंगा सप्तमी","वैशाख",6,"सप्तमी","madhyahna"],
+    ["ऋषि पंचमी","भाद्रपद",4,"पंचमी","madhyahna"],
+    ["सीता नवमी जानकी नवमी","वैशाख",8,"नवमी","madhyahna"],
+    ["यमुना छठ यमुना जयंती","चैत्र",5,"षष्ठी","udaya"],
+    ["हरियाली तीज","श्रावण",2,"तृतीया","udaya"]
+  ]){
+    const ruleId="ordinary-annual-"+window,id=[year,ruleId,contentKey].join(":");
+    if(["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].includes(contentKey)){
+      // Independently intersect the physical target tithi with local
+      // sunrises. The regular Purnimanta sunrise month owns the rite.
+      const matching=cycles.filter(c=>c.index===index).map(c=>({cycle:c,
+        rises:days.filter(d=>Date.parse(c.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(c.end))}))
+        .filter(c=>c.rises.some(d=>d.sunriseMasa===month&&d.date.startsWith(year+"-")));
+      const candidate=matching.length===1?matching[0]:null,cycle=candidate?.cycle;
+      let date;
+      if(cycle&&cycle.first>year+"-01-01"&&cycle.last<year+"-12-31"&&[1,2].includes(candidate.rises.length)){
+        const a=days.findIndex(d=>d.date===cycle.first),b=days.findIndex(d=>d.date===cycle.last);
+        if(a>0&&b>=a&&b+1<days.length&&days.slice(a-1,b+1).every((d,k)=>{
+          const next=days[a+k];
+          return completeDay(d,next)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(next.tithis[0]?.index);
+        })){ 
+          if(candidate.rises.length===1)date=candidate.rises[0].date;
+          else if(index===29){
+            const [first,second]=candidate.rises, r1=Date.parse(first.sunrise),r2=Date.parse(second.sunrise),s2=Date.parse(second.sunset);
+            if(first.sunriseMasa===month&&second.sunriseMasa===month&&Date.parse(second.date)-Date.parse(first.date)===86400000&&
+              Date.parse(cycle.start)<r1-60000&&r1<Date.parse(first.sunset)&&Date.parse(first.sunset)<r2&&
+              r2+60000<Date.parse(cycle.end)&&Date.parse(cycle.end)<r2+(s2-r2)*2/5)date=first.date;
+          }
+        }
+      }
+      expected.set(id,{contentKey,ruleId,ruleVersion:index===29?"2":"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
+      continue;
+    }
+    const matches=cycles.filter(c=>c.index===index&&c.months.has(month));
+    const c=matches.length===1&&matches[0].months.size===1?matches[0]:null;
+    let date,kansaBasis;
+    if(c){
+      const candidates=days.filter(d=>{
+        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset),lo=Date.parse(c.start),hi=Date.parse(c.end);
+        return window==="madhyahna"?Math.max(lo,a+(b-a)*2/5)<Math.min(hi,a+(b-a)*3/5):lo<=a&&a<hi;
+      });
+      if(["सीता नवमी जानकी नवमी","यमुना छठ यमुना जयंती","हरियाली तीज"].includes(contentKey)){
+        let ordinaryDate;
+        if(candidates.length===1){
+          const when=candidates[0],rise=Date.parse(when.sunrise),set=Date.parse(when.sunset);
+          const lo=Date.parse(c.start),hi=Date.parse(c.end);
+          const middleStart=(3*rise+2*set)/5,middleEnd=(2*rise+3*set)/5;
+          const usable=window==="madhyahna"?Math.min(middleEnd,hi)-Math.max(middleStart,lo)>60000:
+            rise-lo>60000&&hi-rise>60000;
+          if(usable)ordinaryDate=when.date;
+        }
+        if(!ordinaryDate&&window==="udaya"&&candidates.length!==1){
+          const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+          const provenPartition=i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+            const next=days[i+k];
+            return completeDay(d,next)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(next.tithis[0]?.index);
+          });
+          if(provenPartition&&contentKey==="यमुना छठ यमुना जयंती"&&candidates.length===2){
+            const last=candidates[1], sunrise=Date.parse(last.sunrise), sunset=Date.parse(last.sunset);
+            if((Date.parse(c.end)-sunrise+60000)*15<sunset-sunrise)
+              ordinaryDate=completeSunriseDay(c,candidates)??undefined;
+          }
+          if(provenPartition&&contentKey==="हरियाली तीज"&&!candidates.length&&i===j){
+            const a=Date.parse(days[i].sunrise),b=Date.parse(days[i].sunset),n=Date.parse(days[i+1].sunrise);
+            const start=Date.parse(c.start),end=Date.parse(c.end);
+            if(a+60000<start&&5*(start+60000-a)<2*(b-a)&&b+60000<end&&end+60000<n)
+              ordinaryDate=days[i].date;
+          }
+        }
+        expected.set(id,{contentKey,ruleId,ruleVersion:"2",
+          first:c.first,last:c.last,date:ordinaryDate,mustHold:!ordinaryDate});
+        continue;
+      }
+      if(candidates.length===1)date=candidates[0].date;
+      if(window==="udaya"&&!date){
+        const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+        if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+          const next=days[i+k];
+          return completeDay(d,next)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(next.tithis[0]?.index);
+        })){
+          if(candidates.length===2&&["ललिता सप्तमी","नर्मदा जयंती"].includes(contentKey))
+            date=completeSunriseDay(c,candidates)??undefined;
+          if(contentKey==="कंस वध"&&candidates.length===2&&j===i+2){
+            const [first,next]=candidates;
+            const start=Date.parse(c.start),end=Date.parse(c.end),r1=Date.parse(first.sunrise),
+              r2=Date.parse(next.sunrise),s1=Date.parse(first.sunset),s2=Date.parse(next.sunset),m=60000;
+            if(days[i+1]===first&&days[j]===next&&
+               Date.parse(days[i].sunrise)<start&&start+m<r1&&r1<s1&&s1<r2&&
+               r2+m<end&&5*(end+m-r2)<s2-r2){
+              date=first.date;
+              kansaBasis="kansa-vadh-full-first-sunrise-short-next-tail";
+            }
+          }
+          if(contentKey==="जगद्धात्री पूजा"&&candidates.length===0&&i===j){
+            const a=Date.parse(days[i].sunrise),b=Date.parse(days[i].sunset),n=Date.parse(days[i+1].sunrise);
+            const lo=Date.parse(c.start),hi=Date.parse(c.end),morningEnd=(4*a+b)/5;
+            if(a<b&&b<n&&a<lo&&lo<hi&&hi<n&&lo+2880000<=Math.min(hi,morningEnd))date=days[i].date;
+          }
+          if(["विवाह पंचमी","श्री पार्वती जयंती"].includes(contentKey)&&candidates.length===0&&i===j){
+            const a=Date.parse(days[i].sunrise),b=Date.parse(days[i].sunset),n=Date.parse(days[i+1].sunrise);
+            const lo=Date.parse(c.start),hi=Date.parse(c.end);
+            if(a<b&&b<n&&a<lo&&lo<=a+(b-a)*2/5&&hi>=a+(b-a)*3/5&&hi<n)
+              date=days[i].date;
+          }
+        }
+      }
+      if(window==="madhyahna"){
+        if(candidates.length===2&&Date.parse(candidates[1].date)-Date.parse(candidates[0].date)===86400000)
+          date=candidates[0].date;
+        if(candidates.length===0){
+          const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+          const a=days[i],b=days[j],before=days[i-1],after=days[j+1];
+          if(i>0&&j===i+1&&after&&Date.parse(b.date)-Date.parse(a.date)===86400000&&
+             completeDay(before,a)&&completeDay(a,b)&&completeDay(b,after)&&
+             [before,a,b].every((d,k)=>[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes([a,b,after][k].tithis[0]?.index))&&
+             Date.parse(a.sunrise)<Date.parse(c.start)&&Date.parse(c.start)<Date.parse(b.sunrise)&&
+             Date.parse(b.sunrise)<Date.parse(c.end)&&Date.parse(c.end)<Date.parse(b.sunset))
+            date=a.date;
+        }
+      }
+    }
+    expected.set(id,{contentKey,ruleId,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी","जगद्धात्री पूजा","कंस वध"].includes(contentKey)?"2":"1",first:c?.first,last:c?.last,date,mustHold:!date,kansaBasis});
+  }
+  // Independently reconstruct the ordinary regular Purnima date for
+  // separately identified Devi Jayantis, not the fasting date.
+  for(const [contentKey,month] of [
+    ["श्री षोडशी महाविद्या जयंती","माघ"],
+    ["श्री महालक्ष्मी जयंती","फाल्गुन"],
+    ["श्री त्रिपुरभैरवी महाविद्या जयंती","मार्गशीर्ष"],
+    ["श्री अन्नपूर्णा जयंती","मार्गशीर्ष"],
+    ["श्री चण्डिका जयंती","वैशाख"],
+    ["श्री दक्षिणामूर्ति शिव जयंती","आषाढ़"],
+    ["श्री गायत्री जयन्ती","श्रावण"]
+  ]){
+    const ruleId="ordinary-annual-devi-purnima";
+    const matching=cycles.filter(c=>c.index===14&&c.months.has(month));
+    const c=matching.length===1&&matching[0].months.size===1?matching[0]:null;
+    let date;
+    if(c){
+      const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+      if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+        const n=days[i+k];
+        return completeDay(d,n)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(n.tithis[0]?.index);
+      })){
+        const lo=Date.parse(c.start),hi=Date.parse(c.end);
+        const rises=days.slice(i,j+1).filter(d=>lo<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<hi);
+        if(rises.length===1)date=rises[0].date;
+        else if(rises.length===2)date=completeSunriseDay(c,rises)??undefined;
+        else if(!rises.length&&i===j){
+          const d=days[i],a=Date.parse(d.sunrise),b=Date.parse(d.sunset),n=Date.parse(d.nextSunrise);
+          if(a<b&&b<n&&a+60000<lo&&lo+60000<a+(b-a)*2/5&&a+(b-a)*3/5+60000<hi&&hi+60000<n)date=d.date;
+        }
+      }
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",first:c?.first,last:c?.last,date,mustHold:!date});
+  }
+  // Independently enumerate physical intervals and local ritual windows
+  // for the remaining four existing Mahavidya identities.
+  for(const [contentKey,month,index,window] of [
+    ["श्री तारा महाविद्या जयंती","चैत्र",8,"sayahna"],
+    ["श्री भुवनेश्वरी महाविद्या जयंती","भाद्रपद",11,"udaya"],
+    ["श्री बाला त्रिपुरसुंदरी जयंती","मार्गशीर्ष",28,"udaya"],
+    ["श्री काली आद्याकाली महाविद्या जयंती","भाद्रपद",22,"nishita"],
+    ["श्री कमला महाविद्या जयंती","कार्तिक",29,"pradosha"]
+  ]){
+    const ruleId="ordinary-annual-devi-"+window;
+    const matching=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
+    const c=matching.length===1?matching[0]:null;
+    let date;
+    if(c){
+      const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+      if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+        const n=days[i+k];
+        return completeDay(d,n)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(n.tithis[0]?.index);
+      })){
+        const lo=Date.parse(c.start),hi=Date.parse(c.end);
+        const spans=days.slice(i,j+1).map((d,k)=>{
+          const a=Date.parse(d.sunrise),b=Date.parse(d.sunset),n=Date.parse(days[i+k+1]?.sunrise);
+          if(!(a<b&&b<n))return {date:d.date,ms:NaN};
+          if(window==="udaya")return {date:d.date,ms:lo<=a&&a<hi?Infinity:0};
+          if(window==="sayahna")return {date:d.date,ms:Math.max(0,Math.min(hi,b)-Math.max(lo,b-(b-a)/5))};
+          const night=n-b,from=window==="nishita"?b+night*7/15:b,to=window==="nishita"?b+night*8/15:b+night/5;
+          return {date:d.date,ms:Math.max(0,Math.min(hi,to)-Math.max(lo,from))};
+        });
+        const active=spans.filter(x=>x.ms>0);
+        if(spans.every(x=>!Number.isNaN(x.ms))){
+          if(window==="sayahna"){
+            const maximum=Math.max(0,...active.map(x=>x.ms));
+            const winners=active.filter(x=>x.ms===maximum);
+            if(winners.length===1&&maximum>60000&&active.every(x=>x===winners[0]||maximum-x.ms>60000))date=winners[0].date;
+          }else if(active.length===1&&active[0].ms>60000)date=active[0].date;
+        }
+      }
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",first:c?.first,last:c?.last,date,mustHold:!date});
+  }
+  // Independent physical tithi audit of the two distinct Mahavidya profiles.
+  for(const [contentKey,month,index,window] of [
+    ["श्री छिन्नमस्ता महाविद्या जयंती","वैशाख",13,"sunset"],
+    ["श्री धूमावती महाविद्या जयंती","ज्येष्ठ",7,"madhyahna"]
+  ]){
+    const ruleId="ordinary-annual-mahavidya-"+window;
+    const matching=cycles.filter(c=>c.index===index&&c.months.has(month));
+    const c=matching.length===1&&matching[0].months.size===1?matching[0]:null;
+    let date;
+    if(c){
+      const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+      if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+        const n=days[i+k];
+        return completeDay(d,n)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(n.tithis[0]?.index);
+      })){
+        const lo=Date.parse(c.start),hi=Date.parse(c.end);
+        const witnesses=days.slice(i,j+1).map(d=>{
+          const rise=Date.parse(d.sunrise),set=Date.parse(d.sunset);
+          const midStart=rise+(set-rise)*0.4,midEnd=rise+(set-rise)*0.6;
+          return {date:d.date,overlap:window==="sunset"?lo<=set&&set<hi:
+            Math.max(lo,midStart)<Math.min(hi,midEnd),
+            full:window==="sunset"||lo<=midStart&&midEnd<=hi,
+            overlapMs:Math.min(hi,midEnd)-Math.max(lo,midStart),rise};
+        }).filter(w=>w.overlap);
+        if(witnesses.length===1&&witnesses[0].full)date=witnesses[0].date;
+        if(window==="madhyahna"&&witnesses.length===2){
+          const [first,second]=witnesses;
+          if(!first.full&&!second.full&&first.rise<lo&&lo<=second.rise&&second.rise<hi&&
+             Date.parse(second.date)-Date.parse(first.date)===86400000&&
+             second.overlapMs-first.overlapMs>60000)date=second.date;
+        }
+      }
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:window==="madhyahna"?"2":"1",
+      first:c?.first,last:c?.last,date,mustHold:!date});
+  }
+  {
+    const contentKey="स्वतंत्रता दिवस",ruleId="independence-day-civil-date";
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date:year+"-08-15",mustHold:false});
+  }
+  // Independent enumeration from physical Dwitiya intervals, rather than
+  // the date resolver or the historical composite festival card.
+  {
+    const key="जगन्नाथ रथयात्रा",ruleId="jagannath-rath-yatra-dwitiya";
+    const candidates=cycles.filter(c=>c.index===1&&c.months.has("आषाढ़"));
+    const c=candidates.length===1&&candidates[0].months.size===1?candidates[0]:null;
+    let date;
+    if(c){
+      const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+      if(i>0&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+        const next=days[i+k];
+        return completeDay(d,next)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(next.tithis[0]?.index);
+      })){
+        const rises=days.filter(d=>Date.parse(c.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(c.end));
+        date=rises.length===1&&Date.parse(c.end)-Date.parse(rises[0].sunrise)>60000?rises[0].date:completeSunriseDay(c,rises);
+      }
+    }
+    expected.set([year,ruleId,key].join(":"),{contentKey:key,ruleId,ruleVersion:"1",first:c?.first,last:c?.last,date:date??undefined,mustHold:!date});
+  }
+
+  // Independently enumerate Pratipada boundaries, including December
+  // conjunctions whose first visible crescent falls in January.
+  const crescentRule="chandra-darshan-first-visible-crescent";
+  const belongs=date=>date?.startsWith(year+"-");
+  const localDate=t=>new Date(Date.parse(t)+330*60000).toISOString().slice(0,10);
+  const loc=annual.location;
+  const observer=astronomy&&loc&&[loc.latitude,loc.longitude,loc.elevation].every(Number.isFinite)&&
+    Math.abs(loc.latitude)<=63&&Math.abs(loc.longitude)<=180&&loc.elevation>=-500&&loc.elevation<=10000&&
+    loc.timezone==="Asia/Kolkata"?new astronomy.Observer(loc.latitude,loc.longitude,loc.elevation):null;
+  for(const c of physicalTithis(days).filter(c=>c.index===0)){
+    const first=localDate(c.start);
+    if(first<year+"-01-01"&&Date.parse(year+"-01-01")-Date.parse(first)>3*86400000||first>year+"-12-31")continue;
+    const i=days.findIndex(d=>d.date===first);
+    let month=c.months.size===1?[...c.months][0]:null;
+    if(c.months.size===2){
+      const riseLabels=new Set(days.filter(d=>Date.parse(c.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(c.end)).map(d=>d.sunriseMasa));
+      const m=riseLabels.size===1?[...riseLabels][0]:null;
+      const onsetDay=days.find(d=>d.date===c.first);
+      const noon=Date.parse(c.first+"T06:30:00Z");
+      if(m?.startsWith("अधिक ")&&c.months.has(m)&&c.months.has(m.slice(5))&&
+        onsetDay?.masa===m.slice(5)&&Date.parse(c.start)<=noon&&noon<Date.parse(c.end))month=m;
+    }
+    let date;
+    if(month&&observer&&i>0&&i+4<days.length&&days.slice(i,i+4).every((d,j)=>completeDay(d,days[i+j+1]))){
+      try{
+        const phase=astronomy.SearchMoonPhase(0,new Date(Date.parse(c.start)-2*86400000),4)?.date;
+        if(phase&&Math.abs(phase.getTime()-Date.parse(c.start))<7200000){
+          const e=days.slice(i,i+4).map(d=>crescentEvening(astronomy,observer,d.date,phase.toISOString())).find(v=>v.nakedEyeCandidate);
+          const d=e&&days.find(d=>d.date===e.date),t=d?.tithis.find(t=>Date.parse(t.startTime)<=Date.parse(d.sunset)&&Date.parse(d.sunset)<Date.parse(t.endTime));
+          if(e?.displayMoonset&&t?.index>=0&&t.index<=4)date=e.date;
+        }
+      }catch(error){/* held; no invented date */}
+    }
+    if(!belongs(first)&&!belongs(date))continue;
+    const key=month?.startsWith("अधिक ")?month+" चन्द्र दर्शन":"चन्द्र दर्शन";
+    const last=new Date(Date.parse(first)+3*86400000).toISOString().slice(0,10);
+    expect(crescentRule+"::"+c.start+"/"+c.end,{first,last},{contentKey:key,ruleId:crescentRule,ruleVersion:"1",date,mustHold:!date});
+  }
+  // Yama Dvitiya already belongs to the permanent annual scope.
+  // Enrich that existing slot with an independent physical Aparahna
+  // witness; do not register a second major-festival occurrence.
+  const yamaId=[year,"dharmasindhu-yama-dvitiya","भाई दूज"].join(":");
+  const yamaSlot=expected.get(yamaId);
+  const yamaCycles=cycles.filter(c=>c.index===1&&c.months.size===1&&c.months.has("कार्तिक"));
+  if(yamaSlot){
+    const c=yamaCycles.length===1?yamaCycles[0]:null;
+    let date;
+    if(c){
+      const start=Date.parse(c.start),end=Date.parse(c.end);
+      const first=days.findIndex(d=>d.date===c.first),last=days.findIndex(d=>d.date===c.last);
+      const spans=first>0&&last>=first&&last+1<days.length?days.slice(first-1,last+2).map(d=>{
+        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset);
+        return {date:d.date,lo:a+(b-a)*3/5,hi:a+(b-a)*4/5,valid:a<b};
+      }):[];
+      if(start<end&&spans.length&&spans.every((s,i)=>s.valid&&(!i||Date.parse(s.date)-Date.parse(spans[i-1].date)===86400000))){
+        const active=spans.filter(s=>s.lo<end&&start<s.hi);
+        if(active.length<=2)date=(active.at(-1)??spans.find((s,i)=>i>0&&spans[i-1].hi<=start&&end<=s.lo))?.date;
+      }
+    }
+    // An incomplete independent witness is not grounds to force an
+    // alternative date; the existing resolver still controls selection.
+    if(date)expected.set(yamaId,{...yamaSlot,date,first:date,last:date});
+  }
   // Independently enumerate the physical regular-month cycles for the new
   // major rites; the calculation's inventory is not the source of this list.
   for (const [contentKey,ruleId,month,index] of [
+    ["नरक चतुर्दशी रूप चौदस","narak-chaturdashi-abhyanga-date","कार्तिक",28],
+    ["कोजागरी पूर्णिमा शरद पूर्णिमा","kojagara-pradosha-nishita-date","आश्विन",14],
+    ["काली चौदस","kali-chaudas-nishita-date","कार्तिक",28],
+    ["कार्तिक पूर्णिमा देव दीपावली","dev-deepawali-pradosha-date","कार्तिक",14],
+    ["दत्तात्रेय जयंती","dattatreya-margashirsha-purnima-pradosha","मार्गशीर्ष",14],
+    ["छठ पूजा","chhath-kartika-unique-udaya","कार्तिक",5],
+    ["होलिका दहन","holika-dahan-pradosha-date","फाल्गुन",14],
+    ["धुलण्डी रंगवाली होली","dhulandi-after-holika","फाल्गुन",14],
+    ["रक्षाबंधन श्रावण पूर्णिमा","raksha-bandhan-three-muhurta","श्रावण",14],
+    ["राधाष्टमी | श्री राधा जयन्ती","radhashtami-unique-madhyahna","भाद्रपद",7],
+    ["वसंत पंचमी श्री पंचमी सरस्वती पूजन","vasant-panchami-purvahna-date","माघ",4],
+    ["धनतेरस धन्वन्तरि जयंती","dhanteras-pradosha-date","कार्तिक",27],
+    ["दीपावली लक्ष्मी पूजन","diwali-lakshmi-pradosha-date","कार्तिक",29],
     ["श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती","ganesh-chaturthi-madhyahna","भाद्रपद",3],
     ["श्री मत्स्य अवतार जयन्ती","matsya-jayanti-aparahna","चैत्र",2],
     ["श्रीरामनवमी स्मार्त","ram-navami-madhyahna","चैत्र",8],
@@ -134,13 +637,181 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const matching=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
     const cycle=matching.length===1?matching[0]:null;
     if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
-    let mustHold=!cycle, ritualDate;
+    let mustHold=!cycle, ritualDate,dattaBasis,ganeshBasis,vamanaBasis,vasantBasis;
+    if(cycle&&ruleId==="narak-chaturdashi-abhyanga-date"){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const first=days.findIndex(d=>d.date===cycle.first),last=days.findIndex(d=>d.date===cycle.last);
+      const mornings=first>=0&&last+1<days.length?days.slice(first,last+2).map(d=>{
+        const rise=Date.parse(d.sunrise),moon=Date.parse(d.moonrise);
+        const valid=Number.isFinite(moon)&&moon<rise&&new Date(moon+330*60000).toISOString().slice(0,10)===d.date;
+        return {date:d.date,rise,moon,valid,overlap:valid?Math.max(0,Math.min(rise,end)-Math.max(moon,start)):0};
+      }):[];
+      const active=mornings.filter(d=>d.overlap>0);
+      if(active.length===1&&active[0].overlap>60000)ritualDate=active[0].date;
+      else if(!active.length&&first===last&&mornings.length===2){
+        const [p,q]=mornings;
+        if(p.valid&&q.valid&&start>=p.rise&&end<=q.rise-96*60000&&
+           p.moon<=start&&q.moon>end)ritualDate=q.date;
+      }
+      mustHold=ritualDate?undefined:true;
+    }
+    if(cycle&&ruleId==="kojagara-pradosha-nishita-date"){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
+        const a=Date.parse(d.sunset),b=Date.parse(d.nextSunrise),night=b-a;
+        const overlap=(lo,hi)=>Math.max(0,Math.min(end,hi)-Math.max(start,lo));
+        return {date:d.date,p:a<b?overlap(a,a+night/5):NaN,n:a<b?overlap(a+night*7/15,a+night*8/15):NaN};
+      });
+      const both=spans.filter(v=>v.p>0&&v.n>0);
+      ritualDate=spans.every(v=>Number.isFinite(v.p)&&Number.isFinite(v.n))&&both.length===1&&both[0].p>60000&&both[0].n>60000?both[0].date:undefined;
+      mustHold=!ritualDate;
+    }
+    if(cycle&&["kali-chaudas-nishita-date","dev-deepawali-pradosha-date","dattatreya-margashirsha-purnima-pradosha"].includes(ruleId)){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
+        const a=Date.parse(d.sunset),b=Date.parse(d.nextSunrise),night=b-a;
+        const lo=ruleId==="kali-chaudas-nishita-date"?a+night*7/15:a;
+        const hi=ruleId==="kali-chaudas-nishita-date"?a+night*8/15:a+night/5;
+        return {date:d.date,ms:a<b?Math.max(0,Math.min(end,hi)-Math.max(start,lo)):NaN};
+      });
+      const positive=spans.filter(v=>v.ms>0);
+      ritualDate=spans.every(v=>Number.isFinite(v.ms))&&positive.length===1&&positive[0].ms>60000?positive[0].date:undefined;
+      if(ruleId==="dattatreya-margashirsha-purnima-pradosha"){
+        if(ritualDate)dattaBasis="unique-regular-margashirsha-purnima-pradosha";
+        else if(positive.length===2&&Date.parse(positive[1].date)-Date.parse(positive[0].date)===86400000){
+          const [a,b]=positive.map(p=>{
+            const d=days.find(d=>d.date===p.date),set=Date.parse(d.sunset),tomorrow=Date.parse(d.nextSunrise);
+            const fixed=144*60000,local=(tomorrow-set)/5;
+            return {date:p.date,set,local,fixed,fx:Math.max(0,Math.min(fixed,end-set)-Math.max(0,start-set)),lx:p.ms};
+          }),m=60000;
+          const earlyTithiEnd=end-b.set;
+          if(start+m<a.set&&earlyTithiEnd>m&&earlyTithiEnd+m<Math.min(b.fixed,b.local)&&
+             Math.max(a.fixed,a.local)+a.set+m<end&&a.fx>b.fx+m&&a.lx>b.lx+m&&b.fx>m&&b.lx>m){
+            ritualDate=a.date;dattaBasis="dattatreya-complete-pradosha-over-next-short-tail";
+          }else if(a.set+m<start&&start+m<b.set&&earlyTithiEnd>m&&earlyTithiEnd+m<Math.min(b.fixed,b.local)&&
+             b.fx>a.fx+m&&b.lx>a.lx+m&&a.fx>m&&a.lx>m){
+            ritualDate=b.date;dattaBasis="dattatreya-sunset-and-greater-pradosha-after-late-onset";
+          }
+        }
+      }
+      mustHold=!ritualDate;
+    }
+    if(cycle&&ruleId==="chhath-kartika-unique-udaya"){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const rises=days.filter(d=>Date.parse(d.sunrise)>=start&&Date.parse(d.sunrise)<end);
+      if(rises.length===1){
+        const d=rises[0],r=Date.parse(d.sunrise),s=Date.parse(d.sunset),n=Date.parse(d.nextSunrise);
+        if(r-start>60000&&end-r>60000&&r<s&&s<n)ritualDate=d.date;
+      }
+      mustHold=!ritualDate;
+    }
+    if(cycle&&["holika-dahan-pradosha-date","dhulandi-after-holika"].includes(ruleId)){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
+        const a=Date.parse(d.sunset),b=Date.parse(d.nextSunrise);
+        return {date:d.date,ms:a<b?Math.max(0,Math.min(end,a+(b-a)/5)-Math.max(start,a)):NaN};
+      });
+      const positive=spans.filter(v=>v.ms>0);
+      const valid=spans.every(v=>Number.isFinite(v.ms))&&positive.length===1&&positive[0].ms>60000;
+      // This independent date check does not establish complete Bhadra
+      // evidence; it permits a conservative hold by the full resolver.
+      mustHold=valid?undefined:true;
+      if(valid)ritualDate=ruleId==="dhulandi-after-holika"?
+        new Date(Date.parse(positive[0].date)+86400000).toISOString().slice(0,10):positive[0].date;
+    }
+    if(cycle&&ruleId==="raksha-bandhan-three-muhurta"){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const covered=days.filter(d=>start<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<end);
+      const before=days.find(d=>d.date===cycle.first);
+      if(covered.length===1&&before&&Date.parse(before.sunrise)<start&&
+         Date.parse(covered[0].date)-Date.parse(before.date)===86400000&&
+         before.tithis[0]?.index===13&&covered[0].tithis[0]?.index===14&&
+         end<Date.parse(covered[0].nextSunrise)){
+        const delta=end-Date.parse(covered[0].sunrise)-144*60000;
+        if(Math.abs(delta)>60000)ritualDate=delta>0?covered[0].date:before.date;
+      }
+      // Physical date evidence independently constrains selection, but
+      // only the separate full Karana check can establish a valid window.
+      mustHold=ritualDate?undefined:true;
+    }
+    if(cycle&&ruleId==="radhashtami-unique-madhyahna"){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
+        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset),lo=a+(b-a)*2/5,hi=a+(b-a)*3/5;
+        return {date:d.date,rise:a,index:d.tithis[0]?.index,lo,hi,ms:a<b?Math.max(0,Math.min(end,hi)-Math.max(start,lo)):NaN};
+      });
+      const positive=spans.filter(v=>v.ms>0);
+      if(spans.every(v=>Number.isFinite(v.ms))){
+        if(positive.length===1&&positive[0].ms>60000)ritualDate=positive[0].date;
+        if(positive.length===2){
+          const [p,q]=positive;
+          if(Date.parse(q.date)-Date.parse(p.date)===86400000&&p.index===6&&q.index===7&&
+             p.lo+60000<start&&start<p.hi-60000&&q.lo+60000<end&&end<q.hi-60000&&
+             start<q.rise&&q.rise<end)ritualDate=q.date;
+        }
+      }
+      mustHold=!ritualDate;
+    }
+    if(cycle&&ruleId==="vasant-panchami-purvahna-date"){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
+        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset);
+        return {date:d.date,ms:a<b?Math.max(0,Math.min(end,(a+b)/2)-Math.max(start,a)):NaN};
+      });
+      const positive=spans.filter(v=>v.ms>0);
+      ritualDate=spans.every(v=>Number.isFinite(v.ms))&&positive.length===1&&positive[0].ms>60000?positive[0].date:undefined;
+      if(ritualDate)vasantBasis="unique-regular-purvahna-panchami";
+      if(positive.length===2&&spans.length===2){
+        // Derive from the physical regular Magha Panchami and the three
+        // actual sunrise seams. Do not use the proposed card or its window.
+        const i=days.findIndex(d=>d.date===cycle.first);
+        const first=days[i],later=days[i+1],nextDay=days[i+2],previousDay=days[i-1];
+        const dawn=Date.parse(first?.sunrise),rise=Date.parse(later?.sunrise);
+        const light=Date.parse(first?.sunset)-dawn,secondLight=Date.parse(later?.sunset)-rise;
+        const onset=start-dawn,tail=end-rise,m=60000;
+        if(later?.date===cycle.last&&first?.tithis[0]?.index===3&&
+           first.tithis[1]?.index===4&&Date.parse(first.tithis[1].startTime)===start&&
+           later.tithis[0]?.index===4&&Date.parse(later.tithis[0].endTime)===end&&later.tithis[1]?.index===5&&
+           completeDay(previousDay,first)&&completeDay(first,later)&&completeDay(later,nextDay)&&
+           onset>m&&2*(onset+m)<light&&tail>0&&2*(tail+m)<secondLight){
+          if(5*(onset+m)<light&&5*(tail+m)<2*secondLight){
+            ritualDate=first.date;vasantBasis="vasant-dual-purvahna-full-first-midmorning";
+          }else if(5*(onset-m)>2*light&&5*(tail-m)>2*secondLight){
+            ritualDate=later.date;vasantBasis="vasant-dual-purvahna-full-later-midmorning";
+          }
+        }
+      }
+      mustHold=!ritualDate;
+    }
+    if(cycle&&["dhanteras-pradosha-date","diwali-lakshmi-pradosha-date"].includes(ruleId)){
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
+        const a=Date.parse(d.sunset),b=Date.parse(d.nextSunrise);
+        return {date:d.date,ms:a<b?Math.max(0,Math.min(end,a+(b-a)/5)-Math.max(start,a)):NaN};
+      });
+      const positive=spans.filter(v=>v.ms>0);
+      ritualDate=spans.every(v=>Number.isFinite(v.ms))&&positive.length===1&&positive[0].ms>60000?positive[0].date:undefined;
+      mustHold=!ritualDate;
+    }
     if(cycle&&ruleId==="ganesh-chaturthi-madhyahna"){
       const covered=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).filter(d=>{
         const a=Date.parse(d.sunrise),b=Date.parse(d.sunset);
         return Math.min(a+(b-a)*3/5,Date.parse(cycle.end))>Math.max(a+(b-a)*2/5,Date.parse(cycle.start));
       });
       ritualDate=covered.length===1?covered[0].date:undefined;
+      if(covered.length===2){
+        const [first,later]=covered, index=days.indexOf(first);
+        const start=Date.parse(cycle.start),end=Date.parse(cycle.end),m=60000;
+        const dawn=Date.parse(first.sunrise),light=Date.parse(first.sunset)-dawn;
+        const laterDawn=Date.parse(later.sunrise),laterLight=Date.parse(later.sunset)-laterDawn;
+        if(cycle.first===first.date&&cycle.last===later.date&&days[index+1]===later&&
+           completeDay(first,later)&&completeDay(later,days[index+2])&&
+           dawn+m<start&&5*(start+m-dawn)<2*light&&
+           2*laterLight<5*(end-m-laterDawn)&&5*(end+m-laterDawn)<3*laterLight){
+          ritualDate=first.date;
+          ganeshBasis="dharmasindhu-ganesh-full-first-madhyahna-over-later-partial";
+        }
+      }
       mustHold=!ritualDate;
     }
     if(cycle&&ruleId==="matsya-jayanti-aparahna"){
@@ -155,7 +826,216 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         if(!mustHold)ritualDate=delta>=0?spans[1].date:spans[0].date;
       }
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna"].includes(ruleId)?"2":"1",first:cycle?.first,last:cycle?.last,mustHold,...(ritualDate?{date:ritualDate}:{})});
+    if(cycle&&ruleId==="narasimha-jayanti-smarta-review"&&cycle.first===cycle.last){
+      // Independently audit the bounded Chaturdashi cycle. Use the physical
+      // cycle's timestamps, not the resolver's reported window or date.
+      const pos=days.findIndex(d=>d.date===cycle.first);
+      const prev=days[pos-1], day=days[pos], next=days[pos+1];
+      if(completeDay(prev,day)&&completeDay(day,next)){
+        const rise=Date.parse(day.sunrise), dusk=Date.parse(day.sunset), nextRise=Date.parse(next.sunrise);
+        const a=Date.parse(cycle.start), b=Date.parse(cycle.end), noon=Date.parse(day.date+"T06:30:00Z");
+        const windowEnd=dusk+(nextRise-dusk)*.2;
+        if(day.masa===month&&prev.masa===month&&a<=noon&&noon<b&&rise+60000<=a&&
+           a+60000<=dusk&&windowEnd+60000<=b&&b+60000<=nextRise&&
+           prev.tithis.at(-1)?.index===12&&day.tithis.some((part,i)=>part.index===13&&
+             day.tithis[i-1]?.index===12&&day.tithis[i+1]?.index===14)&&next.tithis[0]?.index===14)
+          ritualDate=day.date;
+      }
+      mustHold=!ritualDate;
+    }
+    if(cycle&&ruleId==="vamana-jayanti-madhyahna-review"&&cycle.first!==cycle.last){
+      // Reconstruct the dual sunrise-day pattern from the physical
+      // Dwadashi and the complete nakshatra partitions, not from a date
+      // or window supplied by the published-card resolver.
+      const i=days.findIndex(d=>d.date===cycle.first);
+      const [before,first,later,after]=days.slice(Math.max(0,i-1),i+3);
+      if(i>0&&later?.date===cycle.last&&completeDay(before,first)&&
+         completeDay(first,later)&&completeDay(later,after)){
+        const ms=Date.parse,m=60000;
+        const seam=ms(later.sunrise),start=ms(cycle.start),end=ms(cycle.end);
+        const daylight=ms(later.sunset)-seam;
+        const midnight=ms(later.date+"T00:00:00+05:30");
+        const shravana=(d,a,b)=>completeNakshatraWindow(
+          normalizeAnnualIndexedIntervals(d.nakshatraIntervals,27),a,b)?.filter(n=>n.index===21);
+        const early=shravana(first,start,seam),late=shravana(later,seam,end);
+        if(early?.length===1&&late?.length===1&&early[0].end===seam&&late[0].start===seam&&
+           early[0].start-midnight>m&&early[0].end-early[0].start>m&&2*daylight>5*m&&
+           5*(late[0].end-seam-m)>3*daylight){
+          ritualDate=later.date;
+          vamanaBasis="vamana-prakatya-joint-madhyahna-after-predawn-only";
+        }
+      }
+    }
+    expected.set(id,{contentKey,ruleId,ruleVersion:["ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review","dattatreya-margashirsha-purnima-pradosha","ganesh-chaturthi-madhyahna","vamana-jayanti-madhyahna-review","vasant-panchami-purvahna-date"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(dattaBasis?{dattaBasis}:{}),...(ganeshBasis?{ganeshBasis}:{}),...(vamanaBasis?{vamanaBasis,hinduTithi:"भाद्रपद शुक्ल द्वादशी"}:{}),...(vasantBasis?{vasantBasis,hinduTithi:"माघ शुक्ल पंचमी"}:{}),...(ritualDate?{date:ritualDate}:{})});
+  }
+  // Dahi Handi is dependent on the annual Krishna rite, not another
+  // physical Ashtami or Navami selection. Audit the day offset and
+  // require the separately audited parent to be selected.
+  const dahiRule="dahi-handi-after-janmashtami",dahiKey="दही हांडी";
+  const parentId=[year,"janmashtami-smarta-nishita","श्रीकृष्ण जन्माष्टमी श्री कृष्ण जयंती"].join(":");
+  const parents=calculation.automatic.records.filter(r=>r.occurrenceId===parentId);
+  const parent=parents.length===1?parents[0]:null;
+  const parentSlot=expected.get(parentId);
+  const validParent=parent?.calculationStatus==="selected"&&typeof parent.date==="string"&&
+    parent.date>=parentSlot?.first&&parent.date<=parentSlot?.last&&Number.isFinite(Date.parse(parent.date));
+  const dahiDate=validParent?new Date(Date.parse(parent.date)+86400000).toISOString().slice(0,10):undefined;
+  expected.set([year,dahiRule,dahiKey].join(":"),{contentKey:dahiKey,ruleId:dahiRule,ruleVersion:"1",
+    date:dahiDate,first:dahiDate,last:dahiDate,mustHold:!dahiDate});
+  // Independently enumerate the two registered regular month starts.
+  for(const [month,previousMonth,contentKey] of [["माघ","पौष","माघ मास प्रारम्भ"],["कार्तिक","आश्विन","कार्तिक मास प्रारंभ"]]){
+    const ruleId="purnimanta-month-start-unique-udaya";
+    // Independently intersect the physical tithi with actual sunrises.
+    // The sunrise month, not a potentially stale noon label, owns this
+    // calendar marker. A truncated annual resolver input remains held.
+    const matching=cycles.filter(c=>c.index===15).map(c=>({cycle:c,
+      rises:days.filter(d=>Date.parse(c.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(c.end))}))
+      .filter(c=>c.rises.some(d=>d.sunriseMasa===month&&d.date.startsWith(year+"-")));
+    const candidate=matching.length===1?matching[0]:null;
+    const cycle=candidate?.cycle;
+    const interior=cycle&&cycle.first>year+"-01-01"&&cycle.last<year+"-12-31";
+    let date=interior&&candidate.rises.length===1?candidate.rises[0].date:undefined;
+    let first=cycle?.first,last=cycle?.last,tithi=date?month+" कृष्ण प्रतिपदा":undefined;
+    if(!date){
+      // Independently locate the first sunrise after the physical
+      // Purnima -> Pratipada boundary. Only Magha may use the civil-year
+      // seam. Neither check uses a calculated decision or the noon label.
+      const exceptions=physicalCycles.flatMap((c,j)=>{
+        const a=Date.parse(c.start),b=Date.parse(c.end),p=physicalCycles[j-1],q=physicalCycles[j+1];
+        if(c.index!==15||p?.index!==14||q?.index!==16||p.end!==c.start||q.start!==c.end)return [];
+        const i=days.findIndex(d=>Date.parse(d.sunrise)>a);
+        if(i<=0||i+1>=days.length)return [];
+        const [before,d,after]=days.slice(i-1,i+2);
+        const s=Date.parse(d.sunrise);
+        if(!d.date.startsWith(year+"-")||before.sunriseMasa!==previousMonth||d.sunriseMasa!==month||
+           a-Date.parse(before.sunrise)<=60000||!completeDay(before,d)||!completeDay(d,after))return [];
+        if(month==="माघ"&&s+60000<b&&b<Date.parse(after.sunrise)&&d.tithis[0]?.index===15)
+          return [{date:d.date,tithi:month+" कृष्ण प्रतिपदा"}];
+        if(b+60000<s&&s<Date.parse(q.end)&&d.tithis[0]?.index===16)
+          return [{date:d.date,tithi:month+" कृष्ण द्वितीया"}];
+        return [];
+      });
+      if(exceptions.length===1){({date,tithi}=exceptions[0]);first=last=date;}
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"2",
+      first,last,date,mustHold:!date,monthStartTithi:tithi});
+  }
+  // Proshthapadi: start from the physical stretch of the regular
+  // Ashwin Krishna fortnight and its immediately preceding full moon,
+  // rather than the selector's already-clipped Aparahna result.
+  {
+    const contentKey="पूर्णिमा श्राद्ध",ruleId="proshthapadi-purnima-shraddha-aparahna";
+    const candidates=physicalCycles.flatMap((c,i)=>{
+      if(c.index!==14||!c.months.has("भाद्रपद")||!c.first.startsWith(year+"-"))return [];
+      const seq=physicalCycles.slice(i+1,i+16);
+      if(seq.length!==15||seq[0].start!==c.end||!seq[1].months.has("आश्विन")||
+         seq.some((d,n)=>d.index!==n+15||(n>0&&seq[n-1].end!==d.start)||
+           [...d.months].some(m=>m.startsWith("अधिक "))))return [];
+      const j=days.findIndex(d=>d.date===c.first), k=days.findIndex(d=>d.date===c.last);
+      if(j<=0||k<j||k+1>=days.length||
+         !days.slice(j-1,k+1).every((d,n)=>completeDay(d,days[j+n])))return [];
+      const windows=days.slice(j,k+1).map(d=>{
+        const r=Date.parse(d.sunrise),s=Date.parse(d.sunset);
+        const a=Math.floor(r+(s-r)*.6), b=Math.floor(r+(s-r)*.8);
+        return {date:d.date,from:a,to:b,lo:Math.max(a,Date.parse(c.start)),hi:Math.min(b,Date.parse(c.end))};
+      });
+      if(!windows.every(w=>w.from<w.to))return [];
+      const positive=windows.filter(w=>w.lo<w.hi);
+      const full=positive.filter(w=>w.lo===w.from&&w.hi===w.to);
+      const chosen=positive.length===1?positive[0]:
+        positive.length===2&&full.length===1?full[0]:null;
+      return [{first:c.first,last:c.last,date:chosen&&chosen.hi-chosen.lo>60000?chosen.date:undefined}];
+    });
+    const c=candidates.length===1?candidates[0]:null;
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",
+      first:c?.first,last:c?.last,date:c?.date,mustHold:!c?.date});
+  }
+  // Magha: derive the regular physical fortnight independently of the
+  // proposed date. Inspect every intersecting civil Aparahna directly.
+  {
+    const contentKey="मघा श्राद्ध",ruleId="magha-shraddha-nakshatra-aparahna";
+    const ranges=physicalCycles.flatMap((c,i)=>{
+      if(c.index!==14||!c.months.has("भाद्रपद")||!c.last.startsWith(year+"-"))return [];
+      const seq=physicalCycles.slice(i+1,i+16);
+      if(seq.length!==15||seq[0].start!==c.end||!seq[1].months.has("आश्विन")||
+         seq.some((v,j)=>v.index!==j+15||(j&&seq[j-1].end!==v.start)||
+          [...v.months].some(m=>m.startsWith("अधिक "))))return [];
+      return [{first:seq[0].first,last:seq.at(-1).last,start:Date.parse(c.end),end:Date.parse(seq.at(-1).end)}];
+    });
+    const window=ranges.length===1?ranges[0]:null;
+    const hits=[];
+    let complete=!!window;
+    if(window)for(const [i,d] of days.entries()){
+      if(d.date<window.first||d.date>window.last)continue;
+      if(!completeDay(d,days[i+1])){complete=false;break;}
+      const rise=Date.parse(d.sunrise),set=Date.parse(d.sunset);
+      const from=Math.floor(rise+(set-rise)*.6),to=Math.floor(rise+(set-rise)*.8);
+      const a=Math.max(window.start,from),b=Math.min(window.end,to);
+      if(!(a<b))continue;
+      const nak=completeNakshatraWindow(normalizeAnnualIndexedIntervals(d.nakshatraIntervals,27),a,b);
+      if(!nak){complete=false;break;}
+      const ms=nak.reduce((n,v)=>n+(v.index===9?v.end-v.start:0),0);
+      if(ms>0)hits.push({date:d.date,ms,full:ms===to-from});
+    }
+    const full=hits.filter(v=>v.full);
+    const chosen=complete?(hits.length===1?hits[0]:hits.length===2&&full.length===1?full[0]:null):null;
+    const date=chosen?.ms>60000?chosen.date:undefined;
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",
+      first:window?.first,last:window?.last,date,mustHold:!date});
+  }
+  // Chaturdashi Shraddha: start at Krishna Chaturdashi and verify the
+  // complete regular Mahalaya chain back to Pratipada and on to Amavasya.
+  // Independently intersect physical Chaturdashi with the local fourth fifth.
+  {
+    const contentKey="चतुर्दशी श्राद्ध",ruleId="dharmasindhu-chaturdashi-shraddha-aparahna";
+    const candidates=physicalCycles.flatMap((c,i)=>{
+      if(c.index!==28||i<13||!c.months.has("आश्विन")||!c.first.startsWith(year+"-"))return [];
+      const seq=physicalCycles.slice(i-13,i+2);
+      if(seq.length!==15||!seq[1].months.has("आश्विन")||
+        seq.some((v,j)=>v.index!==j+15||(j>0&&seq[j-1].end!==v.start)||
+          [...v.months].some(m=>m.startsWith("अधिक "))))return [];
+      const j=days.findIndex(d=>d.date===c.first),k=days.findIndex(d=>d.date===c.last);
+      if(j<=0||k<j||k+1>=days.length||
+        !days.slice(j-1,k+1).every((d,n)=>completeDay(d,days[j+n])))return [];
+      const hits=[];
+      for(const d of days.slice(j,k+1)){
+        const rise=Date.parse(d.sunrise),set=Date.parse(d.sunset);
+        if(!(rise<set))return [];
+        const from=Math.floor(rise+(set-rise)*.6),to=Math.floor(rise+(set-rise)*.8);
+        const overlap=Math.min(to,Date.parse(c.end))-Math.max(from,Date.parse(c.start));
+        if(overlap>0)hits.push({date:d.date,overlap,full:overlap===to-from});
+      }
+      const full=hits.filter(v=>v.full);
+      const ranked=[...hits].sort((a,b)=>b.overlap-a.overlap);
+      const choice=hits.length===1?hits[0]:hits.length===2&&full.length===1?full[0]:
+        hits.length===2&&!full.length&&ranked[0].overlap-ranked[1].overlap>60000?ranked[0]:null;
+      return [{first:c.first,last:c.last,date:choice?.overlap>60000?choice.date:undefined}];
+    });
+    const slot=candidates.length===1?candidates[0]:null;
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"2",
+      first:slot?.first,last:slot?.last,date:slot?.date,mustHold:!slot?.date});
+  }
+  // Independent Maha Navami audit from continuous physical intervals.
+  {
+    const ruleId="navratri-mahanavami-evening-udaya",contentKey="शारदीय नवरात्र महानवमी माँ सिद्धिदात्री",id=[year,ruleId,contentKey].join(":");
+    const aa=cycles.filter(c=>c.index===7&&c.months.size===1&&c.months.has("आश्विन"));
+    const nn=cycles.filter(c=>c.index===8&&c.months.size===1&&c.months.has("आश्विन"));
+    const a=aa.length===1?aa[0]:null,n=nn.length===1?nn[0]:null;
+    let date;
+    if(a&&n&&a.end===n.start){
+      const start=Date.parse(n.start),end=Date.parse(n.end);
+      const ashtamiRises=days.filter(d=>Date.parse(a.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<start);
+      const spans=ashtamiRises.map(d=>({date:d.date,set:Date.parse(d.sunset)}));
+      const uncertain=spans.some(v=>Math.abs(start-v.set)<=60000||Math.abs(end-v.set-144*60000)<=60000);
+      if(!uncertain){
+        const qualified=spans.filter(v=>start<v.set-60000&&end>v.set+145*60000);
+        if(qualified.length===1)date=qualified[0].date;
+        else if(!qualified.length){
+          const rises=days.filter(d=>start<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<end);
+          if(rises.length===1&&end-Date.parse(rises[0].sunrise)>60000)date=rises[0].date;
+        }
+      }
+    }
+    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:a?.first,last:n?.last,date,mustHold:!date});
   }
   // Independently enumerate the regular Navratra physical cycles.
   const navratriStarts=[["माघ","माघ गुप्त नवरात्र प्रारम्भ"],["चैत्र","चैत्र नवरात्रि प्रारंभ"],
@@ -164,6 +1044,101 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     ["चैत्र",["नवरात्रि द्वितीय ब्रह्मचारिणी","नवरात्रि तृतीय चन्द्रघंटा","नवरात्रि चतुर्थ कूष्माण्डा","नवरात्रि पंचम स्कन्दमाता","नवरात्रि षष्ठ कात्यायनी","नवरात्रि सप्तम कालरात्रि महासप्तमी"]],
     ["आश्विन",["शारदीय नवरात्र द्वितीया माँ ब्रह्मचारिणी","शारदीय नवरात्र तृतीया माँ चन्द्रघंटा","शारदीय नवरात्र चतुर्थी माँ कूष्माण्डा","शारदीय नवरात्र पंचमी माँ स्कन्दमाता","शारदीय नवरात्र षष्ठी माँ कात्यायनी","शारदीय नवरात्र सप्तमी माँ कालरात्रि"]]
   ];
+  // Independent physical-cycle witnesses for the four ordinary Ashadha
+  // Gupta worship days; their generic historical keys belong to Ashadha.
+  for(const [contentKey,index] of [
+    ["गुप्त नवरात्र द्वितीया ब्रह्मचारिणी",1],
+    ["गुप्त नवरात्र तृतीया चन्द्रघंटा",2],
+    ["गुप्त नवरात्र तृतीया क्षय चतुर्थी कूष्माण्डा",3],
+    ["गुप्त नवरात्र पंचमी स्कन्दमाता",4],
+    ["गुप्त नवरात्र षष्ठी कात्यायनी",5],
+    ["गुप्त नवरात्र सप्तमी कालरात्रि",6],
+    ["गुप्त नवरात्र अष्टमी महागौरी",7],
+    ["गुप्त नवरात्र नवमी सिद्धिदात्री",8]
+  ]){
+    const ruleId="ashadha-gupt-navratri-worship-udaya",id=[year,ruleId,contentKey].join(":");
+    const matches=cycles.filter(c=>c.index===index&&c.months.has("आषाढ़"));
+    const cycle=matches.length===1&&matches[0].months.size===1?matches[0]:null;
+    const rises=cycle?days.filter(d=>Date.parse(d.sunrise)>=Date.parse(cycle.start)&&Date.parse(d.sunrise)<Date.parse(cycle.end)):[];
+    let date=rises.length===1?rises[0].date:null;
+    if([1,8].includes(index)&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
+    if([3,7,8].includes(index)&&cycle&&!rises.length&&cycle.first===cycle.last){
+      const i=days.findIndex(d=>d.date===cycle.first),day=days[i],next=days[i+1];
+      const prior=cycles.filter(c=>c.index===index-1&&c.months.size===1&&c.months.has("आषाढ़")&&
+        Date.parse(c.start)<=Date.parse(day?.sunrise)&&Date.parse(day?.sunrise)<Date.parse(c.end));
+      if(prior.length===1&&Date.parse(day.sunrise)<Date.parse(cycle.start)&&
+        Date.parse(cycle.start)<Date.parse(cycle.end)&&Date.parse(cycle.end)<Date.parse(next?.sunrise))date=day.date;
+    }
+    expected.set(id,{contentKey,ruleId,ruleVersion:index===3||index>=6?"2":"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
+  }
+  {
+    const key="गुप्त नवरात्र पारण एवं कलश विसर्जन",ruleId="ashadha-gupta-dashami-parana";
+    const id=[year,ruleId,key].join(":");
+    const unique=index=>cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has("आषाढ़"));
+    const nine=unique(8),ten=unique(9);
+    let date;
+    if(nine.length===1&&ten.length===1&&nine[0].end===ten[0].start){
+      const n=nine[0],t=ten[0];
+      const rises=days.filter(d=>Date.parse(n.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(n.end));
+      let worship=rises.length===1?rises[0].date:completeSunriseDay(n,rises);
+      if(!rises.length&&n.first===n.last){
+        const d=days.find(d=>d.date===n.first),eight=unique(7);
+        if(eight.length===1&&Date.parse(eight[0].start)<=Date.parse(d?.sunrise)&&Date.parse(d?.sunrise)<Date.parse(eight[0].end)&&
+          Date.parse(d.sunrise)<Date.parse(n.start)&&Date.parse(n.end)<Date.parse(d.nextSunrise))worship=d.date;
+      }
+      const first=days.find(d=>d.date>=t.first&&d.date<=t.last&&Math.max(Date.parse(t.start),Date.parse(d.sunrise))<Math.min(Date.parse(t.end),Date.parse(d.sunset)));
+      if(worship&&first&&[0,86400000].includes(Date.parse(first.date)-Date.parse(worship)))date=first.date;
+    }
+    expected.set(id,{contentKey:key,ruleId,ruleVersion:"2",date,mustHold:!date});
+  }
+  // Independent physical cycles for Navratri Parana. For the separately
+  // sourced Sharadiya exception, verify two consecutive Navami sunrises
+  // and early Dashami on the second date before authorizing that day.
+  for(const [month,ruleId,contentKey] of [
+    ["चैत्र","chaitra-navratri-dashami-parana","चैत्र नवरात्र पारण"],
+    ["आश्विन","sharadiya-navratri-dashami-parana","शारदीय नवरात्र पारण"]
+  ]){
+    const unique=index=>cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
+    const n=unique(8), d=unique(9);
+    let date;
+    if(n.length===1&&d.length===1&&n[0].end===d[0].start){
+      const a=Date.parse(n[0].start), b=Date.parse(n[0].end), c=Date.parse(d[0].end);
+      const rises=days.filter(day=>a<=Date.parse(day.sunrise)&&Date.parse(day.sunrise)<b);
+      const twilight=days.filter(day=>day.date>=d[0].first&&day.date<=d[0].last).map(day=>{
+        const rise=Date.parse(day.sunrise), set=Date.parse(day.sunset);
+        return {date:day.date,overlap:rise<set?Math.min(c,set)-Math.max(b,rise):NaN};
+      });
+      const [firstRise, secondRise]=rises;
+      const first=twilight.find(day=>day.overlap>0);
+      const secondDateRise=Date.parse(secondRise?.sunrise), secondDateSet=Date.parse(secondRise?.sunset);
+      const morningLimit=(3 * secondDateRise + 2 * secondDateSet) / 5;
+      const verifiedSecond=month==="आश्विन"&&rises.length===2&&first?.date===secondRise.date&&
+        Date.parse(secondRise.date)-Date.parse(firstRise.date)===86400000&&
+        b-secondDateRise>60000&&morningLimit-b>60000;
+      if((rises.length===1||verifiedSecond)&&first?.overlap>60000&&twilight.every(day=>Number.isFinite(day.overlap))&&
+        [0,86400000].includes(Date.parse(first.date)-Date.parse(firstRise.date)))date=first.date;
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:month==="आश्विन"?"2":"1",date,mustHold:!date});
+  }
+  {
+    const contentKey="श्री अपराजिता पूजन",ruleId="aparajita-vijayadashami-aparahna";
+    const matches=cycles.filter(c=>c.index===9&&c.months.size===1&&c.months.has("आश्विन"));
+    let date;
+    if(matches.length===1){
+      const cycle=matches[0],start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      const afternoons=days.filter(day=>day.date>=cycle.first&&day.date<=cycle.last).map(day=>{
+        const a=Date.parse(day.sunrise),b=Date.parse(day.sunset),mid=(a+b)/2;
+        const lo=mid+(b-a)/10,hi=mid+3*(b-a)/10;
+        return {date:day.date,lo,hi,valid:a<b};
+      });
+      const active=afternoons.filter(day=>day.lo<end&&start<day.hi);
+      if(afternoons.every(day=>day.valid)&&active.length===1&&start+60000<=active[0].lo&&active[0].hi+60000<=end)
+        date=active[0].date;
+    }
+    // Independent full-window check constrains the date; the main
+    // Vijayadashami resolver may still hold the chosen city/year.
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,mustHold:date?undefined:true});
+  }
   const navratriSlots=[...navratriStarts.map(([m,k])=>[m,k,0]),...navratriDaily.flatMap(([m,keys])=>keys.map((k,i)=>[m,k,i+1])),
     ["चैत्र","चैत्र नवरात्र नवमी सिद्धिदात्री पूजन",8]];
   for(const [month,contentKey,index] of navratriSlots){
@@ -174,6 +1149,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const rises=cycle?days.filter(d=>Date.parse(d.sunrise)>=Date.parse(cycle.start)&&Date.parse(d.sunrise)<Date.parse(cycle.end)):[];
     let date=rises.length===1?rises[0].date:null;
     if(index===0 && month==="आषाढ़" && cycle && rises.length===2)date=completeSunriseDay(cycle,rises);
+    if(index===0&&month==="चैत्र"&&cycle&&rises.length===2){
+      const second=rises[1],r=Date.parse(second.sunrise),s=Date.parse(second.sunset);
+      // Verify physical dates independently. A missing or avoided Ghata
+      // window can hold this candidate, not move it to the shorter tail.
+      if(Date.parse(cycle.end)+60000<r+(s-r)/3)date=completeSunriseDay(cycle,rises);
+    }
     if(index===0 && month==="माघ" && cycle && !rises.length && cycle.first===cycle.last){
       const i=days.findIndex(d=>d.date===cycle.first),day=days[i];
       const rise=Date.parse(day.sunrise),daylight=Date.parse(day.sunset)-rise;
@@ -181,6 +1162,17 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       if(new Date(day.date+"T00:00:00Z").getUTCDay()!==3 &&
         rise+60000<start && start+60000<rise+daylight*7/15 &&
         rise+daylight*8/15+60000<end && end+60000<Date.parse(days[i+1]?.sunrise))date=day.date;
+    }
+    if(index===0&&["आषाढ़","आश्विन"].includes(month)&&cycle&&!rises.length&&cycle.first===cycle.last){
+      const i=days.findIndex(d=>d.date===cycle.first),day=days[i],next=days[i+1];
+      const rise=Date.parse(day?.sunrise),set=Date.parse(day?.sunset),nextRise=Date.parse(next?.sunrise);
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      // Independent physical-day witness. Missing/blocked Chitra or yoga
+      // evidence can hold the result; it cannot change this candidate date.
+      if(rise+60000<start&&start<set&&set<nextRise&&end+60000<nextRise&&
+         Math.min(rise+(set-rise)/3,end)-start>=(month==="आषाढ़"?1:2)*(set-rise)/15&&
+         day.tithis.length===3&&day.tithis.map(t=>t.index).join(",")==="29,0,1"&&
+         next.tithis[0]?.index===1)date=day.date;
     }
     if(((month==="चैत्र"&&[1,3,5].includes(index))||(month==="आश्विन"&&index===4))&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
     if(((month==="आश्विन"&&[3,5].includes(index))||(month==="चैत्र"&&[1,2,3].includes(index)))&&cycle&&!rises.length&&cycle.first===cycle.last){
@@ -190,7 +1182,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       if(rise<set&&set<next&&rise+60000<start&&start+60000<rise+(set-rise)*2/5&&
         rise+(set-rise)*3/5+60000<end&&end+60000<next)date=day.date;
     }
-    const ruleVersion=(index===0&&["माघ","आषाढ़"].includes(month))||(month==="चैत्र"&&[1,2,3,5].includes(index))||(month==="आश्विन"&&[3,4,5].includes(index))?"2":"1";
+    const ruleVersion=index===0&&month==="आषाढ़"?"3":(index===0&&["माघ","चैत्र","आश्विन"].includes(month))||(month==="चैत्र"&&[1,2,3,5].includes(index))||(month==="आश्विन"&&[3,4,5].includes(index))?"2":"1";
     expected.set(id,{contentKey,ruleId,ruleVersion,first:cycle?.first,last:cycle?.last,date,
       mustHold:!date?true:index===0?undefined:false});
   }
@@ -223,8 +1215,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
         for (const [ruleId, suffix, date] of [
           ["purnima-general-udaya-review", "", general], ["purnima-vrat-madhyahna-review", " व्रत", fast]
-        ]) expect(ruleId + "::" + cycleId, c, {contentKey: label + " पूर्णिमा" + suffix,
+        ]) expect(ruleId + "::" + cycleId, c, {contentKey: suffix ? label + " पूर्णिमा" + suffix : generalPurnimaCard(label).key,
           ruleId, ruleVersion: "2", date, mustHold: !date});
+        if(label==="पौष"){
+          const ruleId="ordinary-annual-shakambhari-purnima";
+          expect(ruleId+"::"+cycleId,c,{contentKey:"श्री शाकंभरी माता जयंती",ruleId,ruleVersion:"1",date:general,mustHold:!general});
+        }
       } else if (label !== "भाद्रपद") {
         const ruleId = "vinayaka-chaturthi-madhyahna";
         const partitions = days.filter(d => d.date >= first && d.date <= c.last);
@@ -234,9 +1230,108 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           return Math.min(Math.floor(a+(b-a)*3/5),Date.parse(c.end))>Math.max(Math.floor(a+(b-a)*2/5),Date.parse(c.start));
         }) : [];
         const date = maghaGanesh ? (covered.length===1?covered[0].date:null) : selectMonthlyVinayakaDate(reviewVinayakaCycle(partitions));
-        expect(ruleId + "::" + cycleId, c, {date, mustHold: !date, contentKey: maghaGanesh ? "गौरी गणेश चतुर्थी गणेश जयंती" : (kind === "adhika" ? "अधिक " : "") + "विनायक चतुर्थी",
+        const namedKeys={"फाल्गुन":"ढुण्ढिराज चतुर्थी","चैत्र":"वासुदेव चतुर्थी",
+          "श्रावण":"दूर्वा गणपति चतुर्थी","कार्तिक":"लाभ चतुर्थी",
+          "वैशाख":"संकर्षण चतुर्थी","ज्येष्ठ":"प्रद्युम्न चतुर्थी विनायक चतुर्थी",
+          "आषाढ़":"अनिरुद्ध चतुर्थी","आश्विन":"कपर्दीश चतुर्थी","मार्गशीर्ष":"कृच्छ्र चतुर्थी"};
+        const contentKey=maghaGanesh?"गौरी गणेश चतुर्थी गणेश जयंती":
+          kind==="adhika"?"वरद चतुर्थी":namedKeys[label]??"विनायक चतुर्थी";
+        expect(ruleId + "::" + cycleId, c, {date, mustHold: !date, contentKey,
           ruleId, ruleVersion: "2"});
       }
+    }
+    if(index===22){
+      if(!label)issues.push({firstEvidenceDate:first,targetTithiIndex:index,reason:"missing-independent-month-evidence"});
+      const profiles=[
+        ["kala","मासिक कालाष्टमी","मार्गशीर्ष"],
+        ["krishna","मासिक कृष्ण जन्माष्टमी","भाद्रपद"]
+      ];
+      if(label==="मार्गशीर्ष")profiles.push(["bhairava","कालभैरव जयंती मासिक कालाष्टमी",null]);
+      for(const [kindId,title,exclude] of profiles){
+        if(kind==="regular"&&month===exclude)continue;
+        const start=Date.parse(c.start),end=Date.parse(c.end);
+        const spans=days.filter(d=>d.date>=c.first&&d.date<=c.last).map(d=>{
+          const a=Date.parse(d.sunset),b=Date.parse(d.nextSunrise);
+          const lo=kindId==="krishna"?Math.floor(a+(b-a)*7/15):a;
+          const hi=kindId==="krishna"?Math.floor(a+(b-a)*8/15):kindId==="kala"?Math.floor(a+(b-a)/5):b;
+          return {date:d.date,overlap:a<b&&!(kindId==="kala"&&end<hi+1440000)?Math.max(0,Math.min(end,hi)-Math.max(start,lo)):0};
+        }).filter(w=>w.overlap>0);
+        let date=spans.length===1&&spans[0].overlap>60000?spans[0].date:null;
+        const partitions=days.filter(d=>d.date>=c.first&&d.date<=c.last);
+        const nights=partitions.map(d=>{
+          const a=Date.parse(d.sunset),b=Date.parse(d.nextSunrise);
+          return {date:d.date,a,b,lo:Math.max(a,start),hi:Math.min(b,end)};
+        }).filter(n=>n.a<n.b&&n.lo<n.hi);
+        const pair=rows=>rows.length===2&&Date.parse(rows[1].date)-Date.parse(rows[0].date)===86400000;
+        if(!date&&kindId==="bhairava"&&pair(nights)){
+          const qualified=nights.filter(n=>n.hi>=n.a+(n.b-n.a)/5+1440000&&n.lo+60000<n.a+(n.b-n.a)/5);
+          if(qualified.length===1)date=qualified[0].date;
+          else if(qualified.length===2&&nights.every(n=>n.hi-n.lo>60000&&(n.lo>n.a||n.hi<n.b)))date=nights[1].date;
+        }
+        if(!date&&kindId==="kala"&&pair(spans)&&spans.every(w=>w.overlap>60000)){
+          const p=partitions.find(d=>d.date===spans[0].date),q=partitions.find(d=>d.date===spans[1].date);
+          if(Date.parse(p.sunset)+60000<start&&start+60000<Date.parse(q.sunrise)&&Date.parse(q.sunrise)+60000<end)date=q.date;
+        }
+        if(!date&&kindId==="krishna"){
+          if(!spans.length&&nights.length===1&&nights[0].hi-nights[0].lo>60000)date=nights[0].date;
+          else if(!spans.length&&pair(nights)&&nights.every(n=>n.hi-n.lo>60000)){
+            const [p,q]=nights,rise=Date.parse(partitions.find(d=>d.date===q.date)?.sunrise);
+            if(start>p.a+(p.b-p.a)*8/15+60000&&end<q.a+(q.b-q.a)*7/15-60000&&start<rise&&rise<end)date=q.date;
+          }else if(pair(spans)&&spans.every(w=>w.overlap>60000)){
+            const p=Date.parse(partitions.find(d=>d.date===spans[0].date)?.sunrise);
+            const q=Date.parse(partitions.find(d=>d.date===spans[1].date)?.sunrise);
+            if(p<start&&start+60000<q&&q+60000<end)date=spans[1].date;
+          }
+        }
+        const ruleId="ashtami-"+kindId+"-guarded-date";
+        expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey:(kind==="adhika"?"अधिक ":"")+title,ruleId,ruleVersion:"1",date:date??undefined,mustHold:!date});
+      }
+    }
+    if(index===29){
+      const keys={"माघ":"मौनी अमावस्या","फाल्गुन":"फाल्गुन अमावस्या","वैशाख":"वैशाख अमावस्या",
+        "आषाढ़":"आषाढ़ अमावस्या","श्रावण":"श्रावण अमावस्या","भाद्रपद":"भाद्रपद अमावस्या",
+        "कार्तिक":"कार्तिक अमावस्या","मार्गशीर्ष":"मार्गशीर्ष अमावस्या","अधिक ज्येष्ठ":"अधिक ज्येष्ठ अमावस्या"};
+      const contentKey=keys[label];
+      if(contentKey){
+        const ruleId="named-amavasya-unique-udaya";
+        const rises=days.filter(d=>Date.parse(c.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(c.end));
+        const date=rises.length===1?rises[0].date:undefined;
+        expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey,ruleId,ruleVersion:"1",date,mustHold:!date});
+      }
+    }
+    if(index===7&&label==="आश्विन"){
+      const ruleId="navratri-mahashtami-source-consensus",contentKey="शारदीय नवरात्र महाष्टमी माँ महागौरी";
+      const start=Date.parse(c.start),end=Date.parse(c.end);
+      const rises=days.filter(d=>start<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<end);
+      const atRise=(d,index)=>d?.tithis?.[0]?.index===index&&Date.parse(d.tithis[0].startTime)===Date.parse(d.sunrise);
+      let date,monthlyDate;
+      if(rises.length===0&&c.first===c.last){
+        const d=days.find(v=>v.date===c.first),n=days[days.indexOf(d)+1];
+        if(d&&Math.min(end,Date.parse(d.sunset))>Math.max(start,Date.parse(d.sunrise))&&atRise(d,6)&&atRise(n,8))date=d.date;
+        if(d&&Math.min(end,Date.parse(d.sunset))>Math.max(start,Date.parse(d.sunrise)))monthlyDate=d.date;
+      }else if(rises.length===1){
+        const d=rises[0],i=days.indexOf(d),p=days[i-1],n=days[i+1];
+        const remaining=Math.min(end,Date.parse(n?.sunrise))-Date.parse(d.sunrise);
+        // Both one-ghati and three-muhurta source opinions agree only
+        // beyond the guarded three-muhurta boundary in this sequence.
+        if(atRise(p,6)&&atRise(n,8)&&remaining>145*60000)date=d.date;
+        if(remaining>145*60000)monthlyDate=d.date;
+      }else if(rises.length===2){
+        // Rebuild the complete-day witness from the independent physical
+        // cycle, not the selected row or its serialized window evidence.
+        const [first,second]=rises,p=days[days.indexOf(first)-1],n=days[days.indexOf(second)+1];
+        const fullDate=completeSunriseDay(c,rises);
+        const tail=Date.parse(c.end)-Date.parse(second.sunrise);
+        if(fullDate&&completeDay(first,second)&&
+           first.tithis.length===1&&completeDay(second,n)&&atRise(first,7)&&atRise(second,7)&&
+           second.tithis[1]?.index===8&&Date.parse(second.tithis[1].startTime)===end){
+          if(tail<143*60000)monthlyDate=fullDate; // existing ordinary monthly guard
+          if(completeDay(p,first)&&atRise(p,6)&&p.tithis.length===2&&p.tithis[1].index===7&&
+             Date.parse(p.tithis[1].startTime)===start&&atRise(n,8))date=fullDate;
+        }
+      }
+      expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey,ruleId,ruleVersion:"2",date,mustHold:!date});
+      if(date&&date===monthlyDate)continue;
     }
     let rule = recurringRules.get(index);
     if (rule) {
@@ -326,6 +1421,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
         expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",...(special?{date:special.date,mustHold:false,trisprishaParana:special}:
           both?(near?{mustHold:true}:{date:rises[1].date,mustHold:false}):{})});
+        // Independently enumerate only a physical regular Margashirsha
+        // Shukla Ekadashi owned by this year. The separately audited
+        // Smarta parent, not a copied date or the sunrise alone, owns the rite.
+        if(index===10&&month==="मार्गशीर्ष"&&kind==="regular"&&expected.has(id)){
+          const parent=expected.get(id),ruleId="gita-jayanti-smarta-mokshada";
+          const childId=ruleId+"::"+first;
+          if(expected.has(childId))issues.push({occurrenceId:childId,reason:"duplicate-independent-occurrence"});
+          expected.set(childId,{contentKey:"गीता जयंती",ruleId,ruleVersion:"1",first:c.first,last:c.last,
+            date:parent.date,mustHold:parent.mustHold,requiredMokshadaOccurrence:id});
+        }
       } else expect(id, c, {contentKey, ruleId: rule, ruleVersion: recurringRuleVersion,
         ...([12,27].includes(index)?{pradoshaPaksha:index===12?"शुक्ल":"कृष्ण"}:{})});
     }
@@ -373,6 +1478,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   const results = indexRows(calculation.automatic.records, "calculation");
   for (const [id, ref] of expected) {
     const slot = slots.get(id), result = results.get(id);
+    if(ref.requiredMokshadaOccurrence&&result){
+      const parent=results.get(ref.requiredMokshadaOccurrence);
+      const selected=parent?.calculationStatus==="selected";
+      if(!parent||parent.contentKey!=="मोक्षदा एकादशी"||
+         (result.calculationStatus==="selected")!==selected||
+         (selected&&(result.date!==parent.date||result.calculationEvidence!==ref.requiredMokshadaOccurrence||
+          result.hinduTithi!=="मार्गशीर्ष शुक्ल एकादशी")))
+        issues.push({occurrenceId:id,reason:"independent-gita-mokshada-companion-mismatch"});
+    }
     if (!slot || !result) issues.push({occurrenceId: id, reason: "missing-independently-expected-occurrence"});
     else if (ref.contentKey && ref.contentKey !== slot.contentKey)
       issues.push({occurrenceId: id, reason: "independent-content-mismatch"});
@@ -397,6 +1511,30 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId: id, reason: "invalid-scoped-calculation-date"});
       else if ((ref.first && (date < ref.first || date > ref.last)) || (ref.date && date !== ref.date))
         issues.push({occurrenceId: id, reason: "date-outside-independent-occurrence"});
+      else if (ref.hinduTithi && result.hinduTithi!==ref.hinduTithi)
+        issues.push({occurrenceId:id,reason:"independent-ritual-tithi-mismatch"});
+      else if (ref.anantBasis && result.calculationEvidence!==ref.anantBasis)
+        issues.push({occurrenceId:id,reason:"independent-anant-basis-mismatch"});
+      else if (ref.visarjanCompanion && result.calculationEvidence!==ref.visarjanCompanion)
+        issues.push({occurrenceId:id,reason:"independent-visarjan-companion-mismatch"});
+      else if (ref.dattaBasis && result.calculationEvidence!==ref.dattaBasis)
+        issues.push({occurrenceId:id,reason:"independent-dattatreya-pradosha-basis-mismatch"});
+      else if (ref.ganeshBasis && result.calculationEvidence!==ref.ganeshBasis)
+        issues.push({occurrenceId:id,reason:"independent-ganesh-madhyahna-basis-mismatch"});
+      else if(ref.ruleId==="vamana-jayanti-madhyahna-review"&&
+              (ref.vamanaBasis||result.calculationEvidence==="vamana-prakatya-joint-madhyahna-after-predawn-only")&&
+              result.calculationEvidence!==ref.vamanaBasis)
+        issues.push({occurrenceId:id,reason:"independent-vamana-prakatya-basis-mismatch"});
+      else if(ref.vasantBasis&&result.calculationEvidence!==ref.vasantBasis)
+        issues.push({occurrenceId:id,reason:"independent-vasant-purvahna-basis-mismatch"});
+      else if(ref.kansaBasis&&result.calculationEvidence!==ref.kansaBasis)
+        issues.push({occurrenceId:id,reason:"independent-kansa-vadh-basis-mismatch"});
+      else if (ref.gauriBasis && result.calculationEvidence!==ref.gauriBasis)
+        issues.push({occurrenceId:id,reason:"independent-gauri-tritiya-basis-mismatch"});
+      else if (ref.govardhanBasis && result.calculationEvidence!==ref.govardhanBasis)
+        issues.push({occurrenceId:id,reason:"independent-govardhan-basis-mismatch"});
+      else if (ref.monthStartTithi && result.hinduTithi!==ref.monthStartTithi)
+        issues.push({occurrenceId:id,reason:"independent-month-start-sunrise-tithi-mismatch"});
       else if (ref.trisprishaParana) {
         const e=ref.trisprishaParana;
         let parana;

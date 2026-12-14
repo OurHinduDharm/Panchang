@@ -38,7 +38,7 @@ export function resolveTaraLocation(selectedLocation) {
     throw new Error("Selected city elevation is missing; repair the city profile instead of using a fallback");
   }
   const observer = requireTaraElevation({
-    latitude, longitude, elevation, name: selectedLocation.name
+    latitude, longitude, elevation, elevationStatus: selectedLocation.elevationStatus, name: selectedLocation.name
   });
   return {
     observer,

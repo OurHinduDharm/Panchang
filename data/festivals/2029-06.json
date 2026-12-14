@@ -79,6 +79,18 @@
       "hinduTithi": "ज्येष्ठ अमावस्या"
     },
     {
+      "date": "2029-06-11",
+      "dateLabel": "11 जून",
+      "title": "दर्श अमावस्या",
+      "description": "अपराह्ण में अमावस्या की व्याप्ति के अनुसार दर्श-श्राद्ध का दिन। पितरों के निमित्त तर्पण और दान की परंपरा है।",
+      "category": "अमावस्या",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "ज्येष्ठ कृष्ण अमावस्या",
+      "sourceName": "पिथौरागढ़ की गणना · धर्मसिन्धु, दर्श-निर्णय",
+      "sourceUrl": "https://whm.cdsharma.in/dharma-nirnay?g=ds&p=5&t=path"
+    },
+    {
       "date": "2029-06-12",
       "dateLabel": "12 जून",
       "title": "शनि जयंती",
@@ -168,6 +180,16 @@
       "articleLabel": "25 मई - ज्येष्ठ शु. दशमी को गंगा दशहरा।"
     },
     {
+      "date": "2029-06-21",
+      "title": "श्री बटुक भैरव जयंती",
+      "hinduTithi": "ज्येष्ठ शुक्ल दशमी",
+      "description": "भगवान शिव के बाल-भैरव स्वरूप का पूजन, मंत्र-जप और नैवेद्य अर्पण करें।",
+      "category": "देव जयंती",
+      "reviewStatus": "approved",
+      "sourceName": "OurHinduDharm — local tithi calculation and traditional date reference",
+      "sourceUrl": "https://www.srimandir.com/hi/articles/vrat-prav-tyohar/batuk-bhairav-jayanti"
+    },
+    {
       "date": "2029-06-22",
       "dateLabel": "22 जून",
       "title": "निर्जला एकादशी",
@@ -206,15 +228,27 @@
       "sourceUrl": "https://www.drikpanchang.com/festivals/savitri/vat-purnima-date-time.html?lang=en&year=2029"
     },
     {
+      "date": "2029-06-25",
+      "dateLabel": "25 जून",
+      "title": "ज्येष्ठ पूर्णिमा व्रत",
+      "description": "ज्येष्ठ पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "ज्येष्ठ शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2029"
+    },
+    {
       "date": "2029-06-26",
       "dateLabel": "26 जून",
       "title": "ज्येष्ठ पूर्णिमा",
       "description": "ज्येष्ठ मास की उदयव्यापिनी पूर्णिमा पर स्नान, दान और जप का विशेष महत्व है।",
-      "category": "पूर्णिमा व्रत",
+      "category": "पूर्णिमा",
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "hinduTithi": "ज्येष्ठ शुक्ल पूर्णिमा (उदयव्यापिनी)",
-      "sourceName": "मासिक पूर्णिमा व्रत — उदयव्यापिनी नियम",
+      "sourceName": "ज्येष्ठ पूर्णिमा — उदयव्यापिनी तिथि",
       "sourceUrl": "https://egyankosh.ac.in/bitstream/123456789/80293/1/Block-4.pdf"
     },
     {

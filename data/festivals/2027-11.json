@@ -247,6 +247,18 @@
       "sourceUrl": "https://www.drikpanchang.com/diwali/dev-diwali/dev-deepawali-date-time.html?lang=en&year=2027"
     },
     {
+      "date": "2027-11-13",
+      "dateLabel": "13 नवंबर",
+      "title": "कार्तिक पूर्णिमा व्रत",
+      "description": "कार्तिक पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "कार्तिक शुक्ल पूर्णिमा",
+      "sourceName": "Drik Panchang — पिथौरागढ़, पूर्णिमा व्रत 2027",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?geoname-id=1259503&year=2027"
+    },
+    {
       "date": "2027-11-14",
       "dateLabel": "14 नवंबर",
       "title": "कार्तिक पूर्णिमा",
@@ -433,11 +445,23 @@
     {
       "date": "2027-11-27",
       "dateLabel": "27 नवंबर",
-      "title": "श्री बाला सिद्धविद्या जयंती",
-      "description": "मार्गशीर्ष कृष्ण चतुर्दशी को सिद्धविद्या श्री बाला त्रिपुरसुंदरी की जयंती मनाई जाती है। इस अवसर पर भगवती श्री बाला त्रिपुरसुंदरी की स्तोत्रात्मक उपासना करें।",
-      "category": "जयंती",
+      "title": "श्री बाला त्रिपुरसुंदरी जयंती",
+      "description": "मार्गशीर्ष कृष्ण चतुर्दशी को श्री बाला त्रिपुरसुंदरी की जयंती मनाई जाती है। इस अवसर पर भगवती श्री बाला त्रिपुरसुंदरी की स्तोत्रात्मक उपासना करें।",
+      "category": "देवी जयंती",
       "reviewStatus": "approved",
       "hinduTithi": "मार्गशीर्ष कृष्ण चतुर्दशी"
+    },
+    {
+      "date": "2027-11-27",
+      "dateLabel": "27 नवंबर",
+      "title": "दर्श अमावस्या",
+      "description": "अपराह्ण में अमावस्या की व्याप्ति के अनुसार दर्श-श्राद्ध का दिन। पितरों के निमित्त तर्पण और दान की परंपरा है।",
+      "category": "अमावस्या",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "मार्गशीर्ष कृष्ण अमावस्या",
+      "sourceName": "पिथौरागढ़ की गणना · धर्मसिन्धु, दर्श-निर्णय",
+      "sourceUrl": "https://whm.cdsharma.in/dharma-nirnay?g=ds&p=5&t=path"
     },
     {
       "date": "2027-11-28",

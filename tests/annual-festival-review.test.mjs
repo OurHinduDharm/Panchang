@@ -342,7 +342,7 @@ test("2030 avatar components resolve independently without promoting combined so
     const annual=await read("ohd-annual-panchang-review-"+year+".json");
     const review=buildAvatarComponentReview({annual,sourceMonths,year});
     assert.equal(review.cards.length,4);
-    assert.equal(review.counts.components,9);
+    assert.equal(review.counts.components,8);
     for(const card of review.cards){
       assert.equal(card.selectedDate,null);
       assert.equal(card.publishable,false);
@@ -449,68 +449,8 @@ test("standalone Parashurama uses explicit Dharmasindhu precedence; composite st
 });
 
 
-test("real 2030 Siddhilakshmi compares ordinary Udaya and Dwadashi-ksaya calendar hypotheses independently",async()=>{
-  const {buildSiddhilakshmiReview}=await import("../scripts/review-siddhilakshmi-jayanti.mjs");
-  const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2030.json",import.meta.url),"utf8"));
-  const r=buildSiddhilakshmiReview(annual);
-  assert.equal(r.ordinaryUdayaCandidateDate,"2030-05-14");
-  assert.equal(r.possibleSmartaCalendarDate,"2030-05-13");
-  assert.deepEqual(r.sunriseSequence,[9,10,12]);
-  assert.equal(r.candidateDate,null);
-  assert.equal(r.selectedDate,null);
-  assert.equal(r.publishable,false);
-  assert.equal(r.parana,undefined);
-  const comparison=buildSiddhilakshmiReview({...annual,dailyPanchang:annual.dailyPanchang.filter(d=>d.date!=="2030-05-15")});
-  assert.equal(comparison.candidateDate,null);
-  assert.equal(comparison.possibleSmartaCalendarDate,null);
-  console.log("SIDDHILAKSHMI_REVIEW="+JSON.stringify(r));
-});
 
 
-test("Siddhilakshmi holdout exceptional-year reference patterns remain review-only",async()=>{
-  const {buildSiddhilakshmiReview}=await import("../scripts/review-siddhilakshmi-jayanti.mjs");
-  const data=JSON.parse(await readFile(new URL("../data/references/siddhilakshmi-exception-patterns.json",import.meta.url),"utf8"));
-  const at=(date,time)=>Date.parse(date+"T"+time+"+05:30");
-  const iso=t=>new Date(t).toISOString();
-  for(const r of data.records){
-    // Reconstruct sunrise partitions for the verified central transitions.
-    // The outer Dashami/Trayodashi rows are clipped test padding, not claims
-    // about their actual astronomical beginning or end.
-    const samples=r.sunriseEvidence.slice(r.sunriseEvidence.findIndex(s=>s[3]===9));
-    const endIndex=samples.findIndex(s=>s[3]===12);
-    const times=samples.map(s=>at(s[0],s[1]));
-    const end=times[endIndex+1]??times[endIndex]+86400000;
-    const segments=[[9,times[0],Date.parse(r.ekadashiStart)],
-      [10,Date.parse(r.ekadashiStart),Date.parse(r.ekadashiEnd)],
-      [11,Date.parse(r.ekadashiEnd),Date.parse(r.dwadashiEnd)],
-      [12,Date.parse(r.dwadashiEnd),end]];
-    const dailyPanchang=samples.slice(0,endIndex+1).map((s,i)=>{
-      const a=times[i],b=times[i+1]??end;
-      return {date:s[0],masa:"वैशाख",paksha:"शुक्ल पक्ष",sunrise:iso(a),sunset:iso(at(s[0],s[2])),
-        sunriseTithi:{masa:"वैशाख"},tithiIntervals:segments
-          .map(([index,x,y])=>[index,Math.max(a,x),Math.min(b,y)])
-          .filter(([,x,y])=>x<y).map(([index,x,y])=>({index,startTime:iso(x),endTime:iso(y)}))};
-    });
-    const result=buildSiddhilakshmiReview({year:r.year,dailyPanchang});
-    const candidate=r.pattern==="dwadashi-ksaya"?result.possibleSmartaCalendarDate:result.referencePatternReview?.candidateDate;
-    assert.equal(candidate,r.referenceDate,r.year+" "+r.city);
-    assert.equal(result.candidateDate,null);
-    assert.equal(result.selectedDate,null);
-    assert.equal(result.publishable,false);
-    assert.equal(result.autoApproved,false);
-    if(r.pattern==="ekadashi-ksaya"){
-      assert.deepEqual(result.variants.udayaDates,[]);
-      assert.equal(result.referencePatternReview.pattern,"ekadashi-ksaya-one-daylight-overlap");
-    }else if(r.pattern==="ekadashi-vriddhi"){
-      assert.equal(result.variants.udayaDates.length,2);
-      assert.equal(result.referencePatternReview.pattern,"ekadashi-vriddhi-followed-by-dwadashi-at-sunrise");
-      const truncated=buildSiddhilakshmiReview({year:r.year,dailyPanchang:dailyPanchang.filter(d=>d.date<=r.referenceDate)});
-      assert.equal(truncated.referencePatternReview,undefined);
-    }else{
-      assert.deepEqual(result.sunriseSequence,[9,10,12]);
-    }
-  }
-});
 
 
 test("one regular Phalguna Chaturdashi cycle routes only to Maha Shivaratri",()=>{
@@ -624,7 +564,7 @@ test("2031 catalogue binds independent slots once and retains held components an
   const find=title=>result.decisions.find(row=>row.sourceTitle===title);
   assert.equal(find("भैया दूज / यम द्वितीया").selectedDate,"2031-11-16");
   assert.equal(find("मातंगी महाविद्या जयंती").selectedDate,"2031-04-24");
-  assert.equal(find("सिद्धिलक्ष्मी जयंती").selectedDate,"2031-05-03");
+  assert.equal(find("श्री सिद्धिलक्ष्मी जयंती").selectedDate,"2031-05-03");
   const card=find("वराह जयंती / हरतालिका तीज");
   assert.equal(card.selectedDate,null);
   assert.deepEqual(card.sourceContent,sourceMonths[7].events.find(e=>e.title===card.sourceTitle));
@@ -752,14 +692,14 @@ test("monthly Ashtami review distinguishes the old Kalashtami qualification and 
  assert.equal(reviewExistingNightRituals(broken).find(p=>p.title==="कालभैरव जयंती").occurrences[0].ritualWindowCandidateDate,null);
 });
 
-test("real source catalogue reuses night ritual and Bala evidence without public migration",async()=>{
+test("real source catalogue reuses night ritual evidence without public migration",async()=>{
  const read=async path=>JSON.parse(await readFile(new URL("../data/"+path,import.meta.url)));
  const sourceMonths=await Promise.all(Array.from({length:12},(_,i)=>read("festivals/2030-"+String(i+1).padStart(2,"0")+".json")));
  const manifest=await read("reviews/observance-rule-mapping-2030.json");
  for(const year of [2030,2031]){
   const annual=await read("ohd-annual-panchang-review-"+year+".json");
   const result=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
-  for(const title of ["मासिक कालाष्टमी","मासिक कृष्ण जन्माष्टमी","कालभैरव जयंती","गोवत्स द्वादशी","देव दीपावली","श्री बाला सिद्धविद्या जयंती"]){
+  for(const title of ["मासिक कालाष्टमी","मासिक कृष्ण जन्माष्टमी","कालभैरव जयंती","गोवत्स द्वादशी","देव दीपावली"]){
    const cards=result.decisions.filter(row=>row.sourceTitle===title);
    assert.ok(cards.length,title);
    assert.ok(cards.every(row=>row.components?.some(c=>c.title===title)&&row.publishable===false),title);
@@ -775,10 +715,9 @@ test("real source catalogue reuses night ritual and Bala evidence without public
   const bachhBaras=result.decisions.find(row=>row.sourceTitle==="गोवत्स द्वादशी (बछबारस)");
   assert.equal(bachhBaras.selectedDate,null);
   assert.ok(bachhBaras.components.every(c=>c.ruleId!==govatsa.ruleId));
-  assert.ok(result.balaReview.every(row=>row.selectedDate===null&&row.publishable===false));
-  if(year===2030)assert.deepEqual(result.comparison.differences.filter(d=>d.outcome==="different").map(d=>[d.recordKey,d.calculatedDate]),[["2030-08-05::मासिक स्कन्द षष्ठी","2030-08-04"]]);
+  if(year===2030)assert.deepEqual(result.comparison.differences.filter(d=>d.outcome==="different").map(d=>[d.recordKey,d.calculatedDate]),[]);
   assert.equal(result.inventory.sourceCardsAccountedFor,result.counts.sourceCards);
-  console.log("NIGHT_RITUAL_REVIEW="+JSON.stringify({year,counts:result.counts,bala:result.balaReview,night:result.nightRitualReview.map(p=>({title:p.title,cycles:p.occurrences.length,candidates:p.occurrences.filter(r=>r.ritualWindowCandidateDate).length,suppressed:p.occurrences.filter(r=>r.suppressedByAnnualObservance).length}))}));
+  console.log("NIGHT_RITUAL_REVIEW="+JSON.stringify({year,counts:result.counts,night:result.nightRitualReview.map(p=>({title:p.title,cycles:p.occurrences.length,candidates:p.occurrences.filter(r=>r.ritualWindowCandidateDate).length,suppressed:p.occurrences.filter(r=>r.suppressedByAnnualObservance).length}))}));
  }
 });
 
@@ -792,7 +731,7 @@ test("existing festival puja rules bind only their own lunar components",async()
   const result=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
   const cases=[["काली चौदस","काली चौदस","kali-chaudas-nishita"],
     ["दीपावली / लक्ष्मी-गणेश पूजन","लक्ष्मी-गणेश पूजन","diwali-lakshmi-puja"],
-    ["वसंत पंचमी / श्री पंचमी / सरस्वती सिद्धविद्या जयंती","वसंत पंचमी","vasant-panchami-saraswati"]];
+    ["वसंत पंचमी / श्री पंचमी / सरस्वती पूजन","वसंत पंचमी","vasant-panchami-saraswati"]];
   for(const [title,component,ruleId] of cases){
    const row=result.decisions.find(r=>r.sourceTitle===title);
    assert.ok(row,title);
@@ -815,7 +754,7 @@ test("existing festival puja rules bind only their own lunar components",async()
   }
   const vasant=result.nightRitualReview.find(p=>p.ruleId==="vasant-panchami-saraswati");
   assert.ok(vasant.occurrences.flatMap(r=>r.evaluations).every(e=>typeof e.daylightOverlapMs==="number"));
-  if(year===2030)assert.deepEqual(result.comparison.differences.filter(d=>d.outcome==="different").map(d=>[d.recordKey,d.calculatedDate]),[["2030-08-05::मासिक स्कन्द षष्ठी","2030-08-04"]]);
+  if(year===2030)assert.deepEqual(result.comparison.differences.filter(d=>d.outcome==="different").map(d=>[d.recordKey,d.calculatedDate]),[]);
   assert.equal(result.inventory.sourceCardsAccountedFor,result.counts.sourceCards);
   console.log("PUJA_COMPONENT_REVIEW="+JSON.stringify({year,counts:result.counts,profiles:result.nightRitualReview.filter(p=>cases.some(c=>c[2]===p.ruleId)).map(p=>({title:p.title,candidates:p.occurrences.map(r=>r.ritualWindowCandidateDate)}))}));
  }
@@ -957,8 +896,15 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     const annual=await read("ohd-annual-panchang-review-"+year+".json");
     const review=buildAnnualFestivalReview({annual,manifest,sourceMonths,year});
     const all=[...review.decisions,...review.unmapped];
-    assert.equal(all.length,364); // Public source inventory excludes the former Krishna Padmanabha card.
-    assert.equal(new Set(all.map(row=>row.recordKey)).size,364);
+    // The separate Aparajita Puja card is conserved alongside Vijayadashami.
+    const maghaId="2030-09-25::मघा श्राद्ध";
+    assert.equal(all.filter(row=>row.recordKey===maghaId).length,1);
+    const chaturdashiId="2030-09-26::चतुर्दशी श्राद्ध";
+    assert.equal(all.filter(row=>row.recordKey===chaturdashiId).length,1);
+    const legacy=all.filter(row=>row.recordKey!==maghaId&&row.recordKey!==chaturdashiId);
+    assert.equal(legacy.length,394);
+    assert.equal(new Set(all.map(row=>row.recordKey)).size,396);
+    assert.equal(all.filter(row=>row.recordKey==="2030-10-06::श्री अपराजिता पूजन").length,1);
     assert.ok(!all.some(row=>row.sourceTitle==="कृष्ण पद्मनाभ द्वादशी"));
     assert.ok(all.every(row=>row.publishable===false));
     const selected=review.decisions.filter(row=>row.selectedDate);
@@ -1022,7 +968,7 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     assert.equal(find("रूप-व्रत — द्वादशी प्रातः पूजन").selectedDate,null);
     assert.ok(find("नीराजन-व्रत").components[0].occurrences.some(r=>r.source==="narada-sanskrit-urja"));
     if(year===2030){
-      assert.deepEqual(review.comparison.differences.filter(d=>d.outcome==="different").map(d=>[d.recordKey,d.calculatedDate]),[["2030-08-05::मासिक स्कन्द षष्ठी","2030-08-04"]]);
+      assert.deepEqual(review.comparison.differences.filter(d=>d.outcome==="different").map(d=>[d.recordKey,d.calculatedDate]),[]);
       continue;
     }
     const cycles=review.decisions.flatMap(row=>(row.components??[]).filter(c=>c.ruleId==="monthly-tithi-slot").flatMap(c=>c.occurrences));
@@ -1040,6 +986,69 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     assert.equal(ksaya.reason,"daylight-panchami-shashthi-conjunction");
     assert.equal(ksaya.publishable,false);
   }
+});
+
+test("spring festival candidates fail closed for ambiguous, missing or boundary-only windows",async()=>{
+ const {selectSpringFestivalCandidate:select}=await import("../scripts/annual-existing-ritual-evidence.mjs");
+ const make=(date,ms,complete=true)=>({date,pradoshaOverlapMs:ms,karanaEvidenceComplete:complete,
+  windows:ms?[{label:"होलिका-दहन — प्रदोष काल",start:date+"T13:00:00Z",end:date+"T14:00:00Z"}]:[]});
+ const first=make("2031-03-08",3600000),next=make("2031-03-09",0);
+ const cycle=(evaluations,monthKind="regular")=>({monthKind,windows:[{}],evaluations});
+ assert.equal(select([cycle([first,next])],"holika").candidateDate,first.date);
+ assert.equal(select([cycle([first,next])],"vasant").candidateDate,first.date);
+ assert.equal(select([cycle([first,{...next,karanaEvidenceComplete:false}])],"holika").candidateDate,null);
+ assert.equal(select([cycle([first,make(next.date,300000)])],"holika").candidateDate,null);
+ assert.equal(select([cycle([make(first.date,60000),next])],"holika").candidateDate,null);
+ assert.equal(select([cycle([first,next],"adhika")],"holika").candidateDate,null);
+ assert.equal(select([cycle([first,next]),cycle([first,next])],"vasant").candidateDate,null);
+ assert.equal(select([cycle([{...first,windows:[{...first.windows[0],label:"वैकल्पिक मुहूर्त"}]},next])],"holika").candidateDate,null);
+ assert.equal(select([cycle([first,next])],"holika").publishable,false);
+});
+test("review spring dates through 2032 without using reference dates as inputs",{timeout:120000},async()=>{
+ const {reviewSpringFestivalCandidates}=await import("../scripts/annual-existing-ritual-evidence.mjs");
+ const {readFile}=await import("node:fs/promises");
+ const {generateYear}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+ for(const year of [2031,2032]){
+  const annual=year===2031?JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2031.json",import.meta.url))):(await generateYear(year)).annualReview;
+  const review=reviewSpringFestivalCandidates(annual.dailyPanchang);
+  const dates=year===2031?["2031-01-27","2031-03-08"]:["2032-02-15","2032-03-26"];
+  assert.equal(review.publishable,false);
+  for(const [i,key] of ["vasant","holika"].entries()){
+   const result=review[key];
+   assert.equal(result.publishable,false);
+   if(key==="vasant"){
+    assert.equal(result.candidateDate,dates[i],key);
+    const expected=year===2031?["07:02","12:22"]:["06:49","12:23"];
+    const window=result.windows[0];
+    for(const [actual,time] of [[window.start,expected[0]],[window.end,expected[1]]])
+      assert.ok(Math.abs(Date.parse(actual)-Date.parse(dates[i]+"T"+time+":00+05:30"))<=60000);
+   }else{
+    assert.equal(result.candidateDate,dates[i],key);
+    const expected=year===2031?["2031-03-08T22:00:00+05:30","2031-03-09T00:20:00+05:30"]:
+      ["2032-03-26T18:24:00+05:30","2032-03-26T20:44:00+05:30"];
+    const primary=result.windows[0];
+    for(const [actual,witness] of [[primary.start,expected[0]],[primary.end,expected[1]]])
+      assert.ok(Math.abs(Date.parse(actual)-Date.parse(witness))<=120000,JSON.stringify({actual,witness,year}));
+   }
+  }
+  console.log("SPRING_RELEASE_REVIEW="+JSON.stringify({year,vasant:review.vasant,holika:review.holika,evidence:review.evidence}));
+ }
+});
+
+test("annual Karana normalization repairs only the pinned scanner consecutive one-minute gap",async()=>{
+ const {normalizeAnnualKaranaIntervals:normalize}=await import("../scripts/annual-existing-ritual-evidence.mjs");
+ const rows=[{name:"विष्टि",start:"2031-03-08T03:00:00Z",end:"2031-03-08T16:30:00Z"},
+  {name:"बव",start:"2031-03-08T16:31:00Z",end:"2031-03-09T04:00:00Z"}];
+ const start=Date.parse(rows[0].start),end=Date.parse(rows[1].end);
+ assert.equal(completeKaranaEvidence(rows,start,end),null);
+ const fixed=normalize(rows);
+ assert.equal(Date.parse(fixed[1].start),Date.parse(rows[0].end));
+ assert.ok(completeKaranaEvidence(fixed,start,end));
+ assert.equal(rows[1].start,"2031-03-08T16:31:00Z");
+ for(const changes of [{name:"बालव"},{name:"—"},{start:"2031-03-08T16:32:00Z"},{start:"2031-03-08T16:30:59Z"}]){
+  const invalid=normalize([rows[0],{...rows[1],...changes}]);
+  assert.equal(completeKaranaEvidence(invalid,start,end),null);
+ }
 });
 
 test("Holika Karana coverage fails closed for gaps, unknown names and conflicting overlaps",()=>{
@@ -1113,6 +1122,36 @@ test("Mahalaya requires one contiguous regular Krishna Pratipada through Amavasy
  assert.equal(ambiguous.chain,null);assert.equal(ambiguous.integrity.completeChains,2);
 });
 
+test("2026 owner Pithoragarh Shraddha references: ordinary tithis, Bharani, Sarvapitri and Pratipada geometry",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2026.json",import.meta.url),"utf8"));
+ const review=reviewAnnualShraddha(annual);
+ const dates=["09-27","09-28","09-29","09-30","09-30","10-01","10-02","10-03","10-04","10-05","10-06","10-07","10-08"];
+ assert.equal(review.bharani.completeRegularPaksha,true);
+ for(let i=0;i<dates.length;i++){
+  const row=review.tithis.find(c=>c.index===15+i&&c.mahalayaPakshaMember);
+  assert.equal(row?.selectedDate,"2026-"+dates[i],"tithi index "+(15+i));
+ }
+ assert.equal(review.bharani.selectedDate,"2026-09-29");
+ const amavasya=review.tithis.find(c=>c.index===29&&c.mahalayaPakshaMember);
+ assert.equal(amavasya?.ritualCandidateDate,"2026-10-10");
+ const pratipada=review.tithis.find(c=>c.index===15&&c.mahalayaPakshaMember);
+ const day=annual.dailyPanchang.find(d=>d.date==="2026-09-27");
+ const rise=Date.parse(day.sunrise),set=Date.parse(day.sunset);
+ assert.ok(rise<set);
+ const date="2026-09-27T",at=f=>rise+(set-rise)*f;
+ const near=(actual,expected)=>assert.ok(Math.abs(actual-Date.parse(expected+"+05:30"))<=180000,
+   JSON.stringify({actual:new Date(actual).toISOString(),expected}));
+ near(at(7/15),date+"11:36:00");
+ near(at(8/15),date+"12:24:00");
+ near(at(9/15),date+"13:12:00");
+ near(at(12/15),date+"15:36:00");
+ near(Date.parse(pratipada.windows[0].start),"2026-09-26T22:18:00");
+ near(Date.parse(pratipada.windows.at(-1).end),"2026-09-27T20:58:00");
+ // Purnima, Chaturdashi and Magha nakshatra are separate rites and
+ // not promoted by the ordinary Mahalaya calculation.
+});
+
 test("2030 and 2031 shraddha slots remain separate from unrelated combined observances",async()=>{
  const {readFile}=await import("node:fs/promises");
  const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
@@ -1144,7 +1183,8 @@ test("2030 and 2031 shraddha slots remain separate from unrelated combined obser
    assert.equal(card.publishable,false);
   }
   const ordinary=report.decisions.flatMap(row=>(row.components??[]).filter(c=>c.ruleId==="mahalaya-tithi-aparahna-review"&&c.selectedDate).map(c=>({title:c.title,date:c.selectedDate})));
-  assert.equal(ordinary.length,5);
+  assert.equal(ordinary.length,13);
+  assert.equal(new Set(ordinary.map(c=>c.title)).size,13);
   assert.ok(ordinary.some(c=>c.title==="प्रतिपदा श्राद्ध"&&c.date===(year===2030?"2030-09-12":"2031-10-01")));
   assert.ok(ordinary.some(c=>c.title==="द्वादशी श्राद्ध"&&c.date===(year===2030?"2030-09-24":"2031-10-12")));
   assert.equal(shraddhaCatalogueComponent({hinduTithi:"आश्विन कृष्ण प्रतिपदा"},"पितृपक्ष प्रारम्भ",review).selectedDate,null);
@@ -2035,7 +2075,7 @@ test("monthly Darsha uses independent Aparahna cycles and distinguishes adhika, 
    assert.notEqual(bhadra[0].cycleId,bhadra[1].cycleId);
    assert.equal(selected.length,12);
   }
-  const standalone=report.decisions.find(c=>c.sourceTitle==="दर्श अमावस्या");
+  const standalone=report.decisions.find(c=>c.recordKey==="2030-11-24::दर्श अमावस्या");
   assert.ok(standalone?.components.some(c=>c.ruleId==="darsha-amavasya-aparahna-review"));
   if(year===2030){
    // The historical card is a valid earlier-tradition witness, not a
@@ -2050,7 +2090,9 @@ test("monthly Darsha uses independent Aparahna cycles and distinguishes adhika, 
    ]);
   }
   const jyeshtha=report.independentCompositeCalendar.held.filter(c=>c.title==="दर्श अमावस्या"&&c.reason==="duplicate-target-date-title");
-  assert.ok(jyeshtha.length>=2);
+  assert.equal(jyeshtha.length,0,"The corrected May/June source no longer duplicates Darsha");
+  const jyeshthaCard=report.decisions.find(c=>c.recordKey.startsWith("2030-05-31::"));
+  assert.ok(jyeshthaCard.components.some(c=>c.title==="दर्श अमावस्या"));
   assert.equal(darshaCatalogueComponent({hinduTithi:"आश्विन कृष्ण अमावस्या"},"आश्विन अमावस्या",rows),null);
   assert.equal(darshaCatalogueComponent({hinduTithi:"आश्विन कृष्ण चतुर्दशी"},"दर्श अमावस्या",rows),null);
   assert.equal(darshaCatalogueComponent({hinduTithi:"भाद्रपद कृष्ण अमावस्या"},"अधिक दर्श अमावस्या",rows),null);
@@ -2087,7 +2129,7 @@ test("Purnima monthly cycles preserve general date, fasting day and adhika indep
   }
   const ashVrat=report.decisions.find(c=>c.sourceTitle.includes("आषाढ़ पूर्णिमा व्रत"));
   assert.equal(ashVrat.components.find(c=>c.title==="आषाढ़ पूर्णिमा व्रत").selectedDate,ash.fastingDate);
-  assert.equal(ashVrat.selectedDate,null);
+  assert.equal(ashVrat.sourceTitle,"आषाढ़ पूर्णिमा व्रत");
   assert.equal(purnimaCatalogueComponent({hinduTithi:"वैशाख शुक्ल पूर्णिमा"},"बुद्ध पूर्णिमा",rows),null);
   assert.equal(purnimaCatalogueComponent({hinduTithi:"ज्येष्ठ शुक्ल पूर्णिमा"},"वट पूर्णिमा व्रत",rows),null);
   assert.equal(purnimaCatalogueComponent({hinduTithi:"आश्विन शुक्ल पूर्णिमा"},"शरद पूर्णिमा",rows),null);
@@ -2148,7 +2190,7 @@ test("monthly Skanda selects conjunction, repeated Pausha and adhika cycles inde
    assert.equal(shravana.selectedDate,"2030-08-04");
    assert.equal(shravana.reason,"daylight-panchami-shashthi-conjunction");
    assert.deepEqual(shravana.sunriseDates,["2030-08-05"]);
-   assert.equal(report.decisions.find(c=>c.recordKey==="2030-08-05::मासिक स्कन्द षष्ठी").selectedDate,"2030-08-04");
+   assert.equal(report.decisions.find(c=>c.recordKey==="2030-08-04::मासिक स्कन्द षष्ठी").selectedDate,"2030-08-04");
    const a=monthlySkandaCatalogueComponent({date:"2030-12-29",hinduTithi:"पौष शुक्ल षष्ठी"},"मासिक स्कन्द षष्ठी",rows);
    assert.equal(a.selectedDate,"2030-12-29");
    assert.equal(monthlySkandaCatalogueComponent({date:"2029-12-29",hinduTithi:"पौष शुक्ल षष्ठी"},"मासिक स्कन्द षष्ठी",rows).selectedDate,null);
@@ -2163,6 +2205,30 @@ test("monthly Skanda selects conjunction, repeated Pausha and adhika cycles inde
   console.log("MONTHLY_SKANDA="+JSON.stringify({year,cycles:rows.map(c=>({month:c.month,kind:c.monthKind,date:c.selectedDate,reason:c.reason}))}));
  }
 });
+test("Pithoragarh monthly Skanda cards follow daylight conjunction without moving nearby observances",async()=>{
+ const {reviewAnnualMonthlySkanda}=await import("../scripts/annual-monthly-skanda-evidence.mjs");
+ const read=async p=>JSON.parse(await readFile(new URL("../data/"+p,import.meta.url),"utf8"));
+ const title="मासिक स्कन्द षष्ठी";
+ for(const [month,solarDay,sunriseDay,label,lunarMonth,otherTitle] of [
+  ["2029-10","2029-10-12","2029-10-13","12 अक्टूबर","आश्विन","शारदीय नवरात्र पंचमी — माँ स्कन्दमाता"],
+  ["2030-08","2030-08-04","2030-08-05","4 अगस्त","श्रावण","नाग पंचमी / कल्कि जयंती"]
+ ]){
+  const annual=await read("ohd-annual-panchang-review-"+month.slice(0,4)+".json");
+  const {events}=await read("festivals/"+month+".json");
+  const cycles=reviewAnnualMonthlySkanda(annual).filter(c=>c.month===lunarMonth&&c.selectedDate?.startsWith(month));
+  assert.equal(cycles.length,1);
+  assert.equal(cycles[0].reason,"daylight-panchami-shashthi-conjunction");
+  assert.deepEqual(cycles[0].sunriseDates,[sunriseDay]);
+  assert.equal(cycles[0].selectedDate,solarDay);
+  assert.deepEqual(events.filter(e=>e.title===title).map(e=>[e.date,e.dateLabel,e.hinduTithi]),[
+   [cycles[0].selectedDate,label,lunarMonth+" शुक्ल षष्ठी"]
+  ]);
+  assert.ok(events.some(e=>e.title===otherTitle&&e.date===solarDay));
+ }
+ const {events}=await read("festivals/2029-07.json");
+ assert.deepEqual(events.filter(e=>e.title==="मासिक दुर्गाष्टमी").map(e=>e.date),["2029-07-18"]);
+});
+
 test("Skanda transition requires Panchami continuity and holds minute boundaries",async()=>{
  const {selectMonthlySkandaCycle}=await import("../scripts/annual-monthly-skanda-evidence.mjs");
  const dates=["2030-01-01","2030-01-02"];
@@ -2361,6 +2427,31 @@ test("Mahashtami distinguishes one-ghati and three-muhurta source readings, with
  assert.equal(reviewMahaAshtamiSourcePrecedence({...base,month:"पौष"},byDate).selectedDate,null);
  assert.equal(reviewMahaAshtamiSourcePrecedence({...base,cycleId:null},byDate).selectedDate,null);
  assert.equal(reviewMahaAshtamiSourcePrecedence({...base,monthKind:"adhika"},byDate).selectedDate,null);
+});
+
+
+test("Sharad Mahashtami repeated sunrise requires an unbroken complete first Ashtami day and next Navami",async()=>{
+ const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+ const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+ const {reviewAnnualMonthlyDurgashtami,reviewMahaAshtamiSourcePrecedence}=await import("../scripts/annual-monthly-durgashtami-evidence.mjs");
+ const annual=JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2027.json",import.meta.url)));
+ const [cycle]=reviewAnnualMonthlyDurgashtami(annual).filter(c=>c.month==="आश्विन"&&c.monthKind==="regular");
+ assert.ok(cycle);
+ const days=new Map(normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang)).map(d=>[d.date,d]));
+ const result=reviewMahaAshtamiSourcePrecedence(cycle,days);
+ assert.equal(result.selectedDate,"2027-10-07");
+ assert.equal(result.reason,"dharmasindhu-mahashtami-shuddha-complete-first-day");
+ assert.equal(result.publishable,false);
+ const missing=new Map(days); missing.delete("2027-10-09");
+ assert.equal(reviewMahaAshtamiSourcePrecedence(cycle,missing).selectedDate,null);
+ const badTail=new Map(days);
+ const tail=structuredClone(badTail.get("2027-10-08"));
+ tail.tithis[1].index=9;
+ badTail.set(tail.date,tail);
+ assert.equal(reviewMahaAshtamiSourcePrecedence(cycle,badTail).selectedDate,null);
+ const gap=structuredClone(cycle); gap.windows[1].end=gap.windows[1].start;
+ assert.equal(reviewMahaAshtamiSourcePrecedence(gap,days).selectedDate,null);
+ assert.equal(reviewMahaAshtamiSourcePrecedence({...cycle,monthKind:"adhika"},days).selectedDate,null);
 });
 
 

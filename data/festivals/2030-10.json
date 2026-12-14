@@ -159,6 +159,18 @@
       "secondarySourceUrl": "https://www.drikpanchang.com/calendars/indian/indiancalendar.html?lang=en&year=2030"
     },
     {
+      "date": "2030-10-06",
+      "dateLabel": "6 अक्टूबर",
+      "title": "श्री अपराजिता पूजन",
+      "description": "विजयादशमी के अपराह्ण में देवी अपराजिता का पूजन किया जाता है। कुछ परंपराओं में इसके साथ शमी-पूजन और सीमोल्लंघन भी करते हैं।",
+      "category": "पर्व",
+      "hinduTithi": "आश्विन शुक्ल दशमी",
+      "sourceName": "निर्णयसिन्धु, विजयादशमी · दृक् पंचांग पिथौरागढ़",
+      "sourceUrl": "https://www.drikpanchang.com/festivals/vijayadashami/aparajita-puja-date-time.html?geoname-id=1259503&year=2030&lang=hi",
+      "reviewStatus": "approved",
+      "showReviewStatus": false
+    },
+    {
       "date": "2030-10-07",
       "dateLabel": "7 अक्टूबर",
       "title": "पापांकुशा एकादशी",
@@ -261,6 +273,18 @@
       "hinduTithi": "आश्विन शुक्ल पूर्णिमा",
       "secondarySourceName": "Drik Panchang — 2030 Indian Calendar",
       "secondarySourceUrl": "https://www.drikpanchang.com/calendars/indian/indiancalendar.html?lang=en&year=2030"
+    },
+    {
+      "date": "2030-10-11",
+      "dateLabel": "11 अक्टूबर",
+      "title": "आश्विन पूर्णिमा व्रत",
+      "description": "आश्विन पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2030"
     },
     {
       "date": "2030-10-15",
@@ -506,6 +530,18 @@
       "sourceUrl": "https://www.drikpanchang.com/hindu-goddesses/parvati/mahavidya/dasha-mahavidya-jayanti-dates.html?year=2030",
       "articleUrl": "https://ourhindudharm.blogspot.com/2022/09/Kakaradi-Kali-sahasranam-stotra.html",
       "articleLabel": "श्री काली ककारादि सहस्रनाम स्तोत्र पढ़ें"
+    },
+    {
+      "date": "2030-10-26",
+      "dateLabel": "26 अक्टूबर",
+      "title": "दर्श अमावस्या",
+      "description": "अपराह्ण में अमावस्या की व्याप्ति के अनुसार दर्श-श्राद्ध का दिन। पितरों के निमित्त तर्पण और दान की परंपरा है।",
+      "category": "अमावस्या",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "कार्तिक कृष्ण अमावस्या",
+      "sourceName": "पिथौरागढ़ की गणना · धर्मसिन्धु, दर्श-निर्णय",
+      "sourceUrl": "https://whm.cdsharma.in/dharma-nirnay?g=ds&p=5&t=path"
     },
     {
       "date": "2030-10-27",

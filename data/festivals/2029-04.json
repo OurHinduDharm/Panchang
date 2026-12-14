@@ -70,6 +70,18 @@
       "sourceUrl": "https://github.com/OurHinduDharm/Panchang/issues/546#issuecomment-7464902696"
     },
     {
+      "date": "2029-04-13",
+      "dateLabel": "13 अप्रैल",
+      "title": "अधिक दर्श अमावस्या",
+      "description": "अपराह्ण में अमावस्या की व्याप्ति के अनुसार दर्श-श्राद्ध का दिन। पितरों के निमित्त तर्पण और दान की परंपरा है।",
+      "category": "अमावस्या",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "अधिक चैत्र कृष्ण अमावस्या",
+      "sourceName": "पिथौरागढ़ की गणना · धर्मसिन्धु, दर्श-निर्णय",
+      "sourceUrl": "https://whm.cdsharma.in/dharma-nirnay?g=ds&p=5&t=path"
+    },
+    {
       "date": "2029-04-14",
       "dateLabel": "14 अप्रैल",
       "title": "चैत्र नवरात्र प्रारम्भ",
@@ -400,6 +412,21 @@
       "secondaryArticleLabel": "नवमी हवन विधि"
     },
     {
+      "date": "2029-04-23",
+      "dateLabel": "23 अप्रैल",
+      "title": "चैत्र नवरात्र पारण",
+      "description": "नौ तिथियों तक उपवास करने की पद्धति में नवमी समाप्त होने के बाद दशमी में पारण करें। कलश-विसर्जन की विधि अलग है।",
+      "category": "नवरात्रि",
+      "hinduTithi": "चैत्र शुक्ल दशमी",
+      "muhurtaRule": "navratri-parana",
+      "articleUrl": "https://ourhindudharm.blogspot.com/p/kalashvisarjan.html",
+      "articleLabel": "पारण की परंपरा और कलश-विसर्जन विधि",
+      "sourceName": "पिथौरागढ़ की स्थानीय गणना · दृक् पंचांग नवरात्र पारण",
+      "sourceUrl": "https://www.drikpanchang.com/navratri/chaitra/events/navratri-parana-date-time.html?geoname-id=1259503&year=2029&lang=hi",
+      "reviewStatus": "approved",
+      "showReviewStatus": false
+    },
+    {
       "date": "2029-04-24",
       "dateLabel": "24 अप्रैल",
       "title": "कामदा एकादशी",
@@ -464,6 +491,18 @@
       "manvadiMonthKind": "regular",
       "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
       "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
+    },
+    {
+      "date": "2029-04-28",
+      "dateLabel": "28 अप्रैल",
+      "title": "चैत्र पूर्णिमा व्रत",
+      "description": "चैत्र पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "चैत्र शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2029"
     }
   ]
 }

@@ -1,6 +1,7 @@
 // The daily page uses the same browser preference. Only public city IDs
 // cross page boundaries; exact GPS, addresses and free-form results do not.
-import {findTaraPlace} from "./annual-tara-place-search.mjs";
+import {normalizeSavedCityId} from "./annual-tara-pithoragarh-identity.mjs";
+import {findTaraPlace,searchTaraPlaces} from "./annual-tara-place-search.mjs";
 import {locations} from "./annual-tara-locations.mjs";
 import {resolveCityObserver} from "./panchang-city-observer.mjs";
 
@@ -16,7 +17,8 @@ function fromPublicPlace(place, identity, elevationStatus) {
     elevationStatus, ...identity};
 }
 
-export async function restorePublicCityId(value, lookup = findTaraPlace) {
+export async function restorePublicCityId(saved, lookup = findTaraPlace) {
+  const value = normalizeSavedCityId(saved);
   if (typeof value !== "string") return null;
   if (value.startsWith("profile:")) {
     const key = value.slice(8);
@@ -31,7 +33,7 @@ export async function restorePublicCityId(value, lookup = findTaraPlace) {
 }
 
 export async function resolveShareablePublicCity(location, resolve = resolveCityObserver) {
-  if (location?.countryCode !== "in" || location.observerSource === "gps") return null;
+  if (!["IN", "in"].includes(location?.countryCode) || location.observerSource === "gps") return null;
   const matched = await resolve(location);
   if (matched?.cityProfileKey && Object.hasOwn(locations, matched.cityProfileKey)) {
     const key = matched.cityProfileKey;
@@ -39,4 +41,17 @@ export async function resolveShareablePublicCity(location, resolve = resolveCity
   }
   if (!Number.isSafeInteger(matched?.cityId) || matched.cityId <= 0) return null;
   return {id: "geonames:" + matched.cityId, location: matched};
+}
+
+// Future city-specific festival dates require an observer with sourced
+// height. Offer the existing public city centres before free-form map
+// results, which can be the district centroid rather than the city.
+export async function searchPublicFestivalCities(query, lookup=searchTaraPlaces){
+  const places=await lookup(query);
+  return (await Promise.all(places.filter(place=>Number.isSafeInteger(place?.id)&&place.id>0)
+    .map(async place=>{
+      const id=normalizeSavedCityId("geonames:"+place.id);
+      const location=await restorePublicCityId(id,async()=>place);
+      return location?{id,location}:null;
+    }))).filter(Boolean);
 }

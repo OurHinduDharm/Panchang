@@ -2,12 +2,26 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { reviewAnnualPurnima } from "../scripts/annual-purnima-evidence.mjs";
+import { getFestivalMuhurta } from "../festival-muhurta.js";
+import { mergeMonthlyNavratriCards, navratriCardKeys } from "../festival-public-scope.mjs";
+import { buildFestivalRuleContexts } from "../festival-rule-engine.mjs";
+import { normalizeAnnualTrisprishaPartitions } from "../ekadashi-trisprisha.mjs";
 
 const folder = join(process.cwd(), "data", "festivals");
 const month = number => JSON.parse(readFileSync(join(folder, "2027-" + String(number).padStart(2,"0") + ".json"), "utf8"));
 const year = Array.from({length:12}, (_,i) => month(i+1));
 const events = year.flatMap(data => data.events);
 const find = (m, date, pattern) => month(m).events.find(event => event.date === date && pattern.test(event.title || ""));
+
+test("January Saphala Ekadashi has one guide link without changing its parana rule", () => {
+  const saphala = find(1, "2027-01-03", /^सफला एकादशी$/);
+  assert.ok(saphala);
+  assert.equal(saphala.articleUrl, "https://ourhindudharm.blogspot.com/2014/10/About-Ekadashi-Vrat-Vidhan.html");
+  assert.equal(saphala.articleLabel, "एकादशी व्रत की विधि पढ़ें");
+  assert.doesNotMatch(saphala.description, /About-Ekadashi-Vrat-Vidhan/);
+  assert.equal(saphala.muhurtaRule, "ekadashi-parana");
+});
 
 test("2027 festival catalog excludes Vaishnava/Gauna Ekadashi cards", () => {
   const excluded = events.filter(event =>
@@ -295,12 +309,10 @@ test("2027 May includes verified acharya, Mahavidya and regional observances", (
   const checks = [
     ["2027-05-02", /^वरुथिनी एकादशी$/, "वैशाख कृष्ण एकादशी"],
     ["2027-05-03", /कृष्ण वामन द्वादशी/, "वैशाख कृष्ण द्वादशी"],
-    ["2027-05-04", /कुब्जिका जयंती/, "वैशाख कृष्ण त्रयोदशी"],
     ["2027-05-06", /वैशाख अमावस्या \/ दर्श अमावस्या/, "वैशाख कृष्ण अमावस्या"],
     ["2027-05-07", /^चन्द्र दर्शन$/, "वैशाख शुक्ल प्रतिपदा"],
     ["2027-05-16", /परशुराम द्वादशी/, "वैशाख शुक्ल द्वादशी"],
     ["2027-05-20", /^बुद्ध पूर्णिमा \/ वैशाख पूर्णिमा$/, "वैशाख शुक्ल पूर्णिमा"],
-    ["2027-05-20", /^चण्डिका जयंती$/, "वैशाख शुक्ल पूर्णिमा"],
     ["2027-05-21", /^नारद जयंती$/, "ज्येष्ठ कृष्ण प्रतिपदा"],
     ["2027-05-21", /^ज्येष्ठ मासारंभ \(उत्तर भारत\)$/, "ज्येष्ठ कृष्ण प्रतिपदा"],
     ["2027-05-28", /मासिक कालाष्टमी \/ मासिक कृष्ण जन्माष्टमी/, "ज्येष्ठ कृष्ण सप्तमी (अष्टमी व्याप्ति)"],
@@ -313,10 +325,10 @@ test("2027 May includes verified acharya, Mahavidya and regional observances", (
     if (tithi) assert.equal(event.hinduTithi, tithi);
     assert.ok(event.sourceUrl, date + " source URL");
   }
-  const siddhilakshmi = may.events.find(item => item.date === "2027-05-16" && /मोहिनी एकादशी/.test(item.title || ""));
-  assert.ok(siddhilakshmi);
-  assert.equal(siddhilakshmi.title, "मोहिनी एकादशी");
-  assert.ok(may.events.find(item => item.date === "2027-05-16" && item.title === "सिद्धिलक्ष्मी जयंती"));
+  const mohini = may.events.find(item => item.date === "2027-05-16" && /मोहिनी एकादशी/.test(item.title || ""));
+  assert.ok(mohini);
+  assert.equal(mohini.title, "मोहिनी एकादशी");
+  assert.ok(may.events.some(item => item.title === "श्री सिद्धिलक्ष्मी जयंती"));
 });
 
 test("2027 June includes verified regional and monthly observances", () => {
@@ -333,7 +345,7 @@ test("2027 June includes verified regional and monthly observances", () => {
     ["2027-06-15", /रामलक्ष्मण द्वादशी/, "ज्येष्ठ शुक्ल द्वादशी"],
     ["2027-06-18", /^ज्येष्ठ पूर्णिमा$/, "ज्येष्ठ शुक्ल पूर्णिमा"],
     ["2027-06-18", /^वट पूर्णिमा व्रत$/, "ज्येष्ठ शुक्ल पूर्णिमा"],
-    ["2027-06-18", /^बटुक भैरवी जयंती$/, "ज्येष्ठ शुक्ल पूर्णिमा"],
+    ["2027-06-13", /^श्री बटुक भैरव जयंती$/, "ज्येष्ठ शुक्ल दशमी"],
     ["2027-06-19", /^वैवस्वत मन्वादि तिथि$/, "ज्येष्ठ शुक्ल पूर्णिमा"],
     ["2027-06-20", /आषाढ़ मासारंभ/, "आषाढ़ कृष्ण प्रतिपदा"],
     ["2027-06-26", /मासिक कृष्ण जन्माष्टमी/, "आषाढ़ कृष्ण अष्टमी"]
@@ -361,7 +373,6 @@ test("2027 July includes verified Gupta Navratri, Shravan and regional observanc
     ["2027-07-08", /^मासिक स्कन्द षष्ठी$/, "आषाढ़ शुक्ल पंचमी / षष्ठी"],
     ["2027-07-08", /माँ स्कन्दमाता/, "आषाढ़ शुक्ल पंचमी / षष्ठी"],
     ["2027-07-11", /^मासिक दुर्गाष्टमी$/, "आषाढ़ शुक्ल अष्टमी"],
-    ["2027-07-11", /^पार्वती जयंती$/, "आषाढ़ शुक्ल अष्टमी"],
     ["2027-07-11", /माँ महागौरी/, "आषाढ़ शुक्ल अष्टमी"],
     ["2027-07-12", /^भड़ली नवमी$/, "आषाढ़ शुक्ल नवमी"],
     ["2027-07-12", /माँ सिद्धिदात्री/, "आषाढ़ शुक्ल नवमी"],
@@ -373,7 +384,6 @@ test("2027 July includes verified Gupta Navratri, Shravan and regional observanc
     ["2027-07-17", /^नासिक सिंहस्थ कुंभ$/, "आषाढ़ शुक्ल पूर्णिमा"],
     ["2027-07-18", /^गुरु पूर्णिमा \/ व्यास पूजा$/, "आषाढ़ शुक्ल पूर्णिमा"],
     ["2027-07-18", /^गौरी व्रत समाप्ति$/, "आषाढ़ शुक्ल पूर्णिमा"],
-    ["2027-07-18", /^दक्षिणामूर्ति जयंती$/, "आषाढ़ शुक्ल पूर्णिमा"],
     ["2027-07-18", /^चाक्षुष मन्वादि तिथि$/, "आषाढ़ शुक्ल पूर्णिमा"],
     ["2027-07-26", /^मासिक कालाष्टमी \/ मासिक कृष्ण जन्माष्टमी$/, "श्रावण कृष्ण सप्तमी (अष्टमी व्याप्ति)"],
     ["2027-07-26", /^द्वितीय श्रावण सोमवार व्रत$/, "श्रावण कृष्ण सप्तमी (अष्टमी व्याप्ति)"],
@@ -431,7 +441,7 @@ test("2027 August includes Vedic, regional, Smarta and seasonal observances", ()
     ["2027-08-24", /^शीतला सतम$/, "भाद्रपद कृष्ण अष्टमी"],
     ["2027-08-24", /^विन्ध्यवासिनी जयंती$/, "भाद्रपद कृष्ण अष्टमी"],
     ["2027-08-25", /^भाद्रपद कृष्ण अष्टमी मन्वादि$/, "भाद्रपद कृष्ण अष्टमी"],
-    ["2027-08-25", /^मासिक कालाष्टमी$/, "भाद्रपद कृष्ण अष्टमी"],
+    ["2027-08-24", /^मासिक कालाष्टमी$/, "भाद्रपद कृष्ण अष्टमी"],
     ["2027-08-26", /^दही हांडी$/, "भाद्रपद कृष्ण नवमी"],
     ["2027-08-26", /^श्री गोगा नवमी$/, "भाद्रपद कृष्ण नवमी"],
     ["2027-08-28", /^कृष्ण दामोदर द्वादशी$/, "भाद्रपद कृष्ण द्वादशी"],
@@ -497,6 +507,22 @@ test("2027 September to December includes the verified Shraddha sequence and maj
 });
 
 
+test("2027 Pithoragarh fasting dates remain distinct from the next day's rites", () => {
+  const kala = month(8).events.filter(e => e.title === "मासिक कालाष्टमी");
+  assert.deepEqual(kala.map(e => e.date), ["2027-08-24"]);
+  assert.match(kala[0].sourceUrl, /geoname-id=1259503/);
+  assert.ok(find(8, "2027-08-25", /^भाद्रपद कृष्ण अष्टमी मन्वादि$/));
+  for (const [m, date, title, following, festival] of [
+    [8, "2027-08-16", /^श्रावण पूर्णिमा व्रत$/, "2027-08-17", /^रक्षाबंधन \/ श्रावण पूर्णिमा$/],
+    [11, "2027-11-13", /^कार्तिक पूर्णिमा व्रत$/, "2027-11-14", /^कार्तिक पूर्णिमा$/],
+  ]) {
+    const fasting = month(m).events.filter(e => title.test(e.title));
+    assert.deepEqual(fasting.map(e => e.date), [date]);
+    assert.match(fasting[0].sourceUrl, /purnimasidates\.html\?geoname-id=1259503/);
+    assert.ok(find(m, following, festival));
+  }
+});
+
 test("2027 descriptions contain no generic placeholder copy", () => {
   for (let monthNumber = 1; monthNumber <= 12; monthNumber++) {
     const data = month(monthNumber);
@@ -504,5 +530,102 @@ test("2027 descriptions contain no generic placeholder copy", () => {
       assert.doesNotMatch(event.description || "", /परंपरानुसार पूजा, व्रत और दान किया जाता है/,
         data.year + "-" + String(monthNumber).padStart(2, "0") + " " + event.title);
     }
+  }
+});
+
+test("August describes the Smarta observance and Dahi Handi without implying consecutive dates", () => {
+  const smarta = find(8,"2027-08-24",/^श्रीकृष्ण जन्माष्टमी \(स्मार्त\)$/);
+  const handi = find(8,"2027-08-26",/^दही हांडी$/);
+  assert.ok(smarta && handi);
+  assert.match(smarta.description, /निशीथ.*प्रधान मानने वाली स्मार्त परंपरा/);
+  assert.doesNotMatch(handi.description, /अगले दिन/);
+});
+
+test("December labels both Bhanu Saptami cards without a contradictory month and names Akhuratha", () => {
+  const first = find(12,"2027-12-05",/^भानु सप्तमी$/);
+  const second = find(12,"2027-12-19",/^भानु सप्तमी$/);
+  assert.equal(first.hinduTithi, "मार्गशीर्ष शुक्ल सप्तमी");
+  assert.equal(second.hinduTithi, "पौष कृष्ण सप्तमी");
+  for (const event of [first, second]) {
+    assert.match(event.description, /रविवार और सप्तमी/);
+    assert.doesNotMatch(event.description, /मार्गशीर्ष|पौष/);
+  }
+  const akhuratha = find(12,"2027-12-16",/^अखुरथ संकष्टी चतुर्थी$/);
+  assert.equal(akhuratha.hinduTithi, "पौष कृष्ण चतुर्थी");
+  assert.equal(month(12).events.filter(event => event.date === "2027-12-16" && /संकष्टी/.test(event.title)).length, 1);
+});
+
+test("2027 has one distinct approved Purnima fast for each independently calculated cycle", () => {
+  const annual = JSON.parse(readFileSync(new URL("../data/ohd-annual-panchang-review-2027.json", import.meta.url), "utf8"));
+  const cycles = reviewAnnualPurnima(annual);
+  const names = new Set(cycles.map(c => c.month + " पूर्णिमा व्रत"));
+  const actual = events.filter(event => names.has(event.title) && event.category === "व्रत");
+  assert.equal(cycles.length, 12);
+  assert.equal(actual.length, 12);
+  for (const {month, fastingDate} of cycles) {
+    const title = month + " पूर्णिमा व्रत";
+    const [card] = actual.filter(event => event.title === title && event.date === fastingDate);
+    assert.equal(card?.reviewStatus, "approved", title);
+    assert.equal(card?.hinduTithi, month + " शुक्ल पूर्णिमा", title);
+  }
+  assert.ok(find(10,"2027-10-14",/कोजागरा पूजा/));
+  assert.ok(find(10,"2027-10-15",/^आश्विन पूर्णिमा व्रत$/));
+  assert.ok(find(6,"2027-06-18",/^वट पूर्णिमा व्रत$/));
+});
+
+test("December Saphala Ekadashi retains its local parana rule and has the fasting guide", () => {
+  const saphala = find(12,"2027-12-23",/^सफला एकादशी$/);
+  assert.equal(saphala.muhurtaRule, "ekadashi-parana");
+  assert.equal(saphala.articleUrl, "https://ourhindudharm.blogspot.com/2014/10/About-Ekadashi-Vrat-Vidhan.html");
+  assert.equal(saphala.description.match(/पारण/g)?.length, 1);
+});
+
+test("2027 restores verified ordinary observances and exposes the calculated Ashadha parana", () => {
+  const annual = JSON.parse(readFileSync(new URL("../data/ohd-annual-panchang-review-2027.json", import.meta.url), "utf8"));
+  const days = new Map(normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang)).map(day => [day.date,day]));
+  for (const [monthNumber,date,title,tithi,index] of [
+    [2,"2027-02-26","यशोदा जयंती","फाल्गुन कृष्ण षष्ठी",20],
+    [2,"2027-02-27","शबरी जयंती","फाल्गुन कृष्ण सप्तमी",21],
+    [10,"2027-10-16","कार्तिक मास प्रारंभ","कार्तिक कृष्ण प्रतिपदा",15]
+  ]) {
+    const cards = month(monthNumber).events.filter(event => event.title === title);
+    assert.deepEqual(cards.map(card => [card.date,card.hinduTithi]), [[date,tithi]]);
+    assert.ok(days.get(date).tithis.some(t => t.index === index && Date.parse(t.startTime) === Date.parse(days.get(date).sunrise)));
+  }
+  const parana = find(7,"2027-07-12",/^आषाढ़ गुप्त नवरात्र पारण एवं कलश विसर्जन$/);
+  assert.equal(parana.muhurtaRule,"navratri-parana");
+  assert.equal(parana.articleUrl,"https://ourhindudharm.blogspot.com/p/kalashvisarjan.html");
+  const timing = getFestivalMuhurta(parana,days.get(parana.date));
+  assert.equal(timing.status,"calculated");
+  assert.ok(Math.abs(+timing.time-Date.parse("2027-07-12T11:40:00+05:30"))<=120000);
+  assert.ok(find(7,"2027-07-12",/माँ सिद्धिदात्री/));
+  assert.ok(find(7,"2027-07-12",/^भड़ली नवमी$/));
+});
+
+test("2027 Chaitra and Sharadiya parana are present in the first catalogue with local Dashami times", () => {
+  const annual = JSON.parse(readFileSync(new URL("../data/ohd-annual-panchang-review-2027.json", import.meta.url), "utf8"));
+  const days = new Map(normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang)).map(day => [day.date, day]));
+  for (const [m, date, title, masa, expected, role, existing] of [
+    [4, "2027-04-15", "चैत्र नवरात्र पारण", "चैत्र", "13:20", "vasanta", /^राम नवमी$/],
+    [10, "2027-10-09", "शारदीय नवरात्र पारण", "आश्विन", "09:01", "sharad", /^विजयादशमी \/ दशहरा$/]
+  ]) {
+    const matching = events.filter(event => event.title === title);
+    assert.deepEqual(matching.map(event => event.date), [date], title);
+    const [card] = matching;
+    assert.equal(card.reviewStatus, "approved");
+    assert.equal(card.hinduTithi, masa + " शुक्ल दशमी");
+    assert.equal(card.muhurtaRule, "navratri-parana");
+    assert.equal(new URL(card.sourceUrl).searchParams.get("geoname-id"), "1259503");
+    assert.doesNotMatch(card.description, /\d{1,2}:\d{2}/);
+    assert.ok(find(m, date, existing));
+    const today = days.get(date);
+    const result = getFestivalMuhurta(card, today);
+    assert.equal(result.status, "calculated");
+    assert.ok(Date.parse(today.sunrise) < +result.time && +result.time < Date.parse(today.sunset));
+    assert.ok(Math.abs(+result.time - Date.parse(date + "T" + expected + ":00+05:30")) < 120000);
+    const dynamic = { date, title: title + " एवं कलश-विसर्जन", navratriFamily: role, navratriTithiIndex: 9,
+      navratriParanaVerified: true, calculationStatus: "tithi-derived" };
+    const merged = mergeMonthlyNavratriCards(month(m).events, { recognized: true, events: [dynamic] });
+    assert.deepEqual(merged.filter(event => navratriCardKeys(event).join(",") === role + ":9"), [card]);
   }
 });

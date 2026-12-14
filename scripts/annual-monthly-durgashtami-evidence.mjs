@@ -5,7 +5,7 @@
 // not asserted as the final special threshold for monthly Durgashtami.
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {completeDay,reviewTithiWindowCycles,uniqueCompleteSunriseDay} from "../festival-tithi-partitions.mjs";
 const months="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
 const ms=Date.parse,minute=60000,guard=144*minute;
 // General Shukla Ashtami para is textually supported. The numeric cutoffs
@@ -131,6 +131,8 @@ export function monthlyDurgashtamiCatalogueComponent(event,title,cycles){
 // distinguish the one-ghati sunrise opinion from the three-muhurta
 // opinion of Samayaprakasha and others. Keep disagreement explicit;
 // do not reinterpret these passages as a universal monthly Ashtami rule.
+// Dharmasindhu, Ashvina Mahashtami, separately chooses the complete first
+// day when Ashtami is present at both sunrises without Saptami vedha.
 export function reviewMahaAshtamiSourcePrecedence(c,byDate){
  const nextDate=(date,delta)=>new Date(ms(date)+delta*86400000).toISOString().slice(0,10);
  const atRise=(date,index)=>{
@@ -142,7 +144,26 @@ export function reviewMahaAshtamiSourcePrecedence(c,byDate){
  if(c.month!=="आश्विन"||c.monthKind!=="regular"||!c.cycleId||!c.evaluations?.length||!c.evaluations.every(Boolean))return hold("complete-regular-ashwin-cycle-required");
  const riseRows=c.evaluations.filter(e=>e.atSunrise);
  const daytime=c.evaluations.filter(e=>e.daylightMs>0);
- if(riseRows.length>1)return hold("multiple-sunrise-precedence-review");
+ if(riseRows.length>1){
+  const date=riseRows.length===2?uniqueCompleteSunriseDay(c.windows,byDate):null;
+  if(date===null)return hold("multiple-sunrise-precedence-review");
+  const [onset,full,tail]=c.windows;
+  const prior=byDate.get(onset.date),middle=byDate.get(full.date),later=byDate.get(tail.date);
+  const nextDateAfterTail=nextDate(tail.date,1),after=byDate.get(nextDateAfterTail);
+  const start=ms(onset.start),end=ms(tail.end);
+  if(date!==riseRows[0].date||tail.date!==riseRows[1].date||
+     c.cycleId!==onset.start+"/"+tail.end||!completeDay(prior,middle)||
+     !completeDay(middle,later)||!completeDay(later,after)||
+     !atRise(onset.date,6)||!atRise(full.date,7)||!atRise(tail.date,7)||!atRise(nextDateAfterTail,8)||
+     prior.tithis.length!==2||prior.tithis[1].index!==7||
+     ms(prior.tithis[1].startTime)!==start||middle.tithis.length!==1||
+     later.tithis[1]?.index!==8||ms(later.tithis[1].startTime)!==end)
+   return hold("multiple-sunrise-precedence-review");
+  const reason="dharmasindhu-mahashtami-shuddha-complete-first-day";
+  return {cycleId:c.cycleId,month:c.month,monthKind:c.monthKind,
+   alternatives:[{policy:"dharmasindhu-shuddhadhika",date,reason}],
+   selectedDate:date,reason,publishable:false};
+ }
  if(!riseRows.length){
   const only=c.windows.length===1&&daytime.length===1?daytime[0].date:null;
   if(!only||!atRise(only,6)||!atRise(nextDate(only,1),8))return hold("kshaya-or-navami-sequence-needs-review");

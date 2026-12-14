@@ -118,6 +118,32 @@ test("Raksha Bandhan falls back to the Bhadra-free Pradosh interval", () => {
   assert.ok(result.windows[0].end > result.windows[0].start);
 });
 
+test("Raksha Bandhan allows verified post-Bhadra night only in the short next-sunrise case", () => {
+  // Synthetic local sunrise/sunset; reference tithi and Bhadra-end
+  // times are the owner's Pithoragarh 2031/2032 screenshot witnesses.
+  for (const [date,next,onset,finish,bhadraEnd] of [
+    ["2031-08-02","2031-08-03","11:03","07:14","21:09"],
+    ["2032-08-20","2032-08-21","11:12","07:16","21:14"]
+  ]) {
+    const time=(d,t)=>d+"T"+t+":00+05:30";
+    const start=time(date,onset),end=time(next,finish),boundary=time(date,bhadraEnd);
+    const context={sunrise:time(date,"05:40"),sunset:time(date,"18:50"),nextSunrise:time(next,"05:40"),
+      timeZone:"Asia/Kolkata",tithis:[{index:14,startTime:start,endTime:end}],
+      karanas:[{name:"Vishti",startTime:start,endTime:boundary},{name:"Bava",startTime:boundary,endTime:end}]};
+    const run=changes=>getFestivalMuhurta({muhurtaRule:"raksha-bandhan-thread"},{...context,...changes});
+    const result=run({});
+    assert.equal(result.status,"calculated");
+    assert.equal(result.windows.length,1);
+    assert.equal(result.windows[0].start.getTime(),Date.parse(boundary));
+    assert.equal(result.windows[0].end.getTime(),Date.parse(context.nextSunrise));
+    assert.match(result.windows[0].label,/रात्रिकाल/);
+    assert.doesNotMatch(result.windows[0].label,/प्रदोष/);
+    assert.equal(run({karanas:[context.karanas[0]]}).status,"unavailable");
+    assert.equal(run({karanas:[context.karanas[0],{...context.karanas[1],startTime:time(date,"22:00")}]}).status,"unavailable");
+    assert.equal(run({tithis:[{index:14,startTime:start,endTime:time(next,"09:30")}]}).status,"unavailable");
+  }
+});
+
 test("Govatsa Dwadashi Pradosh window requires Kartika Krishna Dwadashi", () => {
   const event = { muhurtaRule: "govatsa-dwadashi-pradosh-kala" };
   const valid = getFestivalMuhurta(event, {

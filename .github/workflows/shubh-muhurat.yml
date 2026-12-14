@@ -1,0 +1,19 @@
+name: Shubh Muhurat regression
+on:
+  pull_request:
+    paths: ['shubh-muhurat*','tests/shubh-muhurta-categories.test.mjs','shubh-public-muhurta.mjs','tests/shubh-public-muhurta.test.mjs','shubh-homa-core.mjs','tests/shubh-homa.test.mjs','shubh-travel-trade-core.mjs','tests/shubh-travel-trade.test.mjs','shubh-panchaka-core.mjs','tests/shubh-panchaka.test.mjs','tests/shubh-muhurat.test.mjs','.github/workflows/shubh-muhurat.yml']
+  push:
+    branches: [main]
+    paths: ['shubh-muhurat*','tests/shubh-muhurta-categories.test.mjs','shubh-public-muhurta.mjs','tests/shubh-public-muhurta.test.mjs','shubh-homa-core.mjs','tests/shubh-homa.test.mjs','shubh-travel-trade-core.mjs','tests/shubh-travel-trade.test.mjs','shubh-panchaka-core.mjs','tests/shubh-panchaka.test.mjs','tests/shubh-muhurat.test.mjs','.github/workflows/shubh-muhurat.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save @ishubhamx/panchangam-js@3.0.0
+      - run: node --check shubh-muhurat-page.mjs && node --test tests/shubh-muhurat.test.mjs tests/shubh-panchaka.test.mjs tests/shubh-travel-trade.test.mjs tests/shubh-homa.test.mjs tests/shubh-public-muhurta.test.mjs tests/shubh-muhurta-categories.test.mjs

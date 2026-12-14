@@ -8,6 +8,9 @@ import {reviewAnnualMonthlyDurgashtami} from "./annual-monthly-durgashtami-evide
 import {reviewAnnualMonthlySkanda} from "./annual-monthly-skanda-evidence.mjs";
 import {reviewAnnualPurnima} from "./annual-purnima-evidence.mjs";
 import {reviewAnnualDarsha} from "./annual-shraddha-evidence.mjs";
+// The Manvadi inventory checks 40 days each side of Jan 1, inclusive.
+// This is also the maximum preceding window used by the independent audit.
+export const DIRECT_FESTIVAL_BOUNDARY_DAYS=40;
 const ms=Date.parse,dayMs=86400000,padding=4;
 const dateAt=(year,offset)=>new Date(Date.UTC(year,0,1)+offset*dayMs).toISOString().slice(0,10);
 const lengthOf=year=>(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/dayMs;
@@ -17,7 +20,15 @@ function compatible(a,b){
   keys.every(k=>a.location?.[k]!=null&&a.location[k]===b.location?.[k]);
 }
 function validEdge(annual,year,side){
- if(annual?.year!==year||!Array.isArray(annual.dailyPanchang)||annual.dailyPanchang.length!==lengthOf(year))return false;
+ if(annual?.year!==year||!Array.isArray(annual.dailyPanchang))return false;
+ if(annual.boundarySide!==undefined){
+  if(annual.boundarySide!==side)return false;
+  const count=DIRECT_FESTIVAL_BOUNDARY_DAYS+(side==="start"?1:0);
+  const offset=side==="start"?0:lengthOf(year)-count;
+  return annual.dailyPanchang.length===count&&annual.dailyPanchang.every((d,i)=>
+   d?.date===dateAt(year,offset+i)&&Array.isArray(d.tithiIntervals)&&d.tithiIntervals.length>0);
+ }
+ if(annual.dailyPanchang.length!==lengthOf(year))return false;
  const offset=side==="start"?0:lengthOf(year)-padding;
  const slice=annual.dailyPanchang.slice(offset,offset+padding);
  return slice.every((d,i)=>d.date===dateAt(year,offset+i)&&Array.isArray(d.tithiIntervals)&&d.tithiIntervals.length>0);
@@ -41,7 +52,7 @@ function seam(annual,neighbor,side){
  const hold=reason=>({side,neighborYear,targetDate,status:"manual-review",reason,cycles:[],publishable:false});
  if(!neighbor)return hold("adjacent-year-data-unavailable");
  if(!compatible(annual,neighbor))return hold("incompatible-observer-or-calculation-provenance");
- if(!validEdge(annual,year,targetSide)||!validEdge(neighbor,neighborYear,otherSide))return hold("invalid-adjacent-year-edge");
+ if(annual.boundarySide!==undefined||!validEdge(annual,year,targetSide)||!validEdge(neighbor,neighborYear,otherSide))return hold("invalid-adjacent-year-edge");
  const left=previous?neighbor.dailyPanchang.slice(-padding):annual.dailyPanchang.slice(-padding);
  const right=previous?annual.dailyPanchang.slice(0,padding):neighbor.dailyPanchang.slice(0,padding);
  const raw=[...left,...right];

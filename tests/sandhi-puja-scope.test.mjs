@@ -6,13 +6,20 @@ import { isNavratriMahashtamiEvent } from "../festival-muhurta.js";
 const read = path => readFile(new URL("../" + path, import.meta.url), "utf8");
 
 
-test("Sandhi Puja is enabled for Mahashtami of all four Navratris only", () => {
+test("Sandhi Puja is enabled for Ashtami of all four Navratris only", () => {
   for (const family of ["sharad", "vasanta", "magha-gupta", "ashadha-gupta"]) {
     assert.equal(isNavratriMahashtamiEvent({
       title: "नवरात्र महाष्टमी — माँ महागौरी",
       navratriFamily: family
     }), true, family + " Mahashtami qualifies");
   }
+  for (const family of ["sharad", "vasanta", "magha-gupta", "ashadha-gupta"]) {
+    assert.equal(isNavratriMahashtamiEvent({title:"नवरात्र अष्टमी — माँ महागौरी",navratriFamily:family}),true);
+  }
+  assert.equal(isNavratriMahashtamiEvent({title:"गुप्त नवरात्र अष्टमी - महागौरी"}),true);
+  assert.equal(isNavratriMahashtamiEvent({title:"नवरात्रि अष्टमी - महागौरी",hinduTithi:"चैत्र शुक्ल अष्टमी"}),true);
+  assert.equal(isNavratriMahashtamiEvent({title:"गुप्त नवरात्र नवमी — माँ सिद्धिदात्री"}),false);
+  assert.equal(isNavratriMahashtamiEvent({title:"मासिक दुर्गाष्टमी",description:"नवरात्र में भी पूजा होती है"}),false);
   assert.equal(isNavratriMahashtamiEvent({
     title: "मासिक दुर्गाष्टमी",
     hinduTithi: "कार्तिक शुक्ल अष्टमी"

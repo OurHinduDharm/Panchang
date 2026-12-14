@@ -1,0 +1,19 @@
+name: Krishi Panchang preview regression
+on:
+  pull_request:
+    paths: ['krishi-panchang*','agriculture-muhurta.mjs','tests/krishi-panchang.test.mjs','.github/workflows/krishi-panchang.yml']
+  push:
+    branches: [main]
+    paths: ['krishi-panchang*','agriculture-muhurta.mjs','tests/krishi-panchang.test.mjs','.github/workflows/krishi-panchang.yml']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save @ishubhamx/panchangam-js@3.0.0
+      - run: node --check krishi-panchang-page.mjs && node --test tests/krishi-panchang.test.mjs tests/agriculture-muhurta.test.mjs

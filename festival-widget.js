@@ -1,7 +1,7 @@
 // OurHinduDharm compact upcoming-festivals widget.
 // Blogger snippet: <div id="ohd-festival-widget"></div>
 // Load this file as a module. Festival text/links come from approved monthly JSON data.
-import {inPublicFestivalScope} from "./festival-public-scope.mjs";
+import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards} from "./festival-public-scope.mjs";
 
 // The live Blogger page already loads this module. Keep the optional city relay
 // separate from the festival widget so no Blogger template edit is needed.
@@ -10,7 +10,9 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
   import("./annual-tara-blogger-city.mjs").then(module => module.installAnnualCityRelay()).catch(() => {});
 }
 
+import {permitPublicWidget} from "./public-host-guard.mjs";
 (function () {
+  if(!permitPublicWidget(window,document,"#ohd-festival-widget","https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html"))return;
   const mount = document.getElementById("ohd-festival-widget");
   if (!mount) return;
 
@@ -364,7 +366,8 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
     }
   }
 
-  function render(items, today, chaturmasEvents, chaturmasConfig, pageOffset, failedMonths) {
+  function render(items, today, chaturmas, pageOffset, failedMonths) {
+    refreshState.pageOffset = pageOffset;
     mount.replaceChildren();
     mount.classList.add("ohd-festival-widget");
 
@@ -497,8 +500,7 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
       return rankDiff || a.index - b.index;
     }).map(function (entry) { return entry.item; });
 
-    const chaturmas = makeChaturmasCard(chaturmasEvents, todayKey, chaturmasConfig);
-    if (chaturmas) list.appendChild(chaturmas);
+    if (chaturmas.card) list.appendChild(chaturmas.card);
 
     if (incomplete) {
       const notice = element("div", "ohd-fw-load-error", "इस अवधि की पूरी सूची लोड नहीं हुई।");
@@ -562,6 +564,9 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
               !/shivratri-prahar-pooja-vidhi/i.test(descriptionHtml + " " + String(item.articleUrl || "") + " " + String(item.secondaryArticleUrl || ""))) {
             descriptionHtml += ' <a href="https://ourhindudharm.blogspot.com/p/shivratri-prahar-pooja-vidhi.html" target="_blank" rel="noopener noreferrer">चारों प्रहर की पूजा-विधि पढ़ें</a>।';
           }
+          if (/(?:स्तोत्र|स्तुति)/.test(descriptionHtml) && !descriptionHtml.includes("/p/stotra.html")) {
+            descriptionHtml += ' <a href="https://ourhindudharm.blogspot.com/p/stotra.html?m=1" target="_blank" rel="noopener noreferrer">स्तोत्रात्मक उपासना के आलेखों की सूची</a>।';
+          }
           appendSafeDescription(description, descriptionHtml, cardLinkUrls);
           content.appendChild(description);
         }
@@ -610,7 +615,7 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
       const previous = element("button", "ohd-fw-page-button", "← पिछले १० दिन");
       previous.type = "button";
       previous.addEventListener("click", function () {
-        render(items, today, chaturmasEvents, chaturmasConfig, Math.max(0, pageOffset - 10), failedMonths);
+        render(items, today, chaturmas, Math.max(0, pageOffset - 10), failedMonths);
       });
       nav.appendChild(previous);
     }
@@ -618,7 +623,7 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
       const next = element("button", "ohd-fw-page-button", "अगले १० दिन →");
       next.type = "button";
       next.addEventListener("click", function () {
-        render(items, today, chaturmasEvents, chaturmasConfig, Math.min(DAYS_AHEAD - 10, pageOffset + 10), failedMonths);
+        render(items, today, chaturmas, Math.min(DAYS_AHEAD - 10, pageOffset + 10), failedMonths);
       });
       nav.appendChild(next);
     }
@@ -631,12 +636,24 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
     mount.appendChild(list);
   }
 
+  // Revalidate the catalogue instead of relying on a cached HTTP response.
+  // A finite timeout covers the response body as well as the initial request.
+  async function fetchFreshJson(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(url.href, {cache:"no-cache",signal:controller.signal});
+      return response.ok ? await response.json() : null;
+    } catch (_) {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
   async function fetchMonth(monthDate) {
     const url = new URL(monthKey(monthDate) + ".json", baseUrl);
     try {
-      const response = await fetch(url.href);
-      if (!response.ok) return null;
-      const data = await response.json();
+      const data = await fetchFreshJson(url);
       return data && Array.isArray(data.events) ? data : null;
     } catch (_) {
       return null;
@@ -648,9 +665,8 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
     // चारों सीमाएँ उसी स्थान-विशिष्ट सूर्योदय गणना से मिलती हैं।
     const annualUrl = new URL("../dwadashi/" + year + ".json", baseUrl);
     try {
-      const annualResponse = await fetch(annualUrl.href, { cache: "no-cache" });
-      if (annualResponse.ok) {
-        const annual = await annualResponse.json();
+      const annual = await fetchFreshJson(annualUrl);
+      if (annual) {
         const candidate = annual && annual.chaturmas;
         const completePhases = candidate && Array.isArray(candidate.phases) &&
           candidate.phases.length === 4 && candidate.phases.every(phase =>
@@ -667,16 +683,19 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
     // पुराने स्वीकृत वार्षिक कॉन्फ़िगरेशन के लिए backward-compatible fallback।
     const url = new URL("../chaturmas/" + year + ".json", baseUrl);
     try {
-      const response = await fetch(url.href);
-      if (!response.ok) return null;
-      const data = await response.json();
+      const data = await fetchFreshJson(url);
       return data && Number(data.year) === Number(year) ? data : null;
     } catch (_) {
       return null;
     }
   }
 
+  const refreshState = {loading:false,day:"",lastAttempt:0,failed:false,rendered:false,pageOffset:0,chaturmas:null};
   async function load(pageOffset = 0) {
+    if (refreshState.loading) return;
+    refreshState.loading = true;
+    refreshState.lastAttempt = new Date().getTime();
+    refreshState.pageOffset = pageOffset;
     const today = localMidnight(new Date());
     const todayKey = dateKey(today);
     const lastVisible = new Date(today.getFullYear(), today.getMonth(), today.getDate() + DAYS_AHEAD - 1);
@@ -696,51 +715,95 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
       new Date(today.getFullYear(), today.getMonth(), 1),
       lastVisible
     ];
-    mount.textContent = "आगामी पर्व लोड हो रहे हैं…";
+    if (!refreshState.rendered) mount.textContent = "आगामी पर्व लोड हो रहे हैं…";
     try {
-      // Read the small date window and annual config concurrently.
-      const [, chaturmasConfig] = await Promise.all([
-        Promise.all(visibleMonths.map(requestMonth)),
-        fetchChaturmasConfig(currentChaturmasYear)
-      ]);
-      const start = chaturmasConfig && parseDate(chaturmasConfig.startDate);
-      const end = chaturmasConfig && parseDate(chaturmasConfig.endDate);
-      const through = chaturmasConfig && parseDate(chaturmasConfig.cardVisibleThroughDate);
-      const approvedWindow = chaturmasConfig && chaturmasConfig.status === "approved" &&
-        Number(chaturmasConfig.year) === currentChaturmasYear && start && end && through &&
-        dateKey(start) <= dateKey(end) && dateKey(end) <= dateKey(through);
-      if (approvedWindow) {
-        // The card is hidden outside the approved window. Fetch only its boundary
-        // months (and preceding dates in case the Ekadashi is in the prior month).
-        if (dateKey(start) <= todayKey && todayKey <= dateKey(through)) {
-          for (const date of [start,end]) {
-            requestMonth(date);
-            requestMonth(new Date(date.getFullYear(),date.getMonth(),date.getDate()-1));
-          }
-        }
-      } else {
-        // Preserve the original current-year catalogue fallback when config is unavailable.
-        for (let month = 5; month <= 10; month++) requestMonth(new Date(currentChaturmasYear,month,1));
+      // Render the date window independently. Optional Chaturmas requests
+      // must not keep the ordinary festival list on the loading message.
+      const chaturmasConfigPromise = fetchChaturmasConfig(currentChaturmasYear);
+      async function readRequestedMonths() {
+        return Promise.all([...monthRequests].map(async ([key, request]) => [key, await request]));
       }
-      const responses = await Promise.all([...monthRequests].map(async ([key, request]) => [key, await request]));
-      const failedMonths = responses.filter(([, data]) => !data).map(([key]) => key);
-      const deduped = new Map();
-      responses.flatMap(([, data]) => data?.events ?? []).forEach(item=>{
-        const key = [item.date || "",item.title || ""].join("|");
-        if (!deduped.has(key)) deduped.set(key,item);
-      });
-      const items = Array.from(deduped.values());
-      // Next year's Chaturmas cannot be visible today; do not download its catalogue.
-      const chaturmasEvents = approvedWindow && (todayKey < dateKey(start) || todayKey > dateKey(through))
-        ? [] : items.filter(item=>{
-          const d = parseDate(item.date);
-          return d && d.getFullYear() === currentChaturmasYear;
+      function itemsFrom(responses) {
+        const deduped = new Map();
+        publicDeviJayantiCards(responses.flatMap(([, data]) => data?.events ?? [])).forEach(item=>{
+          const key = [item.date || "",item.title || ""].join("|");
+          if (!deduped.has(key)) deduped.set(key,item);
         });
-      render(items, today, chaturmasEvents, chaturmasConfig, pageOffset, failedMonths);
+        return separateAshtamiCards(Array.from(deduped.values()));
+      }
+      visibleMonths.forEach(requestMonth);
+      const responses = await readRequestedMonths();
+      const failedMonths = responses.filter(([, data]) => !data).map(([key]) => key);
+      const chaturmas = {
+        card:refreshState.day === todayKey ? refreshState.chaturmas?.card ?? null : null
+      };
+      refreshState.chaturmas = chaturmas;
+      refreshState.day = todayKey;
+      refreshState.failed = failedMonths.some(key => key >= monthKey(today) && key <= monthKey(lastVisible));
+      render(itemsFrom(responses), today, chaturmas, refreshState.pageOffset, failedMonths);
+      refreshState.rendered = true;
+      void chaturmasConfigPromise.then(async chaturmasConfig => {
+        if (refreshState.chaturmas !== chaturmas) return;
+        const start = chaturmasConfig && parseDate(chaturmasConfig.startDate);
+        const end = chaturmasConfig && parseDate(chaturmasConfig.endDate);
+        const through = chaturmasConfig && parseDate(chaturmasConfig.cardVisibleThroughDate);
+        const approvedWindow = chaturmasConfig && chaturmasConfig.status === "approved" &&
+          Number(chaturmasConfig.year) === currentChaturmasYear && start && end && through &&
+          dateKey(start) <= dateKey(end) && dateKey(end) <= dateKey(through);
+        if (approvedWindow) {
+          // Fetch only the boundary months (including preceding dates), and
+          // only while the approved Chaturmas card can actually be visible.
+          if (dateKey(start) <= todayKey && todayKey <= dateKey(through)) {
+            for (const date of [start,end]) {
+              requestMonth(date);
+              requestMonth(new Date(date.getFullYear(),date.getMonth(),date.getDate()-1));
+            }
+          }
+        } else {
+          // Preserve the legacy Chaturmas fallback if configuration is missing.
+          for (let month = 5; month <= 10; month++) requestMonth(new Date(currentChaturmasYear,month,1));
+        }
+        const chaturmasEvents = approvedWindow && (todayKey < dateKey(start) || todayKey > dateKey(through))
+          ? [] : itemsFrom(await readRequestedMonths()).filter(item=>{
+            const d = parseDate(item.date);
+            return d && d.getFullYear() === currentChaturmasYear;
+          });
+        if (refreshState.chaturmas !== chaturmas) return;
+        const card = makeChaturmasCard(chaturmasEvents, todayKey, chaturmasConfig);
+        chaturmas.card?.remove();
+        chaturmas.card = card;
+        // Update just this card; don’t reset the reader’s pagination or focus.
+        if (card) mount.querySelector(".ohd-fw-list")?.prepend(card);
+      }).catch(() => {});
     } catch (_) {
-      mount.textContent = "अभी आगामी पर्व लोड नहीं हो पाए।";
+      refreshState.failed = true;
+      if (!refreshState.rendered) {
+        mount.replaceChildren();
+        mount.appendChild(element("div","ohd-fw-load-error","अभी आगामी पर्व लोड नहीं हो पाए।"));
+        const retry = element("button","ohd-fw-page-button","फिर कोशिश करें");
+        retry.type="button";
+        retry.addEventListener("click",()=>load(refreshState.pageOffset));
+        mount.appendChild(retry);
+      }
+    } finally {
+      refreshState.loading = false;
     }
   }
 
   load();
+  // Android often restores a suspended tab without executing this module
+  // again. Refresh on return, at date rollover, or after a bounded failure.
+  function refreshIfNeeded(force = false) {
+    if (document.visibilityState === "hidden" || refreshState.loading) return;
+    const now = new Date(), dayChanged = dateKey(now) !== refreshState.day;
+    const age = now.getTime() - refreshState.lastAttempt;
+    if (force || (dayChanged && (!refreshState.failed || age >= 60000)) ||
+        age >= (refreshState.failed ? 60000 : 15 * 60000)) {
+      load(dayChanged ? 0 : refreshState.pageOffset);
+    }
+  }
+  document.addEventListener("visibilitychange",()=>refreshIfNeeded());
+  window.addEventListener("pageshow",()=>refreshIfNeeded());
+  window.addEventListener("online",()=>refreshIfNeeded(true));
+  setInterval(()=>refreshIfNeeded(),60000);
 })();

@@ -6,7 +6,7 @@ import {resolveAnnualYamaDvitiya} from "../festival-rule-engine.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
-import {reviewAnnualShraddha, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
+import {reviewAnnualShraddha, selectPurnimaShraddhaAparahna, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
 import {seasonalFestivalRules,majorFestivalRules,prepareMajorFestivalContext} from "./permanent-seasonal-festival-rules.mjs";
 import {assembleDirectShravanaWeekdays, calculateDirectShravanaWeekdays, enumerateShravanaWeekdayInventory} from "./calculate-direct-shravana-weekdays.mjs";
 
@@ -123,16 +123,23 @@ function calculateFestivalOccurrences(input, bindings, prepare) {
         !inPublicFestivalScope(templates[0])) {
       throw new Error("Missing or changed festival content: " + contentKey);
     }
-    boundTemplates.push(templates[0]);
+    // The approved 2026 Nag Panchami card includes a second article.
+    // Preserve that link in the one existing annual card, not a duplicate.
+    const template=templates[0];
+    const nagAlias=contentKey==="नाग पंचमी"?catalogue.templates.find(t=>t.key==="नाग पंचमी नाग पंचमी व्रत"):null;
+    const restoredNag=nagAlias&&nagAlias.title==="नाग पंचमी / नाग पंचमी व्रत"&&
+      nagAlias.articleUrl===template.articleUrl&&nagAlias.secondaryArticleUrl&&nagAlias.secondaryArticleLabel;
+    boundTemplates.push(restoredNag?{...template,secondaryArticleUrl:nagAlias.secondaryArticleUrl,
+      secondaryArticleLabel:nagAlias.secondaryArticleLabel}:template);
     // Each binding describes one annual occurrence. Retain its
     // inventory entry even if the tithi or ritual-window evidence is missing.
     const occurrenceId = [year, ruleId, contentKey].join(":");
     const identity = {occurrenceId, contentKey, ruleId, ruleVersion};
     ruleBindings.push({contentKey, ruleId, ruleVersion, source});
     inventory.records.push({...identity, mode: "automatic"});
-    const {date, evidence} = calculate(context);
+    const {date, evidence, hinduTithi: selectedTithi} = calculate(context);
     automatic.records.push(date
-      ? {...identity, date, selectedDate: date, hinduTithi, calculationStatus: "selected", calculationEvidence: evidence}
+      ? {...identity, date, selectedDate: date, hinduTithi: selectedTithi ?? hinduTithi, calculationStatus: "selected", calculationEvidence: evidence}
       : {...identity, calculationStatus: "unresolved"});
   }
   return {year, inventory, automatic, ruleBindings, catalogue: {...catalogue, templates: boundTemplates}};
@@ -243,16 +250,86 @@ export function calculateAdditionalMahalayaOccurrences(input) {
 
 // Settled one-per-year contracts. Ordinal Shravana weekdays have a separate
 // physical-week enumerator, including the first Monday.
-const permanentRules = [...rules, ...seasonalFestivalRules, ...additionalMahalayaRules];
+const purnimaShraddha = {
+  contentKey:"पूर्णिमा श्राद्ध",
+  ruleId:"proshthapadi-purnima-shraddha-aparahna",
+  ruleVersion:"1",
+  source:"निर्णयसिन्धु, महालयप्रकरण; धर्मसिन्धु, पार्वण श्राद्ध का अपराह्ण निर्णय",
+  hinduTithi:"भाद्रपद शुक्ल पूर्णिमा",
+  calculate({mahalaya}) {
+    const row=selectPurnimaShraddhaAparahna(mahalaya);
+    return {date:row?.ritualCandidateDate,evidence:row?.reason};
+  }
+};
+
+function withPurnimaShraddhaContent(catalogue) {
+  if (catalogue.templates.some(t=>t.key===purnimaShraddha.contentKey)) return catalogue;
+  const shared=catalogue.templates.find(t=>t.key==="चतुर्थी श्राद्ध");
+  return {...catalogue,templates:[...catalogue.templates,{
+    key:purnimaShraddha.contentKey,title:purnimaShraddha.contentKey,category:"श्राद्ध",
+    description:"भाद्रपद शुक्ल पूर्णिमा का प्रौष्ठपदी श्राद्ध पितृपक्ष की कृष्ण प्रतिपदा से पहले होता है। इस दिन पितरों के निमित्त श्राद्ध और तर्पण की परंपरा है।",
+    articleUrl:shared?.articleUrl,articleLabel:shared?.articleLabel,
+    secondaryArticleUrl:shared?.secondaryArticleUrl,secondaryArticleLabel:shared?.secondaryArticleLabel
+  }]};
+}
+
+const maghaShraddha = {
+  contentKey:"मघा श्राद्ध",
+  ruleId:"magha-shraddha-nakshatra-aparahna",
+  ruleVersion:"1",
+  source:"निर्णयसिन्धु, त्रयोदशीश्राद्धम्; पितृपक्ष में मघा नक्षत्र का अपराह्ण",
+  hinduTithi:"आश्विन कृष्ण मघा नक्षत्र",
+  calculate({mahalaya}) {
+    return {date:mahalaya.magha.selectedDate,evidence:mahalaya.magha.reason};
+  }
+};
+
+function withMaghaShraddhaContent(catalogue) {
+  if (catalogue.templates.some(t=>t.key===maghaShraddha.contentKey)) return catalogue;
+  const shared=catalogue.templates.find(t=>t.key==="चतुर्थी श्राद्ध");
+  return {...catalogue,templates:[...catalogue.templates,{
+    key:maghaShraddha.contentKey,title:maghaShraddha.contentKey,category:"श्राद्ध",
+    description:"पितृपक्ष में अपराह्ण-व्यापिनी मघा नक्षत्र पर पितरों के निमित्त मघा श्राद्ध किया जाता है। इसका दिन नक्षत्र से तय होता है, किसी एक तिथि से नहीं।",
+    articleUrl:shared?.articleUrl,articleLabel:shared?.articleLabel,
+    secondaryArticleUrl:shared?.secondaryArticleUrl,secondaryArticleLabel:shared?.secondaryArticleLabel
+  }]};
+}
+
+const chaturdashiShraddha = {
+  contentKey:"चतुर्दशी श्राद्ध",
+  ruleId:"dharmasindhu-chaturdashi-shraddha-aparahna",
+  ruleVersion:"2",
+  source:"धर्मसिन्धु, चतुर्दशीश्राद्ध; https://www.transliteral.org/pages/z80503222830/view",
+  hinduTithi:"आश्विन कृष्ण चतुर्दशी",
+  calculate({mahalaya}) {
+    return {date:mahalaya.chaturdashi.selectedDate,evidence:mahalaya.chaturdashi.reason};
+  }
+};
+
+function withChaturdashiShraddhaContent(catalogue) {
+  if (catalogue.templates.some(t=>t.key===chaturdashiShraddha.contentKey)) return catalogue;
+  return {...catalogue,templates:[...catalogue.templates,{
+    key:chaturdashiShraddha.contentKey,title:chaturdashiShraddha.contentKey,category:"श्राद्ध",
+    description:"पितृपक्ष की अपराह्ण-व्यापिनी कृष्ण चतुर्दशी पर शस्त्रादि से दुर्मरण पाए पितरों के निमित्त यह विशेष श्राद्ध है। केवल चतुर्दशी तिथि को निधन होने से यह विशेष विधान लागू नहीं होता।",
+    articleUrl:"https://www.transliteral.org/pages/z80503222830/view",
+    articleLabel:"धर्मसिन्धु में चतुर्दशी श्राद्ध का विधान",
+    secondaryArticleUrl:"https://whm.cdsharma.in/dharma-nirnay?g=ns&p=19&t=path",
+    secondaryArticleLabel:"निर्णयसिन्धु का महालय प्रकरण"
+  }]};
+}
+
+const permanentRules = [...rules, ...seasonalFestivalRules, ...additionalMahalayaRules, purnimaShraddha, maghaShraddha, chaturdashiShraddha];
 export function enumeratePermanentAnnualSlots(year) {
   return permanentRules.filter(rule => rule.contentKey !== "प्रथम श्रावण सोमवार")
     .map(({ruleId, ruleVersion, contentKey}) => ({occurrenceId: [year, ruleId, contentKey].join(":"),
       ruleId, ruleVersion, contentKey}));
 }
 
-/** Scoped direct assembly of 28 single-occurrence bindings, not a full year. */
+/** Scoped direct assembly of annual bindings, not a full year. */
 export function calculateExtendedPermanentFestivalOccurrences(input) {
-  return calculateFestivalOccurrences({...input, catalogue: withAdditionalMahalayaContent(input.catalogue)},
+  const catalogue = withChaturdashiShraddhaContent(withMaghaShraddhaContent(
+    withPurnimaShraddhaContent(withAdditionalMahalayaContent(input.catalogue))));
+  return calculateFestivalOccurrences({...input, catalogue},
     permanentRules, context => ({
       ...context, mahalaya: reviewAnnualShraddha({dailyPanchang: context.dailyPanchang})
     }));
@@ -292,7 +369,11 @@ export function calculateMajorFestivalOccurrences(input) {
   // link and exact identity; supply a short description in the transient
   // calculation template only. Do not relax other content validation.
   const catalogue = {...input.catalogue, templates: input.catalogue.templates.map(row =>
-    row.key === "श्रीरामनवमी स्मार्त" && row.title === "श्रीरामनवमी (स्मार्त)" &&
+    row.key==="गुप्त नवरात्र तृतीया क्षय चतुर्थी कूष्माण्डा"&&row.title==="गुप्त नवरात्र तृतीया (क्षय चतुर्थी) - कूष्माण्डा"&&row.description===""
+      ? {...row,title:"गुप्त नवरात्र चतुर्थी — माँ कूष्माण्डा",description:"माँ कूष्माण्डा की आराधना, जप और स्तोत्र-पाठ करें।"}
+      : row.key==="सामवेदियों का उपाकर्म"&&row.title==="सामवेदियों का उपाकर्म"&&row.description===""&&row.muhurtaRule==="samaveda-upakarma-aparahna"
+      ? {...row,description:"सामवेदियों का उपाकर्म भाद्रपद शुक्ल पक्ष के हस्त नक्षत्र में अपराह्न-काल के विधान से किया जाता है।"}
+      : row.key === "श्रीरामनवमी स्मार्त" && row.title === "श्रीरामनवमी (स्मार्त)" &&
     row.description === "" && row.articleUrl === "http://ourhindudharm.blogspot.com/2014/04/About-Birthday-Of-Lord-Ram-on-Shree-RamNavami.html"
       ? {...row, description: "चैत्र शुक्ल नवमी को भगवान श्रीराम का प्राकट्य उत्सव मनाया जाता है।"}
       : row.key==="अक्षय तृतीया परशुराम जयंती" && row.title==="अक्षय तृतीया / परशुराम जयंती" &&
@@ -300,6 +381,20 @@ export function calculateMajorFestivalOccurrences(input) {
       ? {...row,title:"अक्षय तृतीया",
           description:"वैशाख शुक्ल तृतीया को अक्षय तृतीया मनाई जाती है। इस दिन भगवान विष्णु का पूजन, जप और दान किया जाता है।",
           secondaryArticleUrl:"",secondaryArticleLabel:""}
+      : row.key==="कार्तिक पूर्णिमा देव दीपावली" && row.title==="कार्तिक पूर्णिमा / देव दीपावली" &&
+        row.muhurtaRule==="dev-deepawali-pradosh"
+      ? {...row,title:"देव दीपावली"}
       : row)};
-  return calculateFestivalOccurrences({...input,catalogue}, majorFestivalRules, prepareMajorFestivalContext);
+  const result=calculateFestivalOccurrences({...input,catalogue}, majorFestivalRules, prepareMajorFestivalContext);
+  result.catalogue.templates=result.catalogue.templates.map(t=>t.key==="शारदीय नवरात्र महानवमी माँ सिद्धिदात्री"?{
+    ...t,description:t.description.replace("सूर्योदय पर अष्टमी और दिन में नवमी तिथि की व्याप्ति होने से माँ महागौरी के साथ माँ सिद्धिदात्री का पूजन तथा महानवमी का विधान इसी दिन है।","महानवमी पर माँ सिद्धिदात्री की आराधना और नवमी हवन का विधान है।")
+  }:t);
+  const narak=result.automatic.records.find(r=>r.ruleId==="narak-chaturdashi-abhyanga-date");
+  if(narak?.calculationEvidence==="narak-kshaya-abhyanga"){
+    // A single annual occurrence can use the already implemented special
+    // muhurta rule without mutating shared catalogue or archived cards.
+    result.catalogue.templates=result.catalogue.templates.map(t=>t.key===narak.contentKey?
+      {...t,muhurtaRule:"narak-chaturdashi-kshaya-abhyanga"}:t);
+  }
+  return result;
 }

@@ -45,6 +45,18 @@
       "articleLabel": "शिवरात्रि का माहात्म्य पढ़ें"
     },
     {
+      "date": "2030-01-03",
+      "dateLabel": "3 जनवरी",
+      "title": "दर्श अमावस्या",
+      "description": "अपराह्ण में अमावस्या की व्याप्ति के अनुसार दर्श-श्राद्ध का दिन। पितरों के निमित्त तर्पण और दान की परंपरा है।",
+      "category": "अमावस्या",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "पौष कृष्ण अमावस्या",
+      "sourceName": "पिथौरागढ़ की गणना · धर्मसिन्धु, दर्श-निर्णय",
+      "sourceUrl": "https://whm.cdsharma.in/dharma-nirnay?g=ds&p=5&t=path"
+    },
+    {
       "date": "2030-01-05",
       "dateLabel": "5 जनवरी",
       "title": "चन्द्र दर्शन",
@@ -172,6 +184,34 @@
       "articleLabel": "स्तोत्रात्मक उपासना करें।",
       "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/2014/12/About-Paush-Mahatmya.html",
       "secondaryArticleLabel": "पौष मास का माहात्म्य पढ़ें"
+    },
+    {
+      "date": "2030-01-19",
+      "dateLabel": "19 जनवरी",
+      "title": "पौष पूर्णिमा व्रत",
+      "description": "पौष पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "articleUrl": "https://ourhindudharm.blogspot.com/2014/12/About-Paush-Mahatmya.html",
+      "articleLabel": "पौष मास का माहात्म्य पढ़ें",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "पौष शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2030"
+    },
+    {
+      "date": "2030-01-20",
+      "dateLabel": "20 जनवरी",
+      "title": "माघ मास प्रारम्भ",
+      "description": "पूर्णिमान्त गणना के अनुसार माघ मास का प्रारम्भ। माघ मास में स्नान, दान और उपासना की परंपरा है।",
+      "category": "व्रत-पर्व",
+      "hinduTithi": "माघ कृष्ण प्रतिपदा",
+      "articleUrl": "https://ourhindudharm.blogspot.com/2014/01/About-Bathing-On-Maagh-The-Hindu-Month.html?m=1",
+      "articleLabel": "माघ मास माहात्म्य",
+      "sourceName": "पिथौरागढ़ की स्वतंत्र गणना · दृक् पंचांग, नई दिल्ली (उत्तर भारतीय मासारंभ)",
+      "sourceUrl": "https://www.drikpanchang.com/bengali/bengali-day-panjika.html?date=20%2F01%2F2030&lang=hi",
+      "reviewStatus": "approved",
+      "showReviewStatus": false
     },
     {
       "date": "2030-01-22",

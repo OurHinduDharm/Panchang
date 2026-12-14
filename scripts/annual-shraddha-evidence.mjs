@@ -3,7 +3,7 @@
 // See research/pitri-paksha-aparahna.md. Offline evidence only.
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,completeDay,nextIndex} from "../festival-tithi-partitions.mjs";
 const ms=Date.parse,iso=t=>new Date(t).toISOString();
 const names="प्रतिपदा द्वितीया तृतीया चतुर्थी पंचमी षष्ठी सप्तमी अष्टमी नवमी दशमी एकादशी द्वादशी त्रयोदशी चतुर्दशी अमावस्या".split(" ");
 const slots=[["purnima-shraddha","भाद्रपद",14],...names.map((n,i)=>["mahalaya-"+(15+i),"आश्विन",15+i])];
@@ -43,6 +43,25 @@ export function reviewAparahnaOverlap(windows,byDate){
   candidateDate=positive.reduce((a,b)=>a.durationMs>b.durationMs?a:b).date;reason="greater-aparahna-overlap";
  }else reason=positive.length===0?"no-aparahna-tradition-dependent":positive.length===2?"equal-or-minute-near-tie-needs-duration-and-source-review":"ambiguous-aparahna";
  return {candidateDate,reason,overlaps};
+}
+
+ // Dharmasindhu, Chaturdashi Shraddha and Smritikaustubha:
+ // this rite takes the Parvana Aparahna despite its Ekoddishta form.
+ // Dharmasindhu's Parvana timing and the Dipika give precedence to
+ // greater unequal overlap. Do not transfer no-overlap or equal-day rules.
+export function selectChaturdashiShraddha(chaturdashiOverlaps,fullPaksha){
+ const chaturdashiPositive=chaturdashiOverlaps.filter(o=>o.durationMs>0);
+ const chaturdashiFull=chaturdashiPositive.filter(o=>o.full);
+ const greaterPartial=chaturdashiPositive.length===2&&!chaturdashiFull.length&&
+   Math.abs(chaturdashiPositive[0].durationMs-chaturdashiPositive[1].durationMs)>60000;
+ const chaturdashiChoice=chaturdashiPositive.length===1?chaturdashiPositive[0]:
+   chaturdashiPositive.length===2&&chaturdashiFull.length===1?chaturdashiFull[0]:
+   greaterPartial?chaturdashiPositive.reduce((a,b)=>a.durationMs>b.durationMs?a:b):null;
+ const chaturdashiDate=fullPaksha&&chaturdashiChoice?.durationMs>60000?chaturdashiChoice.date:null;
+ return {selectedDate:chaturdashiDate,overlaps:chaturdashiOverlaps,
+   reason:!fullPaksha?"incomplete-regular-paksha":!chaturdashiDate?"unverified-chaturdashi-aparahna":
+     greaterPartial?"greater-partial-chaturdashi-aparahna":
+       chaturdashiPositive.length===1?"unique-chaturdashi-aparahna":"unique-full-chaturdashi-aparahna"};
 }
 
 // Require the complete nakshatra partition covering the ritual interval.
@@ -93,10 +112,63 @@ export function identifyRegularMahalayaPaksha(tithis){
    reason:chain?"unique-contiguous-regular-paksha":chains.length?"ambiguous-regular-paksha":"incomplete-or-discontinuous-regular-paksha"}};
 }
 
+// In a Purnimanta calendar the month changes at the Purnima/Pratipada
+// boundary, not between Krishna Pratipada and Dwitiya. If the sampled
+// month label misses Pratipada, recover only an actual complete tithi
+// interval physically attached to a unique, independently labelled
+// regular Ashwin Dwitiya-through-Amavasya chain. Never synthesize times.
+export function recoverMahalayaPratipada(days,cycles){
+ const initial=identifyRegularMahalayaPaksha(cycles);
+ if(initial.chain||!initial.integrity.missingIndices.includes(15))return null;
+ const anchors=cycles.filter(c=>c.index===16&&c.monthKind==="regular"&&c.windows?.length);
+ const candidates=[];
+ for(const anchor of anchors){
+  const end=ms(anchor.windows[0].start);
+  for(let i=0;i<days.length;i++){
+   if(!days[i].tithis.some(t=>t.index===15))continue;
+   const first=i;
+   while(i+1<days.length&&days[i+1].tithis.some(t=>t.index===15))i++;
+   const last=i;
+   if(first===0||last+2>=days.length)continue;
+   const part=days.slice(first,last+1);
+   const complete=days.slice(first-1,last+2).every((d,k)=>{
+    const next=days[first+k];
+    return completeDay(d,next)&&(d.tithis.at(-1).index===next.tithis[0]?.index||
+      nextIndex(d.tithis.at(-1).index)===next.tithis[0]?.index);
+   });
+   if(!complete)continue;
+   const windows=part.flatMap(d=>d.tithis.filter(t=>t.index===15).map(t=>({
+     date:d.date,start:iso(ms(t.startTime)),end:iso(ms(t.endTime))
+   })));
+   if(!windows.length||ms(windows.at(-1).end)!==end||
+      windows.some((w,k)=>k&&ms(w.start)!==ms(windows[k-1].end)))continue;
+   const physical=days.slice(first-1,last+2).flatMap(d=>d.tithis);
+   const start=ms(windows[0].start);
+   if(!physical.some(t=>t.index===14&&ms(t.endTime)===start)||
+      !physical.some(t=>t.index===16&&ms(t.startTime)===end))continue;
+   // A directly witnessed adhika Pratipada at this very interval is a
+   // contradiction; keep it held rather than overriding the month.
+   if(cycles.some(c=>c.index===15&&c.monthKind==="adhika"&&
+     c.windows?.some(w=>ms(w.start)===start)))continue;
+   const recovered={name:"mahalaya-15",month:"आश्विन",index:15,monthKind:"regular",
+     firstEvidenceDate:windows[0].date,windows,selectedDate:null,publishable:false,
+     reason:"physical-paksha-boundary-recovered",
+     monthEvidence:{basis:"contiguous-regular-ashwin-dwitiya-through-amavasya",
+      anchorDate:anchor.firstEvidenceDate,
+      originalLabels:part.map(d=>({date:d.date,masa:d.masa,sunriseMasa:d.sunriseMasa}))}};
+   const verified=identifyRegularMahalayaPaksha([...cycles,recovered]);
+   if(verified.chain?.[0]===recovered)candidates.push(recovered);
+  }
+ }
+ return candidates.length===1?candidates[0]:null;
+}
+
 export function reviewAnnualShraddha(annual){
  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
  const byDate=new Map(days.map(d=>[d.date,d]));
  const cycles=reviewTithiWindowCycles(days,slots,(d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day");
+ const recovered=recoverMahalayaPratipada(days,cycles);
+ if(recovered)cycles.push(recovered);
  const tithis=cycles.map(c=>{
   const a=reviewAparahnaOverlap(c.windows,byDate);
   return {...c,selectedDate:null,publishable:false,status:"manual-review",
@@ -116,9 +188,9 @@ export function reviewAnnualShraddha(annual){
   row.selectionBasis="dharmasindhu-mahalaya-darsha-aparahna";
   row.status="date-selected-needs-source-approval";
  }
- // Collect the actual intersections of Bharani, Aparahna and the
+ // Collect the actual intersections of Bharani or Magha, Aparahna and the
  // verified regular Ashwin Krishna tithi intervals, not source dates.
- const bharaniWindows=[],missingNakshatraDates=[];
+ const bharaniWindows=[],maghaWindows=[],missingNakshatraDates=[];
  const eligible=chain??tithis.filter(c=>c.index>=15&&c.monthKind==="regular");
  const dates=[...new Set(eligible.flatMap(c=>c.windows.map(w=>w.date)))].sort();
  for(const date of dates){
@@ -132,20 +204,63 @@ export function reviewAnnualShraddha(annual){
   for(const tithi of paksha){
    const partition=completeNakshatraWindow(nakshatras,tithi.start,tithi.end);
    if(!partition){missingNakshatraDates.push(date);continue;}
-   for(const n of partition.filter(n=>n.index===1))bharaniWindows.push({date,tithiIndex:tithi.index,start:iso(n.start),end:iso(n.end)});
+   for(const n of partition){
+    const target=n.index===1?bharaniWindows:n.index===9?maghaWindows:null;
+    if(target)target.push({date,tithiIndex:tithi.index,start:iso(n.start),end:iso(n.end)});
+   }
   }
  }
  const bharaniDates=[...new Set(bharaniWindows.map(w=>w.date))];
  const fullPaksha=!!chain;
+ const chaturdashi=selectChaturdashiShraddha(chain?.find(c=>c.index===28)?.aparahna??[],fullPaksha);
  const missing=[...new Set(missingNakshatraDates)];
- const bharaniDate=fullPaksha&&!missing.length&&bharaniDates.length===1?bharaniDates[0]:null;
+ // Dharmasindhu requires Aparahna-vyapini Bharani. The local 2038
+ // and 2039 comparison confirms a unique complete Aparahna over a
+ // partial one, in either chronological direction. Other two-day
+ // geometries remain held: no inferred universal nakshatra tie-break.
+ const bharaniOverlap=reviewAparahnaOverlap(bharaniWindows,byDate);
+ const fullBharani=bharaniOverlap.overlaps.filter(o=>o.full);
+ const twoDayFull=bharaniDates.length===2&&bharaniOverlap.overlaps.length===2&&
+   bharaniOverlap.overlaps.every(o=>o.durationMs>0)&&fullBharani.length===1;
+ const bharaniDate=fullPaksha&&!missing.length?
+   bharaniDates.length===1?bharaniDates[0]:twoDayFull?fullBharani[0].date:null:null;
  // The nakshatra, not a fixed Panchami/Chaturthi, determines this rite.
  // Dharmasindhu, Mahalaya and Shraddhe Bharanyadi Nakshatra.
- return {tithis,bharani:{windows:bharaniWindows,missingNakshatraDates:missing,completeRegularPaksha:fullPaksha,pakshaIntegrity,
+ // Nirnayasindhu, Trayodashi Shraddha: Magha is a distinct nimitta.
+ // Use only the verified regular Pitru Paksha. The corroborated one-day
+ // and one-full-against-partial forms do not imply other tie-breaks.
+ const maghaOverlap=reviewAparahnaOverlap(maghaWindows,byDate);
+ const maghaPositive=maghaOverlap.overlaps.filter(o=>o.durationMs>0);
+ const maghaFull=maghaPositive.filter(o=>o.full);
+ const maghaChoice=maghaPositive.length===1?maghaPositive[0]:
+   maghaPositive.length===2&&maghaFull.length===1?maghaFull[0]:null;
+ const maghaDate=fullPaksha&&!missing.length&&maghaChoice?.durationMs>60000?maghaChoice.date:null;
+ const magha={selectedDate:maghaDate,overlaps:maghaOverlap.overlaps,
+   reason:!fullPaksha?"incomplete-regular-paksha":missing.length?"incomplete-nakshatra-coverage":
+     !maghaDate?"ambiguous-or-absent-magha-aparahna":maghaPositive.length===1?"unique-magha-aparahna":"unique-full-magha-aparahna"};
+ return {tithis,magha,chaturdashi,bharani:{windows:bharaniWindows,missingNakshatraDates:missing,completeRegularPaksha:fullPaksha,pakshaIntegrity,aparahna:bharaniOverlap.overlaps,
   ritualCandidateDate:bharaniDate,
   selectedDate:bharaniDate,selectionBasis:bharaniDate?"dharmasindhu-bharani-aparahna":null,
   publishable:false,status:bharaniDate?"date-selected-needs-source-approval":"manual-review",
-  reason:!fullPaksha?"incomplete-regular-paksha":missing.length?"incomplete-nakshatra-coverage":bharaniDates.length===1?"unique-bharani-aparahna": "absent-or-multiple-bharani-aparahna"}};
+  reason:!fullPaksha?"incomplete-regular-paksha":missing.length?"incomplete-nakshatra-coverage":bharaniDates.length===1?"unique-bharani-aparahna":twoDayFull?"unique-full-bharani-aparahna":"absent-or-multiple-bharani-aparahna"}};
+}
+
+// Proshthapadi is the regular Bhadrapada full moon immediately
+// before the verified Ashwin Mahalaya chain, not any full-moon fast.
+// Restrict the Parvana Aparahna decision to one positive interval or
+// one full interval against a partial one; do not extend Darsha ties.
+export function selectPurnimaShraddhaAparahna(review) {
+ if (!review.bharani?.completeRegularPaksha) return null;
+ const regular=review.tithis.filter(c=>c.monthKind==="regular");
+ const [purnima,...extra]=regular.filter(c=>c.index===14&&c.month==="भाद्रपद");
+ const [pratipada,...extraPratipada]=regular.filter(c=>c.index===15&&c.mahalayaPakshaMember===true);
+ if (!purnima||extra.length||!pratipada||extraPratipada.length||
+     !purnima.windows?.length||purnima.windows.at(-1).end!==pratipada.windows?.[0]?.start) return null;
+ const positive=purnima.aparahna.filter(o=>o.durationMs>0);
+ const full=positive.filter(o=>o.full);
+ const chosen=positive.length===1?positive[0]:
+   positive.length===2&&full.length===1?full[0]:null;
+ return chosen?.durationMs>60000&&chosen.date===purnima.ritualCandidateDate ? purnima : null;
 }
 
 export function selectSarvapitriAparahna(review) {

@@ -22,6 +22,8 @@ import {
    ग्रह सूची
    ========================================= */
 
+import {permitPublicWidget} from "./public-host-guard.mjs";
+if(!permitPublicWidget(window,document,"#ohdPanchang","https://ourhindudharm.blogspot.com/p/panchang-today.html"))throw new Error("Unauthorized Panchang host");
 const PLANETS = [
   // सप्ताह के वार-क्रम में: मंगल, बुध, गुरु, शुक्र, शनि।
   {

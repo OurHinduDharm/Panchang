@@ -52,3 +52,32 @@ test("a slow saved-city restore does not overwrite a newer selection or erase pr
   assert.equal(pref,"profile:dehradun");
   assert.equal(loads,1);
 });
+
+test("restoring the annual Pithoragarh catalogue ID matches the shared project profile", async () => {
+  const fromProfile = await restorePublicCityId("profile:pithoragarh-project-target");
+  const fromSearch = await restorePublicCityId("geonames:1259503");
+  assert.deepEqual(fromSearch, fromProfile);
+});
+
+test("future festival search uses the verified city-centre index for Hindi and English aliases",async()=>{
+  const {searchPublicFestivalCities}=await import("../panchang-public-city-preference.mjs");
+  const {matchPlaces}=await import("../annual-tara-place-search.mjs");
+  const lookup=q=>matchPlaces(cityIndex,q);
+  for(const [query,id,height] of [["वाराणसी",1253405,86],["Varanasi",1253405,86],["मुंबई",1275339,8],["लखनऊ",1264733,126]]){
+    const first=(await searchPublicFestivalCities(query,lookup))[0];
+    assert.equal(first.id,"geonames:"+id);
+    assert.equal(first.location.elevation,height);
+    assert.equal(first.location.elevationStatus,"estimated");
+    assert.equal(first.location.timeZone,"Asia/Kolkata");
+  }
+  const [pith]=await searchPublicFestivalCities("पिथौरागढ़",lookup);
+  assert.equal(pith.id,"profile:pithoragarh-project-target");
+  assert.equal(pith.location.elevation,1650);
+  assert.deepEqual(await searchPublicFestivalCities("Invalid",()=>[{...place,elevation:Infinity}]),[]);
+});
+
+test("uppercase Indian country codes can share the selected city", async () => {
+  const location = {countryCode: "IN", city: "नई दिल्ली", lat: 28.6139, lon: 77.2090};
+  assert.equal((await resolveShareablePublicCity(location))?.id, "profile:delhi");
+  assert.equal(await resolveShareablePublicCity({...location, observerSource: "gps"}), null);
+});

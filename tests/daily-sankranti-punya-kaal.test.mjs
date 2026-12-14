@@ -74,7 +74,7 @@ test("Amavasya meat restriction states the source scope and its consecrated-meat
   assert.ok(details);
   const row=details.rows.find(([label])=>label==="आहार-वर्ज्यता");
   assert.ok(row);
-  assert.match(row[1],/गृहस्थों के लिए अमावस्या को मांस अभक्ष्य है/);
+  assert.match(row[1],/गृहस्थों के लिए अमावस्या को मांस का सेवन निषिद्ध है/);
   assert.match(row[1],/१\.२७\.३५/);
   assert.match(row[1],/अन्य दिनों के प्रोक्षित मांस का पृथक उल्लेख/);
   assert.ok(details.additionalSources.some(source=>/ब्रह्मवैवर्तपुराण/.test(source.label)));

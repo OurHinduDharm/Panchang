@@ -1196,7 +1196,10 @@ test("2030 Ashadha Shukla Dwadashi includes the separate Narada Purana twelve-Br
 });
   
 test("generates a 2031 local Panchang and Chaturmas review draft without hard-coded annual references", async () => {
-  const result = await generateYear(2031);
+  const result = await generateYear(2031,{includeLocalEclipseEvidence:true});
+  assert.equal(result.annualReview.sourceReview.localEclipseVisibility,"calculated-local-intervals-needs-independent-source-review");
+  assert.equal(result.annualReview.dailyPanchang.filter(d=>d.grahanaVisibilityChecked).length,363);
+  assert.equal(result.annualReview.samavedaUpakarma.reviewStatus,"needs-review");
   assert.equal(result.annualReview.year, 2031);
   assert.equal(result.annualReview.calculationStatus, "research-only-not-approved");
   assert.equal(result.annualReview.dailyPanchang.length, 365);
@@ -1254,4 +1257,20 @@ test("annual review draft publishing never overwrites existing hand-reviewed Dwa
   assert.match(workflow, /for file in artifacts\/dwadashi-review\/\*\.json/);
   assert.match(workflow, /if \[ ! -f "\$target" \]; then[\s\S]*cp "\$file" "\$target"/);
   assert.doesNotMatch(workflow, /cp artifacts\/dwadashi-review\/\*\.json data\/references\//);
+});
+
+
+test("local eclipse evidence is clipped by Hindu-day ownership without changing source rows", async()=>{
+  const {attachLocalEclipseEvidence}=await import("../scripts/annual-local-eclipse-evidence.mjs");
+  const days=Array.from({length:4},(_,i)=>{
+    const date="2026-09-"+String(i+10);
+    return {date,sunrise:date+"T00:30:00Z",sunset:date+"T12:30:00Z",grahanaVisibilityChecked:false,grahanaIntervals:[]};
+  });
+  const crossing={startTime:"2026-09-11T18:20:00Z",endTime:"2026-09-11T18:40:00Z"};
+  const annotated=attachLocalEclipseEvidence(days,[crossing],2026);
+  assert.deepEqual(annotated.map(d=>d.grahanaVisibilityChecked),[false,true,true,false]);
+  assert.deepEqual(annotated.map(d=>d.grahanaIntervals.length),[0,1,1,0]);
+  assert.ok(days.every(d=>!d.grahanaVisibilityChecked&&!d.grahanaIntervals.length));
+  assert.deepEqual(attachLocalEclipseEvidence(days,[],2026).map(d=>d.grahanaVisibilityChecked),[false,true,true,false]);
+  assert.throws(()=>attachLocalEclipseEvidence(days,[{startTime:"bad",endTime:"bad"}],2026),/Invalid eclipse evidence/);
 });

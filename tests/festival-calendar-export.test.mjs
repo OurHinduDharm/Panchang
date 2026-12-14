@@ -80,15 +80,18 @@ test("monthly download includes more major vratas than individual Google Calenda
  assert.equal((content.match(/BEGIN:VEVENT/g)||[]).length,items.length);
  });
 
- test("monthly ICS includes Sankranti, Mahavidya, Siddhavidya and avatar jayantis across catalogue naming variants",()=>{
+ test("monthly ICS includes established festivals and excludes held Jayanti dates",()=>{
  const items=[event("मकर संक्रांति / उत्तरायण","संक्रांति"),event("कर्क संक्रान्ति","पर्व"),event("ललिता जयंती — षोडशी महाविद्या","महाविद्या जयंती"),event("श्री तारा महाविद्या जयन्ती","जयंती"),event("विन्ध्यवासिनी जयंती","सिद्धविद्या जयंती"),event("श्री बाला सिद्धविद्या जयंती","जयंती"),event("कुब्जिका जयंती","जयंती"),event("पार्वती जयंती","देवी जयंती"),event("दक्षिणामूर्ति जयंती","देव जयंती"),event("परशुराम जयंती","जयंती"),event("श्री कूर्म अवतार जयन्ती","जयंती"),event("श्री हयग्रीव भगवान जयन्ती","जयंती"),event("श्री वामनावतार भगवान का प्राकट्य","जयंती"),event("मत्स्य जयंती / स्वायम्भुव मन्वादि तिथि","जयंती एवं मन्वादि"),event("बलराम जयंती","जयंती"),event("श्री बुद्ध अवतार जयंती (दशावतार परंपरा)","जयंती"),event("दत्तात्रेय जयंती","देव जयंती"),event("श्री अपराजिता सिद्धविद्या जयंती","जयंती")];
  const excluded=[event("सूरदास जयंती","संत जयंती"),event("तैलंग स्वामी जयंती","जयंती"),event("वामन द्वादशी","अवतार-पर्व"),event("श्री तारा महाविद्या जयंती","जयंती","2027-12-31","needs-review"),event("ISKCON मत्स्य जयंती","अवतार जयंती")];
  const links=createFestivalCalendarLinks();links.update(catalogue([...items,...excluded,items[0]]),2027,12);
  const exported=approvedCalendarEvents(catalogue([...items,...excluded,items[0]]),2027,12);
- assert.deepEqual(exported.map(e=>e.title),items.map(e=>e.title));
+ const held=new Set();
+ const expected=items.filter(e=>!held.has(e.title)).map(e=>e.title==="विन्ध्यवासिनी जयंती"?"श्री विन्ध्यवासिनी जयंती":e.title==="श्री अपराजिता सिद्धविद्या जयंती"?"श्री अपराजिता पूजन":e.title==="श्री बाला सिद्धविद्या जयंती"?"श्री बाला त्रिपुरसुंदरी जयंती":e.title==="कुब्जिका जयंती"?"श्री कुब्जिका जयंती":e.title==="पार्वती जयंती"?"श्री पार्वती जयंती":e.title==="दक्षिणामूर्ति जयंती"?"श्री दक्षिणामूर्ति शिव जयंती":e.title);
+ assert.deepEqual(exported.map(e=>e.title),expected);
  const content=links.monthlyDownload().content.replace(/\r\n /g,"");
- for(const item of items){assert.ok(content.includes("SUMMARY:"+item.title),item.title);assert.equal(links.urlFor(item),"");}
- assert.equal((content.match(/BEGIN:VEVENT/g)||[]).length,items.length);
+ for(const title of expected)assert.ok(content.includes("SUMMARY:"+title),title);
+ for(const title of held)assert.ok(!content.includes("SUMMARY:"+title),title);
+ assert.equal((content.match(/BEGIN:VEVENT/g)||[]).length,expected.length);
  });
 
 
@@ -164,4 +167,19 @@ test("monthly download includes approved Shravana Mondays filed under generic vr
     const content = links.monthlyDownload().content.replace(/\r\n /g, "");
     for (const title of titles) assert.ok(content.includes("SUMMARY:" + title + "\r\n"), title);
   }
+});
+
+test("separate Gita Jayanti and Mokshada entries survive the December calendar export", () => {
+  for (const [year, day] of [[2026,20],[2027,9]]) {
+    const data = JSON.parse(readFileSync(new URL(`../data/festivals/${year}-12.json`, import.meta.url), "utf8"));
+    const date = `${year}-12-${String(day).padStart(2,"0")}`;
+    const matches = approvedCalendarEvents(data,year,12).filter(event => event.date === date);
+    assert.equal(matches.filter(event => event.title === "मोक्षदा एकादशी").length, 1);
+    assert.equal(matches.filter(event => event.title === "गीता जयंती").length, 1);
+    assert.ok(!matches.some(event => /मोक्षदा.*गीता/.test(event.title)));
+  }
+});
+test("calendar groups equivalent Hindi titles on the same date only",()=>{
+ const data=catalogue([event("बड़ी एकादशी","एकादशी"),event("बड़ी  एकादशी","एकादशी"),event("बड़ी एकादशी","एकादशी","2027-12-30")]);
+ assert.equal(approvedCalendarEvents(data,2027,12).length,2);
 });

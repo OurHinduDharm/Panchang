@@ -11,6 +11,7 @@ test("Hindi, accented and English searches reach the same real GeoNames point", 
     const [place] = matchPlaces(index, query);
     assert.deepEqual([place.id, place.latitude, place.longitude, place.elevation],
       [1259503, 29.58349, 80.20947, 1586]);
+    assert.equal(place.name, "Pithoragarh, Uttarakhand, भारत");
     assert.deepEqual([place.city, place.admin2, place.admin1, place.countryCode],
       ["Pithoragarh", "Pithoragarh", "Uttarakhand", "IN"]);
   }
@@ -60,4 +61,12 @@ test("major city dropdown uses distinct existing GeoNames observers", () => {
   }
   assert.equal(rows.get("1253405")[1], "Varanasi");
   assert.equal(rows.get("1279259")[1], "Agra");
+});
+
+test("a normalized query outside the search limits skips the place index", async t => {
+  const fetch = t.mock.method(globalThis, "fetch", () => { throw new Error("unexpected download"); });
+  for (const query of ["x".repeat(101), "a\u0301"]) {
+    assert.deepEqual(await searchTaraPlaces(query), []);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
 });

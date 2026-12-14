@@ -5,7 +5,11 @@ import { findTaraPlace, searchTaraPlaces } from "./annual-tara-place-search.mjs"
 import { locations } from "./annual-tara-locations.mjs";
 import { taraObserverKey } from "./research/tara-location-observer.mjs";
 
+import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
+import {permitPublicWidget} from "./public-host-guard.mjs";
+if(!permitPublicWidget(window,document,"main","https://ourhindudharm.blogspot.com/p/guru-shukra-agastya-tara-uday-ast.html"))throw new Error("Unauthorized annual Panchang host");
 const element = id => document.getElementById(id);
+ensureRelatedMuhurtaFooter(document.querySelector("main"),{currentPath:"/p/guru-shukra-agastya-tara-uday-ast.html"});
 const city = element("city"), year = element("forecast-year");
 const cards = element("city-events"), status = element("city-status"), retry = element("city-retry");
 // Lightweight local control: no imports, network requests, or observers.
@@ -85,7 +89,7 @@ function eventLink(card, label, date, location) {
   }
 }
 
-function show({events, arghya = [], kanyaCalendar = null, elevationSourceApproximate}, location) {
+function show({events, arghya = [], kanyaCalendar = null, unavailable = [], elevationSourceApproximate}, location) {
   const fragment = document.createDocumentFragment();
   for (const [body, name] of [["Jupiter", "गुरु"], ["Venus", "शुक्र"], ["Star1", "अगस्त्य"]]) {
     const card = document.createElement("section");
@@ -104,6 +108,13 @@ function show({events, arghya = [], kanyaCalendar = null, elevationSourceApproxi
     if (body === "Star1") {
       // Visibility is an astronomical result, not a reviewed ritual decision.
       if (bodyEvents.length) addText(card, "p", "दृश्यता-आधारित उदय-अस्त");
+      // The worker suppresses ambiguous or missing crossings. Show a plain
+      // availability message without exposing internal diagnostics or substituting dates.
+      for (const [event, label] of [["Udaya", "उदय"], ["Asta", "अस्त"]]) {
+        if (unavailable.some(issue => issue.event === event) && !bodyEvents.some(row => row.event === event)) {
+          addText(card, "p", "अगस्त्य " + label + " का समय उपलब्ध नहीं है।");
+        }
+      }
       for (const window of arghya) {
         const start = new Date(window.startUtcMilliseconds);
         const end = new Date(window.endUtcMilliseconds);
@@ -334,8 +345,10 @@ retry.onclick = () => {
 
 const params = new URLSearchParams(window.location.search);
 const currentYear = Number(panchangIsoDate(new Date()).slice(0, 4));
-for (let y = 2021; y <= 2035; y++) year.add(new Option(String(y), String(y)));
-year.value = [...year.options].some(o => o.value === params.get("year")) ? params.get("year") : String(currentYear);
+const firstYear = 2021, lastYear = 2035;
+const defaultYear = Math.min(lastYear, Math.max(firstYear, currentYear));
+for (let y = firstYear; y <= lastYear; y++) year.add(new Option(String(y), String(y)));
+year.value = [...year.options].some(o => o.value === params.get("year")) ? params.get("year") : String(defaultYear);
 if (params.has("geoname")) {
   connectAnnualBloggerCity();
   const geoName = params.get("geoname");
@@ -344,7 +357,8 @@ if (params.has("geoname")) {
   loadIndexedCity(geoName);
 } else if (params.has("city")) {
   connectAnnualBloggerCity();
-  if (Object.hasOwn(locations, params.get("city"))) city.value = params.get("city");
+  const requestedCity = params.get("city");
+  city.value = Object.hasOwn(locations, requestedCity) ? requestedCity : "";
   if (city.value) calculateSelection(false);
   else status.textContent = "कृपया स्थान चुनें।";
 } else {

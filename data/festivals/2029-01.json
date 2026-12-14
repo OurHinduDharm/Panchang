@@ -7,6 +7,20 @@
   "locationScope": "सामान्य उत्तर भारतीय पर्व-तिथियाँ; विशिष्ट पूजा-मुहूर्त चुने गए नगर के अनुसार मुहूर्त निकाला जाता है।",
   "events": [
     {
+      "date": "2029-01-01",
+      "dateLabel": "1 जनवरी",
+      "title": "माघ मास प्रारम्भ",
+      "description": "पूर्णिमान्त गणना के अनुसार माघ मास का प्रारम्भ। माघ मास में स्नान, दान और उपासना की परंपरा है।",
+      "category": "व्रत-पर्व",
+      "hinduTithi": "माघ कृष्ण प्रतिपदा",
+      "articleUrl": "https://ourhindudharm.blogspot.com/2014/01/About-Bathing-On-Maagh-The-Hindu-Month.html?m=1",
+      "articleLabel": "माघ मास माहात्म्य",
+      "sourceName": "पिथौरागढ़ की स्वतंत्र गणना · दृक् पंचांग, नई दिल्ली (उत्तर भारतीय मासारंभ)",
+      "sourceUrl": "https://www.drikpanchang.com/iskcon/panchang/iskcon-detailed-day-panchang.html?date=01%2F01%2F2029",
+      "reviewStatus": "approved",
+      "showReviewStatus": false
+    },
+    {
       "date": "2029-01-03",
       "dateLabel": "3 जनवरी",
       "title": "संकष्टी चतुर्थी / लम्बोदर संकष्टी चतुर्थी",
@@ -100,6 +114,18 @@
       "hinduTithi": "माघ अमावस्या"
     },
     {
+      "date": "2029-01-14",
+      "dateLabel": "14 जनवरी",
+      "title": "दर्श अमावस्या",
+      "description": "अपराह्ण में अमावस्या की व्याप्ति के अनुसार दर्श-श्राद्ध का दिन। पितरों के निमित्त तर्पण और दान की परंपरा है।",
+      "category": "अमावस्या",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "माघ कृष्ण अमावस्या",
+      "sourceName": "पिथौरागढ़ की गणना · धर्मसिन्धु, दर्श-निर्णय",
+      "sourceUrl": "https://whm.cdsharma.in/dharma-nirnay?g=ds&p=5&t=path"
+    },
+    {
       "date": "2029-01-15",
       "dateLabel": "15 जनवरी",
       "title": "माघ गुप्त नवरात्र प्रारंभ — माँ शैलपुत्री",
@@ -174,7 +200,7 @@
     {
       "date": "2029-01-19",
       "dateLabel": "19 जनवरी",
-      "title": "वसंत पंचमी / श्री पंचमी / सरस्वती सिद्धविद्या जयंती",
+      "title": "वसंत पंचमी / श्री पंचमी / सरस्वती पूजन",
       "description": "माघ शुक्ल पंचमी को वसंत पंचमी और श्री पंचमी के रूप में माँ सरस्वती की पूजा की जाती है। विद्यारंभ, अध्ययन और कला-साधना के लिए यह विशेष तिथि मानी जाती है।",
       "category": "प्रमुख पर्व",
       "reviewStatus": "approved",
@@ -351,7 +377,7 @@
       "dateLabel": "30 जनवरी",
       "title": "माघ पूर्णिमा",
       "description": "माघ पूर्णिमा पर पवित्र स्नान, दान, जप और चंद्र-पूजन की परंपरा है।",
-      "category": "पूर्णिमा व्रत",
+      "category": "पूर्णिमा",
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "hinduTithi": "माघ शुक्ल पूर्णिमा",
@@ -387,6 +413,18 @@
       "hinduTithi": "माघ शुक्ल पूर्णिमा",
       "sourceName": "Drik Panchang — 2029 Indian Calendar",
       "sourceUrl": "https://www.drikpanchang.com/calendars/indian/indiancalendar.html?lang=en&year=2029"
+    },
+    {
+      "date": "2029-01-30",
+      "dateLabel": "30 जनवरी",
+      "title": "माघ पूर्णिमा व्रत",
+      "description": "माघ पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "माघ शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2029"
     }
   ]
 }

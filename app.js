@@ -1,6 +1,8 @@
+import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
 import { bhadraDisplayState, bhadraPartDisplaySegments, selectBhadraInterval, findBhadraTithi, bhadraResidencePeriods, bhadraDisplayWithResidence } from "./bhadra-display-policy.mjs";
 import { normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 import { resolveCityObserver } from "./panchang-city-observer.mjs";
+import {normalizeSavedCityId} from "./annual-tara-pithoragarh-identity.mjs";
 import { findTaraPlace } from "./annual-tara-place-search.mjs";
 import { locations as annualCityProfiles } from "./annual-tara-locations.mjs";
 import { buildPanchangEventUrl, clearPanchangLinkLocation, hasPanchangLinkLocation, readPanchangLinkLocation, validPanchangDate as isValidIsoDate } from "./panchang-event-links.mjs";
@@ -17,6 +19,8 @@ import {
   SunPosition
 } from "https://esm.sh/astronomy-engine@2.1.19";
 
+import {permitPublicWidget} from "./public-host-guard.mjs";
+if(!permitPublicWidget(window,document,"#ohdPanchang","https://ourhindudharm.blogspot.com/p/panchang-today.html"))throw new Error("Unauthorized Panchang host");
 let selectedLocation = null;
 let currentSankalpContext = null;
 let liveTimePeriodContext = null;
@@ -3415,9 +3419,11 @@ presetCitySelect?.addEventListener("change", async () => {
   const option = presetCitySelect.selectedOptions?.[0];
   const id = presetCitySelect.value;
   if (!id || !option) return;
+  const selectionAtLookup = gpsRequest;
   presetCitySelect.disabled = true;
   try {
     const place = await findTaraPlace(id);
+    if (selectionAtLookup !== gpsRequest) return;
     if (!place || !Number.isFinite(place.latitude) || !Number.isFinite(place.longitude)) {
       throw new Error("PRESET_CITY_NOT_FOUND");
     }
@@ -3436,6 +3442,7 @@ presetCitySelect?.addEventListener("change", async () => {
       }
     });
   } catch (error) {
+    if (selectionAtLookup !== gpsRequest) return;
     console.error("Preset city selection failed:", error);
     suggestions.textContent = "चुना हुआ शहर उपलब्ध नहीं है। कृपया नाम लिखकर खोजें।";
   } finally {
@@ -3484,8 +3491,9 @@ async function restorePublicCity() {
   if (!saved || (hasEventLocation || hasSharedLocation)) return;
   const version = gpsRequest;
   let place = null;
-  if (saved.startsWith("profile:")) {
-    const key = saved.slice(8);
+  const publicId = normalizeSavedCityId(saved);
+  if (publicId.startsWith("profile:")) {
+    const key = publicId.slice(8);
     if (Object.hasOwn(annualCityProfiles, key)) {
       const p = annualCityProfiles[key];
       place = {name: p.name || p.city || key, city: p.city || p.name || key,
@@ -7400,6 +7408,7 @@ window.useMyLocation = function(){
 /* =========================================================
    FOOTER
    ========================================================= */
+ensureRelatedMuhurtaFooter(document.getElementById("ohdPanchang"),{currentPath:"/p/panchang-today.html"});
 document.getElementById(
   "current-year"
 ).textContent = new Date().getFullYear();

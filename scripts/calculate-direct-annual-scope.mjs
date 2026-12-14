@@ -5,8 +5,13 @@ import {calculateExtendedPermanentWithShravana,calculateMajorFestivalOccurrences
 import {calculateDirectManvadiBatch} from "./calculate-direct-manvadi-batch.mjs";
 import {calculateDirectMonthlyVrataBatch} from "./calculate-direct-monthly-vrata-batch.mjs";
 import {calculateDirectPradoshaShivaratriBatch} from "./calculate-direct-pradosha-shivaratri.mjs";
-import {calculateDirectNamedVrataBatch} from "./calculate-direct-named-vrata-batch.mjs";
+import {calculateDirectNamedVrataBatch,calculateGitaJayantiCompanion} from "./calculate-direct-named-vrata-batch.mjs";
 import {calculateDirectLunarSolarOccurrences} from "./calculate-direct-purnima-vinayaka-sankranti.mjs";
+import {calculateDirectBhishma} from "./calculate-direct-bhishma.mjs";
+import {calculateDirectGovardhan} from "./calculate-direct-govardhan.mjs";
+import {calculateDirectAnant} from "./calculate-direct-anant.mjs";
+import {calculateGaneshVisarjanCompanion} from "./calculate-direct-ganesh-visarjan.mjs";
+import {calculateDirectGauriTritiya} from "./calculate-direct-gauri-tritiya.mjs";
 import {auditDirectOccurrenceCoverage} from "./direct-occurrence-coverage.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 
@@ -24,6 +29,9 @@ export function combineDirectFestivalScopes(year, batches) {
         batch.automatic?.year !== year) throw new Error("Invalid or duplicate direct scope");
     identifiers.add(scope);
     const localSlots = new Map(batch.inventory.records.map(row => [row.occurrenceId, row]));
+    const localBindings = new Map(batch.ruleBindings.map(row => [row.contentKey, row]));
+    const sameRule = (left, right) => !!right && left.contentKey === right.contentKey &&
+      left.ruleId === right.ruleId && left.ruleVersion === right.ruleVersion;
     for (const row of batch.issues ?? []) {
       const contentKey = localSlots.get(row.occurrenceId)?.contentKey;
       issues.push({...row, ...(contentKey && {contentKey}), scope});
@@ -47,6 +55,10 @@ export function combineDirectFestivalScopes(year, batches) {
         issue(scope, "occurrence-outside-scope-binding", {occurrenceId: row.occurrenceId, contentKey: row.contentKey});
         compositionConflict = true;
       }
+      if (!sameRule(row, localBindings.get(row.contentKey))) {
+        issue(scope, "occurrence-rule-binding-mismatch", {occurrenceId: row.occurrenceId, contentKey: row.contentKey});
+        compositionConflict = true;
+      }
       if (occurrenceOwners.has(row.occurrenceId)) {
         issue(scope, "duplicate-occurrence-id", {occurrenceId: row.occurrenceId, owner: occurrenceOwners.get(row.occurrenceId)});
         compositionConflict = true;
@@ -61,6 +73,12 @@ export function combineDirectFestivalScopes(year, batches) {
         issue(scope, "duplicate-or-unowned-calculation", {occurrenceId: row.occurrenceId});
         compositionConflict = true;
         continue;
+      }
+      // Validate held decisions as well as selected ones: the selected-only
+      // assembler below cannot detect a mismatched unresolved identity.
+      if (!sameRule(row, localSlots.get(row.occurrenceId))) {
+        issue(scope, "calculation-occurrence-identity-mismatch", {occurrenceId: row.occurrenceId, contentKey: row.contentKey});
+        compositionConflict = true;
       }
       calculationOwners.set(row.occurrenceId, scope);
       localCalculations.set(row.occurrenceId, row);
@@ -96,9 +114,8 @@ export function calculateDirectAnnualScope(input) {
   const {annual, catalogue, astronomy} = input;
   const year = annual.year;
   const permanent = calculateExtendedPermanentWithShravana({year, dailyPanchang: annual.dailyPanchang, catalogue, astronomy});
-  const major = calculateMajorFestivalOccurrences({year,dailyPanchang:annual.dailyPanchang,catalogue,astronomy,provenance:{library:annual.library,location:annual.location}});
   const manvadi = calculateDirectManvadiBatch(input);
-  const monthly = calculateDirectMonthlyVrataBatch({...input, includeDarsha: true});
+  const monthly = calculateDirectMonthlyVrataBatch({...input, includeDarsha: true, includeAshtami: true, includeMahaAshtami: true});
   const shiva = calculateDirectPradoshaShivaratriBatch({...input, includeMahashivaratri: true});
   const named = calculateDirectNamedVrataBatch(input);
   const raw = [
@@ -106,10 +123,20 @@ export function calculateDirectAnnualScope(input) {
     ...annual.dailyPanchang,
     ...(input.next && !monthly.issues.some(i => i.side === "next") ? input.next.dailyPanchang.slice(0, 4) : [])
   ];
-  const lunarSolar = calculateDirectLunarSolarOccurrences({annual, catalogue, raw});
+  // Use only the adjacent evidence already validated by the monthly
+  // calculation; other annual rites keep their existing year-only input.
+  const major = calculateMajorFestivalOccurrences({year,dailyPanchang:annual.dailyPanchang,
+    maghaBoundaryPanchang:raw,catalogue,astronomy,provenance:{library:annual.library,location:annual.location}});
+  const crescentRaw=[
+    ...(input.previous && !monthly.issues.some(i=>i.side==="previous")?input.previous.dailyPanchang.slice(-5):[]),
+    ...annual.dailyPanchang,
+    ...(input.next && !monthly.issues.some(i=>i.side==="next")?input.next.dailyPanchang.slice(0,5):[])
+  ];
+  const lunarSolar = calculateDirectLunarSolarOccurrences({annual, catalogue, raw, astronomy, crescentRaw});
+  const anant = calculateDirectAnant(input);
   const batches = [
     {...manvadi, catalogue: {templates: catalogue.templates.filter(row => manvadi.ruleBindings.some(rule => rule.contentKey === row.key))}},
-    monthly, shiva, named, lunarSolar, {...major,scope:"major-festivals"}
+    monthly, shiva, named, calculateGitaJayantiCompanion(named,catalogue), calculateDirectBhishma(input), calculateDirectGovardhan(input), anant, calculateGaneshVisarjanCompanion(anant,catalogue), calculateDirectGauriTritiya(input), lunarSolar, {...major,scope:"major-festivals"}
   ];
   if (permanent.calculation) batches.unshift({...permanent.calculation, scope: "permanent-and-regular-shravana"});
   const combined = combineDirectFestivalScopes(year, batches);
@@ -173,6 +200,21 @@ export function auditDirectCatalogueBindings(catalogue, calculation, manifests=[
     const canonical = canonicalKey && knownTitles.find(t=>t.key===canonicalKey);
     if(canonical && owners.get(canonicalKey)==="navratri-unique-udaya" && row.articleUrl && row.articleUrl===canonical.articleUrl)
       return {...base,status:"bound-alias",canonicalKey,ruleId:owners.get(canonicalKey)};
+    // Historical approved title variants, not separate ritual occurrences.
+    // Require the same article and the exact existing rule owner. For Nag
+    // Panchami require its additional stotra link to be preserved too.
+    const variants={
+      "नाग पंचमी नाग पंचमी व्रत":["नाग पंचमी","dharmasindhu-nag-panchami","नाग पंचमी / नाग पंचमी व्रत"],
+      "श्री वराह अवतार जयंती प्राकट्य":["वराह अवतार जयंती","varaha-jayanti-aparahna","श्री वराह अवतार जयंती / प्राकट्य"]
+    };
+    const variant=variants[row.key];
+    if(variant){
+      const [key,ruleId,title]=variant, target=knownTitles.find(t=>t.key===key);
+      if(row.title===title&&owners.get(key)===ruleId&&row.articleUrl&&row.articleUrl===target?.articleUrl&&
+         (!row.secondaryArticleUrl||row.secondaryArticleUrl===target.secondaryArticleUrl)&&
+         (!row.secondaryArticleLabel||row.secondaryArticleLabel===target.secondaryArticleLabel))
+        return {...base,status:"bound-alias",canonicalKey:key,ruleId};
+    }
     const names=[...new Set([normalize(row.key),normalize(row.title)].filter(Boolean))];
     const historicalRuleIds=[...new Set(names.flatMap(name=>[...(exactMappings.get(name)??[])]))].sort();
     // Exact normalized title identity and delimiter-separated whole components

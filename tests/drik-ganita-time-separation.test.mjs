@@ -49,6 +49,16 @@ test("ambiguous AM/PM notation is rejected rather than guessed", () => {
     "ambiguous-12h-qualifier");
 });
 
+test("zero hour is valid only without an AM/PM qualifier", () => {
+  const date = "2026-10-12";
+  for (const qualifier of ["am", "pm"]) {
+    assert.equal(parsePrintedClock(date, "00:15", qualifier).valid, false);
+  }
+  assert.equal(parsePrintedClock(date, "00:15").minuteOfDay, 15);
+  assert.equal(parsePrintedClock(date, "12:15", "am").minuteOfDay, 15);
+  assert.equal(parsePrintedClock(date, "12:15", "pm").minuteOfDay, 735);
+});
+
 test("horizon branch follows the printed east/west direction", () => {
   assert.equal(resolveDrikHorizonBranch({ planet: "शुक्र", event: "अस्त", direction: "पूर्व" }), "rise");
   assert.equal(resolveDrikHorizonBranch({ planet: "शुक्र", event: "उदय", direction: "पश्चिम" }), "set");
@@ -541,4 +551,14 @@ test("Pithoragarh transfer observations are isolated from Almora calibration row
   assert.ok(transfer.every(item => item.planet === "शुक्र"));
   assert.equal(new Set(transfer.map(item => item.id)).size, transfer.length);
   assert.ok(transfer.every(item => item.edition === "user-transcribed Drik Panchang Pithoragarh data"));
+});
+
+test("azimuth separation is symmetric across multiple revolutions", () => {
+  assert.equal(azimuthSeparationDegrees(-725, 10), 15);
+  assert.equal(azimuthSeparationDegrees(10, -725), 15);
+});
+
+test("fractional seconds survive clock residual comparison across midnight", () => {
+  const t = Date.parse("2027-01-01T23:59:59.750Z");
+  assert.ok(Math.abs(clockOfDayDifferenceMinutes(t + 500, t, 0) - 0.5 / 60) < 1e-10);
 });

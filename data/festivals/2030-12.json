@@ -69,7 +69,9 @@
       "showReviewStatus": false,
       "hinduTithi": "मार्गशीर्ष शुक्ल द्वादशी",
       "sourceName": "Drik Panchang — 2030 मासिक पंचांग",
-      "sourceUrl": "https://www.drikpanchang.com/panchang/month-panchang.html?date=11%2F12%2F2030"
+      "sourceUrl": "https://www.drikpanchang.com/panchang/month-panchang.html?date=11%2F12%2F2030",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2015/03/About-Lord-Matsya-On-Shri-Matsyavatar-Jayanti.html",
+      "articleLabel": "मत्स्य अवतार की कथा पढ़ें"
     },
     {
       "date": "2030-12-07",
@@ -127,6 +129,18 @@
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "hinduTithi": "मार्गशीर्ष शुक्ल पूर्णिमा"
+    },
+    {
+      "date": "2030-12-09",
+      "dateLabel": "9 दिसंबर",
+      "title": "मार्गशीर्ष पूर्णिमा व्रत",
+      "description": "मार्गशीर्ष पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "मार्गशीर्ष शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2030"
     },
     {
       "date": "2030-12-13",
@@ -199,7 +213,9 @@
       "showReviewStatus": false,
       "hinduTithi": "पौष कृष्ण द्वादशी",
       "sourceName": "Drik Panchang — 2030 मासिक पंचांग",
-      "sourceUrl": "https://www.drikpanchang.com/panchang/month-panchang.html?date=11%2F12%2F2030"
+      "sourceUrl": "https://www.drikpanchang.com/panchang/month-panchang.html?date=11%2F12%2F2030",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2015/03/About-Lord-Matsya-On-Shri-Matsyavatar-Jayanti.html",
+      "articleLabel": "मत्स्य अवतार की कथा पढ़ें"
     },
     {
       "date": "2030-12-22",

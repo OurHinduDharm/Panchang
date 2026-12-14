@@ -27,14 +27,17 @@ function toPlace([id, city, stateCode, districtCode, latitude, longitude, elevat
   const admin2 = index.districts[stateCode + "." + districtCode] || "";
   return {
     id, city, admin1, admin2, stateCode, countryCode: "IN", timeZone: "Asia/Kolkata",
-    name: [city, admin2, admin1, "भारत"].filter(Boolean).join(", "),
+    name: [...new Set([city, admin2, admin1, "भारत"].filter(Boolean))].join(", "),
     latitude, longitude, elevation, elevationStatus: "estimated", elevationSource: "GeoNames point elevation or DEM"
   };
 }
 
-export function matchPlaces(index, query) {
+function searchTerm(query) {
   const term = searchKey(query);
-  if (term.length < 2 || term.length > 100) return [];
+  return term.length >= 2 && term.length <= 100 ? term : "";
+}
+
+function matchesForTerm(index, term) {
   const exact = [], prefix = [];
   for (const row of index.cities) {
     const names = [row[1], ...row[7]].map(searchKey);
@@ -45,15 +48,21 @@ export function matchPlaces(index, query) {
   return exact.concat(prefix).slice(0, 12).map(row => toPlace(row, index));
 }
 
+export function matchPlaces(index, query) {
+  const term = searchTerm(query);
+  return term ? matchesForTerm(index, term) : [];
+}
+
 export async function searchTaraPlaces(query) {
-  if (query.trim().length < 2) return [];
-  return matchPlaces(await loadIndex(), query);
+  const term = searchTerm(query);
+  return term ? matchesForTerm(await loadIndex(), term) : [];
 }
 
 export async function findTaraPlace(id) {
-  if (!/^[1-9]\d*$/.test(id)) return null;
+  const key = typeof id === "number" && Number.isSafeInteger(id) ? String(id) : id;
+  if (typeof key !== "string" || !/^[1-9]\d*$/.test(key)) return null;
   const index = await loadIndex();
-  const row = index.cities.find(place => String(place[0]) === id);
+  const row = index.cities.find(place => String(place[0]) === key);
   return row ? toPlace(row, index) : null;
 }
 

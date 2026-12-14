@@ -67,7 +67,7 @@ test("public data schema permits only reviewed special punya-kaal types, never S
 test("Blogger and GitHub Pages schedule the same monthly component", () => {
   for (const host of [blogger]) {
     assert.match(host, /import\("\.\/monthly-special-punya-kaal\.mjs"\)/);
-    assert.match(host, /scheduleSpecialPunyaKaal\(year,month,specialLayoutReady\);/);
+    assert.match(host, /scheduleSpecialPunyaKaal\(year,month,specialLayoutReady,token\);/);
   }
 });
 

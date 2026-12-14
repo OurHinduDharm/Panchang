@@ -1,17 +1,20 @@
 // Each binding carries a source decision and delegates to the existing
 // local Panchanga resolver. An unresolved calculation stays unresolved.
-import {reviewAnnualAutumnNights} from "./annual-autumn-night-evidence.mjs";
+import {reviewAnnualAutumnNights,reviewNightGeometry} from "./annual-autumn-night-evidence.mjs";
 import {selectShravanaWeekday} from "./annual-shared-slot-evidence.mjs";
-import {reviewAnnualKrishnaChaturthiMoonrise} from "./annual-existing-ritual-evidence.mjs";
+import {reviewAnnualKrishnaChaturthiMoonrise,reviewExistingNightRituals,reviewAnnualNarak,reviewAnnualHolika,selectSpringFestivalCandidate,reviewAnnualRakshaBandhan,reviewAnnualBala} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualDaytimeObservances} from "./annual-daytime-observance-evidence.mjs";
 import {reviewAnnualSankranti} from "./annual-catalogue-evidence.mjs";
 import {buildVaishakhaTritiyaComponentReview} from "./review-vaishakha-tritiya-components.mjs";
 import {buildFestivalRuleContexts, resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,completeDay,uniqueCompleteSunriseDay} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 import {reviewAkshayaTritiya} from "../akshaya-tritiya.mjs";
 import {reviewAnnualNavratri,hydrateNavratriYogaEvidence} from "./annual-navratri-evidence.mjs";
+import {resolveSamavedaAnnualDecision} from "../samaveda-annual-review.js";
+import {ordinarySamavedaWitness} from "./annual-samaveda-witness.mjs";
+import {reviewAnnualPurnima} from "./annual-purnima-evidence.mjs";
 
 function annualTithiDecision(observance) {
   return ({year, dailyPanchang}) => {
@@ -33,6 +36,17 @@ function annualTithiDecision(observance) {
       const [first,later]=local;
       const ms=Date.parse;
       const overlap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+      if(ruleId==="vinayaka-chaturthi-madhyahna"&&lunarMonth==="भाद्रपद"&&targetTithiIndex===3){
+        // Dharmasindhu, Siddhivinayaka Vrat: a complete first Madhyahna
+        // is not displaced by the next day's partial remainder (2033).
+        // Do not infer an answer when both overlaps are partial.
+        const [u,v]=windows,m=60000;
+        const a=ms(first?.sunrise),b=ms(first?.sunset),c=ms(later?.sunrise),d=ms(later?.sunset);
+        const start=ms(u.start),end=ms(v.end),f0=a+(b-a)*2/5,s0=c+(d-c)*2/5,s1=c+(d-c)*3/5;
+        if(a<b&&b<c&&c<d&&ms(u.end)===c&&ms(v.start)===c&&
+           a+m<start&&start+m<f0&&s0+m<end&&end+m<s1)
+          return {date:first.date,evidence:"dharmasindhu-ganesh-full-first-madhyahna-over-later-partial"};
+      }
       if(ruleId==="varaha-jayanti-aparahna"){
         // Dharmasindhu I.4 (sakalya when the selected tithi is absent
         // at the karma window), I.9 (Tritiya paraviddha after three
@@ -230,9 +244,741 @@ export const seasonalFestivalRules = [
 
 // Reuse existing major-festival date resolvers, not the historical dates.
 // The original seasonal batch remains unchanged for its existing callers.
+// For these two annual evening rites, the already validated night review
+// exposes the intersection with local Pradosha. Select a uniquely positive
+// overlap only; the multiple/no-overlap textual exceptions remain held.
+// A shopping or lagna window by itself cannot choose the festival date.
+function uniqueEveningFestival(ruleId){
+  return ({dailyPanchang})=>{
+    const profile=reviewExistingNightRituals(dailyPanchang,ruleId)[0];
+    const cycles=profile?.occurrences.filter(c=>c.monthKind!=="adhika")??[];
+    if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
+    const candidates=cycles[0].evaluations.filter(e=>e.pradoshOverlapMs>60000);
+    const uncertain=cycles[0].evaluations.some(e=>e.pradoshOverlapMs>0&&e.pradoshOverlapMs<=60000);
+    return candidates.length===1&&!uncertain?{date:candidates[0].date,evidence:"unique-regular-pradosha-vyapti"}:{};
+  };
+}
+
+// The ordinary Kartika Shukla Shashthi with exactly one local sunrise
+// determines the festival day. Sandhya Arghya is at that day's sunset,
+// even if Shashthi has ended; Usha Arghya follows at the next sunrise.
+// The 2030 reference explicitly rules out a sunset-Shashthi date test.
+// Repeated/skipped sunrise and uncertain boundaries remain held.
+function chhathUniqueSunrise({dailyPanchang}){
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const cycles=reviewTithiWindowCycles(days,[["छठ पूजा","कार्तिक",5]],
+    (day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day")
+    .filter(c=>c.monthKind!=="adhika");
+  if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
+  const windows=cycles[0].windows;
+  const start=Date.parse(windows[0].start),end=Date.parse(windows.at(-1).end);
+  const rises=days.filter(d=>Date.parse(d.sunrise)>=start&&Date.parse(d.sunrise)<end);
+  if(rises.length!==1)return {};
+  const d=rises[0],rise=Date.parse(d.sunrise),set=Date.parse(d.sunset),next=Date.parse(d.nextSunrise);
+  if(!(rise-start>60000&&end-rise>60000&&rise<set&&set<next))return {};
+  return {date:d.date,evidence:"unique-regular-kartika-shashthi-sunrise"};
+}
+
+// Reuse the established local ritual-window evidence. Calendar selection
+// is allowed only for one regular cycle with one qualified evening.
+function uniqueNightRite(ruleId,kind){
+  return ({dailyPanchang})=>{
+    const rows=reviewExistingNightRituals(dailyPanchang,ruleId)[0]?.occurrences.filter(c=>c.monthKind!=="adhika")??[];
+    if(rows.length!==1||rows[0].monthKind!=="regular"||!rows[0].windows.length)return {};
+    const spans=rows[0].evaluations.map(e=>({date:e.date,ms:kind==="pradosha"?e.pradoshOverlapMs:
+      Math.max(0,...e.windows.map(w=>Date.parse(w.end)-Date.parse(w.start)))}));
+    const positive=spans.filter(e=>e.ms>0);
+    if(positive.length!==1||positive[0].ms<=60000)return {};
+    return {date:positive[0].date,evidence:"unique-regular-"+kind+"-vyapti"};
+  };
+}
+
+// Reuse the already verified ordinary and special kshaya Abhyanga rules.
+// The special date is the civil morning after the single sunrise partition,
+// not the previous night's Kali Chaudas date.
+export function selectNarakAbhyangaDate(dailyPanchang){
+  const cycles=reviewAnnualNarak(dailyPanchang).filter(c=>c.monthKind!=="adhika");
+  if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
+  const c=cycles[0],rows=c.evaluations;
+  if(!c.windows.length||!rows.length)return {};
+  const valid=w=>Date.parse(w.end)-Date.parse(w.start)>60000;
+  const ordinary=rows.filter(r=>r.ordinaryWindows.length);
+  if(ordinary.length===1&&ordinary[0].ordinaryWindows.some(valid))
+    return {date:ordinary[0].date,evidence:"narak-ordinary-abhyanga"};
+  if(ordinary.length||c.windows.length!==1)return {};
+  const first=c.windows[0].date;
+  const next=new Date(Date.parse(first)+86400000).toISOString().slice(0,10);
+  const previous=rows.find(r=>r.date===first),following=rows.find(r=>r.date===next);
+  if(previous?.moonriseValid&&following?.moonriseValid&&following.previousMoonriseValid&&
+     following.kshayaWindows.some(valid))
+    return {date:next,evidence:"narak-kshaya-abhyanga"};
+  return {};
+}
+
+// These are Purnimanta calendar labels, not a Darsha or a separate
+// solar month decision. Select only a complete regular Krishna Pratipada
+// cycle with one sunrise; other cases remain explicit review blockers.
+export function selectPurnimantaMonthStart(dailyPanchang,month,index=15){
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  // At the Purnima boundary the daily noon month label can disagree
+  // with the dedicated sunrise month. A sunrise calendar label must use
+  // the latter, never a noon sample on the other side of Purnima.
+  const matches=d=>d.tithis.some(t=>t.index===index);
+  const candidates=[];
+  for(let i=0;i<days.length;i++){
+    if(!matches(days[i]))continue;
+    const first=i;
+    while(i+1<days.length&&matches(days[i+1]))i++;
+    const cycle=days.slice(first,i+1);
+    const rises=cycle.filter(d=>d.tithis[0]?.index===index&&Date.parse(d.tithis[0].startTime)===Date.parse(d.sunrise));
+    if(!rises.some(d=>d.sunriseMasa===month))continue;
+    const complete=first>0&&i+1<days.length&&days.slice(first-1,i+1).every((d,j)=>{
+      const next=days[first+j];
+      return completeDay(d,next)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(next.tithis[0]?.index);
+    });
+    candidates.push({rises,complete,cycle});
+  }
+  const candidate=candidates.length===1?candidates[0]:null;
+  if(candidate?.complete&&candidate.rises.length===1)
+    return {date:candidate.rises[0].date,evidence:index===15?"purnimanta-regular-krishna-pratipada-unique-sunrise":"purnimanta-regular-amavasya-unique-sunrise"};
+  // Shani Jayanti: the two verified Pithoragarh vriddhi cases (2038,
+  // 2039) have one complete sunrise-to-sunrise day followed only by
+  // a morning tail before Madhyahna. Use the complete day, not a date
+  // override; other two-sunrise geometries remain unapproved.
+  if(index===29&&candidate?.complete&&candidate.rises.length===2){
+    const [a,b]=candidate.rises,parts=candidate.cycle.flatMap(d=>d.tithis.filter(t=>t.index===index));
+    const start=Date.parse(parts[0]?.startTime),end=Date.parse(parts.at(-1)?.endTime);
+    const ar=Date.parse(a.sunrise),br=Date.parse(b.sunrise),bs=Date.parse(b.sunset);
+    const middleStart=br+(bs-br)*2/5;
+    if(a.sunriseMasa===month&&b.sunriseMasa===month&&Date.parse(b.date)-Date.parse(a.date)===86400000&&
+       start<ar-60000&&ar<Date.parse(a.sunset)&&Date.parse(a.sunset)<br&&
+       br+60000<end&&end<middleStart)
+      return {date:a.date,evidence:"purnimanta-regular-amavasya-complete-day-before-morning-tail"};
+  }
+  return {};
+}
+
+// A civil first sunrise of the Purnimanta month, not a vrata decision.
+// Only the registered regular Magha and Kartika transitions can use the
+// complete skipped-Pratipada fallback. The civil-year seam is Magha only.
+function selectPurnimantaFirstSunrise({year,dailyPanchang,boundaryPanchang=dailyPanchang},
+  {month,previousMonth,tag,allowCivilSeam=false}){
+  const ordinary=selectPurnimantaMonthStart(dailyPanchang,month);
+  if(ordinary.date)return ordinary;
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(boundaryPanchang));
+  const candidates=[];
+  const ms=Date.parse;
+  for(let i=1;i+1<days.length;i++){
+    const [previous,day,next]=days.slice(i-1,i+2);
+    if(!day.date.startsWith(year+"-")||previous.sunriseMasa!==previousMonth||day.sunriseMasa!==month||
+       !completeDay(previous,day)||!completeDay(day,next))continue;
+    const j=previous.tithis.findIndex(t=>t.index===15);
+    if(j<1||previous.tithis[j-1].index!==14)continue;
+    const pratipada=previous.tithis[j], sunrise=ms(day.sunrise), first=day.tithis[0];
+    if(ms(pratipada.startTime)<=ms(previous.sunrise)+60000)continue;
+    if(allowCivilSeam&&first.index===15&&j===previous.tithis.length-1&&
+       ms(first.endTime)>sunrise+60000&&day.tithis[1]?.index===16){
+      candidates.push({date:day.date,evidence:"purnimanta-magha-complete-civil-year-seam"});
+    }else if(first.index===16&&j===previous.tithis.length-2&&previous.tithis[j+1].index===16&&
+       ms(pratipada.endTime)+60000<sunrise){
+      candidates.push({date:day.date,hinduTithi:month+" कृष्ण द्वितीया",
+        evidence:"purnimanta-"+tag+"-first-sunrise-after-pratipada-kshaya"});
+    }
+  }
+  return candidates.length===1?candidates[0]:{};
+}
+export function selectPurnimantaMaghaStart({year,dailyPanchang,maghaBoundaryPanchang=dailyPanchang}){
+  return selectPurnimantaFirstSunrise({year,dailyPanchang,boundaryPanchang:maghaBoundaryPanchang},
+    {month:"माघ",previousMonth:"पौष",tag:"magha",allowCivilSeam:true});
+}
+export function selectPurnimantaKartikaStart({year,dailyPanchang}){
+  return selectPurnimantaFirstSunrise({year,dailyPanchang},
+    {month:"कार्तिक",previousMonth:"आश्विन",tag:"kartika"});
+}
+// Existing Navami Ashtami-viddha profile: entire six ghatis after
+// sunset, with Ashtami at sunrise. Otherwise use the unique Navami
+// sunrise, only with complete physical cycles. Do not generalize to
+// skipped or repeated Navami without further source evidence.
+export function selectSharadiyaMahaNavami(dailyPanchang){
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const cycles=reviewTithiWindowCycles(days,[["ashtami","आश्विन",7],["navami","आश्विन",8]],
+    (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+  const a=cycles.filter(c=>c.index===7),n=cycles.filter(c=>c.index===8);
+  if(a.length!==1||n.length!==1||a[0].monthKind!=="regular"||n[0].monthKind!=="regular"||
+     !a[0].windows.length||!n[0].windows.length||a[0].windows.at(-1).end!==n[0].windows[0].start)return {};
+  const start=Date.parse(n[0].windows[0].start),end=Date.parse(n[0].windows.at(-1).end);
+  const byDate=new Map(days.map(d=>[d.date,d]));
+  const earlier=[];
+  for(const w of a[0].windows){
+    const d=byDate.get(w.date),rise=Date.parse(d?.sunrise),set=Date.parse(d?.sunset);
+    if(Date.parse(w.start)!==rise||!(rise<set))continue;
+    if(Math.abs(start-set)<=60000||Math.abs(end-set-144*60000)<=60000)return {};
+    if(start<set-60000&&end>set+145*60000)earlier.push(d.date);
+  }
+  if(earlier.length===1)return {date:earlier[0],evidence:"navami-ashtami-viddha-six-ghatis-after-sunset"};
+  if(earlier.length)return {};
+  const rises=n[0].windows.filter(w=>Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise));
+  if(rises.length===1&&end-Date.parse(rises[0].start)>60000)return {date:rises[0].date,evidence:"navami-unique-udaya-no-ashtami-viddha-window"};
+  return {};
+}
+
+export function selectJagannathRathYatra(dailyPanchang){
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const cycles=reviewTithiWindowCycles(days,[["rath-yatra","आषाढ़",1]],
+    (day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day")
+    .filter(c=>c.monthKind!=="adhika");
+  if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
+  const byDate=new Map(days.map(d=>[d.date,d]));
+  const windows=cycles[0].windows;
+  const rises=windows.filter(w=>Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise));
+  if(rises.length===1&&Date.parse(windows.at(-1).end)-Date.parse(rises[0].start)>60000)
+    return {date:rises[0].date,evidence:"rath-yatra-regular-dwitiya-unique-sunrise"};
+  // Approved 2030 card and external Puri/Delhi calendar: the first of
+  // two sunrises has a complete Dwitiya day. Do not generalize to kshaya.
+  const full=uniqueCompleteSunriseDay(windows,byDate);
+  return full?{date:full,evidence:"rath-yatra-repeated-dwitiya-first-complete-sunrise"}:{};
+}
+
+const ordinaryUniqueNewRites=new Map([
+  ["सीता नवमी जानकी नवमी","Vaishakha Shukla Navami and Madhyahna: Drik Panchang Sita Navami; use only a single local Madhyahna overlap."],
+  ["यमुना छठ यमुना जयंती","Chaitra Shukla Shashthi and morning worship: Drik Panchang; unique sunrise or full first morning with only a short second-morning tail."],
+  ["हरियाली तीज","Shravana Shukla Tritiya: IGNCA and Ministry of Tourism; unique sunrise or the verified skipped-day geometry (Pithoragarh 2027 precedent)."]
+]);
+
+// Narrow sufficient cases based on the published calendars, not blanket
+// precedence for every Shashthi or Tritiya. The 60 s margin is numerical.
+function selectSeasonalSunriseException(contentKey,windows,candidates,days,byDate){
+  const ms=Date.parse, margin=60000;
+  if(contentKey==="यमुना छठ यमुना जयंती"&&candidates.length===2){
+    const first=uniqueCompleteSunriseDay(windows,byDate);
+    if(!first)return {};
+    const tail=windows.at(-1), second=byDate.get(tail.date);
+    const rise=ms(second.sunrise), set=ms(second.sunset), end=ms(tail.end);
+    // Whole first sunrise-to-sunrise day, but less than one seasonal
+    // muhurta (1/15 of daylight) on the second day. Not a puja-duration claim.
+    if(end+margin<rise+(set-rise)/15)
+      return {date:first,evidence:"yamuna-vriddhi-full-first-morning-short-second"};
+  }
+  if(contentKey==="हरियाली तीज"&&candidates.length===0&&windows.length===1){
+    const w=windows[0], d=byDate.get(w.date), next=days[days.indexOf(d)+1];
+    const rise=ms(d?.sunrise),set=ms(d?.sunset),nextRise=ms(next?.sunrise);
+    const start=ms(w.start),end=ms(w.end);
+    // Entire Madhyahna and the remaining daylight on one civil date;
+    // actual onset after its sunrise and actual end before the next one.
+    if(rise+margin<start&&start+margin<rise+(set-rise)*2/5&&
+       set+margin<end&&end+margin<nextRise)
+      return {date:w.date,evidence:"hariyali-teej-kshaya-one-day-full-madhyahna"};
+  }
+  return {};
+}
+
+// Nirnaya Sindhu II, Navaratraparana: Dashami after the nine-tithi
+// fast. Pithoragarh witnesses for both festivals include same-day daylight
+// onset (2027), pre-dawn onset (2029 Sharad) and next-rise after a night onset
+// (2030, 2031). In the Sharadiya nine-tithi convention, local witnesses
+// (2000, 2034 and 2035) also place Parana after Dashami starts on the
+// second Navami sunrise date. The morning guard limits this extension
+// to the witnessed geometry; it is not a general ritual cutoff.
+function navratriDashamiParana(month) {
+  return ({dailyPanchang, navratri}) => {
+    const slots = index => navratri.filter(row => row.month === month && row.index === index && row.monthKind !== "adhika");
+    const [navami, dashami] = [slots(8), slots(9)];
+    if (navami.length !== 1 || dashami.length !== 1) return {};
+    const [n, d] = [navami[0], dashami[0]];
+    if (n.monthKind !== "regular" || d.monthKind !== "regular" ||
+        !n.windows.length || !d.windows.length || n.windows.at(-1).end !== d.windows[0].start) return {};
+    const days = new Map(dailyPanchang.map(day => [day.date, day]));
+    const repeated = month === "आश्विन" && n.sunriseCount === 2;
+    if (n.sunriseCount !== 1 && !repeated) return {};
+    const worship = n.sunriseDates[0];
+    if (repeated) {
+      const second = n.sunriseDates[1];
+      const rise = Date.parse(days.get(second)?.sunrise), set = Date.parse(days.get(second)?.sunset);
+      const dashami = Date.parse(d.windows[0].start);
+      if (Date.parse(second) - Date.parse(worship) !== 86400000 || d.windows[0].date !== second ||
+          !(rise + 60000 < dashami && dashami + 60000 < rise + (set - rise) * 2 / 5)) return {};
+    }
+    for (const span of d.windows) {
+      const day = days.get(span.date);
+      const sunrise = Date.parse(day?.sunrise), sunset = Date.parse(day?.sunset);
+      if (!(sunrise < sunset)) return {};
+      const start = Math.max(sunrise, Date.parse(span.start)), end = Math.min(sunset, Date.parse(span.end));
+      if (end <= start) continue;
+      // One minute is a numerical boundary guard, not a ritual minimum.
+      if (end - start <= 60000 || ![0, 86400000].includes(Date.parse(span.date) - Date.parse(worship))) return {};
+      return {date:span.date,evidence:repeated?"sharad-repeated-navami-second-morning-dashami":"ordinary-navami-first-local-daylight-dashami"};
+    }
+    return {};
+  };
+}
+
+const vijayadashamiDecision = annualTithiDecision({
+  ruleId:"vijayadashami-aparahna", lunarMonth:"आश्विन", targetTithiIndex:9
+});
+
+function ordinaryAparajita(input) {
+  const parent = vijayadashamiDecision(input);
+  // Nirnaya Sindhu II and Dharma Sindhu place this rite in Aparahna on
+  // Vijayadashami. Bind only the unique, complete local Aparahna on
+  // that date; leave exceptional precedence to the existing festival rule.
+  const days = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(input.dailyPanchang));
+  const cycles = reviewTithiWindowCycles(days, [["aparajita", "आश्विन", 9]],
+    (day, next) => [Date.parse(day.sunrise), Date.parse(next.sunrise)], "local-day")
+    .filter(cycle => cycle.monthKind !== "adhika");
+  if (!parent.date || cycles.length !== 1 || cycles[0].monthKind !== "regular" || !cycles[0].windows.length) return {};
+  const byDate = new Map(days.map(day => [day.date, day]));
+  const covered = [];
+  for (const span of cycles[0].windows) {
+    const day = byDate.get(span.date);
+    const from = Date.parse(day?.sunrise), to = Date.parse(day?.sunset);
+    if (!(from < to)) return {};
+    const a = from + (to - from) * 3 / 5, b = from + (to - from) * 4 / 5;
+    const start = Date.parse(span.start), end = Date.parse(span.end);
+    if (start < b && a < end) covered.push({date:span.date, full:start + 60000 <= a && b + 60000 <= end});
+  }
+  return covered.length === 1 && covered[0].date === parent.date && covered[0].full
+    ? {date:parent.date,evidence:"unique-full-ashwin-dashami-aparahna-on-vijayadashami"} : {};
+}
+
 export const majorFestivalRules = [
-  {contentKey:"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती",title:"श्री गणेश चतुर्थी / सिद्धिविनायक चतुर्थी — गणेश जयंती",ruleId:"ganesh-chaturthi-madhyahna",ruleVersion:"1",
-    source:"निर्णयसिन्धु II, भाद्रपद शुक्ल चतुर्थी; धर्मसिन्धु, सिद्धिविनायकव्रत; existing unique Madhyahna resolver; dual/neither cases held",
+  {contentKey:"चैत्र नवरात्र पारण",ruleId:"chaitra-navratri-dashami-parana",ruleVersion:"1",
+    source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; Drik Pithoragarh Chaitra 2026–2031. First local daylight Dashami after unique sunrise Navami.",
+    hinduTithi:"चैत्र शुक्ल दशमी",calculate:navratriDashamiParana("चैत्र")},
+  {contentKey:"शारदीय नवरात्र पारण",ruleId:"sharadiya-navratri-dashami-parana",ruleVersion:"2",
+    source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; Drik Pithoragarh 2026–2031; AstroSage Pithoragarh 2000, 2034 and 2035 for repeated Navami, under the Dashami Parana convention only.",
+    hinduTithi:"आश्विन शुक्ल दशमी",calculate:navratriDashamiParana("आश्विन")},
+  {contentKey:"श्री अपराजिता पूजन",ruleId:"aparajita-vijayadashami-aparahna",ruleVersion:"1",
+    source:"निर्णयसिन्धु II, विजयादशमी; धर्मसिन्धु, आश्विन विजयादशमी. Unique full Aparahna on the independently resolved Vijayadashami.",
+    hinduTithi:"आश्विन शुक्ल दशमी",calculate:ordinaryAparajita},
+  // Ordinary verified cases only; no global precedence is inferred for
+  // repeated or missing ritual windows from a single historical witness.
+  ...[
+    ["नर्मदा जयंती","माघ",6,"सप्तमी","udaya"],
+    ["यशोदा जयन्ती","फाल्गुन",20,"षष्ठी","udaya"],
+    ["शबरी जयंती","फाल्गुन",21,"सप्तमी","udaya"],
+    ["गोस्वामी तुलसीदास जयंती","श्रावण",6,"सप्तमी","udaya"],
+    ["ललिता सप्तमी","भाद्रपद",6,"सप्तमी","udaya"],
+    ["गोपाष्टमी","कार्तिक",7,"अष्टमी","udaya"],
+    ["जगद्धात्री पूजा","कार्तिक",8,"नवमी","udaya"],
+    ["श्री कुब्जिका जयंती","वैशाख",27,"त्रयोदशी","udaya"],
+    ["श्री पार्वती जयंती","आषाढ़",7,"अष्टमी","udaya"],
+    ["श्री बटुक भैरव जयंती","ज्येष्ठ",9,"दशमी","udaya"],
+    ["लाभ पंचमी","कार्तिक",4,"पंचमी","udaya"],
+    ["कंस वध","कार्तिक",9,"दशमी","udaya"],
+    ["श्री बगलामुखी महाविद्या जयन्ती","वैशाख",7,"अष्टमी","udaya"],
+    ["देवर्षि नारद जी की जयन्ती","ज्येष्ठ",15,"प्रतिपदा","udaya"],
+    ["श्री शनि जयन्ती","ज्येष्ठ",29,"अमावस्या","udaya"],
+    ["विवाह पंचमी","मार्गशीर्ष",4,"पंचमी","udaya"],
+    ["गंगा सप्तमी","वैशाख",6,"सप्तमी","madhyahna"],
+    ["ऋषि पंचमी","भाद्रपद",4,"पंचमी","madhyahna"],
+    ["सीता नवमी जानकी नवमी","वैशाख",8,"नवमी","madhyahna"],
+    ["यमुना छठ यमुना जयंती","चैत्र",5,"षष्ठी","udaya"],
+    ["हरियाली तीज","श्रावण",2,"तृतीया","udaya"]
+  ].map(([contentKey,month,index,tithi,window])=>({
+    contentKey,ruleId:"ordinary-annual-"+window,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी","श्री शनि जयन्ती","जगद्धात्री पूजा","यमुना छठ यमुना जयंती","हरियाली तीज","कंस वध"].includes(contentKey)?"2":"1",
+    title:contentKey==="सीता नवमी जानकी नवमी"?"सीता नवमी / जानकी नवमी":
+      contentKey==="यमुना छठ यमुना जयंती"?"यमुना छठ / यमुना जयंती":contentKey,
+    source:ordinaryUniqueNewRites.get(contentKey)??("Approved Pithoragarh 2026–2030 festival catalogue; traditional regular lunar month and tithi; "+(contentKey==="ऋषि पंचमी"?"Dharmasindhu, Bhadrapada Rishi Panchami: sole Madhyahna overlap, earlier day for dual or absent overlap (https://www.transliteral.org/pages/z80503221318/view)":contentKey==="गंगा सप्तमी"?"Vratraja as cited by Drik Panchang: Madhyahna, Shashthi-viddha Saptami precedence (https://www.drikpanchang.com/festivals/ganga-saptami/ganga-saptami-date-time.html)":["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"Pithoragarh owner Drik 2035/2037/2038/2039 witnesses (PR #903); unique sunrise or festival-specific guarded full-day vriddhi / full-Madhyahna kshaya":contentKey==="लाभ पंचमी"?"Approved 2026–2030 catalogue; Kartika Shukla Panchami, sunrise and morning worship; https://www.mypanchang.com/labhpanchami/lucknow?yr=2026":contentKey==="जगद्धात्री पूजा"?"Approved Pithoragarh 7 Nov 2027 card; Ministry of Tourism https://utsav.gov.in/view-event/jagaddhatri-puja-1 confirms Kartika Shukla Navami; Saradapitha https://saradapitha.org/event/sri-sri-jagaddhatri-puja-2026/ records its distinct 19 Nov 2026 Vishuddha Siddhanta observance; unique local sunrise, or guarded skipped Navami with at least 48 minutes in the first fifth of daylight; Jnanamritasara quoted in Shabdakalpadruma (Jagaddhatri entry, https://sa.wikisource.org/wiki/शब्दकल्पद्रुमः/ज); repeated sunrise precedence held":contentKey==="कंस वध"?"Approved 2026–2030 catalogue; Kartika Shukla Dashami; Pithoragarh and Mathura Drik Kansa Vadh 2027 confirm the narrow complete first sunrise-day and short next morning tail; retain ordinary unique sunrise":contentKey==="श्री बगलामुखी महाविद्या जयन्ती"?"Approved 2026, 2028, 2029 catalogue; Vaishakha Shukla Ashtami; https://www.drikpanchang.com/hindu-goddesses/parvati/mahavidya/bagalamukhi/goddess-bagalamukhi.html; unique sunrise only":["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].includes(contentKey)?"Purnimanta Jyeshtha Krishna Pratipada or Amavasya respectively; approved historical cards and unique local sunrise evidence; Drik 2026, 2030, 2031 ordinary date witnesses (https://www.drikpanchang.com/calendars/hindu/hinducalendar.html?year=2031); Shani Jayanti complete-day vriddhi additionally verified by owner Drik 2038 and 2039 screenshots and HinduCalculator annual lists; other exceptional precedence not inferred":"unique local sunrise witness; exceptional kshaya/vriddhi require independent precedence")),
+    hinduTithi:month+" "+(index>=15?"कृष्ण":"शुक्ल")+" "+tithi,
+    calculate({dailyPanchang}){
+      // At a Purnimanta month boundary, the actual sunrise month
+      // identifies the regular occurrence, including in an adhika year.
+      if(["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].includes(contentKey))
+        return selectPurnimantaMonthStart(dailyPanchang,month,index);
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const cycles=reviewTithiWindowCycles(days,[[contentKey,month,index]],(day,next)=>{
+        const a=Date.parse(day.sunrise),b=Date.parse(day.sunset);
+        return window==="madhyahna"?[a+(b-a)*2/5,a+(b-a)*3/5]:[a,Date.parse(next.sunrise)];
+      },window).filter(c=>c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
+      const byDate=new Map(days.map(d=>[d.date,d]));
+      const candidates=cycles[0].windows.filter(w=>window==="madhyahna"||
+        Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise));
+      if(ordinaryUniqueNewRites.has(contentKey)){
+        // Do not borrow Rishi Panchami's earlier-day rule, another Navratri
+        // rite's precedence, or assign a near-numerical-boundary date.
+        if(candidates.length!==1)
+          return selectSeasonalSunriseException(contentKey,cycles[0].windows,candidates,days,byDate);
+        const candidate=candidates[0];
+        const a=Date.parse(candidate.start),b=Date.parse(candidate.end);
+        if(window==="madhyahna" ? b-a<=60000 :
+          !(Date.parse(cycles[0].windows[0].start)+60000<a&&a+60000<b))return {};
+        return {date:candidate.date,evidence:"ordinary-regular-unique-"+window};
+      }
+      if(candidates.length===1)return {date:candidates[0].date,evidence:"ordinary-regular-unique-"+window};
+      if(window!=="madhyahna"){
+        // Owner-supplied Pithoragarh Drik witnesses: Lalita 2035,
+        // Narmada 2037. Only the complete repeated sunrise-day geometry
+        // is verified; do not infer a generic rule for all observances.
+        if(candidates.length===2&&["ललिता सप्तमी","नर्मदा जयंती"].includes(contentKey)){
+          const date=uniqueCompleteSunriseDay(cycles[0].windows,byDate);
+          if(date)return {date,evidence:"ordinary-vriddhi-complete-sunrise-day"};
+        }
+        // The 2027 Pithoragarh and Mathura Kansa Vadh references choose
+        // the only complete sunrise-day. Keep the short tail before the
+        // end of the first daylight fifth; this is a bounded observed
+        // geometry, not a textual morning threshold or a Pradosha rule.
+        if(contentKey==="कंस वध"&&candidates.length===2){
+          const tail=candidates[1],d=byDate.get(tail.date),r=Date.parse(d?.sunrise),s=Date.parse(d?.sunset);
+          const date=uniqueCompleteSunriseDay(cycles[0].windows,byDate);
+          if(date&&Date.parse(tail.end)+60000<r+(s-r)/5)
+            return {date,evidence:"kansa-vadh-full-first-sunrise-short-next-tail"};
+        }
+        // Vivaha Panchami 2038/2039: both endpoints within the same
+        // sunrise-to-next-sunrise day and entire Madhyahna covered.
+        // This empirical, festival-specific kshaya precedence is not
+        // asserted to be a separately attested textual injunction.
+        // Jnanamritasara: Navami present in the morning for a muhurta.
+        // Conservative sufficient case only: an entire physical kshaya
+        // cycle and 48 minutes within the first fifth of daylight.
+        if(contentKey==="जगद्धात्री पूजा"&&candidates.length===0&&cycles[0].windows.length===1){
+          const w=cycles[0].windows[0],d=byDate.get(w.date),next=days[days.indexOf(d)+1];
+          const a=Date.parse(d?.sunrise),b=Date.parse(d?.sunset),n=Date.parse(next?.sunrise);
+          const lo=Date.parse(w.start),hi=Date.parse(w.end);
+          if(a<b&&b<n&&a<lo&&lo<hi&&hi<n&&Math.min(hi,a+(b-a)/5)-lo>=48*60000)
+            return {date:w.date,evidence:"jagaddhatri-kshaya-pratah-muhurta"};
+        }
+        if(["विवाह पंचमी","श्री पार्वती जयंती"].includes(contentKey)&&candidates.length===0&&cycles[0].windows.length===1){
+          const w=cycles[0].windows[0],d=byDate.get(w.date);
+          const next=days[days.indexOf(d)+1];
+          const a=Date.parse(d?.sunrise),b=Date.parse(d?.sunset),n=Date.parse(next?.sunrise);
+          const lo=Date.parse(w.start),hi=Date.parse(w.end);
+          if(a<b&&b<n&&a<lo&&lo<=a+(b-a)*2/5&&hi>=a+(b-a)*3/5&&hi<n)
+            return {date:w.date,evidence:contentKey==="श्री पार्वती जयंती"?"parvati-ashtami-kshaya-full-madhyahna":"vivaha-panchami-kshaya-full-madhyahna"};
+        }
+        return {};
+      }
+      // Dharmasindhu (Rishi Panchami) and Vratraja (Ganga Saptami):
+      // when both ritual windows overlap, prefer the earlier date.
+      if(candidates.length===2&&Date.parse(candidates[1].date)-Date.parse(candidates[0].date)===86400000)
+        return {date:candidates[0].date,evidence:"madhyahna-dual-purva"};
+      // A genuine absent-window case is not a missing-data case: require
+      // two consecutive complete local-day pieces with an observed onset,
+      // observed end, and exact continuity across the intervening sunrise.
+      if(candidates.length===0&&cycles[0].reason==="no-madhyahna-overlap"){
+        const local=reviewTithiWindowCycles(days,[[contentKey,month,index]],
+          (day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+        if(local.length===1&&local[0].monthKind==="regular"&&local[0].windows.length===2){
+          const [first,second]=local[0].windows, a=byDate.get(first.date),b=byDate.get(second.date);
+          if(a&&b&&Date.parse(second.date)-Date.parse(first.date)===86400000&&
+             Date.parse(a.sunrise)<Date.parse(first.start)&&first.end===b.sunrise&&second.start===b.sunrise&&
+             Date.parse(second.end)<Date.parse(b.sunset))
+            return {date:first.date,evidence:"madhyahna-absent-purva"};
+        }
+      }
+      return {};
+    }
+  })),
+  // Empirical festival-specific profiles: owner Drik Pithoragarh screenshots
+  // (2031/2035/2036 Dhumavati; 2031/2035/2038 Chhinnamasta) and 2026–2030 cards.
+  // Not a claim of an independently attested textual karmakala injunction.
+  ...[
+    ["श्री छिन्नमस्ता महाविद्या जयंती","वैशाख",13,"चतुर्दशी","sunset"],
+    ["श्री धूमावती महाविद्या जयंती","ज्येष्ठ",7,"अष्टमी","madhyahna"]
+  ].map(([contentKey,month,index,tithi,window])=>({
+    contentKey,ruleId:"ordinary-annual-mahavidya-"+window,ruleVersion:window==="madhyahna"?"2":"1",
+    source:"Pithoragarh approved 2026–2030 catalogue and owner Drik 2031/2035/2036 or 2031/2035/2038 dedicated-page witnesses; empirical unique sunset or unique full Madhyahna respectively; 2035 Dhumavati guarded later sunrise and larger Madhyahna overlap; other ambiguous windows held; no claimed primary textual precedence.",
+    hinduTithi:month+" शुक्ल "+tithi,
+    calculate({dailyPanchang}){
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const cycles=reviewTithiWindowCycles(days,[[contentKey,month,index]],
+        (day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day")
+        .filter(c=>c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
+      const byDate=new Map(days.map(d=>[d.date,d]));
+      const candidates=[];
+      for(const w of cycles[0].windows){
+        const d=byDate.get(w.date),a=Date.parse(d?.sunrise),b=Date.parse(d?.sunset);
+        const lo=Date.parse(w.start),hi=Date.parse(w.end);
+        if(!(a<b))return {};
+        if(window==="sunset"){
+          if(lo<=b&&b<hi)candidates.push({date:w.date,full:true});
+        }else{
+          const start=a+(b-a)*2/5,end=a+(b-a)*3/5;
+          if(lo<end&&start<hi)candidates.push({date:w.date,full:lo<=start&&end<=hi,overlap:Math.min(hi,end)-Math.max(lo,start),rise:lo===a,start:lo,end:hi});
+        }
+      }
+      if(candidates.length===1&&candidates[0].full)
+        return {date:candidates[0].date,evidence:"mahavidya-regular-unique-"+window};
+      // 2035 Dhumavati: both Madhyahnas partly occupied, only the second
+      // sunrise has Ashtami, and its overlap is strictly longer. Do not
+      // extrapolate a blanket later-day rule or decide near-ties.
+      if(window==="madhyahna"&&candidates.length===2){
+        const [one,two]=candidates;
+        if(!one.full&&!two.full&&!one.rise&&two.rise&&one.end===two.start&&
+           Date.parse(two.date)-Date.parse(one.date)===86400000&&
+           two.overlap-one.overlap>60000)
+          return {date:two.date,evidence:"mahavidya-madhyahna-dual-later-sunrise-longer"};
+      }
+      return {};
+    }
+  })),
+  // These existing Jayanti identities follow the ordinary Purnima date,
+  // not the separately calculated Purnima fast. Local reference witnesses:
+  // Lalita 2032-02-26, Lakshmi 2031-03-09, Bhairavi 2031-12-28.
+  ...[
+    ["श्री षोडशी महाविद्या जयंती","माघ"],
+    ["श्री महालक्ष्मी जयंती","फाल्गुन"],
+    ["श्री त्रिपुरभैरवी महाविद्या जयंती","मार्गशीर्ष"],
+    ["श्री अन्नपूर्णा जयंती","मार्गशीर्ष"],
+    ["श्री चण्डिका जयंती","वैशाख"],
+    ["श्री दक्षिणामूर्ति शिव जयंती","आषाढ़"],
+    ["श्री गायत्री जयन्ती","श्रावण"]
+  ].map(([contentKey,month])=>({
+    contentKey,ruleId:"ordinary-annual-devi-purnima",ruleVersion:"1",
+    source:contentKey==="श्री गायत्री जयन्ती"?"Approved local 2026 August 28 Shravana Purnima card and local Gayatri observance reference; ordinary regular Purnima, distinct from other Gayatri traditions.":"Approved Pithoragarh 2026–2030 cards and owner Drik dedicated local Jayanti pages (10 Dec 2026); ordinary regular Purnima, not the Purnima fast; shared general Purnima resolver; no separate textual karmakala asserted.",
+    hinduTithi:month+" शुक्ल पूर्णिमा",
+    calculate({dailyPanchang}){
+      const cycles=reviewAnnualPurnima({dailyPanchang}).filter(c=>c.month===month&&c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].generalDate)return {};
+      return {date:cycles[0].generalDate,evidence:"devi-jayanti-regular-"+cycles[0].generalReason};
+    }
+  })),
+  // Distinct Mahavidya profiles. The dedicated Pithoragarh app witnesses
+  // distinguish Kali Nishita (2029), Tara evening (2031), and Kamala
+  // Diwali Pradosha (2036); none is a blanket rule for all Mahavidyas.
+  ...[
+    ["श्री तारा महाविद्या जयंती","चैत्र",8,"शुक्ल नवमी","sayahna"],
+    ["श्री भुवनेश्वरी महाविद्या जयंती","भाद्रपद",11,"शुक्ल द्वादशी","udaya"],
+    ["श्री बाला त्रिपुरसुंदरी जयंती","मार्गशीर्ष",28,"कृष्ण चतुर्दशी","udaya"],
+    ["श्री काली आद्याकाली महाविद्या जयंती","भाद्रपद",22,"कृष्ण अष्टमी","nishita"],
+    ["श्री कमला महाविद्या जयंती","कार्तिक",29,"कृष्ण अमावस्या","pradosha"]
+  ].map(([contentKey,month,index,tithi,window])=>({
+    contentKey,title:contentKey==="श्री काली आद्याकाली महाविद्या जयंती"?"श्री काली (आद्याकाली) महाविद्या जयंती":contentKey,
+    ruleId:"ordinary-annual-devi-"+window,ruleVersion:"1",
+    source:contentKey==="श्री बाला त्रिपुरसुंदरी जयंती"?"Existing local 2026–2031 date witnesses; unique regular sunrise only; special precedence not inferred.":window==="sayahna"?"Pithoragarh historical 2026–2031 and dedicated owner Drik 2034 Mar 28 / 2035 Apr 16 witnesses; empirical greatest positive overlap with final fifth of daylight (Sayahna), distinct from Ram Navami. Near ties or no overlap held; Tara-ratri text does not itself specify this precedence.":"Existing local catalogue, dedicated Drik Panchang Pithoragarh owner references 2029 Kali, 2036 Kamala, and regular Bhuvaneshwari Dwadashi witnesses. Unique ritual-window selection; uncertain or competing windows held.",
+    hinduTithi:month+" "+tithi,
+    calculate({dailyPanchang}){
+      if(contentKey==="श्री बाला त्रिपुरसुंदरी जयंती"){
+        const regular=reviewAnnualBala(dailyPanchang).filter(c=>c.monthKind!=="adhika");
+        if(regular.length!==1||regular[0].monthKind!=="regular"||!regular[0].udayaCandidateDate)return {};
+        return {date:regular[0].udayaCandidateDate,evidence:"devi-regular-unique-udaya"};
+      }
+      if(window==="pradosha")return uniqueEveningFestival("diwali-lakshmi-puja")({dailyPanchang});
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const cycles=reviewTithiWindowCycles(days,[[contentKey,month,index]],
+        (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
+      const byDate=new Map(days.map((d,i)=>[d.date,{d,next:days[i+1]}]));
+      const candidates=[];
+      for(const w of cycles[0].windows){
+        const {d,next}=byDate.get(w.date)??{};
+        const a=Date.parse(d?.sunrise),b=Date.parse(d?.sunset),n=Date.parse(next?.sunrise);
+        const lo=Date.parse(w.start),hi=Date.parse(w.end);
+        if(!(a<b&&b<n))return {};
+        if(window==="udaya"&&lo===a)candidates.push({date:w.date,ms:Infinity});
+        if(window==="sayahna"){
+          const overlap=Math.min(hi,b)-Math.max(lo,a+(b-a)*4/5);
+          if(overlap>0)candidates.push({date:w.date,ms:overlap});
+        }
+        if(window==="nishita"){
+          const overlap=Math.min(hi,b+(n-b)*8/15)-Math.max(lo,b+(n-b)*7/15);
+          if(overlap>0)candidates.push({date:w.date,ms:overlap});
+        }
+      }
+      if(window==="sayahna"){
+        candidates.sort((a,b)=>b.ms-a.ms);
+        if(candidates.length&&candidates[0].ms-(candidates[1]?.ms??0)>60000)
+          return {date:candidates[0].date,evidence:"devi-regular-greatest-sayahna"};
+        return {};
+      }
+      if(candidates.length===1&&candidates[0].ms>60000)
+        return {date:candidates[0].date,evidence:"devi-regular-unique-"+window};
+      return {};
+    }
+  })),
+  {contentKey:"स्वतंत्रता दिवस",ruleId:"independence-day-civil-date",ruleVersion:"1",source:"Indian Independence Act 1947; annual national observance 15 August (not a lunar vrata).",hinduTithi:"",calculate:({year})=>({date:year+"-08-15",evidence:"fixed-civil-national-day"})},
+  {contentKey:"जगन्नाथ रथयात्रा",ruleId:"jagannath-rath-yatra-dwitiya",ruleVersion:"1",
+    source:"Approved 2026–2030 Pithoragarh cards; Ashadha Shukla Dwitiya; Drik Delhi June 24 2028 and July 2 2030, ordinary unique sunrise or first complete repeated Dwitiya day",
+    hinduTithi:"आषाढ़ शुक्ल द्वितीया",calculate:({dailyPanchang})=>selectJagannathRathYatra(dailyPanchang)},
+
+  {contentKey:"सामवेदियों का उपाकर्म",ruleId:"samaveda-upakarma-aparahna",ruleVersion:"2",
+    source:"Existing Samaveda nirnaya; Pithoragarh owner Drik date witnesses 2029–2040; ordinary regular Bhadrapada Hasta Aparahna, including sole second-day overlap, verified local dosha evidence",
+    hinduTithi:"भाद्रपद शुक्ल हस्त नक्षत्र",calculate({year,dailyPanchang}){
+      const witness=ordinarySamavedaWitness(year,dailyPanchang);
+      if(!witness)return {};
+      const result=resolveSamavedaAnnualDecision(dailyPanchang);
+      return result.status==="selected"&&result.label==="भाद्रपद शुक्ल हस्त"&&result.date===witness.date
+        ?{date:result.date,evidence:witness.fullAparahna
+            ?"samaveda-regular-hasta-full-aparahna-local-dosha-checked"
+            :"samaveda-regular-hasta-second-day-partial-aparahna-local-dosha-checked"}:{};
+    }},
+  {contentKey:"शारदीय नवरात्र महानवमी माँ सिद्धिदात्री",title:"शारदीय नवरात्र महानवमी — माँ सिद्धिदात्री",
+    ruleId:"navratri-mahanavami-evening-udaya",ruleVersion:"1",
+    source:"Existing navratri-navami-ashtami-viddha and navratri-navami-udaya profiles; Pithoragarh approved 2026–2030 cards; six-ghati evening precedence or unique Navami sunrise",
+    hinduTithi:"आश्विन शुक्ल नवमी",calculate:({dailyPanchang})=>selectSharadiyaMahaNavami(dailyPanchang)},
+  ...[["माघ","माघ मास प्रारम्भ"],["कार्तिक","कार्तिक मास प्रारंभ"]].map(([month,contentKey])=>({
+    contentKey,ruleId:"purnimanta-month-start-unique-udaya",ruleVersion:"2",
+    source:month==="माघ"
+      ?"Purnimanta first sunrise after Pausha Purnima; existing Pithoragarh cards and Drik northern-month markers for 2028/2029/2030; guarded zero-sunrise Pratipada and fully witnessed civil-year seams, not Magha Snan."
+      :"Purnimanta first sunrise after Ashwin Purnima; existing Pithoragarh cards and Drik northern-month marker on 2035-10-18; independently verified local zero-sunrise Pratipada, not Kartika Snan.",
+    hinduTithi:month+" कृष्ण प्रतिपदा",calculate:month==="माघ"
+      ?selectPurnimantaMaghaStart:selectPurnimantaKartikaStart
+  })),
+  {contentKey:"नरक चतुर्दशी रूप चौदस",title:"नरक चतुर्दशी / रूप चौदस",
+    ruleId:"narak-chaturdashi-abhyanga-date",ruleVersion:"1",
+    source:"Existing Dharma Sindhu ordinary and kshaya Abhyanga Snan muhurta rules; approved Pithoragarh 2026–2030 cards; distinct from Kali Chaudas. Unique ordinary overlap or verified single-partition kshaya only.",
+    hinduTithi:"कार्तिक कृष्ण चतुर्दशी",calculate:({dailyPanchang})=>selectNarakAbhyangaDate(dailyPanchang)},
+  // Owner printed 2027–28 special nirnaya: both Pradosha and Nishitha.
+  // Do not promote an unverified fallback for absent or competing windows.
+  {contentKey:"कोजागरी पूर्णिमा शरद पूर्णिमा",title:"कोजागरी पूर्णिमा / शरद पूर्णिमा",
+    ruleId:"kojagara-pradosha-nishita-date",ruleVersion:"1",
+    source:"Owner printed 2027–28 Kojagari Vrat Nirnaya (Issue #546 comment 7597021903); 14 Oct 2027 both windows vs 15 Oct only Pradosha. Existing approved local card and independent ordinary Purnima remain distinct; unique dual overlap only, other cases held.",
+    hinduTithi:"आश्विन शुक्ल पूर्णिमा",calculate({dailyPanchang}){
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const cycles=reviewTithiWindowCycles(days,[["kojagara","आश्विन",14]],
+        (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
+      const geometry=reviewNightGeometry(cycles[0].windows,new Map(days.map(d=>[d.date,d])));
+      if(!geometry)return {};
+      const both=geometry.nishita.filter(n=>geometry.pradosh.some(p=>p.date===n.date));
+      const duration=w=>Date.parse(w.end)-Date.parse(w.start);
+      if(both.length!==1||duration(both[0])<=60000||
+         !geometry.pradosh.some(p=>p.date===both[0].date&&duration(p)>60000))return {};
+      return {date:both[0].date,evidence:"kojagara-unique-pradosha-nishita"};
+    }},
+  {contentKey:"काली चौदस",ruleId:"kali-chaudas-nishita-date",ruleVersion:"1",
+    source:"Existing kali-chaudas-nishita muhurta; Drik Kali Chaudas distinct from Narak Chaturdashi, 2030–2032 Delhi/Gurgaon references; unique local Nishita only",
+    hinduTithi:"कार्तिक कृष्ण चतुर्दशी",calculate:uniqueNightRite("kali-chaudas-nishita","nishita")},
+  {contentKey:"कार्तिक पूर्णिमा देव दीपावली",title:"देव दीपावली",ruleId:"dev-deepawali-pradosha-date",ruleVersion:"1",
+    source:"Existing dev-deepawali-pradosh muhurta; Drik Varanasi 2031–2032 and 2030 approved card; unique local Pradosha independent of general Purnima",
+    hinduTithi:"कार्तिक शुक्ल पूर्णिमा",calculate:uniqueNightRite("dev-deepawali-pradosh","pradosha")},
+  {contentKey:"दत्तात्रेय जयंती",ruleId:"dattatreya-margashirsha-purnima-pradosha",ruleVersion:"2",
+    source:"Dharmasindhu, Dattatreyotpatti: Margashirsha Purnima at Pradosha (transliteral.org/pages/z80502033118/view). Guarded two-evening cases corroborated in Pithoragarh.",
+    hinduTithi:"मार्गशीर्ष शुक्ल पूर्णिमा",calculate({dailyPanchang}){
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const cycles=reviewTithiWindowCycles(days,[["dattatreya","मार्गशीर्ष",14]],
+        (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
+      const byDate=new Map(days.map(d=>[d.date,d]));
+      const geometry=reviewNightGeometry(cycles[0].windows,byDate);
+      const spans=geometry?.pradosh??[],minute=60000,ms=Date.parse;
+      if(spans.length===1&&ms(spans[0].end)-ms(spans[0].start)>minute)
+        return {date:spans[0].date,evidence:"unique-regular-margashirsha-purnima-pradosha"};
+      if(spans.length!==2||ms(spans[1].date)-ms(spans[0].date)!==86400000)return {};
+      const two=spans.map(span=>{
+        const d=byDate.get(span.date),sunset=ms(d?.sunset),next=ms(d?.nextSunrise);
+        const tithi=cycles[0].windows.find(w=>w.date===span.date);
+        const on=ms(tithi?.start),off=ms(tithi?.end);
+        const n=sunset+(next-sunset)/5,f=sunset+144*minute;
+        const overlap=end=>Math.max(0,Math.min(off,end)-Math.max(on,sunset));
+        return {date:span.date,n:overlap(n),f:overlap(f),present:on+minute<sunset&&sunset+minute<off,
+          startsLate:sunset+minute<on,full:off>Math.max(n,f)+minute&&on+minute<sunset,
+          endsEarly:sunset+minute<off&&off+minute<Math.min(n,f)};
+      });
+      // Recognize only two locally witnessed geometries. Complete Pradosha
+      // beats the shorter one if Purnima begins before both sunsets.
+      // If it first starts after sunset, prefer the next sunset only when
+      // that evening clearly has more Purnima under both window conventions.
+      const [first,second]=two;
+      const larger=(a,b)=>a.n>b.n+minute&&a.f>b.f+minute&&b.n>minute&&b.f>minute;
+      if(first.full&&second.present&&second.endsEarly&&larger(first,second))
+        return {date:first.date,evidence:"dattatreya-complete-pradosha-over-next-short-tail"};
+      if(first.startsLate&&second.present&&second.endsEarly&&larger(second,first))
+        return {date:second.date,evidence:"dattatreya-sunset-and-greater-pradosha-after-late-onset"};
+      return {};
+    }},
+  {contentKey:"छठ पूजा",ruleId:"chhath-kartika-unique-udaya",ruleVersion:"1",
+    source:"Drik Chhath four-day regional practice; 2026–2030 approved cards and owner 2030–2032 app references in Issue #546; 2030 Drik Delhi Shashthi ends before sunset; unique local sunrise only",
+    hinduTithi:"कार्तिक शुक्ल षष्ठी",calculate:chhathUniqueSunrise},
+  {contentKey:"रक्षाबंधन श्रावण पूर्णिमा",title:"रक्षाबंधन / श्रावण पूर्णिमा",
+    ruleId:"raksha-bandhan-three-muhurta",ruleVersion:"1",
+    source:"धर्मसिन्धु II रक्षाबन्धन; निर्णयामृत (वाचस्पत्यम्) post-Bhadra night; owner Pithoragarh 2030–2032 local witnesses",
+    hinduTithi:"श्रावण शुक्ल पूर्णिमा",calculate({dailyPanchang}){
+      const r=reviewAnnualRakshaBandhan(dailyPanchang);
+      return {date:r.candidateDate,evidence:r.reason};
+    }},
+  {contentKey:"राधाष्टमी | श्री राधा जयन्ती",title:"राधाष्टमी | श्री राधा जयन्ती",
+    ruleId:"radhashtami-unique-madhyahna",ruleVersion:"1",
+    source:"Dharmasindhu I.14 general Shukla Ashtami para rule; Drik Radha Ashtami Madhyahna and owner Pithoragarh 2030–2032 witnesses; guarded dual partial with later sunrise",
+    hinduTithi:"भाद्रपद शुक्ल अष्टमी",calculate({dailyPanchang}){
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const cycles=reviewTithiWindowCycles(days,[["radhashtami","भाद्रपद",7]],d=>{
+        const a=Date.parse(d.sunrise),b=Date.parse(d.sunset);
+        return [a+(b-a)*2/5,a+(b-a)*3/5];
+      },"madhyahna").filter(c=>c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
+      const windows=cycles[0].windows;
+      if(windows.length===1){
+        const w=windows[0];
+        return Date.parse(w.end)-Date.parse(w.start)>60000?{date:w.date,evidence:"unique-regular-madhyahna-ashtami"}:{};
+      }
+      // Dharmasindhu I.14 general Shukla Ashtami para; not the
+      // separate Bhairava Jayanti exception. Owner 2032 local witness:
+      // two partial Madhyahna windows, only later sunrise is Ashtami.
+      if(windows.length!==2)return {};
+      const [first,last]=windows;
+      const p=days.find(d=>d.date===first.date),q=days.find(d=>d.date===last.date);
+      if(!p||!q||Date.parse(q.date)-Date.parse(p.date)!==86400000||
+         p.tithis[0]?.index!==6||q.tithis[0]?.index!==7)return {};
+      const midpoint=(d,k)=>Date.parse(d.sunrise)+(Date.parse(d.sunset)-Date.parse(d.sunrise))*k/5;
+      if(Date.parse(first.start)>midpoint(p,2)+60000&&
+         Math.abs(Date.parse(first.end)-midpoint(p,3))<2&&
+         Math.abs(Date.parse(last.start)-midpoint(q,2))<2&&
+         Date.parse(last.end)<midpoint(q,3)-60000&&
+         windows.every(w=>Date.parse(w.end)-Date.parse(w.start)>60000))
+        return {date:last.date,evidence:"shukla-ashtami-para-dual-partial-madhyahna"};
+      return {};
+    }},
+  {contentKey:"होलिका दहन",title:"होलिका-दहन",ruleId:"holika-dahan-pradosha-date",ruleVersion:"1",
+    source:"Existing Holika Pradosha/Bhadra rule and local 2031–2032 Drik app verification in #856; unique regular Purnima evening with verified primary muhurta",
+    hinduTithi:"फाल्गुन शुक्ल पूर्णिमा",calculate({holikaCandidate}){
+      return {date:holikaCandidate.candidateDate,evidence:holikaCandidate.reason};
+    }},
+  {contentKey:"धुलण्डी रंगवाली होली",title:"धुलण्डी / रंगवाली होली",ruleId:"dhulandi-after-holika",ruleVersion:"1",
+    source:"Existing master card: Rangavali Holi on the local day following Holika Dahan; held when Holika date is unresolved",
+    hinduTithi:"फाल्गुन पूर्णिमा के पश्चात् रंगोत्सव",calculate({holikaCandidate}){
+      const date=holikaCandidate.candidateDate;
+      return date?{date:new Date(Date.parse(date)+86400000).toISOString().slice(0,10),evidence:"day-after-verified-holika"}:{};
+    }},
+  {contentKey:"वसंत पंचमी श्री पंचमी सरस्वती पूजन",title:"वसंत पंचमी / श्री पंचमी / सरस्वती पूजन",
+    ruleId:"vasant-panchami-purvahna-date",ruleVersion:"2",
+    source:"देवीभागवत 9.4.33–36: Magha Shukla Panchami Saraswati Puja; existing Purvahna rule; Pithoragarh Drik (2028) and Shiv Panchang (2034/2040) confirm the guarded dual-Purvahna date choice",
+    hinduTithi:"माघ शुक्ल पंचमी",calculate({dailyPanchang}){
+      const cycles=reviewExistingNightRituals(dailyPanchang,"vasant-panchami-saraswati")[0]?.occurrences.filter(c=>c.monthKind!=="adhika")??[];
+      if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
+      const candidates=cycles[0].evaluations.filter(e=>e.windows.some(w=>Date.parse(w.end)>Date.parse(w.start)));
+      const ms=Date.parse,m=60000;
+      if(candidates.length===1&&candidates[0].windows.some(w=>ms(w.end)-ms(w.start)>m))
+        return {date:candidates[0].date,evidence:"unique-regular-purvahna-panchami"};
+      if(candidates.length!==2)return {};
+      // The review windows are clipped to daylight. Rebuild the physical
+      // two-day interval so continuity through the night is also required.
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const physical=reviewTithiWindowCycles(days,[["vasant-physical","माघ",4]],
+        (day,next)=>[ms(day.sunrise),ms(next.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+      const windows=physical[0]?.windows??[];
+      if(physical.length!==1||physical[0].monthKind!=="regular"||windows.length!==2||
+         windows.some((w,i)=>w.date!==candidates[i].date))return {};
+      const [first,later]=windows.map(w=>dailyPanchang.find(d=>d.date===w.date));
+      const dawn=ms(first?.sunrise),dusk=ms(first?.sunset),rise=ms(later?.sunrise),set=ms(later?.sunset);
+      const a=ms(windows[0].start),b=ms(windows[1].end);
+      // For this Saraswati Puja card only: when both mornings have
+      // Panchami, the three local witnesses select the one covering the
+      // entire second fifth of daylight (mid-morning). Require an early
+      // onset or no first-day mid-morning overlap, not just a longer
+      // fraction of either morning. This guard is not a definition of
+      // Purvahna or a general Panchami injunction. One minute is tolerance
+      // for transition sampling. Do not alter the display muhurta rule.
+      if(ms(later?.date)-ms(first?.date)!==86400000||!(dawn<dusk&&dusk<rise&&rise<set)||
+         ms(windows[0].end)!==rise||ms(windows[1].start)!==rise||
+         !(dawn+m<a&&a+m<(dawn+dusk)/2&&rise<b&&b+m<(rise+set)/2))return {};
+      const lo1=dawn+(dusk-dawn)/5,hi1=dawn+(dusk-dawn)*2/5;
+      const hi2=rise+(set-rise)*2/5;
+      if(a+m<lo1&&b+m<hi2)
+        return {date:first.date,evidence:"vasant-dual-purvahna-full-first-midmorning"};
+      if(a-m>hi1&&b-m>hi2)
+        return {date:later.date,evidence:"vasant-dual-purvahna-full-later-midmorning"};
+      return {};
+    }},
+  {contentKey:"धनतेरस धन्वन्तरि जयंती",title:"धनतेरस / धन्वन्तरि जयंती",ruleId:"dhanteras-pradosha-date",ruleVersion:"1",
+    source:"Drik Dhantrayodashi Pradosha worship; regular Kartika Krishna Trayodashi, unique local Pradosha only",
+    hinduTithi:"कार्तिक कृष्ण त्रयोदशी",calculate:uniqueEveningFestival("dhanteras-muhurta")},
+  {contentKey:"दीपावली लक्ष्मी पूजन",title:"दीपावली / लक्ष्मी पूजन",ruleId:"diwali-lakshmi-pradosha-date",ruleVersion:"1",
+    source:"निर्णयसिन्धु II, कार्तिक अमावस्या प्रदोष-व्याप्ति; Drik Pithoragarh 2030–2032, unique local Pradosha only",
+    hinduTithi:"कार्तिक कृष्ण अमावस्या",calculate:uniqueEveningFestival("diwali-lakshmi-puja")},
+  {contentKey:"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती",title:"श्री गणेश चतुर्थी / सिद्धिविनायक चतुर्थी — गणेश जयंती",ruleId:"ganesh-chaturthi-madhyahna",ruleVersion:"2",
+    source:"निर्णयसिन्धु II, भाद्रपद शुक्ल चतुर्थी; धर्मसिन्धु, सिद्धिविनायकव्रत; unique Madhyahna, or complete first over later partial as verified in Pithoragarh",
     hinduTithi:"भाद्रपद शुक्ल चतुर्थी",calculate:annualTithiDecision({ruleId:"vinayaka-chaturthi-madhyahna",lunarMonth:"भाद्रपद",targetTithiIndex:3})},
   {contentKey:"श्री मत्स्य अवतार जयन्ती",title:"श्री मत्स्य-अवतार जयन्ती",ruleId:"matsya-jayanti-aparahna",ruleVersion:"2",
     source:"धर्मसिन्धु, चैत्र जयन्ती; निर्णयसिन्धु, दशावतार; empirical 25-minute precedence with one-minute uncertainty guard (Issue #546, Drik owner references)",
@@ -240,15 +986,21 @@ export const majorFestivalRules = [
   {contentKey:"श्रीरामनवमी स्मार्त",title:"श्रीरामनवमी (स्मार्त)",ruleId:"ram-navami-madhyahna",ruleVersion:"2",
     source:"धर्मसिन्धु, चैत्र रामनवमी निर्णय; Smarta Madhyahna; both/neither later, Ekadashi Parana conflict held",
     hinduTithi:"चैत्र शुक्ल नवमी",calculate:annualTithiDecision({ruleId:"ram-navami-madhyahna",lunarMonth:"चैत्र",targetTithiIndex:8})},
-  {contentKey:"नृसिंह जयंती नृसिंह चतुर्दशी व्रत",title:"नृसिंह जयंती / नृसिंह चतुर्दशी व्रत",ruleId:"narasimha-jayanti-smarta-review",ruleVersion:"1",
-    source:"धर्मसिन्धु, वैशाख नृसिंह जयंती; existing Smarta Pradosha and two-day fallback resolver",
+  {contentKey:"नृसिंह जयंती नृसिंह चतुर्दशी व्रत",title:"नृसिंह जयंती / नृसिंह चतुर्दशी व्रत",ruleId:"narasimha-jayanti-smarta-review",ruleVersion:"2",
+    source:"धर्मसिन्धु, वैशाख नृसिंह जयंती; existing Smarta Pradosha rule with complete single-day cycle",
     hinduTithi:"वैशाख शुक्ल चतुर्दशी",calculate:annualTithiDecision({ruleId:"narasimha-jayanti-smarta-review",lunarMonth:"वैशाख",targetTithiIndex:13})},
   {contentKey:"दशहरा विजयादशमी",title:"दशहरा / विजयादशमी",ruleId:"vijayadashami-aparahna",ruleVersion:"1",
     source:"धर्मसिन्धु, आश्विन विजयादशमी; existing Aparahna resolver with Shravana evidence; unresolved two-day ties held",
-    hinduTithi:"आश्विन शुक्ल दशमी",calculate:annualTithiDecision({ruleId:"vijayadashami-aparahna",lunarMonth:"आश्विन",targetTithiIndex:9})},
+    hinduTithi:"आश्विन शुक्ल दशमी",calculate:vijayadashamiDecision},
   {contentKey:"श्रीकृष्ण जन्माष्टमी श्री कृष्ण जयंती",title:"श्रीकृष्ण जन्माष्टमी, श्री कृष्ण जयंती",ruleId:"janmashtami-smarta-nishita",ruleVersion:"2",
     source:"धर्मसिन्धु, जन्माष्टमी निर्णय एवं रोहिणीयोग; माधवमत, later or both days Rohini in viddhadhika Ashtami; unresolved dual-night ties held",
     hinduTithi:"भाद्रपद कृष्ण अष्टमी",calculate:annualTithiDecision({ruleId:"janmashtami-smarta-nishita",lunarMonth:"भाद्रपद",paksha:"कृष्ण पक्ष",targetTithiIndex:22})},
+  {contentKey:"दही हांडी",ruleId:"dahi-handi-after-janmashtami",ruleVersion:"1",
+    source:"Existing master card and Drik Dahi Handi next-day rule; depends on the regular local Smarta Janmashtami decision, not monthly or intercalary Ashtami",
+    hinduTithi:"श्रीकृष्ण जन्माष्टमी के अगले दिन",calculate(input){
+      const parent=majorFestivalRules.find(r=>r.ruleId==="janmashtami-smarta-nishita").calculate(input);
+      return parent.date?{date:new Date(Date.parse(parent.date)+86400000).toISOString().slice(0,10),evidence:"day-after-verified-annual-janmashtami"}:{};
+    }},
   {contentKey:"अक्षय तृतीया परशुराम जयंती",title:"अक्षय तृतीया",ruleId:"akshaya-tritiya-purvahna-review",ruleVersion:"1",
     source:"धर्मसिन्धु एवं निर्णयसिन्धु, वैशाख तृतीया; research/vaishakha-tritiya-component-review.md; source variants must agree",
     hinduTithi:"वैशाख शुक्ल तृतीया",calculate({dailyPanchang}){
@@ -259,15 +1011,109 @@ export const majorFestivalRules = [
       const result=reviewAkshayaTritiya(days.filter(day=>dates.has(day.date)));
       return {date:result.candidateDate,evidence:result.reason};
     }},
-  {contentKey:"श्री वामनावतार भगवान का प्राकट्य",title:"श्री वामनावतार भगवान का प्राकट्य",ruleId:"vamana-jayanti-madhyahna-review",ruleVersion:"1",
-    source:"धर्मसिन्धु, भाद्रपद वामन जयंती; existing full tithi-nakshatra resolver; date-only Jayanti, not Parana approval",
+  {contentKey:"श्री वामनावतार भगवान का प्राकट्य",title:"श्री वामनावतार भगवान का प्राकट्य",ruleId:"vamana-jayanti-madhyahna-review",ruleVersion:"2",
+    source:"भागवत 8.18.5 (https://vedabase.io/en/library/sb/8/18/5/) and निर्णयसिन्धु II, भाद्रपद: date-only Prakatya at full joint Madhyahna when the prior sunrise-day overlap is only after local midnight; preserve other धर्मसिन्धु decisions, vrata and Parana",
     hinduTithi:"भाद्रपद शुक्ल द्वादशी",calculate({year,dailyPanchang}){
       const result=resolveFestivalObservanceFromAnnualPanchang({id:"vamana-jayanti",dateType:"tithi",ruleId:"vamana-jayanti-madhyahna-review",lunarMonth:"भाद्रपद",monthKind:"regular"},year,dailyPanchang);
       const date=result.selectedDate;
       const evidence=result.evaluations?.find(row=>row.date===date);
       // Hold Ekadashi-only branches until ritual and legacy label review.
       if(!date||!evidence?.relevantTithis?.some(row=>row.index===11)||result.selectionBasis?.includes("ekadashi-shravana")||result.selectionBasis?.includes("viddha-ekadashi"))return {};
+      // This card is the appearance, not the Shravana-Dwadashi fast.
+      // Do not count overlap wholly after civil midnight as an appearance
+      // on the previous calendar date. Require full joint Madhyahna on
+      // the next date; neither partial ties nor overlaps on two civil
+      // dates use this exception. One minute guards scanner uncertainty.
+      if(result.selectionBasis==="dharmasindhu-two-shravana-days-earlier"){
+        const joint=result.evaluations.filter(row=>row.nakshatraComplete&&row.dwadashiShravanaMs>0);
+        if(joint.length===2&&joint[0].date===date){
+          const [early,later]=joint;
+          const m=60000,ms=Date.parse;
+          const localMidnight=ms(later.date+"T00:00:00+05:30");
+          const sunrise=ms(dailyPanchang.find(d=>d.date===later.date)?.sunrise);
+          const sunset=ms(dailyPanchang.find(d=>d.date===later.date)?.sunset);
+          const middleLo=sunrise+(sunset-sunrise)*2/5,middleHi=sunrise+(sunset-sunrise)*3/5;
+          const windows=row=>row.relevantTithis.filter(t=>t.index===11).flatMap(t=>row.nakshatraBounds
+            .filter(n=>n.index===21).map(n=>[Math.max(ms(t.start),ms(n.start)),Math.min(ms(t.end),ms(n.end))]))
+            .filter(([a,b])=>a<b);
+          const earlier=windows(early),laterWindows=windows(later);
+          if(earlier.length===1&&laterWindows.length===1&&
+             earlier[0][0]>localMidnight+m&&earlier[0][1]===sunrise&&sunrise-earlier[0][0]>m&&
+             laterWindows[0][0]===sunrise&&sunrise<sunset&&
+             sunrise+m<middleLo&&middleHi+m<laterWindows[0][1])
+            return {date:later.date,evidence:"vamana-prakatya-joint-madhyahna-after-predawn-only"};
+        }
+      }
       return {date,evidence:result.selectionBasis};
+    }},
+  // The existing unqualified Gupta templates originate in Ashadha.
+  // Magha requires separate content identities, not a second binding
+  // for the same key. Do not reuse these slots for other Navratras.
+  ...[
+    ["गुप्त नवरात्र द्वितीया ब्रह्मचारिणी","गुप्त नवरात्र द्वितीया - ब्रह्मचारिणी",1,"द्वितीया"],
+    ["गुप्त नवरात्र तृतीया चन्द्रघंटा","गुप्त नवरात्र तृतीया - चन्द्रघंटा",2,"तृतीया"],
+    ["गुप्त नवरात्र तृतीया क्षय चतुर्थी कूष्माण्डा","गुप्त नवरात्र चतुर्थी — माँ कूष्माण्डा",3,"चतुर्थी"],
+    ["गुप्त नवरात्र पंचमी स्कन्दमाता","गुप्त नवरात्र पंचमी - स्कन्दमाता",4,"पंचमी"],
+    ["गुप्त नवरात्र षष्ठी कात्यायनी","गुप्त नवरात्र षष्ठी - कात्यायनी",5,"षष्ठी"],
+    ["गुप्त नवरात्र सप्तमी कालरात्रि","गुप्त नवरात्र सप्तमी - कालरात्रि",6,"सप्तमी"],
+    ["गुप्त नवरात्र अष्टमी महागौरी","गुप्त नवरात्र अष्टमी - महागौरी",7,"अष्टमी"],
+    ["गुप्त नवरात्र नवमी सिद्धिदात्री","गुप्त नवरात्र नवमी - सिद्धिदात्री",8,"नवमी"]
+  ].map(([contentKey,title,index,tithi])=>({
+    contentKey,title,ruleId:"ashadha-gupt-navratri-worship-udaya",ruleVersion:index===3||index>=6?"2":"1",
+    source:index===3?"Approved Pithoragarh 2026 Gupta skipped Chaturthi and 2027–2030 ordinary Chaturthi; whole skipped tithi within preceding Tritiya sunrise day.":index>=6?"Owner Pithoragarh Drik 2030 Gupta calendar: Saptami at sunrise July 8 even with short tail; skipped Ashtami same day; older 2028 Ashtami and 2029 Navami source cards; complete kshaya within preceding worship day only."
+      :"Approved 2026–2030 Pithoragarh Ashadha Gupta cards, ordinary worship tithi at unique sunrise; 2030 Dwitiya repeated with first complete sunrise day. Special rites and other kshaya/vriddhi patterns held.",
+    hinduTithi:"आषाढ़ शुक्ल "+tithi,
+    calculate({dailyPanchang,navratri}){
+      const rows=navratri.filter(r=>r.month==="आषाढ़"&&r.index===index&&r.monthKind!=="adhika");
+      if(rows.length!==1||rows[0].monthKind!=="regular")return {};
+      const row=rows[0];
+      if(row.sunriseCount===1)return {date:row.sunriseDates[0],evidence:"ashadha-gupt-worship-unique-udaya"};
+      if((index===1||index===8)&&row.sunriseCount===2){
+        const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+        const date=uniqueCompleteSunriseDay(row.windows,new Map(days.map(d=>[d.date,d])));
+        if(date)return {date,evidence:index===1?"ashadha-gupt-dwitiya-first-complete-sunrise":"ashadha-gupt-navami-first-complete-sunrise"};
+      }
+      if([3,7,8].includes(index)&&row.sunriseCount===0&&row.windows.length===1){
+        const part=row.windows[0],prior=navratri.filter(r=>r.month==="आषाढ़"&&r.index===index-1&&r.monthKind==="regular");
+        const day=dailyPanchang.find(d=>d.date===part.date);
+        const next=dailyPanchang.find(d=>d.date===new Date(Date.parse(part.date)+86400000).toISOString().slice(0,10));
+        // Source-backed geometry: current sunrise is the immediately
+        // preceding Devi's tithi; the entire skipped tithi lies before
+        // the next sunrise. In 2030 Saptami's tail is under one minute.
+        if(prior.length===1&&prior[0].sunriseDates.includes(part.date)&&
+          Date.parse(day?.sunrise)<Date.parse(part.start)&&Date.parse(part.start)<Date.parse(part.end)&&
+          Date.parse(part.end)<Date.parse(next?.sunrise))
+          return {date:part.date,evidence:"ashadha-gupt-skipped-worship-preceding-sunrise"};
+      }
+      return {};
+    }
+  })),
+  {contentKey:"गुप्त नवरात्र पारण एवं कलश विसर्जन",ruleId:"ashadha-gupta-dashami-parana",ruleVersion:"2",
+    source:"Nirnaya Sindhu: सा च दशम्यां कार्या; owner Pithoragarh Drik 2027 (July 12 after 11:40), 2031 (June 29 after 17:14), 2030 and approved 2026–2029 local cards. First daylight Dashami overlap on or after Navami worship; exact onset or local sunrise, whichever is later.",
+    hinduTithi:"आषाढ़ शुक्ल दशमी",calculate({dailyPanchang,navratri}){
+      const slots=i=>navratri.filter(r=>r.month==="आषाढ़"&&r.index===i&&r.monthKind!=="adhika");
+      const nine=slots(8),ten=slots(9);
+      if(nine.length!==1||ten.length!==1||nine[0].monthKind!=="regular"||ten[0].monthKind!=="regular"||
+        !nine[0].windows.length||!ten[0].windows.length||nine[0].windows.at(-1).end!==ten[0].windows[0].start)return {};
+      const n=nine[0];
+      const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+      const byDate=new Map(days.map(d=>[d.date,d]));
+      let worship=n.sunriseCount===1?n.sunriseDates[0]:n.sunriseCount===2?uniqueCompleteSunriseDay(n.windows,byDate):null;
+      if(n.sunriseCount===0&&n.windows.length===1){
+        const p=n.windows[0],eight=slots(7);
+        if(eight.length===1&&eight[0].monthKind==="regular"&&eight[0].sunriseDates.includes(p.date)&&
+          Date.parse(byDate.get(p.date)?.sunrise)<Date.parse(p.start)&&Date.parse(p.end)<Date.parse(byDate.get(p.date)?.nextSunrise))worship=p.date;
+      }
+      if(!worship)return {};
+      const daylight=ten[0].windows.filter(w=>{
+        const d=byDate.get(w.date);
+        return Math.max(Date.parse(w.start),Date.parse(d?.sunrise))<Math.min(Date.parse(w.end),Date.parse(d?.sunset));
+      });
+      const first=daylight[0];
+      if(!first||![0,86400000].includes(Date.parse(first.date)-Date.parse(worship)))return {};
+      const earliest=Math.max(Date.parse(first.start),Date.parse(byDate.get(first.date)?.sunrise));
+      return {date:first.date,evidence:JSON.stringify({selectionBasis:"ashadha-gupta-first-dashami-daylight-after-navami-worship",navamiWorshipDate:worship,
+        navamiEnd:n.windows.at(-1).end,paranaStart:new Date(earliest).toISOString(),dashamiEnd:ten[0].windows.at(-1).end})};
     }},
   // Each binding is limited to its own month and worship day.
   ...[
@@ -359,9 +1205,11 @@ export const majorFestivalRules = [
     5
   ]
 ].map(([contentKey,title,month,index])=>({
-    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:(index===0 && ["माघ","आषाढ़"].includes(month)) || (month==="चैत्र"&&[1,2,3,5].includes(index)) || (month==="आश्विन"&&[3,4,5].includes(index))?"2":"1",
+    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:index===0&&month==="आषाढ़"?"3":(index===0 && ["माघ","चैत्र","आश्विन"].includes(month)) || (month==="चैत्र"&&[1,2,3,5].includes(index)) || (month==="आश्विन"&&[3,4,5].includes(index))?"2":"1",
     source:index===0 && month==="माघ"?"Drik Magha Gupta Ghatasthapana: sunrise or skipped Pratipada with verified Abhijit":
-      index===0 && month==="आषाढ़"?"Drik Ashadha Gupta Ghatasthapana: sunrise or first full Pratipada day with verified Ghatasthapana":
+      index===0 && month==="चैत्र"?"Nirnayasindhu II, Chaitra lunar-year and Navratra decisions; Pithoragarh AstroSage Ghatasthapana 2037, first complete sunrise day with verified clear Ghata morning":
+      index===0 && month==="आषाढ़"?"Nirnayasindhu I general ritual-time precedence and Drik Ashadha Gupta Ghatasthapana: verified local sunrise, complete first day when repeated, or clear morning within a uniquely skipped Pratipada":
+      index===0 && month==="आश्विन"?"Dharmasindhu Ashvina and local Pithoragarh Drik Ghatasthapana: full clear morning portion within a uniquely skipped regular Pratipada":
       month==="चैत्र"&&[1,2,3,5].includes(index)?"Chaitra ordinary Devi worship: guarded full-sunrise-day or skipped full Madhyahna geometry; 2032 reference and future comparison candidates":
       month==="आश्विन"&&[3,4,5].includes(index)?"Sharad ordinary Devi worship: complete local Madhyahna or uniquely complete sunrise day; future comparison candidates":
       "Existing Navratri annual evidence and local unique sunrise; Drik four-family calendars; ksaya/vriddhi and special rites held",
@@ -369,7 +1217,7 @@ export const majorFestivalRules = [
     calculate({dailyPanchang,navratri}){
       const rows=navratri.filter(row=>row.month===month&&row.index===index&&row.monthKind!=="adhika");
       if(rows.length!==1||rows[0].monthKind!=="regular")return {};
-      if(rows[0].sunriseCount!==1)return rows[0].guptStartException??rows[0].deviWorshipException??{};
+      if(rows[0].sunriseCount!==1)return rows[0].guptStartException??rows[0].sharadStartException??rows[0].chaitraStartException??rows[0].deviWorshipException??{};
       const row=rows[0],date=row.sunriseDates[0];
       if(index===0&&!row.ghataReview?.some(v=>v.date===date&&v.window))return {};
       return {date,evidence:"navratri-unique-regular-sunrise"+(index===0?"-ghata-window":"")};
@@ -377,4 +1225,4 @@ export const majorFestivalRules = [
   }))
 ];
 
-export const prepareMajorFestivalContext = input => ({...input,navratri:reviewAnnualNavratri(hydrateNavratriYogaEvidence(input.dailyPanchang,input.provenance))});
+export const prepareMajorFestivalContext = input => ({...input,holikaCandidate:selectSpringFestivalCandidate(reviewAnnualHolika(input.dailyPanchang),"holika"),navratri:reviewAnnualNavratri(hydrateNavratriYogaEvidence(input.dailyPanchang,input.provenance))});

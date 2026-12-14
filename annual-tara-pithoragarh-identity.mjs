@@ -19,3 +19,8 @@ export function resolvePithoragarhSearch(place) {
     (place.longitude - canonical.longitude) * 96);
   return km <= 3 ? canonical : null;
 }
+
+// The annual picker can persist the catalogue ID for the project observer.
+export function normalizeSavedCityId(id) {
+  return id === "geonames:" + canonical.id ? "profile:pithoragarh-project-target" : id;
+}

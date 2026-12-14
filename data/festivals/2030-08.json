@@ -70,8 +70,8 @@
       "secondaryArticleLabel": "नागों की स्तोत्रात्मक उपासना"
     },
     {
-      "date": "2030-08-05",
-      "dateLabel": "5 अगस्त",
+      "date": "2030-08-04",
+      "dateLabel": "4 अगस्त",
       "title": "मासिक स्कन्द षष्ठी",
       "description": "मासिक स्कन्द षष्ठी पर भगवान स्कन्द (कार्तिकेय) की पूजा और व्रत करें।",
       "category": "व्रत",
@@ -153,6 +153,18 @@
       "articleUrl": "https://ourhindudharm.blogspot.com/2013/08/About-RakshaBandhan-SanskritDiwas-LavKushJayanti-On-ShraawanPurnima.html",
       "articleLabel": "रक्षाबंधन / श्रावण पूर्णिमा",
       "muhurtaRule": "raksha-bandhan-thread"
+    },
+    {
+      "date": "2030-08-13",
+      "dateLabel": "13 अगस्त",
+      "title": "श्रावण पूर्णिमा व्रत",
+      "description": "श्रावण पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "श्रावण शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2030"
     },
     {
       "date": "2030-08-16",

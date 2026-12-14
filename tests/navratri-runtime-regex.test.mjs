@@ -25,7 +25,9 @@ test("dynamic Navratri public copy stays concise and avoids repeated local-calcu
   assert.ok(start >= 0 && end > start, "dynamic Navratri copy builder must remain present");
   const builder = source.slice(start, end);
   assert.doesNotMatch(builder, /नवरात्र के इस दिन माँ "\s*\+/);
-  assert.match(builder, /संधिपूजा का मुहूर्त नीचे दिया गया है/);
+  assert.match(builder, /कुलाचार अथवा साधना-विधान के अनुसार संधि पूजा भी कर सकते हैं/);
+  assert.match(builder, /if\(family.id==="sharad"\) item.title=family.label\+" महाष्टमी/);
+  assert.match(builder, /if\(family.id==="sharad"\) item.title=family.label\+" महानवमी/);
   assert.match(builder, /माँ सिद्धिदात्री की पूजा, हवन और कन्या-पूजन करें/);
   assert.match(builder, /नवरात्र-साधना का समापन, कलश-विसर्जन और पारण करें/);
 });
@@ -76,4 +78,21 @@ test("dynamic Navratri generator handles repeated and skipped sunrise tithis", (
   assert.ok(generator.includes("tithiIndex===row.tithiIndex"));
   assert.ok(generator.includes("nextRow.tithiIndex>row.tithiIndex+1"));
   assert.ok(generator.includes("क्षय"));
+});
+
+
+test("legacy non-Sharad card presentation uses ordinary Ashtami and Navami names",()=>{
+  const start=source.indexOf("function navratriDisplayTitle(item)");
+  const end=source.indexOf("function render(data,year,month,token)",start);
+  assert.ok(start>=0&&end>start);
+  const display=Function(source.slice(start,end)+";return navratriDisplayTitle;")();
+  for(const label of ["माघ गुप्त नवरात्र","आषाढ़ गुप्त नवरात्र","चैत्र नवरात्र"]){
+    const item={title:label+" महाष्टमी — माँ महागौरी",date:"2031-01-30"};
+    assert.equal(display(item),label+" अष्टमी — माँ महागौरी");
+    assert.equal(item.title,label+" महाष्टमी — माँ महागौरी");
+    assert.equal(display({title:label+" महानवमी"}),label+" नवमी");
+  }
+  assert.equal(display({title:"शारदीय नवरात्र महाष्टमी"}),"शारदीय नवरात्र महाष्टमी");
+  assert.equal(display({title:"मासिक दुर्गाष्टमी"}),"मासिक दुर्गाष्टमी");
+  assert.equal(display({title:"नवरात्रि महाष्टमी",hinduTithi:"चैत्र शुक्ल अष्टमी"}),"नवरात्रि अष्टमी");
 });

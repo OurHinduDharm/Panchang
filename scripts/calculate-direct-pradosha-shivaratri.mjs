@@ -1,3 +1,4 @@
+import {firstMonthWindow} from "./first-festival-month-window.mjs";
 // Scoped recurring Pradosha and ordinary monthly Shivaratri bindings.
 import {buildRecurringFestivalReview} from "./generate-annual-festival-review.mjs";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
@@ -10,11 +11,13 @@ const pradoshaTitles=["रवि","सोम","भौम","बुध","गुर
 const pradoshaRule="pradosh-trayodashi",shivaRule="masik-shivaratri-nishita";
 const mahaKey="महाशिवरात्रि मासिक शिवरात्रि व्रत";
 const shivaTitle="मासिक शिवरात्रि";
-export function calculateDirectPradoshaShivaratriBatch({annual,previous=null,next=null,catalogue,includeMahashivaratri=false}){
+export function calculateDirectPradoshaShivaratriBatch({annual,previous=null,next=null,catalogue,includeMahashivaratri=false,month=null}){
  const year=annual?.year,start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
- if(!Number.isInteger(year)||year<1901||year>2199||!Array.isArray(annual.dailyPanchang)||
+ const window=month===null?null:firstMonthWindow(year,month,annual?.dailyPanchang);
+ if(window&&(previous||next||!Array.isArray(annual?.dailyPanchang)))throw Error("Invalid month review evidence");
+ if(!window&&(!Number.isInteger(year)||year<1901||year>2199||!Array.isArray(annual.dailyPanchang)||
    annual.dailyPanchang.length!==(end-start)/dayMs||
-   annual.dailyPanchang.some((d,i)=>d?.date!==iso(start+i*dayMs)))
+   annual.dailyPanchang.some((d,i)=>d?.date!==iso(start+i*dayMs))))
    throw Error("Complete consecutive target-year Panchanga required");
  if(!Array.isArray(catalogue?.templates))throw Error("Shared catalogue required");
  const templates=[],ruleBindings=[];
@@ -36,7 +39,7 @@ export function calculateDirectPradoshaShivaratriBatch({annual,previous=null,nex
   ruleBindings.push({contentKey:mahaKey,ruleId:"mahashivaratri-nishita",ruleVersion:"1",
    source:"धर्मसिन्धु, महाशिवरात्रि निशीथ निर्णय; existing dharmasindhu-maha-nishita-precedence"});
  }
- const recurring=buildRecurringFestivalReview({annual,year,adjacentYears:{previous,next}});
+ const recurring=buildRecurringFestivalReview({annual,year,adjacentYears:window?null:{previous,next},month});
  const issues=recurring.adjacentYearContext.filter(b=>b.status!=="context-validated-review-only").map(b=>({side:b.side,reason:b.reason}));
  const verified=side=>recurring.adjacentYearContext.some(b=>b.side===side&&b.status==="context-validated-review-only");
  const raw=[...(verified("previous")?previous.dailyPanchang.slice(-4):[]),...annual.dailyPanchang,...(verified("next")?next.dailyPanchang.slice(0,4):[])];
@@ -87,7 +90,7 @@ export function calculateDirectPradoshaShivaratriBatch({annual,previous=null,nex
    if(!days[i].tithis.some(t=>t.index===index))continue;
    if(groups.at(-1)?.end===i-1)groups.at(-1).end=i;else groups.push({start:i,end:i});
   }
-  const expected=groups.filter(g=>days.slice(g.start,g.end+1).some(d=>belongs(d.date))).map(g=>days[g.start].date).sort();
+  const expected=groups.filter(g=>days.slice(g.start,g.end+1).some(d=>(window?.includes??belongs)(d.date))).map(g=>days[g.start].date).sort();
   const observed=[...inventory.records.filter(r=>r.occurrenceId.includes("::"+index+"::")).map(r=>r.occurrenceId.split("::").at(-1)),
    ...adjacentOccurrences.filter(r=>r.targetTithiIndex===index).map(r=>r.firstEvidenceDate),
    ...(index===28?excludedMaha.map(r=>r.firstEvidenceDate):[])].sort();

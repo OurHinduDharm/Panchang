@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { reviewAnnualPurnima } from "../scripts/annual-purnima-evidence.mjs";
 
 const month = async (name) => JSON.parse(await readFile(new URL("../data/festivals/2026-" + name + ".json", import.meta.url), "utf8"));
 const find = (data, date, pattern) => data.events.find(event => event.date === date && pattern.test(event.title || ""));
@@ -266,14 +267,12 @@ test("2026 Pithoragarh Drik annual-calendar anchor observances are present on th
 });
 
 
-test("Jyeshtha observances distinguish Batuka Bhairava Dashami from Batuka Bhairavi Siddhividya Purnima", async () => {
+test("Jyeshtha keeps independently established Batuka Bhairava Dashami", async () => {
   const june = await month("06");
   const batuka = find(june, "2026-06-24", /बटुक भैरव जयंती/);
   assert.equal(batuka.reviewStatus, "approved");
   assert.match(batuka.hinduTithi || "", /ज्येष्ठ शुक्ल दशमी/);
-  const bhairavi = find(june, "2026-06-29", /बटुक भैरवी सिद्धविद्या जयंती/);
-  assert.equal(bhairavi.reviewStatus, "approved");
-  assert.match(bhairavi.hinduTithi || "", /ज्येष्ठ शुक्ल पूर्णिमा/);
+  assert.ok(!june.events.some(e=>/बटुक भैरवी.*जय(?:ं|न्)ती/.test(e.title)));
 });
 
 
@@ -331,20 +330,13 @@ test("All ten Mahavidya Jayanti observances are represented with their legacy ar
 });
 
 
-test("All twelve Siddhividya Jayantis are represented", async () => {
+test("Independent Devi observances remain in the catalogue", async () => {
   const checks = [
-    ["01", "2026-01-23", /सरस्वती सिद्धविद्या जयन्ती/],
-    ["04", "2026-04-15", /कुब्जिका जयंती/],
-    ["04", "2026-04-27", /सिद्धिलक्ष्मी जयंती/],
-    ["05", "2026-05-01", /चण्डिका सिद्धविद्या जयंती/],
-    ["06", "2026-06-29", /बटुक भैरवी सिद्धविद्या जयंती/],
-    ["07", "2026-07-21", /पार्वती सिद्धविद्या जयंती/],
-    ["07", "2026-07-29", /दक्षिणामूर्ति सिद्धविद्या जयंती/],
+    ["01", "2026-01-23", /सरस्वती पूजन/],
     ["08", "2026-08-28", /गायत्री जयन्ती/],
     ["09", "2026-09-04", /विन्ध्यवासिनी जयंती/],
-    ["10", "2026-10-20", /अपराजिता सिद्धविद्या जयंती/],
-    ["12", "2026-12-07", /बाला सिद्धविद्या जयंती/],
-    ["12", "2026-12-23", /अन्नपूर्णा सिद्धविद्या जयंती/]
+    ["10", "2026-10-20", /अपराजिता पूजन/],
+    ["12", "2026-12-23", /अन्नपूर्णा जयंती/]
   ];
   for (const [monthNo, date, title] of checks) {
     const data = await month(monthNo);
@@ -509,5 +501,36 @@ test("2026 December includes verified regional observances without duplicate sam
     const key = event.date + "|" + event.title;
     assert.ok(!seen.has(key), "Duplicate same-date/title card: " + key);
     seen.add(key);
+  }
+});
+
+test("December keeps distinct Shashthi and Ekadashi observances in separate cards", async () => {
+  const data = await month("12");
+  const skanda = find(data, "2026-12-15", /^मासिक स्कन्द षष्ठी \/ सुब्रह्मण्य षष्ठी$/);
+  const champa = find(data, "2026-12-15", /^चम्पा षष्ठी$/);
+  const mokshada = find(data, "2026-12-20", /^मोक्षदा एकादशी$/);
+  const gita = find(data, "2026-12-20", /^गीता जयंती$/);
+  assert.ok(skanda && champa && mokshada && gita);
+  assert.doesNotMatch(skanda.description, /खंडोबा/);
+  assert.match(champa.description, /खंडोबा/);
+  assert.doesNotMatch(champa.title, /स्कन्द|सुब्रह्मण्य/);
+  assert.equal(mokshada.muhurtaRule, "ekadashi-parana");
+  assert.equal(gita.muhurtaRule, undefined);
+  assert.match(gita.articleUrl, /About-ShimadbhagvatGita/);
+  assert.match(mokshada.articleUrl, /About-Ekadashi-Vrat-Udyapan-vidhi/);
+  assert.match(mokshada.secondaryArticleUrl, /About-Ekadashi-Vrat-Vidhan/);
+  assert.equal(data.events.filter(e => /स्कन्द.*चम्पा|मोक्षदा.*गीता/.test(e.title)).length, 0);
+});
+
+test("December Margashirsha Purnima and its fast retain their independently selected date", async () => {
+  const annual = JSON.parse(await readFile(new URL("../data/ohd-annual-panchang-review-2026.json", import.meta.url), "utf8"));
+  const cycle = reviewAnnualPurnima(annual).find(c => c.month === "मार्गशीर्ष");
+  assert.equal(cycle.fastingReason, "purnima-kshaya-full-madhyahna");
+  assert.equal(cycle.fastingDate, "2026-12-23");
+  const dec = await month("12");
+  assert.ok(find(dec, cycle.generalDate, /^मार्गशीर्ष पूर्णिमा$/));
+  assert.ok(find(dec, cycle.fastingDate, /^मार्गशीर्ष पूर्णिमा व्रत$/));
+  for (const title of [/दत्तात्रेय/, /अन्नपूर्णा/, /त्रिपुरभैरवी/]) {
+    assert.ok(find(dec, "2026-12-23", title));
   }
 });

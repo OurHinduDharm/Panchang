@@ -22,13 +22,13 @@ const stars = [
   ["पूर्वाभाद्रपद","अजैकपाद","उग्र"],["उत्तराभाद्रपद","अहिर्बुध्न्य","ध्रुव"],["रेवती","पूषा","मृदु"]
 ];
 const starGroups = {
-  "ध्रुव": ["स्थिर","दीर्घकालिक कार्यों का आरम्भ, वृक्षारोपण, बीजारोपण, शान्तिकर्म।",6],
+  "ध्रुव": ["स्थिर","दीर्घकालिक कार्यों का आरम्भ, गृह निर्माण, वृक्षारोपण, बीजवपन एवं शान्तिकर्म।",6],
   "तीक्ष्ण": ["तीव्र या कठोर","विशेष तीक्ष्ण कर्मों का विधान; सामान्य मांगलिक आरम्भ के लिए इसे अकेले अनुकूल न मानें।",7],
   "उग्र": ["प्रबल या कठोर","कठोर प्रकृति के कर्मों का वर्ग; सामान्य मांगलिक आरम्भ में अलग विचार। नित्य पूजा या विहित व्रत का निषेध नहीं।",8],
-  "लघु": ["शीघ्र (क्षिप्र)","विद्या, कला, शिल्प, व्यापार और आभूषण संबंधी कार्य।",9],
-  "मृदु": ["कोमल","मैत्री, वस्त्र, आभूषण, मांगलिक उत्सव और गीत।",10],
-  "मिश्र": ["कोमल और तीव्र गुणों का मिश्रण","मिश्र प्रकृति के कर्म; विशेष कार्य का पृथक मुहूर्त विचार आवश्यक।",11],
-  "चर": ["गतिशील या चल","यात्रा तथा गतिशील प्रकृति के कार्य।",11]
+  "लघु": ["क्षिप्र (शीघ्र)","विद्या, कला, शिल्प, दुकान आरम्भ और आभूषण निर्माण।",9],
+  "मृदु": ["मैत्र (कोमल)","मैत्री, गायन, अध्ययन, वस्त्राभूषण धारण, क्रीड़ा एवं मांगलिक उत्सव।",10],
+  "मिश्र": ["साधारण (मिश्र)","अग्नि-संबंधी तथा मिश्र प्रकृति के कर्म।",11],
+  "चर": ["गतिशील या चल","यात्रा, सवारी और गतिशील प्रकृति के कार्य।",11]
 };
 
 const naradaUrl="https://sa.wikisource.org/wiki/नारदपुराणम्-_पूर्वार्धः/अध्यायः_५६";
@@ -43,6 +43,26 @@ const weekdays=[
  ["शुक्रवार","शुक्र","मृदु","सामान्य शुभ कर्मों में अनुकूल माना गया"],
  ["शनिवार","शनि","तीक्ष्ण","कठोर प्रकृति के कर्मों का विचार"]
 ];
+// Ganeshmartand printed Panchang, owner-supplied reference, 14 Dec 2026.
+// These are traditional general work categories, not independent muhurta approvals.
+const ganeshMartandVaraSource={label:"गणेशमार्तण्ड पंचांग — सूर्यादि सात वारों में कार्याकार्य विवरण"};
+const ganeshMartandNakshatraSource={label:"गणेशमार्तण्ड पंचांग — नक्षत्र-संज्ञा एवं तदनुसार कार्यों का विवरण"};
+const varaKarma=Object.freeze({
+ "रविवार":"संगीत-शिक्षा, वाहन एवं पशु क्रय, व्यापार, औषध-संबंधी कार्य, हवन, मन्त्र-उपदेश, नवीन पदभार ग्रहण और न्यायालय-संबंधी परामर्श।",
+ "सोमवार":"कृषि उपकरण क्रय, बीजवपन, वृक्षारोपण, औषध क्रय-विक्रय, यात्रा, कला, आभूषण धारण और पशुपालन।",
+ "मंगलवार":"सैन्य-संगठन, नीति-विचार, साहसिक कार्य तथा ऋण देना। ऋण लेना प्रशस्त नहीं बताया गया है।",
+ "बुधवार":"विद्यारम्भ, अध्ययन, शिल्प, लेखा-व्यवहार, निर्माण, सेवा-वृत्ति, गृहप्रवेश एवं ऋण देना। ऋण लेना प्रशस्त नहीं बताया गया है।",
+ "गुरुवार":"ज्ञान-विज्ञान का अध्ययन, धार्मिक अनुष्ठान, वेदाभ्यास, ग्रहशान्ति, मांगलिक कार्य, पदभार ग्रहण, यात्रा, वस्त्राभूषण धारण तथा निर्माण।",
+ "शुक्रवार":"मैत्री, वस्त्र निर्माण, रत्नाभूषण धारण, सुगन्ध-संबंधी कार्य, संगीत, भण्डारण, हल चलाना, धान्यरोपण एवं विद्याभ्यास।",
+ "शनिवार":"गृह निर्माण एवं प्रवेश, सेवक रखना, धातु तथा मशीनरी-संबंधी कार्य और वाद-विवाद। इस संदर्भ में कृषि कार्य प्रशस्त नहीं माने गए हैं।"
+});
+const sameClassVara=Object.freeze({
+ "ध्रुव":"रविवार (ध्रुव/स्थिर)","चर":"सोमवार (चर/चल)",
+ "उग्र":"मंगलवार (उग्र/क्रूर)","मिश्र":"बुधवार (मिश्र/साधारण)",
+ "लघु":"गुरुवार (क्षिप्र/लघु)","मृदु":"शुक्रवार (मृदु/मैत्र)",
+ "तीक्ष्ण":"शनिवार (तीक्ष्ण/दारुण)"
+});
+
 const yogaNames=["विष्कम्भ","प्रीति","आयुष्मान","सौभाग्य","शोभन","अतिगण्ड","सुकर्मा","धृति","शूल","गण्ड","वृद्धि","ध्रुव","व्याघात","हर्षण","वज्र","सिद्धि","व्यतीपात","वरीयान","परिघ","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","इन्द्र","वैधृति"];
 // Narada Purana 56.211–213: deity order is source-specific.
 const yogaDeities=["यम","विश्वेदेव","चन्द्रमा","ब्रह्मा","बृहस्पति","चन्द्रमा","इन्द्र","जल","सर्प","अग्नि","सूर्य","पृथ्वी","रुद्र","ब्रह्मा","वरुण","गणेश","रुद्र","कुबेर","त्वष्टा","मित्र","कार्तिकेय","सावित्री","लक्ष्मी","गौरी","अश्विनीकुमार","पितर","अदिति"];
@@ -224,6 +244,7 @@ const SHASTRIYA_SOURCE_WORKS = [
   {id:"nirnaya-sindhu",title:"निर्णयसिन्धु",match:/निर्णय\s*सिन्धु|निर्णयसिन्धु/u,defaultUrl:"https://whm.cdsharma.in/dharma-nirnay?g=ns&p=49&t=path"},
   {id:"padma-purana",title:"पद्मपुराण",match:/पद्म\s*पुराण|पद्मपुराण/u,defaultUrl:"https://sa.wikisource.org/wiki/पद्मपुराणम्/खण्डः_६_(उत्तरखण्डः)/अध्यायः_१०५"},
   {id:"linga-purana",title:"लिङ्गपुराण",match:/लिङ्ग\s*पुराण|लिङ्गपुराण/u,defaultUrl:null},
+  {id:"ganesh-martand-panchang",title:"गणेशमार्तण्ड पंचांग",match:/गणेश\s*मार्तण्ड\s*पंचांग/u,defaultUrl:null,kind:"text"},
   {id:"ourhindudharm",title:"OurHinduDharm — संबंधित आंतरिक पृष्ठ",match:/OurHinduDharm/u,defaultUrl:null,kind:"internal"}
 ];
 
@@ -333,11 +354,11 @@ export function getShastriyaDetails(kind, name, paksha){
   if(kind==="vara"){
     const row=weekdays.find(r=>r[0]===name);
     if(!row)return null;
-    const rows=[["वाराधिपति",row[1]],["संज्ञा",row[2]],["कर्म-विचार",row[3]+"।"],["वार का मान","पारंपरिक दैनिक पंचांग में स्थानीय सूर्योदय से अगले सूर्योदय तक।"]];
+    const rows=[["वाराधिपति",row[1]],["संज्ञा",row[2]],["परंपरागत कार्य-विधान",varaKarma[name]],["वार का मान","पारंपरिक दैनिक पंचांग में स्थानीय सूर्योदय से अगले सूर्योदय तक।"]];
     if(name==="रविवार")rows.push(["दातुन-वर्ज्यता","रविवार को दन्तकाष्ठ वर्जित।"]);
     if(tulsiWeekdays.has(name))rows.push(["तुलसी-दल चयन",name+" को तुलसी न तोड़ें।"]);
     if(name==="सोमवार")rows.push(["बिल्वपत्र चयन","सोमवार को बिल्वपत्र न तोड़ें।"]);
-    return {rows,source:"नारदपुराण, पूर्वभाग ५६.१५६, १६१; वाराधिपति — सूर्यसिद्धान्त १२.७८–७९।",url:naradaUrl,extraSource:{label:"सूर्यसिद्धान्त १२.७८–७९",url:"https://sa.wikisource.org/wiki/सूर्यसिद्धान्तः/अध्यायः_१२"},additionalSources:[...(name==="रविवार"?[dantunSource]:[]),...(tulsiWeekdays.has(name)?[tulsiSource]:[]),...(name==="सोमवार"?[bilvaSource]:[])]};
+    return {rows,source:"नारदपुराण, पूर्वभाग ५६.१५६, १६१; वाराधिपति — सूर्यसिद्धान्त १२.७८–७९।",url:naradaUrl,extraSource:{label:"सूर्यसिद्धान्त १२.७८–७९",url:"https://sa.wikisource.org/wiki/सूर्यसिद्धान्तः/अध्यायः_१२"},additionalSources:[ganeshMartandVaraSource,...(name==="रविवार"?[dantunSource]:[]),...(tulsiWeekdays.has(name)?[tulsiSource]:[]),...(name==="सोमवार"?[bilvaSource]:[])]};
   }
   if(kind==="yoga"){
     const i=yogaNames.indexOf(name);
@@ -385,9 +406,10 @@ export function getShastriyaDetails(kind, name, paksha){
     const nitya=tithiNityas[paksha==="शुक्ल पक्ष"?i:14-i];
     rows.push(["श्रीविद्या की तिथि-नित्या",nitya+" — श्रीविद्या परम्परा के दीक्षित साधक इस दिन इनकी आराधना करते हैं।"]);
     if(tithiFood[i]){
-      if(i===1)rows.push(["आहार-विधान",tithiFood[i]+" के सेवन के साथ हरि-स्मरण।"]);
-      else if(i===14)rows.push(["आहार-वर्ज्यता","ब्रह्मवैवर्तपुराण १.२७.३५ के अनुसार गृहस्थों के लिए अमावस्या को मांस अभक्ष्य है। अगले श्लोक (१.२७.३६) में अन्य दिनों के प्रोक्षित मांस का पृथक उल्लेख है।"]);
-      else rows.push(["आहार-वर्ज्यता",tithiFood[i]+" का सेवन निषिद्ध।"]);
+      // 27.21 introduces the prohibitions for Brahmins; 27.29 gives Hari-remembrance as a remedy, not an instruction to eat.
+      // 27.35 says pañcadaśī (the fifteenth tithi); use the actual paksha-specific name.
+      if(i===14)rows.push(["आहार-वर्ज्यता","ब्रह्मवैवर्तपुराण १.२७.३५ के अनुसार गृहस्थों के लिए "+name+" को मांस का सेवन निषिद्ध है। अगले श्लोक (१.२७.३६) में अन्य दिनों के प्रोक्षित मांस का पृथक उल्लेख है।"]);
+      else rows.push(["आहार-वर्ज्यता",tithiFood[i]+" का सेवन निषिद्ध है।"+(i===1?" भूलवश सेवन हो जाए तो श्रीहरि का स्मरण करें।":"")]);
     }
     if(dantunTithis.has(i))rows.push(["दातुन-वर्ज्यता","दन्तकाष्ठ वर्जित।"]);
     const leafSources=[];
@@ -411,7 +433,7 @@ export function getShastriyaDetails(kind, name, paksha){
     const janma=getJanmaNakshatraProfile(i);
     const counts=[3,3,6,5,3,1,4,3,5,5,2,2,5,1,1,4,4,3,11,2,2,3,4,100,2,2,32];
     const shapes=["अश्वमुख","योनि","क्षुर","शकट","मृगमुख","मणि","गृह","बाण","चक्र","सभा भवन","मंच","शय्या","हस्त","मोती","प्रवाल","तोरण","बलि","कुण्डल","सिंहपुच्छ","गजदन्त","मंच","तीन पदचिह्न","मर्दल","वृत्त","मंच","युग्म","मर्दल"];
-    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["पारंपरिक आकृति",shapes[i]],["पारंपरिक तारा संख्या",String(counts[i])],["मुख-संज्ञा",face.name+" — "+face.work],["कर्म-विचार",work],...(janma?[["जन्मफल (परंपरागत)",janma.short]]:[])],additionalSources:[faceSource,...(janma?[{label:"जन्मफल — "+janma.source,url:janma.url},{label:"विस्तृत जन्मफल, नामाक्षर एवं हिन्दू नाम देखें",url:"https://ourhindudharm.blogspot.com/p/janma-nakshatra.html?nakshatra="+(i+1)+"#jnProfileCard"}]:[])],extraSource:{label:"मुहूर्त चिन्तामणि, नक्षत्र प्रकरण ५७–५९; विवाह प्रकरण ४९–५१ (विष घटी)",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"};
+    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["पारंपरिक आकृति",shapes[i]],["पारंपरिक तारा संख्या",String(counts[i])],["मुख-संज्ञा",face.name+" — "+face.work],["कर्म-विचार",work],["समान संज्ञा वाला वार",sameClassVara[star[2]]],...(janma?[["जन्मफल (परंपरागत)",janma.short]]:[])],additionalSources:[faceSource,ganeshMartandNakshatraSource,...(janma?[{label:"जन्मफल — "+janma.source,url:janma.url},{label:"विस्तृत जन्मफल, नामाक्षर एवं हिन्दू नाम देखें",url:"https://ourhindudharm.blogspot.com/p/janma-nakshatra.html?nakshatra="+(i+1)+"#jnProfileCard"}]:[])],extraSource:{label:"मुहूर्त चिन्तामणि, नक्षत्र प्रकरण ५७–५९; विवाह प्रकरण ४९–५१ (विष घटी)",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"};
   }
   return null;
 }
