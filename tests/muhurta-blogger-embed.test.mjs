@@ -1,0 +1,21 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import vm from "node:vm";
+for(const [file,type] of [["shubh-muhurat","ohd-muhurta-height"],["krishi-panchang","ohd-krishi-height"]]){
+ test(file+" Blogger resize validates origin/source/type and bounds",async()=>{
+  const html=await readFile(new URL("../docs/"+file+"-blogger-snippet.html",import.meta.url),"utf8");
+  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const frame={src:"https://ourhindudharm.github.io/Panchang/"+file+".html",contentWindow:{},style:{height:"1250px"}};
+  let handler;
+  vm.runInNewContext(script,{document:{getElementById:()=>frame},window:{addEventListener:(event,fn)=>{assert.equal(event,"message");handler=fn}},location:{search:"?year=2027&month=03&specialFocus=2027-03-01&specialType=vyatipata-mahapat",hash:"#special-punya-kaal"},URL,URLSearchParams});
+  assert.ok(handler);
+  const message={origin:"https://ourhindudharm.github.io",source:frame.contentWindow,data:{type,height:1501.2}};
+  handler(message);assert.equal(frame.style.height,"1502px");
+  for(const e of [{...message,origin:"https://example.com"},{...message,source:{}},{...message,data:{type:"wrong",height:1200}},{...message,data:{type,height:NaN}},{...message,data:{type,height:0}}]){handler(e);assert.equal(frame.style.height,"1502px")}
+  handler({...message,data:{type,height:99999}});assert.equal(frame.style.height,"20000px");
+  handler({...message,data:{type,height:600}});assert.equal(frame.style.height,"600px");
+  assert.ok(html.includes("allow-popups-to-escape-sandbox"));
+  if(file==="shubh-muhurat"){const u=new URL(frame.src);assert.equal(u.searchParams.get("specialType"),"vyatipata-mahapat");assert.equal(u.searchParams.get("year"),"2027");assert.equal(u.hash,"#special-punya-kaal")}
+ });
+}
