@@ -232,6 +232,18 @@ test("Gangaur is one distinct Chaitra Gauri Puja card, including the 2034 skippe
 });
 
 
+test("two verified no-sunrise Ratha Yatra cards stay separate from Chandra Darshan and Navratri",()=>{
+ for(const date of ["2036-06-25","2037-07-14"]){
+  const year=date.slice(0,4);
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+year+".json",import.meta.url),"utf8"));
+  const rows=events.filter(e=>e.title==="जगन्नाथ रथयात्रा");
+  assert.deepEqual(rows.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[[date,"आषाढ़ शुक्ल द्वितीया",""]]);
+  const sameDay=events.filter(e=>e.date===date);
+  assert.equal(sameDay.filter(e=>e.title==="चन्द्र दर्शन").length,1);
+  assert.equal(sameDay.filter(e=>e.title.includes("आषाढ़ गुप्त नवरात्र प्रारम्भ")).length,1);
+ }
+});
+
 test("exceptional Kalashtami dates and the separate Bhairava appearance do not advertise a puja time",()=>{
  for(const [date,title,masa] of [
   ["2033-07-18","मासिक कालाष्टमी","श्रावण"],

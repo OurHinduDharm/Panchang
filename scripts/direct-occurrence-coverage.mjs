@@ -531,7 +531,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const key="जगन्नाथ रथयात्रा",ruleId="jagannath-rath-yatra-dwitiya";
     const candidates=cycles.filter(c=>c.index===1&&c.months.has("आषाढ़"));
     const c=candidates.length===1&&candidates[0].months.size===1?candidates[0]:null;
-    let date;
+    let date,rathaBasis;
     if(c){
       const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
       if(i>0&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
@@ -540,9 +540,17 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       })){
         const rises=days.filter(d=>Date.parse(c.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<Date.parse(c.end));
         date=rises.length===1&&Date.parse(c.end)-Date.parse(rises[0].sunrise)>60000?rises[0].date:completeSunriseDay(c,rises);
+        if(!date&&!rises.length&&i===j){
+          const day=days[i],n=days[i+1],start=Date.parse(c.start),end=Date.parse(c.end);
+          const onsetDelay=start-Date.parse(day.sunrise),daylightRemaining=Date.parse(day.sunset)-start;
+          if(day.tithis[0]?.index===0&&n.tithis[0]?.index===2&&onsetDelay>0&&onsetDelay<1380000&&daylightRemaining>0&&
+             end-Date.parse(day.sunset)>60000&&Date.parse(n.sunrise)-end>60000){
+            date=day.date;rathaBasis="rath-yatra-dwitiya-early-onset-no-udaya-calendar";
+          }
+        }
       }
     }
-    expected.set([year,ruleId,key].join(":"),{contentKey:key,ruleId,ruleVersion:"1",first:c?.first,last:c?.last,date:date??undefined,mustHold:!date});
+    expected.set([year,ruleId,key].join(":"),{contentKey:key,ruleId,ruleVersion:"2",first:c?.first,last:c?.last,date:date??undefined,mustHold:!date,rathaBasis});
   }
 
   // Independently enumerate Pratipada boundaries, including December
@@ -1561,6 +1569,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId:id,reason:"independent-vasant-purvahna-basis-mismatch"});
       else if(ref.kansaBasis&&result.calculationEvidence!==ref.kansaBasis)
         issues.push({occurrenceId:id,reason:"independent-kansa-vadh-basis-mismatch"});
+      else if (ref.ruleId==="jagannath-rath-yatra-dwitiya"&&
+              (ref.rathaBasis||result.calculationEvidence==="rath-yatra-dwitiya-early-onset-no-udaya-calendar")&&
+              result.calculationEvidence!==ref.rathaBasis)
+        issues.push({occurrenceId:id,reason:"independent-ratha-calendar-basis-mismatch"});
       else if (ref.gauriBasis && result.calculationEvidence!==ref.gauriBasis)
         issues.push({occurrenceId:id,reason:"independent-gauri-tritiya-basis-mismatch"});
       else if (ref.govardhanBasis && result.calculationEvidence!==ref.govardhanBasis)

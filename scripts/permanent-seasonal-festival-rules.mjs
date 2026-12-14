@@ -433,6 +433,19 @@ export function selectJagannathRathYatra(dailyPanchang){
   const rises=windows.filter(w=>Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise));
   if(rises.length===1&&Date.parse(windows.at(-1).end)-Date.parse(rises[0].start)>60000)
     return {date:rises[0].date,evidence:"rath-yatra-regular-dwitiya-unique-sunrise"};
+  // Ashadha Dwitiya is the Rathotsava tithi even when Pushya is absent
+  // (Nirnayasindhu II, Ashadha quoting Skanda). This narrow no-udaya case
+  // follows the published local witnesses: virtually all daylight belongs
+  // to Dwitiya within one complete sunrise day. The one-ghati onset bound
+  // guards this particular pattern; it is not a general scriptural cutoff.
+  if(!rises.length&&windows.length===1){
+    const w=windows[0],i=days.findIndex(d=>d.date===w.date),d=days[i],next=days[i+1];
+    const dawn=Date.parse(d?.sunrise),dusk=Date.parse(d?.sunset),nextDawn=Date.parse(next?.sunrise);
+    const start=Date.parse(w.start),end=Date.parse(w.end);
+    if(d?.tithis[0]?.index===0&&next?.tithis[0]?.index===2&&
+       dawn<start&&start<dawn+23*60000&&start<dusk&&dusk+60000<end&&end+60000<nextDawn)
+      return {date:w.date,evidence:"rath-yatra-dwitiya-early-onset-no-udaya-calendar"};
+  }
   // Approved 2030 card and external Puri/Delhi calendar: the first of
   // two sunrises has a complete Dwitiya day. Do not generalize to kshaya.
   const full=uniqueCompleteSunriseDay(windows,byDate);
@@ -788,8 +801,8 @@ export const majorFestivalRules = [
     }
   })),
   {contentKey:"स्वतंत्रता दिवस",ruleId:"independence-day-civil-date",ruleVersion:"1",source:"Indian Independence Act 1947; annual national observance 15 August (not a lunar vrata).",hinduTithi:"",calculate:({year})=>({date:year+"-08-15",evidence:"fixed-civil-national-day"})},
-  {contentKey:"जगन्नाथ रथयात्रा",ruleId:"jagannath-rath-yatra-dwitiya",ruleVersion:"1",
-    source:"Approved 2026–2030 Pithoragarh cards; Ashadha Shukla Dwitiya; Drik Delhi June 24 2028 and July 2 2030, ordinary unique sunrise or first complete repeated Dwitiya day",
+  {contentKey:"जगन्नाथ रथयात्रा",ruleId:"jagannath-rath-yatra-dwitiya",ruleVersion:"2",
+    source:"Nirnayasindhu II Ashadha quoting Skanda; ordinary unique sunrise or first complete repeated day; calendar-only early-onset no-udaya geometry witnessed in Pithoragarh",
     hinduTithi:"आषाढ़ शुक्ल द्वितीया",calculate:({dailyPanchang})=>selectJagannathRathYatra(dailyPanchang)},
 
   {contentKey:"सामवेदियों का उपाकर्म",ruleId:"samaveda-upakarma-aparahna",ruleVersion:"2",
