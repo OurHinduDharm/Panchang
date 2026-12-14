@@ -62,6 +62,7 @@ try {
       const bloggerDaily = pathname === "/p/panchang-today.html";
       if (bloggerDaily) pathname = "/index.html";
       if (pathname === "/p/masik-vrat-parv.html") pathname = "/docs/monthly-vrat-parv-blogger-snippet.html";
+      if (pathname === "/p/shubh-muhurat.html") pathname = "/docs/shubh-muhurat-blogger-snippet.html";
       const file = resolve(root, "." + pathname);
       if (!file.startsWith(root + sep)) return route.abort();
       let body;
@@ -101,131 +102,27 @@ try {
       assert.equal(await page.locator(".special-punya-kaal-card").count(),0);
       assert.equal(await page.locator(".upcoming-mahapata-card a:visible").count(),1);
       assert.equal(localRuntimeRequests,0,"November daily page must not request the local runtime");
-      // The destination is tested independently by muhurta-mahapata-browser.mjs.
-      // Also exercise the legacy calendar deep link during the staged migration.
+      // Follow the real generated URL into the Blogger iframe and verify the
+      // exact date/type, not merely the page or month.
+      await page.goto(href);
+      const frame=page.frameLocator("#ohd-muhurta-frame");
+      const exactCard=frame.locator(".special-kaal-card[data-special-date='"+targetUrl.searchParams.get("specialFocus")+"'][data-special-type='"+targetUrl.searchParams.get("specialType")+"']");
+      await exactCard.waitFor({state:"visible"});
+      await page.waitForFunction(()=>scrollY>0);
+      assert.match(await exactCard.innerText(),/वैधृति महापात/);
+      assert.match(await exactCard.innerText(),/मध्यकाल/);
       const legacyTarget=new URL(href);legacyTarget.pathname="/p/masik-vrat-parv.html";
       await page.goto(legacyTarget.href);
-      await page.locator("#special-punya-kaal").waitFor({state:"visible"});
-      await page.waitForFunction(({date,type})=>{
-        const card=Array.from(document.querySelectorAll(".special-kaal-card")).find(el=>el.dataset.specialDate===date&&el.dataset.specialType===type);
-        if(!card||!card.style.outline)return false;
-        const rect=card.getBoundingClientRect();
-        return rect.top>=0&&rect.top<innerHeight/2;
-      },{date:targetUrl.searchParams.get("specialFocus"),type:targetUrl.searchParams.get("specialType")});
-      const details=await page.locator("#specialPunyaKaalContent").innerText();
-      assert.match(details,/वैधृति महापात/);
-      assert.match(details,/मध्यकाल/);
-      async function assertNovemberMahapata(){
-        const section=page.locator("#special-punya-kaal");
-        await section.waitFor({state:"visible"});
-        await section.locator(".special-mahapata-guide").waitFor({state:"visible"});
-        assert.equal(await section.locator(".special-kaal-card").count(),3);
-        assert.equal(await section.locator(".special-mahapata-guide").count(),1);
-        assert.equal(await section.locator(".special-kaal-verse").count(),1);
-        assert.equal(await section.locator(".special-kaal-card .special-kaal-verse").count(),0);
-        assert.equal(await section.locator(".special-kaal-middle").count(),3);
-        assert.equal(await section.locator(".special-kaal-duration").count(),3);
-        assert.equal(await section.locator("#specialPunyaKaalDetails > summary").innerText(),"इस महीने — विशेष साधना काल");
-        const guide=section.locator(".special-mahapata-guide");
-        const verse=guide.locator(".special-kaal-verse");
-        assert.equal(await guide.evaluate(el=>el.open),false);
-        assert.equal(await verse.isVisible(),false);
-        await guide.locator("summary").click();
-        assert.equal(await guide.evaluate(el=>el.open),true);
-        assert.equal(await verse.isVisible(),true);
-        await guide.locator("summary").click();
-        assert.equal(await guide.evaluate(el=>el.open),false);
-        assert.equal(await verse.isVisible(),false);
-        assert.equal(await section.locator(".special-kaal-card:visible").count(),3);
+      await page.waitForURL("**/p/shubh-muhurat.html?**");
+      await exactCard.waitFor({state:"visible"});
+      for(const host of [origin+"/monthly-vrat-parv.html","https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html"]){
+        await page.goto(host+"?year=2026&month=11");
+        await page.locator("#events .event").first().waitFor({state:"visible"});
+        assert.equal(await page.locator("#special-punya-kaal, .special-kaal-card, .special-mahapata-guide").count(),0);
+        await page.locator("#monthSelect").selectOption("12");
+        await page.locator("#events .event").first().waitFor({state:"visible"});
+        assert.equal(await page.locator("#special-punya-kaal, .special-kaal-card").count(),0);
       }
-      await assertNovemberMahapata();
-      // No hash, no scroll, no functioning local ephemeris, and a failed CDN
-      // import. The real Blogger entry point should still display the month.
-      await page.goto(origin+"/p/masik-vrat-parv.html?year=2026&month=11");
-      await assertNovemberMahapata();
-      await page.locator(".special-mahapata-guide > summary").click();
-      assert.equal(await page.locator(".special-kaal-verse").isVisible(),true);
-      await page.locator("#monthSelect").selectOption("12");
-      await page.locator("#specialPunyaKaalContent").getByText(/स्पर्श की तिथि .*दिसंबर|स्पर्श की तिथि .*दिसम्बर/).first().waitFor({state:"visible"});
-      assert.equal(await page.locator(".special-mahapata-guide").count(),1);
-      await page.locator(".special-mahapata-guide").waitFor({state:"visible"});
-      assert.equal(await page.locator(".special-mahapata-guide").evaluate(el=>el.open),true);
-      assert.equal(await page.locator(".special-kaal-verse").isVisible(),true);
-      await page.locator(".special-mahapata-guide > summary").click();
-      await page.locator("#monthSelect").selectOption("11");
-      await assertNovemberMahapata();
-      await page.locator(".special-mahapata-guide > summary").click();
-      await page.reload();
-      await assertNovemberMahapata();
-      // The exact old mobile URL must still focus after a deliberately slow
-      // December catalogue load; the new query also works without a fragment.
-      await page.route("**/data/festivals/2026-12.json",async route=>{
-        await new Promise(resolve=>setTimeout(resolve,500));
-        await route.fallback();
-      });
-      await page.goto("https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year=2026&month=12&m=1#special-punya-kaal");
-      await page.waitForFunction(()=>{
-        const card=document.querySelector(".special-kaal-card");
-        return card?.style.outline&&card.getBoundingClientRect().top>=0&&card.getBoundingClientRect().top<innerHeight/2;
-      });
-      // Reproduce a Blogger ad/header expanding AFTER the first successful
-      // landing. Disable native scroll anchoring so the app correction is tested.
-      await page.evaluate(()=>{
-        document.documentElement.style.overflowAnchor="none";
-        const spacer=document.createElement("div");
-        spacer.id="late-blogger-layout";
-        spacer.style.height="480px";
-        document.body.insertBefore(spacer,document.body.firstChild);
-      });
-      await page.waitForFunction(()=>{
-        const card=document.querySelector(".special-kaal-card");
-        return card&&Math.abs(scrollY-Math.min(Math.max(0,card.getBoundingClientRect().top+scrollY-100),Math.max(0,document.scrollingElement.scrollHeight-innerHeight)))<=12;
-      });
-      // A second hash navigation without reloading the module works too.
-      await page.evaluate(()=>{location.hash="";});
-      await page.waitForFunction(()=>location.hash==="");
-      await page.evaluate(()=>{window.scrollTo(0,0);location.hash="special-punya-kaal";});
-      await page.waitForFunction(()=>{
-        const card=document.querySelector(".special-kaal-card");
-        return card?.style.outline&&Math.abs(scrollY-Math.min(Math.max(0,card.getBoundingClientRect().top+scrollY-100),Math.max(0,document.scrollingElement.scrollHeight-innerHeight)))<=12;
-      });
-      // User scroll cancels late corrections; another layout shift must
-      // not pull them back after they have chosen a different position.
-      await page.evaluate(()=>{
-        window.dispatchEvent(new WheelEvent("wheel",{deltaY:-200}));
-        window.scrollTo(0,0);
-        document.getElementById("late-blogger-layout").style.height="960px";
-      });
-      await page.waitForTimeout(1700);
-      assert.ok(await page.evaluate(()=>scrollY<20),"late corrections must respect user scroll");
-      await page.goto("https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year=2026&month=12&m=1&special=mahapat");
-      await page.waitForFunction(()=>{
-        const card=document.querySelector(".special-kaal-card");
-        return card?.style.outline&&card.getBoundingClientRect().top>=0&&card.getBoundingClientRect().top<innerHeight/2;
-      });
-      // Incomplete exact links must not silently highlight a different Mahapata.
-      await page.goto("https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year=2026&month=12&m=1&special=mahapat&specialType=invalid#special-punya-kaal");
-      await page.locator(".special-kaal-card").first().waitFor({state:"visible"});
-      await page.waitForTimeout(900);
-      assert.equal(await page.locator(".special-kaal-card").evaluateAll(cards=>cards.some(card=>!!card.style.outline)),false);
-      await page.evaluate(()=>{location.hash="";});
-      await page.waitForFunction(()=>location.hash==="");
-      await page.evaluate(()=>{location.hash="special-punya-kaal";});
-      await page.waitForTimeout(900);
-      assert.equal(await page.locator(".special-kaal-card").evaluateAll(cards=>cards.some(card=>!!card.style.outline)),false);
-      const second=await page.locator(".special-kaal-card").last().evaluate(el=>({date:el.dataset.specialDate,type:el.dataset.specialType}));
-      const exact=new URL("https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year=2026&month=12&m=1");
-      exact.searchParams.set("specialFocus",second.date);exact.searchParams.set("specialType",second.type);
-      await page.goto(exact.href);
-      await page.waitForFunction(({date,type})=>{
-        const card=Array.from(document.querySelectorAll(".special-kaal-card")).find(el=>el.dataset.specialDate===date&&el.dataset.specialType===type);
-        return card?.style.outline&&card.getBoundingClientRect().top>=0&&card.getBoundingClientRect().top<innerHeight/2;
-      },second);
-      await page.locator("#monthSelect").selectOption("11");
-      await assertNovemberMahapata();
-      await page.locator("#special-punya-kaal").scrollIntoViewIfNeeded();
-      await page.waitForTimeout(300);
-      await assertNovemberMahapata();
       assert.equal(localRuntimeRequests,0,"November/December monthly navigation must not request the local runtime");
       // Calendar export runs on both public entry points, not just as a serializer.
       for (const host of [origin+"/monthly-vrat-parv.html","https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html"]){
@@ -257,7 +154,7 @@ try {
       await context.close();
       continue;
     }
-    await page.goto(origin + "/monthly-vrat-parv.html?year=2026&month=03#special-punya-kaal");
+    await page.goto(origin + "/monthly-vrat-parv.html?year=2026&month=03");
     const varuniCard=page.locator("#events .event").filter({hasText:"वारुणी योग"});
     await varuniCard.first().waitFor({state:"visible"});
     assert.equal(await varuniCard.count(),1);
@@ -270,11 +167,7 @@ try {
     assert.ok(await conjunction.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"Varuni time panel must fit a 320px viewport");
     await page.setViewportSize({width:390,height:844});
     assert.equal(localRuntimeRequests,0,"monthly March must not load the local runtime");
-    if(staged){
-      await page.locator("#special-punya-kaal").waitFor({state:"visible"});
-      assert.match(await page.locator("#specialPunyaKaalContent").innerText(),/वैधृति महापात/);
-    }
-    assert.equal(await page.locator(".special-mahapata-guide").count(),staged?1:0);
+    assert.equal(await page.locator("#special-punya-kaal, .special-mahapata-guide").count(),0);
     await page.goto(origin + "/index.html?date=2026-03-19");
     const tithiDetail = page.locator('[data-ohd-shastriya="tithi"]');
     const nakDetail = page.locator('[data-ohd-shastriya="nakshatra"]');
@@ -443,7 +336,7 @@ try {
     await bloggerVaruni.first().waitFor({state:"visible"});
     assert.equal(await bloggerVaruni.count(),1);
     assert.equal(localRuntimeRequests,runtimeBeforeMonthly,"Blogger monthly must not request the local runtime");
-    if(staged)await page.locator("#special-punya-kaal").waitFor({state:"visible"});
+    assert.equal(await page.locator("#special-punya-kaal").count(),0);
     // Test the real daily card on a fixed current IST date, not the host's date.
     await page.clock.setFixedTime(new Date("2026-03-18T12:00:00Z"));
     await page.goto(origin + "/index.html?date=2026-03-18");
