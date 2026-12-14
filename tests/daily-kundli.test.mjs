@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import vm from "node:vm";
-import {dailySunriseChart,dailyChartHouses,signDms} from "../daily-kundli-core.mjs";
+import {dailySunriseChart,dailyChartHouses,dailyChartKnowledge,signDms} from "../daily-kundli-core.mjs";
 import {createSky} from "../muhurta-engine/astronomy.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 test("selected local sunrise chart agrees with existing shared muhurta epoch",()=>{
@@ -28,6 +28,16 @@ test("selected local sunrise chart agrees with existing shared muhurta epoch",()
   }
   assert.equal(dailyChartHouses(chart).flatMap(h=>h.graha).length,9);
   assert.equal(dailyChartHouses(chart)[0].rashi,chart.lagna.rashi);
+  const knowledge=dailyChartKnowledge(chart);
+  assert.equal(knowledge.lagnaNavamsha,chart.lagna.navamshaRashi);
+  assert.equal(knowledge.grahas.length,9);
+  for(const g of knowledge.grahas){
+   const original=chart.graha.find(x=>x.id===g.id);
+   assert.equal(g.navamsha,original.navamshaRashi);
+   assert.equal(g.vargottama,original.rashi===original.navamshaRashi);
+   assert.equal(g.aspects?.length??0,["MeanRahu","MeanKetu"].includes(g.id)?0:["Mars","Jupiter","Saturn"].includes(g.id)?3:1);
+  }
+  assert.deepEqual(knowledge.groups.map(g=>g.names.length),dailyChartHouses(chart).filter(h=>h.graha.length>1).map(h=>h.graha.length));
  }
 });
 test("missing sunrise fails closed and in-sign DMS cannot cross the rashi boundary",()=>{
@@ -49,8 +59,8 @@ function fixture(loader){
  const nodes=[];
  const createElement=tag=>{const n={tag,style:{},attrs:{},children:[],hidden:false,isConnected:true,disabled:false,events:{},append(...x){this.children.push(...x)},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,v){this.events[k]=v}};nodes.push(n);return n};
  const dateInput={value:"2026-12-15"},selectedLocation={lat:29.5828,lon:80.2182,name:"पिथौरागढ़",timeZone:"Asia/Kolkata"},result=createElement("div");
- const script=source.slice(start,end).replace('import("./daily-kundli-card.mjs")',"loadModule()");
- const ctx={document:{createElement},result,dateInput,selectedLocation,PanchangLibrary:{},loadModule:loader};
+ const script=source.slice(start,end).replace('import("./daily-kundli-card.mjs")',"importMock()");
+ const ctx={document:{createElement},result,dateInput,selectedLocation,PanchangLibrary:{},importMock:loader,renderShastriyaDisclosure:()=>'<button>पंचांग ज्ञान</button>'};
  vm.runInNewContext(script+"\nappendDailyKundliCard(new Date('2026-12-15T00:45:00Z'));",ctx);
  return {card:result.children[0],button:nodes.find(n=>n.tag==="button"),panel:nodes.find(n=>n.id==="dailyKundliResult"),link:nodes.find(n=>n.tag==="a"),dateInput,selectedLocation};
 }
@@ -73,4 +83,16 @@ test("replaced date/location card ignores pending import; failure can be retried
  const retry=fixture(async()=>{if(++attempts===1)throw Error("network");return {loadDailySunriseChart:async()=>true}});
  await retry.button.events.click();assert.match(retry.panel.textContent,/पुनः प्रयास/);
  await retry.button.events.click();await retry.button.events.click();assert.equal(attempts,2);
+});
+
+test("knowledge button opens its own optional content without expanding the main chart",async()=>{
+ let calls=0;
+ const f=fixture(async()=>({showDailyKundliKnowledge:async(output,context)=>{calls++;assert.equal(context.date,"2026-12-15");output.textContent="knowledge";}}));
+ const output={isConnected:true};
+ await f.card.showKundliKnowledge(output);
+ assert.equal(calls,1);
+ assert.equal(output.textContent,"knowledge");
+ assert.equal(f.panel.hidden,true);
+ assert.match(source,/if\(kind==="daily-kundli"\)/);
+ assert.match(source,/renderShastriyaDisclosure\("daily-kundli"/);
 });
