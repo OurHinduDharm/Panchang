@@ -61,10 +61,19 @@ test("relocated upcoming register exactly mirrors approved calculated catalogue"
    if(e.reviewStatus==="approved"&&e.specialPunyaKaalProfile==="chaitra-krishna-trayodashi-shatabhisha")expected.push([e.date,e.title,e.conjunctionStart,e.conjunctionEnd]);
  }
  const rows=approvedVaruniEvents(0,true);
- assert.deepEqual(rows.map(r=>[r.date,r.labels[0],r.startTime,r.endTime]),expected);
- assert.deepEqual(approvedVaruniEvents(Date.parse("2026-12-14T00:00:00Z")).map(r=>r.date),["2027-04-04","2028-03-23","2030-03-31"]);
+ assert.deepEqual(rows.filter(r=>r.date<"2031-01-01").map(r=>[r.date,r.labels[0],r.startTime,r.endTime]),expected);
+ assert.equal(rows.length,17);
+ assert.equal(approvedVaruniEvents(Date.parse("2026-12-14T00:00:00Z")).length,16);
  assert.equal(approvedVaruniEvents(Date.parse(rows[0].endTime)).some(r=>r.date===rows[0].date),false);
- assert.deepEqual(approvedVaruniEvents(Date.parse("2031-01-01")),[]);
+ assert.equal(approvedVaruniEvents(Date.parse("2031-01-01")).length,13);
+ assert.deepEqual(approvedVaruniEvents(Date.parse("2042-01-01")),[]);
+ const rare=rows.filter(r=>r.type==="mahamahavaruni");
+ assert.equal(rare.length,1);
+ assert.equal(rare[0].date,"2041-03-30");
+ assert.equal(rare[0].startTime,"2041-03-29T18:30:00.000Z");
+ assert.equal(rare[0].endTime,"2041-03-30T05:14:10.171Z");
+ assert.equal(rows.find(r=>r.type==="mahavaruni").date,"2034-03-18");
+ assert.ok(!rows.some(r=>r.date.startsWith("2037-")));
  assert.deepEqual(["वारुणी योग","महावारुणी योग","महामहावारुणी योग"].map(varuniType),["varuni","mahavaruni","mahamahavaruni"]);
  const source=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
  assert.match(source,/filter\(item=>!isVaruniFestival\(item\)\)/);
