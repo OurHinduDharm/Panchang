@@ -12,6 +12,7 @@ const $=id=>document.getElementById(id),zone="Asia/Kolkata";
 const fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:true});
 const dayfmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,day:"numeric",month:"short"});
 const time=v=>fmt.format(v)+" ("+dayfmt.format(v)+")";
+const resultDateFmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,weekday:"long",day:"numeric",month:"long",year:"numeric"});
 let selected=locations["pithoragarh-project-target"],token=0,calculation=0,searchController=null,engineCache=null;
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
 function invalidate(){ searchController?.abort();searchController=null;$("search-result").replaceChildren();$("search-status").textContent="";$("search-cancel").hidden=true; ++calculation; $("result").replaceChildren();$("status").textContent="मुहूर्त देखने के लिए बटन दबाएँ।"; }
@@ -153,12 +154,43 @@ for(const category of categories){
 if(categories.length)selectCategory(categories[0].id);
 $("search-activity").addEventListener("change",resetRangeResults);
 $("search-mode").addEventListener("change",resetRangeResults);
+function renderRangeWindows(output,rows,activity,locationName){
+ const heading=el("h3",$("search-activity").selectedOptions[0]?.textContent||activity);
+ heading.className="result-heading";output.append(heading);
+ const context=el("p",locationName+" · भारतीय मानक समय · "+rows.length+" अनुकूल समय");
+ context.className="result-context";output.append(context);
+ const groups=[];
+ for(const w of rows){
+  const date=getIsoDateInTimeZone(w.start,zone);
+  let group=groups.at(-1);
+  if(group?.date!==date){group={date,rows:[]};groups.push(group)}
+  group.rows.push(w);
+ }
+ let offset=0;
+ const more=el("button","और दिन देखें");more.type="button";more.id="search-more";
+ function appendBatch(){
+  for(const group of groups.slice(offset,offset+14)){
+   const section=el("section");section.className="result-day";
+   section.append(el("h3",resultDateFmt.format(group.rows[0].start)));
+   for(const w of group.rows){
+    const slot=el("div");slot.className="result-slot";
+    slot.append(el("p",fmt.format(w.start)+" – "+fmt.format(w.end)),el("small","अवधि: "+durationLabel(w.end-w.start)));
+    section.append(slot);
+   }
+   output.insertBefore(section,more);
+  }
+  offset=Math.min(offset+14,groups.length);
+  more.hidden=offset>=groups.length;
+  if(!more.hidden)more.textContent="और दिन देखें ("+(groups.length-offset)+" शेष)";
+ }
+ more.addEventListener("click",appendBatch);output.append(more);appendBatch();
+}
 $("range-form").addEventListener("submit",async e=>{
  e.preventDefault();searchController?.abort();const controller=new AbortController();searchController=controller;
  const output=$("search-result"),status=$("search-status");output.replaceChildren();
  if(!selected){status.textContent="पहले कार्य का स्थान चुनें।";return}
  const date=$("date").value,activity=$("search-activity").value,mode=$("search-mode").value;
- const location={latitude:selected.latitude,longitude:selected.longitude,elevation:selected.elevation};
+ const location={latitude:selected.latitude,longitude:selected.longitude,elevation:selected.elevation},locationName=selected.name;
  if(!Object.values(location).every(Number.isFinite)||selected.elevationStatus==="unknown"){status.textContent="स्थान की ऊँचाई उपलब्ध नहीं।";return}
  const max="2040-12-31",next=mode==="next";
  let range={mode,date},after=null;
@@ -174,7 +206,7 @@ $("range-form").addEventListener("submit",async e=>{
   if(searchController!==controller||controller.signal.aborted)return;
   const rows=next?(result.next?[result.next]:[]):result.matches;
   if(!rows.length)output.append(el("p",result.status==="partial"?"कुछ दिनों की गणना उपलब्ध नहीं; निकटतम समय निश्चित नहीं।":"चयनित अवधि में अनुकूल समय नहीं मिला।"));
-  for(const w of rows){const p=el("p",time(w.start)+" – "+time(w.end)+" · "+durationLabel(w.end-w.start));p.className="panchaka-clear";output.append(p)}
+  if(rows.length)renderRangeWindows(output,rows,activity,locationName);
   status.textContent=result.scanned+" दिन जाँचे"+(result.unavailableDates.length?" · "+result.unavailableDates.length+" दिन अनुपलब्ध":"");
  }catch(error){if(searchController===controller)status.textContent=error?.name==="AbortError"?"खोज रोक दी गई।":"गणना उपलब्ध नहीं।"}
  finally{if(searchController===controller){$("search-cancel").hidden=true;searchController=null}}
