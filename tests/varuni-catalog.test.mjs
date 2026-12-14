@@ -52,3 +52,20 @@ test("shared renderer shows Hindi time and both dates across midnight",()=>{
     assert.match(source,/if\(isVaruniFestival\(item\)\)appendVaruniConjunction/);
   }
 });
+
+import {approvedVaruniEvents,varuniType} from "../shubh-varuni-records.mjs";
+test("relocated upcoming register exactly mirrors approved calculated catalogue",()=>{
+ const expected=[];
+ for(let year=2026;year<=2030;year++)for(let month=1;month<=12;month++){
+  for(const e of read("data/festivals/"+year+"-"+String(month).padStart(2,"0")+".json").events)
+   if(e.reviewStatus==="approved"&&e.specialPunyaKaalProfile==="chaitra-krishna-trayodashi-shatabhisha")expected.push([e.date,e.title,e.conjunctionStart,e.conjunctionEnd]);
+ }
+ const rows=approvedVaruniEvents(0,true);
+ assert.deepEqual(rows.map(r=>[r.date,r.labels[0],r.startTime,r.endTime]),expected);
+ assert.deepEqual(approvedVaruniEvents(Date.parse("2026-12-14T00:00:00Z")).map(r=>r.date),["2027-04-04","2028-03-23","2030-03-31"]);
+ assert.equal(approvedVaruniEvents(Date.parse(rows[0].endTime)).some(r=>r.date===rows[0].date),false);
+ assert.deepEqual(approvedVaruniEvents(Date.parse("2031-01-01")),[]);
+ assert.deepEqual(["वारुणी योग","महावारुणी योग","महामहावारुणी योग"].map(varuniType),["varuni","mahavaruni","mahamahavaruni"]);
+ const source=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
+ assert.match(source,/filter\(item=>!isVaruniFestival\(item\)\)/);
+});
