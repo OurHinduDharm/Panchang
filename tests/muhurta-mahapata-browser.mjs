@@ -133,6 +133,16 @@ try{
  assert.equal(await ordinary.locator(".varuni-prev").isDisabled(),true);
  await maha.locator(".varuni-next").click();
  assert.equal(await maha.getAttribute("data-special-date"),"2041-03-30");
+ const futureMaha=["2044-03-26","2047-03-23","2051-04-08","2061-03-19","2068-03-31"];
+ for(const date of futureMaha){
+  await maha.locator(".varuni-next").click();
+  assert.equal(await maha.getAttribute("data-special-date"),date);
+  assert.equal(await varuni.count(),3);
+ }
+ for(const date of futureMaha.slice(0,-1).reverse().concat("2041-03-30")){
+  await maha.locator(".varuni-prev").click();
+  assert.equal(await maha.getAttribute("data-special-date"),date);
+ }
  await rare.locator(".varuni-next").click();
  assert.equal(await rare.getAttribute("data-special-date"),"2068-03-31");
  await rare.locator(".varuni-prev").click();
