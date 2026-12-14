@@ -167,7 +167,7 @@ test("2037 Chaitra opening appears once on the first of the two Pratipada sunris
 
 test("Bhishma cards separate different Shraddha and Tarpana dates and omit unresolved Tarpana",()=>{
  const common={2031:"01-30",2034:"01-27",2036:"02-05",2038:"02-12",2039:"02-01"};
- const shraddha={2033:"02-06",2035:"02-15",2037:"01-24"};
+ const shraddha={2032:"02-18",2033:"02-06",2035:"02-15",2037:"01-24",2040:"02-20"};
  for(let year=2031;year<=2040;year++){
    const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
    const expected=common[year]?[["भीष्माष्टमी एवं भीष्म तर्पण",year+"-"+common[year]]]:

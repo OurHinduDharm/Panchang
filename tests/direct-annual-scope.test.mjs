@@ -932,10 +932,18 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       // Count the additional annual slot only where the monthly decision
       // could not be merged. Do not weaken the prior inventory assertion.
       const bhishma=data.inventory.records.filter(r=>/^bhishma-/.test(r.ruleId));
-      assert.equal(bhishma.length,1);
+      assert.equal(bhishma.length,year===2032?2:1);
       const bhishmaHolds=data.automatic.records.filter(r=>/^bhishma-/.test(r.ruleId)&&r.calculationStatus==="unresolved");
       assert.deepEqual(bhishmaHolds.map(r=>[r.contentKey,r.date]),
-        year===2032?[["भीष्माष्टमी एवं भीष्म तर्पण",undefined]]:[]);
+        year===2032?[["भीष्म तर्पण",undefined]]:[]);
+      if(year===2032){
+        const sha=data.automatic.records.find(r=>r.ruleId==="bhishma-ashtami-shraddha-madhyahna");
+        assert.equal(sha?.date,"2032-02-18");
+        const early={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===sha?{...r,date:"2032-02-17",selectedDate:"2032-02-17"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,early,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===sha.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
 
       assert.equal(result.coverage.expected-anant.length-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
       if(year===2030||year===2031){
@@ -1731,11 +1739,11 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date]),[["भीष्माष्टमी एवं भीष्म तर्पण",year+"-"+same]]);
       }else if(year===2040){
         assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date,r.calculationStatus]),
-          [["भीष्माष्टमी एवं भीष्म तर्पण",undefined,"unresolved"]]);
+          [["भीष्माष्टमी श्राद्ध","2040-02-20","selected"],["भीष्म तर्पण",undefined,"unresolved"]]);
         const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
-          r===bhishma[0]?{...r,date:"2040-02-20",selectedDate:"2040-02-20",calculationStatus:"selected"}:r)}};
+          r===bhishma[1]?{...r,date:"2040-02-20",selectedDate:"2040-02-20",calculationStatus:"selected"}:r)}};
         assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>
-          i.occurrenceId===bhishma[0].occurrenceId));
+          i.occurrenceId===bhishma[1].occurrenceId&&i.reason==="unresolved-independent-ritual-date"));
       }else if(year===2033||year===2035){
         assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date]),[
           ["भीष्माष्टमी श्राद्ध",year===2033?"2033-02-06":"2035-02-15"],["भीष्म तर्पण",undefined]
@@ -2212,9 +2220,11 @@ test("Bhishma's Shraddha and Tarpana use independent local windows, not the same
   assert.deepEqual(reviewBhishmaAshtami(noDawn),{kind:"split",shraddha:"2035-02-15"});
   const ordinary=sampleFestivalPanchangDays(2031,loc,19,16);
   assert.deepEqual(reviewBhishmaAshtami(ordinary),{kind:"common",date:"2031-01-30"});
-  for(const [year,start] of [[2032,43],[2040,43]]){
-    const kumbha=sampleFestivalPanchangDays(year,loc,start,17);
-    assert.deepEqual(reviewBhishmaAshtami(kumbha),{kind:"held"},year+" Kumbha precedence is not yet confirmed");
+  for(const [year,day] of [[2032,18],[2040,20]]){
+    const kumbha=sampleFestivalPanchangDays(year,loc,43,17);
+    assert.deepEqual(reviewBhishmaAshtami(kumbha),{kind:"split",shraddha:year+"-02-"+day});
+    const ingress=kumbha.map(d=>d.date===year+"-02-"+(day-1)?{...d,sunRashiIndex:9}:d);
+    assert.deepEqual(reviewBhishmaAshtami(ingress),{kind:"held"},"no assumption about Makara-to-Kumbha transitions");
   }
   // The dual-partial 2028 geometry needs a native precedence rule.
   assert.deepEqual(reviewBhishmaAshtami(annual(2028).dailyPanchang),{kind:"held"});
