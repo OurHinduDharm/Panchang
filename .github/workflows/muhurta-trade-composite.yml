@@ -12,4 +12,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
       - run: node --test tests/muhurta-trade-composite.test.mjs
