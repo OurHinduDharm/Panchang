@@ -8,10 +8,16 @@ const params=new URLSearchParams(location.search);
 const months=["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
 for(let i=0;i<months.length;i++){const o=document.createElement("option");o.value=String(i+1).padStart(2,"0");o.textContent=months[i];m.append(o)}
 for(let i=2026;i<=2030;i++){const o=document.createElement("option");o.value=String(i);o.textContent=String(i);y.append(o)}
-const requestedYear=Number(params.get("year")||now.slice(0,4)),requestedMonth=Number(params.get("month")||now.slice(5,7));
+const varuniFocus=["varuni","mahavaruni","mahamahavaruni"].includes(params.get("specialType"));
+const requestedYear=Number((varuniFocus?null:params.get("year"))||now.slice(0,4)),requestedMonth=Number((varuniFocus?null:params.get("month"))||now.slice(5,7));
 const validYear=Number.isInteger(requestedYear)&&requestedYear>=2026&&requestedYear<=2030;
 const validMonth=Number.isInteger(requestedMonth)&&requestedMonth>=1&&requestedMonth<=12;
-const render=createMonthlySpecialCalendar(()=>null,y,m,$("mahapata-events"),{sectionTitle:"चयनित मास — महापात पुण्यकाल"});
+const render=createMonthlySpecialCalendar(()=>null,y,m,$("mahapata-events"),{sectionTitle:"चयनित मास — महापात पुण्यकाल",onFocus:destination=>{
+ if(window.parent!==window){
+  const top=destination.getBoundingClientRect().top+window.scrollY;
+  window.parent.postMessage({type:"ohd-muhurta-focus",top,date:destination.dataset.specialDate||"",eventType:destination.dataset.specialType||""},"https://ourhindudharm.blogspot.com");
+ }
+}});
 const prev=$("mahapata-prev"),current=$("mahapata-current"),next=$("mahapata-next"),monthLabel=$("mahapata-selected-month");
 const step=delta=>stepMahapataMonth(Number(y.value),Number(m.value),delta);
 function todayMonth(){

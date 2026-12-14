@@ -52,3 +52,44 @@ test("shared renderer shows Hindi time and both dates across midnight",()=>{
     assert.match(source,/if\(isVaruniFestival\(item\)\)appendVaruniConjunction/);
   }
 });
+
+import {approvedVaruniEvents,varuniType} from "../shubh-varuni-records.mjs";
+test("relocated upcoming register exactly mirrors approved calculated catalogue",()=>{
+ const expected=[];
+ for(let year=2026;year<=2030;year++)for(let month=1;month<=12;month++){
+  for(const e of read("data/festivals/"+year+"-"+String(month).padStart(2,"0")+".json").events)
+   if(e.reviewStatus==="approved"&&e.specialPunyaKaalProfile==="chaitra-krishna-trayodashi-shatabhisha")expected.push([e.date,e.title,e.conjunctionStart,e.conjunctionEnd]);
+ }
+ const rows=approvedVaruniEvents(0,true);
+ assert.deepEqual(rows.filter(r=>r.date<"2031-01-01").map(r=>[r.date,r.labels[0],r.startTime,r.endTime]),expected);
+ assert.equal(rows.length,17);
+ assert.equal(approvedVaruniEvents(Date.parse("2026-12-14T00:00:00Z")).length,16);
+ assert.equal(approvedVaruniEvents(Date.parse(rows[0].endTime)).some(r=>r.date===rows[0].date),false);
+ assert.equal(approvedVaruniEvents(Date.parse("2031-01-01")).length,13);
+ assert.deepEqual(approvedVaruniEvents(Date.parse("2042-01-01")),[]);
+ const rare=rows.filter(r=>r.type==="mahamahavaruni");
+ assert.equal(rare.length,1);
+ assert.equal(rare[0].date,"2041-03-30");
+ assert.equal(rare[0].startTime,"2041-03-29T18:30:00.000Z");
+ assert.equal(rare[0].endTime,"2041-03-30T05:14:10.171Z");
+ assert.equal(rows.find(r=>r.type==="mahavaruni").date,"2034-03-18");
+ assert.ok(!rows.some(r=>r.date.startsWith("2037-")));
+ assert.deepEqual(["वारुणी योग","महावारुणी योग","महामहावारुणी योग"].map(varuniType),["varuni","mahavaruni","mahamahavaruni"]);
+ const source=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
+ assert.doesNotMatch(source,/filter\(item=>!isVaruniFestival\(item\)\)/);
+});
+
+import {findVaruniEvent} from "../shubh-varuni-records.mjs";
+test("single-entry navigation selects the next of the requested type only",()=>{
+ const now=Date.parse("2026-12-14T00:00:00Z");
+ assert.equal(findVaruniEvent("varuni",{now}).date,"2027-04-04");
+ assert.equal(findVaruniEvent("mahavaruni",{now}).date,"2034-03-18");
+ assert.equal(findVaruniEvent("mahamahavaruni",{now}).date,"2041-03-30");
+ assert.equal(findVaruniEvent("varuni",{now,date:"2027-04-04",direction:1}).date,"2028-03-23");
+ assert.equal(findVaruniEvent("varuni",{now,date:"2028-03-23",direction:-1}).date,"2027-04-04");
+ assert.equal(findVaruniEvent("varuni",{now,date:"2026-03-17"}).date,"2026-03-17");
+ assert.equal(findVaruniEvent("mahamahavaruni",{now,date:"2041-03-30",direction:1}),null);
+ assert.equal(findVaruniEvent("varuni",{now:Date.parse("2042-01-01")}),null);
+ assert.equal(findVaruniEvent("invalid",{now}),null);
+ assert.equal(findVaruniEvent("varuni",{now,date:"2027-01-01"}),null);
+});

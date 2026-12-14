@@ -38,16 +38,32 @@
  var year=q.get("year"),month=q.get("month"),focus=q.get("specialFocus"),type=q.get("specialType");
  if(/^202[6-9]$|^2030$/.test(year||""))url.searchParams.set("year",year);
  if(/^(0?[1-9]|1[0-2])$/.test(month||""))url.searchParams.set("month",month);
- if(/^\d{4}-\d{2}-\d{2}$/.test(focus||"")&&["vyatipata-mahapat","vaidhriti-mahapat"].includes(type)){
+ if(/^\d{4}-\d{2}-\d{2}$/.test(focus||"")&&["vyatipata-mahapat","vaidhriti-mahapat","varuni","mahavaruni","mahamahavaruni"].includes(type)){
    url.searchParams.set("specialFocus",focus);url.searchParams.set("specialType",type);
  }
  if(q.get("special")==="mahapat")url.searchParams.set("special","mahapat");
  if(location.hash==="#special-punya-kaal")url.hash="special-punya-kaal";
  if(url.href!==frame.src)frame.src=url.href;
+ // The child document may already fit entirely inside the resized iframe.
+ // Scroll the Blogger document itself to the requested, exact card.
+ var focusCancelled=false;
+ var stopFocus=function(){focusCancelled=true;};
+ window.addEventListener("wheel",stopFocus,{passive:true});
+ window.addEventListener("touchmove",stopFocus,{passive:true});
+ window.addEventListener("keydown",function(e){if(["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "].indexOf(e.key)!==-1)stopFocus();});
  window.addEventListener("message",function(e){
   if(e.origin!=="https://ourhindudharm.github.io"||e.source!==frame.contentWindow)return;
   var d=e.data;
-  if(!d||d.type!=="ohd-muhurta-height"||!Number.isFinite(d.height)||d.height<200)return;
+  if(!d)return;
+  if(d.type==="ohd-muhurta-focus"){
+   var exact=q.has("specialFocus")||q.has("specialType");
+   var requested=exact||q.get("special")==="mahapat"||location.hash==="#special-punya-kaal";
+   if(focusCancelled||!requested||!Number.isFinite(d.top)||d.top<0||d.top>20000)return;
+   if(exact&&(d.date!==focus||d.eventType!==type))return;
+   window.scrollTo({top:Math.max(0,frame.getBoundingClientRect().top+window.scrollY+d.top-100),behavior:"auto"});
+   return;
+  }
+  if(d.type!=="ohd-muhurta-height"||!Number.isFinite(d.height)||d.height<200)return;
   frame.style.height=Math.min(20000,Math.ceil(d.height))+"px";
  });
 })();

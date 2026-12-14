@@ -10,8 +10,9 @@ for(const [file,type] of [["shubh-muhurat","ohd-muhurta-height"],["krishi-pancha
   assert.ok(start>=0&&end>start);
   const script=html.slice(start+opening.length,end);
   const frame={src:"https://ourhindudharm.github.io/Panchang/"+file+".html",contentWindow:{},style:{height:"1250px"}};
-  let handler;
-  vm.runInNewContext(script,{document:{getElementById:()=>frame},window:{addEventListener:(event,fn)=>{assert.equal(event,"message");handler=fn}},location:{search:"?year=2027&month=03&specialFocus=2027-03-01&specialType=vyatipata-mahapat",hash:"#special-punya-kaal"},URL,URLSearchParams});
+  let handler;const listeners={},scrolls=[];
+  frame.getBoundingClientRect=()=>({top:300});
+  vm.runInNewContext(script,{document:{getElementById:()=>frame},window:{scrollY:20,scrollTo:v=>scrolls.push(v.top),addEventListener:(event,fn)=>{listeners[event]=fn;if(event==="message")handler=fn}},location:{search:"?year=2027&month=03&specialFocus=2027-03-01&specialType=vyatipata-mahapat",hash:"#special-punya-kaal"},URL,URLSearchParams});
   assert.ok(handler);
   const message={origin:"https://ourhindudharm.github.io",source:frame.contentWindow,data:{type,height:1501.2}};
   handler(message);assert.equal(frame.style.height,"1502px");
@@ -19,7 +20,11 @@ for(const [file,type] of [["shubh-muhurat","ohd-muhurta-height"],["krishi-pancha
   handler({...message,data:{type,height:99999}});assert.equal(frame.style.height,"20000px");
   handler({...message,data:{type,height:600}});assert.equal(frame.style.height,"600px");
   assert.ok(html.includes("allow-popups-to-escape-sandbox"));
-  if(file==="shubh-muhurat"){const u=new URL(frame.src);assert.equal(u.searchParams.get("specialType"),"vyatipata-mahapat");assert.equal(u.searchParams.get("year"),"2027");assert.equal(u.hash,"#special-punya-kaal")}
+  if(file==="shubh-muhurat"){const u=new URL(frame.src);assert.equal(u.searchParams.get("specialType"),"vyatipata-mahapat");assert.equal(u.searchParams.get("year"),"2027");assert.equal(u.hash,"#special-punya-kaal");
+   const focus={...message,data:{type:"ohd-muhurta-focus",top:500,date:"2027-03-01",eventType:"vyatipata-mahapat"}};
+   handler({...focus,origin:"https://example.com"});handler({...focus,source:{}});handler({...focus,data:{...focus.data,date:"2027-03-02"}});assert.deepEqual(scrolls,[]);
+   handler(focus);assert.deepEqual(scrolls,[720]);listeners.wheel();handler(focus);assert.deepEqual(scrolls,[720]);
+  }
  });
 }
 
