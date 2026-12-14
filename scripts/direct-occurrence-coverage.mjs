@@ -324,7 +324,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     }
     const matches=cycles.filter(c=>c.index===index&&c.months.has(month));
     const c=matches.length===1&&matches[0].months.size===1?matches[0]:null;
-    let date;
+    let date,kansaBasis;
     if(c){
       const candidates=days.filter(d=>{
         const a=Date.parse(d.sunrise),b=Date.parse(d.sunset),lo=Date.parse(c.start),hi=Date.parse(c.end);
@@ -371,6 +371,17 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         })){
           if(candidates.length===2&&["ललिता सप्तमी","नर्मदा जयंती"].includes(contentKey))
             date=completeSunriseDay(c,candidates)??undefined;
+          if(contentKey==="कंस वध"&&candidates.length===2&&j===i+2){
+            const [first,next]=candidates;
+            const start=Date.parse(c.start),end=Date.parse(c.end),r1=Date.parse(first.sunrise),
+              r2=Date.parse(next.sunrise),s1=Date.parse(first.sunset),s2=Date.parse(next.sunset),m=60000;
+            if(days[i+1]===first&&days[j]===next&&
+               Date.parse(days[i].sunrise)<start&&start+m<r1&&r1<s1&&s1<r2&&
+               r2+m<end&&5*(end+m-r2)<s2-r2){
+              date=first.date;
+              kansaBasis="kansa-vadh-full-first-sunrise-short-next-tail";
+            }
+          }
           if(contentKey==="जगद्धात्री पूजा"&&candidates.length===0&&i===j){
             const a=Date.parse(days[i].sunrise),b=Date.parse(days[i].sunset),n=Date.parse(days[i+1].sunrise);
             const lo=Date.parse(c.start),hi=Date.parse(c.end),morningEnd=(4*a+b)/5;
@@ -399,7 +410,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
       }
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी","जगद्धात्री पूजा"].includes(contentKey)?"2":"1",first:c?.first,last:c?.last,date,mustHold:!date});
+    expected.set(id,{contentKey,ruleId,ruleVersion:window==="madhyahna"||["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी","जगद्धात्री पूजा","कंस वध"].includes(contentKey)?"2":"1",first:c?.first,last:c?.last,date,mustHold:!date,kansaBasis});
   }
   // Independently reconstruct the ordinary regular Purnima date for
   // separately identified Devi Jayantis, not the fasting date.
@@ -1466,6 +1477,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId:id,reason:"independent-dattatreya-pradosha-basis-mismatch"});
       else if (ref.ganeshBasis && result.calculationEvidence!==ref.ganeshBasis)
         issues.push({occurrenceId:id,reason:"independent-ganesh-madhyahna-basis-mismatch"});
+      else if(ref.kansaBasis&&result.calculationEvidence!==ref.kansaBasis)
+        issues.push({occurrenceId:id,reason:"independent-kansa-vadh-basis-mismatch"});
       else if (ref.gauriBasis && result.calculationEvidence!==ref.gauriBasis)
         issues.push({occurrenceId:id,reason:"independent-gauri-tritiya-basis-mismatch"});
       else if (ref.govardhanBasis && result.calculationEvidence!==ref.govardhanBasis)
