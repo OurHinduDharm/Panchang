@@ -27,8 +27,8 @@ export function calculateDirectPradoshaShivaratriBatch({annual,previous=null,nex
    throw Error("Invalid recurring content: "+title);
   templates.push(matches[0]);
   const shiva=title===shivaTitle;
-  ruleBindings.push({contentKey:title,ruleId:shiva?shivaRule:pradoshaRule,ruleVersion:"1",
-   source:shiva?"धर्मसिन्धु I, चतुर्दशी निर्णय (20th uddesha); existing monthly Nishitha policy":
+  ruleBindings.push({contentKey:title,ruleId:shiva?shivaRule:pradoshaRule,ruleVersion:shiva?"2":"1",
+   source:shiva?"धर्मसिन्धु I, चतुर्दशी निर्णय; निर्णयसिन्धु II, प्रतिमास शिवरात्रि":
     "Existing Pradosha Trayodashi karmakala and two-day source-precedence policy"});
  }
  if(includeMahashivaratri){
@@ -66,7 +66,7 @@ export function calculateDirectPradoshaShivaratriBatch({annual,previous=null,nex
    const contentKey=maha?mahaKey:shiva?shivaTitle:valid?pradoshaTitles[new Date(date+"T12:00:00Z").getUTCDay()]:"प्रदोष व्रत";
    const ruleId=maha?series.ruleId:shiva?shivaRule:pradoshaRule;
    const occurrenceId=ruleId+"::"+series.targetTithiIndex+"::"+c.firstEvidenceDate;
-   const identity={occurrenceId,contentKey,ruleId,ruleVersion:"1"};
+   const identity={occurrenceId,contentKey,ruleId,ruleVersion:ruleId===shivaRule?"2":"1"};
    inventory.records.push({...identity,mode:"automatic"});
    if(!valid||unknown||(maha&&c.sourcePolicy!=="dharmasindhu-maha-nishita-precedence")||(shiva&&!maha&&c.cycleRuleId!==shivaRule&&c.suppressStandaloneMonthlyCard)){
     automatic.records.push({...identity,calculationStatus:"unresolved"});

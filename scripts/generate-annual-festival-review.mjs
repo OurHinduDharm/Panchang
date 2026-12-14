@@ -15,7 +15,7 @@ import {reviewAdjacentMonthlyCycles,hasVerifiedAdjacentSelection} from "./annual
 
 import {buildEkadashiTrisprishaReview} from "./review-ekadashi-trisprisha.mjs";
 import {resolveTrisprishaSourcePrecedence,normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewShivaratriSourcePrecedence} from "../shivaratri-nishita-review.mjs";
+import {reviewShivaratriSourcePrecedence,resolveMonthlyShivaWithoutNishitha} from "../shivaratri-nishita-review.mjs";
 import {reviewVinayakaCycle} from "../vinayaka-madhyahna-review.mjs";
 
 import {firstMonthWindow} from "./first-festival-month-window.mjs";
@@ -752,6 +752,9 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
       const result=resolveFestivalObservanceFromAnnualPanchang({id:ruleId+"-"+targetTithiIndex+"-"+first,dateType:"tithi",ruleId,targetTithiIndex,monthKind:"any"},year,slice);
       let precedence=!boundary&&result.warnings?.includes("multiple-days-cover-karmakala-explicit-shastriya-tie-break-required")
         ?ruleId==="pradosh-trayodashi"?resolvePradoshaTwoDayPrecedence(normalized.slice(start,end+1),targetTithiIndex):monthlyShivaDecision:null;
+      if(!boundary&&ruleId==="masik-shivaratri-nishita"&&end===start+1&&!result.selectedDate&&
+        result.warnings?.includes("no-candidate-day-covers-the-required-karmakala"))
+        precedence=resolveMonthlyShivaWithoutNishitha(normalized.slice(start,end+1));
       if(!boundary&&ruleId==="pradosh-trayodashi"&&end===start+1&&
         result.warnings?.includes("no-candidate-day-covers-the-required-karmakala")){
         const decision=resolvePradoshaTwoDayPrecedence(normalized.slice(start,end+1),targetTithiIndex);

@@ -4,6 +4,7 @@
  * The plan and automatic decisions are transient objects; the sole maintained\n * year-specific festival JSON is the exception package. The assembled annual\n * result is an in-memory view, not a second persisted annual file.
  */
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
+import {monthlyShivaPradoshaBasis} from "../shivaratri-nishita-review.mjs";
 
 const validYear=y=>Number.isInteger(y)&&y>=1900&&y<=2200;
 const validDate=(date,year)=>{
@@ -216,6 +217,11 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
         issues.push({occurrenceId:id,reason:"pradosha-title-identity-mismatch"});continue;
       }
       event.title=weekday+" "+paksha+" प्रदोष व्रत";
+    }
+    if(rule.ruleId==="masik-shivaratri-nishita"){
+      let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
+      if(ev?.selectionBasis===monthlyShivaPradoshaBasis&&ev?.sourcePrecedence?.calendarLabelOnly===true)
+        event.description="इस बार चतुर्दशी दोनों रातों के निशीथ में नहीं है। मासिक शिवरात्रि की यह तारीख प्रदोष में चतुर्दशी की व्याप्ति से है; इसे निशीथ पूजा या पारण का समय न समझें।";
     }
     // Compatibility marker for the existing public renderer; no manual
     // occurrence approval is requested. The source is the permanent binding.
