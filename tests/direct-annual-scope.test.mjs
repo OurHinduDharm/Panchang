@@ -7,6 +7,7 @@ import {hydrateNavratriYogaEvidence,reviewAnnualNavratri} from "../scripts/annua
 import {assembleCalculatedFestivalYear, getHybridFestivalMonth} from "../scripts/assemble-hybrid-festival-year.mjs";
 import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCatalogueBindings} from "../scripts/calculate-direct-annual-scope.mjs";
 
+import {calculateGitaJayantiCompanion} from "../scripts/calculate-direct-named-vrata-batch.mjs";
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
 import {majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart} from "../scripts/permanent-seasonal-festival-rules.mjs";
 
@@ -14,6 +15,50 @@ const astronomy = createRequire(import.meta.url)("astronomy-engine");
 const get = name => JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url)));
 const annual = year => get("ohd-annual-panchang-review-" + year + ".json");
 const catalogue = get("festival-content-master.json");
+const gitaDates=["12-20","12-09","11-27","12-16","12-05","12-24","12-12","12-02","12-21","12-11","11-29","12-18","12-07","12-26","12-14"];
+function assertGitaCompanion(result,annual){
+  const {year,calculation:data}=result;
+  const childrens=data.automatic.records.filter(r=>r.contentKey==="गीता जयंती");
+  assert.deepEqual(childrens.map(r=>r.date),[year+"-"+gitaDates[year-2026]]);
+  const row=childrens[0];
+  const parents=data.automatic.records.filter(r=>r.contentKey==="मोक्षदा एकादशी"&&r.ruleId==="ekadashi-smarta-udaya");
+  assert.equal(parents.length,1);
+  assert.equal(row.calculationEvidence,parents[0].occurrenceId);
+  assert.equal(row.date,parents[0].date);
+  assert.equal(row.calculationStatus,"selected");
+  assert.equal(row.hinduTithi,"मार्गशीर्ष शुक्ल एकादशी");
+  assert.equal(data.catalogue.templates.find(t=>t.key===row.contentKey).muhurtaRule,"");
+  const {windows}=JSON.parse(parents[0].calculationEvidence);
+  const start=Date.parse(windows[0].start),end=Date.parse(windows.at(-1).end);
+  const dawns=annual.dailyPanchang.filter(d=>start<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<end);
+  assert.equal(dawns.length,{2032:0,2034:0,2039:2}[year]??1);
+  return row;
+}
+
+test("Gita Jayanti cannot adopt an intercalary or unresolved Mokshada fast",()=>{
+  const year=2039,date="2039-12-26",tithi="मार्गशीर्ष शुक्ल एकादशी";
+  const evidence={index:10,month:"मार्गशीर्ष",monthKind:"regular",windows:[
+    {date,start:"2039-12-26T01:25:00Z",end:"2039-12-26T02:14:00Z"}
+  ]};
+  const parent={occurrenceId:"ekadashi-smarta-udaya::10::2039-12-24",contentKey:"मोक्षदा एकादशी",
+    ruleId:"ekadashi-smarta-udaya",ruleVersion:"2",date,selectedDate:date,hinduTithi:tithi,
+    calculationStatus:"selected",calculationEvidence:JSON.stringify(evidence)};
+  const run=(...records)=>calculateGitaJayantiCompanion({year,automatic:{records}},catalogue);
+  assert.equal(run(parent).automatic.records[0].date,date);
+  assert.equal(run().inventory.records.length,0);
+  assert.equal(run({...parent,contentKey:"पद्मिनी एकादशी"}).inventory.records.length,0);
+  assert.equal(run({...parent,contentKey:"गौण मोक्षदा एकादशी"}).inventory.records.length,0);
+  for(const check of [
+    {...parent,calculationStatus:"unresolved"},
+    {...parent,calculationEvidence:JSON.stringify({...evidence,monthKind:"adhika"})},
+    {...parent,date:"2039-12-25",selectedDate:"2039-12-25"}
+  ]) {
+    const actual=run(check).automatic.records[0];
+    assert.equal(actual.calculationStatus,"unresolved");
+    assert.equal(actual.date,undefined);
+  }
+});
+
 
 test("enumerate the direct annual scopes through 2032 with adjacent Panchanga evidence", {timeout: 240000}, async () => {
   const years = new Map();
@@ -35,7 +80,8 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     assert.equal(getHybridFestivalMonth(result, year, 1), null);
     const data = result.calculation;
     assert.ok(data, JSON.stringify(result.issues));
-    assert.equal(result.scopes.length, 7);
+    assertGitaCompanion(result,input.annual);
+    assert.equal(result.scopes.length, 8);
     assert.equal(data.inventory.records.length, result.scopes.reduce((sum, scope) => sum + scope.expected, 0));
     if (year === 2026) assert.equal(result.coverage, null);
     else {
@@ -848,7 +894,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
       // Count the additional annual slot only where the monthly decision
       // could not be merged. Do not weaken the prior inventory assertion.
-      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length, totals[year]);
+      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
@@ -1628,6 +1674,14 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         blockers:result.issues.map(r=>({contentKey:r.contentKey,occurrenceId:r.occurrenceId,reason:r.reason,side:r.side})),
         completeYear:false,publishable:false}));
       assert.ok(data,"direct composition unavailable");
+      const gita=assertGitaCompanion(result,input.annual);
+      if(year===2034||year===2039){
+        const changed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===gita?{...r,date:year+"-"+(year===2034?"12-22":"12-25"),
+            selectedDate:year+"-"+(year===2034?"12-22":"12-25")}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===gita.occurrenceId&&i.reason==="independent-gita-mokshada-companion-mismatch"));
+      }
       const kartikaRows=data.automatic.records.filter(r=>r.contentKey==="कार्तिक मास प्रारंभ");
       const kartikaDates=["10-09","10-28","10-18","10-06","10-25","10-14","11-01","10-21"];
       assert.deepEqual(kartikaRows.map(r=>r.date),[year+"-"+kartikaDates[year-2033]]);
@@ -1776,7 +1830,7 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       }
       assert.ok(result.coverage,"independent coverage missing");
       assert.deepEqual(result.coverage.issues,[]);
-      assert.equal(result.scopes.length,7);
+      assert.equal(result.scopes.length,8);
       assert.equal(result.coverage.expected,data.inventory.records.length);
       assert.equal(data.inventory.records.length,data.automatic.records.length);
       // Owner screenshots: Pithoragarh local full-moon date and tithi

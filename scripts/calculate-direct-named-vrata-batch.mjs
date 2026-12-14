@@ -150,3 +150,31 @@ export function calculateDirectNamedVrataBatch({annual,previous=null,next=null,c
  return {year,scope:"named-ekadashi-sankashti-except-vikata",completeYear:false,publishable:false,status:issues.length?"incomplete":"calculated",
   inventory,automatic,ruleBindings,catalogue:scopedCatalogue,issues,unidentified,reservedVikata,adjacentOccurrences,events};
 }
+
+// Gita Jayanti is the commemorative card on the independently resolved
+// regular Smarta Mokshada date. It is not a second fasting/Parana card.
+export function calculateGitaJayantiCompanion(named,catalogue){
+ const {year}=named,contentKey="गीता जयंती",ruleId="gita-jayanti-smarta-mokshada",ruleVersion="1";
+ const template=catalogue.templates.find(t=>t.key===contentKey);
+ if(!template||template.title!==contentKey||!template.description?.trim()||!inPublicFestivalScope(template))
+  throw Error("Missing or invalid Gita Jayanti catalogue card");
+ const ruleBindings=[{contentKey,ruleId,ruleVersion,
+  source:"Haryana Gazette: regular Margashirsha Shukla Ekadashi; Kurukshetra observance and approved local Smarta Mokshada companion date."}];
+ const inventory={year,records:[]},automatic={year,records:[]};
+ for(const parent of named.automatic.records){
+  const first=/^ekadashi-smarta-udaya::10::(\d{4}-\d{2}-\d{2})$/.exec(parent.occurrenceId)?.[1];
+  if(!first||parent.ruleId!=="ekadashi-smarta-udaya"||parent.ruleVersion!=="2"||parent.contentKey!=="मोक्षदा एकादशी")continue;
+  const identity={occurrenceId:ruleId+"::"+first,contentKey,ruleId,ruleVersion};
+  inventory.records.push({...identity,mode:"automatic"});
+  let ev;
+  try{ev=JSON.parse(parent.calculationEvidence);}catch{}
+  const hinduTithi="मार्गशीर्ष शुक्ल एकादशी";
+  const valid=parent.calculationStatus==="selected"&&parent.date===parent.selectedDate&&parent.hinduTithi===hinduTithi&&
+    parent.date?.startsWith(year+"-")&&ev?.index===10&&ev.month==="मार्गशीर्ष"&&ev.monthKind==="regular"&&
+    Array.isArray(ev.windows)&&ev.windows.some(w=>w.date===parent.date&&ms(w.start)<ms(w.end));
+  automatic.records.push(valid?{...identity,date:parent.date,selectedDate:parent.date,hinduTithi,
+    calculationStatus:"selected",calculationEvidence:parent.occurrenceId}:{...identity,calculationStatus:"unresolved"});
+ }
+ return {year,scope:"gita-jayanti",inventory,automatic,ruleBindings,
+  catalogue:{templates:[{...template,muhurtaRule:""}]}};
+}
