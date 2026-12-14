@@ -305,3 +305,19 @@ test("Only the two verified monthly Shivaratri dates get a calendar-only Pradosh
     ["2040-02-11","मासिक शिवरात्रि","माघ कृष्ण चतुर्दशी"],
   ]);
 });
+
+test("2037 Karka is a single date-only card and the neighbouring years keep their rule",()=>{
+ for(let y=2031;y<=2040;y++){
+   const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${y}.json`,import.meta.url),"utf8"));
+   const cards=events.filter(e=>e.title==="कर्क संक्रान्ति");
+   assert.equal(cards.length,1,y);
+   const [card]=cards;
+   if(y===2037){
+     assert.equal(card.date,"2037-07-16");
+     assert.equal(card.muhurtaRule,"karka-sankranti-calendar-only");
+     assert.match(card.description,/स्नान-दान का पुण्यकाल यहाँ नहीं दिया गया/);
+     for(const key of ["muhurtaStart","muhurtaEnd","muhurtaDate","muhurtaRules"])assert.ok(!Object.hasOwn(card,key),key);
+     assert.equal(events.filter(e=>e.title==="जगन्नाथ रथयात्रा"&&e.date==="2037-07-14").length,1);
+   }else assert.equal(card.muhurtaRule,"sankranti-punya-kala",y);
+ }
+});

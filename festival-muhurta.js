@@ -1633,6 +1633,11 @@ const rules = {
     };
   },
 
+  // A verified date-only card must not fall back to an unverified ritual time.
+  "karka-sankranti-calendar-only"() {
+    return { label: "कर्क संक्रान्ति", status: "rule-pending" };
+  },
+
   "sankranti-punya-kala"(context) {
     const moment = validDate(context.sankrantiMoment);
     const sunrise = validDate(context.sunrise);

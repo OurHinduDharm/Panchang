@@ -86,14 +86,22 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const sunset = day?.sunset;
     const afterSunset = !!sunset && Date.parse(instant) >= Date.parse(sunset);
     let date = ingressDate;
-    let mustHold = !date || !sunset || (index === 3 && afterSunset);
+    const nextDay=day&&dailyPanchang[dailyPanchang.indexOf(day)+1];
+    const offset=Date.parse(instant)-Date.parse(sunset);
+    const karkaCalendar=index===3 && offset>60000 && offset<1440000 &&
+      pair?.prev.date===ingressDate && pair?.day.date===nextDay?.date &&
+      Date.parse(nextDay?.date)-Date.parse(ingressDate)===86400000 &&
+      Date.parse(day?.sunrise)<Date.parse(sunset) && Date.parse(instant)<Date.parse(nextDay?.sunrise) &&
+      Date.parse(nextDay?.sunrise)<Date.parse(nextDay?.sunset);
+    let mustHold = !date || !sunset || (index === 3 && afterSunset && !karkaCalendar);
     if (index === 9 && afterSunset) {
       date = new Date(Date.parse(ingressDate) + 86400000).toISOString().slice(0, 10);
       const next = dailyPanchang.find(d => d.date === date);
       mustHold = !(Date.parse(sunset) < Date.parse(next?.sunrise) &&
         Date.parse(next?.sunrise) < Date.parse(next?.sunset));
     }
-    expected.set(id, {contentKey, ruleId, ruleVersion: index === 9 ? "2" : "1", date, mustHold});
+    expected.set(id, {contentKey, ruleId, ruleVersion: index === 3 || index === 9 ? "2" : "1", date, mustHold,
+      ...(index===3&&{hinduTithi:"सूर्य का कर्क राशि में प्रवेश",karkaBasis:karkaCalendar?{instant,sunset,nextSunrise:nextDay.sunrise}:null})});
   }
   const manvadi = getPermanentManvadiBindings(catalogue);
   const carries = new Map();
@@ -1577,6 +1585,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId: id, reason: "date-outside-independent-occurrence"});
       else if (ref.hinduTithi && result.hinduTithi!==ref.hinduTithi)
         issues.push({occurrenceId:id,reason:"independent-ritual-tithi-mismatch"});
+      else if (Object.hasOwn(ref,"karkaBasis")) {
+        let ev;try{ev=JSON.parse(result.calculationEvidence);}catch{}
+        const basis=ref.karkaBasis;
+        if (basis ? ev?.selectionBasis!=="karka-early-evening-ingress-calendar" ||
+            ev.calendarLabelOnly!==true || ev.ingressDate!==date || ev.moment!==basis.instant ||
+            ev.sunset!==basis.sunset || ev.nextSunrise!==basis.nextSunrise || ev.ritualDate!==null ||
+            !Array.isArray(ev.windows) || ev.windows.length>0 :
+            !ev || ev.calendarLabelOnly!==undefined || ev.selectionBasis!==undefined)
+          issues.push({occurrenceId:id,reason:"independent-karka-calendar-basis-mismatch"});
+      }
       else if (ref.anantBasis && result.calculationEvidence!==ref.anantBasis)
         issues.push({occurrenceId:id,reason:"independent-anant-basis-mismatch"});
       else if (ref.visarjanCompanion && result.calculationEvidence!==ref.visarjanCompanion)
