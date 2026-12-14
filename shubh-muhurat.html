@@ -54,6 +54,7 @@ input,select,button{border-color:#d7b995;min-height:46px}
 @media(min-width:640px){main{padding:18px}.card{padding:20px}#muhurta-categories{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .period-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}.period-nav button{background:#fff8ec;color:#783d11;border-color:#d7b995;font-size:14px;line-height:1.35;padding:8px 3px;min-height:46px}.period-nav button:disabled{opacity:.45;cursor:default}.period-nav .current-period{background:#a74808;color:white}.selected-period{font-weight:700;color:#78401b;text-align:center;margin:6px 0 0;font-size:16px;overflow-wrap:anywhere}#daily-selected-date{display:block;font-size:14px;color:var(--muted);font-weight:500}
 #varuni-events .period-nav{grid-template-columns:repeat(2,minmax(0,1fr))}#varuni-events .varuni-notice:empty{display:none}#varuni-events .varuni-notice,#varuni-events .varuni-past{font-size:13px;color:#76502d}
+#varuni-events .varuni-significance{color:#78401b;font-weight:500}#varuni-knowledge{margin-top:12px}#varuni-knowledge p{margin:8px 0;line-height:1.6}
 </style></head>
 <body><main><header><div class="site-kicker">OurHinduDharm</div><h1>शुभ मुहूर्त</h1><p>कार्य चुनें और अपने स्थान के अनुसार शुभ समय जानें</p></header>
 <form class="card" id="form"><label for="city">कार्य का स्थान</label><input id="city" type="search" autocomplete="off" placeholder="शहर खोजें" maxlength="100"><div id="choices" aria-live="polite"></div><p id="selected"></p><label for="date">दिनांक</label><input id="date" type="date" required min="2026-01-01" max="2040-12-31"><div class="period-nav" role="group" aria-label="दिन बदलें"><button type="button" id="day-prev">‹ पिछला दिन</button><button type="button" id="day-today" class="current-period">आज</button><button type="button" id="day-next">अगला दिन ›</button></div><p id="selected-date" class="selected-period" aria-live="polite"></p></form>
@@ -72,6 +73,12 @@ input,select,button{border-color:#d7b995;min-height:46px}
 <p>प्रत्येक योग का एक संयोग देखें। अगला या पिछला योग बटन दबाने पर ही उसकी प्रविष्टि दिखाई जाएगी।</p>
 <p id="varuni-status" role="status"></p>
 <div id="varuni-events" class="special-calendar-content"></div>
+<details id="varuni-knowledge" class="special-calendar">
+<summary>पंचांग ज्ञान — वारुणी योगों का महत्त्व एवं कर्तव्य</summary>
+<p>वारुणी, महावारुणी और महामहावारुणी क्रमशः अधिक पुण्यप्रद स्नान-पर्व माने गए हैं। इनमें गंगास्नान की विशेष महिमा है।</p>
+<p><strong>क्या करें?</strong> योगकाल में श्रद्धापूर्वक गंगास्नान करें। गंगा जाना सम्भव न हो तो घर पर स्नान करके गंगा का स्मरण, इष्टदेव का पूजन, नामस्मरण, स्तोत्रपाठ और यथाशक्ति दान कर सकते हैं। ये सामान्य भक्तिपरक कर्म हैं; इन्हें गंगास्नान के समान फल का विशेष विधान न समझें।</p>
+<p><strong>शास्त्रीय आधार</strong> — निर्णयसिन्धु, चैत्रमास प्रकरण (स्कन्दपुराण का उद्धरण); श्रीमद्देवीभागवत ९.११.३५–३७।</p>
+</details>
 </div>
 </section>
 <section class="card"><h2>मुहूर्त विचार का आधार</h2><p>कार्य के अनुसार शास्त्रीय नियमों का संयुक्त विचार करके समय निकाले जाते हैं।</p><p><a href="https://ourhindudharm.blogspot.com/p/krishi-panchang.html" target="_blank" rel="noopener">भारतीय कृषि पंचांग देखें</a></p><a href="https://ourhindudharm.blogspot.com/p/panchang-today.html" target="_blank" rel="noopener">दैनिक पंचांग — चौघड़िया, राहुकाल एवं दिशाशूल देखें</a></section>
