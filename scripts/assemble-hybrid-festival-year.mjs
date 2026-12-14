@@ -223,6 +223,15 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
       if(ev?.selectionBasis===monthlyShivaPradoshaBasis&&ev?.sourcePrecedence?.calendarLabelOnly===true)
         event.description="इस बार चतुर्दशी दोनों रातों के निशीथ में नहीं है। मासिक शिवरात्रि की यह तारीख प्रदोष में चतुर्दशी की व्याप्ति से है; इसे निशीथ पूजा या पारण का समय न समझें।";
     }
+    if(rule.ruleId==="ashtami-kala-guarded-date"||rule.ruleId==="ashtami-bhairava-guarded-date"){
+      let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
+      if(ev?.calendarLabelOnly===true&&ev.ritualWindows?.length===0){
+        if(rule.ruleId==="ashtami-kala-guarded-date"&&ev.selectionBasis==="monthly-kalashtami-earlier-night-calendar")
+          event.description="इस बार मासिक कालाष्टमी की तारीख उस रात से तय है जिसमें कृष्ण अष्टमी अधिक समय रहती है। इस कार्ड में प्रदोष पूजा का समय नहीं दिया गया है।";
+        if(rule.ruleId==="ashtami-bhairava-guarded-date"&&ev.selectionBasis==="bhairava-jayanti-unique-full-madhyahna-calendar")
+          event.description="इस बार कालभैरव जयंती का प्राकट्य-स्मरण उस दिन है जिसके पूरे मध्याह्न में कृष्ण अष्टमी है। यह तारीख है, प्रदोष पूजा या पारण का समय नहीं।";
+      }
+    }
     // Compatibility marker for the existing public renderer; no manual
     // occurrence approval is requested. The source is the permanent binding.
     records.push({occurrenceId:id,ruleId:rule.ruleId,ruleVersion:rule.ruleVersion,

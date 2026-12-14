@@ -1272,6 +1272,24 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           const p=partitions.find(d=>d.date===spans[0].date),q=partitions.find(d=>d.date===spans[1].date);
           if(Date.parse(p.sunset)+60000<start&&start+60000<Date.parse(q.sunrise)&&Date.parse(q.sunrise)+60000<end)date=q.date;
         }
+        let ashtamiCalendarBasis;
+        if(!date&&kind==="regular"&&pair(nights)&&
+           (kindId==="bhairava"||(kindId==="kala"&&!spans.length))){
+          const [p,q]=nights,[firstDay,lastDay]=partitions;
+          const firstRise=Date.parse(firstDay?.sunrise),secondRise=Date.parse(lastDay?.sunrise);
+          const night1=p.b-p.a,night2=q.b-q.a,guard=60000;
+          if(partitions.length===2&&firstRise<p.a&&secondRise===p.b&&secondRise<q.a&&
+             start-p.a>night1/5+guard&&start-p.a+guard<night1*7/15&&
+             secondRise-p.a>night1*8/15+guard&&end-q.a>guard&&end-q.a+guard<night2/5&&
+             (p.hi-p.lo)-(q.hi-q.lo)>guard){
+            if(kindId==="kala"){
+              date=p.date;ashtamiCalendarBasis="monthly-kalashtami-earlier-night-calendar";
+            }else if(secondRise+(q.a-secondRise)*2/5>start+guard&&
+                     secondRise+(q.a-secondRise)*3/5<end-guard){
+              date=q.date;ashtamiCalendarBasis="bhairava-jayanti-unique-full-madhyahna-calendar";
+            }
+          }
+        }
         if(!date&&kindId==="krishna"){
           if(!spans.length&&nights.length===1&&nights[0].hi-nights[0].lo>60000)date=nights[0].date;
           else if(!spans.length&&pair(nights)&&nights.every(n=>n.hi-n.lo>60000)){
@@ -1284,7 +1302,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           }
         }
         const ruleId="ashtami-"+kindId+"-guarded-date";
-        expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey:(kind==="adhika"?"अधिक ":"")+title,ruleId,ruleVersion:"1",date:date??undefined,mustHold:!date});
+        expect(ruleId+"::"+c.start+"/"+c.end,c,{contentKey:(kind==="adhika"?"अधिक ":"")+title,ruleId,
+          ruleVersion:kindId==="krishna"?"1":"2",date:date??undefined,mustHold:!date,ashtamiCalendarBasis});
       }
     }
     if(index===29){
@@ -1560,6 +1579,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
            Date.parse(parana?.alternate?.window?.start)!==e.lateStart||
            Date.parse(parana?.alternate?.window?.end)!==e.lateEnd)
           issues.push({occurrenceId:id,reason:"independent-trisprisha-parana-mismatch"});
+      }
+      else if (ref.ashtamiCalendarBasis) {
+        let ev;try{ev=JSON.parse(result.calculationEvidence);}catch{}
+        if(ev?.calendarLabelOnly!==true||ev?.selectionBasis!==ref.ashtamiCalendarBasis||
+           !Array.isArray(ev?.ritualWindows)||ev.ritualWindows.length!==0)
+          issues.push({occurrenceId:id,reason:"independent-ashtami-calendar-evidence-mismatch"});
       }
       else if (ref.shivaCalendarOnly) {
         let ev;try{ev=JSON.parse(result.calculationEvidence);}catch{}

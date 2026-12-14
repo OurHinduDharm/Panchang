@@ -3,6 +3,42 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { getFestivalMuhurta } from "../festival-muhurta.js";
 import { separateAshtamiCards } from "../festival-public-scope.mjs";
+import { reviewDirectKrishnaAshtami } from "../scripts/annual-existing-ritual-evidence.mjs";
+import { sampleFestivalPanchangDays } from "../scripts/generate-annual-dwadashi-review.mjs";
+import { buildFestivalRuleContexts } from "../festival-rule-engine.mjs";
+import { normalizeAnnualTrisprishaPartitions } from "../ekadashi-trisprisha.mjs";
+
+for (const [firstDate, selectedDate, kind, month] of [
+  ["2033-07-18", "2033-07-18", "kala", "श्रावण"],
+  ["2036-11-10", "2036-11-11", "bhairava", "मार्गशीर्ष"],
+  ["2039-02-15", "2039-02-15", "kala", "फाल्गुन"],
+  ["2039-05-14", "2039-05-14", "kala", "ज्येष्ठ"]
+]) test("Pithoragarh " + selectedDate + " " + kind + " selects only the calendar date", () => {
+  const year = Number(firstDate.slice(0, 4));
+  const offset = (Date.parse(firstDate) - Date.UTC(year, 0, 1)) / 86400000;
+  const loc = { name: "Pithoragarh", latitude: 29.5828, longitude: 80.2182, elevation: 1650 };
+  const dailyPanchang = sampleFestivalPanchangDays(year, loc, offset - 3, 8);
+  const resolve = rows => reviewDirectKrishnaAshtami({ year, dailyPanchang: rows }, kind);
+  const [row] = resolve(dailyPanchang);
+  assert.equal(row.month, month);
+  assert.equal(row.firstEvidenceDate, firstDate);
+  assert.equal(row.selectedDate, selectedDate);
+  assert.equal(row.calendarLabelOnly, true);
+  assert.equal(row.selectionBasis, kind === "bhairava" ?
+    "bhairava-jayanti-unique-full-madhyahna-calendar" : "monthly-kalashtami-earlier-night-calendar");
+  assert.deepEqual(row.ritualWindows, []);
+  const day = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang)).find(d => d.date === selectedDate);
+  const [startTime, endTime] = row.cycleId.split("/");
+  const result = getFestivalMuhurta({ title: kind === "bhairava" ? "कालभैरव जयंती" : "मासिक कालाष्टमी",
+    muhurtaRule: "kalashtami-pradosh" }, { sunset: day.sunset, nextSunrise: day.nextSunrise,
+    tithis: [{ index: 22, startTime, endTime }] });
+  assert.equal(result.status, "unavailable");
+  assert.equal(result.windows?.length ?? 0, 0);
+  const nextDate = new Date(Date.parse(firstDate) + 86400000).toISOString().slice(0, 10);
+  for (const omit of [firstDate, nextDate]) assert.ok(
+    resolve(dailyPanchang.filter(d => d.date !== omit)).every(a => !a.calendarLabelOnly),
+    "An incomplete pair cannot use the fallback");
+});
 
 test("monthly Krishna Janmashtami uses its own muhurta label", () => {
   const result = getFestivalMuhurta(

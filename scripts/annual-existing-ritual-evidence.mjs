@@ -311,8 +311,7 @@ export function reviewDirectKrishnaAshtami(annual,kind){
    const d=byDate.get(w.date);
    if(!eligible||!(Date.parse(d?.sunrise)<Date.parse(d?.sunset)&&Date.parse(d.sunset)<Date.parse(d.nextSunrise)))return [];
    if(kind==="bhairava"){
-    // Vrataraja explicitly establishes night prevalence. Do not promote
-    // the disputed later-night opinion without local date reconciliation.
+    // The annual night-vrata geometry is separate from the Jayanti date.
     const a=Math.max(Date.parse(start),Date.parse(d.sunset)),b=Math.min(Date.parse(end),Date.parse(d.nextSunrise));
     return b>a?[{date:d.date,start:new Date(a).toISOString(),end:new Date(b).toISOString()}]:[];
    }
@@ -350,6 +349,36 @@ export function reviewDirectKrishnaAshtami(annual,kind){
     selectedDate=q.date;basis="dual-qualified-pradosha-later-ashtami-sunrise";
    }
   }
+  let calendarLabelOnly=false;
+  if(!selectedDate&&c.monthKind==="regular"&&consecutive(nights)&&
+     ((kind==="kala"&&c.month!=="मार्गशीर्ष"&&!windows.length)||
+      (kind==="bhairava"&&c.month==="मार्गशीर्ष"))){
+   const [p,q]=nights;
+   const pDay=byDate.get(p.date),qDay=byDate.get(q.date);
+   const rise=Date.parse(qDay?.sunrise),pRise=Date.parse(pDay?.sunrise),minute=60000;
+   const firstPradoshaEnd=p.a+(p.b-p.a)/5,secondPradoshaEnd=q.a+(q.b-q.a)/5;
+   // Only the witnessed shape: one continuous Ashtami over the first
+   // whole Nishitha and second sunrise, with no first Pradosha and only
+   // a short second evening. Never turn either night into a puja window.
+   if(pRise<p.a&&p.b===rise&&rise<q.a&&firstPradoshaEnd+minute<Date.parse(start)&&
+      Date.parse(start)+minute<p.a+(p.b-p.a)*7/15&&p.a+(p.b-p.a)*8/15+minute<rise&&
+      q.a+minute<Date.parse(end)&&Date.parse(end)+minute<secondPradoshaEnd&&
+      p.hi-p.lo>q.hi-q.lo+minute){
+    if(kind==="kala"){
+     // Vrataraj night-prevalence reading as published by Drik Panchang;
+     // the local witnesses confirm the earlier date, not a Pradosha puja.
+     selectedDate=p.date;basis="monthly-kalashtami-earlier-night-calendar";
+    }else{
+     // Nirnayasindhu II Margashirsha / Dharmasindhu I Ashtami distinguish
+     // the Jayanti's Madhyahna from the night vrata. Only when the second
+     // day covers its entire Madhyahna and the first has no Pradosha.
+     if(Date.parse(start)+minute<rise+(q.a-rise)*2/5&&Date.parse(end)>rise+(q.a-rise)*3/5+minute){
+      selectedDate=q.date;basis="bhairava-jayanti-unique-full-madhyahna-calendar";
+     }
+    }
+    calendarLabelOnly=selectedDate!==null;
+   }
+  }
   if(!selectedDate&&kind==="krishna"){
    if(!windows.length&&nights.length===1&&nights[0].hi-nights[0].lo>60000){
     selectedDate=nights[0].date;basis="unique-ashtami-night-no-nishita";
@@ -368,7 +397,8 @@ export function reviewDirectKrishnaAshtami(annual,kind){
     }
    }
   }
-  return {...c,cycleId,selectedDate,selectionBasis:selectedDate?basis:null,ritualWindows:windows,
+  return {...c,cycleId,selectedDate,selectionBasis:selectedDate?basis:null,ritualWindows:calendarLabelOnly?[]:windows,
+   ...(calendarLabelOnly&&{calendarLabelOnly:true}),
    reason:selectedDate?basis:"ambiguous-absent-or-boundary-ashtami-window",
    status:selectedDate?"date-selected-needs-source-approval":"manual-review",publishable:false};
  });

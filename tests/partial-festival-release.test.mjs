@@ -232,6 +232,27 @@ test("Gangaur is one distinct Chaitra Gauri Puja card, including the 2034 skippe
 });
 
 
+test("exceptional Kalashtami dates and the separate Bhairava appearance do not advertise a puja time",()=>{
+ for(const [date,title,masa] of [
+  ["2033-07-18","मासिक कालाष्टमी","श्रावण"],
+  ["2036-11-11","कालभैरव जयंती","मार्गशीर्ष"],
+  ["2039-02-15","मासिक कालाष्टमी","फाल्गुन"],
+  ["2039-05-14","मासिक कालाष्टमी","ज्येष्ठ"]
+ ]){
+  const year=date.slice(0,4);
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+year+".json",import.meta.url),"utf8"));
+  const rows=events.filter(e=>e.title===title&&e.date===date);
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].hinduTithi,masa+" कृष्ण अष्टमी");
+  assert.match(rows[0].description,/प्रदोष पूजा का समय नहीं|प्रदोष पूजा या पारण का समय नहीं/);
+  assert.ok(!["muhurtaStart","muhurtaEnd","muhurtaDate","followingMorningActionDate"].some(k=>Object.hasOwn(rows[0],k)));
+  if(title==="कालभैरव जयंती"){
+   assert.ok(!events.some(e=>e.title==="मासिक कालाष्टमी"&&/^2036-11-1[01]$/.test(e.date)));
+   assert.ok(events.some(e=>e.title==="मासिक कृष्ण जन्माष्टमी"&&e.date==="2036-11-10"));
+  }
+ }
+});
+
 test("2033 Bhadrapada Siddhivinayaka uses the complete first Madhyahna",()=>{
   const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-2033.json",import.meta.url),"utf8"));
   const cards=events.filter(e=>e.title.startsWith("श्री गणेश चतुर्थी"));

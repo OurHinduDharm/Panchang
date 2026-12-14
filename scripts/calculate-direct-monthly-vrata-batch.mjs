@@ -25,7 +25,12 @@ const ashtamiRules=[
  {title:"मासिक कृष्ण जन्माष्टमी",kind:"krishna",excludeRegular:"भाद्रपद",muhurtaRule:"janmashtami-nishita"},
  {title:"कालभैरव जयंती",key:"कालभैरव जयंती मासिक कालाष्टमी",kind:"bhairava",onlyRegular:"मार्गशीर्ष",muhurtaRule:"kalashtami-pradosh"}
 ].map(r=>({...r,index:22,paksha:"कृष्ण",tithi:"अष्टमी",ruleId:"ashtami-"+r.kind+"-guarded-date",
- source:"Existing ritual windows; Vrataraja night prevalence for Bhairava; unique qualified local overlap only; disputed cases held",
+ ruleVersion:r.kind==="krishna"?"1":"2",
+ source:({
+  kala:"Existing qualified Pradosha; Drik Panchang's published Vrataraj night-prevalence reading for the narrow earlier-night calendar-only case",
+  bhairava:"Existing annual night-vrata geometry; Nirnayasindhu II Margashirsha and Dharmasindhu I Ashtami for a calendar-only Jayanti when Madhyahna is complete and prior Pradosha is absent",
+  krishna:"Existing Nishitha and guarded night precedence"
+ })[r.kind],
  review:annual=>reviewDirectKrishnaAshtami(annual,r.kind)}));
 const darshaRule={
  title:"दर्श अमावस्या", index:29, paksha:"कृष्ण", tithi:"अमावस्या",
@@ -146,7 +151,7 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
    automatic.records.push({...identity,date:selected,selectedDate:selected,calculationStatus:"selected",
     hinduTithi:(c.monthKind==="adhika"?"अधिक ":"")+c.month+" "+(rule.paksha??"शुक्ल")+" "+rule.tithi,
     calculationEvidence:JSON.stringify({cycleId:c.cycleId,windows:c.windows,reason:c.reason,selectionBasis:basis,
-     ...(rule.kind&&{ritualWindows:c.ritualWindows}),
+     ...(rule.kind&&{ritualWindows:c.ritualWindows,...(c.calendarLabelOnly&&{calendarLabelOnly:true})}),
      ...(calendarException&&{calendarLabelOnly:true,traditionAlternatives:alternatives})})});
   }
  }
