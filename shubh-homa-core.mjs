@@ -1,3 +1,4 @@
+import {calculateNivasa} from "./nivas.js";
 // MC 2.35, Piyushadhara: inclusive solar-to-lunar nakshatra count.
 // This grahamukha screen is distinct from the tithi/weekday Agnivas of 2.36.
 const planets=["surya","budha","shukra","shani","chandra","mangala","guru","rahu","ketu"];
@@ -26,4 +27,22 @@ export function durationLabel(ms){
  if(ms<60000)return "1 मिनट से कम";
  const n=Math.floor(ms/60000),h=Math.floor(n/60),m=n%60;
  return (h?h+" घंटे":"")+(h&&m?" ":"")+(m?m+" मिनट":"")+(ms%60000?" (लगभग)":"");
+}
+
+// MC 2.35–36: both conditions for elective (kamya) homa.
+// Agnivas is the sunrise-day convention already used by daily Panchang.
+// No independent daily-card duplication; only combined action-specific verdict.
+export function kamyaHomaMuhurta({start,end,sunNakshatras,nakshatras,sunriseTithi,weekday}={}){
+ const agni=calculateNivasa(sunriseTithi,weekday);
+ if(!agni)return {status:"unavailable",rows:[],windows:[]};
+ const graha=homaGrahamukhaIntervals({start,end,sunNakshatras,nakshatras});
+ if(graha.status!=="calculated")return {status:"unavailable",rows:[],windows:[]};
+ const rows=graha.rows.map(r=>({...r,agnivasa:agni.agni.name,agnivasaGood:agni.agni.good,eligible:r.status==="anukula"&&agni.agni.good}));
+ const windows=[];
+ for(const r of rows.filter(r=>r.eligible)){
+  const prev=windows.at(-1);
+  if(prev?.end===r.start)prev.end=r.end;
+  else windows.push({start:r.start,end:r.end});
+ }
+ return {status:"calculated",source:"MC 2.35–36",rows,windows,agnivasa:agni.agni.name};
 }
