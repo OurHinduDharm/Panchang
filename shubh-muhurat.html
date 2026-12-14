@@ -55,6 +55,20 @@ input,select,button{border-color:#d7b995;min-height:46px}
 .period-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}.period-nav button{background:#fff8ec;color:#783d11;border-color:#d7b995;font-size:14px;line-height:1.35;padding:8px 3px;min-height:46px}.period-nav button:disabled{opacity:.45;cursor:default}.period-nav .current-period{background:#a74808;color:white}.selected-period{font-weight:700;color:#78401b;text-align:center;margin:6px 0 0;font-size:16px;overflow-wrap:anywhere}#daily-selected-date{display:block;font-size:14px;color:var(--muted);font-weight:500}
 #varuni-events .period-nav{grid-template-columns:repeat(2,minmax(0,1fr))}#varuni-events .varuni-notice:empty{display:none}#varuni-events .varuni-notice,#varuni-events .varuni-past{font-size:13px;color:#76502d}
 .punya-gyan-summary{display:flex;align-items:center;gap:8px;min-height:44px;color:#7a2500;cursor:pointer}.punya-gyan-summary svg{flex:none;width:19px;height:19px}.punya-gyan-summary:focus-visible{outline:2px solid #c27816;outline-offset:3px}#varuni-knowledge{margin-top:12px}#varuni-knowledge p{margin:8px 0;line-height:1.6}
+
+/* Same compact knowledge control and warm dialogue styling as Daily Panchang. */
+#mahapata-title,#varuni-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+button.punya-gyan-button{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:38px;min-height:38px;padding:3px;border:0;border-radius:8px;background:transparent;color:#7a2500;font-size:18px;cursor:pointer;flex:0 0 auto}
+.punya-gyan-dialog{box-sizing:border-box;width:min(92vw,520px);max-height:min(82dvh,520px);overflow:auto;overscroll-behavior:contain;border:1px solid #ead9c4;border-radius:16px;padding:0;color:#3b2415;background:#fffdf9;box-shadow:0 18px 60px rgba(0,0,0,.25)}
+.punya-gyan-dialog::backdrop{background:rgba(0,0,0,.32)}
+.punya-gyan-dialog.punya-gyan-embedded{position:absolute;inset-inline:0;bottom:auto;margin:0 auto;max-height:min(480px,82dvh)}
+.punya-gyan-dialog-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 16px 10px;border-bottom:1px solid #eee2d4;background:#fffdf9;box-shadow:none;border-radius:0;text-align:left}
+.punya-gyan-brand{font-size:12px;font-weight:700;color:#986225;margin-bottom:3px}
+.punya-gyan-dialog-header h2{font-size:20px;line-height:1.4;margin:0}
+button.punya-gyan-close{width:auto;min-width:44px;min-height:44px;padding:0 4px;border:0;background:transparent;color:#6b4a2b;font-size:28px;line-height:1;cursor:pointer;flex:0 0 auto}
+.punya-gyan-body{padding:14px 16px 18px;line-height:1.7;font-size:16px;overflow-wrap:anywhere}
+.punya-gyan-body p{margin:8px 0}
+.punya-gyan-body blockquote{margin:10px 0;padding:8px 12px;border-inline-start:3px solid #c27816;background:#fff7e9}
 </style></head>
 <body><main><header><div class="site-kicker">OurHinduDharm</div><h1>शुभ मुहूर्त</h1><p>कार्य चुनें और अपने स्थान के अनुसार शुभ समय जानें</p></header>
 <form class="card" id="form"><label for="city">कार्य का स्थान</label><input id="city" type="search" autocomplete="off" placeholder="शहर खोजें" maxlength="100"><div id="choices" aria-live="polite"></div><p id="selected"></p><label for="date">दिनांक</label><input id="date" type="date" required min="2026-01-01" max="2040-12-31"><div class="period-nav" role="group" aria-label="दिन बदलें"><button type="button" id="day-prev">‹ पिछला दिन</button><button type="button" id="day-today" class="current-period">आज</button><button type="button" id="day-next">अगला दिन ›</button></div><p id="selected-date" class="selected-period" aria-live="polite"></p></form>
@@ -87,4 +101,4 @@ input,select,button{border-color:#d7b995;min-height:46px}
 </div>
 </section>
 <section class="card"><h2>मुहूर्त विचार का आधार</h2><p>कार्य के अनुसार शास्त्रीय नियमों का संयुक्त विचार करके समय निकाले जाते हैं।</p><p><a href="https://ourhindudharm.blogspot.com/p/krishi-panchang.html" target="_blank" rel="noopener">भारतीय कृषि पंचांग देखें</a></p><a href="https://ourhindudharm.blogspot.com/p/panchang-today.html" target="_blank" rel="noopener">दैनिक पंचांग — चौघड़िया, राहुकाल एवं दिशाशूल देखें</a></section>
-<noscript>गणना के लिए JavaScript आवश्यक है।</noscript></main><script type="module" src="./shubh-muhurat-date-nav.mjs"></script><script type="module" src="./shubh-muhurat-page.mjs"></script><script type="module" src="./shubh-mahapata-calendar.mjs"></script><script type="module" src="./shubh-varuni-calendar.mjs"></script></body></html>
+<noscript>गणना के लिए JavaScript आवश्यक है।</noscript></main><script type="module" src="./shubh-muhurat-date-nav.mjs"></script><script type="module" src="./shubh-muhurat-page.mjs"></script><script type="module" src="./shubh-mahapata-calendar.mjs"></script><script type="module" src="./shubh-varuni-calendar.mjs"></script><script type="module" src="./shubh-punya-gyan.mjs"></script></body></html>
