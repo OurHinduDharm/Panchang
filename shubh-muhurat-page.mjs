@@ -2,6 +2,7 @@ import * as Panchang from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
 import {dailyPanchakaReport} from "./shubh-panchaka-core.mjs";
 import {kamyaHomaMuhurta,durationLabel} from "./shubh-homa-core.mjs";
 import {publicMuhurtaDay,searchPublicMuhurta} from "./shubh-public-muhurta.mjs";
+import {publicMuhurtaCategories,activitiesForCategory} from "./shubh-muhurta-categories.mjs";
 const {getPanchangam,Observer}=Panchang;
 import {locations} from "./annual-tara-locations.mjs";
 import {searchTaraPlaces} from "./annual-tara-place-search.mjs";
@@ -124,8 +125,34 @@ $("form").addEventListener("submit",async e=>{
 $("status").textContent="मुहूर्त देखने के लिए बटन दबाएँ।";
 
 $("search-cancel").addEventListener("click",()=>searchController?.abort());
-$("search-activity").addEventListener("change",()=>{searchController?.abort();searchController=null;$("search-cancel").hidden=true;$("search-result").replaceChildren();$("search-status").textContent=""});
-$("search-mode").addEventListener("change",()=>{searchController?.abort();$("search-result").replaceChildren();$("search-status").textContent=""});
+function resetRangeResults(){
+ searchController?.abort();searchController=null;
+ $("search-cancel").hidden=true;
+ $("search-result").replaceChildren();$("search-status").textContent="";
+}
+const categories=publicMuhurtaCategories();
+let currentCategory=null;
+function selectCategory(category){
+ if(currentCategory===category)return;
+ currentCategory=category;resetRangeResults();
+ for(const button of $("muhurta-categories").querySelectorAll("button")){
+  button.setAttribute("aria-pressed",String(button.dataset.category===category));
+ }
+ const select=$("search-activity");
+ select.replaceChildren();
+ for(const item of activitiesForCategory(category)){
+  const option=el("option",item.label);option.value=item.id;select.append(option);
+ }
+}
+for(const category of categories){
+ const button=el("button",category.label);button.type="button";
+ button.dataset.category=category.id;button.setAttribute("aria-pressed","false");
+ button.addEventListener("click",()=>selectCategory(category.id));
+ $("muhurta-categories").append(button);
+}
+if(categories.length)selectCategory(categories[0].id);
+$("search-activity").addEventListener("change",resetRangeResults);
+$("search-mode").addEventListener("change",resetRangeResults);
 $("range-form").addEventListener("submit",async e=>{
  e.preventDefault();searchController?.abort();const controller=new AbortController();searchController=controller;
  const output=$("search-result"),status=$("search-status");output.replaceChildren();
