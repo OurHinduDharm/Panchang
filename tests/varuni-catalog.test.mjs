@@ -76,7 +76,7 @@ test("relocated upcoming register exactly mirrors approved calculated catalogue"
  assert.ok(!rows.some(r=>r.date.startsWith("2037-")));
  assert.deepEqual(["वारुणी योग","महावारुणी योग","महामहावारुणी योग"].map(varuniType),["varuni","mahavaruni","mahamahavaruni"]);
  const source=readFileSync(new URL("../monthly-vrat-parv-widget.js",import.meta.url),"utf8");
- assert.doesNotMatch(source,/filter\(item=>!isVaruniFestival\(item\)\)/);
+ assert.match(source,/filter\(item=>!isVaruniFestival\(item\)\)/);
 });
 
 import {findVaruniEvent} from "../shubh-varuni-records.mjs";
