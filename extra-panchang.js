@@ -1675,52 +1675,17 @@ const CLASSICAL_YOGA_KNOWLEDGE = {
   }
 };
 
-// Travel-specific fruits; not general auspicious-work permissions. Variant labels
-// प्रजापति, ध्वज, मुद्र, लम्बक, स्थिर and वर्धमान are matched by their sequence.
-// The printed twelfth name differs; do not infer a travel fruit for मित्र.
-const ANANDADI_TRAVEL_FRUITS = {
-  "आनन्द": "सुख",
-  "कालदण्ड": "नाश",
-  "धूम्र": "ताप",
-  "धाता": "सौभाग्य",
-  "सौम्य": "सौख्य",
-  "ध्वाङ्क्ष": "दुःख",
-  "केतु": "लाभ",
-  "श्रीवत्स": "सुख",
-  "वज्र": "क्षय",
-  "मुद्गर": "दुःख",
-  "छत्र": "सुख",
-  "मानस": "सौभाग्य",
-  "पद्म": "धन",
-  "लुम्बक": "धनहानि",
-  "उत्पात": "रोग",
-  "मृत्यु": "नाश",
-  "काण": "क्लेश",
-  "सिद्धि": "कार्यसिद्धि",
-  "शुभ": "मंगल",
-  "अमृत": "सुख",
-  "मुसल": "व्यय",
-  "गद": "नाश",
-  "मातंग": "लाभ",
-  "राक्षस": "कलह",
-  "चर": "सिद्धि",
-  "सुस्थिर": "लाभ",
-  "प्रवर्धमान": "सुख"
-};
-const ANANDADI_TRAVEL_SOURCE = "श्रीमदुत्तरादिमठ पंचांग २०२६–२७, प्रयाणमुहूर्त, पृष्ठ ६५";
-
+// Travel fruits require independent original-text/commentary verification before public display.
 function classicalYogaKnowledgeFor(item, section){
   if(section === "आनन्दादि योग"){
-    const fruit = ANANDADI_TRAVEL_FRUITS[item.name];
-    const travel = fruit || null;
     const rule = window.OHDPanchangClassicalYogas?.anandadiTyajya?.(item.name,item.intervals);
     if(rule){
       const meaning = rule.ghati === null
         ? "शुभ कार्यारम्भ में इस योग की सम्पूर्ण अवधि त्याज्य है।"
         : "शुभ कर्मों में इस योग की आरम्भिक " + rule.ghati + " घटी (" + rule.ghati*24 + " मिनट) त्याज्य हैं।";
-      return {heading:section,meaning,tyajyaPeriods:rule.periods,travel,travelSource:travel ? ANANDADI_TRAVEL_SOURCE : null,source:item.name === "चर" ? "ज्योतिःसारसागर — मुहूर्त्तचिन्तामणि १.२६ की टीका में उद्धृत" : "मुहूर्त्तचिन्तामणि १.२६"};
+      return {heading:section,meaning,tyajyaPeriods:rule.periods,source:item.name === "चर" ? "ज्योतिःसारसागर — मुहूर्त्तचिन्तामणि १.२६ की टीका में उद्धृत" : "मुहूर्त्तचिन्तामणि १.२६"};
     }
-    return {heading:section,travel,travelSource:travel ? ANANDADI_TRAVEL_SOURCE : null,meaning:item.name === "मित्र" ? "मित्रता और सौहार्द का सूचक फल (नामानुसार)।" : null,source:item.name === "मित्र" ? "मुहूर्त्तचिन्तामणि १.२३–२४" : null};
+    return {heading:section,meaning:item.name === "मित्र" ? "मित्रता और सौहार्द का सूचक फल (नामानुसार)।" : null,source:item.name === "मित्र" ? "मुहूर्त्तचिन्तामणि १.२३–२४" : null};
   }
   return {...(CLASSICAL_YOGA_KNOWLEDGE[item.name] || {}),heading:"शास्त्रीय योग"};
 }
@@ -1815,7 +1780,7 @@ function openClassicalYogaKnowledge(item, section, trigger){
   status.textContent = displayCategory + " • " + info.heading;
   status.style.cssText = "font-weight:700;color:" + (displayCategory === "अशुभ" ? "#b42318" : displayCategory === "शुभ" ? "#188038" : displayCategory === "आंशिक त्याज्य" ? "#b45309" : "#666") + ";margin-bottom:10px;";
   body.append(status);
-  for(const [label,value] of [["शास्त्रीय विधान एवं उपयोग",info.meaning],["tyajya-timeline",info.tyajyaPeriods],["विशेष निषेध / मत",info.note],["यात्रा में फल",info.travel],["ग्रंथ-संदर्भ",[info.source,info.travelSource].filter(Boolean).join("। ")]]){
+  for(const [label,value] of [["शास्त्रीय विधान एवं उपयोग",info.meaning],["tyajya-timeline",info.tyajyaPeriods],["विशेष निषेध / मत",info.note],["ग्रंथ-संदर्भ",info.source]]){
     if(label === "tyajya-timeline"){
       for(const period of value || []){
         const timeline = createClassicalYogaTyajyaTimeline(period);
