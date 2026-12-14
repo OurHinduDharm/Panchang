@@ -14,6 +14,7 @@ import {calculateGaneshVisarjanCompanion} from "../scripts/calculate-direct-gane
 import {reviewHaritalikaTeej,reviewGangaur} from "../scripts/calculate-direct-gauri-tritiya.mjs";
 import {calculateGitaJayantiCompanion} from "../scripts/calculate-direct-named-vrata-batch.mjs";
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
+import {resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 import {majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart} from "../scripts/permanent-seasonal-festival-rules.mjs";
 
 const astronomy = createRequire(import.meta.url)("astronomy-engine");
@@ -801,7 +802,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     transfers.push(...result.adjacentOccurrences);
     // Owner supplied exact Pithoragarh Drik records, 6 Dec 2026.
     const ramaRef={2029:"2029-04-23",2030:"2030-04-12",2031:"2031-04-01"}[year];
-    const vamanaRef={2030:"2030-09-08",2031:"2031-09-27"}[year];
+    const vamanaRef={2027:"2027-09-12",2030:"2030-09-08",2031:"2031-09-27",2032:"2032-09-16"}[year];
     if(ramaRef)assert.equal(data.automatic.records.find(r=>r.contentKey==="श्रीरामनवमी स्मार्त")?.date,ramaRef);
     if(vamanaRef)assert.equal(data.automatic.records.find(r=>r.contentKey==="श्री वामनावतार भगवान का प्राकट्य")?.date,vamanaRef);
     if(year===2032){
@@ -2428,6 +2429,72 @@ test("Pithoragarh 2027 Ashadha start uses its own skipped-Pratipada morning rule
   assert.ok(auditDirectOccurrenceCoverage(input,tampered,scope.adjacentOccurrences).issues.some(i=>
     i.occurrenceId===direct[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
   assert.equal(get("festivals/2027-07.json").events.filter(e=>e.date===approved&&/आषाढ़ गुप्त नवरात्र प्रारं/.test(e.title)).length,1);
+});
+
+const vamanaKey="श्री वामनावतार भगवान का प्राकट्य";
+const vamanaRuleId="vamana-jayanti-madhyahna-review";
+const vamanaPrakatyaBasis="vamana-prakatya-joint-madhyahna-after-predawn-only";
+
+test("Vamana Prakatya uses full joint Madhyahna only when the prior overlap is entirely predawn",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const rule=majorFestivalRules.find(r=>r.ruleId===vamanaRuleId);
+  assert.equal(rule.ruleVersion,"2");
+  for(const [year,early,later] of [
+    [2027,"2027-09-11","2027-09-12"],
+    [2032,"2032-09-15","2032-09-16"],
+    [2038,"2038-09-09","2038-09-10"]
+  ]){
+    const offset=(Date.parse(early)-Date.UTC(year,0,1))/86400000-5;
+    const dailyPanchang=sampleFestivalPanchangDays(year,loc,offset,13);
+    const review=days=>rule.calculate({year,dailyPanchang:days});
+    assert.deepEqual(review(dailyPanchang),{date:later,evidence:vamanaPrakatyaBasis});
+    // The canonical candidate and its unapproved Parana are not changed.
+    const original=resolveFestivalObservanceFromAnnualPanchang({id:"vamana-jayanti",
+      dateType:"tithi",ruleId:vamanaRuleId,lunarMonth:"भाद्रपद",monthKind:"regular"},year,dailyPanchang);
+    assert.equal(original.selectedDate,early);
+    assert.equal(original.publishable,false);
+    assert.ok(original.warnings.includes("vamana-parana-separate-review-required"));
+    for(const date of [early,later]){
+      assert.equal(review(dailyPanchang.filter(d=>d.date!==date)).date,undefined);
+      const withoutNakshatra=dailyPanchang.map(d=>d.date===date?{...d,nakshatraIntervals:[]}:d);
+      assert.equal(review(withoutNakshatra).date,undefined);
+    }
+  }
+  // 2035 also has a complete next Madhyahna, but the prior date
+  // has joint overlap before midnight. 2034 is still unresolved.
+  const days35=sampleFestivalPanchangDays(2035,loc,248,17);
+  assert.deepEqual(rule.calculate({year:2035,dailyPanchang:days35}),
+    {date:"2035-09-13",evidence:"dharmasindhu-two-shravana-days-earlier"});
+  const days34=sampleFestivalPanchangDays(2034,loc,258,18);
+  assert.equal(rule.calculate({year:2034,dailyPanchang:days34}).date,undefined);
+});
+
+test("Published Vamana Prakatya remains a standalone date-only card",()=>{
+  for(const [year,dates] of [[2032,["2032-09-16"]],[2034,[]],[2035,["2035-09-13"]],[2038,["2038-09-10"]]]){
+    const rows=get("festivals/partial-"+year+".json").events.filter(e=>e.title===vamanaKey);
+    assert.deepEqual(rows.map(e=>e.date),dates);
+    assert.ok(rows.every(e=>!e.muhurtaRule&&e.hinduTithi==="भाद्रपद शुक्ल द्वादशी"));
+  }
+});
+
+test("Vamana Prakatya has an exact independent date and evidence audit in 2027",()=>{
+  const input={annual:annual(2027),previous:annual(2026),next:annual(2028),catalogue,astronomy};
+  const result=calculateDirectAnnualScope(input), data=result.calculation;
+  assert.deepEqual(result.coverage.issues,[]);
+  const rows=data.automatic.records.filter(r=>r.contentKey===vamanaKey);
+  assert.deepEqual(rows.map(r=>[r.date,r.ruleVersion,r.calculationEvidence]),
+    [["2027-09-12","2",vamanaPrakatyaBasis]]);
+  const [row]=rows;
+  for(const [patch,reason] of [
+    [{date:"2027-09-11",selectedDate:"2027-09-11"},"date-outside-independent-occurrence"],
+    [{calculationEvidence:"dharmasindhu-two-shravana-days-earlier"},"independent-vamana-prakatya-basis-mismatch"],
+    [{date:undefined,selectedDate:undefined,calculationStatus:"unresolved"},"missing-independently-selected-date"]
+  ]){
+    const changed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===row?{...r,...patch}:r)}};
+    assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(i=>
+      i.occurrenceId===row.occurrenceId&&i.reason===reason),reason);
+  }
+  assert.deepEqual(get("festivals/2027-09.json").events.filter(e=>e.title==="वामन जयंती").map(e=>e.date),["2027-09-12"]);
 });
 
 test("Kansa Vadh 2027 reconciles the existing 8 November card without treating Pradosha as its day rule",()=>{
