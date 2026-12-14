@@ -57,34 +57,35 @@ export async function loadDailySunriseChart(panel,context,panchang){
 }
 export async function showDailyKundliKnowledge(panel,context,panchang){
  const doc=panel.ownerDocument,body=doc.createDocumentFragment();
- const paragraph=text=>body.append(element(doc,"p",text));
- const heading=text=>{const n=element(doc,"h4",text);n.style.cssText="color:#78401b;margin:12px 0 4px";body.append(n)};
- paragraph("दैनिक कुण्डली चयनित नगर के स्थानीय सूर्योदय पर ग्रहों तथा लग्न की निरयण स्थिति दर्शाती है। इससे ग्रहों के गोचर, नवांश, राशि-स्थिति और पारम्परिक ग्रह-दृष्टियों का अध्ययन किया जा सकता है।");
- paragraph("लग्न और भाव स्थान एवं समय पर निर्भर हैं। दिन में लग्न बदलता रहता है। मुहूर्त का निर्णय कार्य के नियत समय तथा उसके पृथक शास्त्रीय नियमों से होता है; व्यक्तिगत गोचरफल के लिए जन्म कुण्डली भी देखी जाती है।");
- const intro=element(doc,"p","दैनिक ग्रह-स्फुट: लाहिड़ी अयनांश, मध्यम राहु-केतु और राशि-आधारित भाव।");intro.style.fontSize="13px";body.append(intro);
+ const intro=element(doc,"p","दैनिक कुण्डली स्थानीय सूर्योदय के समय लग्न और ग्रहों की निरयण स्थिति दर्शाती है। इससे ग्रहों के गोचर तथा विशेष ग्रहस्थितियों का अध्ययन किया जाता है।");
+ intro.style.cssText="margin:4px 0 10px;line-height:1.6";
+ body.append(intro);
  panel.replaceChildren(body);
- const status=element(doc,"p","सूर्योदय की ग्रह-स्थिति की गणना हो रही है…");panel.append(status);
+ const status=element(doc,"p","ग्रहस्थिति की गणना हो रही है…");panel.append(status);
  try{
   const chart=await getChart(context,panchang);
   if(!panel.isConnected)return;
   const data=dailyChartKnowledge(chart);
   status.remove();
   const result=doc.createDocumentFragment();
-  const title=element(doc,"h4","सूर्योदय पर गणितीय विवरण");title.style.color="#78401b";result.append(title);
-  result.append(element(doc,"p","लग्न का नवांश — "+RASHI[data.lagnaNavamsha-1]+(data.lagnaVargottama?" (वर्गोत्तम)":"")));
-  const groups=data.groups.map(g=>RASHI[g.rashi-1]+": "+g.names.join(", "));
-  result.append(element(doc,"p","एक राशि में स्थित ग्रह — "+(groups.length?groups.join("। "):"कोई नहीं")));
-  const details=element(doc,"div");
-  for(const g of data.grahas){
-   const block=element(doc,"div");block.style.cssText="border-top:1px solid #ecd9bf;padding:7px 0;font-size:14px";
-   const name=element(doc,"strong",g.name);block.append(name);
-   const d=g.dignity;
-   const labels=d?[d.exaltedSign?"उच्च राशि":null,d.debilitatedSign?"नीच राशि":null,d.ownSign?"स्वराशि":null,d.moolatrikona?.present?"मूलत्रिकोण":null].filter(Boolean):[];
-   block.append(element(doc,"div","नवांश: "+RASHI[g.navamsha-1]+(g.vargottama?" · वर्गोत्तम":"")+(labels.length?" · "+labels.join(" · "):"")));
-   if(g.aspects?.length)block.append(element(doc,"div","पूर्ण ग्रह-दृष्टि: "+g.aspects.map(a=>RASHI[a.targetRashi-1]).join(", ")));
-   details.append(block);
-  }result.append(details);
-  const source=element(doc,"p","शास्त्रीय आधार: बृहज्जातक १.६, १.१३–१४ एवं २.१३; बृहत्पाराशर होराशास्त्र, ग्रहस्वरूपाध्याय (मूलत्रिकोण)। दृष्टियाँ राशि-आधारित पूर्ण दृष्टियाँ हैं, दृष्टिबल नहीं।");source.style.cssText="font-size:13px;color:#735b44";result.append(source);
+  const title=element(doc,"h4","इस दिन की विशेष ग्रहस्थितियाँ");title.style.cssText="color:#78401b;margin:10px 0 4px;font-size:16px";result.append(title);
+  const row=(label,value)=>{
+   if(!value)return;
+   const line=element(doc,"p");line.style.cssText="margin:5px 0;line-height:1.55;font-size:14px";
+   line.append(element(doc,"strong",label+" — "),doc.createTextNode(value));result.append(line);
+  };
+  const names=predicate=>data.grahas.filter(predicate).map(g=>g.name).join(", ");
+  row("लग्न का नवांश",RASHI[data.lagnaNavamsha-1]+(data.lagnaVargottama?" (वर्गोत्तम)":""));
+  row("उच्च राशि में",names(g=>g.dignity?.exaltedSign));
+  row("नीच राशि में",names(g=>g.dignity?.debilitatedSign));
+  row("स्वराशि में",names(g=>g.dignity?.ownSign));
+  row("मूलत्रिकोण में",names(g=>g.dignity?.moolatrikona?.present));
+  row("वर्गोत्तम ग्रह",names(g=>g.vargottama));
+  row("एक राशि में स्थित ग्रह",data.groups.map(g=>RASHI[g.rashi-1]+": "+g.names.join(", ")).join("। "));
+  const note=element(doc,"p","लग्न दिन में बदलता रहता है। व्यक्तिगत गोचरफल के लिए जन्म कुण्डली भी देखें।");
+  note.style.cssText="font-size:13px;margin:10px 0 5px;color:#735b44";result.append(note);
+  const source=element(doc,"p","आधार: बृहज्जातक एवं बृहत्पाराशर होराशास्त्र (ग्रहस्वरूपाध्याय)।");
+  source.style.cssText="font-size:12px;color:#735b44;margin:4px 0";result.append(source);
   panel.append(result);
  }catch{if(panel.isConnected)status.textContent="इस दिन का अतिरिक्त ग्रह-विवरण उपलब्ध नहीं है।";}
 }
