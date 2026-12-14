@@ -45,6 +45,25 @@ export function reviewAparahnaOverlap(windows,byDate){
  return {candidateDate,reason,overlaps};
 }
 
+ // Dharmasindhu, Chaturdashi Shraddha and Smritikaustubha:
+ // this rite takes the Parvana Aparahna despite its Ekoddishta form.
+ // Dharmasindhu's Parvana timing and the Dipika give precedence to
+ // greater unequal overlap. Do not transfer no-overlap or equal-day rules.
+export function selectChaturdashiShraddha(chaturdashiOverlaps,fullPaksha){
+ const chaturdashiPositive=chaturdashiOverlaps.filter(o=>o.durationMs>0);
+ const chaturdashiFull=chaturdashiPositive.filter(o=>o.full);
+ const greaterPartial=chaturdashiPositive.length===2&&!chaturdashiFull.length&&
+   Math.abs(chaturdashiPositive[0].durationMs-chaturdashiPositive[1].durationMs)>60000;
+ const chaturdashiChoice=chaturdashiPositive.length===1?chaturdashiPositive[0]:
+   chaturdashiPositive.length===2&&chaturdashiFull.length===1?chaturdashiFull[0]:
+   greaterPartial?chaturdashiPositive.reduce((a,b)=>a.durationMs>b.durationMs?a:b):null;
+ const chaturdashiDate=fullPaksha&&chaturdashiChoice?.durationMs>60000?chaturdashiChoice.date:null;
+ return {selectedDate:chaturdashiDate,overlaps:chaturdashiOverlaps,
+   reason:!fullPaksha?"incomplete-regular-paksha":!chaturdashiDate?"unverified-chaturdashi-aparahna":
+     greaterPartial?"greater-partial-chaturdashi-aparahna":
+       chaturdashiPositive.length===1?"unique-chaturdashi-aparahna":"unique-full-chaturdashi-aparahna"};
+}
+
 // Require the complete nakshatra partition covering the ritual interval.
 // Duplicate identical rows are harmless; missing, conflicting, and non-
 // sequential rows are not repaired from an unrelated noon label.
@@ -193,17 +212,7 @@ export function reviewAnnualShraddha(annual){
  }
  const bharaniDates=[...new Set(bharaniWindows.map(w=>w.date))];
  const fullPaksha=!!chain;
- // Dharmasindhu, Chaturdashi Shraddha: this distinct rite uses
- // Aparahna, not the ordinary Ekoddishta midday or Darsha analogy.
- const chaturdashiOverlaps=chain?.find(c=>c.index===28)?.aparahna??[];
- const chaturdashiPositive=chaturdashiOverlaps.filter(o=>o.durationMs>0);
- const chaturdashiFull=chaturdashiPositive.filter(o=>o.full);
- const chaturdashiChoice=chaturdashiPositive.length===1?chaturdashiPositive[0]:
-   chaturdashiPositive.length===2&&chaturdashiFull.length===1?chaturdashiFull[0]:null;
- const chaturdashiDate=chaturdashiChoice?.durationMs>60000?chaturdashiChoice.date:null;
- const chaturdashi={selectedDate:chaturdashiDate,overlaps:chaturdashiOverlaps,
-   reason:!fullPaksha?"incomplete-regular-paksha":!chaturdashiDate?"unverified-chaturdashi-aparahna":
-     chaturdashiPositive.length===1?"unique-chaturdashi-aparahna":"unique-full-chaturdashi-aparahna"};
+ const chaturdashi=selectChaturdashiShraddha(chain?.find(c=>c.index===28)?.aparahna??[],fullPaksha);
  const missing=[...new Set(missingNakshatraDates)];
  // Dharmasindhu requires Aparahna-vyapini Bharani. The local 2038
  // and 2039 comparison confirms a unique complete Aparahna over a

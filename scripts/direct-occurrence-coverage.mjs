@@ -779,11 +779,13 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         if(overlap>0)hits.push({date:d.date,overlap,full:overlap===to-from});
       }
       const full=hits.filter(v=>v.full);
-      const choice=hits.length===1?hits[0]:hits.length===2&&full.length===1?full[0]:null;
+      const ranked=[...hits].sort((a,b)=>b.overlap-a.overlap);
+      const choice=hits.length===1?hits[0]:hits.length===2&&full.length===1?full[0]:
+        hits.length===2&&!full.length&&ranked[0].overlap-ranked[1].overlap>60000?ranked[0]:null;
       return [{first:c.first,last:c.last,date:choice?.overlap>60000?choice.date:undefined}];
     });
     const slot=candidates.length===1?candidates[0]:null;
-    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"2",
       first:slot?.first,last:slot?.last,date:slot?.date,mustHold:!slot?.date});
   }
   // Independent Maha Navami audit from continuous physical intervals.

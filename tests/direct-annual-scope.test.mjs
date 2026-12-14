@@ -61,23 +61,22 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     }
     const chaturdashi=data.automatic.records.filter(row=>row.ruleId==="dharmasindhu-chaturdashi-shraddha-aparahna");
     assert.equal(chaturdashi.length,1);
-    const chaturdashiRefs=["10-09","09-28","09-17","10-06","09-26",null,"10-03"];
+    const chaturdashiRefs=["10-09","09-28","09-17","10-06","09-26","10-14","10-03"];
     const chaturdashiDate=chaturdashiRefs[year-2026];
     assert.equal(chaturdashi[0].date,chaturdashiDate?`${year}-${chaturdashiDate}`:undefined);
     assert.equal(chaturdashi[0].calculationStatus,chaturdashiDate?"selected":"unresolved");
     if(year===2031||year===2032){
-      const wrong=year===2031?"2031-10-14":"2032-10-02";
+      const wrong=year===2031?"2031-10-15":"2032-10-02";
       const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
         r===chaturdashi[0]?{...r,date:wrong,selectedDate:wrong,calculationStatus:"selected"}:r)}};
       const audit=changed=>auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues;
       assert.ok(audit(altered).some(i=>i.occurrenceId===chaturdashi[0].occurrenceId&&
-        i.reason===(year===2031?"unresolved-independent-ritual-date":"date-outside-independent-occurrence")));
-      if(year===2032){
-        const {occurrenceId,contentKey,ruleId,ruleVersion}=chaturdashi[0];
-        const missing={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
-          r===chaturdashi[0]?{occurrenceId,contentKey,ruleId,ruleVersion,calculationStatus:"unresolved"}:r)}};
-        assert.ok(audit(missing).some(i=>i.occurrenceId===occurrenceId&&i.reason==="missing-independently-selected-date"));
-      }
+        i.reason==="date-outside-independent-occurrence"));
+      if(year===2031)assert.equal(chaturdashi[0].calculationEvidence,"greater-partial-chaturdashi-aparahna");
+      const {occurrenceId,contentKey,ruleId,ruleVersion}=chaturdashi[0];
+      const missing={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+        r===chaturdashi[0]?{occurrenceId,contentKey,ruleId,ruleVersion,calculationStatus:"unresolved"}:r)}};
+      assert.ok(audit(missing).some(i=>i.occurrenceId===occurrenceId&&i.reason==="missing-independently-selected-date"));
     }
     const magha=data.automatic.records.filter(row=>row.ruleId==="magha-shraddha-nakshatra-aparahna");
     const maghaDate=year+"-"+["10-07","09-27","09-17","10-04","09-25","10-12","10-01"][year-2026];
@@ -970,7 +969,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       assert.equal(majorRows.length,3);
       assert.equal(new Set(majorRows.map(r=>r.contentKey)).size,3);
       assert.deepEqual(held.filter(r=>r.ruleId==="dharmasindhu-chaturdashi-shraddha-aparahna").map(r=>r.contentKey),
-        year===2031?["चतुर्दशी श्राद्ध"]:[]);
+        []);
       assert.equal(held.filter(r=>r.ruleId!=="dharmasindhu-chaturdashi-shraddha-aparahna"&&!r.ruleId.startsWith("ordinary-annual-")&&r.ruleId!=="ashadha-gupta-dashami-parana"&&r.ruleId!=="jagannath-rath-yatra-dwitiya"&&r.ruleId!=="ashadha-gupt-navratri-worship-udaya"&&r.ruleId!=="samaveda-upakarma-aparahna"&&r.ruleId!=="navratri-mahanavami-evening-udaya"&&r.ruleId!=="navratri-mahashtami-source-consensus"&&r.ruleId!=="purnimanta-month-start-unique-udaya"&&r.ruleId!=="named-amavasya-unique-udaya"&&!/^ashtami-/.test(r.ruleId)&&!(year===2030&&holiKeys.includes(r.contentKey))&&!majorKeys.includes(r.contentKey)&&!additionalKeys.includes(r.contentKey)&&r.ruleId!=="navratri-unique-udaya"&&r.ruleId!=="matsya-jayanti-aparahna"&&r.ruleId!=="ganesh-chaturthi-madhyahna").length, {2030: 0, 2031: 0, 2032: 0}[year]);
       // Cross-city Drik dates are regression checks, not inputs to the resolver.
       const reference={2030:["2030-04-12","2030-05-16","2030-10-06"],2031:["2031-04-01","2031-05-05","2031-10-25"]}[year];
@@ -1024,14 +1023,14 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       // The 2031 bound-scope checkpoint is not a complete public calendar.
       // The documented morning-muhurta rule resolves skipped Navami.
       if(year===2031){
-        assert.deepEqual(held.map(r=>r.occurrenceId),[chaturdashi[0].occurrenceId],JSON.stringify(result.issues));
+        assert.deepEqual(held.map(r=>r.occurrenceId),[],JSON.stringify(result.issues));
         const jagaddhatri=data.automatic.records.find(r=>r.contentKey==="जगद्धात्री पूजा");
         assert.equal(jagaddhatri.calculationStatus,"selected");
         assert.equal(jagaddhatri.date,"2031-11-22");
         assert.equal(jagaddhatri.calculationEvidence,"jagaddhatri-kshaya-pratah-muhurta");
         assert.equal(annual(year).dailyPanchang.find(d=>d.date==="2031-11-22").sunriseTithi.tithi,"अष्टमी");
         assert.equal(annual(year).dailyPanchang.find(d=>d.date==="2031-11-23").sunriseTithi.tithi,"दशमी");
-        assert.ok(data.automatic.records.filter(r=>r!==chaturdashi[0]).every(r=>r.calculationStatus==="selected"));
+        assert.ok(data.automatic.records.every(r=>r.calculationStatus==="selected"));
         assert.equal(result.publishable,false);
       }
       console.log(JSON.stringify({year, independentlyExpected: result.coverage.expected,

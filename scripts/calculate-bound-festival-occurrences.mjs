@@ -298,7 +298,7 @@ function withMaghaShraddhaContent(catalogue) {
 const chaturdashiShraddha = {
   contentKey:"चतुर्दशी श्राद्ध",
   ruleId:"dharmasindhu-chaturdashi-shraddha-aparahna",
-  ruleVersion:"1",
+  ruleVersion:"2",
   source:"धर्मसिन्धु, चतुर्दशीश्राद्ध; https://www.transliteral.org/pages/z80503222830/view",
   hinduTithi:"आश्विन कृष्ण चतुर्दशी",
   calculate({mahalaya}) {
