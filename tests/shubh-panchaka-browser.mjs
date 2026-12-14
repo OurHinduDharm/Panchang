@@ -30,6 +30,14 @@ try{
  await page.clock.setFixedTime(new Date("2026-12-14T06:00:00+05:30"));
  await page.goto(origin+"/shubh-muhurat.html");
  await page.locator("#selected").getByText(/पिथौरागढ़/).waitFor();
+ // The range form shares a date input owned by a separate form. Validate it before computing.
+ for(const invalid of ["","2041-01-01"]){
+  await page.locator("#date").fill(invalid);
+  await page.locator("#range-form button[type=submit]").click();
+  await page.locator("#search-status").getByText("2026 से 2040 के बीच मान्य दिनांक चुनें।",{exact:true}).waitFor();
+  assert.equal(await page.locator("#search-result").textContent(),"");
+  assert.equal(await page.locator("#search-cancel").isVisible(),false);
+ }
  await page.locator("#date").fill("2027-06-21");
  assert.equal(await page.locator("#daily-overview").getAttribute("open"),null);
  assert.equal(await page.locator("#muhurta-categories button").count(),2);
