@@ -5,6 +5,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "monthly-special-punya-kaal.mjs"
+      - "shubh-varuni-*.mjs"
       - "data/festivals/**"
       - "tests/varuni-catalog.test.mjs"
       - "monthly-religious-calendar.js"
