@@ -1,3 +1,4 @@
+import {subtleMarriageEvidence} from "./subtle-dosha.mjs";
 import {personalStrength} from "./personal.mjs";
 
 // MC 6.52–54 (Piyushadhara 6.50–52). Same ordinals as the display-only
@@ -57,6 +58,9 @@ export function vivahaConditions(row,request,decision){
     decision.weekdayGrade="intermediate";
     if([12,13].includes(row.tithi%15+1))missing.push("intermediate-weekday-tithi-reading");
   }else decision.weekdayGrade=weekday===2?"excluded":"preferred";
+  decision.subtleDosha=subtleMarriageEvidence(row);
+  // Evidence remains separate from the approved exclusion list; no
+  // unreviewed regional profile or bala threshold is assumed.
   decision.vedha=panchaShalaka(g);
   for(const k of decision.vedha.blocked)failed.push("pancha-shalaka-"+k);
   for(const k of decision.vedha.uncertain)missing.push("pancha-shalaka-"+k);
