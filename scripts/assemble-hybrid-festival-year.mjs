@@ -232,6 +232,12 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
           event.description="इस बार कालभैरव जयंती का प्राकट्य-स्मरण उस दिन है जिसके पूरे मध्याह्न में कृष्ण अष्टमी है। यह तारीख है, प्रदोष पूजा या पारण का समय नहीं।";
       }
     }
+    if(rule.ruleId==="dharmasindhu-ratha-saptami-arunodaya"&&
+       row.calculationEvidence==="dharmasindhu-ratha-saptami-dual-arunodaya-first-partial"){
+      event.description+=" इस बार अरुणोदय के बीच सप्तमी लगती है। स्नान सप्तमी लगने के बाद करें।";
+      event.muhurtaRule="ratha-saptami-calendar-only";
+      delete event.muhurtaRules;
+    }
     if(rule.ruleId==="sankranti-punya-kala"&&row.contentKey==="कर्क संक्रान्ति"){
       let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
       if(ev?.calendarLabelOnly===true&&ev.selectionBasis==="karka-early-evening-ingress-calendar"){

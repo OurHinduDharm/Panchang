@@ -18,7 +18,7 @@ import {buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} f
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 import {selectEarlyEveningKarkaCalendar,selectNamedAmavasyaCalendar} from "../scripts/calculate-direct-purnima-vinayaka-sankranti.mjs";
-import {majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart,selectJagannathRathYatra} from "../scripts/permanent-seasonal-festival-rules.mjs";
+import {majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart,selectJagannathRathYatra,selectRathaSaptamiDualArunodaya,seasonalFestivalRules} from "../scripts/permanent-seasonal-festival-rules.mjs";
 
 const astronomy = createRequire(import.meta.url)("astronomy-engine");
 const get = name => JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url)));
@@ -1969,6 +1969,22 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         assert.ok(karkaEvidence.windows.length>0);
       }
       if(year===2037){
+        const sunFestival=data.automatic.records.find(r=>r.contentKey==="रथ सप्तमी / सूर्य जयंती");
+        const basis="dharmasindhu-ratha-saptami-dual-arunodaya-first-partial";
+        assert.equal(sunFestival.date,"2037-01-23");
+        assert.equal(sunFestival.ruleVersion,"2");
+        assert.equal(sunFestival.calculationEvidence,basis);
+        for(const [fields,why] of [
+          [{date:"2037-01-24",selectedDate:"2037-01-24"},"date-outside-independent-occurrence"],
+          [{calculationEvidence:"arunodaya-start-tithi"},"independent-ratha-saptami-basis-mismatch"]
+        ]){
+          const tamper={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+            r===sunFestival?{...r,...fields}:r)}};
+          assert.ok(auditDirectOccurrenceCoverage(input,tamper,result.adjacentOccurrences).issues.some(i=>
+            i.occurrenceId===sunFestival.occurrenceId&&i.reason===why),why);
+        }
+      }
+      if(year===2037){
         const start=data.automatic.records.find(r=>r.contentKey==="चैत्र नवरात्रि प्रारंभ");
         assert.equal(start.date,"2037-03-17");
         assert.equal(start.ruleVersion,"2");
@@ -2824,4 +2840,22 @@ test("Karka date-only decision requires an intact early-evening local ingress br
   assert.equal(selectEarlyEveningKarkaCalendar({...c,index:9},days),null);
   assert.equal(selectEarlyEveningKarkaCalendar({...c,candidates:[...c.candidates,...c.candidates]},days),null);
   assert.equal(selectEarlyEveningKarkaCalendar(c,new Map([[before,days.get(before)]])),null);
+});
+
+test("Ratha Saptami partial/full Arunodaya requires a complete three-part Magha Saptami",()=>{
+  const fixture=sampleFestivalPanchangDays(2037,{name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650},20,7);
+  const rule=seasonalFestivalRules.find(x=>x.ruleId==="dharmasindhu-ratha-saptami-arunodaya");
+  const evidence="dharmasindhu-ratha-saptami-dual-arunodaya-first-partial";
+  assert.deepEqual(rule.calculate({year:2037,dailyPanchang:fixture}),{date:"2037-01-23",evidence});
+  assert.notEqual(rule.calculate({year:2037,dailyPanchang:fixture.filter(x=>x.date!=="2037-01-22")}).evidence,evidence);
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(fixture));
+  const windows=reviewTithiWindowCycles(days,[["ratha","माघ",6]],
+    (day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day")[0].windows;
+  const byDate=new Map(days.map(day=>[day.date,day]));
+  assert.equal(windows.length,3);
+  assert.equal(selectRathaSaptamiDualArunodaya(windows,byDate).date,"2037-01-23");
+  assert.deepEqual(selectRathaSaptamiDualArunodaya(windows.slice(1),byDate),{});
+  const setFirst=adjust=>windows.map((w,i)=>i!==0?w:{...w,start:new Date(Date.parse(w.end)-adjust).toISOString()});
+  assert.deepEqual(selectRathaSaptamiDualArunodaya(setFirst(30_000),byDate),{});
+  assert.deepEqual(selectRathaSaptamiDualArunodaya(setFirst(97*60_000),byDate),{});
 });

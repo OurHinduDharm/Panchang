@@ -321,3 +321,14 @@ test("2037 Karka is a single date-only card and the neighbouring years keep thei
    }else assert.equal(card.muhurtaRule,"sankranti-punya-kala",y);
  }
 });
+
+test("2037 Ratha Saptami is separate from Narmada Jayanti and does not announce a premature bath",()=>{
+ const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-2037.json",import.meta.url),"utf8"));
+ const cards=events.filter(x=>x.title==="रथ सप्तमी / सूर्य जयंती");
+ assert.deepEqual(cards.map(x=>x.date),["2037-01-23"]);
+ const [card]=cards;
+ assert.equal(card.muhurtaRule,"ratha-saptami-calendar-only");
+ assert.match(card.description,/स्नान सप्तमी लगने के बाद करें/);
+ assert.equal(events.filter(x=>x.title==="नर्मदा जयंती"&&x.date===card.date).length,1);
+ assert.equal(events.filter(x=>x.title==="भीष्माष्टमी श्राद्ध"&&x.date==="2037-01-24").length,1);
+});
