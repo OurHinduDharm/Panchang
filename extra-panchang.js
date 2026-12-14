@@ -1685,7 +1685,7 @@ function classicalYogaKnowledgeFor(item, section){
         : "शुभ कर्मों में इस योग की आरम्भिक " + rule.ghati + " घटी (" + rule.ghati*24 + " मिनट) त्याज्य हैं।";
       return {heading:section,meaning,tyajyaPeriods:rule.periods,source:item.name === "चर" ? "ज्योतिःसारसागर — मुहूर्त्तचिन्तामणि १.२६ की टीका में उद्धृत" : "मुहूर्त्तचिन्तामणि १.२६"};
     }
-    return {heading:section,meaning:item.name === "मित्र" ? "मित्रता और सौहार्द का सूचक फल (नामानुसार)।" : null,source:item.name === "मित्र" ? "मुहूर्त्तचिन्तामणि १.२३–२४" : null};
+    return {heading:section,meaning:item.name === "मित्र" ? "मित्रता और सौहार्द का सूचक फल (नामानुसार)।" : "मुहूर्त्तचिन्तामणि में आनन्दादि योग अपने नाम के अनुरूप फल देने वाले कहे गए हैं।",source:"मुहूर्त्तचिन्तामणि १.२३–२४"};
   }
   return {...(CLASSICAL_YOGA_KNOWLEDGE[item.name] || {}),heading:"शास्त्रीय योग"};
 }
