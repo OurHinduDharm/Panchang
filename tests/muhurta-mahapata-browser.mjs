@@ -12,6 +12,7 @@ try{
  await page.route("**/*",async route=>{
   const u=new URL(route.request().url());
   if(u.origin!==origin)return route.abort();
+  if(u.pathname==="/embed-test.html")return route.fulfill({contentType:"text/html",body:'<iframe id="preview" src="/shubh-muhurat.html" style="width:100%;height:4000px;border:0"></iframe>'});
   const file=resolve(root,"."+u.pathname);
   if(!file.startsWith(root+sep))return route.abort();
   try{return route.fulfill({contentType:extname(file)===".html"?"text/html":"text/javascript",body:await readFile(file)})}
@@ -25,18 +26,28 @@ try{
  assert.equal(await section.locator(".special-kaal-middle").count(),rows.length);
  assert.equal(await section.locator(".special-kaal-duration").count(),rows.length);
  assert.equal(await section.locator(".special-mahapata-guide").count(),1);
- assert.equal(await section.locator(".special-kaal-verse").isVisible(),false);
- assert.match(await section.locator(".special-mahapata-guide summary").innerText(),/पंचांग ज्ञान/);
- assert.equal(await section.locator(".special-mahapata-guide summary svg").count(),1);
+ const mahaGyan=page.getByRole("button",{name:"महापात पुण्यकाल का पंचांग ज्ञान पढ़ें"});
+ await mahaGyan.waitFor();
+ assert.equal(await mahaGyan.innerText(),"📖");
+ assert.equal(await section.locator(".special-mahapata-guide").isVisible(),false);
  assert.match(await section.locator(".special-kaal-date").first().innerText(),/वार/);
- await section.locator(".special-mahapata-guide summary").click();
- assert.equal(await section.locator(".special-kaal-verse").isVisible(),true);
- assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await mahaGyan.click();
+ const popup=page.locator("dialog.punya-gyan-dialog");
+ await popup.waitFor({state:"visible"});
+ assert.equal(await popup.locator(".special-kaal-verse").isVisible(),true);
+ assert.match(await popup.innerText(),/सूर्यसिद्धान्त/);
+ assert.equal(await popup.locator("a[href*='stotra.html']").count(),1);
+ await popup.getByRole("button",{name:"बंद करें"}).click();
+ await popup.waitFor({state:"detached"});
+ assert.equal(await mahaGyan.evaluate(el=>document.activeElement===el),true);
  await page.locator("#mahapata-month").selectOption("12");
  await page.waitForFunction(n=>document.querySelectorAll("#special-punya-kaal .special-kaal-card").length===n&&document.querySelector("#special-punya-kaal .special-kaal-date")?.textContent.match(/दिसंबर|दिसम्बर/),publicSpecialPunyaKaalMonth(null,2026,12).length);
- assert.equal(await section.locator(".special-mahapata-guide").evaluate(x=>x.open),true);
+ await mahaGyan.click();
+ await popup.waitFor({state:"visible"});
+ await page.keyboard.press("Escape");
+ await popup.waitFor({state:"detached"});
  // Day and month controls stay independent, including when the CDN is blocked.
- assert.equal(await page.locator("#mahapata-title").innerText(),"साधना हेतु विशेष पुण्यकाल");
+ assert.match(await page.locator("#mahapata-title").innerText(),/^साधना हेतु विशेष पुण्यकाल/);
  assert.equal(await page.locator("#date").inputValue(),"2026-12-14");
  assert.match(await page.locator("#selected-date").innerText(),/सोमवार/);
  await page.locator("#day-next").click();
@@ -77,28 +88,21 @@ try{
  assert.equal(await varuni.locator(".varuni-significance").count(),0);
  assert.doesNotMatch(await ordinary.innerText(),/सूर्यग्रहणों|गंगास्नान|त्रयोदशी/);
  assert.doesNotMatch(await rare.innerText(),/कुलोद्धार/);
- const knowledge=page.locator("#varuni-knowledge");
- assert.equal(await knowledge.evaluate(el=>el.open),false);
- await knowledge.locator("summary").click();
- assert.equal(await knowledge.evaluate(el=>el.open),true);
- assert.match(await knowledge.innerText(),/गंगास्नान/);
- assert.match(await knowledge.innerText(),/निर्णयसिन्धु/);
- assert.match(await knowledge.innerText(),/सौ सूर्यग्रहणों/);
- assert.match(await knowledge.innerText(),/करोड़ सूर्यग्रहणों/);
- assert.match(await knowledge.innerText(),/मन्त्र-जप/);
- assert.match(await knowledge.innerText(),/स्तोत्रात्मक उपासना/);
- for(const guide of [knowledge,section.locator(".special-mahapata-guide")]){
-  const link=guide.getByRole("link",{name:"स्तोत्रात्मक उपासना",includeHidden:true});
-  assert.equal(await link.count(),1);
-  assert.equal(await link.getAttribute("href"),"https://ourhindudharm.blogspot.com/p/stotra.html?m=1");
-  assert.equal(await link.getAttribute("target"),"_blank");
- }
- assert.equal(await page.locator(".varuni-yoga-card a[href*='stotra.html'], #special-punya-kaal .special-kaal-card a[href*='stotra.html']").count(),0);
- assert.match(await knowledge.innerText(),/नारदपुराण २.४१.४४/);
- assert.equal(await knowledge.locator("summary svg").count(),1);
- assert.match(await knowledge.locator("blockquote").innerText(),/त्रिकोटिकुलमुद्धरेत्/);
+ const varuniGyan=page.getByRole("button",{name:"वारुणी, महावारुणी एवं महामहावारुणी योग का पंचांग ज्ञान पढ़ें"});
+ assert.equal(await varuniGyan.innerText(),"📖");
+ assert.equal(await page.locator("#varuni-knowledge").isVisible(),false);
+ await varuniGyan.click();
+ await popup.waitFor({state:"visible"});
+ for(const phrase of ["गंगास्नान","निर्णयसिन्धु","सौ सूर्यग्रहणों","करोड़ सूर्यग्रहणों","मन्त्र-जप","स्तोत्रात्मक उपासना","नारदपुराण २.४१.४४"])assert.ok((await popup.innerText()).includes(phrase),phrase);
+ assert.doesNotMatch(await popup.innerText(),/स्तोत्रपाठ सामान्य|पृथक गुणित फल/);
+ const link=popup.getByRole("link",{name:"स्तोत्रात्मक उपासना"});
+ assert.equal(await link.getAttribute("href"),"https://ourhindudharm.blogspot.com/p/stotra.html?m=1");
+ assert.equal(await link.getAttribute("target"),"_blank");
+ assert.match(await popup.locator("blockquote").innerText(),/त्रिकोटिकुलमुद्धरेत्/);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
- await knowledge.locator("summary").click();
+ await popup.getByRole("button",{name:"बंद करें"}).click();
+ await popup.waitFor({state:"detached"});
+ assert.equal(await varuniGyan.evaluate(el=>document.activeElement===el),true);
  assert.equal(await page.locator('#varuni-events [data-special-date="2028-03-23"]').count(),0);
  await ordinary.locator(".varuni-next").click();
  assert.equal(await ordinary.getAttribute("data-special-date"),"2028-03-23");
@@ -129,4 +133,14 @@ try{
  await page.goto(origin+"/shubh-muhurat.html?year=2040&month=12");
  await page.locator("#mahapata-status").getByText("स्वीकृत वर्ष 2026–2030 और मास चुनें।").waitFor();
  assert.equal(await section.locator(".special-kaal-card").count(),0);
+ await page.goto(origin+"/embed-test.html");
+ const embedded=page.frameLocator("#preview");
+ const book=embedded.locator("#varuni-title .punya-gyan-button");
+ await book.click();
+ const embeddedDialog=embedded.locator("dialog.punya-gyan-dialog");
+ await embeddedDialog.waitFor({state:"visible"});
+ const closeBox=await embeddedDialog.getByRole("button",{name:"बंद करें"}).boundingBox();
+ assert.ok(closeBox&&closeBox.y>=0&&closeBox.y+closeBox.height<=800,"Embedded popup close button stays in mobile viewport");
+ await embeddedDialog.getByRole("button",{name:"बंद करें"}).click();
+ await embeddedDialog.waitFor({state:"detached"});
 }finally{await browser.close()}
