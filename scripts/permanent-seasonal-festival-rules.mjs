@@ -981,14 +981,39 @@ export const majorFestivalRules = [
       const result=reviewAkshayaTritiya(days.filter(day=>dates.has(day.date)));
       return {date:result.candidateDate,evidence:result.reason};
     }},
-  {contentKey:"श्री वामनावतार भगवान का प्राकट्य",title:"श्री वामनावतार भगवान का प्राकट्य",ruleId:"vamana-jayanti-madhyahna-review",ruleVersion:"1",
-    source:"धर्मसिन्धु, भाद्रपद वामन जयंती; existing full tithi-nakshatra resolver; date-only Jayanti, not Parana approval",
+  {contentKey:"श्री वामनावतार भगवान का प्राकट्य",title:"श्री वामनावतार भगवान का प्राकट्य",ruleId:"vamana-jayanti-madhyahna-review",ruleVersion:"2",
+    source:"भागवत 8.18.5 (https://vedabase.io/en/library/sb/8/18/5/) and निर्णयसिन्धु II, भाद्रपद: date-only Prakatya at full joint Madhyahna when the prior sunrise-day overlap is only after local midnight; preserve other धर्मसिन्धु decisions, vrata and Parana",
     hinduTithi:"भाद्रपद शुक्ल द्वादशी",calculate({year,dailyPanchang}){
       const result=resolveFestivalObservanceFromAnnualPanchang({id:"vamana-jayanti",dateType:"tithi",ruleId:"vamana-jayanti-madhyahna-review",lunarMonth:"भाद्रपद",monthKind:"regular"},year,dailyPanchang);
       const date=result.selectedDate;
       const evidence=result.evaluations?.find(row=>row.date===date);
       // Hold Ekadashi-only branches until ritual and legacy label review.
       if(!date||!evidence?.relevantTithis?.some(row=>row.index===11)||result.selectionBasis?.includes("ekadashi-shravana")||result.selectionBasis?.includes("viddha-ekadashi"))return {};
+      // This card is the appearance, not the Shravana-Dwadashi fast.
+      // Do not count overlap wholly after civil midnight as an appearance
+      // on the previous calendar date. Require full joint Madhyahna on
+      // the next date; neither partial ties nor overlaps on two civil
+      // dates use this exception. One minute guards scanner uncertainty.
+      if(result.selectionBasis==="dharmasindhu-two-shravana-days-earlier"){
+        const joint=result.evaluations.filter(row=>row.nakshatraComplete&&row.dwadashiShravanaMs>0);
+        if(joint.length===2&&joint[0].date===date){
+          const [early,later]=joint;
+          const m=60000,ms=Date.parse;
+          const localMidnight=ms(later.date+"T00:00:00+05:30");
+          const sunrise=ms(dailyPanchang.find(d=>d.date===later.date)?.sunrise);
+          const sunset=ms(dailyPanchang.find(d=>d.date===later.date)?.sunset);
+          const middleLo=sunrise+(sunset-sunrise)*2/5,middleHi=sunrise+(sunset-sunrise)*3/5;
+          const windows=row=>row.relevantTithis.filter(t=>t.index===11).flatMap(t=>row.nakshatraBounds
+            .filter(n=>n.index===21).map(n=>[Math.max(ms(t.start),ms(n.start)),Math.min(ms(t.end),ms(n.end))]))
+            .filter(([a,b])=>a<b);
+          const earlier=windows(early),laterWindows=windows(later);
+          if(earlier.length===1&&laterWindows.length===1&&
+             earlier[0][0]>localMidnight+m&&earlier[0][1]===sunrise&&sunrise-earlier[0][0]>m&&
+             laterWindows[0][0]===sunrise&&sunrise<sunset&&
+             sunrise+m<middleLo&&middleHi+m<laterWindows[0][1])
+            return {date:later.date,evidence:"vamana-prakatya-joint-madhyahna-after-predawn-only"};
+        }
+      }
       return {date,evidence:result.selectionBasis};
     }},
   // The existing unqualified Gupta templates originate in Ashadha.
