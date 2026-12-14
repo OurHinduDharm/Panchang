@@ -7,6 +7,7 @@ import {hydrateNavratriYogaEvidence,reviewAnnualNavratri} from "../scripts/annua
 import {assembleCalculatedFestivalYear, getHybridFestivalMonth} from "../scripts/assemble-hybrid-festival-year.mjs";
 import {calculateDirectAnnualScope, combineDirectFestivalScopes, auditDirectCatalogueBindings} from "../scripts/calculate-direct-annual-scope.mjs";
 
+import {reviewBhishmaAshtami} from "../scripts/calculate-direct-bhishma.mjs";
 import {calculateGitaJayantiCompanion} from "../scripts/calculate-direct-named-vrata-batch.mjs";
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
 import {majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart} from "../scripts/permanent-seasonal-festival-rules.mjs";
@@ -81,7 +82,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const data = result.calculation;
     assert.ok(data, JSON.stringify(result.issues));
     assertGitaCompanion(result,input.annual);
-    assert.equal(result.scopes.length, 8);
+    assert.equal(result.scopes.length, 9);
     assert.equal(data.inventory.records.length, result.scopes.reduce((sum, scope) => sum + scope.expected, 0));
     if (year === 2026) assert.equal(result.coverage, null);
     else {
@@ -894,7 +895,9 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       }
       // Count the additional annual slot only where the monthly decision
       // could not be merged. Do not weaken the prior inventory assertion.
-      assert.equal(result.coverage.expected-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
+      const bhishma=data.inventory.records.filter(r=>/^bhishma-/.test(r.ruleId));
+      assert.equal(bhishma.length,1);
+      assert.equal(result.coverage.expected-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
@@ -1682,6 +1685,22 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(i=>
           i.occurrenceId===gita.occurrenceId&&i.reason==="independent-gita-mokshada-companion-mismatch"));
       }
+      const bhishma=data.automatic.records.filter(r=>/^bhishma-/.test(r.ruleId));
+      const same={2034:"01-27",2036:"02-05",2038:"02-12",2039:"02-01",2040:"02-20"}[year];
+      if(same){
+        assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date]),[["भीष्माष्टमी एवं भीष्म तर्पण",year+"-"+same]]);
+      }else if(year===2033||year===2035){
+        assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date]),[
+          ["भीष्माष्टमी श्राद्ध",year===2033?"2033-02-06":"2035-02-15"],["भीष्म तर्पण",undefined]
+        ]);
+        assert.equal(bhishma[1].calculationStatus,"unresolved");
+      }else if(year===2037){
+        assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date]),[["भीष्माष्टमी श्राद्ध","2037-01-24"],["भीष्म तर्पण","2037-01-25"]]);
+        const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===bhishma[1]?{...r,date:"2037-01-24",selectedDate:"2037-01-24"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===bhishma[1].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
       const kartikaRows=data.automatic.records.filter(r=>r.contentKey==="कार्तिक मास प्रारंभ");
       const kartikaDates=["10-09","10-28","10-18","10-06","10-25","10-14","11-01","10-21"];
       assert.deepEqual(kartikaRows.map(r=>r.date),[year+"-"+kartikaDates[year-2033]]);
@@ -1840,7 +1859,7 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       }
       assert.ok(result.coverage,"independent coverage missing");
       assert.deepEqual(result.coverage.issues,[]);
-      assert.equal(result.scopes.length,8);
+      assert.equal(result.scopes.length,9);
       assert.equal(result.coverage.expected,data.inventory.records.length);
       assert.equal(data.inventory.records.length,data.automatic.records.length);
       // Owner screenshots: Pithoragarh local full-moon date and tithi
@@ -2079,6 +2098,21 @@ test("Independent Annapurna and Gayatri Purnima bindings use local astronomical 
     assert.equal(new Set(reports.filter(r=>r.key===key).map(r=>r.sunrise)).size,8,"independent local sunrise per observer");
   }
   console.log("DEVI_PURNIMA_MULTICITY="+JSON.stringify(reports));
+});
+
+test("Bhishma's Shraddha and Tarpana use independent local windows, not the same festival label",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const y37=sampleFestivalPanchangDays(2037,loc,17,14);
+  assert.deepEqual(reviewBhishmaAshtami(y37),{kind:"split",shraddha:"2037-01-24",tarpana:"2037-01-25"});
+  assert.deepEqual(reviewBhishmaAshtami(y37.filter(d=>d.date!=="2037-01-25")),{kind:"held"});
+  assert.deepEqual(reviewBhishmaAshtami(y37.map(d=>d.date==="2037-01-25"?{...d,sunRashiIndex:10}:d)),
+    {kind:"held"},"do not apply the Makara split as a Kumbha ruling");
+  const noDawn=sampleFestivalPanchangDays(2035,loc,36,17);
+  assert.deepEqual(reviewBhishmaAshtami(noDawn),{kind:"split",shraddha:"2035-02-15"});
+  const ordinary=sampleFestivalPanchangDays(2040,loc,43,17);
+  assert.deepEqual(reviewBhishmaAshtami(ordinary),{kind:"common",date:"2040-02-20"});
+  // The dual-partial 2028 geometry needs a native precedence rule.
+  assert.deepEqual(reviewBhishmaAshtami(annual(2028).dailyPanchang),{kind:"held"});
 });
 
 test("Chaitra full first Pratipada wins over the second sunrise with a short morning tail",()=>{

@@ -130,6 +130,42 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   };
   const physicalCycles=physicalTithis(days);
   const cycles = physicalCycles.filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  // Independently enumerate Bhishma's two different rite windows from
+  // the actual Magha Ashtami, not from the resolver's label or result.
+  {
+    const matches=cycles.filter(c=>c.index===7&&c.months.size===1&&c.months.has("माघ"));
+    const c=matches.length===1?matches[0]:null;
+    let shraddha,tarpana,kind;
+    if(c){
+      const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
+      if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>completeDay(d,days[i+k]))){
+        const a=Date.parse(c.start),b=Date.parse(c.end),ds=days.slice(i,j+1);
+        const span=ds.map(d=>{
+          const r=Date.parse(d.sunrise),z=Date.parse(d.sunset);
+          return {d,r,z,start:Math.floor((3*r+2*z)/5),end:Math.floor((2*r+3*z)/5)};
+        });
+        const mids=span.filter(x=>a<x.end&&x.start<b);
+        const rises=span.filter(x=>a<=x.r&&x.r<b);
+        const sh=mids.length===1&&a+60000<mids[0].start&&mids[0].end+60000<b?mids[0]:null;
+        const ta=rises.length===1&&a+60000<rises[0].r&&rises[0].r+60000<b?rises[0]:null;
+        if(sh&&ta?.d.date===sh.d.date){kind="common";shraddha=sh.d.date;}
+        if(sh&&!rises.length&&ds.length===1&&sh.r+60000<a&&b+60000<Date.parse(days[j+1].sunrise)){
+          kind="split";shraddha=sh.d.date;
+        }
+        if(sh&&ta&&ds.length===2&&Date.parse(ta.d.date)-Date.parse(sh.d.date)===86400000&&
+           sh.r+60000<a&&b+60000<ta.start&&
+           dailyPanchang.find(d=>d.date===sh.d.date)?.sunRashiIndex===9&&dailyPanchang.find(d=>d.date===ta.d.date)?.sunRashiIndex===9){
+          kind="split";shraddha=sh.d.date;tarpana=ta.d.date;
+        }
+      }
+    }
+    const entries=kind==="split"?
+      [["भीष्माष्टमी श्राद्ध","bhishma-ashtami-shraddha-madhyahna",shraddha],["भीष्म तर्पण","bhishma-tarpana-udaya",tarpana]]:
+      [["भीष्माष्टमी एवं भीष्म तर्पण","bhishma-ashtami-common",kind==="common"?shraddha:undefined]];
+    for(const [contentKey,ruleId,date] of entries)
+      expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,
+        first:c?.first,last:c?.last,mustHold:!date,hinduTithi:"माघ शुक्ल अष्टमी"});
+  }
   // Independently enumerate the newly bound ordinary annual profiles
   // from physical cycles and local ritual windows.
   for(const [contentKey,month,index,,window] of [
@@ -1285,6 +1321,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId: id, reason: "invalid-scoped-calculation-date"});
       else if ((ref.first && (date < ref.first || date > ref.last)) || (ref.date && date !== ref.date))
         issues.push({occurrenceId: id, reason: "date-outside-independent-occurrence"});
+      else if (ref.hinduTithi && result.hinduTithi!==ref.hinduTithi)
+        issues.push({occurrenceId:id,reason:"independent-ritual-tithi-mismatch"});
       else if (ref.monthStartTithi && result.hinduTithi!==ref.monthStartTithi)
         issues.push({occurrenceId:id,reason:"independent-month-start-sunrise-tithi-mismatch"});
       else if (ref.trisprishaParana) {
