@@ -185,3 +185,21 @@ export function approvedVaruniEvents(now=Date.now(),includePast=false){
  if(!Number.isFinite(now))return [];
  return [...rows.filter(isApprovedSpecialPunyaKaalCandidate),...extendedRows].filter(r=>varuniType(r.labels[0])&&Number.isFinite(Date.parse(r.startTime))&&Date.parse(r.endTime)>Date.parse(r.startTime)&&(includePast||Date.parse(r.endTime)>now)).map(r=>({...r,labels:[...r.labels],type:varuniType(r.labels[0])})).sort((a,b)=>Date.parse(a.startTime)-Date.parse(b.startTime));
 }
+
+// Select just one matching row on demand. No future card list is constructed.
+// Dates uniquely identify each type in this bounded, reviewed register.
+export function findVaruniEvent(type,{now=Date.now(),date=null,direction=0}={}){
+ if(!["varuni","mahavaruni","mahamahavaruni"].includes(type)||!Number.isFinite(now)||![-1,0,1].includes(direction))return null;
+ if(date!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+ let selected=null;
+ for(const group of [rows,extendedRows])for(const r of group){
+  if(group===rows&&!isApprovedSpecialPunyaKaalCandidate(r))continue;
+  if(varuniType(r.labels[0])!==type||!Number.isFinite(Date.parse(r.startTime))||!(Date.parse(r.endTime)>Date.parse(r.startTime)))continue;
+  if(date===null){if(direction!==0||Date.parse(r.endTime)<=now)continue;}
+  else if(direction===0){if(r.date!==date)continue;}
+  else if(direction===1){if(r.date<=date)continue;}
+  else if(r.date>=date)continue;
+  if(!selected||(direction===-1?r.date>selected.date:r.date<selected.date))selected=r;
+ }
+ return selected?{...selected,labels:[...selected.labels],type}:null;
+}
