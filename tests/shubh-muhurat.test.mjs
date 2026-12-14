@@ -15,3 +15,23 @@ test("real library across three cities and three dates",()=>{
   assert.ok(r.rows.slice(1).every(v=>v.window));assert.equal(r.day?.length,8);assert.equal(r.night?.length,8);
  }
 });
+
+import {stepMuhurtaDay,stepMahapataMonth,todayInIndia,formatMuhurtaDate,formatMahapataMonth} from "../shubh-muhurat-date-nav.mjs";
+test("day navigation respects leap days, year boundaries, IST midnight and range",()=>{
+ assert.equal(stepMuhurtaDay("2028-02-28",1),"2028-02-29");
+ assert.equal(stepMuhurtaDay("2028-03-01",-1),"2028-02-29");
+ assert.equal(stepMuhurtaDay("2027-01-01",-1),"2026-12-31");
+ assert.equal(stepMuhurtaDay("2026-01-01",-1),null);
+ assert.equal(stepMuhurtaDay("2040-12-31",1),null);
+ assert.equal(stepMuhurtaDay("2027-02-29",1),null);
+ assert.equal(todayInIndia(new Date("2026-12-13T18:30:00Z")),"2026-12-14");
+ assert.match(formatMuhurtaDate("2026-12-14"),/सोमवार.*14.*दिस[ंम्]+बर.*2026/);
+});
+test("Mahapata navigation is monthly and respects its shorter approved range",()=>{
+ assert.deepEqual(stepMahapataMonth(2026,12,1),{year:2027,month:1});
+ assert.deepEqual(stepMahapataMonth(2027,1,-1),{year:2026,month:12});
+ assert.equal(stepMahapataMonth(2026,1,-1),null);
+ assert.equal(stepMahapataMonth(2030,12,1),null);
+ assert.equal(stepMahapataMonth(2031,1,0),null);
+ assert.match(formatMahapataMonth(2026,12),/दिस[ंम्]+बर.*2026/);
+});
