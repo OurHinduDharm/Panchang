@@ -1648,11 +1648,14 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         const editSeam=(i,edit)=>seam.map((d,j)=>i===j?edit(d):d);
         const adhika=editSeam(1,d=>({...d,sunriseTithi:{...d.sunriseTithi,masa:"अधिक कार्तिक"}}));
         assert.deepEqual(selectPurnimantaKartikaStart({year,dailyPanchang:adhika}),{});
-        const gap=editSeam(0,d=>({...d,tithiIntervals:d.tithiIntervals.filter(t=>t.index!==15)}));
+        const isPratipada=t=>t.tithi==="प्रतिपदा",isDvitiya=t=>t.tithi==="द्वितीया";
+        assert.equal(seam[0].tithiIntervals.filter(isPratipada).length,1);
+        assert.equal(seam[0].tithiIntervals.filter(isDvitiya).length,1);
+        const gap=editSeam(0,d=>({...d,tithiIntervals:d.tithiIntervals.filter(t=>!isPratipada(t))}));
         assert.deepEqual(selectPurnimantaKartikaStart({year,dailyPanchang:gap}),{});
         const nearSunrise=new Date(Date.parse(seam[1].sunrise)-30000).toISOString();
-        const near=editSeam(0,d=>({...d,tithiIntervals:d.tithiIntervals.map(t=>t.index===15
-          ?{...t,endTime:nearSunrise}:t.index===16?{...t,startTime:nearSunrise}:t)}));
+        const near=editSeam(0,d=>({...d,tithiIntervals:d.tithiIntervals.map(t=>isPratipada(t)
+          ?{...t,endTime:nearSunrise}:isDvitiya(t)?{...t,startTime:nearSunrise}:t)}));
         assert.deepEqual(selectPurnimantaKartikaStart({year,dailyPanchang:near}),{});
       }
       if(year===2033)assert.equal(data.automatic.records.find(r=>r.contentKey==="ऋषि पंचमी")?.calculationStatus,"selected");
