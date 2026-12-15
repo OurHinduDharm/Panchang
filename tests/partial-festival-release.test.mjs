@@ -449,3 +449,12 @@ test("Kumbha Tarpana keeps the distinct night and post-Madhyahna dates without t
     }
   }
 });
+
+test("2039 Ashwin kshaya Saptami is a distinct date-only Kalaratri card",()=>{
+ const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-2039.json",import.meta.url),"utf8"));
+ const rows=events.filter(e=>/शारदीय नवरात्र सप्तमी.*कालरात्रि/.test(e.title));
+ assert.deepEqual(rows.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[["2039-10-23","आश्विन शुक्ल सप्तमी",""]]);
+ for(const [label,date] of [[/शारदीय नवरात्र षष्ठी.*कात्यायनी/,"2039-10-23"],[/^मासिक दुर्गाष्टमी$/,"2039-10-24"],[/शारदीय नवरात्र महानवमी/,"2039-10-25"],[/^शारदीय नवरात्र पारण$/,"2039-10-26"]]){
+   assert.equal(events.filter(e=>e.date===date&&label.test(e.title)).length,1);
+ }
+});

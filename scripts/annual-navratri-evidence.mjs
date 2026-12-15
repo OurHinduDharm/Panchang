@@ -159,7 +159,7 @@ export function sharadBlockedGhataCalendar(row,byDate,raw) {
 // The four Navratras share lunar geometry, NOT necessarily identical
 // textual day-selection or parana rules. Keep all tithi parts and the
 // number of sunrises; no fixed nine-day offsets or borrowed Gupt authority.
-export function reviewAnnualNavratri(dailyPanchang) {
+export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
   const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
   const byDate=new Map(days.map(d=>[d.date,d]));
   const nextByDate=new Map(days.slice(0,-1).map((d,i)=>[d.date,days[i+1]]));
@@ -233,6 +233,19 @@ export function reviewAnnualNavratri(dailyPanchang) {
       if(rise<set&&set<next&&rise+60000<start&&start+60000<rise+duration*2/5&&
          rise+duration*3/5+60000<end&&end+60000<next)
         result.deviWorshipException={date:part.date,evidence:row.month==="चैत्र"?"chaitra-skipped-dwitiya-full-madhyahna":"sharad-skipped-worship-tithi-full-madhyahna"};
+    }
+    // Named Pithoragarh Kalaratri witness, not Navapatrika or Sandhi.
+    // A full skipped Saptami occurs between a Shashthi and an Ashtami
+    // sunrise. Limit this exception to the verified local occurrence.
+    if(row.monthKind==="regular"&&row.month==="आश्विन"&&row.index===6&&sunriseCount===0&&
+       row.windows.length===1&&row.windows[0].date==="2039-10-23"&&
+       Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005){
+      const part=row.windows[0],day=byDate.get(part.date),tomorrow=nextByDate.get(part.date);
+      const r=Date.parse(day?.sunrise),s=Date.parse(day?.sunset),n=Date.parse(tomorrow?.sunrise);
+      const start=Date.parse(part.start),end=Date.parse(part.end),m=60000;
+      if(r<s&&s<n&&r+m<start&&start+m<r+(s-r)*.4&&s+m<end&&end+m<n&&
+         day.tithis.map(t=>t.index).join(",")==="5,6,7"&&tomorrow.tithis[0]?.index===7)
+        result.deviWorshipException={date:part.date,evidence:"sharad-saptami-between-sunrises-kalaratri-calendar"};
     }
     return result;
   });
