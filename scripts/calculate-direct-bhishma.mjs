@@ -9,6 +9,7 @@ const tarpanaKey="भीष्म तर्पण";
 const versionFor=key=>key===tarpanaKey?"2":"1";
 const label="माघ शुक्ल अष्टमी",ms=Date.parse;
 const kumbhaNightBasis="kumbha-already-present-no-prior-daylight-ashtami";
+const kumbhaDaylightBasis="kumbha-already-present-after-first-madhyahna";
 const byRite=[
   [combinedKey,"bhishma-ashtami-common"],
   [shraddhaKey,"bhishma-ashtami-shraddha-madhyahna"],
@@ -48,18 +49,23 @@ export function reviewBhishmaAshtami(dailyPanchang) {
     // Pithoragarh's published ekoddishta practice confirms this narrow
     // Madhyahna case: Kumbha is already present on both days, with
     // Ashtami starting after the first Madhyahna and fully covering the
-    // second. Resolve Tarpana separately only in the narrower case
-    // with no previous daylight Ashtami; the Uttaradi Chicago calendar
-    // (Feb 2024) explicitly has the following-day Tarpana in this
-    // geometry. Do not transfer it to a daylight onset or to ingress.
+    // second. Keep the two witnessed Tarpana branches distinct: Chicago
+    // (2024) for night onset, the Sanskrit India edition (2024 p.44)
+    // for post-Madhyahna daylight onset. London 2024 is a counterexample
+    // to using every one-dawn Kumbha Ashtami; do not permit any first
+    // Madhyahna overlap, ambiguous sunset boundary, or Kumbha ingress.
     const [prior,dawn]=local;
     if(windows.length===2&&dawn.date===sh.date&&
        local.every(d=>raw.get(d.date)?.sunRashiIndex===10)&&
        ms(dawn.date)-ms(prior.date)===86400000&&prior.end===dawn.rise&&
        prior.midEnd+60000<onset){
       const priorRaw=raw.get(prior.date);
-      if(prior.set+60000<onset&&dawn.rise-onset>60000&&priorRaw?.sunriseTithi?.tithi==="सप्तमी")
-        return {kind:"split",shraddha:sh.date,tarpana:ta.date,tarpanaBasis:kumbhaNightBasis};
+      if(dawn.rise-onset>60000&&priorRaw?.sunriseTithi?.tithi==="सप्तमी"){
+        if(prior.set+60000<onset)
+          return {kind:"split",shraddha:sh.date,tarpana:ta.date,tarpanaBasis:kumbhaNightBasis};
+        if(onset+60000<prior.set)
+          return {kind:"split",shraddha:sh.date,tarpana:ta.date,tarpanaBasis:kumbhaDaylightBasis};
+      }
       return {kind:"split",shraddha:sh.date};
     }
     return {kind:"held"};

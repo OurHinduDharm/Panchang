@@ -1903,11 +1903,16 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date]),[["भीष्माष्टमी एवं भीष्म तर्पण",year+"-"+same]]);
       }else if(year===2040){
         assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date,r.calculationStatus]),
-          [["भीष्माष्टमी श्राद्ध","2040-02-20","selected"],["भीष्म तर्पण",undefined,"unresolved"]]);
+          [["भीष्माष्टमी श्राद्ध","2040-02-20","selected"],["भीष्म तर्पण","2040-02-20","selected"]]);
+        assert.equal(bhishma[1].calculationEvidence,"kumbha-already-present-after-first-madhyahna");
         const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
-          r===bhishma[1]?{...r,date:"2040-02-20",selectedDate:"2040-02-20",calculationStatus:"selected"}:r)}};
+          r===bhishma[1]?{...r,date:"2040-02-19",selectedDate:"2040-02-19"}:r)}};
         assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>
-          i.occurrenceId===bhishma[1].occurrenceId&&i.reason==="unresolved-independent-ritual-date"));
+          i.occurrenceId===bhishma[1].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+        const wrongBasis={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===bhishma[1]?{...r,calculationEvidence:"kumbha-already-present-no-prior-daylight-ashtami"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,wrongBasis,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===bhishma[1].occurrenceId&&i.reason==="independent-bhishma-kumbha-tarpana-basis-mismatch"));
       }else if(year===2033||year===2035){
         assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date]),[
           ["भीष्माष्टमी श्राद्ध",year===2033?"2033-02-06":"2035-02-15"],["भीष्म तर्पण",undefined]
@@ -2494,8 +2499,18 @@ test("Bhishma's Shraddha and Tarpana use independent local windows, not the same
   for(const [year,day] of [[2032,18],[2040,20]]){
     const kumbha=sampleFestivalPanchangDays(year,loc,43,17);
     const sh=year+"-02-"+day;
-    assert.deepEqual(reviewBhishmaAshtami(kumbha),year===2032?{kind:"split",shraddha:sh,tarpana:sh,
-      tarpanaBasis:"kumbha-already-present-no-prior-daylight-ashtami"}:{kind:"split",shraddha:sh});
+    assert.deepEqual(reviewBhishmaAshtami(kumbha),{kind:"split",shraddha:sh,tarpana:sh,
+      tarpanaBasis:year===2032?"kumbha-already-present-no-prior-daylight-ashtami":
+        "kumbha-already-present-after-first-madhyahna"});
+    if(year===2040){
+      // London precedent: first-day Madhyahna is touched; this branch must not choose the later day.
+      const prior=year+"-02-19";
+      const earlier=kumbha.map(d=>d.date!==prior?d:{...d,tithiIntervals:d.tithiIntervals.map(t=>{
+        const key=t.tithi==="सप्तमी"?"endTime":t.tithi==="अष्टमी"?"startTime":null;
+        return key?{...t,[key]:new Date(Date.parse(t[key])-10800000).toISOString()}:t;
+      })});
+      assert.deepEqual(reviewBhishmaAshtami(earlier),{kind:"held"});
+    }
     const ingress=kumbha.map(d=>d.date===year+"-02-"+(day-1)?{...d,sunRashiIndex:9}:d);
     assert.deepEqual(reviewBhishmaAshtami(ingress),{kind:"held"},"no assumption about Makara-to-Kumbha transitions");
   }
