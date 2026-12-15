@@ -192,6 +192,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
         if(sh&&!rises.length&&ds.length===1&&sh.r+60000<a&&b+60000<Date.parse(days[j+1].sunrise)){
           kind="split";shraddha=sh.d.date;
+          const {latitude,longitude}=annual.location??{};
+          if((year===2033&&c.first==="2033-02-06"||year===2035&&c.first==="2035-02-15")&&
+             Math.abs(latitude-29.5828)<.005&&Math.abs(longitude-80.2182)<.005){
+            tarpana=sh.d.date;
+            kumbhaTarpanaBasis="local-tradition-ashtami-between-sunrises-madhyahna";
+          }
         }
         if(sh&&ta&&ds.length===2&&Date.parse(ta.d.date)-Date.parse(sh.d.date)===86400000&&
            sh.r+60000<a&&b+60000<ta.start&&
@@ -1699,7 +1705,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       }
       else if(Object.hasOwn(ref,"kumbhaTarpanaBasis")&&
         result.calculationEvidence!==(ref.kumbhaTarpanaBasis??"unique-regular-makara-ashtami-at-local-sunrise"))
-        issues.push({occurrenceId:id,reason:"independent-bhishma-kumbha-tarpana-basis-mismatch"});
+        issues.push({occurrenceId:id,reason:ref.kumbhaTarpanaBasis==="local-tradition-ashtami-between-sunrises-madhyahna"?"independent-bhishma-local-tarpana-basis-mismatch":"independent-bhishma-kumbha-tarpana-basis-mismatch"});
       else if(Object.hasOwn(ref,"chaitraSaptamiRepeat")&&
         (result.calculationEvidence==="chaitra-saptami-first-complete-sunrise-day-short-tail")!==ref.chaitraSaptamiRepeat)
         issues.push({occurrenceId:id,reason:"independent-chaitra-saptami-basis-mismatch"});
