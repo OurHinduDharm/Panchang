@@ -256,6 +256,11 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
       event.muhurtaRule="bhishma-tarpana-local-madhyahna";
       delete event.muhurtaRules;
     }
+    if(rule.ruleId==="navratri-mahanavami-evening-udaya"&&
+       row.calculationEvidence==="navami-unique-udaya-local-daylight-homa-witness"&&event.date==="2039-10-25"){
+      event.muhurtaRule="sharad-navami-homa-daylight";
+      delete event.muhurtaRules;
+    }
     if(rule.ruleId==="navratri-unique-udaya"&&row.hinduTithi==="चैत्र शुक्ल सप्तमी"&&
        row.calculationEvidence==="chaitra-saptami-first-complete-sunrise-day-short-tail"){
       event.description="चैत्र नवरात्र के सातवें दिन माँ कालरात्रि की पूजा होती है। इस बार सप्तमी पहले सूर्योदय से अगले सूर्योदय तक पूरी है और दूसरे दिन सूर्योदय के बाद थोड़ी देर ही रहती है। इसलिए सातवें दिन की तारीख़ पहले दिन रखी गई है।";

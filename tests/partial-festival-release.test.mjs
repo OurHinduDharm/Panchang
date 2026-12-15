@@ -466,3 +466,12 @@ test("2039 annual Mahashtami is date only and substitutes the same-day monthly c
   ["शारदीय नवरात्र महाष्टमी — माँ महागौरी","आश्विन शुक्ल अष्टमी",""]
  ]);
 });
+
+test("only the witnessed 2039 Maha Navami card carries the local Homa window",()=>{
+ for(let year=2031;year<=2040;year++){
+   const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+   const homa=events.filter(e=>e.muhurtaRule==="sharad-navami-homa-daylight");
+   assert.deepEqual(homa.map(({date,title,hinduTithi})=>[date,title,hinduTithi]),year===2039?
+    [["2039-10-25","शारदीय नवरात्र महानवमी — माँ सिद्धिदात्री","आश्विन शुक्ल नवमी"]]:[]);
+ }
+});

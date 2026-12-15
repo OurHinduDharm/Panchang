@@ -480,7 +480,7 @@ export function selectPurnimantaKartikaStart({year,dailyPanchang}){
 // sunset, with Ashtami at sunrise. Otherwise use the unique Navami
 // sunrise, only with complete physical cycles. A witnessed repeated
 // Navami with a full first sunrise day and a second morning tail is separate.
-export function selectSharadiyaMahaNavami(dailyPanchang){
+export function selectSharadiyaMahaNavami(dailyPanchang,location){
   const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
   const cycles=reviewTithiWindowCycles(days,[["ashtami","आश्विन",7],["navami","आश्विन",8]],
     (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
@@ -499,7 +499,18 @@ export function selectSharadiyaMahaNavami(dailyPanchang){
   if(earlier.length===1)return {date:earlier[0],evidence:"navami-ashtami-viddha-six-ghatis-after-sunset"};
   if(earlier.length)return {};
   const rises=n[0].windows.filter(w=>Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise));
-  if(rises.length===1&&end-Date.parse(rises[0].start)>60000)return {date:rises[0].date,evidence:"navami-unique-udaya-no-ashtami-viddha-window"};
+  if(rises.length===1&&end-Date.parse(rises[0].start)>60000){
+    const date=rises[0].date;
+    const here=byDate.get(date),previous=byDate.get("2039-10-24");
+    const rise=Date.parse(here?.sunrise),set=Date.parse(here?.sunset),prevSet=Date.parse(previous?.sunset);
+    // One directly witnessed local date only. Dharmasindhu distinguishes
+    // daytime and nighttime Sandhi and leaves Homa observance to kula practice.
+    if(date==="2039-10-25"&&Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005&&
+       n[0].windows.length===2&&n[0].windows[0].date===previous?.date&&
+       prevSet+25*60000<start&&start+25*60000<rise&&rise<set&&set+60000<end)
+      return {date,evidence:"navami-unique-udaya-local-daylight-homa-witness"};
+    return {date,evidence:"navami-unique-udaya-no-ashtami-viddha-window"};
+  }
   // Nirnayadipa's Aparahna criterion (reported with a caveat in
   // Nirnayasindhu) agrees with Pithoragarh's named Maha Navami in
   // this narrow geometry. It does not move Parana or assign a clock time.
@@ -913,7 +924,7 @@ export const majorFestivalRules = [
   {contentKey:"शारदीय नवरात्र महानवमी माँ सिद्धिदात्री",title:"शारदीय नवरात्र महानवमी — माँ सिद्धिदात्री",
     ruleId:"navratri-mahanavami-evening-udaya",ruleVersion:"1",
     source:"Existing navratri-navami-ashtami-viddha and navratri-navami-udaya profiles; Pithoragarh approved 2026–2030 cards; six-ghati evening precedence or unique Navami sunrise; Nirnayasindhu reports Nirnayadipa Aparahna criterion, supported for full first day / second morning tail by published Pithoragarh Maha Navami",
-    hinduTithi:"आश्विन शुक्ल नवमी",calculate:({dailyPanchang})=>selectSharadiyaMahaNavami(dailyPanchang)},
+    hinduTithi:"आश्विन शुक्ल नवमी",calculate:({dailyPanchang,provenance})=>selectSharadiyaMahaNavami(dailyPanchang,provenance?.location)},
   ...[["माघ","माघ मास प्रारम्भ"],["कार्तिक","कार्तिक मास प्रारंभ"]].map(([month,contentKey])=>({
     contentKey,ruleId:"purnimanta-month-start-unique-udaya",ruleVersion:"2",
     source:month==="माघ"

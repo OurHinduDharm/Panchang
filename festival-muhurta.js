@@ -638,6 +638,20 @@ const rules = {
     return { label: "रक्षाबंधन सूत्रबंधन मुहूर्त", status: "calculated", windows, note: bhadraNote };
   },
 
+  "sharad-navami-homa-daylight"(context) {
+    const label="नवमी हवन का दिनमान";
+    const rise=validDate(context.sunrise),set=validDate(context.sunset);
+    const tz=context.timeZone||"Asia/Kolkata",loc=context.location;
+    if(localDateKey(context.date,tz)!=="2039-10-25"||
+       !(Math.abs((loc?.latitude??loc?.lat)-29.5828)<.005&&Math.abs((loc?.longitude??loc?.lon)-80.2182)<.005)||
+       !rise||!set||set<=rise||
+       !collectNamedIntervals(context.tithis,row=>Number(row?.index??row?.number??row?.value)===8)
+         .some(part=>part.start<=rise&&part.end.getTime()>set.getTime()+60000))
+      return {label,status:"unavailable"};
+    return {label,status:"calculated",windows:[interval(rise,set,label,
+      "आश्विन शुक्ल नवमी पूरे दिनमान में है। हवन अपने कुलाचार के अनुसार करें।")]};
+  },
+
   "sandhi-puja"(context) {
     // संधि पूजा का खगोलीय काल शुक्ल अष्टमी-नवमी की संधि है।
     const tithiValue = context.tithi && typeof context.tithi === "object"
