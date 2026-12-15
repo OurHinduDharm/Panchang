@@ -332,3 +332,12 @@ test("2037 Ratha Saptami is separate from Narmada Jayanti and does not announce 
  assert.equal(events.filter(x=>x.title==="नर्मदा जयंती"&&x.date===card.date).length,1);
  assert.equal(events.filter(x=>x.title==="भीष्माष्टमी श्राद्ध"&&x.date==="2037-01-24").length,1);
 });
+
+test("2035 Raksha Bandhan stays distinct from ordinary Purnima and its fast",()=>{
+  const file=new URL("../data/festivals/partial-2035.json",import.meta.url);
+  const {events}=JSON.parse(readFileSync(file,"utf8"));
+  const raksha=events.filter(e=>/रक्षाबंधन/.test(e.title));
+  assert.deepEqual(raksha.map(e=>[e.date,e.muhurtaRule]),[["2035-08-18","raksha-bandhan-thread"]]);
+  for(const title of ["श्रावण पूर्णिमा","श्रावण पूर्णिमा व्रत"])
+    assert.deepEqual(events.filter(e=>e.title===title).map(e=>e.date),["2035-08-18"]);
+});

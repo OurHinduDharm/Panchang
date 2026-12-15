@@ -1944,6 +1944,16 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
           ?{...t,endTime:nearSunrise}:isDvitiya(t)?{...t,startTime:nearSunrise}:t)}));
         assert.deepEqual(selectPurnimantaKartikaStart({year,dailyPanchang:near}),{});
       }
+      if(year===2035){
+        const row=data.automatic.records.find(r=>r.contentKey==="रक्षाबंधन श्रावण पूर्णिमा");
+        assert.equal(row.calculationStatus,"selected");
+        assert.equal(row.date,"2035-08-18");
+        assert.equal(row.calculationEvidence,"dharmasindhu-dual-udaya-short-tail-prior-day");
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===row?{...r,date:"2035-08-19",selectedDate:"2035-08-19"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues
+          .some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
       const karka=data.automatic.records.find(r=>r.contentKey==="कर्क संक्रान्ति");
       assert.equal(karka.ruleVersion,"2");
       assert.equal(karka.calculationStatus,"selected");
