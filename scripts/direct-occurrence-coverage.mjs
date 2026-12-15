@@ -164,7 +164,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   {
     const matches=cycles.filter(c=>c.index===7&&c.months.size===1&&c.months.has("माघ"));
     const c=matches.length===1?matches[0]:null;
-    let shraddha,tarpana,kind,kumbhaNight=false;
+    let shraddha,tarpana,kind,kumbhaTarpanaBasis;
     if(c){
       const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
       if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>completeDay(d,days[i+k]))){
@@ -183,8 +183,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             kind="common";shraddha=sh.d.date;
           }else if(signs.every(sign=>sign===10)&&sh.d.date===c.last&&a>span[0].end+60000){
             kind="split";shraddha=sh.d.date;
-            if(a>span[0].z+60000&&ta.r-a>60000&&ds[0].tithis[0]?.index===6){
-              tarpana=ta.d.date;kumbhaNight=true;
+            if(Math.abs(a-span[0].z)>60000&&ta.r-a>60000&&ds[0].tithis[0]?.index===6){
+              tarpana=ta.d.date;
+              kumbhaTarpanaBasis=a>span[0].z?"kumbha-already-present-no-prior-daylight-ashtami":
+                "kumbha-already-present-after-first-madhyahna";
             }
           }
         }
@@ -204,7 +206,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     for(const [contentKey,ruleId,date] of entries)
       expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:ruleId==="bhishma-tarpana-udaya"?"2":"1",date,
         first:c?.first,last:c?.last,mustHold:!date,hinduTithi:"माघ शुक्ल अष्टमी",
-        ...(ruleId==="bhishma-tarpana-udaya"?{kumbhaNight}:{})});
+        ...(ruleId==="bhishma-tarpana-udaya"?{kumbhaTarpanaBasis}:{})});
   }
   // Construct the independent Govardhan occurrence directly from a physical
   // Kartika Pratipada. Do not consume the date selector or its event list.
@@ -1682,8 +1684,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             !ev || ev.calendarLabelOnly!==undefined || ev.selectionBasis!==undefined)
           issues.push({occurrenceId:id,reason:"independent-karka-calendar-basis-mismatch"});
       }
-      else if(Object.hasOwn(ref,"kumbhaNight")&&
-        (result.calculationEvidence==="kumbha-already-present-no-prior-daylight-ashtami")!==ref.kumbhaNight)
+      else if(Object.hasOwn(ref,"kumbhaTarpanaBasis")&&
+        result.calculationEvidence!==(ref.kumbhaTarpanaBasis??"unique-regular-makara-ashtami-at-local-sunrise"))
         issues.push({occurrenceId:id,reason:"independent-bhishma-kumbha-tarpana-basis-mismatch"});
       else if(Object.hasOwn(ref,"chaitraSaptamiRepeat")&&
         (result.calculationEvidence==="chaitra-saptami-first-complete-sunrise-day-short-tail")!==ref.chaitraSaptamiRepeat)

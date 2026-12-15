@@ -172,7 +172,7 @@ test("Bhishma cards retain each verified rite and omit unresolved Tarpana",()=>{
  for(let year=2031;year<=2040;year++){
    const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
    const expected=common[year]?[["भीष्माष्टमी एवं भीष्म तर्पण",year+"-"+common[year]]]:
-     shraddha[year]?[["भीष्माष्टमी श्राद्ध",year+"-"+shraddha[year]],...(year===2032?[["भीष्म तर्पण","2032-02-18"]]:year===2037?[["भीष्म तर्पण","2037-01-25"]]:[])]:[];
+     shraddha[year]?[["भीष्माष्टमी श्राद्ध",year+"-"+shraddha[year]],...(year===2032?[["भीष्म तर्पण","2032-02-18"]]:year===2037?[["भीष्म तर्पण","2037-01-25"]]:year===2040?[["भीष्म तर्पण","2040-02-20"]]:[])]:[];
    const cards=events.filter(e=>["भीष्माष्टमी एवं भीष्म तर्पण","भीष्माष्टमी श्राद्ध","भीष्म तर्पण"].includes(e.title));
    assert.deepEqual(cards.map(e=>[e.title,e.date]).sort(),expected.sort(),year);
    for(const e of cards)assert.equal(e.hinduTithi,"माघ शुक्ल अष्टमी");
@@ -432,8 +432,8 @@ test("2040 Chaitra Saptami has one Kalaratri card; Ram Navami and Parana are unc
   assert.deepEqual(april.filter(e=>e.title==="चैत्र नवरात्र पारण").map(e=>e.date),["2040-04-21"]);
 });
 
-test("2032 night-onset Kumbha Tarpana uses the only sunrise without adding a timing or changing 2040",()=>{
-  for (const [year,day,hasTarpana] of [[2032,18,true],[2040,20,false]]) {
+test("Kumbha Tarpana keeps the distinct night and post-Madhyahna dates without times",()=>{
+  for (const [year,day,hasTarpana] of [[2032,18,true],[2040,20,true]]) {
     const data=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
     const date=`${year}-02-${day}`;
     const sh=data.events.filter(e=>e.title==="भीष्माष्टमी श्राद्ध");
@@ -441,7 +441,7 @@ test("2032 night-onset Kumbha Tarpana uses the only sunrise without adding a tim
     assert.deepEqual(sh.map(e=>e.date),[date]);
     assert.deepEqual(ta.map(e=>e.date),hasTarpana?[date]:[]);
     if(hasTarpana){
-      assert.match(ta[0].description,/सूर्यास्त के बाद लगी/);
+      assert.match(ta[0].description,year===2032?/सूर्यास्त के बाद लगी/:/मध्याह्न के बाद लगी/);
       assert.ok(!ta[0].muhurtaRule&&!ta[0].muhurtaStart&&!ta[0].muhurtaEnd);
     }
   }
