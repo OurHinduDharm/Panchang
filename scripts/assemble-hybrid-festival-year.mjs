@@ -255,6 +255,11 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
        row.calculationEvidence==="chaitra-saptami-first-complete-sunrise-day-short-tail"){
       event.description="चैत्र नवरात्र के सातवें दिन माँ कालरात्रि की पूजा होती है। इस बार सप्तमी पहले सूर्योदय से अगले सूर्योदय तक पूरी है और दूसरे दिन सूर्योदय के बाद थोड़ी देर ही रहती है। इसलिए सातवें दिन की तारीख़ पहले दिन रखी गई है।";
     }
+    if(rule.ruleId==="navratri-unique-udaya"&&row.calculationEvidence==="sharad-saptami-between-sunrises-kalaratri-calendar"){
+      event.description="शारदीय नवरात्र में सप्तमी पर माँ कालरात्रि की आराधना होती है। इस बार सप्तमी किसी सूर्योदय पर नहीं है, लेकिन पिथौरागढ़ में इसी दिन लगती है और सूर्यास्त के बाद तक रहती है। षष्ठी की माँ कात्यायनी और सप्तमी की माँ कालरात्रि के पूजन अलग हैं।";
+      event.muhurtaRule="";
+      delete event.muhurtaRules;
+    }
     if(rule.ruleId==="navratri-unique-udaya"&&row.hinduTithi==="आश्विन शुक्ल प्रतिपदा"&&
        row.calculationEvidence==="sharad-unique-udaya-avoided-morning-calendar-only"){
       event.description="शारदीय नवरात्र का आरम्भ सूर्योदय-व्यापिनी आश्विन शुक्ल प्रतिपदा से है। इस बार प्रतिपदा के शेष समय में चित्रा नक्षत्र और वैधृति योग दोनों हैं, और अभिजित प्रतिपदा के बाद है। इस कार्ड में नवरात्र आरम्भ की तारीख़ है, घटस्थापना का मुहूर्त नहीं।";

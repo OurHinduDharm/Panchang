@@ -1916,6 +1916,16 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(i=>
           i.occurrenceId===gita.occurrenceId&&i.reason==="independent-gita-mokshada-companion-mismatch"));
       }
+      if(year===2039){
+        const kalaratri=data.automatic.records.filter(r=>r.contentKey==="शारदीय नवरात्र सप्तमी माँ कालरात्रि");
+        assert.deepEqual(kalaratri.map(r=>[r.date,r.calculationEvidence]),[
+          ["2039-10-23","sharad-saptami-between-sunrises-kalaratri-calendar"]
+        ]);
+        const wrong={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===kalaratri[0]?{...r,calculationEvidence:"navratri-unique-regular-sunrise"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,wrong,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===kalaratri[0].occurrenceId&&i.reason==="independent-sharad-saptami-kshaya-basis-mismatch"));
+      }
       const bhishma=data.automatic.records.filter(r=>/^bhishma-/.test(r.ruleId));
       const same={2034:"01-27",2036:"02-05",2038:"02-12",2039:"02-01"}[year];
       if(same){
@@ -2998,4 +3008,17 @@ test("2040 Chaitra Kalaratri selects a complete Saptami, not its short second su
     })
   });
   assert.ok(!review(longTail)?.deviWorshipException,"a longer second-day Saptami needs separate evidence");
+});
+
+
+test("2039 Sharad Saptami calendar date requires a complete local kshaya and its named location",()=>{
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const days=sampleFestivalPanchangDays(2039,loc,290,17);
+  const find=(raw,location=loc)=>reviewAnnualNavratri(raw,{location})
+    .find(r=>r.month==="आश्विन"&&r.index===6&&r.monthKind==="regular");
+  const row=find(days);
+  assert.equal(row.sunriseCount,0);
+  assert.deepEqual(row.deviWorshipException,{date:"2039-10-23",evidence:"sharad-saptami-between-sunrises-kalaratri-calendar"});
+  assert.equal(find(days,{latitude:28.61,longitude:77.21}).deviWorshipException,undefined);
+  assert.equal(find(days.filter(d=>d.date!=="2039-10-24"))?.deviWorshipException,undefined);
 });
