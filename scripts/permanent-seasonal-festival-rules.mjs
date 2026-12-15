@@ -1320,6 +1320,7 @@ export const majorFestivalRules = [
       if(rows.length!==1||rows[0].monthKind!=="regular")return {};
       if(rows[0].sunriseCount!==1)return rows[0].guptStartException??rows[0].sharadStartException??rows[0].chaitraStartException??rows[0].deviWorshipException??{};
       const row=rows[0],date=row.sunriseDates[0];
+      if(index===0&&month==="आश्विन"&&row.sharadCalendar?.date===date)return row.sharadCalendar;
       if(index===0&&!row.ghataReview?.some(v=>v.date===date&&v.window))return {};
       return {date,evidence:"navratri-unique-regular-sunrise"+(index===0?"-ghata-window":"")};
     }

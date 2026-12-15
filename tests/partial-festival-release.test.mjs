@@ -406,3 +406,15 @@ test("Dhanteras no-Pradosha calendar label requires a complete unique later sunr
   ])assert.deepEqual(selectDhanterasWithoutPradosha(...build(at(d1,start),at(d2,end))),{});
   assert.deepEqual(selectDhanterasWithoutPradosha(valid[0],valid[1],valid[2],{...valid[3],tithis:[{index:29}]}),{});
 });
+
+test("2040 Sharad Navratri begins on 7 October without publishing a Ghatasthapana time",()=>{
+  const data=JSON.parse(readFileSync(new URL("../data/festivals/partial-2040.json",import.meta.url),"utf8"));
+  const cards=data.events.filter(e=>e.title==="शारदीय नवरात्र प्रारम्भ");
+  assert.deepEqual(cards.map(e=>e.date),["2040-10-07"]);
+  assert.equal(cards[0].hinduTithi,"आश्विन शुक्ल प्रतिपदा");
+  assert.equal(cards[0].muhurtaRule,"sharad-navratri-calendar-only");
+  assert.equal(cards[0].muhurtaRules,undefined);
+  assert.equal(cards[0].muhurtaStart,undefined);
+  assert.match(cards[0].description,/घटस्थापना का मुहूर्त नहीं/);
+  assert.equal(data.events.filter(e=>e.title==="दशहरा / विजयादशमी"&&e.date==="2040-10-15").length,1);
+});

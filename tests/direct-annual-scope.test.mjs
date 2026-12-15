@@ -2921,3 +2921,19 @@ test("Magha Ganesh uses greater partial Madhyahna, not the later sunrise", async
     assert.equal(selectMaghaGaneshDate({...review,evidence:review.evidence.map(w=>({...w,full:true}))}),null);
   }
 });
+
+test("2040 Sharad start is a calendar date when Chitra and Vaidhriti outlast Pratipada",()=>{
+  const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const days=sampleFestivalPanchangDays(2040,location,275,13);
+  const date="2040-10-07";
+  const basis={date,evidence:"sharad-unique-udaya-avoided-morning-calendar-only"};
+  const review=raw=>reviewAnnualNavratri(raw).find(r=>r.month==="आश्विन"&&r.index===0&&r.monthKind==="regular");
+  const candidate=review(days);
+  assert.deepEqual(candidate.sunriseDates,[date]);
+  assert.deepEqual(candidate.sharadCalendar,basis);
+  assert.equal(candidate.ghataReview.find(r=>r.date===date).window,null);
+  const edit=fn=>days.map(d=>d.date===date?fn(d):d);
+  assert.equal(review(edit(d=>({...d,yogaIntervals:[]}))).sharadCalendar,undefined);
+  assert.equal(review(edit(d=>({...d,nakshatraIntervals:d.nakshatraIntervals.map(n=>({...n,index:14}))}))).sharadCalendar,null);
+  assert.ok(!review(days.filter(d=>d.date!=="2040-10-06"))?.sharadCalendar);
+});
