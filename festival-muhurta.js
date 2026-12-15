@@ -683,8 +683,16 @@ const rules = {
     }
     const start = new Date(boundary.getTime() - 24 * 60 * 1000);
     const end = new Date(boundary.getTime() + 24 * 60 * 1000);
+    const zone = context.timeZone || "Asia/Kolkata";
+    const cardDay = localDateKey(context.date, zone);
+    const startDay = localDateKey(start, zone);
+    const endDay = localDateKey(end, zone);
     return {
       ...interval(start, end, "संधि पूजा मुहूर्त"),
+      // A complete pre-sunrise window can fall on the next civil day
+      // while the festival card still belongs to the previous Panchang day.
+      ...(cardDay && startDay === endDay && startDay !== cardDay
+        ? {dateLabel: formatDateLabel(start, zone)} : {}),
       status: "calculated",
       note: "अष्टमी के अंतिम 24 मिनट और नवमी के प्रथम 24 मिनट। तिथि-संधि का समय चयनित पंचांग-गणना पर निर्भर है।"
     };
