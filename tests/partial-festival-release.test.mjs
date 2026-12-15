@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {isPartialFestivalYear,partialFestivalMonth} from "../festival-partial-year.mjs";
 import {buildPartialRelease} from "../scripts/generate-partial-festival-release.mjs";
+import {selectDhanterasTwoEvenings} from "../scripts/permanent-seasonal-festival-rules.mjs";
 const year=2031;
 const rows=Array.from({length:12},(_,i)=>({occurrenceId:"e"+i,contentKey:"पर्व "+i,ruleId:"test",ruleVersion:"1",mode:"automatic"}));
 const held={occurrenceId:"held",contentKey:"अनिर्णीत",ruleId:"test",ruleVersion:"1",mode:"automatic"};
@@ -340,4 +341,39 @@ test("2035 Raksha Bandhan stays distinct from ordinary Purnima and its fast",()=
   assert.deepEqual(raksha.map(e=>[e.date,e.muhurtaRule]),[["2035-08-18","raksha-bandhan-thread"]]);
   for(const title of ["श्रावण पूर्णिमा","श्रावण पूर्णिमा व्रत"])
     assert.deepEqual(events.filter(e=>e.title===title).map(e=>e.date),["2035-08-18"]);
+});
+
+test("Dhanteras dual evening requires later sunset, greater overlap, and complete local days",()=>{
+  const [d1,d2,d3]=["2039-09-09","2039-09-10","2039-09-11"];
+  const at=(date,time)=>date+"T"+time+":00.000Z";
+  const sunrise=d=>at(d,"06:00"),sunset=d=>at(d,"18:00");
+  const row=(index,startTime,endTime)=>({index,startTime,endTime});
+  const start=at(d1,"20:15"),end=at(d2,"18:12");
+  const first={date:d1,sunrise:sunrise(d1),sunset:sunset(d1),
+    tithis:[row(26,sunrise(d1),start),row(27,start,sunrise(d2))]};
+  const later={date:d2,sunrise:sunrise(d2),sunset:sunset(d2),
+    tithis:[row(27,sunrise(d2),end),row(28,end,sunrise(d3))]};
+  const next={date:d3,sunrise:sunrise(d3)};
+  const cycle={monthKind:"regular",windows:[
+    {date:d1,start,end:sunrise(d2)},{date:d2,start:sunset(d2),end}
+  ],evaluations:[
+    {date:d1,pradoshOverlapMs:9*60000},
+    {date:d2,pradoshOverlapMs:12*60000,windows:[{label:"मुख्य धनतेरस पूजन — प्रदोष काल"}]}
+  ]};
+  const decide=(c,f=first,l=later,n=next)=>selectDhanterasTwoEvenings(c,f,l,n);
+  assert.deepEqual(decide(cycle),{date:d2,evidence:"dhanteras-dual-pradosha-later-sunset-greater"});
+  assert.deepEqual(decide({...cycle,monthKind:"adhika"}),{});
+  assert.deepEqual(decide({...cycle,windows:[cycle.windows[0]]}),{});
+  assert.deepEqual(decide({...cycle,evaluations:[cycle.evaluations[0],{...cycle.evaluations[1],pradoshOverlapMs:10*60000}]}),{});
+  assert.deepEqual(decide({...cycle,windows:[cycle.windows[0],{...cycle.windows[1],end:at(d2,"17:55") }]}),{});
+  assert.deepEqual(decide(cycle,{...first,tithis:[first.tithis[1]]}),{});
+});
+
+test("Only the verified 2039 dual-evening Dhanteras is newly eligible",()=>{
+  for(const [year,date] of [[2038,null],[2039,"2039-11-14"],[2040,"2040-11-02"]]){
+    const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+    assert.deepEqual(events.filter(e=>e.title==="धनतेरस / धन्वन्तरि जयंती").map(e=>[e.date,e.muhurtaRule]),
+      date?[[date,"dhanteras-muhurta"]]:[]);
+    assert.equal(events.filter(e=>e.title==="दीपावली / लक्ष्मी पूजन").length,1);
+  }
 });

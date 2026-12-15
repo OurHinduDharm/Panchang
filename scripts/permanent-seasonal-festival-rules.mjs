@@ -279,6 +279,41 @@ function uniqueEveningFestival(ruleId){
   };
 }
 
+// Dhantrayodashi: recognize the later evening when Trayodashi is
+// already present at its sunset, versus beginning near the end of the
+// previous Pradosha, with clearly longer overlap on the later day.
+// Viramitrodaya / Nirnayasindhu evening and Yamadipa context; verified
+// with the local 2039 Drik witness. Never borrow this for Diwali.
+export function selectDhanterasTwoEvenings(cycle,previous,later,next){
+  const windows=cycle?.windows,ev=cycle?.evaluations;
+  if(cycle?.monthKind!=="regular"||windows?.length!==2||ev?.length!==2||
+     !previous||!later||!next||!completeDay(previous,later)||!completeDay(later,next))return {};
+  const [w0,w1]=windows,[e0,e1]=ev;
+  if(previous.date!==w0.date||later.date!==w1.date||e0.date!==w0.date||e1.date!==w1.date||
+     Date.parse(later.date)-Date.parse(previous.date)!==86400000||
+     previous.tithis[0]?.index!==26||later.tithis[0]?.index!==27)return {};
+  const [a,b]=[previous,later].map(d=>Date.parse(d.sunset));
+  const dawn=Date.parse(later.sunrise),end0=Date.parse(w0.end);
+  const start=Date.parse(w0.start),end=Date.parse(w1.end),laterDawn=Date.parse(next.sunrise);
+  const e0Limit=a+(dawn-a)/5,e1Limit=b+(laterDawn-b)/5,m=60000;
+  if(!(a+m<start&&start<e0Limit-m&&end0===dawn&&Date.parse(w1.start)===b&&
+       dawn<b&&b+m<end&&end<e1Limit-m&&e1.pradoshOverlapMs-e0.pradoshOverlapMs>m&&
+       e0.pradoshOverlapMs>m&&e1.pradoshOverlapMs>m&&
+       e1.windows?.some(w=>w.label==="मुख्य धनतेरस पूजन — प्रदोष काल")))
+    return {};
+  return {date:later.date,evidence:"dhanteras-dual-pradosha-later-sunset-greater"};
+}
+function dhantrayodashiByEvening(data){
+  const ordinary=uniqueEveningFestival("dhanteras-muhurta")(data);
+  if(ordinary.date)return ordinary;
+  const cycles=reviewExistingNightRituals(data.dailyPanchang,"dhanteras-muhurta")[0]?.occurrences
+    .filter(r=>r.monthKind!=="adhika")??[];
+  if(cycles.length!==1||cycles[0].windows.length!==2)return {};
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(data.dailyPanchang));
+  const i=days.findIndex(d=>d.date===cycles[0].windows[0].date);
+  return i>=0?selectDhanterasTwoEvenings(cycles[0],days[i],days[i+1],days[i+2]):{};
+}
+
 // The ordinary Kartika Shukla Shashthi with exactly one local sunrise
 // determines the festival day. Sandhya Arghya is at that day's sunset,
 // even if Shashthi has ended; Usha Arghya follows at the next sunrise.
@@ -1012,8 +1047,8 @@ export const majorFestivalRules = [
       return {};
     }},
   {contentKey:"धनतेरस धन्वन्तरि जयंती",title:"धनतेरस / धन्वन्तरि जयंती",ruleId:"dhanteras-pradosha-date",ruleVersion:"1",
-    source:"Drik Dhantrayodashi Pradosha worship; regular Kartika Krishna Trayodashi, unique local Pradosha only",
-    hinduTithi:"कार्तिक कृष्ण त्रयोदशी",calculate:uniqueEveningFestival("dhanteras-muhurta")},
+    source:"Viramitrādaya, Samayaprakasha; Nirnayasindhu II Yamadipa; Drik Pithoragarh, ordinary or verified dual Pradosha with later sunset and greater overlap",
+    hinduTithi:"कार्तिक कृष्ण त्रयोदशी",calculate:dhantrayodashiByEvening},
   {contentKey:"दीपावली लक्ष्मी पूजन",title:"दीपावली / लक्ष्मी पूजन",ruleId:"diwali-lakshmi-pradosha-date",ruleVersion:"1",
     source:"निर्णयसिन्धु II, कार्तिक अमावस्या प्रदोष-व्याप्ति; Drik Pithoragarh 2030–2032, unique local Pradosha only",
     hinduTithi:"कार्तिक कृष्ण अमावस्या",calculate:uniqueEveningFestival("diwali-lakshmi-puja")},

@@ -843,10 +843,19 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
       const spans=days.filter(d=>d.date>=cycle.first&&d.date<=cycle.last).map(d=>{
         const a=Date.parse(d.sunset),b=Date.parse(d.nextSunrise);
-        return {date:d.date,ms:a<b?Math.max(0,Math.min(end,a+(b-a)/5)-Math.max(start,a)):NaN};
+        return {date:d.date,d,set:a,limit:a+(b-a)/5,ms:a<b?Math.max(0,Math.min(end,a+(b-a)/5)-Math.max(start,a)):NaN};
       });
       const positive=spans.filter(v=>v.ms>0);
       ritualDate=spans.every(v=>Number.isFinite(v.ms))&&positive.length===1&&positive[0].ms>60000?positive[0].date:undefined;
+      if(ruleId==="dhanteras-pradosha-date"&&
+         spans.length===2&&positive.length===2){
+        const [p,q]=positive,i=days.indexOf(p.d),m=60000;
+        if(p.date===cycle.first&&q.date===cycle.last&&days[i+1]===q.d&&
+           Date.parse(q.date)-Date.parse(p.date)===86400000&&completeDay(p.d,q.d)&&
+           completeDay(q.d,days[i+2])&&p.d.tithis[0]?.index===26&&q.d.tithis[0]?.index===27&&
+           p.set+m<start&&start<p.limit-m&&q.set+m<end&&end<q.limit-m&&
+           q.ms-p.ms>m)ritualDate=q.date;
+      }
       mustHold=!ritualDate;
     }
     if(cycle&&ruleId==="ganesh-chaturthi-madhyahna"){

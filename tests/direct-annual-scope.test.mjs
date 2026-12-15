@@ -1954,6 +1954,21 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues
           .some(i=>i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
+      if(year===2038||year===2039||year===2040){
+        const row=data.automatic.records.find(r=>r.ruleId==="dhanteras-pradosha-date");
+        if(year===2038)assert.equal(row.calculationStatus,"unresolved");
+        else{
+          assert.equal(row.date,year===2039?"2039-11-14":"2040-11-02");
+          assert.equal(row.calculationEvidence,year===2039
+            ?"dhanteras-dual-pradosha-later-sunset-greater":"unique-regular-pradosha-vyapti");
+          if(year===2039){
+            const changed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+              r===row?{...r,date:"2039-11-13",selectedDate:"2039-11-13"}:r)}};
+            assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(i=>
+              i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+          }
+        }
+      }
       const karka=data.automatic.records.find(r=>r.contentKey==="कर्क संक्रान्ति");
       assert.equal(karka.ruleVersion,"2");
       assert.equal(karka.calculationStatus,"selected");
