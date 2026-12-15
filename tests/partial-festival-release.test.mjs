@@ -418,3 +418,16 @@ test("2040 Sharad Navratri begins on 7 October without publishing a Ghatasthapan
   assert.match(cards[0].description,/घटस्थापना का मुहूर्त नहीं/);
   assert.equal(data.events.filter(e=>e.title==="दशहरा / विजयादशमी"&&e.date==="2040-10-15").length,1);
 });
+
+test("2040 Chaitra Saptami has one Kalaratri card; Ram Navami and Parana are unchanged",()=>{
+  const data=JSON.parse(readFileSync(new URL("../data/festivals/partial-2040.json",import.meta.url),"utf8"));
+  const april=data.events.filter(e=>e.date.startsWith("2040-04"));
+  const cards=april.filter(e=>e.title==="नवरात्रि सप्तम - कालरात्रि (महासप्तमी)");
+  assert.deepEqual(cards.map(e=>e.date),["2040-04-18"]);
+  assert.equal(cards[0].hinduTithi,"चैत्र शुक्ल सप्तमी");
+  assert.match(cards[0].description,/माँ कालरात्रि/);
+  assert.match(cards[0].description,/दूसरे दिन सूर्योदय के बाद थोड़ी देर/);
+  assert.ok(!cards[0].muhurtaRule&&!cards[0].muhurtaStart&&!cards[0].muhurtaEnd);
+  assert.deepEqual(april.filter(e=>e.title==="श्रीरामनवमी (स्मार्त)").map(e=>e.date),["2040-04-20"]);
+  assert.deepEqual(april.filter(e=>e.title==="चैत्र नवरात्र पारण").map(e=>e.date),["2040-04-21"]);
+});

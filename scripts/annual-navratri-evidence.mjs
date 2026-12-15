@@ -206,10 +206,22 @@ export function reviewAnnualNavratri(dailyPanchang) {
     }
     // Date-only ordinary Devi worship: restrict exceptions to the slots
     // independently checked against Drik calendars. Do not extend this
-    // to Ghatasthapana, Saptami, Ashtami, Navami or Parana.
+    // to Ghatasthapana, Ashtami, Navami or Parana. The separate Chaitra
+    // Saptami case below is only the seventh-day Kalaratri calendar card.
     if(row.monthKind==="regular" && row.month==="चैत्र" && [1,5].includes(row.index) && sunriseCount===2){
       const date=uniqueCompleteSunriseDay(row.windows,byDate);
       if(date)result.deviWorshipException={date,evidence:row.index===1?"chaitra-dwitiya-first-complete-sunrise-day":"chaitra-shashthi-first-complete-sunrise-day"};
+    }
+    if(row.monthKind==="regular"&&row.month==="चैत्र"&&row.index===6&&sunriseCount===2){
+      const date=uniqueCompleteSunriseDay(row.windows,byDate);
+      if(date){
+        const tail=row.windows[2],last=byDate.get(tail.date);
+        const rise=Date.parse(last?.sunrise),set=Date.parse(last?.sunset);
+        // The daylight-muhurta bound is a conservative release guard,
+        // not a cited universal threshold for Saptami or a puja window.
+        if(Date.parse(tail.end)+60000<rise+(set-rise)/15)
+          result.deviWorshipException={date,evidence:"chaitra-saptami-first-complete-sunrise-day-short-tail"};
+      }
     }
     if(row.monthKind==="regular" && ((row.month==="आश्विन" && [3,5].includes(row.index)) || (row.month==="चैत्र" && row.index===1)) &&
       sunriseCount===0 && row.windows.length===1){
