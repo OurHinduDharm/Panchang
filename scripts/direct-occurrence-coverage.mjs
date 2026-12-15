@@ -1135,7 +1135,14 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
       }
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:a?.first,last:n?.last,date,mustHold:!date,mahaNavamiRepeatedFirst:repeatedFirst});
+    const home=days.find(d=>d.date===date),prior=days.find(d=>d.date==="2039-10-24");
+    const r=Date.parse(home?.sunrise),s=Date.parse(home?.sunset),p=Date.parse(prior?.sunset);
+    const from=Date.parse(n?.start),to=Date.parse(n?.end),minute=60000;
+    const homa=date==="2039-10-25"&&n?.first===prior?.date&&n?.last===date&&
+      Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005&&
+      completeDay(prior,home)&&completeDay(home,days[days.indexOf(home)+1])&&
+      p+25*minute<from&&from+25*minute<r&&r<s&&s+minute<to;
+    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:a?.first,last:n?.last,date,mustHold:!date,mahaNavamiRepeatedFirst:repeatedFirst,mahaNavamiHoma:homa});
   }
   // Independently enumerate the regular Navratra physical cycles.
   const navratriStarts=[["माघ","माघ गुप्त नवरात्र प्रारम्भ"],["चैत्र","चैत्र नवरात्रि प्रारंभ"],
@@ -1765,6 +1772,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId:id,reason:"independent-vasant-purvahna-basis-mismatch"});
       else if(ref.kansaBasis&&result.calculationEvidence!==ref.kansaBasis)
         issues.push({occurrenceId:id,reason:"independent-kansa-vadh-basis-mismatch"});
+      else if(ref.ruleId==="navratri-mahanavami-evening-udaya"&&
+        Boolean(ref.mahaNavamiHoma)!==(result.calculationEvidence==="navami-unique-udaya-local-daylight-homa-witness"))
+        issues.push({occurrenceId:id,reason:"independent-navami-homa-basis-mismatch"});
       else if(ref.mahaNavamiRepeatedFirst&&result.calculationEvidence!=="navami-repeated-first-full-day-second-pratah-tail")
         issues.push({occurrenceId:id,reason:"independent-mahanavami-basis-mismatch"});
       else if (ref.ruleId==="jagannath-rath-yatra-dwitiya"&&

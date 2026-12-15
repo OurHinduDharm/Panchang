@@ -76,3 +76,23 @@ test("pre-sunrise Sandhi names the next civil date even when the whole window is
  const crosses=getFestivalMuhurta(rule,{date,timeZone,tithi:7,tithiEndTime:new Date("2039-10-24T18:30:00Z")});
  assert.match(formatFestivalMuhurtaInterval(crosses,timeZone),/24 अक्टूबर 2039.*25 अक्टूबर 2039/);
 });
+
+test("witnessed Sharad Navami Homa uses full local Navami daylight and fails closed",()=>{
+ const rule={muhurtaRule:"sharad-navami-homa-daylight"};
+ const context={date:"2039-10-25T00:00:00Z",sunrise:"2039-10-25T00:47:24Z",
+   sunset:"2039-10-25T11:58:41Z",timeZone:"Asia/Kolkata",
+   location:{latitude:29.5828,longitude:80.2182},
+   tithis:[{index:8,startTime:"2039-10-25T00:47:24Z",endTime:"2039-10-25T21:42:46Z"}]};
+ const result=getFestivalMuhurta(rule,context);
+ assert.equal(result.status,"calculated");
+ assert.deepEqual(result.windows.map(({start,end})=>[start.toISOString(),end.toISOString()]),
+   [["2039-10-25T00:47:24.000Z","2039-10-25T11:58:41.000Z"]]);
+ assert.equal(getFestivalMuhurta(rule,{...context,location:{lat:29.5828,lon:80.2182}}).status,"calculated");
+ const tithi=context.tithis[0];
+ for(const patch of [
+   {date:"2039-10-24T00:00:00Z"},{location:{latitude:28.61,longitude:77.2}},
+   {tithis:[]},{tithis:[{...tithi,index:7}]},
+   {tithis:[{...tithi,startTime:"2039-10-25T00:48:00Z"}]},
+   {tithis:[{...tithi,endTime:"2039-10-25T11:12:00Z"}]}
+ ])assert.equal(getFestivalMuhurta(rule,{...context,...patch}).status,"unavailable");
+});

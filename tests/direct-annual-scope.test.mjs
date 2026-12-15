@@ -1866,6 +1866,15 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       assert.equal(result.completeYear,false);
       assert.equal(getHybridFestivalMonth(result,year,1),null);
       const data=result.calculation;
+      if(year===2039){
+        const navami=data.automatic.records.find(r=>r.ruleId==="navratri-mahanavami-evening-udaya");
+        assert.equal(navami.date,"2039-10-25");
+        assert.equal(navami.calculationEvidence,"navami-unique-udaya-local-daylight-homa-witness");
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===navami?{...r,calculationEvidence:"navami-unique-udaya-no-ashtami-viddha-window"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(x=>
+          x.occurrenceId===navami.occurrenceId&&x.reason==="independent-navami-homa-basis-mismatch"));
+      }
       if(year===2034||year===2035){
         const navami=data.automatic.records.filter(r=>r.ruleId==="navratri-mahanavami-evening-udaya");
         const date=year===2034?"2034-10-21":"2035-10-10";
