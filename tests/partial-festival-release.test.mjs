@@ -166,16 +166,19 @@ test("2037 Chaitra opening appears once on the first of the two Pratipada sunris
  assert.deepEqual(rows.map(e=>[e.date,e.hinduTithi]),[["2037-03-17","चैत्र शुक्ल प्रतिपदा"]]);
 });
 
-test("Bhishma cards retain each verified rite and omit unresolved Tarpana",()=>{
+test("Bhishma cards keep the two local Madhyahna times separate from Shraddha and other Tarpana days",()=>{
  const common={2031:"01-30",2034:"01-27",2036:"02-05",2038:"02-12",2039:"02-01"};
  const shraddha={2032:"02-18",2033:"02-06",2035:"02-15",2037:"01-24",2040:"02-20"};
  for(let year=2031;year<=2040;year++){
    const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
    const expected=common[year]?[["भीष्माष्टमी एवं भीष्म तर्पण",year+"-"+common[year]]]:
-     shraddha[year]?[["भीष्माष्टमी श्राद्ध",year+"-"+shraddha[year]],...(year===2032?[["भीष्म तर्पण","2032-02-18"]]:year===2037?[["भीष्म तर्पण","2037-01-25"]]:year===2040?[["भीष्म तर्पण","2040-02-20"]]:[])]:[];
+     shraddha[year]?[["भीष्माष्टमी श्राद्ध",year+"-"+shraddha[year]],...([2032,2033,2035].includes(year)?[["भीष्म तर्पण",year+"-"+shraddha[year]]]:year===2037?[["भीष्म तर्पण","2037-01-25"]]:year===2040?[["भीष्म तर्पण","2040-02-20"]]:[])]:[];
    const cards=events.filter(e=>["भीष्माष्टमी एवं भीष्म तर्पण","भीष्माष्टमी श्राद्ध","भीष्म तर्पण"].includes(e.title));
    assert.deepEqual(cards.map(e=>[e.title,e.date]).sort(),expected.sort(),year);
-   for(const e of cards)assert.equal(e.hinduTithi,"माघ शुक्ल अष्टमी");
+   for(const e of cards){
+     assert.equal(e.hinduTithi,"माघ शुक्ल अष्टमी");
+     assert.equal(e.muhurtaRule,e.title==="भीष्म तर्पण"&&[2033,2035].includes(year)?"bhishma-tarpana-local-madhyahna":"",year);
+   }
  }
 });
 

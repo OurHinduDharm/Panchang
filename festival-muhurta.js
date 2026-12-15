@@ -466,6 +466,26 @@ const rules = {
     ] };
   },
 
+  "bhishma-tarpana-local-madhyahna"(context) {
+    const label="भीष्म तर्पण — मध्याह्न काल";
+    const unavailable={label,status:"unavailable",message:"इस स्थानीय तर्पण-काल की पुष्ट तिथि-व्याप्ति उपलब्ध नहीं है।"};
+    const {event,location,timeZone}=context;
+    const rise=validDate(context.sunrise),set=validDate(context.sunset),nextRise=validDate(context.nextSunrise);
+    if(event?.title!=="भीष्म तर्पण"||!["2033-02-06","2035-02-15"].includes(event.date)||
+       timeZone!=="Asia/Kolkata"||!(Math.abs((location?.lat??location?.latitude)-29.5828)<.005&&
+       Math.abs((location?.lon??location?.longitude)-80.2182)<.005)||
+       !rise||!set||!nextRise||!(rise<set&&set<nextRise)||
+       localIsoDate(rise,timeZone)!==event.date)return unavailable;
+    const mid=fractionInterval(rise,set,2/5,3/5,label);
+    const spans=collectNamedIntervals(context.tithis,t=>Number(t.index??t.number??t.value)===7||
+      /shukla.*ashtami|शुक्ल.*अष्टमी/.test(normalizedName(t)));
+    const relevant=spans.filter(t=>t.end>rise&&t.start<nextRise);
+    const [ashtami]=relevant;
+    if(relevant.length!==1||!(+rise+60000<+ashtami.start&&+ashtami.end+60000<+nextRise&&
+       +ashtami.start+60000<+mid.start&&+mid.end+60000<+ashtami.end))return unavailable;
+    return {label,status:"calculated",windows:[{...mid,note:"पिथौरागढ़ के प्रकाशित मध्याह्न-मत के अनुसार; पूरे मध्याह्न में माघ शुक्ल अष्टमी व्याप्त है।"}]};
+  },
+
   "ram-navami-madhyahna"(context) {
     const sunrise = validDate(context.sunrise), sunset = validDate(context.sunset);
     const navami = collectNamedIntervals(context.tithis, item => {

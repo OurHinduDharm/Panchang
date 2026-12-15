@@ -10,19 +10,20 @@ const versionFor=key=>key===tarpanaKey?"2":"1";
 const label="माघ शुक्ल अष्टमी",ms=Date.parse;
 const kumbhaNightBasis="kumbha-already-present-no-prior-daylight-ashtami";
 const kumbhaDaylightBasis="kumbha-already-present-after-first-madhyahna";
+const noDawnMadhyahnaBasis="local-tradition-ashtami-between-sunrises-madhyahna";
 const byRite=[
   [combinedKey,"bhishma-ashtami-common"],
   [shraddhaKey,"bhishma-ashtami-shraddha-madhyahna"],
   [tarpanaKey,"bhishma-tarpana-udaya"]
 ];
-const shastra="Nirnayasindhu II Magha; Vishnudharmottara as cited by Smritiratnakara (Bhishmashtami): Madhyahna for Shraddha, sunrise for Tarpana, separate Kumbha rules.";
+const shastra="Nirnayasindhu II Magha; Vishnudharmottara as cited by Smritiratnakara (Bhishmashtami): Madhyahna for Shraddha, sunrise for Tarpana, separate Kumbha rules. For the two documented Pithoragarh no-sunrise cases, the owner follows the locally published Madhyahna Tarpana convention.";
 const calcNote={
   [combinedKey]:"both-rites-same-verified-local-day",
   [shraddhaKey]:"sole-complete-local-madhyahna",
   [tarpanaKey]:"unique-regular-makara-ashtami-at-local-sunrise"
 };
 
-export function reviewBhishmaAshtami(dailyPanchang) {
+export function reviewBhishmaAshtami(dailyPanchang,{location}={}) {
   const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
   const rows=reviewTithiWindowCycles(days,[["bhishma","माघ",7]],
     (day,next)=>[ms(day.sunrise),ms(next.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
@@ -72,11 +73,15 @@ export function reviewBhishmaAshtami(dailyPanchang) {
   }
 
   if(!rises.length&&windows.length===1){
-    // The whole Ashtami is between adjacent sunrises. It supplies
-    // Madhyahna evidence for Shraddha, not a substitute Tarpana date.
+    // These two dated Pithoragarh Madhyahna Tarpana witnesses were
+    // accepted by the owner; do not generalize to another date or city.
     const d=dates.get(sh.date);
-    if(sh.rise+60000<sh.start&&sh.end+60000<ms(d.nextSunrise))
+    if(sh.rise+60000<sh.start&&sh.end+60000<ms(d.nextSunrise)){
+      if(["2033-02-06","2035-02-15"].includes(sh.date)&&
+         Math.abs(location?.latitude-29.5828)<0.005&&Math.abs(location?.longitude-80.2182)<0.005)
+        return {kind:"split",shraddha:sh.date,tarpana:sh.date,tarpanaBasis:noDawnMadhyahnaBasis};
       return {kind:"split",shraddha:sh.date};
+    }
   }
   // Agreeing classical day-specific witnesses for a narrow split:
   // full Madhyahna on the onset day, the following morning Ashtami,
@@ -91,7 +96,7 @@ export function reviewBhishmaAshtami(dailyPanchang) {
 }
 
 export function calculateDirectBhishma({annual,catalogue}){
-  const {year,dailyPanchang}=annual;
+  const {year,dailyPanchang,location}=annual;
   const [old]=catalogue.templates.filter(t=>t.key===combinedKey);
   if(!old?.description?.trim()||!old.articleUrl||!inPublicFestivalScope(old)||
      catalogue.templates.filter(t=>t.key===combinedKey).length!==1)throw Error("Invalid Bhishma Ashtami catalogue template");
@@ -102,7 +107,7 @@ export function calculateDirectBhishma({annual,catalogue}){
     {...old,key:tarpanaKey,title:tarpanaKey,description:"माघ शुक्ल अष्टमी सूर्योदय पर होने से भीष्म पितामह के लिए प्रातः तर्पण का दिन है। श्राद्ध के लिए मध्याह्न का अलग विचार है।",
       articleLabel:"भीष्म तर्पण की विधि",muhurtaRule:""}
   ];
-  const evidence=reviewBhishmaAshtami(dailyPanchang);
+  const evidence=reviewBhishmaAshtami(dailyPanchang,{location});
   const withDates=evidence.kind==="split"?[[shraddhaKey,evidence.shraddha],[tarpanaKey,evidence.tarpana]]:
     [[combinedKey,evidence.date]];
   const inventory={year,records:[]},automatic={year,records:[]};

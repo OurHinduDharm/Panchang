@@ -1943,10 +1943,16 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         assert.ok(auditDirectOccurrenceCoverage(input,wrongBasis,result.adjacentOccurrences).issues.some(i=>
           i.occurrenceId===bhishma[1].occurrenceId&&i.reason==="independent-bhishma-kumbha-tarpana-basis-mismatch"));
       }else if(year===2033||year===2035){
+        const chosen=year===2033?"2033-02-06":"2035-02-15";
         assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date]),[
-          ["भीष्माष्टमी श्राद्ध",year===2033?"2033-02-06":"2035-02-15"],["भीष्म तर्पण",undefined]
+          ["भीष्माष्टमी श्राद्ध",chosen],["भीष्म तर्पण",chosen]
         ]);
-        assert.equal(bhishma[1].calculationStatus,"unresolved");
+        assert.equal(bhishma[1].calculationStatus,"selected");
+        assert.equal(bhishma[1].calculationEvidence,"local-tradition-ashtami-between-sunrises-madhyahna");
+        const wrong={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===bhishma[1]?{...r,calculationEvidence:"unique-regular-makara-ashtami-at-local-sunrise"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,wrong,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===bhishma[1].occurrenceId&&i.reason==="independent-bhishma-local-tarpana-basis-mismatch"));
       }else if(year===2037){
         assert.deepEqual(bhishma.map(r=>[r.contentKey,r.date]),[["भीष्माष्टमी श्राद्ध","2037-01-24"],["भीष्म तर्पण","2037-01-25"]]);
         const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
@@ -2523,6 +2529,9 @@ test("Bhishma's Shraddha and Tarpana use independent local windows, not the same
     {kind:"held"},"do not apply the Makara split as a Kumbha ruling");
   const noDawn=sampleFestivalPanchangDays(2035,loc,36,17);
   assert.deepEqual(reviewBhishmaAshtami(noDawn),{kind:"split",shraddha:"2035-02-15"});
+  assert.deepEqual(reviewBhishmaAshtami(noDawn,{location:loc}),{kind:"split",shraddha:"2035-02-15",tarpana:"2035-02-15",
+    tarpanaBasis:"local-tradition-ashtami-between-sunrises-madhyahna"});
+  assert.deepEqual(reviewBhishmaAshtami(noDawn,{location:{latitude:28.61,longitude:77.21}}),{kind:"split",shraddha:"2035-02-15"});
   const ordinary=sampleFestivalPanchangDays(2031,loc,19,16);
   assert.deepEqual(reviewBhishmaAshtami(ordinary),{kind:"common",date:"2031-01-30"});
   for(const [year,day] of [[2032,18],[2040,20]]){

@@ -1482,3 +1482,20 @@ test("Kojagara puja uses Purnima covering the entire local Nishitha, across midn
   assert.equal(run(low,high,13).status,"unavailable");
   assert.equal(getFestivalMuhurta({muhurtaRule:"kojagara-purnima-nishita"},{}).status,"unavailable");
 });
+
+test("Pithoragarh zero-sunrise Bhishma Tarpana exposes only the verified full Madhyahna",()=>{
+  for(const iso of ["2033-02-06","2035-02-15"]){
+    const context=realPanchangContext(iso),event={title:"भीष्म तर्पण",date:iso,muhurtaRule:"bhishma-tarpana-local-madhyahna"};
+    const result=getFestivalMuhurta(event,context);
+    assert.equal(result.status,"calculated",JSON.stringify(result));
+    assert.equal(result.windows.length,1);
+    const {start,end}=result.windows[0],r=+context.sunrise,s=+context.sunset;
+    assert.equal(+start,Math.floor(r+(s-r)*.4));
+    assert.equal(+end,Math.floor(r+(s-r)*.6));
+    for(const invalid of [{...context,location:{lat:28.61,lon:77.21}},{...context,tithis:[]},{...context,nextSunrise:null}]){
+      assert.equal(getFestivalMuhurta(event,invalid).status,"unavailable");
+    }
+    assert.equal(getFestivalMuhurta({...event,title:"भीष्माष्टमी श्राद्ध"},context).status,"unavailable");
+    assert.equal(getFestivalMuhurta({...event,date:"2037-01-25"},context).status,"unavailable");
+  }
+});
