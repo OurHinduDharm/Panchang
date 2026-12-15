@@ -173,7 +173,31 @@ export function reviewMahaAshtamiSourcePrecedence(c,byDate){
  const later=riseRows[0],earlier=nextDate(later.date,-1);
  // The separate Navami-kshaya exception must never be treated as
  // the ordinary Saptami-vedha case.
- if(!atRise(earlier,6)||!atRise(nextDate(later.date,1),8))return hold("saptami-or-navami-sequence-needs-review");
+ const after=nextDate(later.date,1);
+ if(!atRise(after,8))return hold("saptami-or-navami-sequence-needs-review");
+ if(!atRise(earlier,6)){
+  // A sunrise-skipped Saptami can still be the actual preceding tithi.
+  // Dharmasindhu Mahashtami: the later sunrise Ashtami is not Saptami-
+  // vedha when Ashtami already started before dawn and lasts all daytime.
+  // Require intact Shashthi → Saptami → Ashtami → Navami partitions.
+  const p=byDate.get(earlier),d=byDate.get(later.date),n=byDate.get(after);
+  const [onset,finish]=c.windows;
+  const start=ms(onset?.start),end=ms(finish?.end),dawn=ms(d?.sunrise);
+  if(!atRise(earlier,5)||!atRise(later.date,7)||!completeDay(p,d)||!completeDay(d,n)||
+     p.tithis.length!==3||d.tithis.length!==2||c.windows.length!==2||
+     onset.date!==earlier||finish.date!==later.date||
+     ms(p.tithis[2].startTime)!==start||ms(p.tithis[2].endTime)!==dawn||
+     ms(onset.end)!==dawn||ms(finish.start)!==dawn||
+     ms(d.tithis[0].endTime)!==end||d.tithis[1].index!==8||
+     c.cycleId!==onset.start+"/"+finish.end||
+     !(ms(p.sunset)+minute<start&&start+minute<dawn&&ms(d.sunset)+minute<end&&end+minute<ms(n.sunrise))||
+     later.sunriseRemainingMs!==end-dawn||end-dawn<=145*minute)
+   return hold("saptami-or-navami-sequence-needs-review");
+  const reason="dharmasindhu-mahashtami-after-skipped-saptami";
+  return {cycleId:c.cycleId,month:c.month,monthKind:c.monthKind,
+   alternatives:policies.map(([policy,thresholdMs])=>({policy,thresholdMs,date:later.date,reason})),
+   selectedDate:later.date,reason,publishable:false};
+ }
  const earlierDaylight=daytime.some(e=>e.date===earlier);
  const alternatives=policies.map(([policy,thresholdMs])=>{
   const remaining=later.sunriseRemainingMs;

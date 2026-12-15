@@ -1492,7 +1492,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const remaining=Math.min(end,Date.parse(n?.sunrise))-Date.parse(d.sunrise);
         // Both one-ghati and three-muhurta source opinions agree only
         // beyond the guarded three-muhurta boundary in this sequence.
-        if(atRise(p,6)&&atRise(n,8)&&remaining>145*60000)date=d.date;
+        if(atRise(n,8)&&remaining>145*60000){
+          if(atRise(p,6))date=d.date;
+          else if(atRise(p,5)&&atRise(d,7)&&completeDay(p,d)&&completeDay(d,n)&&
+             p.tithis.map(t=>t.index).join(",")==="5,6,7"&&d.tithis.map(t=>t.index).join(",")==="7,8"&&
+             c.first===p.date&&c.last===d.date&&Date.parse(p.tithis.at(-1).startTime)===start&&
+             Date.parse(d.tithis[1].startTime)===end&&Date.parse(p.sunset)+60000<start&&
+             start+60000<Date.parse(d.sunrise)&&Date.parse(d.sunset)+60000<end&&end+60000<Date.parse(n.sunrise))
+            date=d.date;
+        }
         if(remaining>145*60000)monthlyDate=d.date;
       }else if(rises.length===2){
         // Rebuild the complete-day witness from the independent physical
