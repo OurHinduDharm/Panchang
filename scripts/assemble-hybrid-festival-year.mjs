@@ -245,6 +245,9 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
       event.muhurtaRule="ratha-saptami-calendar-only";
       delete event.muhurtaRules;
     }
+    if(rule.ruleId==="bhishma-tarpana-udaya"&&row.calculationEvidence==="kumbha-already-present-no-prior-daylight-ashtami"){
+      event.description="भीष्म पितामह के निमित्त तर्पण का दिन। इस बार माघ शुक्ल अष्टमी पिछली शाम सूर्यास्त के बाद लगी और केवल इस दिन के सूर्योदय पर है। भीष्म श्राद्ध का विधान अलग है; यहाँ तर्पण का घड़ी-समय नहीं दिया गया है।";
+    }
     if(rule.ruleId==="navratri-unique-udaya"&&row.hinduTithi==="चैत्र शुक्ल सप्तमी"&&
        row.calculationEvidence==="chaitra-saptami-first-complete-sunrise-day-short-tail"){
       event.description="चैत्र नवरात्र के सातवें दिन माँ कालरात्रि की पूजा होती है। इस बार सप्तमी पहले सूर्योदय से अगले सूर्योदय तक पूरी है और दूसरे दिन सूर्योदय के बाद थोड़ी देर ही रहती है। इसलिए सातवें दिन की तारीख़ पहले दिन रखी गई है।";

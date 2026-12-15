@@ -166,15 +166,15 @@ test("2037 Chaitra opening appears once on the first of the two Pratipada sunris
  assert.deepEqual(rows.map(e=>[e.date,e.hinduTithi]),[["2037-03-17","चैत्र शुक्ल प्रतिपदा"]]);
 });
 
-test("Bhishma cards separate different Shraddha and Tarpana dates and omit unresolved Tarpana",()=>{
+test("Bhishma cards retain each verified rite and omit unresolved Tarpana",()=>{
  const common={2031:"01-30",2034:"01-27",2036:"02-05",2038:"02-12",2039:"02-01"};
  const shraddha={2032:"02-18",2033:"02-06",2035:"02-15",2037:"01-24",2040:"02-20"};
  for(let year=2031;year<=2040;year++){
    const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
    const expected=common[year]?[["भीष्माष्टमी एवं भीष्म तर्पण",year+"-"+common[year]]]:
-     shraddha[year]?[["भीष्माष्टमी श्राद्ध",year+"-"+shraddha[year]],...(year===2037?[["भीष्म तर्पण","2037-01-25"]]:[])]:[];
+     shraddha[year]?[["भीष्माष्टमी श्राद्ध",year+"-"+shraddha[year]],...(year===2032?[["भीष्म तर्पण","2032-02-18"]]:year===2037?[["भीष्म तर्पण","2037-01-25"]]:[])]:[];
    const cards=events.filter(e=>["भीष्माष्टमी एवं भीष्म तर्पण","भीष्माष्टमी श्राद्ध","भीष्म तर्पण"].includes(e.title));
-   assert.deepEqual(cards.map(e=>[e.title,e.date]),expected,year);
+   assert.deepEqual(cards.map(e=>[e.title,e.date]).sort(),expected.sort(),year);
    for(const e of cards)assert.equal(e.hinduTithi,"माघ शुक्ल अष्टमी");
  }
 });
@@ -430,4 +430,19 @@ test("2040 Chaitra Saptami has one Kalaratri card; Ram Navami and Parana are unc
   assert.ok(!cards[0].muhurtaRule&&!cards[0].muhurtaStart&&!cards[0].muhurtaEnd);
   assert.deepEqual(april.filter(e=>e.title==="श्रीरामनवमी (स्मार्त)").map(e=>e.date),["2040-04-20"]);
   assert.deepEqual(april.filter(e=>e.title==="चैत्र नवरात्र पारण").map(e=>e.date),["2040-04-21"]);
+});
+
+test("2032 night-onset Kumbha Tarpana uses the only sunrise without adding a timing or changing 2040",()=>{
+  for (const [year,day,hasTarpana] of [[2032,18,true],[2040,20,false]]) {
+    const data=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
+    const date=`${year}-02-${day}`;
+    const sh=data.events.filter(e=>e.title==="भीष्माष्टमी श्राद्ध");
+    const ta=data.events.filter(e=>e.title==="भीष्म तर्पण");
+    assert.deepEqual(sh.map(e=>e.date),[date]);
+    assert.deepEqual(ta.map(e=>e.date),hasTarpana?[date]:[]);
+    if(hasTarpana){
+      assert.match(ta[0].description,/सूर्यास्त के बाद लगी/);
+      assert.ok(!ta[0].muhurtaRule&&!ta[0].muhurtaStart&&!ta[0].muhurtaEnd);
+    }
+  }
 });

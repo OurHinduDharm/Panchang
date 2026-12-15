@@ -2487,7 +2487,9 @@ test("Bhishma's Shraddha and Tarpana use independent local windows, not the same
   assert.deepEqual(reviewBhishmaAshtami(ordinary),{kind:"common",date:"2031-01-30"});
   for(const [year,day] of [[2032,18],[2040,20]]){
     const kumbha=sampleFestivalPanchangDays(year,loc,43,17);
-    assert.deepEqual(reviewBhishmaAshtami(kumbha),{kind:"split",shraddha:year+"-02-"+day});
+    const sh=year+"-02-"+day;
+    assert.deepEqual(reviewBhishmaAshtami(kumbha),year===2032?{kind:"split",shraddha:sh,tarpana:sh,
+      tarpanaBasis:"kumbha-already-present-no-prior-daylight-ashtami"}:{kind:"split",shraddha:sh});
     const ingress=kumbha.map(d=>d.date===year+"-02-"+(day-1)?{...d,sunRashiIndex:9}:d);
     assert.deepEqual(reviewBhishmaAshtami(ingress),{kind:"held"},"no assumption about Makara-to-Kumbha transitions");
   }

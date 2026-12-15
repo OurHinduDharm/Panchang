@@ -164,7 +164,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   {
     const matches=cycles.filter(c=>c.index===7&&c.months.size===1&&c.months.has("माघ"));
     const c=matches.length===1?matches[0]:null;
-    let shraddha,tarpana,kind;
+    let shraddha,tarpana,kind,kumbhaNight=false;
     if(c){
       const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
       if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>completeDay(d,days[i+k]))){
@@ -183,6 +183,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             kind="common";shraddha=sh.d.date;
           }else if(signs.every(sign=>sign===10)&&sh.d.date===c.last&&a>span[0].end+60000){
             kind="split";shraddha=sh.d.date;
+            if(a>span[0].z+60000&&ta.r-a>60000&&ds[0].tithis[0]?.index===6){
+              tarpana=ta.d.date;kumbhaNight=true;
+            }
           }
         }
         if(sh&&!rises.length&&ds.length===1&&sh.r+60000<a&&b+60000<Date.parse(days[j+1].sunrise)){
@@ -199,8 +202,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       [["भीष्माष्टमी श्राद्ध","bhishma-ashtami-shraddha-madhyahna",shraddha],["भीष्म तर्पण","bhishma-tarpana-udaya",tarpana]]:
       [["भीष्माष्टमी एवं भीष्म तर्पण","bhishma-ashtami-common",kind==="common"?shraddha:undefined]];
     for(const [contentKey,ruleId,date] of entries)
-      expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,
-        first:c?.first,last:c?.last,mustHold:!date,hinduTithi:"माघ शुक्ल अष्टमी"});
+      expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:ruleId==="bhishma-tarpana-udaya"?"2":"1",date,
+        first:c?.first,last:c?.last,mustHold:!date,hinduTithi:"माघ शुक्ल अष्टमी",
+        ...(ruleId==="bhishma-tarpana-udaya"?{kumbhaNight}:{})});
   }
   // Construct the independent Govardhan occurrence directly from a physical
   // Kartika Pratipada. Do not consume the date selector or its event list.
@@ -1678,6 +1682,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             !ev || ev.calendarLabelOnly!==undefined || ev.selectionBasis!==undefined)
           issues.push({occurrenceId:id,reason:"independent-karka-calendar-basis-mismatch"});
       }
+      else if(Object.hasOwn(ref,"kumbhaNight")&&
+        (result.calculationEvidence==="kumbha-already-present-no-prior-daylight-ashtami")!==ref.kumbhaNight)
+        issues.push({occurrenceId:id,reason:"independent-bhishma-kumbha-tarpana-basis-mismatch"});
       else if(Object.hasOwn(ref,"chaitraSaptamiRepeat")&&
         (result.calculationEvidence==="chaitra-saptami-first-complete-sunrise-day-short-tail")!==ref.chaitraSaptamiRepeat)
         issues.push({occurrenceId:id,reason:"independent-chaitra-saptami-basis-mismatch"});
