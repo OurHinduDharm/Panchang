@@ -62,3 +62,17 @@ test("parana labels both local dates only when the interval crosses midnight",()
   const london=formatFestivalMuhurtaInterval(result,"Europe/London");
   assert.equal(london,result.dateLabel+" · "+formatFestivalMuhurtaTime(start,"Europe/London")+" – "+formatFestivalMuhurtaTime(end,"Europe/London"));
 });
+
+test("pre-sunrise Sandhi names the next civil date even when the whole window is after midnight",()=>{
+ const timeZone="Asia/Kolkata", rule={muhurtaRule:"sandhi-puja"};
+ const date=new Date("2039-10-24T00:00:00Z");
+ const boundary=new Date("2039-10-24T23:02:03Z");
+ const result=getFestivalMuhurta(rule,{date,timeZone,tithi:7,tithiEndTime:boundary});
+ assert.equal(result.start.toISOString(),"2039-10-24T22:38:03.000Z");
+ assert.equal(result.end.toISOString(),"2039-10-24T23:26:03.000Z");
+ assert.match(formatFestivalMuhurtaInterval(result,timeZone),/^25 अक्टूबर 2039 · 04:08.*04:56/);
+ const same=getFestivalMuhurta(rule,{date,timeZone,tithi:7,tithiEndTime:new Date("2039-10-24T15:00:00Z")});
+ assert.equal(same.dateLabel,undefined);
+ const crosses=getFestivalMuhurta(rule,{date,timeZone,tithi:7,tithiEndTime:new Date("2039-10-24T18:30:00Z")});
+ assert.match(formatFestivalMuhurtaInterval(crosses,timeZone),/24 अक्टूबर 2039.*25 अक्टूबर 2039/);
+});

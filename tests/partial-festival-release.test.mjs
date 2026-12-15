@@ -454,7 +454,15 @@ test("2039 Ashwin kshaya Saptami is a distinct date-only Kalaratri card",()=>{
  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-2039.json",import.meta.url),"utf8"));
  const rows=events.filter(e=>/शारदीय नवरात्र सप्तमी.*कालरात्रि/.test(e.title));
  assert.deepEqual(rows.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[["2039-10-23","आश्विन शुक्ल सप्तमी",""]]);
- for(const [label,date] of [[/शारदीय नवरात्र षष्ठी.*कात्यायनी/,"2039-10-23"],[/^मासिक दुर्गाष्टमी$/,"2039-10-24"],[/शारदीय नवरात्र महानवमी/,"2039-10-25"],[/^शारदीय नवरात्र पारण$/,"2039-10-26"]]){
+ for(const [label,date] of [[/शारदीय नवरात्र षष्ठी.*कात्यायनी/,"2039-10-23"],[/^शारदीय नवरात्र महाष्टमी.*महागौरी$/,"2039-10-24"],[/शारदीय नवरात्र महानवमी/,"2039-10-25"],[/^शारदीय नवरात्र पारण$/,"2039-10-26"]]){
    assert.equal(events.filter(e=>e.date===date&&label.test(e.title)).length,1);
  }
+});
+
+test("2039 annual Mahashtami is date only and substitutes the same-day monthly card",()=>{
+ const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-2039.json",import.meta.url),"utf8"));
+ const cards=events.filter(e=>e.date==="2039-10-24"&&/महाष्टमी|दुर्गाष्टमी|महागौरी/.test(e.title));
+ assert.deepEqual(cards.map(e=>[e.title,e.hinduTithi,e.muhurtaRule]),[
+  ["शारदीय नवरात्र महाष्टमी — माँ महागौरी","आश्विन शुक्ल अष्टमी",""]
+ ]);
 });

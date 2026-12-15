@@ -3405,3 +3405,26 @@ test("Pradosha calibrated date decisions match all bounded 2026–2030 archived 
  assert.equal(compared,122);
  console.log("PRADOSHA_MINUTE_RESOLUTION_RESEARCH="+JSON.stringify({compared,minuteCandidateMismatches}));
 });
+
+test("2039 Sharad Mahashtami uses the clean full Ashtami after sunrise-skipped Saptami",async()=>{
+ const {generateYear}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+ const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+ const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+ const {reviewAnnualMonthlyDurgashtami,reviewMahaAshtamiSourcePrecedence}=await import("../scripts/annual-monthly-durgashtami-evidence.mjs");
+ const {annualReview}=await generateYear(2039,{location:{name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650},includeLegacyCatalogue:false});
+ const [cycle]=reviewAnnualMonthlyDurgashtami(annualReview).filter(c=>c.month==="आश्विन"&&c.monthKind==="regular");
+ const byDate=new Map(normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annualReview.dailyPanchang)).map(d=>[d.date,d]));
+ const decision=reviewMahaAshtamiSourcePrecedence(cycle,byDate);
+ assert.equal(decision.selectedDate,"2039-10-24");
+ assert.equal(decision.reason,"dharmasindhu-mahashtami-after-skipped-saptami");
+ assert.ok(decision.alternatives.every(a=>a.date==="2039-10-24"));
+ for(const date of ["2039-10-23","2039-10-24","2039-10-25"]){
+   const missing=new Map(byDate);
+   missing.delete(date);
+   assert.equal(reviewMahaAshtamiSourcePrecedence(cycle,missing).selectedDate,null);
+ }
+ const gapped=new Map(byDate), prior=structuredClone(byDate.get("2039-10-23"));
+ prior.tithis.splice(1,1);
+ gapped.set(prior.date,prior);
+ assert.equal(reviewMahaAshtamiSourcePrecedence(cycle,gapped).selectedDate,null);
+});
