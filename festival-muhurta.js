@@ -607,7 +607,11 @@ const rules = {
       blocked.start < fullMoon.end && blocked.end > fullMoon.start
     ));
     const bhadraNote = relevantBhadra.length
-      ? "भद्रा काल: " + relevantBhadra.map(item => format(item.start) + " – " + format(item.end)).join("; ") + "। इस अवधि में रक्षा-सूत्र न बाँधें।"
+      ? "भद्रा काल: " + relevantBhadra.map(item =>
+        item.start.getTime() === sunrise.getTime()
+          ? "सूर्योदय पर भद्रा है, " + format(item.end) + " तक"
+          : format(item.start) + " – " + format(item.end)
+      ).join("; ") + "। इस अवधि में रक्षा-सूत्र न बाँधें।"
       : "भद्रा की स्थिति: पूर्णिमा-व्याप्ति में भद्रा नहीं है।";
     if (!selected.length) return { label: "रक्षाबंधन सूत्रबंधन मुहूर्त", status: "unavailable", message: "पूर्णिमा, अपराह्न/प्रदोष और भद्रा-वर्जन के अनुसार कोई पूरा मान्य समय नहीं मिला।", note: bhadraNote };
     const windows = selected.map(item => interval(item.start, item.end, selectedLabel, "पूर्णिमा-व्याप्ति में; भद्रा काल छोड़कर।")).filter(Boolean);

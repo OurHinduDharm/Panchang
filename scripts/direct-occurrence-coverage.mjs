@@ -776,6 +776,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const delta=end-Date.parse(covered[0].sunrise)-144*60000;
         if(Math.abs(delta)>60000)ritualDate=delta>0?covered[0].date:before.date;
       }
+      if(covered.length===2&&before){
+        const [mid,last]=covered,midRise=Date.parse(mid.sunrise),lastRise=Date.parse(last.sunrise);
+        if(Date.parse(before.sunrise)<start&&start<midRise&&
+           Date.parse(mid.date)-Date.parse(before.date)===86400000&&
+           Date.parse(last.date)-Date.parse(mid.date)===86400000&&
+           before.tithis[0]?.index===13&&mid.tithis[0]?.index===14&&last.tithis[0]?.index===14&&
+           Date.parse(mid.nextSunrise)===lastRise&&
+           end>lastRise&&end<lastRise+143*60000&&end<Date.parse(last.nextSunrise))
+          ritualDate=mid.date;
+      }
       // Physical date evidence independently constrains selection, but
       // only the separate full Karana check can establish a valid window.
       mustHold=ritualDate?undefined:true;

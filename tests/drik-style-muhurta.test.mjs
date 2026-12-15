@@ -171,3 +171,18 @@ test("Govatsa Dwadashi Pradosh window requires Kartika Krishna Dwadashi", () => 
   assert.equal(noPradoshOverlap.status, "unavailable");
 });
 
+
+test("Raksha Bandhan does not present a sunrise-clipped Vishti as the true Bhadra start", () => {
+  const sunrise="2035-08-18T05:39:00+05:30",sunset="2035-08-18T18:46:00+05:30";
+  const nextSunrise="2035-08-19T05:39:00+05:30",bhadraEnd="2035-08-18T17:52:00+05:30";
+  const result=getFestivalMuhurta({muhurtaRule:"raksha-bandhan-thread"},{
+    sunrise,sunset,nextSunrise,timeZone:"Asia/Kolkata",
+    tithis:[{index:14,startTime:sunrise,endTime:nextSunrise}],
+    karanas:[{name:"विष्टि",startTime:sunrise,endTime:bhadraEnd},
+             {name:"बव",startTime:bhadraEnd,endTime:nextSunrise}]
+  });
+  assert.equal(result.status,"calculated");
+  assert.equal(result.windows[0].start.toISOString(),new Date(sunset).toISOString());
+  assert.match(result.note,/सूर्योदय पर भद्रा है/);
+  assert.doesNotMatch(result.note,/05:39/);
+});

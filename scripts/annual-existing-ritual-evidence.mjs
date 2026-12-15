@@ -263,19 +263,34 @@ export function reviewAnnualRakshaBandhan(dailyPanchang){
  const byDate=new Map(days.map((d,i)=>[d.date,i]));
  const raw=new Map(dailyPanchang.map(d=>[d.date,d]));
  const cycles=reviewTithiWindowCycles(days,[["raksha","श्रावण",14]],(d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
- if(cycles.length!==1||cycles[0].monthKind!=="regular"||cycles[0].windows.length!==2)
-  return held("two-part-regular-purnima-required");
- const [first,last]=cycles[0].windows;
+ if(cycles.length!==1||cycles[0].monthKind!=="regular"||![2,3].includes(cycles[0].windows.length))
+  return held("two-or-three-part-regular-purnima-required");
+ const spans=cycles[0].windows;
+ const first=spans[0],last=spans.at(-1);
  const i=byDate.get(first.date),j=byDate.get(last.date),p=days[i],q=days[j];
  const start=Date.parse(first.start),end=Date.parse(last.end),rise=Date.parse(q?.sunrise);
- if(!p||!q||j!==i+1||Date.parse(q.date)-Date.parse(p.date)!==86400000||
-    Date.parse(first.end)!==rise||Date.parse(last.start)!==rise||
+ const offset=spans.length-1;
+ if(!p||!q||j!==i+offset||Date.parse(q.date)-Date.parse(p.date)!==offset*86400000||
+    spans.some((w,k)=>w.date!==days[i+k]?.date||
+      k>0&&(Date.parse(spans[k-1].end)!==Date.parse(days[i+k].sunrise)||
+            Date.parse(w.start)!==Date.parse(days[i+k].sunrise)))||
     p.tithis[0]?.index!==13||q.tithis[0]?.index!==14||
     !(Date.parse(p.sunrise)<start&&start<rise&&rise<end&&end<Date.parse(q.nextSunrise)))
-  return held("unique-later-sunrise-required");
+  return held("consecutive-purnima-sunrises-required");
  const delta=end-rise-144*60000;
  if(Math.abs(delta)<=60000)return held("three-muhurta-boundary-review");
- const day=delta>0?q:p;
+ let day=delta>0?q:p;
+ let reason=delta>0?"dharmasindhu-three-muhurta-udaya":"dharmasindhu-short-udaya-prior-day";
+ if(offset===2){
+  // When Purnima lasts across two sunrises but less than six ghatis
+  // at the second, the prescribed preceding day is the full middle day.
+  // Extend only this form, with an intact, consecutive middle window.
+  const mid=days[i+1],midRise=Date.parse(mid.sunrise);
+  if(!(delta<0&&start<midRise&&midRise<rise&&mid.tithis[0]?.index===14&&
+       Date.parse(mid.nextSunrise)===rise))return held("dual-udaya-raksha-short-tail-required");
+  day=mid;
+  reason="dharmasindhu-dual-udaya-short-tail-prior-day";
+ }
  const rows=days.slice(Math.max(0,i-1),j+2).flatMap(d=>normalizeAnnualKaranaIntervals(raw.get(d.date)?.karanaIntervals));
  const karanas=completeKaranaEvidence(rows,start,end);
  if(!karanas)return held("complete-purnima-karana-required");
@@ -284,9 +299,13 @@ export function reviewAnnualRakshaBandhan(dailyPanchang){
     tithis:[{index:14,startTime:first.start,endTime:last.end}],karanas,timeZone:"Asia/Kolkata"
  });
  const windows=serializeWindows(result);
+ const sunset=Date.parse(day.sunset),nextSunrise=Date.parse(day.nextSunrise);
+ const pradoshaEnd=sunset+(nextSunrise-sunset)/5;
  if(!windows.length||windows.some(w=>Date.parse(w.start)<start||Date.parse(w.end)>end||
-    Date.parse(w.end)-Date.parse(w.start)<=60000))return held("verified-bhadra-free-window-required");
- return {candidateDate:day.date,reason:delta>0?"dharmasindhu-three-muhurta-udaya":"dharmasindhu-short-udaya-prior-day",windows};
+    Date.parse(w.end)-Date.parse(w.start)<=60000||
+    offset===2&&!(Date.parse(w.start)>=sunset&&Date.parse(w.end)<=pradoshaEnd)))
+   return held("verified-bhadra-free-window-required");
+ return {candidateDate:day.date,reason,windows};
 }
 
 // Compatibility exports; new Navratri work belongs in the dedicated module.
