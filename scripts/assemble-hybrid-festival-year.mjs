@@ -251,6 +251,11 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
     if(rule.ruleId==="bhishma-tarpana-udaya"&&row.calculationEvidence==="kumbha-already-present-after-first-madhyahna"){
       event.description="भीष्म पितामह के निमित्त तर्पण का दिन। इस बार माघ शुक्ल अष्टमी पिछले दिन मध्याह्न के बाद लगी और इस दिन सूर्योदय से पूरे मध्याह्न तक रही। भीष्म श्राद्ध का कार्ड अलग है। यहाँ तर्पण की तारीख़ है, घड़ी-समय नहीं।";
     }
+    if(rule.ruleId==="bhishma-tarpana-udaya"&&row.calculationEvidence==="local-tradition-ashtami-between-sunrises-madhyahna"){
+      event.description="इस बार माघ शुक्ल अष्टमी किसी सूर्योदय पर नहीं है। पिथौरागढ़ के प्रकाशित मध्याह्न-मत के अनुसार भीष्माष्टमी के दिन अष्टमी रहते मध्याह्न में भीष्म पितामह के निमित्त तर्पण किया जाता है। श्राद्ध का कार्ड अलग है।";
+      event.muhurtaRule="bhishma-tarpana-local-madhyahna";
+      delete event.muhurtaRules;
+    }
     if(rule.ruleId==="navratri-unique-udaya"&&row.hinduTithi==="चैत्र शुक्ल सप्तमी"&&
        row.calculationEvidence==="chaitra-saptami-first-complete-sunrise-day-short-tail"){
       event.description="चैत्र नवरात्र के सातवें दिन माँ कालरात्रि की पूजा होती है। इस बार सप्तमी पहले सूर्योदय से अगले सूर्योदय तक पूरी है और दूसरे दिन सूर्योदय के बाद थोड़ी देर ही रहती है। इसलिए सातवें दिन की तारीख़ पहले दिन रखी गई है।";
