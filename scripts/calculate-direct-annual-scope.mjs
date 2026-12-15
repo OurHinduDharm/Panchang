@@ -127,6 +127,17 @@ export function calculateDirectAnnualScope(input) {
   // calculation; other annual rites keep their existing year-only input.
   const major = calculateMajorFestivalOccurrences({year,dailyPanchang:annual.dailyPanchang,
     maghaBoundaryPanchang:raw,catalogue,astronomy,provenance:{library:annual.library,location:annual.location}});
+  // For the witnessed Chaitra event, one named Aṣṭamī card takes
+  // the exact same-date monthly card's place; do not collapse an
+  // unresolved cycle or a different observance/date.
+  const chaitra=major.automatic.records.find(r=>r.ruleId==="chaitra-mahagauri-navami-yuta-udaya"&&r.calculationStatus==="selected");
+  const matchingMonthly=chaitra?monthly.automatic.records.filter(r=>r.contentKey==="मासिक दुर्गाष्टमी"&&
+    r.hinduTithi===chaitra.hinduTithi&&r.date===chaitra.date&&r.calculationStatus==="selected"):[];
+  const retireId=matchingMonthly.length===1?matchingMonthly[0].occurrenceId:null;
+  const monthlyPublication=retireId?{...monthly,
+    inventory:{...monthly.inventory,records:monthly.inventory.records.filter(r=>r.occurrenceId!==retireId)},
+    automatic:{...monthly.automatic,records:monthly.automatic.records.filter(r=>r.occurrenceId!==retireId)}
+  }:monthly;
   const crescentRaw=[
     ...(input.previous && !monthly.issues.some(i=>i.side==="previous")?input.previous.dailyPanchang.slice(-5):[]),
     ...annual.dailyPanchang,
@@ -136,7 +147,7 @@ export function calculateDirectAnnualScope(input) {
   const anant = calculateDirectAnant(input);
   const batches = [
     {...manvadi, catalogue: {templates: catalogue.templates.filter(row => manvadi.ruleBindings.some(rule => rule.contentKey === row.key))}},
-    monthly, shiva, named, calculateGitaJayantiCompanion(named,catalogue), calculateDirectBhishma(input), calculateDirectGovardhan(input), anant, calculateGaneshVisarjanCompanion(anant,catalogue), calculateDirectGauriTritiya(input), lunarSolar, {...major,scope:"major-festivals"}
+    monthlyPublication, shiva, named, calculateGitaJayantiCompanion(named,catalogue), calculateDirectBhishma(input), calculateDirectGovardhan(input), anant, calculateGaneshVisarjanCompanion(anant,catalogue), calculateDirectGauriTritiya(input), lunarSolar, {...major,scope:"major-festivals"}
   ];
   if (permanent.calculation) batches.unshift({...permanent.calculation, scope: "permanent-and-regular-shravana"});
   const combined = combineDirectFestivalScopes(year, batches);
