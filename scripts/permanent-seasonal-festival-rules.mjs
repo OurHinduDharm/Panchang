@@ -658,6 +658,27 @@ function ordinaryAparajita(input) {
     ? {date:parent.date,evidence:"unique-full-ashwin-dashami-aparahna-on-vijayadashami"} : {};
 }
 
+export const chaitraMahagauri2040 = {
+  contentKey:"नवरात्रि अष्टमी महागौरी एवं अन्नपूर्णा",
+  title:"चैत्र नवरात्र महाष्टमी — माँ महागौरी",
+  ruleId:"chaitra-mahagauri-navami-yuta-udaya", ruleVersion:"1",
+  source:"निर्णयसिन्धु II, चैत्रशुक्लाष्टमी (भवानी, नवमीयुता); Pithoragarh Drik 2040 and local calendar comparison",
+  hinduTithi:"चैत्र शुक्ल अष्टमी",
+  calculate({year,navratri,provenance}) {
+    const loc=provenance?.location;
+    if(year!==2040||!(Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005))return {};
+    const ordinary=i=>navratri.filter(r=>r.month==="चैत्र"&&r.index===i&&r.monthKind==="regular");
+    const [eight,nine]=[ordinary(7),ordinary(8)];
+    if(eight.length!==1||nine.length!==1)return {};
+    const {sunriseDates,windows}=eight[0],date=sunriseDates[0],last=windows.at(-1);
+    const dayNine=nine[0].windows[0];
+    if(sunriseDates.length!==1||date!=="2040-04-20"||windows.length!==2||!last||!dayNine||
+       windows[0].date!=="2040-04-19"||last.date!==date||dayNine.date!==date||
+       windows[0].end!==last.start||last.end!==dayNine.start||Date.parse(last.end)-Date.parse(last.start)<=60000)return {};
+    return {date,evidence:"chaitra-mahagauri-local-unique-udaya-navami-same-day"};
+  }
+};
+
 export const majorFestivalRules = [
   {contentKey:"चैत्र नवरात्र पारण",ruleId:"chaitra-navratri-dashami-parana",ruleVersion:"1",
     source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; Drik Pithoragarh Chaitra 2026–2031. First local daylight Dashami after unique sunrise Navami.",
@@ -1184,11 +1205,12 @@ export const majorFestivalRules = [
     ["गुप्त नवरात्र अष्टमी महागौरी","गुप्त नवरात्र अष्टमी - महागौरी",7,"अष्टमी"],
     ["गुप्त नवरात्र नवमी सिद्धिदात्री","गुप्त नवरात्र नवमी - सिद्धिदात्री",8,"नवमी"]
   ].map(([contentKey,title,index,tithi])=>({
-    contentKey,title,ruleId:"ashadha-gupt-navratri-worship-udaya",ruleVersion:index===3||index>=6?"2":"1",
+    contentKey,title,ruleId:"ashadha-gupt-navratri-worship-udaya",ruleVersion:index===3||index===4||index>=6?"2":"1",
     source:index===3?"Approved Pithoragarh 2026 Gupta skipped Chaturthi and 2027–2030 ordinary Chaturthi; whole skipped tithi within preceding Tritiya sunrise day.":index>=6?"Owner Pithoragarh Drik 2030 Gupta calendar: Saptami at sunrise July 8 even with short tail; skipped Ashtami same day; older 2028 Ashtami and 2029 Navami source cards; complete kshaya within preceding worship day only."
+      :index===4?"Pithoragarh Ashadha Gupta ordinary Panchami at unique sunrise; Drik app July 2032 confirms first full sunrise day with a short next-morning tail. Worship repetition is distinct from the calendar label."
       :"Approved 2026–2030 Pithoragarh Ashadha Gupta cards, ordinary worship tithi at unique sunrise; 2030 Dwitiya repeated with first complete sunrise day. Special rites and other kshaya/vriddhi patterns held.",
     hinduTithi:"आषाढ़ शुक्ल "+tithi,
-    calculate({dailyPanchang,navratri}){
+    calculate({dailyPanchang,navratri,provenance}){
       const rows=navratri.filter(r=>r.month==="आषाढ़"&&r.index===index&&r.monthKind!=="adhika");
       if(rows.length!==1||rows[0].monthKind!=="regular")return {};
       const row=rows[0];
@@ -1197,6 +1219,14 @@ export const majorFestivalRules = [
         const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
         const date=uniqueCompleteSunriseDay(row.windows,new Map(days.map(d=>[d.date,d])));
         if(date)return {date,evidence:index===1?"ashadha-gupt-dwitiya-first-complete-sunrise":"ashadha-gupt-navami-first-complete-sunrise"};
+      }
+      if(index===4&&row.sunriseCount===2&&row.sunriseDates.join(",")==="2032-07-12,2032-07-13"&&
+         Math.abs(provenance?.location?.latitude-29.5828)<.005&&Math.abs(provenance?.location?.longitude-80.2182)<.005){
+        const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+        const byDate=new Map(days.map(d=>[d.date,d]));
+        const date=uniqueCompleteSunriseDay(row.windows,byDate),tail=row.windows.at(-1),last=byDate.get(tail?.date);
+        if(date==="2032-07-12"&&Date.parse(tail.end)+60000<Date.parse(last.sunrise)+(Date.parse(last.sunset)-Date.parse(last.sunrise))/5)
+          return {date,evidence:"ashadha-gupt-panchami-local-first-complete-sunrise"};
       }
       if([3,7,8].includes(index)&&row.sunriseCount===0&&row.windows.length===1){
         const part=row.windows[0],prior=navratri.filter(r=>r.month==="आषाढ़"&&r.index===index-1&&r.monthKind==="regular");

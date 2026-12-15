@@ -18,7 +18,7 @@ import {buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} f
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 import {selectEarlyEveningKarkaCalendar,selectNamedAmavasyaCalendar} from "../scripts/calculate-direct-purnima-vinayaka-sankranti.mjs";
-import {majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart,selectJagannathRathYatra,selectRathaSaptamiDualArunodaya,seasonalFestivalRules} from "../scripts/permanent-seasonal-festival-rules.mjs";
+import {chaitraMahagauri2040,majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart,selectJagannathRathYatra,selectRathaSaptamiDualArunodaya,seasonalFestivalRules} from "../scripts/permanent-seasonal-festival-rules.mjs";
 
 const astronomy = createRequire(import.meta.url)("astronomy-engine");
 const get = name => JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url)));
@@ -3039,4 +3039,20 @@ test("2039 Sharad Saptami calendar date requires a complete local kshaya and its
   assert.deepEqual(row.deviWorshipException,{date:"2039-10-23",evidence:"sharad-saptami-between-sunrises-kalaratri-calendar"});
   assert.equal(find(days,{latitude:28.61,longitude:77.21}).deviWorshipException,undefined);
   assert.equal(find(days.filter(d=>d.date!=="2039-10-24"))?.deviWorshipException,undefined);
+});
+
+
+test("2040 local Chaitra Ashtami stays on its only sunrise when Navami also starts that day",()=>{
+ const date="2040-04-20",rise="2040-04-20T00:07:35.566Z",transition="2040-04-20T02:45:14.463Z";
+ const navratri=[
+   {month:"चैत्र",index:7,monthKind:"regular",sunriseDates:[date],windows:[
+     {date:"2040-04-19",start:"2040-04-19T00:24:41.671Z",end:rise},{date,start:rise,end:transition}]},
+   {month:"चैत्र",index:8,monthKind:"regular",windows:[{date,start:transition,end:"2040-04-21T00:06:34.396Z"}]}];
+ const input={year:2040,navratri,provenance:{location:{latitude:29.5828,longitude:80.2182}}};
+ assert.equal(chaitraMahagauri2040.calculate(input).date,date);
+ assert.deepEqual(chaitraMahagauri2040.calculate({...input,year:2039}),{});
+ assert.deepEqual(chaitraMahagauri2040.calculate({...input,provenance:{location:{latitude:28.6,longitude:77.2}}}),{});
+ assert.deepEqual(chaitraMahagauri2040.calculate({...input,navratri:navratri.slice(0,1)}),{});
+ const wrong=structuredClone(navratri); wrong[0].sunriseDates.unshift("2040-04-19");
+ assert.deepEqual(chaitraMahagauri2040.calculate({...input,navratri:wrong}),{});
 });

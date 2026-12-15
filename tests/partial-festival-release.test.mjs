@@ -475,3 +475,16 @@ test("only the witnessed 2039 Maha Navami card carries the local Homa window",()
     [["2039-10-25","शारदीय नवरात्र महानवमी — माँ सिद्धिदात्री","आश्विन शुक्ल नवमी"]]:[]);
  }
 });
+
+
+test("local 2032 Gupta Skandamata and 2040 Chaitra Mahagauri each publish on the witnessed day only",()=>{
+ const load=year=>JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8")).events;
+ const g=load(2032).filter(e=>e.title==="गुप्त नवरात्र पंचमी - स्कन्दमाता");
+ assert.deepEqual(g.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[["2032-07-12","आषाढ़ शुक्ल पंचमी",""]]);
+ const rows=load(2040),m=rows.filter(e=>e.title==="चैत्र नवरात्र महाष्टमी — माँ महागौरी");
+ assert.deepEqual(m.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[["2040-04-20","चैत्र शुक्ल अष्टमी","sandhi-puja"]]);
+ assert.deepEqual(rows.filter(e=>e.title==="श्रीरामनवमी (स्मार्त)").map(e=>e.date),["2040-04-20"]);
+ assert.deepEqual(rows.filter(e=>e.title==="चैत्र नवरात्र पारण").map(e=>e.date),["2040-04-21"]);
+ assert.equal(rows.filter(e=>e.date==="2040-04-20"&&/मासिक दुर्गाष्टमी|अन्नपूर्णा अष्टमी/.test(e.title)).length,0);
+ for(let y=2031;y<2040;y++)assert.ok(!load(y).some(e=>e.title===m[0].title));
+});
