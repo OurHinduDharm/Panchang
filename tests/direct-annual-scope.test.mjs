@@ -3056,3 +3056,28 @@ test("2040 local Chaitra Ashtami stays on its only sunrise when Navami also star
  const wrong=structuredClone(navratri); wrong[0].sunriseDates.unshift("2040-04-19");
  assert.deepEqual(chaitraMahagauri2040.calculate({...input,navratri:wrong}),{});
 });
+
+test("2033 Drik-witnessed Navratri worship resolves only the local first full sunrise day",()=>{
+ const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+ for(const [contentKey,month,index,dates] of [
+  ["गुप्त नवरात्र षष्ठी कात्यायनी","आषाढ़",5,["2033-07-02","2033-07-03"]],
+  ["शारदीय नवरात्र पंचमी माँ स्कन्दमाता","आश्विन",4,["2033-09-28","2033-09-29"]]
+ ]){
+  const first=dates[0],second=dates[1],offset=(Date.parse(first)-Date.UTC(2033,0,1))/86400000-4;
+  const dailyPanchang=sampleFestivalPanchangDays(2033,location,offset,12);
+  const navratri=reviewAnnualNavratri(dailyPanchang,{location});
+  const row=navratri.find(r=>r.month===month&&r.index===index&&r.monthKind==="regular");
+  assert.deepEqual(row.sunriseDates,dates);
+  const rule=majorFestivalRules.find(r=>r.contentKey===contentKey);
+  const input={dailyPanchang,navratri,provenance:{location}};
+  assert.equal(rule.calculate(input).date,first);
+  assert.deepEqual(rule.calculate({...input,provenance:{location:{latitude:28.61,longitude:77.21}}}),{});
+  assert.deepEqual(rule.calculate({...input,provenance:undefined}),{});
+  const withTail=end=>({...input,navratri:[{...row,windows:row.windows.map(w=>w.date===second?{...w,end}:w)}]});
+  const last=dailyPanchang.find(d=>d.date===second);
+  assert.deepEqual(rule.calculate(withTail(last.sunset)),{});
+  assert.deepEqual(rule.calculate(withTail(last.sunrise)),{});
+  assert.deepEqual(rule.calculate({...input,navratri:[{...row,sunriseDates:[second,first]}]}),{});
+  assert.deepEqual(rule.calculate({...input,navratri:[{...row,monthKind:"adhika"}]}),{});
+ }
+});
