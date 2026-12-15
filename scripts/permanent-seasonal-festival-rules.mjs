@@ -679,6 +679,22 @@ export const chaitraMahagauri2040 = {
   }
 };
 
+// Calendar witnesses select one entry; they do not prohibit worship on
+// a second sunrise. Never extrapolate these observations to another city,
+// lunar month, tithi, or year.
+function witnessedNavratriFirstFullDay({row,dailyPanchang,provenance,sunrises,evidence}){
+  if(row.sunriseCount!==2||row.sunriseDates.join(",")!==sunrises.join(",")||
+     !(Math.abs(provenance?.location?.latitude-29.5828)<.005&&
+       Math.abs(provenance?.location?.longitude-80.2182)<.005))return {};
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const byDate=new Map(days.map(d=>[d.date,d]));
+  const date=uniqueCompleteSunriseDay(row.windows,byDate),tail=row.windows.at(-1),last=byDate.get(tail?.date);
+  if(date!==sunrises[0]||tail?.date!==sunrises[1]||!last)return {};
+  const rise=Date.parse(last.sunrise),set=Date.parse(last.sunset),end=Date.parse(tail.end);
+  if(!(Date.parse(tail.start)===rise&&rise<end&&end+60000<rise+(set-rise)/5))return {};
+  return {date,evidence};
+}
+
 export const majorFestivalRules = [
   {contentKey:"चैत्र नवरात्र पारण",ruleId:"chaitra-navratri-dashami-parana",ruleVersion:"1",
     source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; Drik Pithoragarh Chaitra 2026–2031. First local daylight Dashami after unique sunrise Navami.",
@@ -1205,9 +1221,10 @@ export const majorFestivalRules = [
     ["गुप्त नवरात्र अष्टमी महागौरी","गुप्त नवरात्र अष्टमी - महागौरी",7,"अष्टमी"],
     ["गुप्त नवरात्र नवमी सिद्धिदात्री","गुप्त नवरात्र नवमी - सिद्धिदात्री",8,"नवमी"]
   ].map(([contentKey,title,index,tithi])=>({
-    contentKey,title,ruleId:"ashadha-gupt-navratri-worship-udaya",ruleVersion:index===3||index===4||index>=6?"2":"1",
+    contentKey,title,ruleId:"ashadha-gupt-navratri-worship-udaya",ruleVersion:index>=3?"2":"1",
     source:index===3?"Approved Pithoragarh 2026 Gupta skipped Chaturthi and 2027–2030 ordinary Chaturthi; whole skipped tithi within preceding Tritiya sunrise day.":index>=6?"Owner Pithoragarh Drik 2030 Gupta calendar: Saptami at sunrise July 8 even with short tail; skipped Ashtami same day; older 2028 Ashtami and 2029 Navami source cards; complete kshaya within preceding worship day only."
       :index===4?"Pithoragarh Ashadha Gupta ordinary Panchami at unique sunrise; Drik app July 2032 confirms first full sunrise day with a short next-morning tail. Worship repetition is distinct from the calendar label."
+      :index===5?"Pithoragarh Ashadha Gupta ordinary Shashthi at unique sunrise; Drik app July 2033 confirms first full sunrise day with a short next-morning tail."
       :"Approved 2026–2030 Pithoragarh Ashadha Gupta cards, ordinary worship tithi at unique sunrise; 2030 Dwitiya repeated with first complete sunrise day. Special rites and other kshaya/vriddhi patterns held.",
     hinduTithi:"आषाढ़ शुक्ल "+tithi,
     calculate({dailyPanchang,navratri,provenance}){
@@ -1220,13 +1237,12 @@ export const majorFestivalRules = [
         const date=uniqueCompleteSunriseDay(row.windows,new Map(days.map(d=>[d.date,d])));
         if(date)return {date,evidence:index===1?"ashadha-gupt-dwitiya-first-complete-sunrise":"ashadha-gupt-navami-first-complete-sunrise"};
       }
-      if(index===4&&row.sunriseCount===2&&row.sunriseDates.join(",")==="2032-07-12,2032-07-13"&&
-         Math.abs(provenance?.location?.latitude-29.5828)<.005&&Math.abs(provenance?.location?.longitude-80.2182)<.005){
-        const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
-        const byDate=new Map(days.map(d=>[d.date,d]));
-        const date=uniqueCompleteSunriseDay(row.windows,byDate),tail=row.windows.at(-1),last=byDate.get(tail?.date);
-        if(date==="2032-07-12"&&Date.parse(tail.end)+60000<Date.parse(last.sunrise)+(Date.parse(last.sunset)-Date.parse(last.sunrise))/5)
-          return {date,evidence:"ashadha-gupt-panchami-local-first-complete-sunrise"};
+      if(index===4||index===5){
+        const [sunrises,evidence]=index===4
+          ?[["2032-07-12","2032-07-13"],"ashadha-gupt-panchami-local-first-complete-sunrise"]
+          :[["2033-07-02","2033-07-03"],"ashadha-gupt-shashthi-local-first-complete-sunrise"];
+        const resolved=witnessedNavratriFirstFullDay({row,dailyPanchang,provenance,sunrises,evidence});
+        if(resolved.date)return resolved;
       }
       if([3,7,8].includes(index)&&row.sunriseCount===0&&row.windows.length===1){
         const part=row.windows[0],prior=navratri.filter(r=>r.month==="आषाढ़"&&r.index===index-1&&r.monthKind==="regular");
@@ -1360,7 +1376,7 @@ export const majorFestivalRules = [
     5
   ]
 ].map(([contentKey,title,month,index])=>({
-    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:index===0&&month==="आषाढ़"?"3":(index===0 && ["माघ","चैत्र","आश्विन"].includes(month)) || (month==="चैत्र"&&[1,5,6].includes(index)) || (month==="आश्विन"&&[3,5,6].includes(index))?"2":"1",
+    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:index===0&&month==="आषाढ़"?"3":(index===0 && ["माघ","चैत्र","आश्विन"].includes(month)) || (month==="चैत्र"&&[1,5,6].includes(index)) || (month==="आश्विन"&&[3,4,5,6].includes(index))?"2":"1",
     source:index===0 && month==="माघ"?"Drik Magha Gupta Ghatasthapana: sunrise or skipped Pratipada with verified Abhijit":
       index===0 && month==="चैत्र"?"Nirnayasindhu II, Chaitra lunar-year and Navratra decisions; Pithoragarh AstroSage Ghatasthapana 2037, first complete sunrise day with verified clear Ghata morning":
       index===0 && month==="आषाढ़"?"Nirnayasindhu I general ritual-time precedence and Drik Ashadha Gupta Ghatasthapana: verified local sunrise, complete first day when repeated, or clear morning within a uniquely skipped Pratipada":
@@ -1368,12 +1384,16 @@ export const majorFestivalRules = [
       month==="चैत्र"&&index===6?"Dharmasindhu I full tithi and routine ritual-day guidance; local Pithoragarh Chaitra calendar day 7 on first full Saptami, no separate puja muhurta":
       month==="चैत्र"&&[1,5].includes(index)?"Chaitra Navratri calendar comparison: repeated ordinary worship tithi, first complete sunrise day; skipped Dwitiya with full Madhyahna; local 2032 owner reference":
       month==="आश्विन"&&index===6?"Nirnayasindhu II Devi Triratra and Navaratraparana; local Pithoragarh named Kalaratri date for the documented skipped Saptami, no clock window":
+      month==="आश्विन"&&index===4?"Pithoragarh Sharad Navratri ordinary Panchami; Drik app September 2033 confirms the first full sunrise day and short next-morning tail; distinct from Upanga Lalita Vrata.":
       month==="आश्विन"&&[3,5].includes(index)?"Drik Sharad Navratri calendars: skipped ordinary Devi worship tithi, complete local Madhyahna":
       "Existing Navratri annual evidence and local unique sunrise; Drik four-family calendars; ksaya/vriddhi and special rites held",
     hinduTithi:month+" शुक्ल "+["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी"][index],
-    calculate({dailyPanchang,navratri}){
+    calculate({dailyPanchang,navratri,provenance}){
       const rows=navratri.filter(row=>row.month===month&&row.index===index&&row.monthKind!=="adhika");
       if(rows.length!==1||rows[0].monthKind!=="regular")return {};
+      if(month==="आश्विन"&&index===4&&rows[0].sunriseCount===2)
+        return witnessedNavratriFirstFullDay({row:rows[0],dailyPanchang,provenance,
+          sunrises:["2033-09-28","2033-09-29"],evidence:"sharad-panchami-local-first-complete-sunrise"});
       if(rows[0].sunriseCount!==1)return rows[0].guptStartException??rows[0].sharadStartException??rows[0].chaitraStartException??rows[0].deviWorshipException??{};
       const row=rows[0],date=row.sunriseDates[0];
       if(index===0&&month==="आश्विन"&&row.sharadCalendar?.date===date)return row.sharadCalendar;

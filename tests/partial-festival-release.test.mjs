@@ -488,3 +488,14 @@ test("local 2032 Gupta Skandamata and 2040 Chaitra Mahagauri each publish on the
  assert.equal(rows.filter(e=>e.date==="2040-04-20"&&/मासिक दुर्गाष्टमी|अन्नपूर्णा अष्टमी/.test(e.title)).length,0);
  for(let y=2031;y<2040;y++)assert.ok(!load(y).some(e=>e.title===m[0].title));
 });
+
+test("2033 local Navratri dates remain distinct from both monthly Skanda Shashthi cards",()=>{
+ const {events,heldCount}=JSON.parse(readFileSync(new URL("../data/festivals/partial-2033.json",import.meta.url),"utf8"));
+ assert.equal(heldCount,0);
+ for(const [title,date,hinduTithi] of [
+  ["गुप्त नवरात्र षष्ठी - कात्यायनी","2033-07-02","आषाढ़ शुक्ल षष्ठी"],
+  ["शारदीय नवरात्र पंचमी — माँ स्कन्दमाता","2033-09-28","आश्विन शुक्ल पंचमी"]
+ ]) assert.deepEqual(events.filter(e=>e.title===title).map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[[date,hinduTithi,""]]);
+ for(const date of ["2033-07-02","2033-09-29"])
+  assert.equal(events.filter(e=>e.date===date&&e.title==="मासिक स्कन्द षष्ठी").length,1);
+});

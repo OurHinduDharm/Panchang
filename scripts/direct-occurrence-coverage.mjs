@@ -1144,6 +1144,13 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       p+25*minute<from&&from+25*minute<r&&r<s&&s+minute<to;
     expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:a?.first,last:n?.last,date,mustHold:!date,mahaNavamiRepeatedFirst:repeatedFirst,mahaNavamiHoma:homa});
   }
+  const witnessedFirstNavratriDay=(cycle,rises,first,second)=>{
+    if(!cycle||rises.length!==2||rises[0].date!==first||rises[1].date!==second||
+       !(Math.abs(annual.location?.latitude-29.5828)<.005&&
+         Math.abs(annual.location?.longitude-80.2182)<.005))return null;
+    const r=Date.parse(rises[1].sunrise),s=Date.parse(rises[1].sunset);
+    return Date.parse(cycle.end)+60000<(4*r+s)/5&&completeSunriseDay(cycle,rises)===first?first:null;
+  };
   // Independently enumerate the regular Navratra physical cycles.
   const navratriStarts=[["माघ","माघ गुप्त नवरात्र प्रारम्भ"],["चैत्र","चैत्र नवरात्रि प्रारंभ"],
     ["आषाढ़","आषाढ़ गुप्त नवरात्र प्रारम्भ शैलपुत्री पूजन"],["आश्विन","शारदीय नवरात्र प्रारम्भ"]];
@@ -1169,11 +1176,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const rises=cycle?days.filter(d=>Date.parse(d.sunrise)>=Date.parse(cycle.start)&&Date.parse(d.sunrise)<Date.parse(cycle.end)):[];
     let date=rises.length===1?rises[0].date:null;
     if([1,8].includes(index)&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
-    if(index===4&&year===2032&&cycle&&rises.length===2&&rises[0].date==="2032-07-12"&&rises[1].date==="2032-07-13"&&
-       Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005){
-      const r=Date.parse(rises[1].sunrise),s=Date.parse(rises[1].sunset);
-      if(Date.parse(cycle.end)+60000<r+(s-r)/5)date=completeSunriseDay(cycle,rises);
-    }
+    if(index===4&&year===2032&&rises.length===2)
+      date=witnessedFirstNavratriDay(cycle,rises,"2032-07-12","2032-07-13");
+    if(index===5&&year===2033&&rises.length===2)
+      date=witnessedFirstNavratriDay(cycle,rises,"2033-07-02","2033-07-03");
     if([3,7,8].includes(index)&&cycle&&!rises.length&&cycle.first===cycle.last){
       const i=days.findIndex(d=>d.date===cycle.first),day=days[i],next=days[i+1];
       const prior=cycles.filter(c=>c.index===index-1&&c.months.size===1&&c.months.has("आषाढ़")&&
@@ -1181,7 +1187,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       if(prior.length===1&&Date.parse(day.sunrise)<Date.parse(cycle.start)&&
         Date.parse(cycle.start)<Date.parse(cycle.end)&&Date.parse(cycle.end)<Date.parse(next?.sunrise))date=day.date;
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:index===3||index===4||index>=6?"2":"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
+    expected.set(id,{contentKey,ruleId,ruleVersion:index>=3?"2":"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
   }
   {
     const key="गुप्त नवरात्र पारण एवं कलश विसर्जन",ruleId="ashadha-gupta-dashami-parana";
@@ -1300,6 +1306,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       if(rise<set&&set<next&&rise+60000<start&&start+60000<rise+(set-rise)*2/5&&
         rise+(set-rise)*3/5+60000<end&&end+60000<next)date=day.date;
     }
+    if(month==="आश्विन"&&index===4&&year===2033&&rises.length===2)
+      date=witnessedFirstNavratriDay(cycle,rises,"2033-09-28","2033-09-29");
     let sharadSaptamiKshaya=false;
     if(month==="आश्विन"&&index===6&&cycle?.first==="2039-10-23"&&cycle.first===cycle.last&&!rises.length&&
        Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005){
@@ -1322,7 +1330,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         (2*r+s)/3+m<e&&e+m<(8*r+7*s)/15&&
         covers(raw?.nakshatraIntervals,13)&&covers(raw?.yogaIntervals,26);
     }
-    const ruleVersion=index===0&&month==="आषाढ़"?"3":(index===0&&["माघ","चैत्र","आश्विन"].includes(month))||(month==="चैत्र"&&[1,5,6].includes(index))||(month==="आश्विन"&&[3,5,6].includes(index))?"2":"1";
+    const ruleVersion=index===0&&month==="आषाढ़"?"3":(index===0&&["माघ","चैत्र","आश्विन"].includes(month))||(month==="चैत्र"&&[1,5,6].includes(index))||(month==="आश्विन"&&[3,4,5,6].includes(index))?"2":"1";
     expected.set(id,{contentKey,ruleId,ruleVersion,first:cycle?.first,last:cycle?.last,date,
       mustHold:!date?true:index===0?undefined:false,...(month==="आश्विन"&&index===0?{sharadCalendar}:{}),
       ...(month==="चैत्र"&&index===6?{chaitraSaptamiRepeat}:{}),...(month==="आश्विन"&&index===6?{sharadSaptamiKshaya}:{})});
