@@ -133,6 +133,29 @@ function repeatedChaitraStart(row,byDate,raw,ghataReview) {
   return {date,evidence:"chaitra-repeated-pratipada-first-complete-sunrise-ghata"};
 }
 
+// Dharmasindhu, Ashvina: the date is determined by the qualifying
+// Udaya-Pratipada; avoidance is subject to feasibility. Here no preferred
+// time or complete Abhijit fits, so preserve only the calendar date.
+export function sharadBlockedGhataCalendar(row,byDate,raw) {
+  if(row.month!=="आश्विन"||row.monthKind!=="regular"||row.index!==0||
+     row.sunriseCount!==1||row.windows.length!==2)return null;
+  const [early,main]=row.windows,date=row.sunriseDates[0];
+  const day=byDate.get(date),prior=byDate.get(early.date),factors=raw.get(date);
+  const rise=Date.parse(day?.sunrise),set=Date.parse(day?.sunset),
+    next=Date.parse(day?.nextSunrise),end=Date.parse(main.end),m=60000;
+  if(!(main.date===date&&Date.parse(date)-Date.parse(early.date)===86400000&&
+       Date.parse(early.start)>Date.parse(prior?.sunrise)+m&&
+       Date.parse(early.end)===rise&&Date.parse(main.start)===rise&&
+       Date.parse(day?.tithis?.[0]?.endTime)===end&&day.tithis[0].index===0&&
+       day.tithis[1]?.index===1&&Date.parse(day.tithis[1].startTime)===end&&
+       rise+(set-rise)/3+m<end&&end+m<rise+(set-rise)*7/15&&set<next))return null;
+  for(const [intervals,index] of [[factors?.nakshatraIntervals,13],[factors?.yogaIntervals,26]]){
+    const span=completeNakshatraWindow(normalizeAnnualIndexedIntervals(intervals,27),rise,end+m);
+    if(!span||!span.every(p=>p.index===index))return null;
+  }
+  return {date,evidence:"sharad-unique-udaya-avoided-morning-calendar-only"};
+}
+
 // The four Navratras share lunar geometry, NOT necessarily identical
 // textual day-selection or parana rules. Keep all tithi parts and the
 // number of sunrises; no fixed nine-day offsets or borrowed Gupt authority.
@@ -162,6 +185,8 @@ export function reviewAnnualNavratri(dailyPanchang) {
         const date=clearSkippedPratipadaMorning(part,day,raw.get(part.date),next,2);
         result.sharadStartException=date?{date,evidence:"sharad-skipped-pratipada-clear-morning"}:null;
       }
+      if(row.month==="आश्विन"&&sunriseCount===1&&result.ghataReview.some(c=>c.date===sunriseDates[0]&&c.reason==="no-existing-ghata-window"))
+        result.sharadCalendar=sharadBlockedGhataCalendar(result,byDate,raw);
       if (row.monthKind==="regular" && row.month==="आषाढ़" && sunriseCount===0 && row.windows.length===1) {
         const part=row.windows[0],day=byDate.get(part.date);
         // Nirnayasindhu's ritual-time precedence and the separately

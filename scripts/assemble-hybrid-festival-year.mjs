@@ -245,6 +245,12 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
       event.muhurtaRule="ratha-saptami-calendar-only";
       delete event.muhurtaRules;
     }
+    if(rule.ruleId==="navratri-unique-udaya"&&row.hinduTithi==="आश्विन शुक्ल प्रतिपदा"&&
+       row.calculationEvidence==="sharad-unique-udaya-avoided-morning-calendar-only"){
+      event.description="शारदीय नवरात्र का आरम्भ सूर्योदय-व्यापिनी आश्विन शुक्ल प्रतिपदा से है। इस बार प्रतिपदा के शेष समय में चित्रा नक्षत्र और वैधृति योग दोनों हैं, और अभिजित प्रतिपदा के बाद है। इस कार्ड में नवरात्र आरम्भ की तारीख़ है, घटस्थापना का मुहूर्त नहीं।";
+      event.muhurtaRule="sharad-navratri-calendar-only";
+      delete event.muhurtaRules;
+    }
     if(rule.ruleId==="dhanteras-pradosha-date"&&
        row.calculationEvidence==="dhanteras-no-pradosha-unique-udaya-calendar-only"){
       event.description="इस बार कार्तिक कृष्ण त्रयोदशी किसी भी शाम प्रदोष में नहीं है। धनतेरस की तारीख़ उस दिन दी गई है जिसके सूर्योदय और मध्याह्न में त्रयोदशी है। यहाँ पर्व की तारीख़ है, पूजा या यमदीपदान का मुहूर्त नहीं।";

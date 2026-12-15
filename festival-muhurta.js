@@ -676,6 +676,10 @@ const rules = {
       {label:"घटस्थापना मुहूर्त",status:"unavailable",message:"इस स्थान पर प्रतिपदा का स्पष्ट पूर्वाह्न मुहूर्त सत्यापित नहीं हुआ।"};
   },
 
+  "sharad-navratri-calendar-only"() {
+    return {label:"शारदीय नवरात्र प्रारम्भ",status:"rule-pending"};
+  },
+
   "ghata-sthapana"(context) {
     const sunrise = validDate(context.sunrise);
     const sunset = validDate(context.sunset);

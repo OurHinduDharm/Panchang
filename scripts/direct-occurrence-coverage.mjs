@@ -1257,9 +1257,20 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       if(rise<set&&set<next&&rise+60000<start&&start+60000<rise+(set-rise)*2/5&&
         rise+(set-rise)*3/5+60000<end&&end+60000<next)date=day.date;
     }
+    let sharadCalendar=false;
+    if(month==="आश्विन"&&index===0&&rises.length===1&&cycle.first!==cycle.last){
+      const day=rises[0],i=days.indexOf(day),prev=days[i-1],next=days[i+1];
+      const raw=dailyPanchang.find(d=>d.date===day.date);
+      const r=Date.parse(day.sunrise),s=Date.parse(day.sunset),e=Date.parse(cycle.end),m=60000;
+      const covers=(rows,index)=>rows?.some(v=>v.index===index&&Date.parse(v.startTime)<=r&&Date.parse(v.endTime)>=e+m);
+      sharadCalendar=cycle.last===day.date&&cycle.first===prev?.date&&
+        completeDay(prev,day)&&completeDay(day,next)&&Date.parse(cycle.start)>Date.parse(prev.sunrise)+m&&
+        (2*r+s)/3+m<e&&e+m<(8*r+7*s)/15&&
+        covers(raw?.nakshatraIntervals,13)&&covers(raw?.yogaIntervals,26);
+    }
     const ruleVersion=index===0&&month==="आषाढ़"?"3":(index===0&&["माघ","चैत्र","आश्विन"].includes(month))||(month==="चैत्र"&&[1,5].includes(index))||(month==="आश्विन"&&[3,5].includes(index))?"2":"1";
     expected.set(id,{contentKey,ruleId,ruleVersion,first:cycle?.first,last:cycle?.last,date,
-      mustHold:!date?true:index===0?undefined:false});
+      mustHold:!date?true:index===0?undefined:false,...(month==="आश्विन"&&index===0?{sharadCalendar}:{})});
   }
   for (const c of cycles) {
     const {index, first} = c;
@@ -1660,6 +1671,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             !ev || ev.calendarLabelOnly!==undefined || ev.selectionBasis!==undefined)
           issues.push({occurrenceId:id,reason:"independent-karka-calendar-basis-mismatch"});
       }
+      else if(Object.hasOwn(ref,"sharadCalendar")&&
+        (result.calculationEvidence==="sharad-unique-udaya-avoided-morning-calendar-only")!==ref.sharadCalendar)
+        issues.push({occurrenceId:id,reason:"independent-sharad-calendar-basis-mismatch"});
       else if (ref.ruleId==="dhanteras-pradosha-date"&&
         (result.calculationEvidence==="dhanteras-no-pradosha-unique-udaya-calendar-only")!==Boolean(ref.dhanCalendar))
         issues.push({occurrenceId:id,reason:"independent-dhanteras-calendar-basis-mismatch"});
