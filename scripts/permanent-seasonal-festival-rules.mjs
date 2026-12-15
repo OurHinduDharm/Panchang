@@ -478,8 +478,8 @@ export function selectPurnimantaKartikaStart({year,dailyPanchang}){
 }
 // Existing Navami Ashtami-viddha profile: entire six ghatis after
 // sunset, with Ashtami at sunrise. Otherwise use the unique Navami
-// sunrise, only with complete physical cycles. Do not generalize to
-// skipped or repeated Navami without further source evidence.
+// sunrise, only with complete physical cycles. A witnessed repeated
+// Navami with a full first sunrise day and a second morning tail is separate.
 export function selectSharadiyaMahaNavami(dailyPanchang){
   const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
   const cycles=reviewTithiWindowCycles(days,[["ashtami","आश्विन",7],["navami","आश्विन",8]],
@@ -500,6 +500,19 @@ export function selectSharadiyaMahaNavami(dailyPanchang){
   if(earlier.length)return {};
   const rises=n[0].windows.filter(w=>Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise));
   if(rises.length===1&&end-Date.parse(rises[0].start)>60000)return {date:rises[0].date,evidence:"navami-unique-udaya-no-ashtami-viddha-window"};
+  // Nirnayadipa's Aparahna criterion (reported with a caveat in
+  // Nirnayasindhu) agrees with Pithoragarh's named Maha Navami in
+  // this narrow geometry. It does not move Parana or assign a clock time.
+  if(rises.length===2&&n[0].windows.length===3){
+    const [first,second]=rises;
+    const a=Date.parse(first.start),b=Date.parse(second.start);
+    const set1=Date.parse(byDate.get(first.date)?.sunset),set2=Date.parse(byDate.get(second.date)?.sunset);
+    if(Date.parse(second.date)-Date.parse(first.date)===86400000&&
+       start<a-60000&&a<set1&&set1<b&&b<set2&&
+       Date.parse(first.end)===b&&Date.parse(second.end)===end&&
+       end>b+60000&&end<b+(set2-b)/5-60000)
+      return {date:first.date,evidence:"navami-repeated-first-full-day-second-pratah-tail"};
+  }
   return {};
 }
 
@@ -899,7 +912,7 @@ export const majorFestivalRules = [
     }},
   {contentKey:"शारदीय नवरात्र महानवमी माँ सिद्धिदात्री",title:"शारदीय नवरात्र महानवमी — माँ सिद्धिदात्री",
     ruleId:"navratri-mahanavami-evening-udaya",ruleVersion:"1",
-    source:"Existing navratri-navami-ashtami-viddha and navratri-navami-udaya profiles; Pithoragarh approved 2026–2030 cards; six-ghati evening precedence or unique Navami sunrise",
+    source:"Existing navratri-navami-ashtami-viddha and navratri-navami-udaya profiles; Pithoragarh approved 2026–2030 cards; six-ghati evening precedence or unique Navami sunrise; Nirnayasindhu reports Nirnayadipa Aparahna criterion, supported for full first day / second morning tail by published Pithoragarh Maha Navami",
     hinduTithi:"आश्विन शुक्ल नवमी",calculate:({dailyPanchang})=>selectSharadiyaMahaNavami(dailyPanchang)},
   ...[["माघ","माघ मास प्रारम्भ"],["कार्तिक","कार्तिक मास प्रारंभ"]].map(([month,contentKey])=>({
     contentKey,ruleId:"purnimanta-month-start-unique-udaya",ruleVersion:"2",
