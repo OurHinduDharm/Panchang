@@ -1250,6 +1250,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
          next.tithis[0]?.index===1)date=day.date;
     }
     if(month==="चैत्र"&&[1,5].includes(index)&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
+    let chaitraSaptamiRepeat=false;
+    if(month==="चैत्र"&&index===6&&cycle&&rises.length===2){
+      const other=rises[1],rise=Date.parse(other.sunrise),set=Date.parse(other.sunset);
+      if(Date.parse(cycle.end)+60000<(14*rise+set)/15)date=completeSunriseDay(cycle,rises);
+      chaitraSaptamiRepeat=Boolean(date);
+    }
     if(((month==="आश्विन"&&[3,5].includes(index))||(month==="चैत्र"&&index===1))&&cycle&&!rises.length&&cycle.first===cycle.last){
       const i=days.findIndex(d=>d.date===cycle.first),day=days[i];
       const rise=Date.parse(day?.sunrise),set=Date.parse(day?.sunset),next=Date.parse(days[i+1]?.sunrise);
@@ -1268,9 +1274,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         (2*r+s)/3+m<e&&e+m<(8*r+7*s)/15&&
         covers(raw?.nakshatraIntervals,13)&&covers(raw?.yogaIntervals,26);
     }
-    const ruleVersion=index===0&&month==="आषाढ़"?"3":(index===0&&["माघ","चैत्र","आश्विन"].includes(month))||(month==="चैत्र"&&[1,5].includes(index))||(month==="आश्विन"&&[3,5].includes(index))?"2":"1";
+    const ruleVersion=index===0&&month==="आषाढ़"?"3":(index===0&&["माघ","चैत्र","आश्विन"].includes(month))||(month==="चैत्र"&&[1,5,6].includes(index))||(month==="आश्विन"&&[3,5].includes(index))?"2":"1";
     expected.set(id,{contentKey,ruleId,ruleVersion,first:cycle?.first,last:cycle?.last,date,
-      mustHold:!date?true:index===0?undefined:false,...(month==="आश्विन"&&index===0?{sharadCalendar}:{})});
+      mustHold:!date?true:index===0?undefined:false,...(month==="आश्विन"&&index===0?{sharadCalendar}:{}),
+      ...(month==="चैत्र"&&index===6?{chaitraSaptamiRepeat}:{})});
   }
   for (const c of cycles) {
     const {index, first} = c;
@@ -1671,6 +1678,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             !ev || ev.calendarLabelOnly!==undefined || ev.selectionBasis!==undefined)
           issues.push({occurrenceId:id,reason:"independent-karka-calendar-basis-mismatch"});
       }
+      else if(Object.hasOwn(ref,"chaitraSaptamiRepeat")&&
+        (result.calculationEvidence==="chaitra-saptami-first-complete-sunrise-day-short-tail")!==ref.chaitraSaptamiRepeat)
+        issues.push({occurrenceId:id,reason:"independent-chaitra-saptami-basis-mismatch"});
       else if(Object.hasOwn(ref,"sharadCalendar")&&
         (result.calculationEvidence==="sharad-unique-udaya-avoided-morning-calendar-only")!==ref.sharadCalendar)
         issues.push({occurrenceId:id,reason:"independent-sharad-calendar-basis-mismatch"});

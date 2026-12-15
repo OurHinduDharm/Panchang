@@ -2937,3 +2937,23 @@ test("2040 Sharad start is a calendar date when Chitra and Vaidhriti outlast Pra
   assert.equal(review(edit(d=>({...d,nakshatraIntervals:d.nakshatraIntervals.map(n=>({...n,index:14}))}))).sharadCalendar,null);
   assert.ok(!review(days.filter(d=>d.date!=="2040-10-06"))?.sharadCalendar);
 });
+
+test("2040 Chaitra Kalaratri selects a complete Saptami, not its short second sunrise tail",()=>{
+  const city={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const days=sampleFestivalPanchangDays(2040,city,103,13);
+  const review=raw=>reviewAnnualNavratri(raw).find(r=>r.month==="चैत्र"&&r.index===6&&r.monthKind==="regular");
+  const matched=review(days);
+  assert.deepEqual(matched.sunriseDates,["2040-04-18","2040-04-19"]);
+  assert.deepEqual(matched.deviWorshipException,{
+    date:"2040-04-18",evidence:"chaitra-saptami-first-complete-sunrise-day-short-tail"});
+  assert.ok(!review(days.filter(d=>d.date!=="2040-04-18"))?.deviWorshipException);
+  const longTail=days.map(day=>day.date!=="2040-04-19"?day:{
+    ...day,tithiIntervals:day.tithiIntervals.map(t=>{
+      const before=t.tithi==="सप्तमी",after=t.tithi==="अष्टमी";
+      if(!before&&!after)return t;
+      const key=before?"endTime":"startTime";
+      return {...t,[key]:new Date(Date.parse(t[key])+3600000).toISOString()};
+    })
+  });
+  assert.ok(!review(longTail)?.deviWorshipException,"a longer second-day Saptami needs separate evidence");
+});
