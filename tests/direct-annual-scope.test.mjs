@@ -1071,11 +1071,17 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const bhishma=data.inventory.records.filter(r=>/^bhishma-/.test(r.ruleId));
       assert.equal(bhishma.length,year===2032?2:1);
       const bhishmaHolds=data.automatic.records.filter(r=>/^bhishma-/.test(r.ruleId)&&r.calculationStatus==="unresolved");
-      assert.deepEqual(bhishmaHolds.map(r=>[r.contentKey,r.date]),
-        year===2032?[["भीष्म तर्पण",undefined]]:[]);
+      assert.deepEqual(bhishmaHolds,[]);
       if(year===2032){
         const sha=data.automatic.records.find(r=>r.ruleId==="bhishma-ashtami-shraddha-madhyahna");
+        const ta=data.automatic.records.find(r=>r.ruleId==="bhishma-tarpana-udaya");
         assert.equal(sha?.date,"2032-02-18");
+        assert.equal(ta?.date,"2032-02-18");
+        assert.equal(ta?.calculationEvidence,"kumbha-already-present-no-prior-daylight-ashtami");
+        const tampered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+          r===ta?{...r,calculationEvidence:"unique-regular-makara-ashtami-at-local-sunrise"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===ta.occurrenceId&&i.reason==="independent-bhishma-kumbha-tarpana-basis-mismatch"));
         const early={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
           r===sha?{...r,date:"2032-02-17",selectedDate:"2032-02-17"}:r)}};
         assert.ok(auditDirectOccurrenceCoverage(input,early,result.adjacentOccurrences).issues.some(i=>
@@ -2487,7 +2493,9 @@ test("Bhishma's Shraddha and Tarpana use independent local windows, not the same
   assert.deepEqual(reviewBhishmaAshtami(ordinary),{kind:"common",date:"2031-01-30"});
   for(const [year,day] of [[2032,18],[2040,20]]){
     const kumbha=sampleFestivalPanchangDays(year,loc,43,17);
-    assert.deepEqual(reviewBhishmaAshtami(kumbha),{kind:"split",shraddha:year+"-02-"+day});
+    const sh=year+"-02-"+day;
+    assert.deepEqual(reviewBhishmaAshtami(kumbha),year===2032?{kind:"split",shraddha:sh,tarpana:sh,
+      tarpanaBasis:"kumbha-already-present-no-prior-daylight-ashtami"}:{kind:"split",shraddha:sh});
     const ingress=kumbha.map(d=>d.date===year+"-02-"+(day-1)?{...d,sunRashiIndex:9}:d);
     assert.deepEqual(reviewBhishmaAshtami(ingress),{kind:"held"},"no assumption about Makara-to-Kumbha transitions");
   }

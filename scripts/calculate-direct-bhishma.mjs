@@ -6,7 +6,9 @@ import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 const combinedKey="भीष्माष्टमी एवं भीष्म तर्पण";
 const shraddhaKey="भीष्माष्टमी श्राद्ध";
 const tarpanaKey="भीष्म तर्पण";
-const version="1",label="माघ शुक्ल अष्टमी",ms=Date.parse;
+const versionFor=key=>key===tarpanaKey?"2":"1";
+const label="माघ शुक्ल अष्टमी",ms=Date.parse;
+const kumbhaNightBasis="kumbha-already-present-no-prior-daylight-ashtami";
 const byRite=[
   [combinedKey,"bhishma-ashtami-common"],
   [shraddhaKey,"bhishma-ashtami-shraddha-madhyahna"],
@@ -29,7 +31,7 @@ export function reviewBhishmaAshtami(dailyPanchang) {
     const day=dates.get(w.date),rise=ms(day.sunrise),set=ms(day.sunset);
     const start=ms(w.start),end=ms(w.end);
     const midStart=Math.floor(rise+(set-rise)*2/5),midEnd=Math.floor(rise+(set-rise)*3/5);
-    return {date:w.date,rise,start,end,midStart,midEnd,positive:start<midEnd&&midStart<end,
+    return {date:w.date,rise,set,start,end,midStart,midEnd,positive:start<midEnd&&midStart<end,
       full:start+60000<midStart&&midEnd+60000<end};
   });
   const mids=local.filter(d=>d.positive),rises=local.filter(d=>d.start===d.rise);
@@ -46,13 +48,20 @@ export function reviewBhishmaAshtami(dailyPanchang) {
     // Pithoragarh's published ekoddishta practice confirms this narrow
     // Madhyahna case: Kumbha is already present on both days, with
     // Ashtami starting after the first Madhyahna and fully covering the
-    // second. Do not resolve a Makara→Kumbha ingress or assign Tarpana.
+    // second. Resolve Tarpana separately only in the narrower case
+    // with no previous daylight Ashtami; the Uttaradi Chicago calendar
+    // (Feb 2024) explicitly has the following-day Tarpana in this
+    // geometry. Do not transfer it to a daylight onset or to ingress.
     const [prior,dawn]=local;
     if(windows.length===2&&dawn.date===sh.date&&
        local.every(d=>raw.get(d.date)?.sunRashiIndex===10)&&
        ms(dawn.date)-ms(prior.date)===86400000&&prior.end===dawn.rise&&
-       prior.midEnd+60000<onset)
+       prior.midEnd+60000<onset){
+      const priorRaw=raw.get(prior.date);
+      if(prior.set+60000<onset&&dawn.rise-onset>60000&&priorRaw?.sunriseTithi?.tithi==="सप्तमी")
+        return {kind:"split",shraddha:sh.date,tarpana:ta.date,tarpanaBasis:kumbhaNightBasis};
       return {kind:"split",shraddha:sh.date};
+    }
     return {kind:"held"};
   }
 
@@ -93,12 +102,12 @@ export function calculateDirectBhishma({annual,catalogue}){
   const inventory={year,records:[]},automatic={year,records:[]};
   for(const [contentKey,date] of withDates){
     const ruleId=byRite.find(r=>r[0]===contentKey)[1];
-    const identity={occurrenceId:[year,ruleId,contentKey].join(":"),contentKey,ruleId,ruleVersion:version};
+    const identity={occurrenceId:[year,ruleId,contentKey].join(":"),contentKey,ruleId,ruleVersion:versionFor(contentKey)};
     inventory.records.push({...identity,mode:"automatic"});
     automatic.records.push(date?.startsWith(year+"-")?
-      {...identity,date,selectedDate:date,hinduTithi:label,calculationStatus:"selected",calculationEvidence:calcNote[contentKey]}:
+      {...identity,date,selectedDate:date,hinduTithi:label,calculationStatus:"selected",calculationEvidence:contentKey===tarpanaKey&&evidence.tarpanaBasis?evidence.tarpanaBasis:calcNote[contentKey]}:
       {...identity,calculationStatus:"unresolved"});
   }
   return {year,scope:"bhishma-ashtami",inventory,automatic,catalogue:{templates},
-    ruleBindings:byRite.map(([contentKey,ruleId])=>({contentKey,ruleId,ruleVersion:version,source:shastra}))};
+    ruleBindings:byRite.map(([contentKey,ruleId])=>({contentKey,ruleId,ruleVersion:versionFor(contentKey),source:shastra}))};
 }
