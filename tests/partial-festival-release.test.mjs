@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {isPartialFestivalYear,partialFestivalMonth} from "../festival-partial-year.mjs";
 import {buildPartialRelease} from "../scripts/generate-partial-festival-release.mjs";
-import {selectDhanterasTwoEvenings} from "../scripts/permanent-seasonal-festival-rules.mjs";
+import {selectDhanterasTwoEvenings,selectDhanterasWithoutPradosha} from "../scripts/permanent-seasonal-festival-rules.mjs";
 const year=2031;
 const rows=Array.from({length:12},(_,i)=>({occurrenceId:"e"+i,contentKey:"पर्व "+i,ruleId:"test",ruleVersion:"1",mode:"automatic"}));
 const held={occurrenceId:"held",contentKey:"अनिर्णीत",ruleId:"test",ruleVersion:"1",mode:"automatic"};
@@ -369,11 +369,40 @@ test("Dhanteras dual evening requires later sunset, greater overlap, and complet
   assert.deepEqual(decide(cycle,{...first,tithis:[first.tithis[1]]}),{});
 });
 
-test("Only the verified 2039 dual-evening Dhanteras is newly eligible",()=>{
-  for(const [year,date] of [[2038,null],[2039,"2039-11-14"],[2040,"2040-11-02"]]){
+test("2038 is date only; the verified 2039 and ordinary 2040 Dhanteras retain their timing rules",()=>{
+  for(const [year,date,rule] of [[2038,"2038-10-26","dhanteras-calendar-only"],[2039,"2039-11-14","dhanteras-muhurta"],[2040,"2040-11-02","dhanteras-muhurta"]]){
     const {events}=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
-    assert.deepEqual(events.filter(e=>e.title==="धनतेरस / धन्वन्तरि जयंती").map(e=>[e.date,e.muhurtaRule]),
-      date?[[date,"dhanteras-muhurta"]]:[]);
+    const cards=events.filter(e=>e.title==="धनतेरस / धन्वन्तरि जयंती");
+    assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule]),[[date,rule]]);
+    if(year===2038){
+      assert.match(cards[0].description,/पर्व की तारीख़ है, पूजा या यमदीपदान का मुहूर्त नहीं/);
+      assert.doesNotMatch(cards[0].description,/खरीदारी के शुभ|\d+:\d+/);
+      assert.equal(cards[0].muhurtaStart,undefined);
+      assert.equal(cards[0].muhurtaEnd,undefined);
+      assert.equal(cards[0].muhurtaRules,undefined);
+    }
     assert.equal(events.filter(e=>e.title==="दीपावली / लक्ष्मी पूजन").length,1);
   }
+});
+
+test("Dhanteras no-Pradosha calendar label requires a complete unique later sunrise and midday",()=>{
+  const [d1,d2,d3]=["2038-09-09","2038-09-10","2038-09-11"];
+  const at=(d,t)=>d+"T"+t+":00.000Z";
+  const sunrise=d=>at(d,"06:00"),sunset=d=>at(d,"18:00");
+  const part=(index,startTime,endTime)=>({index,startTime,endTime});
+  const build=(start,end)=>{
+    const first={date:d1,sunrise:sunrise(d1),sunset:sunset(d1),
+      tithis:[part(26,sunrise(d1),start),part(27,start,sunrise(d2))]};
+    const later={date:d2,sunrise:sunrise(d2),sunset:sunset(d2),
+      tithis:[part(27,sunrise(d2),end),part(28,end,sunrise(d3))]};
+    const next={date:d3,sunrise:sunrise(d3),tithis:[{index:28}]};
+    return [[{date:d1,start,end:sunrise(d2)},{date:d2,start:sunrise(d2),end}],first,later,next];
+  };
+  const valid=build(at(d1,"20:29"),at(d2,"16:30"));
+  assert.deepEqual(selectDhanterasWithoutPradosha(...valid),
+    {date:d2,evidence:"dhanteras-no-pradosha-unique-udaya-calendar-only"});
+  for(const [start,end] of [
+    ["20:21","16:30"],["20:25","16:30"],["20:29","12:00"],["20:29","17:59"],["20:29","18:05"]
+  ])assert.deepEqual(selectDhanterasWithoutPradosha(...build(at(d1,start),at(d2,end))),{});
+  assert.deepEqual(selectDhanterasWithoutPradosha(valid[0],valid[1],valid[2],{...valid[3],tithis:[{index:29}]}),{});
 });

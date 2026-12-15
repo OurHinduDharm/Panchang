@@ -1956,8 +1956,14 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       }
       if(year===2038||year===2039||year===2040){
         const row=data.automatic.records.find(r=>r.ruleId==="dhanteras-pradosha-date");
-        if(year===2038)assert.equal(row.calculationStatus,"unresolved");
-        else{
+        if(year===2038){
+          assert.equal(row.date,"2038-10-26");
+          assert.equal(row.calculationEvidence,"dhanteras-no-pradosha-unique-udaya-calendar-only");
+          const forged={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+            r===row?{...r,calculationEvidence:"unique-regular-pradosha-vyapti"}:r)}};
+          assert.ok(auditDirectOccurrenceCoverage(input,forged,result.adjacentOccurrences).issues.some(i=>
+            i.occurrenceId===row.occurrenceId&&i.reason==="independent-dhanteras-calendar-basis-mismatch"));
+        }else{
           assert.equal(row.date,year===2039?"2039-11-14":"2040-11-02");
           assert.equal(row.calculationEvidence,year===2039
             ?"dhanteras-dual-pradosha-later-sunset-greater":"unique-regular-pradosha-vyapti");

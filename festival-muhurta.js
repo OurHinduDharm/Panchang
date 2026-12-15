@@ -987,6 +987,11 @@ const rules = {
     };
   },
 
+  // The later calendar day has no Trayodashi-Pradosha intersection.
+  "dhanteras-calendar-only"() {
+    return { label: "धनतेरस", status: "rule-pending" };
+  },
+
   "dhanteras-muhurta"(context) {
     const sunrise = validDate(context.sunrise);
     const sunset = validDate(context.sunset);
