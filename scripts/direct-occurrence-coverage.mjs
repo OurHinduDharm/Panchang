@@ -674,7 +674,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const matching=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
     const cycle=matching.length===1?matching[0]:null;
     if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
-    let mustHold=!cycle, ritualDate,dattaBasis,ganeshBasis,vamanaBasis,vasantBasis,kojagaraBasis;
+    let mustHold=!cycle, ritualDate,dattaBasis,ganeshBasis,vamanaBasis,vasantBasis,kojagaraBasis,dhanCalendar;
     if(cycle&&ruleId==="narak-chaturdashi-abhyanga-date"){
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
       const first=days.findIndex(d=>d.date===cycle.first),last=days.findIndex(d=>d.date===cycle.last);
@@ -856,6 +856,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
            p.set+m<start&&start<p.limit-m&&q.set+m<end&&end<q.limit-m&&
            q.ms-p.ms>m)ritualDate=q.date;
       }
+      if(ruleId==="dhanteras-pradosha-date"&&spans.length===2&&spans.every(v=>v.ms===0)){
+        const [p,q]=spans,i=days.indexOf(p.d),after=days[i+2],m=60000;
+        const dawn=Date.parse(q.d.sunrise);
+        if(p.date===cycle.first&&q.date===cycle.last&&days[i+1]===q.d&&
+           Date.parse(q.date)-Date.parse(p.date)===86400000&&completeDay(p.d,q.d)&&completeDay(q.d,after)&&
+           p.d.tithis[0]?.index===26&&q.d.tithis[0]?.index===27&&after?.tithis[0]?.index===28&&
+           p.limit+m<start&&start<dawn-m&&(dawn+q.set)/2+m<end&&end<q.set-m){
+          ritualDate=q.date;dhanCalendar=true;
+        }
+      }
       mustHold=!ritualDate;
     }
     if(cycle&&ruleId==="ganesh-chaturthi-madhyahna"){
@@ -931,7 +941,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
       }
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:["kojagara-pradosha-nishita-date","ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review","dattatreya-margashirsha-purnima-pradosha","ganesh-chaturthi-madhyahna","vamana-jayanti-madhyahna-review","vasant-panchami-purvahna-date"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(kojagaraBasis?{kojagaraBasis}:{}),...(dattaBasis?{dattaBasis}:{}),...(ganeshBasis?{ganeshBasis}:{}),...(vamanaBasis?{vamanaBasis,hinduTithi:"भाद्रपद शुक्ल द्वादशी"}:{}),...(vasantBasis?{vasantBasis,hinduTithi:"माघ शुक्ल पंचमी"}:{}),...(ritualDate?{date:ritualDate}:{})});
+    expected.set(id,{contentKey,ruleId,ruleVersion:["kojagara-pradosha-nishita-date","ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review","dattatreya-margashirsha-purnima-pradosha","ganesh-chaturthi-madhyahna","vamana-jayanti-madhyahna-review","vasant-panchami-purvahna-date"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(dhanCalendar?{dhanCalendar}:{}),...(kojagaraBasis?{kojagaraBasis}:{}),...(dattaBasis?{dattaBasis}:{}),...(ganeshBasis?{ganeshBasis}:{}),...(vamanaBasis?{vamanaBasis,hinduTithi:"भाद्रपद शुक्ल द्वादशी"}:{}),...(vasantBasis?{vasantBasis,hinduTithi:"माघ शुक्ल पंचमी"}:{}),...(ritualDate?{date:ritualDate}:{})});
   }
   // Dahi Handi is dependent on the annual Krishna rite, not another
   // physical Ashtami or Navami selection. Audit the day offset and
@@ -1650,6 +1660,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             !ev || ev.calendarLabelOnly!==undefined || ev.selectionBasis!==undefined)
           issues.push({occurrenceId:id,reason:"independent-karka-calendar-basis-mismatch"});
       }
+      else if (ref.ruleId==="dhanteras-pradosha-date"&&
+        (result.calculationEvidence==="dhanteras-no-pradosha-unique-udaya-calendar-only")!==Boolean(ref.dhanCalendar))
+        issues.push({occurrenceId:id,reason:"independent-dhanteras-calendar-basis-mismatch"});
       else if (ref.ruleId===rathaRule&&
           (ref.rathaSaptamiBasis ? result.calculationEvidence!==ref.rathaSaptamiBasis :
             result.calculationEvidence==="dharmasindhu-ratha-saptami-dual-arunodaya-first-partial"))

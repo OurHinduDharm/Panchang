@@ -303,15 +303,41 @@ export function selectDhanterasTwoEvenings(cycle,previous,later,next){
     return {};
   return {date:later.date,evidence:"dhanteras-dual-pradosha-later-sunset-greater"};
 }
+export function selectDhanterasWithoutPradosha(windows,previous,later,next){
+  if(windows?.length!==2||!previous||!later||!next||
+     !completeDay(previous,later)||!completeDay(later,next)||
+     previous.tithis[0]?.index!==26||later.tithis[0]?.index!==27||next.tithis[0]?.index!==28||
+     previous.date!==windows[0].date||later.date!==windows[1].date)return {};
+  const [prior,local]=windows,m=60000;
+  const start=Date.parse(prior.start),end=Date.parse(local.end);
+  const firstSunset=Date.parse(previous.sunset),rise=Date.parse(later.sunrise),set=Date.parse(later.sunset);
+  const firstPradoshaEnd=firstSunset+(rise-firstSunset)/5;
+  // Calendar-only convention, not a substitute ritual window. Require
+  // neither evening, one sunrise with Trayodashi, and a full passage
+  // through the following daytime midpoint. Hold near-boundary cases.
+  if(!(firstPradoshaEnd+m<start&&start<rise-m&&Date.parse(prior.end)===rise&&
+       Date.parse(local.start)===rise&&rise+(set-rise)/2+m<end&&end<set-m))return {};
+  return {date:later.date,evidence:"dhanteras-no-pradosha-unique-udaya-calendar-only"};
+}
 function dhantrayodashiByEvening(data){
   const ordinary=uniqueEveningFestival("dhanteras-muhurta")(data);
   if(ordinary.date)return ordinary;
-  const cycles=reviewExistingNightRituals(data.dailyPanchang,"dhanteras-muhurta")[0]?.occurrences
-    .filter(r=>r.monthKind!=="adhika")??[];
-  if(cycles.length!==1||cycles[0].windows.length!==2)return {};
   const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(data.dailyPanchang));
+  const nights=reviewExistingNightRituals(data.dailyPanchang,"dhanteras-muhurta")[0]?.occurrences
+    .filter(r=>r.monthKind!=="adhika")??[];
+  if(nights.length!==1||nights[0].monthKind!=="regular")return {};
+  if(nights[0].windows.length===2){
+    const i=days.findIndex(d=>d.date===nights[0].windows[0].date);
+    return i>=0?selectDhanterasTwoEvenings(nights[0],days[i],days[i+1],days[i+2]):{};
+  }
+  // Require the physical two-day tithi independently of the clipped
+  // night windows. This prevents a generic zero-overlap fallback.
+  const cycles=reviewTithiWindowCycles(days,[["dhanteras","कार्तिक",27]],
+    (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day")
+    .filter(c=>c.monthKind!=="adhika");
+  if(cycles.length!==1||cycles[0].monthKind!=="regular"||cycles[0].windows.length!==2)return {};
   const i=days.findIndex(d=>d.date===cycles[0].windows[0].date);
-  return i>=0?selectDhanterasTwoEvenings(cycles[0],days[i],days[i+1],days[i+2]):{};
+  return i>=0?selectDhanterasWithoutPradosha(cycles[0].windows,days[i],days[i+1],days[i+2]):{};
 }
 
 // The ordinary Kartika Shukla Shashthi with exactly one local sunrise
@@ -1047,7 +1073,7 @@ export const majorFestivalRules = [
       return {};
     }},
   {contentKey:"धनतेरस धन्वन्तरि जयंती",title:"धनतेरस / धन्वन्तरि जयंती",ruleId:"dhanteras-pradosha-date",ruleVersion:"1",
-    source:"Viramitrādaya, Samayaprakasha; Nirnayasindhu II Yamadipa; Drik Pithoragarh, ordinary or verified dual Pradosha with later sunset and greater overlap",
+    source:"Viramitrādaya, Samayaprakasha; Nirnayasindhu II Yamadipa; Drik Pithoragarh, ordinary or verified dual Pradosha with later sunset and greater overlap; local date only if neither Pradosha and unique dawn plus midday",
     hinduTithi:"कार्तिक कृष्ण त्रयोदशी",calculate:dhantrayodashiByEvening},
   {contentKey:"दीपावली लक्ष्मी पूजन",title:"दीपावली / लक्ष्मी पूजन",ruleId:"diwali-lakshmi-pradosha-date",ruleVersion:"1",
     source:"निर्णयसिन्धु II, कार्तिक अमावस्या प्रदोष-व्याप्ति; Drik Pithoragarh 2030–2032, unique local Pradosha only",
