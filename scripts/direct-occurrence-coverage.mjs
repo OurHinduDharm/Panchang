@@ -1101,7 +1101,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const aa=cycles.filter(c=>c.index===7&&c.months.size===1&&c.months.has("आश्विन"));
     const nn=cycles.filter(c=>c.index===8&&c.months.size===1&&c.months.has("आश्विन"));
     const a=aa.length===1?aa[0]:null,n=nn.length===1?nn[0]:null;
-    let date;
+    let date,repeatedFirst=false;
     if(a&&n&&a.end===n.start){
       const start=Date.parse(n.start),end=Date.parse(n.end);
       const ashtamiRises=days.filter(d=>Date.parse(a.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<start);
@@ -1113,10 +1113,23 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         else if(!qualified.length){
           const rises=days.filter(d=>start<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<end);
           if(rises.length===1&&end-Date.parse(rises[0].sunrise)>60000)date=rises[0].date;
+          if(rises.length===2){
+            const [first,second]=rises;
+            const r1=Date.parse(first.sunrise),s1=Date.parse(first.sunset);
+            const r2=Date.parse(second.sunrise),s2=Date.parse(second.sunset);
+            const ap1=[r1+(s1-r1)*.6,r1+(s1-r1)*.8];
+            const ap2=r2+(s2-r2)*.6;
+            if(Date.parse(second.date)-Date.parse(first.date)===86400000&&
+               start<r1-60000&&r1<s1&&s1<r2&&r2<s2&&
+               start<ap1[0]&&end>ap1[1]&&end<ap2&&
+               end>r2+60000&&r2+(s2-r2)*.2-end>60000){
+              date=first.date;repeatedFirst=true;
+            }
+          }
         }
       }
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:a?.first,last:n?.last,date,mustHold:!date});
+    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:a?.first,last:n?.last,date,mustHold:!date,mahaNavamiRepeatedFirst:repeatedFirst});
   }
   // Independently enumerate the regular Navratra physical cycles.
   const navratriStarts=[["माघ","माघ गुप्त नवरात्र प्रारम्भ"],["चैत्र","चैत्र नवरात्रि प्रारंभ"],
@@ -1724,6 +1737,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId:id,reason:"independent-vasant-purvahna-basis-mismatch"});
       else if(ref.kansaBasis&&result.calculationEvidence!==ref.kansaBasis)
         issues.push({occurrenceId:id,reason:"independent-kansa-vadh-basis-mismatch"});
+      else if(ref.mahaNavamiRepeatedFirst&&result.calculationEvidence!=="navami-repeated-first-full-day-second-pratah-tail")
+        issues.push({occurrenceId:id,reason:"independent-mahanavami-basis-mismatch"});
       else if (ref.ruleId==="jagannath-rath-yatra-dwitiya"&&
               (ref.rathaBasis||result.calculationEvidence==="rath-yatra-dwitiya-early-onset-no-udaya-calendar")&&
               result.calculationEvidence!==ref.rathaBasis)

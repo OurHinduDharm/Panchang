@@ -1866,6 +1866,25 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       assert.equal(result.completeYear,false);
       assert.equal(getHybridFestivalMonth(result,year,1),null);
       const data=result.calculation;
+      if(year===2034||year===2035){
+        const navami=data.automatic.records.filter(r=>r.ruleId==="navratri-mahanavami-evening-udaya");
+        const date=year===2034?"2034-10-21":"2035-10-10";
+        assert.equal(navami.length,1);
+        assert.equal(navami[0].date,date);
+        assert.equal(navami[0].calculationEvidence,"navami-repeated-first-full-day-second-pratah-tail");
+        const card=data.catalogue.templates.find(t=>t.key===navami[0].contentKey);
+        assert.ok(!card.muhurtaRule);
+        const tomorrow=new Date(Date.parse(date)+86400000).toISOString().slice(0,10);
+        for(const [patch,reason] of [
+          [{date:tomorrow,selectedDate:tomorrow},"date-outside-independent-occurrence"],
+          [{calculationEvidence:"navami-unique-udaya-no-ashtami-viddha-window"},"independent-mahanavami-basis-mismatch"]
+        ]){
+          const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>
+            r===navami[0]?{...r,...patch}:r)}};
+          assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
+            i.occurrenceId===navami[0].occurrenceId&&i.reason===reason));
+        }
+      }
       console.log("FUTURE_DIRECT_SCOPE="+JSON.stringify({year,scopes:result.scopes,
         expected:result.coverage?.expected??null,coverageIssues:result.coverage?.issues??null,
         catalogueOutsideBindings:result.catalogueOutsideBindings.length,
