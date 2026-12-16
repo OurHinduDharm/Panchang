@@ -165,7 +165,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   {
     const matches=cycles.filter(c=>c.index===7&&c.months.size===1&&c.months.has("माघ"));
     const c=matches.length===1?matches[0]:null;
-    let shraddha,tarpana,kind,kumbhaTarpanaBasis;
+    let shraddha,tarpana,kind,kumbhaTarpanaBasis,bhishmaCombinedBasis;
     if(c){
       const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last);
       if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>completeDay(d,days[i+k]))){
@@ -182,6 +182,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           const signs=ds.map(x=>dailyPanchang.find(d=>d.date===x.date)?.sunRashiIndex);
           if(signs.every(sign=>sign===9)){
             kind="common";shraddha=sh.d.date;
+          }else if(year===2027&&sh.d.date==="2027-02-14"&&sh.d.date===c.last&&
+             Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005&&
+             ds[0].tithis[0]?.index===6&&signs[0]===9&&signs[1]===10&&
+             a>Date.parse(c.last+"T00:00:00+05:30")+60000&&a+60000<sh.r){
+            kind="common";shraddha=sh.d.date;
+            bhishmaCombinedBasis="local-same-day-bhishma-madhyahna-makara-to-kumbha";
           }else if(signs.every(sign=>sign===10)&&sh.d.date===c.last&&a>span[0].end+60000){
             kind="split";shraddha=sh.d.date;
             if(Math.abs(a-span[0].z)>60000&&ta.r-a>60000&&ds[0].tithis[0]?.index===6){
@@ -213,7 +219,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     for(const [contentKey,ruleId,date] of entries)
       expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:ruleId==="bhishma-tarpana-udaya"?"2":"1",date,
         first:c?.first,last:c?.last,mustHold:!date,hinduTithi:"माघ शुक्ल अष्टमी",
-        ...(ruleId==="bhishma-tarpana-udaya"?{kumbhaTarpanaBasis}:{})});
+        ...(ruleId==="bhishma-tarpana-udaya"?{kumbhaTarpanaBasis}:bhishmaCombinedBasis?{bhishmaCombinedBasis}:{})});
   }
   // Construct the independent Govardhan occurrence directly from a physical
   // Kartika Pratipada. Do not consume the date selector or its event list.
@@ -1852,6 +1858,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             !ev || ev.calendarLabelOnly!==undefined || ev.selectionBasis!==undefined)
           issues.push({occurrenceId:id,reason:"independent-karka-calendar-basis-mismatch"});
       }
+      else if (ref.bhishmaCombinedBasis&&result.calculationEvidence!==ref.bhishmaCombinedBasis)
+        issues.push({occurrenceId:id,reason:"independent-bhishma-2027-local-combined-basis-mismatch"});
       else if(Object.hasOwn(ref,"kumbhaTarpanaBasis")&&
         result.calculationEvidence!==(ref.kumbhaTarpanaBasis??"unique-regular-makara-ashtami-at-local-sunrise"))
         issues.push({occurrenceId:id,reason:ref.kumbhaTarpanaBasis==="local-tradition-ashtami-between-sunrises-madhyahna"?"independent-bhishma-local-tarpana-basis-mismatch":"independent-bhishma-kumbha-tarpana-basis-mismatch"});

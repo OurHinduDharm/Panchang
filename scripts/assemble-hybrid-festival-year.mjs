@@ -1,3 +1,4 @@
+import {localBhishmaCombinedBasis} from "./calculate-direct-bhishma.mjs";
 /**
  * Offline annual hybrid assembly. It consumes explicit occurrence IDs from
  * a reviewed yearly plan, never infers a date or promotes review candidates.
@@ -261,6 +262,10 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
       event.description+=" इस बार अरुणोदय के बीच सप्तमी लगती है। स्नान सप्तमी लगने के बाद करें।";
       event.muhurtaRule="ratha-saptami-calendar-only";
       delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="bhishma-ashtami-common"&&row.calculationEvidence===localBhishmaCombinedBasis){
+      event.description="पिथौरागढ़ की प्रचलित मध्याह्न परंपरा में माघ शुक्ल अष्टमी पर भीष्म पितामह के लिए श्राद्ध और तर्पण एक ही दिन हैं। यह कुम्भ-प्रवेश से पहले तर्पण के अलग विधान का निर्णय नहीं है।";
+      event.muhurtaRule="";
     }
     if(rule.ruleId==="bhishma-tarpana-udaya"&&row.calculationEvidence==="kumbha-already-present-no-prior-daylight-ashtami"){
       event.description="भीष्म पितामह के निमित्त तर्पण का दिन। इस बार माघ शुक्ल अष्टमी पिछली शाम सूर्यास्त के बाद लगी और केवल इस दिन के सूर्योदय पर है। भीष्म श्राद्ध का विधान अलग है; यहाँ तर्पण का घड़ी-समय नहीं दिया गया है।";
