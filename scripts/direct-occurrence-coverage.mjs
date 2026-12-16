@@ -188,12 +188,17 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     annual.location?.longitude===80.2182&&annual.location?.elevation===1650;
   if(isPithoragarhLate){
     for(const [index,month,contentKey,ruleId,hinduTithi] of [
-      ...(year!==2039?[[22,"आश्विन","जीवित्पुत्रिका व्रत जितिया","jivitputrika-ashwin-unique-udaya","आश्विन कृष्ण अष्टमी"]]:[]),
+      [22,"आश्विन","जीवित्पुत्रिका व्रत जितिया","jivitputrika-ashwin-unique-udaya","आश्विन कृष्ण अष्टमी"],
       ...([2031,2032,2036,2040].includes(year)?[[20,"भाद्रपद","हलषष्ठी हरछठ","hala-bhadrapada-udaya-madhyahna-agree","भाद्रपद कृष्ण षष्ठी"]]:[])
     ]){
       const regular=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
       const extra=cycles.filter(c=>c.index===index&&[...c.months].some(m=>m!==month&&m.endsWith(" "+month)));
-      const chosen=regular.length===1&&(!extra.length||(index===20&&year===2031&&extra.length===1))?regular[0]:null;
+      const nijaJitiya=index===22&&year===2039&&regular.length===1&&extra.length===1&&
+        extra[0].months.size===1&&extra[0].months.has("अधिक आश्विन")&&
+        Date.parse(regular[0].end)<Date.parse(extra[0].start);
+      const eligible=index===22&&year===2039?nijaJitiya:
+        !extra.length||(index===20&&year===2031&&extra.length===1);
+      const chosen=regular.length===1&&eligible?regular[0]:null;
       let date;
       if(chosen){
         const a=Date.parse(chosen.start),b=Date.parse(chosen.end);

@@ -2220,6 +2220,14 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===actual[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
         console.log("ORDINARY_SUNRISE_EXCEPTION="+JSON.stringify({year,key,month,index,local,midday,geometry,actual}));
       }
+      if(year===2039){
+        const jit=data.automatic.records.filter(r=>r.ruleId==="jivitputrika-ashwin-unique-udaya");
+        assert.deepEqual(jit.map(r=>[r.date,r.calculationEvidence]),[["2039-09-11","jivitputrika-nija-ashwin-before-adhika"]]);
+        const forged={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===jit[0]?
+          {...r,date:"2039-10-10",selectedDate:"2039-10-10"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,forged,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===jit[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
       assert.ok(result.coverage,"independent coverage missing");
       assert.deepEqual(result.coverage.issues,[]);
       assert.equal(result.scopes.length,year<2031?13:year===2031||year===2032||year===2040?15:16);

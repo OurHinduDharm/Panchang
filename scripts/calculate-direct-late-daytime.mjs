@@ -23,21 +23,29 @@ export function calculateDirectLateDaytime({annual,catalogue}) {
   const {year}=annual, cycles=reviewAnnualDaytimeObservances(annual);
   const inventory=[], automatic=[], templates=[], ruleBindings=[];
   for(const [name,contentKey,title,ruleId,hinduTithi,calculationEvidence,source] of specs){
-    if((name==="hala"&&!halaAgreementYears.has(year))||(name==="jivitputrika"&&year===2039))continue;
+    if(name==="hala"&&!halaAgreementYears.has(year))continue;
     const matches=catalogue.templates.filter(t=>t.key===contentKey);
     const [t]=matches;
     if(matches.length!==1||t.title!==title||!inPublicFestivalScope(t))throw Error("Invalid late-year observance template: "+contentKey);
     const all=cycles.filter(c=>c.name===name);
     const regular=all.filter(c=>c.monthKind==="regular");
     const [r]=regular;
+    const adhika=all.find(c=>c.monthKind==="adhika");
+    const twoMonths=regular.length===1&&all.length===2&&adhika;
+    // The witnessed Purnimanta sequence has nija Ashtami before the
+    // intercalary one. Use the existing sunrise rule only on nija Ashwin.
+    const nijaJitiya=name==="jivitputrika"&&year===2039&&twoMonths&&
+      Date.parse(r.windows.at(-1)?.end)<Date.parse(adhika.windows[0]?.start);
     let date;
-    if(regular.length===1&&(all.length===1||(name==="hala"&&year===2031&&all.length===2&&all.some(c=>c.monthKind==="adhika")))){
+    const eligible=name==="jivitputrika"&&year===2039?nijaJitiya:
+      all.length===1||(name==="hala"&&year===2031&&twoMonths);
+    if(regular.length===1&&eligible){
       if(name==="jivitputrika"&&r.jivitputrika?.method==="unique-udaya")date=r.jivitputrika.candidateDate;
       if(name==="hala"&&r.udayaCandidateDate===r.madhyahnaCandidateDate)date=r.udayaCandidateDate;
     }
     const identity={occurrenceId:[year,ruleId,contentKey].join(":"),contentKey,ruleId,ruleVersion:"1"};
     inventory.push({...identity,mode:"automatic"});
-    automatic.push(date?.startsWith(year+"-")?{...identity,date,selectedDate:date,calculationStatus:"selected",calculationEvidence,hinduTithi}:
+    automatic.push(date?.startsWith(year+"-")?{...identity,date,selectedDate:date,calculationStatus:"selected",calculationEvidence:nijaJitiya?"jivitputrika-nija-ashwin-before-adhika":calculationEvidence,hinduTithi}:
       {...identity,calculationStatus:"unresolved"});
     templates.push({...t,muhurtaRule:"",...(name==="hala"&&{
       description:"हलषष्ठी को हरछठ भी कहते हैं। भाद्रपद कृष्ण षष्ठी पर संतान की दीर्घायु और कल्याण की कामना से यह व्रत रखा जाता है।"
