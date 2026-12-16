@@ -3428,3 +3428,30 @@ test("2039 Sharad Mahashtami uses the clean full Ashtami after sunrise-skipped S
  gapped.set(prior.date,prior);
  assert.equal(reviewMahaAshtamiSourcePrecedence(cycle,gapped).selectedDate,null);
 });
+
+test("Pithoragarh Mahashtami one-ghati preference requires a complete Saptami–Ashtami–Navami witness",async()=>{
+ const {generateYear}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+ const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+ const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+ const {reviewAnnualMonthlyDurgashtami,reviewMahaAshtamiSourcePrecedence}=await import("../scripts/annual-monthly-durgashtami-evidence.mjs");
+ const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+ const {annualReview}=await generateYear(2028,{location,includeLegacyCatalogue:false});
+ const [cycle]=reviewAnnualMonthlyDurgashtami(annualReview).filter(c=>c.month==="आश्विन"&&c.monthKind==="regular");
+ const byDate=new Map(normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annualReview.dailyPanchang)).map(d=>[d.date,d]));
+ const decision=reviewMahaAshtamiSourcePrecedence(cycle,byDate,location);
+ assert.equal(decision.selectedDate,"2028-09-26");
+ assert.equal(decision.reason,"dharmasindhu-mahashtami-local-one-ghati");
+ assert.deepEqual(decision.alternatives.map(a=>a.date),["2028-09-26","2028-09-25"]);
+ assert.equal(decision.publishable,false);
+ for(const other of [undefined,{latitude:28.61,longitude:77.23}]){
+   assert.equal(reviewMahaAshtamiSourcePrecedence(cycle,byDate,other).selectedDate,null);
+ }
+ const missing=new Map(byDate);
+ missing.delete("2028-09-27");
+ assert.equal(reviewMahaAshtamiSourcePrecedence(cycle,missing,location).selectedDate,null);
+ const tampered=structuredClone(cycle);
+ tampered.evaluations[1].sunriseRemainingMs=24*60000;
+ assert.equal(reviewMahaAshtamiSourcePrecedence(tampered,byDate,location).selectedDate,null);
+ tampered.evaluations[1].sunriseRemainingMs=59*60000;
+ assert.equal(reviewMahaAshtamiSourcePrecedence(tampered,byDate,location).selectedDate,null);
+});
