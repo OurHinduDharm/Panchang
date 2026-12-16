@@ -15,14 +15,17 @@ function overlap(w,a,b,date=w.date){
  return start<end?{date,start:iso(start),end:iso(end)}:null;
 }
 export function reviewNightGeometry(windows,byDate){
- const result={nishita:[],pradosh:[],night:[],arunodaya:[],sunrise:[],moonlight:[],moonriseMissingDates:[]};
+ const result={nishita:[],pradosh:[],fullPradosh:[],night:[],arunodaya:[],sunrise:[],moonlight:[],moonriseMissingDates:[]};
  for(const w of windows){
   const d=byDate.get(w.date),rise=ms(d?.sunrise),set=ms(d?.sunset),next=ms(d?.nextSunrise);
   if(!(rise<set&&set<next))return null;
   const night=overlap(w,set,next);
   if(night)result.night.push(night);
   const pradosh=overlap(w,set,Math.floor(set+(next-set)/5));
-  if(pradosh)result.pradosh.push(pradosh);
+  if(pradosh){
+   result.pradosh.push(pradosh);
+   if(ms(pradosh.start)===set&&ms(pradosh.end)===Math.floor(set+(next-set)/5))result.fullPradosh.push(pradosh);
+  }
   const ns=getFestivalMuhurta({muhurtaRule:"nishita"},{sunset:d.sunset,nextSunrise:d.nextSunrise});
   if(ns?.status!=="calculated"||!(ns.start instanceof Date&&ns.end instanceof Date))return null;
   const nishita=overlap(w,ns.start.getTime(),ns.end.getTime());
