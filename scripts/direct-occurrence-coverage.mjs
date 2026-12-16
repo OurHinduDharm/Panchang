@@ -160,6 +160,30 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   }
 
   const cycles = physicalCycles.filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  if(year>=2032){
+    const contentKey="गंगा दशहरा",ruleId="ganga-dashahara-unique-purvahna";
+    const regular=cycles.filter(c=>c.index===9&&c.months.size===1&&c.months.has("ज्येष्ठ"));
+    const adhika=cycles.filter(c=>c.index===9&&c.months.size===1&&c.months.has("अधिक ज्येष्ठ"));
+    const chosen=regular.length<=1&&adhika.length<=1?(adhika[0]??regular[0]):null;
+    let date,hinduTithi;
+    if(chosen){
+      const first=days.findIndex(d=>d.date===chosen.first),last=days.findIndex(d=>d.date===chosen.last);
+      if(first>0&&last>=first&&last+1<days.length&&days.slice(first-1,last+1).every((d,k)=>completeDay(d,days[first+k]))){
+        const start=Date.parse(chosen.start),end=Date.parse(chosen.end);
+        const windows=days.slice(first,last+1).map(d=>{
+          const r=Date.parse(d.sunrise),z=Date.parse(d.sunset),day=z-r;
+          return {date:d.date,half:Math.min(end,r+day/2)-Math.max(start,r),
+            fifth:Math.min(end,r+day*2/5)-Math.max(start,r+day/5)};
+        });
+        const half=windows.filter(w=>w.half>0),fifth=windows.filter(w=>w.fifth>0);
+        if(half.length===1&&fifth.length===1&&half[0].date===fifth[0].date&&fifth[0].fifth>60000){
+          date=half[0].date;hinduTithi=(chosen===adhika[0]?"अधिक ":"")+"ज्येष्ठ शुक्ल दशमी";
+        }
+      }
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,mustHold:!date,hinduTithi,
+      first:chosen?.first,last:chosen?.last});
+  }
   // Independently enumerate Bhishma's two different rite windows from
   // the actual Magha Ashtami, not from the resolver's label or result.
   {

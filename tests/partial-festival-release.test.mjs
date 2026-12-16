@@ -529,3 +529,17 @@ test("2033 local Navratri dates remain distinct from both monthly Skanda Shashth
  for(const date of ["2033-07-02","2033-09-29"])
   assert.equal(events.filter(e=>e.date===date&&e.title==="मासिक स्कन्द षष्ठी").length,1);
 });
+
+test("Future Ganga Dashahara has one source-backed card with no speculative clock time",()=>{
+ const chose={2032:"06-18",2033:"06-07",2034:"05-27",2035:"06-15",2036:"06-03",2037:"05-24",2038:"06-12",2039:"06-02",2040:"06-20"};
+ for(let y=2031;y<=2040;y++){
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+y+".json",import.meta.url),"utf8"));
+  const cards=events.filter(r=>r.title==="गंगा दशहरा");
+  assert.deepEqual(cards.map(r=>r.date),chose[y]?[y+"-"+chose[y]]:[]);
+  if(cards.length){
+   assert.equal(cards[0].hinduTithi,(y===2037?"अधिक ":"")+"ज्येष्ठ शुक्ल दशमी");
+   assert.ok(!cards[0].muhurtaRule);
+   assert.match(cards[0].articleUrl,/about-Godess-Ganga-on-ganga-dussehra/);
+  }
+ }
+});
