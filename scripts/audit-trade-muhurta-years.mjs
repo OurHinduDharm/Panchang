@@ -24,6 +24,7 @@ function check(rows,windows,key,day,date){
 }
 for(const year of years){
  const totals=Object.fromEntries(profiles.map(([name])=>[name,count()]));
+ const rareCandidates=[];
  let days=0,rows=0;
  const saleHouseDiagnostic={maleficBlockers:{},blockerCounts:{},onlyOneMaleficOutside:{},allMaleficsPlacedRows:0,closest:null};
  // Default CI: full 2027 plus one representative day per month in all
@@ -60,9 +61,23 @@ for(const year of years){
    s.sourceMs+=r.windows.reduce((a,w)=>a+w.end-w.start,0);
    s.generalMs+=r.generalResearch.windows.reduce((a,w)=>a+w.end-w.start,0);
    for(const row of r.rows){if(row.status==="unavailable")s.unknownRows++;tally(s.failed,row.failed);tally(s.missing,row.missing)}
+   // Preserve rare source-match windows with chart evidence for independent review.
+   if(name==="sellNss"||name==="shop"){
+    for(const w of r.windows){
+     const evidence=r.rows.map((match,i)=>({match,chart:day.rows[i]}))
+      .filter(({match})=>match.status==="matched"&&match.start<w.end&&match.end>w.start)
+      .map(({match,chart})=>({
+       start:Math.max(match.start,w.start),end:Math.min(match.end,w.end),
+       tithi:chart.tithi,nakshatra:chart.nakshatra,lagna:chart.lagna?.rashi??null,
+       grahas:Object.fromEntries(Object.entries(chart.grahas??{}).map(([id,g])=>[id,{house:g.house,nature:g.nature}]))
+      }));
+     rareCandidates.push({date,activity,saleProfile,sourceWindow:w,
+      generalScreenMatched:r.generalResearch.windows.some(x=>x.start<=w.start&&x.end>=w.end),evidence});
+    }
+   }
   }
  }
  assert.equal(saleHouseDiagnostic.allMaleficsPlacedRows,rows-(totals.sellNss.failed["malefics-3-6-11"]??0),"Independent house predicate parity");
  assert.equal(days,yearArg||year===2027?(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000:12);
- console.log(JSON.stringify({year,days,rows,coverage:yearArg||year===2027?"full-year":"monthly-sample",observer:options.observer,nodeModel:options.nodeModel,totals,saleHouseDiagnostic,publicationApproved:false}));
+ console.log(JSON.stringify({year,days,rows,coverage:yearArg||year===2027?"full-year":"monthly-sample",observer:options.observer,nodeModel:options.nodeModel,totals,saleHouseDiagnostic,rareCandidates,publicationApproved:false}));
 }
