@@ -148,10 +148,15 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
     automatic.records.push({...identity,calculationStatus:"unresolved"});
     issues.push({occurrenceId,reason,...(c?.traditionAlternatives?.length&&{traditionAlternatives:c.traditionAlternatives})});continue;
    }
+   const localDay=byDate.get(selected), rise=ms(localDay?.sunrise), set=ms(localDay?.sunset);
+   const [tithiStart,tithiEnd]=c.cycleId.split("/").map(ms);
+   const bhairavaNightOnly=rule.kind==="bhairava"&&rise<set&&tithiStart<tithiEnd&&
+     (tithiStart>=rise+3*(set-rise)/5||tithiEnd<=rise+2*(set-rise)/5);
    automatic.records.push({...identity,date:selected,selectedDate:selected,calculationStatus:"selected",
     hinduTithi:(c.monthKind==="adhika"?"अधिक ":"")+c.month+" "+(rule.paksha??"शुक्ल")+" "+rule.tithi,
     calculationEvidence:JSON.stringify({cycleId:c.cycleId,windows:c.windows,reason:c.reason,selectionBasis:basis,
      ...(rule.kind&&{ritualWindows:c.ritualWindows,...(c.calendarLabelOnly&&{calendarLabelOnly:true})}),
+     ...(bhairavaNightOnly&&{bhairavaNightOnly:true}),
      ...(calendarException&&{calendarLabelOnly:true,traditionAlternatives:alternatives})})});
   }
  }

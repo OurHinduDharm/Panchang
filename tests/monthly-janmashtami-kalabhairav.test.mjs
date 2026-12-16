@@ -122,3 +122,19 @@ test("annual Bhairava and Krishna titles survive the display projection; only th
   assert.ok(rows.some(e=>e.title==="मासिक कृष्ण जन्माष्टमी"));
   assert.ok(!rows.some(e=>e.title==="मासिक कालाष्टमी"));
 });
+
+test("future Bhairava night-vrat cards do not advertise a midday before Krishna Ashtami",()=>{
+ const onlyNight=["2032-11-24","2033-11-13","2038-11-19","2039-12-08","2040-11-26"];
+ const all=["2031-12-07",...onlyNight,"2034-12-02","2035-11-22","2036-11-11","2037-11-30"];
+ for(const date of all){
+  const data=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+date.slice(0,4)+".json",import.meta.url),"utf8"));
+  const rows=data.events.filter(e=>e.title==="कालभैरव जयंती");
+  assert.deepEqual(rows.map(e=>e.date),[date]);
+  const [card]=rows;
+  assert.equal(card.muhurtaRule,"kalashtami-pradosh",date);
+  if(onlyNight.includes(date)){
+   assert.match(card.description,/इस दिन के मध्याह्न में कृष्ण अष्टमी नहीं है/);
+   assert.doesNotMatch(card.description,/मध्याह्नकाल में प्राकट्य-स्मरण/);
+  }else assert.doesNotMatch(card.description,/इस दिन के मध्याह्न में कृष्ण अष्टमी नहीं है/);
+ }
+});

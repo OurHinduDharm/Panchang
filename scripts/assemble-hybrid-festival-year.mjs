@@ -236,6 +236,8 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
     }
     if(rule.ruleId==="ashtami-kala-guarded-date"||rule.ruleId==="ashtami-bhairava-guarded-date"){
       let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
+      if(rule.ruleId==="ashtami-bhairava-guarded-date"&&ev?.bhairavaNightOnly===true)
+        event.description="यह तिथि रात्रिव्यापिनी कृष्ण अष्टमी के आधार पर कालभैरवाष्टमी के व्रत और रात्रि-उपासना की है। इस दिन के मध्याह्न में कृष्ण अष्टमी नहीं है। भैरव-मंत्र-जप, दीपदान और रात्रि-जागरण की परंपरा है।";
       if(ev?.calendarLabelOnly===true&&ev.ritualWindows?.length===0){
         if(rule.ruleId==="ashtami-kala-guarded-date"&&ev.selectionBasis==="monthly-kalashtami-earlier-night-calendar")
           event.description="इस बार मासिक कालाष्टमी की तारीख उस रात से तय है जिसमें कृष्ण अष्टमी अधिक समय रहती है। इस कार्ड में प्रदोष पूजा का समय नहीं दिया गया है।";
