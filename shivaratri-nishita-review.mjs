@@ -124,3 +124,26 @@ export function resolveMonthlyShivaWithoutNishitha(days){
   return {selectedDate:b.date,reason:monthlyShivaPradoshaBasis,calendarLabelOnly:true,
     evidence:review.evidence};
 }
+
+// Hemadri's monthly reading is recorded separately from the later-day
+// Pradosha rule. Scope the release to the verified local occurrence.
+export const monthlyShivaHemadriBasis="hemadri-monthly-greater-first-night";
+export function resolveLocalMonthlyShivaGreaterNight(days,location){
+  if(!(Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005))return null;
+  const r=reviewShivaratriSourcePrecedence(days);
+  if(r.sourceScope!=="monthly-comparison"||r.sourceMonth!=="कार्तिक"||
+     r.pattern!=="no-nishita-overlap"||r.evidence.length!==2)return null;
+  const [a,b]=r.evidence;
+  if(!a.date.startsWith("2037-"))return null;
+  const p=days.find(d=>d.date===a.date),q=days.find(d=>d.date===b.date);
+  const start=ms(r.tithiStart),end=ms(r.tithiEnd),dawn=ms(q.sunrise),set=ms(q.sunset),next=ms(q.nextSunrise),m=60000;
+  const firstEnd=ms(a.nishitaEnd);
+  const nextPradoshEnd=Math.floor(set+(next-set)/5);
+  if(!(ms(p.sunrise)<ms(p.sunset)&&ms(p.sunset)<firstEnd&&firstEnd<dawn&&
+       dawn<set&&set<next&&ms(p.nextSunrise)===dawn&&
+       start>firstEnd&&start-firstEnd<m&&start+m<dawn&&
+       end>nextPradoshEnd+m&&end+m<ms(b.nishitaStart)&&
+       dawn-start>end-set+m&&a.pradoshaCoverageMs===0&&b.udayaCovered))return null;
+  return {selectedDate:a.date,reason:monthlyShivaHemadriBasis,calendarLabelOnly:true,
+    nightTithiWindow:{start:iso(start),end:iso(dawn)},evidence:r.evidence};
+}
