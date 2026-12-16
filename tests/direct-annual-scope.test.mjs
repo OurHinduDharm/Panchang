@@ -1024,6 +1024,8 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     console.log("MAHANAVAMI_DIRECT="+JSON.stringify({year,rows:navami}));
     if (year >= 2030) {
       const totals = {2030: 248, 2031: 246, 2032: 245};
+      const gangaCards=data.automatic.records.filter(r=>r.ruleId==="ganga-dashahara-unique-purvahna");
+      assert.deepEqual(gangaCards.map(r=>r.date),year===2032?["2032-06-18"]:[]);
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
@@ -1091,7 +1093,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
           i.occurrenceId===sha.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
 
-      assert.equal(result.coverage.expected-gangaur.length-haritalika.length-anant.length-Number(Boolean(visarjan))-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
+      assert.equal(result.coverage.expected-gangaCards.length-gangaur.length-haritalika.length-anant.length-Number(Boolean(visarjan))-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
