@@ -184,6 +184,25 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,mustHold:!date,hinduTithi,
       first:chosen?.first,last:chosen?.last});
   }
+  if(year===2031&&annual.location?.latitude===29.5828&&annual.location?.longitude===80.2182&&annual.location?.elevation===1650){
+    const contentKey="अहोई अष्टमी",ruleId="ahoi-kartika-sole-pradosha";
+    const slots=cycles.filter(c=>c.index===22&&c.months.size===1&&c.months.has("कार्तिक"));
+    const chosen=slots.length===1?slots[0]:null;
+    let date;
+    if(chosen){
+      const i=days.findIndex(d=>d.date===chosen.first),j=days.findIndex(d=>d.date===chosen.last);
+      if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>completeDay(d,days[i+k]))){
+        const a=Date.parse(chosen.start),b=Date.parse(chosen.end);
+        const spans=days.slice(i,j+1).map(d=>{
+          const z=Date.parse(d.sunset),r=Date.parse(d.nextSunrise);
+          return {date:d.date,overlap:Math.min(b,Math.floor(z+(r-z)/5))-Math.max(a,z)};
+        }).filter(x=>x.overlap>0);
+        if(spans.length===1&&spans[0].overlap>60000)date=spans[0].date;
+      }
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,mustHold:!date,
+      hinduTithi:date?"कार्तिक कृष्ण अष्टमी":undefined,first:chosen?.first,last:chosen?.last});
+  }
   // Independently enumerate Bhishma's two different rite windows from
   // the actual Magha Ashtami, not from the resolver's label or result.
   {

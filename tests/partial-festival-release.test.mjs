@@ -543,3 +543,10 @@ test("Future Ganga Dashahara has one source-backed card with no speculative cloc
   }
  }
 });
+
+test("the witnessed 2031 Ahoi card stays distinct from the Radha Kund night",()=>{
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-2031.json",import.meta.url),"utf8"));
+  const ahoi=events.filter(e=>e.title==="अहोई अष्टमी");
+  assert.deepEqual(ahoi.map(e=>[e.date,e.muhurtaRule]),[["2031-11-07",""]]);
+  assert.deepEqual(events.filter(e=>e.title==="राधाकुण्ड स्नान").map(e=>e.date),["2031-11-06"]);
+});

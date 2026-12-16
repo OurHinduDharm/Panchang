@@ -1,3 +1,4 @@
+import {calculateDirectAhoi} from "./calculate-direct-ahoi.mjs";
 import {calculateDirectGangaDashahara} from "./calculate-direct-ganga-dashahara.mjs";
 // Offline composition of the direct rules already on main. This is not the
 // independently enumerated full-year inventory or an alternate public reader.
@@ -147,8 +148,10 @@ export function calculateDirectAnnualScope(input) {
   const lunarSolar = calculateDirectLunarSolarOccurrences({annual, catalogue, raw, astronomy, crescentRaw});
   const anant = calculateDirectAnant(input);
   const ganga = calculateDirectGangaDashahara(input);
+  const ahoi = calculateDirectAhoi(input);
   const batches = [
     ...(ganga?[ganga]:[]),
+    ...(ahoi?[ahoi]:[]),
     {...manvadi, catalogue: {templates: catalogue.templates.filter(row => manvadi.ruleBindings.some(rule => rule.contentKey === row.key))}},
     monthlyPublication, shiva, named, calculateGitaJayantiCompanion(named,catalogue), calculateDirectBhishma(input), calculateDirectGovardhan(input), anant, calculateGaneshVisarjanCompanion(anant,catalogue), calculateDirectGauriTritiya(input), lunarSolar, {...major,scope:"major-festivals"}
   ];
