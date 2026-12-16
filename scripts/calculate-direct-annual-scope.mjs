@@ -1,3 +1,4 @@
+import {calculateDirectLateDaytime} from "./calculate-direct-late-daytime.mjs";
 import {calculateDirectAhoi} from "./calculate-direct-ahoi.mjs";
 import {calculateDirectGangaDashahara} from "./calculate-direct-ganga-dashahara.mjs";
 // Offline composition of the direct rules already on main. This is not the
@@ -149,7 +150,9 @@ export function calculateDirectAnnualScope(input) {
   const anant = calculateDirectAnant(input);
   const ganga = calculateDirectGangaDashahara(input);
   const ahoi = calculateDirectAhoi(input);
+  const late = calculateDirectLateDaytime(input);
   const batches = [
+    ...(late?[late]:[]),
     ...(ganga?[ganga]:[]),
     ...(ahoi?[ahoi]:[]),
     {...manvadi, catalogue: {templates: catalogue.templates.filter(row => manvadi.ruleBindings.some(rule => rule.contentKey === row.key))}},
