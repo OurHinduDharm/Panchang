@@ -1244,7 +1244,7 @@ export const majorFestivalRules = [
   ].map(([contentKey,title,index,tithi])=>({
     contentKey,title,ruleId:"ashadha-gupt-navratri-worship-udaya",ruleVersion:index===1||index>=3?"2":"1",
     source:index===3?"Approved Pithoragarh 2026 Gupta skipped Chaturthi and 2027–2030 ordinary Chaturthi; whole skipped tithi within preceding Tritiya sunrise day.":index>=6?"Owner Pithoragarh Drik 2030 Gupta calendar: Saptami at sunrise July 8 even with short tail; skipped Ashtami same day; older 2028 Ashtami and 2029 Navami source cards; complete kshaya within preceding worship day only."
-      :index===1?"Pithoragarh Drik 2036 Brahmacharini on uniquely skipped Dwitiya near sunrise; Dharmasindhu Navratra worship repetition. Separate from Ghatasthapana. Ordinary unique sunrise and existing repeated Dwitiya retained."
+      :index===1?"Pithoragarh Drik 2036–2037 Brahmacharini on a full skipped Dwitiya between two sunrises; Dharmasindhu Navratra worship repetition. Separate from Ghatasthapana. Ordinary unique sunrise and existing repeated Dwitiya retained."
       :index===4?"Pithoragarh Ashadha Gupta ordinary Panchami at unique sunrise; Drik app July 2032 confirms first full sunrise day with a short next-morning tail. Worship repetition is distinct from the calendar label."
       :index===5?"Pithoragarh Ashadha Gupta ordinary Shashthi at unique sunrise; Drik app July 2033 confirms first full sunrise day with a short next-morning tail."
       :"Approved 2026–2030 Pithoragarh Ashadha Gupta cards, ordinary worship tithi at unique sunrise; 2030 Dwitiya repeated with first complete sunrise day. Special rites and other kshaya/vriddhi patterns held.",
@@ -1406,7 +1406,7 @@ export const majorFestivalRules = [
       index===0 && month==="आषाढ़"?"Nirnayasindhu I general ritual-time precedence and Drik Ashadha Gupta Ghatasthapana: verified local sunrise, complete first day when repeated, or clear morning within a uniquely skipped Pratipada":
       index===0 && month==="आश्विन"?"Dharmasindhu Ashvina and local Pithoragarh Drik Ghatasthapana: full clear morning portion within a uniquely skipped regular Pratipada":
       month==="चैत्र"&&index===2?"Dharmasindhu Navratra worship repetition and Pithoragarh Chaitra 2034 calendar; uniquely skipped Tritiya with full local Madhyahna, no separate Puja time":
-      month==="चैत्र"&&index===3?"Pithoragarh Drik 2035 Kushmanda and Dharmasindhu Navratra repetition; complete skipped Chaturthi covering local Madhyahna, date only":
+      month==="चैत्र"&&index===3?"Pithoragarh Drik 2035 and 2038 Kushmanda: skipped Chaturthi with full local Madhyahna or repeated Chaturthi with one complete sunrise day and short next-morning tail; date only, not a ritual repetition ruling":
       month==="चैत्र"&&index===6?"Dharmasindhu I full tithi and routine ritual-day guidance; local Pithoragarh Chaitra calendar day 7 on first full Saptami, no separate puja muhurta":
       month==="चैत्र"&&[1,5].includes(index)?"Chaitra Navratri calendar comparison: repeated ordinary worship tithi, first complete sunrise day; skipped Dwitiya with full Madhyahna; local 2032 owner reference":
       month==="आश्विन"&&index===6?"Nirnayasindhu II Devi Triratra and Navaratraparana; local Pithoragarh named Kalaratri date for the documented skipped Saptami, no clock window":
