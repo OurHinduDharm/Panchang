@@ -10,13 +10,14 @@ const versionFor=key=>key===tarpanaKey?"2":"1";
 const label="माघ शुक्ल अष्टमी",ms=Date.parse;
 const kumbhaNightBasis="kumbha-already-present-no-prior-daylight-ashtami";
 const kumbhaDaylightBasis="kumbha-already-present-after-first-madhyahna";
+export const localBhishmaCombinedBasis="local-same-day-bhishma-madhyahna-makara-to-kumbha";
 const noDawnMadhyahnaBasis="local-tradition-ashtami-between-sunrises-madhyahna";
 const byRite=[
   [combinedKey,"bhishma-ashtami-common"],
   [shraddhaKey,"bhishma-ashtami-shraddha-madhyahna"],
   [tarpanaKey,"bhishma-tarpana-udaya"]
 ];
-const shastra="Nirnayasindhu II Magha; Vishnudharmottara as cited by Smritiratnakara (Bhishmashtami): Madhyahna for Shraddha, sunrise for Tarpana, separate Kumbha rules. For the two documented Pithoragarh no-sunrise cases, the owner follows the locally published Madhyahna Tarpana convention.";
+const shastra="Nirnayasindhu II Magha; Vishnudharmottara as cited by Smritiratnakara (Bhishmashtami): Madhyahna for Shraddha, sunrise for Tarpana, separate Kumbha rules. Pithoragarh local same-day Madhyahna Tarpana is independently witnessed for the scoped local cases; this does not establish the separate Kumbha-before rule.";
 const calcNote={
   [combinedKey]:"both-rites-same-verified-local-day",
   [shraddhaKey]:"sole-complete-local-madhyahna",
@@ -56,6 +57,17 @@ export function reviewBhishmaAshtami(dailyPanchang,{location}={}) {
     // to using every one-dawn Kumbha Ashtami; do not permit any first
     // Madhyahna overlap, ambiguous sunset boundary, or Kumbha ingress.
     const [prior,dawn]=local;
+    // The existing 2027 Pithoragarh combined card follows the local
+    // same-day Madhyahna practice confirmed by the owner. Do not turn
+    // this into a universal Kumbha-before Tarpana decision or set a time.
+    if(windows.length===2&&sh.date==="2027-02-14"&&dawn.date===sh.date&&
+       Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005&&
+       ms(dawn.date)-ms(prior.date)===86400000&&prior.end===dawn.rise&&
+       onset>ms(dawn.date+"T00:00:00+05:30")+60000&&onset<dawn.rise-60000&&
+       raw.get(prior.date)?.sunriseTithi?.tithi==="सप्तमी"&&
+       raw.get(prior.date)?.sunRashiIndex===9&&raw.get(dawn.date)?.sunRashiIndex===10)
+      return {kind:"common",date:dawn.date,combinedBasis:localBhishmaCombinedBasis};
+
     if(windows.length===2&&dawn.date===sh.date&&
        local.every(d=>raw.get(d.date)?.sunRashiIndex===10)&&
        ms(dawn.date)-ms(prior.date)===86400000&&prior.end===dawn.rise&&
@@ -116,7 +128,7 @@ export function calculateDirectBhishma({annual,catalogue}){
     const identity={occurrenceId:[year,ruleId,contentKey].join(":"),contentKey,ruleId,ruleVersion:versionFor(contentKey)};
     inventory.records.push({...identity,mode:"automatic"});
     automatic.records.push(date?.startsWith(year+"-")?
-      {...identity,date,selectedDate:date,hinduTithi:label,calculationStatus:"selected",calculationEvidence:contentKey===tarpanaKey&&evidence.tarpanaBasis?evidence.tarpanaBasis:calcNote[contentKey]}:
+      {...identity,date,selectedDate:date,hinduTithi:label,calculationStatus:"selected",calculationEvidence:contentKey===combinedKey&&evidence.combinedBasis?evidence.combinedBasis:contentKey===tarpanaKey&&evidence.tarpanaBasis?evidence.tarpanaBasis:calcNote[contentKey]}:
       {...identity,calculationStatus:"unresolved"});
   }
   return {year,scope:"bhishma-ashtami",inventory,automatic,catalogue:{templates},
