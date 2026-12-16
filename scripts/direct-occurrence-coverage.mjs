@@ -1393,16 +1393,23 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   let chaitraMonthlySubstitute=null;
   const chaitraLocal=Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005;
   const chaitraDaylight=CIVIL_CHAITRA_MAHAGAURI_YEARS.has(year)&&chaitraLocal;
-  if(year===2040||chaitraDaylight){
+  const chaitraEvening=(year===2031||year===2035)&&chaitraLocal;
+  if(year===2040||chaitraDaylight||chaitraEvening){
     const ruleId="chaitra-mahagauri-navami-yuta-udaya",contentKey="नवरात्रि अष्टमी महागौरी एवं अन्नपूर्णा";
     const matches=cycles.filter(c=>c.index===7&&c.months.size===1&&c.months.has("चैत्र"));
     const c=matches.length===1?matches[0]:null;
     const lo=Date.parse(c?.start),hi=Date.parse(c?.end);
     const rises=days.filter(x=>lo<=Date.parse(x.sunrise)&&Date.parse(x.sunrise)<hi);
     const day=rises.length===1?rises[0]:null,r=Date.parse(day?.sunrise),s=Date.parse(day?.sunset);
+    const next=day&&days.find(d=>Date.parse(d.date)-Date.parse(day.date)===86400000);
+    const midnight=Date.parse(next?.date+"T00:00:00+05:30"),nextRise=Date.parse(next?.sunrise);
+    const transition=chaitraEvening
+      ?r<s&&s+60000<hi&&hi+60000<midnight&&midnight<nextRise&&
+        Date.parse(day.tithis[1]?.endTime)===nextRise&&next.tithis[0]?.index===8
+      :hi<s;
     const scope=year===2040?c?.first==="2040-04-19"&&day?.date==="2040-04-20":
-      Date.parse(day?.date)-Date.parse(c?.first)===86400000&&hi-r>145*60000&&s-hi>60000;
-    const date=chaitraLocal&&scope&&c?.last===day?.date&&r+60000<hi&&hi<s&&
+      Date.parse(day?.date)-Date.parse(c?.first)===86400000&&hi-r>145*60000&&(chaitraEvening||s-hi>60000);
+    const date=chaitraLocal&&scope&&c?.last===day?.date&&r+60000<hi&&transition&&
       day?.tithis[0]?.index===7&&day?.tithis[1]?.index===8&&Date.parse(day.tithis[1].startTime)===hi?day.date:undefined;
     expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,first:c?.first,last:c?.last,mustHold:!date});
     if(date&&hi-r>145*60000)chaitraMonthlySubstitute=c;
