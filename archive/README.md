@@ -4,7 +4,6 @@
 
 ## 28 नवम्बर 2026 — पहला सफाई चरण
 
-- [PR #27 का गोधूलि/संध्या कार्यवृत्त](worklogs/PR27-WORKLOG.md): मूल PR मर्ज हो चुका है। फ़ाइल के भीतर की draft स्थिति ऐतिहासिक है, वर्तमान निर्देश नहीं।
 - पुराने पथ `PR27-WORKLOG.md` से अक्षरशः स्थानांतरण। मूल blob SHA `26a45bb2796b7263e8e525f4452e1df75a6a5ccb`।
 - सक्रिय प्रमाण-दस्तावेज़ `ASTA-UDAYA-BENCHMARK-AUDIT.md` को archive नहीं किया गया; वह [docs में](../docs/ASTA-UDAYA-BENCHMARK-AUDIT.md) स्थानांतरित हुआ है। मूल blob SHA `7fcbcea0c47d46b3ac0792fb6a6cd9cbadbea9a6`।
 - पूर्व स्थानों की सामग्री Git commit `4083d6b7e470358e35258b80435208bd7b1e5afc` में उपलब्ध है। दोनों प्रतियों के blob SHA सत्यापित करके ही पुराने पथ हटाए गए।
@@ -20,7 +19,6 @@
 
 ## दूसरा चरण — पुराना निदान और 2026 वार्षिक snapshot
 
-- `worklogs/ASTA-UDAYA-PHASE-DIAGNOSTICS.md`: पुराने geocentric threshold मॉडल का निदान; वर्तमान दृक्-गणना का विवरण नहीं। मूल blob `8d490a864246ac7ba03d155391c5447bbb77e0c7`।
 - `data/ohd-annual-panchang-review-2026.json`: पूर्व `data/references/` का 2,292,955-byte वार्षिक समीक्षा snapshot। मूल blob `c9829bee6c99b197a79afd849af3170e67140b44`। वर्तमान `data/ohd-annual-panchang-review-2026.json` (अलग blob, 1,539,052 bytes) जनरेटर, परीक्षण और documented annual data path के लिए यथावत है। पुराने snapshot को duplicate मानकर नष्ट नहीं किया गया है।
 - दोनों मूल पथ commit `c09acf3d8b4499cf7e37149b5eb4c6a055208354` में पुनर्प्राप्त किए जा सकते हैं। स्थानांतरण में वही Git blobs रखे गए हैं।
 - `test-pr.html`, `test-astronomy.html`, `asta-udaya-calculator.html`, `monthly-vrat-parv-widget-safe-v2.js` तथा मूल चित्र अभी सुरक्षित हैं: browser preview, परीक्षण, workflow या बाहरी Blogger/CDN links हो सकते हैं। केवल खोज में संदर्भ न मिलना हटाने का प्रमाण नहीं है।
@@ -44,3 +42,7 @@
 ## पाँचवाँ चरण — मासिक पंचांग की दोहरी implementation हटाई
 
 Blogger मुख्य सार्वजनिक पृष्ठ है। `monthly-vrat-parv.html` का URL और noindex सुरक्षित रखते हुए उसे साझा `monthly-vrat-parv-widget.js` और `monthly-vrat-parv-widget.css` का हल्का परीक्षण host बनाया गया। पुराना inline renderer/CSS Git commit `ffe61cbcac035a5450c652c537484707597143e6` में उपलब्ध है। पुराने source-inspection परीक्षण अब वास्तविक साझा renderer को जाँचते हैं; preview mount की अलग जाँच है। बाहरी Blogger/CDN उपयोग अज्ञात होने के कारण compatibility scripts या स्रोत-साक्ष्य केवल literal reference न मिलने पर नहीं हटाए गए।
+
+## निजी अभिलेख
+
+दो विस्तृत ऐतिहासिक कार्यवृत्तों की सुरक्षित प्रतियाँ स्वामी की निजी रिपॉज़िटरी में रखी गई हैं। वे सक्रिय वेबसाइट का runtime या वर्तमान गणना-नियम नहीं हैं। पुराने Git commits में सार्वजनिक इतिहास फिर भी उपलब्ध रह सकता है।
