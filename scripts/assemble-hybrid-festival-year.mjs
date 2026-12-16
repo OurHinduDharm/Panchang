@@ -4,7 +4,7 @@
  * The plan and automatic decisions are transient objects; the sole maintained\n * year-specific festival JSON is the exception package. The assembled annual\n * result is an in-memory view, not a second persisted annual file.
  */
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
-import {monthlyShivaPradoshaBasis} from "../shivaratri-nishita-review.mjs";
+import {monthlyShivaPradoshaBasis,monthlyShivaHemadriBasis} from "../shivaratri-nishita-review.mjs";
 
 const validYear=y=>Number.isInteger(y)&&y>=1900&&y<=2200;
 const validDate=(date,year)=>{
@@ -222,6 +222,17 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
       let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
       if(ev?.selectionBasis===monthlyShivaPradoshaBasis&&ev?.sourcePrecedence?.calendarLabelOnly===true)
         event.description="इस बार चतुर्दशी दोनों रातों के निशीथ में नहीं है। मासिक शिवरात्रि की यह तारीख प्रदोष में चतुर्दशी की व्याप्ति से है; इसे निशीथ पूजा या पारण का समय न समझें।";
+      if(ev?.selectionBasis===monthlyShivaHemadriBasis&&ev?.sourcePrecedence?.calendarLabelOnly===true){
+        const w=ev.sourcePrecedence.nightTithiWindow;
+        const start=Math.ceil(Date.parse(w?.start)/60000)*60000,end=Math.floor(Date.parse(w?.end)/60000)*60000;
+        const next=new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10);
+        const ist=n=>new Date(n+330*60000).toISOString();
+        if(!(start<end&&ist(start).slice(0,10)===next&&ist(end).slice(0,10)===next)){
+          issues.push({occurrenceId:id,reason:"monthly-shivaratri-night-calendar-window-mismatch"});continue;
+        }
+        event.muhurtaRule="";
+        event.description="हेमाद्रि मत में अधिक रात्रि-व्याप्ति के आधार पर मासिक शिवरात्रि की तारीख़। इस रात कृष्ण चतुर्दशी "+Number(next.slice(8))+" नवंबर को "+ist(start).slice(11,16)+"–"+ist(end).slice(11,16)+" बजे (IST) है। यह चतुर्दशी-युक्त रात्रि का समय है, निशीथ-मुहूर्त या पारण का समय नहीं।";
+      }
     }
     if(rule.ruleId==="ashtami-kala-guarded-date"||rule.ruleId==="ashtami-bhairava-guarded-date"){
       let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}

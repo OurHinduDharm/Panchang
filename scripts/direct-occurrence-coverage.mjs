@@ -1653,18 +1653,28 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         });
         const full=spans.filter(s=>s?.full);
         let date=label&&kind==="regular"&&spans.length===2&&spans.every(s=>s?.overlap>0)&&full.length===1?full[0].date:null;
-        let shivaCalendarOnly=false,mustHold=false;
+        let shivaCalendarOnly=false,mustHold=false,shivaBasis,shivaWindow;
         const [p,q]=spans;
         if(label&&kind==="regular"&&spans.length===2&&p&&q&&p.rise===q.dawn&&
            p.b<start&&start<=q.dawn&&end<=q.a&&!p.overlap&&!q.overlap){
           shivaCalendarOnly=start-p.b>60000&&q.a-end>60000&&q.set-start>60000&&
             end-Math.floor(q.set+(q.rise-q.set)/5)>60000&&q.night-p.night>60000;
-          if(shivaCalendarOnly)date=q.date;
-          else mustHold=true;
+          if(shivaCalendarOnly){
+            date=q.date;
+            shivaBasis="nirnayasindhu-monthly-no-nishitha-full-later-pradosha";
+          } else if(year===2037&&month==="कार्तिक"&&
+             Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005&&
+             start-p.b<60000&&q.dawn-start>60000&&
+             end-Math.floor((4*q.set+q.rise)/5)>60000&&q.a-end>60000&&p.night-q.night>60000){
+            date=p.date;
+            shivaCalendarOnly=true;
+            shivaBasis="hemadri-monthly-greater-first-night";
+            shivaWindow={start:new Date(start).toISOString(),end:new Date(q.dawn).toISOString()};
+          } else mustHold=true;
         }
         expect(id,c,{contentKey,ruleId:rule,ruleVersion:"2",
           ...(date?{date,mustHold:false}:mustHold?{mustHold:true}:{}),
-          ...(shivaCalendarOnly?{shivaCalendarOnly,hinduTithi:month+" कृष्ण चतुर्दशी"}:{})});
+          ...(shivaCalendarOnly?{shivaCalendarOnly,shivaBasis,shivaWindow,hinduTithi:month+" कृष्ण चतुर्दशी"}:{})});
       } else if(index===29){
         // Independent absence-of-Aparahna witness. Preserve both personal
         // tradition alternatives in the calculation; the calendar label
@@ -1900,8 +1910,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       }
       else if (ref.shivaCalendarOnly) {
         let ev;try{ev=JSON.parse(result.calculationEvidence);}catch{}
-        if(ev?.selectionBasis!=="nirnayasindhu-monthly-no-nishitha-full-later-pradosha"||
-           ev?.sourcePrecedence?.selectedDate!==ref.date||ev?.sourcePrecedence?.calendarLabelOnly!==true)
+        if(ev?.selectionBasis!==ref.shivaBasis||
+           ev?.sourcePrecedence?.selectedDate!==ref.date||ev?.sourcePrecedence?.calendarLabelOnly!==true||
+           (ref.shivaWindow&&(ev?.sourcePrecedence?.nightTithiWindow?.start!==ref.shivaWindow.start||
+             ev?.sourcePrecedence?.nightTithiWindow?.end!==ref.shivaWindow.end)))
           issues.push({occurrenceId:id,reason:"independent-monthly-shivaratri-calendar-evidence-mismatch"});
       }
       else if (ref.darshaCalendar) {

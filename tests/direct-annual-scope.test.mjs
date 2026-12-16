@@ -3189,3 +3189,29 @@ test("2037 Kali Chaudas payload has no timing rule and preserves distinct Diwali
   assert.ok(rows.some(e=>e.date==="2037-11-06"&&e.title.startsWith("नरक चतुर्दशी")));
   assert.ok(rows.some(e=>e.date==="2037-11-07"&&e.title.startsWith("दीपावली")));
 });
+
+test("2037 monthly Shivaratri Hemadri date adds only the scoped first-night Chaturdashi extent",async()=>{
+  const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+  const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+  const {resolveLocalMonthlyShivaGreaterNight}=await import("../shivaratri-nishita-review.mjs");
+  const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const raw=sampleFestivalPanchangDays(2037,loc,302,13);
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(raw)).filter(d=>["2037-11-05","2037-11-06"].includes(d.date));
+  const r=resolveLocalMonthlyShivaGreaterNight(days,loc);
+  assert.equal(r.selectedDate,"2037-11-05");
+  assert.equal(r.calendarLabelOnly,true);
+  const ist=t=>new Date(Date.parse(t)+330*60000).toISOString();
+  assert.match(ist(r.nightTithiWindow.start),/^2037-11-06T00:19/);
+  assert.match(ist(r.nightTithiWindow.end),/^2037-11-06T06:26/);
+  assert.equal(resolveLocalMonthlyShivaGreaterNight(days,{latitude:28.61,longitude:77.21}),null);
+  assert.equal(resolveLocalMonthlyShivaGreaterNight(days.slice(1),loc),null);
+});
+
+test("2037 confirmed monthly Shivaratri does not create a false puja muhurta",()=>{
+  const rows=get("festivals/partial-2037.json").events;
+  const card=rows.find(e=>e.date==="2037-11-05"&&e.title==="मासिक शिवरात्रि");
+  assert.equal(card?.muhurtaRule,"");
+  assert.match(card.description,/6 नवंबर को 00:20–06:26 बजे/);
+  assert.ok(!rows.some(e=>e.date==="2037-11-06"&&e.title==="मासिक शिवरात्रि"));
+  assert.ok(rows.some(e=>e.date==="2037-12-05"&&e.title==="मासिक शिवरात्रि"));
+});
