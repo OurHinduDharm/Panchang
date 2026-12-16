@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import test from "node:test";
-import * as astronomy from "astronomy-engine";
+import {createRequire} from "node:module";
+const astronomy=createRequire(import.meta.url)("astronomy-engine");
 import {reviewBhishmaAshtami,calculateDirectBhishma,localBhishmaCombinedBasis} from "../scripts/calculate-direct-bhishma.mjs";
 import {calculateDirectAnnualScope} from "../scripts/calculate-direct-annual-scope.mjs";
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
