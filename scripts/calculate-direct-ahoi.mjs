@@ -1,16 +1,16 @@
-// Initial release scope: Pithoragarh 2031, where the local calendar date
-// was independently checked. Later years and dual evenings are not inferred.
+// Pithoragarh scope: only years with a verified, unique local Pradosha.
+// Dual evenings remain outside this rule.
 import {reviewAnnualAutumnNights} from "./annual-autumn-night-evidence.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 
-export function inInitialAhoiScope(annual) {
+export function inUniqueAhoiScope(annual) {
   const p = annual.location;
-  return annual.year === 2031 && p?.latitude === 29.5828 &&
+  return annual.year >= 2031 && annual.year <= 2040 && annual.year !== 2032 && annual.year !== 2040 && p?.latitude === 29.5828 &&
     p?.longitude === 80.2182 && p?.elevation === 1650;
 }
 
 export function calculateDirectAhoi({annual,catalogue}) {
-  if (!inInitialAhoiScope(annual)) return null;
+  if (!inUniqueAhoiScope(annual)) return null;
   const year=annual.year,contentKey="अहोई अष्टमी",ruleId="ahoi-kartika-sole-pradosha",ruleVersion="1";
   const rows=catalogue.templates.filter(t=>t.key===contentKey);
   const [template]=rows;
@@ -31,5 +31,5 @@ export function calculateDirectAhoi({annual,catalogue}) {
       description:"संतान की कुशलता की कामना से अहोई माता का व्रत किया जाता है। संध्या में माता का पूजन, कथा और तारों को अर्घ्य देने की परंपरा है।",
       muhurtaRule:""}]},
     ruleBindings:[{contentKey,ruleId,ruleVersion,
-      source:"Drik Panchang Ahoi evening Puja; only one local Pradosha overlap, initial witnessed 2031 Pithoragarh scope."}]};
+      source:"Drik Panchang Ahoi evening Puja; only one local Pradosha overlap, Pithoragarh unique-evening scope."}]};
 }

@@ -180,7 +180,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const data = result.calculation;
     assert.ok(data, JSON.stringify(result.issues));
     assertGitaCompanion(result,input.annual);
-    assert.equal(result.scopes.length,year>=2031?14:13);
+    assert.equal(result.scopes.length,year<2031?13:year===2031||year===2032||year===2040?15:16);
     const anant=data.automatic.records.filter(r=>r.ruleId==="anant-bhadrapada-chaturdashi-udaya");
     assert.deepEqual(anant.map(r=>[r.date,r.contentKey,r.hinduTithi]),[[
       year+"-"+["09-25","09-14","09-02","09-21","09-10","09-29","09-18"][year-2026],
@@ -1034,6 +1034,17 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(auditDirectOccurrenceCoverage(input,wrong,result.adjacentOccurrences).issues.some(i=>
           i.occurrenceId===ahoi[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
+      const jit=data.automatic.records.filter(r=>r.ruleId==="jivitputrika-ashwin-unique-udaya");
+      const hala=data.automatic.records.filter(r=>r.ruleId==="hala-bhadrapada-udaya-madhyahna-agree");
+      assert.deepEqual(jit.map(r=>r.date),year===2031?["2031-10-08"]:year===2032?["2032-09-26"]:[]);
+      assert.deepEqual(hala.map(r=>r.date),year===2031?["2031-08-08"]:year===2032?["2032-08-26"]:[]);
+      for(const r of [...jit,...hala]){
+        const wrong=new Date(Date.parse(r.date)+86400000).toISOString().slice(0,10);
+        const altered={...data,automatic:{...data.automatic,records:data.automatic.records.map(row=>row===r?
+          {...r,date:wrong,selectedDate:wrong}:row)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,altered,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===r.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
       const reconciliation=auditDirectCatalogueBindings(catalogue,data,[2026,2027,2028,2029,2030].map(y=>get("reviews/observance-rule-mapping-"+y+".json")));
       assert.equal(reconciliation.entries.length,catalogue.templates.length);
       assert.equal(Object.values(reconciliation.counts).reduce((a,b)=>a+b,0),catalogue.templates.length);
@@ -1101,7 +1112,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
           i.occurrenceId===sha.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
 
-      assert.equal(result.coverage.expected-gangaCards.length-ahoi.length-gangaur.length-haritalika.length-anant.length-Number(Boolean(visarjan))-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
+      assert.equal(result.coverage.expected-gangaCards.length-ahoi.length-jit.length-hala.length-gangaur.length-haritalika.length-anant.length-Number(Boolean(visarjan))-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
@@ -2211,7 +2222,7 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       }
       assert.ok(result.coverage,"independent coverage missing");
       assert.deepEqual(result.coverage.issues,[]);
-      assert.equal(result.scopes.length,year>=2031?14:13);
+      assert.equal(result.scopes.length,year<2031?13:year===2031||year===2032||year===2040?15:16);
       const anant=data.automatic.records.filter(r=>r.ruleId==="anant-bhadrapada-chaturdashi-udaya");
       assert.deepEqual(anant.map(r=>[r.date,r.contentKey,r.hinduTithi]),[[
         year+"-"+["09-08","09-27","09-16","09-04","09-23","09-12","09-01","09-19"][year-2033],
