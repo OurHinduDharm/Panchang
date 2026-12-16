@@ -684,10 +684,17 @@ function ordinaryAparajita(input) {
     ? {date:parent.date,evidence:"unique-full-ashwin-dashami-aparahna-on-vijayadashami"} : {};
 }
 
-// Local date-only release cohort. 2031/2035 need a separate nightfall decision.
+// Local date-only release cohorts; not a universal rule for other observers.
 export function hasChaitraMahagauriDaylightScope(year, location) {
   return [2032,2033,2034,2036,2037,2038,2039].includes(year)&&
     Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005;
+}
+export function hasChaitraMahagauriEveningScope(year, location) {
+  return [2031,2035].includes(year)&&
+    Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005;
+}
+export function hasChaitraMahagauriDateOnlyScope(year,location) {
+  return hasChaitraMahagauriDaylightScope(year,location)||hasChaitraMahagauriEveningScope(year,location);
 }
 export const chaitraMahagauri = {
   contentKey:"नवरात्रि अष्टमी महागौरी एवं अन्नपूर्णा",
@@ -698,7 +705,8 @@ export const chaitraMahagauri = {
   calculate({year,navratri,provenance,dailyPanchang}) {
     const loc=provenance?.location;
     const established2040=year===2040&&Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005;
-    if(!established2040&&!hasChaitraMahagauriDaylightScope(year,loc))return {};
+    const evening=hasChaitraMahagauriEveningScope(year,loc);
+    if(!established2040&&!hasChaitraMahagauriDateOnlyScope(year,loc))return {};
     const ordinary=i=>navratri.filter(r=>r.month==="चैत्र"&&r.index===i&&r.monthKind==="regular");
     const [eight,nine]=[ordinary(7),ordinary(8)];
     if(eight.length!==1||nine.length!==1)return {};
@@ -711,11 +719,17 @@ export const chaitraMahagauri = {
       if(date!=="2040-04-20")return {};
     }else{
       const day=dailyPanchang?.find(d=>d.date===date);
-      // Keep the full ordinary-unambiguous replacement within local daylight.
-      // The 145-minute margin also ensures the generic card is replaceable.
-      if(Date.parse(last.start)!==Date.parse(day?.sunrise)||
-         !(Date.parse(last.end)-Date.parse(last.start)>145*60000&&
-           Date.parse(day?.sunset)-Date.parse(last.end)>60000))return {};
+      const rise=Date.parse(day?.sunrise),set=Date.parse(day?.sunset),end=Date.parse(last.end);
+      // Keep the generic card replaceable; then check the witnessed local
+      // daylight or same-civil-evening geometry, not a new puja-time rule.
+      if(Date.parse(last.start)!==rise||!(end-rise>145*60000))return {};
+      if(evening){
+        const nextDate=new Date(Date.parse(date)+86400000).toISOString().slice(0,10);
+        const midnight=Date.parse(nextDate+"T00:00:00+05:30");
+        const nextRise=Date.parse(dailyPanchang?.find(d=>d.date===nextDate)?.sunrise);
+        if(!(rise<set&&set+60000<end&&end+60000<midnight&&midnight<nextRise&&
+          Date.parse(dayNine.end)===nextRise&&nine[0].sunriseDates.includes(nextDate)))return {};
+      }else if(!(set-end>60000))return {};
     }
     return {date,evidence:"chaitra-mahagauri-local-unique-udaya-navami-same-day"};
   }

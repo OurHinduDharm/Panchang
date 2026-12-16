@@ -3084,6 +3084,28 @@ test("Chaitra daylight Mahagauri is restricted to a sole sunrise with Navami saf
  assert.equal(run("2034-03-27T12:53:59Z",{navratri:[{...navratri[0],monthKind:"adhika"},navratri[1]]}),undefined);
 });
 
+test("2031 and 2035 Chaitra evening Mahagauri needs one Ashtami sunrise and Navami before civil midnight",()=>{
+ const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+ for(const [year,date] of [[2031,"2031-03-31"],[2035,"2035-04-15"]]){
+   const offset=(Date.parse(date)-Date.UTC(year,0,1))/86400000-4;
+   const dailyPanchang=sampleFestivalPanchangDays(year,location,offset,10);
+   const navratri=reviewAnnualNavratri(dailyPanchang,{location});
+   const input={year,dailyPanchang,navratri,provenance:{location}};
+   assert.equal(chaitraMahagauri.calculate(input).date,date);
+   assert.deepEqual(chaitraMahagauri.calculate({...input,year:2030}),{});
+   assert.deepEqual(chaitraMahagauri.calculate({...input,provenance:{location:{latitude:28.6,longitude:77.2}}}),{});
+   const next=new Date(Date.parse(date)+86400000).toISOString().slice(0,10);
+   assert.deepEqual(chaitraMahagauri.calculate({...input,dailyPanchang:dailyPanchang.filter(d=>d.date!==next)}),{});
+   for(const boundary of [0,1]){
+     const wrong=structuredClone(navratri);
+     const a=wrong.find(r=>r.month==="चैत्र"&&r.index===7).windows.at(-1);
+     const n=wrong.find(r=>r.month==="चैत्र"&&r.index===8).windows[0];
+     a.end=n.start=boundary===0?dailyPanchang.find(d=>d.date===date).sunset:next+"T00:01:00+05:30";
+     assert.deepEqual(chaitraMahagauri.calculate({...input,navratri:wrong}),{});
+   }
+ }
+});
+
 test("2033 Drik-witnessed Navratri worship resolves only the local first full sunrise day",()=>{
  const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
  for(const [contentKey,month,index,dates] of [
