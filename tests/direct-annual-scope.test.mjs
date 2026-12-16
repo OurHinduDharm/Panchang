@@ -3170,3 +3170,22 @@ test("2039 repeated Chaturthi selects one full local sunrise day in each season"
     assert.ok(!view(days.filter(d=>d.date!==next))?.deviWorshipException);
   }
 });
+
+test("2037 Kali Chaudas selects a local calendar date without a Nishitha intersection",()=>{
+  const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const days=sampleFestivalPanchangDays(2037,location,302,13);
+  const rule=majorFestivalRules.find(r=>r.ruleId==="kali-chaudas-nishita-date");
+  const view=(raw,loc=location)=>rule.calculate({year:2037,dailyPanchang:raw,provenance:{location:loc}});
+  assert.deepEqual(view(days),{date:"2037-11-06",evidence:"kali-chaudas-unique-local-chaturdashi-calendar-only"});
+  assert.notEqual(view(days,{latitude:28.61,longitude:77.21}).evidence,"kali-chaudas-unique-local-chaturdashi-calendar-only");
+  assert.equal(view(days.filter(d=>d.date!=="2037-11-07")).date,undefined);
+});
+
+test("2037 Kali Chaudas payload has no timing rule and preserves distinct Diwali cards",()=>{
+  const rows=get("festivals/partial-2037.json").events;
+  const cards=rows.filter(e=>e.title==="काली चौदस");
+  assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule]),[["2037-11-06",""]]);
+  assert.match(cards[0].description,/इस वर्ष चतुर्दशी निशीथ में नहीं/);
+  assert.ok(rows.some(e=>e.date==="2037-11-06"&&e.title.startsWith("नरक चतुर्दशी")));
+  assert.ok(rows.some(e=>e.date==="2037-11-07"&&e.title.startsWith("दीपावली")));
+});

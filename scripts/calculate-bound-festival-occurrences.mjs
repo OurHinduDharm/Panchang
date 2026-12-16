@@ -398,6 +398,9 @@ export function calculateMajorFestivalOccurrences(input) {
   result.catalogue.templates=result.catalogue.templates.map(t=>t.key==="शारदीय नवरात्र महानवमी माँ सिद्धिदात्री"?{
     ...t,description:t.description.replace("सूर्योदय पर अष्टमी और दिन में नवमी तिथि की व्याप्ति होने से माँ महागौरी के साथ माँ सिद्धिदात्री का पूजन तथा महानवमी का विधान इसी दिन है।","महानवमी पर माँ सिद्धिदात्री की आराधना और नवमी हवन का विधान है।")
   }:t);
+  const kali=result.automatic.records.find(r=>r.calculationEvidence==="kali-chaudas-unique-local-chaturdashi-calendar-only");
+  if(kali)result.catalogue.templates=result.catalogue.templates.map(t=>t.key===kali.contentKey?
+    {...t,muhurtaRule:"",description:"कार्तिक कृष्ण चतुर्दशी की काली चौदस की स्थानीय तारीख़। इस वर्ष चतुर्दशी निशीथ में नहीं है, इसलिए निशीथ पूजा का समय नहीं दिया गया है। नरक चतुर्दशी का अभ्यंग-स्नान अलग अनुष्ठान है।"}:t);
   const narak=result.automatic.records.find(r=>r.ruleId==="narak-chaturdashi-abhyanga-date");
   if(narak?.calculationEvidence==="narak-kshaya-abhyanga"){
     // A single annual occurrence can use the already implemented special
