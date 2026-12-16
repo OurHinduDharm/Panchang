@@ -3278,3 +3278,21 @@ test("Legacy 2029 Navratri keeps regular Chaitra and requires local skipped Sapt
   assert.equal(saptami(reviewAnnualNavratri(days,{location:{...source.location,longitude:77.209}}))
     .deviWorshipException,undefined);
 });
+
+test("2028 Sharad Mahashtami selects the approved date once and independently rejects the Saptami-viddha day",()=>{
+ const input={annual:annual(2028),previous:annual(2027),next:annual(2029),catalogue,astronomy};
+ const result=calculateDirectAnnualScope(input),data=result.calculation;
+ assert.deepEqual(result.coverage.issues,[]);
+ const rows=data.automatic.records.filter(r=>r.ruleId==="navratri-mahashtami-source-consensus");
+ assert.deepEqual(rows.map(r=>r.date),["2028-09-26"]);
+ const [row]=rows, evidence=JSON.parse(row.calculationEvidence);
+ assert.equal(evidence.selectionBasis,"dharmasindhu-mahashtami-local-one-ghati");
+ assert.deepEqual(evidence.alternatives.map(a=>a.date),["2028-09-26","2028-09-25"]);
+ assert.ok(!data.automatic.records.some(r=>r.hinduTithi==="आश्विन शुक्ल अष्टमी"&&r.ruleId==="monthly-durgashtami-shukla-para-review"));
+ const changed={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===row?
+  {...r,date:"2028-09-25",selectedDate:"2028-09-25"}:r)}};
+ assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(i=>
+  i.occurrenceId===row.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+ const approved=get("festivals/2028-09.json").events;
+ assert.deepEqual(approved.filter(r=>/^(महाष्टमी|महानवमी)/.test(r.title)).map(r=>r.date),["2028-09-26","2028-09-26"]);
+});

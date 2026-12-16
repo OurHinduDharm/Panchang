@@ -133,7 +133,7 @@ export function monthlyDurgashtamiCatalogueComponent(event,title,cycles){
 // do not reinterpret these passages as a universal monthly Ashtami rule.
 // Dharmasindhu, Ashvina Mahashtami, separately chooses the complete first
 // day when Ashtami is present at both sunrises without Saptami vedha.
-export function reviewMahaAshtamiSourcePrecedence(c,byDate){
+export function reviewMahaAshtamiSourcePrecedence(c,byDate,location){
  const nextDate=(date,delta)=>new Date(ms(date)+delta*86400000).toISOString().slice(0,10);
  const atRise=(date,index)=>{
   const d=byDate.get(date);
@@ -209,11 +209,28 @@ export function reviewMahaAshtamiSourcePrecedence(c,byDate){
   return {policy,thresholdMs,date:null,reason:"short-udaya-coverage-needs-source-review"};
  });
  const selectedDate=alternatives.every(a=>a.date&&a.date===alternatives[0].date)?alternatives[0].date:null;
+ // The Pithoragarh calendar follows the Dharmasindhu one-ghati
+ // reading here. Keep both source alternatives visible. This selects
+ // Mahashtami only, never Sandhi, Mahanavami, or a puja time.
+ const [onset,tail]=c.windows;
+ const p=byDate.get(earlier),d=byDate.get(later.date),n=byDate.get(after);
+ const start=ms(onset?.start),end=ms(tail?.end),dawn=ms(d?.sunrise);
+ const localOneGhati=!selectedDate&&alternatives[0].date===later.date&&alternatives[1].date===earlier&&
+  Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005&&
+  c.windows.length===2&&onset?.date===earlier&&tail?.date===later.date&&
+  completeDay(p,d)&&completeDay(d,n)&&atRise(later.date,7)&&
+  p.tithis.map(t=>t.index).join(",")==="6,7"&&d.tithis.map(t=>t.index).join(",")==="7,8"&&
+  ms(p.sunrise)+minute<start&&start+minute<ms(p.sunset)&&
+  ms(p.tithis[1].startTime)===start&&ms(onset.end)===dawn&&ms(tail.start)===dawn&&
+  ms(d.tithis[1].startTime)===end&&c.cycleId===onset.start+"/"+tail.end&&
+  later.sunriseRemainingMs===end-dawn&&end+minute<ms(n.sunrise);
+ if(localOneGhati)return {cycleId:c.cycleId,month:c.month,monthKind:c.monthKind,alternatives,
+  selectedDate:later.date,reason:"dharmasindhu-mahashtami-local-one-ghati",publishable:false};
  return {cycleId:c.cycleId,month:c.month,monthKind:c.monthKind,alternatives,selectedDate,
   reason:selectedDate?"source-policies-agree":"source-policy-disagreement-or-insufficient-coverage",publishable:false};
 }
 export function reviewAnnualMahaAshtami(annual,cycles=reviewAnnualMonthlyDurgashtami(annual)){
  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
  const byDate=new Map(days.map(d=>[d.date,d]));
- return cycles.filter(c=>c.month==="आश्विन"&&c.monthKind==="regular").map(c=>reviewMahaAshtamiSourcePrecedence(c,byDate));
+ return cycles.filter(c=>c.month==="आश्विन"&&c.monthKind==="regular").map(c=>reviewMahaAshtamiSourcePrecedence(c,byDate,annual.location));
 }

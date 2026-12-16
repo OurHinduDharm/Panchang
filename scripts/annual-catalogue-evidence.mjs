@@ -209,7 +209,7 @@ export function annualCatalogueEvidence({annual,sourceMonths,year,astronomy=null
         }, year, days);
         const sourceReview=mahaAshtamiReview.length===1?mahaAshtamiReview[0]:null;
         return [{title, ruleId, occurrences:[{...review,sourcePrecedence:sourceReview}], selectedDate:sourceReview?.selectedDate??null,
-          selectionBasis:sourceReview?.selectedDate?"mahashtami-independent-source-policy-consensus":null,publishable:false}];
+          selectionBasis:sourceReview?.reason==="dharmasindhu-mahashtami-local-one-ghati"?sourceReview.reason:sourceReview?.selectedDate?"mahashtami-independent-source-policy-consensus":null,publishable:false}];
       }
       if(title==="होलिका दहन"&&sourceMatches(event,"फाल्गुन शुक्ल",14))
         return [{title,ruleId:"holika-dahan-pradosh",occurrences:holikaReview,selectedDate:null,publishable:false}];

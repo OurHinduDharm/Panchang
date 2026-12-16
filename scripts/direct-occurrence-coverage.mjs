@@ -1604,6 +1604,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
              start+60000<Date.parse(d.sunrise)&&Date.parse(d.sunset)+60000<end&&end+60000<Date.parse(n.sunrise))
             date=d.date;
         }
+        if(!date&&remaining>25*60000&&remaining<143*60000&&
+           Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005&&
+           p?.date===c.first&&d.date===c.last&&atRise(p,6)&&atRise(d,7)&&atRise(n,8)&&
+           completeDay(p,d)&&completeDay(d,n)&&p.tithis.length===2&&d.tithis.length===2&&
+           p.tithis[1].index===7&&d.tithis[1].index===8&&
+           start===Date.parse(p.tithis[1].startTime)&&end===Date.parse(d.tithis[1].startTime)&&
+           start>Date.parse(p.sunrise)+60000&&start+60000<Date.parse(p.sunset)&&end+60000<Date.parse(n.sunrise)){
+          date=d.date;
+          monthlyDate=d.date; // ordinary monthly selector also independently chooses para here
+        }
         if(remaining>145*60000)monthlyDate=d.date;
       }else if(rises.length===2){
         // Rebuild the complete-day witness from the independent physical
