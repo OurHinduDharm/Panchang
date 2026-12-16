@@ -247,6 +247,23 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
          day.tithis.map(t=>t.index).join(",")==="1,2,3"&&tomorrow.tithis[0]?.index===3)
         result.deviWorshipException={date:part.date,evidence:"chaitra-tritiya-between-sunrises-chandraghanta-calendar"};
     }
+    // Named Pithoragarh Drik calendar witnesses, confined to these
+    // two full skipped tithis. This does not select Ghatasthapana.
+    if(row.monthKind==="regular"&&sunriseCount===0&&row.windows.length===1&&
+       Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005){
+      const w=row.windows[0],chaitra=row.month==="चैत्र"&&row.index===3&&w.date.startsWith("2035-");
+      const gupta=row.month==="आषाढ़"&&row.index===1&&w.date.startsWith("2036-");
+      if(chaitra||gupta){
+        const d=byDate.get(w.date),next=nextByDate.get(w.date);
+        const r=Date.parse(d?.sunrise),s=Date.parse(d?.sunset),n=Date.parse(next?.sunrise);
+        const a=Date.parse(w.start),b=Date.parse(w.end),m=60000;
+        const chain=chaitra?"2,3,4":"0,1,2";
+        if(r<s&&s<n&&(chaitra?r+m<a:r<a&&a<r+3*m)&&
+           a+m<r+(s-r)*.4&&s+m<b&&b+m<n&&
+           d.tithis.map(t=>t.index).join(",")===chain&&next.tithis[0]?.index===row.index+1)
+          result.deviWorshipException={date:w.date,evidence:chaitra?"chaitra-skipped-chaturthi-local-kushmanda":"ashadha-gupt-skipped-dwitiya-local-brahmacharini"};
+      }
+    }
     // Named Pithoragarh Kalaratri witness, not Navapatrika or Sandhi.
     // A full skipped Saptami occurs between a Shashthi and an Ashtami
     // sunrise. Limit this exception to the verified local occurrence.

@@ -3112,3 +3112,30 @@ test("2034 witnessed Chandraghanta adds only one date card, without a new clock 
     assert.ok(cards.every(e=>!e.muhurtaRule));
   }
 });
+
+test("2035/2036 two witnessed Navratri worship dates require complete local skipped tithis",()=>{
+  const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  for(const [date,month,index,id] of [
+    ["2035-04-11","चैत्र",3,"chaitra-skipped-chaturthi-local-kushmanda"],
+    ["2036-06-25","आषाढ़",1,"ashadha-gupt-skipped-dwitiya-local-brahmacharini"],
+  ]){
+    const year=+date.slice(0,4),offset=(Date.parse(date)-Date.UTC(year,0,1))/86400000-5;
+    const days=sampleFestivalPanchangDays(year,location,offset,13);
+    const view=(raw,loc=location)=>reviewAnnualNavratri(raw,{location:loc}).find(r=>r.month===month&&r.monthKind==="regular"&&r.index===index);
+    assert.equal(view(days).sunriseCount,0);
+    assert.deepEqual(view(days).deviWorshipException,{date,evidence:id});
+    assert.equal(view(days,{latitude:28.61,longitude:77.21})?.deviWorshipException,undefined);
+    const next=new Date(Date.parse(date)+86400000).toISOString().slice(0,10);
+    assert.ok(!view(days.filter(d=>d.date!==next))?.deviWorshipException);
+  }
+});
+
+test("2035 Kushmanda and 2036 Brahmacharini are separate date-only cards",()=>{
+  for(const [year,date,pattern] of [
+    [2035,"2035-04-11",/^नवरात्रि चतुर्थ.*कूष्माण्डा$/],
+    [2036,"2036-06-25",/^गुप्त नवरात्र द्वितीया.*ब्रह्मचारिणी$/],
+  ]){
+    const rows=get("festivals/partial-"+year+".json").events.filter(e=>pattern.test(e.title));
+    assert.deepEqual(rows.map(e=>[e.date,e.muhurtaRule]),[[date,""]]);
+  }
+});
