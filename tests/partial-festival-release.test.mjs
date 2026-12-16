@@ -138,8 +138,8 @@ test("Magha Shraddha retains its nakshatra identity and separate cards through 2
  }
 });
 
-test("Chaturdashi Shraddha is distinct from the ordinary rites and holds unverified Aparahna cases",()=>{
- const dates=["09-28","09-17","10-06","09-26","10-14","10-03","09-22","10-10","09-30","09-18",null,"09-27","09-17","10-04"];
+test("Chaturdashi Shraddha is distinct from ordinary rites and withholds unverified times",()=>{
+ const dates=["09-28","09-17","10-06","09-26","10-14","10-03","09-22","10-10","09-30","09-18","10-07","09-27","09-17","10-04"];
  for(let year=2027;year<=2040;year++){
    const day=dates[year-2027],date=day&&year+"-"+day;
    const name=year<2031?date.slice(0,7):"partial-"+year;
@@ -148,8 +148,15 @@ test("Chaturdashi Shraddha is distinct from the ordinary rites and holds unverif
    assert.deepEqual(cards.map(e=>e.date),date?[date]:[],year);
    if(!date)continue;
    assert.equal(cards[0].hinduTithi,"आश्विन कृष्ण चतुर्दशी");
-   assert.match(cards[0].description,/अपराह्ण-व्यापिनी.*शस्त्रादि से दुर्मरण/);
-   assert.equal(cards[0].muhurtaRule,undefined);
+   if(year===2037){
+     assert.match(cards[0].description,/दोनों दिन अपराह्ण में चतुर्दशी नहीं/);
+     assert.equal(cards[0].muhurtaRule,"");
+     assert.ok(events.some(e=>e.date==="2037-10-07"&&e.title==="त्रयोदशी श्राद्ध"));
+     assert.ok(events.some(e=>e.date==="2037-10-08"&&e.title==="सर्वपितृ अमावस्या"));
+   }else{
+     assert.match(cards[0].description,/अपराह्ण-व्यापिनी.*शस्त्रादि से दुर्मरण/);
+     assert.equal(cards[0].muhurtaRule,undefined);
+   }
    if(year===2027){
      assert.ok(cards[0].articleUrl.endsWith("About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html"));
      assert.equal(cards[0].secondaryArticleUrl,"https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html");

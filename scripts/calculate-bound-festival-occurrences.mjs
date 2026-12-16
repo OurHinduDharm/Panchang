@@ -335,10 +335,15 @@ export function enumeratePermanentAnnualSlots(year) {
 export function calculateExtendedPermanentFestivalOccurrences(input) {
   const catalogue = withChaturdashiShraddhaContent(withMaghaShraddhaContent(
     withPurnimaShraddhaContent(withAdditionalMahalayaContent(input.catalogue))));
-  return calculateFestivalOccurrences({...input, catalogue},
+  const result=calculateFestivalOccurrences({...input, catalogue},
     permanentRules, context => ({
       ...context, mahalaya: reviewAnnualShraddha({dailyPanchang: context.dailyPanchang})
     }));
+  if(result.automatic.records.some(r=>r.calculationEvidence==="chaturdashi-sayahna-calendar-only")){
+    result.catalogue={...result.catalogue,templates:result.catalogue.templates.map(t=>t.key===chaturdashiShraddha.contentKey?
+      {...t,muhurtaRule:"",description:"पितृपक्ष में शस्त्रादि से दुर्मरण पाए पितरों के निमित्त चतुर्दशी श्राद्ध की पंचांग-तारीख़। इस स्थान पर दोनों दिन अपराह्ण में चतुर्दशी नहीं है, इसलिए यहाँ श्राद्ध का मुहूर्त नहीं दिया गया है।"}:t)};
+  }
+  return result;
 }
 
 export function assembleExtendedPermanentFestivalBatch(input) {
