@@ -186,3 +186,17 @@ test("Raksha Bandhan does not present a sunrise-clipped Vishti as the true Bhadr
   assert.match(result.note,/सूर्योदय पर भद्रा है/);
   assert.doesNotMatch(result.note,/05:39/);
 });
+
+test("future Pradosha shows only the declared paksha's actual overlap", () => {
+  const event = { date: "2027-04-15", hinduTithi: "कृष्ण त्रयोदशी", muhurtaRule: "pradosh-trayodashi-overlap" };
+  const candidate = { index: 27, name: "त्रयोदशी", startTime: "2027-04-15T17:00:00+05:30", endTime: "2027-04-15T19:09:00+05:30" };
+  const calculate = (row, e = event) => getFestivalMuhurta(e, { ...day, tithis: [row] });
+  const result = calculate(candidate);
+  assert.equal(result.status, "calculated");
+  assert.equal(result.windows[0].start.getTime(), day.sunset.getTime());
+  assert.equal(result.windows[0].end.toISOString(), at(candidate.endTime).toISOString());
+  assert.equal(calculate({ ...candidate, index: 12 }).status, "unavailable");
+  assert.equal(calculate({ ...candidate, index: undefined }).status, "unavailable");
+  assert.equal(calculate(candidate, { ...event, hinduTithi: "" }).status, "unavailable");
+  assert.equal(calculate({ ...candidate, endTime: day.sunset }).status, "unavailable");
+});

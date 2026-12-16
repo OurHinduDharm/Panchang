@@ -953,11 +953,19 @@ const rules = {
     };
   },
 
+  "pradosh-trayodashi-overlap"(context) {
+    return rules["pradosh-kala"](context);
+  },
+
   "pradosh-kala"(context) {
+    const overlapOnly = context.event?.muhurtaRule === "pradosh-trayodashi-overlap";
     const sunset = validDate(context.sunset);
     const nextSunrise = validDate(context.nextSunrise);
+    const paksha = /^(शुक्ल|कृष्ण) त्रयोदशी$/u.exec(context.event?.hinduTithi ?? "")?.[1];
+    const expectedIndex = paksha === "शुक्ल" ? 12 : paksha === "कृष्ण" ? 27 : null;
     const trayodashi = collectNamedIntervals(context.tithis, item => {
       const index = tithiIndex(item);
+      if (overlapOnly) return expectedIndex !== null && Number(item?.index) === expectedIndex;
       return index === 12 || index === 27 || /trayodashi|त्रयोदशी/.test(normalizedName(item));
     });
     if (!sunset || !nextSunrise || nextSunrise <= sunset || !trayodashi.length) {
@@ -974,7 +982,7 @@ const rules = {
       "स्थानीय सूर्यास्त के बाद रात्रिमान के प्रथम पाँचवें भाग और त्रयोदशी की संयुक्त व्याप्ति।"
     );
     if (!window) {
-      const fallback=verifiedPradoshaFallback(context);
+      const fallback=overlapOnly ? null : verifiedPradoshaFallback(context);
       if(fallback){
         return {
           label:"प्रदोष व्रत — प्रदोषकाल",status:"calculated",
