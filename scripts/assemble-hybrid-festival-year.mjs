@@ -4,7 +4,7 @@
  * The plan and automatic decisions are transient objects; the sole maintained\n * year-specific festival JSON is the exception package. The assembled annual\n * result is an in-memory view, not a second persisted annual file.
  */
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
-import {monthlyShivaPradoshaBasis,monthlyShivaHemadriBasis} from "../shivaratri-nishita-review.mjs";
+import {monthlyShivaPradoshaBasis,monthlyShivaLocalPradoshaBasis,monthlyShivaHemadriBasis} from "../shivaratri-nishita-review.mjs";
 
 const validYear=y=>Number.isInteger(y)&&y>=1900&&y<=2200;
 const validDate=(date,year)=>{
@@ -222,6 +222,10 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
       let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
       if(ev?.selectionBasis===monthlyShivaPradoshaBasis&&ev?.sourcePrecedence?.calendarLabelOnly===true)
         event.description="इस बार चतुर्दशी दोनों रातों के निशीथ में नहीं है। मासिक शिवरात्रि की यह तारीख प्रदोष में चतुर्दशी की व्याप्ति से है; इसे निशीथ पूजा या पारण का समय न समझें।";
+      if(ev?.selectionBasis===monthlyShivaLocalPradoshaBasis&&ev?.sourcePrecedence?.calendarLabelOnly===true){
+        event.muhurtaRule="";
+        event.description="इस बार दोनों रातों के निशीथ में चतुर्दशी नहीं है। निर्णयसिन्धु के प्रदोष-व्याप्ति वाले मत के अनुसार मासिक शिवरात्रि की तारीख़ चुनी गई है। इस कार्ड में निशीथ पूजा या पारण का समय नहीं दिया गया है।";
+      }
       if(ev?.selectionBasis===monthlyShivaHemadriBasis&&ev?.sourcePrecedence?.calendarLabelOnly===true){
         const w=ev.sourcePrecedence.nightTithiWindow;
         const start=Math.ceil(Date.parse(w?.start)/60000)*60000,end=Math.floor(Date.parse(w?.end)/60000)*60000;

@@ -3296,3 +3296,38 @@ test("2028 Sharad Mahashtami selects the approved date once and independently re
  const approved=get("festivals/2028-09.json").events;
  assert.deepEqual(approved.filter(r=>/^(महाष्टमी|महानवमी)/.test(r.title)).map(r=>r.date),["2028-09-26","2028-09-26"]);
 });
+
+test("2028 November Shivaratri adopts sole later Pradosha locally without inventing a Nishitha or Parana",async()=>{
+ const {buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+ const {normalizeAnnualTrisprishaPartitions}=await import("../ekadashi-trisprisha.mjs");
+ const {resolveMonthlyShivaWithoutNishitha,monthlyShivaLocalPradoshaBasis}=await import("../shivaratri-nishita-review.mjs");
+ const input={annual:annual(2028),previous:annual(2027),next:annual(2029),catalogue,astronomy};
+ const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(input.annual.dailyPanchang))
+  .filter(d=>["2028-11-14","2028-11-15"].includes(d.date));
+ const [d1,d2]=days, loc=input.annual.location;
+ const chosen=resolveMonthlyShivaWithoutNishitha(days,loc);
+ assert.deepEqual([chosen?.selectedDate,chosen?.reason,chosen?.calendarLabelOnly],
+  ["2028-11-15",monthlyShivaLocalPradoshaBasis,true]);
+ assert.ok(chosen.evidence.every(d=>d.nishitaCoverageMs===0));
+ assert.equal(chosen.evidence[0].pradoshaCoverageMs,0);
+ assert.ok(chosen.evidence[1].pradoshaCoverageMs>0);
+ assert.equal(resolveMonthlyShivaWithoutNishitha(days,{latitude:28.61,longitude:77.21}),null);
+ assert.equal(resolveMonthlyShivaWithoutNishitha([d2],loc),null);
+ const gapped=structuredClone([d1,d2]);gapped[1].tithis[0].startTime=gapped[1].tithis[0].endTime;
+ assert.equal(resolveMonthlyShivaWithoutNishitha(gapped,loc),null);
+ const result=calculateDirectAnnualScope(input),data=result.calculation;
+ assert.deepEqual(result.coverage.issues,[]);
+ const row=data.automatic.records.find(r=>r.occurrenceId==="masik-shivaratri-nishita::28::2028-11-14");
+ assert.equal(row.date,"2028-11-15");
+ const ev=JSON.parse(row.calculationEvidence);
+ assert.equal(ev.selectionBasis,monthlyShivaLocalPradoshaBasis);
+ assert.equal(ev.sourcePrecedence.calendarLabelOnly,true);
+ assert.equal(ev.sourcePrecedence.nightTithiWindow,undefined);
+ const alter=patch=>({...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===row?{...r,...patch}:r)}});
+ for(const [patch,reason] of [
+  [{date:"2028-11-14",selectedDate:"2028-11-14"},"date-outside-independent-occurrence"],
+  [{calculationEvidence:JSON.stringify({...ev,selectionBasis:"nishitha"})},"independent-monthly-shivaratri-calendar-evidence-mismatch"],
+ ]){
+  assert.ok(auditDirectOccurrenceCoverage(input,alter(patch),result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason===reason),reason);
+ }
+});
