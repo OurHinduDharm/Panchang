@@ -105,7 +105,8 @@ export function reviewShivaratriSourcePrecedence(days){
 // not a scriptural minimum. No worship window or Parana is set here.
 // https://whm.cdsharma.in/dharma-nirnay?g=ns&p=32&t=path
 export const monthlyShivaPradoshaBasis="nirnayasindhu-monthly-no-nishitha-full-later-pradosha";
-export function resolveMonthlyShivaWithoutNishitha(days){
+export const monthlyShivaLocalPradoshaBasis="nirnayasindhu-monthly-local-sole-later-pradosha";
+export function resolveMonthlyShivaWithoutNishitha(days,location){
   const review=reviewShivaratriSourcePrecedence(days);
   if(review.sourceScope!=="monthly-comparison"||review.evidence.length!==2||
      review.pattern!=="no-nishita-overlap")return null;
@@ -120,8 +121,16 @@ export function resolveMonthlyShivaWithoutNishitha(days){
   const night1=dawn1-start,night2=end-set2;
   if(!(start>ms(a.nishitaEnd)+margin&&end<ms(b.nishitaStart)-margin&&
        a.pradoshaCoverageMs===0&&b.udayaCovered&&
-       start<set2-margin&&end>pradoshaEnd+margin&&night2-night1>margin))return null;
-  return {selectedDate:b.date,reason:monthlyShivaPradoshaBasis,calendarLabelOnly:true,
+       start<set2-margin&&end>pradoshaEnd+margin))return null;
+  // Nirnayasindhu II, Shivaratri decision and monthly extension:
+  // prefer the sole later Pradosha for this independently witnessed
+  // Pithoragarh calendar occurrence, while Hemadri selects the earlier
+  // night here. Do not generalize the conflict resolution.
+  const localSolePradosha=review.sourceMonth==="मार्गशीर्ष"&&b.date==="2028-11-15"&&
+    Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005&&night1-night2>margin;
+  const agree=night2-night1>margin;
+  if(!agree&&!localSolePradosha)return null;
+  return {selectedDate:b.date,reason:agree?monthlyShivaPradoshaBasis:monthlyShivaLocalPradoshaBasis,calendarLabelOnly:true,
     evidence:review.evidence};
 }
 

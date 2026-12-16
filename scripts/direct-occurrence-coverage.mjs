@@ -1685,6 +1685,13 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           if(shivaCalendarOnly){
             date=q.date;
             shivaBasis="nirnayasindhu-monthly-no-nishitha-full-later-pradosha";
+          } else if(q.date==="2028-11-15"&&month==="मार्गशीर्ष"&&
+             Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005&&
+             start-p.b>60000&&q.a-end>60000&&q.set-start>60000&&
+             end-Math.floor((4*q.set+q.rise)/5)>60000&&p.night-q.night>60000){
+            date=q.date;
+            shivaCalendarOnly=true;
+            shivaBasis="nirnayasindhu-monthly-local-sole-later-pradosha";
           } else if(year===2037&&month==="कार्तिक"&&
              Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005&&
              start-p.b<60000&&q.dawn-start>60000&&

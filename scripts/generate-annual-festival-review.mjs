@@ -754,7 +754,7 @@ export function buildRecurringFestivalReview({annual,year,adjacentYears=null,dec
         ?ruleId==="pradosh-trayodashi"?resolvePradoshaTwoDayPrecedence(normalized.slice(start,end+1),targetTithiIndex):monthlyShivaDecision:null;
       if(!boundary&&ruleId==="masik-shivaratri-nishita"&&end===start+1&&!result.selectedDate&&
         result.warnings?.includes("no-candidate-day-covers-the-required-karmakala"))
-        precedence=resolveMonthlyShivaWithoutNishitha(normalized.slice(start,end+1))??
+        precedence=resolveMonthlyShivaWithoutNishitha(normalized.slice(start,end+1),annual.location)??
           resolveLocalMonthlyShivaGreaterNight(normalized.slice(start,end+1),annual.location);
       if(!boundary&&ruleId==="pradosh-trayodashi"&&end===start+1&&
         result.warnings?.includes("no-candidate-day-covers-the-required-karmakala")){
