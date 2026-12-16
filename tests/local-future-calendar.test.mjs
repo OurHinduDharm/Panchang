@@ -111,7 +111,7 @@ test("month-first validated recurring cards match the audited annual records exa
   const astronomy=createRequire(import.meta.url)("astronomy-engine");
   for(const [loc,year] of [
     [{name:"Varanasi",lat:25.31668,lon:83.01041,elevation:86,timeZone:"Asia/Kolkata"},2032],
-    [mumbai,2031], [pith,2038],
+    [mumbai,2031], [pith,2038], [pith,2035],
     [{name:"Delhi",lat:28.65,lon:77.23,elevation:228,timeZone:"Asia/Kolkata"},2040]
   ]){
     const location=normalizeFestivalObserver(loc),input={year,location,rules,catalogue,astronomy};
@@ -127,6 +127,16 @@ test("month-first validated recurring cards match the audited annual records exa
       assert.ok(!isFirstFestivalMonth(first,year,month,"Another city"));
       assert.ok(!isFirstFestivalMonth({...first,events:[...first.events,first.events[0]]},year,month,location.name));
       for(const e of first.events)assert.deepEqual(e,byKey.get(e.date+"::"+e.title));
+      if(loc===pith&&month===4){
+        const date=year===2038?"2038-04-13":"2035-04-15";
+        const firstTitles=first.events.filter(e=>e.date===date).map(e=>e.title);
+        const annualTitles=annual.events.filter(e=>e.date===date).map(e=>e.title);
+        const named="चैत्र नवरात्र महाष्टमी — माँ महागौरी",generic="मासिक दुर्गाष्टमी";
+        assert.equal(firstTitles.includes(named),false);
+        assert.equal(firstTitles.includes(generic),year===2035);
+        assert.equal(annualTitles.includes(generic),year===2035);
+        assert.equal(annualTitles.includes(named),year===2038);
+      }
     }
   }
 });
