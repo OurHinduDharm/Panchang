@@ -302,7 +302,14 @@ test("Only the two verified monthly Shivaratri dates get a calendar-only Pradosh
       assert.equal(card.muhurtaRule,"masik-shivaratri-nishita");
       assert.match(card.description,/इसे निशीथ पूजा या पारण का समय न समझें/);
     }
-    if(year===2037)assert.ok(!events.some(e=>e.title==="मासिक शिवरात्रि"&&/^2037-11-0[56]$/.test(e.date)));
+    if(year===2037){
+      const local=events.filter(e=>e.title==="मासिक शिवरात्रि"&&/^2037-11-0[56]$/.test(e.date));
+      assert.deepEqual(local.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[
+        ["2037-11-05","कार्तिक कृष्ण चतुर्दशी",""],
+      ]);
+      assert.match(local[0].description,/6 नवंबर को 00:20–06:26 बजे/);
+      assert.match(local[0].description,/निशीथ-मुहूर्त या पारण का समय नहीं/);
+    }
   }
   assert.deepEqual(actual,[
     ["2038-11-25","मासिक शिवरात्रि","मार्गशीर्ष कृष्ण चतुर्दशी"],
