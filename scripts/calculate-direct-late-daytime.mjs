@@ -24,10 +24,11 @@ export function calculateDirectLateDaytime({annual,catalogue}) {
   const inventory=[], automatic=[], templates=[], ruleBindings=[];
   for(const [name,contentKey,title,defaultRuleId,hinduTithi,defaultEvidence,defaultSource] of specs){
     const kshayaHala=name==="hala"&&year===2035;
-    if(name==="hala"&&!halaAgreementYears.has(year)&&!kshayaHala)continue;
-    const ruleId=kshayaHala?"hala-bhadrapada-kshaya-full-madhyahna":defaultRuleId;
-    const calculationEvidence=kshayaHala?"hala-no-sunrise-full-madhyahna":defaultEvidence;
-    const source=kshayaHala?"Hala Shashthi: complete Madhyahna when the tithi spans no local sunrise, in the reviewed local case.":defaultSource;
+    const dualHala=name==="hala"&&year===2037;
+    if(name==="hala"&&!halaAgreementYears.has(year)&&!kshayaHala&&!dualHala)continue;
+    const ruleId=kshayaHala?"hala-bhadrapada-kshaya-full-madhyahna":dualHala?"hala-bhadrapada-later-full-madhyahna-udaya":defaultRuleId;
+    const calculationEvidence=kshayaHala?"hala-no-sunrise-full-madhyahna":dualHala?"hala-later-full-madhyahna-and-sole-udaya":defaultEvidence;
+    const source=kshayaHala?"Hala Shashthi: complete Madhyahna when the tithi spans no local sunrise, in the reviewed local case.":dualHala?"Hala Shashthi: the reviewed later day has both the sole complete Madhyahna and the sole sunrise.":defaultSource;
     const matches=catalogue.templates.filter(t=>t.key===contentKey);
     const [t]=matches;
     if(matches.length!==1||t.title!==title||!inPublicFestivalScope(t))throw Error("Invalid late-year observance template: "+contentKey);
@@ -48,6 +49,10 @@ export function calculateDirectLateDaytime({annual,catalogue}) {
       if(kshayaHala){
         if(r.windows.length===1&&r.sunriseDates.length===0&&r.madhyahna.length===1&&r.fullMadhyahna.length===1)
           date=r.fullMadhyahna[0].date;
+      }else if(dualHala){
+        if(r.windows.length===2&&r.madhyahna.length===2&&r.fullMadhyahna.length===1&&
+          r.fullMadhyahna[0].date===r.windows[1].date&&r.udayaCandidateDate===r.windows[1].date)
+          date=r.udayaCandidateDate;
       }else if(name==="hala"&&r.udayaCandidateDate===r.madhyahnaCandidateDate)date=r.udayaCandidateDate;
     }
     const identity={occurrenceId:[year,ruleId,contentKey].join(":"),contentKey,ruleId,ruleVersion:"1"};
