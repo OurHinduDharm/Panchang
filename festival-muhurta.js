@@ -954,10 +954,11 @@ const rules = {
   },
 
   "pradosh-trayodashi-overlap"(context) {
-    return rules["pradosh-kala"](context, true);
+    return rules["pradosh-kala"](context);
   },
 
-  "pradosh-kala"(context, overlapOnly = false) {
+  "pradosh-kala"(context) {
+    const overlapOnly = context.event?.muhurtaRule === "pradosh-trayodashi-overlap";
     const sunset = validDate(context.sunset);
     const nextSunrise = validDate(context.nextSunrise);
     const paksha = /^(शुक्ल|कृष्ण) त्रयोदशी$/u.exec(context.event?.hinduTithi ?? "")?.[1];
