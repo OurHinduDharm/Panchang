@@ -1190,6 +1190,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const rises=cycle?days.filter(d=>Date.parse(d.sunrise)>=Date.parse(cycle.start)&&Date.parse(d.sunrise)<Date.parse(cycle.end)):[];
     let date=rises.length===1?rises[0].date:null;
     if([1,8].includes(index)&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
+    if(index===3&&year===2039&&rises.length===2)
+      date=witnessedFirstNavratriDay(cycle,rises,rises[0].date,rises[1].date);
     if(index===4&&year===2032&&rises.length===2)
       date=witnessedFirstNavratriDay(cycle,rises,"2032-07-12","2032-07-13");
     if(index===5&&year===2033&&rises.length===2)
@@ -1346,7 +1348,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       if(completeDay(d,next)&&d.tithis.map(t=>t.index).join(",")==="2,3,4"&&next.tithis[0]?.index===4&&
          a-r>m&&a+m<(3*r+2*s)/5&&b-s>m&&n-b>m)date=d.date;
     }
-    if(month==="चैत्र"&&index===3&&year===2038&&rises.length===2)
+    if(month==="चैत्र"&&index===3&&[2038,2039].includes(year)&&rises.length===2)
       date=witnessedFirstNavratriDay(cycle,rises,rises[0].date,rises[1].date);
     let sharadSaptamiKshaya=false;
     if(month==="आश्विन"&&index===6&&cycle?.first==="2039-10-23"&&cycle.first===cycle.last&&!rises.length&&
