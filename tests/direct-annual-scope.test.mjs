@@ -180,7 +180,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const data = result.calculation;
     assert.ok(data, JSON.stringify(result.issues));
     assertGitaCompanion(result,input.annual);
-    assert.equal(result.scopes.length,year<2031?13:year===2031||year===2032||year===2040?15:16);
+    assert.equal(result.scopes.length,year<2031?13:year===2031||year===2032?15:16);
     const anant=data.automatic.records.filter(r=>r.ruleId==="anant-bhadrapada-chaturdashi-udaya");
     assert.deepEqual(anant.map(r=>[r.date,r.contentKey,r.hinduTithi]),[[
       year+"-"+["09-25","09-14","09-02","09-21","09-10","09-29","09-18"][year-2026],
@@ -2220,6 +2220,17 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===actual[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
         console.log("ORDINARY_SUNRISE_EXCEPTION="+JSON.stringify({year,key,month,index,local,midday,geometry,actual}));
       }
+      if(year===2035||year===2040){
+        const [key,date,wrong,basis]=year===2035?
+          ["हलषष्ठी हरछठ","2035-08-24","2035-08-25","hala-no-sunrise-full-madhyahna"]:
+          ["अहोई अष्टमी","2040-10-27","2040-10-28","witnessed-first-full-second-partial-pradosha"];
+        const rows=data.automatic.records.filter(r=>r.contentKey===key);
+        assert.deepEqual(rows.map(r=>[r.date,r.calculationEvidence]),[[date,basis]]);
+        const forged={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===rows[0]?
+          {...r,date:wrong,selectedDate:wrong}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,forged,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===rows[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
       if(year===2039){
         const jit=data.automatic.records.filter(r=>r.ruleId==="jivitputrika-ashwin-unique-udaya");
         assert.deepEqual(jit.map(r=>[r.date,r.calculationEvidence]),[["2039-09-11","jivitputrika-nija-ashwin-before-adhika"]]);
@@ -2230,7 +2241,7 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       }
       assert.ok(result.coverage,"independent coverage missing");
       assert.deepEqual(result.coverage.issues,[]);
-      assert.equal(result.scopes.length,year<2031?13:year===2031||year===2032||year===2040?15:16);
+      assert.equal(result.scopes.length,year<2031?13:year===2031||year===2032?15:16);
       const anant=data.automatic.records.filter(r=>r.ruleId==="anant-bhadrapada-chaturdashi-udaya");
       assert.deepEqual(anant.map(r=>[r.date,r.contentKey,r.hinduTithi]),[[
         year+"-"+["09-08","09-27","09-16","09-04","09-23","09-12","09-01","09-19"][year-2033],
