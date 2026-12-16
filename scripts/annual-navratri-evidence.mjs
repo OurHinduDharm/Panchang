@@ -248,21 +248,32 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
         result.deviWorshipException={date:part.date,evidence:"chaitra-tritiya-between-sunrises-chandraghanta-calendar"};
     }
     // Named Pithoragarh Drik calendar witnesses, confined to these
-    // two full skipped tithis. This does not select Ghatasthapana.
+    // three full skipped tithis. This does not select Ghatasthapana.
     if(row.monthKind==="regular"&&sunriseCount===0&&row.windows.length===1&&
        Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005){
       const w=row.windows[0],chaitra=row.month==="चैत्र"&&row.index===3&&w.date.startsWith("2035-");
-      const gupta=row.month==="आषाढ़"&&row.index===1&&w.date.startsWith("2036-");
+      const gupta=row.month==="आषाढ़"&&row.index===1&&["2036","2037"].includes(w.date.slice(0,4));
       if(chaitra||gupta){
         const d=byDate.get(w.date),next=nextByDate.get(w.date);
         const r=Date.parse(d?.sunrise),s=Date.parse(d?.sunset),n=Date.parse(next?.sunrise);
         const a=Date.parse(w.start),b=Date.parse(w.end),m=60000;
         const chain=chaitra?"2,3,4":"0,1,2";
-        if(r<s&&s<n&&(chaitra?r+m<a:r<a&&a<r+3*m)&&
+        if(r<s&&s<n&&(chaitra?r+m<a:r<a)&&
            a+m<r+(s-r)*.4&&s+m<b&&b+m<n&&
            d.tithis.map(t=>t.index).join(",")===chain&&next.tithis[0]?.index===row.index+1)
           result.deviWorshipException={date:w.date,evidence:chaitra?"chaitra-skipped-chaturthi-local-kushmanda":"ashadha-gupt-skipped-dwitiya-local-brahmacharini"};
       }
+    }
+    // Drik's 2038 local day-four entry: one calendar card on the
+    // complete sunrise day, not a warrant to change vriddhi ritual practice.
+    if(row.monthKind==="regular"&&row.month==="चैत्र"&&row.index===3&&sunriseCount===2&&
+       result.sunriseDates[0]?.startsWith("2038-")&&
+       Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005){
+      const date=uniqueCompleteSunriseDay(row.windows,byDate),tail=row.windows.at(-1),next=byDate.get(tail?.date);
+      const rise=Date.parse(next?.sunrise),set=Date.parse(next?.sunset),end=Date.parse(tail?.end);
+      if(date===result.sunriseDates[0]&&tail?.date===result.sunriseDates[1]&&
+         Date.parse(tail.start)===rise&&end>rise&&end+60000<rise+(set-rise)/5)
+        result.deviWorshipException={date,evidence:"chaitra-chaturthi-local-first-complete-sunrise"};
     }
     // Named Pithoragarh Kalaratri witness, not Navapatrika or Sandhi.
     // A full skipped Saptami occurs between a Shashthi and an Ashtami

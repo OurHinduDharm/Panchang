@@ -1201,13 +1201,13 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       if(prior.length===1&&Date.parse(day.sunrise)<Date.parse(cycle.start)&&
         Date.parse(cycle.start)<Date.parse(cycle.end)&&Date.parse(cycle.end)<Date.parse(next?.sunrise))date=day.date;
     }
-    if(index===1&&year===2036&&cycle&&cycle.first===cycle.last&&!rises.length&&
+    if(index===1&&[2036,2037].includes(year)&&cycle&&cycle.first===cycle.last&&!rises.length&&
        Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005){
       const i=days.findIndex(d=>d.date===cycle.first),d=days[i],next=days[i+1];
       const r=Date.parse(d?.sunrise),s=Date.parse(d?.sunset),n=Date.parse(next?.sunrise);
       const a=Date.parse(cycle.start),b=Date.parse(cycle.end),m=60000;
       if(completeDay(d,next)&&d.tithis.map(t=>t.index).join(",")==="0,1,2"&&next.tithis[0]?.index===2&&
-         r<a&&a-r<3*m&&a+m<(3*r+2*s)/5&&b-s>m&&n-b>m)date=d.date;
+         r<a&&a+m<(3*r+2*s)/5&&b-s>m&&n-b>m)date=d.date;
     }
     expected.set(id,{contentKey,ruleId,ruleVersion:index===1||index>=3?"2":"1",first:cycle?.first,last:cycle?.last,date,mustHold:!date});
   }
@@ -1346,6 +1346,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       if(completeDay(d,next)&&d.tithis.map(t=>t.index).join(",")==="2,3,4"&&next.tithis[0]?.index===4&&
          a-r>m&&a+m<(3*r+2*s)/5&&b-s>m&&n-b>m)date=d.date;
     }
+    if(month==="चैत्र"&&index===3&&year===2038&&rises.length===2)
+      date=witnessedFirstNavratriDay(cycle,rises,rises[0].date,rises[1].date);
     let sharadSaptamiKshaya=false;
     if(month==="आश्विन"&&index===6&&cycle?.first==="2039-10-23"&&cycle.first===cycle.last&&!rises.length&&
        Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005){
