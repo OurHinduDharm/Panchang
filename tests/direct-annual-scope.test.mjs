@@ -180,7 +180,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const data = result.calculation;
     assert.ok(data, JSON.stringify(result.issues));
     assertGitaCompanion(result,input.annual);
-    assert.equal(result.scopes.length, 13);
+    assert.equal(result.scopes.length,year>=2032?14:13);
     const anant=data.automatic.records.filter(r=>r.ruleId==="anant-bhadrapada-chaturdashi-udaya");
     assert.deepEqual(anant.map(r=>[r.date,r.contentKey,r.hinduTithi]),[[
       year+"-"+["09-25","09-14","09-02","09-21","09-10","09-29","09-18"][year-2026],
@@ -2203,7 +2203,7 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       }
       assert.ok(result.coverage,"independent coverage missing");
       assert.deepEqual(result.coverage.issues,[]);
-      assert.equal(result.scopes.length,13);
+      assert.equal(result.scopes.length,year>=2032?14:13);
       const anant=data.automatic.records.filter(r=>r.ruleId==="anant-bhadrapada-chaturdashi-udaya");
       assert.deepEqual(anant.map(r=>[r.date,r.contentKey,r.hinduTithi]),[[
         year+"-"+["09-08","09-27","09-16","09-04","09-23","09-12","09-01","09-19"][year-2033],
