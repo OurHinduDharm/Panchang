@@ -31,8 +31,22 @@ function nakshatraParts(rows){
  for(const r of rows){if(!Number.isInteger(r.index)||r.index<0||r.index>107)return null;const index=Math.floor(r.index/4),last=out.at(-1);if(last?.index===index&&last.end===r.start)last.end=r.end;else out.push({start:r.start,end:r.end,index})}
  return out;
 }
+function completeHomaSunriseDay(day){
+ if(!day||day.activity!=="buy"||!Array.isArray(day.rows)||!day.rows.length||
+    ![day.start,day.end,day.sunrise,day.sunset,day.nextSunrise].every(Number.isSafeInteger)||
+    day.start!==day.sunrise||day.end!==day.nextSunrise||
+    !(day.start<day.sunset&&day.sunset<day.end)||
+    day.rows[0].start!==day.sunrise||day.rows.at(-1).end!==day.nextSunrise||
+    !Number.isInteger(day.weekday)||day.weekday<0||day.weekday>6)return false;
+ // Agnivasa is evaluated from the tithi at sunrise. A partial first row,
+ // a gap, or a malformed tithi must not be mistaken for that sunrise tithi.
+ return day.rows.every((row,i)=>row&&Number.isSafeInteger(row.start)&&
+  Number.isSafeInteger(row.end)&&row.end>row.start&&
+  Number.isInteger(row.tithi)&&row.tithi>=0&&row.tithi<=29&&
+  (!i||day.rows[i-1].end===row.start));
+}
 export function publicHomaDay(day){
- if(!day||!day.rows?.length)return unavailable();
+ if(!completeHomaSunriseDay(day))return unavailable();
  const result=kamyaHomaMuhurta({start:day.start,end:day.end,sunNakshatras:nakshatraParts(day.parts?.Sun),nakshatras:nakshatraParts(day.parts?.Moon),sunriseTithi:day.rows[0].tithi,weekday:day.weekday});
  if(result.status!=="calculated")return unavailable();
  return {status:"calculated",sunrise:day.sunrise,sunset:day.sunset,windows:result.windows,prohibited:combine(result.rows.filter(r=>!r.eligible))};

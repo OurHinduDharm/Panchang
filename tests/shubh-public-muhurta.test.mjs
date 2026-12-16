@@ -17,6 +17,13 @@ test("homa uses same engine solar and lunar quarter partitions",()=>{
  const r=publicHomaDay(day);assert.equal(r.status,"calculated");assert.equal(r.windows.length,1);
  assert.equal(publicHomaDay({...day,parts:{}}).status,"unavailable");
 });
+test("homa requires a complete sunrise day before using the first tithi as Agnivasa input",()=>{
+ const [first,second]=day.rows;
+ assert.equal(publicHomaDay({...day,rows:[{...first,start:first.start+1},second]}).status,"unavailable");
+ assert.equal(publicHomaDay({...day,sunrise:start-1}).status,"unavailable");
+ assert.equal(publicHomaDay({...day,rows:[first,{...second,start:second.start+1}]}).status,"unavailable");
+ assert.equal(publicHomaDay({...day,rows:[{...first,tithi:30},second]}).status,"unavailable");
+});
 test("nearest search blocks earlier unknown and clips daylight",async()=>{
  const d2="2027-06-22",shift=86400000;
  const next={...day,start:start+shift,end:end+shift,sunrise:start+shift,sunset:sunset+shift,nextSunrise:end+shift,rows:[{start:start+shift,end:end+shift,decision:matched}]};
