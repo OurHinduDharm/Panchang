@@ -64,6 +64,21 @@ export function selectChaturdashiShraddha(chaturdashiOverlaps,fullPaksha){
        chaturdashiPositive.length===1?"unique-chaturdashi-aparahna":"unique-full-chaturdashi-aparahna"};
 }
 
+// Calendar date only: if neither Aparahna intersects and the tithi
+// begins in the first day's final daylight fifth, retain that date.
+// This is not a ritual window or a statement of shastric permission.
+export function selectChaturdashiCalendarDate(primary, cycle, byDate, completePaksha) {
+ const held=primary;
+ if(!completePaksha||primary.selectedDate||primary.overlaps.length!==2||
+    primary.overlaps.some(o=>o.durationMs!==0)||cycle?.windows.length!==2)return held;
+ const [first,second]=cycle.windows;
+ const day=daylightWindow(byDate.get(first.date),4/5,1);
+ if(!day||first.date!==primary.overlaps[0].date||second.date!==primary.overlaps[1].date||
+    ms(second.date)-ms(first.date)!==dayMs||ms(first.end)!==ms(second.start)||
+    !(ms(first.start)>day[0]+60000&&ms(first.start)<day[1]-60000))return held;
+ return {...primary,selectedDate:first.date,reason:"chaturdashi-sayahna-calendar-only"};
+}
+
 // Require the complete nakshatra partition covering the ritual interval.
 // Duplicate identical rows are harmless; missing, conflicting, and non-
 // sequential rows are not repaired from an unrelated noon label.
@@ -212,7 +227,9 @@ export function reviewAnnualShraddha(annual){
  }
  const bharaniDates=[...new Set(bharaniWindows.map(w=>w.date))];
  const fullPaksha=!!chain;
- const chaturdashi=selectChaturdashiShraddha(chain?.find(c=>c.index===28)?.aparahna??[],fullPaksha);
+ const chaturdashiCycle=chain?.find(c=>c.index===28);
+ const chaturdashi=selectChaturdashiCalendarDate(selectChaturdashiShraddha(chaturdashiCycle?.aparahna??[],fullPaksha),
+   chaturdashiCycle,byDate,fullPaksha);
  const missing=[...new Set(missingNakshatraDates)];
  // Dharmasindhu requires Aparahna-vyapini Bharani. The local 2038
  // and 2039 comparison confirms a unique complete Aparahna over a
