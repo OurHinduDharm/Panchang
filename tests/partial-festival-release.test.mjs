@@ -554,7 +554,7 @@ test("the witnessed 2031 Ahoi card stays distinct from the Radha Kund night",()=
 test("future Ahoi, Jitiya, and Har Chhath expose only the checked calendar dates",()=>{
   const expected={
     "अहोई अष्टमी":["11-07",null,"10-15","11-03","10-23","10-12","10-31","10-21","11-09",null],
-    "जीवित्पुत्रिका व्रत (जितिया)":["10-08","09-26","09-16","10-05","09-25","09-13","10-02","09-22",null,"09-28"],
+    "जीवित्पुत्रिका व्रत (जितिया)":["10-08","09-26","09-16","10-05","09-25","09-13","10-02","09-22","09-11","09-28"],
     "हलषष्ठी (हरछठ)":["08-08","08-26",null,null,null,"08-13",null,null,null,"08-27"]
   };
   for(let year=2031;year<=2040;year++){
