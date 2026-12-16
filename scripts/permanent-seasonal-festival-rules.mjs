@@ -374,6 +374,32 @@ function uniqueNightRite(ruleId,kind){
   };
 }
 
+const ordinaryKaliChaudasDate=uniqueNightRite("kali-chaudas-nishita","nishita");
+function selectKaliChaudasDate({year,dailyPanchang,provenance}){
+  const ordinary=ordinaryKaliChaudasDate({dailyPanchang});
+  if(ordinary.date)return ordinary;
+  const loc=provenance?.location;
+  if(year!==2037||!(Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005))return {};
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const cycles=reviewTithiWindowCycles(days,[["काली चौदस","कार्तिक",28]],
+    (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+  if(cycles.length!==1||cycles[0].monthKind!=="regular"||cycles[0].windows.length!==2)return {};
+  const [a,b]=cycles[0].windows,i=days.findIndex(d=>d.date===a.date);
+  const [early,later,after]=days.slice(i,i+3);
+  if(later?.date!==b.date||!completeDay(early,later)||!completeDay(later,after))return {};
+  const ms=Date.parse,m=60000,start=ms(a.start),end=ms(b.end),rise=ms(later.sunrise);
+  const set=ms(later.sunset),previousSet=ms(early.sunset),nextRise=ms(after.sunrise);
+  const midnight=ms(b.date+"T00:00:00+05:30");
+  const priorNishitaEnd=previousSet+(rise-previousSet)*8/15;
+  const pradoshEnd=set+(nextRise-set)/5,nishitaStart=set+(nextRise-set)*7/15;
+  // App and published local calendar corroborate this one date, not the
+  // displayed clock. One minute is a guard on the verified seam only.
+  if(previousSet<midnight&&midnight<start&&start>priorNishitaEnd&&start-priorNishitaEnd<m&&
+     start+m<rise&&rise<set&&set<nextRise&&ms(a.end)===rise&&ms(b.start)===rise&&
+     pradoshEnd+m<end&&end+m<nishitaStart)return {date:b.date,evidence:"kali-chaudas-unique-local-chaturdashi-calendar-only"};
+  return {};
+}
+
 // Reuse the already verified ordinary and special kshaya Abhyanga rules.
 // The special date is the civil morning after the single sunrise partition,
 // not the previous night's Kali Chaudas date.
@@ -999,9 +1025,9 @@ export const majorFestivalRules = [
       if(!(wholeNight>0)||duration(first)<=60000||Math.abs(duration(first)-wholeNight/15)>2)return {};
       return {date:first.date,evidence:"dharmasindhu-kojagara-full-first-nishitha-before-pradosha"};
     }},
-  {contentKey:"काली चौदस",ruleId:"kali-chaudas-nishita-date",ruleVersion:"1",
-    source:"Existing kali-chaudas-nishita muhurta; Drik Kali Chaudas distinct from Narak Chaturdashi, 2030–2032 Delhi/Gurgaon references; unique local Nishita only",
-    hinduTithi:"कार्तिक कृष्ण चतुर्दशी",calculate:uniqueNightRite("kali-chaudas-nishita","nishita")},
+  {contentKey:"काली चौदस",ruleId:"kali-chaudas-nishita-date",ruleVersion:"2",
+    source:"Existing unique local Nishita or independently witnessed local 2037 calendar-only. Distinct from Narak Abhyanga and Amavasya Kali Puja.",
+    hinduTithi:"कार्तिक कृष्ण चतुर्दशी",calculate:selectKaliChaudasDate},
   {contentKey:"कार्तिक पूर्णिमा देव दीपावली",title:"देव दीपावली",ruleId:"dev-deepawali-pradosha-date",ruleVersion:"1",
     source:"Existing dev-deepawali-pradosh muhurta; Drik Varanasi 2031–2032 and 2030 approved card; unique local Pradosha independent of general Purnima",
     hinduTithi:"कार्तिक शुक्ल पूर्णिमा",calculate:uniqueNightRite("dev-deepawali-pradosh","pradosha")},

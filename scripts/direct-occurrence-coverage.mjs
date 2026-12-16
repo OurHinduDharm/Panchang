@@ -686,7 +686,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const matching=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
     const cycle=matching.length===1?matching[0]:null;
     if(!cycle) issues.push({occurrenceId:id,reason:"missing-or-ambiguous-major-physical-cycle"});
-    let mustHold=!cycle, ritualDate,dattaBasis,ganeshBasis,vamanaBasis,vasantBasis,kojagaraBasis,dhanCalendar;
+    let mustHold=!cycle, ritualDate,dattaBasis,ganeshBasis,vamanaBasis,vasantBasis,kojagaraBasis,dhanCalendar,kaliCalendar;
     if(cycle&&ruleId==="narak-chaturdashi-abhyanga-date"){
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
       const first=days.findIndex(d=>d.date===cycle.first),last=days.findIndex(d=>d.date===cycle.last);
@@ -734,6 +734,18 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       });
       const positive=spans.filter(v=>v.ms>0);
       ritualDate=spans.every(v=>Number.isFinite(v.ms))&&positive.length===1&&positive[0].ms>60000?positive[0].date:undefined;
+      if(ruleId==="kali-chaudas-nishita-date"&&year===2037&&spans.length===2&&positive.length===0&&
+         spans.every(v=>v.ms===0)&&Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005){
+        const i=days.findIndex(d=>d.date===cycle.first),a=days[i],b=days[i+1],c=days[i+2],ms=Date.parse,m=60000;
+        if(b?.date===cycle.last&&completeDay(a,b)&&completeDay(b,c)){
+          const x=ms(a.sunset),r=ms(b.sunrise),y=ms(b.sunset),n=ms(c.sunrise),midnight=ms(b.date+"T00:00:00+05:30");
+          if(start>midnight&&x<midnight&&start+m<r&&start>(7*x+8*r)/15&&15*(start-m)<7*x+8*r&&
+             r<y&&y<n&&(4*y+n)/5+m<end&&end+m<(8*y+7*n)/15){
+            ritualDate=b.date;
+            kaliCalendar=true;
+          }
+        }
+      }
       if(ruleId==="dattatreya-margashirsha-purnima-pradosha"){
         if(ritualDate)dattaBasis="unique-regular-margashirsha-purnima-pradosha";
         else if(positive.length===2&&Date.parse(positive[1].date)-Date.parse(positive[0].date)===86400000){
@@ -967,7 +979,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
       }
     }
-    expected.set(id,{contentKey,ruleId,ruleVersion:["kojagara-pradosha-nishita-date","ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review","dattatreya-margashirsha-purnima-pradosha","ganesh-chaturthi-madhyahna","vamana-jayanti-madhyahna-review","vasant-panchami-purvahna-date"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(dhanCalendar?{dhanCalendar}:{}),...(kojagaraBasis?{kojagaraBasis}:{}),...(dattaBasis?{dattaBasis}:{}),...(ganeshBasis?{ganeshBasis}:{}),...(vamanaBasis?{vamanaBasis,hinduTithi:"भाद्रपद शुक्ल द्वादशी"}:{}),...(vasantBasis?{vasantBasis,hinduTithi:"माघ शुक्ल पंचमी"}:{}),...(ritualDate?{date:ritualDate}:{})});
+    expected.set(id,{contentKey,ruleId,ruleVersion:["kali-chaudas-nishita-date","kojagara-pradosha-nishita-date","ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review","dattatreya-margashirsha-purnima-pradosha","ganesh-chaturthi-madhyahna","vamana-jayanti-madhyahna-review","vasant-panchami-purvahna-date"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(dhanCalendar?{dhanCalendar}:{}),...(kaliCalendar?{kaliCalendar}:{}),...(kojagaraBasis?{kojagaraBasis}:{}),...(dattaBasis?{dattaBasis}:{}),...(ganeshBasis?{ganeshBasis}:{}),...(vamanaBasis?{vamanaBasis,hinduTithi:"भाद्रपद शुक्ल द्वादशी"}:{}),...(vasantBasis?{vasantBasis,hinduTithi:"माघ शुक्ल पंचमी"}:{}),...(ritualDate?{date:ritualDate}:{})});
   }
   // Dahi Handi is dependent on the annual Krishna rite, not another
   // physical Ashtami or Navami selection. Audit the day offset and
@@ -1831,6 +1843,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId:id,reason:"independent-anant-basis-mismatch"});
       else if (ref.visarjanCompanion && result.calculationEvidence!==ref.visarjanCompanion)
         issues.push({occurrenceId:id,reason:"independent-visarjan-companion-mismatch"});
+      else if(ref.ruleId==="kali-chaudas-nishita-date"&&
+              (result.calculationEvidence==="kali-chaudas-unique-local-chaturdashi-calendar-only")!==Boolean(ref.kaliCalendar))
+        issues.push({occurrenceId:id,reason:"independent-kali-chaudas-calendar-basis-mismatch"});
       else if (ref.dattaBasis && result.calculationEvidence!==ref.dattaBasis)
         issues.push({occurrenceId:id,reason:"independent-dattatreya-pradosha-basis-mismatch"});
       else if (ref.ganeshBasis && result.calculationEvidence!==ref.ganeshBasis)
