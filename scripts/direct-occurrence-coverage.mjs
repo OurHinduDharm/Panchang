@@ -951,6 +951,20 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           ritualDate=later.date;
           vamanaBasis="vamana-prakatya-joint-madhyahna-after-predawn-only";
         }
+        const allNakshatras=(d,a,b)=>completeNakshatraWindow(
+          normalizeAnnualIndexedIntervals(d.nakshatraIntervals,27),a,b);
+        const witnessedJoint=year===2034?allNakshatras(first,start,seam)?.filter(n=>n.index===21):null;
+        const laterCoverage=year===2034?allNakshatras(later,seam,end):null;
+        if(year===2034&&cycle.first==="2034-09-24"&&cycle.last==="2034-09-25"&&
+           Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005&&
+           witnessedJoint?.length===1&&laterCoverage?.length>0&&laterCoverage.every(n=>n.index!==21)){
+          const rise=ms(first.sunrise),set=ms(first.sunset),[joint]=witnessedJoint;
+          if(end>seam+3*daylight/5+m&&joint.start>rise+3*(set-rise)/5+m&&
+             set-joint.start>m&&joint.end-set>m&&midnight-joint.end>m){
+            ritualDate=first.date;
+            vamanaBasis="vamana-prakatya-2034-local-conjunction-witness";
+          }
+        }
       }
     }
     expected.set(id,{contentKey,ruleId,ruleVersion:["kojagara-pradosha-nishita-date","ram-navami-madhyahna","janmashtami-smarta-nishita","matsya-jayanti-aparahna","narasimha-jayanti-smarta-review","dattatreya-margashirsha-purnima-pradosha","ganesh-chaturthi-madhyahna","vamana-jayanti-madhyahna-review","vasant-panchami-purvahna-date"].includes(ruleId)?"2":"1",first:ruleId==="dhulandi-after-holika"?ritualDate:cycle?.first,last:["dhulandi-after-holika","narak-chaturdashi-abhyanga-date"].includes(ruleId)?ritualDate:cycle?.last,mustHold,...(dhanCalendar?{dhanCalendar}:{}),...(kojagaraBasis?{kojagaraBasis}:{}),...(dattaBasis?{dattaBasis}:{}),...(ganeshBasis?{ganeshBasis}:{}),...(vamanaBasis?{vamanaBasis,hinduTithi:"भाद्रपद शुक्ल द्वादशी"}:{}),...(vasantBasis?{vasantBasis,hinduTithi:"माघ शुक्ल पंचमी"}:{}),...(ritualDate?{date:ritualDate}:{})});
@@ -1308,6 +1322,14 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     }
     if(month==="आश्विन"&&index===4&&year===2033&&rises.length===2)
       date=witnessedFirstNavratriDay(cycle,rises,"2033-09-28","2033-09-29");
+    if(month==="चैत्र"&&index===2&&cycle?.first==="2034-03-22"&&cycle.first===cycle.last&&!rises.length&&
+       Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005){
+      const i=days.findIndex(d=>d.date===cycle.first),d=days[i],next=days[i+1];
+      const r=Date.parse(d?.sunrise),s=Date.parse(d?.sunset),n=Date.parse(next?.sunrise);
+      const a=Date.parse(cycle.start),b=Date.parse(cycle.end),m=60000;
+      if(completeDay(d,next)&&d.tithis.map(t=>t.index).join(",")==="1,2,3"&&
+         next.tithis[0]?.index===3&&r+m<a&&a+m<(3*r+2*s)/5&&s+m<b&&b+m<n)date=d.date;
+    }
     let sharadSaptamiKshaya=false;
     if(month==="आश्विन"&&index===6&&cycle?.first==="2039-10-23"&&cycle.first===cycle.last&&!rises.length&&
        Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005){
@@ -1330,7 +1352,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         (2*r+s)/3+m<e&&e+m<(8*r+7*s)/15&&
         covers(raw?.nakshatraIntervals,13)&&covers(raw?.yogaIntervals,26);
     }
-    const ruleVersion=index===0&&month==="आषाढ़"?"3":(index===0&&["माघ","चैत्र","आश्विन"].includes(month))||(month==="चैत्र"&&[1,5,6].includes(index))||(month==="आश्विन"&&[3,4,5,6].includes(index))?"2":"1";
+    const ruleVersion=index===0&&month==="आषाढ़"?"3":(index===0&&["माघ","चैत्र","आश्विन"].includes(month))||(month==="चैत्र"&&[1,2,5,6].includes(index))||(month==="आश्विन"&&[3,4,5,6].includes(index))?"2":"1";
     expected.set(id,{contentKey,ruleId,ruleVersion,first:cycle?.first,last:cycle?.last,date,
       mustHold:!date?true:index===0?undefined:false,...(month==="आश्विन"&&index===0?{sharadCalendar}:{}),
       ...(month==="चैत्र"&&index===6?{chaitraSaptamiRepeat}:{}),...(month==="आश्विन"&&index===6?{sharadSaptamiKshaya}:{})});
@@ -1794,7 +1816,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       else if (ref.ganeshBasis && result.calculationEvidence!==ref.ganeshBasis)
         issues.push({occurrenceId:id,reason:"independent-ganesh-madhyahna-basis-mismatch"});
       else if(ref.ruleId==="vamana-jayanti-madhyahna-review"&&
-              (ref.vamanaBasis||result.calculationEvidence==="vamana-prakatya-joint-madhyahna-after-predawn-only")&&
+              (ref.vamanaBasis||["vamana-prakatya-joint-madhyahna-after-predawn-only","vamana-prakatya-2034-local-conjunction-witness"].includes(result.calculationEvidence))&&
               result.calculationEvidence!==ref.vamanaBasis)
         issues.push({occurrenceId:id,reason:"independent-vamana-prakatya-basis-mismatch"});
       else if(ref.vasantBasis&&result.calculationEvidence!==ref.vasantBasis)

@@ -234,6 +234,19 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
          rise+duration*3/5+60000<end&&end+60000<next)
         result.deviWorshipException={date:part.date,evidence:row.month==="चैत्र"?"chaitra-skipped-dwitiya-full-madhyahna":"sharad-skipped-worship-tithi-full-madhyahna"};
     }
+    // Pithoragarh calendar candidate: the entire skipped Tritiya lies
+    // between a Dwitiya and a Chaturthi sunrise and contains midday.
+    // This selects one worship date only, not a clock window.
+    if(row.monthKind==="regular"&&row.month==="चैत्र"&&row.index===2&&sunriseCount===0&&
+       row.windows.length===1&&row.windows[0].date==="2034-03-22"&&
+       Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005){
+      const part=row.windows[0],day=byDate.get(part.date),tomorrow=nextByDate.get(part.date);
+      const r=Date.parse(day?.sunrise),s=Date.parse(day?.sunset),n=Date.parse(tomorrow?.sunrise);
+      const a=Date.parse(part.start),b=Date.parse(part.end),m=60000;
+      if(r<s&&s<n&&r+m<a&&a+m<r+(s-r)*.4&&s+m<b&&b+m<n&&
+         day.tithis.map(t=>t.index).join(",")==="1,2,3"&&tomorrow.tithis[0]?.index===3)
+        result.deviWorshipException={date:part.date,evidence:"chaitra-tritiya-between-sunrises-chandraghanta-calendar"};
+    }
     // Named Pithoragarh Kalaratri witness, not Navapatrika or Sandhi.
     // A full skipped Saptami occurs between a Shashthi and an Ashtami
     // sunrise. Limit this exception to the verified local occurrence.

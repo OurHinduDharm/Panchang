@@ -2727,19 +2727,29 @@ test("Vamana Prakatya uses full joint Madhyahna only when the prior overlap is e
     }
   }
   // 2035 also has a complete next Madhyahna, but the prior date
-  // has joint overlap before midnight. 2034 is still unresolved.
+  // has joint overlap before midnight. 2034 uses a separate local witness.
   const days35=sampleFestivalPanchangDays(2035,loc,248,17);
   assert.deepEqual(rule.calculate({year:2035,dailyPanchang:days35}),
     {date:"2035-09-13",evidence:"dharmasindhu-two-shravana-days-earlier"});
   const days34=sampleFestivalPanchangDays(2034,loc,258,18);
   assert.equal(rule.calculate({year:2034,dailyPanchang:days34}).date,undefined);
+  const witnessed=rule.calculate({year:2034,dailyPanchang:days34,provenance:{location:loc}});
+  assert.equal(witnessed.date,"2034-09-24");
+  assert.equal(witnessed.evidence,"vamana-prakatya-2034-local-conjunction-witness");
+  for(const [i,ref] of ["2034-09-24T15:14:00+05:30","2034-09-24T22:57:00+05:30"].entries())
+    assert.ok(Math.abs(witnessed.conjunction[i]-Date.parse(ref))<120000);
+  for(const date of ["2034-09-24","2034-09-25"]){
+    const incomplete=days34.map(d=>d.date===date?{...d,nakshatraIntervals:[]}:d);
+    assert.equal(rule.calculate({year:2034,dailyPanchang:incomplete,provenance:{location:loc}}).date,undefined);
+  }
 });
 
-test("Published Vamana Prakatya remains a standalone date-only card",()=>{
-  for(const [year,dates] of [[2032,["2032-09-16"]],[2034,[]],[2035,["2035-09-13"]],[2038,["2038-09-10"]]]){
+test("Published Vamana Prakatya never uses a Puja muhurta rule",()=>{
+  for(const [year,dates] of [[2032,["2032-09-16"]],[2034,["2034-09-24"]],[2035,["2035-09-13"]],[2038,["2038-09-10"]]]){
     const rows=get("festivals/partial-"+year+".json").events.filter(e=>e.title===vamanaKey);
     assert.deepEqual(rows.map(e=>e.date),dates);
     assert.ok(rows.every(e=>!e.muhurtaRule&&e.hinduTithi==="भाद्रपद शुक्ल द्वादशी"));
+    if(year===2034)assert.match(rows[0].description,/श्रवण नक्षत्र का संयोग लगभग 15:1[45]–22:57 बजे/);
   }
 });
 
@@ -3080,4 +3090,25 @@ test("2033 Drik-witnessed Navratri worship resolves only the local first full su
   assert.deepEqual(rule.calculate({...input,navratri:[{...row,sunriseDates:[second,first]}]}),{});
   assert.deepEqual(rule.calculate({...input,navratri:[{...row,monthKind:"adhika"}]}),{});
  }
+});
+
+test("2034 Chaitra Chandraghanta candidate needs the complete local skipped Tritiya",()=>{
+ const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+ const days=sampleFestivalPanchangDays(2034,location,76,12);
+ const view=(raw,loc=location)=>reviewAnnualNavratri(raw,{location:loc}).find(r=>r.month==="चैत्र"&&r.monthKind==="regular"&&r.index===2);
+ assert.equal(view(days).sunriseCount,0);
+ assert.deepEqual(view(days).deviWorshipException,{date:"2034-03-22",evidence:"chaitra-tritiya-between-sunrises-chandraghanta-calendar"});
+ assert.equal(view(days,{latitude:28.61,longitude:77.21}).deviWorshipException,undefined);
+ assert.ok(!view(days.filter(d=>d.date!=="2034-03-23"))?.deviWorshipException);
+});
+
+
+test("2034 witnessed Chandraghanta adds only one date card, without a new clock window",()=>{
+  const rows=get("festivals/partial-2034.json").events;
+  for(const [pattern,date] of [[/^नवरात्रि तृतीय.*चन्द्रघंटा$/,"2034-03-22"],
+    [/^नवरात्रि द्वितीय.*ब्रह्मचारिणी$/,"2034-03-22"],[/^नवरात्रि चतुर्थ.*कूष्माण्डा$/,"2034-03-23"]]){
+    const cards=rows.filter(e=>pattern.test(e.title));
+    assert.deepEqual(cards.map(e=>e.date),[date]);
+    assert.ok(cards.every(e=>!e.muhurtaRule));
+  }
 });

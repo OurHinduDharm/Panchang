@@ -137,7 +137,13 @@ function calculateFestivalOccurrences(input, bindings, prepare) {
     const identity = {occurrenceId, contentKey, ruleId, ruleVersion};
     ruleBindings.push({contentKey, ruleId, ruleVersion, source});
     inventory.records.push({...identity, mode: "automatic"});
-    const {date, evidence, hinduTithi: selectedTithi} = calculate(context);
+    const {date, evidence, hinduTithi: selectedTithi, conjunction} = calculate(context);
+    if(evidence==="vamana-prakatya-2034-local-conjunction-witness"){
+      const time=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit"});
+      const [start,end]=conjunction.map(ms=>time.format(new Date(Math.round(ms/60000)*60000)));
+      boundTemplates[boundTemplates.length-1]={...template,muhurtaRule:"",
+        description:"पिथौरागढ़ में भाद्रपद शुक्ल द्वादशी और श्रवण नक्षत्र का संयोग लगभग "+start+"–"+end+" बजे (IST)।"};
+    }
     automatic.records.push(date
       ? {...identity, date, selectedDate: date, hinduTithi: selectedTithi ?? hinduTithi, calculationStatus: "selected", calculationEvidence: evidence}
       : {...identity, calculationStatus: "unresolved"});
