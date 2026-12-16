@@ -264,16 +264,17 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
           result.deviWorshipException={date:w.date,evidence:chaitra?"chaitra-skipped-chaturthi-local-kushmanda":"ashadha-gupt-skipped-dwitiya-local-brahmacharini"};
       }
     }
-    // Drik's 2038 local day-four entry: one calendar card on the
-    // complete sunrise day, not a warrant to change vriddhi ritual practice.
-    if(row.monthKind==="regular"&&row.month==="चैत्र"&&row.index===3&&sunriseCount===2&&
-       result.sunriseDates[0]?.startsWith("2038-")&&
+    // A verified calendar-only selection for repeated Chaturthi.
+    const fourthYear=result.sunriseDates[0]?.slice(0,4);
+    const repeatedChaitra=row.month==="चैत्र"&&["2038","2039"].includes(fourthYear);
+    const repeatedAshadha=row.month==="आषाढ़"&&fourthYear==="2039";
+    if(row.monthKind==="regular"&&row.index===3&&sunriseCount===2&&(repeatedChaitra||repeatedAshadha)&&
        Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005){
       const date=uniqueCompleteSunriseDay(row.windows,byDate),tail=row.windows.at(-1),next=byDate.get(tail?.date);
       const rise=Date.parse(next?.sunrise),set=Date.parse(next?.sunset),end=Date.parse(tail?.end);
       if(date===result.sunriseDates[0]&&tail?.date===result.sunriseDates[1]&&
          Date.parse(tail.start)===rise&&end>rise&&end+60000<rise+(set-rise)/5)
-        result.deviWorshipException={date,evidence:"chaitra-chaturthi-local-first-complete-sunrise"};
+        result.deviWorshipException={date,evidence:repeatedChaitra?"chaitra-chaturthi-local-first-complete-sunrise":"ashadha-gupt-chaturthi-local-first-complete-sunrise"};
     }
     // Named Pithoragarh Kalaratri witness, not Navapatrika or Sandhi.
     // A full skipped Saptami occurs between a Shashthi and an Ashtami

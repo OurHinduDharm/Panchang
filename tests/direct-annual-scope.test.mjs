@@ -3137,6 +3137,8 @@ test("Witnessed Kushmanda and Brahmacharini each publish one date-only card",()=
     [2036,"2036-06-25",/^गुप्त नवरात्र द्वितीया.*ब्रह्मचारिणी$/],
     [2037,"2037-07-14",/^गुप्त नवरात्र द्वितीया.*ब्रह्मचारिणी$/],
     [2038,"2038-04-08",/^नवरात्रि चतुर्थ.*कूष्माण्डा$/],
+    [2039,"2039-03-28",/^नवरात्रि चतुर्थ.*कूष्माण्डा$/],
+    [2039,"2039-06-25",/^गुप्त नवरात्र चतुर्थी.*कूष्माण्डा$/],
   ]){
     const rows=get("festivals/partial-"+year+".json").events.filter(e=>pattern.test(e.title));
     assert.deepEqual(rows.map(e=>[e.date,e.muhurtaRule]),[[date,""]]);
@@ -3151,4 +3153,20 @@ test("2038 Chaitra Kushmanda selects the sole complete local sunrise day",()=>{
   assert.deepEqual(view(days).deviWorshipException,{date:"2038-04-08",evidence:"chaitra-chaturthi-local-first-complete-sunrise"});
   assert.equal(view(days,{latitude:28.61,longitude:77.21})?.deviWorshipException,undefined);
   assert.ok(!view(days.filter(d=>d.date!=="2038-04-09"))?.deviWorshipException);
+});
+
+test("2039 repeated Chaturthi selects one full local sunrise day in each season",()=>{
+  const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  for(const [date,next,month,evidence] of [
+    ["2039-03-28","2039-03-29","चैत्र","chaitra-chaturthi-local-first-complete-sunrise"],
+    ["2039-06-25","2039-06-26","आषाढ़","ashadha-gupt-chaturthi-local-first-complete-sunrise"]
+  ]){
+    const offset=(Date.parse(date)-Date.UTC(2039,0,1))/86400000-5;
+    const days=sampleFestivalPanchangDays(2039,location,offset,13);
+    const view=(raw,loc=location)=>reviewAnnualNavratri(raw,{location:loc}).find(r=>r.month===month&&r.monthKind==="regular"&&r.index===3);
+    assert.deepEqual(view(days).sunriseDates,[date,next]);
+    assert.deepEqual(view(days).deviWorshipException,{date,evidence});
+    assert.equal(view(days,{latitude:28.61,longitude:77.21})?.deviWorshipException,undefined);
+    assert.ok(!view(days.filter(d=>d.date!==next))?.deviWorshipException);
+  }
 });
