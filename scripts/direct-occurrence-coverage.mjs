@@ -222,8 +222,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         hinduTithi:date?hinduTithi:undefined,first:chosen?.first,last:chosen?.last});
     }
   }
-  if(isPithoragarhLate&&year!==2032){
-    const dual=year===2040,contentKey="अहोई अष्टमी",ruleId=dual?"ahoi-kartika-first-full-pradosha":"ahoi-kartika-sole-pradosha";
+  if(isPithoragarhLate){
+    const lateFirst=year===2032, dual=lateFirst||year===2040,contentKey="अहोई अष्टमी";
+    const ruleId=lateFirst?"ahoi-kartika-witnessed-late-first-pradosha":
+      dual?"ahoi-kartika-first-full-pradosha":"ahoi-kartika-sole-pradosha";
     const slots=cycles.filter(c=>c.index===22&&c.months.size===1&&c.months.has("कार्तिक"));
     const chosen=slots.length===1?slots[0]:null;
     let date;
@@ -234,10 +236,11 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const spans=days.slice(i,j+1).map(d=>{
           const z=Date.parse(d.sunset),r=Date.parse(d.nextSunrise);
           const stop=Math.floor(z+(r-z)/5);
-          return {date:d.date,full:a<=z&&b>=stop,overlap:Math.min(b,stop)-Math.max(a,z)};
+          return {date:d.date,full:a<=z&&b>=stop,late:a>=Math.floor(z+(r-z)/10),overlap:Math.min(b,stop)-Math.max(a,z)};
         }).filter(x=>x.overlap>0);
         if(dual){
-          if(spans.length===2&&spans[0].full&&!spans[1].full&&spans.every(s=>s.overlap>60000)&&
+          if(spans.length===2&&(lateFirst?spans[0].late&&spans[1].full:spans[0].full&&!spans[1].full)&&
+            spans.every(s=>s.overlap>60000)&&
             Date.parse(spans[1].date)-Date.parse(spans[0].date)===86400000)date=spans[0].date;
         }else if(spans.length===1&&spans[0].overlap>60000)date=spans[0].date;
       }
