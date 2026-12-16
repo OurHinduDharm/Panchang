@@ -1,0 +1,27 @@
+# Keep local research, captures and generated work out of public commits.
+raw-research/
+private/
+private-notes/
+private-research/
+research-private/
+private-evidence/
+evidence/
+screenshots/
+captures/
+reports/
+artifacts/
+secrets/
+credentials/
+Panchang-Private/
+Kundli-Private/
+.env
+.env.*
+!.env.sample
+!.env.example
+!.env.template
+*.p12
+*.pfx
+*.jks
+*.kdbx
+*.key
+node_modules/
