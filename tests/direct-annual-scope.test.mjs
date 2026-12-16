@@ -18,7 +18,7 @@ import {buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} f
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
 import {selectEarlyEveningKarkaCalendar,selectNamedAmavasyaCalendar} from "../scripts/calculate-direct-purnima-vinayaka-sankranti.mjs";
-import {chaitraMahagauri2040,majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart,selectJagannathRathYatra,selectRathaSaptamiDualArunodaya,seasonalFestivalRules} from "../scripts/permanent-seasonal-festival-rules.mjs";
+import {chaitraMahagauri,majorFestivalRules,selectPurnimantaMaghaStart,selectPurnimantaKartikaStart,selectJagannathRathYatra,selectRathaSaptamiDualArunodaya,seasonalFestivalRules} from "../scripts/permanent-seasonal-festival-rules.mjs";
 
 const astronomy = createRequire(import.meta.url)("astronomy-engine");
 const get = name => JSON.parse(readFileSync(new URL("../data/" + name, import.meta.url)));
@@ -3059,12 +3059,29 @@ test("2040 local Chaitra Ashtami stays on its only sunrise when Navami also star
      {date:"2040-04-19",start:"2040-04-19T00:24:41.671Z",end:rise},{date,start:rise,end:transition}]},
    {month:"चैत्र",index:8,monthKind:"regular",windows:[{date,start:transition,end:"2040-04-21T00:06:34.396Z"}]}];
  const input={year:2040,navratri,provenance:{location:{latitude:29.5828,longitude:80.2182}}};
- assert.equal(chaitraMahagauri2040.calculate(input).date,date);
- assert.deepEqual(chaitraMahagauri2040.calculate({...input,year:2039}),{});
- assert.deepEqual(chaitraMahagauri2040.calculate({...input,provenance:{location:{latitude:28.6,longitude:77.2}}}),{});
- assert.deepEqual(chaitraMahagauri2040.calculate({...input,navratri:navratri.slice(0,1)}),{});
+ assert.equal(chaitraMahagauri.calculate(input).date,date);
+ assert.deepEqual(chaitraMahagauri.calculate({...input,year:2039}),{});
+ assert.deepEqual(chaitraMahagauri.calculate({...input,provenance:{location:{latitude:28.6,longitude:77.2}}}),{});
+ assert.deepEqual(chaitraMahagauri.calculate({...input,navratri:navratri.slice(0,1)}),{});
  const wrong=structuredClone(navratri); wrong[0].sunriseDates.unshift("2040-04-19");
- assert.deepEqual(chaitraMahagauri2040.calculate({...input,navratri:wrong}),{});
+ assert.deepEqual(chaitraMahagauri.calculate({...input,navratri:wrong}),{});
+});
+
+test("Chaitra daylight Mahagauri is restricted to a sole sunrise with Navami safely before sunset",()=>{
+ const year=2034,date="2034-03-27",rise="2034-03-27T00:35:30Z",transition="2034-03-27T12:45:30Z";
+ const navratri=[
+   {month:"चैत्र",index:7,monthKind:"regular",sunriseDates:[date],windows:[
+     {date:"2034-03-26",start:"2034-03-26T14:00:36Z",end:rise},{date,start:rise,end:transition}]},
+   {month:"चैत्र",index:8,monthKind:"regular",windows:[{date,start:transition,end:"2034-03-28T00:34:00Z"}]}];
+ const provenance={location:{latitude:29.5828,longitude:80.2182}};
+ const run=(sunset, changes={})=>chaitraMahagauri.calculate({year,navratri,provenance,
+   dailyPanchang:[{date,sunrise:rise,sunset}],...changes}).date;
+ assert.equal(run("2034-03-27T12:53:59Z"),date);
+ for(const sunset of [undefined,"2034-03-27T12:40:00Z",transition,"2034-03-27T12:46:15Z"])
+   assert.equal(run(sunset),undefined);
+ assert.equal(run("2034-03-27T12:53:59Z",{year:2035}),undefined);
+ assert.equal(run("2034-03-27T12:53:59Z",{provenance:{location:{latitude:28.6,longitude:77.2}}}),undefined);
+ assert.equal(run("2034-03-27T12:53:59Z",{navratri:[{...navratri[0],monthKind:"adhika"},navratri[1]]}),undefined);
 });
 
 test("2033 Drik-witnessed Navratri worship resolves only the local first full sunrise day",()=>{
