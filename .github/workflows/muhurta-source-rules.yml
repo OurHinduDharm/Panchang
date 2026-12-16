@@ -1,7 +1,7 @@
 name: General muhurta source rule tests
 on:
   pull_request:
-    paths: ['muhurta-source-rules.mjs','muhurta-ceremony-screens.mjs','tests/muhurta-ceremony-screens.test.mjs','research/muhurta-ceremony-source-audit.md','tests/muhurta-source-rules.test.mjs','research/muhurta-source-rules.md','.github/workflows/muhurta-source-rules.yml']
+    paths: ['muhurta-source-rules.mjs','muhurta-ceremony-screens.mjs','tests/muhurta-ceremony-screens.test.mjs','tests/muhurta-source-rules.test.mjs','.github/workflows/muhurta-source-rules.yml']
 permissions:
   contents: read
 jobs:
