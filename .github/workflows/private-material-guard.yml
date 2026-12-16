@@ -17,9 +17,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify filename guard
+      - name: Verify private-material safeguards
         run: python3 scripts/private-release-guard.py --self-test
-      - name: Check changed paths without printing private filenames
+      - name: Check proposed release without printing flagged data
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
