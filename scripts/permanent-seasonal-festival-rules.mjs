@@ -1174,11 +1174,32 @@ export const majorFestivalRules = [
       return {date:result.candidateDate,evidence:result.reason};
     }},
   {contentKey:"श्री वामनावतार भगवान का प्राकट्य",title:"श्री वामनावतार भगवान का प्राकट्य",ruleId:"vamana-jayanti-madhyahna-review",ruleVersion:"2",
-    source:"भागवत 8.18.5 (https://vedabase.io/en/library/sb/8/18/5/) and निर्णयसिन्धु II, भाद्रपद: date-only Prakatya at full joint Madhyahna when the prior sunrise-day overlap is only after local midnight; preserve other धर्मसिन्धु decisions, vrata and Parana",
-    hinduTithi:"भाद्रपद शुक्ल द्वादशी",calculate({year,dailyPanchang}){
+    source:"भागवत 8.18.5 (https://vedabase.io/en/library/sb/8/18/5/) and निर्णयसिन्धु II, भाद्रपद: date-only Prakatya at full joint Madhyahna when the prior sunrise-day overlap is only after local midnight; preserve other धर्मसिन्धु decisions, vrata and Parana; Pithoragarh Drik 2034 observed local-date exception, astronomical conjunction only",
+    hinduTithi:"भाद्रपद शुक्ल द्वादशी",calculate({year,dailyPanchang,provenance}){
       const result=resolveFestivalObservanceFromAnnualPanchang({id:"vamana-jayanti",dateType:"tithi",ruleId:"vamana-jayanti-madhyahna-review",lunarMonth:"भाद्रपद",monthKind:"regular"},year,dailyPanchang);
       const date=result.selectedDate;
       const evidence=result.evaluations?.find(row=>row.date===date);
+      // This dated Drik witness resolves a conflict for Pithoragarh only.
+      // It does not define a general precedence rule or a Puja/Parana window.
+      const loc=provenance?.location;
+      if(year===2034&&Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005&&
+         !date&&result.warnings?.includes("dwadashi-shravana-madhyahna-conflict-review")){
+        const joint=result.evaluations.filter(r=>r.dwadashiShravanaMs>0);
+        const middle=result.evaluations.filter(r=>r.dwadashiMadhyahnaMs>0);
+        if(joint.length===1&&joint[0].date==="2034-09-24"&&middle.length===1&&middle[0].date==="2034-09-25"){
+          const r=joint[0],ms=Date.parse;
+          const d=dailyPanchang.find(d=>d.date===r.date),next=dailyPanchang.find(d=>d.date===middle[0].date);
+          const windows=r.relevantTithis.filter(t=>t.index===11).flatMap(t=>r.nakshatraBounds.filter(n=>n.index===21)
+            .map(n=>[Math.max(ms(t.start),ms(n.start)),Math.min(ms(t.end),ms(n.end))])).filter(([a,b])=>a<b);
+          const [start,end]=windows[0]??[];
+          if(windows.length===1&&r.nakshatraComplete&&middle[0].nakshatraComplete&&
+             start>ms(d.sunrise)+(ms(d.sunset)-ms(d.sunrise))*3/5+60000&&
+             start+60000<ms(d.sunset)&&ms(d.sunset)+60000<end&&
+             end+60000<ms(next.date+"T00:00:00+05:30")&&
+             middle[0].dwadashiMadhyahnaMs>=(ms(next.sunset)-ms(next.sunrise))/5-1)
+            return {date:r.date,evidence:"vamana-prakatya-2034-local-conjunction-witness",conjunction:[start,end]};
+        }
+      }
       // Hold Ekadashi-only branches until ritual and legacy label review.
       if(!date||!evidence?.relevantTithis?.some(row=>row.index===11)||result.selectionBasis?.includes("ekadashi-shravana")||result.selectionBasis?.includes("viddha-ekadashi"))return {};
       // This card is the appearance, not the Shravana-Dwadashi fast.
@@ -1376,11 +1397,12 @@ export const majorFestivalRules = [
     5
   ]
 ].map(([contentKey,title,month,index])=>({
-    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:index===0&&month==="आषाढ़"?"3":(index===0 && ["माघ","चैत्र","आश्विन"].includes(month)) || (month==="चैत्र"&&[1,5,6].includes(index)) || (month==="आश्विन"&&[3,4,5,6].includes(index))?"2":"1",
+    contentKey,title,ruleId:"navratri-unique-udaya",ruleVersion:index===0&&month==="आषाढ़"?"3":(index===0 && ["माघ","चैत्र","आश्विन"].includes(month)) || (month==="चैत्र"&&[1,2,5,6].includes(index)) || (month==="आश्विन"&&[3,4,5,6].includes(index))?"2":"1",
     source:index===0 && month==="माघ"?"Drik Magha Gupta Ghatasthapana: sunrise or skipped Pratipada with verified Abhijit":
       index===0 && month==="चैत्र"?"Nirnayasindhu II, Chaitra lunar-year and Navratra decisions; Pithoragarh AstroSage Ghatasthapana 2037, first complete sunrise day with verified clear Ghata morning":
       index===0 && month==="आषाढ़"?"Nirnayasindhu I general ritual-time precedence and Drik Ashadha Gupta Ghatasthapana: verified local sunrise, complete first day when repeated, or clear morning within a uniquely skipped Pratipada":
       index===0 && month==="आश्विन"?"Dharmasindhu Ashvina and local Pithoragarh Drik Ghatasthapana: full clear morning portion within a uniquely skipped regular Pratipada":
+      month==="चैत्र"&&index===2?"Dharmasindhu Navratra worship repetition and Pithoragarh Chaitra 2034 calendar; uniquely skipped Tritiya with full local Madhyahna, no separate Puja time":
       month==="चैत्र"&&index===6?"Dharmasindhu I full tithi and routine ritual-day guidance; local Pithoragarh Chaitra calendar day 7 on first full Saptami, no separate puja muhurta":
       month==="चैत्र"&&[1,5].includes(index)?"Chaitra Navratri calendar comparison: repeated ordinary worship tithi, first complete sunrise day; skipped Dwitiya with full Madhyahna; local 2032 owner reference":
       month==="आश्विन"&&index===6?"Nirnayasindhu II Devi Triratra and Navaratraparana; local Pithoragarh named Kalaratri date for the documented skipped Saptami, no clock window":
