@@ -684,23 +684,39 @@ function ordinaryAparajita(input) {
     ? {date:parent.date,evidence:"unique-full-ashwin-dashami-aparahna-on-vijayadashami"} : {};
 }
 
-export const chaitraMahagauri2040 = {
+// Local date-only release cohort. 2031/2035 need a separate nightfall decision.
+export function hasChaitraMahagauriDaylightScope(year, location) {
+  return [2032,2033,2034,2036,2037,2038,2039].includes(year)&&
+    Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005;
+}
+export const chaitraMahagauri = {
   contentKey:"नवरात्रि अष्टमी महागौरी एवं अन्नपूर्णा",
   title:"चैत्र नवरात्र महाष्टमी — माँ महागौरी",
   ruleId:"chaitra-mahagauri-navami-yuta-udaya", ruleVersion:"1",
-  source:"निर्णयसिन्धु II, चैत्रशुक्लाष्टमी (भवानी, नवमीयुता); Pithoragarh Drik 2040 and local calendar comparison",
+  source:"निर्णयसिन्धु II, चैत्रशुक्लाष्टमी (भवानी, नवमीयुता); पिथौरागढ़ के स्थानीय नवरात्र संदर्भ और दिनमान की स्वतंत्र गणना",
   hinduTithi:"चैत्र शुक्ल अष्टमी",
-  calculate({year,navratri,provenance}) {
+  calculate({year,navratri,provenance,dailyPanchang}) {
     const loc=provenance?.location;
-    if(year!==2040||!(Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005))return {};
+    const established2040=year===2040&&Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005;
+    if(!established2040&&!hasChaitraMahagauriDaylightScope(year,loc))return {};
     const ordinary=i=>navratri.filter(r=>r.month==="चैत्र"&&r.index===i&&r.monthKind==="regular");
     const [eight,nine]=[ordinary(7),ordinary(8)];
     if(eight.length!==1||nine.length!==1)return {};
     const {sunriseDates,windows}=eight[0],date=sunriseDates[0],last=windows.at(-1);
     const dayNine=nine[0].windows[0];
-    if(sunriseDates.length!==1||date!=="2040-04-20"||windows.length!==2||!last||!dayNine||
-       windows[0].date!=="2040-04-19"||last.date!==date||dayNine.date!==date||
+    if(sunriseDates.length!==1||windows.length!==2||!last||!dayNine||
+       last.date!==date||dayNine.date!==date||Date.parse(date)-Date.parse(windows[0].date)!==86400000||
        windows[0].end!==last.start||last.end!==dayNine.start||Date.parse(last.end)-Date.parse(last.start)<=60000)return {};
+    if(established2040){
+      if(date!=="2040-04-20")return {};
+    }else{
+      const day=dailyPanchang?.find(d=>d.date===date);
+      // Keep the full ordinary-unambiguous replacement within local daylight.
+      // The 145-minute margin also ensures the generic card is replaceable.
+      if(Date.parse(last.start)!==Date.parse(day?.sunrise)||
+         !(Date.parse(last.end)-Date.parse(last.start)>145*60000&&
+           Date.parse(day?.sunset)-Date.parse(last.end)>60000))return {};
+    }
     return {date,evidence:"chaitra-mahagauri-local-unique-udaya-navami-same-day"};
   }
 };

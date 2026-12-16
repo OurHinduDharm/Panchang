@@ -493,7 +493,23 @@ test("local 2032 Gupta Skandamata and 2040 Chaitra Mahagauri each publish on the
  assert.deepEqual(rows.filter(e=>e.title==="श्रीरामनवमी (स्मार्त)").map(e=>e.date),["2040-04-20"]);
  assert.deepEqual(rows.filter(e=>e.title==="चैत्र नवरात्र पारण").map(e=>e.date),["2040-04-21"]);
  assert.equal(rows.filter(e=>e.date==="2040-04-20"&&/मासिक दुर्गाष्टमी|अन्नपूर्णा अष्टमी/.test(e.title)).length,0);
- for(let y=2031;y<2040;y++)assert.ok(!load(y).some(e=>e.title===m[0].title));
+ for(const [year,date,rama,parana] of [
+   [2032,"2032-04-18","2032-04-19","2032-04-19"],[2033,"2033-04-07","2033-04-07","2033-04-08"],
+   [2034,"2034-03-27","2034-03-28","2034-03-28"],[2036,"2036-04-04","2036-04-05","2036-04-05"],
+   [2037,"2037-03-25","2037-03-25","2037-03-26"],[2038,"2038-04-13","2038-04-13","2038-04-14"],
+   [2039,"2039-04-02","2039-04-03","2039-04-03"]
+ ]){
+   const rows=load(year);
+   assert.deepEqual(rows.filter(e=>e.title===m[0].title).map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[[date,"चैत्र शुक्ल अष्टमी",""]]);
+   assert.equal(rows.filter(e=>e.title==="मासिक दुर्गाष्टमी"&&e.hinduTithi==="चैत्र शुक्ल अष्टमी").length,0);
+   assert.deepEqual(rows.filter(e=>e.title==="श्रीरामनवमी (स्मार्त)").map(e=>e.date),[rama]);
+   assert.deepEqual(rows.filter(e=>e.title==="चैत्र नवरात्र पारण").map(e=>e.date),[parana]);
+ }
+ for(const [year,date] of [[2031,"2031-03-31"],[2035,"2035-04-15"]]){
+   const rows=load(year);
+   assert.ok(!rows.some(e=>e.title===m[0].title));
+   assert.deepEqual(rows.filter(e=>e.title==="मासिक दुर्गाष्टमी"&&e.hinduTithi==="चैत्र शुक्ल अष्टमी").map(e=>e.date),[date]);
+ }
 });
 
 test("2033 local Navratri dates remain distinct from both monthly Skanda Shashthi cards",()=>{

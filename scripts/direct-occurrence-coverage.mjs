@@ -20,6 +20,7 @@ import {DIRECT_FESTIVAL_BOUNDARY_DAYS} from "./annual-adjacent-monthly-cycles.mj
 // These scoped recurring selectors currently implement version 1. A version
 // change must update the independently enumerated contract as well.
 const recurringRuleVersion = "1";
+const CIVIL_CHAITRA_MAHAGAURI_YEARS=new Set([2032,2033,2034,2036,2037,2038,2039]);
 const recurringRules = new Map([
   [5, "monthly-skanda-panchami-shashthi-review"],
   [7, "monthly-durgashtami-shukla-para-review"],
@@ -1390,18 +1391,20 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       ...(month==="चैत्र"&&index===6?{chaitraSaptamiRepeat}:{}),...(month==="आश्विन"&&index===6?{sharadSaptamiKshaya}:{})});
   }
   let chaitraMonthlySubstitute=null;
-  if(year===2040){
+  const chaitraLocal=Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005;
+  const chaitraDaylight=CIVIL_CHAITRA_MAHAGAURI_YEARS.has(year)&&chaitraLocal;
+  if(year===2040||chaitraDaylight){
     const ruleId="chaitra-mahagauri-navami-yuta-udaya",contentKey="नवरात्रि अष्टमी महागौरी एवं अन्नपूर्णा";
     const matches=cycles.filter(c=>c.index===7&&c.months.size===1&&c.months.has("चैत्र"));
-    const c=matches.length===1?matches[0]:null,day=days.find(x=>x.date==="2040-04-20"),r=Date.parse(day?.sunrise),s=Date.parse(day?.sunset);
+    const c=matches.length===1?matches[0]:null;
     const lo=Date.parse(c?.start),hi=Date.parse(c?.end);
     const rises=days.filter(x=>lo<=Date.parse(x.sunrise)&&Date.parse(x.sunrise)<hi);
-    const date=Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005&&
-      c?.first==="2040-04-19"&&c?.last===day?.date&&rises.length===1&&rises[0]===day&&
-      r+60000<hi&&hi<s&&day.tithis[1]?.index===8&&Date.parse(day.tithis[1].startTime)===hi?day.date:undefined;
+    const day=rises.length===1?rises[0]:null,r=Date.parse(day?.sunrise),s=Date.parse(day?.sunset);
+    const scope=year===2040?c?.first==="2040-04-19"&&day?.date==="2040-04-20":
+      Date.parse(day?.date)-Date.parse(c?.first)===86400000&&hi-r>145*60000&&s-hi>60000;
+    const date=chaitraLocal&&scope&&c?.last===day?.date&&r+60000<hi&&hi<s&&
+      day?.tithis[0]?.index===7&&day?.tithis[1]?.index===8&&Date.parse(day.tithis[1].startTime)===hi?day.date:undefined;
     expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,first:c?.first,last:c?.last,mustHold:!date});
-    // The ordinary monthly selector accepts a sole sunrise with
-    // more than the existing six-ghati plus one minute audit margin.
     if(date&&hi-r>145*60000)chaitraMonthlySubstitute=c;
   }
   for (const c of cycles) {
