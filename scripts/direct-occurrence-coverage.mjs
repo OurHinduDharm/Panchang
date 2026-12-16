@@ -1367,7 +1367,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     if(month==="चैत्र"&&index===3&&[2038,2039].includes(year)&&rises.length===2)
       date=witnessedFirstNavratriDay(cycle,rises,rises[0].date,rises[1].date);
     let sharadSaptamiKshaya=false;
-    if(month==="आश्विन"&&index===6&&cycle?.first==="2039-10-23"&&cycle.first===cycle.last&&!rises.length&&
+    if(month==="आश्विन"&&index===6&&cycle&&[2029,2039].includes(year)&&cycle.first===cycle.last&&!rises.length&&
        Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005){
       const i=days.findIndex(d=>d.date===cycle.first),d=days[i],next=days[i+1];
       const r=Date.parse(d?.sunrise),s=Date.parse(d?.sunset),n=Date.parse(next?.sunrise);

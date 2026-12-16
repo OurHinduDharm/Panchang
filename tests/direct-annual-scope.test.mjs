@@ -522,10 +522,13 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     // Distinct orthographic aliases of Chandraghanta must never duplicate the rite.
     assert.ok(!navratri.some(row=>row.contentKey==="शारदीय नवरात्र तृतीया माँ चन्द्रघण्टा"));
     const sharadSaptami = navratri.find(row => row.contentKey === "शारदीय नवरात्र सप्तमी माँ कालरात्रि");
-    if (year === 2026 || year === 2029) {
-      // Two local Saptami sunrises in 2026, none in 2029.
-      assert.ok(sharadSaptami);
-      assert.equal(sharadSaptami.date, undefined);
+    if(year===2026)assert.equal(sharadSaptami.date,undefined);
+    if(year===2029){
+      const chaitra=navratri.find(r=>r.contentKey==="चैत्र नवरात्रि प्रारंभ");
+      assert.deepEqual([chaitra.date,chaitra.calculationEvidence],
+        ["2029-04-14","navratri-unique-regular-sunrise-ghata-window"]);
+      assert.deepEqual([sharadSaptami.date,sharadSaptami.calculationEvidence],
+        ["2029-10-13","sharad-saptami-between-sunrises-kalaratri-calendar"]);
     }
     if(year===2031){
       // Drik Ghatasthapana, Pithoragarh (geoname-id=1259503), year=2031.
@@ -3253,4 +3256,25 @@ test("2037 confirmed monthly Shivaratri does not create a false puja muhurta",()
   assert.match(card.description,/6 नवंबर को 00:20–06:26 बजे/);
   assert.ok(!rows.some(e=>e.date==="2037-11-06"&&e.title==="मासिक शिवरात्रि"));
   assert.ok(rows.some(e=>e.date==="2037-12-05"&&e.title==="मासिक शिवरात्रि"));
+});
+
+test("Legacy 2029 Navratri keeps regular Chaitra and requires local skipped Saptami",()=>{
+  const source=annual(2029);
+  const days=hydrateNavratriYogaEvidence(source.dailyPanchang,source);
+  const reviewed=reviewAnnualNavratri(days,{location:source.location});
+  const starts=reviewed.filter(r=>r.month==="चैत्र"&&r.index===0);
+  assert.deepEqual(starts.map(r=>[r.monthKind,r.sunriseDates]),[
+    ["adhika",[]],["regular",["2029-04-14"]]
+  ]);
+  assert.equal(starts[1].ghataReview.find(c=>c.date==="2029-04-14").reason,"existing-muhurta-candidate");
+  // Incomplete archival month evidence must not be silently reclassified.
+  const missing=days.filter(d=>d.date!=="2029-03-17");
+  assert.notEqual(reviewAnnualNavratri(missing,{location:source.location})
+    .find(r=>r.month==="चैत्र"&&r.index===0&&r.firstEvidenceDate==="2029-03-15")?.monthKind,"adhika");
+  const saptami=rows=>rows.find(r=>r.month==="आश्विन"&&r.index===6);
+  assert.deepEqual(saptami(reviewed).deviWorshipException,{
+    date:"2029-10-13",evidence:"sharad-saptami-between-sunrises-kalaratri-calendar"
+  });
+  assert.equal(saptami(reviewAnnualNavratri(days,{location:{...source.location,longitude:77.209}}))
+    .deviWorshipException,undefined);
 });

@@ -2,7 +2,7 @@
 import {getFestivalMuhurta} from "../festival-muhurta.js";
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,uniqueCompleteSunriseDay} from "../festival-tithi-partitions.mjs";
+import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,uniqueCompleteSunriseDay,completeDay} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 import {getPanchangam,Observer} from "./annual-panchang-engine.mjs";
 import {extractAnnualPanchangDay} from "./generate-annual-dwadashi-review.mjs";
@@ -172,6 +172,24 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
     const result={...row,sunriseDates,sunriseCount,
       sunrisePattern:sunriseCount===null?"incomplete":sunriseCount===0?"kshaya":sunriseCount===1?"single":"vriddhi",
       selectedDate:null,status:"manual-review",publishable:false};
+    // A Chaitra lunation can begin after sunrise on an Amavasya day
+    // whose noon label still disagrees with the ensuing Adhika month.
+    // For start selection only, require the complete transition, an
+    // unbroken Adhika Pratipada sunrise, and the next Adhika Dwitiya.
+    if(row.month==="चैत्र"&&row.index===0&&row.reason==="month-unconfirmed"){
+      const onset=byDate.get(row.firstEvidenceDate), first=nextByDate.get(onset?.date);
+      const next=nextByDate.get(first?.date);
+      const adhika="अधिक चैत्र";
+      if(completeDay(onset,first)&&completeDay(first,next)&&completeDay(next,nextByDate.get(next.date))&&
+         onset.sunriseMasa==="चैत्र"&&onset.masa==="चैत्र"&&
+         first.sunriseMasa===adhika&&first.masa===adhika&&next.sunriseMasa===adhika&&next.masa===adhika&&
+         onset.tithis.map(t=>t.index).join(",")==="29,0"&&
+         first.tithis.map(t=>t.index).join(",")==="0,1"&&next.tithis[0]?.index===1&&
+         Date.parse(first.tithis[0].endTime)>Date.parse(first.date+"T06:30:00Z")){
+        result.monthKind="adhika";
+        result.reason="adhika-chaitra-confirmed-at-consecutive-sunrises";
+      }
+    }
     if(row.index===0) {
       result.ghataReview=row.windows.map(w=>reviewNavratriGhata(byDate.get(w.date),raw.get(w.date),w));
       if (row.monthKind==="regular" && row.month==="माघ" && sunriseCount===0 && row.windows.length===1) {
@@ -280,7 +298,7 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
     // A full skipped Saptami occurs between a Shashthi and an Ashtami
     // sunrise. Limit this exception to the verified local occurrence.
     if(row.monthKind==="regular"&&row.month==="आश्विन"&&row.index===6&&sunriseCount===0&&
-       row.windows.length===1&&row.windows[0].date==="2039-10-23"&&
+       row.windows.length===1&&["2029","2039"].includes(row.windows[0].date.slice(0,4))&&
        Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005){
       const part=row.windows[0],day=byDate.get(part.date),tomorrow=nextByDate.get(part.date);
       const r=Date.parse(day?.sunrise),s=Date.parse(day?.sunset),n=Date.parse(tomorrow?.sunrise);
