@@ -75,7 +75,8 @@ export function createMuhurtaEngine(options){
     const bounds=solar(date);
     const {sunrise:start,sunset,nextSunrise:end,midday}=bounds;
     const weekday=getWeekdayForIsoDate(date);
-    const calendar=request.includeMuhurtaCalendarEvidence===true||["vivaha","upanayana","grihapraveshaNew","grihapraveshaRestored","devapratishtha",
+    const researchEvidence=request.includeMuhurtaCalendarEvidence===true;
+    const calendar=researchEvidence||["vivaha","upanayana","grihapraveshaNew","grihapraveshaRestored","devapratishtha",
       "annaprashana","akshararambha","namakarana","vrata-start","vrata-udyapana"].includes(request.activity);
     const withVargas=request.shadvarga===true;
     const lagnaNavamsha=withVargas||["annaprashana","vivaha","grihapraveshaNew","grihapraveshaRestored"].includes(request.activity)||request.lagnaNavamsha===true;
@@ -85,7 +86,7 @@ export function createMuhurtaEngine(options){
     const durmuhurtas=calendar&&!request.activity.startsWith("vrata-")?durmuhurta(bounds,weekday):[];
     const contacts=calendar?mahapatas(date,start,end):[];
     let dailyDefects=[],randhra={periods:[],unresolved:false};
-    if(calendar){
+    if(researchEvidence){
       // Recover the true tithi start if its first half began before sunrise.
       // Sunrise-clipped karana partitions alone cannot establish MC 1.36.
       if(tithis.length){
@@ -141,9 +142,11 @@ export function createMuhurtaEngine(options){
       if(withVargas)row.shadvarga=chart.shadvarga;
       if(calendar){
         row.durmuhurta=rowAt(durmuhurtas,a)??null;
-        row.dailyDefect=rowAt(dailyDefects,a)??null;
-        row.pakshaRandhra=rowAt(randhra.periods,a)??null;
-        row.pakshaRandhraUnresolved=randhra.unresolved;
+        if(researchEvidence){
+          row.dailyDefect=rowAt(dailyDefects,a)??null;
+          row.pakshaRandhra=rowAt(randhra.periods,a)??null;
+          row.pakshaRandhraUnresolved=randhra.unresolved;
+        }
         const t=rowAt(tithis,a);
         row.calendar={masa:t.masa,kshaya:t.kshaya,vriddhi:t.vriddhi,
           mahapata:rowAt(contacts,a)?.type??null};
