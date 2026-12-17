@@ -181,7 +181,7 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw, as
       c.monthKind === "regular" ? namedVinayaka.get(c.month) : undefined;
     if(named && sourceTemplates.get(named)?.muhurtaRule!==vinayaka)
       throw Error("Missing named Vinayaka ritual binding: "+named);
-    const maghaDecision = maghaGanesh ? selectMaghaGaneshDate(decision) : null;
+    const maghaDecision = maghaGanesh ? selectMaghaGaneshDate(decision,{allowFullAmidPartial:year>=2041&&year<=2050}) : null;
     const date = maghaGanesh ? maghaDecision?.date : selectMonthlyVinayakaDate(decision);
     add({ruleId: vinayaka, firstEvidenceDate: c.firstEvidenceDate, cycleId: c.windows[0].start + "/" + c.windows.at(-1).end,
       key: maghaGanesh ? maghaGaneshKey : named ?? prefix + "विनायक चतुर्थी", hinduTithi: prefix + c.month + " शुक्ल चतुर्थी",

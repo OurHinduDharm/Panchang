@@ -79,9 +79,15 @@ export function selectMonthlyVinayakaDate(review) {
 // The named Magha rite has a separately corroborated local convention.
 // Admit only a unique overlap or a clearly unequal pair of partial overlaps.
 // The two-minute guard excludes borderline cases, not a scriptural threshold.
-export function selectMaghaGaneshDate(review) {
+export function selectMaghaGaneshDate(review,{allowFullAmidPartial=false}={}) {
   const windows=review?.evidence??[], active=windows.filter(w=>w.coverageMs>0);
   if(active.length===1)return {date:active[0].date,basis:"magha-ganesh-jayanti-unique-madhyahna"};
+  if(allowFullAmidPartial&&windows.length===2&&active.length===2&&active.filter(w=>w.full).length===1&&
+     review.purusharthaReason==="unique-full-madhyahna-interpretation"){
+    const full=active.find(w=>w.full),partial=active.find(w=>!w.full);
+    if(full.coverageMs-partial.coverageMs>120000&&full.date===review.purusharthaCandidateDate)
+      return {date:full.date,basis:"magha-ganesh-jayanti-full-over-partial-madhyahna"};
+  }
   if(windows.length!==2||active.length!==2||active.some(w=>w.full)||
      Math.abs(active[1].coverageMs-active[0].coverageMs)<=120000||
      review.purusharthaReason!=="unequal-partial-greater-coverage")return null;

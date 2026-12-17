@@ -223,6 +223,18 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   }
 
   const cycles = physicalCycles.filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  if(year===2042&&annual.location?.latitude===29.5828&&annual.location?.longitude===80.2182&&annual.location?.elevation===1650){
+    const contentKey="वरलक्ष्मी व्रत",ruleId="bhavishyottara-varalakshmi-friday",id=[year,ruleId,contentKey].join(":");
+    const extra=cycles.filter(c=>c.index===14&&c.months.size===1&&c.months.has("अधिक श्रावण"));
+    const regular=cycles.filter(c=>c.index===14&&c.months.size===1&&c.months.has("श्रावण"));
+    const cut=Date.parse(regular[0]?.end),m=60000;
+    const eligible=days.filter(d=>d.sunriseMasa==="श्रावण"&&d.tithis[0]?.index>=0&&d.tithis[0]?.index<=14&&
+      new Date(d.date+"T12:00:00Z").getUTCDay()===5&&Date.parse(d.sunrise)+m<cut);
+    const date=extra.length===1&&regular.length===1&&Date.parse(extra[0].end)<Date.parse(regular[0].start)&&
+      eligible.at(-1)?.date==="2042-08-29"?eligible.at(-1).date:null;
+    expected.set(id,{...expected.get(id),date:date??undefined,mustHold:!date});
+  }
+
   const gangaLocation=annual.location;
   const gangaLocalSplit=year===2031&&gangaLocation?.latitude===29.5828&&gangaLocation?.longitude===80.2182&&gangaLocation?.elevation===1650;
   if(year>=2032||gangaLocalSplit){
@@ -1933,6 +1945,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }) : [];
         const active=spans.filter(d=>d.ms>0).sort((a,b)=>b.ms-a.ms);
         const maghaBasis=active.length===1?"magha-ganesh-jayanti-unique-madhyahna":
+          year>=2041&&year<=2050&&spans.length===2&&active.length===2&&active[0].full&&!active[1].full&&active[0].ms-active[1].ms>120000?
+            "magha-ganesh-jayanti-full-over-partial-madhyahna":
           spans.length===2&&active.length===2&&active.every(d=>!d.full)&&active[0].ms-active[1].ms>120000?
             "magha-ganesh-jayanti-greater-partial-madhyahna":undefined;
         const date = maghaGanesh ? (maghaBasis?active[0].date:null) : selectMonthlyVinayakaDate(reviewVinayakaCycle(partitions));
