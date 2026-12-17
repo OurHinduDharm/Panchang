@@ -48,9 +48,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - name: Install pinned astronomy and Panchang engines
@@ -80,13 +80,13 @@ jobs:
       - name: Check Mahapata windows against pinned independent references
         run: node --experimental-default-type=module --test tests/mahapata-reference-check.test.mjs
       - name: Upload Mahapata comparison data
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: mahapata-geocentric-comparison-2026-2030
           path: data/reviews/mahapata-geocentric-comparison-2026-2030.json
           if-no-files-found: error
       - name: Upload Varuni review-only candidate data
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: special-punya-kaal-2026-2030-review-only
           path: |
