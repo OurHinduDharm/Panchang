@@ -38,6 +38,21 @@ for(const year of [2041,2042,2043,2045,2046,2048,2049,2050])test("verified annua
    const record=result.calculation.automatic.records.find(e=>e.ruleId==="chaitra-navratri-dashami-parana");
    assert.equal(record.calculationEvidence,"chaitra-repeated-navami-second-morning-dashami");
  }
+ if(year===2041||year===2043){
+   const festival=events.filter(e=>e.title==="कोजागरी पूर्णिमा / शरद पूर्णिमा");
+   const fast=events.filter(e=>e.title==="आश्विन पूर्णिमा व्रत");
+   assert.deepEqual(festival.map(e=>[e.date,e.muhurtaRule??""]),[[year===2041?"2041-10-09":"2043-10-17",""]]);
+   assert.doesNotMatch(festival[0].description,/निशीथ काल में करें/);
+   const found=result.calculation.automatic.records.find(e=>e.ruleId==="kojagara-pradosha-nishita-date");
+   assert.equal(found.calculationEvidence,year===2041?"kojagara-sole-full-pradosha-no-competing-nishitha":"dharmasindhu-kojagara-unique-complete-nishitha");
+   assert.deepEqual(fast.map(e=>e.date),[year===2041?"2041-10-09":"2043-10-18"]);
+ }
+ if(year===2041||year===2046){
+   const cards=events.filter(e=>e.title==="गोपाष्टमी");
+   assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule]),[[year===2041?"2041-11-01":"2046-11-05",""]]);
+   const row=result.calculation.automatic.records.find(r=>r.contentKey==="गोपाष्टमी");
+   assert.equal(row.calculationEvidence,year===2041?"gopashtami-skipped-sunrise-daylight":"gopashtami-full-first-day-short-tail");
+ }
  if(year===2042){
    assert.deepEqual(dates("श्रावण सोमवार"),["2042-07-07","2042-07-14","2042-08-18","2042-08-25"]);
    assert.deepEqual(dates("मंगला गौरी व्रत"),["2042-07-08","2042-07-15","2042-08-19","2042-08-26"]);
@@ -67,6 +82,14 @@ for(const year of [2041,2042,2043,2045,2046,2048,2049,2050])test("verified annua
    assert.deepEqual(dates("धुलण्डी"),[year===2043?"2043-03-26":"2050-03-09"]);
  }
  if(year===2050){
+   const vamana=events.filter(e=>e.title==="श्री वामनावतार भगवान का प्राकट्य");
+   assert.deepEqual(vamana.map(e=>[e.date,e.muhurtaRule]),[["2050-09-27",""]]);
+   const v=result.calculation.automatic.records.find(e=>e.ruleId==="vamana-jayanti-madhyahna-review");
+   assert.equal(v.calculationEvidence,"tithyarka-vamana-neither-madhyahna-unique-earlier-shravana");
+   const varaha=events.filter(e=>e.title==="वराह अवतार जयंती");
+   assert.deepEqual(varaha.map(e=>[e.date,e.muhurtaRule??""]),[["2050-09-19",""]]);
+   const varahaRecord=result.calculation.automatic.records.find(r=>r.contentKey==="वराह अवतार जयंती");
+   assert.equal(varahaRecord.calculationEvidence,"varaha-full-later-aparahna-over-earlier-partial");
    const titles=["अनंत चतुर्दशी","श्रीगणेश विसर्जन"];
    for(const title of titles){
      const rows=events.filter(e=>e.title===title);
