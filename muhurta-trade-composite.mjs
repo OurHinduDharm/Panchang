@@ -67,7 +67,7 @@ export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=nu
   const malefics=group.filter(k=>nature(k)==="malefic");
   if(activity==="sell"){
    if(saleProfile!==null){
-    check(benefics.length>0&&benefics.every(k=>[1,2,4,5,7,9,10].includes(chart[k].house),"benefics-kendra-trikona");
+    check(benefics.length>0&&benefics.every(k=>[1,2,4,5,7,9,10].includes(chart[k].house)),"benefics-kendra-trikona");
     check(malefics.every(k=>[3,6,11].includes(chart[k].house)),"malefics-3-6-11");
    }
   }else if(activity==="shop"){
