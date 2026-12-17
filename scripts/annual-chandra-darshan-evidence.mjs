@@ -6,6 +6,7 @@
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {completeDay,reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {getAyanamsa} from "./annual-panchang-engine.mjs";
 const months="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
 const ms=Date.parse, iso=t=>new Date(t).toISOString(), deg=Math.PI/180;
 const dayMs=86400000, localDate=t=>iso(t+330*60000).slice(0,10);
@@ -95,9 +96,28 @@ export function crescentEvening(engine,observer,date,newMoon){
   }catch(error){return fail("ephemeris-calculation-failed");}
 }
 
+// Verify that the preceding lunation had no sidereal solar ingress and
+// the new one has exactly one. The forward solar motion and the <32-day
+// lunation bound make the two adjacent sign numbers sufficient.
+function ordinaryAfterAdhika(engine,boundary,month){
+  try{
+    const current=engine.SearchMoonPhase(0,new Date(boundary-2*dayMs),4)?.date?.getTime();
+    if(!Number.isFinite(current)||Math.abs(current-boundary)>=2*3600000)return false;
+    const previous=engine.SearchMoonPhase(0,new Date(current-32*dayMs),6)?.date?.getTime();
+    const next=engine.SearchMoonPhase(0,new Date(current+26*dayMs),6)?.date?.getTime();
+    if(![current-previous,next-current].every(span=>span>26*dayMs&&span<32*dayMs))return false;
+    const sign=t=>{
+      const d=new Date(t),lon=(engine.SunPosition(d).elon-getAyanamsa(d)+360)%360;
+      return Math.floor(lon/30);
+    };
+    const named=months.indexOf(month);
+    return named>=0&&sign(next)===named&&sign(current)===(named+11)%12&&sign(previous)===sign(current);
+  }catch(error){return false;}
+}
+
 // The optical window can extend into January. Accept only matching,
  // explicitly supplied consecutive next-year evidence; do not invent days.
-function crescentReviewDays(annual,next){
+function crescentReviewDays(annual,next,engine){
   const fields=["latitude","longitude","elevation","timezone","timezoneOffset"];
   const prefix=next?.dailyPanchang?.slice(0,5);
   const valid=next?.year===annual.year+1&&!!annual.location&&!!next.location&&
@@ -110,7 +130,7 @@ function crescentReviewDays(annual,next){
   // At an Adhika boundary the noon label may retain the ordinary month
   // even though the physical Shukla Pratipada has already started.
   // Use a unique actual sunrise witness from that same complete tithi
-  // cycle, only for the observed ordinary -> Adhika label discrepancy.
+  // cycle. At its exit, also require explicit solar-ingress corroboration.
   const matches=d=>d.tithis.some(t=>t.index===0);
   for(let i=0;i<days.length;i++){
     if(!matches(days[i]))continue;
@@ -121,17 +141,19 @@ function crescentReviewDays(annual,next){
     const labels=new Set(cycle.filter(d=>d.tithis[0]?.index===0&&ms(d.tithis[0].startTime)===ms(d.sunrise)).map(d=>d.sunriseMasa));
     if(labels.size!==1)continue;
     const label=[...labels][0];
-    if(!label?.startsWith("अधिक "))continue;
     const onset=cycle[0],idx=onset.tithis.findIndex(t=>t.index===0);
     const noon=ms(onset.date+"T06:30:00Z"),part=onset.tithis[idx];
-    if(idx>0&&onset.tithis[idx-1].index===29&&onset.masa===label.slice("अधिक ".length)&&
-       ms(part.startTime)<=noon&&noon<ms(part.endTime))
-      days[first]={...onset,masa:label};
+    if(idx<=0||onset.tithis[idx-1].index!==29||!(ms(part.startTime)<=noon&&noon<ms(part.endTime)))continue;
+    const entering=label?.startsWith("अधिक ")&&onset.masa===label.slice("अधिक ".length);
+    const leaving=cycle.length===2&&onset.sunriseMasa===onset.masa&&onset.masa==="अधिक "+label&&
+      cycle[1].masa===label&&cycle[1].tithis[0]?.index===0&&
+      ms(part.endTime)===ms(cycle[1].sunrise)&&ordinaryAfterAdhika(engine,ms(part.startTime),label);
+    if(entering||leaving)days[first]={...onset,masa:label};
   }
   return days;
 }
 export function reviewAnnualChandraDarshan(annual,engine=null,{next=null}={}){
-  const days=crescentReviewDays(annual,next);
+  const days=crescentReviewDays(annual,next,engine);
   const byDate=new Map(days.map((d,i)=>[d.date,i]));
   const location=annual.location;
   let observer=null;

@@ -16,7 +16,7 @@ import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 import {generalPurnimaCard} from "./annual-purnima-evidence.mjs";
 import {ordinarySamavedaWitness} from "./annual-samaveda-witness.mjs";
 import {scoreGangaWindow} from "./annual-ganga-ten-yoga.mjs";
-import {getAyanamsa} from "./annual-panchang-engine.mjs";
+import {getAyanamsa,getPlanetaryPosition} from "./annual-panchang-engine.mjs";
 import {DIRECT_FESTIVAL_BOUNDARY_DAYS} from "./annual-adjacent-monthly-cycles.mjs";
 
 // These scoped recurring selectors currently implement version 1. A version
@@ -834,6 +834,23 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       const noon=Date.parse(c.first+"T06:30:00Z");
       if(m?.startsWith("अधिक ")&&c.months.has(m)&&c.months.has(m.slice(5))&&
         onsetDay?.masa===m.slice(5)&&Date.parse(c.start)<=noon&&noon<Date.parse(c.end))month=m;
+      if(m&&!m.startsWith("अधिक ")&&c.months.has(m)&&c.months.has("अधिक "+m)&&
+        onsetDay?.masa==="अधिक "+m&&onsetDay.sunriseMasa===onsetDay.masa&&
+        i>0&&i+2<days.length&&days[i+1].date===c.last&&days[i+1].masa===m&&
+        days[i+1].tithis[0]?.index===0&&onsetDay.tithis.some((t,k)=>t.index===0&&
+          t.startTime===c.start&&onsetDay.tithis[k-1]?.index===29&&
+          Date.parse(c.start)<=noon&&noon<Date.parse(t.endTime))&&
+        [i-1,i,i+1].every(j=>completeDay(days[j],days[j+1]))){
+        try{
+          const center=Date.parse(c.start),day=86400000;
+          const phases=[[-32,6],[-2,4],[26,6]].map(([offset,length])=>
+            astronomy.SearchMoonPhase(0,new Date(center+offset*day),length)?.date);
+          const signs=phases.map(d=>getPlanetaryPosition("Sun",d,getAyanamsa(d)).rashi);
+          const named="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ").indexOf(m);
+          if(Math.abs(phases[1]-center)<7200000&&[phases[1]-phases[0],phases[2]-phases[1]].every(t=>t>26*day&&t<32*day)&&
+            named>=0&&signs[0]===signs[1]&&signs[1]===(named+11)%12&&signs[2]===named)month=m;
+        }catch(error){/* missing astronomical corroboration: keep held */}
+      }
     }
     let date;
     if(month&&observer&&i>0&&i+4<days.length&&days.slice(i,i+4).every((d,j)=>completeDay(d,days[i+j+1]))){
