@@ -1017,7 +1017,7 @@ export const majorFestivalRules = [
       contentKey==="यमुना छठ यमुना जयंती"?"यमुना छठ / यमुना जयंती":contentKey,
     source:ordinaryUniqueNewRites.get(contentKey)??("Approved Pithoragarh 2026–2030 festival catalogue; traditional regular lunar month and tithi; "+(contentKey==="ऋषि पंचमी"?"Dharmasindhu, Bhadrapada Rishi Panchami: sole Madhyahna overlap, earlier day for dual or absent overlap (https://www.transliteral.org/pages/z80503221318/view)":contentKey==="गंगा सप्तमी"?"Vratraja as cited by Drik Panchang: Madhyahna, Shashthi-viddha Saptami precedence (https://www.drikpanchang.com/festivals/ganga-saptami/ganga-saptami-date-time.html)":["ललिता सप्तमी","नर्मदा जयंती","विवाह पंचमी"].includes(contentKey)?"Pithoragarh owner Drik 2035/2037/2038/2039 witnesses (PR #903); unique sunrise or festival-specific guarded full-day vriddhi / full-Madhyahna kshaya":contentKey==="गोपाष्टमी"?"Dharmasindhu II, Kartika Gopashtami: Kartika Shukla Ashtami and cattle worship. Ordinary unique sunrise; narrow future daylight exceptions checked separately, not a quoted textual precedence.":contentKey==="लाभ पंचमी"?"Approved 2026–2030 catalogue; Kartika Shukla Panchami, sunrise and morning worship; https://www.mypanchang.com/labhpanchami/lucknow?yr=2026":contentKey==="जगद्धात्री पूजा"?"Approved Pithoragarh 7 Nov 2027 card; Ministry of Tourism https://utsav.gov.in/view-event/jagaddhatri-puja-1 confirms Kartika Shukla Navami; Saradapitha https://saradapitha.org/event/sri-sri-jagaddhatri-puja-2026/ records its distinct 19 Nov 2026 Vishuddha Siddhanta observance; unique local sunrise, or guarded skipped Navami with at least 48 minutes in the first fifth of daylight; Jnanamritasara quoted in Shabdakalpadruma (Jagaddhatri entry, https://sa.wikisource.org/wiki/शब्दकल्पद्रुमः/ज); repeated sunrise precedence held":contentKey==="कंस वध"?"Approved 2026–2030 catalogue; Kartika Shukla Dashami; Pithoragarh and Mathura Drik Kansa Vadh 2027 confirm the narrow complete first sunrise-day and short next morning tail; retain ordinary unique sunrise":contentKey==="श्री बगलामुखी महाविद्या जयन्ती"?"Approved 2026, 2028, 2029 catalogue; Vaishakha Shukla Ashtami; https://www.drikpanchang.com/hindu-goddesses/parvati/mahavidya/bagalamukhi/goddess-bagalamukhi.html; unique sunrise only":["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].includes(contentKey)?"Purnimanta Jyeshtha Krishna Pratipada or Amavasya respectively; approved historical cards and unique local sunrise evidence; Drik 2026, 2030, 2031 ordinary date witnesses (https://www.drikpanchang.com/calendars/hindu/hinducalendar.html?year=2031); Shani Jayanti complete-day vriddhi additionally verified by owner Drik 2038 and 2039 screenshots and HinduCalculator annual lists; other exceptional precedence not inferred":"unique local sunrise witness; exceptional kshaya/vriddhi require independent precedence")),
     hinduTithi:month+" "+(index>=15?"कृष्ण":"शुक्ल")+" "+tithi,
-    calculate({dailyPanchang,provenance}){
+    calculate({year,dailyPanchang,provenance}){
       // At a Purnimanta month boundary, the actual sunrise month
       // identifies the regular occurrence, including in an adhika year.
       if(["देवर्षि नारद जी की जयन्ती","श्री शनि जयन्ती"].includes(contentKey))
@@ -1044,6 +1044,17 @@ export const majorFestivalRules = [
       }
       if(candidates.length===1)return {date:candidates[0].date,evidence:"ordinary-regular-unique-"+window};
       if(window!=="madhyahna"){
+        // Same-geometry location witnesses (Lucknow 2042 Parvati and
+        // Agra 2046 Kubjika) use the only complete tithi day, not its
+        // short second morning. Keep older approvals and other rites.
+        if(year>=2041&&year<=2050&&candidates.length===2&&
+           ["श्री पार्वती जयंती","श्री कुब्जिका जयंती"].includes(contentKey)){
+          const date=uniqueCompleteSunriseDay(cycles[0].windows,byDate);
+          const [first,tail]=candidates, d=byDate.get(tail.date);
+          const rise=Date.parse(d?.sunrise),set=Date.parse(d?.sunset);
+          if(date===first.date&&Date.parse(tail.end)+60000<rise+(set-rise)/5)
+            return {date,evidence:"devi-regular-first-complete-sunrise-short-tail"};
+        }
         if(contentKey==="गोस्वामी तुलसीदास जयंती"&&!candidates.length&&cycles[0].windows.length===1){
           const w=cycles[0].windows[0],d=byDate.get(w.date),n=days[days.indexOf(d)+1],p=provenance?.location;
           const [r,z,next,lo,hi]=[d?.sunrise,d?.sunset,n?.sunrise,w.start,w.end].map(Date.parse),m=60000;

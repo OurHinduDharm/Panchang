@@ -730,6 +730,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
               if(5*(hi+m-r)<s-r&&completeSunriseDay(c,candidates)===first.date)date=first.date;
             }
           }
+          if(year>=2041&&year<=2050&&candidates.length===2&&
+             ["श्री पार्वती जयंती","श्री कुब्जिका जयंती"].includes(contentKey)){
+            const [first,second]=candidates, r=Date.parse(second.sunrise), z=Date.parse(second.sunset);
+            if(5*(Date.parse(c.end)+60000-r)<z-r&&completeSunriseDay(c,candidates)===first.date)
+              date=first.date;
+          }
           if(contentKey==="विवाह पंचमी"&&candidates.length===2){
             const loc=annual.location,[first,second]=candidates;
             const dawn=Date.parse(second.sunrise),tail=Date.parse(c.end)-dawn;
