@@ -68,14 +68,21 @@ export function selectNamedAmavasyaCalendar(c,byDate){
 // A date marker is safe for the verified early-evening Karka geometry, not
 // a new clock-time rule. The inner 1–24 minute window is an evidence guard,
 // not a scriptural threshold or an extension to dawn or late-night cases.
-export function selectEarlyEveningKarkaCalendar(c, byDate) {
+export function selectEarlyEveningKarkaCalendar(c, byDate, location) {
   if (c.index !== 3 || !c.ingressDate || c.candidates.length !== 1 || c.transitions.length !== 1) return null;
   const {moment,before,after}=c.candidates[0];
   const day=byDate.get(before), next=byDate.get(after);
   if (before!==c.ingressDate || Date.parse(after)-Date.parse(before)!==86400000 ||
       day?.sunRashiIndex!==2 || next?.sunRashiIndex!==3) return null;
   const [rise,set,ingress,nextRise,nextSet]=[day.sunrise,day.sunset,moment,next.sunrise,next.sunset].map(Date.parse);
-  if (!(rise<set && set+60000<ingress && ingress<set+24*60000 && ingress<nextRise && nextRise<nextSet)) return null;
+  if (!(rise<set && set+60000<ingress && ingress<nextRise && nextRise<nextSet)) return null;
+  // Dharmasindhu's night Karka exception. Only the three independently
+  // corroborated Pithoragarh cases are opened here; no ritual time is set.
+  const witnessed=["2041-07-16","2045-07-16","2049-07-16"].includes(before)&&
+    location?.latitude===29.5828&&location?.longitude===80.2182&&location?.elevation===1650&&
+    (location.timezone===undefined||location.timezone==="Asia/Kolkata")&&
+    ingress+60000<set+(nextRise-set)/2;
+  if(ingress>=set+24*60000&&!witnessed)return null;
   return {selectionBasis:"karka-early-evening-ingress-calendar",calendarLabelOnly:true,
     moment,ingressDate:before,sunset:day.sunset,nextSunrise:next.sunrise,ritualDate:null,windows:[]};
 }
@@ -219,7 +226,7 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw, as
     // Makara's religious observance follows its already calculated daylight
     // punya window, not necessarily the civil date of the physical ingress.
     // Keep other divergent signs held until their own policy is verified.
-    const calendarOnly=selectEarlyEveningKarkaCalendar(c,solarDays);
+    const calendarOnly=selectEarlyEveningKarkaCalendar(c,solarDays,annual.location);
     const selected = calendarOnly?.ingressDate ?? (c.ingressDate && c.ritualCandidateDate && c.windows.length &&
       (c.rashi === "मकर" || c.ingressDate === c.ritualCandidateDate) ? c.ritualCandidateDate : null);
     add({ruleId: solar, cycleId: year + "/" + c.index, key: sankrantiContentKey(c.rashi),
