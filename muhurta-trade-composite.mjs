@@ -22,53 +22,63 @@ export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=nu
  if(abhijit!==null&&typeof abhijit!=="boolean")throw new TypeError("abhijit");
  const failed=[],missing=[];
  const check=(condition,name)=>{if(!condition)failed.push(name)};
- if(activity==="buy"){
-  if(!buy.has(nakshatra))return {source:"MC 2.16",status:sell.has(nakshatra)?"not-matched":"not-specified",failed:["nakshatra"],missing:[]};
-  return {source:"MC 2.16",status:"matched",failed:[],missing:[]};
+ const buyMatch=activity==="buy";
+ if(buyMatch){
+  if(!buy.has(nakshatra))check(false,"nakshatra");
+ }else{
+  const rikta=[4,9,14].includes(tithi%15+1);
+  check(!rikta,"rikta-tithi");check(lagna!==11,"aquarius-lagna");
+  if(activity==="sell"){
+   check(sell.has(nakshatra),"nakshatra");
+   // Satika on MC 2.17 glosses sat-tithi as free from Rikta and Ama.
+   check(tithi!==29,"amavasya");
+   if(saleProfile===null)missing.push("sale-source-profile");
+   else if(!SALE_PROFILES.includes(saleProfile))throw new RangeError("sale source profile");
+   if(saleProfile==="nss-2016-eight-grahas")check([1,2,3,5,7,10,11,13].includes(tithi%15+1),"sale-source-tithi");
+  }else{
+   check(weekday!==2,"tuesday");
+   if(!shop.has(nakshatra)&&abhijit!==true){if(abhijit===null)missing.push("abhijit");else failed.push("nakshatra")}
+  }
  }
- const rikta=[4,9,14].includes(tithi%15+1);
- check(!rikta,"rikta-tithi");check(lagna!==11,"aquarius-lagna");
- if(activity==="sell"){
-  check(sell.has(nakshatra),"nakshatra");
-  // Satika on MC 2.17 glosses sat-tithi as free from Rikta and Ama.
-  check(tithi!==29,"amavasya");
-  if(saleProfile===null)missing.push("sale-source-profile");
-  else if(!SALE_PROFILES.includes(saleProfile))throw new RangeError("sale source profile");
-  if(saleProfile==="nss-2016-eight-grahas")check([1,2,3,5,7,10,11,13].includes(tithi%15+1),"sale-source-tithi");
- }
- else {
-  check(weekday!==2,"tuesday");
-  if(!shop.has(nakshatra)&&abhijit!==true){if(abhijit===null)missing.push("abhijit");else failed.push("nakshatra")}
- }
- // Natural classification must be supplied by a source-reviewed provider.
- // Mercury and Moon are conditional; absence is NOT equivalent to benefic.
- const complete=chart&&grahas.every(k=>valid(chart[k]?.house,1,12)&&["benefic","malefic"].includes(chart[k]?.nature));
- if(!complete)missing.push("planetary-houses-and-nature");
+ // MC1.32 requires exact whole-sign and Navamsha houses for the general
+ // Lagna/Navamsha occupancy rule. Do not infer missing D9 from a Rashi chart.
+ const complete=chart&&grahas.every(k=>valid(chart[k]?.house,1,12)&&
+  valid(chart[k]?.navamshaHouse,1,12)&&["benefic","malefic"].includes(chart[k]?.nature));
+ if(!complete)missing.push("planetary-houses-nature-and-navamsha");
  else if((chart.ketu.house-chart.rahu.house+12)%12!==6)missing.push("node-opposition-whole-sign");
- else {
-  // NSS 2016 teaching explicitly lists Rahu, not Ketu, for sale.
-  // Retain all nine chart inputs and never generalize that list to other rites.
+ else{
+  const mc132Malefics=grahas.filter(k=>chart[k].nature==="malefic");
+  // Piyushadhara on MC1.32: Moon or a malefic in the Lagna/Navamsha.
+  // The specific MC2.17 vipani prescription requires Moon in Rashi Lagna;
+  // allow that one explicitly only when Moon is not classified malefic.
+  if(chart.moon.house===1&&!(activity==="shop"&&chart.moon.nature==="benefic"))
+   failed.push("mc1.32-moon-in-lagna");
+  for(const k of mc132Malefics)if(k!=="moon"&&chart[k].house===1)
+   failed.push("mc1.32-malefic-in-lagna-"+k);
+  if(chart.moon.navamshaHouse===1)failed.push("mc1.32-moon-in-navamsha-lagna");
+  for(const k of mc132Malefics)if(k!=="moon"&&chart[k].navamshaHouse===1)
+   failed.push("mc1.32-malefic-in-navamsha-lagna-"+k);
+
+  // NSS 2016 sale profile is a separate institutional teaching source.
+  // It names Rahu but not Ketu; never delete the full node pair from chart.
   const group=activity==="sell"&&saleProfile==="nss-2016-eight-grahas"?grahas.filter(k=>k!=="ketu"):grahas;
   const nature=k=>activity==="sell"&&saleProfile==="nss-2016-eight-grahas"&&k==="mercury"?"benefic":chart[k].nature;
   const benefics=group.filter(k=>nature(k)==="benefic");
   const malefics=group.filter(k=>nature(k)==="malefic");
   if(activity==="sell"){
    if(saleProfile!==null){
-    // Both Satika and Piyushadhara explicitly read the second house in
-    // addition to kendras and trines (द्वितीय, पञ्चम, नवम).
-    check(benefics.length>0&&benefics.every(k=>[1,2,4,5,7,9,10].includes(chart[k].house)),"benefics-kendra-trikona");
-    check(malefics.every(k=>[3,6,11].includes(chart[k].house)),"malefics-3-6-11");
+    check(benefics.length>0&&benefics.every(k=>[1,2,4,5,7,9,10].includes(chart[k].house),"benefics-kendra-trikona");
+    check(malefics.every(k=>[3,6,11].includes(chart[k].house),"malefics-3-6-11");
    }
-  }else{
+  }else if(activity==="shop"){
    check(chart.moon.house===1&&chart.venus.house===1,"moon-venus-lagna");
-   check(malefics.every(k=>![8,12].includes(chart[k].house)),"malefics-not-8-12");
-   // Moon and Venus separately enjoined at lagna. The remaining benefics
-   // occupy the stated favorable set; do not require three distinct houses.
+   check(malefics.every(k=>![8,12].includes(chart[k].house),"malefics-not-8-12");
    const remaining=benefics.filter(k=>k!=="moon"&&k!=="venus");
-   check(remaining.length>0&&remaining.every(k=>[2,10,11].includes(chart[k].house)),"remaining-benefics-2-10-11");
+   check(remaining.length>0&&remaining.every(k=>[2,10,11].includes(chart[k].house),"remaining-benefics-2-10-11");
   }
  }
- return {source:activity==="sell"&&saleProfile==="nss-2016-eight-grahas"?"MC 2.17; NSS 2016, printed pp.18–19":"MC 2.17 Satika",saleProfile:activity==="sell"?saleProfile:null,status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing};
+ return {source:activity==="sell"&&saleProfile==="nss-2016-eight-grahas"?"MC 2.17; NSS 2016, printed pp.18–19":"MC 2.17 Satika; MC 1.32 Piyushadhara",
+  saleProfile:activity==="sell"?saleProfile:null,status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing};
 }
 // Intersect already validated panchanga/planetary partitions. This adapter
 // requires exact, contiguous chart intervals (including nature changes).
