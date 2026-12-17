@@ -98,7 +98,29 @@ export function tradeGeneralScreen(row){
  if(bhadra?.state==="avoid")failed.push("bhadra");
  else if(bhadra?.state==="relief"){relieved.push("bhadra-"+(bhadra.reason??"relief"));failed.push("bhadra-relief-urgent-only");}
  else if(bhadra?.state!=="absent")missing.push("bhadra");
- return {source:"MC 1.34–45",status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing,relieved};
+ const calendar=row?.calendar;
+ if(!calendar)missing.push("general-calendar-context");
+ else{
+  if(row?.limbs?.tithi===30)failed.push("amavasya");
+  else if(!Number.isInteger(row?.limbs?.tithi))missing.push("tithi");
+  if(calendar.mahapata)failed.push("mahapata-"+calendar.mahapata.toLowerCase());
+  else if(calendar.mahapata!==null)missing.push("mahapata");
+  if(calendar.kshaya===true){
+   if([1,4,7,10].includes(row?.grahas?.jupiter?.house))relieved.push("tithi-kshaya-jupiter-kendra");
+   else failed.push("tithi-kshaya");
+  }else if(calendar.kshaya!==false)missing.push("tithi-kshaya");
+  if(calendar.vriddhi===true){
+   if([1,4,7,10].includes(row?.grahas?.mercury?.house))relieved.push("tithi-vriddhi-mercury-kendra");
+   else failed.push("tithi-vriddhi");
+  }else if(calendar.vriddhi!==false)missing.push("tithi-vriddhi");
+  const monthKind=calendar.masa?.kind;
+  if(monthKind==="adhika"||monthKind==="kshaya")failed.push("month-"+monthKind);
+  else if(monthKind!=="ordinary")missing.push("month-kind");
+ }
+ if(row?.durmuhurta)missing.push("durmuhurta-trade-scope-review");
+ const vedha=row?.decision?.vedha;
+ if(vedha&&(vedha.blocked?.length||vedha.uncertain?.length))missing.push("sapta-shalaka-trade-scope-review");
+ return {source:"MC 1.34–45; Piyushadhara commentary",status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing,relieved};
 }
 function intersectGeneral(rows,sourceRows){
  const windows=[];
@@ -121,7 +143,7 @@ function intersectGeneral(rows,sourceRows){
 // These are source-specific windows, not complete elective clearance.
 export function tradeCompositeDay(engine,date,{activity,saleProfile=null}={}){
  if(!["buy","sell","shop"].includes(activity))throw new RangeError("activity");
- const day=engine.day(date,{activity:"buy"});
+ const day=engine.day(date,{activity:"buy",includeMuhurtaCalendarEvidence:true});
  const {start,end,weekday,rows}=day;
  const panchanga=rows.map(r=>({start:r.start,end:r.end,tithi:r.tithi,nakshatra:r.nakshatra,lagna:r.lagna?.rashi}));
  const charts=rows.map(r=>({start:r.start,end:r.end,grahas:r.grahas,abhijit:r.grahas?.moon?.abhijit??null}));
