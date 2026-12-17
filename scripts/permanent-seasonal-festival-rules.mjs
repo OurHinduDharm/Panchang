@@ -127,6 +127,20 @@ function annualTithiDecision(observance) {
           ms(windows[i].start),ms(windows[i].end)));
         if(partitions.some(p=>!p))return {};
         const rohini=partitions.map(p=>p.filter(n=>n.index===3).reduce((sum,n)=>sum+n.end-n.start,0));
+        // The later, Saptami-free dawn has a complete Ashtami Nishitha,
+        // the earlier only its tail; Rohini does not favor the earlier.
+        // Extra coverage applies only to the new future range.
+        if(year>=2041&&first.tithis[0]?.index===21&&later.tithis[0]?.index===22&&
+           completeDay(first,later)&&rohini[1]>=rohini[0]){
+          const night=d=>{
+            const a=ms(d.sunset),b=ms(d.nextSunrise);
+            return [a+(b-a)*7/15,a+(b-a)*8/15];
+          };
+          const [p,q]=night(first),[u,v]=night(later),m=60000;
+          if(p+m<ms(windows[0].start)&&ms(windows[0].start)+m<q&&
+             ms(windows[1].start)+m<u&&v+m<ms(windows[1].end))
+            return {date:later.date,evidence:"janmashtami-full-later-nishitha-over-first-tail"};
+        }
         if(first.tithis[0]?.index===21&&later.tithis[0]?.index===22&&
           result.selectedDate===first.date&&rohini[1]>60000&&
           (rohini[0]===0||rohini[0]>60000))
@@ -1520,4 +1534,26 @@ export const majorFestivalRules = [
   }))
 ];
 
-export const prepareMajorFestivalContext = input => ({...input,holikaCandidate:selectSpringFestivalCandidate(reviewAnnualHolika(input.dailyPanchang),"holika"),navratri:reviewAnnualNavratri(hydrateNavratriYogaEvidence(input.dailyPanchang,input.provenance),{location:input.provenance?.location})});
+function selectReviewedHolika({year,dailyPanchang}){
+  const cycles=reviewAnnualHolika(dailyPanchang);
+  const ordinary=selectSpringFestivalCandidate(cycles,"holika");
+  if(year<2041||ordinary.candidateDate)return ordinary;
+  const [c,...extra]=cycles.filter(r=>r.monthKind!=="adhika");
+  if(extra.length||c?.monthKind!=="regular"||c.windows.length!==2||c.evaluations.length!==2)return ordinary;
+  const [a,b]=c.evaluations,[p,q]=c.windows,m=60000;
+  if(a.date!==p.date||b.date!==q.date||Date.parse(b.date)-Date.parse(a.date)!==86400000||
+     ![a,b].every(e=>e.karanaEvidenceComplete&&e.pradoshaOverlapMs>m))return ordinary;
+  const later=dailyPanchang.find(d=>d.date===b.date);
+  const primary=b.windows.filter(w=>w.label==="होलिका-दहन — प्रदोष काल"&&Date.parse(w.end)-Date.parse(w.start)>m);
+  if(primary.length!==1)return ordinary;
+  // Dharmasindhu II: prefer the second evening when Purnima spans
+  // both Pradoshas (even if the second overlap is partial).
+  const [w]=primary;
+  const eclipseCaution=later?.grahanaVisibilityChecked!==true||
+    !Array.isArray(later.grahanaIntervals)||later.grahanaIntervals.some(g=>
+      Date.parse(g.startTime)<Date.parse(w.end)&&Date.parse(w.start)<Date.parse(g.endTime));
+  return {candidateDate:b.date,reason:eclipseCaution?"holika-later-pradosha-calendar-only-eclipse":
+    "holika-dual-pradosha-later-verified-bhadra-free"};
+}
+
+export const prepareMajorFestivalContext = input => ({...input,holikaCandidate:selectReviewedHolika(input),navratri:reviewAnnualNavratri(hydrateNavratriYogaEvidence(input.dailyPanchang,input.provenance),{location:input.provenance?.location})});
