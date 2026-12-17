@@ -503,6 +503,10 @@ const rules = {
     return { label: "श्रीराम नवमी — मध्याह्न पूजा मुहूर्त", status: "calculated", windows: [window], note: "मध्याह्न के मध्य-बिंदु पर श्रीराम जन्मोत्सव मनाएँ।" };
   },
 
+  "kalashtami-calendar-only"() {
+    return { label: "मासिक कालाष्टमी", status: "rule-pending" };
+  },
+
   "kalashtami-pradosh"(context) {
     const label = /कालभैरव/.test(String(context.event?.title??"")) ? "कालभैरव जयंती — प्रदोष पूजा मुहूर्त" : "कालाष्टमी — प्रदोष पूजा मुहूर्त";
     const sunset = validDate(context.sunset);

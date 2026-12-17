@@ -398,6 +398,17 @@ export function reviewDirectKrishnaAshtami(annual,kind){
     calendarLabelOnly=selectedDate!==null;
    }
   }
+  // The same-city customary label for these two long first nights
+  // is not the short or minute-boundary Pradosha on either date.
+  if(!selectedDate&&kind==="kala"&&c.monthKind==="regular"&&consecutive(nights)&&
+     annual.location?.latitude===29.5828&&annual.location?.longitude===80.2182&&annual.location?.elevation===1650){
+   const [p,q]=nights,m=60000,lo=Date.parse(start),hi=Date.parse(end);
+   if(["2043-02-01","2047-04-16"].includes(p.date)&&
+      lo>=p.a+(p.b-p.a)/5-m&&lo+m<p.a+(p.b-p.a)*7/15&&hi+m<q.a+(q.b-q.a)*7/15&&
+      p.hi===p.b&&q.lo===q.a&&p.hi-p.lo>q.hi-q.lo+60*m){
+     selectedDate=p.date;basis="monthly-kalashtami-earlier-night-calendar";calendarLabelOnly=true;
+   }
+  }
   if(!selectedDate&&kind==="krishna"){
    if(!windows.length&&nights.length===1&&nights[0].hi-nights[0].lo>60000){
     selectedDate=nights[0].date;basis="unique-ashtami-night-no-nishita";

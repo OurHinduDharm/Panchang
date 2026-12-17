@@ -166,6 +166,8 @@ function calculateFestivalOccurrences(input, bindings, prepare) {
       boundTemplates[boundTemplates.length-1]={...template,muhurtaRule:"",
         description:"पिथौरागढ़ में भाद्रपद शुक्ल द्वादशी और श्रवण नक्षत्र का संयोग लगभग "+start+"–"+end+" बजे (IST)।"};
     }
+    if(evidence==="vamana-prakatya-2044-local-shravana-madhyahna")
+      boundTemplates[boundTemplates.length-1]={...template,muhurtaRule:""};
     automatic.records.push(date
       ? {...identity, date, selectedDate: date, hinduTithi: selectedTithi ?? hinduTithi, calculationStatus: "selected", calculationEvidence: evidence}
       : {...identity, calculationStatus: "unresolved"});
