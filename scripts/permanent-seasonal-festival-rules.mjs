@@ -1287,7 +1287,7 @@ export const majorFestivalRules = [
   {contentKey:"वसंत पंचमी श्री पंचमी सरस्वती पूजन",title:"वसंत पंचमी / श्री पंचमी / सरस्वती पूजन",
     ruleId:"vasant-panchami-purvahna-date",ruleVersion:"2",
     source:"देवीभागवत 9.4.33–36: Magha Shukla Panchami Saraswati Puja; existing Purvahna rule; Pithoragarh Drik (2028) and Shiv Panchang (2034/2040) confirm the guarded dual-Purvahna date choice",
-    hinduTithi:"माघ शुक्ल पंचमी",calculate({dailyPanchang}){
+    hinduTithi:"माघ शुक्ल पंचमी",calculate({year,dailyPanchang,provenance}){
       const cycles=reviewExistingNightRituals(dailyPanchang,"vasant-panchami-saraswati")[0]?.occurrences.filter(c=>c.monthKind!=="adhika")??[];
       if(cycles.length!==1||cycles[0].monthKind!=="regular"||!cycles[0].windows.length)return {};
       const candidates=cycles[0].evaluations.filter(e=>e.windows.some(w=>Date.parse(w.end)>Date.parse(w.start)));
@@ -1313,6 +1313,21 @@ export const majorFestivalRules = [
       // fraction of either morning. This guard is not a definition of
       // Purvahna or a general Panchami injunction. One minute is tolerance
       // for transition sampling. Do not alter the display muhurta rule.
+      // The same-city Saraswati Puja witnesses for these three years give
+      // the second morning: the earlier Panchami only clips the end of
+      // Purvahna, while the later sunrise and most of Sangava are covered.
+      // This narrow publication does not adopt a general two-day tie-break.
+      const loc=provenance?.location;
+      if([2044,2047,2048].includes(year)&&loc?.latitude===29.5828&&
+         loc?.longitude===80.2182&&loc?.elevation===1650&&
+         ms(later?.date)-ms(first?.date)===86400000&&dawn<dusk&&dusk<rise&&rise<set&&
+         ms(windows[0].end)===rise&&ms(windows[1].start)===rise&&
+         a+m<(dawn+dusk)/2&&a>dawn+(dusk-dawn)*0.38&&
+         b>rise+(set-rise)*0.32&&b+m<set){
+        const early=(dawn+dusk)/2-a,laterOverlap=Math.min(b,(rise+set)/2)-rise;
+        if(laterOverlap>early*2+m)
+          return {date:later.date,evidence:"vasant-saraswati-later-dominant-pithoragarh-date-only"};
+      }
       if(ms(later?.date)-ms(first?.date)!==86400000||!(dawn<dusk&&dusk<rise&&rise<set)||
          ms(windows[0].end)!==rise||ms(windows[1].start)!==rise||
          !(dawn+m<a&&a+m<(dawn+dusk)/2&&rise<b&&b+m<(rise+set)/2))return {};

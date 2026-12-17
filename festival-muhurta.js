@@ -433,6 +433,10 @@ const rules = {
     return { label: "संकष्टी चतुर्थी — चंद्रोदय एवं पारण समय", status: "calculated", time: moonrise, note: "कृष्ण चतुर्थी की व्याप्ति में चंद्रदर्शन के बाद अर्घ्य देकर व्रत खोलें।" };
   },
 
+  "vasant-panchami-calendar-only"() {
+    return { label: "वसंत पंचमी", status: "rule-pending" };
+  },
+
   "vasant-panchami-saraswati"(context) {
     const sunrise = validDate(context.sunrise), sunset = validDate(context.sunset);
     const panchami = collectNamedIntervals(context.tithis, item => {

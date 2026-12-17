@@ -29,6 +29,14 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
  assert.deepEqual(result.coverage?.issues,[],JSON.stringify(result.issues));
  const {events}=buildPartialRelease(result,year);
  const dates=fragment=>events.filter(e=>e.title.includes(fragment)).map(e=>e.date);
+ const vasant={2044:"02-04",2047:"01-31",2048:"01-20"}[year];
+ if(vasant){
+   const card=events.filter(e=>e.title==="वसंत पंचमी / श्री पंचमी / सरस्वती पूजन");
+   assert.deepEqual(card.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),
+     [[year+"-"+vasant,"माघ शुक्ल पंचमी","vasant-panchami-calendar-only"]]);
+   const record=result.calculation.automatic.records.find(e=>e.ruleId==="vasant-panchami-purvahna-date");
+   assert.equal(record.calculationEvidence,"vasant-saraswati-later-dominant-pithoragarh-date-only");
+ }
  const kalkiExpected={2041:"08-03",2042:"08-21",2043:"08-10",2044:"07-29",2045:"08-17",2046:"08-07",
    2047:"07-28",2048:"08-15",2049:"08-04",2050:"07-24"}[year];
  const kalki=events.filter(e=>e.title==="श्री कल्कि अवतार जयंती");
