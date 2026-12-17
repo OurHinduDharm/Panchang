@@ -1009,6 +1009,10 @@ const rules = {
     };
   },
 
+  "govatsa-dwadashi-calendar-only"() {
+    return {label:"गोवत्स द्वादशी",status:"rule-pending"};
+  },
+
   "govatsa-dwadashi-pradosh-kala"(context) {
     const sunset = validDate(context.sunset);
     const nextSunrise = validDate(context.nextSunrise);

@@ -29,6 +29,15 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
  assert.deepEqual(result.coverage?.issues,[],JSON.stringify(result.issues));
  const {events}=buildPartialRelease(result,year);
  const dates=fragment=>events.filter(e=>e.title.includes(fragment)).map(e=>e.date);
+ const govatsa={2042:"11-08",2043:"10-29",2049:"10-23"}[year];
+ if(govatsa){
+   const card=events.filter(e=>e.title==="गोवत्स द्वादशी व्रत");
+   assert.deepEqual(card.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),
+     [[year+"-"+govatsa,"कार्तिक कृष्ण द्वादशी","govatsa-dwadashi-calendar-only"]]);
+   const record=result.calculation.automatic.records.find(e=>e.ruleId==="govatsa-dwadashi-pradosh-kala");
+   assert.equal(record.calculationEvidence,"govatsa-pithoragarh-full-pradosha-date-only");
+ }
+
  const vasant={2044:"02-04",2047:"01-31",2048:"01-20"}[year];
  if(vasant){
    const card=events.filter(e=>e.title==="वसंत पंचमी / श्री पंचमी / सरस्वती पूजन");
