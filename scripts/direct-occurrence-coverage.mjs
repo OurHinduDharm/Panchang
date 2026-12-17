@@ -274,11 +274,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   }
   const isPithoragarhLate=year>=2031&&year<=2040&&annual.location?.latitude===29.5828&&
     annual.location?.longitude===80.2182&&annual.location?.elevation===1650;
-  if(isPithoragarhLate){
-    const splitHala=[2033,2034,2038,2039].includes(year);
+  const lateFuture=year>=2041&&year<=2050;
+  if(isPithoragarhLate||lateFuture){
+    const localHala=lateFuture&&annual.location?.latitude===29.5828&&annual.location?.longitude===80.2182&&annual.location?.elevation===1650;
+    const splitHala=[2033,2034,2038,2039].includes(year)||localHala&&[2043,2046].includes(year);
+    const kshayaHala=year===2035||localHala&&year===2044;
+    const repeatedHala=localHala&&year===2047;
+    const regular2050Hala=localHala&&year===2050;
     for(const [index,month,contentKey,ruleId,hinduTithi] of [
       [22,"आश्विन","जीवित्पुत्रिका व्रत जितिया","jivitputrika-ashwin-unique-udaya","आश्विन कृष्ण अष्टमी"],
-      ...((splitHala||[2031,2032,2035,2036,2037,2040].includes(year))?[[20,"भाद्रपद","हलषष्ठी हरछठ",year===2035?"hala-bhadrapada-kshaya-full-madhyahna":year===2037?"hala-bhadrapada-later-full-madhyahna-udaya":splitHala?"hala-bhadrapada-local-later-udaya":"hala-bhadrapada-udaya-madhyahna-agree","भाद्रपद कृष्ण षष्ठी"]]:[])
+      ...((lateFuture||splitHala||[2031,2032,2035,2036,2037,2040].includes(year))?[[20,"भाद्रपद","हलषष्ठी हरछठ",kshayaHala?"hala-bhadrapada-kshaya-full-madhyahna":repeatedHala?"hala-bhadrapada-local-first-full-udaya":year===2037?"hala-bhadrapada-later-full-madhyahna-udaya":splitHala?"hala-bhadrapada-local-later-udaya":"hala-bhadrapada-udaya-madhyahna-agree","भाद्रपद कृष्ण षष्ठी"]]:[])
     ]){
       const regular=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
       const extra=cycles.filter(c=>c.index===index&&[...c.months].some(m=>m!==month&&m.endsWith(" "+month)));
@@ -286,7 +291,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         extra[0].months.size===1&&extra[0].months.has("अधिक आश्विन")&&
         Date.parse(regular[0].end)<Date.parse(extra[0].start);
       const eligible=index===22&&year===2039?nijaJitiya:
-        !extra.length||(index===20&&year===2031&&extra.length===1);
+        !extra.length||(index===20&&year===2031&&extra.length===1)||
+        (index===20&&regular2050Hala&&regular.length===1&&extra.length===1&&extra[0].months.size===1&&
+          extra[0].months.has("अधिक भाद्रपद")&&Date.parse(regular[0].end)<Date.parse(extra[0].start));
       const chosen=regular.length===1&&eligible?regular[0]:null;
       let date;
       if(chosen){
@@ -299,7 +306,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             const r=Date.parse(d.sunrise),length=Date.parse(d.sunset)-r;
             return Math.max(a,r+length*2/5)<Math.min(b,r+length*3/5);
           });
-          if(index===20&&year===2035){
+          if(index===20&&kshayaHala){
             if(sunrise.length===0&&rows.length===1&&noon.length===1){
               const r=Date.parse(noon[0].sunrise),length=Date.parse(noon[0].sunset)-r;
               if(a<=Math.floor(r+length*2/5)&&b>=Math.floor(r+length*3/5))date=noon[0].date;
@@ -311,6 +318,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             });
             if(rows.length===2&&noon.length===2&&complete.length===1&&sunrise.length===1&&
                 complete[0].date===rows[1].date&&sunrise[0].date===rows[1].date)date=rows[1].date;
+          }else if(index===20&&repeatedHala){
+            const [p,q]=sunrise,first=completeSunriseDay(chosen,sunrise),m=60000;
+            const r=Date.parse(p?.sunrise),z=Date.parse(p?.sunset),tail=b-Date.parse(q?.sunrise);
+            if(first==="2047-08-11"&&q?.date==="2047-08-12"&&a+ m<(3*r+2*z)/5&&
+               (2*r+3*z)/5+m<b&&noon.length===1&&noon[0].date===p.date&&tail>m&&tail+m<120*m)
+              date=first;
           }else if(index===20&&splitHala){
             if(rows.length===2&&sunrise.length===1&&sunrise[0]===rows[1]&&noon.includes(rows[0])){
               const r=Date.parse(rows[1].sunrise),span=Date.parse(rows[1].sunset)-r;
@@ -319,11 +332,13 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           }else if(sunrise.length===1&&(index===22||(noon.length===1&&sunrise[0].date===noon[0].date)))date=sunrise[0].date;
         }
       }
+      const witnessed={2043:"2043-08-26",2044:"2044-08-14",2046:"2046-08-23",2047:"2047-08-11",2050:"2050-08-08"}[year];
+      if(index===20&&localHala&&witnessed&&date!==witnessed)date=undefined;
       expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,mustHold:!date,
         hinduTithi:date?hinduTithi:undefined,first:chosen?.first,last:chosen?.last});
     }
   }
-  if(isPithoragarhLate){
+  if(isPithoragarhLate||lateFuture){
     const lateFirst=year===2032, dual=lateFirst||year===2040,contentKey="अहोई अष्टमी";
     const ruleId=lateFirst?"ahoi-kartika-witnessed-late-first-pradosha":
       dual?"ahoi-kartika-first-full-pradosha":"ahoi-kartika-sole-pradosha";
