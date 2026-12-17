@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {tradeDecision,tradeCompositeIntervals,tradeCompositeDay,tradeGeneralScreen,tradeNakshatraPrescription} from "../muhurta-trade-composite.mjs";
-import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
+import {createMuhurtaEngine,tithiStartBeforeSunrise} from "../muhurta-engine/index.mjs";
 import {dayDefectPeriods,pakshaRandhraPeriods,panchangaDefectConstants} from "../muhurta-engine/panchanga-defects.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 const sellChart={sun:{house:3,nature:"malefic"},moon:{house:4,nature:"benefic"},mars:{house:6,nature:"malefic"},mercury:{house:7,nature:"benefic"},jupiter:{house:9,nature:"benefic"},venus:{house:10,nature:"benefic"},saturn:{house:11,nature:"malefic"},rahu:{house:3,nature:"malefic"},ketu:{house:9,nature:"malefic"}};
@@ -168,6 +168,15 @@ test("MC1.38–39 weekday day-slots use the local daylight sixteenths",()=>{
  }
  assert.equal(panchangaDefectConstants.ghatiMs,24*60*1000);
  assert.throws(()=>dayDefectPeriods({sunrise,sunset,weekday:7}),RangeError);
+});
+
+test("MC1.36 preceding sunrise tithi start is found independently or fails closed",()=>{
+ const sunrise=Date.UTC(2026,0,1,6),sectorMs=2*60*60*1000;
+ const sky={epoch:ms=>({instant:{angle:()=>((((5+(ms-sunrise)/sectorMs)%60)+60)%60)*6}})};
+ assert.equal(tithiStartBeforeSunrise(sky,sunrise,2,5),sunrise-sectorMs);
+ assert.equal(tithiStartBeforeSunrise(sky,sunrise,2,4),sunrise);
+ const broken={epoch:()=>({instant:{angle:()=>0}})};
+ assert.equal(tithiStartBeforeSunrise(broken,sunrise,2,5),null);
 });
 
 test("MC1.36 paksha-randhra ghati limits apply to both pakshas with exact tithi starts",()=>{
