@@ -29,6 +29,14 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
  assert.deepEqual(result.coverage?.issues,[],JSON.stringify(result.issues));
  const {events}=buildPartialRelease(result,year);
  const dates=fragment=>events.filter(e=>e.title.includes(fragment)).map(e=>e.date);
+ if(year===2046||year===2047){
+   const day=year===2046?"2046-10-15":"2047-10-04",title="कार्तिक मास प्रारंभ";
+   assert.deepEqual(events.filter(e=>e.title===title).map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),
+     [[day,"कार्तिक कृष्ण प्रतिपदा",""]]);
+   assert.equal(result.calculation.automatic.records.find(e=>e.contentKey===title).calculationEvidence,
+     "purnimanta-kartika-first-complete-pratipada-sunrise");
+ }
+
  const bhishma={
    2042:["2042-01-28","भीष्म तर्पण","pithoragarh-bhishma-tarpana-no-udaya-calendar-only"],
    2043:["2043-02-16","भीष्माष्टमी एवं भीष्म तर्पण","pithoragarh-bhishma-same-day-madhyahna-calendar-only"],
