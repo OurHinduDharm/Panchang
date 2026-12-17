@@ -59,6 +59,31 @@ export function pakshaRandhraPeriods(tithis){
   periods.sort((a,b)=>a.start-b.start);
   return Object.freeze({periods:Object.freeze(periods),unresolved});
 }
+
+/**
+ * Full, exact Bhadra evidence assembled from one complete Vishti Karana.
+ * Input Karana index is the shared engine's zero-based sector; tithi rows
+ * need exactStart/exactEnd recovered across sunrise. Both source profiles
+ * remain separately tagged. An incomplete boundary is unresolved.
+ */
+export function bhadraResearchEvidence({karana,tithi}={}){
+  if(!karana||!Number.isInteger(karana.index)||!validInterval(karana.start,karana.end))
+    return Object.freeze({status:"unresolved",reason:"vishti-boundary"});
+  const tithiIndex=Math.floor(karana.index/2);
+  if(VISHTI_KARANA_BY_TITHI[tithiIndex]!==karana.index)
+    return Object.freeze({status:"not-applicable",reason:"not-vishti-karana"});
+  if(!tithi||tithi.index!==tithiIndex||!validInterval(tithi.exactStart,tithi.exactEnd)||
+     karana.start<tithi.exactStart||karana.end>tithi.exactEnd)
+    return Object.freeze({status:"unresolved",reason:"exact-tithi-bounds",tithiIndex});
+  const limbs=bhadraLimbPeriods(karana);
+  const ratnamala=ratnamalaBhadraFaceTail({tithiIndex,tithiStart:tithi.exactStart,
+    tithiEnd:tithi.exactEnd,bhadraStart:karana.start,bhadraEnd:karana.end});
+  return Object.freeze({status:ratnamala.status==="calculated"?"calculated":"partial",
+    tithiIndex,karanaIndex:karana.index,start:karana.start,end:karana.end,
+    bhadraHalf:BHADRA_TITHI_HALVES[tithiIndex],limbs,ratnamala,
+    caution:"Research evidence only. Do not treat Ratnamala puccha as a general permission; routine trade continues to avoid Bhadra."});
+}
+
 export const panchangaDefectConstants=Object.freeze({ghatiMs:GHATI_MS,dayParts:DAY_PARTS,randhraGhatis:RANDHRA_GHATIS});
 
 
@@ -77,6 +102,7 @@ const BHADRA_LIMBS=Object.freeze([
 // commentary on MC 1.44. This is evidence only, not merged with Kashyapa's
 // proportional limb method and not a routine permission to trade in tail.
 const BHADRA_TITHI_HALVES=Object.freeze({3:"उत्तरार्ध",7:"पूर्वार्ध",10:"उत्तरार्ध",14:"पूर्वार्ध",17:"उत्तरार्ध",21:"पूर्वार्ध",24:"उत्तरार्ध",28:"पूर्वार्ध"});
+const VISHTI_KARANA_BY_TITHI=Object.freeze({3:7,7:14,10:21,14:28,17:35,21:42,24:49,28:56});
 const BHADRA_PRAHARA=Object.freeze({
   3:Object.freeze({mukha:5,puccha:8}),
   7:Object.freeze({mukha:2,puccha:1}),
