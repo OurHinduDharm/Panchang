@@ -7,11 +7,12 @@ import {join} from "node:path";
 import {generateYear} from "./generate-annual-dwadashi-review.mjs";
 import {calculateDirectAnnualScope} from "./calculate-direct-annual-scope.mjs";
 import {collectLocalEclipseEvidence,attachLocalEclipseEvidence} from "./annual-local-eclipse-evidence.mjs";
+import {isCalculatedFestivalYear} from "../festival-partial-year.mjs";
 import {buildPartialRelease} from "./build-partial-festival-release.mjs";
 export {buildPartialRelease};
 async function main(){
   const start=Number(process.argv[2]),end=Number(process.argv[3]);
-  if(!Number.isInteger(start)||!Number.isInteger(end)||start<2031||end>2040||start>end)throw new Error("Invalid year range");
+  if(!isCalculatedFestivalYear(start)||!isCalculatedFestivalYear(end)||start>end)throw new Error("Invalid year range");
   const astronomy=createRequire(import.meta.url)("astronomy-engine");
   const catalogue=JSON.parse(await readFile(new URL("../data/festival-content-master.json",import.meta.url),"utf8"));
   const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};

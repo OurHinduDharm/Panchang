@@ -167,6 +167,19 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
   const slots=NAVRATRI_MONTHS.flatMap(month=>TITHI_NAMES.map((name,index)=>[name,month,index]));
   slots.push(["शाकंभरी आरम्भ","पौष",7],["शाकंभरी समापन","पौष",14]);
   const rows=reviewTithiWindowCycles(days,slots,localDayWindow,"local-day").map(row=>{
+    // Confirm the nija Chaitra Pratipada after Adhika Amavasya from
+    // consecutive, complete sunrise records. The onset day's noon
+    // label may still report Adhika after the astronomical transition.
+    if(row.month==="चैत्र"&&row.index===0&&row.reason==="month-unconfirmed"){
+      const onset=byDate.get(row.firstEvidenceDate), first=nextByDate.get(onset?.date), second=nextByDate.get(first?.date);
+      if(completeDay(onset,first)&&completeDay(first,second)&&completeDay(second,nextByDate.get(second?.date))&&
+         onset.sunriseMasa==="अधिक चैत्र"&&first.sunriseMasa==="चैत्र"&&second.sunriseMasa==="चैत्र"&&
+         onset.tithis.map(t=>t.index).join(",")==="29,0"&&first.tithis.map(t=>t.index).join(",")==="0,1"&&
+         second.tithis[0]?.index===1){
+        const part=day=>{const t=day.tithis.find(t=>t.index===0);return {date:day.date,start:t.startTime,end:t.endTime};};
+        row={...row,monthKind:"regular",windows:[part(onset),part(first)],reason:"nija-chaitra-after-adhika-amavasya"};
+      }
+    }
     const sunriseDates=row.windows.filter(w=>Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise)).map(w=>w.date);
     const sunriseCount=row.windows.length?sunriseDates.length:null;
     const result={...row,sunriseDates,sunriseCount,

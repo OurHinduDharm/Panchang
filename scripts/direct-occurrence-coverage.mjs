@@ -1417,6 +1417,18 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   for(const [month,contentKey,index] of navratriSlots){
     const ruleId="navratri-unique-udaya",id=[year,ruleId,contentKey].join(":");
     const matches=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
+    // Independent physical-cycle check for the mixed-label nija start.
+    if(index===0&&month==="चैत्र"&&!matches.length){
+      for(const c of cycles.filter(c=>c.index===0&&c.months.size===2&&c.months.has(month)&&c.months.has("अधिक चैत्र"))){
+        const i=days.findIndex(d=>d.date===c.first);
+        const [onset,first,second,after]=days.slice(i,i+4);
+        if(first?.date===c.last&&[onset,first,second].every((d,j)=>completeDay(d,[first,second,after][j]))&&
+           onset.sunriseMasa==="अधिक चैत्र"&&first.sunriseMasa===month&&second.sunriseMasa===month&&
+           onset.tithis[0]?.index===29&&first.tithis[0]?.index===0&&second.tithis[0]?.index===1&&
+           Date.parse(onset.sunrise)<Date.parse(c.start)&&Date.parse(c.start)<Date.parse(first.sunrise)&&
+           Date.parse(first.sunrise)<Date.parse(c.end)&&Date.parse(c.end)<Date.parse(second.sunrise)) matches.push(c);
+      }
+    }
     const cycle=matches.length===1?matches[0]:null;
     if(!cycle)issues.push({occurrenceId:id,reason:"missing-or-ambiguous-navratri-physical-cycle"});
     const rises=cycle?days.filter(d=>Date.parse(d.sunrise)>=Date.parse(cycle.start)&&Date.parse(d.sunrise)<Date.parse(cycle.end)):[];
