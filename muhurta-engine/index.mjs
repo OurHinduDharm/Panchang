@@ -1,6 +1,6 @@
 import {durmuhurta} from "./vivaha.mjs";
 import {forwardAngleIntervals} from "../muhurta-intervals.mjs";
-import {dayDefectPeriods,pakshaRandhraPeriods} from "./panchanga-defects.mjs";
+import {dayDefectPeriods,pakshaRandhraPeriods,bhadraResearchEvidence} from "./panchanga-defects.mjs";
 import {createSky} from "./astronomy.mjs";
 import {createLunarMonth,createMahapataCalendar} from "./calendar.mjs";
 import {createVisibility} from "./visibility.mjs";
@@ -39,6 +39,31 @@ export function tithiStartBeforeSunrise(sky,sunrise,tithiIndex,currentKaranaInde
   // lunar elongation. A clipped bracket edge is not accepted as a true start.
   if(!candidate||candidate.start===searchStart||candidate.end>sunrise)return null;
   return candidate.start;
+}
+
+function tithiEndAfterSunrise(sky,end,tithiIndex){
+  const after=forwardAngleIntervals({start:end,end:end+30*HOUR,divisions:60,
+    angleAt:t=>sky.epoch(t).instant.angle("Karana")});
+  const next=after.find(p=>Math.floor(p.index/2)!==tithiIndex);
+  return next?.start??null;
+}
+
+function completeKaranaBounds(sky,sunrise,nextSunrise,interval){
+  let start=interval.start,end=interval.end;
+  const angleAt=t=>sky.epoch(t).instant.angle("Karana");
+  if(start===sunrise){
+    const prior=forwardAngleIntervals({start:sunrise-30*HOUR,end:sunrise,divisions:60,angleAt});
+    const last=prior.at(-1);
+    if(!last||last.end!==sunrise)return null;
+    if(last.index===interval.index)start=last.start;
+  }
+  if(end===nextSunrise){
+    const after=forwardAngleIntervals({start:nextSunrise,end:nextSunrise+30*HOUR,divisions:60,angleAt});
+    const first=after[0];
+    if(!first||first.start!==nextSunrise)return null;
+    if(first.index===interval.index)end=first.end;
+  }
+  return Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&start<end?{start,end}:null;
 }
 function windows(rows,status){
   const out=[];
@@ -86,20 +111,40 @@ export function createMuhurtaEngine(options){
     const tithis=tithiRows(parts.karana);
     const durmuhurtas=calendar&&!request.activity.startsWith("vrata-")?durmuhurta(bounds,weekday):[];
     const contacts=calendar?mahapatas(date,start,end):[];
-    let dailyDefects=[],randhra={periods:[],unresolved:false};
+    let dailyDefects=[],randhra={periods:[],unresolved:false},bhadraResearch=[],bhadraResearchUnresolved=false;
     if(researchEvidence){
-      // Recover the true tithi start if its first half began before sunrise.
-      // Sunrise-clipped karana partitions alone cannot establish MC 1.36.
+      // Recover true tithi boundaries across sunrise, never substitute the
+      // clipped daily edge. This also supports the eight-prahara Bhadra table.
       if(tithis.length){
-        const currentKarana=parts.karana[0]?.index;
         tithis[0].exactStart=tithis[0].start===start
-          ?tithiStartBeforeSunrise(sky,start,tithis[0].index,currentKarana)
+          ?tithiStartBeforeSunrise(sky,start,tithis[0].index,parts.karana[0]?.index)
           :tithis[0].start;
       }
       for(const t of tithis.slice(1))t.exactStart=t.start;
-      // MC 1.36 and 1.38–1.39: keep each exact source interval explicit.
+      for(const [i,t] of tithis.entries()){
+        t.exactEnd=i<tithis.length-1?t.end:
+          (t.end===end?tithiEndAfterSunrise(sky,end,t.index):t.end);
+      }
+      // MC1.36 and MC1.38–39 source windows are generated independently.
       randhra=pakshaRandhraPeriods(tithis);
       dailyDefects=dayDefectPeriods({...bounds,weekday});
+      // Vishti occurs only on the eight source tithi-halves encoded in the
+      // source map; recover the whole Karana if it crosses sunrise.
+      for(const karana of parts.karana.filter(p=>[7,14,21,28,35,42,49,56].includes(p.index))){
+        const tithiIndex=Math.floor(karana.index/2);
+        const tithi=tithis.find(t=>t.index===tithiIndex);
+        const full=completeKaranaBounds(sky,start,end,karana);
+        if(!full||!tithi?.exactStart||!tithi?.exactEnd){
+          bhadraResearchUnresolved=true;
+          bhadraResearch.push({start:karana.start,end:karana.end,status:"unresolved",
+            reason:"exact-vishti-or-tithi-boundary",tithiIndex,karanaIndex:karana.index});
+          continue;
+        }
+        bhadraResearch.push({...bhadraResearchEvidence({
+          karana:{...full,index:karana.index},
+          tithi:{...tithi,exactStart:tithi.exactStart,exactEnd:tithi.exactEnd}
+        }),...full});
+      }
     }
     const extra=[sunset,midday,...extraAngularCuts(sky,parts,withVargas)];
     if(request.activity==="upanayana"){
@@ -110,9 +155,17 @@ export function createMuhurtaEngine(options){
     for(const contact of contacts)extra.push(contact.start,contact.end);
     for(const slot of dailyDefects)extra.push(slot.start,slot.end);
     for(const slot of randhra.periods)extra.push(slot.start,slot.end);
+    for(const detail of bhadraResearch){
+      if(Number.isSafeInteger(detail.start)&&Number.isSafeInteger(detail.end)){
+        extra.push(detail.start,detail.end);
+        for(const limb of detail.limbs??[])extra.push(limb.start,limb.end);
+        for(const slot of detail.ratnamala?.periods??[])if(Number.isSafeInteger(slot.start)&&Number.isSafeInteger(slot.end))extra.push(slot.start,slot.end);
+      }
+    }
     const times=joinPartitions(start,end,{...parts,guruVisibility:phases.Jupiter,shukraVisibility:phases.Venus},extra);
     const context={...bounds,tithis,tithiKshaya:tithis.length===3,contacts,durmuhurtas,
-      dailyDefects,pakshaRandhra:randhra.periods,pakshaRandhraUnresolved:randhra.unresolved};
+      dailyDefects,pakshaRandhra:randhra.periods,pakshaRandhraUnresolved:randhra.unresolved,
+      bhadraResearch,bhadraResearchUnresolved};
     if(calendar){
       // MC 1.34, Piyushadhara. Distinguish the middle tithi of a
       // three-tithi sunrise day from a tithi touching three sunrise days.
@@ -147,6 +200,7 @@ export function createMuhurtaEngine(options){
           row.dailyDefect=rowAt(dailyDefects,a)??null;
           row.pakshaRandhra=rowAt(randhra.periods,a)??null;
           row.pakshaRandhraUnresolved=randhra.unresolved;
+          row.bhadraResearch=rowAt(bhadraResearch,a)??null;
         }
         const t=rowAt(tithis,a);
         row.calendar={masa:t.masa,kshaya:t.kshaya,vriddhi:t.vriddhi,
