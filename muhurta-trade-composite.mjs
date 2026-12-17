@@ -98,6 +98,7 @@ export function tradeGeneralScreen(row){
  if(bhadra?.state==="avoid")failed.push("bhadra");
  else if(bhadra?.state==="relief"){relieved.push("bhadra-"+(bhadra.reason??"relief"));failed.push("bhadra-relief-urgent-only");}
  else if(bhadra?.state!=="absent")missing.push("bhadra");
+ if(["partial","unresolved"].includes(row?.bhadraResearch?.status))missing.push("bhadra-detailed-boundaries-unresolved");
  const calendar=row?.calendar;
  if(!calendar)missing.push("general-calendar-context");
  else{
