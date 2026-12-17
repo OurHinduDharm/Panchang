@@ -575,8 +575,30 @@ test("2041–2050 publication includes ordinary cycles without counting held cas
     assert.ok(Number.isInteger(data.heldCount)&&data.heldCount>=0,y);
     for(let m=1;m<=12;m++)assert.ok(partialFestivalMonth(data,y,m)?.events.length,`${y}-${m}`);
     const fasts=data.events.filter(e=>e.muhurtaRule==="ekadashi-parana"&&e.title.includes("एकादशी"));
-    const fullMoons=data.events.filter(e=>e.title.endsWith(" पूर्णिमा व्रत"));
+    const fullMoons=data.events.filter(e=>e.title.endsWith(" पूर्णिमा व्रत")&&e.title!=="वट पूर्णिमा व्रत");
     assert.ok(fasts.length>=24&&fasts.length<=26,y);
     assert.ok(fullMoons.length>=12&&fullMoons.length<=13,y);
   }
+});
+
+test("Tulasi and both Vat observances use verified local dates without replacing fast or full-moon cards",()=>{
+ const dates=[
+  ["11-05","05-29","06-14"],["11-24","05-19","06-03"],["11-14","06-07","06-22"],
+  ["11-02","05-27","06-10"],["11-21","05-16","06-29"],["11-10","06-04","06-18"],
+  ["10-30","05-24","06-08"],["11-17","06-11","06-26"],["11-06","05-31","06-15"],
+  ["11-25","05-20","06-05"]
+ ];
+ const titles=["तुलसी विवाह","वट सावित्री व्रत","वट पूर्णिमा व्रत"];
+ for(let y=2041;y<=2050;y++){
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+y+".json",import.meta.url),"utf8"));
+  for(const [i,title] of titles.entries()){
+   const cards=events.filter(r=>r.title===title);
+   assert.equal(cards.length,1,y+" "+title);
+   assert.equal(cards[0].date,y+"-"+dates[y-2041][i],title);
+   assert.equal(cards[0].muhurtaRule||"","");
+  }
+  assert.equal(events.filter(r=>r.title==="देवउठनी एकादशी").length,1);
+  assert.equal(events.filter(r=>r.title==="ज्येष्ठ पूर्णिमा").length,1);
+  assert.equal(events.filter(r=>r.title==="ज्येष्ठ पूर्णिमा व्रत").length,1);
+ }
 });

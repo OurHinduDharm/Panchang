@@ -930,6 +930,40 @@ export const kalkiJayanti = {
   }
 };
 
+// Household rites restored from the earlier approved releases. The displayed
+// date follows the unique local sunrise in the regular month. This does not
+// claim that Tulasi marriage on other customary days in Kartika is invalid.
+export const ordinaryHouseholdRites = [
+  ["तुलसी विवाह","तुलसी विवाह","कार्तिक",11,"कार्तिक शुक्ल द्वादशी",
+   "Dharmasindhu: Prabodh and Tulasi Vivaha, https://www.transliteral.org/pages/z80505064005/view; historical OHD Dwadashi cards and same-city 2041–2050 annual witnesses."],
+  ["वट सावित्री व्रत","वट सावित्री व्रत","ज्येष्ठ",29,"ज्येष्ठ कृष्ण अमावस्या",
+   "Historical OHD northern Vat Savitri Amavasya practice, separate from Vat Purnima; Pithoragarh 2041–2050 local sunrise witnesses."],
+  ["वट पूर्णिमा व्रत ज्येष्ठ पूर्णिमा","वट पूर्णिमा व्रत","ज्येष्ठ",14,"ज्येष्ठ शुक्ल पूर्णिमा",
+   "Historical OHD Vat Purnima observance, separate from Amavasya Vat Savitri and monthly Purnima fasting; Pithoragarh 2041–2050 local sunrise witnesses."]
+].map(([contentKey,title,month,index,hinduTithi,source])=>({
+  contentKey,title,hinduTithi,source,ruleId:"ordinary-household-rite-udaya",ruleVersion:"1",
+  calculate({dailyPanchang}){
+    const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+    const matches=day=>day.tithis.some(part=>part.index===index);
+    const candidates=[];
+    for(let i=0;i<days.length;i++){
+      if(!matches(days[i]))continue;
+      const first=i;
+      while(i+1<days.length&&matches(days[i+1]))i++;
+      const cycle=days.slice(first,i+1);
+      const rises=cycle.filter(day=>day.tithis[0]?.index===index&&day.tithis[0].startTime===day.sunrise);
+      if(!rises.some(day=>day.sunriseMasa===month))continue;
+      const m=60000, start=Date.parse(cycle[0].tithis.find(p=>p.index===index)?.startTime);
+      const end=Date.parse(cycle.at(-1).tithis.find(p=>p.index===index)?.endTime);
+      const r=Date.parse(rises[0]?.sunrise);
+      const complete=first>0&&i+1<days.length&&days.slice(first-1,i+1).every((d,j)=>completeDay(d,days[first+j]));
+      candidates.push(complete&&rises.length===1&&start+m<r&&r+m<end?rises[0].date:null);
+    }
+    if(candidates.length!==1||!candidates[0])return {};
+    return {date:candidates[0],evidence:"regular-household-rite-unique-udaya"};
+  }
+}));
+
 export const majorFestivalRules = [
   {contentKey:"चैत्र नवरात्र पारण",ruleId:"chaitra-navratri-dashami-parana",ruleVersion:"1",
     source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; धर्मसिन्धु II, चैत्र तिथिनिर्णय; AstroSage Pithoragarh and Delhi witnesses 2041–2042. First local daylight Dashami, including the verified second-Navami-dawn morning pattern.",

@@ -145,6 +145,28 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       Date.parse(one.sunset)<r2 && r2+60000<end && end<Date.parse(two.sunset) ? one.date : null;
   };
   const physicalCycles=physicalTithis(days);
+  // Independently intersect the physical tithi with sunrises. A
+  // different civil month or another observance cannot supply the date.
+  if(year>=2041&&year<=2050)for(const [contentKey,month,index] of [
+    ["तुलसी विवाह","कार्तिक",11],["वट सावित्री व्रत","ज्येष्ठ",29],
+    ["वट पूर्णिमा व्रत ज्येष्ठ पूर्णिमा","ज्येष्ठ",14]
+  ]){
+    const ruleId="ordinary-household-rite-udaya", ms=Date.parse, m=60000;
+    const matches=physicalCycles.filter(x=>x.index===index).map(c=>({c,rises:days.filter(d=>
+      ms(c.start)<=ms(d.sunrise)&&ms(d.sunrise)<ms(c.end))}))
+      .filter(x=>x.rises.some(d=>d.sunriseMasa===month&&d.date.startsWith(year+"-")));
+    const candidate=matches.length===1?matches[0]:null, c=candidate?.c;
+    let date;
+    if(c&&candidate.rises.length===1){
+      const choice=candidate.rises[0], r=ms(choice.sunrise);
+      const first=days.findIndex(d=>d.date===c.first), last=days.findIndex(d=>d.date===c.last);
+      if(first>0&&last>=first&&last+1<days.length&&ms(c.start)+m<r&&r+m<ms(c.end)&&
+         days.slice(first-1,last+1).every((d,i)=>completeDay(d,days[first+i])))
+        date=choice.date;
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,
+      first:c?.first,last:c?.last,mustHold:!date});
+  }
   const govatsaLoc=annual.location;
   if([2042,2043,2049].includes(year)&&govatsaLoc?.latitude===29.5828&&
      govatsaLoc?.longitude===80.2182&&govatsaLoc?.elevation===1650){
