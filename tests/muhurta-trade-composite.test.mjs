@@ -99,7 +99,7 @@ test("shared real ephemeris partitions feed all trade activities without publica
 test("general research screen covers MC1.34 evidence and preserves urgent-only relief",()=>{
  const base={calendar:{masa:{kind:"ordinary"},kshaya:false,vriddhi:false,mahapata:null},
   limbs:{tithi:1},grahas:{jupiter:{house:2},mercury:{house:3}}};
- const row=(barred,state,extra={})=>({...base,...extra,yoga:{barred},decision:{bhadra:{state,reason:"fixture"}}});
+ const row=(barred,state,extra={})=>({...base,...extra,yoga:{barred},decision:{...extra.decision,bhadra:extra.decision?.bhadra??{state,reason:"fixture"}}});
  assert.equal(tradeGeneralScreen(row(false,"absent")).status,"matched");
  assert.equal(tradeGeneralScreen(row(false,"relief")).status,"not-matched");
  assert.deepEqual(tradeGeneralScreen(row(false,"relief")).failed,["bhadra-relief-urgent-only"]);
