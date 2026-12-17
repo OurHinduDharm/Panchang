@@ -200,6 +200,30 @@ test("MC1.36 paksha-randhra ghati limits apply to both pakshas with exact tithi 
  assert.throws(()=>pakshaRandhraPeriods(null),TypeError);
 });
 
+test("real Vishti rows carry complete or explicitly unresolved Bhadra research evidence",()=>{
+ const engine=createMuhurtaEngine(options);
+ let found=0,calculated=0,unresolved=0;
+ for(let n=1;n<=12;n++){
+  const date="2026-12-"+String(n).padStart(2,"0");
+  const day=engine.day(date,{activity:"buy",includeMuhurtaCalendarEvidence:true});
+  for(const row of day.rows){
+   if(row.limbs.karanaName!=="विष्टि")continue;
+   found++;
+   assert.ok(row.bhadraResearch,"missing Bhadra evidence at "+date+" "+row.start);
+   assert.ok(["calculated","partial","unresolved"].includes(row.bhadraResearch.status));
+   if(row.bhadraResearch.status==="calculated"){
+    calculated++;
+    assert.equal(row.bhadraResearch.limbs.length,6);
+    assert.equal(row.bhadraResearch.limbs[0].start,row.bhadraResearch.start);
+    assert.equal(row.bhadraResearch.limbs.at(-1).end,row.bhadraResearch.end);
+    assert.ok(["calculated","partial"].includes(row.bhadraResearch.ratnamala.status));
+   }else unresolved++;
+  }
+ }
+ assert.ok(found>0,"test range should include an actual Vishti Karana");
+ assert.equal(found,calculated+unresolved);
+});
+
 test("MC1.36–39 interval evidence is opt-in and does not change normal day output",()=>{
  const engine=createMuhurtaEngine(options),date="2026-12-14";
  const ordinary=engine.day(date,{activity:"buy"});
