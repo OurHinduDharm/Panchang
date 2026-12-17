@@ -1,4 +1,6 @@
 import {durmuhurta} from "./vivaha.mjs";
+import {forwardAngleIntervals} from "../muhurta-intervals.mjs";
+import {dayDefectPeriods,pakshaRandhraPeriods} from "./panchanga-defects.mjs";
 import {createSky} from "./astronomy.mjs";
 import {createLunarMonth,createMahapataCalendar} from "./calendar.mjs";
 import {createVisibility} from "./visibility.mjs";
@@ -15,6 +17,7 @@ export {planningTime} from "./astronomy.mjs";
 export const VERSION="0.1.0";
 const phaseName=phase=>phase==="visible"?"clear":phase;
 const rowAt=(list,ms)=>list.find(p=>p.start<=ms&&ms<p.end);
+const HOUR=60*60*1000;
 function tithiRows(karanas){
   const result=[];
   for(const {start,end,index} of karanas){
@@ -23,6 +26,18 @@ function tithiRows(karanas){
     else result.push({start,end,index:t});
   }
   return result;
+}
+
+function tithiStartBeforeSunrise(sky,sunrise,tithiIndex,currentKaranaIndex){
+  if(currentKaranaIndex===2*tithiIndex)return sunrise;
+  const searchStart=sunrise-30*HOUR;
+  const prior=forwardAngleIntervals({start:searchStart,end:sunrise,divisions:60,
+    angleAt:t=>sky.epoch(t).instant.angle("Karana")});
+  const candidate=[...prior].reverse().find(p=>p.index===2*tithiIndex);
+  // A 30-hour bracket exceeds a complete tithi even at the slowest normal
+  // lunar elongation. A clipped bracket edge is not accepted as a true start.
+  if(!candidate||candidate.start===searchStart||candidate.end>sunrise)return null;
+  return candidate.start;
 }
 function windows(rows,status){
   const out=[];
@@ -60,24 +75,42 @@ export function createMuhurtaEngine(options){
     const bounds=solar(date);
     const {sunrise:start,sunset,nextSunrise:end,midday}=bounds;
     const weekday=getWeekdayForIsoDate(date);
+    const calendar=request.includeMuhurtaCalendarEvidence===true||["vivaha","upanayana","grihapraveshaNew","grihapraveshaRestored","devapratishtha",
+      "annaprashana","akshararambha","namakarana","vrata-start","vrata-udyapana"].includes(request.activity);
     const withVargas=request.shadvarga===true;
     const lagnaNavamsha=withVargas||["annaprashana","vivaha","grihapraveshaNew","grihapraveshaRestored"].includes(request.activity)||request.lagnaNavamsha===true;
     const parts=transitions(sky,start,end,{lagnaNavamsha});
     const phases=visibility(Number(date.slice(0,4)),start,end);
+    const tithis=tithiRows(parts.karana);
+    const durmuhurtas=calendar&&!request.activity.startsWith("vrata-")?durmuhurta(bounds,weekday):[];
+    const contacts=calendar?mahapatas(date,start,end):[];
+    let dailyDefects=[],randhra={periods:[],unresolved:false};
+    if(calendar){
+      // Recover the true tithi start if its first half began before sunrise.
+      // Sunrise-clipped karana partitions alone cannot establish MC 1.36.
+      if(tithis.length){
+        const currentKarana=parts.karana[0]?.index;
+        tithis[0].exactStart=tithis[0].start===start
+          ?tithiStartBeforeSunrise(sky,start,tithis[0].index,currentKarana)
+          :tithis[0].start;
+      }
+      for(const t of tithis.slice(1))t.exactStart=t.start;
+      // MC 1.36 and 1.38–1.39: keep each exact source interval explicit.
+      randhra=pakshaRandhraPeriods(tithis);
+      dailyDefects=dayDefectPeriods(bounds,weekday);
+    }
     const extra=[sunset,midday,...extraAngularCuts(sky,parts,withVargas)];
     if(request.activity==="upanayana"){
       bounds.aparahna=start+Math.ceil(2*(sunset-start)/3);
       extra.push(bounds.aparahna);
     }
-    const calendar=request.includeMuhurtaCalendarEvidence===true||["vivaha","upanayana","grihapraveshaNew","grihapraveshaRestored","devapratishtha",
-      "annaprashana","akshararambha","namakarana","vrata-start","vrata-udyapana"].includes(request.activity);
-    const durmuhurtas=calendar&&!request.activity.startsWith("vrata-")?durmuhurta(bounds,weekday):[];
     for(const slot of durmuhurtas)extra.push(slot.start,slot.end);
-    const contacts=calendar?mahapatas(date,start,end):[];
     for(const contact of contacts)extra.push(contact.start,contact.end);
+    for(const slot of dailyDefects)extra.push(slot.start,slot.end);
+    for(const slot of randhra.periods)extra.push(slot.start,slot.end);
     const times=joinPartitions(start,end,{...parts,guruVisibility:phases.Jupiter,shukraVisibility:phases.Venus},extra);
-    const tithis=tithiRows(parts.karana);
-    const context={...bounds,tithis,tithiKshaya:tithis.length===3,contacts,durmuhurtas};
+    const context={...bounds,tithis,tithiKshaya:tithis.length===3,contacts,durmuhurtas,
+      dailyDefects,pakshaRandhra:randhra.periods,pakshaRandhraUnresolved:randhra.unresolved};
     if(calendar){
       // MC 1.34, Piyushadhara. Distinguish the middle tithi of a
       // three-tithi sunrise day from a tithi touching three sunrise days.
@@ -108,6 +141,9 @@ export function createMuhurtaEngine(options){
       if(withVargas)row.shadvarga=chart.shadvarga;
       if(calendar){
         row.durmuhurta=rowAt(durmuhurtas,a)??null;
+        row.dailyDefect=rowAt(dailyDefects,a)??null;
+        row.pakshaRandhra=rowAt(randhra.periods,a)??null;
+        row.pakshaRandhraUnresolved=randhra.unresolved;
         const t=rowAt(tithis,a);
         row.calendar={masa:t.masa,kshaya:t.kshaya,vriddhi:t.vriddhi,
           mahapata:rowAt(contacts,a)?.type??null};
