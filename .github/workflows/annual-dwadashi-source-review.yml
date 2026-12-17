@@ -36,10 +36,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "20"
       - name: Install pinned Panchanga engine
@@ -67,7 +67,7 @@ jobs:
           }
           NODE
       - name: Upload fresh annual festival review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: fresh-festival-review-2030-2031
           path: artifacts/fresh-festival-review/*.json
@@ -75,7 +75,7 @@ jobs:
       - name: Compare generated Chaturmas against five approved years
         run: node scripts/audit-generated-chaturmas.mjs artifacts/dwadashi-review
       - name: Upload review-only JSON files
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ohd-dwadashi-review-2026-2031
           path: |
@@ -92,7 +92,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Download generated review-only JSON files
         uses: actions/download-artifact@v4
         with:
