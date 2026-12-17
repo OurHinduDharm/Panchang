@@ -38,6 +38,14 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
  assert.equal(calc?.calculationStatus,kalkiExpected?"selected":"unresolved");
  assert.equal(calc?.calculationEvidence,year===2041?"dharmasindhu-kalki-full-later-sayahna-paraviddha":"dharmasindhu-kalki-unique-regular-sayahna");
 
+ if([2041,2045,2049].includes(year)){
+   const cards=events.filter(e=>e.title==="कर्क संक्रान्ति");
+   assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule]),[[year+"-07-16","karka-sankranti-calendar-only"]]);
+   const row=result.calculation.automatic.records.find(e=>e.contentKey==="कर्क संक्रान्ति");
+   const evidence=JSON.parse(row.calculationEvidence);
+   assert.equal(evidence.ritualDate,null);
+   assert.deepEqual(evidence.windows,[]);
+ }
  if(year===2041){
    const cards=events.filter(e=>e.title==="नाग पंचमी");
    assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule??""]),[["2041-08-02",""]]);
