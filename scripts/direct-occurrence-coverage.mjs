@@ -832,7 +832,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           if(window==="udaya")return {date:d.date,ms:lo<=a&&a<hi?Infinity:0};
           if(window==="sayahna")return {date:d.date,ms:Math.max(0,Math.min(hi,b)-Math.max(lo,b-(b-a)/5))};
           const night=n-b,from=window==="nishita"?b+night*7/15:b,to=window==="nishita"?b+night*8/15:b+night/5;
-          return {date:d.date,ms:Math.max(0,Math.min(hi,to)-Math.max(lo,from))};
+          return {date:d.date,ms:Math.max(0,Math.min(hi,to)-Math.max(lo,from)),
+            full:from>=lo&&to<=hi,dawn:a};
         });
         const active=spans.filter(x=>x.ms>0);
         if(spans.every(x=>!Number.isNaN(x.ms))){
@@ -841,6 +842,11 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             const winners=active.filter(x=>x.ms===maximum);
             if(winners.length===1&&maximum>60000&&active.every(x=>x===winners[0]||maximum-x.ms>60000))date=winners[0].date;
           }else if(active.length===1&&active[0].ms>60000)date=active[0].date;
+          else if(window==="nishita"&&active.length===2){
+            const [lead,main]=active;
+            if(!lead.full&&main.full&&lead.dawn<lo&&lo<=main.dawn&&main.dawn<hi&&
+               Date.parse(main.date)-Date.parse(lead.date)===86400000&&main.ms-lead.ms>60000)date=main.date;
+          }
         }
       }
     }
