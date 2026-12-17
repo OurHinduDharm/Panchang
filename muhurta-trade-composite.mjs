@@ -68,13 +68,13 @@ export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=nu
   if(activity==="sell"){
    if(saleProfile!==null){
     check(benefics.length>0&&benefics.every(k=>[1,2,4,5,7,9,10].includes(chart[k].house),"benefics-kendra-trikona");
-    check(malefics.every(k=>[3,6,11].includes(chart[k].house),"malefics-3-6-11");
+    check(malefics.every(k=>[3,6,11].includes(chart[k].house)),"malefics-3-6-11");
    }
   }else if(activity==="shop"){
    check(chart.moon.house===1&&chart.venus.house===1,"moon-venus-lagna");
-   check(malefics.every(k=>![8,12].includes(chart[k].house),"malefics-not-8-12");
+   check(malefics.every(k=>![8,12].includes(chart[k].house)),"malefics-not-8-12");
    const remaining=benefics.filter(k=>k!=="moon"&&k!=="venus");
-   check(remaining.length>0&&remaining.every(k=>[2,10,11].includes(chart[k].house),"remaining-benefics-2-10-11");
+   check(remaining.length>0&&remaining.every(k=>[2,10,11].includes(chart[k].house)),"remaining-benefics-2-10-11");
   }
  }
  return {source:activity==="sell"&&saleProfile==="nss-2016-eight-grahas"?"MC 2.17; NSS 2016, printed pp.18–19":"MC 2.17 Satika; MC 1.32 Piyushadhara",
