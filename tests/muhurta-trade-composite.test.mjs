@@ -99,8 +99,10 @@ test("shared real ephemeris partitions feed all trade activities without publica
 test("general research screen preserves Bhadra relief without overriding unrelated yoga",()=>{
  const row=(barred,state)=>({yoga:{barred},decision:{bhadra:{state,reason:"fixture"}}});
  assert.equal(tradeGeneralScreen(row(false,"absent")).status,"matched");
- assert.equal(tradeGeneralScreen(row(false,"relief")).status,"matched");
- assert.deepEqual(tradeGeneralScreen(row(true,"relief")).failed,["nitya-yoga"]);
+ assert.equal(tradeGeneralScreen(row(false,"relief")).status,"not-matched");
+ assert.deepEqual(tradeGeneralScreen(row(false,"relief")).failed,["bhadra-relief-urgent-only"]);
+ assert.deepEqual(tradeGeneralScreen(row(false,"relief")).relieved,["bhadra-fixture"]);
+ assert.deepEqual(tradeGeneralScreen(row(true,"relief")).failed,["nitya-yoga","bhadra-relief-urgent-only"]);
  assert.deepEqual(tradeGeneralScreen(row(true,"relief")).relieved,["bhadra-fixture"]);
  assert.equal(tradeGeneralScreen(row(false,"avoid")).status,"not-matched");
  assert.equal(tradeGeneralScreen(row(false,"unknown")).status,"unavailable");
