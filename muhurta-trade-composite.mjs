@@ -84,8 +84,29 @@ export function tradeCompositeIntervals({activity,start,end,weekday,panchanga,ch
 
 // MC 1.34–45 evidence from the common engine. This is a separate
 // research screen, not a declaration that every trade rite uses it.
-export function tradeGeneralScreen(row){
+export function tradeGeneralScreen(row,activity="buy"){
  const failed=[],missing=[],relieved=[];
+ const chart=row?.grahas;
+ const d9Complete=chart&&grahas.every(k=>valid(chart[k]?.house,1,12)&&valid(chart[k]?.navamshaHouse,1,12)&&["benefic","malefic"].includes(chart[k]?.nature));
+ if(!d9Complete)missing.push("mc1.32-chart-and-navamsa");
+ else if((chart.ketu.house-chart.rahu.house+12)%12!==6)missing.push("mc1.32-node-opposition");
+ else{
+  if(chart.moon.house===1){
+   if(activity==="shop"&&chart.moon.nature==="benefic")missing.push("mc1.32-moon-vipani-reconciliation");
+   else failed.push("mc1.32-moon-in-lagna");
+  }
+  for(const k of grahas.filter(k=>k!=="moon"&&chart[k].nature==="malefic")){
+   if(chart[k].house===1)failed.push("mc1.32-malefic-in-lagna-"+k);
+  }
+  if(chart.moon.navamshaHouse===1)failed.push("mc1.32-moon-in-navamsha-lagna");
+  for(const k of grahas.filter(k=>k!=="moon"&&chart[k].nature==="malefic")){
+   if(chart[k].navamshaHouse===1)failed.push("mc1.32-malefic-in-navamsha-lagna-"+k);
+  }
+ }
+ // Printed Piyushadhara p.25 separates the kuna-navamsa rule; its exact
+ // operational test is unresolved. Printed p.26 event buffers are not yet
+ // tied to complete eclipse/utpata/graha-yuddha evidence for trade.
+ missing.push("mc1.32-kuna-navamsa-scope","mc1.32-event-buffer-scope");
  if(row?.yoga?.barred===true)failed.push("nitya-yoga");
  else if(row?.yoga?.barred!==false)missing.push("nitya-yoga");
  const bhadra=row?.decision?.bhadra;
@@ -121,11 +142,11 @@ export function tradeGeneralScreen(row){
  if(vedha&&(vedha.blocked?.length||vedha.uncertain?.length))missing.push("sapta-shalaka-trade-scope-review");
  return {source:"MC 1.34–45; Piyushadhara commentary",status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing,relieved};
 }
-function intersectGeneral(rows,sourceRows){
+function intersectGeneral(rows,sourceRows,activity="buy"){
  const windows=[];
  const evidence=rows.map((row,i)=>{
   const source=sourceRows[i];
-  const general=source?.start===row.start&&source?.end===row.end?tradeGeneralScreen(source):tradeGeneralScreen(null);
+  const general=source?.start===row.start&&source?.end===row.end?tradeGeneralScreen(source,activity):tradeGeneralScreen(null,activity);
   const combinedStatus=[row.status,general.status].includes("not-matched")?"not-matched":
    [row.status,general.status].includes("unavailable")?"unavailable":row.status;
   if(combinedStatus==="matched"){
@@ -147,7 +168,7 @@ export function tradeCompositeDay(engine,date,{activity,saleProfile=null}={}){
  const panchanga=rows.map(r=>({start:r.start,end:r.end,tithi:r.tithi,nakshatra:r.nakshatra,lagna:r.lagna?.rashi}));
  const charts=rows.map(r=>({start:r.start,end:r.end,grahas:r.grahas,abhijit:r.grahas?.moon?.abhijit??null}));
  const result=tradeCompositeIntervals({activity,saleProfile,start,end,weekday,panchanga,charts});
- const generalResearch=result.status==="unavailable"?{rows:[],windows:[],status:"unavailable"}:intersectGeneral(result.rows,rows);
+ const generalResearch=result.status==="unavailable"?{rows:[],windows:[],status:"unavailable"}:intersectGeneral(result.rows,rows,activity);
  return {...result,generalResearch,date,activity,saleProfile:activity==="sell"?saleProfile:null,start,end,weekday,
   observer:day.observer,provenance:day.provenance,nodeModel:day.nodeModel,timeSource:day.timeSource,
   scope:"trade-source-conditions-only",activityScope:activity==="shop"?"vipani-trade-in-shop":activity==="buy"?"general-purchase":"general-sale",publicationApproved:false};
