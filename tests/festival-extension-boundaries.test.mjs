@@ -101,6 +101,16 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
  ];
  for(const [title,md] of autumn)
    assert.deepEqual(events.filter(e=>e.title===title).map(e=>[e.date,e.muhurtaRule]),md?[[year+"-"+md,""]]:[]);
+ if(year===2043||year===2047){
+   const date=year===2043?"2043-02-01":"2047-04-16";
+   const card=events.find(e=>e.title==="मासिक कालाष्टमी"&&e.date===date);
+   assert.ok(card);
+   assert.equal(card.muhurtaRule,"kalashtami-calendar-only");
+ }
+ if(year===2044)
+   assert.deepEqual(events.filter(e=>e.title==="श्री वामनावतार भगवान का प्राकट्य").map(e=>[e.date,e.muhurtaRule]),[["2044-09-04",""]]);
+ if(year===2045)
+   assert.deepEqual(events.filter(e=>e.title==="गोस्वामी तुलसीदास जयंती").map(e=>[e.date,e.muhurtaRule]),[["2045-08-18",""]]);
  const rites={
    2043:["2043-12-06","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
    2044:["2044-11-24","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
