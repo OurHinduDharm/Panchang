@@ -1327,6 +1327,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const cycle=candidate?.cycle;
     const interior=cycle&&cycle.first>year+"-01-01"&&cycle.last<year+"-12-31";
     let date=interior&&candidate.rises.length===1?candidate.rises[0].date:undefined;
+    if(month==="कार्तिक"&&interior&&candidate.rises.length===2){
+      const [f,l]=candidate.rises,i=days.indexOf(f),p=days[i-1],n=days[i+2],m=60000;
+      const dawn=Date.parse(l.sunrise),tail=Date.parse(cycle.end)-dawn;
+      if(p?.date===cycle.first&&l.date===cycle.last&&days[i+1]===l&&n&&
+         completeDay(p,f)&&completeDay(f,l)&&completeDay(l,n)&&
+         p.sunriseMasa===previousMonth&&f.sunriseMasa===month&&l.sunriseMasa===month&&
+         p.tithis[0]?.index===14&&f.tithis.length===1&&l.tithis[1]?.index===16&&
+         Date.parse(p.sunrise)<Date.parse(cycle.start)&&Date.parse(cycle.start)<Date.parse(f.sunrise)&&
+         m<tail&&tail<(Date.parse(l.sunset)-dawn)/5-m)date=f.date;
+    }
     let first=cycle?.first,last=cycle?.last,tithi=date?month+" कृष्ण प्रतिपदा":undefined;
     if(!date){
       // Independently locate the first sunrise after the physical

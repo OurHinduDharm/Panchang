@@ -525,6 +525,19 @@ export function selectPurnimantaMonthStart(dailyPanchang,month,index=15){
   const candidate=candidates.length===1?candidates[0]:null;
   if(candidate?.complete&&candidate.rises.length===1)
     return {date:candidate.rises[0].date,evidence:index===15?"purnimanta-regular-krishna-pratipada-unique-sunrise":"purnimanta-regular-amavasya-unique-sunrise"};
+  // This is a month identity at sunrise, not a Kartika snana date.
+  // Use the first new-month sunrise only if it begins a complete
+  // Pratipada day, with a short repeated dawn on the following day.
+  if(month==="कार्तिक"&&index===15&&candidate?.complete&&candidate.rises.length===2){
+    const [a,b]=candidate.rises,[prior,first,second]=candidate.cycle;
+    const ms=Date.parse;
+    if(candidate.cycle.length===3&&a===first&&b===second&&prior.sunriseMasa==="आश्विन"&&
+       prior.tithis[0]?.index===14&&prior.tithis.at(-1)?.index===15&&a.sunriseMasa===month&&b.sunriseMasa===month&&
+       first.tithis.length===1&&first.tithis[0].endTime===second.sunrise&&second.tithis[1]?.index===16&&
+       ms(second.tithis[0].endTime)>ms(second.sunrise)+60000&&
+       ms(second.tithis[0].endTime)<ms(second.sunrise)+(ms(second.sunset)-ms(second.sunrise))/5-60000)
+      return {date:first.date,evidence:"purnimanta-kartika-first-complete-pratipada-sunrise"};
+  }
   // Shani Jayanti: the two verified Pithoragarh vriddhi cases (2038,
   // 2039) have one complete sunrise-to-sunrise day followed only by
   // a morning tail before Madhyahna. Use the complete day, not a date
