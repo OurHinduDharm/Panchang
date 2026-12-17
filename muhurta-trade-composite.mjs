@@ -119,6 +119,7 @@ export function tradeGeneralScreen(row){
   else if(monthKind!=="ordinary")missing.push("month-kind");
  }
  if(row?.durmuhurta)missing.push("durmuhurta-trade-scope-review");
+ if(row?.mc132Buffer)failed.push("mc1.32-"+row.mc132Buffer.kind+"-midpoint-20-palas");
  if(row?.dailyDefect)failed.push("mc1.38-39-day-slot-"+row.dailyDefect.ordinal);
  if(row?.pakshaRandhra)failed.push("mc1.36-randhra-tithi-"+row.pakshaRandhra.ordinal);
  if(row?.pakshaRandhraUnresolved===true)missing.push("mc1.36-exact-tithi-start");
