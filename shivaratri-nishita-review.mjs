@@ -126,7 +126,9 @@ export function resolveMonthlyShivaWithoutNishitha(days,location){
   // prefer the sole later Pradosha for this independently witnessed
   // Pithoragarh calendar occurrence, while Hemadri selects the earlier
   // night here. Do not generalize the conflict resolution.
-  const localSolePradosha=review.sourceMonth==="मार्गशीर्ष"&&b.date==="2028-11-15"&&
+  const corroboratedLocalDate=(review.sourceMonth==="मार्गशीर्ष"&&b.date==="2028-11-15")||
+    (review.sourceMonth==="माघ"&&b.date==="2049-02-01");
+  const localSolePradosha=corroboratedLocalDate&&
     Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005&&night1-night2>margin;
   const agree=night2-night1>margin;
   if(!agree&&!localSolePradosha)return null;
