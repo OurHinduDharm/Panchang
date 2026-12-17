@@ -23,8 +23,17 @@ test("shop explicit rules, no missing-planet approval",()=>{
  assert.ok(tradeDecision({...shop,weekday:2}).failed.includes("tuesday"));
  assert.ok(tradeDecision({...shop,grahas:{...shopChart,moon:{house:4,nature:"benefic"}}}).failed.includes("moon-venus-lagna"));
  assert.ok(tradeDecision({...shop,grahas:{...shopChart,rahu:{house:12,nature:"malefic"},ketu:{house:6,nature:"malefic"}}}).failed.includes("malefics-not-8-12"));
+ assert.ok(tradeDecision({...shop,grahas:{...shopChart,rahu:{house:8,nature:"malefic"}}}).failed.includes("malefics-not-8-12"));
  assert.equal(tradeDecision({...shop,nakshatra:1,abhijit:null}).status,"unavailable");
  assert.ok(tradeDecision({...shop,grahas:{...shopChart,jupiter:{house:4,nature:"benefic"}}}).failed.includes("remaining-benefics-2-10-11"));
+});
+test("MC 2.17 vipani star classes are exhaustive and separate from Abhijit",()=>{
+ const prescribed=[0,3,4,7,11,12,13,16,20,25,26];
+ for(let n=0;n<27;n++){
+  const result=tradeDecision({...shop,nakshatra:n,abhijit:false});
+  assert.equal(result.status==="matched",prescribed.includes(n),"nakshatra "+n);
+ }
+ assert.equal(tradeDecision({...shop,nakshatra:1,abhijit:true}).status,"matched");
 });
 test("exact chart boundary and no invented gap",()=>{
  const panchanga=[{start:0,end:1000,nakshatra:1,tithi:2,lagna:1}];
