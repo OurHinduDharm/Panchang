@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {tradeDecision,tradeCompositeIntervals,tradeCompositeDay,tradeGeneralScreen,tradeNakshatraPrescription} from "../muhurta-trade-composite.mjs";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
+import {dayDefectPeriods,pakshaRandhraPeriods,panchangaDefectConstants} from "../muhurta-engine/panchanga-defects.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 const sellChart={sun:{house:3,nature:"malefic"},moon:{house:4,nature:"benefic"},mars:{house:6,nature:"malefic"},mercury:{house:7,nature:"benefic"},jupiter:{house:9,nature:"benefic"},venus:{house:10,nature:"benefic"},saturn:{house:11,nature:"malefic"},rahu:{house:3,nature:"malefic"},ketu:{house:9,nature:"malefic"}};
 const sale={activity:"sell",saleProfile:"nss-2016-eight-grahas",nakshatra:1,tithi:2,weekday:2,lagna:1,grahas:sellChart};
@@ -148,4 +149,58 @@ test("both traditional commentaries allow benefics in second house for sale",()=
    if(saleProfile==="strict-nine-graha-research")assert.ok(result.failed.includes("malefics-3-6-11"));
   }
  }
+});
+
+test("MC1.38–39 weekday day-slots use the local daylight sixteenths",()=>{
+ const sunrise=Date.UTC(2026,5,1,0),sunset=sunrise+13*60*60*1000+17*60*1000+31*1000;
+ const expected=[
+  [6,7,8,10,14],[4,6,8,9,12,13,14],[2,3,4,6,10],
+  [2,4,8,9,10,14],[2,6,12,14,15,16],[4,5,6,9,10,12,14],[1,2,8,10,11,12]
+ ];
+ for(let weekday=0;weekday<7;weekday++){
+  const periods=dayDefectPeriods({sunrise,sunset,weekday});
+  assert.deepEqual(periods.map(p=>p.ordinal),expected[weekday]);
+  for(const period of periods){
+   assert.equal(period.start,sunrise+Math.ceil((sunset-sunrise)*(period.ordinal-1)/16));
+   assert.equal(period.end,sunrise+Math.ceil((sunset-sunrise)*period.ordinal/16));
+   assert.ok(period.start>=sunrise&&period.end<=sunset);
+  }
+ }
+ assert.equal(panchangaDefectConstants.ghatiMs,24*60*1000);
+ assert.throws(()=>dayDefectPeriods({sunrise,sunset,weekday:7}),RangeError);
+});
+
+test("MC1.36 paksha-randhra ghati limits apply to both pakshas with exact tithi starts",()=>{
+ const start=Date.UTC(2026,0,1);
+ const rows=[3,5,7,8,11,13,18,20,22,23,26,28].map((index,i)=>({index,exactStart:start+i*100000}));
+ const result=pakshaRandhraPeriods(rows);
+ const expected=[8,9,14,25,10,5,8,9,14,25,10,5];
+ assert.equal(result.unresolved,false);
+ assert.deepEqual(result.periods.map(p=>p.ghatis),expected);
+ result.periods.forEach((p,i)=>{
+  assert.equal(p.start,rows[i].exactStart);
+  assert.equal(p.end-p.start,expected[i]*24*60*1000);
+ });
+ assert.equal(pakshaRandhraPeriods([{index:3}]).unresolved,true);
+ assert.throws(()=>pakshaRandhraPeriods(null),TypeError);
+});
+
+test("MC1.36–39 interval evidence is opt-in and does not change normal day output",()=>{
+ const engine=createMuhurtaEngine(options),date="2026-12-14";
+ const ordinary=engine.day(date,{activity:"buy"});
+ const research=engine.day(date,{activity:"buy",includeMuhurtaCalendarEvidence:true});
+ assert.ok(ordinary.rows.every(r=>!Object.hasOwn(r,"dailyDefect")&&!Object.hasOwn(r,"pakshaRandhra")));
+ assert.ok(research.dailyDefects.length>0);
+ assert.equal(research.dailyDefects[0].source,"MC 1.37–39");
+ for(const row of research.rows){
+  if(row.dailyDefect){
+   assert.ok(row.start>=row.dailyDefect.start);
+   assert.ok(row.end<=row.dailyDefect.end);
+  }
+  if(row.pakshaRandhra){
+   assert.ok(row.start>=row.pakshaRandhra.start);
+   assert.ok(row.end<=row.pakshaRandhra.end);
+  }
+ }
+ assert.equal(research.publicationApproved,undefined);
 });
