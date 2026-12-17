@@ -66,8 +66,8 @@ test("shared real ephemeris partitions feed all trade activities without publica
  // A single real sunrise day is reused across activities; buy decisions
  // must not become a gate on sale or shop.
  for(const date of ["2026-12-14","2033-07-23","2040-12-30"]){
-  const day=engine.day(date,{activity:"buy"});
-  const host={day:(d,request)=>{assert.equal(d,date);assert.equal(request.activity,"buy");return day}};
+  const day=engine.day(date,{activity:"buy",includeMuhurtaCalendarEvidence:true});
+  const host={day:(d,request)=>{assert.equal(d,date);assert.equal(request.activity,"buy");assert.equal(request.includeMuhurtaCalendarEvidence,true);return day}};
   for(const activity of ["buy","sell","shop"]){
    const saleProfile=activity==="sell"?"nss-2016-eight-grahas":null;
    const r=tradeCompositeDay(host,date,{activity,saleProfile});
@@ -96,20 +96,30 @@ test("shared real ephemeris partitions feed all trade activities without publica
  }
 });
 
-test("general research screen preserves Bhadra relief without overriding unrelated yoga",()=>{
- const row=(barred,state)=>({yoga:{barred},decision:{bhadra:{state,reason:"fixture"}}});
+test("general research screen covers MC1.34 evidence and preserves urgent-only relief",()=>{
+ const base={calendar:{masa:{kind:"ordinary"},kshaya:false,vriddhi:false,mahapata:null},
+  limbs:{tithi:1},grahas:{jupiter:{house:2},mercury:{house:3}}};
+ const row=(barred,state,extra={})=>({...base,...extra,yoga:{barred},decision:{bhadra:{state,reason:"fixture"}}});
  assert.equal(tradeGeneralScreen(row(false,"absent")).status,"matched");
  assert.equal(tradeGeneralScreen(row(false,"relief")).status,"not-matched");
  assert.deepEqual(tradeGeneralScreen(row(false,"relief")).failed,["bhadra-relief-urgent-only"]);
  assert.deepEqual(tradeGeneralScreen(row(false,"relief")).relieved,["bhadra-fixture"]);
  assert.deepEqual(tradeGeneralScreen(row(true,"relief")).failed,["nitya-yoga","bhadra-relief-urgent-only"]);
  assert.deepEqual(tradeGeneralScreen(row(true,"relief")).relieved,["bhadra-fixture"]);
- assert.equal(tradeGeneralScreen(row(false,"avoid")).status,"not-matched");
+ assert.deepEqual(tradeGeneralScreen(row(false,"avoid")).failed,["bhadra"]);
  assert.equal(tradeGeneralScreen(row(false,"unknown")).status,"unavailable");
  assert.equal(tradeGeneralScreen(null).status,"unavailable");
  assert.equal(tradeGeneralScreen(row(undefined,"absent")).status,"unavailable");
+ assert.ok(tradeGeneralScreen(row(false,"absent",{limbs:{tithi:30}})).failed.includes("amavasya"));
+ assert.ok(tradeGeneralScreen(row(false,"absent",{calendar:{...base.calendar,mahapata:"Vyatipata"}})).failed.includes("mahapata-vyatipata"));
+ assert.ok(tradeGeneralScreen(row(false,"absent",{calendar:{...base.calendar,masa:{kind:"adhika"}}})).failed.includes("month-adhika"));
+ assert.ok(tradeGeneralScreen(row(false,"absent",{calendar:{...base.calendar,kshaya:true},grahas:{...base.grahas,jupiter:{house:1}}})).relieved.includes("tithi-kshaya-jupiter-kendra"));
+ assert.ok(tradeGeneralScreen(row(false,"absent",{calendar:{...base.calendar,kshaya:true}})).failed.includes("tithi-kshaya"));
+ assert.ok(tradeGeneralScreen(row(false,"absent",{calendar:{...base.calendar,vriddhi:true},grahas:{...base.grahas,mercury:{house:10}}})).relieved.includes("tithi-vriddhi-mercury-kendra"));
+ assert.ok(tradeGeneralScreen(row(false,"absent",{calendar:{...base.calendar,vriddhi:true}})).failed.includes("tithi-vriddhi"));
+ assert.ok(tradeGeneralScreen(row(false,"absent",{durmuhurta:{start:1,end:2}})).missing.includes("durmuhurta-trade-scope-review"));
+ assert.ok(tradeGeneralScreen(row(false,"absent",{decision:{bhadra:{state:"absent"},vedha:{blocked:["moon"]}}})).missing.includes("sapta-shalaka-trade-scope-review"));
 });
-
 test("primary nakshatra prescription separates favored, mutually prohibited and unlisted stars",()=>{
  const counts={favored:0,prohibited:0,unlisted:0};
  for(let n=0;n<27;n++){
