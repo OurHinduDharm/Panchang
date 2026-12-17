@@ -66,11 +66,15 @@ for(const year of years){
     for(const w of r.windows){
      const evidence=r.rows.map((match,i)=>({match,chart:day.rows[i]}))
       .filter(({match})=>match.status==="matched"&&match.start<w.end&&match.end>w.start)
-      .map(({match,chart})=>({
-       start:Math.max(match.start,w.start),end:Math.min(match.end,w.end),
-       tithi:chart.tithi,nakshatra:chart.nakshatra,lagna:chart.lagna?.rashi??null,
-       grahas:Object.fromEntries(Object.entries(chart.grahas??{}).map(([id,g])=>[id,{house:g.house,nature:g.nature}]))
-      }));
+      .map(({match,chart})=>{
+       const general=r.generalResearch.rows.find(x=>x.start===match.start&&x.end===match.end)?.general??null;
+       return {
+        start:Math.max(match.start,w.start),end:Math.min(match.end,w.end),
+        tithi:chart.tithi,nakshatra:chart.nakshatra,lagna:chart.lagna?.rashi??null,
+        grahas:Object.fromEntries(Object.entries(chart.grahas??{}).map(([id,g])=>[id,{house:g.house,nature:g.nature}])),
+        general:general?{status:general.status,failed:general.failed,missing:general.missing,relieved:general.relieved}:null
+       };
+      });
      rareCandidates.push({date,activity,saleProfile,sourceWindow:w,
       generalScreenMatched:r.generalResearch.windows.some(x=>x.start<=w.start&&x.end>=w.end),evidence});
     }
