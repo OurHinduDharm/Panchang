@@ -79,6 +79,12 @@ for(const year of [2041,2042,2043,2044,2045,2046,2048,2049,2050])test("verified 
    const src=result.calculation.automatic.records.find(r=>r.ruleId==="diwali-lakshmi-pradosha-date");
    assert.equal(src.calculationEvidence,year===2046?"diwali-local-no-pradosha-calendar-only":"diwali-dual-pradosha-later-longer");
  }
+ if(year===2043){
+   const cards=events.filter(e=>e.title==="नाग पंचमी");
+   assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule??""]),[["2043-08-09",""]]);
+   const row=result.calculation.automatic.records.find(e=>e.contentKey==="नाग पंचमी");
+   assert.equal(row.calculationEvidence,"dharmasindhu-nag-first-short-vedha-later-short-tail");
+ }
  if(year===2043||year===2044){
    const cards=events.filter(e=>e.title==="गंगा दशहरा");
    assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule??""]),[[year===2043?"2043-06-17":"2044-06-05",""]]);
