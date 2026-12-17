@@ -272,3 +272,20 @@ test("Pithoragarh 2027: only the second day has Hasta-Aparahna overlap", {timeou
     )};
   })),null);
 });
+
+test("the 2030 Pithoragarh Samaveda card agrees with full local Hasta Aparahna and checked eclipse evidence", async()=>{
+  const {readFile} = await import("node:fs/promises");
+  const {collectLocalEclipseEvidence,attachLocalEclipseEvidence} = await import("../scripts/annual-local-eclipse-evidence.mjs");
+  const {ordinarySamavedaWitness} = await import("../scripts/annual-samaveda-witness.mjs");
+  const read = async path=>JSON.parse(await readFile(new URL(path,import.meta.url),"utf8"));
+  const annual=await read("../data/ohd-annual-panchang-review-2030.json");
+  assert.equal(ordinarySamavedaWitness(2030,annual.dailyPanchang),null,
+    "missing archived eclipse evidence cannot count as a clear day");
+  const eclipses=await collectLocalEclipseEvidence(2030,annual.location);
+  const days=attachLocalEclipseEvidence(annual.dailyPanchang,eclipses,2030);
+  const witness=ordinarySamavedaWitness(2030,days);
+  assert.deepEqual(witness,{date:"2030-08-31",first:"2030-08-31",last:"2030-09-01",fullAparahna:true});
+  const cards=(await Promise.all([8,9].map(m=>read(`../data/festivals/2030-0${m}.json`))))
+    .flatMap(month=>month.events.filter(e=>e.title==="सामवेदियों का उपाकर्म"));
+  assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule]),[[witness.date,"samaveda-upakarma-aparahna"]]);
+});

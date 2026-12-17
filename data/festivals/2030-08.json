@@ -409,6 +409,17 @@
       "manvadiMonthKind": "regular",
       "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
       "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
+    },
+    {
+      "date": "2030-08-31",
+      "dateLabel": "31 अगस्त",
+      "title": "सामवेदियों का उपाकर्म",
+      "description": "सामवेदी द्विजों का उपाकर्म भाद्रपद शुक्ल पक्ष के हस्त नक्षत्र में किया जाता है। इसके लिए स्थानीय हस्त नक्षत्र की अपराह्ण-व्याप्ति देखी जाती है।",
+      "category": "उपाकर्म",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "भाद्रपद मास + हस्त नक्षत्र",
+      "muhurtaRule": "samaveda-upakarma-aparahna"
     }
   ]
 }
