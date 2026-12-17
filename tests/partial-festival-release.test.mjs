@@ -33,7 +33,7 @@ test("every selected occurrence reaches the committed partial cache, including s
     const data=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
     assert.ok(isPartialFestivalYear(data,year),year);
     assert.equal(data.eventCount+data.heldCount,data.registeredCount,year);
-    const purnimaFasts=data.events.filter(event=>event.title.endsWith(" पूर्णिमा व्रत"));
+    const purnimaFasts=data.events.filter(event=>event.title.endsWith(" पूर्णिमा व्रत")&&event.title!=="वट पूर्णिमा व्रत");
     assert.ok(purnimaFasts.length>=11 && purnimaFasts.length<=13,year);
     assert.equal(new Set(purnimaFasts.map(event=>event.date+"|"+event.title)).size,purnimaFasts.length,year);
   }
@@ -600,5 +600,17 @@ test("Tulasi and both Vat observances use verified local dates without replacing
   assert.equal(events.filter(r=>r.title==="देवउठनी एकादशी").length,1);
   assert.equal(events.filter(r=>r.title==="ज्येष्ठ पूर्णिमा").length,1);
   assert.equal(events.filter(r=>r.title==="ज्येष्ठ पूर्णिमा व्रत").length,1);
+ }
+});
+
+test("2031–2040 Tulasi and Vat cards are separate, including the first complete Amavasya in 2038 and 2039",()=>{
+ const dates=[["11-25","05-21","06-05"],["11-14","06-08","06-23"],["11-04","05-28","06-12"],["11-23","05-18","06-02"],["11-12","06-06","06-20"],["10-31","05-25","06-08"],["11-19","05-15","06-27"],["11-08","06-02","06-17"],["11-27","05-22","06-06"],["11-15","06-09","06-24"]];
+ const titles=["तुलसी विवाह","वट सावित्री व्रत","वट पूर्णिमा व्रत"];
+ for(let y=2031;y<=2040;y++){
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+y+".json",import.meta.url),"utf8"));
+  for(const [i,title] of titles.entries()){
+   const cards=events.filter(r=>r.title===title);
+   assert.deepEqual(cards.map(r=>[r.date,r.muhurtaRule||""]),[[y+"-"+dates[y-2031][i],""]],y+" "+title);
+  }
  }
 });

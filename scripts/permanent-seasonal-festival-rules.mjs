@@ -937,7 +937,7 @@ export const ordinaryHouseholdRites = [
   ["तुलसी विवाह","तुलसी विवाह","कार्तिक",11,"कार्तिक शुक्ल द्वादशी",
    "Dharmasindhu: Prabodh and Tulasi Vivaha, https://www.transliteral.org/pages/z80505064005/view; historical OHD Dwadashi cards and same-city 2041–2050 annual witnesses."],
   ["वट सावित्री व्रत","वट सावित्री व्रत","ज्येष्ठ",29,"ज्येष्ठ कृष्ण अमावस्या",
-   "Historical OHD northern Vat Savitri Amavasya practice, separate from Vat Purnima; Pithoragarh 2041–2050 local sunrise witnesses."],
+   "Nirnayasindhu II, Vat Savitri: Amavasya with earlier Chaturdashi precedence, https://www.transliteral.org/pages/z130527035146/view; Pithoragarh local witnesses including the first full day versus short second sunrise."],
   ["वट पूर्णिमा व्रत ज्येष्ठ पूर्णिमा","वट पूर्णिमा व्रत","ज्येष्ठ",14,"ज्येष्ठ शुक्ल पूर्णिमा",
    "Historical OHD Vat Purnima observance, separate from Amavasya Vat Savitri and monthly Purnima fasting; Pithoragarh 2041–2050 local sunrise witnesses."]
 ].map(([contentKey,title,month,index,hinduTithi,source])=>({
@@ -957,12 +957,25 @@ export const ordinaryHouseholdRites = [
       const end=Date.parse(cycle.at(-1).tithis.find(p=>p.index===index)?.endTime);
       const r=Date.parse(rises[0]?.sunrise);
       const complete=first>0&&i+1<days.length&&days.slice(first-1,i+1).every((d,j)=>completeDay(d,days[first+j]));
-      candidates.push(complete&&rises.length===1&&start+m<r&&r+m<end?rises[0].date:null);
+      if(complete&&rises.length===1&&start+m<r&&r+m<end)
+        candidates.push({date:rises[0].date,evidence:"regular-household-rite-unique-udaya"});
+      // Only the verified two-sunrise Amavasya shape: the first remains
+      // through sunset and the second ends before its Madhyahna begins.
+      // This is the Vat Savitri rule, not the neighbouring Shani card's.
+      else if(complete&&index===29&&rises.length===2){
+        const [first,second]=rises,ms=Date.parse;
+        const a=ms(first.sunrise),b=ms(second.sunrise),c=ms(second.sunset);
+        const fullFirst=start+m<a&&a<ms(first.sunset)&&ms(first.sunset)<b;
+        const tail=b+m<end&&end<b+(c-b)*2/5;
+        candidates.push(first.sunriseMasa===month&&second.sunriseMasa===month&&
+          ms(second.date)-ms(first.date)===86400000&&fullFirst&&tail
+            ?{date:first.date,evidence:"nirnayasindhu-vat-savitri-first-full-amavasya"}:null);
+      }else candidates.push(null);
     }
-    if(candidates.length!==1||!candidates[0])return {};
-    return {date:candidates[0],evidence:"regular-household-rite-unique-udaya"};
+    return candidates.length===1&&candidates[0]?candidates[0]:{};
   }
 }));
+
 
 export const majorFestivalRules = [
   {contentKey:"चैत्र नवरात्र पारण",ruleId:"chaitra-navratri-dashami-parana",ruleVersion:"1",
