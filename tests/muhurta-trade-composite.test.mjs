@@ -172,7 +172,7 @@ test("both traditional commentaries allow benefics in second house for sale",()=
  }
 });
 
-test("MC1.32 uses 10 palas before and after local midday and midnight",()=>{
+test("MC1.32 uses 10 palas before and after local midday and night midpoint",()=>{
  const midday=Date.UTC(2026,5,1,6),sunset=Date.UTC(2026,5,1,14),nextSunrise=Date.UTC(2026,5,2,0);
  const windows=mc132MidpointDefects({midday,sunset,nextSunrise});
  assert.deepEqual(windows.map(x=>x.kind),["midday","night-midpoint"]);
@@ -255,7 +255,7 @@ test("MC1.36–39 interval evidence is opt-in and does not change normal day out
  const engine=createMuhurtaEngine(options),date="2026-12-14";
  const ordinary=engine.day(date,{activity:"buy"});
  const research=engine.day(date,{activity:"buy",includeMuhurtaCalendarEvidence:true});
- assert.ok(ordinary.rows.every(r=>!Object.hasOwn(r,"dailyDefect")&&!Object.hasOwn(r,"pakshaRandhra")));
+ assert.ok(ordinary.rows.every(r=>!Object.hasOwn(r,"dailyDefect")&&!Object.hasOwn(r,"pakshaRandhra")&&!Object.hasOwn(r,"mc132Buffer")));
  assert.ok(research.dailyDefects.length>0);
  assert.equal(research.dailyDefects[0].source,"MC 1.37–39");
  for(const row of research.rows){
