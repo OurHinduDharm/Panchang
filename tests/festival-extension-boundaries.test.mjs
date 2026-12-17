@@ -39,6 +39,17 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
    assert.equal(events.filter(e=>e.date===date&&e.title==="दर्श अमावस्या").length,1);
  }
 
+ if(year===2049){
+   const title="मासिक शिवरात्रि",date="2049-02-01";
+   const cards=events.filter(e=>e.title===title&&e.hinduTithi==="माघ कृष्ण चतुर्दशी");
+   assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule]),[[date,""]]);
+   const row=result.calculation.automatic.records.find(e=>e.occurrenceId==="masik-shivaratri-nishita::28::2049-01-31");
+   assert.equal(row.date,date);
+   const evidence=JSON.parse(row.calculationEvidence);
+   assert.equal(evidence.selectionBasis,"nirnayasindhu-monthly-local-sole-later-pradosha");
+   assert.equal(evidence.sourcePrecedence.calendarLabelOnly,true);
+   assert.equal(evidence.sourcePrecedence.nightTithiWindow,undefined);
+ }
  const rites={
    2043:["2043-12-06","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
    2044:["2044-11-24","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
