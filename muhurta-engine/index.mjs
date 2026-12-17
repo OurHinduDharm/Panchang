@@ -29,7 +29,8 @@ function tithiRows(karanas){
 }
 
 export function tithiStartBeforeSunrise(sky,sunrise,tithiIndex,currentKaranaIndex){
-  if(currentKaranaIndex===2*tithiIndex)return sunrise;
+  // Even the first karana can have begun before sunrise; never infer the
+  // tithi start from its current half. Always recover the prior first-karana boundary.
   const searchStart=sunrise-30*HOUR;
   const prior=forwardAngleIntervals({start:searchStart,end:sunrise,divisions:60,
     angleAt:t=>sky.epoch(t).instant.angle("Karana")});
