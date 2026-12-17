@@ -614,3 +614,10 @@ test("2031–2040 Tulasi and Vat cards are separate, including the first complet
   }
  }
 });
+
+test("the complete first sunrise day resolves two distinct Goddess Jayantis without a worship time",()=>{
+ for(const [y,title,date] of [[2042,"श्री पार्वती जयंती","2042-06-25"],[2046,"श्री कुब्जिका जयंती","2046-05-03"]]){
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+y+".json",import.meta.url),"utf8"));
+  assert.deepEqual(events.filter(r=>r.title===title).map(r=>[r.date,r.muhurtaRule||""]),[[date,""]]);
+ }
+});
