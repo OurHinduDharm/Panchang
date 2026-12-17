@@ -60,3 +60,88 @@ export function pakshaRandhraPeriods(tithis){
   return Object.freeze({periods:Object.freeze(periods),unresolved});
 }
 export const panchangaDefectConstants=Object.freeze({ghatiMs:GHATI_MS,dayParts:DAY_PARTS,randhraGhatis:RANDHRA_GHATIS});
+
+
+// MC 1.44, Piyushadhara's quotation from Kashyapa-Samhita:
+// limb weights sum to 30 and are proportionally scaled to actual Vishti span.
+const BHADRA_LIMBS=Object.freeze([
+  Object.freeze({limb:"mukha",weight:5,result:"कार्यहानि"}),
+  Object.freeze({limb:"kantha",weight:1,result:"मृत्यु"}),
+  Object.freeze({limb:"vaksha",weight:11,result:"निःस्वता"}),
+  Object.freeze({limb:"nabhi",weight:4,result:"च्युति"}),
+  Object.freeze({limb:"kati",weight:6,result:"उन्मत्तता"}),
+  Object.freeze({limb:"puccha",weight:3,result:"ध्रुव जय"})
+]);
+
+// Ratnamala's separately quoted prahara table in Piyushadhara's
+// commentary on MC 1.44. This is evidence only, not merged with Kashyapa's
+// proportional limb method and not a routine permission to trade in tail.
+const BHADRA_PRAHARA=Object.freeze({
+  3:Object.freeze({mukha:5,puccha:8}),
+  7:Object.freeze({mukha:2,puccha:1}),
+  10:Object.freeze({mukha:7,puccha:6}),
+  14:Object.freeze({mukha:4,puccha:3}),
+  17:Object.freeze({mukha:8,puccha:7}),
+  21:Object.freeze({mukha:3,puccha:2}),
+  24:Object.freeze({mukha:6,puccha:5}),
+  28:Object.freeze({mukha:1,puccha:4})
+});
+
+/**
+ * Kashyapa-Samhita limb proportions quoted by Piyushadhara on MC 1.44.
+ * The limb durations scale to the complete actual Vishti span. This does
+ * not grant ordinary auspicious eligibility to any Bhadra limb.
+ */
+export function bhadraLimbPeriods({start,end}={}){
+  if(!validInterval(start,end))throw new RangeError("Complete Vishti interval required");
+  const duration=end-start,periods=[];
+  let cursor=start,cumulative=0;
+  for(const item of BHADRA_LIMBS){
+    const previous=cumulative;
+    cumulative+=item.weight;
+    const next=cumulative===30?end:start+Math.ceil(duration*cumulative/30);
+    if(!validInterval(cursor,next))throw new RangeError("Invalid Bhadra limb boundary");
+    periods.push(Object.freeze({...item,start:cursor,end:next,
+      source:"Kashyapa-Samhita quoted in Piyushadhara on MC 1.44"}));
+    cursor=next;
+    if(cumulative<=previous)throw new RangeError("Invalid Bhadra proportion");
+  }
+  return Object.freeze(periods);
+}
+
+/**
+ * Separate Ratnamala face/tail prahara windows quoted in Piyushadhara on
+ * MC 1.44. Prahara = full tithi duration / 8. Face is the first five
+ * ghaṭīs of its named prahara; tail is the final three. The result is
+ * intersected with the independently supplied full Vishti interval.
+ *
+ * tithiIndex is zero-based (0..29); exact tithi boundaries are mandatory.
+ */
+export function ratnamalaBhadraFaceTail({tithiIndex,tithiStart,tithiEnd,bhadraStart,bhadraEnd}={}){
+  if(!Number.isInteger(tithiIndex)||tithiIndex<0||tithiIndex>29||
+     !validInterval(tithiStart,tithiEnd)||!validInterval(bhadraStart,bhadraEnd)||
+     bhadraStart<tithiStart||bhadraEnd>tithiEnd)
+    return Object.freeze({status:"unresolved",reason:"exact-tithi-or-vishti-bounds",periods:Object.freeze([])});
+  const spec=BHADRA_PRAHARA[tithiIndex];
+  if(!spec)return Object.freeze({status:"not-applicable",reason:"not-a-vishti-tithi",periods:Object.freeze([])});
+  const tithiDuration=tithiEnd-tithiStart;
+  const prahara=tithiDuration/8;
+  const boundary=n=>tithiStart+Math.round(tithiDuration*n/8);
+  const source="Ratnamala quoted in Piyushadhara on MC 1.44";
+  const raw=[
+    {kind:"mukha",ordinal:spec.mukha,start:boundary(spec.mukha-1),end:boundary(spec.mukha-1)+5*GHATI_MS},
+    {kind:"puccha",ordinal:spec.puccha,start:boundary(spec.puccha)-3*GHATI_MS,end:boundary(spec.puccha)}
+  ];
+  const periods=raw.map(slot=>{
+    const praharaStart=boundary(slot.ordinal-1),praharaEnd=boundary(slot.ordinal);
+    const requested=slot.kind==="mukha"?5*GHATI_MS:3*GHATI_MS;
+    if(slot.end>praharaEnd||slot.start<praharaStart||prahara<requested)
+      return Object.freeze({...slot,source,complete:false,start:null,end:null});
+    const start=Math.max(slot.start,bhadraStart),end=Math.min(slot.end,bhadraEnd);
+    return Object.freeze({...slot,start,end,source,complete:start===slot.start&&end===slot.end,
+      overlap:start<end});
+  });
+  const complete=periods.every(p=>p.complete&&p.overlap);
+  return Object.freeze({status:complete?"calculated":"partial",praharaMs:prahara,
+    periods:Object.freeze(periods),source,interpretation:"Ratnamala profile; separate from Kashyapa limb proportions"});
+}
