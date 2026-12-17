@@ -8,13 +8,28 @@ import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 const key="अनंत चतुर्दशी", ruleId="anant-bhadrapada-chaturdashi-udaya", ruleVersion="1";
 const label="भाद्रपद शुक्ल चतुर्दशी";
 const basis="dharmasindhu-regular-unique-six-ghatika-sunrise";
+const skippedDawn="dharmasindhu-regular-skipped-sunrise-madhyahna";
 const ms=Date.parse,minute=60000;
 
 export function reviewAnantChaturdashi(dailyPanchang){
   const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
   const rows=reviewTithiWindowCycles(days,[["anant","भाद्रपद",13]],
     (d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day").filter(r=>r.monthKind!=="adhika");
-  if(rows.length!==1||rows[0].monthKind!=="regular"||rows[0].windows.length!==2)return null;
+  if(rows.length!==1||rows[0].monthKind!=="regular")return null;
+  // When Chaturdashi is absent at both dawns, use its actual civil
+  // observance day only if it begins in the morning, spans all of
+  // Madhyahna and ends before the following dawn. No time is exposed.
+  if(rows[0].windows.length===1){
+    const w=rows[0].windows[0];
+    if(Number(w.date.slice(0,4))<2041)return null;
+    const day=days.find(d=>d.date===w.date);
+    const rise=ms(day?.sunrise),set=ms(day?.sunset),next=ms(day?.nextSunrise);
+    const daylight=set-rise,on=ms(w.start),off=ms(w.end);
+    if(daylight>0&&rise+minute<on&&on+minute<rise+daylight/5&&
+       rise+3*daylight/5+minute<off&&off+minute<next)return {date:w.date,basis:skippedDawn};
+    return null;
+  }
+  if(rows[0].windows.length!==2)return null;
   const [before,udaya]=rows[0].windows;
   const day=days.find(d=>d.date===udaya.date),prev=days.find(d=>d.date===before.date);
   const rise=ms(day.sunrise),set=ms(day.sunset),next=ms(day.nextSunrise);

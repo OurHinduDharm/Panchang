@@ -388,6 +388,18 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
       }
     }
+    if(year>=2041&&cycle&&cycle.first===cycle.last){
+      const i=days.findIndex(d=>d.date===cycle.first);
+      const [prev,day,next]=days.slice(Math.max(0,i-1),i+2);
+      if(i>0&&day?.date===cycle.first&&completeDay(prev,day)&&completeDay(day,next)){
+        const r=Date.parse(day.sunrise),z=Date.parse(day.sunset),n=Date.parse(next.sunrise);
+        const on=Date.parse(cycle.start),off=Date.parse(cycle.end),m=60000;
+        if(day.tithis[0]?.index===12&&next.tithis[0]?.index===14&&z>r&&
+           on-r>m&&5*(on-r+m)<z-r&&5*(off-r-m)>3*(z-r)&&n-off>m){
+          date=day.date;anantBasis="dharmasindhu-regular-skipped-sunrise-madhyahna";
+        }
+      }
+    }
     const anantId=[year,ruleId,key].join(":");
     const physical={date,first:cycle?.first,last:cycle?.last,mustHold:!date,hinduTithi:"भाद्रपद शुक्ल चतुर्दशी"};
     expected.set(anantId,{contentKey:key,ruleId,ruleVersion:"1",...physical,anantBasis});
