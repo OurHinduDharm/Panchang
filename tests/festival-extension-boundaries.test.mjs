@@ -1,0 +1,82 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {createRequire} from "node:module";
+import {isCalculatedFestivalYear} from "../festival-partial-year.mjs";
+import {firstMonthWindow} from "../scripts/first-festival-month-window.mjs";
+import {generateYear,generateAnnualPanchangBoundary} from "../scripts/generate-annual-dwadashi-review.mjs";
+import {calculateDirectAnnualScope} from "../scripts/calculate-direct-annual-scope.mjs";
+import {buildPartialRelease} from "../scripts/build-partial-festival-release.mjs";
+import {DIRECT_FESTIVAL_BOUNDARY_DAYS} from "../scripts/annual-adjacent-monthly-cycles.mjs";
+import {annualFestivalPanchangSampler} from "../scripts/annual-festival-panchang-sample.mjs";
+
+test("calculation supports 2050 and rejects 2051 before loading work",()=>{
+ assert.equal(isCalculatedFestivalYear(2050),true);
+ assert.equal(isCalculatedFestivalYear(2051),false);
+ assert.equal(firstMonthWindow(2050,12).includes("2050-12-31"),true);
+ assert.throws(()=>firstMonthWindow(2051,1),/Invalid early festival month/);
+});
+
+for(const year of [2041,2042,2043,2045,2046,2048,2049,2050])test("verified annual extension decisions: "+year,{timeout:150000},async()=>{
+ const astronomy=createRequire(import.meta.url)("astronomy-engine");
+ const catalogue=JSON.parse(readFileSync(new URL("../data/festival-content-master.json",import.meta.url)));
+ const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+ const sample=annualFestivalPanchangSampler(astronomy);
+ const {annualReview:annual}=await generateYear(year,{location,includeLegacyCatalogue:false,includeLocalEclipseEvidence:true,samplePanchang:sample});
+ const prev=generateAnnualPanchangBoundary(year-1,location,"end",DIRECT_FESTIVAL_BOUNDARY_DAYS,sample);
+ const next=generateAnnualPanchangBoundary(year+1,location,"start",DIRECT_FESTIVAL_BOUNDARY_DAYS+1,sample);
+ const result=calculateDirectAnnualScope({annual,previous:prev,next,catalogue,astronomy});
+ assert.deepEqual(result.coverage?.issues,[],JSON.stringify(result.issues));
+ const {events}=buildPartialRelease(result,year);
+ const dates=fragment=>events.filter(e=>e.title.includes(fragment)).map(e=>e.date);
+ if(year===2041||year===2042){
+   const expected=year===2041?"2041-04-10":"2042-03-30";
+   const siddhi=events.filter(e=>e.title==="चैत्र नवरात्र नवमी - सिद्धिदात्री पूजन");
+   assert.deepEqual(siddhi.map(e=>[e.date,e.muhurtaRule]),[[year===2041?"2041-04-09":"2042-03-29",""]]);
+   const card=events.filter(e=>e.title==="चैत्र नवरात्र पारण");
+   assert.deepEqual(card.map(e=>[e.date,e.muhurtaRule]),[[expected,"navratri-parana"]]);
+   const record=result.calculation.automatic.records.find(e=>e.ruleId==="chaitra-navratri-dashami-parana");
+   assert.equal(record.calculationEvidence,"chaitra-repeated-navami-second-morning-dashami");
+ }
+ if(year===2042){
+   assert.deepEqual(dates("श्रावण सोमवार"),["2042-07-07","2042-07-14","2042-08-18","2042-08-25"]);
+   assert.deepEqual(dates("मंगला गौरी व्रत"),["2042-07-08","2042-07-15","2042-08-19","2042-08-26"]);
+ }
+ if(year===2048)assert.deepEqual(dates("चैत्र नवरात्रि प्रारंभ"),["2048-04-14"]);
+ const starts={
+   2041:["चैत्र नवरात्रि प्रारंभ","2041-04-01"],
+   2043:["शारदीय नवरात्र प्रारम्भ","2043-10-04"],
+   2045:["शारदीय नवरात्र प्रारम्भ","2045-10-11"],
+   2046:["माघ गुप्त नवरात्र प्रारम्भ","2046-02-06"],
+   2050:["चैत्र नवरात्रि प्रारंभ","2050-03-23"]
+ };
+ if(starts[year]){
+   const [name,date]=starts[year];
+   assert.deepEqual(events.filter(e=>e.title===name).map(e=>[e.date,e.muhurtaRule]),[[date,""]]);
+ }
+ if(year===2046||year===2050){
+   const card=events.filter(e=>e.title==="दीपावली / लक्ष्मी पूजन");
+   assert.deepEqual(card.map(e=>[e.date,e.muhurtaRule]),[year===2046?["2046-10-29",""]:["2050-11-14","diwali-lakshmi-puja"]]);
+   const src=result.calculation.automatic.records.find(r=>r.ruleId==="diwali-lakshmi-pradosha-date");
+   assert.equal(src.calculationEvidence,year===2046?"diwali-local-no-pradosha-calendar-only":"diwali-dual-pradosha-later-longer");
+ }
+ if(year===2043||year===2050){
+   const holika=events.find(e=>e.title==="होलिका-दहन");
+   assert.equal(holika?.date,year===2043?"2043-03-25":"2050-03-08");
+   assert.equal(holika.muhurtaRule,year===2043?"":"holika-dahan-pradosh");
+   assert.deepEqual(dates("धुलण्डी"),[year===2043?"2043-03-26":"2050-03-09"]);
+ }
+ if(year===2050){
+   const titles=["अनंत चतुर्दशी","श्रीगणेश विसर्जन"];
+   for(const title of titles){
+     const rows=events.filter(e=>e.title===title);
+     assert.deepEqual(rows.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[["2050-09-29","भाद्रपद शुक्ल चतुर्दशी",""]]);
+   }
+   const row=result.calculation.automatic.records.find(r=>r.contentKey===titles[0]);
+   assert.equal(row.calculationEvidence,"dharmasindhu-regular-skipped-sunrise-madhyahna");
+ }
+ if(year===2048||year===2049){
+   assert.deepEqual(dates("श्रीकृष्ण जन्माष्टमी, श्री कृष्ण जयंती"),[year===2048?"2048-08-31":"2049-08-20"]);
+   assert.deepEqual(dates("दही हांडी"),[year===2048?"2048-09-01":"2049-08-21"]);
+ }
+});

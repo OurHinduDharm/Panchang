@@ -1,3 +1,4 @@
+import {isCalculatedFestivalYear} from "../festival-partial-year.mjs";
 import {firstMonthWindow} from "./first-festival-month-window.mjs";
 // Scoped recurring Pradosha and ordinary monthly Shivaratri bindings.
 import {buildRecurringFestivalReview} from "./generate-annual-festival-review.mjs";
@@ -28,7 +29,7 @@ export function calculateDirectPradoshaShivaratriBatch({annual,previous=null,nex
   const shiva=title===shivaTitle;
   // Dates may be valid without enough Trayodashi in Pradosha. Publish
   // only a runtime intersection, never a fallback clock time on these cards.
-  templates.push(!shiva&&year>=2031&&year<=2040
+  templates.push(!shiva&&isCalculatedFestivalYear(year)
     ?{...matches[0],muhurtaRule:"pradosh-trayodashi-overlap"}:matches[0]);
   ruleBindings.push({contentKey:title,ruleId:shiva?shivaRule:pradoshaRule,ruleVersion:shiva?"2":"1",
    source:shiva?"धर्मसिन्धु I, चतुर्दशी निर्णय; निर्णयसिन्धु II, प्रतिमास शिवरात्रि":

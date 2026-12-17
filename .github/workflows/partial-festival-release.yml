@@ -1,4 +1,4 @@
-name: Prepare partial festival release 2031–2040
+name: Prepare partial festival release 2031–2050
 on:
   pull_request:
     paths:
@@ -28,6 +28,10 @@ jobs:
             end: 2035
           - start: 2036
             end: 2040
+          - start: 2041
+            end: 2045
+          - start: 2046
+            end: 2050
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

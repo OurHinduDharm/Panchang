@@ -1,9 +1,10 @@
+import {isCalculatedFestivalYear} from "../festival-partial-year.mjs";
 // A local month and its complete surrounding Panchang days. Keep this
 // separate from the full-year input: it can only feed recurring rules.
 export const FIRST_MONTH_HALO_DAYS=6;
 const dayMs=86400000;
 export function firstMonthWindow(year,month,days){
-  if(!Number.isInteger(year)||year<2031||year>2040||!Number.isInteger(month)||month<1||month>12)
+  if(!isCalculatedFestivalYear(year)||!Number.isInteger(month)||month<1||month>12)
     throw new Error("Invalid early festival month");
   const start=Date.UTC(year,month-1,1),end=Date.UTC(year,month,1);
   const offset=(start-Date.UTC(year,0,1))/dayMs-FIRST_MONTH_HALO_DAYS;

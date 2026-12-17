@@ -16,7 +16,8 @@ export function calculateGaneshVisarjanCompanion(anantBatch,catalogue){
   const date=parent?.date, time=typeof date==="string"?Date.parse(date):NaN;
   const selected=matches.length===1&&parent.ruleId===anantRule&&parent.ruleVersion==="1"&&
     parent.occurrenceId===[year,anantRule,anant].join(":")&&parent.calculationStatus==="selected"&&
-    parent.calculationEvidence==="dharmasindhu-regular-unique-six-ghatika-sunrise"&&
+    (parent.calculationEvidence==="dharmasindhu-regular-unique-six-ghatika-sunrise"||
+     (year>=2041&&parent.calculationEvidence==="dharmasindhu-regular-skipped-sunrise-madhyahna"))&&
     parent.hinduTithi===label&&date===parent.selectedDate&&Number.isFinite(time)&&
     date===new Date(time).toISOString().slice(0,10)&&date.startsWith(year+"-");
   return {year,scope:"ganesh-visarjan-final-day",inventory:{year,records:[{...identity,mode:"automatic"}]},

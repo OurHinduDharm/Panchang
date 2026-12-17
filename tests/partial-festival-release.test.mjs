@@ -531,7 +531,7 @@ test("2033 local Navratri dates remain distinct from both monthly Skanda Shashth
 });
 
 test("Future Ganga Dashahara has one source-backed card with no speculative clock time",()=>{
- const chose={2032:"06-18",2033:"06-07",2034:"05-27",2035:"06-15",2036:"06-03",2037:"05-24",2038:"06-12",2039:"06-02",2040:"06-20"};
+ const chose={2031:"05-31",2032:"06-18",2033:"06-07",2034:"05-27",2035:"06-15",2036:"06-03",2037:"05-24",2038:"06-12",2039:"06-02",2040:"06-20"};
  for(let y=2031;y<=2040;y++){
   const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+y+".json",import.meta.url),"utf8"));
   const cards=events.filter(r=>r.title==="गंगा दशहरा");
@@ -553,15 +553,30 @@ test("the witnessed 2031 Ahoi card stays distinct from the Radha Kund night",()=
 
 test("future Ahoi, Jitiya, and Har Chhath expose only the checked calendar dates",()=>{
   const expected={
-    "अहोई अष्टमी":["11-07",null,"10-15","11-03","10-23","10-12","10-31","10-21","11-09","10-27"],
+    "अहोई अष्टमी":["11-07","10-25","10-15","11-03","10-23","10-12","10-31","10-21","11-09","10-27"],
     "जीवित्पुत्रिका व्रत (जितिया)":["10-08","09-26","09-16","10-05","09-25","09-13","10-02","09-22","09-11","09-28"],
-    "हलषष्ठी (हरछठ)":["08-08","08-26",null,null,"08-24","08-13",null,null,null,"08-27"]
+    "हलषष्ठी (हरछठ)":["08-08","08-26","08-16","09-04","08-24","08-13","09-01","08-21","08-10","08-27"]
   };
   for(let year=2031;year<=2040;year++){
     const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+year+".json",import.meta.url),"utf8"));
     for(const [title,dates] of Object.entries(expected)){
       const d=dates[year-2031], rows=events.filter(r=>r.title===title);
       assert.deepEqual(rows.map(r=>[r.date,r.muhurtaRule]),d?[[year+"-"+d,""]]:[],year+" "+title);
+      if(title==="हलषष्ठी (हरछठ)")assert.equal(rows[0].description.includes("सूर्योदय की षष्ठी"),[2033,2034,2038,2039].includes(year));
     }
+  }
+});
+
+test("the first 2041–2050 publication includes ordinary cycles but no held or duplicate cards",()=>{
+  for(let y=2041;y<=2050;y++){
+    const data=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${y}.json`,import.meta.url),"utf8"));
+    assert.ok(isPartialFestivalYear(data,y),y);
+    assert.equal(data.eventCount+data.heldCount,data.registeredCount,y);
+    assert.ok(data.heldCount>0,y);
+    for(let m=1;m<=12;m++)assert.ok(partialFestivalMonth(data,y,m)?.events.length,`${y}-${m}`);
+    const fasts=data.events.filter(e=>e.muhurtaRule==="ekadashi-parana"&&e.title.includes("एकादशी"));
+    const fullMoons=data.events.filter(e=>e.title.endsWith(" पूर्णिमा व्रत"));
+    assert.ok(fasts.length>=24&&fasts.length<=26,y);
+    assert.ok(fullMoons.length>=12&&fullMoons.length<=13,y);
   }
 });
