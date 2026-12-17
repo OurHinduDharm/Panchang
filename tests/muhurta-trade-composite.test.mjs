@@ -4,7 +4,7 @@ import {tradeDecision,tradeCompositeIntervals,tradeCompositeDay,tradeGeneralScre
 import {createMuhurtaEngine,tithiStartBeforeSunrise} from "../muhurta-engine/index.mjs";
 import {dayDefectPeriods,pakshaRandhraPeriods,bhadraLimbPeriods,ratnamalaBhadraFaceTail,mc132MidpointDefects,panchangaDefectConstants} from "../muhurta-engine/panchanga-defects.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
-const sellChart={sun:{house:3,nature:"malefic"},moon:{house:4,nature:"benefic"},mars:{house:6,nature:"malefic"},mercury:{house:7,nature:"benefic"},jupiter:{house:9,nature:"benefic"},venus:{house:10,nature:"benefic"},saturn:{house:11,nature:"malefic"},rahu:{house:3,nature:"malefic"},ketu:{house:9,nature:"malefic"}};
+const sellChart={sun:{house:3,navamshaHouse:3,nature:"malefic"},moon:{house:4,navamshaHouse:4,nature:"benefic"},mars:{house:6,navamshaHouse:6,nature:"malefic"},mercury:{house:7,navamshaHouse:7,nature:"benefic"},jupiter:{house:9,navamshaHouse:9,nature:"benefic"},venus:{house:10,navamshaHouse:10,nature:"benefic"},saturn:{house:11,navamshaHouse:11,nature:"malefic"},rahu:{house:3,navamshaHouse:3,nature:"malefic"},ketu:{house:9,navamshaHouse:9,nature:"malefic"}};
 const sale={activity:"sell",saleProfile:"nss-2016-eight-grahas",nakshatra:1,tithi:2,weekday:2,lagna:1,grahas:sellChart};
 test("MC 2.16 purchase, sale separate from shop",()=>{
  for(let n=0;n<27;n++){
@@ -19,6 +19,14 @@ test("MC 2.16 purchase, sale separate from shop",()=>{
 });
 const shopChart={...sellChart,moon:{house:1,nature:"benefic"},venus:{house:1,nature:"benefic"},mercury:{house:2,nature:"benefic"},jupiter:{house:10,nature:"benefic"}};
 const shop={...sale,activity:"shop",nakshatra:0,weekday:1,grahas:shopChart,abhijit:false};
+test("MC1.32 Rashi and Navamsha Lagna filters preserve the specific vipani Moon exception",()=>{
+ assert.ok(tradeDecision({...sale,grahas:{...sellChart,moon:{...sellChart.moon,house:1}}}).failed.includes("mc1.32-moon-in-lagna"));
+ assert.equal(tradeDecision({...shop,grahas:shopChart}).status,"matched");
+ assert.ok(tradeDecision({...shop,grahas:{...shopChart,moon:{...shopChart.moon,house:1,nature:"malefic"}}}).failed.includes("mc1.32-moon-in-lagna"));
+ assert.ok(tradeDecision({...shop,grahas:{...shopChart,moon:{...shopChart.moon,navamshaHouse:1}}}).failed.includes("mc1.32-moon-in-navamsha-lagna"));
+ assert.ok(tradeDecision({...shop,grahas:{...shopChart,mars:{...shopChart.mars,navamshaHouse:1}}}).failed.includes("mc1.32-malefic-in-navamsha-lagna-mars"));
+ assert.equal(tradeDecision({...shop,grahas:{...shopChart,moon:{house:1,nature:"benefic"}}}).status,"unavailable");
+});
 test("shop explicit rules, no missing-planet approval",()=>{
  assert.equal(tradeDecision(shop).status,"matched");
  assert.ok(tradeDecision({...shop,weekday:2}).failed.includes("tuesday"));
