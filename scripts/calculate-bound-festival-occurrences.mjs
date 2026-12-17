@@ -7,7 +7,7 @@ import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualShraddha, selectPurnimaShraddhaAparahna, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
-import {seasonalFestivalRules,majorFestivalRules,kalkiJayanti,chaitraMahagauri,hasChaitraMahagauriDateOnlyScope,hasChaitraMahagauriEveningScope,prepareMajorFestivalContext} from "./permanent-seasonal-festival-rules.mjs";
+import {seasonalFestivalRules,majorFestivalRules,kalkiJayanti,chaitraMahagauri,hasChaitraMahagauriDateOnlyScope,hasChaitraMahagauriEveningScope,hasChaitraMahagauriPreDawnScope,prepareMajorFestivalContext} from "./permanent-seasonal-festival-rules.mjs";
 import {assembleDirectShravanaWeekdays, calculateDirectShravanaWeekdays, enumerateShravanaWeekdayInventory} from "./calculate-direct-shravana-weekdays.mjs";
 
 function mahalayaDeathTithiRule(tithi, index) {
@@ -409,6 +409,8 @@ export function calculateMajorFestivalOccurrences(input) {
       ? {...row,title:chaitraMahagauri.title,muhurtaRule:mahagauri2040?"sandhi-puja":"",articleLabel:"माँ महागौरी की पूजा पढ़ें",
           description:mahagauri2040
             ?"चैत्र नवरात्र की अष्टमी पर माँ महागौरी की पूजा और कन्या-पूजन किया जाता है। पिथौरागढ़ में इस दिन सूर्योदय पर अष्टमी है और उसी सुबह नवमी लगती है। श्रीरामनवमी का विधान अलग है।"
+            :hasChaitraMahagauriPreDawnScope(input.year,input.provenance?.location)
+              ?"चैत्र नवरात्र की अष्टमी पर माँ महागौरी की पूजा और कन्या-पूजन की परंपरा है। पिथौरागढ़ में सूर्योदय से सूर्यास्त तक अष्टमी रहती है और अगले सूर्योदय से पहले नवमी लगती है। श्रीरामनवमी का विधान अलग है।"
             :mahagauriEvening
               ?"चैत्र नवरात्र की अष्टमी पर माँ महागौरी की पूजा और कन्या-पूजन किया जाता है। पिथौरागढ़ में इस दिन सूर्योदय पर अष्टमी है और उसी तारीख़ को सूर्यास्त के बाद नवमी लगती है। श्रीरामनवमी का विधान अलग है।"
               :"चैत्र नवरात्र की अष्टमी पर माँ महागौरी की पूजा और कन्या-पूजन किया जाता है। पिथौरागढ़ में इस दिन सूर्योदय पर अष्टमी है और सूर्यास्त से पहले नवमी लगती है। श्रीरामनवमी का विधान अलग है।"}

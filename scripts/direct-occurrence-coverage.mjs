@@ -1558,6 +1558,21 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     ["चैत्र",["नवरात्रि द्वितीय ब्रह्मचारिणी","नवरात्रि तृतीय चन्द्रघंटा","नवरात्रि चतुर्थ कूष्माण्डा","नवरात्रि पंचम स्कन्दमाता","नवरात्रि षष्ठ कात्यायनी","नवरात्रि सप्तम कालरात्रि महासप्तमी"]],
     ["आश्विन",["शारदीय नवरात्र द्वितीया माँ ब्रह्मचारिणी","शारदीय नवरात्र तृतीया माँ चन्द्रघंटा","शारदीय नवरात्र चतुर्थी माँ कूष्माण्डा","शारदीय नवरात्र पंचमी माँ स्कन्दमाता","शारदीय नवरात्र षष्ठी माँ कात्यायनी","शारदीय नवरात्र सप्तमी माँ कालरात्रि"]]
   ];
+  const skippedOrdinaryDeviMidday=(cycle,index)=>{
+    if(year<2041||!cycle||cycle.first!==cycle.last)return null;
+    const i=days.findIndex(d=>d.date===cycle.first),d=days[i],n=days[i+1];
+    const r=Date.parse(d?.sunrise),z=Date.parse(d?.sunset),next=Date.parse(n?.sunrise),a=Date.parse(cycle.start),b=Date.parse(cycle.end),m=60000;
+    if(completeDay(d,n)&&d.tithis.length===3&&d.tithis.every((x,j)=>x.index===index-1+j)&&
+       n.tithis[0]?.index===index+1&&r+m<a&&5*(a+m)<3*r+2*z&&
+       2*r+3*z<5*(b-m)&&b+m<next)return d.date;
+    return null;
+  };
+  const completeOrdinaryDeviDay=(cycle,rises)=>{
+    if(year<2041||!cycle||rises.length!==2)return null;
+    const [first,last]=rises,date=completeSunriseDay(cycle,rises);
+    const e=Date.parse(cycle.end),r=Date.parse(last.sunrise),z=Date.parse(last.sunset),m=60000;
+    return date===first.date&&e-r>m&&5*(e+m)<4*r+z?date:null;
+  };
   // Independent physical-cycle witnesses for the four ordinary Ashadha
   // Gupta worship days; their generic historical keys belong to Ashadha.
   for(const [contentKey,index] of [
@@ -1575,6 +1590,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const cycle=matches.length===1&&matches[0].months.size===1?matches[0]:null;
     const rises=cycle?days.filter(d=>Date.parse(d.sunrise)>=Date.parse(cycle.start)&&Date.parse(d.sunrise)<Date.parse(cycle.end)):[];
     let date=rises.length===1?rises[0].date:null;
+    if(index===2&&!rises.length)date=skippedOrdinaryDeviMidday(cycle,index);
+    if([6,7].includes(index)&&rises.length===2)date=completeOrdinaryDeviDay(cycle,rises);
     if([1,8].includes(index)&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
     if(index===3&&year===2039&&rises.length===2)
       date=witnessedFirstNavratriDay(cycle,rises,rises[0].date,rises[1].date);
@@ -1690,6 +1707,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     let date=rises.length===1?rises[0].date:null;
     const futureLocal=year>=2041&&Math.abs(annual.location?.latitude-29.5828)<.005&&
       Math.abs(annual.location?.longitude-80.2182)<.005;
+    if(month==="चैत्र"&&index===3&&!rises.length)date=skippedOrdinaryDeviMidday(cycle,index);
+    if(month==="आश्विन"&&index===2&&rises.length===2)date=completeOrdinaryDeviDay(cycle,rises);
     let futureNavBasis;
     if(index===0&&month==="चैत्र"&&futureLocal&&cycle&&rises.length===0&&cycle.first===cycle.last){
       const i=days.findIndex(d=>d.date===cycle.first),d=days[i],n=days[i+1];
@@ -1737,6 +1756,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       const full=completeSunriseDay(cycle,rises);
       if(full===a.date&&z>r&&15*(Date.parse(cycle.end)-r+m)<z-r){
         date=full;futureNavBasis="chaitra-siddhidatri-first-full-navami-short-second-dawn";
+      }
+    }
+    if(month==="चैत्र"&&index===6&&futureLocal&&cycle&&cycle.first===cycle.last&&!rises.length&&
+       ["2042-03-27","2043-04-15"].includes(cycle.first)){
+      const i=days.findIndex(d=>d.date===cycle.first),d=days[i],n=days[i+1],m=60000;
+      const r=Date.parse(d?.sunrise),z=Date.parse(d?.sunset),next=Date.parse(n?.sunrise),a=Date.parse(cycle.start),b=Date.parse(cycle.end);
+      if(completeDay(d,n)&&d.tithis.length===3&&d.tithis.every((t,j)=>t.index===5+j)&&n.tithis[0]?.index===7&&
+         a>r+m&&5*(a+m)<4*r+z&&b>z+m&&next>b+m){
+        date=d.date;futureNavBasis="chaitra-saptami-skipped-pithoragarh-kalaratri-calendar";
       }
     }
     let chaitraSaptamiRepeat=false;
@@ -1803,7 +1831,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   const chaitraLocal=Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005;
   const chaitraDaylight=CIVIL_CHAITRA_MAHAGAURI_YEARS.has(year)&&chaitraLocal;
   const chaitraEvening=(year===2031||year===2035)&&chaitraLocal;
-  if(year===2040||chaitraDaylight||chaitraEvening){
+  const chaitraPreDawn=(year===2042||year===2043)&&chaitraLocal;
+  if(year===2040||chaitraDaylight||chaitraEvening||chaitraPreDawn){
     const ruleId="chaitra-mahagauri-navami-yuta-udaya",contentKey="नवरात्रि अष्टमी महागौरी एवं अन्नपूर्णा";
     const matches=cycles.filter(c=>c.index===7&&c.months.size===1&&c.months.has("चैत्र"));
     const c=matches.length===1?matches[0]:null;
@@ -1812,12 +1841,14 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const day=rises.length===1?rises[0]:null,r=Date.parse(day?.sunrise),s=Date.parse(day?.sunset);
     const next=day&&days.find(d=>Date.parse(d.date)-Date.parse(day.date)===86400000);
     const midnight=Date.parse(next?.date+"T00:00:00+05:30"),nextRise=Date.parse(next?.sunrise);
-    const transition=chaitraEvening
-      ?r<s&&s+60000<hi&&hi+60000<midnight&&midnight<nextRise&&
-        Date.parse(day.tithis[1]?.endTime)===nextRise&&next.tithis[0]?.index===8
+    const transition=chaitraPreDawn||chaitraEvening
+      ?r<s&&s+60000<hi&&
+        (chaitraPreDawn?day?.date===(year===2042?"2042-03-28":"2043-04-16")&&midnight+60000<hi&&hi+60000<nextRise:
+          hi+60000<midnight&&midnight<nextRise)&&
+        Date.parse(day?.tithis[1]?.endTime)===nextRise&&next?.tithis[0]?.index===8
       :hi<s;
     const scope=year===2040?c?.first==="2040-04-19"&&day?.date==="2040-04-20":
-      Date.parse(day?.date)-Date.parse(c?.first)===86400000&&hi-r>145*60000&&(chaitraEvening||s-hi>60000);
+      Date.parse(day?.date)-Date.parse(c?.first)===86400000&&hi-r>145*60000&&(chaitraEvening||chaitraPreDawn||s-hi>60000);
     const date=chaitraLocal&&scope&&c?.last===day?.date&&r+60000<hi&&transition&&
       day?.tithis[0]?.index===7&&day?.tithis[1]?.index===8&&Date.parse(day.tithis[1].startTime)===hi?day.date:undefined;
     expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,first:c?.first,last:c?.last,mustHold:!date});
