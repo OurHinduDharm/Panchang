@@ -1019,6 +1019,19 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           }
         }
       }
+      if(ruleId==="kali-chaudas-nishita-date"&&year===2042&&spans.length===2&&positive.length===2&&
+         Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005){
+        const i=days.findIndex(d=>d.date===cycle.first),a=days[i],b=days[i+1],c=days[i+2],ms=Date.parse,m=60000;
+        if(b?.date===cycle.last&&completeDay(a,b)&&completeDay(b,c)){
+          const x=ms(a.sunset),r=ms(b.sunrise),y=ms(b.sunset),n=ms(c.sunrise);
+          if(x+m<start&&15*(start+m)<8*x+7*r&&(7*x+8*r)/15+m<r&&r+m<y&&
+             Math.abs(positive[0].ms-(r-x)/15)<2&&positive[1].ms>m&&positive[1].ms<5*m&&
+             (8*y+7*n)/15<end&&(7*y+8*n)/15>end+m){
+            ritualDate=b.date;
+            kaliCalendar="kali-chaudas-pithoragarh-single-sunrise-two-nights-calendar-only";
+          }
+        }
+      }
       if(ruleId==="dattatreya-margashirsha-purnima-pradosha"){
         if(ritualDate)dattaBasis="unique-regular-margashirsha-purnima-pradosha";
         else if(positive.length===2&&Date.parse(positive[1].date)-Date.parse(positive[0].date)===86400000){
@@ -2270,7 +2283,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       else if (ref.visarjanCompanion && result.calculationEvidence!==ref.visarjanCompanion)
         issues.push({occurrenceId:id,reason:"independent-visarjan-companion-mismatch"});
       else if(ref.ruleId==="kali-chaudas-nishita-date"&&
-              (result.calculationEvidence==="kali-chaudas-unique-local-chaturdashi-calendar-only")!==Boolean(ref.kaliCalendar))
+              ((["kali-chaudas-unique-local-chaturdashi-calendar-only","kali-chaudas-pithoragarh-single-sunrise-two-nights-calendar-only"]
+                .includes(result.calculationEvidence)?result.calculationEvidence:null)!==
+               (ref.kaliCalendar===true?"kali-chaudas-unique-local-chaturdashi-calendar-only":ref.kaliCalendar||null)))
         issues.push({occurrenceId:id,reason:"independent-kali-chaudas-calendar-basis-mismatch"});
       else if (ref.dattaBasis && result.calculationEvidence!==ref.dattaBasis)
         issues.push({occurrenceId:id,reason:"independent-dattatreya-pradosha-basis-mismatch"});

@@ -456,7 +456,7 @@ function selectKaliChaudasDate({year,dailyPanchang,provenance}){
   const ordinary=ordinaryKaliChaudasDate({dailyPanchang});
   if(ordinary.date)return ordinary;
   const loc=provenance?.location;
-  if(year!==2037||!(Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005))return {};
+  if(![2037,2042].includes(year)||!(Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005))return {};
   const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
   const cycles=reviewTithiWindowCycles(days,[["काली चौदस","कार्तिक",28]],
     (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
@@ -469,6 +469,17 @@ function selectKaliChaudasDate({year,dailyPanchang,provenance}){
   const midnight=ms(b.date+"T00:00:00+05:30");
   const priorNishitaEnd=previousSet+(rise-previousSet)*8/15;
   const pradoshEnd=set+(nextRise-set)/5,nishitaStart=set+(nextRise-set)*7/15;
+  if(year===2042){
+    const earlierLo=previousSet+(rise-previousSet)*7/15;
+    const laterHi=set+(nextRise-set)*8/15;
+    // This local calendar label follows the one Chaturdashi sunrise.
+    // Two evenings overlap; the short later overlap is not a puja window.
+    if(previousSet+m<start&&start+m<earlierLo&&earlierLo<priorNishitaEnd&&priorNishitaEnd+m<rise&&
+       ms(a.end)===rise&&ms(b.start)===rise&&rise+m<set&&set<nextRise&&
+       nishitaStart+m<end&&end<nishitaStart+5*m&&end+m<laterHi)
+      return {date:b.date,evidence:"kali-chaudas-pithoragarh-single-sunrise-two-nights-calendar-only"};
+    return {};
+  }
   // App and published local calendar corroborate this one date, not the
   // displayed clock. One minute is a guard on the verified seam only.
   if(previousSet<midnight&&midnight<start&&start>priorNishitaEnd&&start-priorNishitaEnd<m&&

@@ -3292,6 +3292,18 @@ test("2037 Kali Chaudas selects a local calendar date without a Nishitha interse
   assert.equal(view(days.filter(d=>d.date!=="2037-11-07")).date,undefined);
 });
 
+test("2042 Kali Chaudas uses the corroborated Pithoragarh date without borrowing it in Delhi",()=>{
+  const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const delhi={name:"Delhi",latitude:28.6139,longitude:77.209,elevation:216};
+  const days=sampleFestivalPanchangDays(2042,location,308,13);
+  const basis="kali-chaudas-pithoragarh-single-sunrise-two-nights-calendar-only";
+  const rule=majorFestivalRules.find(r=>r.ruleId==="kali-chaudas-nishita-date");
+  const view=(dailyPanchang,loc)=>rule.calculate({year:2042,dailyPanchang,provenance:{location:loc}});
+  assert.deepEqual(view(days,location),{date:"2042-11-11",evidence:basis});
+  assert.notEqual(view(sampleFestivalPanchangDays(2042,delhi,308,13),delhi).evidence,basis);
+  assert.notEqual(view(days.filter(d=>d.date!=="2042-11-12"),location).evidence,basis);
+});
+
 test("2037 Kali Chaudas payload has no timing rule and preserves distinct Diwali cards",()=>{
   const rows=get("festivals/partial-2037.json").events;
   const cards=rows.filter(e=>e.title==="काली चौदस");

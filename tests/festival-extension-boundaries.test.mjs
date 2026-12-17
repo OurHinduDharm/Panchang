@@ -69,7 +69,10 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
    ]);
    const row=result.calculation.automatic.records.find(e=>e.ruleId==="dhanteras-pradosha-date");
    assert.equal(row.calculationEvidence,"dhanteras-pithoragarh-full-pradosha");
-   assert.ok(!events.some(e=>e.title==="काली चौदस"),"no unrelated Kali Chaudas release");
+   assert.deepEqual(events.filter(e=>e.title==="काली चौदस").map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),
+     [["2042-11-11","कार्तिक कृष्ण चतुर्दशी",""]]);
+   assert.equal(result.calculation.automatic.records.find(e=>e.ruleId==="kali-chaudas-nishita-date").calculationEvidence,
+     "kali-chaudas-pithoragarh-single-sunrise-two-nights-calendar-only");
  }
 
  const govatsa={2042:"11-08",2043:"10-29",2049:"10-23"}[year];

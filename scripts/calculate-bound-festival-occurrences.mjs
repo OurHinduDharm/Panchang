@@ -459,6 +459,9 @@ export function calculateMajorFestivalOccurrences(input) {
   const kali=result.automatic.records.find(r=>r.calculationEvidence==="kali-chaudas-unique-local-chaturdashi-calendar-only");
   if(kali)result.catalogue.templates=result.catalogue.templates.map(t=>t.key===kali.contentKey?
     {...t,muhurtaRule:"",description:"कार्तिक कृष्ण चतुर्दशी की काली चौदस की स्थानीय तारीख़। इस वर्ष चतुर्दशी निशीथ में नहीं है, इसलिए निशीथ पूजा का समय नहीं दिया गया है। नरक चतुर्दशी का अभ्यंग-स्नान अलग अनुष्ठान है।"}:t);
+  const kaliSunrise=result.automatic.records.find(r=>r.calculationEvidence==="kali-chaudas-pithoragarh-single-sunrise-two-nights-calendar-only");
+  if(kaliSunrise)result.catalogue.templates=result.catalogue.templates.map(t=>t.key===kaliSunrise.contentKey?
+    {...t,muhurtaRule:"",description:"कार्तिक कृष्ण चतुर्दशी की काली चौदस की स्थानीय तारीख़। नरक चतुर्दशी का अभ्यंग-स्नान अलग अनुष्ठान है।"}:t);
   const narak=result.automatic.records.find(r=>r.ruleId==="narak-chaturdashi-abhyanga-date");
   if(narak?.calculationEvidence==="narak-kshaya-abhyanga"){
     // A single annual occurrence can use the already implemented special
