@@ -175,7 +175,7 @@ test("both traditional commentaries allow benefics in second house for sale",()=
 test("MC1.32 uses 10 palas before and after local midday and midnight",()=>{
  const midday=Date.UTC(2026,5,1,6),sunset=Date.UTC(2026,5,1,14),nextSunrise=Date.UTC(2026,5,2,0);
  const windows=mc132MidpointDefects({midday,sunset,nextSunrise});
- assert.deepEqual(windows.map(x=>x.kind),["midday","midnight"]);
+ assert.deepEqual(windows.map(x=>x.kind),["midday","night-midpoint"]);
  const half=10*24*1000;
  assert.deepEqual(windows.map(x=>[x.start,x.center,x.end]),[
   [midday-half,midday,midday+half],
