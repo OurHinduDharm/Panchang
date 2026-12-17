@@ -96,7 +96,7 @@ export function tradeGeneralScreen(row){
  else if(row?.yoga?.barred!==false)missing.push("nitya-yoga");
  const bhadra=row?.decision?.bhadra;
  if(bhadra?.state==="avoid")failed.push("bhadra");
- else if(bhadra?.state==="relief")relieved.push("bhadra-"+(bhadra.reason??"relief"));
+ else if(bhadra?.state==="relief"){relieved.push("bhadra-"+(bhadra.reason??"relief"));failed.push("bhadra-relief-urgent-only");}
  else if(bhadra?.state!=="absent")missing.push("bhadra");
  return {source:"MC 1.34–45",status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing,relieved};
 }
