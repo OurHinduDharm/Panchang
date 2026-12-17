@@ -1275,9 +1275,10 @@ export const majorFestivalRules = [
 
   {contentKey:"सामवेदियों का उपाकर्म",ruleId:"samaveda-upakarma-aparahna",ruleVersion:"2",
     source:"Existing Samaveda nirnaya; Pithoragarh owner Drik date witnesses 2029–2040; ordinary regular Bhadrapada Hasta Aparahna, including sole second-day overlap, verified local dosha evidence",
-    hinduTithi:"भाद्रपद शुक्ल हस्त नक्षत्र",calculate({year,dailyPanchang}){
-      const witness=ordinarySamavedaWitness(year,dailyPanchang);
+    hinduTithi:"भाद्रपद शुक्ल हस्त नक्षत्र",calculate({year,dailyPanchang,provenance}){
+      const witness=ordinarySamavedaWitness(year,dailyPanchang,provenance?.location);
       if(!witness)return {};
+      if(witness.calendarBasis)return {date:witness.date,evidence:witness.calendarBasis,hinduTithi:witness.hinduTithi};
       const result=resolveSamavedaAnnualDecision(dailyPanchang);
       return result.status==="selected"&&result.label==="भाद्रपद शुक्ल हस्त"&&result.date===witness.date
         ?{date:result.date,evidence:witness.fullAparahna

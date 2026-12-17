@@ -101,6 +101,7 @@ const isBhairava=t=>/^(?:कालभैरव जयंती|कालभै�
 const isAnnualKrishna=t=>/^श्री\s*कृष्ण जन्माष्टमी(?:$|[\s,(/—-])/.test(t)&&!/वैष्णव|गौण|इस्कॉन/i.test(t);
 function ownAshtamiRule(event,rule){
   if(rule===kalaRule&&event.muhurtaRule==="kalashtami-calendar-only")return event;
+  if(rule===krishnaRule&&event.muhurtaRule==="monthly-krishna-calendar-only")return event;
   const other=rule===kalaRule?krishnaRule:kalaRule;
   const ids=Array.isArray(event.muhurtaRules)?event.muhurtaRules:[event.muhurtaRule];
   const cleaned=[...new Set([rule,...ids.filter(id=>id&&id!==other)])];

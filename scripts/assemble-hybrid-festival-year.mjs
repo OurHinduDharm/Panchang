@@ -239,6 +239,22 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
         event.description="हेमाद्रि मत में अधिक रात्रि-व्याप्ति के आधार पर मासिक शिवरात्रि की तारीख़। इस रात कृष्ण चतुर्दशी "+Number(next.slice(8))+" नवंबर को "+ist(start).slice(11,16)+"–"+ist(end).slice(11,16)+" बजे (IST) है। यह चतुर्दशी-युक्त रात्रि का समय है, निशीथ-मुहूर्त या पारण का समय नहीं।";
       }
     }
+    if(rule.ruleId==="samaveda-upakarma-aparahna"&&
+       ["samaveda-local-two-aparahna-later-calendar","samaveda-local-adhika-hasta-after-ingress-conflict-calendar"].includes(row.calculationEvidence)){
+      event.muhurtaRule="";
+      delete event.muhurtaRules;
+      event.description=row.calculationEvidence==="samaveda-local-adhika-hasta-after-ingress-conflict-calendar"
+        ?"निज भाद्रपद के हस्त वाले दिन संक्रान्ति होने से इस बार स्थानीय पंचांग में अधिक भाद्रपद के हस्त पर सामवेद उपाकर्म की तिथि है। यहाँ केवल तारीख़ दी गई है।"
+        :"भाद्रपद शुक्ल हस्त दोनों दिन अपराह्न में है। स्थानीय पंचांग में इस बार उपाकर्म की तारीख़ दूसरा दिन है। यहाँ केवल तारीख़ दी गई है।";
+    }
+    if(rule.ruleId==="ashtami-krishna-guarded-date"){
+      let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
+      if(ev?.selectionBasis==="monthly-krishna-witnessed-sunrise-no-nishita"&&ev.calendarLabelOnly&&ev.ritualWindows?.length===0){
+        event.muhurtaRule="monthly-krishna-calendar-only";
+        delete event.muhurtaRules;
+        event.description="इस बार मार्गशीर्ष कृष्ण अष्टमी की सूर्योदय-व्याप्ति के आधार पर मासिक कृष्ण जन्माष्टमी की तारीख़ है। निशीथ पूजा का समय इस कार्ड में नहीं दिया गया है।";
+      }
+    }
     if(rule.ruleId==="ashtami-kala-guarded-date"||rule.ruleId==="ashtami-bhairava-guarded-date"){
       let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
       if(rule.ruleId==="ashtami-bhairava-guarded-date"&&ev?.bhairavaNightOnly===true)
