@@ -62,6 +62,38 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
    assert.equal(result.calculation.automatic.records.find(e=>e.ruleId==="narak-chaturdashi-abhyanga-date").calculationEvidence,
      "narak-pithoragarh-arunodaya-before-moonrise-calendar-only");
  }
+ const skippedDevi={
+   2044:[["गुप्त नवरात्र तृतीया चन्द्रघंटा","2044-06-27"],["नवरात्रि चतुर्थ कूष्माण्डा","2044-04-01"]],
+   2045:[["गुप्त नवरात्र तृतीया चन्द्रघंटा","2045-07-16"]],
+ }[year]??[];
+ for(const [key,date] of skippedDevi){
+   const row=result.calculation.automatic.records.find(e=>e.contentKey===key);
+   assert.equal(row.date,date);
+   assert.equal(row.calculationEvidence,"navratri-skipped-ordinary-worship-full-madhyahna");
+ }
+ if(year===2042||year===2043){
+   const date=year===2042?"2042-03-27":"2043-04-15",key="नवरात्रि सप्तम कालरात्रि महासप्तमी";
+   const row=result.calculation.automatic.records.find(e=>e.contentKey===key);
+   assert.equal(row.date,date);
+   assert.equal(row.calculationEvidence,"chaitra-saptami-skipped-pithoragarh-kalaratri-calendar");
+   assert.deepEqual(events.filter(e=>e.title==="नवरात्रि सप्तम - कालरात्रि (महासप्तमी)").map(e=>[e.date,e.muhurtaRule]),[[date,""]]);
+   const ashtami=year===2042?"2042-03-28":"2043-04-16",sharad=year===2042?"2042-10-22":"2043-10-11";
+   assert.deepEqual(events.filter(e=>e.title==="चैत्र नवरात्र महाष्टमी — माँ महागौरी").map(e=>[e.date,e.muhurtaRule]),[[ashtami,""]]);
+   assert.equal(events.filter(e=>e.date===ashtami&&e.title==="मासिक दुर्गाष्टमी").length,0);
+   for(const title of ["यमुना छठ / यमुना जयंती","नवरात्रि षष्ठ - कात्यायनी"])
+     assert.equal(events.filter(e=>e.date===date&&e.title===title).length,1);
+   assert.equal(events.filter(e=>e.date===sharad&&e.title==="शारदीय नवरात्र महाष्टमी — माँ महागौरी").length,1);
+ }
+ const repeatedDevi={
+   2041:["गुप्त नवरात्र सप्तमी कालरात्रि","2041-07-05"],
+   2042:["गुप्त नवरात्र अष्टमी महागौरी","2042-06-25"],
+   2050:["शारदीय नवरात्र तृतीया माँ चन्द्रघंटा","2050-10-18"],
+ }[year];
+ if(repeatedDevi){
+   const [key,date]=repeatedDevi,row=result.calculation.automatic.records.find(e=>e.contentKey===key);
+   assert.equal(row.date,date);
+   assert.equal(row.calculationEvidence,"navratri-first-full-worship-day-short-morning-tail");
+ }
  const rites={
    2043:["2043-12-06","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
    2044:["2044-11-24","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
@@ -229,4 +261,18 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
    assert.deepEqual(dates("श्रीकृष्ण जन्माष्टमी, श्री कृष्ण जयंती"),[year===2048?"2048-08-31":"2049-08-20"]);
    assert.deepEqual(dates("दही हांडी"),[year===2048?"2048-09-01":"2049-08-21"]);
  }
+});
+
+test("ordinary skipped Navratri worship uses the local dawn rather than the default date",async()=>{
+ const {reviewAnnualNavratri}=await import("../scripts/annual-navratri-evidence.mjs");
+ const {sampleFestivalPanchangDays}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+ const pith={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+ const varanasi={name:"Varanasi",latitude:25.31668,longitude:83.01041,elevation:86};
+ const y=2045,start=(Date.UTC(y,6,16)-Date.UTC(y,0,1))/86400000-8;
+ const get=location=>reviewAnnualNavratri(sampleFestivalPanchangDays(y,location,start,19),{location})
+   .find(r=>r.month==="आषाढ़"&&r.monthKind==="regular"&&r.index===2);
+ assert.deepEqual(get(pith).sunriseDates,[]);
+ assert.equal(get(pith).deviWorshipException?.date,"2045-07-16");
+ assert.deepEqual(get(varanasi).sunriseDates,["2045-07-17"]);
+ assert.equal(get(varanasi).deviWorshipException,undefined);
 });

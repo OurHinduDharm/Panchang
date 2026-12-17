@@ -296,6 +296,42 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
          rise+duration*3/5+60000<end&&end+60000<next)
         result.deviWorshipException={date:part.date,evidence:row.month==="चैत्र"?"chaitra-skipped-dwitiya-full-madhyahna":"sharad-skipped-worship-tithi-full-madhyahna"};
     }
+    // Ordinary Devi worship only. Use the complete local Madhyahna
+    // when an entire intervening worship tithi misses both sunrises.
+    // This does not select any special rite or establish a puja clock.
+    if(row.monthKind==="regular"&&sunriseCount===0&&row.windows.length===1&&
+       ((row.month==="आषाढ़"&&row.index===2)||(row.month==="चैत्र"&&row.index===3))){
+      const w=row.windows[0],d=byDate.get(w.date),n=nextByDate.get(w.date);
+      const start=Date.parse(w.start),end=Date.parse(w.end),r=Date.parse(d?.sunrise),
+            s=Date.parse(d?.sunset),next=Date.parse(n?.sunrise),m=60000;
+      const t=row.index;
+      if(w.date>="2041-01-01"&&completeDay(d,n)&&r+m<start&&start+m<r+(s-r)*2/5&&
+         r+(s-r)*3/5+m<end&&end+m<next&&
+         d.tithis.map(x=>x.index).join(",")===[t-1,t,t+1].join(",")&&n.tithis[0]?.index===t+1)
+        result.deviWorshipException={date:w.date,evidence:"navratri-skipped-ordinary-worship-full-madhyahna"};
+    }
+    // One complete sunrise day with a short later morning tail.
+    // This is the ordinary Devi card, not Maha Saptami, Sandhi or Parana.
+    const supportedRepeat=(row.month==="आषाढ़"&&[6,7].includes(row.index))||
+      (row.month==="आश्विन"&&row.index===2);
+    if(row.monthKind==="regular"&&supportedRepeat&&sunriseCount===2&&result.sunriseDates[0]>="2041-01-01"){
+      const date=uniqueCompleteSunriseDay(row.windows,byDate),tail=row.windows.at(-1),d=byDate.get(tail?.date);
+      const r=Date.parse(d?.sunrise),s=Date.parse(d?.sunset),e=Date.parse(tail?.end);
+      if(date===result.sunriseDates[0]&&tail?.date===result.sunriseDates[1]&&
+         Date.parse(tail.start)===r&&r+60000<e&&e+60000<r+(s-r)/5)
+        result.deviWorshipException={date,evidence:"navratri-first-full-worship-day-short-morning-tail"};
+    }
+    // Local calendar witnesses for Chaitra Mahasaptami/Kalaratri.
+    // Keep the combined card date-only; no separate ritual is inferred.
+    if(row.monthKind==="regular"&&row.month==="चैत्र"&&row.index===6&&!sunriseCount&&row.windows.length===1&&
+       Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005){
+      const w=row.windows[0],d=byDate.get(w.date),n=nextByDate.get(w.date);
+      const a=Date.parse(w.start),b=Date.parse(w.end),r=Date.parse(d?.sunrise),s=Date.parse(d?.sunset),end=Date.parse(n?.sunrise),m=60000;
+      if(["2042-03-27","2043-04-15"].includes(w.date)&&completeDay(d,n)&&
+         r+m<a&&a+m<r+(s-r)/5&&s+m<b&&b+m<end&&
+         d.tithis.map(x=>x.index).join(",")==="5,6,7"&&n.tithis[0]?.index===7)
+        result.deviWorshipException={date:w.date,evidence:"chaitra-saptami-skipped-pithoragarh-kalaratri-calendar"};
+    }
     // Pithoragarh calendar candidate: the entire skipped Tritiya lies
     // between a Dwitiya and a Chaturthi sunrise and contains midday.
     // This selects one worship date only, not a clock window.

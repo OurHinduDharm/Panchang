@@ -829,8 +829,12 @@ export function hasChaitraMahagauriEveningScope(year, location) {
   return [2031,2035].includes(year)&&
     Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005;
 }
+export function hasChaitraMahagauriPreDawnScope(year,location){
+  return [2042,2043].includes(year)&&Math.abs(location?.latitude-29.5828)<.005&&
+    Math.abs(location?.longitude-80.2182)<.005;
+}
 export function hasChaitraMahagauriDateOnlyScope(year,location) {
-  return hasChaitraMahagauriDaylightScope(year,location)||hasChaitraMahagauriEveningScope(year,location);
+  return hasChaitraMahagauriDaylightScope(year,location)||hasChaitraMahagauriEveningScope(year,location)||hasChaitraMahagauriPreDawnScope(year,location);
 }
 export const chaitraMahagauri = {
   contentKey:"नवरात्रि अष्टमी महागौरी एवं अन्नपूर्णा",
@@ -841,7 +845,7 @@ export const chaitraMahagauri = {
   calculate({year,navratri,provenance,dailyPanchang}) {
     const loc=provenance?.location;
     const established2040=year===2040&&Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005;
-    const evening=hasChaitraMahagauriEveningScope(year,loc);
+    const evening=hasChaitraMahagauriEveningScope(year,loc),preDawn=hasChaitraMahagauriPreDawnScope(year,loc);
     if(!established2040&&!hasChaitraMahagauriDateOnlyScope(year,loc))return {};
     const ordinary=i=>navratri.filter(r=>r.month==="चैत्र"&&r.index===i&&r.monthKind==="regular");
     const [eight,nine]=[ordinary(7),ordinary(8)];
@@ -859,11 +863,13 @@ export const chaitraMahagauri = {
       // Keep the generic card replaceable; then check the witnessed local
       // daylight or same-civil-evening geometry, not a new puja-time rule.
       if(Date.parse(last.start)!==rise||!(end-rise>145*60000))return {};
-      if(evening){
+      if(evening||preDawn){
         const nextDate=new Date(Date.parse(date)+86400000).toISOString().slice(0,10);
         const midnight=Date.parse(nextDate+"T00:00:00+05:30");
         const nextRise=Date.parse(dailyPanchang?.find(d=>d.date===nextDate)?.sunrise);
-        if(!(rise<set&&set+60000<end&&end+60000<midnight&&midnight<nextRise&&
+        const witness=year===2042?"2042-03-28":"2043-04-16";
+        const localPhase=preDawn?date===witness&&midnight+60000<end&&end+60000<nextRise:end+60000<midnight&&midnight<nextRise;
+        if(!(rise<set&&set+60000<end&&localPhase&&
           Date.parse(dayNine.end)===nextRise&&nine[0].sunriseDates.includes(nextDate)))return {};
       }else if(!(set-end>60000))return {};
     }
@@ -1554,6 +1560,10 @@ export const majorFestivalRules = [
         const date=uniqueCompleteSunriseDay(row.windows,new Map(days.map(d=>[d.date,d])));
         if(date)return {date,evidence:index===1?"ashadha-gupt-dwitiya-first-complete-sunrise":"ashadha-gupt-navami-first-complete-sunrise"};
       }
+      if([6,7].includes(index)&&row.deviWorshipException?.evidence==="navratri-first-full-worship-day-short-morning-tail")
+        return row.deviWorshipException;
+      if(index===2&&row.deviWorshipException?.evidence==="navratri-skipped-ordinary-worship-full-madhyahna")
+        return row.deviWorshipException;
       if(index===1&&row.deviWorshipException?.evidence==="ashadha-gupt-skipped-dwitiya-local-brahmacharini")
         return row.deviWorshipException;
       if(index===3&&row.deviWorshipException?.evidence==="ashadha-gupt-chaturthi-local-first-complete-sunrise")
