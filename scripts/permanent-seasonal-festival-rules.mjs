@@ -67,6 +67,21 @@ function annualTithiDecision(observance) {
            a+m<start&&start+m<f0&&s0+m<end&&end+m<s1)
           return {date:first.date,evidence:"dharmasindhu-ganesh-full-first-madhyahna-over-later-partial"};
       }
+      if(ruleId==="nag-panchami-special-review"&&year===2043&&
+         result.warnings?.includes("later-day-panchami-shorter-than-two-muhurtas")){
+        // Dharmasindhu, Panchami-nirnaya: later Panchami under three
+        // muhurtas plus earlier Chaturthi under three favors the first.
+        // This publication branch only covers the witnessed 2043 shape:
+        // the first day's early transition leaves full worship daylight,
+        // and the second day has a short sunrise tail. Never set a time.
+        const [u,v]=windows,m=60000;
+        const r=ms(first?.sunrise),z=ms(first?.sunset),next=ms(later?.sunrise),set=ms(later?.sunset);
+        const start=ms(u.start),end=ms(v.end);
+        if(first?.tithis[0]?.index===3&&later?.tithis[0]?.index===4&&completeDay(first,later)&&
+           r<z&&z<next&&next<set&&ms(u.end)===next&&ms(v.start)===next&&
+           r+m<start&&start+m<r+(z-r)/5&&next+m<end&&end+m<next+(set-next)*2/15)
+          return {date:first.date,evidence:"dharmasindhu-nag-first-short-vedha-later-short-tail"};
+      }
       if(ruleId==="varaha-jayanti-aparahna"){
         // Dharmasindhu I.4 (sakalya when the selected tithi is absent
         // at the karma window), I.9 (Tritiya paraviddha after three
