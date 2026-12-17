@@ -462,6 +462,9 @@ export function calculateMajorFestivalOccurrences(input) {
   const kaliSunrise=result.automatic.records.find(r=>r.calculationEvidence==="kali-chaudas-pithoragarh-single-sunrise-two-nights-calendar-only");
   if(kaliSunrise)result.catalogue.templates=result.catalogue.templates.map(t=>t.key===kaliSunrise.contentKey?
     {...t,muhurtaRule:"",description:"कार्तिक कृष्ण चतुर्दशी की काली चौदस की स्थानीय तारीख़। नरक चतुर्दशी का अभ्यंग-स्नान अलग अनुष्ठान है।"}:t);
+  const devDiwali=result.automatic.records.find(r=>r.calculationEvidence==="dev-deepawali-pithoragarh-greater-first-pradosha-calendar-only");
+  if(devDiwali)result.catalogue.templates=result.catalogue.templates.map(t=>t.key===devDiwali.contentKey?
+    {...t,muhurtaRule:"",description:"कार्तिक पूर्णिमा की प्रदोष-व्याप्ति के आधार पर देव दीपावली की स्थानीय तारीख़। कार्तिक पूर्णिमा व्रत और स्नान की तारीख़ अलग हो सकती है।"}:t);
   const narak=result.automatic.records.find(r=>r.ruleId==="narak-chaturdashi-abhyanga-date");
   if(narak?.calculationEvidence==="narak-kshaya-abhyanga"){
     // A single annual occurrence can use the already implemented special
@@ -469,5 +472,8 @@ export function calculateMajorFestivalOccurrences(input) {
     result.catalogue.templates=result.catalogue.templates.map(t=>t.key===narak.contentKey?
       {...t,muhurtaRule:"narak-chaturdashi-kshaya-abhyanga"}:t);
   }
+  if(narak?.calculationEvidence==="narak-pithoragarh-arunodaya-before-moonrise-calendar-only")
+    result.catalogue.templates=result.catalogue.templates.map(t=>t.key===narak.contentKey?
+      {...t,muhurtaRule:"",description:"नरक चतुर्दशी को रूप चौदस भी कहते हैं। यह स्थानीय तारीख़ अरुणोदय में कृष्ण चतुर्दशी की व्याप्ति पर आधारित है। काली चौदस की निशीथकालीन पूजा इससे अलग अनुष्ठान है।"}:t);
   return result;
 }
