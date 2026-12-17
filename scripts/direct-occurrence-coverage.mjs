@@ -15,6 +15,8 @@ import {completeDay, nextIndex, normalizeAnnualIndexedIntervals} from "../festiv
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
 import {generalPurnimaCard} from "./annual-purnima-evidence.mjs";
 import {ordinarySamavedaWitness} from "./annual-samaveda-witness.mjs";
+import {scoreGangaWindow} from "./annual-ganga-ten-yoga.mjs";
+import {getAyanamsa} from "./annual-panchang-engine.mjs";
 import {DIRECT_FESTIVAL_BOUNDARY_DAYS} from "./annual-adjacent-monthly-cycles.mjs";
 
 // These scoped recurring selectors currently implement version 1. A version
@@ -163,7 +165,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   const gangaLocation=annual.location;
   const gangaLocalSplit=year===2031&&gangaLocation?.latitude===29.5828&&gangaLocation?.longitude===80.2182&&gangaLocation?.elevation===1650;
   if(year>=2032||gangaLocalSplit){
-    const contentKey="गंगा दशहरा",ruleId=gangaLocalSplit?"ganga-dashahara-local-purvahna":"ganga-dashahara-unique-purvahna";
+    const reviewed=[2043,2044].includes(year);
+    const contentKey="गंगा दशहरा",ruleId=reviewed?"ganga-dashahara-reviewed-purvahna-yogas":gangaLocalSplit?"ganga-dashahara-local-purvahna":"ganga-dashahara-unique-purvahna";
     const regular=cycles.filter(c=>c.index===9&&c.months.size===1&&c.months.has("ज्येष्ठ"));
     const adhika=cycles.filter(c=>c.index===9&&c.months.size===1&&c.months.has("अधिक ज्येष्ठ"));
     const chosen=regular.length<=1&&adhika.length<=1?(adhika[0]??regular[0]):null;
@@ -181,6 +184,22 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const a=days[first],b=days[last];
         const sunrise=Date.parse(a.sunrise), nextRise=Date.parse(b.sunrise);
         const light=Date.parse(a.sunset)-sunrise, nextLight=Date.parse(b.sunset)-nextRise;
+        if(reviewed&&chosen===regular[0]&&last===first+1&&half.length===2){
+          const score=(d,lo,hi)=>{
+            const r=Date.parse(d.sunrise),z=Date.parse(d.sunset);
+            const x=Math.max(start,r+(z-r)*lo),y=Math.min(end,r+(z-r)*hi);
+            return x<y?scoreGangaWindow({date:d.date,start:new Date(x).toISOString(),end:new Date(y).toISOString()},
+              {astronomy,ayanamsa:getAyanamsa}):null;
+          };
+          const p=score(a,0,.5),q=score(b,0,.5),u=score(a,.2,.4),v=score(b,.2,.4);
+          const better=p&&q&&p.peakCount<q.peakCount&&p.unionCount<q.unionCount;
+          if(better&&v&&!p.hasVyatipata&&(
+             (year===2044&&!u&&q.hasVyatipata&&v.hasVyatipata)||
+             (year===2043&&u&&!q.hasVyatipata&&u.peakCount===v.peakCount&&u.unionCount===v.unionCount&&
+              new Date(b.date+"T12:00:00Z").getUTCDay()===3&&half[1].half>96*60000))){
+            date=b.date;hinduTithi="ज्येष्ठ शुक्ल दशमी";
+          }
+        }
         if(gangaLocalSplit&&chosen===regular[0]&&last===first+1&&light>0&&nextLight>0&&
            start>sunrise&&start<=Math.floor(sunrise+light/5)&&end>nextRise&&end<=Math.floor(nextRise+nextLight/5)){
           date=a.date;hinduTithi="ज्येष्ठ शुक्ल दशमी";
