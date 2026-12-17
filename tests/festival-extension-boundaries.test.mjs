@@ -29,6 +29,16 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
  assert.deepEqual(result.coverage?.issues,[],JSON.stringify(result.issues));
  const {events}=buildPartialRelease(result,year);
  const dates=fragment=>events.filter(e=>e.title.includes(fragment)).map(e=>e.date);
+ if(year===2042){
+   const title="धनतेरस / धन्वन्तरि जयंती",card=events.filter(e=>e.title===title);
+   assert.deepEqual(card.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[
+     ["2042-11-10","कार्तिक कृष्ण त्रयोदशी","dhanteras-muhurta"]
+   ]);
+   const row=result.calculation.automatic.records.find(e=>e.ruleId==="dhanteras-pradosha-date");
+   assert.equal(row.calculationEvidence,"dhanteras-pithoragarh-full-pradosha");
+   assert.ok(!events.some(e=>e.title==="काली चौदस"),"no unrelated Kali Chaudas release");
+ }
+
  const govatsa={2042:"11-08",2043:"10-29",2049:"10-23"}[year];
  if(govatsa){
    const card=events.filter(e=>e.title==="गोवत्स द्वादशी व्रत");
