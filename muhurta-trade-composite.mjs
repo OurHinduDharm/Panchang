@@ -103,10 +103,13 @@ export function tradeGeneralScreen(row,activity="buy"){
    if(chart[k].navamshaHouse===1)failed.push("mc1.32-malefic-in-navamsha-lagna-"+k);
   }
  }
- // Printed Piyushadhara p.25 separates the kuna-navamsa rule; its exact
- // operational test is unresolved. Printed p.26 event buffers are not yet
- // tied to complete eclipse/utpata/graha-yuddha evidence for trade.
- missing.push("mc1.32-kuna-navamsa-scope","mc1.32-event-buffer-scope");
+ const kuna=kunaNavamshaStatus({navamshaRashi:row?.lagna?.navamshaRashi,
+  moonNature:chart?.moon?.nature,mercuryNature:chart?.mercury?.nature});
+ if(kuna.status==="malefic")failed.push("mc1.32-kuna-navamsa-"+kuna.lord);
+ else if(kuna.status==="unresolved")missing.push("mc1.32-kuna-navamsa-"+(kuna.reason??"unknown"));
+ // Printed Piyushadhara p.26 event buffers are not yet tied to complete
+ // eclipse/utpata/graha-yuddha evidence or the commercial task exceptions.
+ missing.push("mc1.32-event-buffer-scope");
  if(row?.yoga?.barred===true)failed.push("nitya-yoga");
  else if(row?.yoga?.barred!==false)missing.push("nitya-yoga");
  const bhadra=row?.decision?.bhadra;
