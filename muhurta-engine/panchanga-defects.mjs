@@ -207,3 +207,42 @@ export function mc132MidpointDefects({midday,sunset,nextSunrise}={}){
       source:"MC 1.32; Piyushadhara printed p.25"})];
   }));
 }
+
+
+// MC1.32, Piyushadhara gloss as elaborated in Rashtriya Sanskrit
+// Sansthan's 2015 FJAB-01 Patha 12.3.4, pp.39–40:
+// Kuna-navamsa is a Navamsa sign owned by a malefic graha.
+// Sun=Leo; Mars=Aries/Scorpio; Saturn=Capricorn/Aquarius;
+// waning Moon=Cancer; Mercury's signs when Mercury is joined to malefics.
+const NAVAMSHA_LORD=Object.freeze({
+  1:"mars",2:"venus",3:"mercury",4:"moon",5:"sun",6:"mercury",
+  7:"venus",8:"mars",9:"jupiter",10:"saturn",11:"saturn",12:"jupiter"
+});
+const KUNA_FIXED=new Set([1,5,8,10,11]);
+/**
+ * Evaluate the D9 rising sign's lord, not merely occupancy of the D9 Lagna.
+ * Moon/Mercury sign-lord cases depend on their source-specific nature in
+ * the same chart; missing/uncertain evidence remains unresolved.
+ */
+export function kunaNavamshaStatus({navamshaRashi,moonNature,mercuryNature}={}){
+  if(!Number.isInteger(navamshaRashi)||navamshaRashi<1||navamshaRashi>12)
+    return Object.freeze({status:"unresolved",reason:"navamsha-lagna-sign"});
+  const lord=NAVAMSHA_LORD[navamshaRashi];
+  if(KUNA_FIXED.has(navamshaRashi))
+    return Object.freeze({status:"malefic",lord,navamshaRashi,
+      source:"MC 1.32 Piyushadhara; FJAB-01 Patha 12.3.4"});
+  if(lord==="moon"){
+    if(!["benefic","malefic"].includes(moonNature))
+      return Object.freeze({status:"unresolved",reason:"moon-strength-for-cancer-navamsa",lord,navamshaRashi});
+    return Object.freeze({status:moonNature==="malefic"?"malefic":"clear",lord,navamshaRashi,
+      source:"MC 1.32 Piyushadhara; FJAB-01 Patha 12.3.4"});
+  }
+  if(lord==="mercury"){
+    if(!["benefic","malefic"].includes(mercuryNature))
+      return Object.freeze({status:"unresolved",reason:"mercury-association-for-mercury-navamsa",lord,navamshaRashi});
+    return Object.freeze({status:mercuryNature==="malefic"?"malefic":"clear",lord,navamshaRashi,
+      source:"MC 1.32 Piyushadhara; FJAB-01 Patha 12.3.4"});
+  }
+  return Object.freeze({status:"clear",lord,navamshaRashi,
+    source:"MC 1.32 Piyushadhara; FJAB-01 Patha 12.3.4"});
+}
