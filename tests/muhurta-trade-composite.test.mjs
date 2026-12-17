@@ -23,7 +23,7 @@ test("shop explicit rules, no missing-planet approval",()=>{
  assert.ok(tradeDecision({...shop,weekday:2}).failed.includes("tuesday"));
  assert.ok(tradeDecision({...shop,grahas:{...shopChart,moon:{house:4,nature:"benefic"}}}).failed.includes("moon-venus-lagna"));
  assert.ok(tradeDecision({...shop,grahas:{...shopChart,rahu:{house:12,nature:"malefic"},ketu:{house:6,nature:"malefic"}}}).failed.includes("malefics-not-8-12"));
- assert.ok(tradeDecision({...shop,grahas:{...shopChart,rahu:{house:8,nature:"malefic"}}}).failed.includes("malefics-not-8-12"));
+ assert.ok(tradeDecision({...shop,grahas:{...shopChart,rahu:{house:8,nature:"malefic"},ketu:{house:2,nature:"malefic"}}}).failed.includes("malefics-not-8-12"));
  assert.equal(tradeDecision({...shop,nakshatra:1,abhijit:null}).status,"unavailable");
  assert.ok(tradeDecision({...shop,grahas:{...shopChart,jupiter:{house:4,nature:"benefic"}}}).failed.includes("remaining-benefics-2-10-11"));
 });
