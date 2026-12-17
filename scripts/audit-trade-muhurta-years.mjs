@@ -28,7 +28,7 @@ for(const year of years){
  let days=0,rows=0;
  const panchangaDefectAudit={dailyDefectIntervals:0,dailyDefectsByOrdinal:{},randhraIntervals:0,
   randhraByTithi:{},daysWithUnresolvedRandhra:0,vishtiIntervals:0,bhadraDetailStatuses:{},
-  ratnamalaStatuses:{},daysWithUnresolvedBhadra:0};
+  ratnamalaStatuses:{},ratnamalaPartialReasons:{},daysWithUnresolvedBhadra:0};
  const saleHouseDiagnostic={maleficBlockers:{},blockerCounts:{},onlyOneMaleficOutside:{},allMaleficsPlacedRows:0,closest:null};
  // Default CI: full 2027 plus one representative day per month in all
  // other years. Explicit year argument scans every day in that year.
@@ -47,6 +47,9 @@ for(const year of years){
   for(const detail of day.bhadraResearch??[]){
    tally(panchangaDefectAudit.bhadraDetailStatuses,[detail.status??"missing"]);
    tally(panchangaDefectAudit.ratnamalaStatuses,[detail.ratnamala?.status??"missing"]);
+   for(const slot of detail.ratnamala?.periods??[]){
+    if(!slot.complete)tally(panchangaDefectAudit.ratnamalaPartialReasons,[slot.reason??"unspecified"]);
+   }
   }
   const shared={day:()=>day};
   // Diagnose the eight-graha research profile, without weakening it.
