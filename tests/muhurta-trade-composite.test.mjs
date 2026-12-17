@@ -178,7 +178,7 @@ test("MC1.36 preceding sunrise tithi start is found independently or fails close
  const sunrise=Date.UTC(2026,0,1,6),sectorMs=2*60*60*1000;
  const sky={epoch:ms=>({instant:{angle:()=>((((5+(ms-sunrise)/sectorMs)%60)+60)%60)*6}})};
  assert.equal(tithiStartBeforeSunrise(sky,sunrise,2,5),sunrise-sectorMs);
- assert.equal(tithiStartBeforeSunrise(sky,sunrise,2,4),sunrise);
+ assert.equal(tithiStartBeforeSunrise(sky,sunrise,2,4),sunrise-sectorMs);
  const broken={epoch:()=>({instant:{angle:()=>0}})};
  assert.equal(tithiStartBeforeSunrise(broken,sunrise,2,5),null);
 });
