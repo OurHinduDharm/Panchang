@@ -29,6 +29,10 @@ for(const year of [2041,2042,2043,2044,2045,2046,2048,2049,2050])test("verified 
  assert.deepEqual(result.coverage?.issues,[],JSON.stringify(result.issues));
  const {events}=buildPartialRelease(result,year);
  const dates=fragment=>events.filter(e=>e.title.includes(fragment)).map(e=>e.date);
+ if(year===2041){
+   const cards=events.filter(e=>e.title==="नाग पंचमी");
+   assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule??""]),[["2041-08-02",""]]);
+ }
  if(year===2041||year===2042){
    const expected=year===2041?"2041-04-10":"2042-03-30";
    const siddhi=events.filter(e=>e.title==="चैत्र नवरात्र नवमी - सिद्धिदात्री पूजन");
