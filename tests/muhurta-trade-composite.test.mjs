@@ -75,8 +75,8 @@ test("shared real ephemeris partitions feed all trade activities without publica
  // A single real sunrise day is reused across activities; buy decisions
  // must not become a gate on sale or shop.
  for(const date of ["2026-12-14","2033-07-23","2040-12-30"]){
-  const day=engine.day(date,{activity:"buy",includeMuhurtaCalendarEvidence:true});
-  const host={day:(d,request)=>{assert.equal(d,date);assert.equal(request.activity,"buy");assert.equal(request.includeMuhurtaCalendarEvidence,true);return day}};
+  const day=engine.day(date,{activity:"buy",includeMuhurtaCalendarEvidence:true,lagnaNavamsha:true});
+  const host={day:(d,request)=>{assert.equal(d,date);assert.equal(request.activity,"buy");assert.equal(request.includeMuhurtaCalendarEvidence,true);assert.equal(request.lagnaNavamsha,true);return day}};
   for(const activity of ["buy","sell","shop"]){
    const saleProfile=activity==="sell"?"nss-2016-eight-grahas":null;
    const r=tradeCompositeDay(host,date,{activity,saleProfile});
@@ -88,6 +88,7 @@ test("shared real ephemeris partitions feed all trade activities without publica
    assert.equal(r.rows.at(-1).end,day.end);
    for(const [i,row] of r.rows.entries()){
     const source=day.rows[i];
+    assert.ok(Object.values(source.grahas).every(g=>Number.isInteger(g.navamshaHouse)&&g.navamshaHouse>=1&&g.navamshaHouse<=12));
     assert.equal(row.start,source.start);
     assert.equal(row.end,source.end);
     const expected=tradeDecision({activity,saleProfile,nakshatra:source.nakshatra,tithi:source.tithi,lagna:source.lagna.rashi,weekday:day.weekday,abhijit:source.grahas.moon.abhijit,grahas:source.grahas});
