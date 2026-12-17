@@ -22,9 +22,8 @@ export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=nu
  if(abhijit!==null&&typeof abhijit!=="boolean")throw new TypeError("abhijit");
  const failed=[],missing=[];
  const check=(condition,name)=>{if(!condition)failed.push(name)};
- const buyMatch=activity==="buy";
- if(buyMatch){
-  if(!buy.has(nakshatra))check(false,"nakshatra");
+ if(activity==="buy"){
+  check(buy.has(nakshatra),"nakshatra");
  }else{
   const rikta=[4,9,14].includes(tithi%15+1);
   check(!rikta,"rikta-tithi");check(lagna!==11,"aquarius-lagna");
@@ -39,30 +38,30 @@ export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=nu
    check(weekday!==2,"tuesday");
    if(!shop.has(nakshatra)&&abhijit!==true){if(abhijit===null)missing.push("abhijit");else failed.push("nakshatra")}
   }
- }
- const complete=chart&&grahas.every(k=>valid(chart[k]?.house,1,12)&&["benefic","malefic"].includes(chart[k]?.nature));
- if(!complete)missing.push("planetary-houses-and-nature");
- else if((chart.ketu.house-chart.rahu.house+12)%12!==6)missing.push("node-opposition-whole-sign");
- else{
-  // NSS 2016 sale profile is a separate institutional teaching source.
-  // It names Rahu but not Ketu; never delete the full node pair from chart.
-  const group=activity==="sell"&&saleProfile==="nss-2016-eight-grahas"?grahas.filter(k=>k!=="ketu"):grahas;
-  const nature=k=>activity==="sell"&&saleProfile==="nss-2016-eight-grahas"&&k==="mercury"?"benefic":chart[k].nature;
-  const benefics=group.filter(k=>nature(k)==="benefic");
-  const malefics=group.filter(k=>nature(k)==="malefic");
-  if(activity==="sell"){
-   if(saleProfile!==null){
-    check(benefics.length>0&&benefics.every(k=>[1,2,4,5,7,9,10].includes(chart[k].house),"benefics-kendra-trikona");
-    check(malefics.every(k=>[3,6,11].includes(chart[k].house)),"malefics-3-6-11");
+  const complete=chart&&grahas.every(k=>valid(chart[k]?.house,1,12)&&["benefic","malefic"].includes(chart[k]?.nature));
+  if(!complete)missing.push("planetary-houses-and-nature");
+  else if((chart.ketu.house-chart.rahu.house+12)%12!==6)missing.push("node-opposition-whole-sign");
+  else{
+   // NSS 2016 sale profile is a separate institutional teaching source.
+   // It names Rahu but not Ketu; never delete the full node pair from chart.
+   const group=activity==="sell"&&saleProfile==="nss-2016-eight-grahas"?grahas.filter(k=>k!=="ketu"):grahas;
+   const nature=k=>activity==="sell"&&saleProfile==="nss-2016-eight-grahas"&&k==="mercury"?"benefic":chart[k].nature;
+   const benefics=group.filter(k=>nature(k)==="benefic");
+   const malefics=group.filter(k=>nature(k)==="malefic");
+   if(activity==="sell"){
+    if(saleProfile!==null){
+     check(benefics.length>0&&benefics.every(k=>[1,2,4,5,7,9,10].includes(chart[k].house)),"benefics-kendra-trikona");
+     check(malefics.every(k=>[3,6,11].includes(chart[k].house)),"malefics-3-6-11");
+    }
+   }else{
+    check(chart.moon.house===1&&chart.venus.house===1,"moon-venus-lagna");
+    check(malefics.every(k=>![8,12].includes(chart[k].house)),"malefics-not-8-12");
+    const remaining=benefics.filter(k=>k!=="moon"&&k!=="venus");
+    check(remaining.length>0&&remaining.every(k=>[2,10,11].includes(chart[k].house)),"remaining-benefics-2-10-11");
    }
-  }else if(activity==="shop"){
-   check(chart.moon.house===1&&chart.venus.house===1,"moon-venus-lagna");
-   check(malefics.every(k=>![8,12].includes(chart[k].house)),"malefics-not-8-12");
-   const remaining=benefics.filter(k=>k!=="moon"&&k!=="venus");
-   check(remaining.length>0&&remaining.every(k=>[2,10,11].includes(chart[k].house)),"remaining-benefics-2-10-11");
   }
  }
- return {source:activity==="sell"&&saleProfile==="nss-2016-eight-grahas"?"MC 2.17; NSS 2016, printed pp.18–19":"MC 2.17 Satika; MC 1.32 Piyushadhara",
+ return {source:activity==="sell"&&saleProfile==="nss-2016-eight-grahas"?"MC 2.17; NSS 2016, printed pp.18–19":"MC 2.17 Satika",
   saleProfile:activity==="sell"?saleProfile:null,status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing};
 }
 // Intersect already validated panchanga/planetary partitions. This adapter
