@@ -118,7 +118,7 @@ test("general research screen covers MC1.34 evidence and preserves urgent-only r
  assert.ok(tradeGeneralScreen(row(false,"absent",{calendar:{...base.calendar,vriddhi:true},grahas:{...base.grahas,mercury:{house:10}}})).relieved.includes("tithi-vriddhi-mercury-kendra"));
  assert.ok(tradeGeneralScreen(row(false,"absent",{calendar:{...base.calendar,vriddhi:true}})).failed.includes("tithi-vriddhi"));
  assert.ok(tradeGeneralScreen(row(false,"absent",{durmuhurta:{start:1,end:2}})).missing.includes("durmuhurta-trade-scope-review"));
- assert.ok(tradeGeneralScreen(row(false,"absent",{decision:{bhadra:{state:"absent"},vedha:{blocked:["moon"]}}})).missing.includes("sapta-shalaka-trade-scope-review"));
+ assert.ok(tradeGeneralScreen(row(false,"absent",{decision:{bhadra:{state:"absent"},vedha:{blocked:["moon"],uncertain:[]}}})).missing.includes("sapta-shalaka-trade-scope-review"));
 });
 test("primary nakshatra prescription separates favored, mutually prohibited and unlisted stars",()=>{
  const counts={favored:0,prohibited:0,unlisted:0};
