@@ -140,7 +140,7 @@ export function tradeGeneralScreen(row,activity="buy"){
  if(row?.pakshaRandhraUnresolved===true)missing.push("mc1.36-exact-tithi-start");
  const vedha=row?.decision?.vedha;
  if(vedha&&(vedha.blocked?.length||vedha.uncertain?.length))missing.push("sapta-shalaka-trade-scope-review");
- return {source:"MC 1.34–45; Piyushadhara commentary",status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing,relieved};
+ return {source:"MC 1.32–45; Piyushadhara commentary",status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing,relieved};
 }
 function intersectGeneral(rows,sourceRows,activity="buy"){
  const windows=[];
