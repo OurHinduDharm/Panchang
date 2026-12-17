@@ -118,6 +118,9 @@ export function tradeGeneralScreen(row){
   else if(monthKind!=="ordinary")missing.push("month-kind");
  }
  if(row?.durmuhurta)missing.push("durmuhurta-trade-scope-review");
+ if(row?.dailyDefect)failed.push("mc1.38-39-day-slot-"+row.dailyDefect.ordinal);
+ if(row?.pakshaRandhra)failed.push("mc1.36-randhra-tithi-"+row.pakshaRandhra.ordinal);
+ if(row?.pakshaRandhraUnresolved===true)missing.push("mc1.36-exact-tithi-start");
  const vedha=row?.decision?.vedha;
  if(vedha&&(vedha.blocked?.length||vedha.uncertain?.length))missing.push("sapta-shalaka-trade-scope-review");
  return {source:"MC 1.34–45; Piyushadhara commentary",status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing,relieved};
