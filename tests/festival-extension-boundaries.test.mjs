@@ -29,6 +29,16 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
  assert.deepEqual(result.coverage?.issues,[],JSON.stringify(result.issues));
  const {events}=buildPartialRelease(result,year);
  const dates=fragment=>events.filter(e=>e.title.includes(fragment)).map(e=>e.date);
+ if(year===2048||year===2049){
+   const date=year===2048?"2048-02-13":"2049-03-03",title="फाल्गुन अमावस्या";
+   assert.deepEqual(events.filter(e=>e.title===title).map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),
+     [[date,"फाल्गुन कृष्ण अमावस्या",""]]);
+   const row=result.calculation.automatic.records.find(e=>e.contentKey===title),ev=JSON.parse(row.calculationEvidence);
+   assert.equal(ev.selectionBasis,"named-amavasya-sole-day-without-sunrise-calendar");
+   assert.equal(ev.calendarLabelOnly,true);
+   assert.equal(events.filter(e=>e.date===date&&e.title==="दर्श अमावस्या").length,1);
+ }
+
  const rites={
    2043:["2043-12-06","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
    2044:["2044-11-24","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
