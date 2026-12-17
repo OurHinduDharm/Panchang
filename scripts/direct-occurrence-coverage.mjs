@@ -2208,7 +2208,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           issues.push({occurrenceId:id,reason:"independent-karka-calendar-basis-mismatch"});
       }
       else if (ref.bhishmaCombinedBasis&&result.calculationEvidence!==ref.bhishmaCombinedBasis)
-        issues.push({occurrenceId:id,reason:"independent-bhishma-local-combined-basis-mismatch"});
+        issues.push({occurrenceId:id,reason:ref.bhishmaCombinedBasis==="local-same-day-bhishma-madhyahna-makara-to-kumbha"
+          ?"independent-bhishma-2027-local-combined-basis-mismatch":"independent-bhishma-local-combined-basis-mismatch"});
       else if(Object.hasOwn(ref,"kumbhaTarpanaBasis")&&
         result.calculationEvidence!==(ref.kumbhaTarpanaBasis??"unique-regular-makara-ashtami-at-local-sunrise"))
         issues.push({occurrenceId:id,reason:ref.kumbhaTarpanaBasis==="local-tradition-ashtami-between-sunrises-madhyahna"?"independent-bhishma-local-tarpana-basis-mismatch":"independent-bhishma-kumbha-tarpana-basis-mismatch"});
