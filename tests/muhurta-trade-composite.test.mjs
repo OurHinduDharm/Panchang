@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {tradeDecision,tradeCompositeIntervals,tradeCompositeDay,tradeGeneralScreen,tradeNakshatraPrescription} from "../muhurta-trade-composite.mjs";
 import {createMuhurtaEngine,tithiStartBeforeSunrise} from "../muhurta-engine/index.mjs";
-import {dayDefectPeriods,pakshaRandhraPeriods,bhadraLimbPeriods,ratnamalaBhadraFaceTail,panchangaDefectConstants} from "../muhurta-engine/panchanga-defects.mjs";
+import {dayDefectPeriods,pakshaRandhraPeriods,bhadraLimbPeriods,ratnamalaBhadraFaceTail,mc132MidpointDefects,panchangaDefectConstants} from "../muhurta-engine/panchanga-defects.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 const sellChart={sun:{house:3,nature:"malefic"},moon:{house:4,nature:"benefic"},mars:{house:6,nature:"malefic"},mercury:{house:7,nature:"benefic"},jupiter:{house:9,nature:"benefic"},venus:{house:10,nature:"benefic"},saturn:{house:11,nature:"malefic"},rahu:{house:3,nature:"malefic"},ketu:{house:9,nature:"malefic"}};
 const sale={activity:"sell",saleProfile:"nss-2016-eight-grahas",nakshatra:1,tithi:2,weekday:2,lagna:1,grahas:sellChart};
@@ -120,6 +120,7 @@ test("general research screen covers MC1.34 evidence and preserves urgent-only r
  assert.ok(tradeGeneralScreen(row(false,"absent",{calendar:{...base.calendar,vriddhi:true}})).failed.includes("tithi-vriddhi"));
 
  assert.ok(tradeGeneralScreen(row(false,"absent",{dailyDefect:{ordinal:14}})).failed.includes("mc1.38-39-day-slot-14"));
+ assert.ok(tradeGeneralScreen(row(false,"absent",{mc132Buffer:{kind:"midday"}})).failed.includes("mc1.32-midday-midpoint-20-palas"));
  assert.ok(tradeGeneralScreen(row(false,"absent",{pakshaRandhra:{ordinal:8}})).failed.includes("mc1.36-randhra-tithi-8"));
  assert.ok(tradeGeneralScreen(row(false,"absent",{pakshaRandhraUnresolved:true})).missing.includes("mc1.36-exact-tithi-start"));
  assert.ok(tradeGeneralScreen(row(false,"absent",{bhadraResearch:{status:"partial"}})).missing.includes("bhadra-detailed-boundaries-unresolved"));
@@ -155,6 +156,18 @@ test("both traditional commentaries allow benefics in second house for sale",()=
    if(saleProfile==="strict-nine-graha-research")assert.ok(result.failed.includes("malefics-3-6-11"));
   }
  }
+});
+
+test("MC1.32 uses 10 palas before and after local midday and midnight",()=>{
+ const midday=Date.UTC(2026,5,1,6),sunset=Date.UTC(2026,5,1,14),nextSunrise=Date.UTC(2026,5,2,0);
+ const windows=mc132MidpointDefects({midday,sunset,nextSunrise});
+ assert.deepEqual(windows.map(x=>x.kind),["midday","midnight"]);
+ const half=10*24*1000;
+ assert.deepEqual(windows.map(x=>[x.start,x.center,x.end]),[
+  [midday-half,midday,midday+half],
+  [(sunset+nextSunrise)/2-half,(sunset+nextSunrise)/2,(sunset+nextSunrise)/2+half]
+ ]);
+ assert.equal(windows[0].end-windows[0].start,20*24*1000);
 });
 
 test("MC1.38–39 weekday day-slots use the local daylight sixteenths",()=>{
