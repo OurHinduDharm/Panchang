@@ -1,3 +1,4 @@
+import {isCalculatedFestivalYear} from "../festival-partial-year.mjs";
 import {generateYear,generateAnnualPanchangBoundary} from "./generate-annual-dwadashi-review.mjs";
 import {calculateDirectAnnualScope} from "./calculate-direct-annual-scope.mjs";
 import {annualFestivalPanchangSampler} from "./annual-festival-panchang-sample.mjs";
@@ -7,7 +8,7 @@ import {DIRECT_FESTIVAL_BOUNDARY_DAYS} from "./annual-adjacent-monthly-cycles.mj
 // The same rule engine, coverage audit and release gate as the offline cache.
 // No historical city-specific dates enter this calculation.
 export async function calculateLocalPartialFestivalYear({year,location,rules,catalogue,astronomy,onProgress=()=>{},samplePanchang,yieldToWorker}){
-  if(!Number.isInteger(year)||year<2031||year>2040||
+  if(!isCalculatedFestivalYear(year)||
      !location||typeof location.name!=="string"||!location.name.trim()||
      ![location.latitude,location.longitude,location.elevation].every(Number.isFinite)||
      Math.abs(location.latitude)>63||Math.abs(location.longitude)>180||

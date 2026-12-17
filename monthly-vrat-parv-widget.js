@@ -86,7 +86,7 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
     var list=document.createElement("ul");list.style.cssText="margin:0;padding-left:20px";
     [
       ["पहले अपना नगर चुनें: ","सूर्योदय, सूर्यास्त, चंद्रोदय और पूजा-मुहूर्त स्थान के अनुसार बदल सकते हैं।"],
-      ["पर्व-तिथि: ","2026–2030 की प्रकाशित पर्व-तिथियाँ स्थिर हैं। 2031–2040 में उपलब्ध पर्वों की तिथियाँ चुने हुए भारतीय शहर के अनुसार गणना की जाती हैं।"],
+      ["पर्व-तिथि: ","2026–2030 की प्रकाशित पर्व-तिथियाँ स्थिर हैं। 2031–2050 में उपलब्ध पर्वों की तिथियाँ चुने हुए भारतीय शहर के अनुसार गणना की जाती हैं।"],
       ["मुहूर्त की गणना: ","प्रत्येक उपलब्ध मुहूर्त चुने गए नगर के खगोलीय समय और संबंधित तिथि-व्याप्ति से निकाला जाता है।"],
       ["विधि और पंचांग: ","पर्व के उपलब्ध लेख और “इस दिन का पंचांग देखें” लिंक से विस्तृत जानकारी खोलें।"]
     ].forEach(function(pair){
@@ -363,7 +363,7 @@ function installQueryClear(input, label) {
           }
           if(isPartialPublishedYear(Number(yearSelect.value))){
             if(selected.timeZone!=="Asia/Kolkata"){
-              locationStatus.textContent="2031–2040 के लिए अभी भारतीय समय-क्षेत्र का शहर चुनें।";
+              locationStatus.textContent="2031–2050 के लिए अभी भारतीय समय-क्षेत्र का शहर चुनें।";
               return;
             }
             if(selected.elevationStatus==="unknown"){
@@ -2160,7 +2160,7 @@ function installQueryClear(input, label) {
         render({events:[]},year,month,token);
         restoreViewportAnchor();
         const location=getLocalLocation();
-        countEl.textContent=location.timeZone!=="Asia/Kolkata"?"2031–2040 के लिए अभी भारतीय समय-क्षेत्र का शहर चुनें।":
+        countEl.textContent=location.timeZone!=="Asia/Kolkata"?"2031–2050 के लिए अभी भारतीय समय-क्षेत्र का शहर चुनें।":
           location.elevationStatus==="unknown"?"इस जगह की ऊँचाई उपलब्ध नहीं है। नज़दीकी शहर का नाम खोजकर चुनें।":
           "चुने हुए स्थान की व्रत-पर्व सूची अभी उपलब्ध नहीं हुई। कृपया फिर प्रयास करें।";
         return;

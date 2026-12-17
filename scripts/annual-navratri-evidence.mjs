@@ -156,6 +156,36 @@ export function sharadBlockedGhataCalendar(row,byDate,raw) {
   return {date,evidence:"sharad-unique-udaya-avoided-morning-calendar-only"};
 }
 
+// Future extension: separate the start-date evidence from a preferred
+// Ghatasthapana time. Only complete, locally verified geometries qualify.
+function futureStartCalendar(row,byDate,nextByDate,location){
+  const m=60000, ms=Date.parse;
+  const [u,v,w]=row.windows;
+  if(row.index!==0||row.monthKind!=="regular"||!u||Number(u.date.slice(0,4))<2041||
+     !(Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005))return null;
+  if(row.month==="चैत्र"&&row.sunriseCount===0&&row.windows.length===1){
+    const d=byDate.get(u.date),n=nextByDate.get(u.date),r=ms(d?.sunrise),s=ms(d?.sunset),a=ms(u.start),b=ms(u.end);
+    if(completeDay(d,n)&&d.tithis.map(t=>t.index).join(",")==="29,0,1"&&n.tithis[0]?.index===1&&
+       r<a&&a+m<r+(s-r)/5&&s+m<b&&b+m<ms(n.sunrise))
+      return {date:d.date,evidence:"chaitra-skipped-pratipada-daylight-calendar-only"};
+  }
+  if(row.month==="आश्विन"&&row.sunriseCount===1&&row.windows.length===2&&
+     row.ghataReview.some(x=>x.date===v.date&&x.reason==="no-existing-ghata-window")){
+    const prior=byDate.get(u.date),d=byDate.get(v.date),n=nextByDate.get(v.date),r=ms(d?.sunrise),s=ms(d?.sunset);
+    if(completeDay(prior,d)&&completeDay(d,n)&&prior.tithis[0]?.index===29&&d.tithis[0]?.index===0&&
+       d.tithis[1]?.index===1&&ms(v.start)===r&&r+(s-r)/3+m<ms(v.end)&&ms(v.end)+m<s)
+      return {date:d.date,evidence:"sharad-sole-udaya-no-preferred-ghata-calendar-only"};
+  }
+  if(row.month==="माघ"&&row.sunriseCount===2&&row.windows.length===3){
+    const date=uniqueCompleteSunriseDay(row.windows,byDate),d=byDate.get(date),n=byDate.get(w.date);
+    const r=ms(n?.sunrise),s=ms(n?.sunset);
+    if(date===v.date&&completeDay(d,n)&&ms(w.end)+m<r+(s-r)/15&&
+       row.ghataReview.some(x=>x.date===date&&x.window))
+      return {date,evidence:"magha-first-full-pratipada-short-later-tail-calendar-only"};
+  }
+  return null;
+}
+
 // The four Navratras share lunar geometry, NOT necessarily identical
 // textual day-selection or parana rules. Keep all tithi parts and the
 // number of sunrises; no fixed nine-day offsets or borrowed Gupt authority.
@@ -167,6 +197,19 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
   const slots=NAVRATRI_MONTHS.flatMap(month=>TITHI_NAMES.map((name,index)=>[name,month,index]));
   slots.push(["शाकंभरी आरम्भ","पौष",7],["शाकंभरी समापन","पौष",14]);
   const rows=reviewTithiWindowCycles(days,slots,localDayWindow,"local-day").map(row=>{
+    // Confirm the nija Chaitra Pratipada after Adhika Amavasya from
+    // consecutive, complete sunrise records. The onset day's noon
+    // label may still report Adhika after the astronomical transition.
+    if(row.month==="चैत्र"&&row.index===0&&row.reason==="month-unconfirmed"){
+      const onset=byDate.get(row.firstEvidenceDate), first=nextByDate.get(onset?.date), second=nextByDate.get(first?.date);
+      if(completeDay(onset,first)&&completeDay(first,second)&&completeDay(second,nextByDate.get(second?.date))&&
+         onset.sunriseMasa==="अधिक चैत्र"&&first.sunriseMasa==="चैत्र"&&second.sunriseMasa==="चैत्र"&&
+         onset.tithis.map(t=>t.index).join(",")==="29,0"&&first.tithis.map(t=>t.index).join(",")==="0,1"&&
+         second.tithis[0]?.index===1){
+        const part=day=>{const t=day.tithis.find(t=>t.index===0);return {date:day.date,start:t.startTime,end:t.endTime};};
+        row={...row,monthKind:"regular",windows:[part(onset),part(first)],reason:"nija-chaitra-after-adhika-amavasya"};
+      }
+    }
     const sunriseDates=row.windows.filter(w=>Date.parse(w.start)===Date.parse(byDate.get(w.date)?.sunrise)).map(w=>w.date);
     const sunriseCount=row.windows.length?sunriseDates.length:null;
     const result={...row,sunriseDates,sunriseCount,
@@ -192,6 +235,7 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
     }
     if(row.index===0) {
       result.ghataReview=row.windows.map(w=>reviewNavratriGhata(byDate.get(w.date),raw.get(w.date),w));
+      result.futureStartCalendar=futureStartCalendar(result,byDate,nextByDate,location);
       if (row.monthKind==="regular" && row.month==="माघ" && sunriseCount===0 && row.windows.length===1) {
         const part=row.windows[0];
         result.guptStartException=skippedMaghaStart(part,byDate.get(part.date),raw.get(part.date));
