@@ -1431,7 +1431,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       const first=twilight.find(day=>day.overlap>0);
       const secondDateRise=Date.parse(secondRise?.sunrise), secondDateSet=Date.parse(secondRise?.sunset);
       const morningLimit=(3 * secondDateRise + 2 * secondDateSet) / 5;
-      const verifiedSecond=month==="आश्विन"&&rises.length===2&&first?.date===secondRise.date&&
+      const verifiedSecond=(month==="आश्विन"||(month==="चैत्र"&&year>=2041))&&rises.length===2&&first?.date===secondRise.date&&
         Date.parse(secondRise.date)-Date.parse(firstRise.date)===86400000&&
         b-secondDateRise>60000&&morningLimit-b>60000;
       if((rises.length===1||verifiedSecond)&&first?.overlap>60000&&twilight.every(day=>Number.isFinite(day.overlap))&&
