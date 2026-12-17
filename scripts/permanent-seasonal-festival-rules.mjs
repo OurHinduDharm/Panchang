@@ -671,7 +671,7 @@ function selectSeasonalSunriseException(contentKey,windows,candidates,days,byDat
 // second Navami sunrise date. The morning guard limits this extension
 // to the witnessed geometry; it is not a general ritual cutoff.
 function navratriDashamiParana(month) {
-  return ({dailyPanchang, navratri}) => {
+  return ({year, dailyPanchang, navratri}) => {
     const slots = index => navratri.filter(row => row.month === month && row.index === index && row.monthKind !== "adhika");
     const [navami, dashami] = [slots(8), slots(9)];
     if (navami.length !== 1 || dashami.length !== 1) return {};
@@ -679,7 +679,11 @@ function navratriDashamiParana(month) {
     if (n.monthKind !== "regular" || d.monthKind !== "regular" ||
         !n.windows.length || !d.windows.length || n.windows.at(-1).end !== d.windows[0].start) return {};
     const days = new Map(dailyPanchang.map(day => [day.date, day]));
-    const repeated = month === "आश्विन" && n.sunriseCount === 2;
+    // Dharmasindhu Chaitra refers its Parana decision to Sharadiya.
+    // Apply the same limited geometry in the future range, witnessed
+    // independently in Pithoragarh and Delhi for 2041 and 2042.
+    const chaitraRepeated = month === "चैत्र" && year >= 2041 && n.sunriseCount === 2;
+    const repeated = (month === "आश्विन" && n.sunriseCount === 2) || chaitraRepeated;
     if (n.sunriseCount !== 1 && !repeated) return {};
     const worship = n.sunriseDates[0];
     if (repeated) {
@@ -697,7 +701,7 @@ function navratriDashamiParana(month) {
       if (end <= start) continue;
       // One minute is a numerical boundary guard, not a ritual minimum.
       if (end - start <= 60000 || ![0, 86400000].includes(Date.parse(span.date) - Date.parse(worship))) return {};
-      return {date:span.date,evidence:repeated?"sharad-repeated-navami-second-morning-dashami":"ordinary-navami-first-local-daylight-dashami"};
+      return {date:span.date,evidence:chaitraRepeated?"chaitra-repeated-navami-second-morning-dashami":repeated?"sharad-repeated-navami-second-morning-dashami":"ordinary-navami-first-local-daylight-dashami"};
     }
     return {};
   };
@@ -800,7 +804,7 @@ function witnessedNavratriFirstFullDay({row,dailyPanchang,provenance,sunrises,ev
 
 export const majorFestivalRules = [
   {contentKey:"चैत्र नवरात्र पारण",ruleId:"chaitra-navratri-dashami-parana",ruleVersion:"1",
-    source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; Drik Pithoragarh Chaitra 2026–2031. First local daylight Dashami after unique sunrise Navami.",
+    source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; धर्मसिन्धु II, चैत्र तिथिनिर्णय; AstroSage Pithoragarh and Delhi witnesses 2041–2042. First local daylight Dashami, including the verified second-Navami-dawn morning pattern.",
     hinduTithi:"चैत्र शुक्ल दशमी",calculate:navratriDashamiParana("चैत्र")},
   {contentKey:"शारदीय नवरात्र पारण",ruleId:"sharadiya-navratri-dashami-parana",ruleVersion:"2",
     source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; Drik Pithoragarh 2026–2031; AstroSage Pithoragarh 2000, 2034 and 2035 for repeated Navami, under the Dashami Parana convention only.",

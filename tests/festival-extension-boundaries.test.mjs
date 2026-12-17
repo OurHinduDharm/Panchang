@@ -29,6 +29,13 @@ for(const year of [2041,2042,2043,2045,2046,2048,2049,2050])test("verified annua
  assert.deepEqual(result.coverage?.issues,[],JSON.stringify(result.issues));
  const {events}=buildPartialRelease(result,year);
  const dates=fragment=>events.filter(e=>e.title.includes(fragment)).map(e=>e.date);
+ if(year===2041||year===2042){
+   const expected=year===2041?"2041-04-10":"2042-03-30";
+   const card=events.filter(e=>e.title==="चैत्र नवरात्र पारण");
+   assert.deepEqual(card.map(e=>[e.date,e.muhurtaRule]),[[expected,"navratri-parana"]]);
+   const record=result.calculation.automatic.records.find(e=>e.ruleId==="chaitra-navratri-dashami-parana");
+   assert.equal(record.calculationEvidence,"chaitra-repeated-navami-second-morning-dashami");
+ }
  if(year===2042){
    assert.deepEqual(dates("श्रावण सोमवार"),["2042-07-07","2042-07-14","2042-08-18","2042-08-25"]);
    assert.deepEqual(dates("मंगला गौरी व्रत"),["2042-07-08","2042-07-15","2042-08-19","2042-08-26"]);
