@@ -82,6 +82,14 @@ for(const year of [2041,2042,2043,2045,2046,2048,2049,2050])test("verified annua
    assert.deepEqual(dates("धुलण्डी"),[year===2043?"2043-03-26":"2050-03-09"]);
  }
  if(year===2050){
+   const vamana=events.filter(e=>e.title==="श्री वामनावतार भगवान का प्राकट्य");
+   assert.deepEqual(vamana.map(e=>[e.date,e.muhurtaRule]),[["2050-09-27",""]]);
+   const v=result.calculation.automatic.records.find(e=>e.ruleId==="vamana-jayanti-madhyahna-review");
+   assert.equal(v.calculationEvidence,"tithyarka-vamana-neither-madhyahna-unique-earlier-shravana");
+   const varaha=events.filter(e=>e.title==="वराह अवतार जयंती");
+   assert.deepEqual(varaha.map(e=>[e.date,e.muhurtaRule??""]),[["2050-09-19",""]]);
+   const varahaRecord=result.calculation.automatic.records.find(r=>r.contentKey==="वराह अवतार जयंती");
+   assert.equal(varahaRecord.calculationEvidence,"varaha-full-later-aparahna-over-earlier-partial");
    const titles=["अनंत चतुर्दशी","श्रीगणेश विसर्जन"];
    for(const title of titles){
      const rows=events.filter(e=>e.title===title);
