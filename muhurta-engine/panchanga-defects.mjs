@@ -152,11 +152,16 @@ export function ratnamalaBhadraFaceTail({tithiIndex,tithiStart,tithiEnd,bhadraSt
   const spec=BHADRA_PRAHARA[tithiIndex];
   if(!spec)return Object.freeze({status:"not-applicable",reason:"not-a-vishti-tithi",periods:Object.freeze([])});
   const half=BHADRA_TITHI_HALVES[tithiIndex],tolerance=1000;
+  const tithiDuration=tithiEnd-tithiStart;
+  const karanaFraction=(bhadraEnd-bhadraStart)/tithiDuration;
+  // One Karana spans half a tithi by angular measure. Use a conservative
+  // 0.4–0.6 band only as a completeness guard, not as a timing substitute.
+  if(karanaFraction<0.4||karanaFraction>0.6)
+    return Object.freeze({status:"unresolved",reason:"vishti-not-half-tithi",periods:Object.freeze([])});
   const edgeAgrees=half==="पूर्वार्ध"
     ?Math.abs(bhadraStart-tithiStart)<=tolerance
     :Math.abs(bhadraEnd-tithiEnd)<=tolerance;
   if(!edgeAgrees)return Object.freeze({status:"unresolved",reason:"tithi-karana-boundary-mismatch",periods:Object.freeze([])});
-  const tithiDuration=tithiEnd-tithiStart;
   const prahara=tithiDuration/8;
   const boundary=n=>tithiStart+Math.round(tithiDuration*n/8);
   const source="Ratnamala quoted in Piyushadhara on MC 1.44";
