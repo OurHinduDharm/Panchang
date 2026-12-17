@@ -40,25 +40,10 @@ export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=nu
    if(!shop.has(nakshatra)&&abhijit!==true){if(abhijit===null)missing.push("abhijit");else failed.push("nakshatra")}
   }
  }
- // MC1.32 requires exact whole-sign and Navamsha houses for the general
- // Lagna/Navamsha occupancy rule. Do not infer missing D9 from a Rashi chart.
- const complete=chart&&grahas.every(k=>valid(chart[k]?.house,1,12)&&
-  valid(chart[k]?.navamshaHouse,1,12)&&["benefic","malefic"].includes(chart[k]?.nature));
- if(!complete)missing.push("planetary-houses-nature-and-navamsha");
+ const complete=chart&&grahas.every(k=>valid(chart[k]?.house,1,12)&&["benefic","malefic"].includes(chart[k]?.nature));
+ if(!complete)missing.push("planetary-houses-and-nature");
  else if((chart.ketu.house-chart.rahu.house+12)%12!==6)missing.push("node-opposition-whole-sign");
  else{
-  const mc132Malefics=grahas.filter(k=>chart[k].nature==="malefic");
-  // Piyushadhara on MC1.32: Moon or a malefic in the Lagna/Navamsha.
-  // The specific MC2.17 vipani prescription requires Moon in Rashi Lagna;
-  // allow that one explicitly only when Moon is not classified malefic.
-  if(chart.moon.house===1&&!(activity==="shop"&&chart.moon.nature==="benefic"))
-   failed.push("mc1.32-moon-in-lagna");
-  for(const k of mc132Malefics)if(k!=="moon"&&chart[k].house===1)
-   failed.push("mc1.32-malefic-in-lagna-"+k);
-  if(chart.moon.navamshaHouse===1)failed.push("mc1.32-moon-in-navamsha-lagna");
-  for(const k of mc132Malefics)if(k!=="moon"&&chart[k].navamshaHouse===1)
-   failed.push("mc1.32-malefic-in-navamsha-lagna-"+k);
-
   // NSS 2016 sale profile is a separate institutional teaching source.
   // It names Rahu but not Ketu; never delete the full node pair from chart.
   const group=activity==="sell"&&saleProfile==="nss-2016-eight-grahas"?grahas.filter(k=>k!=="ketu"):grahas;
@@ -67,7 +52,7 @@ export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=nu
   const malefics=group.filter(k=>nature(k)==="malefic");
   if(activity==="sell"){
    if(saleProfile!==null){
-    check(benefics.length>0&&benefics.every(k=>[1,2,4,5,7,9,10].includes(chart[k].house)),"benefics-kendra-trikona");
+    check(benefics.length>0&&benefics.every(k=>[1,2,4,5,7,9,10].includes(chart[k].house),"benefics-kendra-trikona");
     check(malefics.every(k=>[3,6,11].includes(chart[k].house)),"malefics-3-6-11");
    }
   }else if(activity==="shop"){
