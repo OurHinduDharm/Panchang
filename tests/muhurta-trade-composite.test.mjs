@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {tradeDecision,tradeCompositeIntervals,tradeCompositeDay,tradeGeneralScreen,tradeNakshatraPrescription} from "../muhurta-trade-composite.mjs";
 import {createMuhurtaEngine,tithiStartBeforeSunrise} from "../muhurta-engine/index.mjs";
-import {dayDefectPeriods,pakshaRandhraPeriods,bhadraLimbPeriods,ratnamalaBhadraFaceTail,mc132MidpointDefects,panchangaDefectConstants} from "../muhurta-engine/panchanga-defects.mjs";
+import {dayDefectPeriods,pakshaRandhraPeriods,bhadraLimbPeriods,ratnamalaBhadraFaceTail,mc132MidpointDefects,kunaNavamshaStatus,panchangaDefectConstants} from "../muhurta-engine/panchanga-defects.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 const sellChart={sun:{house:3,navamshaHouse:3,nature:"malefic"},moon:{house:4,navamshaHouse:4,nature:"benefic"},mars:{house:6,navamshaHouse:6,nature:"malefic"},mercury:{house:7,navamshaHouse:7,nature:"benefic"},jupiter:{house:9,navamshaHouse:9,nature:"benefic"},venus:{house:10,navamshaHouse:10,nature:"benefic"},saturn:{house:11,navamshaHouse:11,nature:"malefic"},rahu:{house:3,navamshaHouse:3,nature:"malefic"},ketu:{house:9,navamshaHouse:9,nature:"malefic"}};
 const sale={activity:"sell",saleProfile:"nss-2016-eight-grahas",nakshatra:1,tithi:2,weekday:2,lagna:1,grahas:sellChart};
@@ -24,7 +24,7 @@ test("MC1.32 Rashi and Navamsha Lagna filters remain distinct from vipani reconc
  assert.ok(tradeGeneralScreen({grahas:{...sellChart,mars:{...sellChart.mars,house:1}}},"buy").failed.includes("mc1.32-malefic-in-lagna-mars"));
  assert.ok(tradeGeneralScreen({grahas:{...sellChart,moon:{...sellChart.moon,navamshaHouse:1}}},"buy").failed.includes("mc1.32-moon-in-navamsha-lagna"));
  assert.ok(tradeGeneralScreen({grahas:{...sellChart,mars:{...sellChart.mars,navamshaHouse:1}}},"buy").failed.includes("mc1.32-malefic-in-navamsha-lagna-mars"));
- const shopConflict=tradeGeneralScreen({grahas:shopChart},"shop");
+ const shopConflict=tradeGeneralScreen({grahas:shopChart,lagna:{navamshaRashi:2}},"shop");
  assert.ok(shopConflict.missing.includes("mc1.32-moon-vipani-reconciliation"));
  assert.ok(!shopConflict.failed.includes("mc1.32-moon-in-lagna"));
  assert.ok(tradeGeneralScreen({grahas:{...sellChart,moon:{house:1,nature:"benefic"}}},"buy").missing.includes("mc1.32-chart-and-navamsa"));
@@ -110,11 +110,11 @@ test("shared real ephemeris partitions feed all trade activities without publica
 
 test("general research screen covers MC1.34 evidence and preserves urgent-only relief",()=>{
  const base={calendar:{masa:{kind:"ordinary"},kshaya:false,vriddhi:false,mahapata:null},
-  limbs:{tithi:1},grahas:{sun:{house:3,navamshaHouse:3,nature:"malefic"},moon:{house:4,navamshaHouse:4,nature:"benefic"},mars:{house:6,navamshaHouse:6,nature:"malefic"},mercury:{house:3,navamshaHouse:7,nature:"benefic"},jupiter:{house:2,navamshaHouse:9,nature:"benefic"},venus:{house:10,navamshaHouse:10,nature:"benefic"},saturn:{house:11,navamshaHouse:11,nature:"malefic"},rahu:{house:3,navamshaHouse:3,nature:"malefic"},ketu:{house:9,navamshaHouse:9,nature:"malefic"}}};
+  limbs:{tithi:1},lagna:{navamshaRashi:2},grahas:{sun:{house:3,navamshaHouse:3,nature:"malefic"},moon:{house:4,navamshaHouse:4,nature:"benefic"},mars:{house:6,navamshaHouse:6,nature:"malefic"},mercury:{house:3,navamshaHouse:7,nature:"benefic"},jupiter:{house:2,navamshaHouse:9,nature:"benefic"},venus:{house:10,navamshaHouse:10,nature:"benefic"},saturn:{house:11,navamshaHouse:11,nature:"malefic"},rahu:{house:3,navamshaHouse:3,nature:"malefic"},ketu:{house:9,navamshaHouse:9,nature:"malefic"}}};
  const row=(barred,state,extra={})=>({...base,...extra,yoga:{barred},decision:{...extra.decision,bhadra:extra.decision?.bhadra??{state,reason:"fixture"}}});
  const baseline=tradeGeneralScreen(row(false,"absent"),"buy");
  assert.equal(baseline.status,"unavailable");
- assert.ok(baseline.missing.includes("mc1.32-kuna-navamsa-scope"));
+ assert.ok(!baseline.missing.some(x=>x.startsWith("mc1.32-kuna-navamsa")));
  assert.ok(baseline.missing.includes("mc1.32-event-buffer-scope"));
  assert.equal(tradeGeneralScreen(row(false,"relief")).status,"not-matched");
  assert.deepEqual(tradeGeneralScreen(row(false,"relief")).failed,["bhadra-relief-urgent-only"]);
@@ -170,6 +170,18 @@ test("both traditional commentaries allow benefics in second house for sale",()=
    if(saleProfile==="strict-nine-graha-research")assert.ok(result.failed.includes("malefics-3-6-11"));
   }
  }
+});
+
+test("MC1.32 Kuna Navamsha uses the sign lord and conditional Moon/Mercury malefic nature",()=>{
+ for(const sign of [1,5,8,10,11])assert.equal(kunaNavamshaStatus({navamshaRashi:sign,moonNature:"benefic",mercuryNature:"benefic"}).status,"malefic",String(sign));
+ assert.equal(kunaNavamshaStatus({navamshaRashi:4,moonNature:"malefic",mercuryNature:"benefic"}).status,"malefic");
+ assert.equal(kunaNavamshaStatus({navamshaRashi:4,moonNature:"benefic",mercuryNature:"benefic"}).status,"clear");
+ assert.equal(kunaNavamshaStatus({navamshaRashi:3,moonNature:"benefic",mercuryNature:"malefic"}).status,"malefic");
+ assert.equal(kunaNavamshaStatus({navamshaRashi:6,moonNature:"benefic",mercuryNature:"benefic"}).status,"clear");
+ assert.equal(kunaNavamshaStatus({navamshaRashi:2}).status,"clear");
+ assert.equal(kunaNavamshaStatus({navamshaRashi:4,moonNature:"uncertain"}).status,"unresolved");
+ assert.equal(kunaNavamshaStatus({navamshaRashi:3,mercuryNature:"uncertain"}).status,"unresolved");
+ assert.equal(kunaNavamshaStatus({navamshaRashi:99}).status,"unresolved");
 });
 
 test("MC1.32 uses 10 palas before and after local midday and night midpoint",()=>{
