@@ -98,7 +98,7 @@ export function createMuhurtaEngine(options){
       for(const t of tithis.slice(1))t.exactStart=t.start;
       // MC 1.36 and 1.38–1.39: keep each exact source interval explicit.
       randhra=pakshaRandhraPeriods(tithis);
-      dailyDefects=dayDefectPeriods(bounds,weekday);
+      dailyDefects=dayDefectPeriods({...bounds,weekday});
     }
     const extra=[sunset,midday,...extraAngularCuts(sky,parts,withVargas)];
     if(request.activity==="upanayana"){
