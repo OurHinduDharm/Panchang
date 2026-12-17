@@ -826,6 +826,38 @@ function witnessedNavratriFirstFullDay({row,dailyPanchang,provenance,sunrises,ev
   return {date,evidence};
 }
 
+export const kalkiJayanti = {
+  contentKey:"श्री कल्कि अवतार जयंती",ruleId:"kalki-regular-shravana-sayahna-date",ruleVersion:"1",
+  source:"धर्मसिन्धु, दशावतारजयन्त्या तथा षष्ठीनिर्णय: श्रावण शुक्ल षष्ठी, सायाह्न; full later Sayahna over an onset late in the first Sayahna.",
+  hinduTithi:"श्रावण शुक्ल षष्ठी",
+  calculate({dailyPanchang}) {
+    const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+    const cycles=reviewTithiWindowCycles(days,[["kalki","श्रावण",5]],day=>{
+      const rise=Date.parse(day.sunrise),set=Date.parse(day.sunset);
+      return [set-(set-rise)/5,set];
+    },"sayahna").filter(cycle=>cycle.monthKind!=="adhika");
+    if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
+    const {windows}=cycles[0];
+    if(windows.length===2){
+      const [first,later]=windows,ms=Date.parse,m=60000;
+      const a=days.find(d=>d.date===first.date),b=days.find(d=>d.date===later.date);
+      const r=ms(a?.sunrise),z=ms(a?.sunset),s=ms(b?.sunrise),t=ms(b?.sunset);
+      const onset=ms(first.start);
+      // Only the asymmetrical case: Panchami prevails through the first
+      // daylight and the still-active Shashthi covers the whole next Sayahna.
+      // The six-muhurta short-vedha allowance cannot affect this case.
+      if(ms(later.date)-ms(first.date)===86400000&&r<z&&z<s&&s<t&&
+         onset>r+145*m&&onset>z-(z-r)/5+m&&z-onset>m&&ms(first.end)===z&&
+         b.tithis[0]?.index===5&&Math.abs(ms(later.start)-(t-(t-s)/5))<1&&ms(later.end)===t)
+        return {date:later.date,evidence:"dharmasindhu-kalki-full-later-sayahna-paraviddha"};
+    }
+    if(windows.length!==1)return {};
+    const [window]=windows;
+    if(Date.parse(window.end)-Date.parse(window.start)<=60000)return {};
+    return {date:window.date,evidence:"dharmasindhu-kalki-unique-regular-sayahna"};
+  }
+};
+
 export const majorFestivalRules = [
   {contentKey:"चैत्र नवरात्र पारण",ruleId:"chaitra-navratri-dashami-parana",ruleVersion:"1",
     source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; धर्मसिन्धु II, चैत्र तिथिनिर्णय; AstroSage Pithoragarh and Delhi witnesses 2041–2042. First local daylight Dashami, including the verified second-Navami-dawn morning pattern.",

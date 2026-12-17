@@ -17,7 +17,7 @@ test("calculation supports 2050 and rejects 2051 before loading work",()=>{
  assert.throws(()=>firstMonthWindow(2051,1),/Invalid early festival month/);
 });
 
-for(const year of [2041,2042,2043,2044,2045,2046,2048,2049,2050])test("verified annual extension decisions: "+year,{timeout:150000},async()=>{
+for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("verified annual extension decisions: "+year,{timeout:150000},async()=>{
  const astronomy=createRequire(import.meta.url)("astronomy-engine");
  const catalogue=JSON.parse(readFileSync(new URL("../data/festival-content-master.json",import.meta.url)));
  const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
@@ -29,6 +29,15 @@ for(const year of [2041,2042,2043,2044,2045,2046,2048,2049,2050])test("verified 
  assert.deepEqual(result.coverage?.issues,[],JSON.stringify(result.issues));
  const {events}=buildPartialRelease(result,year);
  const dates=fragment=>events.filter(e=>e.title.includes(fragment)).map(e=>e.date);
+ const kalkiExpected={2041:"08-03",2042:"08-21",2043:"08-10",2044:"07-29",2045:"08-17",2046:"08-07",
+   2047:"07-28",2048:"08-15",2049:"08-04",2050:"07-24"}[year];
+ const kalki=events.filter(e=>e.title==="श्री कल्कि अवतार जयंती");
+ assert.deepEqual(kalki.map(e=>[e.date,e.hinduTithi,e.muhurtaRule??""]),
+   kalkiExpected?[[year+"-"+kalkiExpected,"श्रावण शुक्ल षष्ठी",""]]:[]);
+ const calc=result.calculation.automatic.records.find(e=>e.ruleId==="kalki-regular-shravana-sayahna-date");
+ assert.equal(calc?.calculationStatus,kalkiExpected?"selected":"unresolved");
+ assert.equal(calc?.calculationEvidence,year===2041?"dharmasindhu-kalki-full-later-sayahna-paraviddha":"dharmasindhu-kalki-unique-regular-sayahna");
+
  if(year===2041){
    const cards=events.filter(e=>e.title==="नाग पंचमी");
    assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule??""]),[["2041-08-02",""]]);

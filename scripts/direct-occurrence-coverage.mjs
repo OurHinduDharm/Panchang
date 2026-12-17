@@ -140,6 +140,38 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       Date.parse(one.sunset)<r2 && r2+60000<end && end<Date.parse(two.sunset) ? one.date : null;
   };
   const physicalCycles=physicalTithis(days);
+  // Validate the ordinary Sayahna date against an independently rebuilt
+  // Shashthi interval and the neighboring sunrise partitions.
+  if(year>=2041&&year<=2050){
+    const contentKey="श्री कल्कि अवतार जयंती",ruleId="kalki-regular-shravana-sayahna-date";
+    const candidates=physicalCycles.filter(c=>c.index===5&&c.months.size===1&&c.months.has("श्रावण"));
+    const cycle=candidates.length===1?candidates[0]:null;
+    let date;
+    if(cycle){
+      const first=days.findIndex(d=>d.date===cycle.first),last=days.findIndex(d=>d.date===cycle.last);
+      if(first>0&&last>=first&&last+1<days.length&&days.slice(first-1,last+1).every((d,k)=>{
+        const n=days[first+k],a=d.tithis.at(-1)?.index,b=n.tithis[0]?.index;
+        return completeDay(d,n)&&(a===b||nextIndex(a)===b);
+      })){
+        const on=Date.parse(cycle.start),off=Date.parse(cycle.end);
+        const overlaps=days.slice(first,last+1).map(d=>{
+          const rise=Date.parse(d.sunrise),set=Date.parse(d.sunset);
+          return [d.date,Math.min(off,set)-Math.max(on,Math.trunc((rise+4*set)/5))];
+        }).filter(([,length])=>length>0);
+        if(overlaps.length===1&&overlaps[0][1]>60000)date=overlaps[0][0];
+        else if(overlaps.length===2&&last===first+1){
+          const a=days[first],b=days[last],ms=Date.parse,m=60000;
+          const rise=ms(a.sunrise),set=ms(a.sunset),nextRise=ms(b.sunrise),nextSet=ms(b.sunset);
+          if(on-rise>145*m&&on>(rise+4*set)/5+m&&on+m<set&&off>=nextSet&&
+             nextRise>set&&b.tithis[0]?.index===5&&overlaps[1][1]>=Math.floor((nextSet-nextRise)/5))
+            date=b.date;
+        }
+      }
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",
+      date,first:cycle?.first,last:cycle?.last,mustHold:!date,hinduTithi:"श्रावण शुक्ल षष्ठी"});
+  }
+
   const rathaKey="रथ सप्तमी / सूर्य जयंती",rathaRule="dharmasindhu-ratha-saptami-arunodaya";
   const rathaId=[year,rathaRule,rathaKey].join(":");
   const maghaSaptami=physicalCycles.filter(c=>c.index===6&&c.months.size===1&&c.months.has("माघ")&&
