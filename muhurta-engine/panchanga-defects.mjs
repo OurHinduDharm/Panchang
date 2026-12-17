@@ -76,6 +76,7 @@ const BHADRA_LIMBS=Object.freeze([
 // Ratnamala's separately quoted prahara table in Piyushadhara's
 // commentary on MC 1.44. This is evidence only, not merged with Kashyapa's
 // proportional limb method and not a routine permission to trade in tail.
+const BHADRA_TITHI_HALVES=Object.freeze({3:"उत्तरार्ध",7:"पूर्वार्ध",10:"उत्तरार्ध",14:"पूर्वार्ध",17:"उत्तरार्ध",21:"पूर्वार्ध",24:"उत्तरार्ध",28:"पूर्वार्ध"});
 const BHADRA_PRAHARA=Object.freeze({
   3:Object.freeze({mukha:5,puccha:8}),
   7:Object.freeze({mukha:2,puccha:1}),
@@ -124,6 +125,11 @@ export function ratnamalaBhadraFaceTail({tithiIndex,tithiStart,tithiEnd,bhadraSt
     return Object.freeze({status:"unresolved",reason:"exact-tithi-or-vishti-bounds",periods:Object.freeze([])});
   const spec=BHADRA_PRAHARA[tithiIndex];
   if(!spec)return Object.freeze({status:"not-applicable",reason:"not-a-vishti-tithi",periods:Object.freeze([])});
+  const half=BHADRA_TITHI_HALVES[tithiIndex],tolerance=1000;
+  const edgeAgrees=half==="पूर्वार्ध"
+    ?Math.abs(bhadraStart-tithiStart)<=tolerance
+    :Math.abs(bhadraEnd-tithiEnd)<=tolerance;
+  if(!edgeAgrees)return Object.freeze({status:"unresolved",reason:"tithi-karana-boundary-mismatch",periods:Object.freeze([])});
   const tithiDuration=tithiEnd-tithiStart;
   const prahara=tithiDuration/8;
   const boundary=n=>tithiStart+Math.round(tithiDuration*n/8);
@@ -143,5 +149,5 @@ export function ratnamalaBhadraFaceTail({tithiIndex,tithiStart,tithiEnd,bhadraSt
   });
   const complete=periods.every(p=>p.complete&&p.overlap);
   return Object.freeze({status:complete?"calculated":"partial",praharaMs:prahara,
-    periods:Object.freeze(periods),source,interpretation:"Ratnamala profile; separate from Kashyapa limb proportions"});
+    periods:Object.freeze(periods),source,interpretation:"Ratnamala profile; separate from Kashyapa limb proportions",bhadraHalf:half});
 }
