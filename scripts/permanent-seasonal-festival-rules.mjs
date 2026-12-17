@@ -1523,12 +1523,24 @@ export const majorFestivalRules = [
       month==="आश्विन"&&[3,5].includes(index)?"Drik Sharad Navratri calendars: skipped ordinary Devi worship tithi, complete local Madhyahna":
       "Existing Navratri annual evidence and local unique sunrise; Drik four-family calendars; ksaya/vriddhi and special rites held",
     hinduTithi:month+" शुक्ल "+["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी"][index],
-    calculate({dailyPanchang,navratri,provenance}){
+    calculate({year,dailyPanchang,navratri,provenance}){
       const rows=navratri.filter(row=>row.month===month&&row.index===index&&row.monthKind!=="adhika");
       if(rows.length!==1||rows[0].monthKind!=="regular")return {};
       if(month==="आश्विन"&&index===4&&rows[0].sunriseCount===2)
         return witnessedNavratriFirstFullDay({row:rows[0],dailyPanchang,provenance,
           sunrises:["2033-09-28","2033-09-29"],evidence:"sharad-panchami-local-first-complete-sunrise"});
+      // A single calendar entry for the complete Chaitra Navami day.
+      // This does not prohibit worship during a second, very short tail.
+      if(year>=2041&&month==="चैत्र"&&index===8&&rows[0].sunriseCount===2){
+        const row=rows[0],tail=row.windows.at(-1);
+        const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+        const byDate=new Map(days.map(d=>[d.date,d]));
+        const day=byDate.get(tail?.date),r=Date.parse(day?.sunrise),z=Date.parse(day?.sunset);
+        const date=uniqueCompleteSunriseDay(row.windows,byDate);
+        if(date===row.sunriseDates[0]&&tail?.date===row.sunriseDates[1]&&
+           Date.parse(tail.end)+60000<r+(z-r)/15)
+          return {date,evidence:"chaitra-siddhidatri-first-full-navami-short-second-dawn"};
+      }
       if(index===0&&rows[0].futureStartCalendar)return rows[0].futureStartCalendar;
       if(rows[0].sunriseCount!==1)return rows[0].guptStartException??rows[0].sharadStartException??rows[0].chaitraStartException??rows[0].deviWorshipException??{};
       const row=rows[0],date=row.sunriseDates[0];

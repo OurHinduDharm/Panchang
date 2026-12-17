@@ -1523,6 +1523,13 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
          next.tithis[0]?.index===1)date=day.date;
     }
     if(month==="चैत्र"&&[1,5].includes(index)&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
+    if(year>=2041&&month==="चैत्र"&&index===8&&cycle&&rises.length===2){
+      const [a,b]=rises,r=Date.parse(b.sunrise),z=Date.parse(b.sunset),m=60000;
+      const full=completeSunriseDay(cycle,rises);
+      if(full===a.date&&z>r&&15*(Date.parse(cycle.end)-r+m)<z-r){
+        date=full;futureNavBasis="chaitra-siddhidatri-first-full-navami-short-second-dawn";
+      }
+    }
     let chaitraSaptamiRepeat=false;
     if(month==="चैत्र"&&index===6&&cycle&&rises.length===2){
       const other=rises[1],rise=Date.parse(other.sunrise),set=Date.parse(other.sunset);
