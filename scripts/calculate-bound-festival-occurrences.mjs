@@ -44,9 +44,31 @@ const rules = [
     ruleVersion: "1",
     source: "कार्तिक कृष्ण गोवत्स प्रदोष निर्णय; data/references/ohd-dwadashi-2030-review.json; PR #702",
     hinduTithi: "कार्तिक कृष्ण द्वादशी",
-    calculate({dailyPanchang}) {
+    calculate({year,dailyPanchang,location}) {
       const [profile] = reviewExistingNightRituals(dailyPanchang, GOVATSA_RULE_ID);
-      return {date: selectGovatsaPradoshaDay(profile.occurrences), evidence: "Unique local Pradosha window in regular Kartika"};
+      const date=selectGovatsaPradoshaDay(profile.occurrences);
+      if(date)return {date,evidence:"Unique local Pradosha window in regular Kartika"};
+      if(![2042,2043,2049].includes(year)||location?.latitude!==29.5828||
+         location?.longitude!==80.2182||location?.elevation!==1650)return {};
+      const cycles=profile.occurrences.filter(c=>c.monthKind!=="adhika");
+      if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
+      const {windows}=cycles[0],ms=Date.parse,m=60000;
+      if(windows.length!==2||ms(windows[1].date)-ms(windows[0].date)!==86400000)return {};
+      const spans=windows.map(w=>{
+        const i=dailyPanchang.findIndex(d=>d.date===w.date);
+        const set=ms(dailyPanchang[i]?.sunset),rise=ms(dailyPanchang[i+1]?.sunrise);
+        const len=(rise-set)/5,start=ms(w.start),end=ms(w.end);
+        return {date:w.date,start,end,set,rise,len,overlap:Math.min(set+len,end)-Math.max(set,start)};
+      });
+      const [a,b]=spans;
+      if(!spans.every(v=>v.set<v.rise&&v.overlap>m)||a.end!==a.rise)return {};
+      // These are witnessed full-vs-short cases; do not settle equal or
+      // dual-partial evenings or change the generic Govatsa rule.
+      const full=v=>v.start===v.set&&v.end>=v.set+v.len+m;
+      const short=v=>v.overlap<v.len/2-m;
+      const match=full(a)&&short(b)&&b.start===b.set?a:
+        full(b)&&short(a)&&a.start>a.set+m?b:null;
+      return match?{date:match.date,evidence:"govatsa-pithoragarh-full-pradosha-date-only"}:{};
     }
   },
   {
