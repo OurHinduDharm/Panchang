@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {tradeDecision,tradeCompositeIntervals,tradeCompositeDay,tradeGeneralScreen,tradeNakshatraPrescription} from "../muhurta-trade-composite.mjs";
 import {createMuhurtaEngine,tithiStartBeforeSunrise} from "../muhurta-engine/index.mjs";
-import {dayDefectPeriods,pakshaRandhraPeriods,panchangaDefectConstants} from "../muhurta-engine/panchanga-defects.mjs";
+import {dayDefectPeriods,pakshaRandhraPeriods,bhadraLimbPeriods,ratnamalaBhadraFaceTail,panchangaDefectConstants} from "../muhurta-engine/panchanga-defects.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 const sellChart={sun:{house:3,nature:"malefic"},moon:{house:4,nature:"benefic"},mars:{house:6,nature:"malefic"},mercury:{house:7,nature:"benefic"},jupiter:{house:9,nature:"benefic"},venus:{house:10,nature:"benefic"},saturn:{house:11,nature:"malefic"},rahu:{house:3,nature:"malefic"},ketu:{house:9,nature:"malefic"}};
 const sale={activity:"sell",saleProfile:"nss-2016-eight-grahas",nakshatra:1,tithi:2,weekday:2,lagna:1,grahas:sellChart};
@@ -216,4 +216,40 @@ test("MC1.36–39 interval evidence is opt-in and does not change normal day out
   }
  }
  assert.equal(research.publicationApproved,undefined);
+});
+
+test("MC1.44 Kashyapa Bhadra limbs scale proportionally to the full Vishti span",()=>{
+ const start=Date.UTC(2026,0,1),duration=37*panchangaDefectConstants.ghatiMs+12345,end=start+duration;
+ const segments=bhadraLimbPeriods({start,end});
+ assert.deepEqual(segments.map(x=>x.limb),["mukha","kantha","vaksha","nabhi","kati","puccha"]);
+ assert.deepEqual(segments.map(x=>x.weight),[5,1,11,4,6,3]);
+ assert.deepEqual(segments.map(x=>x.result),["कार्यहानि","मृत्यु","निःस्वता","च्युति","उन्मत्तता","ध्रुव जय"]);
+ assert.equal(segments[0].start,start);
+ assert.equal(segments.at(-1).end,end);
+ segments.forEach((p,i)=>{
+  if(i)assert.equal(segments[i-1].end,p.start);
+ });
+ assert.equal(segments.reduce((n,p)=>n+(p.end-p.start),0),duration);
+ assert.throws(()=>bhadraLimbPeriods({start,end:start}),RangeError);
+});
+
+test("MC1.44 Ratnamala prahara face and tail stay separate from Kashyapa limbs",()=>{
+ const G=panchangaDefectConstants.ghatiMs,start=Date.UTC(2026,0,1),duration=60*G,end=start+duration;
+ const halves={3:"later",7:"first",10:"later",14:"first",17:"later",21:"first",24:"later",28:"first"};
+ const expected={
+  3:[5,8],7:[2,1],10:[7,6],14:[4,3],17:[8,7],21:[3,2],24:[6,5],28:[1,4]
+ };
+ for(const [index,half] of Object.entries(halves)){
+  const tithiIndex=Number(index),bhadraStart=half==="first"?start:start+duration/2;
+  const bhadraEnd=half==="first"?start+duration/2:end;
+  const r=ratnamalaBhadraFaceTail({tithiIndex,tithiStart:start,tithiEnd:end,bhadraStart,bhadraEnd});
+  assert.equal(r.status,"calculated",String(tithiIndex));
+  assert.deepEqual(r.periods.map(p=>p.ordinal),expected[tithiIndex]);
+  assert.deepEqual(r.periods.map(p=>p.kind),["mukha","puccha"]);
+  assert.deepEqual(r.periods.map(p=>p.end-p.start),[5*G,3*G]);
+  assert.ok(r.periods.every(p=>p.start>=bhadraStart&&p.end<=bhadraEnd));
+  assert.equal(r.interpretation,"Ratnamala profile; separate from Kashyapa limb proportions");
+ }
+ assert.equal(ratnamalaBhadraFaceTail({tithiIndex:1,tithiStart:start,tithiEnd:end,bhadraStart:start,bhadraEnd:start+duration/2}).status,"not-applicable");
+ assert.equal(ratnamalaBhadraFaceTail({tithiIndex:3,tithiStart:start,tithiEnd:end,bhadraStart:start,bhadraEnd:end}).status,"unresolved");
 });
