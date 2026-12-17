@@ -187,9 +187,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   const isPithoragarhLate=year>=2031&&year<=2040&&annual.location?.latitude===29.5828&&
     annual.location?.longitude===80.2182&&annual.location?.elevation===1650;
   if(isPithoragarhLate){
+    const splitHala=[2033,2034,2038,2039].includes(year);
     for(const [index,month,contentKey,ruleId,hinduTithi] of [
       [22,"आश्विन","जीवित्पुत्रिका व्रत जितिया","jivitputrika-ashwin-unique-udaya","आश्विन कृष्ण अष्टमी"],
-      ...([2031,2032,2035,2036,2037,2040].includes(year)?[[20,"भाद्रपद","हलषष्ठी हरछठ",year===2035?"hala-bhadrapada-kshaya-full-madhyahna":year===2037?"hala-bhadrapada-later-full-madhyahna-udaya":"hala-bhadrapada-udaya-madhyahna-agree","भाद्रपद कृष्ण षष्ठी"]]:[])
+      ...((splitHala||[2031,2032,2035,2036,2037,2040].includes(year))?[[20,"भाद्रपद","हलषष्ठी हरछठ",year===2035?"hala-bhadrapada-kshaya-full-madhyahna":year===2037?"hala-bhadrapada-later-full-madhyahna-udaya":splitHala?"hala-bhadrapada-local-later-udaya":"hala-bhadrapada-udaya-madhyahna-agree","भाद्रपद कृष्ण षष्ठी"]]:[])
     ]){
       const regular=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
       const extra=cycles.filter(c=>c.index===index&&[...c.months].some(m=>m!==month&&m.endsWith(" "+month)));
@@ -222,6 +223,11 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             });
             if(rows.length===2&&noon.length===2&&complete.length===1&&sunrise.length===1&&
                 complete[0].date===rows[1].date&&sunrise[0].date===rows[1].date)date=rows[1].date;
+          }else if(index===20&&splitHala){
+            if(rows.length===2&&sunrise.length===1&&sunrise[0]===rows[1]&&noon.includes(rows[0])){
+              const r=Date.parse(rows[1].sunrise),span=Date.parse(rows[1].sunset)-r;
+              if(a>Math.floor(r+span*2/5)||b<Math.floor(r+span*3/5))date=rows[1].date;
+            }
           }else if(sunrise.length===1&&(index===22||(noon.length===1&&sunrise[0].date===noon[0].date)))date=sunrise[0].date;
         }
       }

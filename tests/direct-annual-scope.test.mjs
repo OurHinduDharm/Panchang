@@ -2221,8 +2221,10 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
         assert.ok(auditDirectOccurrenceCoverage(input,tampered,result.adjacentOccurrences).issues.some(i=>i.occurrenceId===actual[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
         console.log("ORDINARY_SUNRISE_EXCEPTION="+JSON.stringify({year,key,month,index,local,midday,geometry,actual}));
       }
-      if(year===2035||year===2037||year===2040){
-        const [key,date,wrong,basis]=year===2035?
+      const splitHalaDate={2033:"08-16",2034:"09-04",2038:"08-21",2039:"08-10"}[year];
+      if(splitHalaDate||year===2035||year===2037||year===2040){
+        const [key,date,wrong,basis]=splitHalaDate?
+          ["हलषष्ठी हरछठ",year+"-"+splitHalaDate,new Date(Date.parse(year+"-"+splitHalaDate)-86400000).toISOString().slice(0,10),"hala-sole-later-udaya-calendar-only"]:year===2035?
           ["हलषष्ठी हरछठ","2035-08-24","2035-08-25","hala-no-sunrise-full-madhyahna"]:year===2037?
           ["हलषष्ठी हरछठ","2037-09-01","2037-08-31","hala-later-full-madhyahna-and-sole-udaya"]:
           ["अहोई अष्टमी","2040-10-27","2040-10-28","witnessed-first-full-second-partial-pradosha"];
