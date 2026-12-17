@@ -1,6 +1,6 @@
 import {durmuhurta} from "./vivaha.mjs";
 import {forwardAngleIntervals} from "../muhurta-intervals.mjs";
-import {dayDefectPeriods,pakshaRandhraPeriods,bhadraResearchEvidence} from "./panchanga-defects.mjs";
+import {dayDefectPeriods,pakshaRandhraPeriods,bhadraResearchEvidence,mc132MidpointDefects} from "./panchanga-defects.mjs";
 import {createSky} from "./astronomy.mjs";
 import {createLunarMonth,createMahapataCalendar} from "./calendar.mjs";
 import {createVisibility} from "./visibility.mjs";
@@ -111,7 +111,7 @@ export function createMuhurtaEngine(options){
     const tithis=tithiRows(parts.karana);
     const durmuhurtas=calendar&&!request.activity.startsWith("vrata-")?durmuhurta(bounds,weekday):[];
     const contacts=calendar?mahapatas(date,start,end):[];
-    let dailyDefects=[],randhra={periods:[],unresolved:false},bhadraResearch=[],bhadraResearchUnresolved=false;
+    let dailyDefects=[],randhra={periods:[],unresolved:false},bhadraResearch=[],bhadraResearchUnresolved=false,mc132Buffers=[];
     if(researchEvidence){
       // Recover true tithi boundaries across sunrise, never substitute the
       // clipped daily edge. This also supports the eight-prahara Bhadra table.
@@ -128,6 +128,7 @@ export function createMuhurtaEngine(options){
       // MC1.36 and MC1.38–39 source windows are generated independently.
       randhra=pakshaRandhraPeriods(tithis);
       dailyDefects=dayDefectPeriods({...bounds,weekday});
+      mc132Buffers=mc132MidpointDefects(bounds);
       // Vishti occurs only on the eight source tithi-halves encoded in the
       // source map; recover the whole Karana if it crosses sunrise.
       for(const karana of parts.karana.filter(p=>[7,14,21,28,35,42,49,56].includes(p.index))){
@@ -155,6 +156,7 @@ export function createMuhurtaEngine(options){
     for(const contact of contacts)extra.push(contact.start,contact.end);
     for(const slot of dailyDefects)extra.push(slot.start,slot.end);
     for(const slot of randhra.periods)extra.push(slot.start,slot.end);
+    for(const slot of mc132Buffers)extra.push(slot.start,slot.end);
     for(const detail of bhadraResearch){
       if(Number.isSafeInteger(detail.start)&&Number.isSafeInteger(detail.end)){
         extra.push(detail.start,detail.end);
@@ -165,7 +167,7 @@ export function createMuhurtaEngine(options){
     const times=joinPartitions(start,end,{...parts,guruVisibility:phases.Jupiter,shukraVisibility:phases.Venus},extra);
     const context={...bounds,tithis,tithiKshaya:tithis.length===3,contacts,durmuhurtas,
       dailyDefects,pakshaRandhra:randhra.periods,pakshaRandhraUnresolved:randhra.unresolved,
-      bhadraResearch,bhadraResearchUnresolved};
+      bhadraResearch,bhadraResearchUnresolved,mc132Buffers};
     if(calendar){
       // MC 1.34, Piyushadhara. Distinguish the middle tithi of a
       // three-tithi sunrise day from a tithi touching three sunrise days.
@@ -198,6 +200,7 @@ export function createMuhurtaEngine(options){
         row.durmuhurta=rowAt(durmuhurtas,a)??null;
         if(researchEvidence){
           row.dailyDefect=rowAt(dailyDefects,a)??null;
+          row.mc132Buffer=rowAt(mc132Buffers,a)??null;
           row.pakshaRandhra=rowAt(randhra.periods,a)??null;
           row.pakshaRandhraUnresolved=randhra.unresolved;
           row.bhadraResearch=rowAt(bhadraResearch,a)??null;
