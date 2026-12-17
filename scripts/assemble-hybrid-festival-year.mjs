@@ -1,4 +1,4 @@
-import {localBhishmaCombinedBasis} from "./calculate-direct-bhishma.mjs";
+import {localBhishmaCombinedBasis,localBhishmaDateBasis,localBhishmaTarpanaDateBasis} from "./calculate-direct-bhishma.mjs";
 /**
  * Offline annual hybrid assembly. It consumes explicit occurrence IDs from
  * a reviewed yearly plan, never infers a date or promotes review candidates.
@@ -261,6 +261,16 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
        row.calculationEvidence==="dharmasindhu-ratha-saptami-dual-arunodaya-first-partial"){
       event.description+=" इस बार अरुणोदय के बीच सप्तमी लगती है। स्नान सप्तमी लगने के बाद करें।";
       event.muhurtaRule="ratha-saptami-calendar-only";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="bhishma-ashtami-common"&&row.calculationEvidence===localBhishmaDateBasis){
+      event.description="पिथौरागढ़ की मध्याह्न परंपरा के अनुसार भीष्माष्टमी और भीष्म तर्पण एक ही दिन हैं।";
+      event.muhurtaRule="";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="bhishma-tarpana-udaya"&&row.calculationEvidence===localBhishmaTarpanaDateBasis){
+      event.description="इस बार किसी सूर्योदय पर अष्टमी नहीं है। पिथौरागढ़ की मध्याह्न परंपरा के अनुसार भीष्माष्टमी के दिन अष्टमी रहते तर्पण किया जाता है।";
+      event.muhurtaRule="";
       delete event.muhurtaRules;
     }
     if(rule.ruleId==="bhishma-ashtami-common"&&row.calculationEvidence===localBhishmaCombinedBasis){

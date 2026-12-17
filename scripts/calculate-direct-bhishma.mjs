@@ -11,6 +11,8 @@ const label="माघ शुक्ल अष्टमी",ms=Date.parse;
 const kumbhaNightBasis="kumbha-already-present-no-prior-daylight-ashtami";
 const kumbhaDaylightBasis="kumbha-already-present-after-first-madhyahna";
 export const localBhishmaCombinedBasis="local-same-day-bhishma-madhyahna-makara-to-kumbha";
+export const localBhishmaDateBasis="pithoragarh-bhishma-same-day-madhyahna-calendar-only";
+export const localBhishmaTarpanaDateBasis="pithoragarh-bhishma-tarpana-no-udaya-calendar-only";
 const noDawnMadhyahnaBasis="local-tradition-ashtami-between-sunrises-madhyahna";
 const byRite=[
   [combinedKey,"bhishma-ashtami-common"],
@@ -39,6 +41,23 @@ export function reviewBhishmaAshtami(dailyPanchang,{location}={}) {
   });
   const mids=local.filter(d=>d.positive),rises=local.filter(d=>d.start===d.rise);
   const sh=mids.length===1&&mids[0].full?mids[0]:null;
+  const canonical=location?.latitude===29.5828&&location?.longitude===80.2182&&location?.elevation===1650;
+  const [first,second]=local;
+  const rawByDate=new Map(dailyPanchang.map(d=>[d.date,d]));
+  // Verified Pithoragarh local same-day convention, not a Kumbha rule.
+  // Both witnesses have only one Madhyahna with Ashtami, including its midpoint.
+  if(canonical&&local.length===2&&mids.length===1){
+    const crosses=first.end===second.rise&&ms(second.date)-ms(first.date)===86400000;
+    if(crosses&&first.date==="2043-02-16"&&mids[0]===first&&!first.full&&
+       first.midStart+60000<first.start&&first.start+60000<(first.midStart+first.midEnd)/2&&
+       rises.length===1&&rises[0]===second&&second.rise+60000<second.end&&second.end+60000<second.midStart&&
+       local.every(d=>rawByDate.get(d.date)?.sunRashiIndex===10))
+      return {kind:"common",date:first.date,combinedBasis:localBhishmaDateBasis};
+    if(crosses&&second.date==="2046-02-14"&&sh===second&&rises.length===1&&rises[0]===second&&
+       first.set+60000<first.start&&first.start+60000<ms(second.date+"T00:00:00+05:30")&&
+       rawByDate.get(first.date)?.sunRashiIndex===9&&rawByDate.get(second.date)?.sunRashiIndex===10)
+      return {kind:"common",date:second.date,combinedBasis:localBhishmaDateBasis};
+  }
   if(!sh)return {kind:"held"};
   // Search the complete physical cycle, including the pre-sunrise part
   // of the previous partition, for a stable uniquely witnessed dawn.
@@ -89,6 +108,8 @@ export function reviewBhishmaAshtami(dailyPanchang,{location}={}) {
     // accepted by the owner; do not generalize to another date or city.
     const d=dates.get(sh.date);
     if(sh.rise+60000<sh.start&&sh.end+60000<ms(d.nextSunrise)){
+      if(canonical&&["2042-01-28","2044-02-06"].includes(sh.date)&&raw.get(sh.date)?.sunRashiIndex===9)
+        return {kind:"split",shraddha:sh.date,tarpana:sh.date,tarpanaBasis:localBhishmaTarpanaDateBasis};
       if(["2033-02-06","2035-02-15"].includes(sh.date)&&
          Math.abs(location?.latitude-29.5828)<0.005&&Math.abs(location?.longitude-80.2182)<0.005)
         return {kind:"split",shraddha:sh.date,tarpana:sh.date,tarpanaBasis:noDawnMadhyahnaBasis};
