@@ -28,7 +28,7 @@ function tithiRows(karanas){
   return result;
 }
 
-function tithiStartBeforeSunrise(sky,sunrise,tithiIndex,currentKaranaIndex){
+export function tithiStartBeforeSunrise(sky,sunrise,tithiIndex,currentKaranaIndex){
   if(currentKaranaIndex===2*tithiIndex)return sunrise;
   const searchStart=sunrise-30*HOUR;
   const prior=forwardAngleIntervals({start:searchStart,end:sunrise,divisions:60,
