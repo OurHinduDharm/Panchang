@@ -57,6 +57,15 @@ for(const year of [2041,2042,2043,2045,2046,2048,2049,2050])test("verified annua
    assert.equal(holika.muhurtaRule,year===2043?"":"holika-dahan-pradosh");
    assert.deepEqual(dates("धुलण्डी"),[year===2043?"2043-03-26":"2050-03-09"]);
  }
+ if(year===2050){
+   const titles=["अनंत चतुर्दशी","श्रीगणेश विसर्जन"];
+   for(const title of titles){
+     const rows=events.filter(e=>e.title===title);
+     assert.deepEqual(rows.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[["2050-09-29","भाद्रपद शुक्ल चतुर्दशी",""]]);
+   }
+   const row=result.calculation.automatic.records.find(r=>r.contentKey===titles[0]);
+   assert.equal(row.calculationEvidence,"dharmasindhu-regular-skipped-sunrise-madhyahna");
+ }
  if(year===2048||year===2049){
    assert.deepEqual(dates("श्रीकृष्ण जन्माष्टमी, श्री कृष्ण जयंती"),[year===2048?"2048-08-31":"2049-08-20"]);
    assert.deepEqual(dates("दही हांडी"),[year===2048?"2048-09-01":"2049-08-21"]);
