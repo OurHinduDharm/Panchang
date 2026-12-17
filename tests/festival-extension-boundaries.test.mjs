@@ -17,7 +17,7 @@ test("calculation supports 2050 and rejects 2051 before loading work",()=>{
  assert.throws(()=>firstMonthWindow(2051,1),/Invalid early festival month/);
 });
 
-for(const year of [2041,2042,2043,2045,2046,2048,2049,2050])test("verified annual extension decisions: "+year,{timeout:150000},async()=>{
+for(const year of [2041,2042,2043,2044,2045,2046,2048,2049,2050])test("verified annual extension decisions: "+year,{timeout:150000},async()=>{
  const astronomy=createRequire(import.meta.url)("astronomy-engine");
  const catalogue=JSON.parse(readFileSync(new URL("../data/festival-content-master.json",import.meta.url)));
  const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
@@ -74,6 +74,10 @@ for(const year of [2041,2042,2043,2045,2046,2048,2049,2050])test("verified annua
    assert.deepEqual(card.map(e=>[e.date,e.muhurtaRule]),[year===2046?["2046-10-29",""]:["2050-11-14","diwali-lakshmi-puja"]]);
    const src=result.calculation.automatic.records.find(r=>r.ruleId==="diwali-lakshmi-pradosha-date");
    assert.equal(src.calculationEvidence,year===2046?"diwali-local-no-pradosha-calendar-only":"diwali-dual-pradosha-later-longer");
+ }
+ if(year===2043||year===2044){
+   const cards=events.filter(e=>e.title==="गंगा दशहरा");
+   assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule??""]),[[year===2043?"2043-06-17":"2044-06-05",""]]);
  }
  if(year===2043||year===2050){
    const holika=events.find(e=>e.title==="होलिका-दहन");
