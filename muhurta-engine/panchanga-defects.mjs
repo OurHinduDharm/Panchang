@@ -173,10 +173,15 @@ export function ratnamalaBhadraFaceTail({tithiIndex,tithiStart,tithiEnd,bhadraSt
     const praharaStart=boundary(slot.ordinal-1),praharaEnd=boundary(slot.ordinal);
     const requested=slot.kind==="mukha"?5*GHATI_MS:3*GHATI_MS;
     if(slot.end>praharaEnd||slot.start<praharaStart||prahara<requested)
-      return Object.freeze({...slot,source,complete:false,start:null,end:null});
+      return Object.freeze({...slot,source,complete:false,overlap:false,start:null,end:null,
+        reason:"prahara-shorter-than-required-limb"});
     const start=Math.max(slot.start,bhadraStart),end=Math.min(slot.end,bhadraEnd);
-    return Object.freeze({...slot,start,end,source,complete:start===slot.start&&end===slot.end,
-      overlap:start<end});
+    if(end<=start)
+      return Object.freeze({...slot,source,complete:false,overlap:false,start:null,end:null,
+        reason:"scheduled-limb-outside-this-vishti-half"});
+    const complete=start===slot.start&&end===slot.end;
+    return Object.freeze({...slot,start,end,source,complete,overlap:true,
+      reason:complete?null:"limb-partially-clipped-by-vishti-boundary"});
   });
   const complete=periods.every(p=>p.complete&&p.overlap);
   return Object.freeze({status:complete?"calculated":"partial",praharaMs:prahara,
