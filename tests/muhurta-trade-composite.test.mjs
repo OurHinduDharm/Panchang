@@ -19,13 +19,15 @@ test("MC 2.16 purchase, sale separate from shop",()=>{
 });
 const shopChart={...sellChart,moon:{house:1,nature:"benefic"},venus:{house:1,nature:"benefic"},mercury:{house:2,nature:"benefic"},jupiter:{house:10,nature:"benefic"}};
 const shop={...sale,activity:"shop",nakshatra:0,weekday:1,grahas:shopChart,abhijit:false};
-test("MC1.32 Rashi and Navamsha Lagna filters preserve the specific vipani Moon exception",()=>{
- assert.ok(tradeDecision({...sale,grahas:{...sellChart,moon:{...sellChart.moon,house:1}}}).failed.includes("mc1.32-moon-in-lagna"));
- assert.equal(tradeDecision({...shop,grahas:shopChart}).status,"matched");
- assert.ok(tradeDecision({...shop,grahas:{...shopChart,moon:{...shopChart.moon,house:1,nature:"malefic"}}}).failed.includes("mc1.32-moon-in-lagna"));
- assert.ok(tradeDecision({...shop,grahas:{...shopChart,moon:{...shopChart.moon,navamshaHouse:1}}}).failed.includes("mc1.32-moon-in-navamsha-lagna"));
- assert.ok(tradeDecision({...shop,grahas:{...shopChart,mars:{...shopChart.mars,navamshaHouse:1}}}).failed.includes("mc1.32-malefic-in-navamsha-lagna-mars"));
- assert.equal(tradeDecision({...shop,grahas:{...shopChart,moon:{house:1,nature:"benefic"}}}).status,"unavailable");
+test("MC1.32 Rashi and Navamsha Lagna filters remain distinct from vipani reconciliation",()=>{
+ assert.ok(tradeGeneralScreen({grahas:{...sellChart,moon:{...sellChart.moon,house:1}}},"buy").failed.includes("mc1.32-moon-in-lagna"));
+ assert.ok(tradeGeneralScreen({grahas:{...sellChart,mars:{...sellChart.mars,house:1}}},"buy").failed.includes("mc1.32-malefic-in-lagna-mars"));
+ assert.ok(tradeGeneralScreen({grahas:{...sellChart,moon:{...sellChart.moon,navamshaHouse:1}}},"buy").failed.includes("mc1.32-moon-in-navamsha-lagna"));
+ assert.ok(tradeGeneralScreen({grahas:{...sellChart,mars:{...sellChart.mars,navamshaHouse:1}}},"buy").failed.includes("mc1.32-malefic-in-navamsha-lagna-mars"));
+ const shopConflict=tradeGeneralScreen({grahas:shopChart},"shop");
+ assert.ok(shopConflict.missing.includes("mc1.32-moon-vipani-reconciliation"));
+ assert.ok(!shopConflict.failed.includes("mc1.32-moon-in-lagna"));
+ assert.ok(tradeGeneralScreen({grahas:{...sellChart,moon:{house:1,nature:"benefic"}}},"buy").missing.includes("mc1.32-chart-and-navamsa"));
 });
 test("shop explicit rules, no missing-planet approval",()=>{
  assert.equal(tradeDecision(shop).status,"matched");
@@ -94,7 +96,7 @@ test("shared real ephemeris partitions feed all trade activities without publica
     const expected=tradeDecision({activity,saleProfile,nakshatra:source.nakshatra,tithi:source.tithi,lagna:source.lagna.rashi,weekday:day.weekday,abhijit:source.grahas.moon.abhijit,grahas:source.grahas});
     assert.equal(row.status,expected.status);
     const evidence=r.generalResearch.rows[i];
-    assert.deepEqual(evidence.general,tradeGeneralScreen(source));
+    assert.deepEqual(evidence.general,tradeGeneralScreen(source,activity));
     if(evidence.combinedStatus==="matched"){
      assert.equal(row.status,"matched");
      assert.equal(evidence.general.status,"matched");
@@ -108,9 +110,12 @@ test("shared real ephemeris partitions feed all trade activities without publica
 
 test("general research screen covers MC1.34 evidence and preserves urgent-only relief",()=>{
  const base={calendar:{masa:{kind:"ordinary"},kshaya:false,vriddhi:false,mahapata:null},
-  limbs:{tithi:1},grahas:{jupiter:{house:2},mercury:{house:3}}};
+  limbs:{tithi:1},grahas:{sun:{house:3,navamshaHouse:3,nature:"malefic"},moon:{house:4,navamshaHouse:4,nature:"benefic"},mars:{house:6,navamshaHouse:6,nature:"malefic"},mercury:{house:3,navamshaHouse:7,nature:"benefic"},jupiter:{house:2,navamshaHouse:9,nature:"benefic"},venus:{house:10,navamshaHouse:10,nature:"benefic"},saturn:{house:11,navamshaHouse:11,nature:"malefic"},rahu:{house:3,navamshaHouse:3,nature:"malefic"},ketu:{house:9,navamshaHouse:9,nature:"malefic"}}};
  const row=(barred,state,extra={})=>({...base,...extra,yoga:{barred},decision:{...extra.decision,bhadra:extra.decision?.bhadra??{state,reason:"fixture"}}});
- assert.equal(tradeGeneralScreen(row(false,"absent")).status,"matched");
+ const baseline=tradeGeneralScreen(row(false,"absent"),"buy");
+ assert.equal(baseline.status,"unavailable");
+ assert.ok(baseline.missing.includes("mc1.32-kuna-navamsa-scope"));
+ assert.ok(baseline.missing.includes("mc1.32-event-buffer-scope"));
  assert.equal(tradeGeneralScreen(row(false,"relief")).status,"not-matched");
  assert.deepEqual(tradeGeneralScreen(row(false,"relief")).failed,["bhadra-relief-urgent-only"]);
  assert.deepEqual(tradeGeneralScreen(row(false,"relief")).relieved,["bhadra-fixture"]);
