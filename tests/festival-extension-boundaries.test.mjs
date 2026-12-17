@@ -29,6 +29,20 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
  assert.deepEqual(result.coverage?.issues,[],JSON.stringify(result.issues));
  const {events}=buildPartialRelease(result,year);
  const dates=fragment=>events.filter(e=>e.title.includes(fragment)).map(e=>e.date);
+ const bhishma={
+   2042:["2042-01-28","भीष्म तर्पण","pithoragarh-bhishma-tarpana-no-udaya-calendar-only"],
+   2043:["2043-02-16","भीष्माष्टमी एवं भीष्म तर्पण","pithoragarh-bhishma-same-day-madhyahna-calendar-only"],
+   2044:["2044-02-06","भीष्म तर्पण","pithoragarh-bhishma-tarpana-no-udaya-calendar-only"],
+   2046:["2046-02-14","भीष्माष्टमी एवं भीष्म तर्पण","pithoragarh-bhishma-same-day-madhyahna-calendar-only"]
+ }[year];
+ if(bhishma){
+   const [date,title,basis]=bhishma;
+   assert.deepEqual(events.filter(e=>e.title===title).map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),
+     [[date,"माघ शुक्ल अष्टमी",""]]);
+   assert.equal(result.calculation.automatic.records.find(e=>e.contentKey===title).calculationEvidence,basis);
+   if(title==="भीष्म तर्पण")assert.deepEqual(dates("भीष्माष्टमी श्राद्ध"),[date]);
+ }
+
  if(year===2042){
    const title="धनतेरस / धन्वन्तरि जयंती",card=events.filter(e=>e.title===title);
    assert.deepEqual(card.map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[
