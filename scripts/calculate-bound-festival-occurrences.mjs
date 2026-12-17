@@ -425,6 +425,13 @@ export function calculateMajorFestivalOccurrences(input) {
   const diwali=result.automatic.records.find(r=>r.calculationEvidence==="diwali-local-no-pradosha-calendar-only");
   if(diwali)result.catalogue.templates=result.catalogue.templates.map(t=>t.key===diwali.contentKey?{...t,muhurtaRule:"",
     description:"दीपावली पर माँ लक्ष्मी और भगवान गणेश का पूजन तथा दीपदान किया जाता है। इस वर्ष दोनों संध्याओं में अमावस्या प्रदोष में नहीं है। यहाँ पर्व की तारीख़ है, लक्ष्मी-पूजन का मुहूर्त नहीं।"}:t);
+  const kojagara=result.automatic.records.find(r=>r.ruleId==="kojagara-pradosha-nishita-date"&&
+    ["kojagara-sole-full-pradosha-no-competing-nishitha","dharmasindhu-kojagara-unique-complete-nishitha"].includes(r.calculationEvidence));
+  if(kojagara)result.catalogue.templates=result.catalogue.templates.map(t=>t.key===kojagara.contentKey?
+    {...t,muhurtaRule:"",description:t.description.split("कोजागरी लक्ष्मी-पूजा निशीथ काल में करें।")[0]+
+      (kojagara.calculationEvidence==="kojagara-sole-full-pradosha-no-competing-nishitha"
+        ?"इस स्थान पर पर्व की तारीख़ प्रदोष में पूर्णिमा की व्याप्ति से दी गई है। यहाँ निशीथ पूजा का मुहूर्त नहीं दिया गया है।"
+        :"यह पर्व उस रात है जब निशीथ में पूर्णिमा रहती है। आश्विन पूर्णिमा व्रत की तारीख़ अलग से देखें।")}:t);
   const kali=result.automatic.records.find(r=>r.calculationEvidence==="kali-chaudas-unique-local-chaturdashi-calendar-only");
   if(kali)result.catalogue.templates=result.catalogue.templates.map(t=>t.key===kali.contentKey?
     {...t,muhurtaRule:"",description:"कार्तिक कृष्ण चतुर्दशी की काली चौदस की स्थानीय तारीख़। इस वर्ष चतुर्दशी निशीथ में नहीं है, इसलिए निशीथ पूजा का समय नहीं दिया गया है। नरक चतुर्दशी का अभ्यंग-स्नान अलग अनुष्ठान है।"}:t);

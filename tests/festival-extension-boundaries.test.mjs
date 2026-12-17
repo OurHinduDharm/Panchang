@@ -38,6 +38,15 @@ for(const year of [2041,2042,2043,2045,2046,2048,2049,2050])test("verified annua
    const record=result.calculation.automatic.records.find(e=>e.ruleId==="chaitra-navratri-dashami-parana");
    assert.equal(record.calculationEvidence,"chaitra-repeated-navami-second-morning-dashami");
  }
+ if(year===2041||year===2043){
+   const festival=events.filter(e=>e.title==="कोजागरी पूर्णिमा / शरद पूर्णिमा");
+   const fast=events.filter(e=>e.title==="आश्विन पूर्णिमा व्रत");
+   assert.deepEqual(festival.map(e=>[e.date,e.muhurtaRule??""]),[[year===2041?"2041-10-09":"2043-10-17",""]]);
+   assert.doesNotMatch(festival[0].description,/निशीथ काल में करें/);
+   const found=result.calculation.automatic.records.find(e=>e.ruleId==="kojagara-pradosha-nishita-date");
+   assert.equal(found.calculationEvidence,year===2041?"kojagara-sole-full-pradosha-no-competing-nishitha":"dharmasindhu-kojagara-unique-complete-nishitha");
+   assert.deepEqual(fast.map(e=>e.date),[year===2041?"2041-10-09":"2043-10-18"]);
+ }
  if(year===2041||year===2046){
    const cards=events.filter(e=>e.title==="गोपाष्टमी");
    assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule]),[[year===2041?"2041-11-01":"2046-11-05",""]]);

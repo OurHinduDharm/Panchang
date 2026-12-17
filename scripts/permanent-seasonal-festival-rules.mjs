@@ -1101,8 +1101,8 @@ export const majorFestivalRules = [
   // Owner printed 2027–28 special nirnaya: both Pradosha and Nishitha.
   // Dharmasindhu primary rule for the verified full-Nishitha / next-Pradosha split.
   {contentKey:"कोजागरी पूर्णिमा शरद पूर्णिमा",title:"कोजागरी पूर्णिमा / शरद पूर्णिमा",
-    ruleId:"kojagara-pradosha-nishita-date",ruleVersion:"2",
-    source:"Owner printed 2027–28 Kojagari Vrat Nirnaya (Issue #546 comment 7597021903); 14 Oct 2027 both windows vs 15 Oct only Pradosha. Existing approved local card and independent ordinary Purnima remain distinct; unique dual overlap or complete first Nishitha with sole Pradosha on the following day, as in Dharmasindhu’s principal rule (Pithoragarh 2034); other cases held.",
+    ruleId:"kojagara-pradosha-nishita-date",ruleVersion:"3",
+    source:"Owner printed 2027–28 Kojagari Vrat Nirnaya (Issue #546 comment 7597021903); 14 Oct 2027 both windows vs 15 Oct only Pradosha. Existing approved local card and independent ordinary Purnima remain distinct; unique dual overlap or complete first Nishitha with sole Pradosha on the following day, as in Dharmasindhu’s principal rule (Pithoragarh 2034); Future scope also recognizes a unique complete Nishitha without Pradosha, or unopposed full Pradosha with sunrise and no meaningful Nishitha; partial midnight is not required or published.",
     hinduTithi:"आश्विन शुक्ल पूर्णिमा",calculate({dailyPanchang}){
       const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
       const cycles=reviewTithiWindowCycles(days,[["kojagara","आश्विन",14]],
@@ -1115,6 +1115,17 @@ export const majorFestivalRules = [
       if(both.length===1&&duration(both[0])>60000&&
          geometry.pradosh.some(p=>p.date===both[0].date&&duration(p)>60000))
         return {date:both[0].date,evidence:"kojagara-unique-pradosha-nishita"};
+      if(/^(204[1-9]|2050)-/.test(cycles[0].windows[0].date)){
+        const [night]=geometry.nishita,[evening]=geometry.fullPradosh;
+        const d=days.find(x=>x.date===night?.date);
+        const n=Date.parse(d?.nextSunrise)-Date.parse(d?.sunset);
+        if(geometry.nishita.length===1&&!geometry.pradosh.length&&n>0&&
+           Math.abs(duration(night)-n/15)<=2)
+          return {date:night.date,evidence:"dharmasindhu-kojagara-unique-complete-nishitha"};
+        if(geometry.pradosh.length===1&&evening&&geometry.sunrise.some(x=>x.date===evening.date)&&
+           geometry.nishita.every(x=>x.date===evening.date&&duration(x)<=60000))
+          return {date:evening.date,evidence:"kojagara-sole-full-pradosha-no-competing-nishitha"};
+      }
       const [first]=geometry.nishita,[later]=geometry.pradosh;
       if(both.length||geometry.nishita.length!==1||geometry.pradosh.length!==1||
          Date.parse(later.date)-Date.parse(first.date)!==86400000||duration(later)<=60000)return {};
