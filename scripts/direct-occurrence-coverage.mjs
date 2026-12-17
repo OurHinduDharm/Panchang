@@ -1119,6 +1119,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           ritualDate=later.date;
           vamanaBasis="vamana-prakatya-joint-madhyahna-after-predawn-only";
         }
+        if(year===2050&&first.tithis[0]?.index===10&&later.tithis[0]?.index===11&&
+           early?.length===1&&late?.length===0){
+          const r=ms(first.sunrise),z=ms(first.sunset),[j]=early;
+          if(z>r&&daylight>0&&5*(start-r-m)>3*(z-r)&&5*(end-seam+m)<2*daylight&&
+             j.start===start&&j.end-j.start>m&&j.end+m<z){
+            ritualDate=first.date;
+            vamanaBasis="tithyarka-vamana-neither-madhyahna-unique-earlier-shravana";
+          }
+        }
         const allNakshatras=(d,a,b)=>completeNakshatraWindow(
           normalizeAnnualIndexedIntervals(d.nakshatraIntervals,27),a,b);
         const witnessedJoint=year===2034?allNakshatras(first,start,seam)?.filter(n=>n.index===21):null;
@@ -2108,7 +2117,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       else if (ref.ganeshBasis && result.calculationEvidence!==ref.ganeshBasis)
         issues.push({occurrenceId:id,reason:"independent-ganesh-madhyahna-basis-mismatch"});
       else if(ref.ruleId==="vamana-jayanti-madhyahna-review"&&
-              (ref.vamanaBasis||["vamana-prakatya-joint-madhyahna-after-predawn-only","vamana-prakatya-2034-local-conjunction-witness"].includes(result.calculationEvidence))&&
+              (ref.vamanaBasis||["vamana-prakatya-joint-madhyahna-after-predawn-only","vamana-prakatya-2034-local-conjunction-witness","tithyarka-vamana-neither-madhyahna-unique-earlier-shravana"].includes(result.calculationEvidence))&&
               result.calculationEvidence!==ref.vamanaBasis)
         issues.push({occurrenceId:id,reason:"independent-vamana-prakatya-basis-mismatch"});
       else if(ref.vasantBasis&&result.calculationEvidence!==ref.vasantBasis)

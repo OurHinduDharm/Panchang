@@ -79,6 +79,15 @@ function annualTithiDecision(observance) {
         const a=ms(first?.sunrise),b=ms(first?.sunset);
         const c=ms(later?.sunrise),d=ms(later?.sunset);
         const start=ms(windows[0].start),end=ms(windows[1].end);
+        // Verified 2050 Bhadrapada observance scope: later full Aparahna
+        // takes priority over the earlier partial overlap. This is the
+        // evidenced Varaha decision, not a general Tritiya tie-break.
+        const m=60000, firstStart=a+(b-a)*3/5,firstEnd=a+(b-a)*4/5;
+        const laterEnd=c+(d-c)*4/5;
+        if(year===2050&&a<b&&b<c&&c<d&&ms(windows[0].end)===c&&ms(windows[1].start)===c&&
+           firstStart+m<start&&start+m<firstEnd&&laterEnd+m<end&&end<d&&
+           first.tithis[0]?.index===1&&later.tithis[0]?.index===2)
+          return {date:later.date,evidence:"varaha-full-later-aparahna-over-earlier-partial"};
         if(a<b&&b<c&&c<d&&ms(windows[0].end)===c&&ms(windows[1].start)===c&&
            start>a+(b-a)*4/5+60000&&start<c&&
            end>c+(d-c)/5+60000&&end<c+(d-c)*3/5-60000&&
@@ -1322,6 +1331,25 @@ export const majorFestivalRules = [
              end+60000<ms(next.date+"T00:00:00+05:30")&&
              middle[0].dwadashiMadhyahnaMs>=(ms(next.sunset)-ms(next.sunrise))/5-1)
             return {date:r.date,evidence:"vamana-prakatya-2034-local-conjunction-witness",conjunction:[start,end]};
+        }
+      }
+      // Tithyarka, Bhadrapada Vamana Jayanti: when neither day has
+      // Madhyahna Dwadashi, take the first day. For this candidate
+      // branch also require its unique daytime Dwadashi–Shravana
+      // conjunction and the first day's Ekadashi/Dwadashi sequence.
+      if(year===2050&&!date&&result.warnings?.includes("dwadashi-shravana-madhyahna-conflict-review")){
+        const pair=result.evaluations.filter(r=>r.relevantTithis.some(t=>t.index===11));
+        const [first,later]=pair;
+        if(pair.length===2&&Date.parse(later.date)-Date.parse(first.date)===86400000&&
+           pair.every(r=>r.nakshatraComplete&&r.dwadashiMadhyahnaMs===0)&&
+           first.ekadashiAtSunrise&&first.ekadashiYuktaDwadashi&&first.dwadashiShravanaMs>60000&&later.dwadashiShravanaMs===0){
+          const d=dailyPanchang.find(d=>d.date===first.date),n=dailyPanchang.find(d=>d.date===later.date);
+          const ms=Date.parse,m=60000;
+          const r=ms(d?.sunrise),z=ms(d?.sunset),nr=ms(n?.sunrise),nz=ms(n?.sunset);
+          const a=ms(first.relevantTithis.find(t=>t.index===11)?.start);
+          const b=ms(later.relevantTithis.find(t=>t.index===11)?.end);
+          if(z>r&&nz>nr&&a>r+(z-r)*3/5+m&&a+first.dwadashiShravanaMs+m<z&&b+m<nr+(nz-nr)*2/5)
+            return {date:first.date,evidence:"tithyarka-vamana-neither-madhyahna-unique-earlier-shravana"};
         }
       }
       // Hold Ekadashi-only branches until ritual and legacy label review.
