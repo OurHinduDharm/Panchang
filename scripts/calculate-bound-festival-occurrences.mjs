@@ -7,7 +7,7 @@ import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualShraddha, selectPurnimaShraddhaAparahna, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
-import {seasonalFestivalRules,majorFestivalRules,chaitraMahagauri,hasChaitraMahagauriDateOnlyScope,hasChaitraMahagauriEveningScope,prepareMajorFestivalContext} from "./permanent-seasonal-festival-rules.mjs";
+import {seasonalFestivalRules,majorFestivalRules,kalkiJayanti,chaitraMahagauri,hasChaitraMahagauriDateOnlyScope,hasChaitraMahagauriEveningScope,prepareMajorFestivalContext} from "./permanent-seasonal-festival-rules.mjs";
 import {assembleDirectShravanaWeekdays, calculateDirectShravanaWeekdays, enumerateShravanaWeekdayInventory} from "./calculate-direct-shravana-weekdays.mjs";
 
 function mahalayaDeathTithiRule(tithi, index) {
@@ -406,7 +406,9 @@ export function calculateMajorFestivalOccurrences(input) {
         row.muhurtaRule==="dev-deepawali-pradosh"
       ? {...row,title:"देव दीपावली"}
       : row)};
-  const result=calculateFestivalOccurrences({...input,catalogue}, mahagauri?[...majorFestivalRules,chaitraMahagauri]:majorFestivalRules, prepareMajorFestivalContext);
+  const decade=input.year>=2041&&input.year<=2050;
+  const bindings=[...majorFestivalRules,...(mahagauri?[chaitraMahagauri]:[]),...(decade?[kalkiJayanti]:[])];
+  const result=calculateFestivalOccurrences({...input,catalogue},bindings,prepareMajorFestivalContext);
   result.catalogue.templates=result.catalogue.templates.map(t=>t.key==="शारदीय नवरात्र महानवमी माँ सिद्धिदात्री"?{
     ...t,description:t.description.replace("सूर्योदय पर अष्टमी और दिन में नवमी तिथि की व्याप्ति होने से माँ महागौरी के साथ माँ सिद्धिदात्री का पूजन तथा महानवमी का विधान इसी दिन है।","महानवमी पर माँ सिद्धिदात्री की आराधना और नवमी हवन का विधान है।")
   }:t);
