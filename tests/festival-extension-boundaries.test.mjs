@@ -111,6 +111,13 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
    assert.deepEqual(events.filter(e=>e.title==="श्री वामनावतार भगवान का प्राकट्य").map(e=>[e.date,e.muhurtaRule]),[["2044-09-04",""]]);
  if(year===2045)
    assert.deepEqual(events.filter(e=>e.title==="गोस्वामी तुलसीदास जयंती").map(e=>[e.date,e.muhurtaRule]),[["2045-08-18",""]]);
+ if(year===2046||year===2047){
+   const date=year===2046?"2046-02-10":"2047-01-29";
+   assert.deepEqual(events.filter(e=>e.title==="गौरी गणेश चतुर्थी / गणेश जयंती").map(e=>e.date),[date]);
+   const row=result.calculation.automatic.records.find(e=>e.contentKey==="गौरी गणेश चतुर्थी गणेश जयंती");
+   assert.equal(JSON.parse(row.calculationEvidence).selectionBasis,"magha-ganesh-jayanti-full-over-partial-madhyahna");
+ }
+ if(year===2042)assert.deepEqual(events.filter(e=>e.title==="वरलक्ष्मी व्रत").map(e=>e.date),["2042-08-29"]);
  const rites={
    2043:["2043-12-06","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
    2044:["2044-11-24","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
