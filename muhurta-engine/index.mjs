@@ -69,7 +69,7 @@ export function createMuhurtaEngine(options){
       bounds.aparahna=start+Math.ceil(2*(sunset-start)/3);
       extra.push(bounds.aparahna);
     }
-    const calendar=["vivaha","upanayana","grihapraveshaNew","grihapraveshaRestored","devapratishtha",
+    const calendar=request.includeMuhurtaCalendarEvidence===true||["vivaha","upanayana","grihapraveshaNew","grihapraveshaRestored","devapratishtha",
       "annaprashana","akshararambha","namakarana","vrata-start","vrata-udyapana"].includes(request.activity);
     const durmuhurtas=calendar&&!request.activity.startsWith("vrata-")?durmuhurta(bounds,weekday):[];
     for(const slot of durmuhurtas)extra.push(slot.start,slot.end);
