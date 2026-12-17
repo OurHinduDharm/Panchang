@@ -50,6 +50,18 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
    assert.equal(evidence.sourcePrecedence.calendarLabelOnly,true);
    assert.equal(evidence.sourcePrecedence.nightTithiWindow,undefined);
  }
+ if(year===2045||year===2046){
+   const [date,title,ruleId,evidence]=year===2045?
+     ["2045-11-23","देव दीपावली","dev-deepawali-pradosha-date","dev-deepawali-pithoragarh-greater-first-pradosha-calendar-only"]:
+     ["2046-10-30","गोवर्धन पूजा / अन्नकूट","govardhan-kartika-pratipada","govardhan-pithoragarh-late-onset-nine-local-muhurtas"];
+   assert.deepEqual(events.filter(e=>e.title===title).map(e=>[e.date,e.muhurtaRule]),[[date,""]]);
+   assert.equal(result.calculation.automatic.records.find(e=>e.ruleId===ruleId).calculationEvidence,evidence);
+ }
+ if(year===2045){
+   assert.deepEqual(events.filter(e=>e.title==="नरक चतुर्दशी / रूप चौदस").map(e=>[e.date,e.muhurtaRule]),[["2045-11-08",""]]);
+   assert.equal(result.calculation.automatic.records.find(e=>e.ruleId==="narak-chaturdashi-abhyanga-date").calculationEvidence,
+     "narak-pithoragarh-arunodaya-before-moonrise-calendar-only");
+ }
  const rites={
    2043:["2043-12-06","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
    2044:["2044-11-24","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],

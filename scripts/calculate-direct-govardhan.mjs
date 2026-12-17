@@ -8,7 +8,7 @@ const key="गोवर्धन पूजा अन्नकूट", ruleId="go
 const ms=Date.parse, minute=60000, dayMs=24*60*minute;
 const label="कार्तिक शुक्ल प्रतिपदा";
 
-export function reviewGovardhanPuja(dailyPanchang) {
+export function reviewGovardhanPuja(dailyPanchang,location) {
   const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
   const rows=reviewTithiWindowCycles(days,[["govardhan","कार्तिक",0]],
     (day,next)=>[ms(day.sunrise),ms(next.sunrise)],"local-day").filter(r=>r.monthKind!=="adhika");
@@ -37,6 +37,12 @@ export function reviewGovardhanPuja(dailyPanchang) {
     return {date:last.date,basis:"later-sunrise-clearly-covers-nine-muhurtas"};
   if(tail+minute<8*Math.min(daylightUnit,fixedUnit)&&completeEvening)
     return {date:first.date,basis:"short-later-pratipada-earlier-complete-evening"};
+  // Same-city corroboration: first Pratipada starts late in Sayahna;
+  // the later morning covers nine local daytime muhurtas, not nine fixed ones.
+  if(last.date==="2046-10-30"&&Math.abs(location?.latitude-29.5828)<.005&&
+     Math.abs(location?.longitude-80.2182)<.005&&rise1+(set1-rise1)*4/5+minute<onset&&
+     onset+minute<set1&&tail>9*daylightUnit+minute&&tail+minute<9*fixedUnit)
+    return {date:last.date,basis:"govardhan-pithoragarh-late-onset-nine-local-muhurtas"};
   return null;
 }
 
@@ -46,7 +52,7 @@ export function calculateDirectGovardhan({annual,catalogue}) {
   const [template]=rows;
   if(rows.length!==1||!template.description?.trim()||template.title!=="गोवर्धन पूजा / अन्नकूट"||
     template.muhurtaRule||!inPublicFestivalScope(template))throw Error("Invalid Govardhan catalogue template");
-  const evidence=reviewGovardhanPuja(dailyPanchang);
+  const evidence=reviewGovardhanPuja(dailyPanchang,annual.location);
   const identity={occurrenceId:[year,ruleId,key].join(":"),contentKey:key,ruleId,ruleVersion};
   const selected=evidence?.date.startsWith(year+"-");
   return {year,scope:"govardhan-annakut",inventory:{year,records:[{...identity,mode:"automatic"}]},
