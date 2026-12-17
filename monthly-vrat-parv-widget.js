@@ -1601,12 +1601,12 @@ function installQueryClear(input, label) {
   }
   function render(data,year,month,token){
     eventsEl.replaceChildren();
-    if(data?.status==="partial"){
+    eventsEl.dataset.stage=data?.status==="partial"?(data.progress??"ready"):"ready";
+    if(data?.status==="partial"&&(data.progress==="month-first"||data.progress==="month-stalled")){
       var partialNotice=document.createElement("div");partialNotice.className="note";partialNotice.style.marginTop="0";
       partialNotice.dataset.stage=data.progress??"ready";
       var note=data.progress==="month-first"?" इस महीने के और कार्ड लोड हो रहे हैं…":
-        data.progress==="month-stalled"?" इस महीने की बाकी सूची लोड नहीं हुई।":
-        " शेष पर्व क्रमशः जोड़े जाएंगे।";
+        " इस महीने की बाकी सूची लोड नहीं हुई।";
       partialNotice.textContent="व्रत-पर्व — "+String(data.locationName||data.locationScope||"चुना हुआ स्थान")+"।"+note;
       if(data.progress==="month-stalled"){
         var retry=document.createElement("button");
@@ -1615,7 +1615,7 @@ function installQueryClear(input, label) {
         partialNotice.append(" ",retry);
       }
       eventsEl.appendChild(partialNotice);
-    }else if(reviewMode&&data&&data.status&&data.status!=="approved"){
+    }else if(reviewMode&&data&&data.status&&data.status!=="approved"&&data.status!=="partial"){
       var dataNotice=document.createElement("div");dataNotice.className="note";dataNotice.style.marginTop="0";
       dataNotice.textContent="डेटा स्थिति: "+String(data.status)+"। "+String(data.locationScope||"इस महीने की प्रविष्टियों की प्रकाशन-पूर्व समीक्षा आवश्यक है।")+" सार्वजनिक सूची में केवल स्वीकृत प्रविष्टियाँ दिखाई जाती हैं।";
       eventsEl.appendChild(dataNotice);

@@ -1,3 +1,4 @@
+import {calculateDirectGangaDashahara} from "../scripts/calculate-direct-ganga-dashahara.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -180,7 +181,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     const data = result.calculation;
     assert.ok(data, JSON.stringify(result.issues));
     assertGitaCompanion(result,input.annual);
-    assert.equal(result.scopes.length,year<2031?13:year===2031?15:16);
+    assert.equal(result.scopes.length,year<2031?13:16);
     const anant=data.automatic.records.filter(r=>r.ruleId==="anant-bhadrapada-chaturdashi-udaya");
     assert.deepEqual(anant.map(r=>[r.date,r.contentKey,r.hinduTithi]),[[
       year+"-"+["09-25","09-14","09-02","09-21","09-10","09-29","09-18"][year-2026],
@@ -1024,8 +1025,18 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
     console.log("MAHANAVAMI_DIRECT="+JSON.stringify({year,rows:navami}));
     if (year >= 2030) {
       const totals = {2030: 248, 2031: 246, 2032: 245};
-      const gangaCards=data.automatic.records.filter(r=>r.ruleId==="ganga-dashahara-unique-purvahna");
-      assert.deepEqual(gangaCards.map(r=>r.date),year===2032?["2032-06-18"]:[]);
+      const gangaCards=data.automatic.records.filter(r=>r.contentKey==="गंगा दशहरा");
+      assert.deepEqual(gangaCards.map(r=>r.date),year===2031?["2031-05-31"]:year===2032?["2032-06-18"]:[]);
+      if(year===2031){
+        assert.equal(gangaCards[0].calculationEvidence,"ganga-local-earlier-substantive-purvahna");
+        assert.equal(calculateDirectGangaDashahara({...input,annual:{...input.annual,
+          location:{...input.annual.location,longitude:77.2}}}),null);
+        assert.equal(data.catalogue.templates.find(t=>t.key==="गंगा दशहरा").muhurtaRule,"");
+        const wrong={...data,automatic:{...data.automatic,records:data.automatic.records.map(r=>r===gangaCards[0]?
+          {...r,date:"2031-06-01",selectedDate:"2031-06-01"}:r)}};
+        assert.ok(auditDirectOccurrenceCoverage(input,wrong,result.adjacentOccurrences).issues.some(i=>
+          i.occurrenceId===gangaCards[0].occurrenceId&&i.reason==="date-outside-independent-occurrence"));
+      }
       const ahoi=data.automatic.records.filter(r=>r.contentKey==="अहोई अष्टमी");
       assert.deepEqual(ahoi.map(r=>r.date),year===2031?["2031-11-07"]:year===2032?["2032-10-25"]:[]);
       if(year===2032)assert.equal(ahoi[0].calculationEvidence,"witnessed-late-first-pradosha-date-only");
@@ -2245,7 +2256,7 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       }
       assert.ok(result.coverage,"independent coverage missing");
       assert.deepEqual(result.coverage.issues,[]);
-      assert.equal(result.scopes.length,year<2031?13:year===2031?15:16);
+      assert.equal(result.scopes.length,year<2031?13:16);
       const anant=data.automatic.records.filter(r=>r.ruleId==="anant-bhadrapada-chaturdashi-udaya");
       assert.deepEqual(anant.map(r=>[r.date,r.contentKey,r.hinduTithi]),[[
         year+"-"+["09-08","09-27","09-16","09-04","09-23","09-12","09-01","09-19"][year-2033],
