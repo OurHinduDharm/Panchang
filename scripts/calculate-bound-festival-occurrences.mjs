@@ -410,6 +410,15 @@ export function calculateMajorFestivalOccurrences(input) {
   result.catalogue.templates=result.catalogue.templates.map(t=>t.key==="शारदीय नवरात्र महानवमी माँ सिद्धिदात्री"?{
     ...t,description:t.description.replace("सूर्योदय पर अष्टमी और दिन में नवमी तिथि की व्याप्ति होने से माँ महागौरी के साथ माँ सिद्धिदात्री का पूजन तथा महानवमी का विधान इसी दिन है।","महानवमी पर माँ सिद्धिदात्री की आराधना और नवमी हवन का विधान है।")
   }:t);
+  for(const row of result.automatic.records.filter(r=>r.ruleId==="navratri-unique-udaya"&&
+    ["chaitra-skipped-pratipada-daylight-calendar-only","sharad-sole-udaya-no-preferred-ghata-calendar-only",
+     "magha-first-full-pratipada-short-later-tail-calendar-only"].includes(r.calculationEvidence))){
+    result.catalogue.templates=result.catalogue.templates.map(t=>{
+      if(t.key!==row.contentKey)return t;
+      const {muhurtaRules:unused,...template}=t;
+      return {...template,muhurtaRule:"",description:"शुक्ल प्रतिपदा से नवरात्र का आरम्भ होता है। यहाँ पर्व की तारीख़ दी गई है, घटस्थापना का मुहूर्त नहीं।"};
+    });
+  }
   const holika=result.automatic.records.find(r=>r.calculationEvidence==="holika-later-pradosha-calendar-only-eclipse");
   if(holika)result.catalogue.templates=result.catalogue.templates.map(t=>t.key===holika.contentKey?
     {...t,muhurtaRule:"",description:"फाल्गुन पूर्णिमा की स्थानीय होलिका-दहन तिथि। यहाँ दहन का निश्चित समय नहीं दिया गया है।"}:t);

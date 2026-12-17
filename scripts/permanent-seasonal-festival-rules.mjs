@@ -1525,6 +1525,7 @@ export const majorFestivalRules = [
       if(month==="आश्विन"&&index===4&&rows[0].sunriseCount===2)
         return witnessedNavratriFirstFullDay({row:rows[0],dailyPanchang,provenance,
           sunrises:["2033-09-28","2033-09-29"],evidence:"sharad-panchami-local-first-complete-sunrise"});
+      if(index===0&&rows[0].futureStartCalendar)return rows[0].futureStartCalendar;
       if(rows[0].sunriseCount!==1)return rows[0].guptStartException??rows[0].sharadStartException??rows[0].chaitraStartException??rows[0].deviWorshipException??{};
       const row=rows[0],date=row.sunriseDates[0];
       if(index===0&&month==="आश्विन"&&row.sharadCalendar?.date===date)return row.sharadCalendar;

@@ -17,7 +17,7 @@ test("calculation supports 2050 and rejects 2051 before loading work",()=>{
  assert.throws(()=>firstMonthWindow(2051,1),/Invalid early festival month/);
 });
 
-for(const year of [2042,2043,2046,2048,2049,2050])test("verified annual extension decisions: "+year,{timeout:150000},async()=>{
+for(const year of [2041,2042,2043,2045,2046,2048,2049,2050])test("verified annual extension decisions: "+year,{timeout:150000},async()=>{
  const astronomy=createRequire(import.meta.url)("astronomy-engine");
  const catalogue=JSON.parse(readFileSync(new URL("../data/festival-content-master.json",import.meta.url)));
  const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
@@ -34,6 +34,17 @@ for(const year of [2042,2043,2046,2048,2049,2050])test("verified annual extensio
    assert.deepEqual(dates("मंगला गौरी व्रत"),["2042-07-08","2042-07-15","2042-08-19","2042-08-26"]);
  }
  if(year===2048)assert.deepEqual(dates("चैत्र नवरात्रि प्रारंभ"),["2048-04-14"]);
+ const starts={
+   2041:["चैत्र नवरात्रि प्रारंभ","2041-04-01"],
+   2043:["शारदीय नवरात्र प्रारम्भ","2043-10-04"],
+   2045:["शारदीय नवरात्र प्रारम्भ","2045-10-11"],
+   2046:["माघ गुप्त नवरात्र प्रारम्भ","2046-02-06"],
+   2050:["चैत्र नवरात्रि प्रारंभ","2050-03-23"]
+ };
+ if(starts[year]){
+   const [name,date]=starts[year];
+   assert.deepEqual(events.filter(e=>e.title===name).map(e=>[e.date,e.muhurtaRule]),[[date,""]]);
+ }
  if(year===2046||year===2050){
    const card=events.filter(e=>e.title==="दीपावली / लक्ष्मी पूजन");
    assert.deepEqual(card.map(e=>[e.date,e.muhurtaRule]),[year===2046?["2046-10-29",""]:["2050-11-14","diwali-lakshmi-puja"]]);
