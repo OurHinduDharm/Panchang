@@ -158,7 +158,7 @@ function intersectGeneral(rows,sourceRows){
 // These are source-specific windows, not complete elective clearance.
 export function tradeCompositeDay(engine,date,{activity,saleProfile=null}={}){
  if(!["buy","sell","shop"].includes(activity))throw new RangeError("activity");
- const day=engine.day(date,{activity:"buy",includeMuhurtaCalendarEvidence:true});
+ const day=engine.day(date,{activity:"buy",includeMuhurtaCalendarEvidence:true,lagnaNavamsha:true});
  const {start,end,weekday,rows}=day;
  const panchanga=rows.map(r=>({start:r.start,end:r.end,tithi:r.tithi,nakshatra:r.nakshatra,lagna:r.lagna?.rashi}));
  const charts=rows.map(r=>({start:r.start,end:r.end,grahas:r.grahas,abhijit:r.grahas?.moon?.abhijit??null}));
