@@ -185,7 +185,7 @@ export function createMuhurtaEngine(options){
     const rows=[];
     for(let i=1;i<times.length;i++){
       const a=times[i-1],b=times[i];
-      const chart=sky.snapshot(a,{detail:false,withVargas});
+      const chart=sky.snapshot(a,{detail:false,withVargas,withNavamsha:lagnaNavamsha});
       const {limbs,grahas,lagna}=chart;
       const yoga=rowAt(parts.yoga,a);
       if(yoga.index!==limbs.yoga-1||rowAt(parts.karana,a).index!==limbs.karanaIndex-1)
