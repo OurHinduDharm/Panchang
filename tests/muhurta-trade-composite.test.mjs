@@ -278,4 +278,10 @@ test("MC1.44 Ratnamala prahara face and tail stay separate from Kashyapa limbs",
  }
  assert.equal(ratnamalaBhadraFaceTail({tithiIndex:1,tithiStart:start,tithiEnd:end,bhadraStart:start,bhadraEnd:start+duration/2}).status,"not-applicable");
  assert.equal(ratnamalaBhadraFaceTail({tithiIndex:3,tithiStart:start,tithiEnd:end,bhadraStart:start,bhadraEnd:start+duration/2}).status,"unresolved");
+ const short=ratnamalaBhadraFaceTail({tithiIndex:3,tithiStart:start,tithiEnd:start+32*G,
+  bhadraStart:start+16*G,bhadraEnd:start+32*G});
+ assert.equal(short.status,"partial");
+ assert.equal(short.periods[0].reason,"prahara-shorter-than-required-limb");
+ assert.ok(short.periods.every(p=>p.start===null||p.end>p.start));
+
 });
