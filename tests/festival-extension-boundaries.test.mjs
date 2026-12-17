@@ -29,6 +29,17 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
  assert.deepEqual(result.coverage?.issues,[],JSON.stringify(result.issues));
  const {events}=buildPartialRelease(result,year);
  const dates=fragment=>events.filter(e=>e.title.includes(fragment)).map(e=>e.date);
+ const rites={
+   2043:["2043-12-06","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
+   2044:["2044-11-24","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
+   2047:["2047-04-01","यमुना छठ / यमुना जयंती","चैत्र शुक्ल षष्ठी","yamuna-pithoragarh-complete-first-morning"],
+ }[year];
+ if(rites){
+   const [date,title,tithi,basis]=rites;
+   assert.deepEqual(events.filter(e=>e.title===title).map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),[[date,tithi,""]]);
+   assert.equal(result.calculation.automatic.records.find(e=>e.contentKey===title.replace(" / "," ")).calculationEvidence,basis);
+ }
+
  if(year===2046||year===2047){
    const day=year===2046?"2046-10-15":"2047-10-04",title="कार्तिक मास प्रारंभ";
    assert.deepEqual(events.filter(e=>e.title===title).map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),
