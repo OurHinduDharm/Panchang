@@ -195,7 +195,7 @@ const PALA_MS=GHATI_MS/60;
 export function mc132MidpointDefects({midday,sunset,nextSunrise}={}){
   const centers=[
     {kind:"midday",at:midday},
-    {kind:"midnight",at:Number.isSafeInteger(sunset)&&Number.isSafeInteger(nextSunrise)
+    {kind:"night-midpoint",at:Number.isSafeInteger(sunset)&&Number.isSafeInteger(nextSunrise)
       ?Math.floor((sunset+nextSunrise)/2):null}
   ];
   const half=10*PALA_MS;
