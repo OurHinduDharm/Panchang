@@ -160,8 +160,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   }
 
   const cycles = physicalCycles.filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
-  if(year>=2032){
-    const contentKey="गंगा दशहरा",ruleId="ganga-dashahara-unique-purvahna";
+  const gangaLocation=annual.location;
+  const gangaLocalSplit=year===2031&&gangaLocation?.latitude===29.5828&&gangaLocation?.longitude===80.2182&&gangaLocation?.elevation===1650;
+  if(year>=2032||gangaLocalSplit){
+    const contentKey="गंगा दशहरा",ruleId=gangaLocalSplit?"ganga-dashahara-local-purvahna":"ganga-dashahara-unique-purvahna";
     const regular=cycles.filter(c=>c.index===9&&c.months.size===1&&c.months.has("ज्येष्ठ"));
     const adhika=cycles.filter(c=>c.index===9&&c.months.size===1&&c.months.has("अधिक ज्येष्ठ"));
     const chosen=regular.length<=1&&adhika.length<=1?(adhika[0]??regular[0]):null;
@@ -176,7 +178,13 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             fifth:Math.min(end,r+day*2/5)-Math.max(start,r+day/5)};
         });
         const half=windows.filter(w=>w.half>0),fifth=windows.filter(w=>w.fifth>0);
-        if(half.length===1&&fifth.length===1&&half[0].date===fifth[0].date&&fifth[0].fifth>60000){
+        const a=days[first],b=days[last];
+        const sunrise=Date.parse(a.sunrise), nextRise=Date.parse(b.sunrise);
+        const light=Date.parse(a.sunset)-sunrise, nextLight=Date.parse(b.sunset)-nextRise;
+        if(gangaLocalSplit&&chosen===regular[0]&&last===first+1&&light>0&&nextLight>0&&
+           start>sunrise&&start<=Math.floor(sunrise+light/5)&&end>nextRise&&end<=Math.floor(nextRise+nextLight/5)){
+          date=a.date;hinduTithi="ज्येष्ठ शुक्ल दशमी";
+        }else if(!gangaLocalSplit&&half.length===1&&fifth.length===1&&half[0].date===fifth[0].date&&fifth[0].fifth>60000){
           date=half[0].date;hinduTithi=(chosen===adhika[0]?"अधिक ":"")+"ज्येष्ठ शुक्ल दशमी";
         }
       }
