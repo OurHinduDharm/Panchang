@@ -17,7 +17,7 @@ test("MC 2.16 purchase, sale separate from shop",()=>{
  assert.equal(tradeDecision({...sale,grahas:null}).status,"unavailable");
  assert.ok(tradeDecision({...sale,grahas:{...sellChart,sun:{house:8,nature:"malefic"}}}).failed.includes("malefics-3-6-11"));
 });
-const shopChart={...sellChart,moon:{house:1,nature:"benefic"},venus:{house:1,nature:"benefic"},mercury:{house:2,nature:"benefic"},jupiter:{house:10,nature:"benefic"}};
+const shopChart={...sellChart,moon:{house:1,navamshaHouse:4,nature:"benefic"},venus:{house:1,navamshaHouse:10,nature:"benefic"},mercury:{house:2,navamshaHouse:7,nature:"benefic"},jupiter:{house:10,navamshaHouse:9,nature:"benefic"}};
 const shop={...sale,activity:"shop",nakshatra:0,weekday:1,grahas:shopChart,abhijit:false};
 test("MC1.32 Rashi and Navamsha Lagna filters remain distinct from vipani reconciliation",()=>{
  assert.ok(tradeGeneralScreen({grahas:{...sellChart,moon:{...sellChart.moon,house:1}}},"buy").failed.includes("mc1.32-moon-in-lagna"));
