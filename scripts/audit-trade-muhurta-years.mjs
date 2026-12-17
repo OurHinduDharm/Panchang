@@ -26,6 +26,9 @@ for(const year of years){
  const totals=Object.fromEntries(profiles.map(([name])=>[name,count()]));
  const rareCandidates=[];
  let days=0,rows=0;
+ const panchangaDefectAudit={dailyDefectIntervals:0,dailyDefectsByOrdinal:{},randhraIntervals:0,
+  randhraByTithi:{},daysWithUnresolvedRandhra:0,vishtiIntervals:0,bhadraDetailStatuses:{},
+  ratnamalaStatuses:{},daysWithUnresolvedBhadra:0};
  const saleHouseDiagnostic={maleficBlockers:{},blockerCounts:{},onlyOneMaleficOutside:{},allMaleficsPlacedRows:0,closest:null};
  // Default CI: full 2027 plus one representative day per month in all
  // other years. Explicit year argument scans every day in that year.
@@ -34,6 +37,17 @@ for(const year of years){
   if(!yearArg&&year!==2027&&!date.endsWith("-15"))continue;
   const day=engine.day(date,{activity:"buy",includeMuhurtaCalendarEvidence:true});
   days++;rows+=day.rows.length;
+  panchangaDefectAudit.dailyDefectIntervals+=day.dailyDefects?.length??0;
+  for(const slot of day.dailyDefects??[])tally(panchangaDefectAudit.dailyDefectsByOrdinal,[String(slot.ordinal)]);
+  panchangaDefectAudit.randhraIntervals+=day.pakshaRandhra?.length??0;
+  for(const slot of day.pakshaRandhra??[])tally(panchangaDefectAudit.randhraByTithi,[String(slot.ordinal)]);
+  if(day.pakshaRandhraUnresolved)panchangaDefectAudit.daysWithUnresolvedRandhra++;
+  panchangaDefectAudit.vishtiIntervals+=day.bhadraResearch?.length??0;
+  if(day.bhadraResearchUnresolved)panchangaDefectAudit.daysWithUnresolvedBhadra++;
+  for(const detail of day.bhadraResearch??[]){
+   tally(panchangaDefectAudit.bhadraDetailStatuses,[detail.status??"missing"]);
+   tally(panchangaDefectAudit.ratnamalaStatuses,[detail.ratnamala?.status??"missing"]);
+  }
   const shared={day:()=>day};
   // Diagnose the eight-graha research profile, without weakening it.
   // Ketu is deliberately absent from this comparison profile; Mercury is
@@ -64,24 +78,37 @@ for(const year of years){
    // Preserve rare source-match windows with chart evidence for independent review.
    if(name==="sellNss"||name==="shop"){
     for(const w of r.windows){
-     const evidence=r.rows.map((match,i)=>({match,chart:day.rows[i]}))
+     const evidence=r.rows.map((match,i)=>({match,chart:day.rows[i],screen:r.generalResearch.rows[i]}))
       .filter(({match})=>match.status==="matched"&&match.start<w.end&&match.end>w.start)
-      .map(({match,chart})=>{
-       const general=r.generalResearch.rows.find(x=>x.start===match.start&&x.end===match.end)?.general??null;
+      .map(({match,chart,screen})=>{
+       const general=screen?.general??null;
+       const detail=chart.bhadraResearch;
        return {
         start:Math.max(match.start,w.start),end:Math.min(match.end,w.end),
         tithi:chart.tithi,nakshatra:chart.nakshatra,lagna:chart.lagna?.rashi??null,
         grahas:Object.fromEntries(Object.entries(chart.grahas??{}).map(([id,g])=>[id,{house:g.house,nature:g.nature}])),
+        combinedStatus:screen?.combinedStatus??"unavailable",
+        dailyDefect:chart.dailyDefect?{ordinal:chart.dailyDefect.ordinal,source:chart.dailyDefect.source}:null,
+        pakshaRandhra:chart.pakshaRandhra?{ordinal:chart.pakshaRandhra.ordinal,ghatis:chart.pakshaRandhra.ghatis,tithiIndex:chart.pakshaRandhra.tithiIndex}:null,
+        bhadra:detail?{status:detail.status,tithiIndex:detail.tithiIndex,karanaIndex:detail.karanaIndex,
+          limbCount:detail.limbs?.length??0,ratnamalaStatus:detail.ratnamala?.status??null}:null,
+        bhadraState:chart.decision?.bhadra?.state??null,
         general:general?{status:general.status,failed:general.failed,missing:general.missing,relieved:general.relieved}:null
        };
       });
+     const generalPassingWindows=r.generalResearch.windows.map(x=>({start:Math.max(x.start,w.start),end:Math.min(x.end,w.end)}))
+      .filter(x=>x.start<x.end);
+     const generalBlockedSegments=r.generalResearch.rows.filter(x=>x.combinedStatus!=="matched"&&x.start<w.end&&x.end>w.start)
+      .map(x=>({start:Math.max(x.start,w.start),end:Math.min(x.end,w.end),status:x.combinedStatus,
+        failed:x.general?.failed??[],missing:x.general?.missing??[]}));
      rareCandidates.push({date,activity,saleProfile,sourceWindow:w,
-      generalScreenMatched:r.generalResearch.windows.some(x=>x.start<=w.start&&x.end>=w.end),evidence});
+      generalScreenMatched:generalPassingWindows.some(x=>x.start<=w.start&&x.end>=w.end),
+      generalPassingWindows,generalBlockedSegments,evidence});
     }
    }
   }
  }
  assert.equal(saleHouseDiagnostic.allMaleficsPlacedRows,rows-(totals.sellNss.failed["malefics-3-6-11"]??0),"Independent house predicate parity");
  assert.equal(days,yearArg||year===2027?(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000:12);
- console.log(JSON.stringify({year,days,rows,coverage:yearArg||year===2027?"full-year":"monthly-sample",observer:options.observer,nodeModel:options.nodeModel,totals,saleHouseDiagnostic,rareCandidates,publicationApproved:false}));
+ console.log(JSON.stringify({year,days,rows,coverage:yearArg||year===2027?"full-year":"monthly-sample",observer:options.observer,nodeModel:options.nodeModel,totals,panchangaDefectAudit,saleHouseDiagnostic,rareCandidates,publicationApproved:false}));
 }
