@@ -1124,7 +1124,15 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
           i.occurrenceId===sha.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
 
-      assert.equal(result.coverage.expected-gangaCards.length-ahoi.length-jit.length-hala.length-gangaur.length-haritalika.length-anant.length-Number(Boolean(visarjan))-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
+      const household=data.automatic.records.filter(r=>r.ruleId==="ordinary-household-rite-udaya");
+      const householdDates={
+        2030:[],
+        2031:["2031-05-21","2031-06-05","2031-11-25"],
+        2032:["2032-06-08","2032-06-23","2032-11-14"]
+      };
+      assert.deepEqual(household.map(r=>r.date).sort(),householdDates[year]);
+      assert.ok(household.every(r=>r.calculationStatus==="selected"));
+      assert.equal(result.coverage.expected-household.length-gangaCards.length-ahoi.length-jit.length-hala.length-gangaur.length-haritalika.length-anant.length-Number(Boolean(visarjan))-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);

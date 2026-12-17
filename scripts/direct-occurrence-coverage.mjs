@@ -147,7 +147,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   const physicalCycles=physicalTithis(days);
   // Independently intersect the physical tithi with sunrises. A
   // different civil month or another observance cannot supply the date.
-  if(year>=2041&&year<=2050)for(const [contentKey,month,index] of [
+  if(year>=2031&&year<=2050)for(const [contentKey,month,index] of [
     ["तुलसी विवाह","कार्तिक",11],["वट सावित्री व्रत","ज्येष्ठ",29],
     ["वट पूर्णिमा व्रत ज्येष्ठ पूर्णिमा","ज्येष्ठ",14]
   ]){
@@ -157,12 +157,20 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       .filter(x=>x.rises.some(d=>d.sunriseMasa===month&&d.date.startsWith(year+"-")));
     const candidate=matches.length===1?matches[0]:null, c=candidate?.c;
     let date;
-    if(c&&candidate.rises.length===1){
+    if(c&&[1,2].includes(candidate.rises.length)){
       const choice=candidate.rises[0], r=ms(choice.sunrise);
       const first=days.findIndex(d=>d.date===c.first), last=days.findIndex(d=>d.date===c.last);
-      if(first>0&&last>=first&&last+1<days.length&&ms(c.start)+m<r&&r+m<ms(c.end)&&
-         days.slice(first-1,last+1).every((d,i)=>completeDay(d,days[first+i])))
-        date=choice.date;
+      const complete=first>0&&last>=first&&last+1<days.length&&
+        days.slice(first-1,last+1).every((d,i)=>completeDay(d,days[first+i]));
+      if(complete&&ms(c.start)+m<r&&r+m<ms(c.end)){
+        if(candidate.rises.length===1)date=choice.date;
+        else if(index===29){
+          const next=candidate.rises[1], dawn=ms(next.sunrise), off=ms(c.end);
+          if(choice.sunriseMasa===month&&next.sunriseMasa===month&&
+            ms(next.date)-ms(choice.date)===86400000&&r<ms(choice.sunset)&&ms(choice.sunset)<dawn&&
+            dawn+m<off&&5*off<3*dawn+2*ms(next.sunset))date=choice.date;
+        }
+      }
     }
     expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,
       first:c?.first,last:c?.last,mustHold:!date});

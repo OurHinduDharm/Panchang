@@ -401,6 +401,7 @@ export function calculateExtendedPermanentWithShravana(input) {
 
 export function calculateMajorFestivalOccurrences(input) {
   const decade=input.year>=2041&&input.year<=2050;
+  const householdScope=input.year>=2031&&input.year<=2050;
   const mahagauri2040=input.year===2040;
   const mahagauri=mahagauri2040||hasChaitraMahagauriDateOnlyScope(input.year,input.provenance?.location);
   const mahagauriEvening=hasChaitraMahagauriEveningScope(input.year,input.provenance?.location);
@@ -429,13 +430,13 @@ export function calculateMajorFestivalOccurrences(input) {
       ? {...row,title:"अक्षय तृतीया",
           description:"वैशाख शुक्ल तृतीया को अक्षय तृतीया मनाई जाती है। इस दिन भगवान विष्णु का पूजन, जप और दान किया जाता है।",
           secondaryArticleUrl:"",secondaryArticleLabel:""}
-      : decade&&row.key==="वट पूर्णिमा व्रत ज्येष्ठ पूर्णिमा"
+      : householdScope&&row.key==="वट पूर्णिमा व्रत ज्येष्ठ पूर्णिमा"
       ? {...row,title:"वट पूर्णिमा व्रत",category:"व्रत",description:"ज्येष्ठ शुक्ल पूर्णिमा को वट पूर्णिमा व्रत की परंपरा है। सावित्री और सत्यवान की कथा सुनकर वटवृक्ष का पूजन और परिक्रमा की जाती है। यह अमावस्या के वट सावित्री व्रत से अलग तिथि है।"}
       : row.key==="कार्तिक पूर्णिमा देव दीपावली" && row.title==="कार्तिक पूर्णिमा / देव दीपावली" &&
         row.muhurtaRule==="dev-deepawali-pradosh"
       ? {...row,title:"देव दीपावली"}
       : row)};
-  const bindings=[...majorFestivalRules,...(mahagauri?[chaitraMahagauri]:[]),...(decade?[kalkiJayanti,...ordinaryHouseholdRites]:[])];
+  const bindings=[...majorFestivalRules,...(mahagauri?[chaitraMahagauri]:[]),...(decade?[kalkiJayanti]:[]),...(householdScope?ordinaryHouseholdRites:[])];
   const result=calculateFestivalOccurrences({...input,catalogue},bindings,prepareMajorFestivalContext);
   result.catalogue.templates=result.catalogue.templates.map(t=>t.key==="शारदीय नवरात्र महानवमी माँ सिद्धिदात्री"?{
     ...t,description:t.description.replace("सूर्योदय पर अष्टमी और दिन में नवमी तिथि की व्याप्ति होने से माँ महागौरी के साथ माँ सिद्धिदात्री का पूजन तथा महानवमी का विधान इसी दिन है।","महानवमी पर माँ सिद्धिदात्री की आराधना और नवमी हवन का विधान है।")
