@@ -621,3 +621,17 @@ test("the complete first sunrise day resolves two distinct Goddess Jayantis with
   assert.deepEqual(events.filter(r=>r.title===title).map(r=>[r.date,r.muhurtaRule||""]),[[date,""]]);
  }
 });
+
+test("local Upakarma and November monthly Krishna dates remain calendar-only",()=>{
+ for(const [y,date,title,rule] of [
+  [2041,"2041-08-30","सामवेदियों का उपाकर्म",""],
+  [2046,"2046-11-21","मासिक कृष्ण जन्माष्टमी","monthly-krishna-calendar-only"],
+  [2050,"2050-08-21","सामवेदियों का उपाकर्म",""]
+ ]){
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+y+".json",import.meta.url),"utf8"));
+  const cards=events.filter(r=>r.title===title&&r.date===date);
+  assert.deepEqual(cards.map(r=>[r.date,r.muhurtaRule||""]),[[date,rule]]);
+  if(y===2050)assert.equal(cards[0].hinduTithi,"अधिक भाद्रपद शुक्ल हस्त नक्षत्र");
+  if(y===2046)assert.equal(events.filter(r=>r.date===date&&r.title==="कालभैरव जयंती").length,1);
+ }
+});
