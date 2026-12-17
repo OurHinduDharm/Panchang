@@ -35,7 +35,7 @@ for(const year of years){
  for(let t=Date.UTC(year,0,1);t<Date.UTC(year+1,0,1);t+=86400000){
   const date=new Date(t).toISOString().slice(0,10);
   if(!yearArg&&year!==2027&&!date.endsWith("-15"))continue;
-  const day=engine.day(date,{activity:"buy",includeMuhurtaCalendarEvidence:true});
+  const day=engine.day(date,{activity:"buy",includeMuhurtaCalendarEvidence:true,lagnaNavamsha:true});
   days++;rows+=day.rows.length;
   panchangaDefectAudit.dailyDefectIntervals+=day.dailyDefects?.length??0;
   for(const slot of day.dailyDefects??[])tally(panchangaDefectAudit.dailyDefectsByOrdinal,[String(slot.ordinal)]);
