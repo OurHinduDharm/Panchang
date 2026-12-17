@@ -3420,3 +3420,17 @@ test("2028 November Shivaratri adopts sole later Pradosha locally without invent
   assert.ok(auditDirectOccurrenceCoverage(input,alter(patch),result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason===reason),reason);
  }
 });
+
+test("Adyakali prefers complete later Nishitha over partial first but holds two complete nights",()=>{
+  const rule=majorFestivalRules.find(r=>r.ruleId==="ordinary-annual-devi-nishita");
+  const pith={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const raxaul={name:"Raxaul",latitude:26.9798,longitude:84.8533,elevation:70};
+  const koath={name:"Koath",latitude:25.3259,longitude:84.267,elevation:97};
+  const tohana={name:"Tohana",latitude:29.7134,longitude:75.9041,elevation:224};
+  const assess=(year,location)=>rule.calculate({dailyPanchang:sampleFestivalPanchangDays(
+    year,location,(Date.UTC(year,7,1)-Date.UTC(year,0,1))/86400000,45)});
+  for(const [year,location,date] of [[2048,pith,"2048-08-31"],[2049,pith,"2049-08-20"],
+    [2048,raxaul,"2048-08-31"],[2049,koath,"2049-08-20"]])
+    assert.deepEqual(assess(year,location),{date,evidence:"devi-kali-complete-later-nishita"});
+  assert.deepEqual(assess(2048,tohana),{});
+});

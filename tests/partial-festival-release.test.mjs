@@ -635,3 +635,12 @@ test("local Upakarma and November monthly Krishna dates remain calendar-only",()
   if(y===2046)assert.equal(events.filter(r=>r.date===date&&r.title==="कालभैरव जयंती").length,1);
  }
 });
+
+test("two Adyakali date-only cards are independent of Janmashtami and Kalashtami identities",()=>{
+ const title="श्री काली (आद्याकाली) महाविद्या जयंती";
+ for(const [year,date] of [[2048,"2048-08-31"],[2049,"2049-08-20"]]){
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+year+".json",import.meta.url),"utf8"));
+  const rows=events.filter(e=>e.title===title);
+  assert.deepEqual(rows.map(r=>[r.date,r.hinduTithi,r.muhurtaRule]),[[date,"भाद्रपद कृष्ण अष्टमी",""]]);
+ }
+});
