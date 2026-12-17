@@ -187,3 +187,23 @@ export function ratnamalaBhadraFaceTail({tithiIndex,tithiStart,tithiEnd,bhadraSt
   return Object.freeze({status:complete?"calculated":"partial",praharaMs:prahara,
     periods:Object.freeze(periods),source,interpretation:"Ratnamala profile; separate from Kashyapa limb proportions",bhadraHalf:half});
 }
+
+
+// MC1.32, Piyushadhara printed p.25: 20 palas (one-third ghati)
+// around local midday and local midnight, ten palas on either side.
+const PALA_MS=GHATI_MS/60;
+export function mc132MidpointDefects({midday,sunset,nextSunrise}={}){
+  const centers=[
+    {kind:"midday",at:midday},
+    {kind:"midnight",at:Number.isSafeInteger(sunset)&&Number.isSafeInteger(nextSunrise)
+      ?Math.floor((sunset+nextSunrise)/2):null}
+  ];
+  const half=10*PALA_MS;
+  return Object.freeze(centers.flatMap(({kind,at})=>{
+    if(!Number.isSafeInteger(at))return [];
+    const start=at-half,end=at+half;
+    if(!validInterval(start,end))throw new RangeError("Invalid MC1.32 midpoint interval");
+    return [Object.freeze({start,end,center:at,kind,palasBefore:10,palasAfter:10,
+      source:"MC 1.32; Piyushadhara printed p.25"})];
+  }));
+}
