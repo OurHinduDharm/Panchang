@@ -94,6 +94,13 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
    assert.equal(row.date,date);
    assert.equal(row.calculationEvidence,"navratri-first-full-worship-day-short-morning-tail");
  }
+ const autumn=[
+   ["अहोई अष्टमी", {2041:"10-16",2042:"11-04",2043:"10-25",2044:"10-13",2045:"11-02",2046:"10-22",2047:"10-12",2048:"10-29",2049:"10-18",2050:"11-06"}[year]],
+   ["जीवित्पुत्रिका व्रत (जितिया)", {2041:"09-17",2042:"10-06",2043:"09-26",2044:"09-15",2045:"10-04",2046:"09-23",2047:"09-12",2048:"09-30",2049:"09-19",2050:"10-08"}[year]],
+   ["हलषष्ठी (हरछठ)", {2041:"08-17",2042:"09-05",2043:"08-26",2044:"08-14",2045:"09-02",2046:"08-23",2047:"08-11",2048:"08-29",2049:"08-18",2050:"08-08"}[year]],
+ ];
+ for(const [title,md] of autumn)
+   assert.deepEqual(events.filter(e=>e.title===title).map(e=>[e.date,e.muhurtaRule]),md?[[year+"-"+md,""]]:[]);
  const rites={
    2043:["2043-12-06","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
    2044:["2044-11-24","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],

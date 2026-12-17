@@ -1,10 +1,10 @@
-// Pithoragarh only. Distinct witnessed dual-evening geometries; no clock times.
+// Future unique local Pradosha; legacy dual-evening exceptions remain Pithoragarh-only. No clock times.
 import {reviewAnnualAutumnNights} from "./annual-autumn-night-evidence.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 
 export function inUniqueAhoiScope(annual) {
   const p = annual.location;
-  return annual.year >= 2031 && annual.year <= 2040 && p?.latitude === 29.5828 &&
+  return (annual.year >= 2041 && annual.year <= 2050) || annual.year >= 2031 && annual.year <= 2040 && p?.latitude === 29.5828 &&
     p?.longitude === 80.2182 && p?.elevation === 1650;
 }
 
@@ -38,5 +38,5 @@ export function calculateDirectAhoi({annual,catalogue}) {
       muhurtaRule:""}]},
     ruleBindings:[{contentKey,ruleId,ruleVersion,
       source:lateFirst?"Ahoi calendar date confirmed for the local late-first, full-second evening case; no derived puja interval.":dual?"Ahoi evening puja: the reviewed Pithoragarh case with a full first Pradosha and a partial second.":
-        "Ahoi evening puja: only one local Pradosha overlap, Pithoragarh unique-evening scope."}]};
+        "Ahoi evening puja: require one qualifying local Pradosha overlap; leave conflicting evening cases unresolved."}]};
 }
