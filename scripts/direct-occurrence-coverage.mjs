@@ -285,16 +285,19 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   }
 
   const cycles = physicalCycles.filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
-  if(year===2042&&annual.location?.latitude===29.5828&&annual.location?.longitude===80.2182&&annual.location?.elevation===1650){
+  {
     const contentKey="वरलक्ष्मी व्रत",ruleId="bhavishyottara-varalakshmi-friday",id=[year,ruleId,contentKey].join(":");
     const extra=cycles.filter(c=>c.index===14&&c.months.size===1&&c.months.has("अधिक श्रावण"));
     const regular=cycles.filter(c=>c.index===14&&c.months.size===1&&c.months.has("श्रावण"));
-    const cut=Date.parse(regular[0]?.end),m=60000;
-    const eligible=days.filter(d=>d.sunriseMasa==="श्रावण"&&d.tithis[0]?.index>=0&&d.tithis[0]?.index<=14&&
-      new Date(d.date+"T12:00:00Z").getUTCDay()===5&&Date.parse(d.sunrise)+m<cut);
-    const date=extra.length===1&&regular.length===1&&Date.parse(extra[0].end)<Date.parse(regular[0].start)&&
-      eligible.at(-1)?.date==="2042-08-29"?eligible.at(-1).date:null;
-    expected.set(id,{...expected.get(id),date:date??undefined,mustHold:!date});
+    if(extra.length===1&&regular.length===1&&Date.parse(extra[0].end)<Date.parse(regular[0].start)){
+      const cut=Date.parse(regular[0].end),m=60000;
+      const fridays=days.filter(d=>new Date(d.date+"T12:00:00Z").getUTCDay()===5);
+      const close=fridays.some(d=>Math.abs(Date.parse(d.sunrise)-cut)<=m);
+      const eligible=fridays.filter(d=>d.sunriseMasa==="श्रावण"&&d.tithis[0]?.index>=0&&d.tithis[0]?.index<=14&&
+        Date.parse(d.sunrise)+m<cut);
+      const date=close?undefined:eligible.at(-1)?.date;
+      expected.set(id,{...expected.get(id),date,mustHold:!date});
+    }
   }
 
   const gangaLocation=annual.location;

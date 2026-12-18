@@ -341,3 +341,14 @@ test("Vivaha Panchami uses the complete local Panchami day, with no new muhurta"
     assert.deepEqual(result.events.filter(e=>e.title==="विवाह पंचमी").map(e=>[e.date,e.muhurtaRule]),[[date,""]]);
   }
 });
+
+test("Varalakshmi uses only the regular Shravana after an intercalary Shravana", {timeout:180000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const chennai={name:"Chennai",lat:13.08784,lon:80.27847,elevation:14,timeZone:"Asia/Kolkata"};
+  // Corroborated calendar date: https://shivpanchang.com/festival/varalakshmi-vrat/2042/mumbai
+  for(const observer of [pith,mumbai,chennai]){
+    const result=await calculateLocalPartialFestivalYear({year:2042,location:normalizeFestivalObserver(observer),rules,catalogue,astronomy});
+    assert.deepEqual(result.events.filter(e=>e.title==="वरलक्ष्मी व्रत").map(e=>[e.date,e.muhurtaRule]),[["2042-08-29",""]]);
+  }
+});
