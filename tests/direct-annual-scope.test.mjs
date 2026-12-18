@@ -3527,3 +3527,29 @@ test("restored Panchami cards match the reference city and keep regional dates l
    dailyPanchang:sampleFestivalPanchangDays(year,location,offset,65)}),{date,evidence});
  }
 });
+
+test("Hala date uses local sole sunrise or first full Madhyahna without inventing a muhurta", async()=>{
+ const {calculateDirectLateDaytime}=await import("../scripts/calculate-direct-late-daytime.mjs");
+ const cities=[
+  {name:"New Delhi",latitude:28.6139,longitude:77.209,elevation:216,timezone:"Asia/Kolkata"},
+  {name:"Varanasi",latitude:25.31668,longitude:83.01041,elevation:86,timezone:"Asia/Kolkata"},
+  {name:"Mumbai",latitude:19.076,longitude:72.877,elevation:14,timezone:"Asia/Kolkata"}
+ ];
+ for(const [year,date,evidence] of [
+  [2043,"08-26","hala-sole-later-udaya-calendar-only"],
+  [2046,"08-23","hala-sole-later-udaya-calendar-only"],
+  [2047,"08-11","hala-local-first-full-udaya-short-second-dawn"],
+  [2050,"08-08","hala-verified-nija-before-adhika"]
+ ]){
+  for(const location of cities){
+   const offset=(Date.UTC(year,7,1)-Date.UTC(year,0,1))/86400000-6;
+   const dailyPanchang=sampleFestivalPanchangDays(year,location,offset,70);
+   const calc=calculateDirectLateDaytime({annual:{year,location,dailyPanchang},catalogue});
+   const hala=calc.automatic.records.filter(r=>r.contentKey==="हलषष्ठी हरछठ");
+   if(year===2047&&location.name==="Varanasi"){
+    assert.equal(hala[0].calculationStatus,"unresolved","near the second-dawn review threshold");
+   }else assert.deepEqual(hala.map(r=>[r.date,r.calculationEvidence]),[[year+"-"+date,evidence]],location.name+" "+year);
+   assert.equal(calc.catalogue.templates.find(t=>t.key===hala[0].contentKey).muhurtaRule,"");
+  }
+ }
+});
