@@ -48,3 +48,26 @@ test("2027 Guwahati selects local Chaitra Pratipada crossing the full daylight a
  const rst=scope.calculation.automatic.records.filter(r=>r.contentKey==="चैत्र नवरात्रि प्रारंभ");
  assert.deepEqual(rst.map(r=>[r.date,r.calculationEvidence]),[["2027-04-07","chaitra-skipped-pratipada-daylight-calendar-only"]]);
 });
+
+test("2027 Guwahati separates the earlier Sharad Ghata date from the locally skipped but daytime Dwitiya",{timeout:150000},async()=>{
+ const {generateYear,generateAnnualPanchangBoundary}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+ const {annualFestivalPanchangSampler}=await import("../scripts/annual-festival-panchang-sample.mjs");
+ const {DIRECT_FESTIVAL_BOUNDARY_DAYS:n}=await import("../scripts/annual-adjacent-monthly-cycles.mjs");
+ const samplePanchang=annualFestivalPanchangSampler(astronomy);
+ const location={name:"Guwahati",latitude:26.1844,longitude:91.7458,elevation:59,timezone:"Asia/Kolkata"};
+ const {annualReview:annual}=await generateYear(2027,{location,includeLegacyCatalogue:false,
+   includeLocalEclipseEvidence:true,reuseSunriseAnchor:true,samplePanchang});
+ const previous=generateAnnualPanchangBoundary(2026,location,"end",n,samplePanchang);
+ const next=generateAnnualPanchangBoundary(2028,location,"start",n+1,samplePanchang);
+ const scope=calculateDirectAnnualScope({annual,previous,next,catalogue,astronomy});
+ assert.deepEqual(scope.coverage.issues,[]);
+ const events=scope.calculation.automatic.records;
+ for(const [key,date,basis] of [
+  ["शारदीय नवरात्र प्रारम्भ","2027-09-30","sharad-2027-local-daylight-pratipada-calendar"],
+  ["शारदीय नवरात्र द्वितीया माँ ब्रह्मचारिणी","2027-10-01","sharad-skipped-worship-tithi-full-madhyahna"]
+ ]){
+  const rows=events.filter(r=>r.contentKey===key);
+  assert.deepEqual(rows.map(r=>[r.date,r.calculationEvidence]),[[date,basis]]);
+  assert.equal(rows.length,1);
+ }
+});
