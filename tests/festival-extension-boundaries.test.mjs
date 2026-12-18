@@ -346,3 +346,21 @@ test("local Chaitra Navratri starts keep date separate from Ghatasthapana",{time
    assert.equal(row.calculationEvidence,"chaitra-skipped-pratipada-daylight-calendar-only");
  }
 });
+
+test("Sharad Navratri can publish the local date without an unsupported Ghata clock",{timeout:150000},async()=>{
+ const astronomy=createRequire(import.meta.url)("astronomy-engine"),sample=annualFestivalPanchangSampler(astronomy);
+ const catalogue=JSON.parse(readFileSync(new URL("../data/festival-content-master.json",import.meta.url)));
+ const locations={Varanasi:{latitude:25.31668,longitude:83.01041,elevation:86},
+   Mumbai:{latitude:19.07283,longitude:72.88261,elevation:8}};
+ for(const [name,year,date,clock] of [["Varanasi",2043,"2043-10-04",""],["Mumbai",2045,"2045-10-11",""],
+                                     ["Mumbai",2046,"2046-09-30","ghata-sthapana"]]){
+  const location={name,...locations[name],timezone:"Asia/Kolkata"};
+  const {annualReview:annual}=await generateYear(year,{location,includeLegacyCatalogue:false,
+    includeLocalEclipseEvidence:true,reuseSunriseAnchor:true,samplePanchang:sample});
+  const previous=generateAnnualPanchangBoundary(year-1,location,"end",DIRECT_FESTIVAL_BOUNDARY_DAYS,sample);
+  const next=generateAnnualPanchangBoundary(year+1,location,"start",DIRECT_FESTIVAL_BOUNDARY_DAYS+1,sample);
+  const scope=calculateDirectAnnualScope({annual,previous,next,catalogue,astronomy});
+  const events=buildPartialRelease(scope,year,name).events.filter(e=>e.title==="शारदीय नवरात्र प्रारम्भ");
+  assert.deepEqual(events.map(e=>[e.date,e.muhurtaRule]),[[date,clock]]);
+ }
+});
