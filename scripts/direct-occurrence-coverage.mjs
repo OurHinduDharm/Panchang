@@ -1359,8 +1359,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const [p,q]=spans,i=days.indexOf(p.d),nextDay=days[i+2],after=days[i+3],m=60000;
         if(days[i+1]===q.d&&completeDay(p.d,q.d)&&completeDay(q.d,nextDay)&&completeDay(nextDay,after)&&
            p.d.tithis[0]?.index===28&&q.d.tithis[0]?.index===29&&nextDay.tithis[0]?.index===0){
-          if(positive.length===2&&p.set+m<start&&q.set+m<end&&p.ms>m&&q.ms>p.ms+3*m&&end<q.limit-m){
-            ritualDate=q.date;diwaliBasis="diwali-dual-pradosha-later-longer";
+          if(positive.length===2&&p.set+m<start&&q.set+m<end&&p.ms>m&&q.ms>m&&end<q.limit-m){
+            ritualDate=q.date;
+            diwaliBasis=q.ms-p.ms>3*m?"diwali-dual-pradosha-later-longer":
+              "dharmasindhu-diwali-dual-pradosha-later-date-only";
           }else if(year===2046&&!positive.length&&
             Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005&&
             p.limit+m<start&&start+m<Date.parse(q.d.sunrise)&&
