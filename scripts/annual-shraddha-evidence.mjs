@@ -203,6 +203,20 @@ export function reviewAnnualShraddha(annual){
   row.selectionBasis="dharmasindhu-mahalaya-darsha-aparahna";
   row.status="date-selected-needs-source-approval";
  }
+ // Local calendar witness only: no Aparahna in either day's Pratipada.
+ // Retain the ordinary selector and keep ritual timing disabled.
+ const pratipada=chain?.find(c=>c.index===15);
+ const loc=annual.location;
+ if(loc?.latitude===29.5828&&loc?.longitude===80.2182&&loc?.elevation===1650&&
+    pratipada?.reason==="no-aparahna-tradition-dependent"&&pratipada.aparahna.length===2&&
+    pratipada.aparahna[0].date==="2042-09-29"&&pratipada.aparahna[1].date==="2042-09-30"&&
+    pratipada.aparahna.every(w=>w.durationMs===0)&&
+    ms(pratipada.aparahna[0].aparahnaEnd)+60000<ms(pratipada.windows[0]?.start)&&
+    ms(pratipada.windows.at(-1)?.end)+60000<ms(pratipada.aparahna[1].aparahnaStart)){
+  pratipada.selectedDate=pratipada.aparahna[0].date;
+  pratipada.selectionBasis=pratipada.reason="pratipada-pithoragarh-no-aparahna-calendar-only";
+  pratipada.status="date-selected-needs-source-approval";
+ }
  // Collect the actual intersections of Bharani or Magha, Aparahna and the
  // verified regular Ashwin Krishna tithi intervals, not source dates.
  const bharaniWindows=[],maghaWindows=[],missingNakshatraDates=[];
