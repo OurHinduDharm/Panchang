@@ -1996,6 +1996,16 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
          day.tithis.length===3&&day.tithis.map(t=>t.index).join(",")==="29,0,1"&&
          next.tithis[0]?.index===1)date=day.date;
     }
+    if(year===2027&&month==="आश्विन"&&index===0&&cycle&&rises.length<=1){
+      const i=days.findIndex(d=>d.date===cycle.first),d=days[i],n=days[i+1];
+      const a=Date.parse(cycle.start),b=Date.parse(cycle.end),r=Date.parse(d?.sunrise),
+        s=Date.parse(d?.sunset),nr=Date.parse(n?.sunrise),ns=Date.parse(n?.sunset),m=60000;
+      if(completeDay(d,n)&&d.tithis[0]?.index===29&&
+         (cycle.last===d.date&&b<=nr&&n.tithis[0]?.index===1||
+          cycle.last===n.date&&b>nr&&n.tithis[0]?.index===0&&n.tithis[1]?.index===1)&&
+         r+m<a&&3*(a+m)<2*r+s&&s+m<b&&15*(b+m)<14*nr+ns)
+        date=d.date;
+    }
     if(month==="चैत्र"&&[1,5].includes(index)&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
     if(year>=2041&&month==="चैत्र"&&index===8&&cycle&&rises.length===2){
       const [a,b]=rises,r=Date.parse(b.sunrise),z=Date.parse(b.sunset),m=60000;
@@ -2018,7 +2028,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       if(Date.parse(cycle.end)+60000<(14*rise+set)/15)date=completeSunriseDay(cycle,rises);
       chaitraSaptamiRepeat=Boolean(date);
     }
-    if(((month==="आश्विन"&&[3,5].includes(index))||(month==="चैत्र"&&index===1))&&cycle&&!rises.length&&cycle.first===cycle.last){
+    if(((month==="आश्विन"&&([3,5].includes(index)||index===1&&year===2027))||(month==="चैत्र"&&index===1))&&cycle&&!rises.length&&cycle.first===cycle.last){
       const i=days.findIndex(d=>d.date===cycle.first),day=days[i];
       const rise=Date.parse(day?.sunrise),set=Date.parse(day?.sunset),next=Date.parse(days[i+1]?.sunrise);
       const start=Date.parse(cycle.start),end=Date.parse(cycle.end);

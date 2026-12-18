@@ -257,6 +257,25 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
       if(row.month==="आश्विन"&&sunriseCount===1&&result.ghataReview.some(c=>c.date===sunriseDates[0]&&c.reason==="no-existing-ghata-window"))
         result.sharadCalendar=sharadBlockedGhataCalendar(result,byDate,raw);
       result.futureStartCalendar=futureStartCalendar(result,byDate,nextByDate,location);
+      // Protect the 2027 calendar date when a qualified first daytime
+      // Pratipada misses the next sunrise or has only a short dawn tail,
+      // and the ordinary Ghata selector supplies no preferred window.
+      // This does not turn an ordinary date into a Ghatasthapana time.
+      if(row.month==="आश्विन"&&row.monthKind==="regular"&&row.windows[0]?.date.startsWith("2027-")&&
+         !result.sharadStartException&&!result.sharadCalendar&&!result.ghataReview.some(g=>g.window)&&
+         row.windows.length>=1&&row.windows.length<=2){
+        const [first,tail]=row.windows,d=byDate.get(first.date),n=nextByDate.get(first.date);
+        const r=Date.parse(d?.sunrise),s=Date.parse(d?.sunset),
+          nRise=Date.parse(n?.sunrise),nSet=Date.parse(n?.sunset),a=Date.parse(first.start),
+          b=Date.parse(row.windows.at(-1).end),m=60000;
+        const continuity=tail?tail.date===n?.date&&Date.parse(first.end)===nRise&&
+          Date.parse(tail.start)===nRise&&n.tithis[0]?.index===0&&n.tithis[1]?.index===1:
+          n?.tithis[0]?.index===1&&b<=nRise;
+        if(completeDay(d,n)&&nRise<nSet&&d.tithis[0]?.index===29&&
+           d.tithis.find(t=>t.index===0)?.startTime===first.start&&continuity&&
+           r+m<a&&a+m<r+(s-r)/3&&s+m<b&&b+m<nRise+(nSet-nRise)/15)
+          result.futureStartCalendar={date:d.date,evidence:"sharad-2027-local-daylight-pratipada-calendar"};
+      }
       if (row.monthKind==="regular" && row.month==="आषाढ़" && sunriseCount===0 && row.windows.length===1) {
         const part=row.windows[0],day=byDate.get(part.date);
         // Nirnayasindhu's ritual-time precedence and the separately
@@ -293,7 +312,7 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
           result.deviWorshipException={date,evidence:"chaitra-saptami-first-complete-sunrise-day-short-tail"};
       }
     }
-    if(row.monthKind==="regular" && ((row.month==="आश्विन" && [3,5].includes(row.index)) || (row.month==="चैत्र" && row.index===1)) &&
+    if(row.monthKind==="regular" && ((row.month==="आश्विन" && ([3,5].includes(row.index)||row.index===1&&row.windows[0]?.date.startsWith("2027-"))) || (row.month==="चैत्र" && row.index===1)) &&
       sunriseCount===0 && row.windows.length===1){
       const part=row.windows[0], day=byDate.get(part.date);
       const rise=Date.parse(day?.sunrise),set=Date.parse(day?.sunset),next=Date.parse(day?.nextSunrise);
