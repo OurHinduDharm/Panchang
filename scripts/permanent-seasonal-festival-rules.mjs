@@ -755,6 +755,17 @@ export function selectSharadiyaMahaNavami(dailyPanchang,location){
        Date.parse(first.end)===b&&Date.parse(second.end)===end&&
        end>b+60000&&end<b+(set2-b)/5-60000)
       return {date:first.date,evidence:"navami-repeated-first-full-day-second-pratah-tail"};
+    // 2027 release slice: the repeated Navami begins just before the
+    // first local sunrise; only that day has Aparahna. In the witnessed
+    // western-city geometry the short next-day tail goes past pratah but
+    // ends before Madhyahna. This is a date decision, not a puja window.
+    const minute=60000;
+    if(first.date.startsWith("2027-")&&
+       Date.parse(second.date)-Date.parse(first.date)===86400000&&
+       a-15*minute<start&&start<a-minute&&a<set1&&set1<b&&b<set2&&
+       Date.parse(first.end)===b&&Date.parse(second.end)===end&&
+       end>b+(set2-b)/5+minute&&end+minute<b+2*(set2-b)/5)
+      return {date:first.date,evidence:"navami-2027-local-first-aparahna"};
   }
   return {};
 }

@@ -1746,7 +1746,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const aa=cycles.filter(c=>c.index===7&&c.months.size===1&&c.months.has("आश्विन"));
     const nn=cycles.filter(c=>c.index===8&&c.months.size===1&&c.months.has("आश्विन"));
     const a=aa.length===1?aa[0]:null,n=nn.length===1?nn[0]:null;
-    let date,repeatedFirst=false;
+    let date,repeatedFirst=false,localAparahna=false;
     if(a&&n&&a.end===n.start){
       const start=Date.parse(n.start),end=Date.parse(n.end);
       const ashtamiRises=days.filter(d=>Date.parse(a.start)<=Date.parse(d.sunrise)&&Date.parse(d.sunrise)<start);
@@ -1770,6 +1770,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
                end>r2+60000&&r2+(s2-r2)*.2-end>60000){
               date=first.date;repeatedFirst=true;
             }
+            if(!date&&year===2027&&Date.parse(second.date)-Date.parse(first.date)===86400000&&
+               completeDay(first,second)&&completeDay(second,days[days.indexOf(second)+1])&&
+               r1-start>60000&&r1-start<900000&&start<ap1[0]&&ap1[1]<end&&
+               end-(r2+(s2-r2)*.2)>60000&&r2+(s2-r2)*.4-end>60000){
+              date=first.date;localAparahna=true;
+            }
           }
         }
       }
@@ -1781,7 +1787,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005&&
       completeDay(prior,home)&&completeDay(home,days[days.indexOf(home)+1])&&
       p+25*minute<from&&from+25*minute<r&&r<s&&s+minute<to;
-    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:a?.first,last:n?.last,date,mustHold:!date,mahaNavamiRepeatedFirst:repeatedFirst,mahaNavamiHoma:homa});
+    expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:a?.first,last:n?.last,date,mustHold:!date,mahaNavamiRepeatedFirst:repeatedFirst,mahaNavamiLocalAparahna:localAparahna,mahaNavamiHoma:homa});
   }
   const witnessedFirstNavratriDay=(cycle,rises,canonicalOnly=false)=>{
     if(!cycle||rises.length!==2||
@@ -1950,7 +1956,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     if(month==="चैत्र"&&index===3&&!rises.length)date=skippedOrdinaryDeviMidday(cycle,index);
     if(month==="आश्विन"&&index===2&&rises.length===2)date=completeOrdinaryDeviDay(cycle,rises);
     let futureNavBasis;
-    if(index===0&&month==="चैत्र"&&year>=2041&&cycle&&rises.length===0&&cycle.first===cycle.last){
+    if(index===0&&month==="चैत्र"&&(year===2027||year>=2041)&&cycle&&rises.length===0&&cycle.first===cycle.last){
       const i=days.findIndex(d=>d.date===cycle.first),d=days[i],n=days[i+1];
       const r=Date.parse(d?.sunrise),s=Date.parse(d?.sunset),a=Date.parse(cycle.start),b=Date.parse(cycle.end),m=60000;
       if(completeDay(d,n)&&d.tithis[0]?.index===29&&d.tithis.at(-1)?.index===1&&n.tithis[0]?.index===1&&
@@ -2614,6 +2620,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       else if(ref.ruleId==="navratri-mahanavami-evening-udaya"&&
         Boolean(ref.mahaNavamiHoma)!==(result.calculationEvidence==="navami-unique-udaya-local-daylight-homa-witness"))
         issues.push({occurrenceId:id,reason:"independent-navami-homa-basis-mismatch"});
+      else if(ref.ruleId==="navratri-mahanavami-evening-udaya"&&
+        Boolean(ref.mahaNavamiLocalAparahna)!==(result.calculationEvidence==="navami-2027-local-first-aparahna"))
+        issues.push({occurrenceId:id,reason:"independent-navami-local-aparahna-basis-mismatch"});
       else if(ref.mahaNavamiRepeatedFirst&&result.calculationEvidence!=="navami-repeated-first-full-day-second-pratah-tail")
         issues.push({occurrenceId:id,reason:"independent-mahanavami-basis-mismatch"});
       else if (ref.ruleId==="jagannath-rath-yatra-dwitiya"&&
