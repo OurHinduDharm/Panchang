@@ -80,6 +80,25 @@ test("Named Amavasya uses only the verified complete daylight or sole daytime wi
  }
 });
 
+test("Phalguna Amavasya labels the one full local daylight without changing other lunar-month rules",()=>{
+  const ms=Date.parse;
+  for(const [date,loc] of [
+    ["2048-02-13",{name:"New Delhi",latitude:28.6139,longitude:77.209,elevation:216}],
+    ["2049-03-03",{name:"Varanasi",latitude:25.31668,longitude:83.01041,elevation:86}]
+  ]){
+    const year=Number(date.slice(0,4)),offset=(ms(date)-Date.UTC(year,0,1))/86400000-4;
+    const raw=sampleFestivalPanchangDays(year,loc,offset,9);
+    const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(raw));
+    const byDate=new Map(days.map(d=>[d.date,d]));
+    const [cycle]=reviewTithiWindowCycles(days,[["name","फाल्गुन",29]],
+      (d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day");
+    assert.deepEqual(selectNamedAmavasyaCalendar(cycle,byDate),{date,sunriseDates:[],
+      selectionBasis:"named-amavasya-sole-day-without-sunrise-calendar",calendarLabelOnly:true});
+    assert.equal(selectNamedAmavasyaCalendar({...cycle,month:"माघ"},byDate).date,null);
+    assert.equal(selectNamedAmavasyaCalendar({...cycle,monthKind:"adhika"},byDate).date,null);
+  }
+});
+
 test("Ratha Yatra keeps the only daylight of Ashadha Dwitiya when no sunrise has Dwitiya",()=>{
   const loc={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
   const rows=[
