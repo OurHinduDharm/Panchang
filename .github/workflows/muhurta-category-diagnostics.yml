@@ -4,7 +4,9 @@ on:
     paths:
       - 'scripts/audit-muhurta-categories.mjs'
       - 'scripts/muhurta-category-diagnostics.mjs'
+      - 'scripts/wedding-night-research.mjs'
       - 'tests/muhurta-category-diagnostics.test.mjs'
+      - 'tests/wedding-night-research.test.mjs'
       - '.github/workflows/muhurta-category-diagnostics.yml'
   workflow_dispatch:
 permissions:
@@ -26,7 +28,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
-      - run: node --test tests/muhurta-category-diagnostics.test.mjs tests/shubh-public-muhurta.test.mjs
+      - run: node --test tests/muhurta-category-diagnostics.test.mjs tests/wedding-night-research.test.mjs tests/shubh-public-muhurta.test.mjs
       - name: Audit configured activity profiles and location smoke tests
         run: node scripts/audit-muhurta-categories.mjs ${{ matrix.shard }} 4 ${{ matrix.mode }} > category-diagnostic-${{ matrix.mode }}-${{ matrix.shard }}.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
