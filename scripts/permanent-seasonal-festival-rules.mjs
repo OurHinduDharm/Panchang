@@ -1166,11 +1166,13 @@ export const majorFestivalRules = [
           if(date===first.date&&Date.parse(tail.end)+60000<rise+(set-rise)/5)
             return {date,evidence:"devi-regular-first-complete-sunrise-short-tail"};
         }
+        // A date marker for the ordinary regular Shravana Saptami: when
+        // no sunrise has Saptami, keep only the sole day that contains all
+        // of it plus its entire Madhyahna. Never infer a worship time.
         if(contentKey==="गोस्वामी तुलसीदास जयंती"&&!candidates.length&&cycles[0].windows.length===1){
-          const w=cycles[0].windows[0],d=byDate.get(w.date),n=days[days.indexOf(d)+1],p=provenance?.location;
+          const w=cycles[0].windows[0],d=byDate.get(w.date),n=days[days.indexOf(d)+1];
           const [r,z,next,lo,hi]=[d?.sunrise,d?.sunset,n?.sunrise,w.start,w.end].map(Date.parse),m=60000;
-          if(w.date==="2045-08-18"&&p?.latitude===29.5828&&p?.longitude===80.2182&&p?.elevation===1650&&
-             r+m<lo&&lo+m<r+(z-r)*2/5&&r+(z-r)*3/5+m<hi&&hi+m<next)
+          if(r+m<lo&&lo+m<r+(z-r)*2/5&&r+(z-r)*3/5+m<hi&&hi+m<next)
             return {date:w.date,evidence:"tulsidas-local-skipped-saptami-full-madhyahna"};
         }
         // Gopashtami: preserve the ordinary sunrise rule. For the verified
