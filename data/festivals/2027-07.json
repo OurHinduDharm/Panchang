@@ -415,14 +415,13 @@
     {
       "date": "2027-07-17",
       "dateLabel": "17 जुलाई",
-      "title": "नासिक सिंहस्थ कुंभ",
-      "description": "नासिक में सिंहस्थ कुंभ का पर्व-काल गोदावरी स्नान, तीर्थ-पूजन और साधु-संतों के दर्शन से जुड़ा है।",
+      "title": "नासिक सिंहस्थ कुंभ योग आरंभ",
+      "description": "दृक् पंचांग में इस दिन नासिक के लिए कुंभ योग आरंभ बताया गया है। यह मेले के आधिकारिक आरंभ की तारीख़ नहीं है।",
       "category": "तीर्थ-पर्व",
       "reviewStatus": "approved",
       "showReviewStatus": false,
-      "hinduTithi": "आषाढ़ शुक्ल पूर्णिमा",
-      "sourceName": "Drik Panchang — July 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-july.html?year=2027"
+      "sourceName": "दृक् पंचांग — नासिक सिंहस्थ कुंभ योग",
+      "sourceUrl": "https://www.drikpanchang.com/kumbh-mela/kumbh-mela-bathing-dates.html?year=2027"
     },
     {
       "date": "2027-07-18",
@@ -594,6 +593,17 @@
       "articleLabel": "एकादशी व्रत का पवित्र विधान",
       "secondaryArticleUrl": "http://ourhindudharm.blogspot.com/2019/12/About-Ekadashi-Vrat-Udyapan-vidhi.html",
       "secondaryArticleLabel": "एकादशी व्रत के उद्यापन की विस्तृत विधि"
+    },
+    {
+      "date": "2027-07-29",
+      "dateLabel": "29 जुलाई",
+      "title": "नासिक सिंहस्थ कुंभ — नगर प्रदक्षिणा",
+      "description": "मेला प्राधिकरण के कार्यक्रम में इस दिन नासिक में पारंपरिक नगर प्रदक्षिणा है।",
+      "category": "तीर्थ-पर्व",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "sourceName": "नासिक–त्र्यंबकेश्वर कुंभ मेला प्राधिकरण",
+      "sourceUrl": "https://simhasthamahakumbh.maharashtra.gov.in/snan-calendar"
     },
     {
       "date": "2027-07-30",

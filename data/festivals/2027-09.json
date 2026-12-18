@@ -238,6 +238,17 @@
       "hinduTithi": "भाद्रपद शुक्ल एकादशी"
     },
     {
+      "date": "2027-09-11",
+      "dateLabel": "11 सितंबर",
+      "title": "नासिक सिंहस्थ कुंभ — तृतीय अमृत स्नान (रामतीर्थ)",
+      "description": "तृतीय अमृत स्नान नासिक के रामतीर्थ में इस दिन है। त्र्यंबकेश्वर में इसका दिन अलग है।",
+      "category": "तीर्थ-पर्व",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "sourceName": "नासिक–त्र्यंबकेश्वर कुंभ मेला प्राधिकरण",
+      "sourceUrl": "https://simhasthamahakumbh.maharashtra.gov.in/snan-calendar"
+    },
+    {
       "date": "2027-09-12",
       "dateLabel": "12 सितंबर",
       "title": "ओणम",
@@ -285,6 +296,17 @@
       "hinduTithi": "भाद्रपद शुक्ल द्वादशी",
       "sourceName": "Drik Panchang — 2027 Vamana Jayanti",
       "sourceUrl": "https://www.drikpanchang.com/dashavatara/vamana/vamana-jayanti-date-time.html?year=2027"
+    },
+    {
+      "date": "2027-09-12",
+      "dateLabel": "12 सितंबर",
+      "title": "त्र्यंबकेश्वर सिंहस्थ कुंभ — तृतीय अमृत स्नान (कुशावर्त)",
+      "description": "तृतीय अमृत स्नान त्र्यंबकेश्वर के कुशावर्त तीर्थ में इस दिन है।",
+      "category": "तीर्थ-पर्व",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "sourceName": "नासिक–त्र्यंबकेश्वर कुंभ मेला प्राधिकरण",
+      "sourceUrl": "https://simhasthamahakumbh.maharashtra.gov.in/snan-calendar"
     },
     {
       "date": "2027-09-13",
