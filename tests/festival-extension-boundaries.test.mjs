@@ -328,3 +328,21 @@ test("2042–2043 Chaitra Saptami uses local daylight in the extension only",{ti
      "chaitra-saptami-skipped-pithoragarh-kalaratri-calendar":"navratri-unique-regular-sunrise");
  }
 });
+
+test("local Chaitra Navratri starts keep date separate from Ghatasthapana",{timeout:150000},async()=>{
+ const astronomy=createRequire(import.meta.url)("astronomy-engine");
+ const sample=annualFestivalPanchangSampler(astronomy);
+ const catalogue=JSON.parse(readFileSync(new URL("../data/festival-content-master.json",import.meta.url)));
+ const location={name:"Varanasi",latitude:25.31668,longitude:83.01041,elevation:86,timezone:"Asia/Kolkata"};
+ for(const [year,date] of [[2041,"2041-04-01"],[2050,"2050-03-23"]]){
+   const {annualReview:annual}=await generateYear(year,{location,includeLegacyCatalogue:false,
+     includeLocalEclipseEvidence:true,reuseSunriseAnchor:true,samplePanchang:sample});
+   const previous=generateAnnualPanchangBoundary(year-1,location,"end",DIRECT_FESTIVAL_BOUNDARY_DAYS,sample);
+   const next=generateAnnualPanchangBoundary(year+1,location,"start",DIRECT_FESTIVAL_BOUNDARY_DAYS+1,sample);
+   const result=calculateDirectAnnualScope({annual,previous,next,catalogue,astronomy});
+   const cards=buildPartialRelease(result,year,location.name).events.filter(e=>e.title==="चैत्र नवरात्रि प्रारंभ");
+   assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule]),[[date,""]]);
+   const row=result.calculation.automatic.records.find(e=>e.contentKey==="चैत्र नवरात्रि प्रारंभ");
+   assert.equal(row.calculationEvidence,"chaitra-skipped-pratipada-daylight-calendar-only");
+ }
+});
