@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
 import {tradeCompositeDay,tradeWitnessDay,TRADE_WITNESSES} from "../muhurta-trade-composite.mjs";
 import {options} from "../tests/muhurta-engine-helpers.mjs";
+import {createTradeRejectionAudit,recordTradeRejection} from "./trade-rejection-audit.mjs";
 const yearArg=process.argv[2];
 const fullSweep=yearArg==="--all";
 if(yearArg!==undefined&&!fullSweep&&(!/^\d{4}$/.test(yearArg)||Number(yearArg)<2026||Number(yearArg)>2040))throw new RangeError("year 2026–2040 or --all");
@@ -24,11 +25,12 @@ function check(rows,windows,key,day,date){
 }
 for(const year of years){
  const totals=Object.fromEntries(profiles.map(([name])=>[name,count()]));
+ const rejectionAudit=Object.fromEntries(profiles.map(([name])=>[name,createTradeRejectionAudit()]));
  const witnesses=Object.fromEntries(TRADE_WITNESSES.map(profile=>[profile,{daysWithObservedMatch:0,observedWindows:0,observedMs:0,observedStatusCounts:{},statusCounts:{},failed:{},missing:{},review:{}}]));
  // Each sign is a separate hypothetical natal reference. Never pool these as dates.
  const sripatiBySign=Array.from({length:12},(_,i)=>({birthReferenceRashi:i+1,days:0,windows:0,ms:0,matchedRows:0}));
  const rareCandidates=[];
- let days=0,rows=0;
+ let days=0,rows=0,elapsedMs=0;
  const panchangaDefectAudit={dailyDefectIntervals:0,dailyDefectsByOrdinal:{},randhraIntervals:0,
   randhraByTithi:{},daysWithUnresolvedRandhra:0,vishtiIntervals:0,bhadraDetailStatuses:{},
   ratnamalaStatuses:{},ratnamalaPartialReasons:{},daysWithUnresolvedBhadra:0};
@@ -39,7 +41,7 @@ for(const year of years){
   const date=new Date(t).toISOString().slice(0,10);
   if(!yearArg&&year!==2027&&!date.endsWith("-15"))continue;
   const day=engine.day(date,{activity:"buy",includeMuhurtaCalendarEvidence:true,lagnaNavamsha:true});
-  days++;rows+=day.rows.length;
+  days++;rows+=day.rows.length;elapsedMs+=day.end-day.start;
   panchangaDefectAudit.dailyDefectIntervals+=day.dailyDefects?.length??0;
   for(const slot of day.dailyDefects??[])tally(panchangaDefectAudit.dailyDefectsByOrdinal,[String(slot.ordinal)]);
   panchangaDefectAudit.randhraIntervals+=day.pakshaRandhra?.length??0;
@@ -99,6 +101,7 @@ for(const year of years){
    s.provisionalWindows+=r.generalResearch.provisionalWindows.length;
    s.provisionalMs+=r.generalResearch.provisionalWindows.reduce((a,w)=>a+w.end-w.start,0);
    for(const row of r.generalResearch.rows){
+    recordTradeRejection(rejectionAudit[name],row);
     tally(s.sourceStatusCounts,[row.status]);tally(s.evaluatedStatusCounts,[row.evaluatedCombinedStatus]);tally(s.strictStatusCounts,[row.combinedStatus]);
     tally(s.generalFailed,row.general.failed);tally(s.generalEvidenceMissing,row.general.evidenceMissing);tally(s.generalScopeBlockers,row.general.scopeBlockers);
     if(row.status==="matched"){
@@ -147,7 +150,13 @@ for(const year of years){
    }
   }
  }
- for(const s of Object.values(totals)){
+ for(const [name,s] of Object.entries(totals)){
+  const a=rejectionAudit[name];
+  assert.deepEqual(a.source.total,{rows,ms:elapsedMs});
+  assert.deepEqual(a.generalOnSourceMatches.total,{rows:s.sourceStatusCounts.matched??0,ms:s.sourceMs});
+  assert.deepEqual(a.scopeOnly,{rows:(s.evaluatedStatusCounts.matched??0)-(s.strictStatusCounts.matched??0),ms:s.provisionalMs-s.generalMs});
+  for(const [key,n] of Object.entries(s.failed))assert.equal(a.source.failures[key]?.rows,n);
+  for(const [key,n] of Object.entries(s.sourceMatchedGeneralFailed))assert.equal(a.generalOnSourceMatches.failures[key]?.rows,n);
   for(const counts of [s.sourceStatusCounts,s.evaluatedStatusCounts,s.strictStatusCounts])assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),rows);
   for(const counts of [s.sourceMatchedEvaluatedStatusCounts,s.sourceMatchedStrictStatusCounts])assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),s.sourceStatusCounts.matched??0);
   assert.ok(s.generalMs<=s.provisionalMs&&s.provisionalMs<=s.sourceMs);
@@ -163,5 +172,5 @@ for(const year of years){
  }
  assert.equal(saleHouseDiagnostic.allMaleficsPlacedRows,rows-(totals.sellNss.failed["malefics-3-6-11"]??0),"Independent house predicate parity");
  assert.equal(days,yearArg||year===2027?(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000:12);
- console.log(JSON.stringify({year,days,rows,coverage:yearArg||year===2027?"full-year":"monthly-sample",observer:options.observer,nodeModel:options.nodeModel,totals,witnesses,sripatiBySign,panchangaDefectAudit,saleHouseDiagnostic,rareCandidates,publicationApproved:false}));
+ console.log(JSON.stringify({year,days,rows,coverage:yearArg||year===2027?"full-year":"monthly-sample",observer:options.observer,nodeModel:options.nodeModel,totals,rejectionAudit,witnesses,sripatiBySign,panchangaDefectAudit,saleHouseDiagnostic,rareCandidates,publicationApproved:false}));
 }
