@@ -13,6 +13,7 @@ const kumbhaDaylightBasis="kumbha-already-present-after-first-madhyahna";
 export const localBhishmaCombinedBasis="local-same-day-bhishma-madhyahna-makara-to-kumbha";
 export const localBhishmaDateBasis="pithoragarh-bhishma-same-day-madhyahna-calendar-only";
 export const localBhishmaTarpanaDateBasis="pithoragarh-bhishma-tarpana-no-udaya-calendar-only";
+export const bhishmaOrdinaryNoDawnBasis="dharmasindhu-makara-bhishma-no-dawn-madhyahna-date";
 const noDawnMadhyahnaBasis="local-tradition-ashtami-between-sunrises-madhyahna";
 const byRite=[
   [combinedKey,"bhishma-ashtami-common"],
@@ -113,6 +114,16 @@ export function reviewBhishmaAshtami(dailyPanchang,{location}={}) {
       if(["2033-02-06","2035-02-15"].includes(sh.date)&&
          Math.abs(location?.latitude-29.5828)<0.005&&Math.abs(location?.longitude-80.2182)<0.005)
         return {kind:"split",shraddha:sh.date,tarpana:sh.date,tarpanaBasis:noDawnMadhyahnaBasis};
+      // Ordinary same-day Dharmasindhu election. Only the already
+      // established full Madhyahna in regular Makara half is accepted;
+      // the 3 min dawn margins are an ephemeris guard, not a textual rule.
+      if(sh.date>="2041-01-01"&&sh.date<="2050-12-31"&&
+         raw.get(sh.date)?.sunRashiIndex===9&&
+         sh.rise+180000<sh.start&&sh.end+180000<ms(d.nextSunrise)){
+        const next=dailyPanchang.find(day=>ms(day.sunrise)===ms(d.nextSunrise));
+        if(next?.sunRashiIndex===9)
+          return {kind:"split",shraddha:sh.date,tarpana:sh.date,tarpanaBasis:bhishmaOrdinaryNoDawnBasis};
+      }
       return {kind:"split",shraddha:sh.date};
     }
   }

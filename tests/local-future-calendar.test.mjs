@@ -177,3 +177,25 @@ test("Diwali uses the later of two clear local Pradoshas even when shorter", {ti
     assert.ok(isPartialFestivalYear(result,year,location.name));
   }
 });
+
+test("ordinary no-dawn Bhishma Tarpana follows the locally verified Madhyahna date without adding a clock time",{timeout:120000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const delhi={name:"Delhi",lat:28.6139,lon:77.209,elevation:216,timeZone:"Asia/Kolkata"};
+  const varanasi={name:"Varanasi",lat:25.31668,lon:83.01041,elevation:86,timeZone:"Asia/Kolkata"};
+  const almora={name:"Almora",lat:29.59713,lon:79.65911,elevation:1600,timeZone:"Asia/Kolkata"};
+  const make=(year,loc)=>calculateLocalPartialFestivalYear({year,location:normalizeFestivalObserver(loc),rules,catalogue,astronomy});
+  const newDates=[[2044,delhi,"2044-02-06"],[2044,mumbai,"2044-02-06"],[2042,varanasi,"2042-01-28"]];
+  for(const [year,loc,date] of newDates){
+    const result=await make(year,loc);
+    assert.ok(isPartialFestivalYear(result,year,loc.name));
+    const shraddha=result.events.filter(e=>e.title==="भीष्माष्टमी श्राद्ध");
+    const tarpana=result.events.filter(e=>e.title==="भीष्म तर्पण");
+    assert.deepEqual(shraddha.map(e=>e.date),[date]);
+    assert.deepEqual(tarpana.map(e=>[e.date,e.muhurtaRule]),[[date,""]]);
+    assert.match(tarpana[0].description,/पूरे मध्याह्न/);
+  }
+  const nearDawn=await make(2042,almora);
+  assert.ok(nearDawn.events.some(e=>e.title==="भीष्माष्टमी श्राद्ध"&&e.date==="2042-01-28"));
+  assert.ok(!nearDawn.events.some(e=>e.title==="भीष्म तर्पण"));
+});
