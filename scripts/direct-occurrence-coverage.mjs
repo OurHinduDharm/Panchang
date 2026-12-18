@@ -524,7 +524,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             kumbhaTarpanaBasis="local-tradition-ashtami-between-sunrises-madhyahna";
           }
           const next=days[j+1];
-          if(!tarpana&&year>=2041&&year<=2050&&a-sh.r>180000&&Date.parse(next.sunrise)-b>180000&&
+          if(!tarpana&&a-sh.r>180000&&Date.parse(next.sunrise)-b>180000&&
              [c.first,next.date].every(date=>dailyPanchang.find(d=>d.date===date)?.sunRashiIndex===9)){
             tarpana=sh.d.date;
             kumbhaTarpanaBasis="dharmasindhu-makara-bhishma-no-dawn-madhyahna-date";

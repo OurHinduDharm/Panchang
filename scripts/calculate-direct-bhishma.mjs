@@ -117,8 +117,7 @@ export function reviewBhishmaAshtami(dailyPanchang,{location}={}) {
       // Ordinary same-day Dharmasindhu election. Only the already
       // established full Madhyahna in regular Makara half is accepted;
       // the 3 min dawn margins are an ephemeris guard, not a textual rule.
-      if(sh.date>="2041-01-01"&&sh.date<="2050-12-31"&&
-         raw.get(sh.date)?.sunRashiIndex===9&&
+      if(raw.get(sh.date)?.sunRashiIndex===9&&
          sh.rise+180000<sh.start&&sh.end+180000<ms(d.nextSunrise)){
         const next=dailyPanchang.find(day=>ms(day.sunrise)===ms(d.nextSunrise));
         if(next?.sunRashiIndex===9)
