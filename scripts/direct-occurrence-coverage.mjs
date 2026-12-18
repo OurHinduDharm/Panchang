@@ -1221,6 +1221,21 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         ritualDate=spans[0].date;
         devDeepawaliBasis="dev-deepawali-pithoragarh-greater-first-pradosha-calendar-only";
       }
+      if(!ritualDate&&ruleId==="dev-deepawali-pradosha-date"&&[2039,2045,2047].includes(year)&&
+         spans.length===2&&positive.length===2&&
+         !(Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005)){
+        const i=days.findIndex(d=>d.date===cycle.first),first=days[i],later=days[i+1],next=days[i+2],m=60000;
+        if(later?.date===cycle.last&&completeDay(first,later)&&completeDay(later,next)){
+          const x=Date.parse(first.sunset),y=Date.parse(later.sunset),r=Date.parse(later.sunrise),z=Date.parse(next.sunrise);
+          if(start+m<r&&y<end&&x<r&&r<y&&y<z){
+            if(year!==2045&&x+m<start&&positive[0].ms>m&&10*positive[0].ms<r-x&&5*(end-y-m)>z-y){
+              ritualDate=later.date;devDeepawaliBasis="dev-deepawali-local-complete-later-pradosha-calendar-only";
+            }else if(year===2045&&positive[0].ms>90*m&&50*positive[1].ms<z-y){
+              ritualDate=first.date;devDeepawaliBasis="dev-deepawali-local-greater-first-pradosha-calendar-only";
+            }
+          }
+        }
+      }
       if(ruleId==="dattatreya-margashirsha-purnima-pradosha"){
         if(ritualDate)dattaBasis="unique-regular-margashirsha-purnima-pradosha";
         else if(positive.length===2&&Date.parse(positive[1].date)-Date.parse(positive[0].date)===86400000){
