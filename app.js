@@ -1363,7 +1363,7 @@ const sankalpState = {
   /* Daan */
   daanDevta: "श्रीपरमेश्वर",
   daanDevtaCustom: "",
-  daanKamna: "सर्वपापक्षयार्थं",
+  daanKamna: "",
   daanItem: "अन्न",
   daanItemCustom: "",
 
@@ -1372,24 +1372,33 @@ const sankalpState = {
   tarpanaTypeCustom: "",
   
   /* Rudrabhishek */
-  rudraMode: "sakam",
+  rudraMode: "nishkam",
+  rudraPurpose: "आरोग्यप्राप्त्यर्थं",
   rudraDravya: "जल",
   rudraDravyaCustom: "",
-  rudraPath: "रुद्रसूक्तेन",
+  rudraPath: "",
   rudraPathCustom: "",
 
   /* Satyanarayan */
-  satyaMode: "sakam",
+  satyaMode: "nishkam",
+  satyaStory: "listen",
 
   /* Puja */
   pujaDevta: "",
-  pujaKamna: "सर्वारिष्टशान्त्यर्थं",
+  pujaKamna: "भगवत्प्रीत्यर्थम्",
+  pujaExtraPurposes: [],
 
   /* Vrat */
   vratMode: "vrat",
   vratName: "एकादशी",
   vratNameCustom: "",
   vratDevta: "",
+
+  /* पाठ, जप और कुलाचार */
+  devotionAct: "stotra",
+  devotionDevta: "",
+  customKarmaMode: "phrase",
+  customKarmaTail: "",
 
     /* Common identity */
   gotra: "",
@@ -4336,112 +4345,112 @@ function getSandhyaStatusHtml(ctx = null){
 /* =========================================================
    KARMA PHRASE (WITHOUT final verb & without अहं)
    ========================================================= */
+// Named vrata acts are editorial Sanskrit, not claimed as verbatim
+// source text. See docs/sankalp-ending-sources.md for scope and evidence.
+const SANKALP_VRATA_ACTS = Object.freeze({
+  "एकादशी": ["विष्ण्वनुज्ञया", "एकादशीव्रतं"],
+  "प्रदोष": ["श्रीशिवप्रीत्यर्थं", "प्रदोषव्रतं"],
+  "सोमवार": ["श्रीशिवप्रीत्यर्थं", "सोमवारव्रतं"],
+  "संकष्टी चतुर्थी": ["श्रीगणेशप्रीत्यर्थं", "सङ्कष्टचतुर्थीव्रतं"],
+  "महाशिवरात्रि": ["श्रीशिवप्रीत्यर्थं", "महाशिवरात्रिव्रतं"]
+});
+const SANKALP_EKADASHI_MODES = Object.freeze({
+  vrat: ["व्रत का सामान्य संकल्प", ""],
+  upavas: ["निराहार", "निराहारनियमपूर्वकम्"],
+  fruit: ["फलाहार", "फलाहारनियमपूर्वकम्"],
+  milk: ["दुग्धाहार", "क्षीराहारनियमपूर्वकम्"],
+  water: ["केवल जल", "जलाहारनियमपूर्वकम्"]
+});
+const SANKALP_PUJA_PURPOSES = Object.freeze({
+  "भगवत्प्रीत्यर्थम्":"भगवान की प्रसन्नता",
+  "सर्वविघ्ननिवारणपूर्वकं चतुर्विधपुरुषार्थसिद्धये":"बाधा निवारण और चार पुरुषार्थों की सिद्धि",
+  "सर्वारिष्टशान्त्यर्थं":"अनिष्टों की शांति",
+  "मम दीर्घायुष्यारोग्यप्राप्त्यर्थम्":"स्वास्थ्य और लंबी आयु",
+  "धनधान्यसमृद्धिसुखशान्त्यैश्वर्यप्राप्त्यर्थम्":"धन, समृद्धि और सुख-शांति",
+  "पुत्रपौत्रादिवंशवृद्ध्यर्थम्":"संतान और वंश वृद्धि",
+  "नवग्रहपीडानिवारणपूर्वकं अनुकूलतासिद्धये":"नवग्रह शांति और अनुकूलता"
+});
+const SANKALP_SANDHYA_ENDINGS = Object.freeze({
+  pratah:"प्रातःसन्ध्यामुपासिष्ये",
+  madhyahna:"माध्याह्निकसन्ध्यामुपासिष्ये",
+  sayam:"सायंसन्ध्यामुपासिष्ये",
+  turiya:"तुरीयां सन्ध्यामुपासिष्ये"
+});
+
+function formatSankalpEnding(st,phrase,verb){
+  if(st.type==="sandhya"||st.type==="custom"&&st.customKarmaMode==="complete")
+    return /[।॥.!?]$/u.test(phrase)?phrase:phrase+"।";
+  return phrase+" "+verb+"।";
+}
+
+const SANKALP_RUDRA_PURPOSES = Object.freeze({
+  "आरोग्यप्राप्त्यर्थं":"स्वास्थ्य",
+  "सर्वारिष्टशान्त्यर्थं":"अनिष्टों की शांति",
+  "मनोऽभीष्टसिद्ध्यर्थं":"इच्छित कार्य की सिद्धि"
+});
+
 function getKarmaPhrase(){
   const st = sankalpState;
+  const join = (...parts) => parts.filter(Boolean).join(" ");
+  const chosen = (value, custom, fallback) => {
+    const input = value === "अन्य" ? custom : value;
+    return String(input || "").trim() || fallback;
+  };
 
   switch(st.type){
     case "sandhya": {
-      const dev =
-        st.sandhyaDevta === "अन्य"
-          ? (String(st.sandhyaDevtaCustom || "").trim() || "श्रीपरमेश्वर")
-          : st.sandhyaDevta;
-
-      const timeMap = {
-        pratah:"प्रातः", madhyahna:"मध्याह्न", sayam:"सायं", turiya:"तुरीय"
-      };
-
-      const time = timeMap[st.sandhyaType];
-
-      return time
-        ? `ममोपात्तसमस्तदुरितक्षयद्वारा ${dev}प्रीत्यर्थं ${time}संध्योपासनं`
-        : `ममोपात्तसमस्तदुरितक्षयद्वारा ${dev}प्रीत्यर्थं [संध्या का समय चुनें]`;
+      const dev=chosen(st.sandhyaDevta,st.sandhyaDevtaCustom,"श्रीपरमेश्वर");
+      const ending=Object.hasOwn(SANKALP_SANDHYA_ENDINGS,st.sandhyaType)?SANKALP_SANDHYA_ENDINGS[st.sandhyaType]:"";
+      return join("ममोपात्तसमस्तदुरितक्षयद्वारा",dev+"प्रीत्यर्थं",ending||"[संध्या का समय चुनें]");
     }
-
     case "daan": {
-      const dev =
-        st.daanDevta === "अन्य"
-          ? (String(st.daanDevtaCustom || "").trim() || "श्रीपरमेश्वर")
-          : st.daanDevta;
-
-      const item =
-        st.daanItem === "अन्य"
-          ? (String(st.daanItemCustom || "").trim() || "अन्न")
-          : st.daanItem;
-
-      const itemPhrase = st.daanItem === "अन्य"
-        ? (item + " दानं")
-        : (item + "दानं");
-
-      return `मम ${st.daanKamna}, ${dev}प्रीत्यर्थं, यथाशक्ति ${itemPhrase}`;
+      const dev=chosen(st.daanDevta,st.daanDevtaCustom,"श्रीपरमेश्वर");
+      const item=chosen(st.daanItem,st.daanItemCustom,"अन्न");
+      return join(dev+"प्रीत्यर्थं",st.daanKamna||"फलाभिसन्धिं विना","यथाशक्ति",
+        item+(st.daanItem==="अन्य"?" दानं":"दानं"));
     }
-
-        case "tarpana": {
-      const act =
-        st.tarpanaType === "ekaparvan"
-          ? "एकपार्वण-श्राद्धं"
-          : st.tarpanaType === "अन्य"
-            ? (
-                String(
-                  st.tarpanaTypeCustom || ""
-                ).trim() || "तर्पणं"
-              )
-            : "तिलाञ्जलि-तर्पणं";
-
-      return `मम समस्तपितॄणाम् अक्षयतृप्त्यर्थं ${act}`;
+    case "tarpana": {
+      if(st.tarpanaType==="bhishma") return "भीष्मपितामहोद्देशेन तर्पणं";
+      if(st.tarpanaType==="ekaparvan") return "मम सङ्कल्पितपितॄणां तृप्त्यर्थं पार्वणश्राद्धं";
+      if(st.tarpanaType==="अन्य") return String(st.tarpanaTypeCustom||"").trim()||"तर्पणं";
+      return "मम पितॄणां तृप्त्यर्थं तिलतर्पणं";
     }
-
     case "rudrabhishek": {
-      const dravya =
-        st.rudraDravya === "अन्य"
-          ? (String(st.rudraDravyaCustom || "").trim() || "जल")
-          : st.rudraDravya;
-
-      const path =
-        st.rudraPath === "अन्य"
-          ? (String(st.rudraPathCustom || "").trim() || "रुद्रसूक्तेन")
-          : st.rudraPath;
-
-      if(st.rudraMode === "sakam"){
-        return `ममात्मनः सर्वारिष्टनिरसनपूर्वकं सर्वपापक्षयार्थं मनसेप्सितफलप्राप्तिपूर्वकं श्रुतिस्मृतिपुराणोक्तफलप्राप्त्यर्थं दीर्घायुरारोग्यैश्वर्यादिवृद्ध्यर्थं लिङ्गोपरि यथोपचारैः श्रीसाम्बसदाशिवपूजनपूर्वकं ${dravya}धारया ${path} रुद्राभिषेकं`;
-      }
-
-      return `श्रीसाम्बसदाशिवप्रीत्यर्थं लिङ्गोपरि यथोपचारैः श्रीसाम्बसदाशिवपूजनपूर्वकं ${dravya}धारया ${path} रुद्राभिषेकं`;
+      const dravya=chosen(st.rudraDravya,st.rudraDravyaCustom,"जल");
+      const path=chosen(st.rudraPath,st.rudraPathCustom,"");
+      const purpose=st.rudraMode==="sakam"&&Object.hasOwn(SANKALP_RUDRA_PURPOSES,st.rudraPurpose)?st.rudraPurpose:"";
+      return join("श्रीसाम्बसदाशिवप्रीत्यर्थं",purpose,"शिवलिङ्गे",dravya+"धारया",path,"रुद्राभिषेकं");
     }
-
     case "satyanarayan": {
-      if(st.satyaMode === "sakam"){
-        return `श्रीसत्यनारायणविष्णुप्रीत्यर्थं ममात्मनः सर्वारिष्टनिरसनपूर्वकं मनोवाञ्छितफलप्राप्त्यर्थं सकुटुम्बस्य सुखशान्तिसमृद्धिप्राप्तये श्रीसत्यनारायणव्रतकथापठनश्रवणं पूजनं च`;
-      }
-
-      return `श्रीविष्णुप्रीत्यर्थं श्रीसत्यनारायणव्रतकथाश्रवणं पूजनं च`;
+      const story=st.satyaStory==="read"?"तत्कथापाठं च":"तत्कथाश्रवणं च";
+      return join("श्रीसत्यनारायणप्रीत्यर्थं",st.satyaMode==="sakam"?"कुटुम्बस्य क्षेमसिद्ध्यर्थं":"",
+        "श्रीसत्यनारायणपूजनं",story);
     }
-
     case "puja": {
-      const dev = String(st.pujaDevta || "").trim() || "श्रीपरमेश्वर";
-
-      const purpose = st.pujaKamna.startsWith("मम ") ? st.pujaKamna : `मम ${st.pujaKamna}`;
-      return `${purpose} ${dev}पूजनं`;
+      const dev=String(st.pujaDevta||"").trim()||"श्रीपरमेश्वर";
+      const primary=Object.hasOwn(SANKALP_PUJA_PURPOSES,st.pujaKamna)?st.pujaKamna:"भगवत्प्रीत्यर्थम्";
+      const extra=Array.isArray(st.pujaExtraPurposes)?st.pujaExtraPurposes:[];
+      const wishes=[...new Set([primary,...extra])].filter(value=>
+        value!=="भगवत्प्रीत्यर्थम्"&&Object.hasOwn(SANKALP_PUJA_PURPOSES,value))
+        .map(value=>value.replace(/^मम /u,"").replace(/म्$/u,"ं"));
+      return join(dev+"प्रीत्यर्थं",wishes.length?"मम "+wishes.join(" "):"",dev+"पूजनं");
     }
-
+    case "devotion": {
+      const dev=String(st.devotionDevta||"").trim()||"श्रीपरमेश्वर";
+      return join(dev+"प्रीत्यर्थं",st.devotionAct==="nama"?"नामजपं":"स्तोत्रपाठं");
+    }
+    case "custom":
+      return String(st.customKarmaTail||"").trim()||"[कर्म का संस्कृत वाक्य लिखें]";
     case "vrat": {
-      const vratName =
-        st.vratName === "अन्य"
-          ? (String(st.vratNameCustom || "").trim() || "व्रत")
-          : st.vratName;
-
-      const dev = String(st.vratDevta || "").trim() || "श्रीपरमेश्वर";
-
-      if(st.vratMode === "vrat"){
-        return `मम कायिकवाचिकमानसिकपापनिवारणार्थं, ${dev}प्रीत्यर्थं ${vratName}व्रतं`;
+      if(Object.hasOwn(SANKALP_VRATA_ACTS,st.vratName)){
+        const [purpose,act]=SANKALP_VRATA_ACTS[st.vratName];
+        const diet=st.vratName==="एकादशी"&&Object.hasOwn(SANKALP_EKADASHI_MODES,st.vratMode)
+          ?SANKALP_EKADASHI_MODES[st.vratMode][1]:"";
+        return join(purpose,diet,act);
       }
-      else if(st.vratMode === "upavas"){
-        return `मम सर्वपापक्षयार्थं, ${dev}प्रीत्यर्थं ${vratName}-उपवासं`;
-      }
-      else if(st.vratMode === "nirjal"){
-        return `${dev}प्रीत्यर्थं ${vratName}-निर्जलव्रतं`;
-      }
-
-      return "मम सकलदुरितक्षयपूर्वकं नित्यकल्याणलाभाय श्रीपरमेश्वरप्रीत्यर्थं यथाशक्ति पूजन-जपादिकं";
+      const name=String(st.vratNameCustom||"").trim().replace(/व्रत(?:ं|म्)?$/u,"").trim();
+      const dev=String(st.vratDevta||"").trim()||"श्रीपरमेश्वर";
+      return join(dev+"प्रीत्यर्थं",name?name+"व्रतं":"व्रतं");
     }
   }
 }
@@ -4631,11 +4640,7 @@ const ahamWord = useAvagraha.includes(sankalpState.varna)
       ? "कारयिष्ये"
       : "करिष्ये";
 
-  const tail =
-    karmaPhrase +
-    " " +
-    verb +
-    "।";
+  const tail = formatSankalpEnding(sankalpState,karmaPhrase,verb);
 
   return (
     parts.join(", ") +
@@ -4691,7 +4696,9 @@ function renderSankalpControls(){
     rudrabhishek: "रुद्राभिषेक",
     satyanarayan: "सत्यनारायण",
     puja: "सामान्य पूजा",
-    vrat: "व्रत"
+    vrat: "व्रत",
+    devotion: "नामजप / स्तोत्र",
+    custom: "अन्य कर्म / कुलाचार"
   };
 
   const buttonsHtml = Object.keys(typeLabels)
@@ -4952,7 +4959,7 @@ function renderSankalpTypeInputs(){
           <label><input type="radio" name="sandhyaType" value="pratah" ${st.sandhyaType==="pratah"?"checked":""}/> प्रातः संध्या</label>
           <label><input type="radio" name="sandhyaType" value="madhyahna" ${st.sandhyaType==="madhyahna"?"checked":""}/> मध्याह्न संध्या</label>
           <label><input type="radio" name="sandhyaType" value="sayam" ${st.sandhyaType==="sayam"?"checked":""}/> सायं संध्या</label>
-        <label><input type="radio" name="sandhyaType" value="turiya" ${st.sandhyaType==="turiya"?"checked":""}/> तुरीय संध्या</label>
+        <label><input type="radio" name="sandhyaType" value="turiya" ${st.sandhyaType==="turiya"?"checked":""}/> तुरीय संध्या (कुलाचार अनुसार)</label>
         </div>
         ${getSandhyaStatusHtml(currentSankalpContext)}
       </div>
@@ -5019,11 +5026,12 @@ function renderSankalpTypeInputs(){
         ${st.daanDevta==="अन्य" ? `<input type="text" id="sankalpDaanDevtaCustom" placeholder="देवता का नाम" value="${escapeHtmlAttr(st.daanDevtaCustom)}" autocomplete="off" style="margin-top:6px;"/>` : ""}
       </div>
       <div class="ti-block">
-        <label class="ti-label">कामना</label>
+        <label class="ti-label" for="sankalpDaanKamna">दान का प्रयोजन</label>
         <select id="sankalpDaanKamna">
-          <option value="ग्रहपीड़ानिवारणार्थं" ${st.daanKamna==="ग्रहपीड़ानिवारणार्थं"?"selected":""}>ग्रहपीड़ानिवारणार्थं</option>
-          <option value="सर्वपापक्षयार्थं" ${st.daanKamna==="सर्वपापक्षयार्थं"?"selected":""}>सर्वपापक्षयार्थं</option>
-          <option value="अक्षयपुण्यप्राप्तये" ${st.daanKamna==="अक्षयपुण्यप्राप्तये"?"selected":""}>अक्षयपुण्यप्राप्तये</option>
+          <option value="" ${!st.daanKamna?"selected":""}>फल की अपेक्षा नहीं</option>
+          <option value="ग्रहपीड़ानिवारणार्थं" ${st.daanKamna==="ग्रहपीड़ानिवारणार्थं"?"selected":""}>ग्रहपीड़ा की शांति</option>
+          <option value="सर्वपापक्षयार्थं" ${st.daanKamna==="सर्वपापक्षयार्थं"?"selected":""}>पापक्षय की कामना</option>
+          <option value="अक्षयपुण्यप्राप्तये" ${st.daanKamna==="अक्षयपुण्यप्राप्तये"?"selected":""}>पुण्य की कामना</option>
         </select>
       </div>
       <div class="ti-block">
@@ -5109,8 +5117,10 @@ function renderSankalpTypeInputs(){
               value="ekaparvan"
               ${st.tarpanaType==="ekaparvan"?"checked":""}
             />
-            एकपार्वण-श्राद्ध-कर्म
+            पार्वण श्राद्ध (कुलविधि अनुसार)
           </label>
+          <label><input type="radio" name="tarpanaType" value="bhishma"
+            ${st.tarpanaType==="bhishma"?"checked":""}/> भीष्म तर्पण</label>
 
           <label>
             <input
@@ -5129,7 +5139,8 @@ function renderSankalpTypeInputs(){
               <input
                 type="text"
                 id="tarpanaTypeCustom"
-                placeholder="श्राद्ध / तर्पण का प्रकार लिखें"
+                aria-label="कुलाचार का संस्कृत कर्म-वाक्य"
+                placeholder="कुलाचार का संस्कृत कर्म-वाक्य"
                 value="${escapeHtmlAttr(st.tarpanaTypeCustom || "")}"
                 autocomplete="off"
                 style="margin-top:6px;"
@@ -5172,11 +5183,14 @@ function renderSankalpTypeInputs(){
   } else if(st.type === "rudrabhishek"){
     container.innerHTML = `
       <div class="ti-block">
-        <label class="ti-label">कामना / Mode</label>
+        <span class="ti-label">प्रयोजन</span>
         <div class="radio-row">
-          <label><input type="radio" name="rudraMode" value="sakam" ${st.rudraMode==="sakam"?"checked":""}/> सकाम</label>
-          <label><input type="radio" name="rudraMode" value="nishkam" ${st.rudraMode==="nishkam"?"checked":""}/> निष्काम</label>
+          <label><input type="radio" name="rudraMode" value="nishkam" ${st.rudraMode==="nishkam"?"checked":""}/> शिवप्रीति</label>
+          <label><input type="radio" name="rudraMode" value="sakam" ${st.rudraMode==="sakam"?"checked":""}/> विशेष कामना</label>
         </div>
+        ${st.rudraMode==="sakam"?`<label class="ti-label" for="sankalpRudraPurpose">विशेष कामना</label>
+          <select id="sankalpRudraPurpose">${Object.entries(SANKALP_RUDRA_PURPOSES).map(([value,label])=>
+            `<option value="${value}" ${value===st.rudraPurpose?"selected":""}>${label}</option>`).join("")}</select>`:""}
       </div>
       <div class="ti-block">
         <label class="ti-label">अभिषेक द्रव्य</label>
@@ -5191,7 +5205,9 @@ function renderSankalpTypeInputs(){
       <div class="ti-block">
         <label class="ti-label">पाठ / मंत्र</label>
         <select id="sankalpRudraPath">
-          <option value="शिव मन्त्रेण" ${st.rudraPath==="शिव मन्त्रेण"?"selected":""}>शिव पंचाक्षरी / महामृत्युंजय मन्त्रेण</option>
+          <option value="" ${!st.rudraPath?"selected":""}>पाठ का उल्लेख नहीं</option>
+          <option value="पञ्चाक्षरमन्त्रेण" ${st.rudraPath==="पञ्चाक्षरमन्त्रेण"?"selected":""}>शिव पंचाक्षरी</option>
+          <option value="महामृत्युञ्जयमन्त्रेण" ${st.rudraPath==="महामृत्युञ्जयमन्त्रेण"?"selected":""}>महामृत्युञ्जय</option>
           <option value="रुद्रसूक्तेन" ${st.rudraPath==="रुद्रसूक्तेन"?"selected":""}>रुद्रसूक्तेन</option>
           <option value="षडङ्गरुद्रेण" ${st.rudraPath==="षडङ्गरुद्रेण"?"selected":""}>षडङ्गरुद्रेण</option>
           <option value="रुद्रैकादशिन्या" ${st.rudraPath==="रुद्रैकादशिन्या"?"selected":""}>रुद्रैकादशिन्या</option>
@@ -5211,10 +5227,17 @@ function renderSankalpTypeInputs(){
         r.addEventListener("change", e => {
           if(e.target.checked){
             st.rudraMode = e.target.value;
+            renderSankalpTypeInputs();
+            container.querySelector('input[name="rudraMode"]:checked')?.focus({preventScroll:true});
             updateSankalpText();
           }
         });
       });
+
+    document.getElementById("sankalpRudraPurpose")?.addEventListener("change",e=>{
+      st.rudraPurpose=e.target.value;
+      updateSankalpText();
+    });
 
     const rd = document.getElementById(
       "sankalpRudraDravya"
@@ -5257,11 +5280,18 @@ function renderSankalpTypeInputs(){
   } else if(st.type === "satyanarayan"){
     container.innerHTML = `
       <div class="ti-block">
-        <label class="ti-label">कामना / Mode</label>
+        <span class="ti-label">प्रयोजन</span>
         <div class="radio-row">
-          <label><input type="radio" name="satyaMode" value="sakam" ${st.satyaMode==="sakam"?"checked":""}/> सकाम</label>
-          <label><input type="radio" name="satyaMode" value="nishkam" ${st.satyaMode==="nishkam"?"checked":""}/> निष्काम</label>
+          <label><input type="radio" name="satyaMode" value="nishkam" ${st.satyaMode==="nishkam"?"checked":""}/> भगवान की प्रसन्नता</label>
+          <label><input type="radio" name="satyaMode" value="sakam" ${st.satyaMode==="sakam"?"checked":""}/> परिवार के कल्याण की कामना</label>
         </div>
+      </div>
+      <div class="ti-block">
+        <label class="ti-label" for="sankalpSatyaStory">कथा</label>
+        <select id="sankalpSatyaStory">
+          <option value="listen" ${st.satyaStory==="listen"?"selected":""}>कथा सुनना</option>
+          <option value="read" ${st.satyaStory==="read"?"selected":""}>स्वयं कथा का पाठ</option>
+        </select>
       </div>
     `;
 
@@ -5278,6 +5308,10 @@ function renderSankalpTypeInputs(){
         });
       });
 
+    document.getElementById("sankalpSatyaStory")?.addEventListener("change",e=>{
+      st.satyaStory=e.target.value;
+      updateSankalpText();
+    });
   } else if(st.type === "puja"){
     container.innerHTML = `
       <div class="ti-block">
@@ -5287,14 +5321,17 @@ function renderSankalpTypeInputs(){
       <div class="ti-block">
         <label class="ti-label" for="sankalpPujaKamna">कामना</label>
         <select id="sankalpPujaKamna">
-          <option value="सर्वविघ्ननिवारणपूर्वकं चतुर्विधपुरुषार्थसिद्धये" ${st.pujaKamna==="सर्वविघ्ननिवारणपूर्वकं चतुर्विधपुरुषार्थसिद्धये"?"selected":""}>बाधा निवारण और चार पुरुषार्थों की सिद्धि</option>
-          <option value="सर्वारिष्टशान्त्यर्थं" ${st.pujaKamna==="सर्वारिष्टशान्त्यर्थं"?"selected":""}>अनिष्टों की शांति</option>
-          <option value="भगवत्प्रीत्यर्थम्" ${st.pujaKamna==="भगवत्प्रीत्यर्थम्"?"selected":""}>भगवान की प्रसन्नता</option>
-          <option value="मम दीर्घायुष्यारोग्यप्राप्त्यर्थम्" ${st.pujaKamna==="मम दीर्घायुष्यारोग्यप्राप्त्यर्थम्"?"selected":""}>स्वास्थ्य और लंबी आयु</option>
-          <option value="धनधान्यसमृद्धिसुखशान्त्यैश्वर्यप्राप्त्यर्थम्" ${st.pujaKamna==="धनधान्यसमृद्धिसुखशान्त्यैश्वर्यप्राप्त्यर्थम्"?"selected":""}>धन, समृद्धि और सुख-शांति</option>
-          <option value="पुत्रपौत्रादिवंशवृद्ध्यर्थम्" ${st.pujaKamna==="पुत्रपौत्रादिवंशवृद्ध्यर्थम्"?"selected":""}>संतान और वंश वृद्धि</option>
-          <option value="नवग्रहपीडानिवारणपूर्वकं अनुकूलतासिद्धये" ${st.pujaKamna==="नवग्रहपीडानिवारणपूर्वकं अनुकूलतासिद्धये"?"selected":""}>नवग्रह शांति और अनुकूलता</option>
+          ${Object.entries(SANKALP_PUJA_PURPOSES).map(([value,label])=>
+            `<option value="${value}" ${st.pujaKamna===value?"selected":""}>${label}</option>`).join("")}
         </select>
+        <details style="margin-top:8px;" ${st.pujaExtraPurposes.length?"open":""}>
+          <summary>और कामनाएँ जोड़ें</summary>
+          <div class="radio-row">
+            ${Object.entries(SANKALP_PUJA_PURPOSES).filter(([value])=>value!=="भगवत्प्रीत्यर्थम्").map(([value,label])=>
+              `<label><input type="checkbox" name="pujaExtraPurpose" value="${value}"
+                ${st.pujaExtraPurposes.includes(value)?"checked":""}/> ${label}</label>`).join("")}
+          </div>
+        </details>
       </div>
     `;
 
@@ -5315,45 +5352,38 @@ function renderSankalpTypeInputs(){
       st.pujaKamna = e.target.value;
       updateSankalpText();
     });
+    container.querySelectorAll('input[name="pujaExtraPurpose"]').forEach(box=>{
+      box.addEventListener("change",()=>{
+        st.pujaExtraPurposes=[...container.querySelectorAll('input[name="pujaExtraPurpose"]:checked')].map(input=>input.value);
+        updateSankalpText();
+      });
+    });
 
   } else if(st.type === "vrat"){
     container.innerHTML = `
       <div class="ti-block">
-        <label class="ti-label">Mode</label>
-        <div class="radio-row">
-          <label><input type="radio" name="vratMode" value="vrat" ${st.vratMode==="vrat"?"checked":""}/> व्रत</label>
-          <label><input type="radio" name="vratMode" value="upavas" ${st.vratMode==="upavas"?"checked":""}/> उपवास</label>
-          <label><input type="radio" name="vratMode" value="nirjal" ${st.vratMode==="nirjal"?"checked":""}/> निर्जल</label>
-        </div>
-      </div>
-      <div class="ti-block">
-        <label class="ti-label">व्रत का नाम</label>
+        <label class="ti-label" for="sankalpVratName">व्रत का नाम</label>
         <select id="sankalpVratName">
-          <option value="एकादशी" ${st.vratName==="एकादशी"?"selected":""}>एकादशी</option>
-          <option value="प्रदोष" ${st.vratName==="प्रदोष"?"selected":""}>प्रदोष</option>
-          <option value="सोमवार" ${st.vratName==="सोमवार"?"selected":""}>सोमवार</option>
-          <option value="अन्य" ${st.vratName==="अन्य"?"selected":""}>अन्य</option>
+          ${[...Object.keys(SANKALP_VRATA_ACTS),"अन्य"].map(name=>
+            `<option value="${name}" ${name===st.vratName?"selected":""}>${name}</option>`).join("")}
         </select>
-        ${st.vratName==="अन्य" ? `<input type="text" id="sankalpVratNameCustom" placeholder="व्रत का नाम" value="${escapeHtmlAttr(st.vratNameCustom)}" autocomplete="off" style="margin-top:6px;"/>` : ""}
+        ${st.vratName==="अन्य" ? `<input type="text" id="sankalpVratNameCustom" aria-label="अन्य व्रत का नाम" placeholder="व्रत का नाम" value="${escapeHtmlAttr(st.vratNameCustom)}" autocomplete="off" style="margin-top:6px;"/>` : ""}
       </div>
-      <div class="ti-block">
-        <label class="ti-label">देवता का नाम</label>
+      ${st.vratName==="एकादशी"?`<div class="ti-block">
+        <label class="ti-label" for="sankalpEkadashiMode">आपका आहार-नियम (वैकल्पिक)</label>
+        <select id="sankalpEkadashiMode">${Object.entries(SANKALP_EKADASHI_MODES).map(([mode,[label]])=>
+          `<option value="${mode}" ${mode===st.vratMode?"selected":""}>${label}</option>`).join("")}</select>
+        <small>वही नियम चुनें जिसका पालन करेंगे। व्रत-तिथि और पारण पंचांग में अलग देखें।</small>
+      </div>`:""}
+      ${st.vratName==="अन्य"?`<div class="ti-block">
+        <label class="ti-label" for="sankalpVratDevta">देवता का नाम</label>
         <input type="text" id="sankalpVratDevta" placeholder="जैसे विष्णु, शिव, गणेश" value="${escapeHtmlAttr(st.vratDevta)}" autocomplete="off"/>
-      </div>
+      </div>`:""}
     `;
-
-    container
-      .querySelectorAll(
-        'input[name="vratMode"]'
-      )
-      .forEach(r => {
-        r.addEventListener("change", e => {
-          if(e.target.checked){
-            st.vratMode = e.target.value;
-            updateSankalpText();
-          }
-        });
-      });
+    document.getElementById("sankalpEkadashiMode")?.addEventListener("change",e=>{
+      st.vratMode=e.target.value;
+      updateSankalpText();
+    });
 
     const vn = document.getElementById(
       "sankalpVratName"
@@ -5362,6 +5392,7 @@ function renderSankalpTypeInputs(){
     if(vn) vn.addEventListener("change", e => {
       st.vratName = e.target.value;
       renderSankalpTypeInputs();
+      document.getElementById("sankalpVratName")?.focus({preventScroll:true});
       updateSankalpText();
     });
 
@@ -5381,6 +5412,44 @@ function renderSankalpTypeInputs(){
     if(vd) vd.addEventListener("input", e => {
       st.vratDevta = e.target.value;
       updateSankalpText();
+    });
+  } else if(st.type==="devotion"){
+    container.innerHTML=`
+      <div class="ti-block">
+        <label class="ti-label" for="sankalpDevotionAct">कर्म</label>
+        <select id="sankalpDevotionAct">
+          <option value="stotra" ${st.devotionAct==="stotra"?"selected":""}>स्तोत्र-पाठ</option>
+          <option value="nama" ${st.devotionAct==="nama"?"selected":""}>भगवन्नाम-जप</option>
+        </select>
+      </div>
+      <div class="ti-block">
+        <label class="ti-label" for="sankalpDevotionDevta">देवता का नाम</label>
+        <input type="text" id="sankalpDevotionDevta" value="${escapeHtmlAttr(st.devotionDevta)}" autocomplete="off"/>
+      </div>`;
+    document.getElementById("sankalpDevotionAct")?.addEventListener("change",e=>{
+      st.devotionAct=e.target.value;updateSankalpText();
+    });
+    document.getElementById("sankalpDevotionDevta")?.addEventListener("input",e=>{
+      st.devotionDevta=e.target.value;updateSankalpText();
+    });
+  } else if(st.type==="custom"){
+    container.innerHTML=`
+      <div class="ti-block">
+        <label class="ti-label" for="sankalpCustomKarmaMode">अंतिम वाक्य कैसे जोड़ें?</label>
+        <select id="sankalpCustomKarmaMode">
+          <option value="phrase" ${st.customKarmaMode==="phrase"?"selected":""}>केवल कर्मपद; क्रिया जोड़ें</option>
+          <option value="complete" ${st.customKarmaMode==="complete"?"selected":""}>पूरा अंतिम वाक्य; क्रिया न जोड़ें</option>
+        </select>
+      </div>
+      <div class="ti-block">
+        <label class="ti-label" for="sankalpCustomKarmaTail">अपने कुलाचार का संस्कृत पाठ</label>
+        <textarea id="sankalpCustomKarmaTail" rows="2" autocomplete="off" style="box-sizing:border-box;width:100%;">${escapeHtmlAttr(st.customKarmaTail)}</textarea>
+      </div>`;
+    document.getElementById("sankalpCustomKarmaMode")?.addEventListener("change",e=>{
+      st.customKarmaMode=e.target.value;updateSankalpText();
+    });
+    document.getElementById("sankalpCustomKarmaTail")?.addEventListener("input",e=>{
+      st.customKarmaTail=e.target.value;updateSankalpText();
     });
   }
 }
