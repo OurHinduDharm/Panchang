@@ -157,7 +157,7 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
      ["2042-11-10","कार्तिक कृष्ण त्रयोदशी","dhanteras-muhurta"]
    ]);
    const row=result.calculation.automatic.records.find(e=>e.ruleId==="dhanteras-pradosha-date");
-   assert.equal(row.calculationEvidence,"dhanteras-pithoragarh-full-pradosha");
+   assert.equal(row.calculationEvidence,"dhanteras-dual-pradosha-later-complete");
    assert.deepEqual(events.filter(e=>e.title==="काली चौदस").map(e=>[e.date,e.hinduTithi,e.muhurtaRule]),
      [["2042-11-11","कार्तिक कृष्ण चतुर्दशी",""]]);
    assert.equal(result.calculation.automatic.records.find(e=>e.ruleId==="kali-chaudas-nishita-date").calculationEvidence,

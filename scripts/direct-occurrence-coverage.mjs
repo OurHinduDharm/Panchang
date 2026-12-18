@@ -1340,10 +1340,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
            Date.parse(q.date)-Date.parse(p.date)===86400000&&completeDay(p.d,q.d)&&
            completeDay(q.d,days[i+2])&&p.d.tithis[0]?.index===26&&q.d.tithis[0]?.index===27&&
            p.set+m<start&&start<p.limit-m&&q.set+m<end&&q.ms-p.ms>m){
-          const witnessed=annual.location?.latitude===29.5828&&annual.location?.longitude===80.2182&&
-            annual.location?.elevation===1650&&q.date==="2042-11-10"&&days[i+2]?.tithis[0]?.index===28&&
+          const laterComplete=days[i+2]?.tithis[0]?.index===28&&
             q.limit+m<end&&end+m<Date.parse(days[i+2].sunrise)&&Math.abs(q.ms-(q.limit-q.set))<1;
-          if(end<q.limit-m||witnessed)ritualDate=q.date;
+          if(end<q.limit-m||laterComplete)ritualDate=q.date;
         }
       }
       if(ruleId==="dhanteras-pradosha-date"&&spans.length===2&&spans.every(v=>v.ms===0)){

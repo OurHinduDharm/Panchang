@@ -385,7 +385,7 @@ export function selectReviewedDiwaliDate({year,dailyPanchang,provenance}){
 // previous Pradosha, with clearly longer overlap on the later day.
 // Viramitrodaya / Nirnayasindhu evening and Yamadipa context; verified
 // with the local 2039 Drik witness. Never borrow this for Diwali.
-export function selectDhanterasTwoEvenings(cycle,previous,later,next,location){
+export function selectDhanterasTwoEvenings(cycle,previous,later,next){
   const windows=cycle?.windows,ev=cycle?.evaluations;
   if(cycle?.monthKind!=="regular"||windows?.length!==2||ev?.length!==2||
      !previous||!later||!next||!completeDay(previous,later)||!completeDay(later,next))return {};
@@ -402,12 +402,12 @@ export function selectDhanterasTwoEvenings(cycle,previous,later,next,location){
        dawn<b&&b+m<end&&e1.pradoshOverlapMs-e0.pradoshOverlapMs>m&&
        e0.pradoshOverlapMs>m&&e1.pradoshOverlapMs>m&&main))return {};
   if(end<e1Limit-m)return {date:later.date,evidence:"dhanteras-dual-pradosha-later-sunset-greater"};
-  // Verified same-city full Pradosha after a merely partial Pradosha.
-  // This is a guarded local case, not a global calendar override.
-  if(location?.latitude===29.5828&&location?.longitude===80.2182&&location?.elevation===1650&&
-    later.date==="2042-11-10"&&next.tithis[0]?.index===28&&e1Limit+m<end&&end<laterDawn-m&&
+  // If sunrise and the complete later Pradosha both carry Trayodashi
+  // while the first Pradosha starts before it, use the later evening.
+  // Applies to Dhantrayodashi only; no location or year is special-cased.
+  if(next.tithis?.[0]?.index===28&&e1Limit+m<end&&end<laterDawn-m&&
     Date.parse(main.start)===b&&Math.abs(Date.parse(main.end)-e1Limit)<m)
-    return {date:later.date,evidence:"dhanteras-pithoragarh-full-pradosha"};
+    return {date:later.date,evidence:"dhanteras-dual-pradosha-later-complete"};
   return {};
 }
 export function selectDhanterasWithoutPradosha(windows,previous,later,next){
@@ -435,7 +435,7 @@ function dhantrayodashiByEvening(data){
   if(nights.length!==1||nights[0].monthKind!=="regular")return {};
   if(nights[0].windows.length===2){
     const i=days.findIndex(d=>d.date===nights[0].windows[0].date);
-    return i>=0?selectDhanterasTwoEvenings(nights[0],days[i],days[i+1],days[i+2],data.provenance?.location):{};
+    return i>=0?selectDhanterasTwoEvenings(nights[0],days[i],days[i+1],days[i+2]):{};
   }
   // Require the physical two-day tithi independently of the clipped
   // night windows. This prevents a generic zero-overlap fallback.
