@@ -1,4 +1,4 @@
-import {localBhishmaCombinedBasis,localBhishmaDateBasis,localBhishmaTarpanaDateBasis} from "./calculate-direct-bhishma.mjs";
+import {bhishmaOrdinaryNoDawnBasis,localBhishmaCombinedBasis,localBhishmaDateBasis,localBhishmaTarpanaDateBasis} from "./calculate-direct-bhishma.mjs";
 /**
  * Offline annual hybrid assembly. It consumes explicit occurrence IDs from
  * a reviewed yearly plan, never infers a date or promotes review candidates.
@@ -284,6 +284,13 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
     }
     if(rule.ruleId==="bhishma-ashtami-common"&&row.calculationEvidence===localBhishmaDateBasis){
       event.description="पिथौरागढ़ की मध्याह्न परंपरा के अनुसार भीष्माष्टमी और भीष्म तर्पण एक ही दिन हैं।";
+      event.muhurtaRule="";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="bhishma-tarpana-udaya"&&row.calculationEvidence===bhishmaOrdinaryNoDawnBasis){
+      event.description="इस बार माघ शुक्ल अष्टमी किसी स्थानीय सूर्योदय पर नहीं है, लेकिन पूरे मध्याह्न में है। धर्मसिन्धु के अनुसार भीष्माष्टमी के दिन अष्टमी रहते तर्पण करें।";
+      event.articleUrl="https://www.transliteral.org/pages/z80505114327/view";
+      event.articleLabel="धर्मसिन्धु: भीष्माष्टमी";
       event.muhurtaRule="";
       delete event.muhurtaRules;
     }
