@@ -346,7 +346,8 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
       delete event.muhurtaRules;
     }
     if(rule.ruleId==="vasant-panchami-purvahna-date"&&
-       row.calculationEvidence==="vasant-saraswati-later-dominant-pithoragarh-date-only"){
+       ["vasant-saraswati-later-dominant-pithoragarh-date-only",
+        "vasant-saraswati-later-dominant-local-date-only"].includes(row.calculationEvidence)){
       event.description="माघ शुक्ल पंचमी को माँ सरस्वती की आराधना और वसंतोत्सव की परंपरा है। यहाँ पर्व की तारीख़ है, पूजा का मुहूर्त नहीं।";
       event.muhurtaRule="vasant-panchami-calendar-only";
       delete event.muhurtaRules;

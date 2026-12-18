@@ -213,3 +213,23 @@ test("Hala Shashthi uses the sole full local Madhyahna only when Shashthi misses
   assert.deepEqual(matching((await make(varanasi)).events),[],"next dawn is still Shashthi in Varanasi");
   assert.deepEqual(matching((await make(mumbai)).events),[["2044-08-14",""]],"preserve the existing Mumbai decision");
 });
+
+test("Vasant Panchami selects the corroborated later local morning for 2047 only",{timeout:180000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const delhi={name:"New Delhi",lat:28.6139,lon:77.209,elevation:216,timeZone:"Asia/Kolkata"};
+  const varanasi={name:"Varanasi",lat:25.31668,lon:83.01041,elevation:86,timeZone:"Asia/Kolkata"};
+  for(const [year,loc,expected] of [
+    [2047,delhi,[["2047-01-31","vasant-panchami-calendar-only"]]],
+    [2047,varanasi,[["2047-01-31","vasant-panchami-calendar-only"]]],
+    [2047,mumbai,[["2047-01-31","vasant-panchami-calendar-only"]]],
+    [2044,delhi,[]],
+    [2048,varanasi,[]]
+  ]){
+    const result=await calculateLocalPartialFestivalYear({year,location:normalizeFestivalObserver(loc),rules,catalogue,astronomy});
+    assert.ok(isPartialFestivalYear(result,year,loc.name));
+    const cards=result.events.filter(e=>e.title==="वसंत पंचमी / श्री पंचमी / सरस्वती पूजन");
+    assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule]),expected);
+    assert.ok(cards.every(e=>e.muhurtaRules===undefined));
+  }
+});

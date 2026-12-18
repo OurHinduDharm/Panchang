@@ -1587,15 +1587,19 @@ export const majorFestivalRules = [
       // Purvahna, while the later sunrise and most of Sangava are covered.
       // This narrow publication does not adopt a general two-day tie-break.
       const loc=provenance?.location;
-      if([2044,2047,2048].includes(year)&&loc?.latitude===29.5828&&
-         loc?.longitude===80.2182&&loc?.elevation===1650&&
+      const canonical=loc?.latitude===29.5828&&loc?.longitude===80.2182&&loc?.elevation===1650;
+      // The shared extension is limited to the independently audited 2047
+      // cycle; the city's own daylight and physical tithi elect the date.
+      if((canonical?[2044,2047,2048].includes(year):year===2047)&&
          ms(later?.date)-ms(first?.date)===86400000&&dawn<dusk&&dusk<rise&&rise<set&&
          ms(windows[0].end)===rise&&ms(windows[1].start)===rise&&
          a+m<(dawn+dusk)/2&&a>dawn+(dusk-dawn)*0.38&&
          b>rise+(set-rise)*0.32&&b+m<set){
         const early=(dawn+dusk)/2-a,laterOverlap=Math.min(b,(rise+set)/2)-rise;
         if(laterOverlap>early*2+m)
-          return {date:later.date,evidence:"vasant-saraswati-later-dominant-pithoragarh-date-only"};
+          return {date:later.date,evidence:canonical
+            ?"vasant-saraswati-later-dominant-pithoragarh-date-only"
+            :"vasant-saraswati-later-dominant-local-date-only"};
       }
       if(ms(later?.date)-ms(first?.date)!==86400000||!(dawn<dusk&&dusk<rise&&rise<set)||
          ms(windows[0].end)!==rise||ms(windows[1].start)!==rise||
