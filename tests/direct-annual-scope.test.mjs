@@ -3223,8 +3223,8 @@ test("2033 Drik-witnessed Navratri worship resolves only the local first full su
   const rule=majorFestivalRules.find(r=>r.contentKey===contentKey);
   const input={dailyPanchang,navratri,provenance:{location}};
   assert.equal(rule.calculate(input).date,first);
-  assert.deepEqual(rule.calculate({...input,provenance:{location:{latitude:28.61,longitude:77.21}}}),{});
-  assert.deepEqual(rule.calculate({...input,provenance:undefined}),{});
+  assert.equal(rule.calculate({...input,provenance:{location:{latitude:28.61,longitude:77.21}}}).date,first);
+  assert.equal(rule.calculate({...input,provenance:undefined}).date,first);
   const withTail=end=>({...input,navratri:[{...row,windows:row.windows.map(w=>w.date===second?{...w,end}:w)}]});
   const last=dailyPanchang.find(d=>d.date===second);
   assert.deepEqual(rule.calculate(withTail(last.sunset)),{});

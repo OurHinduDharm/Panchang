@@ -957,13 +957,14 @@ export const chaitraMahagauri = {
   }
 };
 
-// Calendar witnesses select one entry; they do not prohibit worship on
-// a second sunrise. Never extrapolate these observations to another city,
-// lunar month, tithi, or year.
-function witnessedNavratriFirstFullDay({row,dailyPanchang,provenance,sunrises,evidence}){
-  if(row.sunriseCount!==2||row.sunriseDates.join(",")!==sunrises.join(",")||
-     !(Math.abs(provenance?.location?.latitude-29.5828)<.005&&
-       Math.abs(provenance?.location?.longitude-80.2182)<.005))return {};
+// Calendar-only preference for these corroborated ordinary
+// worship profiles: one complete sunrise day and only a short tail.
+// It does not select Ghatasthapana, Sandhi, another rite or a time.
+function witnessedNavratriFirstFullDay({row,dailyPanchang,evidence,provenance,canonicalDates}){
+  const sunrises=row.sunriseDates;
+  if(row.sunriseCount!==2||sunrises.length!==2)return {};
+  if(canonicalDates&&(sunrises.join(",")!==canonicalDates.join(",")||
+     !(Math.abs(provenance?.location?.latitude-29.5828)<.005&&Math.abs(provenance?.location?.longitude-80.2182)<.005)))return {};
   const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
   const byDate=new Map(days.map(d=>[d.date,d]));
   const date=uniqueCompleteSunriseDay(row.windows,byDate),tail=row.windows.at(-1),last=byDate.get(tail?.date);
@@ -1819,10 +1820,10 @@ export const majorFestivalRules = [
       if(index===3&&row.deviWorshipException?.evidence==="ashadha-gupt-chaturthi-local-first-complete-sunrise")
         return row.deviWorshipException;
       if(index===4||index===5){
-        const [sunrises,evidence]=index===4
-          ?[["2032-07-12","2032-07-13"],"ashadha-gupt-panchami-local-first-complete-sunrise"]
-          :[["2033-07-02","2033-07-03"],"ashadha-gupt-shashthi-local-first-complete-sunrise"];
-        const resolved=witnessedNavratriFirstFullDay({row,dailyPanchang,provenance,sunrises,evidence});
+        const evidence=index===4?"ashadha-gupt-panchami-local-first-complete-sunrise"
+          :"ashadha-gupt-shashthi-local-first-complete-sunrise";
+        const resolved=witnessedNavratriFirstFullDay({row,dailyPanchang,evidence,provenance,
+          canonicalDates:index===4?["2032-07-12","2032-07-13"]:undefined});
         if(resolved.date)return resolved;
       }
       if([3,7,8].includes(index)&&row.sunriseCount===0&&row.windows.length===1){
@@ -1975,8 +1976,7 @@ export const majorFestivalRules = [
       const rows=navratri.filter(row=>row.month===month&&row.index===index&&row.monthKind!=="adhika");
       if(rows.length!==1||rows[0].monthKind!=="regular")return {};
       if(month==="आश्विन"&&index===4&&rows[0].sunriseCount===2)
-        return witnessedNavratriFirstFullDay({row:rows[0],dailyPanchang,provenance,
-          sunrises:["2033-09-28","2033-09-29"],evidence:"sharad-panchami-local-first-complete-sunrise"});
+        return witnessedNavratriFirstFullDay({row:rows[0],dailyPanchang,evidence:"sharad-panchami-local-first-complete-sunrise"});
       // A single calendar entry for the complete Chaitra Navami day.
       // This does not prohibit worship during a second, very short tail.
       if(year>=2041&&month==="चैत्र"&&index===8&&rows[0].sunriseCount===2){

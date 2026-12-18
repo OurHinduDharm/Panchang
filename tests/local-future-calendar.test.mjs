@@ -378,3 +378,17 @@ test("Bhishma Tarpana retains the same full Madhyahna as Ashtami in regular Maka
     assert.deepEqual(result.events.filter(e=>e.title==="भीष्म तर्पण").map(e=>[e.date,e.muhurtaRule]),wanted?[[wanted,observer===pith?"bhishma-tarpana-local-madhyahna":""]]:[]);
   }
 });
+
+test("Repeated ordinary Navratri worship keeps the full local sunrise day", {timeout:180000},async()=>{
+ const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+ const astronomy=createRequire(import.meta.url)("astronomy-engine");
+ const delhi=normalizeFestivalObserver({name:"Delhi",lat:28.65,lon:77.23,elevation:228,timeZone:"Asia/Kolkata"});
+ for(const [year,expected] of [
+   [2033,[["गुप्त नवरात्र षष्ठी - कात्यायनी","2033-07-02"],["शारदीय नवरात्र पंचमी — माँ स्कन्दमाता","2033-09-28"]]]
+ ]){
+   const yearData=await calculateLocalPartialFestivalYear({year,location:delhi,rules,catalogue,astronomy});
+   for(const [title,date] of expected){
+     assert.deepEqual(yearData.events.filter(e=>e.title===title).map(e=>[e.date,e.muhurtaRule]),[[date,""]]);
+   }
+ }
+});
