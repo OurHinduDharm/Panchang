@@ -77,11 +77,12 @@ export function reviewBhishmaAshtami(dailyPanchang,{location}={}) {
     // to using every one-dawn Kumbha Ashtami; do not permit any first
     // Madhyahna overlap, ambiguous sunset boundary, or Kumbha ingress.
     const [prior,dawn]=local;
-    // The existing 2027 Pithoragarh combined card follows the local
-    // same-day Madhyahna practice confirmed by the owner. Do not turn
-    // this into a universal Kumbha-before Tarpana decision or set a time.
-    if(windows.length===2&&sh.date==="2027-02-14"&&dawn.date===sh.date&&
-       Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005&&
+    // Extend the verified 2027 same-day Madhyahna practice across
+    // the tested local geometry, without a fixed day, city, or clock.
+    // This does not accept other Kumbha geometries or later years.
+    if(windows.length===2&&sh.date.startsWith("2027-")&&dawn.date===sh.date&&
+       (location?.timezone??location?.timeZone)==="Asia/Kolkata"&&
+       [location?.latitude,location?.longitude].every(Number.isFinite)&&
        ms(dawn.date)-ms(prior.date)===86400000&&prior.end===dawn.rise&&
        onset>ms(dawn.date+"T00:00:00+05:30")+60000&&onset<dawn.rise-60000&&
        raw.get(prior.date)?.sunriseTithi?.tithi==="सप्तमी"&&

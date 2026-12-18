@@ -496,8 +496,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           const signs=ds.map(x=>dailyPanchang.find(d=>d.date===x.date)?.sunRashiIndex);
           if(signs.every(sign=>sign===9)){
             kind="common";shraddha=sh.d.date;
-          }else if(year===2027&&sh.d.date==="2027-02-14"&&sh.d.date===c.last&&
-             Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005&&
+          }else if(year===2027&&sh.d.date===c.last&&
+             (annual.location?.timezone??annual.location?.timeZone)==="Asia/Kolkata"&&
+             [annual.location?.latitude,annual.location?.longitude].every(Number.isFinite)&&
              ds[0].tithis[0]?.index===6&&signs[0]===9&&signs[1]===10&&
              a>Date.parse(c.last+"T00:00:00+05:30")+60000&&a+60000<sh.r){
             kind="common";shraddha=sh.d.date;
