@@ -353,7 +353,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     const splitHala=[2033,2034,2038,2039].includes(year)||localHala&&[2043,2046].includes(year);
     const kshayaHala=year===2035||localHala&&year===2044;
     const repeatedHala=localHala&&year===2047;
-    const regular2050Hala=localHala&&year===2050;
+    const regular2050Hala=year===2050;
     for(const [index,month,contentKey,ruleId,hinduTithi] of [
       [22,"आश्विन","जीवित्पुत्रिका व्रत जितिया","jivitputrika-ashwin-unique-udaya","आश्विन कृष्ण अष्टमी"],
       ...((lateFuture||splitHala||[2031,2032,2035,2036,2037,2040].includes(year))?[[20,"भाद्रपद","हलषष्ठी हरछठ",kshayaHala?"hala-bhadrapada-kshaya-full-madhyahna":repeatedHala?"hala-bhadrapada-local-first-full-udaya":year===2037?"hala-bhadrapada-later-full-madhyahna-udaya":splitHala?"hala-bhadrapada-local-later-udaya":"hala-bhadrapada-udaya-madhyahna-agree","भाद्रपद कृष्ण षष्ठी"]]:[])
@@ -406,7 +406,18 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             const r=Date.parse(rows[0].sunrise),length=Date.parse(rows[0].sunset)-r;
             if(a-r>180000&&Date.parse(days[j+1].sunrise)-b>180000&&
                a<=Math.floor((5*r+2*length)/5)&&b>=Math.floor((5*r+3*length)/5))date=rows[0].date;
-          }else if(sunrise.length===1&&(index===22||(noon.length===1&&sunrise[0].date===noon[0].date)))date=sunrise[0].date;
+          }else if(sunrise.length===1&&(index===22||(noon.length===1&&sunrise[0].date===noon[0].date))){
+            date=sunrise[0].date;
+          }else if(index===20&&lateFuture&&!localHala&&!extra.length&&rows.length===2&&sunrise.length===1&&
+                    sunrise[0]===rows[1]&&noon.length===1&&noon[0]===rows[0]&&b-Date.parse(rows[1].sunrise)>600000){
+            date=rows[1].date;
+          }else if(index===20&&lateFuture&&!localHala&&!extra.length&&rows.length===3&&sunrise.length===2&&
+                    sunrise[0]===rows[1]&&sunrise[1]===rows[2]&&noon.length===1&&noon[0]===rows[1]){
+            const dawn=Date.parse(rows[1].sunrise),other=Date.parse(rows[2].sunrise);
+            const light=Date.parse(rows[1].sunset)-dawn;
+            if(dawn-a>180000&&180000<b-other&&b-other<117*60000&&
+               a<=Math.floor(dawn+2*light/5)&&b>=Math.floor(dawn+3*light/5))date=rows[1].date;
+          }
         }
       }
       const witnessed={2043:"2043-08-26",2044:"2044-08-14",2046:"2046-08-23",2047:"2047-08-11",2050:"2050-08-08"}[year];
