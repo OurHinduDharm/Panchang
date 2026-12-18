@@ -687,3 +687,11 @@ test("the two witnessed local dates are standalone calendar cards without new ri
     assert.equal(events.filter(r=>r.title===companion&&r.date===date).length,1);
   }
 });
+
+test("Pithoragarh 2046 Batuk Bhairav is one local Dashami card without a puja time",()=>{
+  const {events,heldCount}=JSON.parse(readFileSync(new URL("../data/festivals/partial-2046.json",import.meta.url),"utf8"));
+  const cards=events.filter(r=>r.title==="श्री बटुक भैरव जयंती");
+  assert.deepEqual(cards.map(r=>[r.date,r.hinduTithi,r.muhurtaRule||"",r.muhurtaRules||[]]),
+    [["2046-06-13","ज्येष्ठ शुक्ल दशमी","",[]]]);
+  assert.equal(heldCount,0);
+});
