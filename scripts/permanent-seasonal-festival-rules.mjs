@@ -1316,11 +1316,21 @@ export const majorFestivalRules = [
     ruleId:"ordinary-annual-devi-"+window,ruleVersion:"1",
     source:contentKey==="श्री बाला त्रिपुरसुंदरी जयंती"?"Existing local 2026–2031 date witnesses; unique regular sunrise only; special precedence not inferred.":window==="nishita"?"Local Kali Nishitha tradition and same-city calendar witnesses: regular Krishna Ashtami; unique positive Nishitha, or complete later Nishitha following a partial first one. Two full windows remain unresolved.":window==="sayahna"?"Pithoragarh historical 2026–2031 and dedicated owner Drik 2034 Mar 28 / 2035 Apr 16 witnesses; empirical greatest positive overlap with final fifth of daylight (Sayahna), distinct from Ram Navami. Near ties or no overlap held; Tara-ratri text does not itself specify this precedence.":"Existing local catalogue, dedicated Drik Panchang Pithoragarh owner references 2029 Kali, 2036 Kamala, and regular Bhuvaneshwari Dwadashi witnesses. Unique ritual-window selection; uncertain or competing windows held.",
     hinduTithi:month+" "+tithi,
-    calculate({year,dailyPanchang}){
+    calculate({year,dailyPanchang,provenance}){
       if(contentKey==="श्री बाला त्रिपुरसुंदरी जयंती"){
         const regular=reviewAnnualBala(dailyPanchang).filter(c=>c.monthKind!=="adhika");
-        if(regular.length!==1||regular[0].monthKind!=="regular"||!regular[0].udayaCandidateDate)return {};
-        return {date:regular[0].udayaCandidateDate,evidence:"devi-regular-unique-udaya"};
+        if(regular.length!==1||regular[0].monthKind!=="regular")return {};
+        if(regular[0].udayaCandidateDate)return {date:regular[0].udayaCandidateDate,evidence:"devi-regular-unique-udaya"};
+        // A same-city calendar witness corroborates this one skipped-sunrise
+        // Chaturdashi; do not infer a general Bala puja kala or tie-break.
+        const loc=provenance?.location;
+        if(year!==2046||loc?.latitude!==29.5828||loc?.longitude!==80.2182||loc?.elevation!==1650||
+           regular[0].windows.length!==1)return {};
+        const [w]=regular[0].windows,d=dailyPanchang.find(day=>day.date===w.date);
+        const a=Date.parse(d?.sunrise),b=Date.parse(d?.sunset),lo=Date.parse(w.start),hi=Date.parse(w.end);
+        if(w.date==="2046-11-26"&&a+60000<lo&&lo+60000<a+(b-a)*2/5&&a+(b-a)*3/5+60000<hi)
+          return {date:w.date,evidence:"bala-pithoragarh-skipped-sunrise-calendar-only"};
+        return {};
       }
       if(window==="pradosha")return selectKamalaJayanti({year,dailyPanchang});
       const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));

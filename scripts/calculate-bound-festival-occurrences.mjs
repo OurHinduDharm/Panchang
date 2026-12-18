@@ -211,7 +211,7 @@ export function assembleSeasonalFestivalBatch(input) {
  */
 export function calculatePermanentFestivalOccurrences(input) {
   return calculateFestivalOccurrences(input, [...rules, ...seasonalFestivalRules], context => ({
-    ...context, mahalaya: reviewAnnualShraddha({dailyPanchang: context.dailyPanchang})
+    ...context, mahalaya: reviewAnnualShraddha({dailyPanchang: context.dailyPanchang,location:context.location??context.provenance?.location})
   }));
 }
 
@@ -361,8 +361,15 @@ export function calculateExtendedPermanentFestivalOccurrences(input) {
     withPurnimaShraddhaContent(withAdditionalMahalayaContent(input.catalogue))));
   const result=calculateFestivalOccurrences({...input, catalogue},
     permanentRules, context => ({
-      ...context, mahalaya: reviewAnnualShraddha({dailyPanchang: context.dailyPanchang})
+      ...context, mahalaya: reviewAnnualShraddha({dailyPanchang: context.dailyPanchang,location:context.location??context.provenance?.location})
     }));
+  if(result.automatic.records.some(r=>r.calculationEvidence==="pratipada-pithoragarh-no-aparahna-calendar-only")){
+    result.catalogue={...result.catalogue,templates:result.catalogue.templates.map(t=>{
+      if(t.key!=="प्रतिपदा श्राद्ध")return t;
+      const {muhurtaRules:unused,...template}=t;
+      return {...template,muhurtaRule:"",description:"पितृपक्ष में प्रतिपदा तिथि पर दिवंगत पितरों के निमित्त श्राद्ध और तर्पण की परंपरा है। यहाँ केवल पंचांग की तारीख़ दी गई है, श्राद्ध का मुहूर्त नहीं।"};
+    })};
+  }
   if(result.automatic.records.some(r=>r.calculationEvidence==="chaturdashi-sayahna-calendar-only")){
     result.catalogue={...result.catalogue,templates:result.catalogue.templates.map(t=>t.key===chaturdashiShraddha.contentKey?
       {...t,muhurtaRule:"",description:"पितृपक्ष में शस्त्रादि से दुर्मरण पाए पितरों के निमित्त चतुर्दशी श्राद्ध की पंचांग-तारीख़। इस स्थान पर दोनों दिन अपराह्ण में चतुर्दशी नहीं है, इसलिए यहाँ श्राद्ध का मुहूर्त नहीं दिया गया है।"}:t)};

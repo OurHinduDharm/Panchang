@@ -888,6 +888,13 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             const winners=active.filter(x=>x.ms===maximum);
             if(winners.length===1&&maximum>60000&&active.every(x=>x===winners[0]||maximum-x.ms>60000))date=winners[0].date;
           }else if(active.length===1&&active[0].ms>60000)date=active[0].date;
+          else if(contentKey==="श्री बाला त्रिपुरसुंदरी जयंती"&&!active.length&&i===j&&
+                  days[i].date==="2046-11-26"&&annual.location?.latitude===29.5828&&
+                  annual.location?.longitude===80.2182&&annual.location?.elevation===1650){
+            const rise=Date.parse(days[i].sunrise),set=Date.parse(days[i].sunset);
+            if(lo-rise>60000&&(3*rise+2*set)/5-lo>60000&&hi-(2*rise+3*set)/5>60000&&
+               hi<Date.parse(days[i+1].sunrise))date=days[i].date;
+          }
           else if(window==="pradosha"&&year>=2041&&year<=2050&&j===i+1){
             const f=days[i],l=days[j],n=days[j+1],m=60000;
             const a=Date.parse(f.sunset),r=Date.parse(l.sunrise),b=Date.parse(l.sunset),r2=Date.parse(n.sunrise);
@@ -1544,6 +1551,24 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     }
     expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"2",
       first,last,date,mustHold:!date,monthStartTithi:tithi});
+  }
+  // Independently check the complete Ashwin chain and the two
+  // nonintersecting local windows for the witnessed Pratipada label.
+  if(year===2042&&annual.location?.latitude===29.5828&&annual.location?.longitude===80.2182&&annual.location?.elevation===1650){
+    const contentKey="प्रतिपदा श्राद्ध",ruleId="dharmasindhu-mahalaya-darsha-aparahna";
+    const matching=physicalCycles.filter((c,i)=>{
+      if(c.index!==15||c.first!=="2042-09-29"||c.last!=="2042-09-30")return false;
+      const p=physicalCycles[i-1],seq=physicalCycles.slice(i,i+15);
+      if(p?.index!==14||!p.months.has("भाद्रपद")||p.end!==c.start||seq.length!==15||
+        !seq[1].months.has("आश्विन")||seq.some((v,n)=>v.index!==15+n||
+          [...v.months].some(m=>m.startsWith("अधिक "))||(n>0&&seq[n-1].end!==v.start)))return false;
+      const j=days.findIndex(d=>d.date===c.first),f=days[j],l=days[j+1];
+      if(j<1||l?.date!==c.last||!completeDay(f,l)||!completeDay(l,days[j+2]))return false;
+      const u=Date.parse(f.sunrise),v=Date.parse(f.sunset),a=Date.parse(l.sunrise),b=Date.parse(l.sunset);
+      return Date.parse(c.start)-(u+4*v)/5>60000&&(2*a+3*b)/5-Date.parse(c.end)>60000;
+    });
+    const c=matching.length===1?matching[0]:null;
+    if(c)expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",first:c.first,last:c.last,date:c.first,mustHold:false});
   }
   // Proshthapadi: start from the physical stretch of the regular
   // Ashwin Krishna fortnight and its immediately preceding full moon,

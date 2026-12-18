@@ -676,3 +676,14 @@ test("forty restored Panchami calendar cards remain standalone and time-free",()
    assert.equal(events.some(r=>r.title==="श्री आदि शंकराचार्य एवं सूरदास जयंती"),false);
  }
 });
+
+test("the two witnessed local dates are standalone calendar cards without new ritual times",()=>{
+  for(const [y,date,title,companion] of [
+    [2042,"2042-09-29","प्रतिपदा श्राद्ध","पूर्णिमा श्राद्ध"],
+    [2046,"2046-11-26","श्री बाला त्रिपुरसुंदरी जयंती","मासिक शिवरात्रि"]
+  ]){
+    const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+y+".json",import.meta.url),"utf8"));
+    assert.deepEqual(events.filter(r=>r.title===title).map(r=>[r.date,r.muhurtaRule||"",r.muhurtaRules||[]]),[[date,"",[]]]);
+    assert.equal(events.filter(r=>r.title===companion&&r.date===date).length,1);
+  }
+});
