@@ -42,3 +42,18 @@ test("separate night research counts do not inflate daylight occurrence; sole fa
  recordCategoryDay(b,d);
  assert.equal(b.soleFailure.x.rows,1);assert.equal(b.soleFailureWithoutMissing.x,undefined);
 });
+
+test("review samples record exact continuous interval, distinct dates and pending decisions; day counts track any versus all",()=>{
+ const a=createCategoryAudit();
+ recordCategoryDay(a,fixture,{date:"2027-01-01"});
+ recordCategoryDay(a,fixture,{date:"2027-01-01"});
+ assert.equal(a.reviewSamples.length,1);
+ const r=a.reviewSamples[0];
+ assert.deepEqual([r.start,r.end,r.at],[30*minute,95*minute,62.5*minute]);
+ assert.deepEqual(r.pending,["source-scope"]);assert.equal(r.publicationApproved,false);
+ assert.deepEqual(a.ruleDayCounts.z,{any:2,all:0});
+ const b=createCategoryAudit();
+ const d={...fixture,rows:[row(0,150,["always"])],windows:[],prohibited:[w(0,150)],unresolved:[]};
+ recordCategoryDay(b,d,{date:"2027-01-02"});
+ assert.deepEqual(b.ruleDayCounts.always,{any:1,all:1});assert.equal(b.reviewSamples.length,0);
+});

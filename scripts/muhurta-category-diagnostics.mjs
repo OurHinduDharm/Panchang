@@ -11,7 +11,7 @@ export function createCategoryAudit(){
  return {days:0,daysByStatus:{matched:0,excluded:0,unresolved:0},total:metric(),status:dict(),
   failures:dict(),firstFailure:dict(),soleFailure:dict(),soleFailureWithoutMissing:dict(),missing:dict(),missingWithoutFailure:dict(),pending:dict(),
   matchedWithPending:metric(),matchedWithoutPending:metric(),relieved:dict(),windows:{},
-  publicationApproved:false};
+  reviewSamples:[],ruleDayCounts:dict(),publicationApproved:false};
 }
 function unite(rows,status){
  const out=[];
@@ -26,7 +26,7 @@ function tallyWindow(m,{start,end}){
  m.minMs=m.minMs===null?ms:Math.min(m.minMs,ms);m.maxMs=m.maxMs===null?ms:Math.max(m.maxMs,ms);
  for(const n of minutes)if(ms>=60000*n){m.atLeast[n].count++;m.atLeast[n].ms+=ms;}
 }
-export function recordCategoryDay(a,day,{period="daylight"}={}){
+export function recordCategoryDay(a,day,{period="daylight",date=null}={}){
  assert.ok(["daylight","night"].includes(period));
  assert.ok([day.start,day.sunrise,day.sunset,day.end,day.nextSunrise].every(Number.isSafeInteger));
  assert.ok(day.start===day.sunrise&&day.end===day.nextSunrise&&day.start<day.sunset&&day.sunset<day.end);
@@ -44,6 +44,25 @@ export function recordCategoryDay(a,day,{period="daylight"}={}){
  const [sliceStart,sliceEnd]=period==="daylight"?[day.sunrise,day.sunset]:[day.sunset,day.nextSunrise];
  const clipped=day.rows.filter(r=>r.start<sliceEnd&&r.end>sliceStart).map(r=>({...r,start:Math.max(r.start,sliceStart),end:Math.min(r.end,sliceEnd)}));
  a.days++;const msBefore=a.total.ms;
+ // Count days with any/all portions rejected by each particular rule;
+ // these sets overlap, and are not mutually exclusive day losses.
+ const observed=new Map();
+ for(const r of clipped)for(const k of unique(r.decision.failed))observed.set(k,(observed.get(k)??0)+r.end-r.start);
+ for(const [k,ms] of observed){const c=a.ruleDayCounts[k]??={any:0,all:0};c.any++;if(ms===sliceEnd-sliceStart)c.all++;}
+ if(date!==null){
+  assert.match(date,/^\d{4}-\d{2}-\d{2}$/);
+  // Chronological first three qualifying distinct sunrise-day anchors.
+  const w=unite(clipped,"matched").find(r=>r.end-r.start>=15*60000);
+  if(w&&a.reviewSamples.length<3&&!a.reviewSamples.some(x=>x.date===date)){
+   const at=w.start+Math.floor((w.end-w.start)/2),r=clipped.find(x=>x.start<=at&&at<x.end);
+   assert.equal(r.decision.status,"matched");
+   const overlap=clipped.filter(x=>x.start<w.end&&x.end>w.start);
+   a.reviewSamples.push({date,period,...w,at,tithiIndex:r.tithi??null,nakshatraIndex:r.nakshatra??null,
+    lagnaRashi:r.lagna?.rashi??null,yogaIndex:r.yoga?.index??null,
+    pending:unique(overlap.flatMap(x=>x.decision.pending)),relieved:unique(overlap.flatMap(x=>x.decision.relieved)),
+    publicationApproved:false});
+  }
+ }
  for(const r of clipped){
   const ms=r.end-r.start,d=r.decision,f=unique(d.failed),m=unique(d.missing),p=unique(d.pending);
   add(a.total,ms);tally(a.status,d.status,ms);

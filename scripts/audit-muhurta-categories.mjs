@@ -58,8 +58,8 @@ for(const p of profiles){
   for(const date of days){
    const sky=engine.day(date,request.activity==="homa"?{activity:"buy"}:request);
    const data=request.activity==="homa"?homaCategoryDay(sky,kamyaHomaMuhurta,publicHomaDay):sky;
-   recordCategoryDay(audit,data);
-   if(nightAudit)recordCategoryDay(nightAudit,data,{period:"night"});
+   recordCategoryDay(audit,data,{date});
+   if(nightAudit)recordCategoryDay(nightAudit,data,{period:"night",date});
    if(["buy","homa"].includes(request.activity)){
     const pub=request.activity==="homa"?publicHomaDay(sky):publicPurchaseDay(sky);
     if(pub.status==="calculated"){
