@@ -2,9 +2,9 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
-import {tradeCompositeDay,tradeWitnessDay,TRADE_WITNESSES} from "../muhurta-trade-composite.mjs";
+import {tradeCompositeDay,tradeWitnessDay,TRADE_WITNESSES,tradeNakshatraPrescription} from "../muhurta-trade-composite.mjs";
 import {options} from "../tests/muhurta-engine-helpers.mjs";
-import {createTradeRejectionAudit,recordTradeRejection,createWindowDurationAudit,recordWindowDuration,stageFunnel} from "./trade-rejection-audit.mjs";
+import {createTradeRejectionAudit,recordTradeRejection,createWindowDurationAudit,recordWindowDuration,stageFunnel,middlingTradeWindows} from "./trade-rejection-audit.mjs";
 const yearArg=process.argv[2];
 const fullSweep=yearArg==="--all";
 if(yearArg!==undefined&&!fullSweep&&(!/^\d{4}$/.test(yearArg)||Number(yearArg)<2026||Number(yearArg)>2040))throw new RangeError("year 2026–2040 or --all");
@@ -28,6 +28,7 @@ for(const year of years){
  const totals=Object.fromEntries(profiles.map(([name])=>[name,count()]));
  const rejectionAudit=Object.fromEntries(profiles.map(([name])=>[name,createTradeRejectionAudit()]));
  const durationAudit=Object.fromEntries(profiles.map(([name])=>[name,Object.fromEntries(["source","evaluated","strict"].map(stage=>[stage,createWindowDurationAudit()]))]));
+ const middlingResearch=Object.fromEntries(["buy","sellNss"].map(name=>[name,{sourceDays:0,evaluatedDays:0,source:createWindowDurationAudit(),evaluated:createWindowDurationAudit(),publicationApproved:false}]));
  const independentReviewSamples=[]; // two >=15-minute evaluated purchase windows per year; not approval
  const witnesses=Object.fromEntries(TRADE_WITNESSES.map(profile=>[profile,{daysWithObservedMatch:0,observedWindows:0,observedMs:0,observedStatusCounts:{},statusCounts:{},failed:{},missing:{},review:{}}]));
  // Each sign is a separate hypothetical natal reference. Never pool these as dates.
@@ -96,6 +97,14 @@ for(const year of years){
   for(const [name,activity,saleProfile] of profiles){
    const r=tradeCompositeDay(shared,date,{activity,saleProfile}),s=totals[name];
    assert.equal(r.publicationApproved,false);
+   if(name in middlingResearch){
+    const m=middlingTradeWindows(r.generalResearch.rows,day.rows,tradeNakshatraPrescription,activity),a=middlingResearch[name];
+    assert.equal(m.publicationApproved,false);
+    for(const stage of ["source","evaluated"]){
+     if(m[stage].length)a[stage+"Days"]++;
+     for(const w of m[stage])recordWindowDuration(a[stage],w);
+    }
+   }
    check(r.rows,r.windows,"status",day,date);
    check(r.generalResearch.rows,r.generalResearch.windows,"combinedStatus",day,date);
    check(r.generalResearch.rows,r.generalResearch.provisionalWindows,"evaluatedCombinedStatus",day,date);
@@ -192,5 +201,5 @@ for(const year of years){
  assert.equal(saleHouseDiagnostic.allMaleficsPlacedRows,rows-(totals.sellNss.failed["malefics-3-6-11"]??0),"Independent house predicate parity");
  assert.equal(days,yearArg||year===2027?(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000:12);
  const dropoffFunnel=Object.fromEntries(Object.entries(rejectionAudit).map(([name,a])=>[name,{source:stageFunnel(a.source),generalOnSourceMatches:stageFunnel(a.generalOnSourceMatches)}]));
- console.log(JSON.stringify({year,days,rows,coverage:yearArg||year===2027?"full-year":"monthly-sample",observer:options.observer,nodeModel:options.nodeModel,totals,rejectionAudit,durationAudit,dropoffFunnel,independentReviewSamples,witnesses,sripatiBySign,panchangaDefectAudit,saleHouseDiagnostic,rareCandidates,publicationApproved:false}));
+ console.log(JSON.stringify({year,days,rows,coverage:yearArg||year===2027?"full-year":"monthly-sample",observer:options.observer,nodeModel:options.nodeModel,totals,rejectionAudit,durationAudit,dropoffFunnel,middlingResearch,independentReviewSamples,witnesses,sripatiBySign,panchangaDefectAudit,saleHouseDiagnostic,rareCandidates,publicationApproved:false}));
 }

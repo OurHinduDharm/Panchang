@@ -97,3 +97,21 @@ export function stageFunnel(a){
   assert.deepEqual(remaining,a.noRecordedFailure);
   return {order:"lexicographic-diagnostic-not-shastric-precedence",rules,remainingWithoutRecordedFailure:remaining,status:a.status};
 }
+
+// Piyushadhara on MC 2.16–17 p.63: unlisted stars are middling, not
+// forbidden. Evaluate this tier separately; never downgrade a prohibited
+// star, waive another source condition, or bypass the general review gate.
+export function middlingTradeWindows(rows,sky,prescription,activity){
+  assert.ok(["buy","sell"].includes(activity)&&rows.length===sky.length);
+  const source=[],evaluated=[];
+  const append=(out,r)=>{if(out.at(-1)?.end===r.start)out.at(-1).end=r.end;else out.push({start:r.start,end:r.end});};
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i],c=sky[i];
+    assert.equal(r.start,c.start);assert.equal(r.end,c.end);
+    const tier=prescription(activity,c.nakshatra);
+    if(tier!=="unlisted"||keys(r.failed).join(",")!=="nakshatra"||keys(r.missing).length)continue;
+    append(source,r);
+    if(r.general.evaluatedStatus==="matched")append(evaluated,r);
+  }
+  return {source,evaluated,publicationApproved:false};
+}

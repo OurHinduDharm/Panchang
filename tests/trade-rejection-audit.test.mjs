@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createTradeRejectionAudit,recordTradeRejection,createWindowDurationAudit,recordWindowDuration,stageFunnel} from "../scripts/trade-rejection-audit.mjs";
+import {createTradeRejectionAudit,recordTradeRejection,createWindowDurationAudit,recordWindowDuration,stageFunnel,middlingTradeWindows} from "../scripts/trade-rejection-audit.mjs";
 import {tradeCompositeDay,tradeDecision} from "../muhurta-trade-composite.mjs";
 
 const status=(failed,missing)=>failed.length?"not-matched":missing.length?"unavailable":"matched";
@@ -113,4 +113,14 @@ test("deterministic funnel uses disjoint first failures and preserves no-recorde
  assert.deepEqual(f.rules.map(x=>[x.rule,x.drop,x.remaining]),[["a",{rows:1,ms:10},{rows:2,ms:50}],["b",{rows:1,ms:20},{rows:1,ms:30}]]);
  assert.deepEqual(f.remainingWithoutRecordedFailure,{rows:1,ms:30});
  assert.deepEqual(f.status.unavailable,{rows:1,ms:30});
+});
+
+test("middling trade tier never accepts prohibited or favored stars, other failures, or missing source input",()=>{
+ const sky=[0,1,2,3,4,5].map((nakshatra,i)=>({nakshatra,start:i*10,end:(i+1)*10}));
+ const rows=sky.map((c,i)=>({...c,failed:i===4?["nakshatra","other"]:["nakshatra"],missing:i===5?["birth"]:[],general:{evaluatedStatus:i===3?"not-matched":"matched"}}));
+ const prescription=(_,n)=>n===0?"favored":n===1?"prohibited":"unlisted";
+ const r=middlingTradeWindows(rows,sky,prescription,"buy");
+ assert.deepEqual(r.source,[{start:20,end:40}]);
+ assert.deepEqual(r.evaluated,[{start:20,end:30}]);
+ assert.equal(r.publicationApproved,false);
 });
