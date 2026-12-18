@@ -35,18 +35,20 @@ const sources = {
 };
 
 // This selector labels a lunar calendar date, not the time or date of
-// any separate rite. The three named months and two shapes below are
+// any separate rite. The named months and two shapes below are
 // the witnessed subset; Mauni and intercalary rules are not extended.
-export function selectNamedAmavasyaCalendar(c,byDate,location){
+export function selectNamedAmavasyaCalendar(c,byDate){
   const ms=Date.parse,guard=60000;
   const {windows}=c;
   const rises=windows.filter(w=>ms(w.start)===ms(byDate.get(w.date)?.sunrise));
   const sunriseDates=rises.map(w=>w.date);
   let date=rises.length===1?rises[0].date:null;
   let selectionBasis=date?"named-amavasya-unique-sunrise":null;
-  const localPhalguna=c.month==="फाल्गुन"&&location?.latitude===29.5828&&location?.longitude===80.2182&&
-    location?.elevation===1650&&windows.length===1&&["2048-02-13","2049-03-03"].includes(windows[0].date);
-  if(c.monthKind==="regular"&&(["श्रावण","कार्तिक","मार्गशीर्ष"].includes(c.month)||localPhalguna)){
+  const establishedMonths=["श्रावण","कार्तिक","मार्गशीर्ष"].includes(c.month);
+  // In Phalguna, extend only the corroborated sole local-day shape:
+  // Trayodashi/Chaturdashi and Pratipada are not moved and no ritual time is inferred.
+  const phalgunaSoleDay=c.month==="फाल्गुन"&&!rises.length&&windows.length===1;
+  if(c.monthKind==="regular"&&(establishedMonths||phalgunaSoleDay)){
     if(rises.length===2){
       const full=uniqueCompleteSunriseDay(windows,byDate);
       const other=byDate.get(rises[1].date),rise=ms(other?.sunrise),set=ms(other?.sunset);
@@ -159,7 +161,7 @@ export function calculateDirectLunarSolarOccurrences({annual, catalogue, raw, as
     if(!c.windows.some(w=>belongs(w.date))||!["regular","adhika"].includes(c.monthKind))continue;
     const month=(c.monthKind==="adhika"?"अधिक ":"")+c.month,key=namedMonths.get(month);
     if(!key)continue;
-    const {date,...decision}=selectNamedAmavasyaCalendar(c,byDate,annual.location);
+    const {date,...decision}=selectNamedAmavasyaCalendar(c,byDate);
     add({ruleId:namedAmavasya,key,cycleId:c.windows[0].start+"/"+c.windows.at(-1).end,
       firstEvidenceDate:c.firstEvidenceDate,date,
       hinduTithi:month+" कृष्ण अमावस्या",reason:"named-amavasya-calendar-evidence-unresolved",
