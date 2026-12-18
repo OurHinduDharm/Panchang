@@ -136,13 +136,13 @@
       "date": "2027-08-06",
       "dateLabel": "6 अगस्त",
       "title": "यजुर्वेद उपाकर्म",
-      "description": "श्रावण शुक्ल पंचमी पर यजुर्वेदी ब्राह्मणों में उपाकर्म, ऋषि-पूजन, वेदाध्ययन का पुनः आरंभ और यज्ञोपवीत-परिवर्तन की परंपरा है।",
+      "description": "दृक पंचांग के 2027 के निर्णय में यजुर्वेद उपाकर्म श्रावण शुक्ल पंचमी को है। उपाकर्म में ऋषि-पूजन, वेदाध्ययन का पुनः आरंभ और यज्ञोपवीत-परिवर्तन होता है। अलग वेद-शाखाओं और परंपराओं का तिथि-निर्णय भिन्न हो सकता है।",
       "category": "वैदिक अनुष्ठान",
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "hinduTithi": "श्रावण शुक्ल पंचमी",
-      "sourceName": "Drik Panchang — August 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-august.html?year=2027"
+      "sourceName": "दृक पंचांग — यजुर्वेद उपाकर्म 2027",
+      "sourceUrl": "https://www.drikpanchang.com/ceremony/upakarma/yajurveda/yajurveda-upakarma-date-time.html?year=2027"
     },
     {
       "date": "2027-08-07",
@@ -348,7 +348,7 @@
       "date": "2027-08-17",
       "dateLabel": "17 अगस्त",
       "title": "रक्षाबंधन / श्रावण पूर्णिमा",
-      "description": "श्रावण पूर्णिमा पर रक्षाबंधन का पर्व मनाया जाता है। बहनें भाइयों की कलाई पर रक्षा-सूत्र बाँधकर मंगलकामना करती हैं; वैदिक परंपरा में श्रावणी उपाकर्म भी किया जाता है। <a href=\"https://ourhindudharm.blogspot.com/2013/08/About-RakshaBandhan-SanskritDiwas-LavKushJayanti-On-ShraawanPurnima.html\" target=\"_blank\" rel=\"noopener noreferrer\">रक्षाबंधन और श्रावण पूर्णिमा का महत्व पढ़ें</a>",
+      "description": "श्रावण पूर्णिमा पर रक्षाबंधन का पर्व मनाया जाता है। बहनें भाइयों की कलाई पर रक्षा-सूत्र बाँधकर मंगलकामना करती हैं; श्रावणी उपाकर्म की तिथि वेद-शाखा और परंपरा के अनुसार अलग निर्धारित होती है। <a href=\"https://ourhindudharm.blogspot.com/2013/08/About-RakshaBandhan-SanskritDiwas-LavKushJayanti-On-ShraawanPurnima.html\" target=\"_blank\" rel=\"noopener noreferrer\">रक्षाबंधन और श्रावण पूर्णिमा का महत्व पढ़ें</a>",
       "category": "प्रमुख पर्व",
       "reviewStatus": "approved",
       "showReviewStatus": false,
@@ -560,13 +560,13 @@
       "date": "2027-08-24",
       "dateLabel": "24 अगस्त",
       "title": "शीतला सतम",
-      "description": "भाद्रपद कृष्ण सप्तमी/अष्टमी के आसपास गुजरात में शीतला सतम का पर्व मनाया जाता है। माँ शीतला की पूजा कर परिवार के आरोग्य की कामना की जाती है।",
+      "description": "गुजरात में श्रावण वद सातम, यानी अमान्त श्रावण कृष्ण सप्तमी पर माँ शीतला की पूजा होती है। पहले दिन रांधण छठ पर बनाया भोजन ग्रहण करने की परंपरा है।",
       "category": "क्षेत्रीय देवी-पर्व",
       "reviewStatus": "approved",
       "showReviewStatus": false,
-      "hinduTithi": "भाद्रपद कृष्ण अष्टमी",
-      "sourceName": "Drik Panchang — August 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-august.html?year=2027"
+      "hinduTithi": "श्रावण कृष्ण सप्तमी (गुजराती अमान्त)",
+      "sourceName": "स्वामीनारायण पंचांग — अहमदाबाद, 24 अगस्त 2027",
+      "sourceUrl": "https://swaminarayanpanchang.com/day?clock=24&date=2027-08-24&digits=native&lang=en&place=ahmedabad-1279233"
     },
     {
       "date": "2027-08-24",

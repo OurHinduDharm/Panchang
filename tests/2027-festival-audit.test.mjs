@@ -438,7 +438,7 @@ test("2027 August includes Vedic, regional, Smarta and seasonal observances", ()
     ["2027-08-23", /^रंधन छठ$/, "भाद्रपद कृष्ण षष्ठी"],
     ["2027-08-24", /^श्रीकृष्ण जन्माष्टमी \(स्मार्त\)$/, "भाद्रपद कृष्ण अष्टमी"],
     ["2027-08-24", /^काली महाविद्या जयंती$/, "भाद्रपद कृष्ण अष्टमी"],
-    ["2027-08-24", /^शीतला सतम$/, "भाद्रपद कृष्ण अष्टमी"],
+    ["2027-08-24", /^शीतला सतम$/, "श्रावण कृष्ण सप्तमी (गुजराती अमान्त)"],
     ["2027-08-24", /^विन्ध्यवासिनी जयंती$/, "भाद्रपद कृष्ण अष्टमी"],
     ["2027-08-25", /^भाद्रपद कृष्ण अष्टमी मन्वादि$/, "भाद्रपद कृष्ण अष्टमी"],
     ["2027-08-24", /^मासिक कालाष्टमी$/, "भाद्रपद कृष्ण अष्टमी"],
@@ -645,4 +645,18 @@ test("2027 shows Uttarakhand's notified folk festivals as distinct date-only car
     assert.ok(!card.muhurtaRule);
     assert.ok(find(month,date,companion),"keep the distinct existing festival");
   }
+});
+
+
+test("2027 Shitala Satam and Shrāvaṇī use the right observance boundaries without moving dates",()=>{
+  const satam=find(8,"2027-08-24",/^शीतला सतम$/);
+  assert.equal(satam.hinduTithi,"श्रावण कृष्ण सप्तमी (गुजराती अमान्त)");
+  assert.match(satam.sourceUrl,/ahmedabad-1279233/);
+  const raksha=find(8,"2027-08-17",/^रक्षाबंधन/);
+  assert.match(raksha.description,/उपाकर्म की तिथि वेद-शाखा/);
+  const yajur=find(8,"2027-08-06",/^यजुर्वेद उपाकर्म$/);
+  assert.match(yajur.sourceUrl,/yajurveda-upakarma-date-time/);
+  assert.match(yajur.description,/वेद-शाखाओं और परंपराओं/);
+  assert.ok(find(8,"2027-08-16",/^ऋग्वेद उपाकर्म$/));
+  assert.ok(find(9,"2027-09-03",/^सामवेदियों का उपाकर्म$/));
 });

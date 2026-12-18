@@ -27,3 +27,24 @@ test("2027 Bhishma combined card follows the verified local date without general
  assert.ok(auditDirectOccurrenceCoverage(input,altered,scope.adjacentOccurrences).issues.some(i=>
   i.occurrenceId===row.occurrenceId&&i.reason==="independent-bhishma-2027-local-combined-basis-mismatch"));
 });
+
+test("the 2027 same-day Bhishma decision derives from independently calculated Indian local windows",{timeout:150000},async()=>{
+ const {generateYear,generateAnnualPanchangBoundary}=await import("../scripts/generate-annual-dwadashi-review.mjs");
+ const {annualFestivalPanchangSampler}=await import("../scripts/annual-festival-panchang-sample.mjs");
+ const {DIRECT_FESTIVAL_BOUNDARY_DAYS:n}=await import("../scripts/annual-adjacent-monthly-cycles.mjs");
+ const samplePanchang=annualFestivalPanchangSampler(astronomy);
+ for(const [name,latitude,longitude,elevation] of [
+    ["Delhi",28.65195,77.23149,227],["Mumbai",19.07283,72.88261,8],["Varanasi",25.31668,83.01041,86]
+ ]){
+  const location={name,latitude,longitude,elevation,timezone:"Asia/Kolkata"};
+  const {annualReview:annual}=await generateYear(2027,{location,includeLegacyCatalogue:false,
+   includeLocalEclipseEvidence:true,reuseSunriseAnchor:true,samplePanchang});
+  const previous=generateAnnualPanchangBoundary(2026,location,"end",n,samplePanchang);
+  const next=generateAnnualPanchangBoundary(2028,location,"start",n+1,samplePanchang);
+  const scope=calculateDirectAnnualScope({annual,previous,next,catalogue,astronomy});
+  assert.deepEqual(scope.coverage.issues,[]);
+  const selected=scope.calculation.automatic.records.filter(r=>r.ruleId==="bhishma-ashtami-common");
+  assert.deepEqual(selected.map(r=>[r.date,r.calculationEvidence]),[["2027-02-14",localBhishmaCombinedBasis]]);
+  assert.ok(!selected[0].muhurtaRule);
+ }
+});
