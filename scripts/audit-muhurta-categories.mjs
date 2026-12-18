@@ -7,7 +7,8 @@ import {publicPurchaseDay,publicHomaDay} from "../shubh-public-muhurta.mjs";
 import {kamyaHomaMuhurta} from "../shubh-homa-core.mjs";
 import {options} from "../tests/muhurta-engine-helpers.mjs";
 import {createCategoryAudit,recordCategoryDay,finalizeCategoryAudit,homaCategoryDay} from "./muhurta-category-diagnostics.mjs";
-const [shardArg="0",countArg="1"]=process.argv.slice(2);
+const [shardArg="0",countArg="1",mode="sample"]=process.argv.slice(2);
+assert.ok(["sample","full2027"].includes(mode));
 const shard=Number(shardArg),count=Number(countArg);
 assert.ok(Number.isInteger(shard)&&Number.isInteger(count)&&shard>=0&&shard<count&&count<=16);
 const birth={rashi:1,nakshatra:1,lagna:1}; // invented consistent test chart reference, not user data
@@ -29,7 +30,12 @@ const synthetic=[
 const all=[...activities.map(activity=>({id:activity+"-unspecified",activity,scenario:"no-extra-context"})),{id:"homa-public-source",activity:"homa",scenario:"existing-public-adapter"},...synthetic.map(p=>({...p,scenario:"hypothetical-test-input-not-personal-recommendation"}))];
 assert.equal(new Set(all.map(x=>x.id)).size,all.length);
 assert.ok(activities.every(x=>all.some(p=>p.activity===x)));
-const profiles=all.filter((_,i)=>i%count===shard);
+// Quarterly sampling cannot distinguish an impossible conjunction from a
+// rare event. Run every 2027 day for the initially zero/low-occurrence groups.
+// No public activity, scope, shastric condition, or search window is changed.
+const focused=new Set(["vivaha","upanayana","grihapraveshaNew","grihapraveshaRestored","shantika","mangalika","paushtika","annaprashana","akshararambha"]);
+const selected=mode==="full2027"?all.filter(p=>focused.has(p.activity)):all;
+const profiles=selected.filter((_,i)=>i%count===shard);
 assert.ok(profiles.length);
 // Quarter anchors are predetermined calendar samples (NOT auspicious dates).
 const anchors=Array.from({length:15},(_,i)=>2026+i).flatMap(y=>["01-15","04-15","07-15","10-15"].map(d=>y+"-"+d));
@@ -40,17 +46,20 @@ const sites=[
  ["New Delhi",28.6139,77.209,216],["Varanasi",25.3176,82.9739,80],["Mumbai",19.076,72.8777,14]
 ];
 const engines=sites.map(([name,latitude,longitude,elevation])=>({name,observer:{latitude,longitude,elevation},engine:createMuhurtaEngine({...options,observer:{latitude,longitude,elevation}})}));
+const fullYear=Array.from({length:365},(_,i)=>new Date(Date.UTC(2027,0,1+i)).toISOString().slice(0,10));
+const auditEngines=mode==="full2027"?engines.slice(0,1):engines;
 const output=[];
 for(const p of profiles){
  const {id,scenario,...request}=p;
  const siteResults=[];
- for(const {name,observer,engine} of engines){
-  const days=name==="Pithoragarh"?anchors:["2027-01-15","2037-07-15"];
-  const audit=createCategoryAudit(),publicAdapter={calculatedDays:0,unavailableDays:0,daylightWindows:0,daylightMs:0};
+ for(const {name,observer,engine} of auditEngines){
+  const days=mode==="full2027"?fullYear:name==="Pithoragarh"?anchors:["2027-01-15","2037-07-15"];
+  const audit=createCategoryAudit(),nightAudit=mode==="full2027"?createCategoryAudit():null,publicAdapter={calculatedDays:0,unavailableDays:0,daylightWindows:0,daylightMs:0};
   for(const date of days){
    const sky=engine.day(date,request.activity==="homa"?{activity:"buy"}:request);
    const data=request.activity==="homa"?homaCategoryDay(sky,kamyaHomaMuhurta,publicHomaDay):sky;
    recordCategoryDay(audit,data);
+   if(nightAudit)recordCategoryDay(nightAudit,data,{period:"night"});
    if(["buy","homa"].includes(request.activity)){
     const pub=request.activity==="homa"?publicHomaDay(sky):publicPurchaseDay(sky);
     if(pub.status==="calculated"){
@@ -63,9 +72,9 @@ for(const p of profiles){
    }
   }
   assert.equal(audit.days,days.length);
-  siteResults.push({city:name,observer,coverage:name==="Pithoragarh"?"quarterly-sample-2026-2040":"two-city-smoke-dates",...finalizeCategoryAudit(audit),...(["buy","homa"].includes(request.activity)?{publicAdapter}:{})});
+  siteResults.push({city:name,observer,coverage:mode==="full2027"?"full-2027-daylight":name==="Pithoragarh"?"quarterly-sample-2026-2040":"two-city-smoke-dates",...finalizeCategoryAudit(audit),...(nightAudit?{nightResearchOnly:finalizeCategoryAudit(nightAudit)}:{}),...(["buy","homa"].includes(request.activity)?{publicAdapter}:{})});
  }
  output.push({id,activity:request.activity,scenario,request,existingPublicActivity:PUBLIC_MUHURTA_ACTIVITIES.some(x=>x.id===request.activity),sites:siteResults,publicationApproved:false});
  console.error("Completed",id);
 }
-console.log(JSON.stringify({schema:1,coverage:"representative sampling; no full daily certification",nodeModel:options.nodeModel,shard,count,profileCount:all.length,activityCount:activities.length+1,profiles:output,publicationApproved:false}));
+console.log(JSON.stringify({schema:1,coverage:mode==="full2027"?"every 2027 day at Pithoragarh for focused low-occurrence groups; no release":"representative sampling; no full daily certification",mode,nodeModel:options.nodeModel,shard,count,profileCount:selected.length,activityCount:new Set(selected.map(x=>x.activity)).size,profiles:output,publicationApproved:false}));

@@ -9,7 +9,7 @@ const unique=list=>{assert.ok(Array.isArray(list)&&list.every(x=>typeof x==="str
 const minutes=[1,3,5,10,15,30,60];
 export function createCategoryAudit(){
  return {days:0,daysByStatus:{matched:0,excluded:0,unresolved:0},total:metric(),status:dict(),
-  failures:dict(),firstFailure:dict(),soleFailure:dict(),missing:dict(),missingWithoutFailure:dict(),pending:dict(),
+  failures:dict(),firstFailure:dict(),soleFailure:dict(),soleFailureWithoutMissing:dict(),missing:dict(),missingWithoutFailure:dict(),pending:dict(),
   matchedWithPending:metric(),matchedWithoutPending:metric(),relieved:dict(),windows:{},
   publicationApproved:false};
 }
@@ -26,7 +26,8 @@ function tallyWindow(m,{start,end}){
  m.minMs=m.minMs===null?ms:Math.min(m.minMs,ms);m.maxMs=m.maxMs===null?ms:Math.max(m.maxMs,ms);
  for(const n of minutes)if(ms>=60000*n){m.atLeast[n].count++;m.atLeast[n].ms+=ms;}
 }
-export function recordCategoryDay(a,day){
+export function recordCategoryDay(a,day,{period="daylight"}={}){
+ assert.ok(["daylight","night"].includes(period));
  assert.ok([day.start,day.sunrise,day.sunset,day.end,day.nextSunrise].every(Number.isSafeInteger));
  assert.ok(day.start===day.sunrise&&day.end===day.nextSunrise&&day.start<day.sunset&&day.sunset<day.end);
  assert.ok(day.rows?.length&&day.rows[0].start===day.start&&day.rows.at(-1).end===day.end);
@@ -38,20 +39,22 @@ export function recordCategoryDay(a,day){
  }
  for(const [s,key] of [["matched","windows"],["excluded","prohibited"],["unresolved","unresolved"]])
   assert.deepEqual(unite(day.rows,s),day[key],"Exact engine window reconstruction: "+s);
- // The public search is explicitly daylight only. Clip before duration counts.
- const clipped=day.rows.filter(r=>r.start<day.sunset).map(r=>({...r,end:Math.min(r.end,day.sunset)}));
+ // Night is a separate research diagnostic. Never include it in public
+ // daylight counts or silently expand the public search contract.
+ const [sliceStart,sliceEnd]=period==="daylight"?[day.sunrise,day.sunset]:[day.sunset,day.nextSunrise];
+ const clipped=day.rows.filter(r=>r.start<sliceEnd&&r.end>sliceStart).map(r=>({...r,start:Math.max(r.start,sliceStart),end:Math.min(r.end,sliceEnd)}));
  a.days++;const msBefore=a.total.ms;
  for(const r of clipped){
   const ms=r.end-r.start,d=r.decision,f=unique(d.failed),m=unique(d.missing),p=unique(d.pending);
   add(a.total,ms);tally(a.status,d.status,ms);
   for(const k of f)tally(a.failures,k,ms);
-  if(f.length)tally(a.firstFailure,f[0],ms);if(f.length===1)tally(a.soleFailure,f[0],ms);
+  if(f.length)tally(a.firstFailure,f[0],ms);if(f.length===1){tally(a.soleFailure,f[0],ms);if(!m.length)tally(a.soleFailureWithoutMissing,f[0],ms);}
   for(const k of m){tally(a.missing,k,ms);if(!f.length)tally(a.missingWithoutFailure,k,ms);}
   for(const k of p)tally(a.pending,k,ms);
   for(const k of unique(d.relieved))tally(a.relieved,k,ms);
   if(d.status==="matched")add(p.length?a.matchedWithPending:a.matchedWithoutPending,ms);
  }
- assert.equal(a.total.ms-msBefore,day.sunset-day.sunrise);
+ assert.equal(a.total.ms-msBefore,sliceEnd-sliceStart);
  for(const s of statuses){
   const ws=unite(clipped,s);if(ws.length)a.daysByStatus[s]++;
   const w=a.windows[s]??=windowCount();for(const x of ws)tallyWindow(w,x);

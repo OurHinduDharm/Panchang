@@ -31,3 +31,14 @@ test("homa distinguishes both actual source rejections and verifies public adapt
  assert.deepEqual(a.failures.grahamukha,{rows:1,ms:100*minute});
  assert.throws(()=>homaCategoryDay(day,source,()=>({status:"calculated",windows:[w(0,150)],prohibited:[]})));
 });
+
+test("separate night research counts do not inflate daylight occurrence; sole failure with missing input is kept distinct",()=>{
+ const a=createCategoryAudit();recordCategoryDay(a,fixture,{period:"night"});const f=finalizeCategoryAudit(a);
+ assert.deepEqual(f.total,{rows:2,ms:50*minute});
+ assert.equal(f.windows.matched.ms,40*minute);
+ assert.deepEqual(f.soleFailureWithoutMissing.z,{rows:1,ms:10*minute});
+ const b=createCategoryAudit();
+ const d={...fixture,rows:[row(0,10,["x"],["personal"]),...fixture.rows.slice(1)],prohibited:[w(0,30),w(95,110)],unresolved:[]};
+ recordCategoryDay(b,d);
+ assert.equal(b.soleFailure.x.rows,1);assert.equal(b.soleFailureWithoutMissing.x,undefined);
+});
