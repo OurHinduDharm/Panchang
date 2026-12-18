@@ -121,6 +121,19 @@
     {
       "date": "2027-11-10",
       "dateLabel": "10 नवंबर",
+      "title": "ईगास-बग्वाल / बूढ़ी दिवाली",
+      "description": "उत्तराखण्ड में देवोत्थानी एकादशी के अवसर पर ईगास-बग्वाल मनाई जाती है। दीप जलाने, लोकगीत और भैलो खेलने की परंपरा है।",
+      "category": "उत्तराखण्ड लोकपर्व",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "sourceName": "उत्तराखण्ड शासन — 2027 सार्वजनिक अवकाश अधिसूचना, अनुसूची 1",
+      "sourceUrl": "https://uttarakhandnewsnetwork.com/wp-content/uploads/2026/12/uttarakhand-holiday-list-2027.pdf#page=1",
+      "secondarySourceName": "लोक भवन उत्तराखण्ड — ईगास-बग्वाल",
+      "secondarySourceUrl": "https://governoruk.gov.in/19-11-2026-governor-extends-greetings-to-the-people-of-uttarakhand-on-the-occasion-of-igas-bagwal/"
+    },
+    {
+      "date": "2027-11-10",
+      "dateLabel": "10 नवंबर",
       "title": "देवोत्थानी एकादशी (स्मार्त)",
       "description": "कार्तिक शुक्ल एकादशी पर भगवान विष्णु के योगनिद्रा से जागरण और चातुर्मास-समापन की परंपरा है। व्रत, विष्णु-पूजन, तुलसी-शालिग्राम आराधना और द्वादशी पारण किया जाता है। <a href=\"https://ourhindudharm.blogspot.com/2013/11/About-Shree-Hari-Prabodhini-Ekaadashi.html\" target=\"_blank\" rel=\"noopener noreferrer\">देवोत्थानी एकादशी का महत्व पढ़ें</a> <a href=\"http://ourhindudharm.blogspot.com/2014/10/About-Ekadashi-Vrat-Vidhan.html\" target=\"_blank\" rel=\"noopener noreferrer\">एकादशी व्रत का पवित्र विधान</a>",
       "category": "एकादशी",
