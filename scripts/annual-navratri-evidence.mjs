@@ -161,7 +161,12 @@ export function sharadBlockedGhataCalendar(row,byDate,raw) {
 function futureStartCalendar(row,byDate,nextByDate,location){
   const m=60000, ms=Date.parse;
   const [u,v,w]=row.windows;
-  if(row.index!==0||row.monthKind!=="regular"||!u||Number(u.date.slice(0,4))<2041)return null;
+  if(row.index!==0||row.monthKind!=="regular"||!u)return null;
+  const year=Number(u.date.slice(0,4));
+  // The same no-sunrise Chaitra geometry is witnessed in Guwahati
+  // in the separately verified 2027 release. Do not transfer any of
+  // the extension's Sharad or Magha policies to 2027.
+  if(year<2041&&!(year===2027&&row.month==="चैत्र"))return null;
   if(row.month==="चैत्र"&&row.sunriseCount===0&&row.windows.length===1){
     const d=byDate.get(u.date),n=nextByDate.get(u.date),r=ms(d?.sunrise),s=ms(d?.sunset),a=ms(u.start),b=ms(u.end);
     if(completeDay(d,n)&&d.tithis.map(t=>t.index).join(",")==="29,0,1"&&n.tithis[0]?.index===1&&
