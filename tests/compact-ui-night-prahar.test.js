@@ -587,8 +587,8 @@ test("Auto Sandhya leaves every out-of-window interval unselected at exact bound
 });
 
 
-test("Sandhya and Tarpana phrases read naturally before the final verb", () => {
-  const start = source.indexOf("function getKarmaPhrase()");
+test("Sandhya ends in upasishye and Tarpana keeps separate rite phrases", () => {
+  const start = source.indexOf("const SANKALP_VRATA_ACTS");
   const end = source.indexOf("\n/* =========================================================", start);
   assert.notEqual(start, -1);
   assert.notEqual(end, -1);
@@ -596,10 +596,10 @@ test("Sandhya and Tarpana phrases read naturally before the final verb", () => {
   vm.runInNewContext(source.slice(start, end), sandbox);
 
   const expected = {
-    pratah: "ममोपात्तसमस्तदुरितक्षयद्वारा श्रीगायत्रीप्रीत्यर्थं प्रातःसंध्योपासनं",
-    madhyahna: "ममोपात्तसमस्तदुरितक्षयद्वारा श्रीगायत्रीप्रीत्यर्थं मध्याह्नसंध्योपासनं",
-    sayam: "ममोपात्तसमस्तदुरितक्षयद्वारा श्रीगायत्रीप्रीत्यर्थं सायंसंध्योपासनं",
-    turiya: "ममोपात्तसमस्तदुरितक्षयद्वारा श्रीगायत्रीप्रीत्यर्थं तुरीयसंध्योपासनं"
+    pratah: "ममोपात्तसमस्तदुरितक्षयद्वारा श्रीगायत्रीप्रीत्यर्थं प्रातःसन्ध्यामुपासिष्ये",
+    madhyahna: "ममोपात्तसमस्तदुरितक्षयद्वारा श्रीगायत्रीप्रीत्यर्थं माध्याह्निकसन्ध्यामुपासिष्ये",
+    sayam: "ममोपात्तसमस्तदुरितक्षयद्वारा श्रीगायत्रीप्रीत्यर्थं सायंसन्ध्यामुपासिष्ये",
+    turiya: "ममोपात्तसमस्तदुरितक्षयद्वारा श्रीगायत्रीप्रीत्यर्थं तुरीयां सन्ध्यामुपासिष्ये"
   };
   for (const [sandhyaType, phrase] of Object.entries(expected)) {
     sandbox.sankalpState = {
@@ -608,6 +608,7 @@ test("Sandhya and Tarpana phrases read naturally before the final verb", () => {
       sandhyaType
     };
     assert.equal(sandbox.getKarmaPhrase(), phrase);
+    assert.equal(sandbox.formatSankalpEnding(sandbox.sankalpState,phrase,"करिष्ये"),phrase+"।");
   }
   sandbox.sankalpState = {
     type: "sandhya",
@@ -619,12 +620,12 @@ test("Sandhya and Tarpana phrases read naturally before the final verb", () => {
   sandbox.sankalpState = { type: "tarpana", tarpanaType: "tilanjali" };
   assert.equal(
     sandbox.getKarmaPhrase(),
-    "मम समस्तपितॄणाम् अक्षयतृप्त्यर्थं तिलाञ्जलि-तर्पणं"
+    "मम पितॄणां तृप्त्यर्थं तिलतर्पणं"
   );
   sandbox.sankalpState = { type: "tarpana", tarpanaType: "ekaparvan" };
   assert.equal(
     sandbox.getKarmaPhrase(),
-    "मम समस्तपितॄणाम् अक्षयतृप्त्यर्थं एकपार्वण-श्राद्धं"
+    "मम सङ्कल्पितपितॄणां तृप्त्यर्थं पार्वणश्राद्धं"
   );
 });
 
