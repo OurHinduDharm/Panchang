@@ -3248,7 +3248,9 @@ test("2035/2036/2037 witnessed Navratri worship dates require complete local ski
     const view=(raw,loc=location)=>reviewAnnualNavratri(raw,{location:loc}).find(r=>r.month===month&&r.monthKind==="regular"&&r.index===index);
     assert.equal(view(days).sunriseCount,0);
     assert.deepEqual(view(days).deviWorshipException,{date,evidence:id});
-    assert.equal(view(days,{latitude:28.61,longitude:77.21})?.deviWorshipException,undefined);
+    const delhi={name:"Delhi",latitude:28.6139,longitude:77.209,elevation:216};
+    const local=view(sampleFestivalPanchangDays(year,delhi,offset,13),delhi)?.deviWorshipException;
+    assert.deepEqual(local,month==="चैत्र"?{date,evidence:id}:undefined);
     const next=new Date(Date.parse(date)+86400000).toISOString().slice(0,10);
     assert.ok(!view(days.filter(d=>d.date!==next))?.deviWorshipException);
   }
@@ -3274,7 +3276,9 @@ test("2038 Chaitra Kushmanda selects the sole complete local sunrise day",()=>{
   const view=(raw,loc=location)=>reviewAnnualNavratri(raw,{location:loc}).find(r=>r.month==="चैत्र"&&r.monthKind==="regular"&&r.index===3);
   assert.deepEqual(view(days).sunriseDates,["2038-04-08","2038-04-09"]);
   assert.deepEqual(view(days).deviWorshipException,{date:"2038-04-08",evidence:"chaitra-chaturthi-local-first-complete-sunrise"});
-  assert.equal(view(days,{latitude:28.61,longitude:77.21})?.deviWorshipException,undefined);
+  const delhi={name:"Delhi",latitude:28.6139,longitude:77.209,elevation:216};
+  assert.deepEqual(view(sampleFestivalPanchangDays(2038,delhi,92,13),delhi)?.deviWorshipException,
+    {date:"2038-04-08",evidence:"chaitra-chaturthi-local-first-complete-sunrise"});
   assert.ok(!view(days.filter(d=>d.date!=="2038-04-09"))?.deviWorshipException);
 });
 
@@ -3289,7 +3293,9 @@ test("2039 repeated Chaturthi selects one full local sunrise day in each season"
     const view=(raw,loc=location)=>reviewAnnualNavratri(raw,{location:loc}).find(r=>r.month===month&&r.monthKind==="regular"&&r.index===3);
     assert.deepEqual(view(days).sunriseDates,[date,next]);
     assert.deepEqual(view(days).deviWorshipException,{date,evidence});
-    assert.equal(view(days,{latitude:28.61,longitude:77.21})?.deviWorshipException,undefined);
+    const delhi={name:"Delhi",latitude:28.6139,longitude:77.209,elevation:216};
+    const local=view(sampleFestivalPanchangDays(2039,delhi,offset,13),delhi)?.deviWorshipException;
+    assert.deepEqual(local,month==="चैत्र"?{date,evidence}:undefined);
     assert.ok(!view(days.filter(d=>d.date!==next))?.deviWorshipException);
   }
 });
