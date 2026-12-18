@@ -76,9 +76,11 @@ export function ordinarySamavedaWitness(year, dailyPanchang, location){
   const ordinary=candidates.length===1?firstDay:
     firstDay.overlap&&!secondDay.overlap?firstDay:secondDay;
   const pith=location?.latitude===29.5828&&location?.longitude===80.2182&&location?.elevation===1650;
-  // Owner's local dated witnesses are not a new universal fallback.
-  if(pith&&year===2041&&secondDay?.day.date==="2041-08-30"&&samePassage(firstDay,secondDay)&&
-     firstDay.full&&!secondDay.full&&secondDay.overlapMs>60000&&clean(firstDay.day)&&clean(secondDay.day)){
+  // Existing two-Aparahna precedence: one continuous regular Hasta,
+  // a complete first Aparahna and a real second overlap; both dates
+  // must be clean. This is a date-only witness, not a time window.
+  if(samePassage(firstDay,secondDay)&&firstDay.full&&!secondDay.full&&
+     secondDay.overlapMs>60000&&clean(firstDay.day)&&clean(secondDay.day)){
     return {date:secondDay.day.date,first:firstDay.day.date,last:secondDay.day.date,
       calendarBasis:"samaveda-local-two-aparahna-later-calendar"};
   }

@@ -298,3 +298,31 @@ test("Dev Deepawali chooses the corroborated local Pradosha without changing the
     assert.ok(result.events.some(e=>e.title==="कार्तिक पूर्णिमा व्रत"));
   }
 });
+
+test("Yamuna Chhath applies the same local morning decision independently of city", {timeout:180000}, async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const locations=[
+    [{name:"New Delhi",lat:28.6139,lon:77.209,elevation:216,timeZone:"Asia/Kolkata"},["2047-04-01"]],
+    [{name:"Almora",lat:29.59713,lon:79.65911,elevation:1600,timeZone:"Asia/Kolkata"},["2047-04-01"]],
+    [{name:"Varanasi",lat:25.31668,lon:83.01041,elevation:86,timeZone:"Asia/Kolkata"},[]]
+  ];
+  for(const [loc,expected] of locations){
+    const r=await calculateLocalPartialFestivalYear({year:2047,location:normalizeFestivalObserver(loc),rules,catalogue,astronomy});
+    const cards=r.events.filter(e=>e.title==="यमुना छठ / यमुना जयंती");
+    assert.deepEqual(cards.map(e=>e.date),expected);
+    assert.ok(cards.every(e=>!e.muhurtaRule));
+  }
+});
+
+test("Samaveda Upakarma uses continuous local Hasta across both Aparahnas", {timeout:180000}, async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const delhi=normalizeFestivalObserver({name:"Delhi",lat:28.65,lon:77.23,elevation:228,timeZone:"Asia/Kolkata"});
+  for(const [year,expected] of [[2041,["2041-08-30"]],[2050,[]]]){
+    const r=await calculateLocalPartialFestivalYear({year,location:delhi,rules,catalogue,astronomy});
+    const cards=r.events.filter(e=>e.title==="सामवेदियों का उपाकर्म");
+    assert.deepEqual(cards.map(e=>e.date),expected);
+    assert.ok(cards.every(e=>!e.muhurtaRule));
+  }
+});

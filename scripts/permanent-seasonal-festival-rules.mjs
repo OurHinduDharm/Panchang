@@ -797,7 +797,7 @@ const ordinaryUniqueNewRites=new Map([
 
 // Narrow sufficient cases based on the published calendars, not blanket
 // precedence for every Shashthi or Tritiya. The 60 s margin is numerical.
-function selectSeasonalSunriseException(contentKey,windows,candidates,days,byDate,location){
+function selectSeasonalSunriseException(contentKey,windows,candidates,days,byDate){
   const ms=Date.parse, margin=60000;
   if(contentKey==="यमुना छठ यमुना जयंती"&&candidates.length===2){
     const first=uniqueCompleteSunriseDay(windows,byDate);
@@ -808,11 +808,11 @@ function selectSeasonalSunriseException(contentKey,windows,candidates,days,byDat
     // muhurta (1/15 of daylight) on the second day. Not a puja-duration claim.
     if(end+margin<rise+(set-rise)/15)
       return {date:first,evidence:"yamuna-vriddhi-full-first-morning-short-second"};
-    // Local 2047 witness: the first morning is complete and the next
-    // has less than half of its first daylight fifth, not a new puja clock.
-    if(location?.latitude===29.5828&&location?.longitude===80.2182&&location?.elevation===1650&&
-       first==="2047-04-01"&&end>rise+margin&&end+margin<rise+(set-rise)/10)
-      return {date:first,evidence:"yamuna-pithoragarh-complete-first-morning"};
+    // The first complete local Shashthi day wins over a second dawn
+    // with less than half its first daylight fifth (Pithoragarh and
+    // New Delhi calendar witnesses). This is a date, not a puja window.
+    if(end>rise+margin&&end+margin<rise+(set-rise)/10)
+      return {date:first,evidence:"yamuna-local-complete-first-morning"};
 
   }
   if(contentKey==="हरियाली तीज"&&candidates.length===0&&windows.length===1){
@@ -1146,7 +1146,7 @@ export const majorFestivalRules = [
         // Do not borrow Rishi Panchami's earlier-day rule, another Navratri
         // rite's precedence, or assign a near-numerical-boundary date.
         if(candidates.length!==1)
-          return selectSeasonalSunriseException(contentKey,cycles[0].windows,candidates,days,byDate,provenance?.location);
+          return selectSeasonalSunriseException(contentKey,cycles[0].windows,candidates,days,byDate);
         const candidate=candidates[0];
         const a=Date.parse(candidate.start),b=Date.parse(candidate.end);
         if(window==="madhyahna" ? b-a<=60000 :
@@ -1434,8 +1434,12 @@ export const majorFestivalRules = [
     hinduTithi:"भाद्रपद शुक्ल हस्त नक्षत्र",calculate({year,dailyPanchang,provenance}){
       const witness=ordinarySamavedaWitness(year,dailyPanchang,provenance?.location);
       if(!witness)return {};
-      if(witness.calendarBasis)return {date:witness.date,evidence:witness.calendarBasis,hinduTithi:witness.hinduTithi};
+      if(witness.calendarBasis==="samaveda-local-adhika-hasta-after-ingress-conflict-calendar")
+        return {date:witness.date,evidence:witness.calendarBasis,hinduTithi:witness.hinduTithi};
       const result=resolveSamavedaAnnualDecision(dailyPanchang);
+      if(witness.calendarBasis)return result.status==="selected"&&
+        result.label==="भाद्रपद शुक्ल हस्त"&&result.date===witness.date
+        ?{date:witness.date,evidence:witness.calendarBasis}:{};
       return result.status==="selected"&&result.label==="भाद्रपद शुक्ल हस्त"&&result.date===witness.date
         ?{date:result.date,evidence:witness.fullAparahna
             ?"samaveda-regular-hasta-full-aparahna-local-dosha-checked"
