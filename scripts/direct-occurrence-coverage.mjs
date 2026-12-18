@@ -175,6 +175,37 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,
       first:c?.first,last:c?.last,mustHold:!date});
   }
+  // Score these standalone cards from the independent physical interval
+  // inventory, never from the rule output or a Holi-relative civil offset.
+  if(year>=2031&&year<=2050) for(const [contentKey,month,index] of [
+    ["रंग पंचमी","चैत्र",19],["आदि शंकराचार्य जयंती","वैशाख",4]
+  ]){
+    const ruleId="ordinary-restored-panchami",ms=Date.parse,m=60000;
+    const matches=physicalCycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has(month));
+    const c=matches.length===1?matches[0]:null;
+    let date;
+    if(c){
+      const i=days.findIndex(d=>d.date===c.first),j=days.findIndex(d=>d.date===c.last),lo=ms(c.start),hi=ms(c.end);
+      if(i>0&&j>=i&&j+1<days.length&&days.slice(i-1,j+1).every((d,k)=>{
+        const next=days[i+k];return completeDay(d,next)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(next.tithis[0]?.index);
+      })){
+        const rises=days.slice(i,j+1).filter(d=>lo<=ms(d.sunrise)&&ms(d.sunrise)<hi);
+        if(rises.length===1){
+          const [d]=rises,r=ms(d.sunrise);
+          if(lo+m<r&&r+m<hi)date=d.date;
+        }else if(rises.length===2){
+          const [a,b]=rises,r=ms(b.sunrise),z=ms(b.sunset);
+          if(completeSunriseDay(c,rises)===a.date&&r+m<hi&&5*(hi+m-r)<z-r)
+            date=a.date;
+        }else if(!rises.length&&index===4&&i===j){
+          const d=days[i],r=ms(d.sunrise),z=ms(d.sunset),n=ms(days[i+1].sunrise);
+          if(r+m<lo&&5*(lo+m-r)<2*(z-r)&&z+m<hi&&hi+m<n)date=d.date;
+        }
+      }
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,
+      first:c?.first,last:c?.last,mustHold:!date});
+  }
   const govatsaLoc=annual.location;
   if([2042,2043,2049].includes(year)&&govatsaLoc?.latitude===29.5828&&
      govatsaLoc?.longitude===80.2182&&govatsaLoc?.elevation===1650){

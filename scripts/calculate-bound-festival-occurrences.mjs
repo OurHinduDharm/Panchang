@@ -7,7 +7,7 @@ import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
 import {GOVATSA_RULE_ID, reviewAnnualKarakaChaturthi, reviewExistingNightRituals, selectGovatsaPradoshaDay} from "./annual-existing-ritual-evidence.mjs";
 import {reviewAnnualShraddha, selectPurnimaShraddhaAparahna, selectSarvapitriAparahna} from "./annual-shraddha-evidence.mjs";
-import {seasonalFestivalRules,majorFestivalRules,ordinaryHouseholdRites,kalkiJayanti,chaitraMahagauri,hasChaitraMahagauriDateOnlyScope,hasChaitraMahagauriEveningScope,hasChaitraMahagauriPreDawnScope,prepareMajorFestivalContext} from "./permanent-seasonal-festival-rules.mjs";
+import {seasonalFestivalRules,majorFestivalRules,ordinaryHouseholdRites,ordinaryCatalogueRestorations,kalkiJayanti,chaitraMahagauri,hasChaitraMahagauriDateOnlyScope,hasChaitraMahagauriEveningScope,hasChaitraMahagauriPreDawnScope,prepareMajorFestivalContext} from "./permanent-seasonal-festival-rules.mjs";
 import {assembleDirectShravanaWeekdays, calculateDirectShravanaWeekdays, enumerateShravanaWeekdayInventory} from "./calculate-direct-shravana-weekdays.mjs";
 
 function mahalayaDeathTithiRule(tithi, index) {
@@ -436,7 +436,15 @@ export function calculateMajorFestivalOccurrences(input) {
         row.muhurtaRule==="dev-deepawali-pradosh"
       ? {...row,title:"देव दीपावली"}
       : row)};
-  const bindings=[...majorFestivalRules,...(mahagauri?[chaitraMahagauri]:[]),...(decade?[kalkiJayanti]:[]),...(householdScope?ordinaryHouseholdRites:[])];
+  if(householdScope){
+    // Do not relabel the older Shankara–Surdas composite or its archive.
+    const restored=[
+      {key:"रंग पंचमी",title:"रंग पंचमी",category:"पर्व",description:"चैत्र कृष्ण पंचमी को रंग पंचमी मनाई जाती है। मालवा और महाराष्ट्र सहित कई क्षेत्रों में इस दिन रंगोत्सव की परंपरा है।"},
+      {key:"आदि शंकराचार्य जयंती",title:"आदि शंकराचार्य जयंती",category:"आचार्य जयंती",description:"वैशाख शुक्ल पंचमी पर आदि शंकराचार्य की जयंती मनाई जाती है। इस दिन उनके अद्वैत वेदांत-दर्शन और ग्रंथों का स्मरण किया जाता है।"}
+    ];
+    for(const row of restored)if(!catalogue.templates.some(t=>t.key===row.key))catalogue.templates.push(row);
+  }
+  const bindings=[...majorFestivalRules,...(mahagauri?[chaitraMahagauri]:[]),...(decade?[kalkiJayanti]:[]),...(householdScope?[...ordinaryHouseholdRites,...ordinaryCatalogueRestorations]:[])];
   const result=calculateFestivalOccurrences({...input,catalogue},bindings,prepareMajorFestivalContext);
   result.catalogue.templates=result.catalogue.templates.map(t=>t.key==="शारदीय नवरात्र महानवमी माँ सिद्धिदात्री"?{
     ...t,description:t.description.replace("सूर्योदय पर अष्टमी और दिन में नवमी तिथि की व्याप्ति होने से माँ महागौरी के साथ माँ सिद्धिदात्री का पूजन तथा महानवमी का विधान इसी दिन है।","महानवमी पर माँ सिद्धिदात्री की आराधना और नवमी हवन का विधान है।")

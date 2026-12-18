@@ -1014,6 +1014,42 @@ export const ordinaryHouseholdRites = [
 }));
 
 
+// Restored standalone identities from approved earlier public calendars.
+export const ordinaryCatalogueRestorations = [
+  ["रंग पंचमी","चैत्र",19,"चैत्र कृष्ण पंचमी",
+    "Indore district Ranga Panchami tradition, approved 2027/2028/2030 cards and local-day comparisons; Jetpur 2043 validates complete first Panchami before a short second morning."],
+  ["आदि शंकराचार्य जयंती","वैशाख",4,"वैशाख शुक्ल पंचमी",
+    "Sringeri Shankara Jayanti and approved 2026–2030 cards; named Drik city witnesses Pilani 2041, Delhi 2031 and Bisauli 2036."]
+].map(([contentKey,month,index,hinduTithi,source])=>({
+  contentKey,hinduTithi,source,ruleId:"ordinary-restored-panchami",ruleVersion:"1",
+  calculate({dailyPanchang}){
+    const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang)),ms=Date.parse,m=60000;
+    const cycles=reviewTithiWindowCycles(days,[[contentKey,month,index]],(d,n)=>[ms(d.sunrise),ms(n.sunrise)],"local-day")
+      .filter(c=>c.monthKind!=="adhika");
+    if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
+    const windows=cycles[0].windows,byDate=new Map(days.map(d=>[d.date,d]));
+    if(!windows.length)return {};
+    const rises=windows.filter(w=>w.start===byDate.get(w.date)?.sunrise);
+    const lo=ms(windows[0].start),hi=ms(windows.at(-1).end);
+    if(rises.length===1){
+      const r=ms(rises[0].start);
+      if(lo+m<r&&r+m<hi)return {date:rises[0].date,evidence:"restored-panchami-unique-sunrise"};
+    }
+    if(rises.length===2){
+      const date=uniqueCompleteSunriseDay(windows,byDate),d=byDate.get(rises[1].date),r=ms(d?.sunrise),s=ms(d?.sunset);
+      if(date===rises[0].date&&r+m<hi&&hi+m<r+(s-r)/5)
+        return {date,evidence:"restored-panchami-first-complete-short-next-morning"};
+    }
+    if(!rises.length&&index===4&&windows.length===1){
+      const w=windows[0],d=byDate.get(w.date),n=days[days.indexOf(d)+1];
+      const [r,z,next]=[d?.sunrise,d?.sunset,n?.sunrise].map(ms);
+      if(r+m<lo&&lo+m<r+(z-r)*2/5&&z+m<hi&&hi+m<next)
+        return {date:w.date,evidence:"shankara-panchami-skipped-sunrise-full-madhyahna"};
+    }
+    return {};
+  }
+}));
+
 export const majorFestivalRules = [
   {contentKey:"चैत्र नवरात्र पारण",ruleId:"chaitra-navratri-dashami-parana",ruleVersion:"1",
     source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; धर्मसिन्धु II, चैत्र तिथिनिर्णय; AstroSage Pithoragarh and Delhi witnesses 2041–2042. First local daylight Dashami, including the verified second-Navami-dawn morning pattern.",

@@ -661,3 +661,18 @@ test("six Dhumavati and Kamala dates preserve distinct date-only Mahavidya cards
     assert.deepEqual(events.filter(r=>r.title===title).map(r=>[r.date,r.muhurtaRule||""]),[[date,""]]);
  }
 });
+
+test("forty restored Panchami calendar cards remain standalone and time-free",()=>{
+ const fixture={
+  2031:["03-13","04-26"],2032:["04-01","05-14"],2033:["03-21","05-03"],2034:["03-10","04-23"],2035:["03-29","05-12"],
+  2036:["03-17","04-30"],2037:["03-06","04-20"],2038:["03-25","05-09"],2039:["03-15","04-28"],2040:["04-02","05-16"],
+  2041:["03-23","05-05"],2042:["03-12","04-24"],2043:["03-30","05-13"],2044:["03-18","05-02"],2045:["03-07","04-22"],
+  2046:["03-26","05-11"],2047:["03-16","04-30"],2048:["03-05","05-18"],2049:["03-24","05-07"],2050:["03-13","04-26"]
+ };
+ for(const [year,dates] of Object.entries(fixture)){
+   const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+year+".json",import.meta.url),"utf8"));
+   for(const [i,title] of ["रंग पंचमी","आदि शंकराचार्य जयंती"].entries())
+      assert.deepEqual(events.filter(r=>r.title===title).map(r=>[r.date,r.muhurtaRule||""]),[[year+"-"+dates[i],""]]);
+   assert.equal(events.some(r=>r.title==="श्री आदि शंकराचार्य एवं सूरदास जयंती"),false);
+ }
+});
