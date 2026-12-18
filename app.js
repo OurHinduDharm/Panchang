@@ -4419,7 +4419,8 @@ function getKarmaPhrase(){
     case "puja": {
       const dev = String(st.pujaDevta || "").trim() || "श्रीपरमेश्वर";
 
-      return `मम ${st.pujaKamna} ${dev}पूजनं`;
+      const purpose = st.pujaKamna.startsWith("मम ") ? st.pujaKamna : `मम ${st.pujaKamna}`;
+      return `${purpose} ${dev}पूजनं`;
     }
 
     case "vrat": {
@@ -4695,12 +4696,8 @@ function renderSankalpControls(){
 
   const buttonsHtml = Object.keys(typeLabels)
     .map(t => {
-      const active =
-        sankalpState.type === t
-          ? " active"
-          : "";
-
-      return `<button type="button" class="sankalp-type-btn${active}" data-type="${t}">${typeLabels[t]}</button>`;
+      const selected = sankalpState.type === t;
+      return `<button type="button" class="sankalp-type-btn${selected ? " active" : ""}" data-type="${t}" aria-pressed="${selected}">${selected ? '<span aria-hidden="true">✓ </span>' : ""}${typeLabels[t]}</button>`;
     })
     .join("");
 
@@ -4803,18 +4800,8 @@ function renderSankalpControls(){
           sankalpState.kartaMode = "self";
         }
 
-        container
-          .querySelectorAll(
-            ".sankalp-type-btn"
-          )
-          .forEach(b => {
-            b.classList.toggle(
-              "active",
-              b === btn
-            );
-          });
-
         renderSankalpControls();
+        container.querySelector('.sankalp-type-btn[aria-pressed="true"]')?.focus({preventScroll:true});
         updateSankalpText();
       });
     });
@@ -5294,19 +5281,19 @@ function renderSankalpTypeInputs(){
   } else if(st.type === "puja"){
     container.innerHTML = `
       <div class="ti-block">
-        <label class="ti-label">देवता का नाम</label>
+        <label class="ti-label" for="sankalpPujaDevta">देवता का नाम</label>
         <input type="text" id="sankalpPujaDevta" placeholder="जैसे गणेश, शिव, दुर्गा, लक्ष्मी" value="${escapeHtmlAttr(st.pujaDevta)}" autocomplete="off"/>
       </div>
       <div class="ti-block">
-        <label class="ti-label">कामना</label>
+        <label class="ti-label" for="sankalpPujaKamna">कामना</label>
         <select id="sankalpPujaKamna">
-          <option value="सर्वविघ्ननिवारणपूर्वकं चतुर्विधपुरुषार्थसिद्धये" ${st.pujaKamna==="सर्वविघ्ननिवारणपूर्वकं चतुर्विधपुरुषार्थसिद्धये"?"selected":""}>सर्वविघ्ननिवारणपूर्वकं चतुर्विधपुरुषार्थसिद्धये</option>
-          <option value="सर्वारिष्टशान्त्यर्थं" ${st.pujaKamna==="सर्वारिष्टशान्त्यर्थं"?"selected":""}>सर्वारिष्टशान्त्यर्थं</option>
-          <option value="भगवत्प्रीत्यर्थम्" ${st.pujaKamna==="भगवत्प्रीत्यर्थम्"?"selected":""}>भगवत्प्रीत्यर्थम्</option>
-          <option value="मम दीर्घायुष्यारोग्यप्राप्त्यर्थम्" ${st.pujaKamna==="मम दीर्घायुष्यारोग्यप्राप्त्यर्थम्"?"selected":""}>मम दीर्घायुष्यारोग्यप्राप्त्यर्थम् (उत्तम स्वास्थ्य और लंबी आयु हेतु)</option>
-          <option value="धनधान्यसमृद्धिसुखशान्त्यैश्वर्यप्राप्त्यर्थम्" ${st.pujaKamna==="धनधान्यसमृद्धिसुखशान्त्यैश्वर्यप्राप्त्यर्थम्"?"selected":""}>धनधान्यसमृद्धिसुखशान्त्यैश्वर्यप्राप्त्यर्थम् (धन, समृद्धि, सुख-शांति और ऐश्वर्य हेतु)</option>
-          <option value="पुत्रपौत्रादिवंशवृद्ध्यर्थम्" ${st.pujaKamna==="पुत्रपौत्रादिवंशवृद्ध्यर्थम्"?"selected":""}>पुत्रपौत्रादिवंशवृद्ध्यर्थम् (संतान और वंश वृद्धि हेतु)</option>
-          <option value="नवग्रहपीडानिवारणपूर्वकं अनुकूलतासिद्धये" ${st.pujaKamna==="नवग्रहपीडानिवारणपूर्वकं अनुकूलतासिद्धये"?"selected":""}>नवग्रहपीडानिवारणपूर्वकं अनुकूलतासिद्धये (नवग्रह शांति व अनुकूलता हेतु)</option>
+          <option value="सर्वविघ्ननिवारणपूर्वकं चतुर्विधपुरुषार्थसिद्धये" ${st.pujaKamna==="सर्वविघ्ननिवारणपूर्वकं चतुर्विधपुरुषार्थसिद्धये"?"selected":""}>बाधा निवारण और चार पुरुषार्थों की सिद्धि</option>
+          <option value="सर्वारिष्टशान्त्यर्थं" ${st.pujaKamna==="सर्वारिष्टशान्त्यर्थं"?"selected":""}>अनिष्टों की शांति</option>
+          <option value="भगवत्प्रीत्यर्थम्" ${st.pujaKamna==="भगवत्प्रीत्यर्थम्"?"selected":""}>भगवान की प्रसन्नता</option>
+          <option value="मम दीर्घायुष्यारोग्यप्राप्त्यर्थम्" ${st.pujaKamna==="मम दीर्घायुष्यारोग्यप्राप्त्यर्थम्"?"selected":""}>स्वास्थ्य और लंबी आयु</option>
+          <option value="धनधान्यसमृद्धिसुखशान्त्यैश्वर्यप्राप्त्यर्थम्" ${st.pujaKamna==="धनधान्यसमृद्धिसुखशान्त्यैश्वर्यप्राप्त्यर्थम्"?"selected":""}>धन, समृद्धि और सुख-शांति</option>
+          <option value="पुत्रपौत्रादिवंशवृद्ध्यर्थम्" ${st.pujaKamna==="पुत्रपौत्रादिवंशवृद्ध्यर्थम्"?"selected":""}>संतान और वंश वृद्धि</option>
+          <option value="नवग्रहपीडानिवारणपूर्वकं अनुकूलतासिद्धये" ${st.pujaKamna==="नवग्रहपीडानिवारणपूर्वकं अनुकूलतासिद्धये"?"selected":""}>नवग्रह शांति और अनुकूलता</option>
         </select>
       </div>
     `;

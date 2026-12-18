@@ -46,3 +46,51 @@ test("a thrown Sankalp copy fallback removes the temporary field and restores fo
   assert.equal(nodes.size,0);
   assert.equal(document.activeElement,button);
 });
+
+test("mobile Puja menu uses short Hindi labels and keeps all seven Sanskrit values",()=>{
+  const start=source.indexOf("function renderSankalpTypeInputs()");
+  const end=source.indexOf("function decodeHtmlEntities",start);
+  const phraseStart=source.indexOf("function getKarmaPhrase()");
+  const phraseEnd=source.indexOf("   IDENTITY CONSTRUCTION",phraseStart);
+  assert.ok(start>0&&end>start&&phraseStart>0&&phraseEnd>phraseStart);
+  const container={innerHTML:""};
+  const listeners={};
+  const state={type:"puja",pujaKamna:"सर्वारिष्टशान्त्यर्थं",pujaDevta:"गणेश"};
+  const env={
+    sankalpState:state,
+    escapeHtmlAttr:s=>s,
+    updateSankalpText(){},
+    document:{getElementById(id){
+      if(id==="sankalpTypeInputs")return container;
+      if(id==="sankalpPujaKamna"||id==="sankalpPujaDevta")return {addEventListener(type,fn){listeners[id]=fn;}};
+      return null;
+    }}
+  };
+  const karmaCode=source.slice(phraseStart,source.lastIndexOf("/*",phraseEnd));
+  vm.runInNewContext(karmaCode+source.slice(start,end)+"\nrenderSankalpTypeInputs();",env);
+  const expected=[
+    ["सर्वविघ्ननिवारणपूर्वकं चतुर्विधपुरुषार्थसिद्धये","बाधा निवारण और चार पुरुषार्थों की सिद्धि"],
+    ["सर्वारिष्टशान्त्यर्थं","अनिष्टों की शांति"],
+    ["भगवत्प्रीत्यर्थम्","भगवान की प्रसन्नता"],
+    ["मम दीर्घायुष्यारोग्यप्राप्त्यर्थम्","स्वास्थ्य और लंबी आयु"],
+    ["धनधान्यसमृद्धिसुखशान्त्यैश्वर्यप्राप्त्यर्थम्","धन, समृद्धि और सुख-शांति"],
+    ["पुत्रपौत्रादिवंशवृद्ध्यर्थम्","संतान और वंश वृद्धि"],
+    ["नवग्रहपीडानिवारणपूर्वकं अनुकूलतासिद्धये","नवग्रह शांति और अनुकूलता"]
+  ];
+  const options=[...container.innerHTML.matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g)].map(m=>[m[1],m[2]]);
+  assert.deepEqual(options,expected);
+  assert.match(container.innerHTML,/<label[^>]+for="sankalpPujaKamna">कामना<\/label>/);
+  assert.match(container.innerHTML,/<option value="सर्वारिष्टशान्त्यर्थं" selected>/);
+  for(const [value,label] of expected){
+    listeners.sankalpPujaKamna({target:{value}});
+    const phrase=env.getKarmaPhrase();
+    assert.equal(phrase,(value.startsWith("मम ")?value:"मम "+value)+" गणेशपूजनं");
+    assert.ok(!phrase.includes(label));
+  }
+});
+
+test("Sankalp type control communicates selected state and restores keyboard focus",()=>{
+  assert.match(source,/data-type="\$\{t\}" aria-pressed="\$\{selected\}"/);
+  assert.match(source,/<span aria-hidden="true">✓ <\/span>/);
+  assert.match(source,/sankalp-type-btn\[aria-pressed="true"\].*focus\(\{preventScroll:true\}\)/);
+});
