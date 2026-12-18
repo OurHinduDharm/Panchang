@@ -322,6 +322,31 @@ function uniqueEveningFestival(ruleId){
   };
 }
 
+// Kamala's annual calendar date is not a Lakshmi Puja time. Keep
+// ordinary Pradosha and use the corroborated two-day geometries only
+// as date-only fallbacks.
+function selectKamalaJayanti({year,dailyPanchang}){
+  const ordinary=uniqueEveningFestival("diwali-lakshmi-puja")({dailyPanchang});
+  if(ordinary.date||year<2041||year>2050)return ordinary;
+  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
+  const cycles=reviewTithiWindowCycles(days,[["kamala","कार्तिक",29]],
+    (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
+  if(cycles.length!==1||cycles[0].monthKind!=="regular"||cycles[0].windows.length!==2)return {};
+  const [a,b]=cycles[0].windows,i=days.findIndex(d=>d.date===a.date);
+  const [first,later,next]=days.slice(i,i+3),m=60000;
+  if(i<0||later?.date!==b.date||!next||!completeDay(first,later)||!completeDay(later,next)||
+     first.tithis[0]?.index!==28||later.tithis[0]?.index!==29||next.tithis[0]?.index!==0)return {};
+  const lo=Date.parse(a.start),hi=Date.parse(b.end),r=Date.parse(later.sunrise);
+  const s0=Date.parse(first.sunset),s1=Date.parse(later.sunset),r2=Date.parse(next.sunrise);
+  if(!(Date.parse(a.end)===r&&Date.parse(b.start)===r&&s0<r&&r<s1&&s1<r2))return {};
+  const end0=s0+(r-s0)/5,end1=s1+(r2-s1)/5;
+  if(s0+m<lo&&lo+m<end0&&s1+m<hi&&hi+m<end1&&hi-s1>end0-lo+m)
+    return {date:later.date,evidence:"kamala-dual-pradosha-later-longer"};
+  if(end0+m<lo&&lo+m<r&&r+(s1-r)*7/8+m<hi&&hi+m<s1)
+    return {date:later.date,evidence:"kamala-no-pradosha-later-amavasya-calendar"};
+  return {};
+}
+
 // Kartika Amavasya: separate date selection from the puja interval.
 export function selectReviewedDiwaliDate({year,dailyPanchang,provenance}){
   const ordinary=uniqueEveningFestival("diwali-lakshmi-puja")({dailyPanchang});
@@ -1178,9 +1203,9 @@ export const majorFestivalRules = [
     ["श्री धूमावती महाविद्या जयंती","ज्येष्ठ",7,"अष्टमी","madhyahna"]
   ].map(([contentKey,month,index,tithi,window])=>({
     contentKey,ruleId:"ordinary-annual-mahavidya-"+window,ruleVersion:window==="madhyahna"?"2":"1",
-    source:"Pithoragarh approved 2026–2030 catalogue and owner Drik 2031/2035/2036 or 2031/2035/2038 dedicated-page witnesses; empirical unique sunset or unique full Madhyahna respectively; 2035 Dhumavati guarded later sunrise and larger Madhyahna overlap; other ambiguous windows held; no claimed primary textual precedence.",
+    source:"Pithoragarh approved 2026–2030 catalogue and owner Drik 2031/2035/2036 or 2031/2035/2038 dedicated-page witnesses; empirical unique sunset or unique full Madhyahna respectively; Dhumavati later sunrise for the verified dual-overlap geometry (including 2035, 2042 and 2045 Pithoragarh); other ambiguous windows held; no claimed primary textual precedence.",
     hinduTithi:month+" शुक्ल "+tithi,
-    calculate({dailyPanchang}){
+    calculate({year,dailyPanchang}){
       const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
       const cycles=reviewTithiWindowCycles(days,[[contentKey,month,index]],
         (day,next)=>[Date.parse(day.sunrise),Date.parse(next.sunrise)],"local-day")
@@ -1210,6 +1235,12 @@ export const majorFestivalRules = [
            Date.parse(two.date)-Date.parse(one.date)===86400000&&
            two.overlap-one.overlap>60000)
           return {date:two.date,evidence:"mahavidya-madhyahna-dual-later-sunrise-longer"};
+        // Both windows intersect, but the local calendar witnesses select
+        // the one sunrise containing Ashtami. No timing is assigned.
+        if(year>=2041&&year<=2050&&!one.rise&&two.rise&&one.end===two.start&&
+           Date.parse(two.date)-Date.parse(one.date)===86400000&&
+           one.start>Date.parse(byDate.get(one.date)?.sunrise)+60000&&two.end>two.start+60000)
+          return {date:two.date,evidence:"dhumavati-dual-madhyahna-sole-ashtami-sunrise"};
       }
       return {};
     }
@@ -1249,13 +1280,13 @@ export const majorFestivalRules = [
     ruleId:"ordinary-annual-devi-"+window,ruleVersion:"1",
     source:contentKey==="श्री बाला त्रिपुरसुंदरी जयंती"?"Existing local 2026–2031 date witnesses; unique regular sunrise only; special precedence not inferred.":window==="nishita"?"Local Kali Nishitha tradition and same-city calendar witnesses: regular Krishna Ashtami; unique positive Nishitha, or complete later Nishitha following a partial first one. Two full windows remain unresolved.":window==="sayahna"?"Pithoragarh historical 2026–2031 and dedicated owner Drik 2034 Mar 28 / 2035 Apr 16 witnesses; empirical greatest positive overlap with final fifth of daylight (Sayahna), distinct from Ram Navami. Near ties or no overlap held; Tara-ratri text does not itself specify this precedence.":"Existing local catalogue, dedicated Drik Panchang Pithoragarh owner references 2029 Kali, 2036 Kamala, and regular Bhuvaneshwari Dwadashi witnesses. Unique ritual-window selection; uncertain or competing windows held.",
     hinduTithi:month+" "+tithi,
-    calculate({dailyPanchang}){
+    calculate({year,dailyPanchang}){
       if(contentKey==="श्री बाला त्रिपुरसुंदरी जयंती"){
         const regular=reviewAnnualBala(dailyPanchang).filter(c=>c.monthKind!=="adhika");
         if(regular.length!==1||regular[0].monthKind!=="regular"||!regular[0].udayaCandidateDate)return {};
         return {date:regular[0].udayaCandidateDate,evidence:"devi-regular-unique-udaya"};
       }
-      if(window==="pradosha")return uniqueEveningFestival("diwali-lakshmi-puja")({dailyPanchang});
+      if(window==="pradosha")return selectKamalaJayanti({year,dailyPanchang});
       const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
       const cycles=reviewTithiWindowCycles(days,[[contentKey,month,index]],
         (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");

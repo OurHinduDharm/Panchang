@@ -3470,3 +3470,35 @@ test("Proshthapadi Purnima prefers the longer of two partial Aparahnas, not the 
     assert.equal(selectPurnimaShraddhaAparahna(profile),null);
   }
 });
+
+test("Dhumavati dual Madhyahna dates follow the sole sunrise recorded in matching calendars",()=>{
+  const rule=majorFestivalRules.find(r=>r.contentKey==="श्री धूमावती महाविद्या जयंती");
+  const pith={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const cases=[
+    [2042,"2042-05-27",[pith,{name:"Proddatur",latitude:14.7502,longitude:78.5481,elevation:158}]],
+    [2045,"2045-06-22",[pith]],
+    [2049,"2049-06-09",[pith,{name:"Jaffna",latitude:9.6684,longitude:80.0074,elevation:5}]],
+    [2050,"2050-05-29",[pith,{name:"Khairagarh",latitude:21.4214,longitude:80.9797,elevation:308}]]
+  ];
+  for(const [year,date,locations] of cases){
+    const offset=(Date.UTC(year,4,1)-Date.UTC(year,0,1))/86400000;
+    for(const location of locations)assert.deepEqual(rule.calculate({year,dailyPanchang:
+      sampleFestivalPanchangDays(year,location,offset,70)}),{date,evidence:"dhumavati-dual-madhyahna-sole-ashtami-sunrise"});
+  }
+});
+
+test("Kamala dates remain tied to local Amavasya and not the Diwali clock widget",()=>{
+  const rule=majorFestivalRules.find(r=>r.contentKey==="श्री कमला महाविद्या जयंती");
+  const pith={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const cases=[
+    [2046,"2046-10-29","kamala-no-pradosha-later-amavasya-calendar",
+      [pith,{name:"Ranaghat",latitude:23.1762,longitude:88.5662,elevation:15}]],
+    [2050,"2050-11-14","kamala-dual-pradosha-later-longer",
+      [pith,{name:"Jessore",latitude:23.1697,longitude:89.2137,elevation:10}]]
+  ];
+  for(const [year,date,evidence,locations] of cases){
+    const offset=(Date.UTC(year,9,1)-Date.UTC(year,0,1))/86400000;
+    for(const location of locations)assert.deepEqual(rule.calculate({year,dailyPanchang:
+      sampleFestivalPanchangDays(year,location,offset,60)}),{date,evidence});
+  }
+});

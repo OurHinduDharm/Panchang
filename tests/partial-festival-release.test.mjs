@@ -652,3 +652,12 @@ test("Narada, Proshthapadi Purnima Shraddha and Kansa releases only add their un
     assert.deepEqual(events.filter(r=>r.title===title).map(r=>[r.date,r.muhurtaRule||""]),[[date,""]]);
   }
 });
+
+test("six Dhumavati and Kamala dates preserve distinct date-only Mahavidya cards",()=>{
+ const D="श्री धूमावती महाविद्या जयंती",K="श्री कमला महाविद्या जयंती";
+ for(const [y,date,title] of [[2042,"2042-05-27",D],[2045,"2045-06-22",D],
+   [2046,"2046-10-29",K],[2049,"2049-06-09",D],[2050,"2050-05-29",D],[2050,"2050-11-14",K]]){
+    const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+y+".json",import.meta.url),"utf8"));
+    assert.deepEqual(events.filter(r=>r.title===title).map(r=>[r.date,r.muhurtaRule||""]),[[date,""]]);
+ }
+});

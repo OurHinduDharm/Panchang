@@ -857,6 +857,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             const winners=active.filter(x=>x.ms===maximum);
             if(winners.length===1&&maximum>60000&&active.every(x=>x===winners[0]||maximum-x.ms>60000))date=winners[0].date;
           }else if(active.length===1&&active[0].ms>60000)date=active[0].date;
+          else if(window==="pradosha"&&year>=2041&&year<=2050&&j===i+1){
+            const f=days[i],l=days[j],n=days[j+1],m=60000;
+            const a=Date.parse(f.sunset),r=Date.parse(l.sunrise),b=Date.parse(l.sunset),r2=Date.parse(n.sunrise);
+            const p=(4*a+r)/5,q=(4*b+r2)/5;
+            if(f.tithis[0]?.index===28&&l.tithis[0]?.index===29&&n.tithis[0]?.index===0){
+              if(active.length===2&&a+m<lo&&lo+m<p&&b+m<hi&&hi+m<q&&active[1].ms>active[0].ms+m)date=l.date;
+              if(!active.length&&p+m<lo&&lo+m<r&&8*(hi-m)>r+7*b&&hi+m<b)date=l.date;
+            }
+          }
           else if(window==="nishita"&&active.length===2){
             const [lead,main]=active;
             if(!lead.full&&main.full&&lead.dawn<lo&&lo<=main.dawn&&main.dawn<hi&&
@@ -897,6 +906,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           if(!first.full&&!second.full&&first.rise<lo&&lo<=second.rise&&second.rise<hi&&
              Date.parse(second.date)-Date.parse(first.date)===86400000&&
              second.overlapMs-first.overlapMs>60000)date=second.date;
+          if(!date&&year>=2041&&year<=2050&&first.rise+60000<lo&&lo<=second.rise&&second.rise+60000<hi&&
+             Date.parse(second.date)-Date.parse(first.date)===86400000)date=second.date;
         }
       }
     }
