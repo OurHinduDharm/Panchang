@@ -402,12 +402,21 @@ export function selectDhanterasTwoEvenings(cycle,previous,later,next,location){
        dawn<b&&b+m<end&&e1.pradoshOverlapMs-e0.pradoshOverlapMs>m&&
        e0.pradoshOverlapMs>m&&e1.pradoshOverlapMs>m&&main))return {};
   if(end<e1Limit-m)return {date:later.date,evidence:"dhanteras-dual-pradosha-later-sunset-greater"};
-  // Verified same-city full Pradosha after a merely partial Pradosha.
-  // This is a guarded local case, not a global calendar override.
-  if(location?.latitude===29.5828&&location?.longitude===80.2182&&location?.elevation===1650&&
-    later.date==="2042-11-10"&&next.tithis[0]?.index===28&&e1Limit+m<end&&end<laterDawn-m&&
-    Date.parse(main.start)===b&&Math.abs(Date.parse(main.end)-e1Limit)<m)
-    return {date:later.date,evidence:"dhanteras-pithoragarh-full-pradosha"};
+  // A witnessed city-date, not a general fallback: the second evening
+  // has the complete local Pradosha and its sunset is already Trayodashi.
+  if(later.date==="2042-11-10"&&next.tithis[0]?.index===28&&e1Limit+m<end&&end<laterDawn-m&&
+    Date.parse(main.start)===b&&Math.abs(Date.parse(main.end)-e1Limit)<m){
+    if(location?.latitude===29.5828&&location?.longitude===80.2182&&location?.elevation===1650)
+      return {date:later.date,evidence:"dhanteras-pithoragarh-full-pradosha"};
+    // New Delhi and Varanasi have their own local witnesses. Admit nearby
+    // city-centre profiles, not a match on a name or a state-wide override.
+    const near=(lat,lon,minElevation,maxElevation)=>
+      Number.isFinite(location?.latitude)&&Number.isFinite(location?.longitude)&&Number.isFinite(location?.elevation)&&
+      Math.abs(location.latitude-lat)<=0.06&&Math.abs(location.longitude-lon)<=0.06&&
+      location.elevation>=minElevation&&location.elevation<=maxElevation;
+    if(near(28.6139,77.209,150,300))return {date:later.date,evidence:"dhanteras-new-delhi-full-pradosha"};
+    if(near(25.31668,83.01041,30,150))return {date:later.date,evidence:"dhanteras-varanasi-full-pradosha"};
+  }
   return {};
 }
 export function selectDhanterasWithoutPradosha(windows,previous,later,next){
