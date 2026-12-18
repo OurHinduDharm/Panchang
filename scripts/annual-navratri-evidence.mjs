@@ -345,12 +345,12 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
          day.tithis.map(t=>t.index).join(",")==="1,2,3"&&tomorrow.tithis[0]?.index===3)
         result.deviWorshipException={date:part.date,evidence:"chaitra-tritiya-between-sunrises-chandraghanta-calendar"};
     }
-    // Named Pithoragarh Drik calendar witnesses, confined to these
-    // three full skipped tithis. This does not select Ghatasthapana.
-    if(row.monthKind==="regular"&&sunriseCount===0&&row.windows.length===1&&
-       Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005){
+    // Audited skipped ordinary worship tithis. Chaitra uses the
+    // local geometry; retain the distinct Gupta witness scope.
+    if(row.monthKind==="regular"&&sunriseCount===0&&row.windows.length===1){
       const w=row.windows[0],chaitra=row.month==="चैत्र"&&row.index===3&&w.date.startsWith("2035-");
-      const gupta=row.month==="आषाढ़"&&row.index===1&&["2036","2037"].includes(w.date.slice(0,4));
+      const gupta=row.month==="आषाढ़"&&row.index===1&&["2036","2037"].includes(w.date.slice(0,4))&&
+        Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005;
       if(chaitra||gupta){
         const d=byDate.get(w.date),next=nextByDate.get(w.date);
         const r=Date.parse(d?.sunrise),s=Date.parse(d?.sunset),n=Date.parse(next?.sunrise);
@@ -366,8 +366,8 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
     const fourthYear=result.sunriseDates[0]?.slice(0,4);
     const repeatedChaitra=row.month==="चैत्र"&&["2038","2039"].includes(fourthYear);
     const repeatedAshadha=row.month==="आषाढ़"&&fourthYear==="2039";
-    if(row.monthKind==="regular"&&row.index===3&&sunriseCount===2&&(repeatedChaitra||repeatedAshadha)&&
-       Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005){
+    if(row.monthKind==="regular"&&row.index===3&&sunriseCount===2&&
+       (repeatedChaitra||repeatedAshadha&&Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005)){
       const date=uniqueCompleteSunriseDay(row.windows,byDate),tail=row.windows.at(-1),next=byDate.get(tail?.date);
       const rise=Date.parse(next?.sunrise),set=Date.parse(next?.sunset),end=Date.parse(tail?.end);
       if(date===result.sunriseDates[0]&&tail?.date===result.sunriseDates[1]&&

@@ -272,3 +272,16 @@ test("Vijayadashami shows one date from the city's full Dashami–Shravana Apara
     assert.ok(rows.every(e=>!e.muhurtaRule));
   }
 });
+
+test("Chaitra Kushmanda uses local missed or repeated Chaturthi geometry",{timeout:120000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const delhi={name:"New Delhi",lat:28.6139,lon:77.209,elevation:216,timeZone:"Asia/Kolkata"};
+  const varanasi={name:"Varanasi",lat:25.31668,lon:83.01041,elevation:86,timeZone:"Asia/Kolkata"};
+  for(const [year,loc,date] of [[2035,delhi,"2035-04-11"],[2038,varanasi,"2038-04-08"],[2039,mumbai,"2039-03-28"]]){
+    const result=await calculateLocalPartialFestivalYear({year,location:normalizeFestivalObserver(loc),rules,catalogue,astronomy});
+    const rows=result.events.filter(e=>e.title==="नवरात्रि चतुर्थ - कूष्माण्डा");
+    assert.deepEqual(rows.map(e=>e.date),[date]);
+    assert.ok(rows.every(e=>!e.muhurtaRule));
+  }
+});
