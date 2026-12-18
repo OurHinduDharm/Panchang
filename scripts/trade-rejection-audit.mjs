@@ -74,3 +74,26 @@ export function recordTradeRejection(audit,row){
     tally(audit.scopeOnlyCombinations,JSON.stringify(scope),ms);
   }
 }
+
+// Deterministic diagnostics only. Thresholds are practical planning metrics,
+// not shastric eligibility or a new publication rule.
+export const PRACTICAL_MINUTES=Object.freeze([1,3,5,10,15,30,60]);
+export function createWindowDurationAudit(){
+  return {windows:0,ms:0,minMs:null,maxMs:null,atLeast:Object.fromEntries(PRACTICAL_MINUTES.map(n=>[String(n),{windows:0,ms:0}]))};
+}
+export function recordWindowDuration(a,w){
+  assert.ok(Number.isSafeInteger(w.start)&&Number.isSafeInteger(w.end)&&w.end>w.start);
+  const ms=w.end-w.start;a.windows++;a.ms+=ms;
+  a.minMs=a.minMs===null?ms:Math.min(a.minMs,ms);a.maxMs=a.maxMs===null?ms:Math.max(a.maxMs,ms);
+  for(const n of PRACTICAL_MINUTES)if(ms>=60000*n){a.atLeast[n].windows++;a.atLeast[n].ms+=ms;}
+}
+export function stageFunnel(a){
+  let remaining={...a.total};
+  const rules=Object.keys(a.failures).sort().map(rule=>{
+    const drop={...(a.firstFailure[rule]??metric())};
+    remaining={rows:remaining.rows-drop.rows,ms:remaining.ms-drop.ms};
+    return {rule,independentlyRejected:a.failures[rule],drop,remaining};
+  });
+  assert.deepEqual(remaining,a.noRecordedFailure);
+  return {order:"lexicographic-diagnostic-not-shastric-precedence",rules,remainingWithoutRecordedFailure:remaining,status:a.status};
+}

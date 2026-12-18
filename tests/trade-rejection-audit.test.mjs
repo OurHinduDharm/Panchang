@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createTradeRejectionAudit,recordTradeRejection} from "../scripts/trade-rejection-audit.mjs";
+import {createTradeRejectionAudit,recordTradeRejection,createWindowDurationAudit,recordWindowDuration,stageFunnel} from "../scripts/trade-rejection-audit.mjs";
 import {tradeCompositeDay,tradeDecision} from "../muhurta-trade-composite.mjs";
 
 const status=(failed,missing)=>failed.length?"not-matched":missing.length?"unavailable":"matched";
@@ -95,4 +95,22 @@ test("strict nine-graha sale has a structural node conflict for every possible a
     assert.equal(result.status,"not-matched");
     assert.ok(result.failed.includes("malefics-3-6-11"));
   }
+});
+
+test("continuous window duration cutoffs count whole windows and exact milliseconds",()=>{
+ const a=createWindowDurationAudit();
+ for(const ms of [1,59999,60000,179999,180000,899999,900000,1800000,3600000])recordWindowDuration(a,{start:10,end:10+ms});
+ assert.equal(a.windows,9);assert.equal(a.minMs,1);assert.equal(a.maxMs,3600000);
+ assert.deepEqual(a.atLeast["15"],{windows:3,ms:6300000});
+ assert.deepEqual(a.atLeast["30"],{windows:2,ms:5400000});
+ assert.equal(a.atLeast["1"].windows,7);
+ assert.throws(()=>recordWindowDuration(a,{start:0,end:0}));
+});
+test("deterministic funnel uses disjoint first failures and preserves no-recorded-failure",()=>{
+ const a=createTradeRejectionAudit();
+ for(const row of [partition({start:0,end:10,failed:["a","b"]}),partition({start:10,end:30,failed:["b"]}),partition({start:30,end:60,missing:["unknown"]})])recordTradeRejection(a,row);
+ const f=stageFunnel(a.source);
+ assert.deepEqual(f.rules.map(x=>[x.rule,x.drop,x.remaining]),[["a",{rows:1,ms:10},{rows:2,ms:50}],["b",{rows:1,ms:20},{rows:1,ms:30}]]);
+ assert.deepEqual(f.remainingWithoutRecordedFailure,{rows:1,ms:30});
+ assert.deepEqual(f.status.unavailable,{rows:1,ms:30});
 });
