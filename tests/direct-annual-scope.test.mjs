@@ -3552,3 +3552,14 @@ test("Hala date uses local sole sunrise or first full Madhyahna without inventin
   }
  }
 });
+
+test("Vijayadashami chooses the complete Dashami–Shravana Aparahna, not a fixed earlier or later day",()=>{
+  const rule=majorFestivalRules.find(r=>r.ruleId==="vijayadashami-aparahna");
+  const pith={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650,timezone:"Asia/Kolkata"};
+  const delhi={name:"Delhi",latitude:28.65,longitude:77.23,elevation:228,timezone:"Asia/Kolkata"};
+  const basis="dharmasindhu-vijaya-dual-aparahna-unique-full-shravana";
+  for(const [year,loc,date] of [[2026,pith,"2026-10-20"],[2046,delhi,"2046-10-09"]]){
+    const offset=(Date.UTC(year,9,2)-Date.UTC(year,0,1))/86400000;
+    assert.deepEqual(rule.calculate({year,dailyPanchang:sampleFestivalPanchangDays(year,loc,offset,23)}),{date,evidence:basis});
+  }
+});

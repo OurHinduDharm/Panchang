@@ -1509,6 +1509,23 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         }
       }
     }
+    if(cycle&&ruleId==="vijayadashami-aparahna"){
+      const i=days.findIndex(d=>d.date===cycle.first);
+      const [first,later,next]=days.slice(Math.max(0,i),i+3);
+      const start=Date.parse(cycle.start),end=Date.parse(cycle.end);
+      if(i>=0&&later?.date===cycle.last&&completeDay(first,later)&&completeDay(later,next)){
+        const spans=[first,later].map(d=>{
+          const rise=Date.parse(d.sunrise),set=Date.parse(d.sunset);
+          const lo=(2*rise+3*set)/5,hi=(rise+4*set)/5;
+          const nk=completeNakshatraWindow(normalizeAnnualIndexedIntervals(d.nakshatraIntervals,27),lo,hi);
+          return {date:d.date,overlap:Math.min(end,hi)-Math.max(start,lo),
+            full:start<=lo&&end>=hi,nk};
+        });
+        const preferred=spans.filter(v=>v.full&&v.nk?.length&&v.nk.every(n=>n.index===21));
+        if(preferred.length===1&&spans.every(v=>v.overlap>60000&&v.nk?.length)&&
+           spans.find(v=>v!==preferred[0]).nk.every(n=>n.index!==21))ritualDate=preferred[0].date;
+      }
+    }
     if(cycle&&year>=2041&&ruleId==="janmashtami-smarta-nishita"){
       const i=days.findIndex(d=>d.date===cycle.first);
       const [first,later,next]=days.slice(i,i+3);

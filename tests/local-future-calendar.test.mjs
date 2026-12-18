@@ -256,3 +256,19 @@ test("Govatsa uses the whole local Pradosha without adding a puja time",{timeout
     assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule]),date?[[date,"govatsa-dwadashi-calendar-only"]]:[]);
   }
 });
+
+test("Vijayadashami shows one date from the city's full Dashami–Shravana Aparahna",{timeout:120000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const cities=[
+    {name:"New Delhi",lat:28.6139,lon:77.209,elevation:216,timeZone:"Asia/Kolkata"},
+    {name:"Varanasi",lat:25.31668,lon:83.01041,elevation:86,timeZone:"Asia/Kolkata"},
+    mumbai
+  ];
+  for(const loc of cities){
+    const result=await calculateLocalPartialFestivalYear({year:2046,location:normalizeFestivalObserver(loc),rules,catalogue,astronomy});
+    const rows=result.events.filter(e=>e.title==="दशहरा / विजयादशमी");
+    assert.deepEqual(rows.map(e=>e.date),["2046-10-09"]);
+    assert.ok(rows.every(e=>!e.muhurtaRule));
+  }
+});
