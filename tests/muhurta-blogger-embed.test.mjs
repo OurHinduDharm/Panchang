@@ -44,6 +44,17 @@ test("Public muhurta navigation stays on OurHinduDharm Blogger",async()=>{
  }
 });
 
+test("Blogger embeds display OurHinduDharm branding and descriptive titles",async()=>{
+ const shubh=await readFile(new URL("../docs/shubh-muhurat-blogger-snippet.html",import.meta.url),"utf8");
+ const krishi=await readFile(new URL("../docs/krishi-panchang-blogger-snippet.html",import.meta.url),"utf8");
+ const preview=await readFile(new URL("../shubh-muhurat.html",import.meta.url),"utf8");
+ assert.ok(shubh.includes('OurHinduDharm · स्थानानुसार शुभ मुहूर्त'));
+ assert.ok(shubh.includes('title="शुभ मुहूर्त एवं विशेष पुण्यकाल — OurHinduDharm"'));
+ assert.ok(krishi.includes('OurHinduDharm · भारतीय कृषि परम्परा'));
+ assert.ok(krishi.includes('title="OurHinduDharm — भारतीय कृषि पंचांग"'));
+ assert.ok(preview.includes('<title>शुभ मुहूर्त – पूजा, साधना एवं विशेष पुण्यकाल | OurHinduDharm</title>'));
+});
+
 test("Shubh Muhurat guidance describes available features without obsolete limitation prose",async()=>{
  const html=await readFile(new URL("../docs/shubh-muhurat-blogger-snippet.html",import.meta.url),"utf8");
  const reading=html.slice(html.indexOf('<section class="ohd-reading"'));
