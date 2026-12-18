@@ -638,7 +638,14 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           return completeDay(d,next)&&[d.tithis.at(-1).index,(d.tithis.at(-1).index+1)%30].includes(next.tithis[0]?.index);
         })){ 
           if(candidate.rises.length===1)date=candidate.rises[0].date;
-          else if(index===29){
+          else if(index===15){
+            const [first,second]=candidate.rises, prior=days[a], m=60000;
+            const lo=Date.parse(cycle.start),hi=Date.parse(cycle.end),r=Date.parse(second.sunrise);
+            if(b===a+2&&days[a+1]===first&&days[b]===second&&prior.sunriseMasa==="वैशाख"&&
+               first.sunriseMasa===month&&second.sunriseMasa===month&&
+               Date.parse(prior.sunrise)<lo&&lo+m<Date.parse(first.sunrise)&&
+               r+m<hi&&5*(hi+m-r)<Date.parse(second.sunset)-r)date=first.date;
+          }else if(index===29){
             const [first,second]=candidate.rises, r1=Date.parse(first.sunrise),r2=Date.parse(second.sunrise),s2=Date.parse(second.sunset);
             if(first.sunriseMasa===month&&second.sunriseMasa===month&&Date.parse(second.date)-Date.parse(first.date)===86400000&&
               Date.parse(cycle.start)<r1-60000&&r1<Date.parse(first.sunset)&&Date.parse(first.sunset)<r2&&
@@ -711,6 +718,14 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
                r2+m<end&&5*(end+m-r2)<s2-r2){
               date=first.date;
               kansaBasis="kansa-vadh-full-first-sunrise-short-next-tail";
+            }
+          }
+          if(contentKey==="कंस वध"&&!candidates.length&&i===j){
+            const dawn=Date.parse(days[i].sunrise),dusk=Date.parse(days[i].sunset),next=Date.parse(days[i+1].sunrise);
+            const lo=Date.parse(c.start),hi=Date.parse(c.end),m=60000;
+            if(dawn+m<lo&&5*(lo+m-dawn)<dusk-dawn&&dusk+m<hi&&hi+m<next){
+              date=days[i].date;
+              kansaBasis="kansa-vadh-skipped-sunrise-dashami-morning-through-sunset";
             }
           }
           if(contentKey==="गोस्वामी तुलसीदास जयंती"&&!candidates.length&&i===j&&c.first==="2045-08-18"&&
@@ -1510,8 +1525,11 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       if(!windows.every(w=>w.from<w.to))return [];
       const positive=windows.filter(w=>w.lo<w.hi);
       const full=positive.filter(w=>w.lo===w.from&&w.hi===w.to);
-      const chosen=positive.length===1?positive[0]:
-        positive.length===2&&full.length===1?full[0]:null;
+      let chosen=positive.length===1?positive[0]:positive.length===2&&full.length===1?full[0]:null;
+      if(!chosen&&positive.length===2&&!full.length){
+        const [a,b]=positive,diff=(a.hi-a.lo)-(b.hi-b.lo);
+        if(Math.abs(diff)>60000)chosen=diff>0?a:b;
+      }
       return [{first:c.first,last:c.last,date:chosen&&chosen.hi-chosen.lo>60000?chosen.date:undefined}];
     });
     const c=candidates.length===1?candidates[0]:null;

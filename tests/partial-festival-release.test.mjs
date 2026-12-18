@@ -644,3 +644,11 @@ test("two Adyakali date-only cards are independent of Janmashtami and Kalashtami
   assert.deepEqual(rows.map(r=>[r.date,r.hinduTithi,r.muhurtaRule]),[[date,"भाद्रपद कृष्ण अष्टमी",""]]);
  }
 });
+
+test("Narada, Proshthapadi Purnima Shraddha and Kansa releases only add their unique date cards",()=>{
+  for(const [y,date,title] of [[2043,"2043-05-24","देवर्षि नारद जी की जयन्ती"],
+      [2047,"2047-09-03","पूर्णिमा श्राद्ध"],[2049,"2049-11-04","कंस वध"]]){
+    const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+y+".json",import.meta.url),"utf8"));
+    assert.deepEqual(events.filter(r=>r.title===title).map(r=>[r.date,r.muhurtaRule||""]),[[date,""]]);
+  }
+});

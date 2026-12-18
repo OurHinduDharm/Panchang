@@ -3434,3 +3434,39 @@ test("Adyakali prefers complete later Nishitha over partial first but holds two 
     assert.deepEqual(assess(year,location),{date,evidence:"devi-kali-complete-later-nishita"});
   assert.deepEqual(assess(2048,tohana),{});
 });
+
+test("Narada complete first Pratipada and Kansa sole early Dashami corroborate local witness cities",()=>{
+  const pith={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const khammam={name:"Khammam",latitude:17.2477,longitude:80.1437,elevation:107};
+  const narayangarh={name:"Narayangarh",latitude:30.483333,longitude:77.133333,elevation:0};
+  const cases=[
+    ["देवर्षि नारद जी की जयन्ती",2043,4,"2043-05-24","narada-vriddhi-first-complete-pratipada",[pith,narayangarh]],
+    ["कंस वध",2049,10,"2049-11-04","kansa-vadh-skipped-sunrise-dashami-morning-through-sunset",[pith,khammam]]
+  ];
+  for(const [title,year,month,date,evidence,locations] of cases){
+    const rule=majorFestivalRules.find(r=>r.contentKey===title);
+    const offset=(Date.UTC(year,month,1)-Date.UTC(year,0,1))/86400000;
+    for(const location of locations){
+      const dailyPanchang=sampleFestivalPanchangDays(year,location,offset,40);
+      assert.deepEqual(rule.calculate({year,dailyPanchang,provenance:{location}}),{date,evidence});
+    }
+  }
+});
+
+test("Proshthapadi Purnima prefers the longer of two partial Aparahnas, not the monthly fast",async()=>{
+  const {reviewAnnualShraddha,selectPurnimaShraddhaAparahna}=await import("../scripts/annual-shraddha-evidence.mjs");
+  const year=2047,offset=(Date.UTC(year,7,20)-Date.UTC(year,0,1))/86400000;
+  for(const location of [
+    {name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650},
+    {name:"Gevrai",latitude:19.254,longitude:75.7502,elevation:465}
+  ]){
+    const profile=reviewAnnualShraddha({dailyPanchang:sampleFestivalPanchangDays(year,location,offset,70)});
+    const row=selectPurnimaShraddhaAparahna(profile);
+    assert.equal(row.ritualCandidateDate,"2047-09-03");
+    assert.equal(row.reason,"greater-aparahna-overlap");
+    assert.ok(row.aparahna.every(w=>w.durationMs>0&&!w.full));
+    // A near-tie with neither window complete remains held.
+    row.aparahna[1].durationMs=row.aparahna[0].durationMs-60000;
+    assert.equal(selectPurnimaShraddhaAparahna(profile),null);
+  }
+});
