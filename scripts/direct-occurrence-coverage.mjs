@@ -1997,8 +1997,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         date=full;futureNavBasis="chaitra-siddhidatri-first-full-navami-short-second-dawn";
       }
     }
-    if(month==="चैत्र"&&index===6&&futureLocal&&cycle&&cycle.first===cycle.last&&!rises.length&&
-       ["2042-03-27","2043-04-15"].includes(cycle.first)){
+    if(year>=2041&&month==="चैत्र"&&index===6&&cycle&&cycle.first===cycle.last&&!rises.length){
       const i=days.findIndex(d=>d.date===cycle.first),d=days[i],n=days[i+1],m=60000;
       const r=Date.parse(d?.sunrise),z=Date.parse(d?.sunset),next=Date.parse(n?.sunrise),a=Date.parse(cycle.start),b=Date.parse(cycle.end);
       if(completeDay(d,n)&&d.tithis.length===3&&d.tithis.every((t,j)=>t.index===5+j)&&n.tithis[0]?.index===7&&

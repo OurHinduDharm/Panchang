@@ -321,13 +321,14 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
          Date.parse(tail.start)===r&&r+60000<e&&e+60000<r+(s-r)/5)
         result.deviWorshipException={date,evidence:"navratri-first-full-worship-day-short-morning-tail"};
     }
-    // Local calendar witnesses for Chaitra Mahasaptami/Kalaratri.
-    // Keep the combined card date-only; no separate ritual is inferred.
-    if(row.monthKind==="regular"&&row.month==="चैत्र"&&row.index===6&&!sunriseCount&&row.windows.length===1&&
-       Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005){
+    // The Pithoragarh calendar witnesses this skipped-Saptami shape.
+    // In the extension years, test the same geometry at each local site.
+    // This is only the combined calendar card, not a ritual clock.
+    if(row.monthKind==="regular"&&row.month==="चैत्र"&&row.index===6&&sunriseCount===0&&
+       row.windows.length===1&&row.windows[0].date>="2041-01-01"){
       const w=row.windows[0],d=byDate.get(w.date),n=nextByDate.get(w.date);
       const a=Date.parse(w.start),b=Date.parse(w.end),r=Date.parse(d?.sunrise),s=Date.parse(d?.sunset),end=Date.parse(n?.sunrise),m=60000;
-      if(["2042-03-27","2043-04-15"].includes(w.date)&&completeDay(d,n)&&
+      if(completeDay(d,n)&&
          r+m<a&&a+m<r+(s-r)/5&&s+m<b&&b+m<end&&
          d.tithis.map(x=>x.index).join(",")==="5,6,7"&&n.tithis[0]?.index===7)
         result.deviWorshipException={date:w.date,evidence:"chaitra-saptami-skipped-pithoragarh-kalaratri-calendar"};
