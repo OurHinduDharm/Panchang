@@ -3,6 +3,7 @@
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
 import {options} from "../tests/muhurta-engine-helpers.mjs";
 import {compareReferenceInterval} from "./muhurta-reference-comparison.mjs";
+import {searchWeddingNights} from "./wedding-night-research.mjs";
 import assert from "node:assert/strict";
 const observer={latitude:30.3165,longitude:78.0322,elevation:640};
 const engine=createMuhurtaEngine({...options,observer});
@@ -30,4 +31,24 @@ for(const profile of [
   reference:{source:"FindMyMuhurat",url:"https://findmymuhurat.com/hi/upanayana-muhurat/2027/dehradun/",scope:"Listed calendar date only; no reference interval asserted",precision:"day"},
   result:compareReferenceInterval(day,{start:day.sunrise,end:day.sunset})});
 }
-assert.equal(output.comparisons.length,6);console.log(JSON.stringify(output));
+// The public Pithoragarh page was inspected interactively; its coordinates
+// and elevation differ slightly from our canonical city observer. Its listed
+// windows represent general panchanga-shuddhi, not personalized lagna review.
+const pithObserver={latitude:29.5828,longitude:80.2182,elevation:1650};
+const pithEngine=createMuhurtaEngine({...options,observer:pithObserver});
+const refs=[
+ {date:"2027-02-27",start:iso("2027-02-27T22:08:00"),end:iso("2027-02-28T06:36:00")},
+ {date:"2027-04-23",start:iso("2027-04-24T04:20:00"),end:iso("2027-04-24T05:34:00")}
+];
+output.pithoragarh={observer:pithObserver,referenceObserver:{latitude:29+35/60,longitude:80+12/60+34/3600,elevation:1586},
+ url:"https://www.drikpanchang.com/shubh-dates/shubh-marriage-dates-with-muhurat.html?geoname-id=1259503&year=2027",
+ scope:"Panchanga-shuddhi only; no personalized birth chart or lagna-shuddhi",precision:"minute",comparisons:[],publicationApproved:false};
+for(const ref of refs)for(const profile of couples){
+ const day=pithEngine.day(ref.date,profile.request);
+ const search=await searchWeddingNights({dates:[ref.date],calculateDay:()=>day});
+ assert.deepEqual(search.unavailableDates,[]);
+ output.pithoragarh.comparisons.push({date:ref.date,profile:profile.name,
+  reference:{start:ref.start,end:ref.end},result:compareReferenceInterval(day,ref),
+  allNightMatches:search.matches,allNightUnresolved:search.unresolved,publicationApproved:false});
+}
+assert.equal(output.comparisons.length,6);assert.equal(output.pithoragarh.comparisons.length,6);console.log(JSON.stringify(output));
