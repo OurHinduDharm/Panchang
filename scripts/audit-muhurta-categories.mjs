@@ -7,6 +7,8 @@ import {publicPurchaseDay,publicHomaDay} from "../shubh-public-muhurta.mjs";
 import {kamyaHomaMuhurta} from "../shubh-homa-core.mjs";
 import {options} from "../tests/muhurta-engine-helpers.mjs";
 import {createCategoryAudit,recordCategoryDay,finalizeCategoryAudit,homaCategoryDay} from "./muhurta-category-diagnostics.mjs";
+import {searchWeddingNights} from "./wedding-night-research.mjs";
+import {upanayanaVenusTwelfthResearch} from "./upanayana-source-variants.mjs";
 const [shardArg="0",countArg="1",mode="sample"]=process.argv.slice(2);
 assert.ok(["sample","full2027"].includes(mode));
 const shard=Number(shardArg),count=Number(countArg);
@@ -62,11 +64,40 @@ for(const p of profiles){
  for(const {name,observer,engine} of auditEngines){
   const days=mode==="full2027"?fullYear:name==="Pithoragarh"?anchors:["2027-01-15","2037-07-15"];
   const audit=createCategoryAudit(),nightAudit=mode==="full2027"?createCategoryAudit():null,publicAdapter={calculatedDays:0,unavailableDays:0,daylightWindows:0,daylightMs:0};
+  const weddingNightSearch=mode==="full2027"&&request.activity==="vivaha"?{checkedDays:0,matchedMs:0,unresolvedMs:0,missingMs:{},pendingMs:{},samples:[],publicationApproved:false}:null;
+  const upanayanaVariant=mode==="full2027"&&request.activity==="upanayana"?{audit:createCategoryAudit(),newlyMatchedMs:0,newlyUnresolvedMs:0,publicationApproved:false}:null;
   for(const date of days){
    const sky=engine.day(date,request.activity==="homa"?{activity:"buy"}:request);
    const data=request.activity==="homa"?homaCategoryDay(sky,kamyaHomaMuhurta,publicHomaDay):sky;
    recordCategoryDay(audit,data,{date});
    if(nightAudit)recordCategoryDay(nightAudit,data,{period:"night",date});
+   if(upanayanaVariant){
+    const variant=upanayanaVenusTwelfthResearch(data);
+    assert.equal(variant.publicationApproved,false);
+    recordCategoryDay(upanayanaVariant.audit,variant,{date});
+    for(let i=0;i<data.rows.length;i++){
+      const a=data.rows[i],b=variant.rows[i];
+      if(a.decision.status!=="excluded"||b.decision.status==="excluded")continue;
+      const ms=Math.max(0,Math.min(a.end,data.sunset)-Math.max(a.start,data.sunrise));
+      if(b.decision.status==="matched")upanayanaVariant.newlyMatchedMs+=ms;
+      else upanayanaVariant.newlyUnresolvedMs+=ms;
+    }
+   }
+   if(weddingNightSearch){
+    // Use the real engine's already-calculated sunrise day. Compare every
+    // night against the independent interval tally; no sampled astronomy.
+    const result=await searchWeddingNights({dates:[date],calculateDay:async d=>{assert.equal(d,date);return sky}});
+    assert.deepEqual(result.unavailableDates,[]);
+    assert.equal(result.publicationApproved,false);
+    weddingNightSearch.checkedDays++;
+    for(const [key,rows] of [["matchedMs",result.matches],["unresolvedMs",result.unresolved]])for(const w of rows){
+      const ms=w.end-w.start;weddingNightSearch[key]+=ms;
+      for(const k of w.missing)weddingNightSearch.missingMs[k]=(weddingNightSearch.missingMs[k]??0)+ms;
+      for(const k of w.pending)weddingNightSearch.pendingMs[k]=(weddingNightSearch.pendingMs[k]??0)+ms;
+    }
+    const candidate=result.matches.find(w=>w.end-w.start>=15*60000);
+    if(candidate&&weddingNightSearch.samples.length<3)weddingNightSearch.samples.push(candidate);
+   }
    if(["buy","homa"].includes(request.activity)){
     const pub=request.activity==="homa"?publicHomaDay(sky):publicPurchaseDay(sky);
     if(pub.status==="calculated"){
@@ -79,7 +110,17 @@ for(const p of profiles){
    }
   }
   assert.equal(audit.days,days.length);
-  siteResults.push({city:name,observer,coverage:mode==="full2027"?"full-2027-daylight":name==="Pithoragarh"?"quarterly-sample-2026-2040":"two-city-smoke-dates",...finalizeCategoryAudit(audit),...(nightAudit?{nightResearchOnly:finalizeCategoryAudit(nightAudit)}:{}),...(["buy","homa"].includes(request.activity)?{publicAdapter}:{})});
+  if(weddingNightSearch){
+   assert.equal(weddingNightSearch.checkedDays,days.length);
+   assert.equal(weddingNightSearch.matchedMs,nightAudit.status.matched?.ms??0,"Research search must preserve all matched night time");
+   assert.equal(weddingNightSearch.unresolvedMs,nightAudit.status.unresolved?.ms??0,"Research search must preserve unknown night time");
+  }
+  if(upanayanaVariant){
+   assert.equal(upanayanaVariant.audit.days,days.length);
+   assert.equal((upanayanaVariant.audit.status.matched?.ms??0)-(audit.status.matched?.ms??0),upanayanaVariant.newlyMatchedMs);
+   upanayanaVariant.audit=finalizeCategoryAudit(upanayanaVariant.audit);
+  }
+  siteResults.push({city:name,observer,coverage:mode==="full2027"?"full-2027-daylight":name==="Pithoragarh"?"quarterly-sample-2026-2040":"two-city-smoke-dates",...finalizeCategoryAudit(audit),...(nightAudit?{nightResearchOnly:finalizeCategoryAudit(nightAudit)}:{}),...(weddingNightSearch?{weddingNightSearch}:{}),...(upanayanaVariant?{upanayanaVenusTwelfthCounterfactual:upanayanaVariant}:{}),...(["buy","homa"].includes(request.activity)?{publicAdapter}:{})});
  }
  output.push({id,activity:request.activity,scenario,request,existingPublicActivity:PUBLIC_MUHURTA_ACTIVITIES.some(x=>x.id===request.activity),sites:siteResults,publicationApproved:false});
  console.error("Completed",id);

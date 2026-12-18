@@ -11,16 +11,19 @@ export async function searchWeddingNights({dates, calculateDay, after=null, firs
   if(signal?.aborted)throw new DOMException("Search cancelled","AbortError");
   let day;
   try{day=await calculateDay(date)}catch(e){if(e?.name==="AbortError")throw e;unavailableDates.push(date);days.push({date,status:"unavailable"});continue}
+  if(signal?.aborted)throw new DOMException("Search cancelled","AbortError");
   const a=day?.sunset,b=day?.nextSunrise;
-  if(day?.activity!=="vivaha"||day.date!==date||!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||a>=b||!Array.isArray(day.rows)||!day.rows.length||day.rows[0].start!==day.sunrise||day.rows.at(-1).end!==b||day.rows.some((r,i)=>!Number.isSafeInteger(r.start)||!Number.isSafeInteger(r.end)||r.end<=r.start||(i&&day.rows[i-1].end!==r.start)||!r.decision||!['matched','excluded','unresolved'].includes(r.decision.status)||!Array.isArray(r.decision.pending))){unavailableDates.push(date);days.push({date,status:"unavailable"});continue}
-  const merge=(array,r)=>{const last=array.at(-1);if(last?.date===date&&last.end===r.start&&JSON.stringify(last.pending)===JSON.stringify(r.pending))last.end=r.end;else array.push(r)};
+  const validKeys=xs=>Array.isArray(xs)&&xs.every(x=>typeof x==="string"&&x.length>0);
+  if(day?.activity!=="vivaha"||day.date!==date||!Number.isSafeInteger(day.sunrise)||!Number.isSafeInteger(a)||!Number.isSafeInteger(b)||!(day.sunrise<a&&a<b)||!Array.isArray(day.rows)||!day.rows.length||day.rows[0].start!==day.sunrise||day.rows.at(-1).end!==b||day.rows.some((r,i)=>!Number.isSafeInteger(r.start)||!Number.isSafeInteger(r.end)||r.end<=r.start||(i&&day.rows[i-1].end!==r.start)||!r.decision||!validKeys(r.decision.pending)||!validKeys(r.decision.missing)||!validKeys(r.decision.failed)||r.decision.status!==(r.decision.failed.length?"excluded":r.decision.missing.length?"unresolved":"matched"))){unavailableDates.push(date);days.push({date,status:"unavailable"});continue}
+  const merge=(array,r)=>{const last=array.at(-1);if(last?.date===date&&last.end===r.start&&JSON.stringify(last.pending)===JSON.stringify(r.pending)&&JSON.stringify(last.missing)===JSON.stringify(r.missing))last.end=r.end;else array.push(r)};
   let hasUnknown=false;
   for(const row of day.rows){
    if(row.end<=a||row.start>=b)continue;
    const start=Math.max(a,row.start),end=Math.min(b,row.end);
    if(after!==null&&end<=after)continue;
    const pending=[...new Set(row.decision.pending)].sort();
-   const x={date,start,end,pending,publicationApproved:false};
+   const missing=[...new Set(row.decision.missing)].sort();
+   const x={date,start,end,pending,missing,publicationApproved:false};
    if(row.decision.status==="matched")merge(matches,x);
    else if(row.decision.status==="unresolved"){merge(unresolved,x);hasUnknown=true}
   }

@@ -5,8 +5,13 @@ on:
       - 'scripts/audit-muhurta-categories.mjs'
       - 'scripts/muhurta-category-diagnostics.mjs'
       - 'scripts/wedding-night-research.mjs'
+      - 'scripts/upanayana-source-variants.mjs'
+      - 'scripts/muhurta-reference-comparison.mjs'
+      - 'scripts/audit-muhurta-online-benchmarks.mjs'
       - 'tests/muhurta-category-diagnostics.test.mjs'
       - 'tests/wedding-night-research.test.mjs'
+      - 'tests/upanayana-source-variants.test.mjs'
+      - 'tests/muhurta-reference-comparison.test.mjs'
       - '.github/workflows/muhurta-category-diagnostics.yml'
   workflow_dispatch:
 permissions:
@@ -28,7 +33,17 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
-      - run: node --test tests/muhurta-category-diagnostics.test.mjs tests/wedding-night-research.test.mjs tests/shubh-public-muhurta.test.mjs
+      - run: node --test tests/muhurta-category-diagnostics.test.mjs tests/wedding-night-research.test.mjs tests/upanayana-source-variants.test.mjs tests/muhurta-reference-comparison.test.mjs tests/shubh-public-muhurta.test.mjs
+      - name: Compare online Panchang examples in Dehradun
+        if: matrix.mode == 'full2027' && matrix.shard == 0
+        run: node scripts/audit-muhurta-online-benchmarks.mjs > muhurta-online-benchmarks.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: matrix.mode == 'full2027' && matrix.shard == 0
+        with:
+          name: muhurta-online-benchmarks-research
+          path: muhurta-online-benchmarks.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Audit configured activity profiles and location smoke tests
         run: node scripts/audit-muhurta-categories.mjs ${{ matrix.shard }} 4 ${{ matrix.mode }} > category-diagnostic-${{ matrix.mode }}-${{ matrix.shard }}.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
