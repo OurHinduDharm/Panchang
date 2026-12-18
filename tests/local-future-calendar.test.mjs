@@ -285,3 +285,16 @@ test("Chaitra Kushmanda uses local missed or repeated Chaturthi geometry",{timeo
     assert.ok(rows.every(e=>!e.muhurtaRule));
   }
 });
+
+test("Dev Deepawali chooses the corroborated local Pradosha without changing the Purnima card",{timeout:180000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const delhi={name:"Delhi",lat:28.65,lon:77.23,elevation:228,timeZone:"Asia/Kolkata"};
+  const varanasi={name:"Varanasi",lat:25.31668,lon:83.01041,elevation:86,timeZone:"Asia/Kolkata"};
+  for(const [year,loc,date] of [[2039,delhi,"2039-11-30"],[2045,varanasi,"2045-11-23"],[2047,mumbai,"2047-11-02"],[2044,delhi,null]]){
+    const result=await calculateLocalPartialFestivalYear({year,location:normalizeFestivalObserver(loc),rules,catalogue,astronomy});
+    const cards=result.events.filter(e=>e.title==="देव दीपावली");
+    assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule]),date?[[date,""]]:[]);
+    assert.ok(result.events.some(e=>e.title==="कार्तिक पूर्णिमा व्रत"));
+  }
+});

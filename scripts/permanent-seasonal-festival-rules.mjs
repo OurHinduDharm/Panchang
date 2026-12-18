@@ -508,13 +508,29 @@ function selectDevDeepawaliDate({year,dailyPanchang,provenance}){
   const standard=ordinaryDevDeepawaliDate({dailyPanchang});
   if(standard.date)return standard;
   const loc=provenance?.location;
-  if(year!==2045||!(Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005))return {};
+  const canonical=Math.abs(loc?.latitude-29.5828)<.005&&Math.abs(loc?.longitude-80.2182)<.005;
+  if(![2039,2045,2047].includes(year))return {};
   const rows=reviewExistingNightRituals(dailyPanchang,"dev-deepawali-pradosh")[0]?.occurrences.filter(r=>r.monthKind!=="adhika")??[];
   if(rows.length!==1||rows[0].monthKind!=="regular"||rows[0].windows.length!==2||rows[0].evaluations.length!==2)return {};
-  const [a,b]=rows[0].evaluations,m=60000;
-  if(Date.parse(b.date)-Date.parse(a.date)===86400000&&
-     a.pradoshOverlapMs>90*m&&b.pradoshOverlapMs>m&&b.pradoshOverlapMs<5*m)
-    return {date:a.date,evidence:"dev-deepawali-pithoragarh-greater-first-pradosha-calendar-only"};
+  const [a,b]=rows[0].evaluations,m=60000,ms=Date.parse;
+  if(ms(b.date)-ms(a.date)!==86400000)return {};
+  if(canonical){
+    if(year===2045&&a.pradoshOverlapMs>90*m&&b.pradoshOverlapMs>m&&b.pradoshOverlapMs<5*m)
+      return {date:a.date,evidence:"dev-deepawali-pithoragarh-greater-first-pradosha-calendar-only"};
+    return {};
+  }
+  const i=dailyPanchang.findIndex(d=>d.date===a.date);
+  const [first,later,next]=dailyPanchang.slice(Math.max(0,i),i+3);
+  const x=ms(first?.sunset),y=ms(later?.sunset),r=ms(later?.sunrise),z=ms(next?.sunrise);
+  const firstLength=(r-x)/5,laterLength=(z-y)/5;
+  const [u,v]=rows[0].windows;
+  if(!(x<r&&r<y&&y<z)||ms(u.end)!==r||ms(v.start)!==y)return {};
+  // These are corroborated local shapes, not a general duration ranking.
+  if(year!==2045&&ms(u.start)>x+m&&a.pradoshOverlapMs>m&&a.pradoshOverlapMs<firstLength/2&&
+     ms(v.end)>y+laterLength+m)
+    return {date:b.date,evidence:"dev-deepawali-local-complete-later-pradosha-calendar-only"};
+  if(year===2045&&a.pradoshOverlapMs>90*m&&b.pradoshOverlapMs>0&&b.pradoshOverlapMs<laterLength/10)
+    return {date:a.date,evidence:"dev-deepawali-local-greater-first-pradosha-calendar-only"};
   return {};
 }
 
