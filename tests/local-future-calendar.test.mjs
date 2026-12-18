@@ -352,3 +352,16 @@ test("Varalakshmi uses only the regular Shravana after an intercalary Shravana",
     assert.deepEqual(result.events.filter(e=>e.title==="वरलक्ष्मी व्रत").map(e=>[e.date,e.muhurtaRule]),[["2042-08-29",""]]);
   }
 });
+
+test("Tulsidas Jayanti selects the complete local Madhyahna when neither sunrise has Saptami", {timeout:180000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const delhi={name:"New Delhi",lat:28.6139,lon:77.209,elevation:216,timeZone:"Asia/Kolkata"};
+  const varanasi={name:"Varanasi",lat:25.31668,lon:83.01041,elevation:86,timeZone:"Asia/Kolkata"};
+  // Mumbai has Saptami at sunrise and keeps the ordinary selection.
+  // Delhi and Varanasi use the already-corroborated skipped-Saptami date.
+  for(const observer of [pith,delhi,varanasi,mumbai]){
+    const result=await calculateLocalPartialFestivalYear({year:2045,location:normalizeFestivalObserver(observer),rules,catalogue,astronomy});
+    assert.deepEqual(result.events.filter(e=>e.title==="गोस्वामी तुलसीदास जयंती").map(e=>[e.date,e.muhurtaRule]),[["2045-08-18",""]]);
+  }
+});
