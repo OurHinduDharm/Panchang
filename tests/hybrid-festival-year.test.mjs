@@ -935,3 +935,21 @@ test("Magha Shraddha requires complete independent nakshatra coverage during the
     assert.equal(evidence.magha.reason,"incomplete-nakshatra-coverage");
   }
 });
+
+test("annual scanner restores a short successor at sunrise when two roots agree within 500 ms",async()=>{
+  const {recoverAnnualSunriseTithiTail,buildFestivalRuleContexts}=await import("../festival-rule-engine.mjs");
+  const {completeDay}=await import("../festival-tithi-partitions.mjs");
+  const day={date:"2050-03-01",sunrise:"2050-03-01T01:22:10.426Z",sunset:"2050-03-01T13:02:00.000Z",
+    tithiIntervals:[{tithi:"नवमी",paksha:"शुक्ल पक्ष",startTime:"2050-03-01T01:22:10.426Z",endTime:"2050-03-02T01:21:10.439Z"}]};
+  const next={date:"2050-03-02",sunrise:"2050-03-02T01:21:14.251Z",
+    sunriseTithi:{tithi:"दशमी",paksha:"शुक्ल पक्ष",tithiStartTime:"2050-03-02T01:21:10.570Z",tithiEndTime:"2050-03-03T03:17:42.543Z"},
+    tithiIntervals:[{tithi:"दशमी",paksha:"शुक्ल पक्ष",startTime:"2050-03-02T01:21:14.251Z",endTime:"2050-03-03T01:20:17.447Z"}]};
+  const immutable=structuredClone([day,next]);
+  const [from,to]=buildFestivalRuleContexts([day,next]);
+  assert.equal(completeDay(from,to),true);
+  assert.deepEqual([day,next],immutable);
+  assert.equal(from.tithis[1].startTime,day.tithiIntervals[0].endTime);
+  for(const tithiStartTime of ["2050-03-02T01:21:09.938Z","2050-03-02T01:21:10.940Z"]){
+    assert.equal(recoverAnnualSunriseTithiTail(day,{...next,sunriseTithi:{...next.sunriseTithi,tithiStartTime}}).length,1);
+  }
+});

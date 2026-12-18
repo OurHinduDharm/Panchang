@@ -184,7 +184,7 @@ function fail(status, observance, warnings, extra = {}) {
  * When that boundary is less than a minute before the following sunrise,
  * it may omit the final short segment. Recover it only when the separate
  * next-sunrise calculation corroborates the same transition and tithi.
- * The 100 ms limit is a conservative numerical root agreement bound,
+ * The 500 ms limit bounds agreement between repeated roots,
  * not a permission to bridge arbitrary missing data.
  */
 export function recoverAnnualSunriseTithiTail(day,next){
@@ -196,12 +196,13 @@ export function recoverAnnualSunriseTithiTail(day,next){
   const boundary=Date.parse(previous?.endTime),sunrise=Date.parse(next?.sunrise);
   const evidenceStart=Date.parse(evidence?.tithiStartTime),evidenceEnd=Date.parse(evidence?.tithiEndTime);
   const firstStart=Date.parse(following?.startTime),firstEnd=Date.parse(following?.endTime);
+  const rootAgreementMs=500;
   if(!previous||!following||!evidence||
     Date.parse(next?.date)-Date.parse(day?.date)!==86400000||
     !(Date.parse(previous.startTime)<boundary&&sunrise-boundary>0&&sunrise-boundary<60000)||
     !(evidenceStart<sunrise&&sunrise<evidenceEnd)||
-    Math.abs(evidenceStart-boundary)>100||
-    firstStart!==sunrise||!(firstEnd>sunrise&&firstEnd<=evidenceEnd+100)||
+    Math.abs(evidenceStart-boundary)>rootAgreementMs||
+    firstStart!==sunrise||!(firstEnd>sunrise&&firstEnd<=evidenceEnd+rootAgreementMs)||
     following.index!==(previous.index+1)%30||evidence.index!==following.index)
     return rows;
   // As with the existing exact 60 s internal cursor normalization,
