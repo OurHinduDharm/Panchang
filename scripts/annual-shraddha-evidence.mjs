@@ -264,8 +264,8 @@ export function reviewAnnualShraddha(annual){
 
 // Proshthapadi is the regular Bhadrapada full moon immediately
 // before the verified Ashwin Mahalaya chain, not any full-moon fast.
-// Restrict the Parvana Aparahna decision to one positive interval or
-// one full interval against a partial one; do not extend Darsha ties.
+// With two partial windows select the strictly longer Aparahna, as
+// corroborated by the regular 2047 Gevrai witness; leave ties unresolved.
 export function selectPurnimaShraddhaAparahna(review) {
  if (!review.bharani?.completeRegularPaksha) return null;
  const regular=review.tithis.filter(c=>c.monthKind==="regular");
@@ -275,8 +275,11 @@ export function selectPurnimaShraddhaAparahna(review) {
      !purnima.windows?.length||purnima.windows.at(-1).end!==pratipada.windows?.[0]?.start) return null;
  const positive=purnima.aparahna.filter(o=>o.durationMs>0);
  const full=positive.filter(o=>o.full);
+ const descending=[...positive].sort((a,b)=>b.durationMs-a.durationMs);
  const chosen=positive.length===1?positive[0]:
-   positive.length===2&&full.length===1?full[0]:null;
+   positive.length===2&&full.length===1?full[0]:
+   positive.length===2&&!full.length&&descending[0].durationMs-descending[1].durationMs>60000
+     ?descending[0]:null;
  return chosen?.durationMs>60000&&chosen.date===purnima.ritualCandidateDate ? purnima : null;
 }
 
