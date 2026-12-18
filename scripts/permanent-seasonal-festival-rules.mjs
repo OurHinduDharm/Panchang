@@ -1197,14 +1197,15 @@ export const majorFestivalRules = [
           const date=uniqueCompleteSunriseDay(cycles[0].windows,byDate);
           if(date)return {date,evidence:"ordinary-vriddhi-complete-sunrise-day"};
         }
+        // The whole first sunrise-day carries Panchami; the second
+        // has only a Pratah tail. Use date-only local precedence (Shiv
+        // Panchang 2043/2044 Delhi, Varanasi, Mumbai and Ayodhya).
         if(contentKey==="विवाह पंचमी"&&candidates.length===2){
           const date=uniqueCompleteSunriseDay(cycles[0].windows,byDate);
-          const tail=candidates[1],second=byDate.get(tail.date),loc=provenance?.location;
+          const [first,tail]=candidates,second=byDate.get(tail.date);
           const [rise,set,end]=[second?.sunrise,second?.sunset,tail.end].map(Date.parse);
-          if(loc?.latitude===29.5828&&loc?.longitude===80.2182&&loc?.elevation===1650&&
-             ["2043-12-06","2044-11-24"].includes(date)&&date===candidates[0].date&&
-             end>rise+60000&&end+60000<rise+(set-rise)/15)
-            return {date,evidence:"vivaha-pithoragarh-complete-first-panchami"};
+          if(date===first.date&&rise<end&&end<rise+(set-rise)/5)
+            return {date,evidence:"vivaha-local-complete-first-panchami"};
         }
         // Narrow date-only inference. The named Dashami worship tradition
         // attests evening/night practice; this is not a general puja rule.
