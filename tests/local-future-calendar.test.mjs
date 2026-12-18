@@ -200,7 +200,7 @@ test("ordinary no-dawn Bhishma Tarpana follows the locally verified Madhyahna da
   assert.ok(!nearDawn.events.some(e=>e.title==="भीष्म तर्पण"));
 });
 
-test("Hala Shashthi uses the sole full local Madhyahna only when Shashthi misses both dawns",{timeout:120000},async()=>{
+test("Hala Shashthi distinguishes a missed dawn from the sole later local dawn",{timeout:120000},async()=>{
   const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
   const astronomy=createRequire(import.meta.url)("astronomy-engine");
   const newDelhi={name:"New Delhi",lat:28.6139,lon:77.209,elevation:216,timeZone:"Asia/Kolkata"};
@@ -210,7 +210,7 @@ test("Hala Shashthi uses the sole full local Madhyahna only when Shashthi misses
   const delhi=await make(newDelhi);
   assert.ok(isPartialFestivalYear(delhi,2044,newDelhi.name));
   assert.deepEqual(matching(delhi.events),[["2044-08-14",""]]);
-  assert.deepEqual(matching((await make(varanasi)).events),[],"next dawn is still Shashthi in Varanasi");
+  assert.deepEqual(matching((await make(varanasi)).events),[["2044-08-15",""]],"the local reference elects the sole later dawn");
   assert.deepEqual(matching((await make(mumbai)).events),[["2044-08-14",""]],"preserve the existing Mumbai decision");
 });
 
@@ -232,4 +232,12 @@ test("Vasant Panchami selects the corroborated later local morning for 2047 only
     assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule]),expected);
     assert.ok(cards.every(e=>e.muhurtaRules===undefined));
   }
+});
+
+test("Hala Shashthi keeps the first full Madhyahna when the later dawn has only early morning Shashthi",{timeout:120000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const location=normalizeFestivalObserver({name:"Varanasi",lat:25.31668,lon:83.01041,elevation:86,timeZone:"Asia/Kolkata"});
+  const {events}=await calculateLocalPartialFestivalYear({year:2047,location,rules,catalogue,astronomy});
+  assert.deepEqual(events.filter(e=>e.title==="हलषष्ठी (हरछठ)").map(e=>[e.date,e.muhurtaRule]),[["2047-08-11",""]]);
 });
