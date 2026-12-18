@@ -3023,7 +3023,7 @@ test("Karka date-only decision requires an intact early-evening local ingress br
   assert.equal(selectEarlyEveningKarkaCalendar(c,new Map([[before,days.get(before)]])),null);
 });
 
-test("later-night Karka stays date-only and limited to corroborated Pithoragarh years",()=>{
+test("first-half-of-night Karka date-only applies to the audited city-local cycle",()=>{
   const before="2049-07-16",after="2049-07-17";
   const place={latitude:29.5828,longitude:80.2182,elevation:1650,timezone:"Asia/Kolkata"};
   const days=new Map([[before,{sunRashiIndex:2,sunrise:before+"T05:20:19+05:30",sunset:before+"T19:10:01+05:30"}],
@@ -3032,7 +3032,7 @@ test("later-night Karka stays date-only and limited to corroborated Pithoragarh 
   const c=make(before+"T21:00:10+05:30");
   assert.equal(selectEarlyEveningKarkaCalendar(c,days,place)?.ingressDate,before);
   assert.deepEqual(selectEarlyEveningKarkaCalendar(c,days,place)?.windows,[]);
-  assert.equal(selectEarlyEveningKarkaCalendar(c,days,{...place,latitude:28.6}),null);
+  assert.equal(selectEarlyEveningKarkaCalendar(c,days,{...place,latitude:28.6})?.ingressDate,before);
   assert.equal(selectEarlyEveningKarkaCalendar(c,days,{...place,timezone:"Asia/Tokyo"}),null);
   assert.equal(selectEarlyEveningKarkaCalendar(make(after+"T01:30:00+05:30"),days,place),null);
 });

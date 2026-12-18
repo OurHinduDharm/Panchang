@@ -78,11 +78,10 @@ export function selectEarlyEveningKarkaCalendar(c, byDate, location) {
       day?.sunRashiIndex!==2 || next?.sunRashiIndex!==3) return null;
   const [rise,set,ingress,nextRise,nextSet]=[day.sunrise,day.sunset,moment,next.sunrise,next.sunset].map(Date.parse);
   if (!(rise<set && set+60000<ingress && ingress<nextRise && nextRise<nextSet)) return null;
-  // Dharmasindhu's night Karka exception. Only the three independently
-  // corroborated Pithoragarh cases are opened here; no ritual time is set.
-  const witnessed=["2041-07-16","2045-07-16","2049-07-16"].includes(before)&&
-    location?.latitude===29.5828&&location?.longitude===80.2182&&location?.elevation===1650&&
-    (location.timezone===undefined||location.timezone==="Asia/Kolkata")&&
+  // The audited first-half-of-night Karka cycles use the local night's
+  // actual geometry. Keep this an ingress-date marker only.
+  const witnessed=["2037-07-16","2041-07-16","2045-07-16","2049-07-16"].includes(before)&&
+    location&&(location.timezone===undefined||location.timezone==="Asia/Kolkata")&&
     ingress+60000<set+(nextRise-set)/2;
   if(ingress>=set+24*60000&&!witnessed)return null;
   return {selectionBasis:"karka-early-evening-ingress-calendar",calendarLabelOnly:true,
