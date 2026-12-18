@@ -901,9 +901,11 @@ test("shared slots conserve both annual inventories and retain adhika, ksaya and
     assert.equal(all.filter(row=>row.recordKey===maghaId).length,1);
     const chaturdashiId="2030-09-26::चतुर्दशी श्राद्ध";
     assert.equal(all.filter(row=>row.recordKey===chaturdashiId).length,1);
-    const legacy=all.filter(row=>row.recordKey!==maghaId&&row.recordKey!==chaturdashiId);
+    const samavedaId="2030-08-31::सामवेदियों का उपाकर्म";
+    assert.equal(all.filter(row=>row.recordKey===samavedaId).length,1);
+    const legacy=all.filter(row=>![maghaId,chaturdashiId,samavedaId].includes(row.recordKey));
     assert.equal(legacy.length,394);
-    assert.equal(new Set(all.map(row=>row.recordKey)).size,396);
+    assert.equal(new Set(all.map(row=>row.recordKey)).size,397);
     assert.equal(all.filter(row=>row.recordKey==="2030-10-06::श्री अपराजिता पूजन").length,1);
     assert.ok(!all.some(row=>row.sourceTitle==="कृष्ण पद्मनाभ द्वादशी"));
     assert.ok(all.every(row=>row.publishable===false));

@@ -503,6 +503,10 @@ const rules = {
     return { label: "श्रीराम नवमी — मध्याह्न पूजा मुहूर्त", status: "calculated", windows: [window], note: "मध्याह्न के मध्य-बिंदु पर श्रीराम जन्मोत्सव मनाएँ।" };
   },
 
+  "monthly-krishna-calendar-only"() {
+    return { label: "मासिक कृष्ण जन्माष्टमी", status: "rule-pending" };
+  },
+
   "kalashtami-calendar-only"() {
     return { label: "मासिक कालाष्टमी", status: "rule-pending" };
   },

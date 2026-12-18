@@ -138,3 +138,21 @@ test("future Bhairava night-vrat cards do not advertise a midday before Krishna 
   }else assert.doesNotMatch(card.description,/इस दिन के मध्याह्न में कृष्ण अष्टमी नहीं है/);
  }
 });
+
+test("2046 Pithoragarh only: witnessed no-Nishitha monthly Krishna date remains a clock-free standalone card",()=>{
+ const year=2046,offset=(Date.UTC(year,10,17)-Date.UTC(year,0,1))/86400000;
+ const p={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+ const witness=location=>reviewDirectKrishnaAshtami(
+   {location,dailyPanchang:sampleFestivalPanchangDays(year,location,offset,7)},"krishna")[0];
+ const local=witness(p);
+ assert.equal(local.selectedDate,"2046-11-21");
+ assert.equal(local.selectionBasis,"monthly-krishna-witnessed-sunrise-no-nishita");
+ assert.deepEqual(local.ritualWindows,[]);
+ assert.equal(witness({...p,elevation:0}).selectedDate,null);
+ const inDelhi=witness({name:"New Delhi",latitude:28.6139,longitude:77.209,elevation:216});
+ assert.equal(inDelhi.selectedDate,"2046-11-20");
+ assert.equal(inDelhi.selectionBasis,"unique-nishita-ashtami");
+ const card={title:"मासिक कृष्ण जन्माष्टमी",date:"2046-11-21",muhurtaRule:"monthly-krishna-calendar-only"};
+ assert.deepEqual(separateAshtamiCards([card]),[card]);
+ assert.equal(getFestivalMuhurta(card,{}).status,"rule-pending");
+});

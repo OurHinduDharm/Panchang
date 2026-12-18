@@ -33,7 +33,7 @@ test("every selected occurrence reaches the committed partial cache, including s
     const data=JSON.parse(readFileSync(new URL(`../data/festivals/partial-${year}.json`,import.meta.url),"utf8"));
     assert.ok(isPartialFestivalYear(data,year),year);
     assert.equal(data.eventCount+data.heldCount,data.registeredCount,year);
-    const purnimaFasts=data.events.filter(event=>event.title.endsWith(" पूर्णिमा व्रत"));
+    const purnimaFasts=data.events.filter(event=>event.title.endsWith(" पूर्णिमा व्रत")&&event.title!=="वट पूर्णिमा व्रत");
     assert.ok(purnimaFasts.length>=11 && purnimaFasts.length<=13,year);
     assert.equal(new Set(purnimaFasts.map(event=>event.date+"|"+event.title)).size,purnimaFasts.length,year);
   }
@@ -575,8 +575,72 @@ test("2041–2050 publication includes ordinary cycles without counting held cas
     assert.ok(Number.isInteger(data.heldCount)&&data.heldCount>=0,y);
     for(let m=1;m<=12;m++)assert.ok(partialFestivalMonth(data,y,m)?.events.length,`${y}-${m}`);
     const fasts=data.events.filter(e=>e.muhurtaRule==="ekadashi-parana"&&e.title.includes("एकादशी"));
-    const fullMoons=data.events.filter(e=>e.title.endsWith(" पूर्णिमा व्रत"));
+    const fullMoons=data.events.filter(e=>e.title.endsWith(" पूर्णिमा व्रत")&&e.title!=="वट पूर्णिमा व्रत");
     assert.ok(fasts.length>=24&&fasts.length<=26,y);
     assert.ok(fullMoons.length>=12&&fullMoons.length<=13,y);
   }
+});
+
+test("Tulasi and both Vat observances use verified local dates without replacing fast or full-moon cards",()=>{
+ const dates=[
+  ["11-05","05-29","06-14"],["11-24","05-19","06-03"],["11-14","06-07","06-22"],
+  ["11-02","05-27","06-10"],["11-21","05-16","06-29"],["11-10","06-04","06-18"],
+  ["10-30","05-24","06-08"],["11-17","06-11","06-26"],["11-06","05-31","06-15"],
+  ["11-25","05-20","06-05"]
+ ];
+ const titles=["तुलसी विवाह","वट सावित्री व्रत","वट पूर्णिमा व्रत"];
+ for(let y=2041;y<=2050;y++){
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+y+".json",import.meta.url),"utf8"));
+  for(const [i,title] of titles.entries()){
+   const cards=events.filter(r=>r.title===title);
+   assert.equal(cards.length,1,y+" "+title);
+   assert.equal(cards[0].date,y+"-"+dates[y-2041][i],title);
+   assert.equal(cards[0].muhurtaRule||"","");
+  }
+  assert.equal(events.filter(r=>r.title==="देवउठनी एकादशी").length,1);
+  assert.equal(events.filter(r=>r.title==="ज्येष्ठ पूर्णिमा").length,1);
+  assert.equal(events.filter(r=>r.title==="ज्येष्ठ पूर्णिमा व्रत").length,1);
+ }
+});
+
+test("2031–2040 Tulasi and Vat cards are separate, including the first complete Amavasya in 2038 and 2039",()=>{
+ const dates=[["11-25","05-21","06-05"],["11-14","06-08","06-23"],["11-04","05-28","06-12"],["11-23","05-18","06-02"],["11-12","06-06","06-20"],["10-31","05-25","06-08"],["11-19","05-15","06-27"],["11-08","06-02","06-17"],["11-27","05-22","06-06"],["11-15","06-09","06-24"]];
+ const titles=["तुलसी विवाह","वट सावित्री व्रत","वट पूर्णिमा व्रत"];
+ for(let y=2031;y<=2040;y++){
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+y+".json",import.meta.url),"utf8"));
+  for(const [i,title] of titles.entries()){
+   const cards=events.filter(r=>r.title===title);
+   assert.deepEqual(cards.map(r=>[r.date,r.muhurtaRule||""]),[[y+"-"+dates[y-2031][i],""]],y+" "+title);
+  }
+ }
+});
+
+test("the complete first sunrise day resolves two distinct Goddess Jayantis without a worship time",()=>{
+ for(const [y,title,date] of [[2042,"श्री पार्वती जयंती","2042-06-25"],[2046,"श्री कुब्जिका जयंती","2046-05-03"]]){
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+y+".json",import.meta.url),"utf8"));
+  assert.deepEqual(events.filter(r=>r.title===title).map(r=>[r.date,r.muhurtaRule||""]),[[date,""]]);
+ }
+});
+
+test("local Upakarma and November monthly Krishna dates remain calendar-only",()=>{
+ for(const [y,date,title,rule] of [
+  [2041,"2041-08-30","सामवेदियों का उपाकर्म",""],
+  [2046,"2046-11-21","मासिक कृष्ण जन्माष्टमी","monthly-krishna-calendar-only"],
+  [2050,"2050-08-21","सामवेदियों का उपाकर्म",""]
+ ]){
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+y+".json",import.meta.url),"utf8"));
+  const cards=events.filter(r=>r.title===title&&r.date===date);
+  assert.deepEqual(cards.map(r=>[r.date,r.muhurtaRule||""]),[[date,rule]]);
+  if(y===2050)assert.equal(cards[0].hinduTithi,"अधिक भाद्रपद शुक्ल हस्त नक्षत्र");
+  if(y===2046)assert.equal(events.filter(r=>r.date===date&&r.title==="कालभैरव जयंती").length,1);
+ }
+});
+
+test("two Adyakali date-only cards are independent of Janmashtami and Kalashtami identities",()=>{
+ const title="श्री काली (आद्याकाली) महाविद्या जयंती";
+ for(const [year,date] of [[2048,"2048-08-31"],[2049,"2049-08-20"]]){
+  const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+year+".json",import.meta.url),"utf8"));
+  const rows=events.filter(e=>e.title===title);
+  assert.deepEqual(rows.map(r=>[r.date,r.hinduTithi,r.muhurtaRule]),[[date,"भाद्रपद कृष्ण अष्टमी",""]]);
+ }
 });

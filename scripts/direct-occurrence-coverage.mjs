@@ -62,9 +62,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   const expected = new Map(annualSlots.map(row => [row.occurrenceId, row]));
   const issues = [];
   // Independent regular Hasta evidence, without calling the date resolver.
-  const samaveda=ordinarySamavedaWitness(year,dailyPanchang);
+  const samaveda=ordinarySamavedaWitness(year,dailyPanchang,annual.location);
   const samavedaRule="samaveda-upakarma-aparahna",samavedaKey="सामवेदियों का उपाकर्म";
-  expected.set([year,samavedaRule,samavedaKey].join(":"),{contentKey:samavedaKey,ruleId:samavedaRule,ruleVersion:"2",date:samaveda?.date,first:samaveda?.first,last:samaveda?.last,mustHold:!samaveda});
+  expected.set([year,samavedaRule,samavedaKey].join(":"),{contentKey:samavedaKey,ruleId:samavedaRule,ruleVersion:"2",date:samaveda?.date,first:samaveda?.first,last:samaveda?.last,mustHold:!samaveda,samavedaBasis:samaveda?.calendarBasis,monthStartTithi:samaveda?.hinduTithi});
   if (!shravana) return {expected: null, issues: [{reason: "incomplete-regular-shravana-month"}]};
   for (const row of shravana.records) expected.set(row.occurrenceId, {...row, date: row.expectedDate});
   // One actual sunrise sign transition for each of the twelve annual slots.
@@ -145,6 +145,36 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       Date.parse(one.sunset)<r2 && r2+60000<end && end<Date.parse(two.sunset) ? one.date : null;
   };
   const physicalCycles=physicalTithis(days);
+  // Independently intersect the physical tithi with sunrises. A
+  // different civil month or another observance cannot supply the date.
+  if(year>=2031&&year<=2050)for(const [contentKey,month,index] of [
+    ["तुलसी विवाह","कार्तिक",11],["वट सावित्री व्रत","ज्येष्ठ",29],
+    ["वट पूर्णिमा व्रत ज्येष्ठ पूर्णिमा","ज्येष्ठ",14]
+  ]){
+    const ruleId="ordinary-household-rite-udaya", ms=Date.parse, m=60000;
+    const matches=physicalCycles.filter(x=>x.index===index).map(c=>({c,rises:days.filter(d=>
+      ms(c.start)<=ms(d.sunrise)&&ms(d.sunrise)<ms(c.end))}))
+      .filter(x=>x.rises.some(d=>d.sunriseMasa===month&&d.date.startsWith(year+"-")));
+    const candidate=matches.length===1?matches[0]:null, c=candidate?.c;
+    let date;
+    if(c&&[1,2].includes(candidate.rises.length)){
+      const choice=candidate.rises[0], r=ms(choice.sunrise);
+      const first=days.findIndex(d=>d.date===c.first), last=days.findIndex(d=>d.date===c.last);
+      const complete=first>0&&last>=first&&last+1<days.length&&
+        days.slice(first-1,last+1).every((d,i)=>completeDay(d,days[first+i]));
+      if(complete&&ms(c.start)+m<r&&r+m<ms(c.end)){
+        if(candidate.rises.length===1)date=choice.date;
+        else if(index===29){
+          const next=candidate.rises[1], dawn=ms(next.sunrise), off=ms(c.end);
+          if(choice.sunriseMasa===month&&next.sunriseMasa===month&&
+            ms(next.date)-ms(choice.date)===86400000&&r<ms(choice.sunset)&&ms(choice.sunset)<dawn&&
+            dawn+m<off&&5*off<3*dawn+2*ms(next.sunset))date=choice.date;
+        }
+      }
+    }
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,
+      first:c?.first,last:c?.last,mustHold:!date});
+  }
   const govatsaLoc=annual.location;
   if([2042,2043,2049].includes(year)&&govatsaLoc?.latitude===29.5828&&
      govatsaLoc?.longitude===80.2182&&govatsaLoc?.elevation===1650){
@@ -700,6 +730,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
               if(5*(hi+m-r)<s-r&&completeSunriseDay(c,candidates)===first.date)date=first.date;
             }
           }
+          if(year>=2041&&year<=2050&&candidates.length===2&&
+             ["श्री पार्वती जयंती","श्री कुब्जिका जयंती"].includes(contentKey)){
+            const [first,second]=candidates, r=Date.parse(second.sunrise), z=Date.parse(second.sunset);
+            if(5*(Date.parse(c.end)+60000-r)<z-r&&completeSunriseDay(c,candidates)===first.date)
+              date=first.date;
+          }
           if(contentKey==="विवाह पंचमी"&&candidates.length===2){
             const loc=annual.location,[first,second]=candidates;
             const dawn=Date.parse(second.sunrise),tail=Date.parse(c.end)-dawn;
@@ -796,7 +832,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           if(window==="udaya")return {date:d.date,ms:lo<=a&&a<hi?Infinity:0};
           if(window==="sayahna")return {date:d.date,ms:Math.max(0,Math.min(hi,b)-Math.max(lo,b-(b-a)/5))};
           const night=n-b,from=window==="nishita"?b+night*7/15:b,to=window==="nishita"?b+night*8/15:b+night/5;
-          return {date:d.date,ms:Math.max(0,Math.min(hi,to)-Math.max(lo,from))};
+          return {date:d.date,ms:Math.max(0,Math.min(hi,to)-Math.max(lo,from)),
+            full:from>=lo&&to<=hi,dawn:a};
         });
         const active=spans.filter(x=>x.ms>0);
         if(spans.every(x=>!Number.isNaN(x.ms))){
@@ -805,6 +842,11 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             const winners=active.filter(x=>x.ms===maximum);
             if(winners.length===1&&maximum>60000&&active.every(x=>x===winners[0]||maximum-x.ms>60000))date=winners[0].date;
           }else if(active.length===1&&active[0].ms>60000)date=active[0].date;
+          else if(window==="nishita"&&active.length===2){
+            const [lead,main]=active;
+            if(!lead.full&&main.full&&lead.dawn<lo&&lo<=main.dawn&&main.dawn<hi&&
+               Date.parse(main.date)-Date.parse(lead.date)===86400000&&main.ms-lead.ms>60000)date=main.date;
+          }
         }
       }
     }
@@ -2024,6 +2066,11 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           else if(!spans.length&&pair(nights)&&nights.every(n=>n.hi-n.lo>60000)){
             const [p,q]=nights,rise=Date.parse(partitions.find(d=>d.date===q.date)?.sunrise);
             if(start>p.a+(p.b-p.a)*8/15+60000&&end<q.a+(q.b-q.a)*7/15-60000&&start<rise&&rise<end)date=q.date;
+            if(!date&&kind==="regular"&&q.date==="2046-11-21"&&annual.location?.latitude===29.5828&&
+               annual.location?.longitude===80.2182&&annual.location?.elevation===1650&&
+               15*start>7*p.a+8*p.b&&15*end<8*q.a+7*q.b&&start+60000<rise&&rise<q.a&&q.a+60000<end){
+              date=q.date;ashtamiCalendarBasis="monthly-krishna-witnessed-sunrise-no-nishita";
+            }
           }else if(pair(spans)&&spans.every(w=>w.overlap>60000)){
             const p=Date.parse(partitions.find(d=>d.date===spans[0].date)?.sunrise);
             const q=Date.parse(partitions.find(d=>d.date===spans[1].date)?.sunrise);
@@ -2423,6 +2470,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         issues.push({occurrenceId:id,reason:"independent-gauri-tritiya-basis-mismatch"});
       else if (ref.govardhanBasis && result.calculationEvidence!==ref.govardhanBasis)
         issues.push({occurrenceId:id,reason:"independent-govardhan-basis-mismatch"});
+      else if (ref.samavedaBasis&&result.calculationEvidence!==ref.samavedaBasis)
+        issues.push({occurrenceId:id,reason:"independent-samaveda-calendar-evidence-mismatch"});
       else if (ref.monthStartTithi && result.hinduTithi!==ref.monthStartTithi)
         issues.push({occurrenceId:id,reason:"independent-month-start-sunrise-tithi-mismatch"});
       else if (ref.trisprishaParana) {

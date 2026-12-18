@@ -1124,7 +1124,15 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
           i.occurrenceId===sha.occurrenceId&&i.reason==="date-outside-independent-occurrence"));
       }
 
-      assert.equal(result.coverage.expected-gangaCards.length-ahoi.length-jit.length-hala.length-gangaur.length-haritalika.length-anant.length-Number(Boolean(visarjan))-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
+      const household=data.automatic.records.filter(r=>r.ruleId==="ordinary-household-rite-udaya");
+      const householdDates={
+        2030:[],
+        2031:["2031-05-21","2031-06-05","2031-11-25"],
+        2032:["2032-06-08","2032-06-23","2032-11-14"]
+      };
+      assert.deepEqual(household.map(r=>r.date).sort(),householdDates[year]);
+      assert.ok(household.every(r=>r.calculationStatus==="selected"));
+      assert.equal(result.coverage.expected-household.length-gangaCards.length-ahoi.length-jit.length-hala.length-gangaur.length-haritalika.length-anant.length-Number(Boolean(visarjan))-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
@@ -3411,4 +3419,18 @@ test("2028 November Shivaratri adopts sole later Pradosha locally without invent
  ]){
   assert.ok(auditDirectOccurrenceCoverage(input,alter(patch),result.adjacentOccurrences).issues.some(i=>i.occurrenceId===row.occurrenceId&&i.reason===reason),reason);
  }
+});
+
+test("Adyakali prefers complete later Nishitha over partial first but holds two complete nights",()=>{
+  const rule=majorFestivalRules.find(r=>r.ruleId==="ordinary-annual-devi-nishita");
+  const pith={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+  const raxaul={name:"Raxaul",latitude:26.9798,longitude:84.8533,elevation:70};
+  const koath={name:"Koath",latitude:25.3259,longitude:84.267,elevation:97};
+  const tohana={name:"Tohana",latitude:29.7134,longitude:75.9041,elevation:224};
+  const assess=(year,location)=>rule.calculate({dailyPanchang:sampleFestivalPanchangDays(
+    year,location,(Date.UTC(year,7,1)-Date.UTC(year,0,1))/86400000,45)});
+  for(const [year,location,date] of [[2048,pith,"2048-08-31"],[2049,pith,"2049-08-20"],
+    [2048,raxaul,"2048-08-31"],[2049,koath,"2049-08-20"]])
+    assert.deepEqual(assess(year,location),{date,evidence:"devi-kali-complete-later-nishita"});
+  assert.deepEqual(assess(2048,tohana),{});
 });

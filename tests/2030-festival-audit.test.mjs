@@ -526,8 +526,9 @@ test("2030 October-November-December source audit covers same-tithi and annual o
   assert.deepEqual(events.filter(event => event.title === "मघा श्राद्ध").map(event => event.date), ["2030-09-25"]);
   // Earlier inventory includes eight restored Mahalaya cards; Krishna Padmanabha stays reference-only.
   assert.deepEqual(events.filter(event => event.title === "चतुर्दशी श्राद्ध").map(event=>event.date),["2030-09-26"]);
-  assert.equal(events.filter(event => !["मघा श्राद्ध","चतुर्दशी श्राद्ध"].includes(event.title)).length, 394);
-  assert.equal(events.length, 396);
+  assert.deepEqual(events.filter(event => event.title === "सामवेदियों का उपाकर्म").map(event => event.date), ["2030-08-31"]);
+  assert.equal(events.filter(event => !["मघा श्राद्ध","चतुर्दशी श्राद्ध","सामवेदियों का उपाकर्म"].includes(event.title)).length, 394);
+  assert.equal(events.length, 397);
   assert.equal(events.filter(event => event.specialPunyaKaalProfile === "chaitra-krishna-trayodashi-shatabhisha").length, 1);
 
   // Every Pradosh observance must use the local sunset/tithi-overlap rule.
