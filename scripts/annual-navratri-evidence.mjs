@@ -168,15 +168,18 @@ function futureStartCalendar(row,byDate,nextByDate,location){
        r<a&&a+m<r+(s-r)/5&&s+m<b&&b+m<ms(n.sunrise))
       return {date:d.date,evidence:"chaitra-skipped-pratipada-daylight-calendar-only"};
   }
-  if(!(Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005))return null;
-  if(row.month==="आश्विन"&&row.sunriseCount===1&&row.windows.length===2&&
+  const recordedLocalProfile=Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005;
+  // Preserve previously selected calendar cards, including the more
+  // specific blocked-morning evidence. The ordinary date is not a
+  // Ghatasthapana muhurta; use the complete local Pratipada partition.
+  if(row.month==="आश्विन"&&(recordedLocalProfile||!row.sharadCalendar)&&row.sunriseCount===1&&row.windows.length===2&&
      row.ghataReview.some(x=>x.date===v.date&&x.reason==="no-existing-ghata-window")){
     const prior=byDate.get(u.date),d=byDate.get(v.date),n=nextByDate.get(v.date),r=ms(d?.sunrise),s=ms(d?.sunset);
     if(completeDay(prior,d)&&completeDay(d,n)&&prior.tithis[0]?.index===29&&d.tithis[0]?.index===0&&
        d.tithis[1]?.index===1&&ms(v.start)===r&&r+(s-r)/3+m<ms(v.end)&&ms(v.end)+m<s)
       return {date:d.date,evidence:"sharad-sole-udaya-no-preferred-ghata-calendar-only"};
   }
-  if(row.month==="माघ"&&row.sunriseCount===2&&row.windows.length===3){
+  if(recordedLocalProfile&&row.month==="माघ"&&row.sunriseCount===2&&row.windows.length===3){
     const date=uniqueCompleteSunriseDay(row.windows,byDate),d=byDate.get(date),n=byDate.get(w.date);
     const r=ms(n?.sunrise),s=ms(n?.sunset);
     if(date===v.date&&completeDay(d,n)&&ms(w.end)+m<r+(s-r)/15&&
@@ -235,7 +238,6 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
     }
     if(row.index===0) {
       result.ghataReview=row.windows.map(w=>reviewNavratriGhata(byDate.get(w.date),raw.get(w.date),w));
-      result.futureStartCalendar=futureStartCalendar(result,byDate,nextByDate,location);
       if (row.monthKind==="regular" && row.month==="माघ" && sunriseCount===0 && row.windows.length===1) {
         const part=row.windows[0];
         result.guptStartException=skippedMaghaStart(part,byDate.get(part.date),raw.get(part.date));
@@ -249,6 +251,7 @@ export function reviewAnnualNavratri(dailyPanchang,{location}={}) {
       }
       if(row.month==="आश्विन"&&sunriseCount===1&&result.ghataReview.some(c=>c.date===sunriseDates[0]&&c.reason==="no-existing-ghata-window"))
         result.sharadCalendar=sharadBlockedGhataCalendar(result,byDate,raw);
+      result.futureStartCalendar=futureStartCalendar(result,byDate,nextByDate,location);
       if (row.monthKind==="regular" && row.month==="आषाढ़" && sunriseCount===0 && row.windows.length===1) {
         const part=row.windows[0],day=byDate.get(part.date);
         // Nirnayasindhu's ritual-time precedence and the separately
