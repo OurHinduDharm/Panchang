@@ -119,8 +119,8 @@ for(const year of [2041,2042,2043,2044,2045,2046,2047,2048,2049,2050])test("veri
  }
  if(year===2042)assert.deepEqual(events.filter(e=>e.title==="वरलक्ष्मी व्रत").map(e=>e.date),["2042-08-29"]);
  const rites={
-   2043:["2043-12-06","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
-   2044:["2044-11-24","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-pithoragarh-complete-first-panchami"],
+   2043:["2043-12-06","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-local-complete-first-panchami"],
+   2044:["2044-11-24","विवाह पंचमी","मार्गशीर्ष शुक्ल पंचमी","vivaha-local-complete-first-panchami"],
    2047:["2047-04-01","यमुना छठ / यमुना जयंती","चैत्र शुक्ल षष्ठी","yamuna-local-complete-first-morning"],
  }[year];
  if(rites){

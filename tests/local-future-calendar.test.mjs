@@ -326,3 +326,18 @@ test("Samaveda Upakarma uses continuous local Hasta across both Aparahnas", {tim
     assert.ok(cards.every(e=>!e.muhurtaRule));
   }
 });
+
+test("Vivaha Panchami uses the complete local Panchami day, with no new muhurta", {timeout:180000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const delhi={name:"New Delhi",lat:28.6139,lon:77.209,elevation:216,timeZone:"Asia/Kolkata"};
+  const varanasi={name:"Varanasi",lat:25.31668,lon:83.01041,elevation:86,timeZone:"Asia/Kolkata"};
+  // Same-city festival-date witnesses, not inputs to the calculation:
+  // https://shivpanchang.com/festival/vivah-panchami/2043/new-delhi
+  // https://shivpanchang.com/festival/vivah-panchami/2044/varanasi
+  for(const [year,observer,date] of [[2043,delhi,"2043-12-06"],[2044,varanasi,"2044-11-24"],[2044,mumbai,"2044-11-24"]]){
+    const location=normalizeFestivalObserver(observer);
+    const result=await calculateLocalPartialFestivalYear({year,location,rules,catalogue,astronomy});
+    assert.deepEqual(result.events.filter(e=>e.title==="विवाह पंचमी").map(e=>[e.date,e.muhurtaRule]),[[date,""]]);
+  }
+});

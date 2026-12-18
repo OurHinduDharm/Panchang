@@ -814,11 +814,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
               date=first.date;
           }
           if(contentKey==="विवाह पंचमी"&&candidates.length===2){
-            const loc=annual.location,[first,second]=candidates;
-            const dawn=Date.parse(second.sunrise),tail=Date.parse(c.end)-dawn;
-            if(loc?.latitude===29.5828&&loc?.longitude===80.2182&&loc?.elevation===1650&&
-               ["2043-12-06","2044-11-24"].includes(first.date)&&completeSunriseDay(c,candidates)===first.date&&
-               tail>60000&&(tail+60000)*15<Date.parse(second.sunset)-dawn)date=first.date;
+            const [first,second]=candidates;
+            const [dawn,dusk,end]=[second.sunrise,second.sunset,c.end].map(Date.parse);
+            if(completeSunriseDay(c,candidates)===first.date&&dawn<end&&5*(end-dawn)<dusk-dawn)
+              date=first.date;
           }
           if(contentKey==="जगद्धात्री पूजा"&&candidates.length===0&&i===j){
             const a=Date.parse(days[i].sunrise),b=Date.parse(days[i].sunset),n=Date.parse(days[i+1].sunrise);
