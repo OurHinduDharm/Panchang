@@ -1132,7 +1132,11 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       };
       assert.deepEqual(household.map(r=>r.date).sort(),householdDates[year]);
       assert.ok(household.every(r=>r.calculationStatus==="selected"));
-      assert.equal(result.coverage.expected-household.length-gangaCards.length-ahoi.length-jit.length-hala.length-gangaur.length-haritalika.length-anant.length-Number(Boolean(visarjan))-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
+      const restored=data.automatic.records.filter(r=>r.ruleId==="ordinary-restored-panchami");
+      const restoredDates={2030:[],2031:["2031-03-13","2031-04-26"],2032:["2032-04-01","2032-05-14"]};
+      assert.deepEqual(restored.map(r=>r.date).sort(),restoredDates[year]);
+      assert.ok(restored.every(r=>r.calculationStatus==="selected"));
+      assert.equal(result.coverage.expected-restored.length-household.length-gangaCards.length-ahoi.length-jit.length-hala.length-gangaur.length-haritalika.length-anant.length-Number(Boolean(visarjan))-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
@@ -3501,4 +3505,25 @@ test("Kamala dates remain tied to local Amavasya and not the Diwali clock widget
     for(const location of locations)assert.deepEqual(rule.calculate({year,dailyPanchang:
       sampleFestivalPanchangDays(year,location,offset,60)}),{date,evidence});
   }
+});
+
+test("restored Panchami cards match the reference city and keep regional dates local",async()=>{
+ const {ordinaryCatalogueRestorations}=await import("../scripts/permanent-seasonal-festival-rules.mjs");
+ const pith={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+ const delhi={name:"Delhi",latitude:28.6139,longitude:77.209,elevation:216};
+ const bisauli={name:"Bisauli",latitude:28.2803,longitude:78.9424,elevation:181};
+ const jetpur={name:"Jetpur",latitude:21.754,longitude:70.623,elevation:103};
+ const pilani={name:"Pilani",latitude:28.3674,longitude:75.6035,elevation:289};
+ const cases=[
+   [2031,1,"2031-04-26","restored-panchami-first-complete-short-next-morning",[pith,delhi]],
+   [2036,1,"2036-04-30","shankara-panchami-skipped-sunrise-full-madhyahna",[pith,bisauli]],
+   [2043,0,"2043-03-30","restored-panchami-first-complete-short-next-morning",[pith,jetpur]],
+   [2041,0,"2041-03-23","restored-panchami-unique-sunrise",[pith]],
+   [2041,0,"2041-03-22","restored-panchami-unique-sunrise",[pilani]]
+ ];
+ for(const [year,index,date,evidence,locations] of cases){
+  const offset=(Date.UTC(year,index?3:2,1)-Date.UTC(year,0,1))/86400000;
+  for(const location of locations)assert.deepEqual(ordinaryCatalogueRestorations[index].calculate({
+   dailyPanchang:sampleFestivalPanchangDays(year,location,offset,65)}),{date,evidence});
+ }
 });
