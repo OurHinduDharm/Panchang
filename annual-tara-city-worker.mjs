@@ -1,3 +1,4 @@
+import {isSupportedTaraYear} from "./research/tara-public-year-range.mjs";
 import * as engine from "https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/esm/astronomy.js";
 import { calculateAnnualTara } from "./research/annual-tara-runtime.mjs";
 import { calculateAgastyaArghyaWindows } from "./research/agastya-arghya-window.mjs";
@@ -7,6 +8,7 @@ import { kanyaIngressFromSunSign, kanyaPrecedingDawns } from "./research/agastya
 
 self.onmessage = async ({data: {location, city, year}}) => {
   try {
+    if (!isSupportedTaraYear(year)) throw new RangeError("Unsupported Tara year");
     const result = calculateAnnualTara(
       engine, location ?? locations[city], year, profiles
     );

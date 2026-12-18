@@ -1,5 +1,5 @@
 import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
-import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards} from "./festival-public-scope.mjs";
+import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards,kumaonSolarFestivalNote} from "./festival-public-scope.mjs";
 import {publishedYearNavigation, syncPublishedYearOptions,isPartialPublishedYear} from "./festival-public-years.mjs";
 import {partialFestivalMonth,isPartialFestivalYear} from "./festival-partial-year.mjs";
 import {normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,loadLocalFestivalYear,cancelLocalFestivalYear} from "./festival-local-year-client.mjs";
@@ -1640,8 +1640,10 @@ function installQueryClear(input, label) {
       empty.textContent="इस महीने का डेटा अभी उपलब्ध नहीं है। सत्यापित डेटा जोड़ने पर यहाँ व्रत-पर्व दिखाई देंगे।";
       eventsEl.appendChild(empty);return;
     }
+    var festivalLocation=getLocalLocation();
     list.forEach(function(item){
-      var signature=JSON.stringify(item);
+      var regionalNote=kumaonSolarFestivalNote(item,festivalLocation);
+      var signature=JSON.stringify([item,regionalNote]);
       var previous=renderedCards.get(item);
       if(previous&&previous.signature===signature){
         eventsEl.appendChild(previous.card);
@@ -1700,6 +1702,13 @@ function installQueryClear(input, label) {
           description+=" <a href=\"https://ourhindudharm.blogspot.com/p/stotra.html?m=1\" target=\"_blank\" rel=\"noopener noreferrer\">स्तोत्रात्मक उपासना के आलेखों की सूची</a>।";
         }
         renderDescription(desc,description,cardLinkUrls);content.appendChild(desc);
+      }
+      if(regionalNote){
+        var folkNote=document.createElement("p");
+        folkNote.className="desc kumaon-folk-note";
+        folkNote.textContent=regionalNote;
+        content.appendChild(folkNote);
+        card.dataset.search+=" "+normalizeSearch(regionalNote);
       }
       var rakshaGuidance=rakshaBandhanShastraGuidance(item);
       if(rakshaGuidance){
@@ -1986,6 +1995,7 @@ function installQueryClear(input, label) {
 
   const partialAnnualCache=new Map();
   async function loadPartialMonth(year,month,signal,onFirstMonth){
+    if(signal.aborted)throw new DOMException("Aborted","AbortError");
     const location=normalizeFestivalObserver(getLocalLocation());
     const canonical=isCanonicalFestivalObserver(location);
     const scope=canonical?"Pithoragarh, India":location.name;
@@ -2004,11 +2014,14 @@ function installQueryClear(input, label) {
       }
       if(signal.aborted)throw new DOMException("Aborted","AbortError");
       if(!isPartialFestivalYear(data,year,scope))throw new Error("Invalid observer-specific annual data");
-      partialAnnualCache.set(key,data);
-      if(partialAnnualCache.size>2)partialAnnualCache.delete(partialAnnualCache.keys().next().value);
     }
     const result=partialFestivalMonth(data,year,month,scope);
     if(!result)throw new Error("Invalid partial month");
+    // Map insertion order is the eviction order. Refresh only successful
+    // reads, without expanding the two-city-year memory budget.
+    partialAnnualCache.delete(key);
+    partialAnnualCache.set(key,data);
+    if(partialAnnualCache.size>2)partialAnnualCache.delete(partialAnnualCache.keys().next().value);
     return {...result,locationName:location.name};
   }
   async function loadMonth(preserveViewportAnchor){

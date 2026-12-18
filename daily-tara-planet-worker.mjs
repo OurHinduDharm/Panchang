@@ -1,3 +1,4 @@
+import {isSupportedTaraYear} from "./research/tara-public-year-range.mjs";
 // Dedicated calculation worker for daily Guru/Shukra. Coordinates are kept
 // in the worker's bounded memory cache; they are never sent to a server.
 import * as engine from "https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/esm/astronomy.js";
@@ -10,7 +11,7 @@ self.onmessage = ({data}) => {
   const {id,location,date}=data;
   try {
     const year=Number(String(date).slice(0,4));
-    if(!Number.isInteger(year)||year<2021||year>2035 ||
+    if(!isSupportedTaraYear(year) ||
       ![location?.latitude,location?.longitude,location?.elevation].every(Number.isFinite)) throw Error("invalid observer or year");
     const getAnnual=y=>{
       const key=[location.latitude,location.longitude,location.elevation,y].join("/");

@@ -1,3 +1,4 @@
+import {TARA_PREVIOUS_UI_LAST_YEAR} from "../research/tara-public-year-range.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -332,8 +333,8 @@ test("annual Agastya card reports missing boundaries without inventing dates or 
   const node=()=>({children:[],textContent:"",style:{},append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;},setAttribute(){}});
   const cards=node(),status=node(),document={createElement:node,createDocumentFragment:node};
   const addText=(parent,tag,value)=>{const child=node();child.textContent=value;parent.append(child);return child;};
-  const show=new Function("document","cards","status","addText","dateTime","clock","formatClock","eventLink","panchangIsoDate",source.slice(start,end)+";return show;")(
-    document,cards,status,addText,{format:()=>"1 सितम्बर"},{format:()=>"05:00"},v=>v,()=>{},()=>"2027-09-01"
+  const show=new Function("document","cards","status","addText","dateTime","clock","formatClock","eventLink","panchangIsoDate","TARA_PREVIOUS_UI_LAST_YEAR",source.slice(start,end)+";return show;")(
+    document,cards,status,addText,{format:()=>"1 सितम्बर"},{format:()=>"05:00"},v=>v,()=>{},()=>"2027-09-01",TARA_PREVIOUS_UI_LAST_YEAR
   );
   const flatten=n=>[n.textContent,...n.children.flatMap(flatten)].join("\n");
   show({events:[],unavailable:[{event:"Udaya",reason:"multiple-seasonal-crossings"},{event:"Asta",reason:"no-fitted-profile"}]}, {});
@@ -346,4 +347,7 @@ test("annual Agastya card reports missing boundaries without inventing dates or 
   assert.doesNotMatch(output,/अगस्त्य उदय का समय उपलब्ध नहीं है/);
   assert.match(output,/अगस्त्य अस्त का समय उपलब्ध नहीं है/);
   assert.match(output,/उदय — 1 सितम्बर/);
+  assert.doesNotMatch(status.textContent,/स्वतंत्र पंचांग-सत्यापन/);
+  show({year:2050,events:[]}, {});
+  assert.match(status.textContent,/स्वतंत्र पंचांग-सत्यापन अभी नहीं/);
 });
