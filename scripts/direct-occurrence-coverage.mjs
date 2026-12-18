@@ -402,6 +402,10 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
               const r=Date.parse(rows[1].sunrise),span=Date.parse(rows[1].sunset)-r;
               if(a>Math.floor(r+span*2/5)||b<Math.floor(r+span*3/5))date=rows[1].date;
             }
+          }else if(index===20&&lateFuture&&!localHala&&!extra.length&&sunrise.length===0&&rows.length===1&&noon.length===1){
+            const r=Date.parse(rows[0].sunrise),length=Date.parse(rows[0].sunset)-r;
+            if(a-r>180000&&Date.parse(days[j+1].sunrise)-b>180000&&
+               a<=Math.floor((5*r+2*length)/5)&&b>=Math.floor((5*r+3*length)/5))date=rows[0].date;
           }else if(sunrise.length===1&&(index===22||(noon.length===1&&sunrise[0].date===noon[0].date)))date=sunrise[0].date;
         }
       }

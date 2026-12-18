@@ -199,3 +199,17 @@ test("ordinary no-dawn Bhishma Tarpana follows the locally verified Madhyahna da
   assert.ok(nearDawn.events.some(e=>e.title==="भीष्माष्टमी श्राद्ध"&&e.date==="2042-01-28"));
   assert.ok(!nearDawn.events.some(e=>e.title==="भीष्म तर्पण"));
 });
+
+test("Hala Shashthi uses the sole full local Madhyahna only when Shashthi misses both dawns",{timeout:120000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const newDelhi={name:"New Delhi",lat:28.6139,lon:77.209,elevation:216,timeZone:"Asia/Kolkata"};
+  const varanasi={name:"Varanasi",lat:25.31668,lon:83.01041,elevation:86,timeZone:"Asia/Kolkata"};
+  const make=loc=>calculateLocalPartialFestivalYear({year:2044,location:normalizeFestivalObserver(loc),rules,catalogue,astronomy});
+  const matching=events=>events.filter(e=>e.title==="हलषष्ठी (हरछठ)").map(e=>[e.date,e.muhurtaRule]);
+  const delhi=await make(newDelhi);
+  assert.ok(isPartialFestivalYear(delhi,2044,newDelhi.name));
+  assert.deepEqual(matching(delhi.events),[["2044-08-14",""]]);
+  assert.deepEqual(matching((await make(varanasi)).events),[],"next dawn is still Shashthi in Varanasi");
+  assert.deepEqual(matching((await make(mumbai)).events),[["2044-08-14",""]],"preserve the existing Mumbai decision");
+});
