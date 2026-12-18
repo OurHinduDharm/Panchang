@@ -161,14 +161,14 @@ export function sharadBlockedGhataCalendar(row,byDate,raw) {
 function futureStartCalendar(row,byDate,nextByDate,location){
   const m=60000, ms=Date.parse;
   const [u,v,w]=row.windows;
-  if(row.index!==0||row.monthKind!=="regular"||!u||Number(u.date.slice(0,4))<2041||
-     !(Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005))return null;
+  if(row.index!==0||row.monthKind!=="regular"||!u||Number(u.date.slice(0,4))<2041)return null;
   if(row.month==="चैत्र"&&row.sunriseCount===0&&row.windows.length===1){
     const d=byDate.get(u.date),n=nextByDate.get(u.date),r=ms(d?.sunrise),s=ms(d?.sunset),a=ms(u.start),b=ms(u.end);
     if(completeDay(d,n)&&d.tithis.map(t=>t.index).join(",")==="29,0,1"&&n.tithis[0]?.index===1&&
        r<a&&a+m<r+(s-r)/5&&s+m<b&&b+m<ms(n.sunrise))
       return {date:d.date,evidence:"chaitra-skipped-pratipada-daylight-calendar-only"};
   }
+  if(!(Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005))return null;
   if(row.month==="आश्विन"&&row.sunriseCount===1&&row.windows.length===2&&
      row.ghataReview.some(x=>x.date===v.date&&x.reason==="no-existing-ghata-window")){
     const prior=byDate.get(u.date),d=byDate.get(v.date),n=nextByDate.get(v.date),r=ms(d?.sunrise),s=ms(d?.sunset);
