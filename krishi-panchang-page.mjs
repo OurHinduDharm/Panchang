@@ -20,7 +20,8 @@ import {createMuhurtaIntervalProvider} from "./muhurta-intervals.mjs";
 import {muhurtaSearchDates,selectedAgniDay,searchMuhurtaRange} from "./muhurta-range-search.mjs";
 import {agricultureSourceFields} from "./agriculture-source-profiles.mjs";
 import {agricultureSourceDay} from "./agriculture-source-intervals.mjs";
-const activities=Object.freeze({"agni-hindi-seed":{title:"बीजवपन",source:"अग्निपुराण 121.48–49 — चयनित हिन्दी व्याख्या",fields:["nakshatras"]},"agni-hindi-plough":{title:"हलप्रवहण",source:"अग्निपुराण 121.46–48 — चयनित हिन्दी व्याख्या",fields:["nakshatras","tithis","lagnas"]},mcTransplant:{title:"सस्यरोपण",source:"मुहूर्तचिन्तामणि 2.32 एवं पीयूषधारा"},bsTree:{title:"वृक्षारोपण",source:"बृहत्संहिता 54.31 (अन्य संस्करण 55.31)"},mcHarvest:{title:"धान्यच्छेदन",source:"मुहूर्तचिन्तामणि 2.31 एवं पीयूषधारा"},mcThresh:{title:"कणमर्दन (मड़ाई)",source:"मुहूर्तचिन्तामणि 2.32 एवं पीयूषधारा"},mcStorage:{title:"धान्य संग्रह",source:"मुहूर्तचिन्तामणि 2.33 एवं पीयूषधारा"}});
+import {folkProfiles,folkDay} from "./krishi-lokmat.mjs";
+const activities=Object.freeze({...folkProfiles,"agni-hindi-seed":{title:"बीजवपन",source:"अग्निपुराण 121.48–49 — चयनित हिन्दी व्याख्या",fields:["nakshatras"]},"agni-hindi-plough":{title:"हलप्रवहण",source:"अग्निपुराण 121.46–48 — चयनित हिन्दी व्याख्या",fields:["nakshatras","tithis","lagnas"]},mcTransplant:{title:"सस्यरोपण",source:"मुहूर्तचिन्तामणि 2.32 एवं पीयूषधारा"},bsTree:{title:"वृक्षारोपण",source:"बृहत्संहिता 54.31 (अन्य संस्करण 55.31)"},mcHarvest:{title:"धान्यच्छेदन",source:"मुहूर्तचिन्तामणि 2.31 एवं पीयूषधारा"},mcThresh:{title:"कणमर्दन (मड़ाई)",source:"मुहूर्तचिन्तामणि 2.32 एवं पीयूषधारा"},mcStorage:{title:"धान्य संग्रह",source:"मुहूर्तचिन्तामणि 2.33 एवं पीयूषधारा"}});
 const $=id=>document.getElementById(id),zone="Asia/Kolkata";
 const fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:true});
 const dayfmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -32,7 +33,14 @@ const tithis=["प्रतिपदा","द्वितीया","तृत�
 let selected=locations["pithoragarh-project-target"],token=0,controller=null;
 function showSelected(){ $("selected").textContent=selected?.name||"सूची से शहर चुनें।";$("run").disabled=!selected||!!controller; }
 function setBusy(){showSelected();$("cancel").hidden=!controller;$("result").setAttribute("aria-busy",String(!!controller))}
+function showFolkNote(){
+ const profile=folkProfiles[$("activity").value],note=$("folk-note");
+ note.hidden=!profile;
+ note.textContent=profile?profile.source+" यह लोकमत है। संयोग न मिलना निषेध नहीं है।":"";
+}
+$("activity").addEventListener("change",invalidate);
 function invalidate(){
+ showFolkNote();
  if(controller){controller.abort();controller=null}
  $("result").replaceChildren();$("status").textContent="कृषि समय देखने के लिए बटन दबाएँ।";setBusy();
 }
@@ -74,7 +82,7 @@ function resultRow(w,heading,{showDate=true}={}){
  if(showDate){const date=el("h3",dateLabel(w.date));date.className="result-date";row.append(date)}
  if(heading)row.append(el("p",heading));
  const time=el("p",fmt.format(w.start)+" – "+fmt.format(w.end));time.className="result-time";row.append(time);
- const info=[stars[w.nakshatra]+" नक्षत्र"];
+ const info=[(w.solar?"सूर्य का ":"")+stars[w.nakshatra]+" नक्षत्र"];
  if(w.tithi!=null)info.push((w.tithi<15?"शुक्ल ":"कृष्ण ")+(w.tithi===29?"अमावस्या":tithis[w.tithi%15]));
  if(w.lagna!=null)info.push(rashis[w.lagna-1]+" लग्न");
  const detail=el("small",info.join(" · "));row.append(detail);return row;
@@ -109,6 +117,20 @@ function appendPagedRows(container,rows,renderRow){
 }
 function render(r,activity,firstOnly){
  const root=$("result"),{title,source}=activities[activity];
+ if(Object.hasOwn(folkProfiles,activity)){
+  const c=card("कृषि लोकमत · "+title);
+  c.append(el("p",source),el("p",r.scanned+" दिन जाँचे"));
+  if(firstOnly&&r.next)c.append(resultRow(r.next,r.next.phase==="active"?"अभी यह संयोग है":"अगला संयोग"));
+  else if(firstOnly&&r.nextStatus==="unresolved")c.append(el("p","अधूरी गणना के कारण अगला संयोग निश्चित नहीं है।"));
+  else if(r.matches.length)appendPagedRows(c,r.matches,w=>resultRow(w,null,{showDate:false}));
+  else if(r.unavailableDates.length<r.scanned)c.append(el("p","जाँचे गए दिनों में संयोग नहीं मिला। यह निषेध नहीं है।"));
+  if(r.unavailableDates.length){
+   const d=disclosure("गणना उपलब्ध नहीं — "+r.unavailableDates.length+" दिन");
+   for(const date of r.unavailableDates)d.append(el("p",dateLabel(date)));
+   c.append(d);
+  }
+  root.append(c);return;
+ }
  const proof=el("p","प्रमाण — "+source);proof.className="muted";root.append(proof);
  if(firstOnly){
   const c=card("निकटतम अनुकूल समय — "+title);
@@ -156,6 +178,7 @@ $("form").addEventListener("submit",async e=>{
     const p=Panchang.getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"});
     const sunrise=p?.sunrise==null?NaN:+new Date(p.sunrise),sunset=p?.sunset==null?NaN:+new Date(p.sunset);
     const intervals=provider({start:sunrise,end:sunset,fields});
+    if(Object.hasOwn(folkProfiles,activity))return folkDay({activity,sunrise,sunset,intervals,masa:p.masa});
     if(activities[activity].fields)return selectedAgniDay({activity,date:d,sunrise,sunset,intervals});
     const day=agricultureSourceDay({id:activity,date:d,sunrise,sunset,intervals});
     // Future profiles with pending criteria must not be treated as complete.

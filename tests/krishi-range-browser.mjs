@@ -103,6 +103,16 @@ try{
  }
 
  assert.equal(await page.locator("#weather-title").count(),0);
+ for(const [id,date] of [["folkArdra","2027-06-27"],["folkBhado","2027-09-10"]]){
+  await page.locator("#activity").selectOption(id);
+  await page.locator("#mode").selectOption("month");
+  await page.locator("#date").fill(date);
+  await page.locator("#run").click();
+  await page.locator("#result h2").filter({hasText:/कृषि लोकमत/}).waitFor();
+  assert.doesNotMatch(await page.locator("#result").textContent(),/गणना उपलब्ध नहीं|निषिद्ध काल/);
+  if(id==="folkArdra")assert.ok(await page.locator("#result .result-row").count()>=12);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ }
  await page.locator("#activity").selectOption("agni-hindi-seed");
  await page.locator("#mode").selectOption("next");
  await page.locator("#date").fill("2027-06-21");
