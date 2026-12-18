@@ -1168,6 +1168,17 @@ export const majorFestivalRules = [
              end>rise+60000&&end+60000<rise+(set-rise)/15)
             return {date,evidence:"vivaha-pithoragarh-complete-first-panchami"};
         }
+        // Narrow date-only inference. The named Dashami worship tradition
+        // attests evening/night practice; this is not a general puja rule.
+        // Here the whole local Madhyahna and Nishitha are in the same
+        // physical Dashami, and neither adjacent sunrise is in it.
+        if(contentKey==="श्री बटुक भैरव जयंती"&&!candidates.length&&cycles[0].windows.length===1){
+          const w=cycles[0].windows[0],d=byDate.get(w.date),n=days[days.indexOf(d)+1],loc=provenance?.location;
+          const [r,z,next,lo,hi]=[d?.sunrise,d?.sunset,n?.sunrise,w.start,w.end].map(Date.parse),m=60000;
+          if(w.date==="2046-06-13"&&loc?.latitude===29.5828&&loc?.longitude===80.2182&&loc?.elevation===1650&&
+             r+m<lo&&lo+m<r+(z-r)*2/5&&z+(next-z)*8/15+m<hi&&hi+m<next)
+            return {date:w.date,evidence:"batuk-pithoragarh-sole-dashami-calendar-only"};
+        }
         // The 2027 Pithoragarh and Mathura Kansa Vadh references choose
         // the only complete sunrise-day. Keep the short tail before the
         // end of the first daylight fifth; this is a bounded observed

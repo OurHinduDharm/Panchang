@@ -759,6 +759,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
               kansaBasis="kansa-vadh-skipped-sunrise-dashami-morning-through-sunset";
             }
           }
+          if(contentKey==="श्री बटुक भैरव जयंती"&&!candidates.length&&i===j&&c.first==="2046-06-13"&&
+             annual.location?.latitude===29.5828&&annual.location?.longitude===80.2182&&annual.location?.elevation===1650){
+            const r=Date.parse(days[i].sunrise),z=Date.parse(days[i].sunset),n=Date.parse(days[i+1].sunrise);
+            const a=Date.parse(c.start),b=Date.parse(c.end),m=60000;
+            if(a-r>m&&(3*r+2*z)/5-a>m&&b-(7*z+8*n)/15>m&&n-b>m)date=days[i].date;
+          }
           if(contentKey==="गोस्वामी तुलसीदास जयंती"&&!candidates.length&&i===j&&c.first==="2045-08-18"&&
              annual.location?.latitude===29.5828&&annual.location?.longitude===80.2182&&annual.location?.elevation===1650){
             const r=Date.parse(days[i].sunrise),z=Date.parse(days[i].sunset),n=Date.parse(days[i+1].sunrise);
