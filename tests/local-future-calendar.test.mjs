@@ -224,7 +224,7 @@ test("Vasant Panchami selects the corroborated later local morning for 2047 only
     [2047,varanasi,[["2047-01-31","vasant-panchami-calendar-only"]]],
     [2047,mumbai,[["2047-01-31","vasant-panchami-calendar-only"]]],
     [2044,delhi,[]],
-    [2048,varanasi,[]]
+    [2048,varanasi,[["2048-01-20","vasant-panchami-saraswati"]]]
   ]){
     const result=await calculateLocalPartialFestivalYear({year,location:normalizeFestivalObserver(loc),rules,catalogue,astronomy});
     assert.ok(isPartialFestivalYear(result,year,loc.name));
