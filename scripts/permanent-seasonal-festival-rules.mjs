@@ -257,14 +257,14 @@ export const seasonalFestivalRules = [
     ruleVersion: "1",
     source: "व्रतनिर्णयकल्पवल्ली में भविष्योत्तर उद्धरण; research/varalakshmi-jivitputrika.md",
     hinduTithi: "श्रावण शुक्ल पक्ष",
-    calculate({dailyPanchang,year,location,provenance}) {
+    calculate({dailyPanchang}) {
       const cycles = reviewAnnualDaytimeObservances({dailyPanchang}).filter(row => row.name === "varalakshmi");
-      const loc=location??provenance?.location;
-      const local=year===2042&&loc?.latitude===29.5828&&loc?.longitude===80.2182&&loc?.elevation===1650;
-      const [extra,regular]=[cycles.find(r=>r.monthKind==="adhika"),cycles.find(r=>r.monthKind==="regular")];
-      const witnessed=local&&cycles.length===2&&extra?.windows?.length&&regular?.windows?.length&&
-        Date.parse(extra.windows.at(-1).end)<Date.parse(regular.windows[0].start)&&regular.varalakshmi?.candidateDate==="2042-08-29";
-      const cycle = witnessed?regular:cycles.length === 1 && cycles[0].monthKind === "regular" ? cycles[0] : null;
+      const extra=cycles.find(r=>r.monthKind==="adhika"),regular=cycles.find(r=>r.monthKind==="regular");
+      // An observed extra Shravana must precede the separate regular
+      // Shravana. The ordinary Friday decision belongs to the latter.
+      const separateRegular=cycles.length===2&&extra?.windows?.length&&regular?.windows?.length&&
+        Date.parse(extra.windows.at(-1).end)<Date.parse(regular.windows[0].start);
+      const cycle = (separateRegular || (cycles.length===1 && regular)) ? regular : null;
       const purnimaEnd = Date.parse(cycle?.windows.at(-1)?.end);
       const nearFridaySunrise = dailyPanchang.some(day =>
         new Date(day.date + "T12:00:00Z").getUTCDay() === 5 &&
