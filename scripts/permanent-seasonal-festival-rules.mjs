@@ -56,6 +56,24 @@ function annualTithiDecision(observance) {
       const [first,later]=local;
       const ms=Date.parse;
       const overlap=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
+      // Dharmasindhu, Ashvina: where both Aparahnas have Dashami,
+      // the one with Shravana is preferred. Here one has the complete
+      // joint window and the other has none. Do not replace a settled date.
+      if(ruleId==="vijayadashami-aparahna"&&!result.selectedDate&&completeDay(first,later)){
+        const evidence=local.map((d,i)=>{
+          const dawn=ms(d.sunrise),light=ms(d.sunset)-dawn;
+          const lo=dawn+3*light/5,hi=dawn+4*light/5;
+          const nak=completeNakshatraWindow(normalizeAnnualIndexedIntervals(d.nakshatraIntervals,27),lo,hi);
+          const start=ms(windows[i].start),end=ms(windows[i].end);
+          return {date:d.date,tithi:overlap(start,end,lo,hi),full:start<=lo&&hi<=end,
+            shravana:nak?.reduce((sum,v)=>sum+(v.index===21?v.end-v.start:0),0),
+            nFull:nak?.length>0&&nak.every(v=>v.index===21)};
+        });
+        const preferred=evidence.filter(v=>v.full&&v.nFull);
+        if(evidence.every(v=>v.tithi>60000&&Number.isFinite(v.shravana))&&preferred.length===1&&
+           evidence.find(v=>v!==preferred[0]).shravana===0)
+          return {date:preferred[0].date,evidence:"dharmasindhu-vijaya-dual-aparahna-unique-full-shravana"};
+      }
       if(ruleId==="vinayaka-chaturthi-madhyahna"&&lunarMonth==="भाद्रपद"&&targetTithiIndex===3){
         // Dharmasindhu, Siddhivinayaka Vrat: a complete first Madhyahna
         // is not displaced by the next day's partial remainder (2033).
