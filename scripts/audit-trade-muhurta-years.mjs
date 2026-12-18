@@ -9,7 +9,7 @@ if(yearArg!==undefined&&!fullSweep&&(!/^\d{4}$/.test(yearArg)||Number(yearArg)<2
 const years=yearArg&&!fullSweep?[Number(yearArg)]:Array.from({length:15},(_,i)=>2026+i);
 const engine=createMuhurtaEngine(options);
 const profiles=[["buy","buy",null],["sellNss","sell","nss-2016-eight-grahas"],["sellStrict","sell","strict-nine-graha-research"],["shop","shop",null]];
-const count=()=>({daysWithSourceMatch:0,daysWithGeneralMatch:0,sourceWindows:0,generalWindows:0,sourceMs:0,generalMs:0,unknownRows:0,failed:{},missing:{},firstSource:null,firstGeneral:null});
+const count=()=>({daysWithSourceMatch:0,daysWithGeneralMatch:0,sourceWindows:0,generalWindows:0,sourceMs:0,generalMs:0,unknownRows:0,failed:{},missing:{},firstSource:null,firstGeneral:null,daysWithProvisionalMatch:0,provisionalWindows:0,provisionalMs:0,firstProvisional:null,sourceStatusCounts:{},evaluatedStatusCounts:{},strictStatusCounts:{},sourceMatchedEvaluatedStatusCounts:{},sourceMatchedStrictStatusCounts:{},generalFailed:{},generalEvidenceMissing:{},generalScopeBlockers:{},sourceMatchedGeneralFailed:{},sourceMatchedGeneralEvidenceMissing:{},sourceMatchedGeneralScopeBlockers:{}});
 const tally=(obj,keys)=>{for(const key of keys)obj[key]=(obj[key]??0)+1};
 function check(rows,windows,key,day,date){
  assert.ok(rows.length&&rows[0].start===day.start&&rows.at(-1).end===day.end,date);
@@ -70,7 +70,19 @@ for(const year of years){
    assert.equal(r.publicationApproved,false);
    check(r.rows,r.windows,"status",day,date);
    check(r.generalResearch.rows,r.generalResearch.windows,"combinedStatus",day,date);
-   for(const w of r.generalResearch.windows)assert.ok(r.windows.some(x=>x.start<=w.start&&x.end>=w.end),date);
+   check(r.generalResearch.rows,r.generalResearch.provisionalWindows,"evaluatedCombinedStatus",day,date);
+   for(const w of [...r.generalResearch.windows,...r.generalResearch.provisionalWindows])assert.ok(r.windows.some(x=>x.start<=w.start&&x.end>=w.end),date);
+   if(r.generalResearch.provisionalWindows.length){s.daysWithProvisionalMatch++;s.firstProvisional??={date,...r.generalResearch.provisionalWindows[0]}}
+   s.provisionalWindows+=r.generalResearch.provisionalWindows.length;
+   s.provisionalMs+=r.generalResearch.provisionalWindows.reduce((a,w)=>a+w.end-w.start,0);
+   for(const row of r.generalResearch.rows){
+    tally(s.sourceStatusCounts,[row.status]);tally(s.evaluatedStatusCounts,[row.evaluatedCombinedStatus]);tally(s.strictStatusCounts,[row.combinedStatus]);
+    tally(s.generalFailed,row.general.failed);tally(s.generalEvidenceMissing,row.general.evidenceMissing);tally(s.generalScopeBlockers,row.general.scopeBlockers);
+    if(row.status==="matched"){
+     tally(s.sourceMatchedEvaluatedStatusCounts,[row.evaluatedCombinedStatus]);tally(s.sourceMatchedStrictStatusCounts,[row.combinedStatus]);
+     tally(s.sourceMatchedGeneralFailed,row.general.failed);tally(s.sourceMatchedGeneralEvidenceMissing,row.general.evidenceMissing);tally(s.sourceMatchedGeneralScopeBlockers,row.general.scopeBlockers);
+    }
+   }
    if(name==="sellStrict")assert.equal(r.windows.length,0,"Opposite nodes cannot both occupy 3/6/11 when both malefic");
    if(r.windows.length){s.daysWithSourceMatch++;s.firstSource??={date,...r.windows[0]}}
    if(r.generalResearch.windows.length){s.daysWithGeneralMatch++;s.firstGeneral??={date,...r.generalResearch.windows[0]}}
@@ -91,12 +103,13 @@ for(const year of years){
         tithi:chart.tithi,nakshatra:chart.nakshatra,lagna:chart.lagna?.rashi??null,
         grahas:Object.fromEntries(Object.entries(chart.grahas??{}).map(([id,g])=>[id,{house:g.house,nature:g.nature}])),
         combinedStatus:screen?.combinedStatus??"unavailable",
+        evaluatedCombinedStatus:screen?.evaluatedCombinedStatus??"unavailable",
         dailyDefect:chart.dailyDefect?{ordinal:chart.dailyDefect.ordinal,source:chart.dailyDefect.source}:null,
         pakshaRandhra:chart.pakshaRandhra?{ordinal:chart.pakshaRandhra.ordinal,ghatis:chart.pakshaRandhra.ghatis,tithiIndex:chart.pakshaRandhra.tithiIndex}:null,
         bhadra:detail?{status:detail.status,tithiIndex:detail.tithiIndex,karanaIndex:detail.karanaIndex,
           limbCount:detail.limbs?.length??0,ratnamalaStatus:detail.ratnamala?.status??null}:null,
         bhadraState:chart.decision?.bhadra?.state??null,
-        general:general?{status:general.status,failed:general.failed,missing:general.missing,relieved:general.relieved}:null
+        general:general?{status:general.status,failed:general.failed,missing:general.missing,relieved:general.relieved,evidenceMissing:general.evidenceMissing,scopeBlockers:general.scopeBlockers,evaluatedStatus:general.evaluatedStatus}:null
        };
       });
      const generalPassingWindows=r.generalResearch.windows.map(x=>({start:Math.max(x.start,w.start),end:Math.min(x.end,w.end)}))
@@ -110,6 +123,11 @@ for(const year of years){
     }
    }
   }
+ }
+ for(const s of Object.values(totals)){
+  for(const counts of [s.sourceStatusCounts,s.evaluatedStatusCounts,s.strictStatusCounts])assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),rows);
+  for(const counts of [s.sourceMatchedEvaluatedStatusCounts,s.sourceMatchedStrictStatusCounts])assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),s.sourceStatusCounts.matched??0);
+  assert.ok(s.generalMs<=s.provisionalMs&&s.provisionalMs<=s.sourceMs);
  }
  assert.equal(saleHouseDiagnostic.allMaleficsPlacedRows,rows-(totals.sellNss.failed["malefics-3-6-11"]??0),"Independent house predicate parity");
  assert.equal(days,yearArg||year===2027?(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000:12);

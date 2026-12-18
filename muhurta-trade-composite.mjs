@@ -87,15 +87,17 @@ import {kunaNavamshaStatus} from "./muhurta-engine/panchanga-defects.mjs";
 // MC 1.34–45 evidence from the common engine. This is a separate
 // research screen, not a declaration that every trade rite uses it.
 export function tradeGeneralScreen(row,activity="buy"){
- const failed=[],missing=[],relieved=[];
+ const failed=[],missing=[],relieved=[],scopeBlockers=[];
+ const scopeReview=key=>{missing.push(key);scopeBlockers.push(key)};
  const chart=row?.grahas;
  const d9Complete=chart&&grahas.every(k=>valid(chart[k]?.house,1,12)&&valid(chart[k]?.navamshaHouse,1,12)&&["benefic","malefic"].includes(chart[k]?.nature));
  if(!d9Complete)missing.push("mc1.32-chart-and-navamsa");
  else if((chart.ketu.house-chart.rahu.house+12)%12!==6)missing.push("mc1.32-node-opposition");
  else{
   if(chart.moon.house===1){
-   if(activity==="shop"&&chart.moon.nature==="benefic")missing.push("mc1.32-moon-vipani-reconciliation");
-   else failed.push("mc1.32-moon-in-lagna");
+   if(activity==="shop")scopeReview("mc1.32-moon-vipani-reconciliation");
+   // Preserve the existing strict interpretation for a malefic Moon.
+   if(activity!=="shop"||chart.moon.nature!=="benefic")failed.push("mc1.32-moon-in-lagna");
   }
   for(const k of grahas.filter(k=>k!=="moon"&&chart[k].nature==="malefic")){
    if(chart[k].house===1)failed.push("mc1.32-malefic-in-lagna-"+k);
@@ -111,7 +113,7 @@ export function tradeGeneralScreen(row,activity="buy"){
  else if(kuna.status==="unresolved")missing.push("mc1.32-kuna-navamsa-"+(kuna.reason??"unknown"));
  // Printed Piyushadhara p.26 event buffers are not yet tied to complete
  // eclipse/utpata/graha-yuddha evidence or the commercial task exceptions.
- missing.push("mc1.32-event-buffer-scope");
+ scopeReview("mc1.32-event-buffer-scope");
  if(row?.yoga?.barred===true)failed.push("nitya-yoga");
  else if(row?.yoga?.barred!==false)missing.push("nitya-yoga");
  const bhadra=row?.decision?.bhadra;
@@ -138,17 +140,21 @@ export function tradeGeneralScreen(row,activity="buy"){
   if(monthKind==="adhika"||monthKind==="kshaya")failed.push("month-"+monthKind);
   else if(monthKind!=="ordinary")missing.push("month-kind");
  }
- if(row?.durmuhurta)missing.push("durmuhurta-trade-scope-review");
+ if(row?.durmuhurta)scopeReview("durmuhurta-trade-scope-review");
  if(row?.mc132Buffer)failed.push("mc1.32-"+row.mc132Buffer.kind+"-midpoint-20-palas");
  if(row?.dailyDefect)failed.push("mc1.38-39-day-slot-"+row.dailyDefect.ordinal);
  if(row?.pakshaRandhra)failed.push("mc1.36-randhra-tithi-"+row.pakshaRandhra.ordinal);
  if(row?.pakshaRandhraUnresolved===true)missing.push("mc1.36-exact-tithi-start");
  const vedha=row?.decision?.vedha;
- if(vedha&&(vedha.blocked?.length||vedha.uncertain?.length))missing.push("sapta-shalaka-trade-scope-review");
- return {source:"MC 1.32–45; Piyushadhara commentary",status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing,relieved};
+ if(vedha&&(vedha.blocked?.length||vedha.uncertain?.length))scopeReview("sapta-shalaka-trade-scope-review");
+ // Diagnostic only: distinguish an observed modeled-rule failure from
+ // missing chart evidence and unresolved applicability. Never infer approval.
+ const evidenceMissing=missing.filter(key=>!scopeBlockers.includes(key));
+ const evaluatedStatus=failed.length?"not-matched":evidenceMissing.length?"unavailable":"matched";
+ return {source:"MC 1.32–45; Piyushadhara commentary",status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing,relieved,scopeBlockers,evidenceMissing,evaluatedStatus};
 }
 function intersectGeneral(rows,sourceRows,activity="buy"){
- const windows=[];
+ const windows=[],provisionalWindows=[];
  const evidence=rows.map((row,i)=>{
   const source=sourceRows[i];
   const general=source?.start===row.start&&source?.end===row.end?tradeGeneralScreen(source,activity):tradeGeneralScreen(null,activity);
@@ -158,9 +164,15 @@ function intersectGeneral(rows,sourceRows,activity="buy"){
    const prev=windows.at(-1);
    if(prev?.end===row.start)prev.end=row.end;else windows.push({start:row.start,end:row.end});
   }
-  return {...row,general,combinedStatus};
+  const evaluatedCombinedStatus=[row.status,general.evaluatedStatus].includes("not-matched")?"not-matched":
+   [row.status,general.evaluatedStatus].includes("unavailable")?"unavailable":"matched";
+  if(evaluatedCombinedStatus==="matched"){
+   const prev=provisionalWindows.at(-1);
+   if(prev?.end===row.start)prev.end=row.end;else provisionalWindows.push({start:row.start,end:row.end});
+  }
+  return {...row,general,combinedStatus,evaluatedCombinedStatus};
  });
- return {rows:evidence,windows,status:evidence.some(r=>r.combinedStatus==="unavailable")?"partial":"calculated"};
+ return {rows:evidence,windows,provisionalWindows,status:evidence.some(r=>r.combinedStatus==="unavailable")?"partial":"calculated"};
 }
 
 // Research integration with the shared astronomical engine. "buy" selects
@@ -173,7 +185,7 @@ export function tradeCompositeDay(engine,date,{activity,saleProfile=null}={}){
  const panchanga=rows.map(r=>({start:r.start,end:r.end,tithi:r.tithi,nakshatra:r.nakshatra,lagna:r.lagna?.rashi}));
  const charts=rows.map(r=>({start:r.start,end:r.end,grahas:r.grahas,abhijit:r.grahas?.moon?.abhijit??null}));
  const result=tradeCompositeIntervals({activity,saleProfile,start,end,weekday,panchanga,charts});
- const generalResearch=result.status==="unavailable"?{rows:[],windows:[],status:"unavailable"}:intersectGeneral(result.rows,rows,activity);
+ const generalResearch=result.status==="unavailable"?{rows:[],windows:[],provisionalWindows:[],status:"unavailable"}:intersectGeneral(result.rows,rows,activity);
  return {...result,generalResearch,date,activity,saleProfile:activity==="sell"?saleProfile:null,start,end,weekday,
   observer:day.observer,provenance:day.provenance,nodeModel:day.nodeModel,timeSource:day.timeSource,
   scope:"trade-source-conditions-only",activityScope:activity==="shop"?"vipani-trade-in-shop":activity==="buy"?"general-purchase":"general-sale",publicationApproved:false};
