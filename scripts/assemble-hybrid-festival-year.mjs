@@ -341,7 +341,7 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
       delete event.muhurtaRules;
     }
     if(rule.ruleId==="govatsa-dwadashi-pradosh-kala"&&
-       row.calculationEvidence==="govatsa-pithoragarh-full-pradosha-date-only"){
+       ["govatsa-pithoragarh-full-pradosha-date-only","govatsa-local-full-pradosha-date-only"].includes(row.calculationEvidence)){
       event.muhurtaRule="govatsa-dwadashi-calendar-only";
       delete event.muhurtaRules;
     }
