@@ -1,0 +1,76 @@
+// Research-only diagnostics over already evaluated exact trade partitions.
+// A "sole recorded failure" is NOT permission to omit that rule.
+// Lexicographic first-failure order is reproducible, not a shastric priority.
+import assert from "node:assert/strict";
+
+const metric=()=>({rows:0,ms:0});
+const dictionary=()=>Object.create(null);
+const stage=()=>({total:metric(),status:dictionary(),failures:dictionary(),
+  missing:dictionary(),soleRecordedFailure:dictionary(),firstFailure:dictionary(),
+  coFailures:dictionary(),noRecordedFailure:metric()});
+
+export function createTradeRejectionAudit(){
+  return {source:stage(),generalOnSourceMatches:stage(),scopeOnly:metric(),
+    scopeOnlyByBlocker:dictionary(),scopeOnlyCombinations:dictionary()};
+}
+
+const add=(m,ms)=>{m.rows++;m.ms+=ms};
+const tally=(dict,key,ms)=>add(dict[key]??=metric(),ms);
+const keys=list=>{
+  assert.ok(Array.isArray(list)&&list.every(k=>typeof k==="string"&&k.length>0),
+    "Expected explicit diagnostic keys");
+  return [...new Set(list)].sort();
+};
+const decisionStatus=(failed,missing)=>failed.length?"not-matched":missing.length?"unavailable":"matched";
+
+function recordStage(target,status,failed,missing,ms){
+  add(target.total,ms);
+  tally(target.status,status,ms);
+  for(const key of failed)tally(target.failures,key,ms);
+  for(const key of missing)tally(target.missing,key,ms);
+  if(!failed.length)add(target.noRecordedFailure,ms);
+  else{
+    tally(target.firstFailure,failed[0],ms);
+    if(failed.length===1)tally(target.soleRecordedFailure,failed[0],ms);
+    for(let i=0;i<failed.length;i++){
+      for(let j=i+1;j<failed.length;j++){
+        tally(target.coFailures,JSON.stringify([failed[i],failed[j]]),ms);
+      }
+    }
+  }
+}
+
+/**
+ * Source failures are examined over the whole daily partition.
+ * General failures are examined only on source-matching partitions.
+ * Unresolved applicability is kept separate from missing calculation evidence.
+ * Exact duration in milliseconds is counted alongside row counts; rows are
+ * geometric partitions, not whole auspicious windows.
+ */
+export function recordTradeRejection(audit,row){
+  assert.ok(Number.isSafeInteger(row?.start)&&Number.isSafeInteger(row?.end)&&row.end>row.start,
+    "Expected exact positive-duration partition");
+  const ms=row.end-row.start;
+  assert.ok(Number.isSafeInteger(ms),"Unsafe interval duration");
+  const sourceFailed=keys(row.failed),sourceMissing=keys(row.missing);
+  assert.equal(row.status,decisionStatus(sourceFailed,sourceMissing),"Source status mismatch");
+  const g=row.general;
+  const failures=keys(g?.failed),missing=keys(g?.missing),scope=keys(g?.scopeBlockers);
+  assert.ok(scope.every(key=>missing.includes(key)),"Scope blocker absent from missing keys");
+  const evidence=keys(g?.evidenceMissing);
+  assert.deepEqual(evidence,missing.filter(key=>!scope.includes(key)),"Missing-evidence classification mismatch");
+  assert.equal(g.status,decisionStatus(failures,missing),"General status mismatch");
+  assert.equal(g.evaluatedStatus,decisionStatus(failures,evidence),"Evaluated status mismatch");
+  const combine=(a,b)=>[a,b].includes("not-matched")?"not-matched":[a,b].includes("unavailable")?"unavailable":"matched";
+  assert.equal(row.combinedStatus,combine(row.status,g.status),"Combined status mismatch");
+  assert.equal(row.evaluatedCombinedStatus,combine(row.status,g.evaluatedStatus),"Evaluated combined status mismatch");
+
+  recordStage(audit.source,row.status,sourceFailed,sourceMissing,ms);
+  if(row.status!=="matched")return;
+  recordStage(audit.generalOnSourceMatches,g.status,failures,missing,ms);
+  if(g.evaluatedStatus==="matched"&&g.status==="unavailable"){
+    add(audit.scopeOnly,ms);
+    for(const key of scope)tally(audit.scopeOnlyByBlocker,key,ms);
+    tally(audit.scopeOnlyCombinations,JSON.stringify(scope),ms);
+  }
+}
