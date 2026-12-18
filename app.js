@@ -21,6 +21,11 @@ import {
 
 import {permitPublicWidget} from "./public-host-guard.mjs";
 if(!permitPublicWidget(window,document,"#ohdPanchang","https://ourhindudharm.blogspot.com/p/panchang-today.html"))throw new Error("Unauthorized Panchang host");
+const dedicatedSankalpView = document.getElementById("ohdPanchang")?.dataset?.ohdView === "sankalp";
+// Keep the older Android preview's direct GitHub hash working during migration.
+const legacySankalpView = window.location?.origin === "https://ourhindudharm.github.io" &&
+  window.location.hash === "#sankalpGeneratorCard";
+const showSankalpForm = dedicatedSankalpView || legacySankalpView;
 let selectedLocation = null;
 let currentSankalpContext = null;
 let liveTimePeriodContext = null;
@@ -4652,6 +4657,25 @@ function escapeHtmlAttr(s){
     .replace(/'/g,"&#39;");
 }
 
+function sankalpPageLink(){
+  const target = new URL("https://ourhindudharm.blogspot.com/p/puja-sankalp.html");
+  if(isValidIsoDate(dateInput.value))target.searchParams.set("date",dateInput.value);
+  // Carry only public city observers in the URL, never a private GPS position.
+  if(canSharePublicPanchang()){
+    try{
+      const url=new URL(buildPanchangEventUrl(target.href,dateInput.value,{
+        latitude:selectedLocation.lat,longitude:selectedLocation.lon,elevation:selectedLocation.elevation,
+        elevationStatus:selectedLocation.elevationStatus
+      }));
+      for(const [key,value] of Object.entries({place:selectedLocation.name,city:selectedLocation.city,state:selectedLocation.state})){
+        if(value)url.searchParams.set(key,value);
+      }
+      if(readPanchangLinkLocation(url.searchParams))return url.href;
+    }catch{}
+  }
+  return target.href;
+}
+
 function renderSankalpControls(){
   const container = document.getElementById(
     "sankalpControls"
@@ -7040,6 +7064,7 @@ praharHtml += `
         </div>
       </div>
 
+      ${showSankalpForm ? `
       <div id="sankalpGeneratorCard" class="card full" data-ohd-card="sankalp">
         <div class="label">
           🕉️ संकल्प जनरेटर
@@ -7059,6 +7084,12 @@ praharHtml += `
           </div>
         </div>
       </div>
+      ` : `
+      <div id="sankalpGeneratorCard" class="card full" data-ohd-card="sankalp">
+        <div class="label">🕉️ पूजा संकल्प</div>
+        <p>पूजा, व्रत या अनुष्ठान के लिए स्थान एवं दिनांक के अनुसार संकल्प बनाएँ।</p>
+        <a class="site-page-link" href="${escapeHtmlAttr(sankalpPageLink())}"><strong>संकल्प बनाएँ ›</strong></a>
+      </div>`}
 
 
     </div>

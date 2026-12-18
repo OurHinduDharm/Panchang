@@ -49,12 +49,14 @@ try{
    return route.fulfill({headers,contentType:mime[extname(file)]||"application/octet-stream",body});
   });
   await page.goto(host+"?date=2026-12-15");
-  const sankalp=page.locator("#sankalpText");
-  await sankalp.waitFor({state:"visible"});
-  assert.ok((await sankalp.innerText()).trim().length>30);
-  if(!dailySankalpText)dailySankalpText=await sankalp.innerText();
   if(sankalpOnly){
-   assert.equal(await sankalp.innerText(),dailySankalpText,"same shared calculation");
+   const sankalp=page.locator("#sankalpText");
+   await sankalp.waitFor({state:"visible"});
+   await page.locator('.sankalp-type-btn[data-type="puja"]').click();
+   const text=await sankalp.innerText();
+   assert.match(text,/श्रीगणपतिर्जयति/);
+   if(dailySankalpText)assert.equal(text,dailySankalpText,"same calculation on Blogger and GitHub");
+   else dailySankalpText=text;
    assert.equal(await page.locator("#dailyKundliCard").isVisible(),false);
    assert.equal(await page.locator('[data-ohd-card="tithi"]').isVisible(),false);
    assert.equal(await page.locator('[data-ohd-card="location"]').isVisible(),true);
@@ -62,11 +64,17 @@ try{
    assert.equal(await page.locator(".sankalp-copy").isVisible(),true);
    await page.locator("#dateInput").fill("2026-12-16");
    await page.locator("#dateInput").dispatchEvent("change");
-   await page.waitForFunction(previous=>document.querySelector("#sankalpText")?.innerText!==previous&&document.querySelector("#sankalpText")?.innerText.length>30,dailySankalpText);
+   await page.waitForFunction(previous=>document.querySelector("#sankalpText")?.innerText!==previous&&document.querySelector("#sankalpText")?.innerText.includes("श्रीगणपतिर्जयति"),text);
    console.log("SANKALP_BROWSER_OK",host);
    await context.close();
    continue;
   }
+  const sankalpCard=page.locator("#sankalpGeneratorCard");
+  await sankalpCard.waitFor({state:"visible"});
+  assert.equal(await sankalpCard.locator("#sankalpControls").count(),0);
+  const sankalpLink=new URL(await sankalpCard.getByRole("link",{name:"संकल्प बनाएँ ›"}).getAttribute("href"));
+  assert.equal(sankalpLink.origin+sankalpLink.pathname,"https://ourhindudharm.blogspot.com/p/puja-sankalp.html");
+  assert.equal(sankalpLink.searchParams.get("date"),"2026-12-15");
   const card=page.locator("#dailyKundliCard"),panel=card.locator("#dailyKundliResult");
   await card.waitFor({state:"visible"});
   await card.scrollIntoViewIfNeeded();
