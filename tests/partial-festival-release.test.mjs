@@ -384,6 +384,19 @@ test("Dhanteras dual evening requires later sunset, greater overlap, and complet
   assert.deepEqual(decide({...cycle,evaluations:[cycle.evaluations[0],{...cycle.evaluations[1],pradoshOverlapMs:10*60000}]}),{});
   assert.deepEqual(decide({...cycle,windows:[cycle.windows[0],{...cycle.windows[1],end:at(d2,"17:55") }]}),{});
   assert.deepEqual(decide(cycle,{...first,tithis:[first.tithis[1]]}),{});
+  const fullEnd=at(d2,"21:00"), pradoshaLimit=at(d2,"20:24");
+  const fullLater={...later,tithis:[row(27,sunrise(d2),fullEnd),row(28,fullEnd,sunrise(d3))]};
+  const nextWithChaturdashi={...next,tithis:[{index:28}]};
+  const completeCycle={...cycle,windows:[cycle.windows[0],{...cycle.windows[1],end:fullEnd}],
+    evaluations:[cycle.evaluations[0],{date:d2,pradoshOverlapMs:144*60000,
+      windows:[{label:"मुख्य धनतेरस पूजन — प्रदोष काल",start:sunset(d2),end:pradoshaLimit}]}]};
+  assert.deepEqual(decide(completeCycle,first,fullLater,nextWithChaturdashi),
+    {date:d2,evidence:"dhanteras-dual-pradosha-later-complete"});
+  assert.deepEqual(decide(completeCycle,first,fullLater,next),{});
+  const clipped={...completeCycle,evaluations:[completeCycle.evaluations[0],{
+    ...completeCycle.evaluations[1],windows:[{...completeCycle.evaluations[1].windows[0],end:at(d2,"20:20")}]}]};
+  assert.deepEqual(decide(clipped,first,fullLater,nextWithChaturdashi),{});
+
 });
 
 test("2038 is date only; the verified 2039 and ordinary 2040 Dhanteras retain their timing rules",()=>{

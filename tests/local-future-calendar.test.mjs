@@ -141,16 +141,16 @@ test("month-first validated recurring cards match the audited annual records exa
   }
 });
 
-test("November 2042 Dhanteras uses corroborated local Pradosha in New Delhi and Varanasi only", {timeout:180000},async()=>{
+test("Dhanteras uses the later complete Pradosha across cities and years", {timeout:180000},async()=>{
   const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
   const astronomy=createRequire(import.meta.url)("astronomy-engine");
   const title="धनतेरस / धन्वन्तरि जयंती";
   const at=(name,lat,lon,elevation)=>normalizeFestivalObserver({name,lat,lon,elevation,timeZone:"Asia/Kolkata"});
-  const year=2042;
-  for(const [location,expected] of [
-    [at("New Delhi",28.6139,77.209,216),["2042-11-10"]],
-    [at("वाराणसी",25.31668,83.01041,86),["2042-11-10"]],
-    [at("New Delhi",19.076,72.877,14),[]]
+  for(const [year,location,expected] of [
+    [2042,at("New Delhi",28.6139,77.209,216),["2042-11-10"]],
+    [2042,at("वाराणसी",25.31668,83.01041,86),["2042-11-10"]],
+    [2042,at("Mumbai",19.076,72.877,14),["2042-11-10"]],
+    [2043,at("New Delhi",28.6139,77.209,216),["2043-10-30"]]
   ]){
     const result=await calculateLocalPartialFestivalYear({year,location,rules,catalogue,astronomy});
     const cards=result.events.filter(e=>e.title===title);
