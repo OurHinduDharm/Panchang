@@ -1,3 +1,4 @@
+import {TARA_LAST_YEAR, TARA_PREVIOUS_UI_LAST_YEAR, isSupportedTaraYear} from "./research/tara-public-year-range.mjs";
 import { dailyCardOrder, normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 // Load the independent classical-yoga engine here so Blogger, GitHub Pages,
 // and CDN consumers do not need a separate script tag.
@@ -358,7 +359,7 @@ function requestDailyPlanetWindows(location, date) {
       window.__ohdPanchangLocation?.elevation == null ||
       String(window.__ohdPanchangLocation.elevation).trim() === "") return Promise.resolve(null);
   const year = Number(String(date).slice(0,4));
-  if (!Number.isInteger(year) || year < 2021 || year > 2035) return Promise.resolve(null);
+  if (!isSupportedTaraYear(year)) return Promise.resolve(null);
   const observerKey = [location.latitude,location.longitude,location.elevation].join("/");
   const key = observerKey+"/"+date;
   if (dailyPlanetResults.has(key)) return Promise.resolve(dailyPlanetResults.get(key));
@@ -450,7 +451,7 @@ async function showNextAgastyaEvents(location, selectedDate, version) {
         window.__ohdPanchangLocation?.elevation == null ||
         String(window.__ohdPanchangLocation.elevation).trim() === "") return;
     const year = Number(selectedDate.slice(0,4));
-    if (!Number.isInteger(year) || year < 2021 || year > 2035) return;
+    if (!isSupportedTaraYear(year)) return;
     const [engine, runtime, {profiles}] = await Promise.all([
       import("https://esm.sh/astronomy-engine@2.1.19"),
       import("./research/annual-tara-runtime.mjs"),
@@ -478,7 +479,7 @@ async function showNextAgastyaEvents(location, selectedDate, version) {
     };
     const current = getAnnual(year);
     const needsFollowing = Object.values(current).some(value => Number.isFinite(value) && value < selectedStart);
-    const following = needsFollowing && year < 2035 ? getAnnual(year+1) : null;
+    const following = needsFollowing && year < TARA_LAST_YEAR ? getAnnual(year+1) : null;
     const next = runtime.nextAgastyaEvents(current,following,selectedStart);
     if (!stillCurrent()) return;
     const formatter = new Intl.DateTimeFormat("hi-IN",{timeZone:location.timeZone,day:"numeric",month:"long",year:"numeric"});
@@ -510,7 +511,7 @@ function annualTaraPageUrl() {
   const url = new URL("https://ourhindudharm.blogspot.com/p/guru-shukra-agastya-tara-uday-ast.html");
   const location = getLocation();
   const selectedYear = Number(String(getSelectedDate() || "").slice(0, 4));
-  if (Number.isInteger(selectedYear) && selectedYear >= 2021 && selectedYear <= 2035) {
+  if (isSupportedTaraYear(selectedYear)) {
     url.searchParams.set("year", String(selectedYear));
   }
   if (location?.cityProfileKey && Object.hasOwn({
@@ -554,8 +555,12 @@ function createPlanetCard(data, dailyEvents = {}) {
     `;
   }).join("");
 
+  const selectedYear=Number(String(getSelectedDate()||"").slice(0,4));
+  const modelNote=isSupportedTaraYear(selectedYear)&&selectedYear>TARA_PREVIOUS_UI_LAST_YEAR
+    ?'<p class="desc">स्थानीय खगोलीय मॉडल की गणना; इन वर्षों का स्वतंत्र पंचांग-सत्यापन बाकी है।</p>':"";
   card.innerHTML = `
     <h3>🌟 गुरु, शुक्र एवं अगस्त्य तारा उदय-अस्त</h3>
+    ${modelNote}
     <div class="planet-rise-set-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px">${rows}<div class="planet-rise-set-row" style="display:grid;gap:7px;padding:12px;border:1px solid var(--border-color,#d8dce2);border-radius:8px"><strong style="font-size:1.02em">अगस्त्य तारा</strong><span data-agastya-next="Asta" hidden></span><span data-agastya-next="Udaya" hidden></span><a href="${annualTaraPageUrl()}" data-agastya-link>गुरु, शुक्र एवं अगस्त्य की वर्षवार सूची देखें</a></div></div>
   `;
   return card;

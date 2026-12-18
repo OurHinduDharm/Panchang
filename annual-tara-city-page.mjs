@@ -1,3 +1,4 @@
+import {TARA_FIRST_YEAR, TARA_LAST_YEAR, TARA_PREVIOUS_UI_LAST_YEAR} from "./research/tara-public-year-range.mjs";
 import { connectAnnualBloggerCity, saveAnnualBloggerCity } from "./annual-tara-blogger-city.mjs";
 import { resolvePithoragarhSearch } from "./annual-tara-pithoragarh-identity.mjs";
 import { buildPanchangEventUrl, panchangIsoDate } from "./panchang-event-links.mjs";
@@ -89,7 +90,7 @@ function eventLink(card, label, date, location) {
   }
 }
 
-function show({events, arghya = [], kanyaCalendar = null, unavailable = [], elevationSourceApproximate}, location) {
+function show({year: calculatedYear, events, arghya = [], kanyaCalendar = null, unavailable = [], elevationSourceApproximate}, location) {
   const fragment = document.createDocumentFragment();
   for (const [body, name] of [["Jupiter", "गुरु"], ["Venus", "शुक्र"], ["Star1", "अगस्त्य"]]) {
     const card = document.createElement("section");
@@ -163,7 +164,7 @@ function show({events, arghya = [], kanyaCalendar = null, unavailable = [], elev
   const elevationNote = elevationSourceApproximate
     ? "शहर की उपलब्ध मानक ऊँचाई का उपयोग किया गया है।"
     : "शहर की दर्ज ऊँचाई का उपयोग किया गया है।";
-  status.textContent = elevationNote;
+  status.textContent = elevationNote + (calculatedYear > TARA_PREVIOUS_UI_LAST_YEAR ? " स्थानीय खगोलीय मॉडल से गणना। इन वर्षों के परिणामों का स्वतंत्र पंचांग-सत्यापन अभी नहीं हुआ है।" : "");
   cards.setAttribute("aria-busy", "false");
 }
 
@@ -345,7 +346,7 @@ retry.onclick = () => {
 
 const params = new URLSearchParams(window.location.search);
 const currentYear = Number(panchangIsoDate(new Date()).slice(0, 4));
-const firstYear = 2021, lastYear = 2035;
+const firstYear = TARA_FIRST_YEAR, lastYear = TARA_LAST_YEAR;
 const defaultYear = Math.min(lastYear, Math.max(firstYear, currentYear));
 for (let y = firstYear; y <= lastYear; y++) year.add(new Option(String(y), String(y)));
 year.value = [...year.options].some(o => o.value === params.get("year")) ? params.get("year") : String(defaultYear);

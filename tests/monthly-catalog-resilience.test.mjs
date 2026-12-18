@@ -212,3 +212,38 @@ test("monthly festival list no longer schedules the relocated Mahapata calendar"
  assert.match(widget,/getElementById\("special-punya-kaal"\)\?\.remove\(\)/);
  assert.match(widget,/window\.location\.replace\(target\.href\)/);
 });
+
+test("annual observer cache retains the most recently used two city-years",async()=>{
+  const start=widget.indexOf("  const partialAnnualCache=new Map();");
+  const end=widget.indexOf("  async function loadMonth(",start);
+  assert.ok(start>=0&&end>start);
+  const names={A:[28.65,77.23,228],B:[19.076,72.877,14],C:[25.31668,83.01041,86]};
+  let active="A",cancelled=0;
+  const workerCalls=[];
+  const dependencies={
+    normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,
+    isPartialFestivalYear,partialFestivalMonth,
+    getLocalLocation:()=>{const [lat,lon,elevation]=names[active];return {name:active,lat,lon,elevation,timeZone:"Asia/Kolkata"};},
+    cancelLocalFestivalYear:()=>cancelled++,
+    loadLocalFestivalYear:async(year,{name})=>{
+      workerCalls.push(name);
+      const fixture=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+year+".json",import.meta.url)));
+      return {...fixture,locationScope:name,events:fixture.events.map(e=>({...e,observer:name}))};
+    }
+  };
+  const load=new Function(...Object.keys(dependencies),widget.slice(start,end)+"\nreturn loadPartialMonth;")(...Object.values(dependencies));
+  const signal=new AbortController().signal;
+  for(const name of ["A","B","A","C","A"]){
+    active=name;
+    const month=await load(2037,9,signal,()=>{});
+    assert.equal(month.locationName,name);
+    assert.ok(month.events.length>0&&month.events.every(e=>e.observer===name));
+  }
+  assert.deepEqual(workerCalls,["A","B","C"]);
+  const before=cancelled, aborted=new AbortController();aborted.abort();
+  await assert.rejects(load(2037,9,aborted.signal,()=>{}),{name:"AbortError"});
+  assert.equal(cancelled,before);
+  active="B";
+  await load(2037,9,signal,()=>{});
+  assert.deepEqual(workerCalls,["A","B","C","B"]);
+});
