@@ -25,6 +25,8 @@ function check(rows,windows,key,day,date){
 for(const year of years){
  const totals=Object.fromEntries(profiles.map(([name])=>[name,count()]));
  const witnesses=Object.fromEntries(TRADE_WITNESSES.map(profile=>[profile,{daysWithObservedMatch:0,observedWindows:0,observedMs:0,observedStatusCounts:{},statusCounts:{},failed:{},missing:{},review:{}}]));
+ // Each sign is a separate hypothetical natal reference. Never pool these as dates.
+ const sripatiBySign=Array.from({length:12},(_,i)=>({birthReferenceRashi:i+1,days:0,windows:0,ms:0,matchedRows:0}));
  const rareCandidates=[];
  let days=0,rows=0;
  const panchangaDefectAudit={dailyDefectIntervals:0,dailyDefectsByOrdinal:{},randhraIntervals:0,
@@ -59,6 +61,18 @@ for(const year of years){
    if(w.observedWindows.length)s.daysWithObservedMatch++;
    s.observedWindows+=w.observedWindows.length;s.observedMs+=w.observedWindows.reduce((n,x)=>n+x.end-x.start,0);
    for(const row of w.rows){tally(s.observedStatusCounts,[row.observedStatus]);tally(s.statusCounts,[row.status]);tally(s.failed,row.failed);tally(s.missing,row.missing);tally(s.review,row.review)}
+  }
+  for(const s of sripatiBySign){
+   const w=tradeWitnessDay(day,"sripati-panya",s);
+   check(w.rows,w.observedWindows,"observedStatus",day,date);
+   if(w.observedWindows.length)s.days++;
+   s.windows+=w.observedWindows.length;
+   for(const slot of w.observedWindows)s.ms+=slot.end-slot.start;
+   for(const row of w.rows){
+    assert.equal(row.publicationApproved,false);
+    assert.ok(!row.missing.includes("natal-reference-rashi"));
+    if(row.observedStatus==="matched")s.matchedRows++;
+   }
   }
   const shared={day:()=>day};
   // Diagnose the eight-graha research profile, without weakening it.
@@ -138,6 +152,10 @@ for(const year of years){
   for(const counts of [s.sourceMatchedEvaluatedStatusCounts,s.sourceMatchedStrictStatusCounts])assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),s.sourceStatusCounts.matched??0);
   assert.ok(s.generalMs<=s.provisionalMs&&s.provisionalMs<=s.sourceMs);
  }
+ // Each eligible rising sign is tenth or eleventh from exactly two references.
+ const control=witnesses["sripati-panya"];
+ assert.equal(control.missing["natal-reference-rashi"],rows);
+ assert.equal(sripatiBySign.reduce((n,s)=>n+s.matchedRows,0),2*(control.observedStatusCounts.unavailable??0));
  for(const s of Object.values(witnesses)){
   assert.equal(Object.values(s.observedStatusCounts).reduce((a,b)=>a+b,0),rows);
   assert.equal(Object.values(s.statusCounts).reduce((a,b)=>a+b,0),rows);
@@ -145,5 +163,5 @@ for(const year of years){
  }
  assert.equal(saleHouseDiagnostic.allMaleficsPlacedRows,rows-(totals.sellNss.failed["malefics-3-6-11"]??0),"Independent house predicate parity");
  assert.equal(days,yearArg||year===2027?(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000:12);
- console.log(JSON.stringify({year,days,rows,coverage:yearArg||year===2027?"full-year":"monthly-sample",observer:options.observer,nodeModel:options.nodeModel,totals,witnesses,panchangaDefectAudit,saleHouseDiagnostic,rareCandidates,publicationApproved:false}));
+ console.log(JSON.stringify({year,days,rows,coverage:yearArg||year===2027?"full-year":"monthly-sample",observer:options.observer,nodeModel:options.nodeModel,totals,witnesses,sripatiBySign,panchangaDefectAudit,saleHouseDiagnostic,rareCandidates,publicationApproved:false}));
 }

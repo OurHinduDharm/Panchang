@@ -392,3 +392,26 @@ test("witness day preserves exact windows and never approves publication",()=>{
  assert.ok(x.rows.every(r=>r.status!=="matched"));
  assert.deepEqual(tradeWitnessDay({...day,end:400},"muhurta-ganapati-vanijya").observedWindows,[]);
 });
+
+test("Sripati day checks every natal reference independently across sign wrap and Aquarius",()=>{
+ const profile="sripati-panya";
+ const day={start:0,end:120,rows:Array.from({length:12},(_,i)=>({start:i*10,end:i*10+10,lagna:{rashi:i+1},grahas:sellChart}))};
+ const control=tradeWitnessDay(day,profile);
+ assert.deepEqual(control.observedWindows,[]);
+ assert.ok(control.rows.every(r=>r.missing.includes("natal-reference-rashi")));
+ for(let sign=1;sign<=12;sign++){
+  const w=tradeWitnessDay(day,profile,{birthReferenceRashi:sign});
+  assert.equal(w.birthReferenceRashi,sign);
+  const allowed=[(sign+8)%12+1,(sign+9)%12+1].filter(x=>x!==11);
+  for(const [i,row] of w.rows.entries()){
+   assert.equal(row.observedStatus==="matched",allowed.includes(i+1));
+   assert.notEqual(row.status,"matched");
+   assert.equal(row.publicationApproved,false);
+  }
+  assert.equal(w.observedWindows.reduce((n,v)=>n+v.end-v.start,0),allowed.length*10);
+ }
+ assert.deepEqual(tradeWitnessDay(day,profile,{birthReferenceRashi:3}).observedWindows,[{start:0,end:10},{start:110,end:120}]);
+ for(const bad of [0,13,1.5,"2",NaN])assert.throws(()=>tradeWitnessDay(day,profile,{birthReferenceRashi:bad}),RangeError);
+ assert.throws(()=>tradeWitnessDay(day,"ratnamala-vipani",{birthReferenceRashi:2}),RangeError);
+ assert.deepEqual(tradeWitnessDay({...day,rows:[null]},profile).observedWindows,[]);
+});

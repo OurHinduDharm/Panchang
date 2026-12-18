@@ -239,15 +239,16 @@ export function tradeWitnessDecision({profile,nakshatra,lagna,grahas:chart,goodD
  const observedStatus=failed.length?"not-matched":missing.length?"unavailable":"matched";
  return {profile,observedStatus,status:failed.length?"not-matched":missing.length||review.length?"unavailable":"matched",failed,missing,review,publicationApproved:false};
 }
-export function tradeWitnessDay(day,profile){
+export function tradeWitnessDay(day,profile,{birthReferenceRashi=null}={}){
+ if(birthReferenceRashi!==null&&(profile!=="sripati-panya"||!valid(birthReferenceRashi,1,12)))throw new RangeError("natal reference must be a sign from 1 to 12 for Sripati");
  if(!TRADE_WITNESSES.includes(profile))throw new RangeError("trade witness");
- if(!day||!Array.isArray(day.rows)||!day.rows.length||!Number.isSafeInteger(day.start)||!Number.isSafeInteger(day.end)||day.rows[0].start!==day.start||day.rows.at(-1).end!==day.end||!day.rows.every((r,i)=>Number.isSafeInteger(r.start)&&Number.isSafeInteger(r.end)&&r.end>r.start&&(!i||day.rows[i-1].end===r.start)))return {rows:[],observedWindows:[],publicationApproved:false};
- const rows=day.rows.map(r=>({start:r.start,end:r.end,...tradeWitnessDecision({profile,nakshatra:r.nakshatra,lagna:r.lagna?.rashi,grahas:r.grahas})}));
+ if(!day||!Array.isArray(day.rows)||!day.rows.length||!Number.isSafeInteger(day.start)||!Number.isSafeInteger(day.end)||day.rows[0]?.start!==day.start||day.rows.at(-1)?.end!==day.end||!day.rows.every((r,i)=>r&&Number.isSafeInteger(r.start)&&Number.isSafeInteger(r.end)&&r.end>r.start&&(!i||day.rows[i-1].end===r.start)))return {rows:[],observedWindows:[],publicationApproved:false};
+ const rows=day.rows.map(r=>({start:r.start,end:r.end,...tradeWitnessDecision({profile,birthReferenceRashi,nakshatra:r.nakshatra,lagna:r.lagna?.rashi,grahas:r.grahas})}));
  const observedWindows=[];
  for(const r of rows){
   if(r.observedStatus!=="matched")continue;
   const prev=observedWindows.at(-1);
   if(prev?.end===r.start)prev.end=r.end;else observedWindows.push({start:r.start,end:r.end});
  }
- return {rows,observedWindows,publicationApproved:false};
+ return {profile,birthReferenceRashi,rows,observedWindows,publicationApproved:false};
 }
