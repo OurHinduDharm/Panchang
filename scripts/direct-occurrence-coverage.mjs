@@ -741,10 +741,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           if(provenPartition&&contentKey==="यमुना छठ यमुना जयंती"&&candidates.length===2){
             const last=candidates[1], sunrise=Date.parse(last.sunrise), sunset=Date.parse(last.sunset);
             const full=completeSunriseDay(c,candidates),tail=Date.parse(c.end)-sunrise;
-            const loc=annual.location;
             if((tail+60000)*15<sunset-sunrise||
-               loc?.latitude===29.5828&&loc?.longitude===80.2182&&loc?.elevation===1650&&
-               full==="2047-04-01"&&tail>60000&&(tail+60000)*10<sunset-sunrise)
+               tail>60000&&(tail+60000)*10<sunset-sunrise)
               ordinaryDate=full??undefined;
           }
           if(provenPartition&&contentKey==="हरियाली तीज"&&!candidates.length&&i===j){
