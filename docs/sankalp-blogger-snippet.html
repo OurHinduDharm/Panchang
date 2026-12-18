@@ -1,0 +1,680 @@
+<!-- Paste into the HTML view of a new Blogger Page; use a distinct page, not the daily Panchang page. -->
+<style>
+#ohdPanchang,#ohdPanchang *{box-sizing:border-box}
+#ohdPanchang{
+  width:100%;
+  max-width:760px;
+  margin:0 auto;
+  padding:14px;
+  font-family:Arial,"Noto Sans Devanagari",sans-serif;
+  background:linear-gradient(135deg,#fff8e7,#ffe0b2);
+  color:#3b2415;
+  border-radius:20px;
+}
+#ohdPanchang .header{
+  background:linear-gradient(135deg,#8e2100,#d85b00);
+  color:#fff;
+  text-align:center;
+  padding:24px 15px;
+  border-radius:20px;
+  box-shadow:0 5px 18px #0002;
+}
+#ohdPanchang .header h1{
+  margin:0 0 5px;
+  font-size:29px;
+}
+#ohdPanchang .header p{
+  margin:0;
+  opacity:.9;
+}
+/* Page-level cue makes the icon discoverable before the daily details. */
+#ohdPanchang .panchang-gyan-hint{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  margin-top:12px;
+  padding:11px 13px;
+  border:1px solid #e4bd78;
+  border-left:4px solid #b84a00;
+  border-radius:12px;
+  background:#fff8e8;
+  color:#573414;
+  font-size:14px;
+  line-height:1.55;
+}
+#ohdPanchang .panchang-gyan-hint .gyan-icon{
+  flex:0 0 auto;
+  font-size:20px;
+  line-height:1.3;
+}
+#ohdPanchang .panchang-gyan-hint strong{
+  color:#8e3500;
+}
+#ohdPanchang .searchbox,
+#ohdPanchang .datebox{
+  background:#fff;
+  margin-top:14px;
+  padding:17px;
+  border-radius:16px;
+  box-shadow:0 3px 12px #0002;
+}
+#ohdPanchang label{
+  display:block;
+  font-weight:bold;
+  margin-bottom:7px;
+}
+#ohdPanchang .searchrow{
+  display:flex;
+  gap:8px;
+}
+#ohdPanchang input{
+  width:100%;
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:10px;
+  font-size:16px;
+  outline:none;
+}
+#ohdPanchang input:focus{
+  border-color:#d35400;
+}
+#ohdPanchang select{
+  width:100%;
+  padding:10px;
+  border:1px solid #ddd;
+  border-radius:10px;
+  font-size:15px;
+  outline:none;
+  background:#fff;
+  color:#3b2415;
+}
+#ohdPanchang select:focus{
+  border-color:#d35400;
+}
+#ohdPanchang button{
+  border:0;
+  background:#c0392b;
+  color:white;
+  padding:11px 15px;
+  border-radius:10px;
+  font-size:15px;
+  cursor:pointer;
+}
+#ohdPanchang button:hover{
+  opacity:.9;
+}
+#ohdPanchang .secondary{
+  background:#777;
+  margin-top:9px;
+  width:100%;
+}
+#ohdPanchang #suggestions{
+  margin-top:8px;
+}
+#ohdPanchang .city{
+  padding:11px;
+  border-bottom:1px solid #eee;
+  cursor:pointer;
+}
+#ohdPanchang .city:hover{
+  background:#fff3df;
+}
+#ohdPanchang .selected{
+  margin-top:10px;
+  padding:9px;
+  background:#fff3df;
+  border-radius:9px;
+  font-size:14px;
+}
+#ohdPanchang .datebuttons{
+  margin-top:9px;
+  display:flex;
+  gap:7px;
+}
+#ohdPanchang .datebuttons button{
+  flex:1;
+}
+#ohdPanchang .date-title{
+  text-align:center;
+  font-size:21px;
+  font-weight:bold;
+  margin:20px 0 13px;
+}
+.prahar-groups{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  margin-top:8px;
+}
+.prahar-group-title{
+  font-weight:bold;
+  font-size:14px;
+  color:#2c3e50;
+  margin-bottom:6px;
+  border-bottom:1px solid #e0e0e0;
+  padding-bottom:4px;
+}
+.prahar-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:8px;
+}
+.prahar-item{
+  background:#f8f9fa;
+  border-radius:10px;
+  padding:10px 6px;
+  text-align:center;
+  border:1px solid #eee;
+  transition:all .2s ease;
+  min-height:70px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.prahar-item .p-name{
+  font-weight:600;
+  font-size:13px;
+  color:#2c3e50;
+}
+.prahar-item .p-time{
+  font-size:11px;
+  color:#666;
+  margin-top:2px;
+}
+.prahar-item.active{
+  background:#d35400;
+  border-color:#d35400;
+  box-shadow:0 2px 8px rgba(211,84,0,.3);
+  transform:scale(1.02);
+}
+.prahar-item.active .p-name,
+.prahar-item.active .p-time{
+  color:#fff;
+}
+@media(max-width:480px){
+  .prahar-grid{
+    grid-template-columns:repeat(2,1fr);
+    gap:6px;
+  }
+  .prahar-item{
+    padding:8px 4px;
+    min-height:60px;
+  }
+  .prahar-item .p-name{
+    font-size:12px;
+  }
+  .prahar-item .p-time{
+    font-size:10px;
+  }
+}
+.bhadra-parts{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  margin-top:6px;
+}
+.bhadra-part{
+  background:#f1f2f6;
+  padding:2px 8px;
+  border-radius:12px;
+  font-size:11px;
+}
+.bhadra-part.active{
+  background:#c0392b;
+  color:#fff;
+}
+.bhadra-niwas{
+  display:inline-block;
+  padding:2px 12px;
+  border-radius:12px;
+  font-weight:bold;
+  margin-top:4px;
+  color:#fff;
+}
+.bhadra-suggestion{
+  margin-top:10px;
+  padding:8px 12px;
+  background:#fff3e0;
+  border-radius:8px;
+  border-left:4px solid #e67e22;
+  font-size:14px;
+}
+.bhadra-suggestion.avoid{
+  background:#ffe8e8;
+  border-left-color:#c0392b;
+}
+.sankalp-box{
+  background:#fffdf7;
+  border:1px solid #ead7bd;
+  border-left:4px solid #d35400;
+  border-radius:12px;
+  padding:14px;
+  line-height:1.8;
+  font-size:15px;
+  color:#4a2b18;
+  margin-top:8px;
+}
+.sankalp-text{
+  white-space:normal;
+}
+.sankalp-copy{
+  margin-top:12px;
+  width:100%;
+  background:#8e2100 !important;
+}
+.sankalp-note{
+  margin-top:8px;
+  font-size:11px;
+  color:#777;
+  line-height:1.5;
+}
+.sankalp-controls{
+  margin-bottom:8px;
+}
+.sankalp-types{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-bottom:10px;
+}
+.sankalp-type-btn{
+  background:#f3e5d8;
+  color:#6b3410;
+  padding:7px 12px;
+  border-radius:20px;
+  font-size:13px;
+  border:1px solid #e0c8b0;
+  cursor:pointer;
+}
+.sankalp-type-btn.active{
+  background:#d35400;
+  color:#fff;
+  border-color:#d35400;
+}
+.sankalp-personal{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:12px;
+}
+.sankalp-personal.three-col{
+  grid-template-columns:1fr 1fr 1fr;
+}
+.sankalp-personal .sp-item{
+  display:flex;
+  flex-direction:column;
+}
+.sankalp-personal label{
+  font-size:12px;
+  color:#6b3410;
+  font-weight:bold;
+  margin-bottom:4px;
+}
+.sankalp-personal input,
+.sankalp-personal select{
+  padding:9px;
+  font-size:14px;
+  border:1px solid #ddd;
+  border-radius:8px;
+}
+#sankalpTypeInputs{
+  background:#fff8ee;
+  border:1px dashed #e0c8b0;
+  border-radius:10px;
+  padding:10px;
+  margin-top:10px;
+}
+#sankalpTypeInputs label.ti-label{
+  display:block;
+  font-weight:bold;
+  margin-bottom:5px;
+  font-size:13px;
+  color:#6b3410;
+}
+#sankalpTypeInputs input[type="text"],
+#sankalpTypeInputs select{
+  width:100%;
+  padding:9px;
+  font-size:14px;
+  border:1px solid #ddd;
+  border-radius:8px;
+  margin-bottom:6px;
+}
+.ti-block{
+  margin-bottom:10px;
+}
+.ti-block:last-child{
+  margin-bottom:0;
+}
+.radio-row{
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+  margin-top:2px;
+}
+.radio-row label{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font-weight:normal;
+  font-size:13px;
+  color:#4a2b18;
+  cursor:pointer;
+}
+.radio-row input[type="radio"]{
+  width:auto;
+  padding:0;
+}
+.karta-toggle{
+  display:flex;
+  gap:14px;
+  margin-top:8px;
+  flex-wrap:wrap;
+}
+.karta-toggle label{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font-weight:normal;
+  font-size:13px;
+  color:#4a2b18;
+  cursor:pointer;
+}
+.brahmin-fields{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:8px;
+  padding:8px;
+  background:#fff3df;
+  border-radius:8px;
+}
+.brahmin-fields .sp-item{
+  display:flex;
+  flex-direction:column;
+}
+.brahmin-fields label{
+  font-size:12px;
+  color:#6b3410;
+  font-weight:bold;
+  margin-bottom:4px;
+}
+.brahmin-fields input{
+  padding:9px;
+  font-size:14px;
+  border:1px solid #ddd;
+  border-radius:8px;
+}
+@media(max-width:480px){
+  .sankalp-personal,
+  .sankalp-personal.three-col,
+  .brahmin-fields{
+    grid-template-columns:1fr;
+  }
+}
+#ohdPanchang .grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+#ohdPanchang .card{
+  background:#fff;
+  padding:15px;
+  border-radius:14px;
+  box-shadow:0 2px 9px #0002;
+  border-left:4px solid #d35400;
+  min-width:0;
+}
+#ohdPanchang .card.full{
+  grid-column:1/-1;
+}
+#ohdPanchang .label{
+  color:#777;
+  font-size:13px;
+  margin-bottom:6px;
+}
+#ohdPanchang .value{
+  font-size:17px;
+  font-weight:bold;
+  word-break:break-word;
+}
+#ohdPanchang .endtime{
+  display:block;
+  margin-top:7px;
+  font-size:13px;
+  color:#b44b00;
+  font-weight:normal;
+}
+#ohdPanchang .karana-list{
+  margin-top:8px;
+}
+#ohdPanchang .karana-item{
+  padding:7px 0;
+  border-bottom:1px dashed #ddd;
+  font-size:14px;
+}
+#ohdPanchang .karana-item:last-child{
+  border-bottom:0;
+}
+#ohdPanchang .loading{
+  text-align:center;
+  background:#fff;
+  padding:20px;
+  margin-top:14px;
+  border-radius:15px;
+}
+#ohdPanchang .error{
+  background:#ffe1e1;
+  color:#900;
+  padding:14px;
+  margin-top:14px;
+  border-radius:12px;
+}
+#ohdPanchang .footer{
+  text-align:center;
+  color:#777;
+  font-size:12px;
+  margin:20px 0 5px;
+}
+#ohdPanchang .time-row{
+  padding:9px 0;
+  border-bottom:1px dashed #ddd;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+}
+#ohdPanchang .time-row:last-child{
+  border-bottom:0;
+}
+#ohdPanchang .time-row span{
+  text-align:right;
+  font-size:14px;
+}
+@media(max-width:480px){
+  #ohdPanchang .searchrow{
+    flex-direction:column;
+  }
+  #ohdPanchang .grid{
+    grid-template-columns:1fr;
+  }
+  #ohdPanchang .card.full{
+    grid-column:auto;
+  }
+  .sankalp-box{
+    font-size:14px;
+    line-height:1.75;
+  }
+}
+/* Intro styles consolidated into the main stylesheet. */
+.panchang-intro {
+  background: #fffaf0;
+  border: 1px solid #d8c6a3;
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin: 20px 0;
+  box-shadow: 0 2px 8px rgba(80, 60, 30, 0.08);
+  color: #4a4035;
+  line-height: 1.75;
+}
+.panchang-intro h3 {
+  margin: 22px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #dfcfb2;
+  color: #6b4f2a;
+  font-size: 1.15em;
+}
+.panchang-intro p { margin: 0 0 15px; }
+.panchang-intro strong { color: #5d4528; }
+.panchang-intro .blog-link {
+  margin-top: 22px;
+  padding-top: 15px;
+  border-top: 1px solid #dfcfb2;
+  text-align: center;
+}
+.panchang-intro .blog-link a {
+  color: #79552d;
+  font-weight: 600;
+  text-decoration: none;
+}
+.panchang-intro .blog-link a:hover { text-decoration: underline; }
+
+#ohdPanchang .footer-pages {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #ead7bd;
+  text-align: left;
+}
+#ohdPanchang .footer-pages h3 {
+  margin: 0 0 10px;
+  color: #6b4f2a;
+  font-size: 15px;
+}
+#ohdPanchang .site-page-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+}
+#ohdPanchang .site-page-link {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid #ead7bd;
+  border-radius: 10px;
+  background: #fffaf2;
+  color: #79552d;
+  text-decoration: none;
+  line-height: 1.5;
+  text-align: left;
+}
+#ohdPanchang .site-page-link strong {
+  display: block;
+  margin-bottom: 3px;
+}
+#ohdPanchang .site-page-link span {
+  display: block;
+  font-size: 12px;
+  font-weight: normal;
+  color: #6b6258;
+}
+#ohdPanchang .site-page-link:hover {
+  background: #fff3df;
+  text-decoration: underline;
+}
+</style>
+<style>
+#ohdPanchang[data-ohd-view="sankalp"] #result > .grid > :not(#sankalpGeneratorCard):not([data-ohd-card="location"]),
+#ohdPanchang[data-ohd-view="sankalp"] #dailyKundliCard,
+#ohdPanchang[data-ohd-view="sankalp"] [data-ohd-whatsapp-share] {display:none!important}
+</style>
+<p>स्थान और दिनांक चुनकर पूजा, व्रत अथवा अनुष्ठान के लिए संकल्प तैयार करें।</p>
+<div id="ohdPanchang" data-ohd-view="sankalp">
+  <div class="header">
+    <h1>🕉️ पूजा संकल्प</h1>
+    <p>OurHinduDharm</p>
+  </div>
+  <div class="searchbox">
+    <label for="cityInput">📍 अपना शहर खोजें</label>
+    <div class="searchrow">
+      <input autocomplete="off" id="cityInput" placeholder="जैसे Pithoragarh, Delhi, Mumbai..." type="text"/>
+      <button onclick="searchCity()">🔍 खोजें</button>
+    </div>
+    <button class="secondary" onclick="useMyLocation()">
+      📍 मेरी वर्तमान स्थिति
+    </button>
+    <div class="preset-city-picker">
+      <label for="presetCitySelect">या राज्य की राजधानी / प्रमुख शहर चुनें</label>
+      <select id="presetCitySelect" aria-label="राज्य की राजधानी या प्रमुख शहर चुनें">
+        <option value="">शहर चुनें...</option>
+        <optgroup label="राज्य राजधानियाँ">
+      <option value="1273313" data-city="देहरादून" data-state="उत्तराखंड" data-capital="true">देहरादून</option>
+      <option value="1264733" data-city="लखनऊ" data-state="उत्तर प्रदेश" data-capital="true">लखनऊ</option>
+      <option value="1269515" data-city="जयपुर" data-state="राजस्थान" data-capital="true">जयपुर</option>
+      <option value="1274746" data-city="चंडीगढ़" data-state="चंडीगढ़" data-capital="true">चंडीगढ़ — पंजाब / हरियाणा</option>
+      <option value="1275841" data-city="भोपाल" data-state="मध्य प्रदेश" data-capital="true">भोपाल</option>
+      <option value="1275339" data-city="मुंबई" data-state="महाराष्ट्र" data-capital="true">मुंबई</option>
+      <option value="1275004" data-city="कोलकाता" data-state="पश्चिम बंगाल" data-capital="true">कोलकाता</option>
+      <option value="1260086" data-city="पटना" data-state="बिहार" data-capital="true">पटना</option>
+      <option value="1275817" data-city="भुवनेश्वर" data-state="ओडिशा" data-capital="true">भुवनेश्वर</option>
+      <option value="1269843" data-city="हैदराबाद" data-state="तेलंगाना" data-capital="true">हैदराबाद</option>
+      <option value="1277333" data-city="बेंगलुरु" data-state="कर्नाटक" data-capital="true">बेंगलुरु</option>
+      <option value="1264527" data-city="चेन्नई" data-state="तमिलनाडु" data-capital="true">चेन्नई</option>
+      <option value="1254163" data-city="तिरुवनंतपुरम" data-state="केरल" data-capital="true">तिरुवनंतपुरम</option>
+      <option value="1269655" data-city="ईटानगर" data-state="अरुणाचल प्रदेश" data-capital="true">ईटानगर</option>
+      <option value="1272508" data-city="दिसपुर" data-state="असम" data-capital="true">दिसपुर</option>
+      <option value="1260607" data-city="पणजी" data-state="गोवा" data-capital="true">पणजी</option>
+      <option value="1271715" data-city="गांधीनगर" data-state="गुजरात" data-capital="true">गांधीनगर</option>
+      <option value="1256237" data-city="शिमला" data-state="हिमाचल प्रदेश" data-capital="true">शिमला</option>
+      <option value="1258526" data-city="राँची" data-state="झारखंड" data-capital="true">राँची</option>
+      <option value="1258980" data-city="रायपुर" data-state="छत्तीसगढ़" data-capital="true">रायपुर</option>
+      <option value="1269771" data-city="इंफाल" data-state="मणिपुर" data-capital="true">इंफाल</option>
+      <option value="1256523" data-city="शिलांग" data-state="मेघालय" data-capital="true">शिलांग</option>
+      <option value="1279186" data-city="आइजोल" data-state="मिजोरम" data-capital="true">आइजोल</option>
+      <option value="1266366" data-city="कोहिमा" data-state="नागालैंड" data-capital="true">कोहिमा</option>
+      <option value="1271631" data-city="गंगटोक" data-state="सिक्किम" data-capital="true">गंगटोक</option>
+      <option value="1279290" data-city="अगरतला" data-state="त्रिपुरा" data-capital="true">अगरतला</option>
+      <option value="12261477" data-city="अमरावती" data-state="आंध्र प्रदेश" data-capital="true">अमरावती</option>
+        </optgroup>
+        <optgroup label="अन्य प्रमुख शहर">
+      <option value="1259503" data-city="पिथौरागढ़" data-state="उत्तराखंड">पिथौरागढ़</option>
+      <option value="1278974" data-city="अल्मोड़ा" data-state="उत्तराखंड">अल्मोड़ा</option>
+      <option value="1258637" data-city="रामनगर (नैनीताल)" data-state="उत्तराखंड">रामनगर (नैनीताल)</option>
+      <option value="1273294" data-city="नई दिल्ली" data-state="दिल्ली">नई दिल्ली</option>
+      <option value="1270351" data-city="हरिद्वार" data-state="उत्तराखंड">हरिद्वार</option>
+      <option value="1258128" data-city="ऋषिकेश" data-state="उत्तराखंड">ऋषिकेश</option>
+      <option value="1270498" data-city="हल्द्वानी" data-state="उत्तराखंड">हल्द्वानी</option>
+      <option value="1262117" data-city="नैनीताल" data-state="उत्तराखंड">नैनीताल</option>
+      <option value="1253405" data-city="वाराणसी (काशी)" data-state="उत्तर प्रदेश">वाराणसी (काशी)</option>
+      <option value="1278994" data-city="प्रयागराज" data-state="उत्तर प्रदेश">प्रयागराज</option>
+      <option value="1279259" data-city="आगरा" data-state="उत्तर प्रदेश">आगरा</option>
+      <option value="1263364" data-city="मथुरा" data-state="उत्तर प्रदेश">मथुरा</option>
+      <option value="1278710" data-city="अमृतसर" data-state="पंजाब">अमृतसर</option>
+      <option value="1269321" data-city="जम्मू" data-state="जम्मू-कश्मीर">जम्मू</option>
+      <option value="1253914" data-city="उज्जैन" data-state="मध्य प्रदेश">उज्जैन</option>
+      <option value="1269743" data-city="इंदौर" data-state="मध्य प्रदेश">इंदौर</option>
+      <option value="1279233" data-city="अहमदाबाद" data-state="गुजरात">अहमदाबाद</option>
+      <option value="1259229" data-city="पुणे" data-state="महाराष्ट्र">पुणे</option>
+      <option value="1262180" data-city="नागपुर" data-state="महाराष्ट्र">नागपुर</option>
+        </optgroup>
+      </select>
+    </div>
+    <div id="suggestions"></div>
+    <div class="selected" id="selectedCity" style="display:none;"></div>
+  </div>
+  <div class="datebox">
+    <label for="dateInput">📅 तारीख</label>
+    <input id="dateInput" type="date" lang="en-GB"/>
+    <div class="datebuttons">
+      <button onclick="previousDay()">‹‹पिछला दिन</button>
+      <button onclick="today()">आज का दिन</button>
+      <button onclick="nextDay()">अगला दिन››</button>
+    </div>
+  </div>
+  <div id="result">
+    <div class="loading">संकल्प की गणना हो रही है...</div>
+  </div>
+  <noscript><p>पंचांग की गणना के लिए JavaScript सक्षम करें। अन्य धार्मिक जानकारी के लिए नीचे दिए गए पृष्ठ खोलें।</p></noscript>
+  <div class="footer">
+    <p>© <span id="current-year"></span> OurHinduDharm</p>
+    <p><a href="https://ourhindudharm.blogspot.com/p/panchang-today.html">सम्पूर्ण दैनिक पंचांग देखें</a></p>
+  </div>
+</div>
+<script type="module" src="https://cdn.jsdelivr.net/gh/OurHinduDharm/Panchang@main/app.js"></script>

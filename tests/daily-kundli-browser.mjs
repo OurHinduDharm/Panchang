@@ -22,7 +22,9 @@ const cdn="https://cdn.jsdelivr.net/gh/OurHinduDharm/Panchang@main";
 const mime={".mjs":"text/javascript",".js":"text/javascript",".html":"text/html",".json":"application/json",".css":"text/css"};
 const browser=await chromium.launch();
 try{
- for(const host of [origin+"/Panchang/index.html","https://ourhindudharm.blogspot.com/p/panchang-today.html"]){
+ let dailySankalpText;
+ for(const host of [origin+"/Panchang/index.html","https://ourhindudharm.blogspot.com/p/panchang-today.html",origin+"/Panchang/sankalp.html","https://ourhindudharm.blogspot.com/p/puja-sankalp.html"]){
+  const sankalpOnly=host.endsWith("/sankalp.html")||host.endsWith("/puja-sankalp.html");
   const context=await browser.newContext({viewport:{width:360,height:800},timezoneId:"Asia/Kolkata",isMobile:true,hasTouch:true});
   const page=await context.newPage();
   const chartRequests=[];
@@ -39,6 +41,7 @@ try{
    else if(url.origin!==origin&&url.origin!=="https://ourhindudharm.blogspot.com")return route.abort();
    const blogger=pathname==="/p/panchang-today.html";
    if(blogger)pathname="/index.html";
+   if(pathname==="/p/puja-sankalp.html")pathname="/docs/sankalp-blogger-snippet.html";
    const file=resolve(root,"."+pathname);
    if(!file.startsWith(root+sep))return route.abort();
    let body;try{body=await readFile(file)}catch{return route.fulfill({status:404})}
@@ -46,6 +49,32 @@ try{
    return route.fulfill({headers,contentType:mime[extname(file)]||"application/octet-stream",body});
   });
   await page.goto(host+"?date=2026-12-15");
+  if(sankalpOnly){
+   const sankalp=page.locator("#sankalpText");
+   await sankalp.waitFor({state:"visible"});
+   await page.locator('.sankalp-type-btn[data-type="puja"]').click();
+   const text=await sankalp.innerText();
+   assert.match(text,/श्रीगणपतिर्जयति/);
+   if(dailySankalpText)assert.equal(text,dailySankalpText,"same calculation on Blogger and GitHub");
+   else dailySankalpText=text;
+   assert.equal(await page.locator("#dailyKundliCard").isVisible(),false);
+   assert.equal(await page.locator('[data-ohd-card="tithi"]').isVisible(),false);
+   assert.equal(await page.locator('[data-ohd-card="location"]').isVisible(),true);
+   assert.equal(await page.locator("#dateInput").isVisible(),true);
+   assert.equal(await page.locator(".sankalp-copy").isVisible(),true);
+   await page.locator("#dateInput").fill("2026-12-16");
+   await page.locator("#dateInput").dispatchEvent("change");
+   await page.waitForFunction(previous=>document.querySelector("#sankalpText")?.innerText!==previous&&document.querySelector("#sankalpText")?.innerText.includes("श्रीगणपतिर्जयति"),text);
+   console.log("SANKALP_BROWSER_OK",host);
+   await context.close();
+   continue;
+  }
+  const sankalpCard=page.locator("#sankalpGeneratorCard");
+  await sankalpCard.waitFor({state:"visible"});
+  assert.equal(await sankalpCard.locator("#sankalpControls").count(),0);
+  const sankalpLink=new URL(await sankalpCard.getByRole("link",{name:"संकल्प बनाएँ ›"}).getAttribute("href"));
+  assert.equal(sankalpLink.origin+sankalpLink.pathname,"https://ourhindudharm.blogspot.com/p/puja-sankalp.html");
+  assert.equal(sankalpLink.searchParams.get("date"),"2026-12-15");
   const card=page.locator("#dailyKundliCard"),panel=card.locator("#dailyKundliResult");
   await card.waitFor({state:"visible"});
   await card.scrollIntoViewIfNeeded();
@@ -88,3 +117,4 @@ try{
   await context.close();
  }
 }finally{await browser.close()}
+
