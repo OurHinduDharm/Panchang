@@ -1782,10 +1782,11 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       p+25*minute<from&&from+25*minute<r&&r<s&&s+minute<to;
     expected.set(id,{contentKey,ruleId,ruleVersion:"1",first:a?.first,last:n?.last,date,mustHold:!date,mahaNavamiRepeatedFirst:repeatedFirst,mahaNavamiHoma:homa});
   }
-  const witnessedFirstNavratriDay=(cycle,rises,first,second)=>{
-    if(!cycle||rises.length!==2||rises[0].date!==first||rises[1].date!==second||
-       !(Math.abs(annual.location?.latitude-29.5828)<.005&&
-         Math.abs(annual.location?.longitude-80.2182)<.005))return null;
+  const witnessedFirstNavratriDay=(cycle,rises,canonicalOnly=false)=>{
+    if(!cycle||rises.length!==2||
+       (canonicalOnly&&!(Math.abs(annual.location?.latitude-29.5828)<.005&&
+         Math.abs(annual.location?.longitude-80.2182)<.005)))return null;
+    const first=rises[0].date;
     const r=Date.parse(rises[1].sunrise),s=Date.parse(rises[1].sunset);
     return Date.parse(cycle.end)+60000<(4*r+s)/5&&completeSunriseDay(cycle,rises)===first?first:null;
   };
@@ -1832,11 +1833,11 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
     if([6,7].includes(index)&&rises.length===2)date=completeOrdinaryDeviDay(cycle,rises);
     if([1,8].includes(index)&&cycle&&rises.length===2)date=completeSunriseDay(cycle,rises);
     if(index===3&&year===2039&&rises.length===2)
-      date=witnessedFirstNavratriDay(cycle,rises,rises[0].date,rises[1].date);
-    if(index===4&&year===2032&&rises.length===2)
-      date=witnessedFirstNavratriDay(cycle,rises,"2032-07-12","2032-07-13");
-    if(index===5&&year===2033&&rises.length===2)
-      date=witnessedFirstNavratriDay(cycle,rises,"2033-07-02","2033-07-03");
+      date=witnessedFirstNavratriDay(cycle,rises,true);
+    if(index===4&&year===2032&&rises.length===2&&rises[0].date==="2032-07-12"&&rises[1].date==="2032-07-13")
+      date=witnessedFirstNavratriDay(cycle,rises,true);
+    if(index===5&&rises.length===2)
+      date=witnessedFirstNavratriDay(cycle,rises);
     if([3,7,8].includes(index)&&cycle&&!rises.length&&cycle.first===cycle.last){
       const i=days.findIndex(d=>d.date===cycle.first),day=days[i],next=days[i+1];
       const prior=cycles.filter(c=>c.index===index-1&&c.months.size===1&&c.months.has("आषाढ़")&&
@@ -2018,8 +2019,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       if(rise<set&&set<next&&rise+60000<start&&start+60000<rise+(set-rise)*2/5&&
         rise+(set-rise)*3/5+60000<end&&end+60000<next)date=day.date;
     }
-    if(month==="आश्विन"&&index===4&&year===2033&&rises.length===2)
-      date=witnessedFirstNavratriDay(cycle,rises,"2033-09-28","2033-09-29");
+    if(month==="आश्विन"&&index===4&&rises.length===2)
+      date=witnessedFirstNavratriDay(cycle,rises);
     if(month==="चैत्र"&&index===2&&cycle?.first==="2034-03-22"&&cycle.first===cycle.last&&!rises.length&&
        Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005){
       const i=days.findIndex(d=>d.date===cycle.first),d=days[i],next=days[i+1];
