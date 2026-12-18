@@ -629,3 +629,20 @@ test("2027 Chaitra and Sharadiya parana are present in the first catalogue with 
     assert.deepEqual(merged.filter(event => navratriCardKeys(event).join(",") === role + ":9"), [card]);
   }
 });
+
+test("2027 shows Uttarakhand's notified folk festivals as distinct date-only cards",()=>{
+  for(const [month,date,title,companion] of [
+    [7,"2027-07-17","श्रावणी हरेला",/^कर्क संक्रांति$/],
+    [11,"2027-11-10","ईगास-बग्वाल / बूढ़ी दिवाली",/^देवोत्थानी एकादशी/]
+  ]){
+    const cards=events.filter(item=>item.title===title);
+    assert.equal(cards.length,1);
+    const [card]=cards;
+    assert.equal(card.date,date);
+    assert.equal(card.category,"उत्तराखण्ड लोकपर्व");
+    assert.equal(card.reviewStatus,"approved");
+    assert.match(card.sourceName,/उत्तराखण्ड शासन/);
+    assert.ok(!card.muhurtaRule);
+    assert.ok(find(month,date,companion),"keep the distinct existing festival");
+  }
+});
