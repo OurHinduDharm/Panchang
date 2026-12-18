@@ -365,3 +365,16 @@ test("Tulsidas Jayanti selects the complete local Madhyahna when neither sunrise
     assert.deepEqual(result.events.filter(e=>e.title==="गोस्वामी तुलसीदास जयंती").map(e=>[e.date,e.muhurtaRule]),[["2045-08-18",""]]);
   }
 });
+
+test("Bhishma Tarpana retains the same full Madhyahna as Ashtami in regular Makara without a dawn", {timeout:180000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const delhi={name:"Delhi",lat:28.65,lon:77.23,elevation:228,timeZone:"Asia/Kolkata"};
+  // The standard Makara geometry is already used later in the range;
+  // this applies it to 2033 without borrowing it for Kumbha in 2035.
+  for(const [observer,year,wanted] of [[pith,2033,"2033-02-06"],[delhi,2033,"2033-02-06"],[mumbai,2033,"2033-02-06"],[delhi,2035,null]]){
+    const location=normalizeFestivalObserver(observer);
+    const result=await calculateLocalPartialFestivalYear({year,location,rules,catalogue,astronomy});
+    assert.deepEqual(result.events.filter(e=>e.title==="भीष्म तर्पण").map(e=>[e.date,e.muhurtaRule]),wanted?[[wanted,observer===pith?"bhishma-tarpana-local-madhyahna":""]]:[]);
+  }
+});
