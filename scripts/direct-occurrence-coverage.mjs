@@ -1355,14 +1355,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           ritualDate=q.date;dhanCalendar=true;
         }
       }
-      if(ruleId==="diwali-lakshmi-pradosha-date"&&year>=2041&&spans.length===2&&
-         Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005){
+      if(ruleId==="diwali-lakshmi-pradosha-date"&&year>=2041&&spans.length===2){
         const [p,q]=spans,i=days.indexOf(p.d),nextDay=days[i+2],after=days[i+3],m=60000;
         if(days[i+1]===q.d&&completeDay(p.d,q.d)&&completeDay(q.d,nextDay)&&completeDay(nextDay,after)&&
            p.d.tithis[0]?.index===28&&q.d.tithis[0]?.index===29&&nextDay.tithis[0]?.index===0){
-          if(positive.length===2&&p.set+m<start&&q.set+m<end&&p.ms>m&&q.ms>p.ms+m&&end<q.limit-m){
+          if(positive.length===2&&p.set+m<start&&q.set+m<end&&p.ms>m&&q.ms>p.ms+3*m&&end<q.limit-m){
             ritualDate=q.date;diwaliBasis="diwali-dual-pradosha-later-longer";
-          }else if(year===2046&&!positive.length&&p.limit+m<start&&start+m<Date.parse(q.d.sunrise)&&
+          }else if(year===2046&&!positive.length&&
+            Math.abs(annual.location?.latitude-29.5828)<.005&&Math.abs(annual.location?.longitude-80.2182)<.005&&
+            p.limit+m<start&&start+m<Date.parse(q.d.sunrise)&&
             8*(end-m)>Date.parse(q.d.sunrise)+7*q.set&&end+m<q.set&&nextDay.tithis[1]?.index===1&&
             Date.parse(nextDay.tithis[0].endTime)+start>2*end+m){
             ritualDate=q.date;diwaliBasis="diwali-local-no-pradosha-calendar-only";
