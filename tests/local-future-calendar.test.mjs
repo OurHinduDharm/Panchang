@@ -159,3 +159,21 @@ test("Dhanteras uses the later complete Pradosha across cities and years", {time
     assert.ok(isPartialFestivalYear(result,year,location.name));
   }
 });
+
+test("Diwali uses the corroborated later Pradosha without a city whitelist", {timeout:180000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const title="दीपावली / लक्ष्मी पूजन";
+  const at=(name,lat,lon,elevation)=>normalizeFestivalObserver({name,lat,lon,elevation,timeZone:"Asia/Kolkata"});
+  for(const [year,location,expected] of [
+    [2050,at("वाराणसी",25.31668,83.01041,86),[["2050-11-14","diwali-lakshmi-puja"]]],
+    [2050,at("Almora",29.59713,79.65911,1600),[]],
+    [2050,at("New Delhi",28.6139,77.209,216),[]],
+    [2046,at("वाराणसी",25.31668,83.01041,86),[]]
+  ]){
+    const result=await calculateLocalPartialFestivalYear({year,location,rules,catalogue,astronomy});
+    const cards=result.events.filter(e=>e.title===title);
+    assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule]),expected);
+    assert.ok(isPartialFestivalYear(result,year,location.name));
+  }
+});

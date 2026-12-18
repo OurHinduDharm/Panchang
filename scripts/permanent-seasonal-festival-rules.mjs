@@ -352,8 +352,8 @@ export function selectReviewedDiwaliDate({year,dailyPanchang,provenance}){
   const ordinary=uniqueEveningFestival("diwali-lakshmi-puja")({dailyPanchang});
   if(ordinary.date||year<2041)return ordinary;
   const loc=provenance?.location;
-  if(Math.abs(loc?.latitude-29.5828)>=.005||Math.abs(loc?.longitude-80.2182)>=.005||
-     !Number.isFinite(loc?.latitude)||!Number.isFinite(loc?.longitude))return {};
+  const localCalendar=Number.isFinite(loc?.latitude)&&Number.isFinite(loc?.longitude)&&
+    Math.abs(loc.latitude-29.5828)<.005&&Math.abs(loc.longitude-80.2182)<.005;
   const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang));
   const cycles=reviewTithiWindowCycles(days,[["diwali","कार्तिक",29]],
     (d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
@@ -366,15 +366,16 @@ export function selectReviewedDiwaliDate({year,dailyPanchang,provenance}){
   const start=Date.parse(a.start),end=Date.parse(b.end),r=Date.parse(later.sunrise);
   const s0=Date.parse(first.sunset),s1=Date.parse(later.sunset),r2=Date.parse(next.sunrise),m=60000;
   const p0=s0+(r-s0)/5,p1=s1+(r2-s1)/5;
-  // Both evenings qualify; choose the later sunset with a clearly
-  // longer actual overlap. No general 1-ghati promotion for borderline cities.
-  if(s0+m<start&&start<p0-m&&s1+m<end&&end<p1-m&&end-s1>p0-start+m)
+  // Dharmasindhu selects the later of two qualifying evenings.
+  // Generalize only the corroborated longer-later subcase, with a
+  // three-minute overlap difference for model uncertainty, not a ritual duration.
+  if(s0+m<start&&start<p0-m&&s1+m<end&&end<p1-m&&end-s1>p0-start+3*m)
     return {date:later.date,evidence:"diwali-dual-pradosha-later-longer"};
   // The witnessed 2046 local calendar is a date-only no-Pradosha
   // convention. The extent gate is a strong local physical signature,
   // not a claim that this fraction defines the textual yama everywhere.
   const pratipadaEnd=Date.parse(next.tithis[0]?.endTime);
-  if(year===2046&&p0+m<start&&start<r-m&&r+(s1-r)*7/8+m<end&&end<s1-m&&
+  if(localCalendar&&year===2046&&p0+m<start&&start<r-m&&r+(s1-r)*7/8+m<end&&end<s1-m&&
      next.tithis[1]?.index===1&&pratipadaEnd-end>end-start+m)
     return {date:later.date,evidence:"diwali-local-no-pradosha-calendar-only"};
   return {};
@@ -1608,7 +1609,7 @@ export const majorFestivalRules = [
     source:"Viramitrādaya, Samayaprakasha; Nirnayasindhu II Yamadipa; Drik Pithoragarh, ordinary or verified dual Pradosha with later sunset and greater overlap; local date only if neither Pradosha and unique dawn plus midday",
     hinduTithi:"कार्तिक कृष्ण त्रयोदशी",calculate:dhantrayodashiByEvening},
   {contentKey:"दीपावली लक्ष्मी पूजन",title:"दीपावली / लक्ष्मी पूजन",ruleId:"diwali-lakshmi-pradosha-date",ruleVersion:"1",
-    source:"निर्णयसिन्धु II, कार्तिक अमावस्या प्रदोष-व्याप्ति; Drik Pithoragarh 2030–2032, unique local Pradosha only",
+    source:"निर्णयसिन्धु II, कार्तिक अमावस्या प्रदोष-व्याप्ति; धर्मसिन्धु, लक्ष्मीपूजनोत्सव; unique local Pradosha or corroborated dual overlap with later clearly longer",
     hinduTithi:"कार्तिक कृष्ण अमावस्या",calculate:selectReviewedDiwaliDate},
   {contentKey:"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती",title:"श्री गणेश चतुर्थी / सिद्धिविनायक चतुर्थी — गणेश जयंती",ruleId:"ganesh-chaturthi-madhyahna",ruleVersion:"2",
     source:"निर्णयसिन्धु II, भाद्रपद शुक्ल चतुर्थी; धर्मसिन्धु, सिद्धिविनायकव्रत; unique Madhyahna, or complete first over later partial as verified in Pithoragarh",
