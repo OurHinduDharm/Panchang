@@ -31,7 +31,9 @@ test("Mahapata navigation is monthly and respects its shorter approved range",()
  assert.deepEqual(stepMahapataMonth(2026,12,1),{year:2027,month:1});
  assert.deepEqual(stepMahapataMonth(2027,1,-1),{year:2026,month:12});
  assert.equal(stepMahapataMonth(2026,1,-1),null);
- assert.equal(stepMahapataMonth(2030,12,1),null);
- assert.equal(stepMahapataMonth(2031,1,0),null);
+ assert.deepEqual(stepMahapataMonth(2030,12,1),{year:2031,month:1});
+ assert.equal(stepMahapataMonth(2050,12,1),null);
+ assert.deepEqual(stepMahapataMonth(2031,1,0),{year:2031,month:1});
+ assert.equal(stepMahapataMonth(2051,1,0),null);
  assert.match(formatMahapataMonth(2026,12),/दिस[ंम्]+बर.*2026/);
 });

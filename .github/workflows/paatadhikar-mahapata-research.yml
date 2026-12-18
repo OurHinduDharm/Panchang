@@ -12,6 +12,7 @@ on:
       - 'scripts/audit-mahapat-independent.py'
       - 'scripts/audit-mahapat-contact-conventions.py'
       - 'scripts/audit-mahapata-annual-release.py'
+      - 'scripts/audit-mahapata-extended-swiss.py'
       - 'special-punya-kaal*.mjs'
       - 'karana-kutuhula-*.mjs'
       - 'package*.json'
@@ -84,7 +85,7 @@ jobs:
 
   contact-conventions:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -92,7 +93,9 @@ jobs:
           python-version: '3.12'
       - run: pip install pyswisseph==2.10.3.2 scipy numpy
       - name: Recompute every published interval independently
-        run: python scripts/audit-mahapata-annual-release.py --verify > "$RUNNER_TEMP/annual-mahapata.json"
+        run: |
+          python scripts/audit-mahapata-annual-release.py --verify > "$RUNNER_TEMP/annual-mahapata.json"
+          python scripts/audit-mahapata-extended-swiss.py 2031 2050 --verify > "$RUNNER_TEMP/extended-mahapata.json"
       - name: Verify both reference conventions
         run: python scripts/audit-mahapat-contact-conventions.py > "$RUNNER_TEMP/contact-conventions.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

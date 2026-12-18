@@ -146,12 +146,14 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
         +(item.isMahapata?" · मोक्ष ":" · संयोग समाप्ति : ")+formatSpecialPunyaKaalDateTime(item.endTime);
       card.appendChild(time);
       if(item.isMahapata){
-        if(item.middleTime){
-          var middle=document.createElement("div");
+        const middles=item.middleTimes??(item.middleTime?[item.middleTime]:[]);
+        middles.forEach((instant,index)=>{
+          const middle=document.createElement("div");
           middle.className="special-kaal-middle";
-          middle.textContent="मध्यकाल : "+formatSpecialPunyaKaalDateTime(item.middleTime);
+          const label=middles.length>1?"मध्य-बिंदु "+(index+1):"मध्यकाल";
+          middle.textContent=label+" : "+formatSpecialPunyaKaalDateTime(instant);
           card.appendChild(middle);
-        }
+        });
         var minutes=Math.round((Date.parse(item.endTime)-Date.parse(item.startTime))/60000);
         if(Number.isFinite(minutes)&&minutes>=0){
           var duration=document.createElement("div");
