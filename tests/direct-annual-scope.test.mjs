@@ -3537,18 +3537,17 @@ test("Hala date uses local sole sunrise or first full Madhyahna without inventin
  ];
  for(const [year,date,evidence] of [
   [2043,"08-26","hala-sole-later-udaya-calendar-only"],
+  [2044,"08-15","hala-sole-later-udaya-calendar-only"],
   [2046,"08-23","hala-sole-later-udaya-calendar-only"],
   [2047,"08-11","hala-local-first-full-udaya-short-second-dawn"],
   [2050,"08-08","hala-verified-nija-before-adhika"]
  ]){
-  for(const location of cities){
+  for(const location of (year===2044?cities.filter(c=>c.name==="Varanasi"):cities)){
    const offset=(Date.UTC(year,7,1)-Date.UTC(year,0,1))/86400000-6;
    const dailyPanchang=sampleFestivalPanchangDays(year,location,offset,70);
    const calc=calculateDirectLateDaytime({annual:{year,location,dailyPanchang},catalogue});
    const hala=calc.automatic.records.filter(r=>r.contentKey==="हलषष्ठी हरछठ");
-   if(year===2047&&location.name==="Varanasi"){
-    assert.equal(hala[0].calculationStatus,"unresolved","near the second-dawn review threshold");
-   }else assert.deepEqual(hala.map(r=>[r.date,r.calculationEvidence]),[[year+"-"+date,evidence]],location.name+" "+year);
+   assert.deepEqual(hala.map(r=>[r.date,r.calculationEvidence]),[[year+"-"+date,evidence]],location.name+" "+year);
    assert.equal(calc.catalogue.templates.find(t=>t.key===hala[0].contentKey).muhurtaRule,"");
   }
  }

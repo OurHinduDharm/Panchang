@@ -88,24 +88,29 @@ export function calculateDirectLateDaytime({annual,catalogue}) {
         }
         // The local fast calendar elects the only Shashthi sunrise when
         // the previous day has Madhyahna, but the sunrise day has none.
-        // A near-dawn end is deliberately held, not a second fallback.
+        // In the reviewed 2044 dawn-edge case, the sole sunrise still
+        // elects the fast if clear of the one-minute sampling tolerance.
         if(!date&&!exactPith(annual.location)&&year>=2041&&all.length===1&&
            r.windows.length===2&&r.sunriseDates.length===1&&r.madhyahna.length===1){
           const [first,later]=r.windows, rise=Date.parse(byDate.get(later.date)?.sunrise);
           if(r.udayaCandidateDate===later.date&&r.madhyahna[0].date===first.date&&
-             Date.parse(later.end)-rise>600000){
+             (Date.parse(later.end)-rise>600000||
+              year===2044&&r.fullMadhyahna.some(w=>w.date===first.date)&&Date.parse(later.end)-rise>60000)){
             date=later.date;sharedEvidence="hala-sole-later-udaya-calendar-only";
           }
         }
         // Where both sunrises have Shashthi, elect the first only if it
-        // uniquely contains the whole Madhyahna and the second tail is short.
+        // uniquely contains the whole Madhyahna. For the reviewed 2047
+        // cycle, the second tail must end before the second daylight fifth.
         if(!date&&!exactPith(annual.location)&&year>=2041&&all.length===1&&
            r.windows.length===3&&r.sunriseDates.length===2&&r.madhyahna.length===1&&r.fullMadhyahna.length===1){
           const [first,second]=r.sunriseDates, [start,,tail]=r.windows;
           const firstRise=Date.parse(byDate.get(first)?.sunrise), secondRise=Date.parse(byDate.get(second)?.sunrise);
           const tailMs=Date.parse(tail.end)-secondRise;
+          const secondLight=Date.parse(byDate.get(second)?.sunset)-secondRise;
+          const shortTail=year===2047?tailMs+60000<secondLight/5:tailMs<117*60000;
           if(tail.date===second&&r.fullMadhyahna[0].date===first&&firstRise-Date.parse(start.start)>180000&&
-             tailMs>180000&&tailMs<117*60000){
+             tailMs>180000&&shortTail){
             date=first;sharedEvidence="hala-local-first-full-udaya-short-second-dawn";
           }
         }

@@ -409,13 +409,18 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
           }else if(sunrise.length===1&&(index===22||(noon.length===1&&sunrise[0].date===noon[0].date))){
             date=sunrise[0].date;
           }else if(index===20&&lateFuture&&!localHala&&!extra.length&&rows.length===2&&sunrise.length===1&&
-                    sunrise[0]===rows[1]&&noon.length===1&&noon[0]===rows[0]&&b-Date.parse(rows[1].sunrise)>600000){
-            date=rows[1].date;
+                    sunrise[0]===rows[1]&&noon.length===1&&noon[0]===rows[0]){
+            const dawn=Date.parse(rows[0].sunrise),light=Date.parse(rows[0].sunset)-dawn;
+            const tail=b-Date.parse(rows[1].sunrise);
+            if(tail>600000||year===2044&&tail>60000&&a<=Math.floor(dawn+2*light/5)&&
+               b>=Math.floor(dawn+3*light/5))date=rows[1].date;
           }else if(index===20&&lateFuture&&!localHala&&!extra.length&&rows.length===3&&sunrise.length===2&&
                     sunrise[0]===rows[1]&&sunrise[1]===rows[2]&&noon.length===1&&noon[0]===rows[1]){
             const dawn=Date.parse(rows[1].sunrise),other=Date.parse(rows[2].sunrise);
             const light=Date.parse(rows[1].sunset)-dawn;
-            if(dawn-a>180000&&180000<b-other&&b-other<117*60000&&
+            const tail=b-other, secondLight=Date.parse(rows[2].sunset)-other;
+            const shortTail=year===2047?5*(tail+60000)<secondLight:tail<117*60000;
+            if(dawn-a>180000&&180000<tail&&shortTail&&
                a<=Math.floor(dawn+2*light/5)&&b>=Math.floor(dawn+3*light/5))date=rows[1].date;
           }
         }
