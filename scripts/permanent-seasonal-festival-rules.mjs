@@ -366,11 +366,14 @@ export function selectReviewedDiwaliDate({year,dailyPanchang,provenance}){
   const start=Date.parse(a.start),end=Date.parse(b.end),r=Date.parse(later.sunrise);
   const s0=Date.parse(first.sunset),s1=Date.parse(later.sunset),r2=Date.parse(next.sunrise),m=60000;
   const p0=s0+(r-s0)/5,p1=s1+(r2-s1)/5;
-  // Dharmasindhu selects the later of two qualifying evenings.
-  // Generalize only the corroborated longer-later subcase, with a
-  // three-minute overlap difference for model uncertainty, not a ritual duration.
-  if(s0+m<start&&start<p0-m&&s1+m<end&&end<p1-m&&end-s1>p0-start+3*m)
-    return {date:later.date,evidence:"diwali-dual-pradosha-later-longer"};
+  // Dharmasindhu, Lakshmipujanotsava: the second of two qualifying
+  // Pradoshas, without ranking duration. Both boundaries must be clear
+  // of the model guard. The expanded date branch does not add a time.
+  if(s0+m<start&&start<p0-m&&s1+m<end&&end<p1-m){
+    const evidence=end-s1>p0-start+3*m?"diwali-dual-pradosha-later-longer":
+      "dharmasindhu-diwali-dual-pradosha-later-date-only";
+    return {date:later.date,evidence};
+  }
   // The witnessed 2046 local calendar is a date-only no-Pradosha
   // convention. The extent gate is a strong local physical signature,
   // not a claim that this fraction defines the textual yama everywhere.
@@ -1609,7 +1612,7 @@ export const majorFestivalRules = [
     source:"Viramitrādaya, Samayaprakasha; Nirnayasindhu II Yamadipa; Drik Pithoragarh, ordinary or verified dual Pradosha with later sunset and greater overlap; local date only if neither Pradosha and unique dawn plus midday",
     hinduTithi:"कार्तिक कृष्ण त्रयोदशी",calculate:dhantrayodashiByEvening},
   {contentKey:"दीपावली लक्ष्मी पूजन",title:"दीपावली / लक्ष्मी पूजन",ruleId:"diwali-lakshmi-pradosha-date",ruleVersion:"1",
-    source:"निर्णयसिन्धु II, कार्तिक अमावस्या प्रदोष-व्याप्ति; धर्मसिन्धु, लक्ष्मीपूजनोत्सव; unique local Pradosha or corroborated dual overlap with later clearly longer",
+    source:"निर्णयसिन्धु II, कार्तिक अमावस्या प्रदोष-व्याप्ति; धर्मसिन्धु, लक्ष्मीपूजनोत्सव; unique local Pradosha or the later of two securely evidenced local Pradoshas",
     hinduTithi:"कार्तिक कृष्ण अमावस्या",calculate:selectReviewedDiwaliDate},
   {contentKey:"श्री गणेश चतुर्थी सिद्धिविनायक चतुर्थी गणेश जयंती",title:"श्री गणेश चतुर्थी / सिद्धिविनायक चतुर्थी — गणेश जयंती",ruleId:"ganesh-chaturthi-madhyahna",ruleVersion:"2",
     source:"निर्णयसिन्धु II, भाद्रपद शुक्ल चतुर्थी; धर्मसिन्धु, सिद्धिविनायकव्रत; unique Madhyahna, or complete first over later partial as verified in Pithoragarh",

@@ -471,6 +471,9 @@ export function calculateMajorFestivalOccurrences(input) {
   const diwali=result.automatic.records.find(r=>r.calculationEvidence==="diwali-local-no-pradosha-calendar-only");
   if(diwali)result.catalogue.templates=result.catalogue.templates.map(t=>t.key===diwali.contentKey?{...t,muhurtaRule:"",
     description:"दीपावली पर माँ लक्ष्मी और भगवान गणेश का पूजन तथा दीपदान किया जाता है। इस वर्ष दोनों संध्याओं में अमावस्या प्रदोष में नहीं है। यहाँ पर्व की तारीख़ है, लक्ष्मी-पूजन का मुहूर्त नहीं।"}:t);
+  const diwaliTwoDays=result.automatic.records.find(r=>r.calculationEvidence==="dharmasindhu-diwali-dual-pradosha-later-date-only");
+  if(diwaliTwoDays)result.catalogue.templates=result.catalogue.templates.map(t=>t.key===diwaliTwoDays.contentKey?{...t,muhurtaRule:"",
+    description:"दीपावली पर माँ लक्ष्मी और भगवान गणेश का पूजन तथा दीपदान किया जाता है। दोनों दिन प्रदोष में अमावस्या होने पर लक्ष्मी-पूजन के लिए दूसरा दिन लिया गया है। यहाँ पर्व की तारीख़ है, पूजन का मुहूर्त नहीं।"}:t);
   const kojagara=result.automatic.records.find(r=>r.ruleId==="kojagara-pradosha-nishita-date"&&
     ["kojagara-sole-full-pradosha-no-competing-nishitha","dharmasindhu-kojagara-unique-complete-nishitha"].includes(r.calculationEvidence));
   if(kojagara)result.catalogue.templates=result.catalogue.templates.map(t=>t.key===kojagara.contentKey?
