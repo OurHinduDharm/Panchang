@@ -190,3 +190,64 @@ export function tradeCompositeDay(engine,date,{activity,saleProfile=null}={}){
   observer:day.observer,provenance:day.provenance,nodeModel:day.nodeModel,timeSource:day.timeSource,
   scope:"trade-source-conditions-only",activityScope:activity==="shop"?"vipani-trade-in-shop":activity==="buy"?"general-purchase":"general-sale",publicationApproved:false};
 }
+
+// Independent textual witnesses, not relaxed versions of MC 2.17.
+// These profiles are research only. Source-condition matches are not
+// complete election clearance; no effect on the original four profiles.
+export const TRADE_WITNESSES=Object.freeze(["ratnamala-vipani","muhurta-ganapati-vanijya","sripati-panya"]);
+export function tradeWitnessDecision({profile,nakshatra,lagna,grahas:chart,goodDay=null,birthReferenceRashi=null}={}){
+ if(!TRADE_WITNESSES.includes(profile))throw new RangeError("trade witness");
+ const failed=[],missing=[],review=[];
+ const check=(condition,key)=>{if(!condition)failed.push(key)};
+ if(profile==="muhurta-ganapati-vanijya"){
+  // MG 11.122; compare Muhurta Sadhana Naanamuhurta 61 (Hindi gloss:
+  // all three Uttaras). 'divase shubhe' is not silently defined by
+  // a weekday list borrowed from another text.
+  if(!valid(nakshatra,0,26))missing.push("nakshatra");
+  else check(shop.has(nakshatra),"vanijya-nakshatra");
+  if(goodDay===false)failed.push("good-day");
+  else if(goodDay!==true)review.push("vanijya-good-day-definition");
+ }else{
+  if(!valid(lagna,1,12))missing.push("lagna");
+  else check(lagna!==11,"aquarius-lagna");
+  const complete=chart&&grahas.every(k=>valid(chart[k]?.house,1,12)&&["benefic","malefic"].includes(chart[k]?.nature));
+  if(!complete)missing.push("planetary-houses-and-nature");
+  else if((chart.ketu.house-chart.rahu.house+12)%12!==6)missing.push("node-opposition-whole-sign");
+  else{
+   const benefics=grahas.filter(k=>chart[k].nature==="benefic");
+   const malefics=grahas.filter(k=>chart[k].nature==="malefic");
+   if(profile==="ratnamala-vipani"){
+    // Ratnamala quoted by MC Satika 2.17 (printed pp.63-64).
+    // Compare Muhurta Sadhana 62: permitted benefic houses 1/2/10/11,
+    // malefics excluded from 12. Scope and nature remain under review.
+    check(chart.moon.house===1&&chart.venus.house===1,"moon-venus-lagna");
+    const remaining=benefics.filter(k=>!["moon","venus"].includes(k));
+    check(remaining.length>0&&remaining.every(k=>[1,2,10,11].includes(chart[k].house)),"remaining-benefics-1-2-10-11");
+    check(malefics.every(k=>chart[k].house!==12),"malefics-not-12");
+    review.push("ratnamala-general-scope","ratnamala-planetary-quantifier-and-nature");
+   }else{
+    // Sripati cited by MC Satika 2.17; Arambha Siddhi Satika v.26
+    // explicitly supplies natal sign or natal ascendant as the reference.
+    // Never interpret 10/11 as absolute zodiac signs or invent a birth sign.
+    if(!valid(birthReferenceRashi,1,12))missing.push("natal-reference-rashi");
+    else if(valid(lagna,1,12))check([10,11].includes((lagna-birthReferenceRashi+12)%12+1),"lagna-10-11-from-natal-reference");
+    check(benefics.length>0&&benefics.every(k=>[1,2,4,5,7,9,10].includes(chart[k].house)),"benefics-wealth-kendra-trikona");
+    review.push("sripati-panya-activity-scope","sripati-planetary-quantifier-and-nature");
+   }
+  }
+ }
+ const observedStatus=failed.length?"not-matched":missing.length?"unavailable":"matched";
+ return {profile,observedStatus,status:failed.length?"not-matched":missing.length||review.length?"unavailable":"matched",failed,missing,review,publicationApproved:false};
+}
+export function tradeWitnessDay(day,profile){
+ if(!TRADE_WITNESSES.includes(profile))throw new RangeError("trade witness");
+ if(!day||!Array.isArray(day.rows)||!day.rows.length||!Number.isSafeInteger(day.start)||!Number.isSafeInteger(day.end)||day.rows[0].start!==day.start||day.rows.at(-1).end!==day.end||!day.rows.every((r,i)=>Number.isSafeInteger(r.start)&&Number.isSafeInteger(r.end)&&r.end>r.start&&(!i||day.rows[i-1].end===r.start)))return {rows:[],observedWindows:[],publicationApproved:false};
+ const rows=day.rows.map(r=>({start:r.start,end:r.end,...tradeWitnessDecision({profile,nakshatra:r.nakshatra,lagna:r.lagna?.rashi,grahas:r.grahas})}));
+ const observedWindows=[];
+ for(const r of rows){
+  if(r.observedStatus!=="matched")continue;
+  const prev=observedWindows.at(-1);
+  if(prev?.end===r.start)prev.end=r.end;else observedWindows.push({start:r.start,end:r.end});
+ }
+ return {rows,observedWindows,publicationApproved:false};
+}

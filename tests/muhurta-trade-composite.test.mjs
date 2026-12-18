@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {tradeDecision,tradeCompositeIntervals,tradeCompositeDay,tradeGeneralScreen,tradeNakshatraPrescription} from "../muhurta-trade-composite.mjs";
+import {tradeDecision,tradeCompositeIntervals,tradeCompositeDay,tradeGeneralScreen,tradeNakshatraPrescription,tradeWitnessDecision,tradeWitnessDay} from "../muhurta-trade-composite.mjs";
 import {createMuhurtaEngine,tithiStartBeforeSunrise} from "../muhurta-engine/index.mjs";
 import {dayDefectPeriods,pakshaRandhraPeriods,bhadraLimbPeriods,ratnamalaBhadraFaceTail,mc132MidpointDefects,kunaNavamshaStatus,panchangaDefectConstants} from "../muhurta-engine/panchanga-defects.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
@@ -357,4 +357,38 @@ test("source match and modeled clearance survive an unresolved publication scope
  assert.ok(strict.generalResearch.rows[0].general.scopeBlockers.includes("mc1.32-moon-vipani-reconciliation"));
  assert.ok(strict.generalResearch.rows[0].general.failed.includes("mc1.32-moon-in-lagna"));
  assert.deepEqual(strict.generalResearch.provisionalWindows,[]);
+});
+
+test("independent trade witnesses preserve original profiles and missing context",()=>{
+ const ratna={profile:"ratnamala-vipani",lagna:2,grahas:{...shopChart,mercury:{...shopChart.mercury,house:1},rahu:{...shopChart.rahu,house:8},ketu:{...shopChart.ketu,house:2}}};
+ const rr=tradeWitnessDecision(ratna);
+ assert.equal(rr.observedStatus,"matched");
+ assert.equal(rr.status,"unavailable");
+ assert.equal(rr.publicationApproved,false);
+ assert.ok(tradeDecision({...shop,grahas:ratna.grahas}).failed.includes("malefics-not-8-12"));
+ assert.ok(tradeDecision({...shop,grahas:ratna.grahas}).failed.includes("remaining-benefics-2-10-11"));
+ assert.ok(tradeWitnessDecision({...ratna,grahas:{...ratna.grahas,rahu:{...ratna.grahas.rahu,house:12},ketu:{...ratna.grahas.ketu,house:6}}}).failed.includes("malefics-not-12"));
+ assert.ok(tradeWitnessDecision({...ratna,lagna:11}).failed.includes("aquarius-lagna"));
+ assert.ok(tradeWitnessDecision({...ratna,grahas:null}).missing.includes("planetary-houses-and-nature"));
+ for(let n=0;n<27;n++){
+  const g=tradeWitnessDecision({profile:"muhurta-ganapati-vanijya",nakshatra:n});
+  assert.equal(g.observedStatus==="matched",[0,3,4,7,11,12,13,16,20,25,26].includes(n));
+  assert.notEqual(g.status,"matched");
+ }
+ const sripati={profile:"sripati-panya",lagna:2,grahas:sellChart};
+ assert.equal(tradeWitnessDecision(sripati).observedStatus,"unavailable");
+ assert.ok(tradeWitnessDecision(sripati).missing.includes("natal-reference-rashi"));
+ assert.equal(tradeWitnessDecision({...sripati,birthReferenceRashi:5}).observedStatus,"matched");
+ assert.equal(tradeWitnessDecision({...sripati,birthReferenceRashi:4}).observedStatus,"matched");
+ assert.ok(tradeWitnessDecision({...sripati,birthReferenceRashi:2}).failed.includes("lagna-10-11-from-natal-reference"));
+ assert.equal(tradeWitnessDecision({...sripati,birthReferenceRashi:5}).publicationApproved,false);
+});
+test("witness day preserves exact windows and never approves publication",()=>{
+ const r={start:0,end:100,nakshatra:0};
+ const day={start:0,end:300,rows:[r,{...r,start:100,end:200,nakshatra:1},{...r,start:200,end:300}]};
+ const x=tradeWitnessDay(day,"muhurta-ganapati-vanijya");
+ assert.deepEqual(x.observedWindows,[{start:0,end:100},{start:200,end:300}]);
+ assert.equal(x.publicationApproved,false);
+ assert.ok(x.rows.every(r=>r.status!=="matched"));
+ assert.deepEqual(tradeWitnessDay({...day,end:400},"muhurta-ganapati-vanijya").observedWindows,[]);
 });
