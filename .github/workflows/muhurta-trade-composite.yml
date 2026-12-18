@@ -1,7 +1,7 @@
 name: Trade composite muhurta rules
 on:
   pull_request:
-    paths: ['muhurta-trade-composite.mjs','tests/muhurta-trade-composite.test.mjs','scripts/audit-trade-muhurta-years.mjs','muhurta-engine/**','core/sphuta-v1.mjs','.github/workflows/muhurta-trade-composite.yml']
+    paths: ['muhurta-trade-composite.mjs','tests/muhurta-trade-composite.test.mjs','tests/trade-rejection-audit.test.mjs','scripts/audit-trade-muhurta-years.mjs','scripts/trade-rejection-audit.mjs','muhurta-engine/**','core/sphuta-v1.mjs','.github/workflows/muhurta-trade-composite.yml']
 permissions:
   contents: read
 jobs:
@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
-      - run: node --test tests/muhurta-trade-composite.test.mjs
+      - run: node --test tests/muhurta-trade-composite.test.mjs tests/trade-rejection-audit.test.mjs
       - name: Audit every sunrise day of 2026–2040
         shell: bash
         run: node scripts/audit-trade-muhurta-years.mjs --all | tee trade-year-audit.jsonl
