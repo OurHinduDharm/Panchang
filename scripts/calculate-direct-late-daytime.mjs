@@ -31,7 +31,7 @@ export function calculateDirectLateDaytime({annual,catalogue}) {
     const localFutureHala=name==="hala"&&exactPith(annual.location)&&year>=2041;
     const kshayaHala=name==="hala"&&(year===2035||localFutureHala&&year===2044);
     const repeatedHala=localFutureHala&&year===2047;
-    const regular2050Hala=localFutureHala&&year===2050;
+    const regular2050Hala=name==="hala"&&year===2050;
     const dualHala=name==="hala"&&year===2037;
     const localUdayaHala=name==="hala"&&(halaLocalUdayaYears.has(year)||localFutureHala&&[2043,2046].includes(year));
     if(name==="hala"&&year<=2040&&!halaAgreementYears.has(year)&&!kshayaHala&&!dualHala&&!localUdayaHala)continue;
@@ -50,7 +50,7 @@ export function calculateDirectLateDaytime({annual,catalogue}) {
     // intercalary one. Use the existing sunrise rule only on nija Ashwin.
     const nijaJitiya=name==="jivitputrika"&&year===2039&&twoMonths&&
       Date.parse(r.windows.at(-1)?.end)<Date.parse(adhika.windows[0]?.start);
-    let date, sharedKshaya=false;
+    let date, sharedEvidence;
     const eligible=name==="jivitputrika"&&year===2039?nijaJitiya:
       all.length===1||(name==="hala"&&year===2031&&twoMonths)||
       regular2050Hala&&twoMonths&&Date.parse(r.windows.at(-1)?.end)<Date.parse(adhika.windows[0]?.start);
@@ -83,16 +83,40 @@ export function calculateDirectLateDaytime({annual,catalogue}) {
           const nextDate=new Date(Date.parse(w.date)+86400000).toISOString().slice(0,10);
           const rise=Date.parse(d?.sunrise),nextRise=Date.parse(byDate.get(nextDate)?.sunrise);
           if(Date.parse(w.start)-rise>180000&&nextRise-Date.parse(w.end)>180000){
-            date=w.date;sharedKshaya=true;
+            date=w.date;sharedEvidence="hala-no-sunrise-full-madhyahna";
           }
         }
+        // The local fast calendar elects the only Shashthi sunrise when
+        // the previous day has Madhyahna, but the sunrise day has none.
+        // A near-dawn end is deliberately held, not a second fallback.
+        if(!date&&!exactPith(annual.location)&&year>=2041&&all.length===1&&
+           r.windows.length===2&&r.sunriseDates.length===1&&r.madhyahna.length===1){
+          const [first,later]=r.windows, rise=Date.parse(byDate.get(later.date)?.sunrise);
+          if(r.udayaCandidateDate===later.date&&r.madhyahna[0].date===first.date&&
+             Date.parse(later.end)-rise>600000){
+            date=later.date;sharedEvidence="hala-sole-later-udaya-calendar-only";
+          }
+        }
+        // Where both sunrises have Shashthi, elect the first only if it
+        // uniquely contains the whole Madhyahna and the second tail is short.
+        if(!date&&!exactPith(annual.location)&&year>=2041&&all.length===1&&
+           r.windows.length===3&&r.sunriseDates.length===2&&r.madhyahna.length===1&&r.fullMadhyahna.length===1){
+          const [first,second]=r.sunriseDates, [start,,tail]=r.windows;
+          const firstRise=Date.parse(byDate.get(first)?.sunrise), secondRise=Date.parse(byDate.get(second)?.sunrise);
+          const tailMs=Date.parse(tail.end)-secondRise;
+          if(tail.date===second&&r.fullMadhyahna[0].date===first&&firstRise-Date.parse(start.start)>180000&&
+             tailMs>180000&&tailMs<117*60000){
+            date=first;sharedEvidence="hala-local-first-full-udaya-short-second-dawn";
+          }
+        }
+        if(date&&regular2050Hala&&twoMonths&&!exactPith(annual.location))sharedEvidence="hala-verified-nija-before-adhika";
       }
     }
     const localExpected={2043:"2043-08-26",2044:"2044-08-14",2046:"2046-08-23",2047:"2047-08-11",2050:"2050-08-08"}[year];
     if(localFutureHala&&localExpected&&date!==localExpected)date=undefined;
     const identity={occurrenceId:[year,ruleId,contentKey].join(":"),contentKey,ruleId,ruleVersion:"1"};
     inventory.push({...identity,mode:"automatic"});
-    automatic.push(date?.startsWith(year+"-")?{...identity,date,selectedDate:date,calculationStatus:"selected",calculationEvidence:nijaJitiya?"jivitputrika-nija-ashwin-before-adhika":sharedKshaya?"hala-no-sunrise-full-madhyahna":calculationEvidence,hinduTithi}:
+    automatic.push(date?.startsWith(year+"-")?{...identity,date,selectedDate:date,calculationStatus:"selected",calculationEvidence:nijaJitiya?"jivitputrika-nija-ashwin-before-adhika":sharedEvidence??calculationEvidence,hinduTithi}:
       {...identity,calculationStatus:"unresolved"});
     templates.push({...t,muhurtaRule:"",...(name==="hala"&&{
       description:"हलषष्ठी को हरछठ भी कहते हैं। भाद्रपद कृष्ण षष्ठी पर संतान की दीर्घायु और कल्याण की कामना से यह व्रत रखा जाता है।"+(localUdayaHala&&year<=2040?
