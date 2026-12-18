@@ -1322,15 +1322,17 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const light=Date.parse(first?.sunset)-dawn,secondLight=Date.parse(later?.sunset)-rise;
         const onset=start-dawn,tail=end-rise,m=60000;
         const loc=annual.location;
-        if([2044,2047,2048].includes(year)&&loc?.latitude===29.5828&&
-           loc?.longitude===80.2182&&loc?.elevation===1650&&
+        const canonical=loc?.latitude===29.5828&&loc?.longitude===80.2182&&loc?.elevation===1650;
+        if((canonical?[2044,2047,2048].includes(year):year===2047)&&
            later?.date===cycle.last&&first?.tithis[0]?.index===3&&
            first.tithis[1]?.index===4&&Date.parse(first.tithis[1].startTime)===start&&
            later.tithis[0]?.index===4&&Date.parse(later.tithis[0].endTime)===end&&later.tithis[1]?.index===5&&
            completeDay(previousDay,first)&&completeDay(first,later)&&completeDay(later,nextDay)&&
            2*(onset+m)<light&&50*onset>19*light&&25*tail>8*secondLight&&tail+m<secondLight&&
            positive[1].ms>2*positive[0].ms+m){
-          ritualDate=later.date;vasantBasis="vasant-saraswati-later-dominant-pithoragarh-date-only";
+          ritualDate=later.date;vasantBasis=canonical
+            ?"vasant-saraswati-later-dominant-pithoragarh-date-only"
+            :"vasant-saraswati-later-dominant-local-date-only";
         }
         if(!ritualDate&&later?.date===cycle.last&&first?.tithis[0]?.index===3&&
            first.tithis[1]?.index===4&&Date.parse(first.tithis[1].startTime)===start&&
