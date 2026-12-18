@@ -1,7 +1,7 @@
 name: Trade composite muhurta rules
 on:
   pull_request:
-    paths: ['muhurta-trade-composite.mjs','tests/muhurta-trade-composite.test.mjs','tests/trade-rejection-audit.test.mjs','scripts/audit-trade-muhurta-years.mjs','scripts/trade-rejection-audit.mjs','muhurta-engine/**','core/sphuta-v1.mjs','.github/workflows/muhurta-trade-composite.yml']
+    paths: ['muhurta-trade-composite.mjs','tests/muhurta-trade-composite.test.mjs','tests/trade-rejection-audit.test.mjs','scripts/audit-trade-muhurta-years.mjs','scripts/trade-rejection-audit.mjs','scripts/audit-trade-sample-ephemeris.py','muhurta-engine/**','core/sphuta-v1.mjs','.github/workflows/muhurta-trade-composite.yml']
 permissions:
   contents: read
 jobs:
@@ -18,8 +18,23 @@ jobs:
       - name: Audit every sunrise day of 2026–2040
         shell: bash
         run: node scripts/audit-trade-muhurta-years.mjs --all | tee trade-year-audit.jsonl
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Independent Swiss Lahiri reference at 30 deterministic midpoints
+        shell: bash
+        run: |
+          python -m pip install pyswisseph==2.10.3.2
+          mkdir -p "$RUNNER_TEMP/trade-ephemerides"
+          for file in semo_18.se1 sepl_18.se1; do
+            curl -fsSL --retry 3 --max-time 120 -o "$RUNNER_TEMP/trade-ephemerides/$file" "https://raw.githubusercontent.com/aloistr/swisseph/e28c26536716e03c4530c93d08996e8d1fbb6a23/ephe/$file"
+          done
+          python scripts/audit-trade-sample-ephemeris.py trade-year-audit.jsonl "$RUNNER_TEMP/trade-ephemerides" > trade-independent-reference.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: trade-year-audit-research-only
-          path: trade-year-audit.jsonl
+          path: |
+            trade-year-audit.jsonl
+            trade-independent-reference.json
           retention-days: 14
