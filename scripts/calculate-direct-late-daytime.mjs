@@ -25,6 +25,7 @@ const specs=[
 export function calculateDirectLateDaytime({annual,catalogue}) {
   if(!lateAuditScope(annual))return null;
   const {year}=annual, cycles=reviewAnnualDaytimeObservances(annual);
+  const byDate=new Map(annual.dailyPanchang.map(d=>[d.date,d]));
   const inventory=[], automatic=[], templates=[], ruleBindings=[];
   for(const [name,contentKey,title,defaultRuleId,hinduTithi,defaultEvidence,defaultSource] of specs){
     const localFutureHala=name==="hala"&&exactPith(annual.location)&&year>=2041;
@@ -49,7 +50,7 @@ export function calculateDirectLateDaytime({annual,catalogue}) {
     // intercalary one. Use the existing sunrise rule only on nija Ashwin.
     const nijaJitiya=name==="jivitputrika"&&year===2039&&twoMonths&&
       Date.parse(r.windows.at(-1)?.end)<Date.parse(adhika.windows[0]?.start);
-    let date;
+    let date, sharedKshaya=false;
     const eligible=name==="jivitputrika"&&year===2039?nijaJitiya:
       all.length===1||(name==="hala"&&year===2031&&twoMonths)||
       regular2050Hala&&twoMonths&&Date.parse(r.windows.at(-1)?.end)<Date.parse(adhika.windows[0]?.start);
@@ -72,13 +73,26 @@ export function calculateDirectLateDaytime({annual,catalogue}) {
         if(r.windows.length===2&&r.sunriseDates.length===1&&
           r.udayaCandidateDate===r.windows[1].date&&r.madhyahna.some(w=>w.date===r.windows[0].date)&&
           !r.fullMadhyahna.some(w=>w.date===r.windows[1].date))date=r.udayaCandidateDate;
-      }else if(name==="hala"&&r.udayaCandidateDate===r.madhyahnaCandidateDate)date=r.udayaCandidateDate;
+      }else if(name==="hala"){
+        if(r.udayaCandidateDate===r.madhyahnaCandidateDate)date=r.udayaCandidateDate;
+        // Extend the published no-dawn election by geometry, not by copying
+        // the reference date or using a list of city names.
+        if(!date&&!exactPith(annual.location)&&year>=2041&&all.length===1&&
+           r.windows.length===1&&r.sunriseDates.length===0&&r.madhyahna.length===1&&r.fullMadhyahna.length===1){
+          const w=r.windows[0],d=byDate.get(w.date);
+          const nextDate=new Date(Date.parse(w.date)+86400000).toISOString().slice(0,10);
+          const rise=Date.parse(d?.sunrise),nextRise=Date.parse(byDate.get(nextDate)?.sunrise);
+          if(Date.parse(w.start)-rise>180000&&nextRise-Date.parse(w.end)>180000){
+            date=w.date;sharedKshaya=true;
+          }
+        }
+      }
     }
     const localExpected={2043:"2043-08-26",2044:"2044-08-14",2046:"2046-08-23",2047:"2047-08-11",2050:"2050-08-08"}[year];
     if(localFutureHala&&localExpected&&date!==localExpected)date=undefined;
     const identity={occurrenceId:[year,ruleId,contentKey].join(":"),contentKey,ruleId,ruleVersion:"1"};
     inventory.push({...identity,mode:"automatic"});
-    automatic.push(date?.startsWith(year+"-")?{...identity,date,selectedDate:date,calculationStatus:"selected",calculationEvidence:nijaJitiya?"jivitputrika-nija-ashwin-before-adhika":calculationEvidence,hinduTithi}:
+    automatic.push(date?.startsWith(year+"-")?{...identity,date,selectedDate:date,calculationStatus:"selected",calculationEvidence:nijaJitiya?"jivitputrika-nija-ashwin-before-adhika":sharedKshaya?"hala-no-sunrise-full-madhyahna":calculationEvidence,hinduTithi}:
       {...identity,calculationStatus:"unresolved"});
     templates.push({...t,muhurtaRule:"",...(name==="hala"&&{
       description:"हलषष्ठी को हरछठ भी कहते हैं। भाद्रपद कृष्ण षष्ठी पर संतान की दीर्घायु और कल्याण की कामना से यह व्रत रखा जाता है।"+(localUdayaHala&&year<=2040?
