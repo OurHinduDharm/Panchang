@@ -1,3 +1,4 @@
+import {FIRST_PUBLIC_MAHAPATA_YEAR,LAST_PUBLIC_MAHAPATA_YEAR} from "./mahapata-public-range.mjs";
 import {getIsoDateInTimeZone,addIsoCalendarDays} from "./location-timezone.mjs";
 const zone="Asia/Kolkata";
 const dayFormat=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -15,9 +16,9 @@ export function formatMuhurtaDate(date){
  return dayFormat.format(new Date(date+"T12:00:00+05:30"));
 }
 export function stepMahapataMonth(year,month,delta){
- if(!Number.isInteger(year)||year<2026||year>2030||!Number.isInteger(month)||month<1||month>12||![-1,0,1].includes(delta))return null;
+ if(!Number.isInteger(year)||year<FIRST_PUBLIC_MAHAPATA_YEAR||year>LAST_PUBLIC_MAHAPATA_YEAR||!Number.isInteger(month)||month<1||month>12||![-1,0,1].includes(delta))return null;
  const index=year*12+month-1+delta,y=Math.floor(index/12),m=index%12+1;
- return y>=2026&&y<=2030?{year:y,month:m}:null;
+ return y>=FIRST_PUBLIC_MAHAPATA_YEAR&&y<=LAST_PUBLIC_MAHAPATA_YEAR?{year:y,month:m}:null;
 }
 export function formatMahapataMonth(year,month){
  if(!stepMahapataMonth(year,month,0))return "";

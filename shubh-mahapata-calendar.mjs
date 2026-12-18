@@ -1,3 +1,4 @@
+import {FIRST_PUBLIC_MAHAPATA_YEAR,LAST_PUBLIC_MAHAPATA_YEAR} from "./mahapata-public-range.mjs";
 import {createMonthlySpecialCalendar} from "./monthly-special-punya-kaal.mjs";
 import {publicSpecialPunyaKaalMonth} from "./special-punya-kaal-public-approval.mjs";
 import {getIsoDateInTimeZone} from "./location-timezone.mjs";
@@ -7,10 +8,10 @@ const now=getIsoDateInTimeZone(new Date(),"Asia/Kolkata");
 const params=new URLSearchParams(location.search);
 const months=["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
 for(let i=0;i<months.length;i++){const o=document.createElement("option");o.value=String(i+1).padStart(2,"0");o.textContent=months[i];m.append(o)}
-for(let i=2026;i<=2030;i++){const o=document.createElement("option");o.value=String(i);o.textContent=String(i);y.append(o)}
+for(let i=FIRST_PUBLIC_MAHAPATA_YEAR;i<=LAST_PUBLIC_MAHAPATA_YEAR;i++){const o=document.createElement("option");o.value=String(i);o.textContent=String(i);y.append(o)}
 const varuniFocus=["varuni","mahavaruni","mahamahavaruni"].includes(params.get("specialType"));
 const requestedYear=Number((varuniFocus?null:params.get("year"))||now.slice(0,4)),requestedMonth=Number((varuniFocus?null:params.get("month"))||now.slice(5,7));
-const validYear=Number.isInteger(requestedYear)&&requestedYear>=2026&&requestedYear<=2030;
+const validYear=Number.isInteger(requestedYear)&&requestedYear>=FIRST_PUBLIC_MAHAPATA_YEAR&&requestedYear<=LAST_PUBLIC_MAHAPATA_YEAR;
 const validMonth=Number.isInteger(requestedMonth)&&requestedMonth>=1&&requestedMonth<=12;
 const render=createMonthlySpecialCalendar(()=>null,y,m,$("mahapata-events"),{sectionTitle:"चयनित मास — महापात पुण्यकाल",onFocus:destination=>{
  if(window.parent!==window){
@@ -40,7 +41,7 @@ current?.addEventListener("click",()=>selectMonth(todayMonth()));
 function refresh(){
  syncNavigation();
  const year=Number(y.value),month=Number(m.value);
- if(!year||!month){status.textContent="स्वीकृत वर्ष 2026–2030 और मास चुनें।";return}
+ if(!year||!month){status.textContent="स्वीकृत वर्ष "+FIRST_PUBLIC_MAHAPATA_YEAR+"–"+LAST_PUBLIC_MAHAPATA_YEAR+" और मास चुनें।";return}
  const records=publicSpecialPunyaKaalMonth(null,year,month);
  status.textContent=records.length?"":"इस मास में स्वीकृत महापात का कोई समय उपलब्ध नहीं है।";
  render(year,month,Promise.resolve());

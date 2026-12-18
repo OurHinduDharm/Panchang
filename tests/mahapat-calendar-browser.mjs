@@ -71,9 +71,9 @@ try {
       if (bloggerDaily) body = body.toString().replace('src="app.js"', 'src="' + bloggerCdn + '/app.js"');
       if (staged !== "release" && pathname === approvalPath) {
         const source = body.toString();
-        const declaration = "const reviewedMahapata = mahapataPublicRecords;";
-        assert.ok(source.includes(declaration));
-        body = source.replace(declaration, staged ? "const reviewedMahapata = [" + JSON.stringify(reviewWindow) + "," + JSON.stringify(nextWindow) + "];" : "const reviewedMahapata = Object.freeze([]);");
+        const declaration = /^const reviewedMahapata = [^\r\n]+;$/gm;
+        assert.equal([...source.matchAll(declaration)].length,1,"approval fixture must replace exactly one default register");
+        body = source.replace(declaration, () => staged ? "const reviewedMahapata = [" + JSON.stringify(reviewWindow) + "," + JSON.stringify(nextWindow) + "];" : "const reviewedMahapata = Object.freeze([]);");
       }
       await route.fulfill({ headers, contentType: mime[extname(file)] ?? "application/octet-stream", body });
     });
