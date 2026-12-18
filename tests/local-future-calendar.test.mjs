@@ -241,3 +241,18 @@ test("Hala Shashthi keeps the first full Madhyahna when the later dawn has only 
   const {events}=await calculateLocalPartialFestivalYear({year:2047,location,rules,catalogue,astronomy});
   assert.deepEqual(events.filter(e=>e.title==="हलषष्ठी (हरछठ)").map(e=>[e.date,e.muhurtaRule]),[["2047-08-11",""]]);
 });
+
+test("Govatsa uses the whole local Pradosha without adding a puja time",{timeout:180000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const delhi={name:"New Delhi",lat:28.6139,lon:77.209,elevation:216,timeZone:"Asia/Kolkata"};
+  const varanasi={name:"Varanasi",lat:25.31668,lon:83.01041,elevation:86,timeZone:"Asia/Kolkata"};
+  for(const [year,loc,date] of [
+    [2042,delhi,"2042-11-08"],[2043,varanasi,"2043-10-29"],[2049,mumbai,"2049-10-23"],
+    [2043,mumbai,null]
+  ]){
+    const result=await calculateLocalPartialFestivalYear({year,location:normalizeFestivalObserver(loc),rules,catalogue,astronomy});
+    const cards=result.events.filter(e=>e.title==="गोवत्स द्वादशी व्रत");
+    assert.deepEqual(cards.map(e=>[e.date,e.muhurtaRule]),date?[[date,"govatsa-dwadashi-calendar-only"]]:[]);
+  }
+});

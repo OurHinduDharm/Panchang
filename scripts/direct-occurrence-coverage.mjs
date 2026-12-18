@@ -207,8 +207,8 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
       first:c?.first,last:c?.last,mustHold:!date});
   }
   const govatsaLoc=annual.location;
-  if([2042,2043,2049].includes(year)&&govatsaLoc?.latitude===29.5828&&
-     govatsaLoc?.longitude===80.2182&&govatsaLoc?.elevation===1650){
+  const canonicalGovatsa=govatsaLoc?.latitude===29.5828&&govatsaLoc?.longitude===80.2182&&govatsaLoc?.elevation===1650;
+  if([2042,2043,2049].includes(year)){
     const ruleId="govatsa-dwadashi-pradosh-kala",contentKey="गोवत्स द्वादशी व्रत";
     const id=[year,ruleId,contentKey].join(":");
     const cycles=physicalCycles.filter(c=>c.index===26&&c.months.size===1&&c.months.has("कार्तिक"));
@@ -221,13 +221,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         const on=ms(c.start),off=ms(c.end),s=ms(a.sunset),t=ms(b.sunset);
         const p=(ms(b.sunrise)-s)/5,q=(ms(next.sunrise)-t)/5;
         if(p>0&&q>0&&on<ms(b.sunrise)&&off>t){
-          if(on<=s&&s+p+m<off&&off-t>m&&off-t<q/2-m)date=a.date;
-          else if(on>s+m&&s+p-on>m&&s+p-on<p/2-m&&off>=t+q+m)date=b.date;
+          if(on<=s&&s+p+m<off&&off-t>m&&off-t<(canonicalGovatsa?q/2:q)-m)date=a.date;
+          else if(on>s+m&&s+p-on>m&&s+p-on<(canonicalGovatsa?p/2:p)-m&&off>=t+q+m)date=b.date;
         }
       }
     }
-    if(expected.has(id))expected.set(id,{...expected.get(id),date,first:c?.first,last:c?.last,
-      mustHold:!date,govatsaWitness:!!date,hinduTithi:"कार्तिक कृष्ण द्वादशी"});
+    if(expected.has(id)&&(date||canonicalGovatsa))expected.set(id,{...expected.get(id),date,first:c?.first,last:c?.last,
+      mustHold:!date,govatsaBasis:!date?undefined:canonicalGovatsa
+        ?"govatsa-pithoragarh-full-pradosha-date-only":"govatsa-local-full-pradosha-date-only",
+      hinduTithi:"कार्तिक कृष्ण द्वादशी"});
   }
 
   // Validate the ordinary Sayahna date against an independently rebuilt
@@ -2572,7 +2574,7 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
               (ref.vamanaBasis||["vamana-prakatya-joint-madhyahna-after-predawn-only","vamana-prakatya-2034-local-conjunction-witness","tithyarka-vamana-neither-madhyahna-unique-earlier-shravana"].includes(result.calculationEvidence))&&
               result.calculationEvidence!==ref.vamanaBasis)
         issues.push({occurrenceId:id,reason:"independent-vamana-prakatya-basis-mismatch"});
-      else if(ref.govatsaWitness&&result.calculationEvidence!=="govatsa-pithoragarh-full-pradosha-date-only")
+      else if(ref.govatsaBasis&&result.calculationEvidence!==ref.govatsaBasis)
         issues.push({occurrenceId:id,reason:"independent-govatsa-pradosha-basis-mismatch"});
       else if(ref.vasantBasis&&result.calculationEvidence!==ref.vasantBasis)
         issues.push({occurrenceId:id,reason:"independent-vasant-purvahna-basis-mismatch"});

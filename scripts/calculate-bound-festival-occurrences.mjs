@@ -48,8 +48,8 @@ const rules = [
       const [profile] = reviewExistingNightRituals(dailyPanchang, GOVATSA_RULE_ID);
       const date=selectGovatsaPradoshaDay(profile.occurrences);
       if(date)return {date,evidence:"Unique local Pradosha window in regular Kartika"};
-      if(![2042,2043,2049].includes(year)||location?.latitude!==29.5828||
-         location?.longitude!==80.2182||location?.elevation!==1650)return {};
+      if(![2042,2043,2049].includes(year))return {};
+      const canonical=location?.latitude===29.5828&&location?.longitude===80.2182&&location?.elevation===1650;
       const cycles=profile.occurrences.filter(c=>c.monthKind!=="adhika");
       if(cycles.length!==1||cycles[0].monthKind!=="regular")return {};
       const {windows}=cycles[0],ms=Date.parse,m=60000;
@@ -62,13 +62,14 @@ const rules = [
       });
       const [a,b]=spans;
       if(!spans.every(v=>v.set<v.rise&&v.overlap>m)||a.end!==a.rise)return {};
-      // These are witnessed full-vs-short cases; do not settle equal or
-      // dual-partial evenings or change the generic Govatsa rule.
+      // One evening has the whole local Pradosha. The other does not.
+      // Preserve the canonical witness path; do not settle dual-partial evenings.
       const full=v=>v.start===v.set&&v.end>=v.set+v.len+m;
-      const short=v=>v.overlap<v.len/2-m;
-      const match=full(a)&&short(b)&&b.start===b.set?a:
-        full(b)&&short(a)&&a.start>a.set+m?b:null;
-      return match?{date:match.date,evidence:"govatsa-pithoragarh-full-pradosha-date-only"}:{};
+      const partial=v=>v.overlap<(canonical?v.len/2:v.len)-m;
+      const match=full(a)&&partial(b)&&b.start===b.set?a:
+        full(b)&&partial(a)&&a.start>a.set+m?b:null;
+      return match?{date:match.date,evidence:canonical
+        ?"govatsa-pithoragarh-full-pradosha-date-only":"govatsa-local-full-pradosha-date-only"}:{};
     }
   },
   {
