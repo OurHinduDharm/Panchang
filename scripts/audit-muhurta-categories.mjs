@@ -17,7 +17,14 @@ const synthetic=[
  ...["E","S","W","N"].map(direction=>({id:"travel-"+direction,activity:"travel",sameDayEntry:false,direction,birth})),
  {id:"travel-same-day-entry",activity:"travel",sameDayEntry:true,birth},
  {id:"vivaha-example-couple",activity:"vivaha",bride:birth,groom},
+ // Independent synthetic couples; signs and stars overlap, no user data.
+ ...[
+  [{rashi:3,nakshatra:6,lagna:3},{rashi:5,nakshatra:10,lagna:5}],
+  [{rashi:6,nakshatra:14,lagna:6},{rashi:8,nakshatra:18,lagna:8}],
+  [{rashi:9,nakshatra:20,lagna:9},{rashi:12,nakshatra:27,lagna:12}]
+ ].map(([bride,groom],i)=>({id:"vivaha-couple-fixture-"+(i+1),activity:"vivaha",bride,groom})),
  {id:"upanayana-example",activity:"upanayana",birth},
+ ...[{rashi:6,nakshatra:14,lagna:6},{rashi:12,nakshatra:27,lagna:12}].map((birth,i)=>({id:"upanayana-fixture-"+(i+1),activity:"upanayana",birth})),
  {id:"annaprashana-elective",activity:"annaprashana",birth,timing:"elective"},
  {id:"annaprashana-grhya-primary",activity:"annaprashana",birth,timing:"grhya-primary"},
  {id:"akshararambha-fifth-year",activity:"akshararambha",inFifthYear:true},
