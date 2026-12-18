@@ -82,6 +82,8 @@ export function tradeCompositeIntervals({activity,start,end,weekday,panchanga,ch
  return {status:rows.some(r=>r.status==="unavailable")?"partial":"calculated",rows,windows};
 }
 
+import {kunaNavamshaStatus} from "./muhurta-engine/panchanga-defects.mjs";
+
 // MC 1.34–45 evidence from the common engine. This is a separate
 // research screen, not a declaration that every trade rite uses it.
 export function tradeGeneralScreen(row,activity="buy"){
