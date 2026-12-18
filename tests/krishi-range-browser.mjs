@@ -103,14 +103,22 @@ try{
  }
 
  assert.equal(await page.locator("#weather-title").count(),0);
- for(const [id,date] of [["folkArdra","2027-06-27"],["folkBhado","2027-09-10"]]){
+ for(const [id,from,to] of [["folkArdra","2027-06-15","2027-07-10"],["folkBhado","2026-09-01","2026-09-30"]]){
   await page.locator("#activity").selectOption(id);
-  await page.locator("#mode").selectOption("month");
-  await page.locator("#date").fill(date);
+  await page.locator("#mode").selectOption("custom");
+  await page.locator("#from").fill(from);
+  await page.locator("#to").fill(to);
   await page.locator("#run").click();
   await page.locator("#result h2").filter({hasText:/कृषि लोकमत/}).waitFor();
   assert.doesNotMatch(await page.locator("#result").textContent(),/गणना उपलब्ध नहीं|निषिद्ध काल/);
-  if(id==="folkArdra")assert.ok(await page.locator("#result .result-row").count()>=12);
+  if(id==="folkArdra"){
+   assert.equal(await page.locator("#result .result-row").count(),12);
+   await page.locator("#result .result-more").click();
+   const days=await page.locator("#result .result-day").evaluateAll(nodes=>nodes.map(n=>n.dataset.date));
+   assert.ok(days.length>=13 && days.length<=16);
+   assert.ok(days[0].startsWith("2027-06")&&days.at(-1).startsWith("2027-07"));
+   assert.match(await page.locator("#result").textContent(),/सूर्य का आर्द्रा/);
+  }else assert.match(await page.locator("#result .result-row").allTextContents().then(a=>a.join(" ")),/अनुराधा नक्षत्र.*शुक्ल षष्ठी/);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
  await page.locator("#activity").selectOption("agni-hindi-seed");
