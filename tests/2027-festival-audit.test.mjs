@@ -381,7 +381,7 @@ test("2027 July includes verified Gupta Navratri, Shravan and regional observanc
     ["2027-07-14", /^वासुदेव द्वादशी$/, "आषाढ़ शुक्ल द्वादशी"],
     ["2027-07-14", /^गौरी व्रत प्रारंभ$/, "आषाढ़ शुक्ल द्वादशी"],
     ["2027-07-17", /^कोकिला व्रत$/, "आषाढ़ शुक्ल पूर्णिमा"],
-    ["2027-07-17", /^नासिक सिंहस्थ कुंभ$/, "आषाढ़ शुक्ल पूर्णिमा"],
+    ["2027-07-17", /^नासिक सिंहस्थ कुंभ योग आरंभ$/, undefined],
     ["2027-07-18", /^गुरु पूर्णिमा \/ व्यास पूजा$/, "आषाढ़ शुक्ल पूर्णिमा"],
     ["2027-07-18", /^गौरी व्रत समाप्ति$/, "आषाढ़ शुक्ल पूर्णिमा"],
     ["2027-07-18", /^चाक्षुष मन्वादि तिथि$/, "आषाढ़ शुक्ल पूर्णिमा"],
@@ -429,7 +429,7 @@ test("2027 August includes Vedic, regional, Smarta and seasonal observances", ()
     ["2027-08-17", /^नारळी पूर्णिमा$/, "श्रावण शुक्ल पूर्णिमा"],
     ["2027-08-17", /^पंचम मंगला गौरी व्रत$/, "श्रावण शुक्ल पूर्णिमा"],
     ["2027-08-17", /^सिंह संक्रांति$/, undefined],
-    ["2027-08-17", /^नासिक सिंहस्थ कुंभ समापन$/, undefined],
+    ["2027-08-17", /^नासिक सिंहस्थ कुंभ योग समाप्ति \/ पर्वकाल स्नान$/, undefined],
     ["2027-08-18", /^भाद्रपद मासारंभ \(उत्तर\)$/, "भाद्रपद कृष्ण प्रतिपदा"],
     ["2027-08-18", /^मलयालम नववर्ष \/ चिंगम १$/, "भाद्रपद कृष्ण प्रतिपदा"],
     ["2027-08-21", /बहुला चतुर्थी/, "भाद्रपद कृष्ण चतुर्थी"],
@@ -659,4 +659,18 @@ test("2027 Shitala Satam and Shrāvaṇī use the right observance boundaries wi
   assert.match(yajur.description,/वेद-शाखाओं और परंपराओं/);
   assert.ok(find(8,"2027-08-16",/^ऋग्वेद उपाकर्म$/));
   assert.ok(find(9,"2027-09-03",/^सामवेदियों का उपाकर्म$/));
+});
+
+test("2027 Simhastha separates the traditional yoga and official Mela and Amrut Snan dates",()=>{
+  const kumbh=[6,7,8,9].flatMap(m=>month(m).events.filter(e=>/सिंहस्थ कुंभ/.test(e.title)));
+  assert.deepEqual(kumbh.map(e=>e.date),[
+    "2027-06-15","2027-07-17","2027-07-29","2027-08-02","2027-08-17","2027-08-31","2027-09-11","2027-09-12"
+  ]);
+  assert.equal(kumbh.filter(e=>e.title.includes("अमृत स्नान")).length,4);
+  assert.match(kumbh[1].sourceUrl,/drikpanchang/);
+  assert.match(kumbh[4].description,/यह मेले का समापन नहीं है/);
+  assert.match(kumbh[6].title,/नासिक.*रामतीर्थ/);
+  assert.match(kumbh[7].title,/त्र्यंबकेश्वर.*कुशावर्त/);
+  assert.ok(kumbh.filter((_,i)=>i!==1).every(e=>e.sourceUrl.startsWith("https://simhasthamahakumbh.maharashtra.gov.in/")));
+  assert.ok(kumbh.every(e=>!e.muhurtaRule&&!e.hinduTithi&&e.reviewStatus==="approved"));
 });

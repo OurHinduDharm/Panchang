@@ -60,6 +60,17 @@
       "sourceUrl": "https://www.pujyamaharajshri.org/hi/pujaymaharajji.html"
     },
     {
+      "date": "2027-08-02",
+      "dateLabel": "2 अगस्त",
+      "title": "नासिक–त्र्यंबकेश्वर सिंहस्थ कुंभ — प्रथम अमृत स्नान",
+      "description": "यह मेला प्राधिकरण द्वारा घोषित पहला अमृत स्नान है।",
+      "category": "तीर्थ-पर्व",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "sourceName": "नासिक–त्र्यंबकेश्वर कुंभ मेला प्राधिकरण",
+      "sourceUrl": "https://simhasthamahakumbh.maharashtra.gov.in/snan-calendar"
+    },
+    {
       "date": "2027-08-03",
       "dateLabel": "3 अगस्त",
       "title": "चन्द्र दर्शन",
@@ -411,13 +422,13 @@
     {
       "date": "2027-08-17",
       "dateLabel": "17 अगस्त",
-      "title": "नासिक सिंहस्थ कुंभ समापन",
-      "description": "नासिक सिंहस्थ कुंभ के समापन पर गोदावरी स्नान, तीर्थ-पूजन और साधु-संतों के दर्शन की परंपरा है।",
+      "title": "नासिक सिंहस्थ कुंभ योग समाप्ति / पर्वकाल स्नान",
+      "description": "दृक् पंचांग के अनुसार इस दिन कुंभ योग समाप्त होता है। मेला प्राधिकरण के अनुसार इस दिन रामतीर्थ, नासिक और कुशावर्त तीर्थ, त्र्यंबकेश्वर में पर्वकाल स्नान है। यह मेले का समापन नहीं है।",
       "category": "तीर्थ-पर्व",
       "reviewStatus": "approved",
       "showReviewStatus": false,
-      "sourceName": "Drik Panchang — August 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-august.html?year=2027"
+      "sourceName": "नासिक–त्र्यंबकेश्वर कुंभ मेला प्राधिकरण",
+      "sourceUrl": "https://simhasthamahakumbh.maharashtra.gov.in/snan-calendar"
     },
     {
       "date": "2027-08-18",
@@ -718,6 +729,17 @@
       "hinduTithi": "भाद्रपद कृष्ण अमावस्या",
       "sourceName": "Drik Panchang — August 2027 Hindu Festivals",
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-august.html?year=2027"
+    },
+    {
+      "date": "2027-08-31",
+      "dateLabel": "31 अगस्त",
+      "title": "नासिक–त्र्यंबकेश्वर सिंहस्थ कुंभ — द्वितीय अमृत स्नान",
+      "description": "यह मेला प्राधिकरण द्वारा घोषित दूसरा अमृत स्नान है।",
+      "category": "तीर्थ-पर्व",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "sourceName": "नासिक–त्र्यंबकेश्वर कुंभ मेला प्राधिकरण",
+      "sourceUrl": "https://simhasthamahakumbh.maharashtra.gov.in/snan-calendar"
     }
   ]
 }
