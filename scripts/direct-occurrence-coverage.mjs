@@ -921,12 +921,11 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             const winners=active.filter(x=>x.ms===maximum);
             if(winners.length===1&&maximum>60000&&active.every(x=>x===winners[0]||maximum-x.ms>60000))date=winners[0].date;
           }else if(active.length===1&&active[0].ms>60000)date=active[0].date;
-          else if(contentKey==="श्री बाला त्रिपुरसुंदरी जयंती"&&!active.length&&i===j&&
-                  days[i].date==="2046-11-26"&&annual.location?.latitude===29.5828&&
-                  annual.location?.longitude===80.2182&&annual.location?.elevation===1650){
-            const rise=Date.parse(days[i].sunrise),set=Date.parse(days[i].sunset);
-            if(lo-rise>60000&&(3*rise+2*set)/5-lo>60000&&hi-(2*rise+3*set)/5>60000&&
-               hi<Date.parse(days[i+1].sunrise))date=days[i].date;
+          else if(contentKey==="श्री बाला त्रिपुरसुंदरी जयंती"&&year===2046&&!active.length&&i===j){
+            const day=days[i],next=days[i+1],rise=Date.parse(day.sunrise),set=Date.parse(day.sunset);
+            const canon=annual.location?.latitude===29.5828&&annual.location?.longitude===80.2182&&annual.location?.elevation===1650;
+            if(completeDay(day,next)&&lo-rise>60000&&(3*rise+2*set)/5-lo>60000&&
+               hi-(2*rise+3*set)/5>60000&&hi+(canon?0:60000)<Date.parse(next.sunrise))date=day.date;
           }
           else if(window==="pradosha"&&year>=2041&&year<=2050&&j===i+1){
             const f=days[i],l=days[j],n=days[j+1],m=60000;

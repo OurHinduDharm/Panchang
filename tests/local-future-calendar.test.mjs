@@ -410,3 +410,19 @@ test("Repeated Magha Pratipada gives 2046 calendar dates only and preserves boun
       .map(e=>[e.date,e.muhurtaRule]),expected);
   }
 });
+
+test("2046 skipped Bala Chaturdashi needs complete local Madhyahna and a clear next dawn",{timeout:180000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  for(const [loc,expected] of [
+    [{name:"Delhi",lat:28.65195,lon:77.23149,elevation:227},[["2046-11-26",""]]],
+    [{name:"Kolkata",lat:22.56263,lon:88.36304,elevation:11},[["2046-11-27",""]]],
+    [{name:"Chennai",lat:13.08784,lon:80.27847,elevation:14},[]]
+  ]){
+    const result=await calculateLocalPartialFestivalYear({year:2046,
+      location:normalizeFestivalObserver({...loc,timeZone:"Asia/Kolkata"}),rules,catalogue,astronomy});
+    assert.ok(isPartialFestivalYear(result,2046,loc.name));
+    assert.deepEqual(result.events.filter(e=>e.title==="श्री बाला त्रिपुरसुंदरी जयंती")
+      .map(e=>[e.date,e.muhurtaRule]),expected);
+  }
+});
