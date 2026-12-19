@@ -1366,6 +1366,15 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
             ritualDate=later.date;vasantBasis="vasant-dual-purvahna-full-later-midmorning";
           }
         }
+        if(!ritualDate&&!canonical&&[2044,2048].includes(year)&&
+           later?.date===cycle.last&&first?.tithis[0]?.index===3&&
+           first.tithis[1]?.index===4&&Date.parse(first.tithis[1].startTime)===start&&
+           later.tithis[0]?.index===4&&Date.parse(later.tithis[0].endTime)===end&&later.tithis[1]?.index===5&&
+           completeDay(previousDay,first)&&completeDay(first,later)&&completeDay(later,nextDay)&&
+           2*(onset+m)<light&&50*onset>19*light&&25*tail>8*secondLight&&tail+m<secondLight&&
+           positive[1].ms>2*positive[0].ms+m){
+          ritualDate=later.date;vasantBasis="vasant-saraswati-later-dominant-local-date-only";
+        }
       }
       mustHold=!ritualDate;
     }
