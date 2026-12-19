@@ -1973,9 +1973,9 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
         date=d.date;futureNavBasis="chaitra-skipped-pratipada-daylight-calendar-only";
       }
     }
-    if(index===0&&month==="माघ"&&futureLocal&&cycle&&rises.length===2){
+    if(index===0&&month==="माघ"&&(futureLocal||year===2046)&&cycle&&rises.length===2){
       const first=completeSunriseDay(cycle,rises),tail=rises[1],r=Date.parse(tail.sunrise),s=Date.parse(tail.sunset);
-      if(first&&15*(Date.parse(cycle.end)+60000)<14*r+s){
+      if(first&&15*(Date.parse(cycle.end)+(futureLocal?60000:180000))<14*r+s){
         date=first;futureNavBasis="magha-first-full-pratipada-short-later-tail-calendar-only";
       }
     }

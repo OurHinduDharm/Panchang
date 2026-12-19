@@ -394,3 +394,19 @@ test("Repeated ordinary Navratri worship keeps the full local sunrise day", {tim
    }
  }
 });
+
+test("Repeated Magha Pratipada gives 2046 calendar dates only and preserves boundary holds",{timeout:180000},async()=>{
+  const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  for(const [year,loc,expected] of [
+    [2046,{name:"Delhi",lat:28.65195,lon:77.23149,elevation:227},[["2046-02-06",""]]],
+    [2046,{name:"Patna",lat:25.59408,lon:85.13563,elevation:53},[]],
+    [2047,{name:"Ahmedabad",lat:23.02579,lon:72.58727,elevation:56},[]]
+  ]){
+    const result=await calculateLocalPartialFestivalYear({year,
+      location:normalizeFestivalObserver({...loc,timeZone:"Asia/Kolkata"}),rules,catalogue,astronomy});
+    assert.ok(isPartialFestivalYear(result,year,loc.name));
+    assert.deepEqual(result.events.filter(e=>e.title==="माघ गुप्त नवरात्र प्रारम्भ")
+      .map(e=>[e.date,e.muhurtaRule]),expected);
+  }
+});
