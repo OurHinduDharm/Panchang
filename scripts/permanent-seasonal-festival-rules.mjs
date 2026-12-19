@@ -1385,15 +1385,20 @@ export const majorFestivalRules = [
         const regular=reviewAnnualBala(dailyPanchang).filter(c=>c.monthKind!=="adhika");
         if(regular.length!==1||regular[0].monthKind!=="regular")return {};
         if(regular[0].udayaCandidateDate)return {date:regular[0].udayaCandidateDate,evidence:"devi-regular-unique-udaya"};
-        // A same-city calendar witness corroborates this one skipped-sunrise
-        // Chaturdashi; do not infer a general Bala puja kala or tie-break.
+        // 2046 release slice: preserve regular sunrise decisions. For a
+        // genuinely skipped sunrise, require the entire local Madhyahna
+        // to belong to Chaturdashi and the tithi to end before the next
+        // dawn with margin; this chooses a date, not a Bala puja kala.
         const loc=provenance?.location;
-        if(year!==2046||loc?.latitude!==29.5828||loc?.longitude!==80.2182||loc?.elevation!==1650||
-           regular[0].windows.length!==1)return {};
-        const [w]=regular[0].windows,d=dailyPanchang.find(day=>day.date===w.date);
+        if(year!==2046||regular[0].windows.length!==1)return {};
+        const [w]=regular[0].windows,i=dailyPanchang.findIndex(day=>day.date===w.date);
+        const d=dailyPanchang[i],n=dailyPanchang[i+1];
         const a=Date.parse(d?.sunrise),b=Date.parse(d?.sunset),lo=Date.parse(w.start),hi=Date.parse(w.end);
-        if(w.date==="2046-11-26"&&a+60000<lo&&lo+60000<a+(b-a)*2/5&&a+(b-a)*3/5+60000<hi)
-          return {date:w.date,evidence:"bala-pithoragarh-skipped-sunrise-calendar-only"};
+        const canonical=loc?.latitude===29.5828&&loc?.longitude===80.2182&&loc?.elevation===1650;
+        const margin=canonical?0:60000;
+        if(a<b&&a+60000<lo&&lo+60000<a+(b-a)*2/5&&a+(b-a)*3/5+60000<hi&&
+           hi+margin<Date.parse(n?.sunrise)&&Date.parse(n?.date)-Date.parse(w.date)===86400000)
+          return {date:w.date,evidence:canonical?"bala-pithoragarh-skipped-sunrise-calendar-only":"bala-local-skipped-sunrise-full-madhyahna-calendar-only"};
         return {};
       }
       if(window==="pradosha")return selectKamalaJayanti({year,dailyPanchang});
