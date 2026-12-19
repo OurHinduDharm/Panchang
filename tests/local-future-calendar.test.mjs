@@ -214,7 +214,7 @@ test("Hala Shashthi distinguishes a missed dawn from the sole later local dawn",
   assert.deepEqual(matching((await make(mumbai)).events),[["2044-08-14",""]],"preserve the existing Mumbai decision");
 });
 
-test("Vasant Panchami selects the corroborated later local morning for 2047 only",{timeout:180000},async()=>{
+test("Vasant Panchami adds only corroborated local dates without replacing established puja windows",{timeout:180000},async()=>{
   const rules=json("../data/dwadashi-vrata-rules.json"),catalogue=json("../data/festival-content-master.json");
   const astronomy=createRequire(import.meta.url)("astronomy-engine");
   const delhi={name:"New Delhi",lat:28.6139,lon:77.209,elevation:216,timeZone:"Asia/Kolkata"};
@@ -224,6 +224,8 @@ test("Vasant Panchami selects the corroborated later local morning for 2047 only
     [2047,varanasi,[["2047-01-31","vasant-panchami-calendar-only"]]],
     [2047,mumbai,[["2047-01-31","vasant-panchami-calendar-only"]]],
     [2044,delhi,[]],
+    [2044,varanasi,[["2044-02-04","vasant-panchami-calendar-only"]]],
+    [2048,delhi,[["2048-01-20","vasant-panchami-calendar-only"]]],
     [2048,varanasi,[["2048-01-20","vasant-panchami-saraswati"]]]
   ]){
     const result=await calculateLocalPartialFestivalYear({year,location:normalizeFestivalObserver(loc),rules,catalogue,astronomy});
