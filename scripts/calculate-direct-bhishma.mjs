@@ -11,6 +11,7 @@ const label="माघ शुक्ल अष्टमी",ms=Date.parse;
 const kumbhaNightBasis="kumbha-already-present-no-prior-daylight-ashtami";
 const kumbhaDaylightBasis="kumbha-already-present-after-first-madhyahna";
 export const localBhishmaCombinedBasis="local-same-day-bhishma-madhyahna-makara-to-kumbha";
+export const bhishmaAfterSunsetCombinedBasis="local-bhishma-ashtami-after-sunset-full-madhyahna";
 export const localBhishmaDateBasis="pithoragarh-bhishma-same-day-madhyahna-calendar-only";
 export const localBhishmaTarpanaDateBasis="pithoragarh-bhishma-tarpana-no-udaya-calendar-only";
 export const bhishmaOrdinaryNoDawnBasis="dharmasindhu-makara-bhishma-no-dawn-madhyahna-date";
@@ -88,6 +89,20 @@ export function reviewBhishmaAshtami(dailyPanchang,{location}={}) {
        raw.get(prior.date)?.sunriseTithi?.tithi==="सप्तमी"&&
        raw.get(prior.date)?.sunRashiIndex===9&&raw.get(dawn.date)?.sunRashiIndex===10)
       return {kind:"common",date:dawn.date,combinedBasis:localBhishmaCombinedBasis};
+
+    // When the preceding sunset is already past at Ashtami onset and
+    // Ashtami covers both the sole next dawn and its entire Madhyahna,
+    // the published same-day practice need not be tied to one city.
+    // Civil midnight is not a ritual boundary.
+    if(windows.length===2&&dawn.date===sh.date&&
+       (location?.timezone??location?.timeZone)==="Asia/Kolkata"&&
+       [location?.latitude,location?.longitude].every(Number.isFinite)&&
+       ms(dawn.date)-ms(prior.date)===86400000&&prior.end===dawn.rise&&
+       onset>prior.set+180000&&onset+180000<dawn.rise&&
+       sh.midStart>onset+180000&&sh.midEnd+180000<sh.end&&
+       raw.get(prior.date)?.sunriseTithi?.tithi==="सप्तमी"&&
+       raw.get(prior.date)?.sunRashiIndex===9&&raw.get(dawn.date)?.sunRashiIndex===10)
+      return {kind:"common",date:sh.date,combinedBasis:bhishmaAfterSunsetCombinedBasis};
 
     if(windows.length===2&&dawn.date===sh.date&&
        local.every(d=>raw.get(d.date)?.sunRashiIndex===10)&&

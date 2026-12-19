@@ -503,6 +503,12 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
              a>Date.parse(c.last+"T00:00:00+05:30")+60000&&a+60000<sh.r){
             kind="common";shraddha=sh.d.date;
             bhishmaCombinedBasis="local-same-day-bhishma-madhyahna-makara-to-kumbha";
+          }else if(!kind&&sh===span[1]&&signs.join()==="9,10"&&ds[0].tithis[0]?.index===6&&
+             (annual.location?.timezone??annual.location?.timeZone)==="Asia/Kolkata"&&
+             [annual.location?.latitude,annual.location?.longitude].every(Number.isFinite)&&
+             span[0].z+180000<a&&a+180000<sh.r&&a+180000<sh.start&&sh.end+180000<b){
+            kind="common";shraddha=sh.d.date;
+            bhishmaCombinedBasis="local-bhishma-ashtami-after-sunset-full-madhyahna";
           }else if(signs.every(sign=>sign===10)&&sh.d.date===c.last&&a>span[0].end+60000){
             kind="split";shraddha=sh.d.date;
             if(Math.abs(a-span[0].z)>60000&&ta.r-a>60000&&ds[0].tithis[0]?.index===6){
