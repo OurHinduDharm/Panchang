@@ -5,6 +5,12 @@ import {createRequire} from "node:module";
 import {calculateLocalPartialFestivalYear} from "../scripts/calculate-local-partial-festival-year.mjs";
 import {isPartialFestivalYear} from "../festival-partial-year.mjs";
 import {normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey} from "../festival-local-year-client.mjs";
+import {reviewBhishmaAshtami, bhishmaAfterSunsetCombinedBasis, localBhishmaDateBasis} from "../scripts/calculate-direct-bhishma.mjs";
+import {calculateDirectAnnualScope} from "../scripts/calculate-direct-annual-scope.mjs";
+import {buildPartialRelease} from "../scripts/build-partial-festival-release.mjs";
+import {generateYear, generateAnnualPanchangBoundary, sampleFestivalPanchangDays} from "../scripts/generate-annual-dwadashi-review.mjs";
+import {annualFestivalPanchangSampler} from "../scripts/annual-festival-panchang-sample.mjs";
+import {DIRECT_FESTIVAL_BOUNDARY_DAYS as boundary} from "../scripts/annual-adjacent-monthly-cycles.mjs";
 
 const json=path=>JSON.parse(readFileSync(new URL(path,import.meta.url),"utf8"));
 const pith={name:"पिथौरागढ़",lat:29.5828,lon:80.2182,elevation:1650,timeZone:"Asia/Kolkata"};
@@ -426,3 +432,42 @@ test("2046 skipped Bala Chaturdashi needs complete local Madhyahna and a clear n
       .map(e=>[e.date,e.muhurtaRule]),expected);
   }
 });
+
+// Scoped local Bhishma checks, separate from the legacy 2027 fixture.
+{
+  const astronomy=createRequire(import.meta.url)("astronomy-engine");
+  const sampler=annualFestivalPanchangSampler(astronomy);
+  const catalogue=JSON.parse(readFileSync(new URL("../data/festival-content-master.json",import.meta.url),"utf8"));
+  const profile=(name,latitude,longitude,elevation)=>({name, latitude, longitude,elevation,timezone:"Asia/Kolkata"});
+  const delhi=profile("Delhi",28.65195,77.23149,227);
+  const pith=profile("Pithoragarh",29.5828,80.2182,1650);
+
+  test("the same-day Bhishma practice accepts the sole dawn and full Madhyahna after a clear previous sunset",()=>{
+    const days=sampleFestivalPanchangDays(2046,delhi,39,9,sampler);
+    assert.deepEqual(reviewBhishmaAshtami(days,{location:delhi}),
+      {kind:"common",date:"2046-02-14",combinedBasis:bhishmaAfterSunsetCombinedBasis});
+    assert.deepEqual(reviewBhishmaAshtami(days),{kind:"held"});
+    const onset=Date.parse(days.find(d=>d.date==="2046-02-14").sunriseTithi.tithiStartTime);
+    for(const offset of [0, -60000, 60000]){
+      const borderline=days.map(d=>d.date==="2046-02-13"?{...d,sunset:new Date(onset+offset).toISOString()}:d);
+      assert.deepEqual(reviewBhishmaAshtami(borderline,{location:delhi}),{kind:"held"});
+    }
+    const canonical=sampleFestivalPanchangDays(2046,pith,39,9,sampler);
+    assert.deepEqual(reviewBhishmaAshtami(canonical,{location:pith}),
+      {kind:"common",date:"2046-02-14",combinedBasis:localBhishmaDateBasis});
+  });
+
+  test("the independent annual audit releases exactly one combined 2046 card and no clock time",{timeout:120000},async()=>{
+    const year=2046, location=delhi;
+    const {annualReview:annual}=await generateYear(year,{location,includeLegacyCatalogue:false,
+      includeLocalEclipseEvidence:true,reuseSunriseAnchor:true,samplePanchang:sampler});
+    const args={annual,catalogue,astronomy,
+      previous:generateAnnualPanchangBoundary(year-1,location,"end",boundary,sampler),
+      next:generateAnnualPanchangBoundary(year+1,location,"start",boundary+1,sampler)};
+    const scope=calculateDirectAnnualScope(args);
+    assert.deepEqual(scope.coverage.issues,[]);
+    const output=buildPartialRelease(scope,year,location.name);
+    assert.deepEqual(output.events.filter(e=>e.title.includes("भीष्म"))
+      .map(e=>[e.title,e.date,e.muhurtaRule]),[["भीष्माष्टमी एवं भीष्म तर्पण","2046-02-14",""]]);
+  });
+}
