@@ -184,10 +184,13 @@ function futureStartCalendar(row,byDate,nextByDate,location){
        d.tithis[1]?.index===1&&ms(v.start)===r&&r+(s-r)/3+m<ms(v.end)&&ms(v.end)+m<s)
       return {date:d.date,evidence:"sharad-sole-udaya-no-preferred-ghata-calendar-only"};
   }
-  if(recordedLocalProfile&&row.month==="माघ"&&row.sunriseCount===2&&row.windows.length===3){
+  // The locally corroborated 2046 repetition has a full first sunrise
+  // day; require a wider sampling margin before extending beyond the
+  // previously verified observer. Do not extrapolate this to 2047.
+  if((recordedLocalProfile||year===2046)&&row.month==="माघ"&&row.sunriseCount===2&&row.windows.length===3){
     const date=uniqueCompleteSunriseDay(row.windows,byDate),d=byDate.get(date),n=byDate.get(w.date);
     const r=ms(n?.sunrise),s=ms(n?.sunset);
-    if(date===v.date&&completeDay(d,n)&&ms(w.end)+m<r+(s-r)/15&&
+    if(date===v.date&&completeDay(d,n)&&ms(w.end)+(recordedLocalProfile?m:3*m)<r+(s-r)/15&&
        row.ghataReview.some(x=>x.date===date&&x.window))
       return {date,evidence:"magha-first-full-pratipada-short-later-tail-calendar-only"};
   }
