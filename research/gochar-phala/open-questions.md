@@ -154,3 +154,26 @@
 - [ ] Exact precedence/strength interaction between BAV band, 23.10 dignity/upachaya modifiers, 26.2–8 house rules, vedha and 26.30–32 remains to be reconciled.
 - [x] Never expose the literal 0-bindu death or 1–4 fear/loss phala as deterministic public predictions.
 
+
+
+## Gochar precedence / interaction audit — 26 दिसम्बर 2026
+
+### Resolved and recorded
+- [x] 26.2 is the Moon-relative compact auspicious-house summary; the universal 11th-house benefit explains the 11th added across verses 26.3–8.
+- [x] 26.3–8 give paired rāśi-vedha positions and the explicit exceptions: Saturn does not obstruct Sun; Mercury does not obstruct Moon; Sun does not obstruct Saturn; Moon does not obstruct Mercury. Full planet-wise table added to rule-register.
+- [x] Vedha is paired-house occupancy, distinct from planetary mutual aspect in 26.30. Do not use aspect logic to calculate vedha.
+- [x] 26.9–24 are detailed 12-house result themes for each graha; retain them as explanatory house-phala signals, not as a second independent score.
+- [x] 26.30–32 were verified against the 1950 printed page 299 image. 26.30 aspect-nullification; 26.31 exaltation/own-sign relief in bad houses and full result in good houses; 26.32 good-house cancellation by debility/enemy/combustion and aggravated hardship if the house is also bad.
+- [x] 23.11’s 0–8 BAV result sequence visually confirmed on printed p.262; 5 is the first positive outcome in the Sastri translation (accomplishment of the desired object). The alternative modern web alignment is not used.
+- [x] Nodes have no own seven-graha BAV in the Chapter 23 matrix; no borrowed or synthetic Rahu/Ketu BAV.
+
+### Still open — no production precedence yet
+- [ ] 26.30: identify exact aspect convention and whether inimical planet means natural or temporary enemy; establish whether nullification applies to BAV result or only Moon-relative house phala.
+- [ ] 26.31–32 versus 26.41: determine whether a high own-BAV result is cancelled, weakened or separately co-reported when the same planet is in 12/6/8 from Moon and simultaneously debilitated, in an enemy sign or combust.
+- [ ] 26.33 versus 26.41: resolve the specific 12/8/1 warning for Saturn, Sun, Mars and Jupiter against the high-BAV exception. Keep verse 26.33 out of public output pending resolution.
+- [ ] 26.34: obtain a reliable text/reading and commentary; exclude due explicit textual uncertainty and severe wording.
+- [ ] Rahu/Ketu: determine whether Sun-like house pattern in 26.2 also imports the complete 26.3 vedha pair/exception; do not assume it.
+- [ ] 26.25: decide whether the sign-third timing applies to BAV results too; Ketu is not named in the verse although 26.2 groups it with the Sun.
+- [ ] 26.6: preserve the Sastri-main 12th Vedha translation while the Sanskrit word `prāpti` lexical history stays documented separately; no silent emendation.
+
+**No production code, rule engine, tests, CI or deployment** is authorized by this research step.
