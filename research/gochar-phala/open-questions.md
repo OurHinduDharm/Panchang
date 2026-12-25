@@ -333,3 +333,10 @@
 - [x] Kapoor's 26.33 English translation says 1/8/10, but Sanskrit `dvādaśāṣṭamajanmasthāḥ`, Karma Sakha and Sastri 1950 say 12/8/1. Treat “10th” as a modern English translation/typographical error unless a different Sanskrit line is found.
 - [ ] No direct source yet resolves the 26.33 vs 26.41 overlap. Keep as parallel research-only signals.
 - [ ] B.V. Raman's *Ashtakavarga System of Prediction* preview identifies contents and chapters but does not expose the specific Saturn-12th-from-Moon / 3rd-from-Saturn / 6-bindu solution that Prasna Marga XXXII note refers to. Do not claim it has been reviewed.
+
+## Reverse Vedha / Viparīta Vedha — secondary-method boundary — 26 दिसम्बर 2026
+
+- [x] Raman, Hindu Predictive Astrology Ch. XXXIV gives the Sun example: Sun in its 5th Vedha house is protected from an adverse result if another non-Saturn planet simultaneously transits the paired 11th auspicious house.
+- [x] This is a reverse-protection example in Raman's secondary synthesis; Phaladīpikā 26.3–8 itself primarily states the obstruction of auspicious results.
+- [ ] Determine whether reverse Vedha is explicitly supported for other planets/paired positions in a primary source or commentary before generalizing it beyond Raman's Sun example.
+- [x] Keep ordinary Vedha, Raman's reverse-protection example and 26.30 graha-dṛṣṭi cancellation as three separate mechanisms.
