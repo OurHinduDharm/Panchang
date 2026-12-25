@@ -670,7 +670,7 @@ The 1950 Sastri printed pages 287–288 have been visually checked (scan images 
 
 1. **26.41 BAV versus 26.32 dignity:** high BAV says good even in 12/6/8 from Moon; 26.32 says debility/enemy/combustion in an unfavourable house causes aggravated hardship. No explicit precedence. Represent as mixed/conflicting signals or abstain until sourced.
 2. **26.41 BAV versus 26.33 special houses:** 26.33 gives a serious warning for Saturn, Sun, Mars and Jupiter in 12/8/1 from Moon. It overlaps some 26.41 exceptions (12/8) and ordinary transit results. No internal instruction says which overrides the other. Keep verse 26.33 research-only; never surface literal life-danger predictions.
-3. **26.34:** its reading is explicitly uncertain and includes severe outcomes. Exclude from production rules until a trustworthy edition/reading and commentary settle the text.
+3. **26.34:** Sastri 1950 printed p.300 gives the Sanskrit verse and translates the placements as Moon 8th, Mars 7th, Rahu 9th, Venus 6th, Jupiter 3rd, Sun 5th, Saturn 1st and Mercury 4th; Karma Sakha's independent Sanskrit transcription matches the printed line. Granthālayaḥ labels the reading uncertain but its English placement list differs while presenting the same Sanskrit line. This is presently a translation/interpretation discrepancy, not a demonstrated Sanskrit textual variant. Keep 26.34 research-only: its conditional phrase (“if all conditions exist”), exact interpretation of śubhe, and severe deterministic life-danger wording need further commentarial verification; do not surface it publicly.
 4. **Nodes:** no own seven-graha BAV table exists in Chapter 23 for Rahu/Ketu. Do not fabricate or borrow another planet's BAV. Ketu timing in 26.25 is also unstated.
 
 **Primary visual verification:** Sastri 1950 printed pp.287–288 images [322.jpg](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/322.jpg) and [323.jpg](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/323.jpg); printed p.299 image [334.jpg](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/334.jpg); printed p.262 image [299.jpg](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/299.jpg). Text sources: [SivaShakti 26.2–8](https://www.siva.sh/phaladeepika/26); [Granthālayaḥ 26.1–34](https://nithinpalal.com/granthalaya/jyotisha/phaladipika/26); [1950 edition chapter 26](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621598.html).
@@ -692,3 +692,42 @@ The 1950 Sastri printed pages 287–288 have been visually checked (scan images 
 4. Even after the target aspect is determined, 26.30 does not explicitly state whether its `niṣphala` cancellation includes the target graha's own BAV result under 23.11/26.41, or only its Moon-relative house phala. That cross-layer precedence stays open.
 
 **Sources:** [1950 Sastri scan, printed p.18, Chapter 2.23](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/55.jpg); [Wisdomlib Chapter 2, verses 21–27](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621574.html); [Phaladīpikā 2.23 independent transcription](https://vedicpupil.in/library/books/phaladeepika/chapter-2/verse-23).
+
+### Dignity × Janma-Moon house matrix — verses 26.31–32 (scope-limited reading)
+
+The two verses can be combined into a small matrix for the **Moon-relative house-phala layer only**. This is not an overall hierarchy and does not yet determine the fate of the independent BAV signal.
+
+| Moon-relative transit house | Dignity / state named in text | 1950 translation's result | Operational status |
+|---|---|---|---|
+| Favourable house (26.2–8 list) | Not debilitated, not in enemy sign, not combust | 26.31 says full result | Supported by joint reading; no extra strength threshold |
+| Favourable house | Debilitated, enemy sign or combust | 26.32 says fruitless | Supported |
+| Unfavourable house | Exalted or own sign | 26.31 says no harm | Supported |
+| Unfavourable house | Debilitated, enemy sign or combust | 26.32 says much/aggravated hardship | Supported by Sastri translation's “if in bad houses”; exact scope of “they” is contextual |
+| Unfavourable house | Ordinary dignity not listed above | No explicit result in 26.31–32 | Unspecified; do not infer |
+| Any house | Retrograde, planetary war, combustion threshold, exact degree or other strength factor | Not defined by 26.31–32 | Keep separate; requires its own source |
+
+**Important qualification:** 26.31's “full result” for a good house is qualified by the immediately following 26.32 when debility, enemy sign or combustion is present. Conversely, 26.31's “no harm” in own/exaltation does not tell us whether an unrelated BAV benefit is strengthened or whether 26.33's warning is neutralized.
+
+### 26.34 — 1950 printed text versus modern translation (p.300; visually verified)
+
+**1950 Sastri printed page 300 (Wisdomlib image 335.jpg):**
+- Sanskrit line on the scan reads (orthography normalized from the printed line): चन्द्राष्टमे च धरणीतनयः कलत्रे राहुः शुभे कविररौ च गुरुस्तृतीये । अर्कः सुतेऽर्किरुदये च बुधश्चतुर्थे मानार्थहानिमरणानि वदेद्विशेषात् ॥३४॥
+- The same printed page's English translation gives Moon 8th, Mars 7th, Rahu 9th, Venus 6th, Jupiter 3rd, Sun 5th, Saturn 1st, Mercury 4th; it says this is especially to be foretold “if all the conditions exist.”
+- Karma Sakha's Sanskrit transcription at 26.34 matches this Sanskrit sequence: candrāṣṭame ... dharaṇītanayaḥ kalatre ... rāhuḥ śubhe ... kavir-arau ... gurus-tṛtīye ... arkaḥ sute ... arkiḥ udaye ... budhaś-caturthe. The house synonyms support the Sastri placement list (kalatra=7th, śubha=auspicious/9th, ari=enemy/6th, tṛtīya=3rd, suta=5th, udaya=1st, caturtha=4th).
+- Granthālayaḥ 26.34 presents the same Sanskrit line but its English interpretation gives a different list: Mars 8th, Rahu 7th, Venus 9th, Jupiter 6th, Sun 3rd, Saturn 5th, Mercury 1st and 4th, and marks the reading uncertain. No different Sanskrit wording is supplied there to account for this shift. Do not record this as an established textual variant; it is a translation/interpretation conflict until a commentary explains it.
+- For this project, retain Sastri's 1950 printed English gloss as the primary working translation, but keep the entire verse excluded from public/production output. The “if all conditions exist” condition and the intended combination logic still need a trustworthy commentary. Its death/life-danger phrasing must never be made into a deterministic user prediction.
+
+**Source visual check:** [1950 printed p.300 image](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/335.jpg); [1950 p.300 page transcription](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/335); [Karma Sakha Sanskrit chapter 26, verses 26.30–34](https://karmasakha.com/texts/phaladipika); [Granthālayaḥ 26.34 interpretation and uncertainty note](https://nithinpalal.com/granthalaya/jyotisha/phaladipika/26).
+
+### Current safe rule-stack representation (no precedence score)
+
+Store these as distinct signals; apply only the explicitly supported local operation:
+1. **Moon-house signal:** 26.2 plus the qualitative detail in 26.9–24.
+2. **Vedha gate:** 26.3–8 can obstruct only the named auspicious result, subject to the stated exceptions.
+3. **Own-BAV signal:** 23.10–11 and 26.41; this signal has the planet's own BAV and the 5–8 positive range in the Sastri 1950 scale.
+4. **Local dignity modifier:** 26.31–32 as the table above, currently attached to Moon-house phala only. Whether it also cancels BAV is unresolved.
+5. **Aspect cancellation signal:** 26.30; aspect geometry comes from 2.23, but the minimum aspect strength and the BAV scope are unresolved.
+6. **Special warning verses:** 26.33–34 excluded from public MVP and from an executable rule engine until conflicts/commentary are settled.
+7. **Star-based/timing layers:** 26.25–29 and 26.35 onward are separate nakṣatra/body-lattā frameworks; do not mix with rāśi-vedha.
+
+No single net score, weighted sum, or hierarchy is approved at this stage.
