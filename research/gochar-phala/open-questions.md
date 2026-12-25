@@ -439,7 +439,7 @@
 - [x] Ch.XV printed p.54 lists six conditions: beneficial Dasha/Antardasha; each 12th/1st/2nd from Moon >30 SAV; more benefic points in Saturn's BAV in those same Moon-relative houses; Saturn in own/friendly sign; beneficial Nakshatras around natal Moon; and benefic/malefic aspects.
 - [x] Ch.XIII printed p.45 provides Saturn own-BAV transit scale: 0–3 weak/adverse, 4 neutral/average, 5–8 strong/favourable. It notes 4 is adequate strength for Saturn because its total is 39. Using this as the numerical interpretation of Ch.XV's “more benefic points” is a same-author cross-chapter inference, not a threshold explicitly stated in Ch.XV.
 - [x] Ch.XIII also says SAV >28 in relevant Bhavas may prevent bad Saturn transit results; Moon-relative Saturn 3/6/11 are good; poor Dasha can make Sade Sati troublesome.
-- [x] This offers a modern Saturn-specific interpretation for Saturn 12th from Moon with 6 in Saturn BAV: the BAV axis is strong (5–8) but the whole Sade-Sati evaluation still requires all six factors, including SAV >30 in each 12/1/2, Dasha, Saturn dignity, Moon Nakshatras and aspects.
+- [x] This offers a modern Saturn-specific interpretation for Saturn 12th from Moon with 6 in Saturn BAV: the BAV axis is strong (5–8) under Mehta Ch.XIII. Ch.XV separately lists Dasha, >30 SAV in each 12/1/2, Saturn own/friendly sign, Moon-surrounding Nakṣatras and aspects. The text does not clearly state whether all six listed conditions must coexist or whether each is a separate mitigating condition.
 - [ ] The book does not explicitly mention the extra 3rd-from-natal-Saturn position in Raman's Praśna Mārga XXXII example; do not claim that particular positional conflict is fully resolved.
 - [ ] Do not generalize the Mehta/K.N. Rao Saturn model to Sun, Mars or Jupiter, or use it to settle Phaladīpikā 26.33 vs 26.41 for all planets.
 - [x] Ch.VIII p.55 fixed sign-based Kakṣā: 8 equal portions of 3°45′; Saturn/Jupiter/Mars/Sun/Venus/Mercury/Moon/Lagna; a BAV subject planet gives good in a donor's bindu-Kakṣā and adverse in a binduless Kakṣā; donor's Karakatva also contributes. This is a separate modern method, not Patel–Aiyar Bhava-based Kakṣā.
@@ -449,3 +449,14 @@
 - [ ] Obtain and review the full 1999 research-student article before treating the six conditions as an independently replicated research conclusion; the book's summary is currently the accessible evidence.
 - [ ] Decide whether the project should expose a named Mehta/K.N. Rao-guided modern Sade-Sati profile at all; no default or universal override of classical primary texts.
 - [x] The model requires Dasha, full Saturn BAV, SAV in 12/1/2, Saturn sign dignity, Moon Nakshatra context and other aspects; impossible to calculate from a Moon-sign-only input.
+
+
+## Mehta Ch.XIII / Ch.XV threshold reconciliation and condition logic
+
+- [x] Ch.XIII gives a specific Saturn own-BAV transit scale: 0–3 weak, 4 neutral/average, 5–8 strong. Ch.XV's “more benefic points” in the 12/1/2 from Moon can be cross-read using this same-author scale, but it is a cross-chapter interpretation rather than a number stated in Ch.XV.
+- [x] Therefore the Saturn 6-bindus example is strong on the BAV axis under Mehta's modern method. It is not automatically a final favourable judgement: SAV of each of the 12/1/2 houses, Dasha, Saturn dignity, Moon-neighbour Nakṣatras and aspects are also listed.
+- [ ] Mehta Ch.XV presents six numbered statements after “Sade Sati cannot be bad if”; it does not explicitly clarify whether these are six jointly necessary conditions or separate sufficient/mitigating conditions. Do not impose a conjunction or treat any single one as an unconditional guarantee.
+- [x] Comparison added: Vinay Aditya Ch.15 says 5/6/7 favourable, 0/1/2 adverse, 3 mixed; Mehta Ch.XIII gives 0–3 weak, 4 neutral, 5–8 strong. Preserve the source-specific bands.
+- [x] The 1999 Journal of Astrology citation has an official issue record: April–June 1999, Vol.3-9, “Are you afraid of Saadhe Saati — A study of the 7 year transit of Saturn — Numerous in depth case studies”, credited to Research Students. Mehta says it was under K.N. Rao's guidance; official contents do not name him as author.
+- [x] Separate July–September 1998, Vol.2-6 issue lists Meenakshi Raut's “A Study of Sade Sati” and a separate K.N. Rao piece “Dots of Destiny—Some Principles of Ashtakavarga”. Do not conflate the 1998 and 1999 items.
+
