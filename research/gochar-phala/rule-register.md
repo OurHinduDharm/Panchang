@@ -1029,3 +1029,11 @@ Therefore PM 22.36 is a compact parallel summary, not evidence of a different au
 
 **Sources:** [Praśna Mārga 22.36 Sanskrit and translation](https://nithinpalal.com/granthalaya/jyotisha/prashna-marga/22); [Phaladīpikā 26.1–2](https://www.siva.sh/phaladeepika/26); [Praśna Mārga 22.35–53](https://nithinpalal.com/granthalaya/jyotisha/prashna-marga/22).
 
+### Provenance exclusion: non-authentic "Ashtakavarga System of Prediction" PDF mirror
+
+A file surfaced at a random download host under the title *Ashtakavarga System of Prediction* was opened and its extracted contents inspected. It is **not reliable evidence for B.V. Raman's book**: the contents are generic, repetitive/generated explanatory prose, describe an incorrect 0–5 "Bavarga" scale rather than the book's classical 0–8 bindu tables, omit identifiable edition/author/page structure, and contain unrelated text. The PDF preview/screenshot service also could not access the document for visual confirmation. Exclude this file entirely from source claims and citation. Use the official publisher's bibliographic/product listing, Google Books record, or a verifiable library scan instead.
+
+**Legitimate bibliographic leads for the real book:** B.V. Raman, *Ashtakavarga System of Prediction*, first edition 1962 (Google Books lists the 1992 UBS edition, 176 pages); current Motilal Banarsidass 2024 reprint, ISBN 9788119394647, 156 pages. The publicly visible Everand/Google Books previews do not expose the specific Gochar chapter or the Saturn-12th-from-Moon / 6-bindu reconciliation. Do not claim the referred resolution has been read.
+
+**Sources:** [Motilal Banarsidass official listing](https://www.motilalbanarsidass.com/products/ashtakavarga-system-of-prediction); [Google Books 1992 record](https://books.google.com/books?id=1t8Q0zrxaqYC); [Google Books 2024 reprint record](https://books.google.com/books/about/Ashtakavarga_System_of_Prediction.html?id=G5_-0AEACAAJ); [Everand partial preview](https://www.everand.com/book/898260488/Ashtakavarga-System-of-Prediction).
+
