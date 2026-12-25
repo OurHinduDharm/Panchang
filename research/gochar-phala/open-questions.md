@@ -171,7 +171,7 @@
 - [ ] 26.30: identify exact aspect convention and whether inimical planet means natural or temporary enemy; establish whether nullification applies to BAV result or only Moon-relative house phala.
 - [ ] 26.31–32 versus 26.41: determine whether a high own-BAV result is cancelled, weakened or separately co-reported when the same planet is in 12/6/8 from Moon and simultaneously debilitated, in an enemy sign or combust.
 - [ ] 26.33 versus 26.41: resolve the specific 12/8/1 warning for Saturn, Sun, Mars and Jupiter against the high-BAV exception. Keep verse 26.33 out of public output pending resolution.
-- [ ] 26.34: obtain a reliable text/reading and commentary; exclude due explicit textual uncertainty and severe wording.
+- [x] 26.34: visually checked the 1950 printed p.300 Sanskrit and its translation; Karma Sakha's Sanskrit transcription matches the printed line. Granthālayaḥ gives a different English placement list while showing the same Sanskrit text and labels the reading uncertain. No separate Sanskrit textual variant is established; classify as translation/interpretation discrepancy. Sastri's printed gloss remains the primary working reading, but the conditional phrase “if all conditions exist” and commentary/logic remain open. Exclude from public/production due unresolved interpretation and severe deterministic life-danger wording.
 - [ ] Rahu/Ketu: determine whether Sun-like house pattern in 26.2 also imports the complete 26.3 vedha pair/exception; do not assume it.
 - [ ] 26.25: decide whether the sign-third timing applies to BAV results too; Ketu is not named in the verse although 26.2 groups it with the Sun.
 - [ ] 26.6: preserve the Sastri-main 12th Vedha translation while the Sanskrit word `prāpti` lexical history stays documented separately; no silent emendation.
@@ -189,3 +189,15 @@
 - [ ] 26.30: determine whether nullification extends to own-BAV result (23.11/26.41), or only Moon-relative house phala.
 - [ ] 26.31–32 versus 26.41 and 26.33 versus 26.41 remain open; no total-score hierarchy approved.
 
+
+## 26.34 source reconciliation and dignity matrix — 26 दिसम्बर 2026
+
+- [x] 1950 printed p.300 image visually checked. Sastri's own printed Sanskrit and English gloss are on the same page.
+- [x] Karma Sakha's independent Sanskrit transcription matches the Sastri printed Sanskrit sequence; its house-synonym reading is consistent with Sastri's translation.
+- [x] Granthālayaḥ gives a different English placement list while displaying the same Sanskrit line and flags the reading uncertain. No separate Sanskrit textual variant is established; current classification = translation/interpretation discrepancy.
+- [ ] Obtain a commentary explaining the exact referents of śubhe and “if all conditions exist”; retain Sastri's printed gloss as the primary working translation meanwhile.
+- [x] Keep 26.34 excluded from public/production outputs: severe deterministic life-danger language plus unresolved condition/interpretation.
+- [x] Constructed the limited 26.31–32 dignity × Moon-house matrix: favourable house + ordinary condition = full result; favourable house + debility/enemy/combustion = fruitless; unfavourable house + own/exaltation = no harm; unfavourable house + debility/enemy/combustion = aggravated hardship; ordinary dignity in an unfavourable house remains unspecified.
+- [ ] Determine whether 26.31–32 modifies only the Moon-house phala or also the own-BAV result from 23.11/26.41.
+- [ ] 26.30 aspect strength threshold/enemy definition and BAV scope remain open.
+- [ ] 26.33 vs 26.41 conflict remains open; no precedence or public warning approved.
