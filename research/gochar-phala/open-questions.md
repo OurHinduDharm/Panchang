@@ -334,9 +334,18 @@
 - [ ] No direct source yet resolves the 26.33 vs 26.41 overlap. Keep as parallel research-only signals.
 - [ ] B.V. Raman's *Ashtakavarga System of Prediction* preview identifies contents and chapters but does not expose the specific Saturn-12th-from-Moon / 3rd-from-Saturn / 6-bindu solution that Prasna Marga XXXII note refers to. Do not claim it has been reviewed.
 
-## Reverse Vedha / Viparīta Vedha — secondary-method boundary — 26 दिसम्बर 2026
+## Vāma-Vedha / Viparīta-Vedha — classical-source verification and variant boundary — 26 दिसम्बर 2026
 
-- [x] Raman, Hindu Predictive Astrology Ch. XXXIV gives the Sun example: Sun in its 5th Vedha house is protected from an adverse result if another non-Saturn planet simultaneously transits the paired 11th auspicious house.
-- [x] This is a reverse-protection example in Raman's secondary synthesis; Phaladīpikā 26.3–8 itself primarily states the obstruction of auspicious results.
-- [ ] Determine whether reverse Vedha is explicitly supported for other planets/paired positions in a primary source or commentary before generalizing it beyond Raman's Sun example.
-- [x] Keep ordinary Vedha, Raman's reverse-protection example and 26.30 graha-dṛṣṭi cancellation as three separate mechanisms.
+- [x] Praśna Mārga 22.35 Sanskrit now directly verifies both directions: auspicious Gochar place is obstructed by a planet in the paired Vedha place; a planet in the Vedha place can give good when another planet occupies the paired Vedhya place. The closing words name them Vedha and Vāma-Vedha.
+- [x] 22.43 and 22.53 explicitly reiterate reverse Vedha: a malefic in an adverse/Vedha position can become gentle/benefic when counter-afflicted by a planet in its paired Vedhya place.
+- [x] 22.45 cautions that the effects differ by planet and says detailed treatments are gathered from other works; therefore do not assume an equal-strength or universal cancellation.
+- [x] 22.46–50 Sanskrit paired positions for Sun through Venus match the Phaladīpikā 26.3–8 seven-planet Vedha table. This is independent source corroboration.
+- [x] 22.51 explicitly gives Rāhu and Ketu the Saturn pairs (3→12, 6→9, 11→5). This is a Praśna Mārga rule; Phaladīpikā 26.2 groups nodes with Sun for auspicious houses and does not provide a node-specific Vedha table. Preserve as separate named source variant.
+- [x] 22.52 exceptions: Saturn does not strike Sun; Sun does not afflict Saturn; Moon and Mercury are mutually non-afflictive. These agree with Phaladīpikā's named exceptions.
+- [x] B.V. Raman's Hindu Predictive Astrology Ch. XXXIV Sun example is now treated as an illustration of this broader doctrine, not its sole evidence.
+- [ ] Decide whether the public Gochar feature adopts a named Praśna Mārga Vedha/Vāma-Vedha variant alongside the Phaladīpikā mode, or continues to show only the primary-source Phaladīpikā directional Vedha.
+- [ ] Do not merge the Praśna Mārga Rahu/Ketu Saturn-pair rule with Phaladīpikā's Sun-like node house pattern unless an explicit hybrid convention is chosen.
+- [x] Keep ordinary Vedha, Vāma/Viparīta Vedha and Phaladīpikā 26.30 graha-dṛṣṭi cancellation as three distinct mechanisms.
+- [x] The Praśna Mārga XXXII Saturn 12th from Moon / 3rd from Saturn / 6-bindu problem is not solved merely by its Chapter XXII Vāma-Vedha rule; that BAV/Moon conflict remains open.
+
+**Text reference:** [Praśna Mārga 22.34–55 Sanskrit and translation](https://nithinpalal.com/granthalaya/jyotisha/prashna-marga/22); [B.V. Raman, Part II, Chapter XXII](https://www.scribd.com/document/1092479842/Jyotish_1999_B.V. Raman_PRASNA MARGA_vol.2-pdf).
