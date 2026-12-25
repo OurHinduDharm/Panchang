@@ -84,3 +84,16 @@
 - [ ] चन्द्र-BAV/गुरु से स्थान और शुक्र-BAV/मंगल से स्थान के 1950 मुख्य पाठ बनाम Varahamihira/Parāśara footnote variants को अलग-अलग fixtures में रखना।
 - [ ] 12 राशियों और 7 ग्रहों के लिए BAV calculation fixtures तैयार कर expected bindu arrays को independently cross-check करना।
 
+
+
+## BAV स्वतंत्र मिलान और चन्द्र-गुरु variant — 25 दिसम्बर 2026
+
+- [x] 1950 मुख्य अनुवाद की 7×8 contributor matrix को स्वतंत्र Granthālayaḥ Sanskrit/IAST transcription से मिलाया।
+- [x] सूर्य, मंगल, बुध, गुरु, शुक्र और शनि BAV के सभी contributor sets मेल खाते हैं।
+- [ ] चन्द्र BAV में गुरु से शुभ स्थान का पाठांतर तय करना: 1950 मुख्य अनुवाद = 1,2,4,7,8,10,11; Varāhamihira footnote तथा Granthālayaḥ/Siva.sh = 1,4,7,8,10,11,12। इसे अलग variant में रखें; दोनों को merge न करें।
+- [x] 1950 मुख्य variant पर synthetic natal chart और सातों BAV के 12-sign expected arrays तैयार किए; total checks 48/49/39/54/56/52/39 और aggregate 337।
+- [x] Variant test: चन्द्र BAV/गुरु alternate में synthetic fixture के Cancer और Virgo bindu एक-एक स्थान बदलते हैं; total फिर भी 49। अतः 337 checksum positional correctness का प्रमाण नहीं।
+- [ ] मूल Sanskrit mnemonic और 1950 footnote के पाठ-इतिहास से चन्द्र-BAV/गुरु variant का निर्णय।
+- [ ] स्वतंत्र standard horoscope या published worked example पर सातों BAV की 12-sign arrays का पूर्ण cross-check; अभी synthetic fixture algorithm check है, independent natal chart validation नहीं।
+- [ ] चयनित textual baseline पर ही बाद में unit tests लिखें; इस चरण में production code नहीं।
+
