@@ -1,7 +1,7 @@
 name: Shubh Muhurat regression
 on:
   pull_request:
-    paths: ['shubh-muhurat*','tests/shubh-muhurta-categories.test.mjs','shubh-public-muhurta.mjs','tests/shubh-public-muhurta.test.mjs','shubh-homa-core.mjs','tests/shubh-homa.test.mjs','shubh-travel-trade-core.mjs','tests/shubh-travel-trade.test.mjs','shubh-panchaka-core.mjs','tests/shubh-panchaka.test.mjs','tests/shubh-muhurat.test.mjs','.github/workflows/shubh-muhurat.yml']
+    paths: ['shubh-muhurat*','tests/shubh-muhurta-categories.test.mjs','tests/shubh-muhurta-category-registry.test.mjs','tests/bhadra-display-policy.test.mjs','research/shubh-muhurta-*','shubh-public-muhurta.mjs','tests/shubh-public-muhurta.test.mjs','shubh-homa-core.mjs','tests/shubh-homa.test.mjs','shubh-travel-trade-core.mjs','tests/shubh-travel-trade.test.mjs','shubh-panchaka-core.mjs','tests/shubh-panchaka.test.mjs','tests/shubh-muhurat.test.mjs','.github/workflows/shubh-muhurat.yml']
   push:
     branches: [main]
     paths: ['shubh-muhurat*','tests/shubh-muhurta-categories.test.mjs','shubh-public-muhurta.mjs','tests/shubh-public-muhurta.test.mjs','shubh-homa-core.mjs','tests/shubh-homa.test.mjs','shubh-travel-trade-core.mjs','tests/shubh-travel-trade.test.mjs','shubh-panchaka-core.mjs','tests/shubh-panchaka.test.mjs','tests/shubh-muhurat.test.mjs','.github/workflows/shubh-muhurat.yml']
