@@ -140,6 +140,17 @@
 - [x] 26.41 is a distinct planet-transit rule. Chapter 23.10 explicitly says the planet gives very good results when it transits a sign with many benefic dots in its own Ashtakavarga; this supports reading 26.41 as the transiting planet's own BAV.
 - [x] 26.1 sets natal Moon sign as the principal Gochar reference; reading 26.41's 12/6/8 exception from natal Moon is contextually supported, but not repeated explicitly in 26.41.
 - [x] Do not use 24.40 as a blanket veto against 26.41 BAV transit results; 24.40 concerns selecting signs for auspicious undertakings.
-- [ ] Numeric meaning of `adhika/bahu bindavaḥ` in 26.41 remains open. No hardcoded BAV threshold (e.g. 5+) until supported by a commentary or worked example.
+- [x] Phaladīpikā-specific BAV threshold resolved internally: 23.11's transit scale assigns adverse/low results to 0–4 bindus and the first favourable result to 5; 5–8 is the favourable band. Do not import Brihat Jātaka's 4-neutral classification into Phaladīpikā.
 - [x] Free Moon-sign-only MVP cannot calculate a planet's own natal BAV without all seven natal graha signs and Lagna; do not replace it with SAV or partial BAV.
+
+
+
+## Phaladīpikā 23.11 resolves the 26.41 BAV cutoff — 26 दिसम्बर 2026
+
+- [x] 23.11 explicitly gives transit results for each 0–8 benefic bindu count in the planet's own BAV.
+- [x] First favourable result begins at 5 bindus; 5–8 is the favourable band, 0–4 the adverse/low band in this Phaladīpikā scale.
+- [x] This is distinct from Brihat Jātaka IX.8/Sastri note, where 4 is neutral; preserve each text's reading.
+- [x] 26.41's high-BAV result is supported even in 12th/6th/8th from natal Moon; 23.10 gives own-BAV scope and 26.1 gives Moon as the primary Gochar reference.
+- [ ] Exact precedence/strength interaction between BAV band, 23.10 dignity/upachaya modifiers, 26.2–8 house rules, vedha and 26.30–32 remains to be reconciled.
+- [x] Never expose the literal 0-bindu death or 1–4 fear/loss phala as deterministic public predictions.
 
