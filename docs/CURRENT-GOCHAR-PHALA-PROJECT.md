@@ -119,3 +119,38 @@ Kundli-Private से कोड/डेटा साझा करने से �
 ## 10. अगला ठोस कार्य
 
 पहले चरण A का code inventory पूरा करें; फिर चरण B के लिए source register भरना शुरू करें। जब तक नियमावली और गणना साक्ष्य स्वीकृत न हों, public prediction text न लिखें।
+
+## 11. चरण A — प्रारंभिक कोड inventory (25 दिसम्बर 2026)
+
+यह प्रारंभिक source review है; कोई production integration या test execution इस समीक्षा में नहीं हुआ।
+
+### उपलब्ध पुनःउपयोग योग्य आधार
+
+- `core/sphuta-v1.mjs`: साझा geocentric true-ecliptic position core; sidereal longitude, राशि/नक्षत्र/पाद, optional signed speed, mean/true Rahu-Ketu convention और provenance उपलब्ध। Core को UTC instant तथा स्पष्ट TT−UTC offset चाहिए। इसकी घोषित dependencies `astronomy-engine@2.1.19` और `@ishubhamx/panchangam-js@3.0.0` हैं।
+- `daily-kundli-core.mjs`: एक instant पर ग्रह-स्थिति/कुंडली बनाता है और speed ले सकता है। वर्तमान helper sunrise और observer coordinates माँगता है; इसलिए इसे सीधे राशि-आधारित public gochara API न मानें।
+- `muhurta-engine/astronomy.mjs`: `createSky` में explicit time provider, node model, ephemeris provenance और time-scale metadata हैं। लेकिन वर्तमान `createSky` India observer अनिवार्य करता है और lagna/house-oriented snapshot बनाता है। केवल geocentric transit positions के लिए इसका observer/lagna wrapper सीधे उपयोग करने के बजाय shared sphuta core या अलग छोटा adapter बेहतर होगा।
+- `muhurta-engine/kundli/kundli.mjs`: shared core से सात ग्रह और चुने हुए Mean/True Rahu-Ketu positions, sidereal longitude, राशि, नक्षत्र, पाद और वैकल्पिक speed देता है। इसकी validation metadata स्वयं इसे draft/not-certified कहती है; इसे बिना अतिरिक्त audit certified forecast engine न मानें।
+- `muhurta-engine/kundli/graha-classical.mjs`: dignity, natural/compound relationship और discrete full-sign graha aspects की गणना है। File स्वयं इन्हें descriptive placement बताती है, predictive certainty या exact angular drishti-bala नहीं।
+- `muhurta-engine/strength.mjs` तथा `muhurta-engine/kundli/shadbala.mjs`: कुछ अलग-अलग bala components उपलब्ध हैं; aggregate Shadbala total जानबूझकर नहीं बनाया गया। ये मौजूदा draft Kundli/Muhurta architecture के components हैं, transit फलादेश में स्वतः लागू नहीं।
+- `muhurta-source-rules.mjs` और `muhurta-engine/personal.mjs`: Tara, Chandra-bala, Surya-bala, Guru-bala और कुछ vedha screening हैं। Comments में Muhurta Chintamani संदर्भ दिए हैं; Guru-bala को स्पष्ट रूप से ritual Guru-bala और general gochara vedha से अलग कहा गया है। इसलिए इन्हें सामान्य राशि-आधारित दीर्घकालिक गोचर फल का पूर्ण नियम-संग्रह न मानें।
+
+### अभी नहीं मिला / अलग शोध आवश्यक
+
+- Repository code search और उपलब्ध source inventory में Ashtakavarga / Bhinnashtakavarga / Sarvashtakavarga का स्पष्ट implementation नहीं मिला। इसे मौजूद मानकर निर्भरता न बनाएँ; आवश्यकता सिद्ध होने पर अलग स्रोत-आधारित implementation और tests प्रस्तावित करें।
+- इस feature के लिए स्वीकृत, पूर्ण ग्रहवार राशि-गोचर फलादेश नियमावली नहीं मिली।
+- विषयवार (करियर, व्यापार, संबंध आदि) फल mapping अभी स्वीकृत नहीं।
+- दशा-गोचर संयोजन का सार्वजनिक नियम/engine अभी इस परियोजना में उपलब्ध नहीं माना जाएगा।
+- ग्रहों की गति/वक्री स्थिति गणना में निकाली जा सकती है, पर उससे फल बदलने का नियम अलग से प्रमाणित होना चाहिए।
+
+### महत्वपूर्ण तकनीकी निर्णय — आगे के लिए प्रस्ताव
+
+1. प्रथम संस्करण में केवल geocentric sidereal ग्रह-स्थिति चाहिए; इसलिए उपयोगकर्ता से जन्म स्थान/observer न माँगें।
+2. एक स्पष्ट, versioned time-scale policy आवश्यक है। किसी fixed TT−UTC constant को वर्तमान तारीखों पर चुपचाप लागू न करें; चुने गए epoch के लिए offset source/provenance और validity दर्ज हो।
+3. Mean बनाम True nodes का निर्णय नियमावली और UI/engine contract में स्पष्ट हो; दोनों को एक ही फलादेश में चुपचाप न मिलाएँ।
+4. ग्रहों के event boundaries (राशि परिवर्तन, station आदि) shared core से निकले position/speed और robust root/bracketing tests से तय हों; केवल daily sampling से exact event time घोषित न करें।
+5. मौजूदा Muhurta personal-bala functions को सीधे import करने से पहले उनकी source interpretation, input requirements, test vectors और इस feature के scope से संगति की स्वतंत्र समीक्षा करें।
+6. वर्तमान code में उपलब्ध ग्रह स्थिति को “फलादेश” न समझें। गणना layer, classical rule/evidence layer और Hindi interpretation layer अलग रहें।
+
+### Audit की सीमा
+
+यह समीक्षा source files पढ़ने और repository code search पर आधारित है। इस चरण में test suite नहीं चलाया गया, ephemeris की स्वतंत्र numerical cross-check नहीं की गई, और कोई नया code path नहीं जोड़ा गया। अगला कार्य नियम-स्रोतों की प्राथमिकता तय करके ग्रहवार rule register भरना है।
