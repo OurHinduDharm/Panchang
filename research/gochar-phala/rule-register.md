@@ -504,3 +504,33 @@
 
 **स्रोत:** [Phaladīpikā 23.14–15, Sanskrit and translation](https://www.siva.sh/phaladeepika/23/11-15); [Phaladīpikā 23.20–22, Sanskrit and interpretation](https://nithinpalal.com/granthalaya/jyotisha/phaladipika/23); [Phaladīpikā 26.41 scan-derived translation context](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621598.html)।
 
+
+
+### Independent full-chart BAV reconstruction — published worked horoscope cross-check (26 दिसम्बर 2026)
+
+**Independent example chart (Jatakaveda, Study of Jyotisha, Ashtakavarga):**
+- Lagna Libra; Sun Cancer; Moon Taurus; Mars Aries; Mercury Leo; Jupiter Cancer; Venus Cancer; Saturn Sagittarius.
+- Source publishes all seven 12-sign BAV rows and also demonstrates the Sun BAV contributor-by-contributor.
+- The example uses the Varāhamihira Brihat Jātaka IX.1–8 table, including the Moon-BAV/Jupiter contributor list `1,4,7,8,10,11,12`.
+
+**Reconstruction:** From the eight natal reference signs (seven grahas + Lagna), each graha's eight contributor house-lists were applied, counting inclusively from the contributor's own sign (own sign = 1), and summing one point per qualifying contributor into each rāśi in Aries→Pisces order.
+
+**All seven computed arrays exactly match the published worked example:**
+
+| BAV | Computed Aries→Pisces array | Total | Published example |
+|---|---|---:|---|
+| Sun | `[3,4,3,6,3,2,5,2,6,6,3,5]` | 48 | exact |
+| Moon | `[4,7,3,3,3,3,5,3,4,4,6,4]` | 49 | exact |
+| Mars | `[3,4,4,4,2,2,5,2,6,2,2,3]` | 39 | exact |
+| Mercury | `[2,6,5,5,5,2,6,4,6,4,4,5]` | 54 | exact |
+| Jupiter | `[7,6,3,4,5,4,4,6,2,6,5,4]` | 56 | exact |
+| Venus | `[5,5,5,3,5,4,4,3,4,3,6,5]` | 52 | exact |
+| Saturn | `[3,5,4,4,3,1,4,1,3,4,3,4]` | 39 | exact |
+
+**Result:** This is a 7×12 positional match, not merely the aggregate 337 checksum. It independently validates the contributor counting direction, inclusive sign arithmetic, all seven row orientations, and the Varāhamihira table variant against a published worked horoscope.
+
+**Variant isolation:** If only the Phaladīpikā 1950 main-translation Moon-BAV/Jupiter list `1,2,4,7,8,10,11` is substituted, with this example's Jupiter in Cancer, the Moon BAV becomes `[4,7,3,3,3,4,5,3,4,4,6,3]`. Compared with the published Varāhamihira array, Leo (2nd from Cancer) gains one point and Pisces (12th from Cancer) loses one; total remains 49. This is a derived 1950-main variant, not the published Varāhamihira expected output.
+
+**Textual status remains separate from algorithm status:** The Varāhamihira alternate is independently reconstructed and chart-validated. The Phaladīpikā 1950 main reading remains preserved as its own named source variant; the original mnemonic's exact katapayādi decoding and edition/footnote history still need philological review before selecting a universal default.
+
+**Sources:** [Jatakaveda worked chart and all seven BAV rows](https://jatakaveda.com/library/study/ashtakavarga/); [Brihat Jātaka IX Sanskrit text](https://www.wisdomlib.org/hinduism/book/brihat-jataka-by-varahamihira-sanskrit-english/d/doc1501544.html); [Varāhamihira IX.1–7 contributor matrix](https://jatakaveda.com/library/teachers/varahamihira/the-eightfold-points/); [Phaladīpikā 23.3–9 Sanskrit/translations](https://www.siva.sh/phaladeepika/23).
