@@ -160,12 +160,19 @@ test("primary nakshatra prescription separates favored, mutually prohibited and 
  assert.deepEqual(counts,{favored:6,prohibited:7,unlisted:14});
  assert.equal(tradeNakshatraPrescription("sell",27),"unavailable");
 });
-test("Satika sale Amavasya exclusion is distinct from vipani Rikta rule",()=>{
+test("Satika sale tithi gloss and Vipani weekday rule retain separate provenance",()=>{
  for(const saleProfile of ["nss-2016-eight-grahas","strict-nine-graha-research"]){
-  assert.ok(tradeDecision({...sale,saleProfile,tithi:29}).failed.includes("amavasya"));
-  assert.ok(!tradeDecision({...sale,saleProfile,tithi:14}).failed.includes("amavasya"));
+  const amavasya=tradeDecision({...sale,saleProfile,tithi:29});
+  assert.ok(amavasya.failed.includes("amavasya"));
+  const riktaSale=tradeDecision({...sale,saleProfile,tithi:3});
+  assert.ok(riktaSale.failed.includes("rikta-tithi"));
+  assert.ok(!tradeDecision({...sale,saleProfile,weekday:2}).failed.includes("tuesday"));
+  assert.ok(tradeDecision({...sale,saleProfile}).source.includes("Satika"));
  }
  assert.ok(!tradeDecision({...shop,tithi:29}).failed.includes("amavasya"));
+ assert.ok(tradeDecision({...shop,tithi:3}).failed.includes("rikta-tithi"));
+ assert.ok(tradeDecision({...shop,weekday:2}).failed.includes("tuesday"));
+ assert.ok(tradeDecision({...sale,saleProfile:"nss-2016-eight-grahas"}).source.includes("NSS 2016"));
 });
 
 test("both traditional commentaries allow benefics in second house for sale",()=>{
