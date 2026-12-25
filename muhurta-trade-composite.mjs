@@ -120,9 +120,12 @@ export function tradeGeneralScreen(row,activity="buy"){
   moonNature:chart?.moon?.nature,mercuryNature:chart?.mercury?.nature});
  if(kuna.status==="malefic")failed.push("mc1.32-kuna-navamsa-"+kuna.lord);
  else if(kuna.status==="unresolved")missing.push("mc1.32-kuna-navamsa-"+(kuna.reason??"unknown"));
- // Printed Piyushadhara p.26 event buffers are not yet tied to complete
- // eclipse/utpata/graha-yuddha evidence or the commercial task exceptions.
- scopeReview("mc1.32-event-buffer-scope");
+ // MC 1.32 opens with "sarvasmin ... śubhe": its event prohibitions
+ // apply to auspicious work generally, including trade absent a specific
+ // source-backed exception. Full eclipse/utpata/graha-yuddha/graha-bhinna
+ // nakshatra evidence is not yet supplied by the engine, so fail closed
+ // as missing calculation evidence rather than unresolved activity scope.
+ missing.push("mc1.32-event-buffer-evidence");
  if(row?.yoga?.barred===true)failed.push("nitya-yoga");
  else if(row?.yoga?.barred!==false)missing.push("nitya-yoga");
  const bhadra=row?.decision?.bhadra;
