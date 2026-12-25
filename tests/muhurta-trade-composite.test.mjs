@@ -113,7 +113,7 @@ test("shared real ephemeris partitions feed all trade activities without publica
 
 test("general research screen covers MC1.34 evidence and preserves urgent-only relief",()=>{
  const base={calendar:{masa:{kind:"ordinary"},kshaya:false,vriddhi:false,mahapata:null},
-  limbs:{tithi:1},lagna:{navamshaRashi:2},grahas:{sun:{house:3,navamshaHouse:3,nature:"malefic"},moon:{house:4,navamshaHouse:4,nature:"benefic"},mars:{house:6,navamshaHouse:6,nature:"malefic"},mercury:{house:3,navamshaHouse:7,nature:"benefic"},jupiter:{house:2,navamshaHouse:9,nature:"benefic"},venus:{house:10,navamshaHouse:10,nature:"benefic"},saturn:{house:11,navamshaHouse:11,nature:"malefic"},rahu:{house:3,navamshaHouse:3,nature:"malefic"},ketu:{house:9,navamshaHouse:9,nature:"malefic"}}};
+  limbs:{tithi:1},dailyDefect:null,lagna:{navamshaRashi:2},grahas:{sun:{house:3,navamshaHouse:3,nature:"malefic"},moon:{house:4,navamshaHouse:4,nature:"benefic"},mars:{house:6,navamshaHouse:6,nature:"malefic"},mercury:{house:3,navamshaHouse:7,nature:"benefic"},jupiter:{house:2,navamshaHouse:9,nature:"benefic"},venus:{house:10,navamshaHouse:10,nature:"benefic"},saturn:{house:11,navamshaHouse:11,nature:"malefic"},rahu:{house:3,navamshaHouse:3,nature:"malefic"},ketu:{house:9,navamshaHouse:9,nature:"malefic"}}};
  const row=(barred,state,extra={})=>({...base,...extra,yoga:{barred},decision:{...extra.decision,bhadra:extra.decision?.bhadra??{state,reason:"fixture"}}});
  const baseline=tradeGeneralScreen(row(false,"absent"),"buy");
  assert.equal(baseline.status,"unavailable");
@@ -152,12 +152,15 @@ test("general research screen covers MC1.34 evidence and preserves urgent-only r
  assert.ok(tradeGeneralScreen(row(false,"absent",{calendar:{...base.calendar,vriddhi:true}})).failed.includes("tithi-vriddhi"));
 
  assert.ok(tradeGeneralScreen(row(false,"absent",{dailyDefect:{ordinal:14}})).failed.includes("mc1.38-39-day-slot-14"));
+  assert.ok(tradeGeneralScreen(row(false,"absent",{durmuhurta:{start:1,end:2}})).scopeBlockers.length===0);
+  assert.ok(!tradeGeneralScreen(row(false,"absent",{durmuhurta:{start:1,end:2}})).failed.some(x=>x==="durmuhurta"));
+  assert.ok(tradeGeneralScreen(row(false,"absent",{dailyDefect:undefined})).missing.includes("mc1.38-39-day-defect-evidence"));
  assert.ok(tradeGeneralScreen(row(false,"absent",{mc132Buffer:{kind:"midday"}})).failed.includes("mc1.32-midday-midpoint-20-palas"));
  assert.ok(tradeGeneralScreen(row(false,"absent",{pakshaRandhra:{ordinal:8}})).failed.includes("mc1.36-randhra-tithi-8"));
  assert.ok(tradeGeneralScreen(row(false,"absent",{pakshaRandhraUnresolved:true})).missing.includes("mc1.36-exact-tithi-start"));
  assert.ok(tradeGeneralScreen(row(false,"absent",{bhadraResearch:{status:"partial"}})).missing.includes("bhadra-detailed-boundaries-unresolved"));
  assert.ok(tradeGeneralScreen(row(false,"absent",{bhadraResearch:{status:"unresolved"}})).missing.includes("bhadra-detailed-boundaries-unresolved"));
- assert.ok(tradeGeneralScreen(row(false,"absent",{durmuhurta:{start:1,end:2}})).missing.includes("durmuhurta-trade-scope-review"));
+ assert.ok(tradeGeneralScreen(row(false,"absent",{durmuhurta:{start:1,end:2}})).scopeBlockers.length===0);
  assert.ok(tradeGeneralScreen(row(false,"absent",{decision:{bhadra:{state:"absent"},vedha:{blocked:["moon"],uncertain:[],clearPada:[]}}})).failed.includes("sapta-shalaka-moon"));
 });
 test("primary nakshatra prescription separates favored, mutually prohibited and unlisted stars",()=>{
