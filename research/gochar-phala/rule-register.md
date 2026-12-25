@@ -456,3 +456,33 @@
 - इन सूचियों का software fixture बनने से पहले Sanskrit mnemonic decoding और कम-से-कम एक स्वतंत्र edition/standard BAV reference से entry-by-entry verification आवश्यक है।
 
 **मूल scan images:** [printed p. 258, Slokas 3–4](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/295.jpg); [printed p. 259, Slokas 5–6](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/296.jpg); [printed p. 260, Slokas 7–8 and variants](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/297.jpg); [printed p. 261, Slokas 9–10](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/298.jpg)।
+
+
+### BAV entry-by-entry cross-check — independent Sanskrit transcription और variant audit (25 दिसम्बर 2026)
+
+**मिलान का आधार:** 1950 Sastri translation table (pp.258–261) को Granthālayaḥ के स्वतंत्र IAST/Sanskrit transcription और decoded explanation (Phaladīpikā 23.3–9) से contributor-by-contributor मिलाया गया। Siva.sh का chapter 23 transcription/translation और एक अलग open-source BAV implementation केवल secondary cross-check हैं; उन्हें primary authority नहीं माना गया।
+
+**निष्कर्ष:**
+- सूर्य, मंगल, बुध, गुरु, शुक्र और शनि के सभी 8 contributor sets 1950 मुख्य अनुवाद और Granthālayaḥ की decoded सूची में मेल खाते हैं।
+- चन्द्र BAV में केवल **गुरु से गिने गए स्थान** पर अंतर है: 1950 मुख्य अनुवाद `1,2,4,7,8,10,11`; Granthālayaḥ/Siva.sh और 1950 footnote में दिया Varāhamihira variant `1,4,7,8,10,11,12`।
+- यह अंतर कुल bindu count नहीं बदलता (दोनों में 7); लेकिन natal Jupiter की राशि से गिनने पर BAV के दो अलग राशियों में बिन्दु स्थानांतरित करता है। अतः aggregate 337 checksum इस variant को पकड़ नहीं सकता।
+- स्वतंत्र code table में भी चन्द्र-BAV/गुरु वाला दूसरा क्रम है। चूँकि code स्वयं BPHS-derived होने का दावा करता है और उसके सभी text-critical readings की स्वतंत्र provenance यहाँ सत्यापित नहीं हुई, उसे corroboration भर माना गया है, निर्णायक textual authority नहीं।
+- 1950 मुख्य पाठ को primary project baseline रखें; Varāhamihira/अन्य पाठांतर को अलग named variant रखें। दोनों को एक table में मिलाना निषिद्ध।
+
+**Algorithmic construction (text-derived, implementation-neutral):** प्रत्येक BAV ग्रह के लिए आठ natal contributors (सात ग्रह + लग्न) में से हर contributor की जन्मराशि से उस BAV की सूची में दिए प्रत्येक 1–12 स्थान तक राशि गिनें; उस target राशि को एक शुभ बिन्दु दें। सभी आठ contributors के बाद प्रत्येक राशि का कुल 0–8 होगा। यह ग्रह-विशिष्ट BAV है; सात BAV का राशि-वार योग अलग SAV है। यह परिभाषा अध्याय 23.2–3 और 23.10 की व्याख्या से मेल खाती है।
+
+**Reproducible synthetic fixture (1950 primary variant):**
+- Natal sign mapping: Sun=Aries(0), Moon=Taurus(1), Mars=Gemini(2), Mercury=Cancer(3), Jupiter=Leo(4), Venus=Virgo(5), Saturn=Libra(6), Lagna=Scorpio(7); indices 0–11 follow Aries→Pisces.
+- Expected BAV arrays in Aries→Pisces order:
+  - Sun: `[6,3,4,4,3,3,4,3,4,5,5,4]` (48)
+  - Moon: `[3,4,3,4,4,4,4,6,2,4,6,5]` (49)
+  - Mars: `[4,3,4,5,4,4,2,2,2,5,2,2]` (39)
+  - Mercury: `[5,3,6,5,4,5,3,4,6,4,4,5]` (54)
+  - Jupiter: `[4,5,5,5,3,5,4,5,5,4,5,6]` (56)
+  - Venus: `[4,6,5,4,3,4,2,5,6,4,4,5]` (52)
+  - Saturn: `[4,3,2,4,4,1,3,3,3,3,5,4]` (39)
+- Under the Varāhamihira alternate Moon-BAV/Jupiter contributor set, the Moon array changes only at Cancer and Virgo: Cancer 4→5, Virgo 4→3; total remains 49. This explicitly demonstrates why total-only checksum is insufficient.
+
+**स्थिति:** `1950_MAIN_TRANSLATION_RECONSTRUCTED / SIX_OF_SEVEN_BAV_TABLES_CROSSCHECKED / MOON_JUPITER_VARIANT_OPEN`. Synthetic fixture is suitable for later unit tests after the selected textual baseline is approved; no production implementation yet.
+
+**Independent cross-check references:** [Granthālayaḥ Phaladīpikā 23.3–9](https://nithinpalal.com/granthalaya/jyotisha/phaladipika/23); [Siva.sh Phaladīpikā 23.3 and 23.6–9](https://www.siva.sh/phaladeepika/23/3); [C.S. Patel, Ashtakavarga discussion of Varāhamihira/BAV](https://storage.yandexcloud.net/j108/library/lww9wzia/C.S._Patel_-_Ashtakavarga.pdf#page=58); [secondary implementation table (corroboration only)](https://github.com/northtara/jyotishganit/blob/main/jyotishganit/components/ashtakavarga.py)।
