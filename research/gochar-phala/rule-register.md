@@ -551,3 +551,30 @@
 **Algorithm validation status:** Varāhamihira variant का स्वतंत्र published worked-chart पर 7×12 exact match पहले दर्ज है। Phaladīpikā 1950 main variant के लिए 7×12 arrays का अपना synthetic fixture मौजूद है; उसी published example पर Moon row का derived alternate अलग है। यह textual decode पूरा करता है, पर 1950-main variant का independent published full-chart fixture अभी भी उपयोगी अगला verification होगा।
 
 **स्रोत:** [VedicReader, Phaladīpikā 23.3–9 word-by-word Kaṭapayādi decoding](https://jyotisha.vedicreader.com/s/shl?s=47d5ce26121&sec=%E0%A4%B6%E0%A5%8D%E0%A4%B2%E0%A5%8B%E0%A4%95+%E0%A5%A7%E0%A5%AD); [Sastri 1950 edition, chapter 23 and explicit Varāhamihira footnote](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621595.html); [C.S. Patel & C.A. Subramania Aiyar, *Ashtakavarga*, pp.22](https://storage.yandexcloud.net/j108/library/lww9wzia/C.S._Patel_-_Ashtakavarga.pdf#page=62); [Bṛhat Jātaka IX.2](https://www.wisdomlib.org/hinduism/book/brihat-jataka-by-varahamihira-sanskrit-english/d/doc1501544.html)।
+
+
+### Chapter 24 SAV selection vs Chapter 26 BAV transit rule — scope correction (26 दिसम्बर 2026)
+
+**Important numbering correction:** The 6th/8th/12th exclusion previously discussed is **Phaladīpikā 24.40**, not 26.40. Chapter 24 is *Horasāra-stated Ashtakavarga effects*; Chapter 26 is *Gocaraphala*. Do not label 24.39–40 as 26.39–40.
+
+**Chapter 24 context:**
+- 24.37 grades sign totals: >30 favourable, 25–30 middle, below 25 difficult. A single BAV can only contain 0–8 bindus, so these thresholds necessarily concern a combined total (SAV), not an individual planet's BAV.
+- 24.38–39 compare total figures across houses from Lagna and describe house results.
+- 24.40 says to leave out the 6th, 8th and 12th when selecting the best signs for auspicious undertakings. Its stated purpose is choosing signs for `śubhakārya`, not overriding every planet-specific transit judgement.
+- Thus 24.37–40 are SAV/combined-house-total and auspicious-activity selection rules.
+
+**Chapter 26.41 context:**
+- Exact 1950 Sanskrit scan text: `यत्राऽधिकविन्दवः स्युस्तत्र स्थितो गोचरतो ग्रहेन्द्रः । तद्वत्फलं प्राह शुभं व्ययारिस्थितो वाऽपि शुभं विधत्ते ॥४१॥`
+- Sastri's 1950 translation says planets transiting Rasis with more benefic dots in the Ashtakavarga give good results, even when those Rasis are 12th, 6th or 8th.
+- Chapter 23.10 explicitly interprets a planet's transit through a Rasi containing many benefic dots in **its own Ashtakavarga chart** as producing very good results. Read together, this is the strongest source-supported reading of 26.41: the transiting planet's own BAV, not SAV.
+- Chapter 26.1 establishes Janma Chandra-rāśi as the principal reference for Gocharaphala. Therefore the 12th/6th/8th exception in 26.41 is most reasonably read relative to the natal Moon sign; this is contextual, not repeated explicitly in 26.41 itself.
+
+**Operational interpretation (provisional, high confidence):**
+1. For general planet transit result, inspect the transiting planet's own natal BAV bindu count in the sign it is currently transiting.
+2. A high/greater bindu result in that BAV can support a favourable transit result even when the sign is 12th/6th/8th from natal Moon.
+3. Do not apply Chapter 24.40's dusthana exclusion as a blanket veto to this planet-specific BAV transit result; 24.40 concerns selection of signs for auspicious undertakings using combined sign totals.
+4. Do not claim that 26.41 authorizes marriage/ceremony/muhurta in a 6th/8th/12th sign. Chapter 24.40 explicitly excludes those for auspicious undertakings.
+5. **Threshold remains unresolved:** neither 26.41 nor 23.10 defines a numeric cutoff for “adhika/bahu” bindus in this use. Do not silently hardcode 5+, >4, or another threshold. Need an independent commentary or worked example before numeric classification.
+6. **Free Moon-sign-only MVP:** cannot calculate the transiting planet's own natal BAV without all seven natal graha signs and Lagna. The BAV rule remains unavailable in that MVP; do not substitute SAV or a fabricated partial BAV.
+
+**Sources:** [Phaladīpikā 23.10 translation, own Ashtakavarga](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/298); [Phaladīpikā 26.1, Janma Moon reference](https://www.siva.sh/phaladeepika/26/1); [Phaladīpikā 26.41 Sanskrit and translation](https://www.siva.sh/phaladeepika/26/41); [1950 edition page 338 / printed p.303, 26.41](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/338); [Phaladīpikā 24.37–40 combined totals and auspicious-action selection](https://vedicpupil.in/library/books/phaladeepika/chapter-24)।
