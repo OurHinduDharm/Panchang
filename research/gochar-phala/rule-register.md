@@ -1166,7 +1166,7 @@ A file surfaced at a random download host under the title *Ashtakavarga System o
 **Scope and interpretation:**
 - This is a modern, Saturn-specific Sade-Sati model; it is not a rule from Phaladīpikā 26.33 or 26.41 and it does not establish a universal BAV-over-Moon priority for Sun, Mars or Jupiter.
 - The author says Sade Sati may be beneficial if the above factors are present. The book's categorical phrase “cannot be bad” should be attributed as the author's formulation, not treated by our software as a guarantee or a mathematically sufficient condition.
-- The hard example of Saturn 12th from Moon with 6 Saturn-BAV points becomes favourable on the Saturn-BAV axis under the same book's Ch.XIII cross-chapter scale (5–8 strong), but the overall result still needs Dasha, SAV >30 per each Moon-relative sign, Saturn sign dignity, Moon Nakshatra context and aspects. The text does not refer to the extra “3rd from natal Saturn” in the Praśna Mārga XXXII example. It therefore offers the strongest modern framework found so far, not a complete resolution of that older textual puzzle.
+- The hard example of Saturn 12th from Moon with 6 Saturn-BAV points falls in the strong Saturn-BAV band under the same book's Ch.XIII scale (5–8). Ch.XV separately lists beneficial Dasha, SAV >30 in each Moon-relative 12/1/2, own/friendly Saturn sign, favourable Moon-surrounding Nakṣatras and benefic/malefic aspects. The text does not explicitly say whether these six items are all jointly required or whether each is a separate mitigating condition; do not impose an all-six conjunction. It also does not refer to the extra “3rd from natal Saturn” in the Praśna Mārga XXXII example. It therefore offers the strongest modern framework found so far, not a complete resolution of that older textual puzzle.
 
 **Chapter VIII, printed p.55 — sign-based donor Kakṣā timing (scan visually verified):**
 - Each 30° Rāśi is divided into eight equal 3°45′ parts; Kakṣā lords in order are Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon, Lagna.
@@ -1187,3 +1187,14 @@ A file surfaced at a random download host under the title *Ashtakavarga System o
 **Public product boundary:** This model requires Saturn's natal BAV, SAV distribution, Dasha, Saturn sign dignity, natal Moon Nakshatra context and planetary aspects. It cannot be reproduced from Moon-sign alone. If ever offered, label it as a separate modern “Mehta/K.N. Rao-guided Sade-Sati synthesis” and do not imply that it is a settled classical rule. No fear/death wording from this book is to be exposed.
 
 **Sources:** [M.S. Mehta, Ashtakvarga: Concept & Application, 2nd revised ed. (2002), full PDF](https://storage.yandexcloud.net/j108/library/lahxrclh/M.S._Mehta_-_Ashtakvarga_-_concept_%26_application.pdf); [printed p.45 / Ch.XIII, scanned image](https://storage.yandexcloud.net/j108/library/lahxrclh/M.S._Mehta_-_Ashtakvarga_-_concept_%26_application.pdf#page=45); [printed p.54 / Ch.XV, scanned image](https://storage.yandexcloud.net/j108/library/lahxrclh/M.S._Mehta_-_Ashtakvarga_-_concept_%26_application.pdf#page=54); [printed p.55 / Ch.VIII Kakṣā, scanned image](https://storage.yandexcloud.net/j108/library/lahxrclh/M.S._Mehta_-_Ashtakvarga_-_concept_%26_application.pdf#page=55); [official Journal of Astrology April–June 1999 issue, Vol.3-9](https://www.journalofastrology.com/product_details.php?item_id=169); [official July–September 1998 issue, Vol.2-6](https://www.journalofastrology.com/product_details.php?category_id=51&item_id=166).
+
+
+**Comparison with Vinay Aditya (keep thresholds distinct):**
+
+| Modern source | Saturn-BAV guidance for Sāḍhesātī | Other conditions / limitation |
+|---|---|---|
+| Vinay Aditya, Practical Ashtakavarga, Ch.15 | 5/6/7 favourable; 0/1/2 adverse; 3 mixed; Ch.3 general scale says 4 average | Retrograde/direct, combustion, Nakṣatra lord, Tara, Navāṃśa lord and Kakṣā; source does not give a specific 8-bindus category in the Ch.15 example wording |
+| M.S. Mehta, Ashtakvarga: Concept & Application, Ch.XIII + XV | Ch.XIII: 0–3 weak, 4 neutral, 5–8 strong; Ch.XV applies “more benefic points” in Saturn BAV to Moon-relative 12/1/2 | Ch.XV also lists Dasha, >30 SAV in each of the three signs, Saturn own/friendly sign, Moon-neighbour Nakṣatras and aspects; conjunction vs alternative status of six criteria is not explicit |
+
+The numerical bands are broadly aligned at the 5–7 points mentioned by Vinay Aditya, but Mehta explicitly places 8 in the strong band and 4 in the neutral band. Neither modern source changes Phaladīpikā 23.11's own verse-by-verse scale or proves a universal classical precedence.
+
