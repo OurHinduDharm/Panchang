@@ -988,3 +988,13 @@ These agree with the named exceptions in Phaladīpikā 26.3–6.
 7. The separate Praśna Mārga XXXII note about Saturn 12th from Moon / 3rd from Saturn / 6 BAV points remains unresolved; Chapter XXII's Vāma-Vedha doctrine does not by itself solve that BAV-vs-Moon collision.
 
 **Sources:** [Praśna Mārga 22.34–55 Sanskrit and translation](https://nithinpalal.com/granthalaya/jyotisha/prashna-marga/22); [B.V. Raman, Praśna Mārga Part II, Chapter XXII, stanzas 34–55](https://www.scribd.com/document/1092479842/Jyotish_1999_B.V. Raman_PRASNA MARGA_vol.2-pdf); [same text at StudyRes, pp.219 onward](https://studyres.com/doc/6415459/prasnamarga-ii---saptarishis-astrology?page=219); [Phaladīpikā 26.3–8](https://www.siva.sh/phaladeepika/26); [B.V. Raman, Hindu Predictive Astrology, Chapter XXXIV](https://it.scribd.com/document/808320122/Hindu-Predictive-Astrology-BV-Raman).
+
+### Praśna Mārga 22.35 — the three-layer Gochar rule in one Sanskrit verse
+
+The source's Sanskrit line 22.35 explicitly places the own-Ashtakavarga and Moon-relative Gochar in the same rule before naming Vedha and Vāma-Vedha. The Granthālayaḥ rendering reads: a good transit place counted from the Moon, considered in the planet's own Ashtakavarga, does not give its good result if another planet occupies the paired Vedha sign; a planet occupying the Vedha sign can give good when another planet occupies its paired Vedhya sign. The Sanskrit ending names Vedha and Vāma-Vedha.
+
+**What this establishes:** Praśna Mārga has a source-attested combined framework with three distinct inputs: (1) Moon-relative Gochara place, (2) that planet's own Ashtakavarga, and (3) directional Vedha/Vāma-Vedha occupancy. It supports a named Praśna Mārga synthesis profile rather than a synthetic combination invented by the project.
+
+**What it does not establish:** 22.35 speaks of a favourable Moon-relative transit place. It does not give a clear outcome for the hard case in Praśna Mārga XXXII's note: Saturn 12th from Moon (a difficult Moon-house) while the same sign is 3rd from Saturn and has 6 bindus in Saturn's own BAV. Raman explicitly says that conflict is difficult and refers to his separate book. Therefore retain this special BAV-vs-Moon conflict as unresolved; do not cite 22.35 as its solution.
+
+**Source:** [Praśna Mārga 22.35 Sanskrit and translation](https://nithinpalal.com/granthalaya/jyotisha/prashna-marga/22); [Praśna Mārga XXXII note after stanza 21](https://studyres.com/doc/6415459/prasnamarga-ii---saptarishis-astrology?page=219).
