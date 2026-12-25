@@ -120,7 +120,16 @@ test("general research screen covers MC1.34 evidence and preserves urgent-only r
  assert.equal(baseline.evaluatedStatus,"unavailable");
  
  assert.deepEqual(baseline.scopeBlockers,[]);
- assert.deepEqual(baseline.evidenceMissing,["mc1.32-event-buffer-evidence"]);
+ assert.deepEqual(baseline.evidenceMissing,["mc1.32-event-buffer-evidence","sapta-shalaka-evidence"]);
+ const blocked=tradeGeneralScreen(row(false,"absent",{decision:{vedha:{blocked:["saturn"],uncertain:[],clearPada:[]}}}),"buy");
+ assert.equal(blocked.evaluatedStatus,"not-matched");
+ assert.ok(blocked.failed.includes("sapta-shalaka-saturn"));
+ assert.deepEqual(blocked.scopeBlockers,[]);
+ const uncertain=tradeGeneralScreen(row(false,"absent",{decision:{vedha:{blocked:[],uncertain:["jupiter"],clearPada:[]}}}),"buy");
+ assert.equal(uncertain.evaluatedStatus,"unavailable");
+ assert.ok(uncertain.evidenceMissing.includes("sapta-shalaka-jupiter"));
+ const clearPada=tradeGeneralScreen(row(false,"absent",{decision:{vedha:{blocked:[],uncertain:[],clearPada:["venus"]}}}),"buy");
+ assert.ok(clearPada.relieved.includes("sapta-shalaka-different-pada-venus"));
  assert.equal(tradeGeneralScreen(row(false,"unknown")).evaluatedStatus,"unavailable");
  assert.equal(tradeGeneralScreen(row(true,"absent")).evaluatedStatus,"not-matched");
  assert.ok(!baseline.missing.some(x=>x.startsWith("mc1.32-kuna-navamsa")));
@@ -149,7 +158,7 @@ test("general research screen covers MC1.34 evidence and preserves urgent-only r
  assert.ok(tradeGeneralScreen(row(false,"absent",{bhadraResearch:{status:"partial"}})).missing.includes("bhadra-detailed-boundaries-unresolved"));
  assert.ok(tradeGeneralScreen(row(false,"absent",{bhadraResearch:{status:"unresolved"}})).missing.includes("bhadra-detailed-boundaries-unresolved"));
  assert.ok(tradeGeneralScreen(row(false,"absent",{durmuhurta:{start:1,end:2}})).missing.includes("durmuhurta-trade-scope-review"));
- assert.ok(tradeGeneralScreen(row(false,"absent",{decision:{bhadra:{state:"absent"},vedha:{blocked:["moon"],uncertain:[]}}})).missing.includes("sapta-shalaka-trade-scope-review"));
+ assert.ok(tradeGeneralScreen(row(false,"absent",{decision:{bhadra:{state:"absent"},vedha:{blocked:["moon"],uncertain:[],clearPada:[]}}})).failed.includes("sapta-shalaka-moon"));
 });
 test("primary nakshatra prescription separates favored, mutually prohibited and unlisted stars",()=>{
  const counts={favored:0,prohibited:0,unlisted:0};
