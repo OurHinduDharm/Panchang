@@ -41,6 +41,8 @@
 
 पीयूषधारा का उपलब्ध डिजिटल पाठ आंशिक है; श्लोक 2.16 की निर्णायक टीका-पंक्ति इस जाँच में नहीं मिली। अतः अभी यह नहीं कहा जा सकता कि टीका किस सूची का समर्थन करती है या दोनों में से कौन-सा पाठ किसी विशिष्ट संस्करण का मूल मुद्रण है।
 
+**स्रोत-तुलना:** [Karma Sakha](https://karmasakha.com/texts/muhurta-chintamani), [Vishvasa](https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/) और [VedicPupil](https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-2/verse-16) में चित्रा-पाठ; [AstroFusion](https://learning.astro-fusion.com/en/books/muhurta-chintamani/chapter/2/verse/16) में Joshi-edition पृष्ठ 138 का OCR-सुधारित आर्यमन्-पाठ; [Pīyūṣadhārā catalogue](https://indike.org/pramana/in.astro.muhurta.nibandha.muhurtachintamani%21piyusadhara) में scan-स्रोत का रिकॉर्ड और आंशिक digitisation। searchable प्रतिलिपियाँ मुद्रित scan की प्रत्यक्ष पुष्टि नहीं हैं।
+
 **स्थिति: C — पाठान्तर अनिर्णीत।** दोनों पाठों में छह नक्षत्र हैं, लेकिन चित्रा और उत्तराफाल्गुनी में विकल्प-भेद है। मौजूदा उत्पादन सूची चित्रा वाला पाठ लागू करती है; उसे अभी बदलना या दूसरा नक्षत्र जोड़ना उचित नहीं। पहले प्रयुक्त संस्करण और उसकी मुद्रित प्लेट/टीका को मिलाएँ। क्रय, विक्रय और विपणि अलग गतिविधियाँ रहें; 2.17 के ग्रह-भाव विधान को बिना व्याकरण/टीका-पुष्टि लागू न करें।
 
 ## 3. मुहूर्तचिन्तामणि 2.17 — विक्रय और विपणि
