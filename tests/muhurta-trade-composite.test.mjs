@@ -119,11 +119,12 @@ test("general research screen covers MC1.34 evidence and preserves urgent-only r
  assert.equal(baseline.status,"unavailable");
  assert.equal(baseline.evaluatedStatus,"matched");
  assert.deepEqual(baseline.evidenceMissing,[]);
- assert.deepEqual(baseline.scopeBlockers,["mc1.32-event-buffer-scope"]);
+ assert.deepEqual(baseline.scopeBlockers,[]);
+ assert.deepEqual(baseline.evidenceMissing,["mc1.32-event-buffer-evidence"]);
  assert.equal(tradeGeneralScreen(row(false,"unknown")).evaluatedStatus,"unavailable");
  assert.equal(tradeGeneralScreen(row(true,"absent")).evaluatedStatus,"not-matched");
  assert.ok(!baseline.missing.some(x=>x.startsWith("mc1.32-kuna-navamsa")));
- assert.ok(baseline.missing.includes("mc1.32-event-buffer-scope"));
+ assert.ok(baseline.missing.includes("mc1.32-event-buffer-evidence"));
  assert.equal(tradeGeneralScreen(row(false,"relief")).status,"not-matched");
  assert.deepEqual(tradeGeneralScreen(row(false,"relief")).failed,["bhadra-relief-urgent-only"]);
  assert.deepEqual(tradeGeneralScreen(row(false,"relief")).relieved,["bhadra-fixture"]);
