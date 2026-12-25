@@ -127,9 +127,9 @@ test("knowledge data is shared and describes both distinct Bhadrā methods",asyn
 
 test("all eight Muhurta Chintamani mukha-puccha prahara pairs remain unchanged",()=>{
  const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
- const block=source.match(/const bhadraPraharRules\\s*=\\s*\\{([\\s\\S]*?)\\n\\s*\\};/);
+ const block=source.match(/const bhadraPraharRules\s*=\s*\{([\s\S]*?)\n\s*\};/);
  assert.ok(block,"the dedicated Bhadrā prahara rule table must remain explicit");
- const rows=[...block[1].matchAll(/(\\d+)\\s*:\\s*\\{\\s*mukha\\s*:\\s*(\\d+)\\s*,\\s*puccha\\s*:\\s*(\\d+)\\s*\\}/g)]
+ const rows=[...block[1].matchAll(/(\d+)\s*:\s*\{\s*mukha\s*:\s*(\d+)\s*,\s*puccha\s*:\s*(\d+)\s*\}/g)]
   .map(([,tithi,mukha,puccha])=>[Number(tithi),Number(mukha),Number(puccha)]);
  assert.deepEqual(rows,[
   [3,5,8],[7,2,1],[10,7,6],[14,4,3],
