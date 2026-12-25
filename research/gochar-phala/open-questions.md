@@ -349,3 +349,10 @@
 - [x] The Praśna Mārga XXXII Saturn 12th from Moon / 3rd from Saturn / 6-bindu problem is not solved merely by its Chapter XXII Vāma-Vedha rule; that BAV/Moon conflict remains open.
 
 **Text reference:** [Praśna Mārga 22.34–55 Sanskrit and translation](https://nithinpalal.com/granthalaya/jyotisha/prashna-marga/22); [B.V. Raman, Part II, Chapter XXII](https://www.scribd.com/document/1092479842/Jyotish_1999_B.V. Raman_PRASNA MARGA_vol.2-pdf).
+
+### Praśna Mārga 22.35 combined rule — scope note
+
+- [x] 22.35's Sanskrit and translation place Moon-relative good Gochar, the planet's own Ashtakavarga and Vedha/Vāma-Vedha in the same rule. This validates a named three-layer Praśna Mārga synthesis; it is not a project-invented hybrid.
+- [x] 22.35 is scoped to a good place counted from the Moon. It does not directly tell us what to do when the Moon-relative house is adverse (e.g. Saturn 12th) while the own-BAV sign has 6 bindus.
+- [x] Do not claim that 22.35 solves the Praśna Mārga XXXII Saturn 12th Moon / 3rd from Saturn / 6-bindu example. Raman explicitly calls that a tough reconciliation and refers to Ashtakavarga System of Prediction.
+- [ ] Continue seeking the cited Ashtakavarga System of Prediction treatment; until then keep this edge case unresolved and do not invent Moon-over-BAV or BAV-over-Moon priority.
