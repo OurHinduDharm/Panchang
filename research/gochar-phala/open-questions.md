@@ -131,3 +131,15 @@
 - [x] Project primary baseline: Phaladīpikā 1950 main list; Varāhamihira अलग named variant; कोई silent merge नहीं।
 - [ ] Phaladīpikā 1950-main variant के लिए किसी स्वतंत्र published full natal chart पर 7×12 BAV arrays का पूरा worked-example cross-check।
 
+
+
+## Chapter 24 SAV vs Chapter 26 BAV — scope and threshold (26 दिसम्बर 2026)
+
+- [x] Numbering corrected: dusthana exclusion is Phaladīpikā 24.40, not 26.40.
+- [x] 24.37's >30 / 25–30 / below-25 grading cannot be BAV (BAV maximum 8); it is a combined total/SAV context. 24.38–40 compare house totals and exclude 6/8/12 for auspicious undertakings.
+- [x] 26.41 is a distinct planet-transit rule. Chapter 23.10 explicitly says the planet gives very good results when it transits a sign with many benefic dots in its own Ashtakavarga; this supports reading 26.41 as the transiting planet's own BAV.
+- [x] 26.1 sets natal Moon sign as the principal Gochar reference; reading 26.41's 12/6/8 exception from natal Moon is contextually supported, but not repeated explicitly in 26.41.
+- [x] Do not use 24.40 as a blanket veto against 26.41 BAV transit results; 24.40 concerns selecting signs for auspicious undertakings.
+- [ ] Numeric meaning of `adhika/bahu bindavaḥ` in 26.41 remains open. No hardcoded BAV threshold (e.g. 5+) until supported by a commentary or worked example.
+- [x] Free Moon-sign-only MVP cannot calculate a planet's own natal BAV without all seven natal graha signs and Lagna; do not replace it with SAV or partial BAV.
+
