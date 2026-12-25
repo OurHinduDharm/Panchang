@@ -731,3 +731,17 @@ Store these as distinct signals; apply only the explicitly supported local opera
 7. **Star-based/timing layers:** 26.25–29 and 26.35 onward are separate nakṣatra/body-lattā frameworks; do not mix with rāśi-vedha.
 
 No single net score, weighted sum, or hierarchy is approved at this stage.
+
+
+### 26.30 — grammar of sva / aspect strength (cross-source note, 26 दिसम्बर 2026)
+
+- 1950 Sastri translation (printed p.299) reads the final condition as the two transit planets being aspected by their **respective inimical planets**.
+- VedicPupil's Hindi translation reads the last clause as both kinds of planet becoming fruitless when a planet is seen by its own enemy.
+- Granthālayaḥ renders the last clause as “a planet seen by its enemy, and one seen by itself.” The published Sanskrit text across these sources is substantially the same: `yaḥ śatruṇā svena vilokitaśca`.
+- Therefore, the first two conditions are stable: (i) bad-result planet aspected by a benefic; (ii) good-result planet aspected by a malefic. The final `svena` construction has a genuine syntactic/translation disagreement. Keep Sastri's 1950 interpretation as primary, but do not claim the “self-aspected” alternative is disproved without a commentary.
+- Chapter 2.23 supplies the text's own sign-based graha-dṛṣṭi strengths (quarter, half, three-quarter and full, including special full aspects). 26.30 itself gives no minimum strength threshold. Record the actual aspect-strength fraction as an input; do not convert every fractional aspect into total cancellation, and do not assume only full aspect counts.
+- Chapter 2.21–23 gives natural + temporary relationship context for friendship/enmity, but 26.30 does not say whether its `śatru` means ordinary enemy, atiśatru or every natural/temporary enemy. This remains open.
+- The nullification scope also remains open: 26.30 does not name BAV or say whether its `niṣphala` reaches the own-BAV transit result (23.11/26.41), or only the Moon-relative house phala.
+
+**Sources:** [VedicPupil Hindi 26.30](https://vedicpupil.in/hi/library/books/phaladipika/chapter-26); [Granthālayaḥ 26.30](https://nithinpalal.com/granthalaya/jyotisha/phaladipika/26); [Sastri 1950 printed p.299 image](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/334.jpg); [Karma Sakha Sanskrit 26.30–34](https://karmasakha.com/texts/phaladipika).
+
