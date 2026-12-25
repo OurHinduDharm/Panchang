@@ -159,7 +159,7 @@ export function tradeGeneralScreen(row,activity="buy"){
  // Do not add row.durmuhurta here: that separate MC 6.52–54 helper uses
  // fifteen day muhurtas plus a Tuesday-night muhūrta, a different partition
  // that would double-count/misalign the MC 1.38–39 sixteenth-part windows.
- if(!Object.hasOwn(row??{},"dailyDefect"))missing.push("mc1.38-39-day-defect-evidence");
+ if(!Object.hasOwn(row??{},"dailyDefect")||row.dailyDefect===undefined)missing.push("mc1.38-39-day-defect-evidence");
  if(row?.mc132Buffer)failed.push("mc1.32-"+row.mc132Buffer.kind+"-midpoint-20-palas");
  if(row?.dailyDefect)failed.push("mc1.38-39-day-slot-"+row.dailyDefect.ordinal);
  if(row?.pakshaRandhra)failed.push("mc1.36-randhra-tithi-"+row.pakshaRandhra.ordinal);
