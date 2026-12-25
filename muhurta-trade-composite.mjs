@@ -157,8 +157,19 @@ export function tradeGeneralScreen(row,activity="buy"){
  if(row?.dailyDefect)failed.push("mc1.38-39-day-slot-"+row.dailyDefect.ordinal);
  if(row?.pakshaRandhra)failed.push("mc1.36-randhra-tithi-"+row.pakshaRandhra.ordinal);
  if(row?.pakshaRandhraUnresolved===true)missing.push("mc1.36-exact-tithi-start");
+ // MC 6.57, Piyushadhara: Saptaśalākā is for non-marriage rites and
+ // the vedha of nakshatras prescribed for all karmas. The shared engine
+ // already computes this seven-line result for the buy geometry reused by
+ // the trade composite. Apply its result; never treat a blocked/uncertain
+ // vedha as an unresolved activity-scope question.
  const vedha=row?.decision?.vedha;
- if(vedha&&(vedha.blocked?.length||vedha.uncertain?.length))scopeReview("sapta-shalaka-trade-scope-review");
+ if(!vedha||!Array.isArray(vedha.blocked)||!Array.isArray(vedha.uncertain))
+  missing.push("sapta-shalaka-evidence");
+ else{
+  for(const k of vedha.blocked)failed.push("sapta-shalaka-"+k);
+  for(const k of vedha.uncertain)missing.push("sapta-shalaka-"+k);
+  for(const k of vedha.clearPada??[])relieved.push("sapta-shalaka-different-pada-"+k);
+ }
  // Diagnostic only: distinguish an observed modeled-rule failure from
  // missing chart evidence and unresolved applicability. Never infer approval.
  const evidenceMissing=missing.filter(key=>!scopeBlockers.includes(key));
