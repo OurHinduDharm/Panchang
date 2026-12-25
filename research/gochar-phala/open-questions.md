@@ -109,3 +109,15 @@
 - [x] Free Moon-sign-only MVP में पूर्ण natal BAV उपलब्ध नहीं: जन्म के सात ग्रहों की राशियाँ और लग्न आवश्यक हैं। BAV को इस MVP में न दिखाएँ; full natal chart context तक सीमित रखें।
 - [x] अध्याय 23.11 के zero-bindu मृत्यु-संबंधी कथन को public Gochar फलादेश में भय-आधारित/निश्चित भविष्यवाणी के रूप में न दिखाएँ।
 
+
+
+## Published horoscope BAV reconstruction — 26 दिसम्बर 2026
+
+- [x] स्वतंत्र प्रकाशित उदाहरण-कुंडली (Libra lagna; Sun/Jupiter/Venus Cancer; Moon Taurus; Mars Aries; Mercury Leo; Saturn Sagittarius) से सातों ग्रहों के 12-sign BAV arrays पुनर्निर्मित किए।
+- [x] Varāhamihira variant के सातों arrays प्रकाशित table से प्रत्येक राशि पर exact match हुए; totals 48/49/39/54/56/52/39 और aggregate 337।
+- [x] यह 7×12 positional validation है; केवल total checksum नहीं। इससे contributor order, sign-count direction (source sign = 1), summation और Varāhamihira variant का algorithmic fixture स्वतंत्र रूप से सत्यापित हुआ।
+- [x] Phaladīpikā 1950 मुख्य पाठ के Moon-BAV/Jupiter variant के लिए उसी chart का अलग expected array निकाला; Jupiter Cancer होने से Varāhamihira variant के Leo/Pisces bindus एक-एक स्थान बदलते हैं, total 49 रहता है।
+- [ ] Phaladīpikā mnemonic verses 23.3–9 का मूल katapayādi decoding, विशेषतः श्लोक 23.4 का Jupiter-derived Moon-BAV sequence, मूल मुद्रित edition और footnote के साथ philological review।
+- [ ] इस worked example से Phaladīpikā 1950 main variant validate होने का दावा न करें; प्रकाशित example Varāhamihira variant पर है।
+- [ ] 26.41 BAV context, comparison-set और 12/6/8 exception अभी अलग unresolved items हैं।
+
