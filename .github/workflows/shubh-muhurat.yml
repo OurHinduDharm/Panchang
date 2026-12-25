@@ -1,3 +1,4 @@
+# Keep research-registry invariants and the existing Panchang Bhadrā prahara regression in this focused CI job.
 name: Shubh Muhurat regression
 on:
   pull_request:
