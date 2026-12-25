@@ -97,3 +97,15 @@
 - [ ] स्वतंत्र standard horoscope या published worked example पर सातों BAV की 12-sign arrays का पूर्ण cross-check; अभी synthetic fixture algorithm check है, independent natal chart validation नहीं।
 - [ ] चयनित textual baseline पर ही बाद में unit tests लिखें; इस चरण में production code नहीं।
 
+
+
+## BAV/SAV विधि-सीमा और Free MVP applicability — 25 दिसम्बर 2026
+
+- [x] 23.14–15 से ग्रह-विशिष्ट BAV और karaka-rashi से गिनती का सीधा समर्थन मिला।
+- [x] 23.20 में SAV तथा 28+ threshold अलग से स्पष्ट है; इसे 26.41 में स्वतः न मिलाएँ।
+- [x] 23.21 चन्द्र-आधारित बिन्दु-योग अलग नियम है; इसकी exact construction/threshold स्वतंत्र रूप से समझे बिना लागू न करें।
+- [ ] 26.41 में प्रयुक्त BAV किस karaka/planet का है और “अधिक बिन्दु” किस comparison-set के सापेक्ष है, इसे commentary/parallel reading से तय करें।
+- [ ] 26.41 के 12/6/8 अपवाद और BAV score का precedence तय करें।
+- [x] Free Moon-sign-only MVP में पूर्ण natal BAV उपलब्ध नहीं: जन्म के सात ग्रहों की राशियाँ और लग्न आवश्यक हैं। BAV को इस MVP में न दिखाएँ; full natal chart context तक सीमित रखें।
+- [x] अध्याय 23.11 के zero-bindu मृत्यु-संबंधी कथन को public Gochar फलादेश में भय-आधारित/निश्चित भविष्यवाणी के रूप में न दिखाएँ।
+
