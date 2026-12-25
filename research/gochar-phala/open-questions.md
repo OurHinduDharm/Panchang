@@ -90,7 +90,7 @@
 
 - [x] 1950 मुख्य अनुवाद की 7×8 contributor matrix को स्वतंत्र Granthālayaḥ Sanskrit/IAST transcription से मिलाया।
 - [x] सूर्य, मंगल, बुध, गुरु, शुक्र और शनि BAV के सभी contributor sets मेल खाते हैं।
-- [ ] चन्द्र BAV में गुरु से शुभ स्थान का पाठांतर तय करना: 1950 मुख्य अनुवाद = 1,2,4,7,8,10,11; Varāhamihira footnote तथा Granthālayaḥ/Siva.sh = 1,4,7,8,10,11,12। इसे अलग variant में रखें; दोनों को merge न करें।
+- [x] चन्द्र BAV में गुरु से शुभ स्थान का अंतर सुलझा: Phaladīpikā 23.4 का Kaṭapayādi decode और 1950 मुख्य अनुवाद = 1,2,4,7,8,10,11; Varāhamihira footnote/Bṛhat Jātaka IX.2 = 1,4,7,8,10,11,12। यह अलग ग्रन्थीय variant है, एक ही पाठ का unresolved ambiguity नहीं।
 - [x] 1950 मुख्य variant पर synthetic natal chart और सातों BAV के 12-sign expected arrays तैयार किए; total checks 48/49/39/54/56/52/39 और aggregate 337।
 - [x] Variant test: चन्द्र BAV/गुरु alternate में synthetic fixture के Cancer और Virgo bindu एक-एक स्थान बदलते हैं; total फिर भी 49। अतः 337 checksum positional correctness का प्रमाण नहीं।
 - [ ] मूल Sanskrit mnemonic और 1950 footnote के पाठ-इतिहास से चन्द्र-BAV/गुरु variant का निर्णय।
@@ -117,7 +117,17 @@
 - [x] Varāhamihira variant के सातों arrays प्रकाशित table से प्रत्येक राशि पर exact match हुए; totals 48/49/39/54/56/52/39 और aggregate 337।
 - [x] यह 7×12 positional validation है; केवल total checksum नहीं। इससे contributor order, sign-count direction (source sign = 1), summation और Varāhamihira variant का algorithmic fixture स्वतंत्र रूप से सत्यापित हुआ।
 - [x] Phaladīpikā 1950 मुख्य पाठ के Moon-BAV/Jupiter variant के लिए उसी chart का अलग expected array निकाला; Jupiter Cancer होने से Varāhamihira variant के Leo/Pisces bindus एक-एक स्थान बदलते हैं, total 49 रहता है।
-- [ ] Phaladīpikā mnemonic verses 23.3–9 का मूल katapayādi decoding, विशेषतः श्लोक 23.4 का Jupiter-derived Moon-BAV sequence, मूल मुद्रित edition और footnote के साथ philological review।
-- [ ] इस worked example से Phaladīpikā 1950 main variant validate होने का दावा न करें; प्रकाशित example Varāhamihira variant पर है।
+- [x] Phaladīpikā 23.3–9 का Kaṭapayādi decoding VedicReader के word-by-word पाठ से cross-check किया; 23.4 में Jupiter-derived Moon-BAV sequence 1,2,4,7,8,10,11 है।
+- [x] Published worked example Varāhamihira variant पर है; Phaladīpikā 1950 main variant का स्वतंत्र प्रकाशित 7×12 worked-chart fixture अभी अलग से खोजना उपयोगी रहेगा।
 - [ ] 26.41 BAV context, comparison-set और 12/6/8 exception अभी अलग unresolved items हैं।
+
+
+
+## Phaladīpikā BAV mnemonic decoding — variant resolved (26 दिसम्बर 2026)
+
+- [x] 23.3–9 के सातों graha BAV lists का word-by-word Kaṭapayādi decode VedicReader पर जाँचा; सभी 56 contributor lists 1950 Sastri main table से मेल खाते हैं।
+- [x] चन्द्र BAV / गुरु contributor: Phaladīpikā 23.4 main = 1,2,4,7,8,10,11; Varāhamihira alternate = 1,4,7,8,10,11,12। 1950 edition footnote इसे स्पष्टतः Varāhamihira से जोड़ता है।
+- [x] C.S. Patel & Aiyar के Kaṭapayādi consonant map और 10/11/12 interpretation note से decoding convention cross-check किया।
+- [x] Project primary baseline: Phaladīpikā 1950 main list; Varāhamihira अलग named variant; कोई silent merge नहीं।
+- [ ] Phaladīpikā 1950-main variant के लिए किसी स्वतंत्र published full natal chart पर 7×12 BAV arrays का पूरा worked-example cross-check।
 
