@@ -173,7 +173,8 @@
 - [ ] 26.33 versus 26.41: resolve the specific 12/8/1 warning for Saturn, Sun, Mars and Jupiter against the high-BAV exception. Keep verse 26.33 out of public output pending resolution.
 - [x] 26.34: visually checked the 1950 printed p.300 Sanskrit and its translation; Karma Sakha's Sanskrit transcription matches the printed line. Granthālayaḥ gives a different English placement list while showing the same Sanskrit text and labels the reading uncertain. No separate Sanskrit textual variant is established; classify as translation/interpretation discrepancy. Sastri's printed gloss remains the primary working reading, but the conditional phrase “if all conditions exist” and commentary/logic remain open. Exclude from public/production due unresolved interpretation and severe deterministic life-danger wording.
 - [ ] Rahu/Ketu: determine whether Sun-like house pattern in 26.2 also imports the complete 26.3 vedha pair/exception; do not assume it.
-- [ ] 26.25: decide whether the sign-third timing applies to BAV results too; Ketu is not named in the verse although 26.2 groups it with the Sun.
+- [x] 26.25 timing map confirmed: Sun/Mars first 10°; Jupiter/Venus middle 10°; Moon/Saturn final 10°; Mercury/Rahu throughout the sign; Ketu omitted. This is a sign-degree segment, not one-third of elapsed transit time.
+- [ ] 26.25 scope: confirm whether timing applies only to 26.9–24 Moon-relative house results or also BAV 23.11/26.41 and vedha 26.3–8; no automatic inheritance. Ketu omission remains explicit.
 - [ ] 26.6: preserve the Sastri-main 12th Vedha translation while the Sanskrit word `prāpti` lexical history stays documented separately; no silent emendation.
 
 **No production code, rule engine, tests, CI or deployment** is authorized by this research step.
@@ -194,7 +195,7 @@
 
 - [x] 1950 printed p.300 image visually checked. Sastri's own printed Sanskrit and English gloss are on the same page.
 - [x] Karma Sakha's independent Sanskrit transcription matches the Sastri printed Sanskrit sequence; its house-synonym reading is consistent with Sastri's translation.
-- [x] Granthālayaḥ gives a different English placement list while displaying the same Sanskrit line and flags the reading uncertain. No separate Sanskrit textual variant is established; current classification = translation/interpretation discrepancy.
+- [x] Granthālayaḥ gives a different English placement list while displaying the same Sanskrit line and flags the reading uncertain. VedicPupil Hindi and Sastri 1950 agree on the Sastri placement list; Karma Sakha Sanskrit matches the printed line. No separate Sanskrit textual variant is established; current classification = one conflicting modern translation.
 - [ ] Obtain a commentary explaining the exact referents of śubhe and “if all conditions exist”; retain Sastri's printed gloss as the primary working translation meanwhile.
 - [x] Keep 26.34 excluded from public/production outputs: severe deterministic life-danger language plus unresolved condition/interpretation.
 - [x] Constructed the limited 26.31–32 dignity × Moon-house matrix: favourable house + ordinary condition = full result; favourable house + debility/enemy/combustion = fruitless; unfavourable house + own/exaltation = no harm; unfavourable house + debility/enemy/combustion = aggravated hardship; ordinary dignity in an unfavourable house remains unspecified.
@@ -213,4 +214,14 @@
 - [ ] Resolve the intended enemy class (`śatru`: ordinary enemy, atiśatru, natural, temporary or combined fivefold relation).
 - [ ] Resolve whether 26.30 cancels only Moon-house phala or also the planet's own-BAV result.
 - [ ] Keep 26.34 excluded; its 1950/Karma Sakha Sanskrit supports Sastri's gloss while Granthālayaḥ's English placement list differs.
+
+
+
+## 26.25 timing map and 26.34 triangulation — 26 दिसम्बर 2026
+
+- [x] 26.25 timing independently confirmed in Sastri/Karma Sakha/VedicPupil: Sun+Mars first sign-third; Jupiter+Venus middle; Moon+Saturn last; Mercury+Rahu all sign; Ketu not named.
+- [x] Read the three parts as equal 10° segments of a 30° rāśi, not fractions of transit duration. Exact endpoint policy still required before code.
+- [ ] 26.25 scope beyond ordinary 26.9–24 house phala remains open: BAV 23.11/26.41, rāśi-vedha 26.3–8, and star-transit rules do not inherit automatically.
+- [x] 26.34 list independently triangulated: 1950 Sastri printed translation + VedicPupil Hindi agree; Karma Sakha Sanskrit matches. Granthālayaḥ's different English list remains a single-source translation conflict, not a demonstrated textual variant.
+- [ ] Explain “if all conditions exist” in 26.34 using a trustworthy commentary before any non-public implementation; keep verse excluded from public outputs regardless of this question because of its life-danger phrasing.
 
