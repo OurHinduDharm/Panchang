@@ -998,3 +998,34 @@ The source's Sanskrit line 22.35 explicitly places the own-Ashtakavarga and Moon
 **What it does not establish:** 22.35 speaks of a favourable Moon-relative transit place. It does not give a clear outcome for the hard case in Praśna Mārga XXXII's note: Saturn 12th from Moon (a difficult Moon-house) while the same sign is 3rd from Saturn and has 6 bindus in Saturn's own BAV. Raman explicitly says that conflict is difficult and refers to his separate book. Therefore retain this special BAV-vs-Moon conflict as unresolved; do not cite 22.35 as its solution.
 
 **Source:** [Praśna Mārga 22.35 Sanskrit and translation](https://nithinpalal.com/granthalaya/jyotisha/prashna-marga/22); [Praśna Mārga XXXII note after stanza 21](https://studyres.com/doc/6415459/prasnamarga-ii---saptarishis-astrology?page=219).
+
+
+### Praśna Mārga 22.36 — source-profile comparison and attribution correction (26 दिसम्बर 2026)
+
+**Correction:** The earlier thought that 22.36 might be a distinct Śrīpati list is not supported by the Sanskrit text. A full search of the chapter finds no occurrence of the name Śrīpati, and the verse itself does not attribute the list to him. Do not call it “Śrīpati’s alternative”.
+
+**What 22.36 actually states:** all planets are favourable in the 11th from the birth sign; Sun, Mars and Saturn in 3rd and 6th (plus universal 11th); Moon in 3rd, 1st, 10th, 7th, 6th and 11th; Venus everywhere except 10th, 7th and 6th; Jupiter in 5th, 9th, 7th, 2nd and 11th; Mercury in 6th, 8th, 4th, 10th, 2nd and 11th. The text says these are counted from Janma-rāśi and are good when not struck by planets.
+
+**Comparison with Phaladīpikā 26.2:** the seven visible-planet auspicious-house lists are substantively identical when the universal 11th-house rule is expanded:
+- Sun: 3, 6, 10, 11
+- Moon: 1, 3, 6, 7, 10, 11
+- Mars: 3, 6, 11
+- Saturn: 3, 6, 11
+- Mercury: 2, 4, 6, 8, 10, 11
+- Jupiter: 2, 5, 7, 9, 11
+- Venus: 1, 2, 3, 4, 5, 8, 9, 11, 12
+
+Therefore PM 22.36 is a compact parallel summary, not evidence of a different auspicious-house tradition. The detailed PM 22.37–42 then restate the planet-specific Vedha pairs. PM 22.35 adds the explicitly combined own-BAV + Moon-relative Gochar + Vedha/Vāma-Vedha framework. The PM-specific distinctions are principally (i) explicitly named Vāma-Vedha, and (ii) 22.51's Saturn-like Vedha mapping for Rāhu and Ketu.
+
+**Named source profiles — keep separate, do not create a hybrid by default:**
+
+| Profile | Moon-relative house basis | Own-BAV | Ordinary Vedha | Reverse/Vāma-Vedha | Scope |
+|---|---|---|---|---|---|
+| Phaladīpikā 1950 | 26.1–8; details 26.9–24 | 23.10–11; 26.41 | 26.3–8 with named exceptions | Not explicitly named in 26.3–8 | Primary project baseline; node map is not fully specified |
+| Praśna Mārga, Ch.22 + Ch.32 | 22.35–42 and Ch.32 | 22.35, Ch.32.14–22 | 22.35, 22.46–52 | Explicit 22.35, 22.43, 22.45, 22.53 | Named alternate classical synthesis; 22.51 gives Saturn pairs to both nodes |
+| B.V. Raman, Hindu Predictive Astrology | Ch.34 | Ch.34 | Ch.34 | Reverse example in Ch.34 | Modern secondary synthesis/illustrative application; does not settle all Phaladīpikā precedence |
+
+**Implementation note:** PM 22.36 is useful as an independent cross-check of the Phaladīpikā good-house summary. It is not a competing rule list and carries no explicit Śrīpati attribution. Do not add a user-selectable “Śrīpati mode” on the strength of this verse.
+
+**Sources:** [Praśna Mārga 22.36 Sanskrit and translation](https://nithinpalal.com/granthalaya/jyotisha/prashna-marga/22); [Phaladīpikā 26.1–2](https://www.siva.sh/phaladeepika/26); [Praśna Mārga 22.35–53](https://nithinpalal.com/granthalaya/jyotisha/prashna-marga/22).
+
