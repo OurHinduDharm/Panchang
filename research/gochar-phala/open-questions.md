@@ -227,17 +227,16 @@
 
 
 
-## 23.10 / 23.12 / 23.14 reference-frame clarification — 26 दिसम्बर 2026
+## 23.10 Upachaya/Apachaya reference origin — reopened after secondary-source review (26 दिसम्बर 2026)
 
-- [x] Chapter 23.12 explicitly treats each planet's natal sign as its own respective Lagna for building/interpreting the eight BAVs.
-- [x] Chapter 23.14–15 explicitly counts the Bhava from the natal sign of the Karaka whose Ashtakavarga is being assessed.
-- [x] Chapter 1.18 defines Upachaya = 3,6,10,11. The complementary Apachaya set is 1,2,4,5,7,8,9,12.
-- [x] Strong contextual reading: 23.10's Upachaya/Apachaya modifier is counted from the relevant BAV's natal reference sign, not automatically from natal Moon. Own/exaltation/friendly vs debility/enemy remain separate transit-sign dignity conditions.
-- [x] 26.41's 6/8/12 exception uses natal Moon as reference from Chapter 26.1. It therefore does not override or contradict 23.10's BAV-reference Upachaya/Apachaya frame.
-- [ ] Determine any combined effect when the same transit sign is BAV-relative Apachaya but Moon-relative 6/8/12 or an auspicious Moon-house; no override/weighted score without further source.
-- [ ] Determine whether 26.32's Moon-relative dignity cancellation reaches the separate BAV output; retain as separate layers meanwhile.
-- [x] The Free MVP still cannot calculate this BAV frame without complete natal placements plus Lagna.
-
+- [x] 23.12 establishes each natal planet sign as the respective BAV starting sign; 23.14–15 use the natal Karaka sign for specific BAV-house interpretation.
+- [x] Chapter 1.18 defines Upachaya = 3, 6, 10, 11; complementary Apachaya = 1, 2, 4, 5, 7, 8, 9, 12.
+- [x] Corrected status: 23.10 itself does not state the reference origin for its Upachaya/Apachaya modifier. Do not assume this is automatically the BAV subject planet's own natal sign.
+- [x] C.S. Patel & Aiyar, Ashtakavarga, pp. xxvi–xxvii explicitly discuss two possible house-count frames for a Kakṣā transit: natal Lagna or the natal planet whose Kakṣā is transited; they say further investigation is needed to choose. Their p.75 later states Upachaya/Apachaya from Lagna as their working convention. Preserve this tension.
+- [ ] Independently verify whether Phaladīpikā 23.10's Upachaya/Apachaya is from natal Lagna, the Kakṣā donor's natal sign, or another source-defined reference. No code until resolved.
+- [x] 26.41's 6/8/12 exception remains natal-Moon-relative from Chapter 26.1. This is a separate and better-supported reference frame.
+- [ ] Keep 23.10 dignity/Upachaya modifiers, 26.41 Moon-relative house exception and 26.32 dignity effects as separate signals until precedence is documented.
+- [x] Free Moon-sign-only MVP lacks the full natal placements and Lagna needed for BAV.
 
 ## Chapter 23.13 and 23.16–19 timing methods — 26 दिसम्बर 2026
 
@@ -254,3 +253,32 @@
 - [ ] Add a full worked chart and transit longitude vector to validate Kakṣā ownership and timing before tests/implementation.
 
 - [x] Worked Kakṣā fixture on the published Libra-lagna chart: in Sun BAV/Scorpio, Mars and Jupiter contribute the two bindus. Sun transit activates Jupiter's dot in 2nd Kakṣā (3°45′–7°30′) and Mars's dot in 3rd Kakṣā (7°30′–11°15′). This validates the source-contributor → Kakṣā mapping, not boundary/retrograde timing.
+
+
+## Additional Kakṣā / aspect / special-house audit — 26 दिसम्बर 2026
+
+### Kakṣā source and technique
+- [x] C.S. Patel & Aiyar, Ashtakavarga, printed p.71 visually checked: its separate Sanskrit Sloka 5 supports positive results in a BAV bindu-Kakṣā and adverse/no-benefit results in binduless Kakṣā; debility, enemy sign or combustion can make even a bindu-Kakṣā adverse. Source attribution for this separate Sloka 5 is not established; do not attribute it to Phaladīpikā 23.16–19.
+- [x] C.S. Patel & Aiyar p.75 visually checked: their secondary framework weighs both the transiting planet and the Kakṣā lord; exaltation/own/friendly/Upachaya can complete effects while weakness/debility/enemy/Anupachaya reduces them.
+- [x] That book also discusses fixed sign-based Kakṣās versus a Bhava-based alternative. Keep Bhava-based calculation as a separate research variant; Phaladīpikā 23.16's primary wording is sign divided into eight.
+- [ ] Decide whether the public/private research tool will use literal Rāśi-based Kakṣā only or separately support a Bhava-based variant; do not merge.
+- [ ] Endpoint policy at every 3°45′ Kakṣā boundary remains open.
+- [ ] Retrograde planet re-entering a Kakṣā: no located source says whether its result is repeated on every crossing, only the first crossing, or on a final/direct pass. Keep open; no calendar-duration approximation.
+- [x] Average Kakṣā transit durations are source commentary only; exact duration depends on the planet's actual motion. Future timing must use ephemeris longitude, not a fixed average.
+
+### 26.30
+- [x] 1950 Sastri translation and SivaShakti support “respective inimical planets” as the primary reading of śatruṇā svena.
+- [x] Granthālayaḥ gives a competing parse (“enemy” and “itself”) while displaying the same Sanskrit line. No different Sanskrit recension is established.
+- [ ] Resolve whether svena modifies śatruṇā (“its own enemy”) or is a separate instrumental (“by itself”) using a traditional commentary; retain 1950 as the working translation meanwhile.
+- [x] Chapter 2.23 gives graded aspect strengths, but 26.30 gives no minimum fraction for niṣphala. Preserve aspect fraction as an input; no cancellation threshold may be invented.
+- [ ] Determine whether 1/4, 1/2 or 3/4 aspect can nullify the result fully, or whether a stronger/full aspect is required.
+- [ ] Define śatru: natural enemy, temporary enemy or compound fivefold relation. No direct explanatory commentary located.
+- [ ] Determine whether 26.30 nullifies only the Moon-house phala or also the planet's BAV/Kakṣā result.
+
+### 26.33 vs 26.41
+- [x] 26.33 applies to Saturn, Sun, Mars and Jupiter in 12th, 8th or Janma/1st from natal Moon by Chapter 26.1 context.
+- [x] 26.41 permits high-BAV good results in 12th, 6th and 8th from Moon; overlap with 26.33 is 12th and 8th. The 1st is not named in 26.41.
+- [ ] No located commentary states that high BAV cancels 26.33 or that 26.33 overrides BAV. Keep independent signals and do not create a precedence rule.
+- [x] 26.33 remains research-only; do not show life-danger language as deterministic public output.
+
+**No production code, tests, CI or deployment** was run or added in this stage.
