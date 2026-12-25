@@ -578,3 +578,32 @@
 6. **Free Moon-sign-only MVP:** cannot calculate the transiting planet's own natal BAV without all seven natal graha signs and Lagna. The BAV rule remains unavailable in that MVP; do not substitute SAV or a fabricated partial BAV.
 
 **Sources:** [Phaladīpikā 23.10 translation, own Ashtakavarga](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/298); [Phaladīpikā 26.1, Janma Moon reference](https://www.siva.sh/phaladeepika/26/1); [Phaladīpikā 26.41 Sanskrit and translation](https://www.siva.sh/phaladeepika/26/41); [1950 edition page 338 / printed p.303, 26.41](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/338); [Phaladīpikā 24.37–40 combined totals and auspicious-action selection](https://vedicpupil.in/library/books/phaladeepika/chapter-24)।
+
+
+### 26.41 BAV threshold — internal Phaladīpikā cross-reference resolves the cutoff (26 दिसम्बर 2026)
+
+**New decisive internal evidence: Phaladīpikā 23.11.** After the seven planet-specific BAV lists and the own-BAV transit rule (23.10), verse 23.11 explicitly describes the results when the transiting planet passes through a Rāśi with 0, 1, 2, 3, 4, 5, 6, 7 or 8 benefic bindus in that planet's Ashtakavarga:
+- 0: severe danger / loss of life (do not expose this as a deterministic public prediction);
+- 1: loss/destruction;
+- 2: expenditure;
+- 3: fear;
+- 4: fear;
+- 5: accomplishment of the desired object;
+- 6: acquisition (the old translation uses a gendered marital phrase; do not reproduce that literal wording in public);
+- 7: gain of wealth/property;
+- 8: kingdom/high position.
+
+**Phaladīpikā-specific threshold:** the first clearly favourable bindu count is **5**. Thus, for the BAV transit scale in this edition, 5–8 are the favourable band; 0–4 are the adverse/low band. This is stronger than trying to infer a cutoff from the word `adhika` in 26.41 alone: 23.10 says the planet's own BAV, 23.11 supplies the full 0–8 transit-result scale, and 26.41 says the high-bindus result remains good even in the 12th/6th/8th positions.
+
+**Do not import Varāhamihira's exact 4-point neutral rule into this Phaladīpikā scale.** Brihat Jātaka IX.8 and Sastri's note classify >4 as benefic, =4 neutral, <4 malefic. That independently supports the 5+ majority threshold, but Phaladīpikā 23.11 assigns its own specific 4-bindu result (fear), not neutral. Preserve this textual difference.
+
+**Revised operational rule (high confidence for source scope):**
+- Read the transiting planet's own natal BAV.
+- 5–8 bindus: favourable BAV band; 0–4: adverse/low band according to the 23.11 scale.
+- 26.41: this favourable band can still produce good transit results when the sign is 12th/6th/8th from Janma Chandra-rāśi; do not suppress it solely because of that Moon-relative placement.
+- 23.10 modifiers (own/friendly/exaltation/upachaya vs enemy/debilitation/apachaya) modify the strength/sustainability of the BAV result; exact interaction and precedence with other transit rules still need a separate rule table.
+- Chapter 24.40's exclusion of 6/8/12 remains for selecting signs for auspicious undertakings from combined/SAV figures; it does not nullify the planet-specific BAV transit rule.
+
+**Public-output safety:** do not show literal death, loss of life, fear or other deterministic catastrophic outcomes from 0–4 bindus. The source scale is research evidence, not permission for fear-inducing UX. Use balanced, contextual phrasing and never infer medical, fatality or lifespan outcomes.
+
+**Sources:** [Phaladīpikā 23.10–12, 1950 text/translation](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621595.html); [1950 edition scan-derived transcription, printed p.262](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/299); [Phaladīpikā 26.41](https://www.siva.sh/phaladeepika/26/41); [Bṛhat Jātaka IX.8 and Sastri's greater/equal/less-than-four note](https://www.siva.sh/phaladeepika/26/41) (separate textual comparator: [Sastri's Brihat Jataka notes](https://www.scribd.com/document/622573833/Brihat-Jataka-2nd-Ed-by-v-Subrahmanya-Sastri-text), [Jatakaveda IX.8](https://jatakaveda.com/library/teachers/varahamihira/the-eightfold-points/))।
