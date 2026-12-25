@@ -607,3 +607,70 @@
 **Public-output safety:** do not show literal death, loss of life, fear or other deterministic catastrophic outcomes from 0–4 bindus. The source scale is research evidence, not permission for fear-inducing UX. Use balanced, contextual phrasing and never infer medical, fatality or lifespan outcomes.
 
 **Sources:** [Phaladīpikā 23.10–12, 1950 text/translation](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621595.html); [1950 edition scan-derived transcription, printed p.262](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/299); [Phaladīpikā 26.41](https://www.siva.sh/phaladeepika/26/41); [Bṛhat Jātaka IX.8 and Sastri's greater/equal/less-than-four note](https://www.siva.sh/phaladeepika/26/41) (separate textual comparator: [Sastri's Brihat Jataka notes](https://www.scribd.com/document/622573833/Brihat-Jataka-2nd-Ed-by-v-Subrahmanya-Sastri-text), [Jatakaveda IX.8](https://jatakaveda.com/library/teachers/varahamihira/the-eightfold-points/))।
+
+
+## Transit rule interaction / precedence matrix — Phaladīpikā 26.2–8, 26.9–24, 26.30–34 and 23.10–11 (26 दिसम्बर 2026)
+
+### A. Distinct reference frames — never collapse into one house number
+
+| Rule family | Reference frame | What is assessed | Source |
+|---|---|---|---|
+| General Gochara | Janma Chandra-rāśi | Transit planet's current sign counted as a house from natal Moon | 26.1–2 |
+| House-specific phala | Same Janma Chandra-rāśi | Detailed result themes for each of 12 transit houses | 26.9–24 |
+| Rāśi-vedha | Same Janma Chandra-rāśi | Whether another transiting planet occupies the paired vedha house | 26.3–8 |
+| Planet-specific BAV | Each graha's own natal rāśi/BAV chart | Bindu count in the sign through which that graha currently transits | 23.2–11, 26.41 |
+| BAV modifiers | Transit sign relative to the natal BAV reference / its own dignity | Whether own/friendly/exalted/upachaya reinforces or enemy/debilitated/apachaya weakens BAV effect | 23.10 |
+| Sign dignity + Janma-house exceptions | Janma Chandra-rāśi house plus transit planet's sign dignity | Whether a bad house is softened by exaltation/own sign, or good-house promise fails due debility/enemy/combustion | 26.31–32 |
+| Mutual graha aspect | Transit planetary aspect relationship | Neutralisation of good/bad transit phala under stated aspects | 26.30; aspect convention still open |
+| Nakṣatra / event rules | Janma-nakṣatra and named tara/upagraha framework | Separate star-based vedha/latta/event indications | 26.26–29, 35–48; not a rāśi-vedha substitute |
+
+### B. Consolidated rāśi-vedha table (houses counted from natal Moon)
+
+The 1950 Sastri printed pages 287–288 have been visually checked (scan images 322.jpg and 323.jpg). The pairs below follow the 1950 translation exactly.
+
+| Transit graha | Auspicious transit houses | Corresponding vedha houses | Stated exception |
+|---|---|---|---|
+| Sun | 11, 3, 10, 6 | 5, 9, 4, 12 | Saturn in the vedha house does not obstruct Sun |
+| Moon | 7, 1, 6, 11, 10, 3 | 2, 5, 12, 8, 4, 9 | Mercury in the vedha house does not obstruct Moon |
+| Mars | 3, 11, 6 | 12, 5, 9 | No special exception stated for Mars |
+| Saturn | 3, 11, 6 | 12, 5, 9 | Sun in the corresponding vedha house does not obstruct Saturn |
+| Mercury | 2, 4, 6, 8, 10, 11 | 5, 3, 9, 1, 8, 12 | Moon in the vedha house does not obstruct Mercury |
+| Jupiter | 2, 11, 9, 5, 7 | 12, 8, 10, 4, 3 | No special exception stated |
+| Venus | 1, 2, 3, 4, 5, 8, 9, 12, 11 | 8, 7, 1, 10, 9, 5, 11, 6, 3 | No special exception stated |
+
+**Interpretation boundary:** Vedha here is a paired-house occupancy rule: a planet transiting the mapped vedha house obstructs the specified auspicious transit, unless the named exception applies. It is not the same as a mutual planetary aspect under 26.30. The verses do not state that vedha reverses or cancels a bad-house result; the safe reading is limited to obstruction of the auspicious result explicitly named in 26.3–8.
+
+**Rahu/Ketu:** 26.2 says both behave like the Sun for the general auspicious-house list. The text does not separately restate the complete Sun vedha table and Saturn exception for both nodes. Treating that as a complete inheritance is plausible but not yet textually secured; do not encode node vedha until checked against an edition/commentary. Chapter 26.9–24 gives a detailed 12-house sequence for Rahu (26.24), but not a corresponding Ketu sequence.
+
+### C. Role of 26.2 versus 26.3–8 and 26.9–24
+
+- 26.2 is the compact summary of auspicious transit houses; its “all planets in the 11th” clause explains the universal 11th-house benefit which is also repeated in the detailed 26.3–8 lists.
+- 26.3–8 expand the auspicious-house rules by adding the vedha pair and named exemptions. For an auspicious result explicitly conditioned on “not vedha”, the vedha condition must be checked; the plain list in 26.2 is not a bypass.
+- 26.9–24 give the detailed 12-house result themes for each graha. These explain the substance of the house result; they are not a second independent scoring system. Preserve their positive and negative themes as separate outputs/signals rather than collapsing all into one binary label.
+- 26.2 and 26.3–8 use the Moon as reference by context from 26.1. The current transiting planet's natal sign is not the reference for these house counts; that belongs to the separate BAV system in Chapter 23.
+
+### D. BAV band and dignity modifiers
+
+- Phaladīpikā 23.10 says a graha gives fuller results while transiting a sign containing many benefic points in its **own natal BAV**. It says BAV-benefit is strengthened by own, exaltation, friendly and Upachaya conditions, while debilitation, enemy and Apachaya conditions fail to sustain the good indicated by BAV.
+- Phaladīpikā 23.11 in the 1950 scan (printed p.262, Wisdomlib image 299.jpg) states the eight bindu-results explicitly: 0 = life-loss language; 1 = loss/destruction; 2 = expenditure; 3 = fear; 4 = fear; 5 = accomplishment of desired object; 6 = acquisition of a woman; 7 = gain of wealth/property; 8 = kingdom/high position. Therefore the first clearly beneficial outcome in this edition's sequence is **5 bindus**. Keep the 1950 translation, not the uncertain alternative online alignment.
+- Never show the zero-bindu death statement or deterministic death/lifespan prediction in public UX. For user-facing content, translate the 0–4 band into cautious, non-fatalistic low-strength/strain language only after the whole rule stack is validated; do not expose the raw classical threat wording.
+- Chapter 26.41 says the high-bindu BAV result can remain good even when the transit sign is 12th, 6th or 8th from natal Moon. This is a separate BAV result and must not be conflated with Chapter 24.40's SAV-based selection of auspicious signs for undertakings.
+
+### E. What 26.30–32 actually do
+
+| Verse | Source-supported effect | What it does not settle |
+|---|---|---|
+| 26.30 | A planet whose transit result is bad, when aspected by a benefic, and a planet whose transit result is good, when aspected by a malefic, are both said to become fruitless; the 1950 translation also says the same for their respective inimical planets. | Aspect calculation convention (graha-dṛṣṭi vs rāśi-dṛṣṭi, sign vs exact degree), whether “inimical” means naisargika or tatkālika enemy, and whether the nullification extends to BAV/26.41 as well as the house phala. No implementation until resolved. |
+| 26.31 | A planet in an unfavourable house from Moon causes no harm if it is in exaltation or own sign. In a favourable house it gives full result. | Whether this “full result” is conditional on additional dignity not stated in the second half; 26.32 appears to qualify it. |
+| 26.32 | A planet in a favourable Gochar house but debilitated, in an enemy sign or combust becomes fruitless; if the transited house is also unfavourable, it gives much aggravated hardship. | Exact priority when a high BAV under 26.41 says good in 6/8/12 but 26.32 describes those Moon-relative houses as unfavourable and dignity is weak. Keep both signals; do not invent an override. |
+
+**Provisional reconciliation, not a production precedence:** 26.31 and 26.32 are complementary dignity exceptions for the Moon-relative house result: exaltation/own sign can soften a bad-house placement; debility/enemy/combustion can cancel a good-house promise and intensify an already bad-house result. This does **not** yet decide whether the BAV result from 23.11/26.41 is cancelled, attenuated or separately displayed. 26.30 aspect-nullification is another separate unresolved layer.
+
+### F. Conflicts that must remain explicit
+
+1. **26.41 BAV versus 26.32 dignity:** high BAV says good even in 12/6/8 from Moon; 26.32 says debility/enemy/combustion in an unfavourable house causes aggravated hardship. No explicit precedence. Represent as mixed/conflicting signals or abstain until sourced.
+2. **26.41 BAV versus 26.33 special houses:** 26.33 gives a serious warning for Saturn, Sun, Mars and Jupiter in 12/8/1 from Moon. It overlaps some 26.41 exceptions (12/8) and ordinary transit results. No internal instruction says which overrides the other. Keep verse 26.33 research-only; never surface literal life-danger predictions.
+3. **26.34:** its reading is explicitly uncertain and includes severe outcomes. Exclude from production rules until a trustworthy edition/reading and commentary settle the text.
+4. **Nodes:** no own seven-graha BAV table exists in Chapter 23 for Rahu/Ketu. Do not fabricate or borrow another planet's BAV. Ketu timing in 26.25 is also unstated.
+
+**Primary visual verification:** Sastri 1950 printed pp.287–288 images [322.jpg](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/322.jpg) and [323.jpg](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/323.jpg); printed p.299 image [334.jpg](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/334.jpg); printed p.262 image [299.jpg](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/299.jpg). Text sources: [SivaShakti 26.2–8](https://www.siva.sh/phaladeepika/26); [Granthālayaḥ 26.1–34](https://nithinpalal.com/granthalaya/jyotisha/phaladipika/26); [1950 edition chapter 26](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621598.html).
