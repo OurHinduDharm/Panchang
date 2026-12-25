@@ -412,3 +412,23 @@
 - [ ] No rule in these pages resolves Moon 12th vs own-BAV 6 bindus or Phaladīpikā 26.33 vs 26.41. Keep those conflicts open.
 - [ ] Keep Prologue natal 5+ rule, Ch.IV transit BAV rule and Ch.V Kakṣā timing as three separately scoped statements.
 
+
+
+
+## Vinay Aditya, Practical Ashtakavarga (2011), Chapters 15–16 — modern transit synthesis
+
+- [x] Bibliographic record cross-checked: Vinay Aditya, Practical Ashtakavarga, 2011, ISBN 8186824073, 210 pages (Vedic Books catalogue). Accessible full-text is a user-uploaded Scribd copy; treat as secondary evidence, not a primary scan.
+- [x] Foreword by Dr. K.S. Charak and author's preface explicitly say BAV is subordinate to natal chart/divisional charts and Dasha, is not a stand-alone system, and reflects author's experiments.
+- [x] Ch.15: Saturn transit judged from both SAV and Saturn's own BAV, with greater weight to BAV; Saturn has three special aspects and author also considers trinal houses.
+- [x] Ch.15 Sāḍhesātī: 12th/1st/2nd from natal Moon, each about 2½ years; Saturn BAV 5/6/7 = favourable, 0/1/2 = adverse, 3 = mixed; general Ch.3 scale calls 4 average. The special Sāḍhesātī paragraph itself does not separately classify 4.
+- [x] Ch.15 finer timing: 24 Kakṣā parts across 7½ years, 3°45′ each; segments whose Kakṣā lord donated a bindu in Saturn Prastāra are auspicious. Distinct modern sign-based method; do not merge Patel–Aiyar Bhava Kakṣā.
+- [x] Other Vinay Aditya modifiers: retrograde/direct, combustion, Nakṣatra lord relation/bindus, Tara from Janma Nakṣatra, Navāṃśa lord relationship. These remain a named modern set, not automatically approved Phaladīpikā rules.
+- [x] Ch.15 says high bindus may limit or prevent the adverse result when Saturn transits natal Moon's Rāśi or Moon's Navāṃśa Rāśi; may even permit good. This is direct evidence that this modern method allows BAV to modify a Moon-relative Saturn transit.
+- [x] Hard-case relevance: for Saturn 12th from Moon with 6 bindus in Saturn's own BAV, this source's Sāḍhesātī scheme grades that 2½-year period favourable, subject to other modifiers. It does not explicitly resolve the extra “3rd from natal Saturn” count or prove a classical universal precedence.
+- [x] Ch.16 special unfruitful transit list is mainly based on planets' own natal positions and compares Jātaka Pārijāta / Phaladīpikā / Praśna Mārga variants. It is closer to the 26.34-type sequence, not the Moon-relative 26.33 list.
+- [x] Ch.16 says high BAV may make those special unfruitful-transit results “not as bad”; poor bindus cause suffering. Malefic occupation/aspect and enemy/debilitation strengthen adversity; multiple afflictions compound it.
+- [x] Do not cite Ch.16 as a direct resolution of Phaladīpikā 26.33 vs 26.41. It provides a modern modifier for 26.34-like own-natal-position warnings; Ch.15 separately offers the Saturn/Sāḍhesātī BAV method.
+- [ ] Independently validate the author's claimed 24 Kakṣā Sāḍhesātī segmentation and repeated retrograde crossing rule. The text does not explicitly say whether each retrograde re-crossing repeats the outcome.
+- [ ] Determine whether to offer a named Vinay Aditya modern profile at all; do not merge it with Phaladīpikā or Praśna Mārga.
+- [ ] Find a verifiable copy of the cited Dots of Destiny for the extended Kakṣā method, or keep the claimed connection at bibliographic/commentary level only.
+
