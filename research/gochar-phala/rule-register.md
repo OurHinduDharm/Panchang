@@ -772,41 +772,35 @@ A rāśi is 30°, so the three equal parts are 10° each: 0°–10°, 10°–20�
 VedicPupil's Hindi translation of 26.34 now independently agrees with Sastri 1950's exact placement list: Moon 8th, Mars 7th, Rāhu 9th, Venus 6th, Jupiter 3rd, Sun 5th, Saturn 1st, Mercury 4th. Karma Sakha's Sanskrit transcription is also identical to the scanned 1950 line. Granthālayaḥ remains the sole located source whose English translation shifts several placements while displaying the same Sanskrit text and marking the reading uncertain. Therefore the Sastri list has stronger support; this is not an established Sanskrit textual variant. Still exclude 26.34 from public/production because “if all conditions exist” needs a commentator's explanation and the verse carries deterministic life-danger language.
 
 
-### Clarification: 23.10 BAV Upachaya is counted from each BAV's own natal reference sign (26 दिसम्बर 2026)
+### Clarification: 23.10 Upachaya/Apachaya reference frame — still unresolved (26 दिसम्बर 2026)
 
-**This resolves an important reference-frame ambiguity.**
+**Correction to the earlier provisional conclusion:** Chapter 23.12 establishes that each natal planet's sign is the starting reference for constructing that planet's BAV; Chapter 23.14–15 also count a Bhava from the natal sign of the Karaka whose BAV is being examined. These facts do **not** by themselves prove that the Upachaya/Apachaya clause in 23.10 must be counted from that same natal BAV reference sign.
 
-1. Chapter 23.2 says the Ashtakavarga is constructed from the seven natal planets and Lagna.
-2. Chapter 23.12 explicitly says to treat the birth-time sign occupied by **each** planet as its respective starting point/Lagna; the eight BAVs are computed by counting houses from each of those seven planet signs and the natal Lagna.
-3. Chapter 23.14–15 repeats the same frame: when interpreting a particular Karaka's Ashtakavarga, count the relevant Bhava from the sign occupied by that Karaka at birth.
-4. Chapter 1.18 defines Upachaya as houses 3, 6, 10 and 11. The remaining houses in the twelve-house count are the complementary Apachaya set: 1, 2, 4, 5, 7, 8, 9 and 12.
+**What the primary text gives:**
+- Phaladīpikā 23.10 says benefic BAV results are advanced when the transiting planet is in an Upachaya place, own/exaltation/friendly condition; Apachaya, debility and enemy condition fail to sustain the good indicated by the Ashtakavarga.
+- The verse does not explicitly repeat the origin from which Upachaya/Apachaya is counted.
+- Chapter 1.18 defines the Upachaya houses as 3, 6, 10 and 11; the complementary houses are 1, 2, 4, 5, 7, 8, 9 and 12. That definition supplies the house-set, not the reference point.
 
-**Strong contextual reading of 23.10:**
-- For a given planet-specific BAV, count the current transit sign's house number from that BAV's natal reference sign (natal sign of the planet whose BAV chart is being used; for the eighth chart, natal Lagna).
-- If that BAV-relative house is Upachaya (3/6/10/11), it supports/strengthens the BAV-indicated benefic result; Apachaya (1/2/4/5/7/8/9/12) generally fails to sustain the BAV good effect, per the Sastri 1950 translation.
-- Separately, the terms own/exaltation/friendly and debilitation/enemy in 23.10 describe the transiting planet's sign dignity. Do not turn them into BAV-house numbers; record them as a distinct dignity axis.
+**Independent technical commentary — C.S. Patel & C.A. Subramania Aiyar, Ashtakavarga (1996 revised/enlarged edition):**
+- Their transit discussion says the house position of a Kakṣā can be counted either from the natal Ascendant or from the natal planet that owns the Kakṣā being transited (e.g. from natal Saturn when Saturn's Kakṣā is transited). They explicitly say which of these two methods is better requires further investigation; their worked example tentatively uses the Ascendant as the more conventional approach.
+- The same discussion later says Upachaya/Apachaya should be counted from the Lagna. This is the authors' stated working method, but it does not erase their earlier acknowledgement of the competing Kakṣā-lord frame.
+- Their p.75 explanation says the transiting planet and Kakṣā lord both being strong increases the result; own/exaltation/friendly/Upachaya makes it complete, while weakness/debilitation/enemy/Anupachaya reduces it. This is a valuable secondary synthesis, not a verse of Phaladīpikā and not an independent classical commentary on 23.10.
+- Their pp.21–23 discussion also questions fixed sign-based Kakṣā divisions and proposes a Bhava-based alternative. Phaladīpikā 23.16 itself says to divide a Rāśi into eight; do not replace the primary verse with the later Bhava-based refinement without a separate project decision.
 
-**Distinct simultaneous frames — do not confuse:**
+**Therefore keep four independent inputs and do not conflate them:**
 
-| Question | Count from | Rule |
+| Question | Reference / source | Status |
 |---|---|---|
-| Is the current sign Upachaya/Apachaya for a specific BAV? | Natal sign of the planet whose BAV is being read (or natal Lagna for Lagna BAV) | 23.10 + 23.12; 3/6/10/11 = Upachaya |
-| Is the current sign 6th/8th/12th from the native's Moon? | Natal Moon sign | 26.1 + 26.41; high BAV can still give good result in these Moon-relative positions |
-| Is the transiting planet debilitated, own-sign, exalted, friendly or enemy-sign? | Current zodiac sign and the transiting planet's classical sign dignity | 23.10; separate from both house counts |
-| Does 26.31–32 cancel/soften a Moon-house result? | Natal Moon sign | 26.31–32; separate dignity interaction |
+| Which natal positions create each BAV? | Each of seven natal planet signs plus natal Lagna (23.2, 23.12) | Textually established |
+| From which origin is Upachaya/Apachaya in 23.10 counted? | Candidate origins: natal Lagna, or natal Kakṣā-donor planet; “own BAV reference sign” is not proven | Open |
+| Is transit 6th/8th/12th from natal Moon? | Natal Moon (26.1 + 26.41) | Strongly supported |
+| Is transiting planet in own/exaltation/friendly/debilitation/enemy sign? | Current transit sign dignity of that planet (23.10, 26.31–32) | Separate dignity axis |
 
-A transit can therefore be 12th from natal Moon (26.41 exception), while simultaneously being 3rd from the natal sign that defines that planet's BAV (Upachaya under 23.10). There is no contradiction: the two verses measure different reference frames. Conversely it may be 8th from the BAV reference sign, which invokes Apachaya, while being a favourable 5th/9th etc. from Moon; retain both as separate inputs and do not invent a net override.
+A transit may be 8th from natal Moon (26.41 frame), while Upachaya/Apachaya under 23.10 is still unresolved until the reference origin is selected. Do not claim the two frames are already harmonised by counting Upachaya from the BAV subject planet's own natal sign.
 
-**Application to the earlier conflict list:** The apparent blanket conflict “26.41 says 6/8/12 good but 23.10 says Apachaya bad” is too broad. It compares unlike house origins. Split it into explicit states:
-- 6/8/12 from Moon, but Upachaya from that planet's BAV lagna: 26.41 high-bindus positive + 23.10 Upachaya reinforcement; the two rules align.
-- 6/8/12 from Moon and Apachaya from that planet's BAV lagna: 26.41's BAV allowance and 23.10's failure-to-sustain modifier coexist; precise phala synthesis is not stated, so show separate signals/abstain rather than suppress 26.41.
-- Favourable from Moon but Apachaya from BAV lagna: the same dual-signal handling applies.
-- Any of those plus debility/enemy/combust: also consult the distinct dignity conditions in 23.10 and 26.32, without cross-layer cancellation unless explicitly sourced.
+**Project rule:** record the 23.10 BAV strength, transit dignity, natal-Moon house, and any candidate Upachaya frame separately. No weighted total or automatic precedence. For the public Moon-sign-only MVP, a full BAV remains unavailable in any event because complete natal planetary positions and Lagna are missing.
 
-**Confidence:** Strong source-contextual interpretation, not a literal restatement in 23.10 itself. The text establishes the eight respective reference ascendants (23.12) and Karaka-based count (23.14–15); therefore this is the least-assumptive way to interpret its Upachaya/Apachaya condition. Keep an annotation that the exact wording does not explicitly repeat “from that planet's natal sign” inside 23.10.
-
-**Sources:** [Phaladīpikā 23.10 Sanskrit and 1950-aligned translation](https://www.siva.sh/phaladeepika/23/6-10); [23.12 explicitly defines each natal planet sign as its respective Lagna](https://www.siva.sh/phaladeepika/23/11-15); [23.14–15 Karaka-sign house counting](https://www.siva.sh/phaladeepika/23/11-15); [Phaladīpikā 1.18 Upachaya definition](https://www.siva.sh/phaladeepika/1/16-20); [26.1 natal Moon reference](https://www.siva.sh/phaladeepika/26/1).
-
+**Sources:** [Phaladīpikā 23.10 Sanskrit and translation](https://www.siva.sh/phaladeepika/23/6-10); [23.12–15 natal BAV reference signs and Karaka-based counting](https://www.siva.sh/phaladeepika/23/11-15); [Phaladīpikā 1.18 Upachaya definition](https://www.siva.sh/phaladeepika/1/16-20); C.S. Patel & C.A. Subramania Aiyar, Ashtakavarga, pp. xxi–xxvii and p.75 [PDF](https://storage.yandexcloud.net/j108/library/lww9wzia/C.S._Patel_-_Ashtakavarga.pdf), particularly the open comparison at pp. xxvi–xxvii and scanned p.75 [image](https://storage.yandexcloud.net/j108/library/lww9wzia/C.S._Patel_-_Ashtakavarga.pdf#page=113).
 
 ### Chapter 23.13 and 23.16–19 — two distinct intra-sign timing methods (26 दिसम्बर 2026)
 
@@ -842,3 +836,31 @@ These are distinct from Chapter 26.25's three 10° sign-thirds. They must not be
 - In the Sun BAV for Scorpio, the contributor-count reconstruction gives exactly two bindus: Mars (8th from natal Mars = allowed in Sun BAV) and Jupiter (5th from natal Jupiter = allowed in Sun BAV). The remaining six contributors do not give a dot in Scorpio.
 - Thus, under 23.16–19, the Sun's transit through Scorpio should activate the Jupiter-contributed dot in Scorpio's 2nd Kakṣā (3°45′–7°30′) and the Mars-contributed dot in the 3rd Kakṣā (7°30′–11°15′). This tests contributor-to-Kakṣā mapping and subject-planet identity; it does not claim a real event or validate exact boundary/retrograde timing.
 - This fixture uses the published Varāhamihira BAV chart variant; the Sun BAV row is identical in the Phaladīpikā 1950 main table, so the example is unaffected by the Moon/Jupiter variant.
+
+
+### Additional Kakṣā-source audit — competing technical conventions (26 दिसम्बर 2026)
+
+**Independent BAV/Kakṣā material in C.S. Patel & C.A. Subramania Aiyar, Ashtakavarga (revised/enlarged 1996 edition):**
+- Printed p.71 (scan visually checked) gives a separate Sanskrit rule: a planet transiting a Kakṣā with a bindu in its Ashtakavarga is beneficial; a binduless Kakṣā gives no benefit; if the planet is debilitated, in an enemy sign or combust while in a bindu-Kakṣā, it becomes adverse. This corroborates the general bindu-Kakṣā idea, but this verse is printed as a separate numbered sloka and its source attribution is not established here; do not cite it as Phaladīpikā 23.16–19.
+- Their transit notes say the result depends on the transiting planet and the Kakṣā lord both being strong; the nature of the result is also tied to the Kakṣā lord's signification. Their p.75 states exaltation/own/friendly/Upachaya can complete the effect and weakness/debilitation/enemy/Anupachaya can greatly reduce it. Treat this as a secondary interpretive framework, not an automatic rule of Phaladīpikā.
+- They distinguish sign-based fixed Kakṣā divisions from a proposed Bhava-based Kakṣā method. The latter changes Kakṣā boundaries and may change the Kakṣā lord at a given zodiacal longitude depending on the nativity. Phaladīpikā 23.16's plain wording is Rāśi divided into eight; the Bhava method is a later technical alternative and must remain a separate variant if ever evaluated.
+- Their discussion gives average Kakṣā transit times but states that exact duration depends on the Kakṣā extent and planetary motion. These averages are explanatory only; use actual longitude/time ephemeris for any future timing and never divide total transit duration uniformly.
+- Their detailed Kakṣā discussion does not specify what to do when a retrograde planet crosses the same Kakṣā boundary more than once. No rule for first/last/every crossing has been found. Keep repeated-crossing semantics open.
+
+**Worked operational boundary:** The already recorded sign-based 3°45′ intervals remain the faithful literal implementation candidate for Phaladīpikā 23.16–19. A Bhava-based Kakṣā system would be a separate variant, not a silent optimization. Do not implement either until endpoint and retrograde semantics are resolved.
+
+### 26.30 / 26.33 — updated evidence and remaining precedence
+
+**26.30:**
+- The most authoritative located interpretation remains Sastri 1950: the two types of planet described in the first half become fruitless when viewed by their respective inimical planets. SivaShakti's English translation agrees. Granthālayaḥ parses the final words as “by its enemy” and “by itself,” but no distinct Sanskrit recension is shown.
+- The phrase śatruṇā svena can be read with svena agreeing with śatruṇā (“by its own enemy”); the alternative treats svena as a separate instrumental (“by itself”). Without a traditional commentary, keep Sastri's reading primary and the alternate parse documented rather than claiming grammatical finality.
+- Chapter 2.23 remains the internal source for the text's graded graha-dṛṣṭi scheme; 26.30 does not name a minimum aspect fraction. Whether 1/4, 1/2, 3/4, or full aspect triggers complete niṣphala remains unresolved. Preserve aspect strength as data; no cancellation threshold.
+- The enemy class (natural enemy, temporary enemy, or compound fivefold relation) and whether 26.30 reaches BAV or only Moon-house phala are also unresolved.
+
+**26.33:**
+- The verse is a specific warning for Saturn, Sun, Mars and Jupiter in 12th, 8th or Janma/1st from Moon (context from 26.1). It overlaps 26.41's high-BAV exception in 12th and 8th; 26.41 does not list the 1st.
+- No located edition/commentary states that 26.41's BAV allowance cancels 26.33, or that 26.33 overrides the BAV result. Do not infer a hierarchy. Keep the 26.33 warning as a separate research-only signal and never turn its severe language into deterministic public predictions.
+- Search did not locate a direct classical commentary giving a bindu threshold or cancellation for 26.33. The conflict remains unresolved, not disproven.
+
+**References:** [Sastri 1950 translation of 26.30–33](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621598.html); [SivaShakti 26.30](https://www.siva.sh/phaladeepika/26/26-30); [Granthālayaḥ 26.30–33](https://nithinpalal.com/granthalaya/jyotisha/phaladipika/26); C.S. Patel & Aiyar, Ashtakavarga, pp.71, 75 and xxvi–xxvii [PDF](https://storage.yandexcloud.net/j108/library/lww9wzia/C.S._Patel_-_Ashtakavarga.pdf); [Prasna Marga 22.43 and 22.51–55](https://vedicpupil.in/library/books/prasna-marga/chapter-22) (rāśi-vedha corroboration only; not an aspect-cancellation gloss on 26.30).
+
