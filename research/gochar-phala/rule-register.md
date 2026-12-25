@@ -770,3 +770,40 @@ A rāśi is 30°, so the three equal parts are 10° each: 0°–10°, 10°–20�
 ### 26.34 — stronger translation triangulation
 
 VedicPupil's Hindi translation of 26.34 now independently agrees with Sastri 1950's exact placement list: Moon 8th, Mars 7th, Rāhu 9th, Venus 6th, Jupiter 3rd, Sun 5th, Saturn 1st, Mercury 4th. Karma Sakha's Sanskrit transcription is also identical to the scanned 1950 line. Granthālayaḥ remains the sole located source whose English translation shifts several placements while displaying the same Sanskrit text and marking the reading uncertain. Therefore the Sastri list has stronger support; this is not an established Sanskrit textual variant. Still exclude 26.34 from public/production because “if all conditions exist” needs a commentator's explanation and the verse carries deterministic life-danger language.
+
+
+### Clarification: 23.10 BAV Upachaya is counted from each BAV's own natal reference sign (26 दिसम्बर 2026)
+
+**This resolves an important reference-frame ambiguity.**
+
+1. Chapter 23.2 says the Ashtakavarga is constructed from the seven natal planets and Lagna.
+2. Chapter 23.12 explicitly says to treat the birth-time sign occupied by **each** planet as its respective starting point/Lagna; the eight BAVs are computed by counting houses from each of those seven planet signs and the natal Lagna.
+3. Chapter 23.14–15 repeats the same frame: when interpreting a particular Karaka's Ashtakavarga, count the relevant Bhava from the sign occupied by that Karaka at birth.
+4. Chapter 1.18 defines Upachaya as houses 3, 6, 10 and 11. The remaining houses in the twelve-house count are the complementary Apachaya set: 1, 2, 4, 5, 7, 8, 9 and 12.
+
+**Strong contextual reading of 23.10:**
+- For a given planet-specific BAV, count the current transit sign's house number from that BAV's natal reference sign (natal sign of the planet whose BAV chart is being used; for the eighth chart, natal Lagna).
+- If that BAV-relative house is Upachaya (3/6/10/11), it supports/strengthens the BAV-indicated benefic result; Apachaya (1/2/4/5/7/8/9/12) generally fails to sustain the BAV good effect, per the Sastri 1950 translation.
+- Separately, the terms own/exaltation/friendly and debilitation/enemy in 23.10 describe the transiting planet's sign dignity. Do not turn them into BAV-house numbers; record them as a distinct dignity axis.
+
+**Distinct simultaneous frames — do not confuse:**
+
+| Question | Count from | Rule |
+|---|---|---|
+| Is the current sign Upachaya/Apachaya for a specific BAV? | Natal sign of the planet whose BAV is being read (or natal Lagna for Lagna BAV) | 23.10 + 23.12; 3/6/10/11 = Upachaya |
+| Is the current sign 6th/8th/12th from the native's Moon? | Natal Moon sign | 26.1 + 26.41; high BAV can still give good result in these Moon-relative positions |
+| Is the transiting planet debilitated, own-sign, exalted, friendly or enemy-sign? | Current zodiac sign and the transiting planet's classical sign dignity | 23.10; separate from both house counts |
+| Does 26.31–32 cancel/soften a Moon-house result? | Natal Moon sign | 26.31–32; separate dignity interaction |
+
+A transit can therefore be 12th from natal Moon (26.41 exception), while simultaneously being 3rd from the natal sign that defines that planet's BAV (Upachaya under 23.10). There is no contradiction: the two verses measure different reference frames. Conversely it may be 8th from the BAV reference sign, which invokes Apachaya, while being a favourable 5th/9th etc. from Moon; retain both as separate inputs and do not invent a net override.
+
+**Application to the earlier conflict list:** The apparent blanket conflict “26.41 says 6/8/12 good but 23.10 says Apachaya bad” is too broad. It compares unlike house origins. Split it into explicit states:
+- 6/8/12 from Moon, but Upachaya from that planet's BAV lagna: 26.41 high-bindus positive + 23.10 Upachaya reinforcement; the two rules align.
+- 6/8/12 from Moon and Apachaya from that planet's BAV lagna: 26.41's BAV allowance and 23.10's failure-to-sustain modifier coexist; precise phala synthesis is not stated, so show separate signals/abstain rather than suppress 26.41.
+- Favourable from Moon but Apachaya from BAV lagna: the same dual-signal handling applies.
+- Any of those plus debility/enemy/combust: also consult the distinct dignity conditions in 23.10 and 26.32, without cross-layer cancellation unless explicitly sourced.
+
+**Confidence:** Strong source-contextual interpretation, not a literal restatement in 23.10 itself. The text establishes the eight respective reference ascendants (23.12) and Karaka-based count (23.14–15); therefore this is the least-assumptive way to interpret its Upachaya/Apachaya condition. Keep an annotation that the exact wording does not explicitly repeat “from that planet's natal sign” inside 23.10.
+
+**Sources:** [Phaladīpikā 23.10 Sanskrit and 1950-aligned translation](https://www.siva.sh/phaladeepika/23/6-10); [23.12 explicitly defines each natal planet sign as its respective Lagna](https://www.siva.sh/phaladeepika/23/11-15); [23.14–15 Karaka-sign house counting](https://www.siva.sh/phaladeepika/23/11-15); [Phaladīpikā 1.18 Upachaya definition](https://www.siva.sh/phaladeepika/1/16-20); [26.1 natal Moon reference](https://www.siva.sh/phaladeepika/26/1).
+
