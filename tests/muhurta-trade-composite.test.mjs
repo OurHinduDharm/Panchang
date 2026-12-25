@@ -117,8 +117,8 @@ test("general research screen covers MC1.34 evidence and preserves urgent-only r
  const row=(barred,state,extra={})=>({...base,...extra,yoga:{barred},decision:{...extra.decision,bhadra:extra.decision?.bhadra??{state,reason:"fixture"}}});
  const baseline=tradeGeneralScreen(row(false,"absent"),"buy");
  assert.equal(baseline.status,"unavailable");
- assert.equal(baseline.evaluatedStatus,"matched");
- assert.deepEqual(baseline.evidenceMissing,[]);
+ assert.equal(baseline.evaluatedStatus,"unavailable");
+ 
  assert.deepEqual(baseline.scopeBlockers,[]);
  assert.deepEqual(baseline.evidenceMissing,["mc1.32-event-buffer-evidence"]);
  assert.equal(tradeGeneralScreen(row(false,"unknown")).evaluatedStatus,"unavailable");
@@ -342,25 +342,27 @@ test("MC1.44 Ratnamala prahara face and tail stay separate from Kashyapa limbs",
 });
 
 
-test("source match and modeled clearance survive an unresolved publication scope without approving it",()=>{
+test("source matches remain blocked while universal MC1.32 event evidence is missing",()=>{
  const chart={start:0,end:1000,tithi:0,nakshatra:0,lagna:{rashi:2,navamshaRashi:2},grahas:sellChart,limbs:{tithi:1},calendar:{masa:{kind:"ordinary"},kshaya:false,vriddhi:false,mahapata:null},yoga:{barred:false},decision:{bhadra:{state:"absent"}}};
  const run=(rows,activity="buy")=>tradeCompositeDay({day:()=>({start:0,end:1000,weekday:1,rows})},"2026-12-14",{activity});
  const first=run([chart]);
  assert.equal(first.publicationApproved,false);
  assert.deepEqual(first.windows,[{start:0,end:1000}]);
  assert.deepEqual(first.generalResearch.windows,[]);
- assert.deepEqual(first.generalResearch.provisionalWindows,[{start:0,end:1000}]);
+ assert.deepEqual(first.generalResearch.provisionalWindows,[]);
  assert.equal(first.generalResearch.rows[0].combinedStatus,"unavailable");
- assert.equal(first.generalResearch.rows[0].evaluatedCombinedStatus,"matched");
+ assert.equal(first.generalResearch.rows[0].evaluatedCombinedStatus,"unavailable");
+ assert.ok(first.generalResearch.rows[0].general.evidenceMissing.includes("mc1.32-event-buffer-evidence"));
  const mixed=run([{...chart,end:400},{...chart,start:400,end:600,yoga:{barred:true}},{...chart,start:600}]);
- assert.deepEqual(mixed.generalResearch.provisionalWindows,[{start:0,end:400},{start:600,end:1000}]);
+ assert.deepEqual(mixed.generalResearch.provisionalWindows,[]);
  const noEvidence=run([{...chart,calendar:null}]);
  assert.deepEqual(noEvidence.generalResearch.provisionalWindows,[]);
  assert.equal(noEvidence.generalResearch.rows[0].evaluatedCombinedStatus,"unavailable");
  const vipani=run([{...chart,grahas:shopChart}],"shop");
  assert.equal(vipani.rows[0].status,"matched");
  assert.ok(vipani.generalResearch.rows[0].general.scopeBlockers.includes("mc1.32-moon-vipani-reconciliation"));
- assert.deepEqual(vipani.generalResearch.provisionalWindows,[{start:0,end:1000}]);
+ assert.deepEqual(vipani.generalResearch.provisionalWindows,[]);
+ assert.ok(vipani.generalResearch.rows[0].general.evidenceMissing.includes("mc1.32-event-buffer-evidence"));
  assert.deepEqual(vipani.generalResearch.windows,[]);
  assert.equal(vipani.publicationApproved,false);
  const maleficMoon={...shopChart,moon:{...shopChart.moon,nature:"malefic"}};
