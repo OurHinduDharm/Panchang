@@ -1037,3 +1037,30 @@ A file surfaced at a random download host under the title *Ashtakavarga System o
 
 **Sources:** [Motilal Banarsidass official listing](https://www.motilalbanarsidass.com/products/ashtakavarga-system-of-prediction); [Google Books 1992 record](https://books.google.com/books?id=1t8Q0zrxaqYC); [Google Books 2024 reprint record](https://books.google.com/books/about/Ashtakavarga_System_of_Prediction.html?id=G5_-0AEACAAJ); [Everand partial preview](https://www.everand.com/book/898260488/Ashtakavarga-System-of-Prediction).
 
+
+### C.S. Patel–Aiyar, Ashtakavarga pp. xxvi–xxvii — scanned integrated transit/Kakṣā procedure
+
+**Direct visual verification:** Sagar Publications, Ashtakavarga, revised/enlarged 1996 edition, printed pp. xxvi–xxvii were inspected in the scan images. These pages contain the most detailed secondary procedure found so far for combining BAV, transit houses, Kakṣās and other planets.
+
+**Printed p. xxvi:**
+- Transits through a Bhava containing **more than 4 bindus** in the respective planet's Ashtakavarga are described as auspicious; a Bhava with **less than 4** bindus is adverse. The page does not define the exact-four case in this sentence. Do not silently classify exactly 4 as neutral from this text alone.
+- The ordinal position of the transited Bhava may be counted from natal Lagna, or from the natal position of the Kakṣā lord whose Kakṣā is being transited (e.g. natal Saturn for Saturn's Kakṣā). The authors explicitly say which method is better requires further investigation; they tentatively use the Lagna method in their example.
+- Result is also interpreted by the Karakatva of the planets.
+- Upachaya/Apachaya is separately judged from Lagna. When bindus predominate, Upachaya increases good effects more than Apachaya; when bindus are scarce, Upachaya houses produce less adverse effects than Apachaya. This is a secondary convention, not an explicit reference-origin statement in Phaladīpikā 23.10.
+
+**Printed p. xxvii:**
+- Bindu and rekha contributions are spread into the different Kakṣās of each planet's Prastāra Aṣṭakavarga; only the bindus are placed in the Kakṣās of their donating planets.
+- When a planet transits a Bhava, consult that planet's Prastāra Aṣṭakavarga. The eight Kakṣās yield eight possible result intervals, but not all occur simultaneously.
+- In a particular Kakṣā, the transiting planet produces only one of those eight results, determined by the ordinal Bhava occupied from the natal position of the lord/donor of that Kakṣā.
+- At a given moment the seven transiting planets can therefore produce seven distinct transit results. The authors say Gochar should be observed and analysed from all planets.
+- The total transit period is apportioned among the Kakṣās. Intervals in Kakṣās with bindus give auspicious results; remaining intervals give adverse results. The overall period is judged by the preponderance of bindus or rekhas.
+- They criticise the common practice of judging from Moon alone (sometimes Lagna) by only applying the auspicious houses in each planet's Aṣṭakavarga, without examining the total bindus in the transited Bhava or the effects relative to other planets. The authors say omissions of these factors explain why predictions sometimes fail.
+
+**Why this matters for the Saturn 12th-from-Moon / 6-bindus example:**
+- This material confirms that the authors expect Moon-relative Gochar, own-BAV, Kakṣā donor and other planetary transit effects to be considered together; a single house label or a single total bindu count is not the complete analysis.
+- It does **not** publish the exact solution to Raman's specific example. It leaves open which reference origin is correct for the ordinal Bhava (Lagna vs Kakṣā donor) and uses a Bhava-based Prastāra method that is not identical to Phaladīpikā 23.16's literal Rāśi-divided-into-eight instruction.
+- Do not claim that this passage resolves whether Saturn's 6-bindus/3rd-from-Saturn indication overrides, is overridden by, or is combined additively with the 12th-from-Moon result. It supports a multi-factor analysis and shows why the conflict cannot be solved from the sign's total alone.
+
+**Text-specific threshold note:** Patel–Aiyar's >4 / <4 wording is not Phaladīpikā 23.11. Phaladīpikā gives individual results at every number 0–8, including a fear result at 4; Praśna Mārga XXXII.14 gives its own scale; Raman HPA says 'above 4'. Preserve each source's statement and its unspecified cases separately.
+
+**Sources:** C.S. Patel & C.A. Subramania Aiyar, Ashtakavarga, revised/enlarged 1996 edition, printed pp. xxvi–xxvii, scan [p. xxvi](https://storage.yandexcloud.net/j108/library/lww9wzia/C.S._Patel_-_Ashtakavarga.pdf#page=29) and [p. xxvii](https://storage.yandexcloud.net/j108/library/lww9wzia/C.S._Patel_-_Ashtakavarga.pdf#page=30). Both page images were visually checked (web refs turn558619view0 and turn610092view0).
