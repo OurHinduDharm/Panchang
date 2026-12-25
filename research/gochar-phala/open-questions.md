@@ -252,3 +252,5 @@
 - [ ] Establish whether 26.25's three 10° parts interact with either of these methods; do not merge or assume precedence.
 - [x] Moon-sign-only MVP cannot calculate BAV Kakṣā because it lacks full natal placements and the contributor-specific BAV.
 - [ ] Add a full worked chart and transit longitude vector to validate Kakṣā ownership and timing before tests/implementation.
+
+- [x] Worked Kakṣā fixture on the published Libra-lagna chart: in Sun BAV/Scorpio, Mars and Jupiter contribute the two bindus. Sun transit activates Jupiter's dot in 2nd Kakṣā (3°45′–7°30′) and Mars's dot in 3rd Kakṣā (7°30′–11°15′). This validates the source-contributor → Kakṣā mapping, not boundary/retrograde timing.
