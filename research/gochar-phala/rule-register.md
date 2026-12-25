@@ -918,3 +918,26 @@ These are distinct from Chapter 26.25's three 10° sign-thirds. They must not be
 | C.S. Patel–Aiyar, Ashtakavarga, p. xxvii | Lagna | Secondary variant; leading single-origin convention |
 
 Do not conflate these Upachaya origin choices with the separate question on p. xxvi of Patel–Aiyar about the ordinal house of a transited Bhava/Kakṣā being counted from natal Lagna or from that Kakṣā's natal lord. These are two different operations.
+
+### Independent secondary checks: Upachaya, BAV–Moon synthesis and Vedha (B.V. Raman, 1992)
+
+The newly inspected full text of Raman's *Hindu Predictive Astrology* confirms three important contextual points:
+- Chapter XXVI, printed p.183: Upachaya/Apachaya are reckoned from Ascendant or Moon, not planetary positions. This explicitly rejects counting the 23.10 modifier from the natal sign of the BAV subject planet. The parenthetical definition lists Apachaya houses from Lagna. Keep Lagna/Moon as the secondary-source choices; Patel–Aiyar separately choose Lagna.
+- Chapter XXXIV, printed pp.256–258: Raman's own worked transit example evaluates Moon-relative house + each graha's own-BAV bindus + Vedha. A 6-bindu Moon transit in the 11th still gives an adverse result when Mars occupies the corresponding Vedha sign; Mercury 11th/5 bindus is also obstructed by Saturn's Vedha. Sun 11th/4 and Jupiter 9th/4, without Vedha, are shown as good. This supports a named secondary “Raman synthesis” in which Vedha obstructs an otherwise auspicious Gochar/BAV indication; it is not an explicit hierarchy stated by Phaladīpikā.
+- Raman also says Sun and Mars give transit results in the first 10° of a sign, independently corroborating only the Sun/Mars part of Phaladīpikā 26.25. No claim is made that all other 26.25 timings are independently verified by this source.
+- Raman's Moon/BAV phrase “above 4” is numerically consistent with 5–8 bindus. This is a secondary formulation; preserve Phaladīpikā 23.11's individual verse-by-verse scale as primary.
+
+### 26.30 — Dr. G.S. Kapoor modern annotated translation cross-check
+
+Dr. G.S. Kapoor's English translation/commentary/annotation of *Phaladīpikā* (a modern secondary explanatory source, not an ancient Sanskrit commentary located in this search) divides 26.30 into three conditions: (a) a malefic-result planet aspected by a benefic has its evil effects cancelled; (b) a benefic-result planet aspected by a malefic loses its beneficial effect; (c) a planet aspected by an inimical planet loses its ability to do good. This third condition agrees with Sastri 1950's “respective inimical planets” reading of the last pāda, and weighs against the “self-aspected” rendering found in Granthālayaḥ. It supports the 1950 reading but does not settle the minimum aspect strength or the precise enemy category.
+
+**26.30 implementation boundary remains:**
+- The commentary describes the effects as failing to assert their full results; its first clause says an evil result is cancelled, while the second and third deprive a good result. Do not convert this into a universal all-layer delete operation.
+- Chapter 2.23's graded sign aspects remain the best internal geometric model, but no source specifies whether any 1/4, 1/2, 3/4 aspect is enough for complete cancellation or only full aspect. Keep aspect strength as a numeric/graded datum and do not implement a threshold.
+- No located source says whether 26.30's aspect rule cancels the BAV/Kakṣā result as well as Moon-relative house phala.
+
+### 26.33 — an additional translation discrepancy, not a Sanskrit variant
+
+Dr. G.S. Kapoor's modern English translation gives the houses as 1st, 8th and 10th from Moon. This conflicts with the Sanskrit compound `dvādaśāṣṭamajanmasthāḥ` (12th, 8th and Janma/1st), the 1950 Sastri translation and the scan-verified printed p.300. The 1950/Sanskrit reading remains primary. Record Kapoor's “10th” as an English translation/typographical error unless a different Sanskrit reading is produced; do not adopt 10th in the rule engine.
+
+**Sources:** [B.V. Raman, Hindu Predictive Astrology, 20th ed., Ch. XXVI and XXXIV](https://it.scribd.com/document/808320122/Hindu-Predictive-Astrology-BV-Raman); [Dr. G.S. Kapoor, Mantreswara's Phala Deepika, English Translation, Commentary and Annotation, Ch. XXVI](https://studyres.com/doc/5566615/mantreswara-s-phala-deepika-english-translation--commenta...); [1950 Sastri 26.33 scan-derived translation](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621598.html); [Karma Sakha Sanskrit 26.30–33](https://karmasakha.com/texts/phaladipika).
