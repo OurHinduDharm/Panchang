@@ -389,3 +389,26 @@
 - [ ] Exact-four BAV treatment under Patel–Aiyar's own >4 / <4 rule remains unstated in this passage; do not import another text's neutral classification.
 - [ ] This secondary method does not settle Raman's exact Saturn 12th-from-Moon / 3rd-from-Saturn / 6-bindus problem; it confirms the multi-factor method but not a precedence formula.
 - [ ] Patel–Aiyar's Bhava-based Prastāra Kakṣā is distinct from Phaladīpikā 23.16's sign-divided Rāśi Kakṣā. Keep separate variants, not merged.
+
+
+
+## Patel–Aiyar Chapters IV–V: Bhavakundali transit and Kakṣā model — 26 December 2026
+
+- [x] Chapter IV verse 39 visually verified on printed p.62. In this Bhavakundali system, more bindus in a Bhava give good results when the BAV subject planet transits that Bhava; less bindus give adverse results. Interpret the Bhava position from the natal Bhava occupied by that same planet.
+- [x] Standard example: Sun BAV has 6 bindus in the 7th Bhava from Sun and 2 bindus in the 2nd from Sun; Sun's transit gives the respective good/poor house results for Sun's Karaka (father).
+- [x] Prologue p.xxiii 5+ in debilitated/enemy/6th/8th/12th statements are explicitly about the planet's natal occupied Bhava / natal strength and Dasa context. Do not use them as a Gochara override of Moon-relative 6/8/12.
+- [x] Chapter V verse 3: transit through a Rāśi, rising sign, solar month, Bhava etc. with the greatest bindu count in the planet's own individual AV is auspicious.
+- [x] Chapter V verse 4: “others say”; divide each Bhava into eight donor-specific Kakṣās and time bindu fruition as the BAV subject planet transits the donor Kakṣā.
+- [x] Patel–Aiyar Kakṣā geometry is Bhava-based: four equal segments from Bhāva-sandhi to Bhāva-madhya and four from madhya to next sandhi. Their Sarvachañchachakra uses Porphyry/Śrīpati Bhava cusps. This is not the fixed sign-based 3°45′ Phaladīpikā 23.16 method.
+- [x] Worked example: Sun BAV's 10th Bhava has 4 bindus from Sun, Mars, Mercury, Jupiter; their four specific Kakṣā intervals are listed on p.68. Other Kakṣās in that Bhava are adverse under this method.
+- [x] Chapter V verse 5: BAV bindu Kakṣā beneficial; no-bindu Kakṣā gives no benefit; transit planet debilitated/in enemy/combust while in bindu Kakṣā causes adverse effect. This is Patel–Aiyar's separate sloka, not a Phaladīpikā verse.
+- [x] Verses 6–11 describe simultaneous multi-planet bindu/no-bindu Kakṣā combinations, including severe deterministic wording. Keep out of public prediction outputs; no death/fatality language.
+- [x] Verses 12–13 distinguish donor planet Karakatva, donor natal Bhava position and subject planet's natal Bhava position/from Lagna; a dot's result is multi-reference.
+- [x] Verses 14–15 say both transiting planet and Kakṣā lord strength matter; transit dignity/Upachaya affects completeness; example of Sun transiting Saturn's bindu Kakṣā uses both grahas' significations and strength.
+- [x] p.71 average 3°45′ transit durations are illustrative fixed-width averages only; not a substitute for ephemeris or actual variable Bhava Kakṣā limits.
+- [ ] Build a second, explicitly Bhavakundali-based worked fixture for Patel–Aiyar, using house cusps and donor-specific Kakṣās; do not reuse the sign-based Phaladīpikā BAV fixture as if identical.
+- [ ] Cross-check the standard horoscope's actual Bhava cusp table and p.68 Kakṣā longitude intervals independently before software tests.
+- [ ] Determine the exact house division (Porphyry/Śrīpati) and ayanāṃśa/time convention needed to reproduce the Patel–Aiyar example.
+- [ ] No rule in these pages resolves Moon 12th vs own-BAV 6 bindus or Phaladīpikā 26.33 vs 26.41. Keep those conflicts open.
+- [ ] Keep Prologue natal 5+ rule, Ch.IV transit BAV rule and Ch.V Kakṣā timing as three separately scoped statements.
+
