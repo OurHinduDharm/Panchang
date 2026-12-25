@@ -299,6 +299,24 @@
 
 - [x] Patel–Aiyar p. xxvi: ordinal house position of the transited Bhava/Kakṣā may be counted from natal Lagna or the natal Kakṣā-lord; the authors leave the better method open.
 - [x] Patel–Aiyar p. xxvii: Upachaya/Apachaya modifier is separately judged from natal Lagna. This makes Lagna the leading secondary convention for interpreting 23.10.
+- [x] B.V. Raman, Hindu Predictive Astrology (20th ed., 1992), Ch. XXVI explicitly says Upachaya/Apachaya are counted from Ascendant or Moon, not planetary positions. Therefore the secondary options now documented are Lagna or Moon; Patel–Aiyar prefer Lagna.
 - [x] Do not cite the Kakṣā-lord alternative as proof that 23.10 Upachaya is counted from the donor planet. The exact origin is still not explicitly stated in Phaladīpikā 23.10.
 - [ ] Find a direct classical gloss on Phaladīpikā 23.10 that identifies the reference origin before making it production-authoritative.
+
+
+
+## B.V. Raman, Hindu Predictive Astrology (1992): combined Gochar + BAV + Vedha — 26 दिसम्बर 2026
+
+- [x] Chapter XXVI, printed p.183: Raman says Upachaya/Apachaya are reckoned from Ascendant or Moon, not from planetary positions. This directly corrects the earlier own-BAV-subject-planet reference assumption.
+- [x] Cross-check with Patel–Aiyar: p. xxvii uses Lagna for Upachaya/Apachaya; Raman permits Lagna or Moon. The primary Phaladīpikā 23.10 itself does not explicitly select the origin. Keep both secondary-source alternatives, with Lagna the narrower convention.
+- [x] Chapter XXXIV states Janma Rāśi and birth constellation are prominent; Gochar should be combined with each planet's own Ashtakavarga bindu count and Vedha.
+- [x] Raman's worked table explicitly shows Vedha obstructing an otherwise favourable transit: Moon 11th/6 bindus but Mars in Vedha = bad; Mercury 11th/5 bindus but Saturn in Vedha = bad. Sun 11th/4 with no Vedha = good; Jupiter 9th/4 with no Vedha = good.
+- [x] This supports a named secondary “Raman synthesis” model: Moon-house phala + own-BAV bindus + Vedha, with Vedha blocking the specified favourable outcome. It does not prove that Phaladīpikā itself mandates this complete precedence or that it overrides verses 26.30–33.
+- [x] Saturn 12th from Moon/3 own-BAV bindus remains poor in Raman's worked example; Mercury at 11th mitigates but does not cancel. Treat as a specific illustration, not a universal rule for all planets.
+- [x] Raman's “above 4” positive BAV wording aligns numerically with 5–8 bindus; preserve his scheme separately from Phaladīpikā 23.11 and Prasna Marga XXXII.14.
+- [x] Chapter XXXIV independently corroborates Sun and Mars giving results in the first 10° of the sign; it does not independently verify all the planet-specific segments in Phaladīpikā 26.25.
+- [ ] Obtain and inspect B.V. Raman's cited Ashtakavarga System of Prediction section that solves the Saturn-12th-from-Moon / 3rd-from-Saturn / 6-bindus example. Raman himself says this is a tough reconciliation and sends the reader to that book; do not claim the specific solution is known.
+- [ ] Determine whether Raman's illustrated Vedha cancellation should be adopted as a project-specific secondary variant, or whether the Gochar engine should only report independent signals pending a primary/commentarial rule.
+- [ ] Raman's worked example includes 26.30? It does not provide evidence for aspect-nullification precedence; keep that layer distinct.
+- [ ] Raman's examples do not settle 26.33 vs 26.41 precedence. Keep 26.33 research-only.
 
