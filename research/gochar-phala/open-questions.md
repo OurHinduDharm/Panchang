@@ -367,3 +367,11 @@
 - [x] Source profile matrix added: Phaladīpikā 1950 primary baseline, Praśna Mārga named alternate classical synthesis, B.V. Raman modern secondary synthesis. No automatic hybrid.
 - [ ] Decide later whether user-facing product should expose a named Praśna Mārga source mode, or only Phaladīpikā baseline with Praśna Mārga used for cross-checks. This is a product/tradition decision, not a textual uncertainty.
 
+
+## Source provenance exclusion: false Ashtakavarga book PDF
+
+- [x] A search result titled *Ashtakavarga System of Prediction* from a random download host was opened; extracted contents are generic/generated prose, invent a 0–5 "Bavarga" scale and lack a verifiable author/edition/page structure. The screenshot service could not access the PDF for visual verification.
+- [x] Exclude this file completely as a non-authentic/unsupported mirror; do not quote or cite it as B.V. Raman's book.
+- [x] Authentic bibliographic records verified: Google Books 1992 UBS edition (176 pages); Motilal Banarsidass official 2024 reprint ISBN 9788119394647 (156 pages). The public preview does not contain the specific Gochar chapter/reconciliation.
+- [ ] Access a legitimate copy of *Ashtakavarga System of Prediction*, Chapter on Gochara, and inspect the Saturn 12th-from-Moon / own-BAV 6-bindus problem that Praśna Mārga XXXII note explicitly refers to.
+
