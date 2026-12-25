@@ -483,7 +483,7 @@
   - Saturn: `[4,3,2,4,4,1,3,3,3,3,5,4]` (39)
 - Under the Varāhamihira alternate Moon-BAV/Jupiter contributor set, the Moon array changes only at Cancer and Virgo: Cancer 4→5, Virgo 4→3; total remains 49. This explicitly demonstrates why total-only checksum is insufficient.
 
-**स्थिति:** `1950_MAIN_TRANSLATION_RECONSTRUCTED / SIX_OF_SEVEN_BAV_TABLES_CROSSCHECKED / MOON_JUPITER_VARIANT_OPEN`. Synthetic fixture is suitable for later unit tests after the selected textual baseline is approved; no production implementation yet.
+**स्थिति:** `1950_MAIN_TRANSLATION_RECONSTRUCTED / SEVEN_OF_SEVEN_PHALADEPIKA_1950_BAV_LISTS_KATAPAYADI_CROSSCHECKED / VARAHAMIHIRA_VARIANT_EXPLICIT`. Synthetic fixture is suitable for later unit tests after the selected textual baseline is approved; no production implementation yet.
 
 **Independent cross-check references:** [Granthālayaḥ Phaladīpikā 23.3–9](https://nithinpalal.com/granthalaya/jyotisha/phaladipika/23); [Siva.sh Phaladīpikā 23.3 and 23.6–9](https://www.siva.sh/phaladeepika/23/3); [C.S. Patel, Ashtakavarga discussion of Varāhamihira/BAV](https://storage.yandexcloud.net/j108/library/lww9wzia/C.S._Patel_-_Ashtakavarga.pdf#page=58); [secondary implementation table (corroboration only)](https://github.com/northtara/jyotishganit/blob/main/jyotishganit/components/ashtakavarga.py)।
 
@@ -534,3 +534,20 @@
 **Textual status remains separate from algorithm status:** The Varāhamihira alternate is independently reconstructed and chart-validated. The Phaladīpikā 1950 main reading remains preserved as its own named source variant; the original mnemonic's exact katapayādi decoding and edition/footnote history still need philological review before selecting a universal default.
 
 **Sources:** [Jatakaveda worked chart and all seven BAV rows](https://jatakaveda.com/library/study/ashtakavarga/); [Brihat Jātaka IX Sanskrit text](https://www.wisdomlib.org/hinduism/book/brihat-jataka-by-varahamihira-sanskrit-english/d/doc1501544.html); [Varāhamihira IX.1–7 contributor matrix](https://jatakaveda.com/library/teachers/varahamihira/the-eightfold-points/); [Phaladīpikā 23.3–9 Sanskrit/translations](https://www.siva.sh/phaladeepika/23).
+
+
+### Philological resolution — Phaladīpikā 23.3–9 Katapayādi decoding (26 दिसम्बर 2026)
+
+**निर्णय:** चन्द्र-BAV में गुरु से गिने जाने वाले स्थानों का अंतर अब Phaladīpikā के भीतर अनिर्णीत पाठांतर नहीं है। यह दो ग्रन्थीय प्रणालियों का स्पष्ट variant है।
+
+1. **Phaladīpikā 23.4 का मूल mnemonic:** VedicReader, जो V. Subrahmanya Sastri द्वारा संपादित संस्कृत पाठ देता है, प्रत्येक coded syllable को Kaṭapayādi house-number के रूप में decode करता है। गुरु से चन्द्र-BAV के लिए `kauravasajjanasya` = **1, 2, 4, 7, 8, 10, 11**। यह 1950 Sastri मुख्य अनुवाद के साथ मेल खाता है।
+2. **Sastri 1950 footnote:** उसी पृष्ठ पर स्पष्ट रूप से “According to Varahamihira” कहकर वैकल्पिक सूची **1, 4, 7, 8, 10, 11, 12** दी गई है।
+3. **Bṛhat Jātaka IX.2:** Varāhamihira की स्वतंत्र मूल सूची यही वैकल्पिक क्रम देती है। अतः इसे Phaladīpikā 23.4 की main reading से बदलना उचित नहीं।
+4. **Kaṭapayādi control:** C.S. Patel & C.A. Subramania Aiyar, *Ashtakavarga*, pp.22 (1996 revised/enlarged edition) में consonant-number mapping, संयुक्ताक्षर में अंतिम व्यंजन का मान, ङ/ञ/ण/न के शून्य-संबंधी नियम और 10/11/12 house interpretation स्पष्ट करते हैं। उनका note कहता है कि अष्टकवर्ग के mnemonic verses 4–13 Kaṭapayādi में हैं। VedicReader की word-by-word decoding इस नियम के साथ संगत है।
+5. **पूरी matrix:** VedicReader के 23.3–9 word-by-word decoding से सूर्य, चन्द्र, मंगल, बुध, गुरु, शुक्र और शनि — सभी सात ग्रहों के आठों contributor lists वर्तमान 1950-main matrix से मेल खाते हैं। Moon/Jupiter cell में केवल ऊपर बताया explicit Varāhamihira alternate अलग है।
+
+**Baseline निर्णय:** इस project के Phaladīpikā-based primary dataset में 1950 Sastri main reading रखें। Varāhamihira variant को अलग named dataset/fixture रखें; default में merge या substitute न करें। यदि भविष्य में अलग Varāhamihira mode दिया जाए, तभी उस dataset का उपयोग हो।
+
+**Algorithm validation status:** Varāhamihira variant का स्वतंत्र published worked-chart पर 7×12 exact match पहले दर्ज है। Phaladīpikā 1950 main variant के लिए 7×12 arrays का अपना synthetic fixture मौजूद है; उसी published example पर Moon row का derived alternate अलग है। यह textual decode पूरा करता है, पर 1950-main variant का independent published full-chart fixture अभी भी उपयोगी अगला verification होगा।
+
+**स्रोत:** [VedicReader, Phaladīpikā 23.3–9 word-by-word Kaṭapayādi decoding](https://jyotisha.vedicreader.com/s/shl?s=47d5ce26121&sec=%E0%A4%B6%E0%A5%8D%E0%A4%B2%E0%A5%8B%E0%A4%95+%E0%A5%A7%E0%A5%AD); [Sastri 1950 edition, chapter 23 and explicit Varāhamihira footnote](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621595.html); [C.S. Patel & C.A. Subramania Aiyar, *Ashtakavarga*, pp.22](https://storage.yandexcloud.net/j108/library/lww9wzia/C.S._Patel_-_Ashtakavarga.pdf#page=62); [Bṛhat Jātaka IX.2](https://www.wisdomlib.org/hinduism/book/brihat-jataka-by-varahamihira-sanskrit-english/d/doc1501544.html)।
