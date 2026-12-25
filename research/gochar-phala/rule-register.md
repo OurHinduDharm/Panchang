@@ -941,3 +941,18 @@ Dr. G.S. Kapoor's English translation/commentary/annotation of *Phaladīpikā* (
 Dr. G.S. Kapoor's modern English translation gives the houses as 1st, 8th and 10th from Moon. This conflicts with the Sanskrit compound `dvādaśāṣṭamajanmasthāḥ` (12th, 8th and Janma/1st), the 1950 Sastri translation and the scan-verified printed p.300. The 1950/Sanskrit reading remains primary. Record Kapoor's “10th” as an English translation/typographical error unless a different Sanskrit reading is produced; do not adopt 10th in the rule engine.
 
 **Sources:** [B.V. Raman, Hindu Predictive Astrology, 20th ed., Ch. XXVI and XXXIV](https://it.scribd.com/document/808320122/Hindu-Predictive-Astrology-BV-Raman); [Dr. G.S. Kapoor, Mantreswara's Phala Deepika, English Translation, Commentary and Annotation, Ch. XXVI](https://studyres.com/doc/5566615/mantreswara-s-phala-deepika-english-translation--commenta...); [1950 Sastri 26.33 scan-derived translation](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621598.html); [Karma Sakha Sanskrit 26.30–33](https://karmasakha.com/texts/phaladipika).
+
+### Reverse Vedha / Viparīta Vedha — secondary example, not a Phaladīpikā-wide rule
+
+Raman's *Hindu Predictive Astrology*, Chapter XXXIV, gives a converse example immediately after explaining ordinary Vedha: if the Sun itself transits the 5th (the Vedha position corresponding to its favourable 11th), no evil is produced provided another planet other than Saturn simultaneously transits the Sun's 11th (the corresponding favourable position). This is a reverse-protection example.
+
+**Scope limitation:** this is a secondary explanation in Raman's worked Gochar method. Phaladīpikā 26.3–8 directly lists obstruction of the named favourable transit; it does not, in the verses checked so far, provide a general reverse-Vedha table for every planet's unfavourable house. Keep this as an optional Raman-method signal; do not generalize to all planet pairs or all adverse houses without a source. It is also distinct from 26.30 graha-dṛṣṭi cancellation.
+
+**Raman example model, explicitly secondary:**
+1. A planet occupies one of its auspicious Moon-relative transit houses.
+2. Read its own BAV bindu count as a qualifier of the transit result.
+3. Check the paired Vedha house; if occupied by a blocking planet (outside the named exception), the good result is obstructed even when the BAV count is high.
+4. In the specific Sun example, the converse condition is also described: Sun in its Vedha house is protected from an evil result when a non-Saturn planet simultaneously occupies the paired auspicious house.
+5. Do not make this a single final score. Record ordinary Vedha, any source-supported reverse protection, BAV and house phala as separate signals, and identify which named interpretive method produced the result.
+
+**Sources:** [B.V. Raman, Hindu Predictive Astrology, Ch. XXXIV, printed pp.256–258](https://it.scribd.com/document/808320122/Hindu-Predictive-Astrology-BV-Raman); [Phaladīpikā 26.3–8 primary Sanskrit and translation](https://www.siva.sh/phaladeepika/26).
