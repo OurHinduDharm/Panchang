@@ -1198,3 +1198,31 @@ A file surfaced at a random download host under the title *Ashtakavarga System o
 
 The numerical bands are broadly aligned at the 5–7 points mentioned by Vinay Aditya, but Mehta explicitly places 8 in the strong band and 4 in the neutral band. Neither modern source changes Phaladīpikā 23.11's own verse-by-verse scale or proves a universal classical precedence.
 
+
+
+
+### K.N. Rao / Meenakshi Raut, "A Study of Sade-Sati" — SAV + Moon-BAV + Saturn Kakṣā case method (1998; modern research profile)
+
+**Publication identity and provenance:**
+- The official *Journal of Astrology* archive lists the July–September 1998 Karaka Sankranti issue (Vol.2-6) with “A Study of Sade Sati (Saturn's seven and a half year cycle). Is it good or bad? Case Studies — Meenakshi Raut” and separately “Dots of Destiny—Some Principles of Ashtakavarga — K.N. Rao”.
+- The same study appears as Part 3, Chapter 2 (printed pp.154 onward) in the book *Applied Astrology: Individual Predictions, Monsoon Forecasting and New Researches*, credited to K.N. Rao and Meenakshi Raut. The accessible copy is a user-uploaded digitisation, so treat the text as secondary-source evidence; the official Journal archive independently confirms the earlier article title, issue and author.
+- The book's introduction says the Sade-Sati studies were being conducted by Meenakshi Raut and were ongoing; do not attribute every sentence or case to K.N. Rao personally. The book credits Rao as a teacher/guide in the article.
+
+**Sāḍhesātī definition and method:**
+- Saturn transits the 12th, 1st and 2nd from natal Moon, each about 2½ years (7½ years total).
+- The article explicitly uses the classical 337 benefic-point Sarvashtakavarga total, not 385.
+- It says a strong sign in Sarvashtakavarga can counterbalance adverse transit effects. The article's example: Saturn 8th from natal Moon, while transiting Virgo with 36 total SAV bindus, coincided with an unusually favourable promotion outcome after other factors were considered. This is a modern case study relevant to the Saturn 8th-from-Moon warning in Phaladīpikā 26.33; it is not a verse-level reinterpretation of 26.33 and does not prove that high SAV always overrides it.
+- For Sāḍhesātī, the article recommends examining the SAV strength of each of the three Moon-relative transit signs. But it then explicitly says the Moon's own Bhinnashtakavarga should be used for final interpretation.
+- The worked explanation distinguishes three layers: (1) the sign's total SAV can explain general protection/comfort; (2) Moon-BAV adds a separate strength signal (the cited example has 4 bindus, described as neither very weak nor strong); and (3) the specific Saturn Prastāra Kakṣā must be checked—the later result change is associated with Saturn entering a sign where its own transit Kakṣā had no benefic dot. The author therefore does not treat SAV as the only final determinant.
+- The article says the examples in that section are a “snapshot” before Mahadasha/Antardasha is added; later it explicitly says Sāḍhesātī must not be interpreted without examining Mahadasha and Antardasha.
+- A separate degree-based boundary idea attributed to Shri Katwe subdivides Sāḍhesātī by Saturn's angular distance from natal Moon. The article itself says it has not been adequately tested and no dependable judgement can yet be made. Do not adopt it as a timing rule.
+
+**Relevance to Phaladīpikā 26.33 vs 26.41:**
+- The Saturn 8th-from-Moon / 36-SAV example is a modern counterexample to reading 26.33 as an unconditional guarantee of severe adversity for Saturn in the 8th from Moon.
+- It supports treating 26.33 as a serious classical warning that must be interpreted with other chart/transit factors, not blindly as a deterministic outcome.
+- It does **not** establish the exact BAV threshold for cancelling/softening 26.33, does not mention all four grahas named in 26.33 (Saturn, Sun, Mars, Jupiter), and does not say that 26.41 cancels 26.33.
+- Its more precise model is SAV → Moon-BAV → donor-specific Saturn Kakṣā → Dasha/Antardasha, not simply “high BAV wins”.
+- Do not merge this Meenakshi Raut/K.N. Rao research method with the later M.S. Mehta 2002 six-condition list or with Vinay Aditya's 5/6/7 Sāḍhesātī band. They are separate modern source profiles.
+
+**Source provenance:** [Official Journal of Astrology, July–September 1998, Vol.2-6 contents](https://www.journalofastrology.com/product_details.php?category_id=51&item_id=166); [K.N. Rao & Meenakshi Raut, Applied Astrology digitised text, including “A Study of Sade-Sati”, pp.154–172](https://www.scribd.com/document/860339047/K-N-Rao-and-Meenakshi-Raut-Applied-Astrology); [text location showing SAV 36 example and subsequent Moon-BAV/Kakṣā checks](https://www.scribd.com/document/860339047/K-N-Rao-and-Meenakshi-Raut-Applied-Astrology); [Mehta's later 2002 six-condition modern synthesis, kept separate](https://storage.yandexcloud.net/j108/library/lahxrclh/M.S._Mehta_-_Ashtakvarga_-_concept_%26_application.pdf).
+
