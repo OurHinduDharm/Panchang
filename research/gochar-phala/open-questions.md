@@ -375,3 +375,17 @@
 - [x] Authentic bibliographic records verified: Google Books 1992 UBS edition (176 pages); Motilal Banarsidass official 2024 reprint ISBN 9788119394647 (156 pages). The public preview does not contain the specific Gochar chapter/reconciliation.
 - [ ] Access a legitimate copy of *Ashtakavarga System of Prediction*, Chapter on Gochara, and inspect the Saturn 12th-from-Moon / own-BAV 6-bindus problem that Praśna Mārga XXXII note explicitly refers to.
 
+
+## Patel–Aiyar pp. xxvi–xxvii — integrated BAV/Kakṣā process confirmed from scan
+
+- [x] Both printed pages of the revised/enlarged 1996 edition visually checked.
+- [x] p. xxvi: more than 4 bindus in a transit Bhava in the planet's own AV = auspicious; less than 4 = adverse. Exact 4 is not defined by that sentence. Keep separate from Phaladīpikā's verse-by-verse 0–8 scale.
+- [x] p. xxvi: ordinal position of the transited Bhava may be counted from natal Lagna or from the natal Kakṣā lord; authors say the better method is unresolved and tentatively use Lagna in their example.
+- [x] p. xxvi: Upachaya/Apachaya is separately judged from natal Lagna; Upachaya boosts good when bindus predominate and mitigates adversity when bindus are scarce.
+- [x] p. xxvii: Prastāra distributes bindus/rekhas into donor-specific Kakṣās; only bindus are placed in the donating planets' Kakṣās.
+- [x] p. xxvii: one Kakṣā at a time produces one result determined by the Bhava from the donor/Kakṣā lord's natal position; seven transiting planets can produce seven separate simultaneous results.
+- [x] p. xxvii: intervals in bindu Kakṣās are auspicious, other intervals adverse; total transit period judged by preponderance of bindus or rekhas.
+- [x] p. xxvii: authors explicitly critique Moon-only (or Moon/Lagna-only) Gochar that ignores total bindu count in the transited Bhava and other planetary transit influences.
+- [ ] Exact-four BAV treatment under Patel–Aiyar's own >4 / <4 rule remains unstated in this passage; do not import another text's neutral classification.
+- [ ] This secondary method does not settle Raman's exact Saturn 12th-from-Moon / 3rd-from-Saturn / 6-bindus problem; it confirms the multi-factor method but not a precedence formula.
+- [ ] Patel–Aiyar's Bhava-based Prastāra Kakṣā is distinct from Phaladīpikā 23.16's sign-divided Rāśi Kakṣā. Keep separate variants, not merged.
