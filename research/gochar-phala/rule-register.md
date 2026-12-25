@@ -432,3 +432,27 @@
 
 **मूल scan images:** [1950 edition, printed p. 261, Chapter 23 Sloka 10](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/298.jpg); [printed p. 265, Chapter 23 Slokas 20–22](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/302.jpg); [printed p. 303, Chapter 26 Sloka 41](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/338.jpg)。
 
+
+
+### अध्याय 23, श्लोक 3–9 — ग्रह-विशिष्ट BAV के स्रोत-आधारित bindu fixtures (प्रथम transcription)
+
+**स्रोत-आधार:** 1950 edition के मुद्रित पृष्ठ 258–261 के scan images में श्लोक 3–9 और Sastri का अंग्रेज़ी decoded translation देखा गया। नीचे की सूचियाँ उसी अनुवाद से निकाली गई हैं; मूल संस्कृत श्लोक mnemonic/संकेतात्मक हैं, इसलिए इसे अंतिम संस्कृत-पद decoding न मानें। प्रत्येक पंक्ति उस ग्रह के अपने BAV में शुभ bindu देने वाले भाव बताती है। स्तम्भ क्रम: जन्मकालीन ग्रह/लग्न से गिने गए स्थान — सूर्य, चन्द्र, मंगल, बुध, गुरु, शुक्र, शनि, लग्न।
+
+| BAV | सूर्य से | चन्द्र से | मंगल से | बुध से | गुरु से | शुक्र से | शनि से | लग्न से | कुल bindu |
+|---|---|---|---|---|---|---|---|---|---:|
+| सूर्य | 1,2,4,7,8,9,10,11 | 3,6,10,11 | 3,5,6,9,10,11,12 | 6,7,12 | 5,6,9,11 | 1,2,4,7,8,9,10,11 | 1,2,4,7,8,9,10,11 | 3,4,6,10,11,12 | 48 |
+| चन्द्र | 3,6,7,8,10,11 | 1,3,6,7,10,11 | 2,3,5,6,9,10,11 | 1,3,4,5,7,8,10,11 | 1,2,4,7,8,10,11 | 3,4,5,7,9,10,11 | 3,5,6,11 | 3,6,10,11 | 49 |
+| मंगल | 3,5,6,10,11 | 3,6,11 | 1,2,4,7,8,10,11 | 3,5,6,11 | 6,10,11,12 | 6,8,11,12 | 1,4,7,8,9,10,11 | 1,3,6,10,11 | 39 |
+| बुध | 5,6,9,11,12 | 2,4,6,8,10,11 | 1,2,4,7,8,9,10,11 | 1,3,5,6,9,10,11,12 | 6,8,11,12 | 1,2,3,4,5,8,9,11 | 1,2,4,7,8,9,10,11 | 1,2,4,6,8,10,11 | 54 |
+| गुरु | 1,2,3,4,7,8,9,10,11 | 2,5,7,9,11 | 1,2,4,7,8,10,11 | 1,2,4,5,6,9,10,11 | 1,2,3,4,7,8,10,11 | 2,5,6,9,10,11 | 3,5,6,12 | 1,2,4,5,6,7,9,10,11 | 56 |
+| शुक्र | 8,11,12 | 1,2,3,4,5,8,9,11,12 | 3,5,6,9,11,12 | 3,5,6,9,11 | 5,8,9,10,11 | 1,2,3,4,5,8,9,10,11 | 3,4,5,8,9,10,11 | 1,2,3,4,5,8,9,11 | 52 |
+| शनि | 1,2,4,7,8,10,11 | 3,6,11 | 3,5,6,10,11,12 | 6,8,9,10,11,12 | 5,6,11,12 | 6,11,12 | 3,5,6,11 | 1,3,4,6,10,11 | 39 |
+
+**Checksum:** सात ग्रहों के BAV bindu totals का योग 337 है। अध्याय 24 के Sarvashtakavarga उदाहरण में आठ आरम्भ-बिन्दुओं (सात ग्रह + लग्न) से गिने गए 12-राशि योग का कुल भी 337 दिया है। यह कुल-संगति एक उपयोगी sanity check है; अकेले इससे हर individual contributor entry प्रमाणित नहीं हो जाती।
+
+**पाठांतर/परंपरा नोट:**
+- चन्द्र BAV में गुरु से गिने गए शुभ स्थानों के लिए 1950 मुख्य अनुवाद 1,2,4,7,8,10,11 देता है; उसी पृष्ठ का footnote Varahamihira का वैकल्पिक क्रम 1,4,7,8,10,11,12 बताता है। दोनों को एक table में न मिलाएँ।
+- शुक्र BAV में मंगल से गिने गए शुभ स्थानों के लिए 1950 मुख्य अनुवाद 3,5,6,9,11,12 देता है; पृष्ठ 260 का footnote Parāśara का वैकल्पिक क्रम 3,4,6,9,11,12 बताता है। इसे अलग variant रखें।
+- इन सूचियों का software fixture बनने से पहले Sanskrit mnemonic decoding और कम-से-कम एक स्वतंत्र edition/standard BAV reference से entry-by-entry verification आवश्यक है।
+
+**मूल scan images:** [printed p. 258, Slokas 3–4](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/295.jpg); [printed p. 259, Slokas 5–6](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/296.jpg); [printed p. 260, Slokas 7–8 and variants](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/297.jpg); [printed p. 261, Slokas 9–10](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/298.jpg)।
