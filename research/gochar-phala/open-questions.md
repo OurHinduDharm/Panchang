@@ -238,3 +238,17 @@
 - [ ] Determine whether 26.32's Moon-relative dignity cancellation reaches the separate BAV output; retain as separate layers meanwhile.
 - [x] The Free MVP still cannot calculate this BAV frame without complete natal placements plus Lagna.
 
+
+## Chapter 23.13 and 23.16–19 timing methods — 26 दिसम्बर 2026
+
+- [x] 23.13 is a distinct natal Rāśi/Navāṃśa degree-correspondence timing rule, not the 26.25 three-part timing. Exact matching longitude/portion still needs a worked example.
+- [x] 23.16–19 describe Kakṣā timing of individual BAV bindu fruition; 23.16 introduces it as a method some others say (`āhur anye`), so keep it as a distinct source-attested timing path rather than silently mandatory.
+- [x] Eight equal divisions of 30° = 3°45′ each. Ordered from the first to eighth Kakṣā: Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon, Lagna.
+- [x] 23.18 contributor-row order from south to north is Lagna, Moon, Mercury, Venus, Sun, Mars, Jupiter, Saturn; this is reverse of the first-to-last Kakṣā order in 23.19.
+- [x] The BAV subject planet must transit the Kakṣā of the specific contributor who supplied the bindu; e.g. Mars BAV bindu from Jupiter fruits when Mars transits Jupiter's Kakṣā, not when Jupiter transits it.
+- [ ] Define exact endpoint inclusion at 3°45′ boundaries before any implementation.
+- [ ] Resolve repeated Kakṣā crossings under retrograde motion: first pass, each pass, or another rule.
+- [ ] Establish whether 23.13 degree correspondence and 23.16–19 Kakṣā are concurrent layers, alternative timing methods, or apply to different categories of Bhāva/BAV effects.
+- [ ] Establish whether 26.25's three 10° parts interact with either of these methods; do not merge or assume precedence.
+- [x] Moon-sign-only MVP cannot calculate BAV Kakṣā because it lacks full natal placements and the contributor-specific BAV.
+- [ ] Add a full worked chart and transit longitude vector to validate Kakṣā ownership and timing before tests/implementation.
