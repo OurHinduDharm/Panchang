@@ -25,6 +25,9 @@ test("MC1.32 Rashi and Navamsha Lagna filters remain distinct from vipani reconc
  assert.ok(tradeGeneralScreen({grahas:{...sellChart,moon:{...sellChart.moon,navamshaHouse:1}}},"buy").failed.includes("mc1.32-moon-in-navamsha-lagna"));
  assert.ok(tradeGeneralScreen({grahas:{...sellChart,mars:{...sellChart.mars,navamshaHouse:1}}},"buy").failed.includes("mc1.32-malefic-in-navamsha-lagna-mars"));
  const shopConflict=tradeGeneralScreen({grahas:shopChart,lagna:{navamshaRashi:2}},"shop");
+ assert.equal(tradeDecision(shop).status,"matched","MC 2.17 Vipani placement prescription itself is satisfied");
+ assert.equal(shopConflict.status,"unavailable","MC 1.32 general Moon-in-Lagna screen must not be silently bypassed");
+ assert.ok(shopConflict.scopeBlockers.includes("mc1.32-moon-vipani-reconciliation"));
  assert.ok(shopConflict.missing.includes("mc1.32-moon-vipani-reconciliation"));
  assert.ok(!shopConflict.failed.includes("mc1.32-moon-in-lagna"));
  assert.ok(tradeGeneralScreen({grahas:{...sellChart,moon:{house:1,nature:"benefic"}}},"buy").missing.includes("mc1.32-chart-and-navamsa"));
