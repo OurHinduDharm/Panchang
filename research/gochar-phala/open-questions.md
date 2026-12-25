@@ -169,7 +169,7 @@
 
 ### Still open — no production precedence yet
 - [ ] 26.30: identify exact aspect convention and whether inimical planet means natural or temporary enemy; establish whether nullification applies to BAV result or only Moon-relative house phala.
-- [ ] 26.31–32 versus 26.41: determine whether a high own-BAV result is cancelled, weakened or separately co-reported when the same planet is in 12/6/8 from Moon and simultaneously debilitated, in an enemy sign or combust.
+- [ ] 26.31–32 versus 26.41: determine whether 26.32's Moon-relative dignity nullification reaches the independent BAV output when the transiting planet is debilitated, in an enemy sign or combust. Keep the two reference frames separate.
 - [ ] 26.33 versus 26.41: resolve the specific 12/8/1 warning for Saturn, Sun, Mars and Jupiter against the high-BAV exception. Keep verse 26.33 out of public output pending resolution.
 - [x] 26.34: visually checked the 1950 printed p.300 Sanskrit and its translation; Karma Sakha's Sanskrit transcription matches the printed line. Granthālayaḥ gives a different English placement list while showing the same Sanskrit text and labels the reading uncertain. No separate Sanskrit textual variant is established; classify as translation/interpretation discrepancy. Sastri's printed gloss remains the primary working reading, but the conditional phrase “if all conditions exist” and commentary/logic remain open. Exclude from public/production due unresolved interpretation and severe deterministic life-danger wording.
 - [ ] Rahu/Ketu: determine whether Sun-like house pattern in 26.2 also imports the complete 26.3 vedha pair/exception; do not assume it.
@@ -224,4 +224,17 @@
 - [ ] 26.25 scope beyond ordinary 26.9–24 house phala remains open: BAV 23.11/26.41, rāśi-vedha 26.3–8, and star-transit rules do not inherit automatically.
 - [x] 26.34 list independently triangulated: 1950 Sastri printed translation + VedicPupil Hindi agree; Karma Sakha Sanskrit matches. Granthālayaḥ's different English list remains a single-source translation conflict, not a demonstrated textual variant.
 - [ ] Explain “if all conditions exist” in 26.34 using a trustworthy commentary before any non-public implementation; keep verse excluded from public outputs regardless of this question because of its life-danger phrasing.
+
+
+
+## 23.10 / 23.12 / 23.14 reference-frame clarification — 26 दिसम्बर 2026
+
+- [x] Chapter 23.12 explicitly treats each planet's natal sign as its own respective Lagna for building/interpreting the eight BAVs.
+- [x] Chapter 23.14–15 explicitly counts the Bhava from the natal sign of the Karaka whose Ashtakavarga is being assessed.
+- [x] Chapter 1.18 defines Upachaya = 3,6,10,11. The complementary Apachaya set is 1,2,4,5,7,8,9,12.
+- [x] Strong contextual reading: 23.10's Upachaya/Apachaya modifier is counted from the relevant BAV's natal reference sign, not automatically from natal Moon. Own/exaltation/friendly vs debility/enemy remain separate transit-sign dignity conditions.
+- [x] 26.41's 6/8/12 exception uses natal Moon as reference from Chapter 26.1. It therefore does not override or contradict 23.10's BAV-reference Upachaya/Apachaya frame.
+- [ ] Determine any combined effect when the same transit sign is BAV-relative Apachaya but Moon-relative 6/8/12 or an auspicious Moon-house; no override/weighted score without further source.
+- [ ] Determine whether 26.32's Moon-relative dignity cancellation reaches the separate BAV output; retain as separate layers meanwhile.
+- [x] The Free MVP still cannot calculate this BAV frame without complete natal placements plus Lagna.
 
