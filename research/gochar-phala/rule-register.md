@@ -486,3 +486,21 @@
 **स्थिति:** `1950_MAIN_TRANSLATION_RECONSTRUCTED / SIX_OF_SEVEN_BAV_TABLES_CROSSCHECKED / MOON_JUPITER_VARIANT_OPEN`. Synthetic fixture is suitable for later unit tests after the selected textual baseline is approved; no production implementation yet.
 
 **Independent cross-check references:** [Granthālayaḥ Phaladīpikā 23.3–9](https://nithinpalal.com/granthalaya/jyotisha/phaladipika/23); [Siva.sh Phaladīpikā 23.3 and 23.6–9](https://www.siva.sh/phaladeepika/23/3); [C.S. Patel, Ashtakavarga discussion of Varāhamihira/BAV](https://storage.yandexcloud.net/j108/library/lww9wzia/C.S._Patel_-_Ashtakavarga.pdf#page=58); [secondary implementation table (corroboration only)](https://github.com/northtara/jyotishganit/blob/main/jyotishganit/components/ashtakavarga.py)।
+
+
+### BAV बनाम SAV — अध्याय 23.14–15, 20–22 से विधि-सीमा और product applicability
+
+यह cross-chapter reading 26.41 के लिए BAV पक्ष को पहले से अधिक मजबूत करती है:
+
+1. **23.14:** संस्कृत में `कारकर्क्षात् ... मुक्ताङ्कम्` है। उपलब्ध स्वतंत्र अनुवाद स्पष्ट रूप से कहता है कि “किसी ग्रह का अष्टकवर्ग” बनाकर कारक ग्रह की जन्मराशि से बिन्दु वाले भाव में कोई भी गोचर ग्रह आए तो वह भाव पुष्ट होता है। यह ग्रह-विशिष्ट BAV और करक-राशि से counting का सीधा संदर्भ है।
+2. **23.15:** उसी कारक के अष्टकवर्ग में अधिक बिन्दु वाले भाव से अनेक गोचर ग्रह गुजरें तो फल अधिक पुष्ट होता है। इससे भी BAV-आधारित transit reading पुष्ट होती है।
+3. **23.20:** यहाँ `सर्वग्रहाणाम् ... अष्टवर्गे` स्पष्ट रूप से संयुक्त SAV का उल्लेख है और 28 से अधिक का threshold दिया है। यह अलग नियम है।
+4. **23.21:** चन्द्रमा के शुभ स्थानों/शुभ भावों के बिन्दु-योग का पृथक नियम है; इसे 23.20 के SAV या 26.41 के BAV के साथ बिना प्रमाण एक न करें।
+5. **26.41:** मूल पाठ में `यत्राधिकविन्दवः` है और अध्याय 23 के BAV/karaka context के बाद आता है। इसलिए **BAV contextual reading अब strongly supported** है; फिर भी 26.41 में किस karaka के BAV, “अधिक” का exact comparison-set, और 12/6/8 अपवाद का गणनात्मक व्यवहार अलग से तय करना बाकी है।
+
+**Public Gochar MVP की निर्णायक सीमा:** मौजूदा free MVP का input केवल जन्म-चन्द्र राशि है; जन्म के सात ग्रहों की राशियाँ और लग्न उपलब्ध नहीं होते। अध्याय 23.2 तथा 23.12 के अनुसार पूर्ण BAV के लिए जन्मकालीन ग्रह-स्थितियाँ और लग्न सहित आठ contributors चाहिए। इसलिए इस MVP में वास्तविक natal BAV की गणना संभव नहीं। केवल चन्द्र राशि से नकली/आंशिक BAV बनाना शास्त्रीय नियम नहीं होगा। BAV/23.14/26.41 को फिलहाल full natal-chart context वाले वैकल्पिक/premium analysis के लिए reserve करें; free Moon-sign engine में इनका फल न दिखाएँ। 23.21 को भी अलग input/definition validation के बिना लागू न करें।
+
+**Public language safety:** अध्याय 23.11 में शून्य बिन्दु के साथ मृत्यु जैसे कठोर फल का कथन है। इसे public Gochar MVP में literal, deterministic या भय पैदा करने वाले फलादेश के रूप में कभी न दिखाएँ। इस शोध से कोई आयु/मृत्यु prediction feature अधिकृत नहीं होता।
+
+**स्रोत:** [Phaladīpikā 23.14–15, Sanskrit and translation](https://www.siva.sh/phaladeepika/23/11-15); [Phaladīpikā 23.20–22, Sanskrit and interpretation](https://nithinpalal.com/granthalaya/jyotisha/phaladipika/23); [Phaladīpikā 26.41 scan-derived translation context](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621598.html)।
+
