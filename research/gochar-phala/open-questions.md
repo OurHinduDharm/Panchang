@@ -177,3 +177,15 @@
 - [ ] 26.6: preserve the Sastri-main 12th Vedha translation while the Sanskrit word `prāpti` lexical history stays documented separately; no silent emendation.
 
 **No production code, rule engine, tests, CI or deployment** is authorized by this research step.
+
+
+## Chapter 2.23 aspect cross-reference for 26.30 — 26 दिसम्बर 2026
+
+- [x] Phaladīpikā 2.23 visually checked on 1950 printed p.18. It defines graha-dṛṣṭi strengths: all planets 1/4 on 3/10, 1/2 on 5/9, 3/4 on 4/8, full on 7; Saturn full on 3/10, Jupiter full on 5/9, Mars full on 4/8.
+- [x] 2.23 defines temporary friendship by 2,3,4,10,11,12 places and says to combine it with natural friendship/enmity (2.21–22) to derive very friendly/very inimical relations. This supplies the likely internal framework for 26.30's “enemy” but does not specify the exact class intended.
+- [ ] 26.30: decide whether any fractional aspect is sufficient for `niṣphala`, or whether a minimum/full aspect is required. Do not invent threshold.
+- [ ] 26.30: decide whether `śatru` means ordinary enemy, atiśatru, or a specific component of the fivefold relationship.
+- [ ] 26.30: test/apply Chapter 2.27's natural benefic/malefic classification (waxing/waning Moon and Mercury's association state included) to transit aspectors.
+- [ ] 26.30: determine whether nullification extends to own-BAV result (23.11/26.41), or only Moon-relative house phala.
+- [ ] 26.31–32 versus 26.41 and 26.33 versus 26.41 remain open; no total-score hierarchy approved.
+
