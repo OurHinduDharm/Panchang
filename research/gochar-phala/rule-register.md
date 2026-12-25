@@ -674,3 +674,21 @@ The 1950 Sastri printed pages 287–288 have been visually checked (scan images 
 4. **Nodes:** no own seven-graha BAV table exists in Chapter 23 for Rahu/Ketu. Do not fabricate or borrow another planet's BAV. Ketu timing in 26.25 is also unstated.
 
 **Primary visual verification:** Sastri 1950 printed pp.287–288 images [322.jpg](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/322.jpg) and [323.jpg](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/323.jpg); printed p.299 image [334.jpg](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/334.jpg); printed p.262 image [299.jpg](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/299.jpg). Text sources: [SivaShakti 26.2–8](https://www.siva.sh/phaladeepika/26); [Granthālayaḥ 26.1–34](https://nithinpalal.com/granthalaya/jyotisha/phaladipika/26); [1950 edition chapter 26](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621598.html).
+
+
+### Chapter 2 cross-reference for 26.30 — aspect and friendship method (1950 printed p.18, visually checked)
+
+**New internal cross-reference:** Phaladīpikā 2.23 defines the planetary aspect scheme and how natural and temporal friendship combine:
+- All grahas cast 1/4 aspect on the 3rd and 10th; 1/2 on the 5th and 9th; 3/4 on the 4th and 8th; and full aspect on the 7th.
+- Special full aspects: Saturn on 3rd and 10th; Jupiter on 5th and 9th; Mars on 4th and 8th.
+- Planets in 3rd, 4th, 2nd, 10th, 12th and 11th from one another are temporal friends. Verse 2.23 says to combine this with natural friendship/enmity (2.21–22) to derive very friendly and very inimical relationships.
+
+**Effect on 26.30:** the best-supported aspect *geometry* is Phaladīpikā's own sign/house-based graha-dṛṣṭi system in 2.23, not an imported aspect convention. The target graha and aspecting graha are compared by their current transit sign positions for temporal relation; use the text's stated aspect strength classes (1/4, 1/2, 3/4, full). The “enemy” term in 26.30 can plausibly refer to the combined natural + temporal relation from 2.23. This is a contextual reading, not a direct cross-reference stated in 26.30.
+
+**Still not settled for implementation:**
+1. 26.30 does not say whether any non-zero fractional aspect is sufficient to make a planet `niṣphala`, or whether only a full aspect / some threshold is intended. No threshold may be invented.
+2. 26.30's `śatru` does not explicitly say whether ordinary enemy, great enemy (`atiśatru`) or a particular component of the fivefold relation is meant. The combined relationship from 2.23 is the leading candidate, but needs a commentary or explicit example.
+3. Chapter 2.27's natural benefic/malefic classification is a plausible starting point for `saumya/aśubha` in 26.30 (waning Moon, Sun, Mars, Rahu, Ketu and Saturn are named malefics; Mercury may become malefic when joined with them). The exact waxing/waning Moon and Mercury-association state at transit must be calculated; do not infer a blanket fixed classification for all times.
+4. Even after the target aspect is determined, 26.30 does not explicitly state whether its `niṣphala` cancellation includes the target graha's own BAV result under 23.11/26.41, or only its Moon-relative house phala. That cross-layer precedence stays open.
+
+**Sources:** [1950 Sastri scan, printed p.18, Chapter 2.23](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/55.jpg); [Wisdomlib Chapter 2, verses 21–27](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621574.html); [Phaladīpikā 2.23 independent transcription](https://vedicpupil.in/library/books/phaladeepika/chapter-2/verse-23).
