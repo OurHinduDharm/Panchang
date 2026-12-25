@@ -1143,3 +1143,47 @@ A file surfaced at a random download host under the title *Ashtakavarga System o
 **Safety and scope:** the book contains highly deterministic illness/death language and historical case narratives. Do not reproduce those as public UX or deterministic personal predictions. Use only its structural methodology, and even then only as a separately labelled modern profile.
 
 **Sources:** [Vedic Books catalogue: Practical Ashtakavarga, Vinay Aditya, ISBN 8186824073, 2011](https://www.vedicbooks.net/practical-ashtakavarga-p-17139.html); [Scribd full-text view, foreword/preface and Ch.15–16](https://www.scribd.com/document/393535645/Jyotish-2011-Vinay-Aditya-Practical-Ashtakavarga); [Chapter 15, pp.165–168](https://www.scribd.com/document/393535645/Jyotish-2011-Vinay-Aditya-Practical-Ashtakavarga); [Chapter 16, pp.172–174](https://www.scribd.com/document/393535645/Jyotish-2011-Vinay-Aditya-Practical-Ashtakavarga).
+
+### M.S. Mehta / K.N. Rao, Ashtakvarga: Concept & Application (2nd revised ed., 2002) — quantitative Saturn BAV and full transit stack
+
+**Bibliographic/source details:** The inspected PDF title page identifies M.S. Mehta as author, K.N. Rao as guide/editor, Alpha Publication, second revised edition January 2002, ISBN 81-7948-095-X. The book's preface/foreword and later notes describe BAV as a supporting technique under natal chart and Dasha, not a free-standing deterministic prediction method.
+
+**Chapter XIII, printed p.45 — Saturn's own-BAV quantitative transit scale (scan visually verified):**
+- Transit Saturn through a Bhava with 0–3 bindus in Saturn's own Ashtakavarga is classed weak/adverse.
+- 4 bindus are neutral/average; the author notes Saturn's total BAV is 39, so four points are considered adequate strength.
+- 5–8 bindus are strong/favourable.
+- The same page states Saturn in 3rd/6th/11th from Moon gives good results; Sade Sati can still be troublesome if Dasha is bad; Saturn in 4th/8th from Lagna or Moon is also considered; SAV above 28 in the relevant Bhavas may prevent bad results.
+- **Cross-chapter interpretation:** Chapter XV says Saturn BAV having more benefic points in the Moon-relative 12th/1st/2nd houses makes Sade Sati not bad, but it gives no number there. Combining XV with XIII within this same modern author's system suggests reading 0–3 as weak, 4 as average and 5–8 as strong for the Saturn-BAV input in those three signs. This is a reasoned cross-chapter application, not a numeric threshold explicitly repeated in the Sade-Sati paragraph.
+
+**Chapter XV, printed p.54 — six-factor Sade-Sati model (scan visually verified):**
+1. Operative Mahadasha/Antardasha should be beneficial.
+2. Each of the 12th, 1st and 2nd houses from Moon should have more than 30 bindus in Sarvashtakavarga.
+3. Saturn's own Bhinnashtakavarga should have more benefic points in those same three Moon-relative houses.
+4. Saturn should be transiting its own/friendly sign.
+5. Nakshatras surrounding the natal Moon should be beneficial.
+6. Other planetary aspects must be considered; benefic aspects support good results, malefic aspects adverse results.
+
+**Scope and interpretation:**
+- This is a modern, Saturn-specific Sade-Sati model; it is not a rule from Phaladīpikā 26.33 or 26.41 and it does not establish a universal BAV-over-Moon priority for Sun, Mars or Jupiter.
+- The author says Sade Sati may be beneficial if the above factors are present. The book's categorical phrase “cannot be bad” should be attributed as the author's formulation, not treated by our software as a guarantee or a mathematically sufficient condition.
+- The hard example of Saturn 12th from Moon with 6 Saturn-BAV points becomes favourable on the Saturn-BAV axis under the same book's Ch.XIII cross-chapter scale (5–8 strong), but the overall result still needs Dasha, SAV >30 per each Moon-relative sign, Saturn sign dignity, Moon Nakshatra context and aspects. The text does not refer to the extra “3rd from natal Saturn” in the Praśna Mārga XXXII example. It therefore offers the strongest modern framework found so far, not a complete resolution of that older textual puzzle.
+
+**Chapter VIII, printed p.55 — sign-based donor Kakṣā timing (scan visually verified):**
+- Each 30° Rāśi is divided into eight equal 3°45′ parts; Kakṣā lords in order are Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon, Lagna.
+- A planet transiting a Kakṣā whose lord contributed a bindu in that planet's Prastāra Ashtakavarga gives good results; a Kakṣā without its bindu gives adverse results.
+- If Saturn transits Mars's Kakṣā and Mars had contributed a bindu there, the result includes Saturn's own significations and Mars's significations. The source therefore layers donor Karakatva on top of the BAV/Kakṣā event.
+- This is a modern sign-based method akin to the broad Phaladīpikā 23.16–19 Kakṣā idea. It is distinct from Patel–Aiyar's Bhava-based/Porphyry Kakṣā and should be named separately.
+
+**Chapters IX–XII provide further modifiers (same book, modern profile only):**
+- Ch.IX: judge whether the transiting planet is functionally benefic or malefic for the particular Lagna, using its house lordship.
+- Ch.X: aspects during transit matter; benefic aspects support the transiting planet, malefic aspects may be adverse.
+- Ch.XI: retrograde natural benefics through favourable houses intensify good and through unfavourable houses are less destructive; retrograde natural malefics become more destructive. This is a modern rule set; don't merge it with Phaladīpikā 26.25 timing or 26.30 aspect cancellation.
+- Ch.XII: Dasha and transit act together; a benefic Dasha with favourable transit can give maximum result, while poor transit may reduce it; malefic Dasha plus adverse transit worsens matters, and favourable transit may reduce harm.
+
+**Journal of Astrology provenance check:**
+- Mehta's p.54 says the six-factor Sade-Sati study appeared in the April–June 1999 issue under K.N. Rao's guidance. The official Journal of Astrology product listing for that issue (Mesha Sankranti Issue, Vol.3-9) confirms a Section II item titled “Are you afraid of Saadhe Saati, A study of the 7 year transit of Saturn — Numerous in depth case studies”, credited to “Research Students”. This is consistent with guided research, but the official contents do not name K.N. Rao as the article's author.
+- A separate official July–September 1998 issue (Vol.2-6) lists “A Study of Sade Sati… Case Studies” by Meenakshi Raut and also a separate K.N. Rao article “Dots of Destiny—Some Principles of Ashtakavarga”. Do not confuse the 1998 student paper with the 1999 research-student feature.
+
+**Public product boundary:** This model requires Saturn's natal BAV, SAV distribution, Dasha, Saturn sign dignity, natal Moon Nakshatra context and planetary aspects. It cannot be reproduced from Moon-sign alone. If ever offered, label it as a separate modern “Mehta/K.N. Rao-guided Sade-Sati synthesis” and do not imply that it is a settled classical rule. No fear/death wording from this book is to be exposed.
+
+**Sources:** [M.S. Mehta, Ashtakvarga: Concept & Application, 2nd revised ed. (2002), full PDF](https://storage.yandexcloud.net/j108/library/lahxrclh/M.S._Mehta_-_Ashtakvarga_-_concept_%26_application.pdf); [printed p.45 / Ch.XIII, scanned image](https://storage.yandexcloud.net/j108/library/lahxrclh/M.S._Mehta_-_Ashtakvarga_-_concept_%26_application.pdf#page=45); [printed p.54 / Ch.XV, scanned image](https://storage.yandexcloud.net/j108/library/lahxrclh/M.S._Mehta_-_Ashtakvarga_-_concept_%26_application.pdf#page=54); [printed p.55 / Ch.VIII Kakṣā, scanned image](https://storage.yandexcloud.net/j108/library/lahxrclh/M.S._Mehta_-_Ashtakvarga_-_concept_%26_application.pdf#page=55); [official Journal of Astrology April–June 1999 issue, Vol.3-9](https://www.journalofastrology.com/product_details.php?item_id=169); [official July–September 1998 issue, Vol.2-6](https://www.journalofastrology.com/product_details.php?category_id=51&item_id=166).
