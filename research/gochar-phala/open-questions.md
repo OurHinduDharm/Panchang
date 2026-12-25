@@ -460,3 +460,21 @@
 - [x] The 1999 Journal of Astrology citation has an official issue record: April–June 1999, Vol.3-9, “Are you afraid of Saadhe Saati — A study of the 7 year transit of Saturn — Numerous in depth case studies”, credited to Research Students. Mehta says it was under K.N. Rao's guidance; official contents do not name him as author.
 - [x] Separate July–September 1998, Vol.2-6 issue lists Meenakshi Raut's “A Study of Sade Sati” and a separate K.N. Rao piece “Dots of Destiny—Some Principles of Ashtakavarga”. Do not conflate the 1998 and 1999 items.
 
+
+
+
+## K.N. Rao / Meenakshi Raut, 1998 Sāḍhesātī case-study — SAV + Moon-BAV + Saturn Kakṣā
+
+- [x] Official Journal of Astrology archive confirms July–September 1998, Vol.2-6: “A Study of Sade Sati (Saturn's seven and a half year cycle). Is it good or bad? Case Studies” by Meenakshi Raut; separate K.N. Rao article “Dots of Destiny—Some Principles of Ashtakavarga”.
+- [x] The same study is included in *Applied Astrology: Individual Predictions, Monsoon Forecasting and New Researches*, credited to K.N. Rao and Meenakshi Raut; introduction says Sade-Sati research is being conducted by Meenakshi Raut. Attribute the study to Meenakshi Raut, with Rao as guide/teacher, not automatically as sole author.
+- [x] Method uses 337 SAV points, not 385; strong Sarvashtakavarga sign can counterbalance an otherwise adverse Moon-relative transit.
+- [x] Example: Saturn 8th from Moon with 36 total SAV bindus in Virgo coincided with a favourable promotion outcome after other factors were judged. This is directly relevant as a modern case counterexample to an absolute reading of Phaladīpikā 26.33 for Saturn 8th from Moon, but it is not a verse-level exegesis or universal override.
+- [x] Article says Moon's own BAV must be used for final Sāḍhesātī interpretation; a cited sign with 31 SAV and Moon-BAV 4 is described as neither very weak nor very strong.
+- [x] It then checks the specific Saturn Prastāra Kakṣā: an empty Saturn Kakṣā in a later sign is used to explain a change in result despite the sign's SAV still being 31. This shows SAV + Moon-BAV + Saturn's donor Kakṣā are separate layers.
+- [x] The cited examples are explicitly a snapshot before Dasha/Antardasha; author later says the entire Sāḍhesātī interpretation must include Dasha/Antardasha.
+- [ ] No numeric threshold for when high SAV cancels/softens Phaladīpikā 26.33 is stated in this study. The 36-point example is a case, not a universal cutoff.
+- [ ] No direct rule generalizes this Saturn-only example to Sun, Mars and Jupiter in Phaladīpikā 26.33.
+- [ ] The study does not say “26.41 cancels 26.33”; keep as modern case evidence that 26.33 must not be read deterministically, while retaining the exact classical precedence as unresolved.
+- [ ] A degree-based Sāḍhesātī start/end method attributed to Shri Katwe is mentioned, but the article says more testing is needed. Do not adopt.
+- [x] Keep this Meenakshi Raut / K.N. Rao 1998 method separate from M.S. Mehta 2002's six-condition synthesis, Vinay Aditya's method and primary Phaladīpikā 1950.
+
