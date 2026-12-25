@@ -152,7 +152,14 @@ export function tradeGeneralScreen(row,activity="buy"){
   if(monthKind==="adhika"||monthKind==="kshaya")failed.push("month-"+monthKind);
   else if(monthKind!=="ordinary")missing.push("month-kind");
  }
- if(row?.durmuhurta)scopeReview("durmuhurta-trade-scope-review");
+ // MC 1.38–39, Piyushadhara p.49: kalāṃśas are sixteenth-parts
+ // of the actual daytime, and the verse's weekday list includes the
+ // Durmuhurta slots. This exact general daytime rule is already supplied
+ // as row.dailyDefect by dayDefectPeriods() and hard-failed below.
+ // Do not add row.durmuhurta here: that separate MC 6.52–54 helper uses
+ // fifteen day muhurtas plus a Tuesday-night muhūrta, a different partition
+ // that would double-count/misalign the MC 1.38–39 sixteenth-part windows.
+ if(!Object.hasOwn(row??{},"dailyDefect"))missing.push("mc1.38-39-day-defect-evidence");
  if(row?.mc132Buffer)failed.push("mc1.32-"+row.mc132Buffer.kind+"-midpoint-20-palas");
  if(row?.dailyDefect)failed.push("mc1.38-39-day-slot-"+row.dailyDefect.ordinal);
  if(row?.pakshaRandhra)failed.push("mc1.36-randhra-tithi-"+row.pakshaRandhra.ordinal);
