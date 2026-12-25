@@ -232,7 +232,7 @@
 - [x] 23.12 establishes each natal planet sign as the respective BAV starting sign; 23.14–15 use the natal Karaka sign for specific BAV-house interpretation.
 - [x] Chapter 1.18 defines Upachaya = 3, 6, 10, 11; complementary Apachaya = 1, 2, 4, 5, 7, 8, 9, 12.
 - [x] Corrected status: 23.10 itself does not state the reference origin for its Upachaya/Apachaya modifier. Do not assume this is automatically the BAV subject planet's own natal sign.
-- [x] C.S. Patel & Aiyar, Ashtakavarga, pp. xxvi–xxvii explicitly discuss two possible house-count frames for a Kakṣā transit: natal Lagna or the natal planet whose Kakṣā is transited; they say further investigation is needed to choose. Their p.75 later states Upachaya/Apachaya from Lagna as their working convention. Preserve this tension.
+- [x] C.S. Patel & Aiyar, Ashtakavarga, p. xxvi explicitly discuss two possible origins for the ordinal house position of the transited Bhava/Kakṣā: natal Lagna or the natal Kakṣā-lord; they leave the better method open. Separately, p. xxvii says Upachaya/Apachaya is judged from Lagna. Do not conflate these two operations. Lagna is the leading secondary convention for the 23.10 Upachaya modifier, but Phaladīpikā itself does not restate the origin.
 - [ ] Independently verify whether Phaladīpikā 23.10's Upachaya/Apachaya is from natal Lagna, the Kakṣā donor's natal sign, or another source-defined reference. No code until resolved.
 - [x] 26.41's 6/8/12 exception remains natal-Moon-relative from Chapter 26.1. This is a separate and better-supported reference frame.
 - [ ] Keep 23.10 dignity/Upachaya modifiers, 26.41 Moon-relative house exception and 26.32 dignity effects as separate signals until precedence is documented.
@@ -282,3 +282,23 @@
 - [x] 26.33 remains research-only; do not show life-danger language as deterministic public output.
 
 **No production code, tests, CI or deployment** was run or added in this stage.
+
+
+## Prasna Marga II, Chapter XXXII: explicit dual-frame conflict and Kakṣā evidence — 26 दिसम्बर 2026
+
+- [x] B.V. Raman's translation/notes after *Prasna Marga* II, XXXII.21 explicitly say Moon-based transit results must also be considered after listing own-BAV transit results.
+- [x] Raman's exact example: Saturn is 12th from Moon, but this sign is 3rd from Saturn's own position and has 6 bindus in Saturn's own Ashtakavarga. Raman calls reconciliation a “tough problem” and refers readers to his *Ashtakavarga System of Prediction* for detailed treatment.
+- [x] This is direct evidence that there is no justified blanket rule that Moon-Gochara always overrides BAV or BAV always overrides Moon-Gochara. Retain parallel signals; the note itself does not state a final priority.
+- [x] Prasna Marga XXXII.22 corroborates the donor-specific Kakṣā rule: good result in the Kakṣā ruled by the contributor that gave a bindu; adverse in an own-BAV Kakṣā without a bindu. Its eight lords are Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon, Lagna.
+- [x] XXXII.44–46 contains other conditional combinations: Saturn in a no-bindu sign after reduction is less harmful if the same sign is 3rd/6th/11th from Moon; Saturn transiting a no-bindu sign in Mercury's AV plus 8th/12th from Moon is a separate severe condition. This does not supply a general precedence rule.
+- [x] XXXII.14's 1–3 low, 4 middling, 5+ auspicious scale is Prasna Marga's own classification. Do not replace Phaladīpikā 23.11's distinct reading where 4 is fear and 5 is first positive result.
+- [ ] Read the specific reconciliation discussion in B.V. Raman's *Ashtakavarga System of Prediction*, which the Prasna Marga note cites directly. The 1962 first-edition bibliographic record and current Motilal Banarsidass edition were located; the available web preview did not expose the relevant detailed passage. No solution is claimed until that passage is inspected.
+- [x] Severe death/life-danger formulations from XXXII.46 remain research-only; do not surface as deterministic public UX.
+
+## Upachaya origin — clarify Patel–Aiyar's two separate operations
+
+- [x] Patel–Aiyar p. xxvi: ordinal house position of the transited Bhava/Kakṣā may be counted from natal Lagna or the natal Kakṣā-lord; the authors leave the better method open.
+- [x] Patel–Aiyar p. xxvii: Upachaya/Apachaya modifier is separately judged from natal Lagna. This makes Lagna the leading secondary convention for interpreting 23.10.
+- [x] Do not cite the Kakṣā-lord alternative as proof that 23.10 Upachaya is counted from the donor planet. The exact origin is still not explicitly stated in Phaladīpikā 23.10.
+- [ ] Find a direct classical gloss on Phaladīpikā 23.10 that identifies the reference origin before making it production-authoritative.
+
