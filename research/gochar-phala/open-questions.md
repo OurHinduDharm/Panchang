@@ -201,3 +201,16 @@
 - [ ] Determine whether 26.31–32 modifies only the Moon-house phala or also the own-BAV result from 23.11/26.41.
 - [ ] 26.30 aspect strength threshold/enemy definition and BAV scope remain open.
 - [ ] 26.33 vs 26.41 conflict remains open; no precedence or public warning approved.
+
+
+## 26.30 sva-grammar and aspect-strength cross-check — 26 दिसम्बर 2026
+
+- [x] 1950 Sastri p.299 primary translation: respective inimical planets.
+- [x] VedicPupil Hindi: each affected planet seen by its own enemy.
+- [x] Granthālayaḥ: last clause reads enemy-aspected and self-aspected as distinct possibilities. The same core Sanskrit line is displayed; no distinct Sanskrit recension established.
+- [ ] Resolve the exact grammatical scope of `svena` with a commentary or additional edition; keep Sastri 1950 as primary, but preserve the alternate interpretation in notes.
+- [x] Chapter 2.23 provides graded sign-aspect strengths; 26.30 does not state the minimum strength for complete `niṣphala`. Preserve aspect fraction as an input and do not assume all fractional aspects cause total cancellation or that only full aspects count.
+- [ ] Resolve the intended enemy class (`śatru`: ordinary enemy, atiśatru, natural, temporary or combined fivefold relation).
+- [ ] Resolve whether 26.30 cancels only Moon-house phala or also the planet's own-BAV result.
+- [ ] Keep 26.34 excluded; its 1950/Karma Sakha Sanskrit supports Sastri's gloss while Granthālayaḥ's English placement list differs.
+
