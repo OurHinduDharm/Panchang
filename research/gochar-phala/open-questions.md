@@ -73,3 +73,14 @@
 - [ ] प्रत्येक ग्रह के BAV में 12 राशियों के benefic bindu निकालने के reproducible fixtures बनाएं और 23.3–9 के ग्रह-वार bindu नियमों से मिलाएँ।
 - [ ] 26.41 के 12/6/8 exception को BAV के साथ लागू करने की पुष्टि करें; सामान्य 6/8/12 फल और BAV परिणाम के reconciliation नियम लिखें।
 
+
+
+## BAV स्रोत-सूची और checksum — 25 दिसम्बर 2026
+
+- [x] 1950 edition के मुद्रित पृष्ठ 258–261 के scan images प्राप्त और दृश्य रूप से जाँचे; श्लोक 23.3–9 के decoded BAV bindu-स्थान register में transcribe किए।
+- [x] सात ग्रहों के provisional BAV totals निकाले: सूर्य 48, चन्द्र 49, मंगल 39, बुध 54, गुरु 56, शुक्र 52, शनि 39; योग 337।
+- [x] इस 337 कुल को अध्याय 24 के Sarvashtakavarga उदाहरण के 337 aggregate total से मिलाया। यह checksum है, पूर्ण entry-by-entry verification नहीं।
+- [ ] Sanskrit mnemonic/katapayādi decoding को independent source से entry-by-entry जाँचना।
+- [ ] चन्द्र-BAV/गुरु से स्थान और शुक्र-BAV/मंगल से स्थान के 1950 मुख्य पाठ बनाम Varahamihira/Parāśara footnote variants को अलग-अलग fixtures में रखना।
+- [ ] 12 राशियों और 7 ग्रहों के लिए BAV calculation fixtures तैयार कर expected bindu arrays को independently cross-check करना।
+
