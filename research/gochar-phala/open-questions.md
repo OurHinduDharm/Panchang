@@ -320,3 +320,16 @@
 - [ ] Raman's worked example includes 26.30? It does not provide evidence for aspect-nullification precedence; keep that layer distinct.
 - [ ] Raman's examples do not settle 26.33 vs 26.41 precedence. Keep 26.33 research-only.
 
+
+## Additional B.V. Raman and G.S. Kapoor cross-checks — 26 दिसम्बर 2026
+
+- [x] Raman, Hindu Predictive Astrology, Ch. XXVI p.183: Upachaya/Apachaya from Ascendant or Moon, explicitly not planetary positions. This rejects the old own-BAV-subject-sign assumption. Patel–Aiyar's narrower secondary convention is Lagna; primary Phaladīpikā 23.10 still leaves the origin implicit.
+- [x] Raman, Ch. XXXIV pp.256–258, gives a clear integrated example: assess Moon-relative transit house, own-BAV bindu count, and then Vedha. Moon 11th/6 bindus is bad when Mars occupies Vedha; Mercury 11th/5 bindus is bad when Saturn occupies Vedha; Sun 11th/4 and Jupiter 9th/4 with no Vedha are good.
+- [x] This is a defensible named secondary “Raman synthesis” option in which Vedha obstructs the favourable Gochar/BAV result. It is not proof that Phaladīpikā itself explicitly mandates the same cross-layer precedence. Keep it separate from a primary-text-only mode.
+- [x] Raman Ch. XXXIV independently supports Sun/Mars first-10° transit timing only; other parts of 26.25 still lack independent confirmation from this source.
+- [x] Raman's “above 4” wording aligns numerically with 5–8 for its specific Moon transit passage; do not substitute it for the primary 23.11 verse-specific scale.
+- [x] G.S. Kapoor modern English annotation of 26.30 divides the verse into three conditions and reads the last as enemy-aspected, aligning with Sastri 1950 rather than Granthālayaḥ's self-aspected rendering.
+- [ ] 26.30 still lacks a stated minimum aspect fraction, exact enemy category, and explicit scope over BAV/Kakṣā versus Moon-house phala.
+- [x] Kapoor's 26.33 English translation says 1/8/10, but Sanskrit `dvādaśāṣṭamajanmasthāḥ`, Karma Sakha and Sastri 1950 say 12/8/1. Treat “10th” as a modern English translation/typographical error unless a different Sanskrit line is found.
+- [ ] No direct source yet resolves the 26.33 vs 26.41 overlap. Keep as parallel research-only signals.
+- [ ] B.V. Raman's *Ashtakavarga System of Prediction* preview identifies contents and chapters but does not expose the specific Saturn-12th-from-Moon / 3rd-from-Saturn / 6-bindu solution that Prasna Marga XXXII note refers to. Do not claim it has been reviewed.
