@@ -745,3 +745,28 @@ No single net score, weighted sum, or hierarchy is approved at this stage.
 
 **Sources:** [VedicPupil Hindi 26.30](https://vedicpupil.in/hi/library/books/phaladipika/chapter-26); [Granthālayaḥ 26.30](https://nithinpalal.com/granthalaya/jyotisha/phaladipika/26); [Sastri 1950 printed p.299 image](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/334.jpg); [Karma Sakha Sanskrit 26.30–34](https://karmasakha.com/texts/phaladipika).
 
+
+
+### 26.25 — degree-third timing of transit results (cross-translation verified, 26 दिसम्बर 2026)
+
+**Text:**  
+`क्षितितनयपतङ्गौ राशिपूर्वत्रिभागे सुरपतिगुरुशुक्रौ राशिमध्यत्रिभागे । तुहिनकिरणमन्दौ राशिपाश्चात्यभागे शशितनयभुजङ्गौ पाकदौ सार्वकालम् ॥२५॥`
+
+**Agreed reading across Sastri 1950, Karma Sakha Sanskrit and VedicPupil Hindi:**
+- Mars and Sun: result-fruition in the first third of the sign.
+- Jupiter and Venus: middle third.
+- Moon and Saturn: last third.
+- Mercury and Rāhu: throughout the sign.
+- Ketu is not named.
+
+A rāśi is 30°, so the three equal parts are 10° each: 0°–10°, 10°–20°, and 20°–30° (boundary convention still to be made explicit in an implementation). This is a sign-degree condition, not one-third of elapsed calendar time; do not estimate dates by splitting the transit duration, particularly for retrograde or non-uniform motion.
+
+**Scope:** The verse says the planets give/fructify results in the stated part of a sign and sits immediately after the 12-house transit phala sequence (26.9–24). The strongest safe reading is a timing modifier for the ordinary rāśi-gochara house results. It does not explicitly say whether it also times the independent BAV signal in 23.11/26.41, the rāśi-vedha obstruction in 26.3–8, or the star-based rules in 26.26 onward. Do not apply it to those layers without further evidence. Ketu's omission is not permission to copy Rāhu's all-time rule to Ketu.
+
+**Implementation note (not authorization):** If later approved, derive the relevant 10° segment from the planet's actual geocentric sidereal longitude within its current rāśi, using the project's declared ayanāṃśa/ephemeris/time-scale conventions. Do not infer from sign-entry time plus a fixed fraction of a transit period.
+
+**Sources:** [Sastri 1950 pp.290–291 printed scan/source, 26.25](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621598.html); [Karma Sakha Sanskrit 26.25](https://karmasakha.com/texts/phaladipika); [VedicPupil Hindi translation 26.25](https://vedicpupil.in/hi/library/books/phaladipika/chapter-26); [Kundali Vigyan Sanskrit 26.25](https://www.kundalivigyan.com/phaladeepika/26-gochar-phal).
+
+### 26.34 — stronger translation triangulation
+
+VedicPupil's Hindi translation of 26.34 now independently agrees with Sastri 1950's exact placement list: Moon 8th, Mars 7th, Rāhu 9th, Venus 6th, Jupiter 3rd, Sun 5th, Saturn 1st, Mercury 4th. Karma Sakha's Sanskrit transcription is also identical to the scanned 1950 line. Granthālayaḥ remains the sole located source whose English translation shifts several placements while displaying the same Sanskrit text and marking the reading uncertain. Therefore the Sastri list has stronger support; this is not an established Sanskrit textual variant. Still exclude 26.34 from public/production because “if all conditions exist” needs a commentator's explanation and the verse carries deterministic life-danger language.
