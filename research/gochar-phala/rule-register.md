@@ -783,7 +783,7 @@ VedicPupil's Hindi translation of 26.34 now independently agrees with Sastri 195
 
 **Independent technical commentary — C.S. Patel & C.A. Subramania Aiyar, Ashtakavarga (1996 revised/enlarged edition):**
 - Their p. xxvi transit discussion says the ordinal house position of a transited Bhava/Kakṣā may be counted either from natal Ascendant or from the natal planet whose Kakṣā is transited (e.g. natal Saturn if Saturn's Kakṣā is transited). They explicitly say the better of these two methods requires further investigation; their example tentatively uses natal Ascendant as the more conventional approach.
-- Separately, p. xxvii says Upachaya/Apachaya should be judged from Lagna. This is their explicit working convention for the Upachaya modifier. Do not conflate it with the earlier p. xxvi question about whether the *ordinal position of the transit Bhava/Kakṣā* is counted from Lagna or from its natal Kakṣā-lord. For 23.10, Lagna is therefore the leading secondary interpretation, but still not a direct, explicit origin stated inside the Phaladīpikā verse.
+- Separately, p. xxvii says Upachaya/Apachaya should be judged from Lagna. This is their explicit working convention for the Upachaya modifier. Do not conflate it with the earlier p. xxvi question about whether the *ordinal position of the transit Bhava/Kakṣā* is counted from Lagna or from its natal Kakṣā-lord. B.V. Raman's Hindu Predictive Astrology (20th ed., 1992), Chapter XXVI, explicitly says Upachaya/Apachaya are reckoned from the Ascendant **or the Moon**, not from the planets' positions. Therefore the leading secondary-source options for 23.10 are Lagna or Moon; Patel–Aiyar prefer Lagna. The Phaladīpikā verse itself does not select between them.
 - Their p.75 explanation says the transiting planet and Kakṣā lord both being strong increases the result; own/exaltation/friendly/Upachaya makes it complete, while weakness/debilitation/enemy/Anupachaya reduces it. This is a valuable secondary synthesis, not a verse of Phaladīpikā and not an independent classical commentary on 23.10.
 - Their pp.21–23 discussion also questions fixed sign-based Kakṣā divisions and proposes a Bhava-based alternative. Phaladīpikā 23.16 itself says to divide a Rāśi into eight; do not replace the primary verse with the later Bhava-based refinement without a separate project decision.
 
@@ -887,3 +887,34 @@ These are distinct from Chapter 26.25's three 10° sign-thirds. They must not be
 - Therefore the phrase “Kakṣā-lord alternative” must not be used to imply that Upachaya is counted from the donor planet. The best secondary convention for 23.10 presently found is Lagna-based; the Phaladīpikā verse's own reference origin remains unstated.
 - Their p. xxi–xxii Bhava-based Ashtakavarga alternative remains a separate technical tradition from the literal Rāśi-divided-into-eight Kakṣā in Phaladīpikā 23.16. Do not combine the systems.
 
+
+### B.V. Raman, Hindu Predictive Astrology (20th ed., 1992) — BAV frame and integrated Gochar example (26 दिसम्बर 2026)
+
+**Bibliographic/source status:** B.V. Raman, *Hindu Predictive Astrology*, 20th edition, UBS Publishers' Distributors Ltd., 1992, ISBN 81-85273-54-5. Chapters XXVI (Ashtakavarga) and XXXIV (Gochara) were reviewed as a secondary interpretive system; this is not the primary Sanskrit text of Phaladīpikā.
+
+**Upachaya / Apachaya origin (Chapter XXVI, printed p.183):**
+- Raman states that Upachaya/Apachaya must be reckoned from the Ascendant or the Moon, and not from the positions of planets. His parenthetical list explicitly names Apachaya 1,2,4,5,7,8,9,12 from Lagna, the rest being Upachaya.
+- This rules out the earlier provisional idea that 23.10's Upachaya modifier should be counted from the natal sign of the planet whose BAV is being examined.
+- Compared with C.S. Patel–Aiyar, Patel–Aiyar's p. xxvii specifically uses Lagna for Upachaya/Apachaya. Raman permits Ascendant or Moon. Preserve this as a secondary-method variation; the primary Phaladīpikā 23.10 does not spell out which origin.
+
+**Chapter XXXIV: a documented secondary Gochar synthesis:**
+- Raman says Janma Rāśi (natal Moon sign) and birth constellation are prominent in Gochara. He also says transit results should be combined with Ashtakavarga, and that each planet's good/bad/indifferent transit result depends on benefic bindus in that planet's own Ashtakavarga.
+- He then states that Vedha must also be considered. His explanation describes the paired obstruction house and the exceptions: Saturn does not obstruct the Sun's auspicious result; Moon and Mercury do not obstruct each other's listed auspicious result.
+- His worked table demonstrates the sequence: assess each graha's Moon-relative transit house, note the bindu count in its own BAV, then check Vedha. Sun 11th with 4 bindus and no Vedha = good; Moon 11th with 6 bindus but Mars at the Vedha position = bad; Mercury 11th with 5 bindus but Saturn at its Vedha = bad; Jupiter 9th with 4 bindus and no Vedha = good. Thus an otherwise favourable house/BAV indication can be obstructed by Vedha in Raman's illustrated system.
+- The Saturn example has 12th from Moon with 3 own-BAV bindus; Mercury's position mitigates the adverse result somewhat, but the result remains bad. This is an example of mitigation, not a universal cancellation hierarchy.
+- Raman's phrase “above 4” for a beneficial Moon transit is numerically consistent with a count of 5–8, but remains his own secondary formulation. It does not replace Phaladīpikā 23.11's specific 0–8 sequence.
+- This is a concrete secondary-source implementation model for the combined Gochar/BAV/Vedha layers. It may be evaluated as a named “Raman synthesis” variant, but must not be silently declared to be the mandatory precedence of Phaladīpikā 26.2–8 or 26.30–32.
+
+**Chapter XXXIV and 26.25 timing:** Raman independently says Sun and Mars give their results while passing through the first 10 degrees of a sign. This corroborates the Sun/Mars first-third clause of Phaladīpikā 26.25 only; it does not independently verify every planet's middle/last/all-sign timing.
+
+**Source:** [B.V. Raman, Hindu Predictive Astrology, 20th ed. (1992), Chapter XXVI and Chapter XXXIV](https://it.scribd.com/document/808320122/Hindu-Predictive-Astrology-BV-Raman), especially printed p.183 and pp.255–258; [Prasna Marga II, XXXII, note after stanza 21](https://studyres.com/doc/6415459/prasnamarga-ii---saptarishis-astrology?page=219); [C.S. Patel & Aiyar, Ashtakavarga, pp. xxvi–xxvii and p.75](https://storage.yandexcloud.net/j108/library/lww9wzia/C.S._Patel_-_Ashtakavarga.pdf).
+
+### Distinction between the three Upachaya reference conventions found so far
+
+| Source | Reference used for Upachaya/Apachaya | Status in this project |
+|---|---|---|
+| Phaladīpikā 23.10 | Verse does not explicitly name the origin | Primary source leaves an interpretive gap |
+| B.V. Raman, Hindu Predictive Astrology, Ch. XXVI | Ascendant or Moon; explicitly not planets' positions | Secondary variant with two allowed origins |
+| C.S. Patel–Aiyar, Ashtakavarga, p. xxvii | Lagna | Secondary variant; leading single-origin convention |
+
+Do not conflate these Upachaya origin choices with the separate question on p. xxvi of Patel–Aiyar about the ordinal house of a transited Bhava/Kakṣā being counted from natal Lagna or from that Kakṣā's natal lord. These are two different operations.
