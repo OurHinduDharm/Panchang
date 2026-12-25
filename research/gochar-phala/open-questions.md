@@ -356,3 +356,14 @@
 - [x] 22.35 is scoped to a good place counted from the Moon. It does not directly tell us what to do when the Moon-relative house is adverse (e.g. Saturn 12th) while the own-BAV sign has 6 bindus.
 - [x] Do not claim that 22.35 solves the Praśna Mārga XXXII Saturn 12th Moon / 3rd from Saturn / 6-bindu example. Raman explicitly calls that a tough reconciliation and refers to Ashtakavarga System of Prediction.
 - [ ] Continue seeking the cited Ashtakavarga System of Prediction treatment; until then keep this edge case unresolved and do not invent Moon-over-BAV or BAV-over-Moon priority.
+
+
+## Praśna Mārga 22.36 cross-check — no Śrīpati attribution (26 दिसम्बर 2026)
+
+- [x] Verified complete Sanskrit 22.36. It states all planets favourable in 11th; Sun/Mars/Saturn 3rd and 6th plus 11th; Moon 3,1,10,7,6,11; Venus all except 10,7,6; Jupiter 5,9,7,2,11; Mercury 6,8,4,10,2,11.
+- [x] Expanded universal 11th rule and compared with Phaladīpikā 26.2: all seven visible-graha lists match exactly.
+- [x] Search within the full chapter found no use of the name Śrīpati; 22.36 itself contains no attribution to him. Earlier suggestion of a distinct Śrīpati alternative is withdrawn.
+- [x] 22.37–42 restate the individual Vedha pairs; 22.35 supplies the own-BAV + Moon-Gochar + Vedha/Vāma-Vedha combined rule. The main Praśna Mārga distinctions remain explicit Vāma-Vedha and the Saturn-like Rāhu/Ketu pair mapping in 22.51.
+- [x] Source profile matrix added: Phaladīpikā 1950 primary baseline, Praśna Mārga named alternate classical synthesis, B.V. Raman modern secondary synthesis. No automatic hybrid.
+- [ ] Decide later whether user-facing product should expose a named Praśna Mārga source mode, or only Phaladīpikā baseline with Praśna Mārga used for cross-checks. This is a product/tradition decision, not a textual uncertainty.
+
