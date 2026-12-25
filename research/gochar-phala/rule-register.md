@@ -807,3 +807,32 @@ A transit can therefore be 12th from natal Moon (26.41 exception), while simulta
 
 **Sources:** [Phaladīpikā 23.10 Sanskrit and 1950-aligned translation](https://www.siva.sh/phaladeepika/23/6-10); [23.12 explicitly defines each natal planet sign as its respective Lagna](https://www.siva.sh/phaladeepika/23/11-15); [23.14–15 Karaka-sign house counting](https://www.siva.sh/phaladeepika/23/11-15); [Phaladīpikā 1.18 Upachaya definition](https://www.siva.sh/phaladeepika/1/16-20); [26.1 natal Moon reference](https://www.siva.sh/phaladeepika/26/1).
 
+
+### Chapter 23.13 and 23.16–19 — two distinct intra-sign timing methods (26 दिसम्बर 2026)
+
+These are distinct from Chapter 26.25's three 10° sign-thirds. They must not be blended into a single timing formula.
+
+**Method A — natal Rāśi/Navāṃśa degree correspondence (23.13):**
+- The verse says that when a transiting planet reaches the corresponding birth-time Rāśi and Navāṃśa degree-position of a natal planet, it produces the auspicious or inauspicious result arising from that natal Bhāva.
+- This is a natal-position reactivation rule tied to the planet's birth Rāśi/Navāṃśa degree; it is not a generic three-part timing rule and not the same as BAV bindu timing.
+- The exact scope of the matching longitude (same absolute sidereal degree within sign vs same Navāṃśa portion/degree) and how to handle retrograde repeated crossings require a worked example/commentary. Keep research-only.
+
+**Method B — BAV bindu Kakṣā fruition (23.16–19):**
+- 23.16 introduces the method with `āhur anye` (“others say”): when a benefic bindu exists in a house of an Ashtakavarga, to determine its exact fruition time, divide the sign into eight equal parts (Kakṣās). The bindu fructifies when the planet whose BAV is being considered transits through the Kakṣā belonging to the contributor planet/Lagna that cast that bindu.
+- 23.18 gives the eight contributor rows from south to north: Lagna, Moon, Mercury, Venus, Sun, Mars, Jupiter, Saturn.
+- 23.19 defines the Kakṣā order from the first to the last division: Saturn, Jupiter, Mars, Sun, Venus, Mercury, Moon, Lagna. The 1950 Sastri translation on printed p.264 visually confirms the first division = Saturn and second = Jupiter; the Sanskrit and 1950 translation name Lagna as the last division.
+- A 30° Rāśi divided into eight equal parts gives 3°45′ per Kakṣā. Therefore the provisional sign-local intervals are: Saturn 0°00′–3°45′; Jupiter 3°45′–7°30′; Mars 7°30′–11°15′; Sun 11°15′–15°00′; Venus 15°00′–18°45′; Mercury 18°45′–22°30′; Moon 22°30′–26°15′; Lagna 26°15′–30°00′. Endpoint inclusion must be defined explicitly before implementation.
+- Example of scope: when reading Mars's BAV, a bindu contributed by Jupiter in a particular sign matures when transiting Mars reaches Jupiter's Kakṣā in that sign. It is not triggered by Jupiter's own transit, nor by any arbitrary planet crossing that Kakṣā.
+- Because 23.16 says “others say”, retain Kakṣā as a distinct source-attested/alternative timing method. Do not silently make it mandatory for every Phaladīpikā transit rule until its relationship with the other timing instructions is resolved.
+
+**Do not confuse the three timing frames:**
+
+| Timing method | Division / trigger | What it times |
+|---|---|---|
+| 26.25 | Sign divided into three 10° parts; planet-specific first/middle/last or whole-sign timing | Ordinary Moon-relative transit phala, strongest contextual scope |
+| 23.13 | Correspondence with natal planet's Rāśi/Navāṃśa degree position | Result of the natal Bhāva associated with that birth placement |
+| 23.16–19 | Sign divided into eight 3°45′ Kakṣās owned by BAV contributors | Fruition time of an individual benefic bindu in a specific BAV |
+
+**Implementation boundary:** Kakṣā requires the complete eight-source Prastāra/BAV matrix and precise sidereal longitude of the BAV subject planet. The public Moon-sign-only MVP cannot calculate it. No calendar-time approximation from transit duration; use actual ephemeris longitude only if this method is later approved. Retrograde re-entry/repeated crossing semantics and boundary policy remain open.
+
+**Sources:** [Phaladīpikā 23.11–15, including 23.12–13](https://www.siva.sh/phaladeepika/23/11-15); [Phaladīpikā 23.16–20](https://www.siva.sh/phaladeepika/23/16-20); [Sastri 1950 printed p.264 scan (Kakṣā verses 18–19)](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/301.jpg); [1950 OCR of 23.18–19](https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/301); [VedicPupil 23.19](https://vedicpupil.in/library/phaladeepika-book-by-mantreswara/prashtakavarga-ch23/19); [Granthālayaḥ 23.16–19](https://nithinpalal.com/granthalaya/jyotisha/phaladipika/23).
