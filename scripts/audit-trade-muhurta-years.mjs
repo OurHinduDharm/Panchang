@@ -1,8 +1,10 @@
 // Research-only occurrence audit. No generated dates enter public data.
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
-import {tradeCompositeDay,tradeWitnessDay,TRADE_WITNESSES} from "../muhurta-trade-composite.mjs";
+import {tradeCompositeDay,tradeWitnessDay,TRADE_WITNESSES,tradeNakshatraPrescription} from "../muhurta-trade-composite.mjs";
 import {options} from "../tests/muhurta-engine-helpers.mjs";
+import {createTradeRejectionAudit,recordTradeRejection,createWindowDurationAudit,recordWindowDuration,stageFunnel,middlingTradeWindows} from "./trade-rejection-audit.mjs";
 const yearArg=process.argv[2];
 const fullSweep=yearArg==="--all";
 if(yearArg!==undefined&&!fullSweep&&(!/^\d{4}$/.test(yearArg)||Number(yearArg)<2026||Number(yearArg)>2040))throw new RangeError("year 2026–2040 or --all");
@@ -24,11 +26,15 @@ function check(rows,windows,key,day,date){
 }
 for(const year of years){
  const totals=Object.fromEntries(profiles.map(([name])=>[name,count()]));
+ const rejectionAudit=Object.fromEntries(profiles.map(([name])=>[name,createTradeRejectionAudit()]));
+ const durationAudit=Object.fromEntries(profiles.map(([name])=>[name,Object.fromEntries(["source","evaluated","strict"].map(stage=>[stage,createWindowDurationAudit()]))]));
+ const middlingResearch=Object.fromEntries(["buy","sellNss"].map(name=>[name,{sourceDays:0,evaluatedDays:0,source:createWindowDurationAudit(),evaluated:createWindowDurationAudit(),publicationApproved:false}]));
+ const independentReviewSamples=[]; // two >=15-minute astronomy-only partitions per year; not candidates or approval
  const witnesses=Object.fromEntries(TRADE_WITNESSES.map(profile=>[profile,{daysWithObservedMatch:0,observedWindows:0,observedMs:0,observedStatusCounts:{},statusCounts:{},failed:{},missing:{},review:{}}]));
  // Each sign is a separate hypothetical natal reference. Never pool these as dates.
  const sripatiBySign=Array.from({length:12},(_,i)=>({birthReferenceRashi:i+1,days:0,windows:0,ms:0,matchedRows:0}));
  const rareCandidates=[];
- let days=0,rows=0;
+ let days=0,rows=0,elapsedMs=0;
  const panchangaDefectAudit={dailyDefectIntervals:0,dailyDefectsByOrdinal:{},randhraIntervals:0,
   randhraByTithi:{},daysWithUnresolvedRandhra:0,vishtiIntervals:0,bhadraDetailStatuses:{},
   ratnamalaStatuses:{},ratnamalaPartialReasons:{},daysWithUnresolvedBhadra:0};
@@ -39,7 +45,7 @@ for(const year of years){
   const date=new Date(t).toISOString().slice(0,10);
   if(!yearArg&&year!==2027&&!date.endsWith("-15"))continue;
   const day=engine.day(date,{activity:"buy",includeMuhurtaCalendarEvidence:true,lagnaNavamsha:true});
-  days++;rows+=day.rows.length;
+  days++;rows+=day.rows.length;elapsedMs+=day.end-day.start;
   panchangaDefectAudit.dailyDefectIntervals+=day.dailyDefects?.length??0;
   for(const slot of day.dailyDefects??[])tally(panchangaDefectAudit.dailyDefectsByOrdinal,[String(slot.ordinal)]);
   panchangaDefectAudit.randhraIntervals+=day.pakshaRandhra?.length??0;
@@ -91,14 +97,35 @@ for(const year of years){
   for(const [name,activity,saleProfile] of profiles){
    const r=tradeCompositeDay(shared,date,{activity,saleProfile}),s=totals[name];
    assert.equal(r.publicationApproved,false);
+   if(name in middlingResearch){
+    const m=middlingTradeWindows(r.generalResearch.rows,day.rows,tradeNakshatraPrescription,activity),a=middlingResearch[name];
+    assert.equal(m.publicationApproved,false);
+    for(const stage of ["source","evaluated"]){
+     if(m[stage].length)a[stage+"Days"]++;
+     for(const w of m[stage])recordWindowDuration(a[stage],w);
+    }
+   }
    check(r.rows,r.windows,"status",day,date);
    check(r.generalResearch.rows,r.generalResearch.windows,"combinedStatus",day,date);
    check(r.generalResearch.rows,r.generalResearch.provisionalWindows,"evaluatedCombinedStatus",day,date);
    for(const w of [...r.generalResearch.windows,...r.generalResearch.provisionalWindows])assert.ok(r.windows.some(x=>x.start<=w.start&&x.end>=w.end),date);
    if(r.generalResearch.provisionalWindows.length){s.daysWithProvisionalMatch++;s.firstProvisional??={date,...r.generalResearch.provisionalWindows[0]}}
+   for(const [stage,windows] of [["source",r.windows],["evaluated",r.generalResearch.provisionalWindows],["strict",r.generalResearch.windows]]){
+    for(const w of windows)recordWindowDuration(durationAudit[name][stage],w);
+   }
+   if(name==="buy")for(const chart of day.rows){
+    const start=chart.start,end=chart.end;
+    if(end-start<15*60000)continue;
+    const score=createHash("sha256").update("panchanga-category-reference-v1|"+date+"|"+start+"|"+end).digest("hex");
+    const at=start+Math.floor((end-start)/2);
+    independentReviewSamples.push({score,date,start,end,at,tithi:chart.tithi,nakshatra:chart.nakshatra,lagna:chart.lagna,
+      yoga:chart.yoga?.index??null,referencePurpose:"panchanga-category-only",publicationApproved:false,externalComparison:"pending"});
+    independentReviewSamples.sort((a,b)=>a.score.localeCompare(b.score));if(independentReviewSamples.length>2)independentReviewSamples.pop();
+   }
    s.provisionalWindows+=r.generalResearch.provisionalWindows.length;
    s.provisionalMs+=r.generalResearch.provisionalWindows.reduce((a,w)=>a+w.end-w.start,0);
    for(const row of r.generalResearch.rows){
+    recordTradeRejection(rejectionAudit[name],row);
     tally(s.sourceStatusCounts,[row.status]);tally(s.evaluatedStatusCounts,[row.evaluatedCombinedStatus]);tally(s.strictStatusCounts,[row.combinedStatus]);
     tally(s.generalFailed,row.general.failed);tally(s.generalEvidenceMissing,row.general.evidenceMissing);tally(s.generalScopeBlockers,row.general.scopeBlockers);
     if(row.status==="matched"){
@@ -147,10 +174,19 @@ for(const year of years){
    }
   }
  }
- for(const s of Object.values(totals)){
+ for(const [name,s] of Object.entries(totals)){
+  const a=rejectionAudit[name];
+  assert.deepEqual(a.source.total,{rows,ms:elapsedMs});
+  assert.deepEqual(a.generalOnSourceMatches.total,{rows:s.sourceStatusCounts.matched??0,ms:s.sourceMs});
+  assert.deepEqual(a.scopeOnly,{rows:(s.evaluatedStatusCounts.matched??0)-(s.strictStatusCounts.matched??0),ms:s.provisionalMs-s.generalMs});
+  for(const [key,n] of Object.entries(s.failed))assert.equal(a.source.failures[key]?.rows,n);
+  for(const [key,n] of Object.entries(s.sourceMatchedGeneralFailed))assert.equal(a.generalOnSourceMatches.failures[key]?.rows,n);
   for(const counts of [s.sourceStatusCounts,s.evaluatedStatusCounts,s.strictStatusCounts])assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),rows);
   for(const counts of [s.sourceMatchedEvaluatedStatusCounts,s.sourceMatchedStrictStatusCounts])assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),s.sourceStatusCounts.matched??0);
   assert.ok(s.generalMs<=s.provisionalMs&&s.provisionalMs<=s.sourceMs);
+  for(const [stage,windows,ms] of [["source",s.sourceWindows,s.sourceMs],["evaluated",s.provisionalWindows,s.provisionalMs],["strict",s.generalWindows,s.generalMs]]){
+   assert.equal(durationAudit[name][stage].windows,windows);assert.equal(durationAudit[name][stage].ms,ms);
+  }
  }
  // Each eligible rising sign is tenth or eleventh from exactly two references.
  const control=witnesses["sripati-panya"];
@@ -163,5 +199,6 @@ for(const year of years){
  }
  assert.equal(saleHouseDiagnostic.allMaleficsPlacedRows,rows-(totals.sellNss.failed["malefics-3-6-11"]??0),"Independent house predicate parity");
  assert.equal(days,yearArg||year===2027?(Date.UTC(year+1,0,1)-Date.UTC(year,0,1))/86400000:12);
- console.log(JSON.stringify({year,days,rows,coverage:yearArg||year===2027?"full-year":"monthly-sample",observer:options.observer,nodeModel:options.nodeModel,totals,witnesses,sripatiBySign,panchangaDefectAudit,saleHouseDiagnostic,rareCandidates,publicationApproved:false}));
+ const dropoffFunnel=Object.fromEntries(Object.entries(rejectionAudit).map(([name,a])=>[name,{source:stageFunnel(a.source),generalOnSourceMatches:stageFunnel(a.generalOnSourceMatches)}]));
+ console.log(JSON.stringify({year,days,rows,coverage:yearArg||year===2027?"full-year":"monthly-sample",observer:options.observer,nodeModel:options.nodeModel,totals,rejectionAudit,durationAudit,dropoffFunnel,middlingResearch,independentReviewSamples,witnesses,sripatiBySign,panchangaDefectAudit,saleHouseDiagnostic,rareCandidates,publicationApproved:false}));
 }
