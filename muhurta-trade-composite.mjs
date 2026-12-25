@@ -26,15 +26,19 @@ export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=nu
   check(buy.has(nakshatra),"nakshatra");
  }else{
   const rikta=[4,9,14].includes(tithi%15+1);
-  check(!rikta,"rikta-tithi");check(lagna!==11,"aquarius-lagna");
+  check(lagna!==11,"aquarius-lagna");
   if(activity==="sell"){
+   // The explicit Rikta/Tuesday/Aquarius triad is the Vipani clause.
+   // Sale has a separate Satika gloss: "sattithi" = free from Rikta and Ama.
+   check(!rikta,"rikta-tithi");
    check(sell.has(nakshatra),"nakshatra");
-   // Satika on MC 2.17 glosses sat-tithi as free from Rikta and Ama.
    check(tithi!==29,"amavasya");
    if(saleProfile===null)missing.push("sale-source-profile");
    else if(!SALE_PROFILES.includes(saleProfile))throw new RangeError("sale source profile");
    if(saleProfile==="nss-2016-eight-grahas")check([1,2,3,5,7,10,11,13].includes(tithi%15+1),"sale-source-tithi");
   }else{
+   // MC 2.17 explicitly excludes Rikta tithi, Tuesday and Aquarius Lagna for Vipani.
+   check(!rikta,"rikta-tithi");
    check(weekday!==2,"tuesday");
    if(!shop.has(nakshatra)&&abhijit!==true){if(abhijit===null)missing.push("abhijit");else failed.push("nakshatra")}
   }
@@ -61,8 +65,13 @@ export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=nu
    }
   }
  }
- return {source:activity==="sell"&&saleProfile==="nss-2016-eight-grahas"?"MC 2.17; NSS 2016, printed pp.18–19":"MC 2.17 Satika",
-  saleProfile:activity==="sell"?saleProfile:null,status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing};
+ const source=activity==="sell"
+  ?saleProfile==="nss-2016-eight-grahas"
+   ?"MC 2.17 Satika (Rikta/Amavasya-free sale tithi) + NSS 2016, printed pp.18–19"
+   :"MC 2.17 Satika (Rikta/Amavasya-free sale tithi)"
+  :activity==="shop"?"MC 2.17 Satika (Vipani: Rikta/Tues/Aquarius exclusions)":"MC 2.16–17";
+ return {source,saleProfile:activity==="sell"?saleProfile:null,
+  status:failed.length?"not-matched":missing.length?"unavailable":"matched",failed,missing};
 }
 // Intersect already validated panchanga/planetary partitions. This adapter
 // requires exact, contiguous chart intervals (including nature changes).
