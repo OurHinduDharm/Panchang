@@ -432,3 +432,20 @@
 - [ ] Determine whether to offer a named Vinay Aditya modern profile at all; do not merge it with Phaladīpikā or Praśna Mārga.
 - [ ] Find a verifiable copy of the cited Dots of Destiny for the extended Kakṣā method, or keep the claimed connection at bibliographic/commentary level only.
 
+
+## M.S. Mehta / K.N. Rao-guided Ashtakvarga model — Sade-Sati + BAV + transit modifiers
+
+- [x] Second revised edition (January 2002), ISBN 81-7948-095-X, identifies M.S. Mehta as author and K.N. Rao as guide/editor; Chapter XV is Sade Sati, Chapter XIII is Saturn BAV, Chapter VIII is Kakṣā.
+- [x] Ch.XV printed p.54 lists six conditions: beneficial Dasha/Antardasha; each 12th/1st/2nd from Moon >30 SAV; more benefic points in Saturn's BAV in those same Moon-relative houses; Saturn in own/friendly sign; beneficial Nakshatras around natal Moon; and benefic/malefic aspects.
+- [x] Ch.XIII printed p.45 provides Saturn own-BAV transit scale: 0–3 weak/adverse, 4 neutral/average, 5–8 strong/favourable. It notes 4 is adequate strength for Saturn because its total is 39. Using this as the numerical interpretation of Ch.XV's “more benefic points” is a same-author cross-chapter inference, not a threshold explicitly stated in Ch.XV.
+- [x] Ch.XIII also says SAV >28 in relevant Bhavas may prevent bad Saturn transit results; Moon-relative Saturn 3/6/11 are good; poor Dasha can make Sade Sati troublesome.
+- [x] This offers a modern Saturn-specific interpretation for Saturn 12th from Moon with 6 in Saturn BAV: the BAV axis is strong (5–8) but the whole Sade-Sati evaluation still requires all six factors, including SAV >30 in each 12/1/2, Dasha, Saturn dignity, Moon Nakshatras and aspects.
+- [ ] The book does not explicitly mention the extra 3rd-from-natal-Saturn position in Raman's Praśna Mārga XXXII example; do not claim that particular positional conflict is fully resolved.
+- [ ] Do not generalize the Mehta/K.N. Rao Saturn model to Sun, Mars or Jupiter, or use it to settle Phaladīpikā 26.33 vs 26.41 for all planets.
+- [x] Ch.VIII p.55 fixed sign-based Kakṣā: 8 equal portions of 3°45′; Saturn/Jupiter/Mars/Sun/Venus/Mercury/Moon/Lagna; a BAV subject planet gives good in a donor's bindu-Kakṣā and adverse in a binduless Kakṣā; donor's Karakatva also contributes. This is a separate modern method, not Patel–Aiyar Bhava-based Kakṣā.
+- [x] Chapters IX–XII further modify transit using functional benefic/malefic status from Lagna, transit aspects, retrograde condition and running Dasha. Keep as a named modern source profile; do not merge with Phaladīpikā 26.30 or 26.25.
+- [x] M.S. Mehta's p.54 citation to Journal of Astrology April–June 1999 is now checked against the official publisher/archive listing: Vol.3-9 contains “Are you afraid of Saadhe Saati, A study of the 7 year transit of Saturn — Numerous in depth case studies”, credited to Research Students. This supports the citation's existence but does not name K.N. Rao as article author.
+- [x] Separate 1998 official issue Vol.2-6 has “A Study of Sade Sati” by Meenakshi Raut and a separate K.N. Rao article “Dots of Destiny—Some Principles of Ashtakavarga”. Do not conflate the 1998 and 1999 studies.
+- [ ] Obtain and review the full 1999 research-student article before treating the six conditions as an independently replicated research conclusion; the book's summary is currently the accessible evidence.
+- [ ] Decide whether the project should expose a named Mehta/K.N. Rao-guided modern Sade-Sati profile at all; no default or universal override of classical primary texts.
+- [x] The model requires Dasha, full Saturn BAV, SAV in 12/1/2, Saturn sign dignity, Moon Nakshatra context and other aspects; impossible to calculate from a Moon-sign-only input.
