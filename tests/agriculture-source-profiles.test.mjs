@@ -68,3 +68,34 @@ test("MC 2.32a threshing: nine stars, no transplanted weekday restriction",()=>{
  assert.equal(e("mcThresh",{nakshatra:3,weekday:6,tithi:29,lagna:1}).status,"prescribed");
  assert.equal(e("mcThresh",{nakshatra:4,weekday:1}).status,"not-specified");
 });
+
+
+test("Krishi Parashara 132 grain cutting: exact eleven nakshatras only",()=>{
+ const stars=[4,5,7,9,11,12,14,18,20,21,25];
+ assert.equal(stars.length,11);
+ for(let n=0;n<27;n++)for(let w=0;w<7;w++){
+  assert.equal(e("kpHarvest",{nakshatra:n,weekday:w}).status,stars.includes(n)?"prescribed":"not-specified");
+ }
+});
+
+test("Krishi Parashara 133 first-handful: distinct from ordinary harvest",()=>{
+ for(let w=0;w<7;w++)for(let t=0;t<30;t++){
+  const result=e("kpMushti",{weekday:w,tithi:t});
+  const prohibited=[2,3,6].includes(w)||[3,8,13].includes(t%15);
+  assert.equal(result.status,prohibited?"prohibited":"incomplete");
+  if(!prohibited)assert.ok(result.pending.includes("vishti-karana"));
+ }
+ assert.deepEqual(e("kpMushti",{weekday:2}).prohibited,["weekday"]);
+ assert.throws(()=>e("kpMushti",{weekday:7}));
+});
+
+test("Krishi Parashara 161-162 storage: stars, benefic weekdays, Pisces lagna; eighth-house condition pending",()=>{
+ const stars=[1,3,6,7,9,11,12,18,20,21,22,23,25,26];
+ for(let n=0;n<27;n++)for(let w=0;w<7;w++)for(let l=1;l<=12;l++){
+  const result=e("kpStorage",{nakshatra:n,weekday:w,lagna:l});
+  const matches=stars.includes(n)&&[1,4,5].includes(w)&&l===12;
+  assert.equal(result.status,matches?"incomplete":"not-specified");
+  if(matches)assert.deepEqual(result.pending,["eighth-house-malefic-free"]);
+ }
+ assert.equal(e("kpStorage",{nakshatra:3,weekday:4,lagna:12}).status,"incomplete");
+});
