@@ -218,13 +218,13 @@ jobs:
       - name: Measure real annual review and month calculation cost
         run: node scripts/benchmark-hybrid-festival-year.mjs
       - name: Upload annual review output
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: festival-annual-review-2031
           path: artifacts/festival-annual-review/2031-from-2030.json
           if-no-files-found: error
       - name: Upload 2030 comparison
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: festival-annual-review-2030
           path: artifacts/festival-annual-review/2030-from-2030.json

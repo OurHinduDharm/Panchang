@@ -44,7 +44,7 @@ jobs:
           OUTPUT_PATH: artifacts/pithoragarh-agastya-2024-2027-source-recovery.json
         run: node scripts/capture-pithoragarh-agastya-history.mjs
       - name: Upload raw captures for manual provenance review
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: pithoragarh-agastya-2024-2027-source-recovery
           path: artifacts/pithoragarh-agastya-2024-2027-source-recovery.json
