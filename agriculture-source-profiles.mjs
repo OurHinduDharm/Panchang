@@ -36,11 +36,11 @@ const rules={
  // Explicitly excluded ten stars and three signs; benefic weekdays.
  mcStorage:{nak:[0,3,4,6,7,11,12,13,14,16,18,20,21,22,23,25,26],badNak:[1,2,5,8,9,10,15,17,19,24],week:[1,3,4,5],lagna:[2,3,5,6,8,9,10,11,12],badLagna:[1,4,7]},
  // KP Pandey 2002, Krishikhanda 132: grain cutting nakshatras only.
- kpHarvest:{nak:[1,3,4,5,6,7,9,11,12,14,18,20,21,25]},
+ kpHarvest:{nak:[4,5,7,9,11,12,14,18,20,21,25]},
  // KP 133 concerns muṣṭi-saṃgrahaṇa (first handful), not ordinary harvest.
  // Rikta tithis and weekdays are explicit; Vishti/Bhadra, Vyatipata and
  // Vaidhriti require karana/yoga intervals and remain pending.
- kpMushti:{nak:Array.from({length:27},(_,i)=>i),badWeek:[2,3,6],badTithi:[3,8,13],pending:["vishti-karana","vyatipata-yoga","vaidhriti-yoga"]},
+ kpMushti:{badWeek:[2,3,6],badTithi:[3,8,13],pending:["vishti-karana","vyatipata-yoga","vaidhriti-yoga"]},
  // KP 161–162: storage; eighth-house malefic-free condition is not yet
  // represented by the present interval evaluator, so this remains partial.
  kpStorage:{nak:[1,3,6,7,9,11,12,18,20,21,22,23,25,26],week:[1,4,5],lagna:[12],pending:["eighth-house-malefic-free"]}
@@ -48,7 +48,8 @@ const rules={
 export const agricultureSourceIds=Object.freeze(Object.keys(rules));
 export function agricultureSourceFields(id){
  if(!Object.hasOwn(rules,id))throw new RangeError("Unknown source");
- const r=rules[id],fields=["nakshatras"];
+ const r=rules[id],fields=[];
+ if(r.nak)fields.push("nakshatras");
  if(r.tithi||r.badTithi||r.badAmavasya)fields.push("tithis");
  if(r.lagna||r.badLagna)fields.push("lagnas");
  return fields;
@@ -56,15 +57,19 @@ export function agricultureSourceFields(id){
 /** Evaluate only the cited subset, never a final verdict with pending criteria. */
 export function evaluateAgricultureSource(id,{nakshatra,weekday,tithi=null,lagna=null}={}){
  if(!Object.hasOwn(rules,id))throw new RangeError("Unknown source");
- requireIndex(nakshatra,0,26,"nakshatra");requireIndex(weekday,0,6,"weekday");
+ const r=rules[id];
+ if(r.nak)requireIndex(nakshatra,0,26,"nakshatra");
+ requireIndex(weekday,0,6,"weekday");
  if(tithi!==null)requireIndex(tithi,0,29,"tithi");
  if(lagna!==null)requireIndex(lagna,1,12,"lagna");
- const r=rules[id],phase=tithi===null?null:tithi%15+1;
+ const phase=tithi===null?null:tithi%15+1;
  const prohibited=[],notPrescribed=[],missing=[];
  if(r.badWeek?.includes(weekday))prohibited.push("weekday");
  if(r.week&&!r.week.includes(weekday)&&!prohibited.includes("weekday"))notPrescribed.push("weekday");
- if(r.badNak?.includes(nakshatra))prohibited.push("nakshatra");
- else if(!r.nak.includes(nakshatra))notPrescribed.push("nakshatra");
+ if(r.nak){
+  if(r.badNak?.includes(nakshatra))prohibited.push("nakshatra");
+  else if(!r.nak.includes(nakshatra))notPrescribed.push("nakshatra");
+ }
  if(r.badTithi||r.tithi||r.badAmavasya){
   if(tithi===null)missing.push("tithi");
   else if(r.badTithi?.includes(phase)||r.badAmavasya&&tithi===29)prohibited.push("tithi");
