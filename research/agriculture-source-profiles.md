@@ -24,3 +24,20 @@ Decisions:
 - Nirnayasagar 1945, printed p.75 / digital p.91: https://jainqq.org/explore/002342/91 . MC 2.31 and Piyushadhara specify 19 stars (Tikshna four, Purvabhadra, Hasta, Krittika, Dhanishtha, Shravana, Mrigashirsha, Swati, Magha, Uttara three, Purvashada, Bharani, Chitra, Pushya), exclusion of Saturn/Mars weekdays and Rikta in either paksha, fixed ascendant. This is for mature grain, not a crop maturity determination. Unlisted stars/ascendants are not prescribed by this verse; no fabricated yield predictions.
 - Printed p.76 / digital p.92: https://jainqq.org/explore/002342/92 . MC 2.33 and Piyushadhara specify 17 stars excluding the 10 named stars, Capricorn plus fixed and dual signs (nine), benefic weekdays. The commentary separately defines dhanyavriddhi as lending grain for interest; not a crop-growth or storage recommendation. Do not include it as a separate public feature. No tithi constraint added to this particular source profile; no claim of general exemption from other rules.
 - Both are daylight source-profile interval screens; agricultural readiness, moisture and safe storage are separate practical criteria. No universal auspiciousness claim. The existing UI has not been changed by this research branch.
+
+
+## कृषिपाराशर — 2002 पाण्डेय संस्करण: कटाई, मुष्टिग्रहण और धान्यस्थापन (प्रत्यक्ष पाठ-जाँच)
+
+स्रोत: *कृषि-पाराशरः*, सम्पादक/अनुवादक प्रो. रामचन्द्र पाण्डेय, मोतीलाल बनारसीदास, प्रथम संस्करण 2002. उपलब्ध PDF: https://gramvikas.net/PDF/कृषि%20पराशर%20ऋषि%20पुस्तक.pdf . यह संस्करण-विशिष्ट सत्यापन है; इसे अन्य संस्करणों के सतत श्लोक-क्रम से स्वतः न मिलाएँ।
+
+1. **कृषिखण्ड 132 — धान्यच्छेद (कटाई):** मुद्रित पृ. 58. पाठ में 11 नक्षत्र हैं: आर्द्रा, मघा, मृगशिरा, पुष्य, हस्त, स्वाती, उत्तराफाल्गुनी, उत्तराषाढ़ा, उत्तराभाद्रपदा, मूल और श्रवण। यह परिपक्व धान्य काटने के समय का स्रोत-नियम है; खेत में फसल वास्तव में पक चुकी है या नहीं, इसका निर्धारण नहीं।
+2. **कृषिखण्ड 133 — मुष्टिसंग्रहण:** मुद्रित पृ. 58. यह श्लोक सामान्य कटाई नहीं, पहली मुट्ठी/मुष्टिग्रहण पर निषेध बताता है: व्यतीपात, भद्रा (विष्टि), रिक्ता तिथि, वैधृति तथा मंगलवार, शनिवार और बुधवार। मौजूदा interval evaluator में करण और योग की सीमाएँ अभी उपलब्ध नहीं हैं; अतः केवल वार/रिक्ता शर्तों के आधार पर पूर्ण मुहूर्त घोषित नहीं किया जा सकता। इन दोनों श्लोकों को एक नियम में न मिलाएँ।
+3. **कृषिखण्ड 161–162 — धान्यस्थापन:** मुद्रित पृ. 62. नक्षत्र: भरणी, रोहिणी, पुनर्वसु, पुष्य, हस्त, मघा, उत्तराफाल्गुनी, उत्तराषाढ़ा, उत्तराभाद्रपदा, मूल, श्रवण, धनिष्ठा, शतभिषा और रेवती। वार: सोमवार, गुरुवार और शुक्रवार। लग्न: मीन। पाठ/अनुवाद में अष्टम भाव को क्रूर ग्रहों से रहित रखने की शर्त भी है। वर्तमान engine उस ग्रहस्थिति को interval रूप में नहीं जाँचता; इसलिए यह प्रोफाइल incomplete रहेगी, पूर्णतः computable नहीं।
+4. **कृषिखण्ड 163 — धान्यागार मन्त्र:** यह धान्यागार में मन्त्र लिखकर रखने और लक्ष्मी-पूजन का अनुष्ठानिक निर्देश है; इसे नक्षत्र/लग्न-आधारित भंडारण मुहूर्त न समझें।
+
+कार्यान्वयन:
+- kpHarvest केवल श्लोक 132 के 11 नक्षत्रों का अलग स्रोत-प्रोफाइल है।
+- kpMushti श्लोक 133 का अलग प्रोफाइल है। रिक्ता तिथि और निषिद्ध वार पर निषेध दिख सकता है; विष्टि, व्यतीपात और वैधृति interval उपलब्ध न होने के कारण शेष मामलों में परिणाम incomplete रहेगा।
+- kpStorage श्लोक 161–162 का अलग प्रोफाइल है। नक्षत्र/वार/मीन लग्न मिल जाने पर भी अष्टम भाव की ग्रह-शुद्धि जाँचे बिना परिणाम incomplete रहेगा।
+- KP 163 का मन्त्र UI-मुहूर्त गणना में शामिल नहीं है।
+- यह पारंपरिक पाठ-आधारित समय-सूचना है, आधुनिक कृषि सलाह नहीं। फसल की वास्तविक परिपक्वता, नमी, मौसम, सुरक्षित कटाई और भंडारण के व्यावहारिक मानदंड अलग हैं।
