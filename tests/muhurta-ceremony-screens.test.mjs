@@ -15,10 +15,42 @@ test("no partial screen can certify a muhurta, missing inputs visible",()=>{
  }
  assert.throws(()=>ceremonyScreen("unknown",{}));
 });
-test("commentary includes Chara in naming and five signs in alphabet rite",()=>{
+test("commentary includes Chara in naming and five benefic-lord signs in akshararambha",()=>{
  assert.equal(ceremonyScreen("namakarana",{tithi:1,weekday:1,nakshatra:21}).failed.length,0);
- const base={tithi:1,weekday:1,nakshatra:0,ayana:"U"};
- for(let lagna=1;lagna<=12;lagna++)assert.equal(ceremonyScreen("akshararambha",{...base,lagna}).failed.includes("lagna"),![2,3,6,9,12].includes(lagna));
+ const base={tithi:1,weekday:1,nakshatra:0,ayana:"U",lagna:2};
+ const complete=ceremonyScreen("akshararambha",base);
+ assert.deepEqual(complete.failed,[]);
+ assert.deepEqual(complete.missing,[]);
+ assert.ok(complete.pending.includes("fifth-year"));
+ assert.equal(complete.status,"incomplete");
+ for(let lagna=1;lagna<=12;lagna++){
+  const failed=ceremonyScreen("akshararambha",{...base,lagna}).failed.includes("lagna");
+  assert.equal(failed,![2,3,6,9,12].includes(lagna),`lagna ${lagna}`);
+ }
+});
+
+test("akshararambha tithis are exact and apply in both pakshas",()=>{
+ const allowed=[2,3,5,6,10,11,12];
+ for(let tithi=0;tithi<30;tithi++){
+  const phase=tithi%15+1;
+  const failed=ceremonyScreen("akshararambha",{weekday:1,nakshatra:0,lagna:2,ayana:"U",tithi}).failed.includes("tithi");
+  assert.equal(failed,!allowed.includes(phase),`tithi index ${tithi}, phase ${phase}`);
+ }
+});
+
+test("akshararambha weekday, nakshatra and ayana sets are exhaustive",()=>{
+ const base={tithi:1,lagna:2,ayana:"U"};
+ const allowedWeekdays=[1,3,4,5],allowedStars=[0,5,6,7,12,13,14,16,21,26];
+ for(let weekday=0;weekday<=6;weekday++){
+  const failed=ceremonyScreen("akshararambha",{...base,weekday,nakshatra:0}).failed.includes("weekday");
+  assert.equal(failed,!allowedWeekdays.includes(weekday),`weekday ${weekday}`);
+ }
+ for(let nakshatra=0;nakshatra<=26;nakshatra++){
+  const failed=ceremonyScreen("akshararambha",{...base,weekday:1,nakshatra}).failed.includes("nakshatra");
+  assert.equal(failed,!allowedStars.includes(nakshatra),`nakshatra ${nakshatra}`);
+ }
+ assert.equal(ceremonyScreen("akshararambha",{...base,weekday:1,nakshatra:0,ayana:"U"}).failed.includes("ayana"),false);
+ assert.equal(ceremonyScreen("akshararambha",{...base,weekday:1,nakshatra:0,ayana:"D"}).failed.includes("ayana"),true);
 });
 test("annaprashana excludes both paksha rikta, not full moon on this specific rule",()=>{
  const a={weekday:1,nakshatra:3,lagna:2};
