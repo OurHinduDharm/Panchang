@@ -42,7 +42,7 @@ jobs:
       - run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
       - run: node --test tests/partial-festival-release.test.mjs
       - run: node scripts/generate-partial-festival-release.mjs ${{ matrix.start }} ${{ matrix.end }}
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: partial-festival-release-${{ matrix.start }}-${{ matrix.end }}
           path: artifacts/partial-festival-release/partial-*.json
