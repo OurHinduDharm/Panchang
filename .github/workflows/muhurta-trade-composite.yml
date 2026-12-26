@@ -1,0 +1,34 @@
+name: Trade composite muhurta rules
+on:
+  pull_request:
+    paths:
+      - 'muhurta-trade-composite.mjs'
+      - 'tests/muhurta-trade-composite.test.mjs'
+      - 'scripts/audit-trade-muhurta-years.mjs'
+      - 'muhurta-engine/**'
+      - 'core/sphuta-v1.mjs'
+      - '.github/workflows/muhurta-trade-composite.yml'
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
+      - run: node --test tests/muhurta-trade-composite.test.mjs
+      - name: Audit every sunrise day of 2026–2040
+        shell: bash
+        run: node scripts/audit-trade-muhurta-years.mjs --all | tee trade-year-audit.jsonl
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: trade-year-audit-research-only
+          path: trade-year-audit.jsonl
+          if-no-files-found: error
+          retention-days: 14
