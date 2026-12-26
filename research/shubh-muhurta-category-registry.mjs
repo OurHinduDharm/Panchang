@@ -1,0 +1,90 @@
+// Research roadmap only. This is deliberately separate from the public
+// activity registry: a listed idea is not an implemented or approved Muhurta.
+const category = (id,label,pageScope="shared") => Object.freeze({id,label,pageScope});
+export const MUHURTA_ROADMAP_CATEGORIES = Object.freeze([
+  category("devotional","पूजा, साधना एवं धार्मिक अनुष्ठान"),
+  category("sanskar","विवाह एवं संस्कार"),
+  category("griha","भूमि, गृह एवं निर्माण"),
+  category("commerce","व्यापार, वित्त एवं सम्पत्ति"),
+  category("vehicle-travel","वाहन एवं यात्रा"),
+  category("education-art","शिक्षा, कला एवं कौशल"),
+  category("agriculture","कृषि, पशुपालन एवं उद्यान","separate-calendar"),
+  category("special","तीर्थ, व्रत एवं विशेष प्रयोजन")
+]);
+
+const activity = (id,categoryId,label,status="research",note="") => Object.freeze({
+  id, category:categoryId, label, status, note, publicationApproved:status==="public"
+});
+
+export const MUHURTA_ACTIVITY_ROADMAP = Object.freeze([
+  activity("homa","devotional","काम्य हवन","public","मौजूदा स्वीकृत सार्वजनिक गतिविधि"),
+  activity("devapratishtha","devotional","देवप्रतिष्ठा"),
+  activity("pranapratistha","devotional","प्राणप्रतिष्ठा एवं मूर्ति स्थापना"),
+  activity("yajnashala","devotional","यज्ञशाला एवं मण्डप आरम्भ"),
+  activity("japa-anushthana","devotional","जप एवं पुरश्चरण आरम्भ"),
+  activity("shanti-karma","devotional","शान्ति एवं विशेष अनुष्ठान"),
+
+  activity("vivaha","sanskar","विवाह"),
+  activity("vagdana","sanskar","वाग्दान एवं सगाई"),
+  activity("pumsavana","sanskar","पुंसवन संस्कार"),
+  activity("simantonnayana","sanskar","सीमन्तोन्नयन संस्कार"),
+  activity("jatakarma","sanskar","जातकर्म संस्कार"),
+  activity("namakarana","sanskar","नामकरण संस्कार"),
+  activity("nishkramana","sanskar","निष्क्रमण संस्कार"),
+  activity("annaprashana","sanskar","अन्नप्राशन संस्कार"),
+  activity("chudakarana","sanskar","चूड़ाकर्म एवं मुंडन"),
+  activity("karnavedha","sanskar","कर्णवेध संस्कार"),
+  activity("upanayana","sanskar","उपनयन संस्कार"),
+  activity("vedarambha","sanskar","वेदारम्भ"),
+  activity("vidyarambha","sanskar","विद्यारम्भ एवं अक्षरारम्भ"),
+  activity("samavartana","sanskar","समावर्तन संस्कार"),
+
+  activity("bhumi-kraya","griha","भूमि क्रय"),
+  activity("bhumi-pujana","griha","भूमि पूजन"),
+  activity("griharambha","griha","गृह आरम्भ एवं नींव पूजन"),
+  activity("griha-nirmana","griha","गृह निर्माण के प्रमुख चरण"),
+  activity("grihapravesha","griha","गृहप्रवेश"),
+  activity("vastu-shanti","griha","वास्तुशान्ति"),
+  activity("jalasrota-nirmana","griha","कुआँ, बावड़ी एवं जलस्रोत निर्माण"),
+  activity("mandira-nirmana","griha","देवालय निर्माण आरम्भ"),
+
+  activity("buy","commerce","वस्तु क्रय","public","मौजूदा स्वीकृत सार्वजनिक गतिविधि"),
+  activity("sell","commerce","वस्तु विक्रय","research","व्यापार PR के स्रोत-दायरे की समीक्षा आवश्यक"),
+  activity("vipani","commerce","दुकान में बैठकर क्रय-विक्रय","research","सामान्य नियम से विरोध का समाधान शेष"),
+  activity("business-start","commerce","व्यापार एवं उद्योग आरम्भ"),
+  activity("shop-opening","commerce","दुकान उद्घाटन"),
+  activity("office-opening","commerce","कार्यालय उद्घाटन"),
+  activity("first-sale","commerce","प्रतिष्ठान की प्रथम बिक्री"),
+  activity("equipment-installation","commerce","मशीनरी एवं उपकरण स्थापना"),
+  activity("accounting-start","commerce","बही-खाता एवं लेखा आरम्भ"),
+  activity("business-contract","commerce","व्यावसायिक अनुबन्ध"),
+
+  activity("vehicle-purchase","vehicle-travel","वाहन क्रय"),
+  activity("vehicle-puja","vehicle-travel","वाहन पूजन एवं प्रथम उपयोग"),
+  activity("journey-start","vehicle-travel","यात्रा आरम्भ"),
+  activity("long-journey","vehicle-travel","दीर्घ यात्रा"),
+  activity("foreign-travel","vehicle-travel","विदेश यात्रा एवं प्रवास आरम्भ"),
+
+  activity("school-admission","education-art","विद्यालय एवं गुरुकुल प्रवेश"),
+  activity("study-start","education-art","अध्ययन आरम्भ"),
+  activity("writing-start","education-art","लेखन एवं पुस्तक-रचना आरम्भ"),
+  activity("music-learning","education-art","संगीत एवं वाद्य-शिक्षा आरम्भ"),
+  activity("skill-training","education-art","शिल्प एवं कौशल-प्रशिक्षण आरम्भ"),
+
+  activity("first-ploughing","agriculture","खेत की प्रथम जुताई","separate-project","कृषि-पंचांग का पृथक पृष्ठ"),
+  activity("seed-sowing","agriculture","बीजारोपण","separate-project","कृषि-पंचांग का पृथक पृष्ठ"),
+  activity("transplanting","agriculture","रोपाई एवं प्रत्यारोपण","separate-project","कृषि-पंचांग का पृथक पृष्ठ"),
+  activity("tree-planting","agriculture","पौधरोपण एवं वृक्षारोपण","separate-project","कृषि-पंचांग का पृथक पृष्ठ"),
+  activity("harvesting","agriculture","फसल कटाई","separate-project","कृषि-पंचांग का पृथक पृष्ठ"),
+  activity("grain-storage","agriculture","अन्न भण्डारण","separate-project","कृषि-पंचांग का पृथक पृष्ठ"),
+  activity("livestock-entry","agriculture","पशुधन क्रय एवं प्रवेश","separate-project","कृषि-पंचांग का पृथक पृष्ठ"),
+
+  activity("tirtha-yatra","special","तीर्थयात्रा आरम्भ"),
+  activity("vrata-sankalpa","special","व्रत एवं नियम का संकल्प"),
+  activity("special-purashcharana","special","विशेष पुरश्चरण एवं अनुष्ठान"),
+  activity("personal-muhurta","special","व्यक्तिगत जन्मपत्रिका-आधारित मुहूर्त","research","सामान्य सार्वजनिक सूची से पृथक")
+]);
+
+export function muhurtaRoadmapByCategory(categoryId) {
+  return MUHURTA_ACTIVITY_ROADMAP.filter(item => item.category === categoryId);
+}
