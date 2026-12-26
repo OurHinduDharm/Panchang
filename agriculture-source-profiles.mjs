@@ -40,7 +40,7 @@ const rules={
  // KP 133 concerns muṣṭi-saṃgrahaṇa (first handful), not ordinary harvest.
  // Rikta tithis and weekdays are explicit; Vishti/Bhadra, Vyatipata and
  // Vaidhriti require karana/yoga intervals and remain pending.
- kpMushti:{badWeek:[2,3,6],badTithi:[3,8,13],pending:["vishti-karana","vyatipata-yoga","vaidhriti-yoga"]},
+ kpMushti:{badWeek:[2,3,6],badTithi:[4,9,14],pending:["vishti-karana","vyatipata-yoga","vaidhriti-yoga"]},
  // KP 161–162: storage; eighth-house malefic-free condition is not yet
  // represented by the present interval evaluator, so this remains partial.
  kpStorage:{nak:[1,3,6,7,9,11,12,18,20,21,22,23,25,26],week:[1,4,5],lagna:[12],pending:["eighth-house-malefic-free"]}
