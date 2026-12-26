@@ -15,7 +15,10 @@ const sources=Object.freeze({
  bsTree:"Brihat Samhita 54.31 (55.31 in some editions)",
  mcHarvest:"Muhurta Chintamani 2.31 + Piyushadhara",
  mcThresh:"Muhurta Chintamani 2.32 + Piyushadhara",
- mcStorage:"Muhurta Chintamani 2.33 + Piyushadhara"
+ mcStorage:"Muhurta Chintamani 2.33 + Piyushadhara",
+ kpHarvest:"Krishi Parashara (Pandey 2002) 132",
+ kpMushti:"Krishi Parashara (Pandey 2002) 133",
+ kpStorage:"Krishi Parashara (Pandey 2002) 161–162"
 });
 const rules={
  kpPlough:{nak:[3,4,6,7,11,12,14,18,20,21,25],week:[1,3,4,5],badWeek:[0,2,6],tithi:[2,3,5,7,10,11,13],badTithi:[1,4,6,8,9,12,14],badAmavasya:true,lagna:[2,3,6,8,9,12],badLagna:[1,4,5,7,10,11]},
@@ -31,7 +34,16 @@ const rules={
  mcThresh:{nak:[3,9,10,11,16,17,18,21,26]},
  // MC 2.33: grain storage, not grain lending (dhanyavriddhi).
  // Explicitly excluded ten stars and three signs; benefic weekdays.
- mcStorage:{nak:[0,3,4,6,7,11,12,13,14,16,18,20,21,22,23,25,26],badNak:[1,2,5,8,9,10,15,17,19,24],week:[1,3,4,5],lagna:[2,3,5,6,8,9,10,11,12],badLagna:[1,4,7]}
+ mcStorage:{nak:[0,3,4,6,7,11,12,13,14,16,18,20,21,22,23,25,26],badNak:[1,2,5,8,9,10,15,17,19,24],week:[1,3,4,5],lagna:[2,3,5,6,8,9,10,11,12],badLagna:[1,4,7]},
+ // KP Pandey 2002, Krishikhanda 132: grain cutting nakshatras only.
+ kpHarvest:{nak:[1,3,4,5,6,7,9,11,12,14,18,20,21,25]},
+ // KP 133 concerns muṣṭi-saṃgrahaṇa (first handful), not ordinary harvest.
+ // Rikta tithis and weekdays are explicit; Vishti/Bhadra, Vyatipata and
+ // Vaidhriti require karana/yoga intervals and remain pending.
+ kpMushti:{nak:Array.from({length:27},(_,i)=>i),badWeek:[2,3,6],badTithi:[3,8,13],pending:["vishti-karana","vyatipata-yoga","vaidhriti-yoga"]},
+ // KP 161–162: storage; eighth-house malefic-free condition is not yet
+ // represented by the present interval evaluator, so this remains partial.
+ kpStorage:{nak:[1,3,6,7,9,11,12,18,20,21,22,23,25,26],week:[1,4,5],lagna:[12],pending:["eighth-house-malefic-free"]}
 };
 export const agricultureSourceIds=Object.freeze(Object.keys(rules));
 export function agricultureSourceFields(id){
