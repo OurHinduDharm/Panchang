@@ -163,6 +163,18 @@ test("general research screen covers MC1.34 evidence and preserves urgent-only r
  assert.ok(tradeGeneralScreen(row(false,"absent",{durmuhurta:{start:1,end:2}})).scopeBlockers.length===0);
  assert.ok(tradeGeneralScreen(row(false,"absent",{decision:{bhadra:{state:"absent"},vedha:{blocked:["moon"],uncertain:[],clearPada:[]}}})).failed.includes("sapta-shalaka-moon"));
 });
+test("middling purchase/sale nakshatras are conditional, not universal hard prohibitions",()=>{
+ const buyMiddle=tradeDecision({...sale,activity:"buy",nakshatra:3});
+ assert.equal(buyMiddle.status,"unavailable");
+ assert.ok(!buyMiddle.failed.includes("nakshatra"));
+ assert.ok(buyMiddle.missing.includes("middling-nakshatra-fallback-condition"));
+ const saleMiddle=tradeDecision({...sale,nakshatra:3});
+ assert.equal(saleMiddle.status,"unavailable");
+ assert.ok(!saleMiddle.failed.includes("nakshatra"));
+ assert.ok(saleMiddle.missing.includes("middling-nakshatra-fallback-condition"));
+ assert.ok(tradeDecision({...sale,activity:"buy",nakshatra:1}).failed.includes("nakshatra"));
+ assert.ok(tradeDecision({...sale,nakshatra:0}).failed.includes("nakshatra"));
+});
 test("primary nakshatra prescription separates favored, mutually prohibited and unlisted stars",()=>{
  const counts={favored:0,prohibited:0,unlisted:0};
  for(let n=0;n<27;n++){
