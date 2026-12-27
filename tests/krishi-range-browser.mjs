@@ -44,6 +44,7 @@ try{
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const guide=await readFile(resolve(root,"docs/krishi-panchang-blogger-snippet.html"),"utf8");
  assert.match(guide,/<h3>कणमर्दन \(मड़ाई\)<\/h3>/);
+ assert.match(guide,/<h3>कृषि-पाराशर 132 — पकी फसल की कटाई<\/h3>/);
  await page.locator("#date").fill("2027-06-22"); // Tuesday, explicit seed prohibition.
  await page.locator("#run").click();
  await page.locator("#result").getByText("निषिद्ध काल",{exact:true}).waitFor();
