@@ -6,6 +6,7 @@ import {folkProfiles} from "../krishi-lokmat.mjs";
 import {karanaName} from "../krishi-panchang-labels.mjs";
 import {evaluateAgricultureSource} from "../agriculture-source-profiles.mjs";
 const html=readFileSync(new URL("../krishi-panchang.html",import.meta.url),"utf8");
+const bloggerSnippet=readFileSync(new URL("../docs/krishi-panchang-blogger-snippet.html",import.meta.url),"utf8");
 const selector=html.match(/<select id="activity">([\s\S]*?)<\/select>/)?.[1]??"";
 const folkSelector=html.match(/<select id="folk-activity">([\s\S]*?)<\/select>/)?.[1]??"";
 
@@ -55,6 +56,11 @@ test("page includes the separate Parashara source note, glossary and FAQ without
  assert.match(html,/id="krishi-prashnottar"/);
  assert.match(html,/मुष्टिग्रहण/);
  assert.doesNotMatch(html,/शोधाधीन|परीक्षणाधीन/);
+ assert.match(html,/खेती में मुहूर्त के साथ व्यावहारिक परिस्थितियाँ/);
+ assert.match(html,/अखै तीज तिथि के दिना, गुरु होवे संजूत। तो भाखैं यों भड्डरी, उपजै नाज बहूत/);
+ assert.match(bloggerSnippet,/खेती में मुहूर्त के साथ व्यावहारिक परिस्थितियाँ/);
+ assert.match(bloggerSnippet,/क्या यह सब्जियों की बुवाई का मासवार कैलेंडर है/);
+ assert.match(bloggerSnippet,/पकी फसल को नुकसान होने की आशंका में केवल मुहूर्त की प्रतीक्षा न करें/);
 });
 
 test("all 60 karana half-tithi labels follow the traditional sequence",()=>{
