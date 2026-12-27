@@ -130,7 +130,7 @@ async function searchFolkOccurrence(direction){
    for(const match of found)$("folk-occurrence").append(folkResultRow(match.window,match.date,profile));
    const label=targetCount>1?(direction==="next"?"अगले ":"पिछले ")+found.length+" संयोग":"एक "+(direction==="next"?"अगला":"पिछला")+" संयोग";
    $("folk-search-status").textContent=(unavailable
-    ?"उपलब्ध गणना में मिले "+found.length+" संयोग"
+    ?"उपलब्ध गणना में मिले "+found.length+" संयोग · कुछ तिथियों की गणना न मिलने से निकटतम होने की पुष्टि नहीं"
     :label)+" · "+selected.name;
   }else{
    $("folk-search-status").textContent=unavailable
