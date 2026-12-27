@@ -73,8 +73,8 @@ try{
  await page.locator("#mode").selectOption("custom");
  assert.equal(await page.locator("#date").isVisible(),false);
  assert.equal(await page.locator("#day-next").isVisible(),false);
- await page.locator("#from").fill("2027-06-21");
- await page.locator("#to").fill("2027-06-23");
+ await page.locator("#from").fill("2027-06-01");
+ await page.locator("#to").fill("2027-06-30");
  await page.locator("#activity").selectOption("transplanting");
  await page.locator("#run").click();
  await page.locator("#result").getByText("मुहूर्तचिन्तामणि के अनुसार",{exact:true}).waitFor();
