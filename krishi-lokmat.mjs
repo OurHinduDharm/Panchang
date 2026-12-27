@@ -49,7 +49,7 @@ export function folkDay({activity,date,sunrise,sunset,intervals,masa}){
   if(masa.index!==basis.masa||masa.isAdhika)return result;
   for(const t of tithis)for(const n of nakshatras){
    const start=Math.max(t.start,n.start),end=Math.min(t.end,n.end);
-   if(t.index===basis.tithi&&n.index===basis.nakshatra&&start<end)windows.push({start,end,tithi:t.index,nakshatra:n.index});
+   if(t.index===basis.tithi&&n.index===basis.nakshatra&&start<end)windows.push({start,end,tithi:t.index,nakshatra:n.index,masaIndex:masa.index});
   }
   return result;
  }
@@ -57,7 +57,7 @@ export function folkDay({activity,date,sunrise,sunset,intervals,masa}){
   const {tithis}=intervals;
   if(!pieces(tithis,sunrise,sunset,30)||!Number.isInteger(masa?.index)||typeof masa.isAdhika!=="boolean")return null;
   if(masa.index!==basis.masa||masa.isAdhika||getWeekdayForIsoDate(date)!==basis.weekday)return result;
-  for(const t of tithis)if(t.index===basis.tithi)windows.push({start:t.start,end:t.end,tithi:t.index,weekday:basis.weekday});
+  for(const t of tithis)if(t.index===basis.tithi)windows.push({start:t.start,end:t.end,tithi:t.index,weekday:basis.weekday,masaIndex:masa.index});
   return result;
  }
  if(basis.type==="solar-sign"){
