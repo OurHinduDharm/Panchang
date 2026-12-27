@@ -169,7 +169,6 @@ try{
  await waitForCalculation();
  await page.locator("#result").getByText("आगामी अनुकूल अंतराल",{exact:true}).waitFor();
  await page.locator("#mode").selectOption("year");
- await waitForCalculation();
  await page.locator("#cancel").waitFor({state:"visible"});
  await page.locator("#cancel").click();
  await page.locator("#status").getByText("खोज रोक दी गई।",{exact:true}).waitFor();
