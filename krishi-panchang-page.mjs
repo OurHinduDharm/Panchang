@@ -245,6 +245,7 @@ function renderCategory(sourceResults,category,firstOnly){
    c.append(el("p",r.prohibitions.length+" निषिद्ध अंतराल · "+r.scanned+" दिन जाँचे"+(r.unavailableDates.length?" · "+r.unavailableDates.length+" दिन की गणना उपलब्ध नहीं":"")));
    if(r.prohibitions.length){
     const d=disclosure("ग्रंथ में स्पष्ट निषिद्ध काल — "+r.prohibitions.length+" अंतराल");
+    d.classList.add("prohibition-disclosure");
     const reasons={weekday:"वार",tithi:"तिथि",yoga:"योग",karana:"करण"};
     appendPagedRows(d,r.prohibitions,w=>resultRow(w,w.prohibited?.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध",{showDate:false}));
     c.append(d);
@@ -265,6 +266,7 @@ function renderCategory(sourceResults,category,firstOnly){
    else c.append(el("p",r.unavailableDates.length===r.scanned?"किसी दिन की गणना उपलब्ध नहीं; अनुकूल समय का निर्णय नहीं हो सका।":r.status==="partial"?"कुछ दिनों की गणना उपलब्ध नहीं; उपलब्ध गणना में अनुकूल अंतराल नहीं मिला।":"इस अवधि में इस ग्रंथ के नियम का अनुकूल समय नहीं मिला।"));
    if(r.prohibitions.length){
     const d=disclosure("ग्रंथ में स्पष्ट निषिद्ध काल — "+r.prohibitions.length+" अंतराल");
+    d.classList.add("prohibition-disclosure");
     const reasons={weekday:"वार",nakshatra:"नक्षत्र",tithi:"तिथि",lagna:"लग्न"};
     appendPagedRows(d,r.prohibitions,w=>resultRow(w,w.prohibited?.length?w.prohibited.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध":"ग्रंथ में स्पष्ट निषेध",{showDate:false}));
     c.append(d);
