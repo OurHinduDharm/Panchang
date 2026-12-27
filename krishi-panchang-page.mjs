@@ -114,6 +114,7 @@ function resultRow(w,heading,{showDate=true}={}){
  const info=[weekdays[getWeekdayForIsoDate(w.date)]];
  if(w.masaIndex!=null)info.push(lunarMonths[w.masaIndex]+" मास");
  if(w.nakshatra!=null)info.push((w.solar?"सूर्य का ":"")+stars[w.nakshatra]+" नक्षत्र");
+ if(w.crop)info.push(w.crop+" की बुवाई का लोक-संकेत");
  if(w.tithi!=null)info.push((w.tithi<15?"शुक्ल ":"कृष्ण ")+(w.tithi===29?"अमावस्या":tithis[w.tithi%15]));
  if(w.lagna!=null)info.push(rashis[w.lagna-1]+" लग्न");
  if(w.solarSign!=null)info.push("सूर्य "+rashis[w.solarSign]+" राशि में · "+w.crop+" की कटाई का लोक-संकेत");
@@ -200,7 +201,7 @@ function render(r,activity,firstOnly){
  if(Object.hasOwn(folkProfiles,activity)){
   const c=card("कृषि लोकमत · "+title),profile=folkProfiles[activity],record=profile.sourceRecord;
   c.append(el("p",profile.originalText),el("p",profile.meaning),el("p",source));
-  const provenance=el("small","स्रोत-संकलन: "+record.compiler+" · "+record.work+" · "+record.publisher+" ("+record.year+")। मुद्रित पृष्ठ उपलब्ध नहीं; व्यक्तिगत लेखकत्व प्रमाणित नहीं।");
+  const provenance=el("small",record.compiler+" · "+record.work+" ("+record.year+")"+(record.printedPage!=null?" · मुद्रित पृष्ठ "+record.printedPage:" · मुद्रित पृष्ठ उपलब्ध नहीं")+". "+record.digitalLocator+". "+record.attributionStatus+".");
   provenance.className="muted";c.append(provenance,el("p",r.scanned+" दिन जाँचे"));
   if(firstOnly&&r.next)c.append(resultRow(r.next,r.next.phase==="active"?"अभी यह संयोग है":"अगला संयोग"));
   else if(firstOnly&&r.nextStatus==="unresolved")c.append(el("p","अधूरी गणना के कारण अगला संयोग निश्चित नहीं है।"));
