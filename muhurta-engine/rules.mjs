@@ -6,6 +6,7 @@ import {wholeSignHouse} from "./kundli/kundli.mjs";
 import {vivahaConditions,saptaShalaka} from "./vivaha.mjs";
 import {entryConditions} from "./entry.mjs";
 import {personalStrength} from "./personal.mjs";
+import {muhurtaBhadraFlags} from "./bhadra-policy.mjs";
 
 const anushthana=["shantika","mangalika","paushtika"];
 const vratas=["vrata-start","vrata-udyapana"];
@@ -111,9 +112,13 @@ export function evaluateRow(row,request,day){
   // Keep the general MC 1.34–45 layer separate from prescribed exceptions.
   if(!adhocShanti&&!specialVrata){
     if(row.yoga.barred)failed.push("nitya-yoga-"+limbs.yogaName);
-    if(vishti.state==="avoid")failed.push("bhadra");
-    if(vishti.state==="unknown")missing.push("bhadra");
-    if(vishti.state==="relief")relieved.push("bhadra-"+vishti.reason);
+    // MC 1.44 day/night relief is emergency-only; MC 1.45 residence is
+    // kept unresolved against the general MC 1.34 prohibition. Neither
+    // status is Ratnamala/Kashyapa mukha-puccha evidence.
+    const bhadraFlags=muhurtaBhadraFlags(vishti,{exception:request.bhadraException});
+    failed.push(...bhadraFlags.failed);
+    missing.push(...bhadraFlags.missing);
+    relieved.push(...bhadraFlags.relieved);
   }
   if(row.calendar&&!specialVrata){
     const {masa,mahapata,kshaya,vriddhi}=row.calendar;
