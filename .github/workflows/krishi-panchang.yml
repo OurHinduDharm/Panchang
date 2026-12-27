@@ -1,7 +1,7 @@
 name: Krishi Panchang preview regression
 on:
   pull_request:
-    paths: ['krishi-panchang*','krishi-lokmat.mjs','agriculture-muhurta.mjs','tests/krishi-panchang.test.mjs','tests/krishi-lokmat.test.mjs','.github/workflows/krishi-panchang.yml']
+    paths: ['krishi-panchang*','krishi-lokmat.mjs','agriculture-muhurta.mjs','tests/krishi-panchang.test.mjs','tests/krishi-lokmat.test.mjs tests/krishi-panchang-public-selection.test.mjs','tests/krishi-panchang-public-selection.test.mjs','.github/workflows/krishi-panchang.yml']
   push:
     branches: [main]
     paths: ['krishi-panchang*','agriculture-muhurta.mjs','tests/krishi-panchang.test.mjs','.github/workflows/krishi-panchang.yml']
