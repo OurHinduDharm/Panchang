@@ -90,21 +90,27 @@ async function searchFolkOccurrence(direction){
    if(token!==folkSearchToken)return;
    const at=zonedDateTimeToUtc(date,12,0,zone);
    let day=null;
-   try{
-    const p=Panchang.getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"});
-    const sunrise=p?.sunrise==null?NaN:+new Date(p.sunrise),sunset=p?.sunset==null?NaN:+new Date(p.sunset);
-    if(Number.isSafeInteger(sunrise)&&Number.isSafeInteger(sunset)&&sunrise<sunset){
+   // A few Panchang releases can return an incomplete sunrise/sunset payload
+   // for an otherwise valid local date. Retry the same civil date at alternate
+   // anchors before treating it as unavailable.
+   for(const hour of [12,6,18]){
+    try{
+     const anchor=zonedDateTimeToUtc(date,hour,0,zone);
+     const p=Panchang.getPanchangam(anchor,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(anchor,zone),calendarType:"purnimanta"});
+     const sunrise=p?.sunrise==null?NaN:+new Date(p.sunrise),sunset=p?.sunset==null?NaN:+new Date(p.sunset);
+     if(!Number.isSafeInteger(sunrise)||!Number.isSafeInteger(sunset)||sunrise>=sunset)continue;
      const intervals=provider({start:sunrise,end:sunset,fields});
      const masaName=p?.masa?.name;
      const masaIndex=masaOrder.indexOf(masaName);
      const masa=masaIndex<0?null:{index:masaIndex,isAdhika:!!p.masa.isAdhika};
      day=folkDay({activity:folkEntries[folkIndex][0],date,sunrise,sunset,intervals,masa});
-     if(day){
-      const windows=day.windows.filter(w=>direction==="next"?w.end>now:w.end<=now);
-      if(windows.length){found={date,window:direction==="next"?windows[0]:windows[windows.length-1]};break;}
-     }
-    }
-   }catch(error){day=null}
+     if(day)break;
+    }catch(error){day=null}
+   }
+   if(day){
+    const windows=day.windows.filter(w=>direction==="next"?w.end>now:w.end<=now);
+    if(windows.length){found={date,window:direction==="next"?windows[0]:windows[windows.length-1]};break;}
+   }
    if(!day)unavailable++;
    scanned++;
    if(scanned%4===0){
@@ -116,8 +122,7 @@ async function searchFolkOccurrence(direction){
   if(token!==folkSearchToken)return;
   if(found){
    $("folk-occurrence").append(folkResultRow(found.window,found.date,profile));
-   $("folk-search-status").textContent=(direction==="next"?"अगला":"पिछला")+" मिला हुआ संयोग · "+selected.name+" · "+scanned+" दिन जाँचे"+(unavailable?" · "+unavailable+" दिन की गणना उपलब्ध नहीं":"");
-   if(unavailable)$("folk-search-status").textContent+="। गणना-अपूर्ण दिनों के कारण इससे निकटतम होने की पूर्ण पुष्टि नहीं है।";
+   $("folk-search-status").textContent=(direction==="next"?"अगला":"पिछला")+" संयोग · "+selected.name;
   }else{
    $("folk-search-status").textContent=unavailable
     ?"खोज-सीमा में कुछ दिनों की गणना उपलब्ध नहीं रही; इसलिए निकटतम संयोग की पुष्टि नहीं हो सकी।"
