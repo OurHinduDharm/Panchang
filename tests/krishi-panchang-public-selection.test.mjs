@@ -12,9 +12,12 @@ const folkSelector=html.match(/<select id="folk-activity">([\s\S]*?)<\/select>/)
 
 test("public selector exposes activity categories and calculable folk sayings only",()=>{
  for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","mushtiGathering","threshing","storage"])assert.match(selector,new RegExp('value="'+id+'"'));
- for(const id of ["folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"])assert.match(folkSelector,new RegExp('value="'+id+'"'));
  for(const id of ["agni-hindi-seed","agni-hindi-plough","mcHarvest","kpHarvest","kpMushti","kpStorage","folkArdra","folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"])assert.doesNotMatch(selector,new RegExp('value="'+id+'"'));
- assert.match(html,/id="search-kind"/);
+ assert.doesNotMatch(html,/id="search-kind"|id="folk-activity"/);
+ assert.match(html,/id="krishi-lokmat"/);
+ assert.match(html,/id="folk-prev"/);
+ assert.match(html,/id="folk-next"/);
+ assert.match(html,/किसी दिनांक या समयावधि का चयन आवश्यक नहीं है/);
 });
 
 test("each public category contains only complete available source profiles",()=>{
@@ -60,6 +63,7 @@ test("page includes the separate Parashara source note, glossary and FAQ without
  assert.match(html,/अन्य सामान्य मुहूर्त-दोषों, व्यक्तिगत ताराबल\/चन्द्रबल/);
  assert.match(bloggerSnippet,/क्या दिखाया गया समय पूर्ण मुहूर्त है/);
  assert.match(html,/अखै तीज तिथि के दिना, गुरु होवे संजूत। तो भाखैं यों भड्डरी, उपजै नाज बहूत/);
+ assert.doesNotMatch(html,/खोज का प्रकार.*लोकमत|लोकमत.*समयावधि/);
  assert.match(bloggerSnippet,/खेती में मुहूर्त के साथ व्यावहारिक परिस्थितियाँ/);
  assert.match(bloggerSnippet,/क्या यह सब्जियों की बुवाई का मासवार कैलेंडर है/);
  assert.match(bloggerSnippet,/पकी फसल को नुकसान होने की आशंका में केवल मुहूर्त की प्रतीक्षा न करें/);
