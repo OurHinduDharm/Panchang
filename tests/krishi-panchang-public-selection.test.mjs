@@ -2,39 +2,44 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {krishiCategories} from "../krishi-panchang-categories.mjs";
+import {folkProfiles} from "../krishi-lokmat.mjs";
 const html=readFileSync(new URL("../krishi-panchang.html",import.meta.url),"utf8");
-const selector=html.match(/<select id="activity">([\s\S]*?)<\/select>/)?.[1]??"";
+const selector=html.match(/<select id="activity">([\\s\\S]*?)<\\/select>/)?.[1]??"";
 
-test("public selector exposes agricultural activities, not individual source rules",()=>{
- for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","mushtiGathering","threshing","storage"])assert.match(selector,new RegExp('value="'+id+'"'));
- for(const id of ["agni-hindi-seed","agni-hindi-plough","mcHarvest","kpHarvest","kpMushti","kpStorage"])assert.doesNotMatch(selector,new RegExp('value="'+id+'"'));
+test("public selector exposes activity categories and calculable folk sayings only",()=>{
+ for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","threshing","storage","folkBhado","folkAkshaya","folkKanyaMeena"])assert.match(selector,new RegExp('value="'+id+'"'));
+ for(const id of ["agni-hindi-seed","agni-hindi-plough","mcHarvest","kpHarvest","kpMushti","kpStorage","mushtiGathering","folkArdra"])assert.doesNotMatch(selector,new RegExp('value="'+id+'"'));
 });
 
-test("harvest shows two independent verified source profiles",()=>{
- const ids=krishiCategories.harvest.sources.filter(x=>x.status==="available").map(x=>x.id);
+test("each public category contains only complete available source profiles",()=>{
+ for(const category of Object.values(krishiCategories)){
+  assert.ok(category.sources.length>0);
+  assert.ok(category.sources.every(x=>x.status==="available"));
+  assert.ok(category.sources.every(x=>!x.reason));
+ }
+});
+
+test("harvest shows two independent source profiles",()=>{
+ const ids=krishiCategories.harvest.sources.map(x=>x.id);
  assert.deepEqual(ids,["mcHarvest","kpHarvest"]);
  assert.notEqual(krishiCategories.harvest.sources[0].reference,krishiCategories.harvest.sources[1].reference);
 });
 
-test("seed sowing lists separate text traditions and marks incomplete rules as research",()=>{
- const rows=krishiCategories.seedSowing.sources;
- assert.ok(rows.some(x=>x.id==="agni-hindi-seed"&&x.status==="available"));
- for(const id of ["agniSeed","mcSeed","kpSeed"])assert.ok(rows.some(x=>x.id===id&&x.status==="research"));
+test("all folk selector entries render a text, meaning and calculable basis",()=>{
+ assert.deepEqual(Object.keys(folkProfiles),["folkBhado","folkAkshaya","folkKanyaMeena"]);
+ for(const profile of Object.values(folkProfiles)){
+  assert.ok(profile.originalText);
+  assert.ok(profile.meaning);
+  assert.ok(profile.fields.length);
+  assert.ok(profile.panchangBasis.type);
+ }
 });
 
-test("mushti gathering is visible as a category but never presented as a calculated muhurta",()=>{
- assert.match(selector,/value="mushtiGathering"/);
- assert.ok(krishiCategories.mushtiGathering.sources.every(x=>x.status==="research"));
-});
-
-test("page keeps separate expandable folk and Sanskrit Parashara source notes",()=>{
+test("page includes the separate Parashara source note, glossary and FAQ without research placeholders",()=>{
  assert.match(html,/id="krishi-lokmat"/);
  assert.match(html,/id="krishi-parashara"/);
- assert.match(html,/कृषि-पाराशरः — संस्कृत शास्त्रीय कृषि-विधान/);
- assert.match(html,/कृषिखण्ड 121–129/);
-});
-
-test("only the explicit Shukla Shashthi plus Anuradha folk marker is selectable",()=>{
- assert.match(selector,/value="folkBhado"/);
- assert.doesNotMatch(selector,/value="folkArdra"/);
+ assert.match(html,/id="krishi-shabdavali"/);
+ assert.match(html,/id="krishi-prashnottar"/);
+ assert.match(html,/मुष्टिग्रहण/);
+ assert.doesNotMatch(html,/शोधाधीन|परीक्षणाधीन/);
 });
