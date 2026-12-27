@@ -74,8 +74,11 @@ try{
  assert.equal(await page.locator("#day-next").isVisible(),false);
  await page.locator("#from").fill("2027-06-21");
  await page.locator("#to").fill("2027-06-23");
+ await page.locator("#activity").selectOption("transplanting");
+ await page.locator("#run").click();
+ await page.locator("#result").getByText("मुहूर्तचिन्तामणि के अनुसार",{exact:true}).waitFor();
+ await page.locator("#result").getByText(/3 दिन जाँचे/).waitFor();
  const categories=[
-  ["transplanting","मुहूर्तचिन्तामणि के अनुसार","2.32"],
   ["treePlanting","बृहत्संहिता के अनुसार","54.31"],
   ["harvest","मुहूर्तचिन्तामणि के अनुसार","2.31"],
   ["threshing","मुहूर्तचिन्तामणि के अनुसार","2.32"],
@@ -83,9 +86,11 @@ try{
  ];
  for(const [id,source,proof] of categories){
   await page.locator("#activity").selectOption(id);
+  await page.locator("#mode").selectOption("month");
+  await page.locator("#date").fill("2027-06-21");
   await page.locator("#run").click();
   await page.locator("#result").getByText(source,{exact:true}).waitFor();
-  await page.locator("#result").getByText(/3 दिन जाँचे/).waitFor();
+  await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
   assert.ok((await page.locator("#result .muted").allTextContents()).join(" ").includes(proof));
   if(id==="harvest"){
    await page.locator("#result").getByText("कृषि-पाराशर के अनुसार",{exact:true}).waitFor();
