@@ -7,7 +7,7 @@ const day={sunrise:0,sunset:100};
 const bhado=(tithis,nakshatras,masa={index:5,isAdhika:false})=>folkDay({...day,date:"2027-09-01",activity:"folkBhado",intervals:{tithis,nakshatras},masa});
 
 test("only Panchang-computable folk sayings are selectable and fully documented",()=>{
- assert.deepEqual(Object.keys(folkProfiles),["folkBhado","folkAkshaya","folkKanyaMeena"]);
+ assert.deepEqual(Object.keys(folkProfiles),["folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"]);
  for(const profile of Object.values(folkProfiles)){
   assert.ok(profile.originalText.length>10);
   assert.ok(profile.meaning.length>20);
@@ -64,4 +64,13 @@ test("tithi and Anuradha transitions are intersected before the next-time search
  assert.equal(r.next.phase,"upcoming");
  assert.equal(r.next.start,sunrise+2*3600000);
  assert.equal(r.next.end,sunrise+4*3600000);
+});
+
+test("Chitra wheat and Ardra paddy folk saying returns only its two stated nakshatra windows",()=>{
+ const r=folkDay({...day,date:"2027-06-22",activity:"folkChitraAdra",intervals:{nakshatras:[part(4,0,20),part(13,20,60),part(5,60,90),part(6,90)]}});
+ assert.deepEqual(r.windows,[
+  {start:20,end:60,nakshatra:13,crop:"गेहूँ",activity:"बुवाई"},
+  {start:60,end:90,nakshatra:5,crop:"धान",activity:"बुवाई"}
+ ]);
+ assert.equal(folkDay({...day,date:"2027-06-22",activity:"folkChitraAdra",intervals:{nakshatras:[part(6)]}}).windows.length,0);
 });
