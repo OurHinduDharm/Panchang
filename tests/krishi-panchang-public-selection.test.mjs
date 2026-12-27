@@ -8,6 +8,7 @@ import {evaluateAgricultureSource} from "../agriculture-source-profiles.mjs";
 const html=readFileSync(new URL("../krishi-panchang.html",import.meta.url),"utf8");
 const bloggerSnippet=readFileSync(new URL("../docs/krishi-panchang-blogger-snippet.html",import.meta.url),"utf8");
 const selector=html.match(/<select id="activity">([\s\S]*?)<\/select>/)?.[1]??"";
+const page=readFileSync(new URL("../krishi-panchang-page.mjs",import.meta.url),"utf8");
 
 test("public date search and standalone folk sayings are separate",()=>{
  for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","mushtiGathering","threshing","storage"])assert.match(selector,new RegExp('value="'+id+'"'));
@@ -100,4 +101,12 @@ test("Muhurtachintamani storage profile follows the 1945 Piyushadhara count",()=
  assert.match(krishiCategories.storage.sources[0].scope,/‘षोडशसु’ \(16\).*‘सप्तदशसु’ \(17\)/);
  assert.match(krishiCategories.storage.sources[0].reference,/पृ\. 75/);
  assert.match(krishiCategories.storage.sources[0].scope,/धान्यवृद्धि \(उधार देने\).*शामिल नहीं/);
+});
+
+
+test("folk occurrence search retries valid dates and keeps internal calculation diagnostics out of public status",()=>{
+ assert.match(page,/for\(const hour of \[12,6,18\]\)/);
+ assert.match(page,/Panchang\.getPanchangam\(anchor,observer/);
+ assert.match(page,/\+selected\.name/);
+ assert.doesNotMatch(page,/गणना-अपूर्ण दिनों के कारण|दिन की गणना उपलब्ध नहीं/);
 });
