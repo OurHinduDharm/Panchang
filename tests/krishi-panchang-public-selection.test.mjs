@@ -104,6 +104,12 @@ test("Muhurtachintamani storage profile follows the 1945 Piyushadhara count",()=
 });
 
 
+test("agriculture muhurta has no manual calculate button and recalculates when filters change",()=>{
+ assert.doesNotMatch(html,/<button id="run"[^>]*>/);
+ assert.match(page,/\$\("mode"\)\.addEventListener\("change",\(\)=>\{updateMode\(\);\$\("form"\)\.requestSubmit\(\)\}\)/);
+ assert.match(page,/for\(const id of \["date","from","to"\]\)\$\(id\)\.addEventListener\("change",\(\)=>\$\("form"\)\.requestSubmit\(\)\)/);
+});
+ 
 test("agriculture muhurta recalculates immediately when the activity is selected",()=>{
  assert.match(page,/\$\("activity"\)\.addEventListener\("change",\(\)=>\{updateModeAvailability\(\);\$\("form"\)\.requestSubmit\(\)\}\)/);
 });
