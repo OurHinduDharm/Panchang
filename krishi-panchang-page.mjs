@@ -15,10 +15,12 @@ import * as astronomy from "https://esm.sh/astronomy-engine@2.1.19";
 import {locations} from "./annual-tara-locations.mjs";
 import {searchTaraPlaces} from "./annual-tara-place-search.mjs";
 import {resolveCityObserver} from "./panchang-city-observer.mjs";
-import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay} from "./location-timezone.mjs";
+import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay,getWeekdayForIsoDate} from "./location-timezone.mjs";
 import {createMuhurtaIntervalProvider} from "./muhurta-intervals.mjs";
 import {muhurtaSearchDates,selectedAgniDay,searchMuhurtaRange} from "./muhurta-range-search.mjs";
 import {agricultureSourceFields} from "./agriculture-source-profiles.mjs";
+import {krishiCategories} from "./krishi-panchang-categories.mjs";
+import {karanaName} from "./krishi-panchang-labels.mjs";
 import {agricultureSourceDay} from "./agriculture-source-intervals.mjs";
 import {folkProfiles,folkDay} from "./krishi-lokmat.mjs";
 const activities=Object.freeze({...folkProfiles,"agni-hindi-seed":{title:"बीजवपन",source:"अग्निपुराण 121.48–49 — चयनित हिन्दी व्याख्या",fields:["nakshatras"]},"agni-hindi-plough":{title:"हलप्रवहण",source:"अग्निपुराण 121.46–48 — चयनित हिन्दी व्याख्या",fields:["nakshatras","tithis","lagnas"]},mcTransplant:{title:"सस्यरोपण",source:"मुहूर्तचिन्तामणि 2.32 एवं पीयूषधारा"},bsTree:{title:"वृक्षारोपण",source:"बृहत्संहिता 54.31 (अन्य संस्करण 55.31)"},mcHarvest:{title:"धान्यच्छेदन",source:"मुहूर्तचिन्तामणि 2.31 एवं पीयूषधारा"},kpHarvest:{title:"परिपक्व धान्य की कटाई — नक्षत्र-संकेत",source:"कृषि-पाराशरः, प्रो. रामचन्द्र पाण्डेय, 2002, कृषिखण्ड 132",scope:"यह केवल श्लोक 132 में दिए 11 नक्षत्रों का समय-संकेत है। यह फसल की वास्तविक परिपक्वता, कृषि-तैयारी या अन्य सामान्य मुहूर्त-दोषों का निर्णय नहीं करता।"},mcThresh:{title:"कणमर्दन (मड़ाई)",source:"मुहूर्तचिन्तामणि 2.32 एवं पीयूषधारा"},mcStorage:{title:"धान्य संग्रह",source:"मुहूर्तचिन्तामणि 2.33 एवं पीयूषधारा"}});
@@ -30,15 +32,49 @@ const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textCo
 const stars=["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशीर्ष","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वाफाल्गुनी","उत्तराफाल्गुनी","हस्त","चित्रा","स्वाती","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती"];
 const rashis=["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
 const tithis=["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पञ्चमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा"];
+const weekdays=["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+const lunarMonths=["चैत्र","वैशाख","ज्येष्ठ","आषाढ़","श्रावण","भाद्रपद","आश्विन","कार्तिक","मार्गशीर्ष","पौष","माघ","फाल्गुन"];
+const yogaNames=["विष्कम्भ","प्रीति","आयुष्मान","सौभाग्य","शोभन","अतिगण्ड","सुकर्मा","धृति","शूल","गण्ड","वृद्धि","ध्रुव","व्याघात","हर्षण","वज्र","सिद्धि","व्यतीपात","वरीयान","परिघ","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","ऐन्द्र","वैधृति"];
 let selected=locations["pithoragarh-project-target"],token=0,controller=null;
 function showSelected(){ $("selected").textContent=selected?.name||"सूची से शहर चुनें।";$("run").disabled=!selected||!!controller; }
 function setBusy(){showSelected();$("cancel").hidden=!controller;$("result").setAttribute("aria-busy",String(!!controller))}
+function activeActivity(){return $("search-kind").value==="folk"?$("folk-activity").value:$("activity").value}
 function showFolkNote(){
- const profile=folkProfiles[$("activity").value],note=$("folk-note");
+ const profile=folkProfiles[activeActivity()],note=$("folk-note");
  note.hidden=!profile;
- note.textContent=profile?profile.source+" यह लोकमत है। संयोग न मिलना निषेध नहीं है।":"";
+ note.textContent=profile?profile.source+" यह विशिष्ट कृषि-योग/लोकमत है; इसका संयोग न मिलना निषेध नहीं है।":"";
 }
-$("activity").addEventListener("change",invalidate);
+function updateFolkNavigation(){
+ const options=[...$("folk-activity").options],index=$("folk-activity").selectedIndex;
+ $("folk-prev").disabled=index<=0;
+ $("folk-next").disabled=index>=options.length-1;
+}
+function moveFolkSelection(direction){
+ const select=$("folk-activity"),next=select.selectedIndex+direction;
+ if(next<0||next>=select.options.length)return;
+ select.selectedIndex=next;
+ updateFolkNavigation();
+ invalidate();
+}
+function updateModeAvailability(){
+ const next=$("mode").querySelector('option[value="next"]');
+ const prohibitionOnly=$("search-kind").value!=="folk"&&$("activity").value==="mushtiGathering";
+ next.disabled=prohibitionOnly;
+ if(prohibitionOnly&&$("mode").value==="next"){$("mode").value="day";updateMode()}
+}
+function updateSearchKind(){
+ const folk=$("search-kind").value==="folk";
+ $("activity-wrap").hidden=folk;
+ $("folk-activity-wrap").hidden=!folk;
+ updateFolkNavigation();
+ updateModeAvailability();
+ invalidate();
+}
+$("folk-prev").addEventListener("click",()=>moveFolkSelection(-1));
+$("folk-next").addEventListener("click",()=>moveFolkSelection(1));
+$("search-kind").addEventListener("change",updateSearchKind);
+$("activity").addEventListener("change",()=>{updateModeAvailability();invalidate()});
+$("folk-activity").addEventListener("change",()=>{updateFolkNavigation();invalidate()});
 function invalidate(){
  showFolkNote();
  if(controller){controller.abort();controller=null}
@@ -56,7 +92,7 @@ function updateMode(){
  invalidate();
 }
 $("mode").addEventListener("change",updateMode);
-for(const id of ["date","from","to","activity"])$(id).addEventListener("input",invalidate);
+for(const id of ["date","from","to","activity","folk-activity"])$(id).addEventListener("input",invalidate);
 $("cancel").addEventListener("click",()=>{invalidate();$("status").textContent="खोज रोक दी गई।"});
 $("city").addEventListener("input",async()=>{
  const q=$("city").value.trim(),ticket=++token;selected=null;invalidate();$("choices").replaceChildren();
@@ -82,9 +118,15 @@ function resultRow(w,heading,{showDate=true}={}){
  if(showDate){const date=el("h3",dateLabel(w.date));date.className="result-date";row.append(date)}
  if(heading)row.append(el("p",heading));
  const time=el("p",fmt.format(w.start)+" – "+fmt.format(w.end));time.className="result-time";row.append(time);
- const info=[(w.solar?"सूर्य का ":"")+stars[w.nakshatra]+" नक्षत्र"];
+ const info=[weekdays[getWeekdayForIsoDate(w.date)]];
+ if(w.masaIndex!=null)info.push(lunarMonths[w.masaIndex]+" मास");
+ if(w.nakshatra!=null)info.push((w.solar?"सूर्य का ":"")+stars[w.nakshatra]+" नक्षत्र");
+ if(w.crop)info.push(w.crop+" की बुवाई का लोक-संकेत");
  if(w.tithi!=null)info.push((w.tithi<15?"शुक्ल ":"कृष्ण ")+(w.tithi===29?"अमावस्या":tithis[w.tithi%15]));
  if(w.lagna!=null)info.push(rashis[w.lagna-1]+" लग्न");
+ if(w.solarSign!=null)info.push("सूर्य "+rashis[w.solarSign]+" राशि में · "+w.crop+" की कटाई का लोक-संकेत");
+ if(w.yoga!=null)info.push(yogaNames[w.yoga]+" योग");
+ if(w.karanaHalf!=null)info.push(karanaName(w.karanaHalf)+" करण");
  const detail=el("small",info.join(" · "));row.append(detail);return row;
 }
 function card(title){const c=el("section");c.className="card";c.append(el("h2",title));return c}
@@ -115,17 +157,70 @@ function appendPagedRows(container,rows,renderRow){
  more.addEventListener("click",appendBatch);
  container.append(more);appendBatch();
 }
+function renderCategory(sourceResults,category,firstOnly){
+ const root=$("result");
+ const heading=card(category.title+" — ग्रंथानुसार परिणाम");
+ heading.append(el("p","एक ही स्थान और समयावधि के लिए प्रत्येक ग्रंथ का नियम अलग-अलग जाँचा गया है।"));
+ root.append(heading);
+ for(const entry of category.sources){
+  const c=card(entry.title+" के अनुसार");
+  const proof=el("p","ग्रंथ-संदर्भ — "+entry.reference);proof.className="muted";c.append(proof);
+  if(entry.verse)c.append(el("p","“"+entry.verse+"”"));
+  if(entry.meaning)c.append(el("p",entry.meaning));
+  if(entry.scope){const scope=el("p",entry.scope);scope.className="muted";c.append(scope);}
+  const item=sourceResults.find(x=>x.entry.id===entry.id);
+  if(!item){c.append(el("p","इस ग्रंथ के लिए गणना उपलब्ध नहीं।"));root.append(c);continue;}
+  const r=item.result;
+  if(entry.kind==="prohibition"){
+   c.append(el("p",r.prohibitions.length+" निषिद्ध अंतराल · "+r.scanned+" दिन जाँचे"+(r.unavailableDates.length?" · "+r.unavailableDates.length+" दिन की गणना उपलब्ध नहीं":"")));
+   if(r.prohibitions.length){
+    const d=disclosure("ग्रंथ में स्पष्ट निषिद्ध काल — "+r.prohibitions.length+" अंतराल");
+    const reasons={weekday:"वार",tithi:"तिथि",yoga:"योग",karana:"करण"};
+    appendPagedRows(d,r.prohibitions,w=>resultRow(w,w.prohibited?.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध",{showDate:false}));
+    c.append(d);
+   }else c.append(el("p",r.unavailableDates.length===r.scanned?"किसी दिन की गणना उपलब्ध नहीं; निषेध का निर्णय नहीं हो सका। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।":r.status==="partial"?"उपलब्ध दिनों में श्लोक 133 के निषेध-योग नहीं मिले; कुछ दिनों की गणना उपलब्ध नहीं। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।":"इस अवधि में श्लोक 133 के निषेध-योग नहीं मिले। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।"));
+   if(r.unavailableDates.length){
+    const d=disclosure("गणना उपलब्ध नहीं — "+r.unavailableDates.length+" दिन");
+    for(const date of r.unavailableDates)d.append(el("p",dateLabel(date)));
+    c.append(d);
+   }
+   root.append(c);continue;
+  }
+  if(firstOnly){
+   if(r.nextStatus==="found")c.append(resultRow(r.next,r.next.phase==="active"?"अभी अनुकूल अंतराल चल रहा है":"आगामी अनुकूल अंतराल"));
+   else c.append(el("p",r.nextStatus==="unresolved"?"पहले की किसी दिनांक की गणना उपलब्ध नहीं; निकटतम समय की पुष्टि नहीं हो सकी।":"खोजी गई अवधि में इस ग्रंथ का अनुकूल समय नहीं मिला।"));
+  }else{
+   c.append(el("p",r.matches.length+" अनुकूल अंतराल · "+r.scanned+" दिन जाँचे"));
+   if(r.matches.length)appendPagedRows(c,r.matches,w=>resultRow(w,null,{showDate:false}));
+   else c.append(el("p",r.unavailableDates.length===r.scanned?"किसी दिन की गणना उपलब्ध नहीं; अनुकूल समय का निर्णय नहीं हो सका।":r.status==="partial"?"कुछ दिनों की गणना उपलब्ध नहीं; उपलब्ध गणना में अनुकूल अंतराल नहीं मिला।":"इस अवधि में इस ग्रंथ के नियम का अनुकूल समय नहीं मिला।"));
+   if(r.prohibitions.length){
+    const d=disclosure("ग्रंथ में स्पष्ट निषिद्ध काल — "+r.prohibitions.length+" अंतराल");
+    const reasons={weekday:"वार",nakshatra:"नक्षत्र",tithi:"तिथि",lagna:"लग्न"};
+    appendPagedRows(d,r.prohibitions,w=>resultRow(w,w.prohibited?.length?w.prohibited.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध":"ग्रंथ में स्पष्ट निषेध",{showDate:false}));
+    c.append(d);
+   }
+  }
+  if(r.unavailableDates.length){
+   const d=disclosure("गणना उपलब्ध नहीं — "+r.unavailableDates.length+" दिन");
+   for(const date of r.unavailableDates)d.append(el("p",dateLabel(date)));
+   c.append(d);
+  }
+  root.append(c);
+ }
+}
 function render(r,activity,firstOnly){
  const root=$("result"),{title,source}=activities[activity];
  if(Object.hasOwn(folkProfiles,activity)){
   const c=card("कृषि लोकमत · "+title),profile=folkProfiles[activity],record=profile.sourceRecord;
   c.append(el("p",profile.originalText),el("p",profile.meaning),el("p",source));
-  const provenance=el("small","स्रोत-संकलन: "+record.compiler+" · "+record.work+" · "+record.publisher+" ("+record.year+")। मुद्रित पृष्ठ उपलब्ध नहीं; व्यक्तिगत लेखकत्व प्रमाणित नहीं।");
+  const attribution=record.attributionStatus==="NOT_ATTRIBUTED_TO_GHAGH_BHADDARI"?"यह घाघ–भड्डरी का पाठ नहीं है":record.attributionStatus==="INDIVIDUAL_AUTHORSHIP_UNPROVEN"?"व्यक्तिगत लेखकत्व प्रमाणित नहीं":record.attributionStatus;
+  const provenance=el("small",record.compiler+" · "+record.work+" ("+record.year+")"+(record.printedPage!=null?" · मुद्रित पृष्ठ "+record.printedPage:" · मुद्रित पृष्ठ उपलब्ध नहीं")+". "+record.digitalLocator+". "+attribution+".");
   provenance.className="muted";c.append(provenance,el("p",r.scanned+" दिन जाँचे"));
   if(firstOnly&&r.next)c.append(resultRow(r.next,r.next.phase==="active"?"अभी यह संयोग है":"अगला संयोग"));
   else if(firstOnly&&r.nextStatus==="unresolved")c.append(el("p","अधूरी गणना के कारण अगला संयोग निश्चित नहीं है।"));
   else if(r.matches.length)appendPagedRows(c,r.matches,w=>resultRow(w,null,{showDate:false}));
-  else if(r.unavailableDates.length<r.scanned)c.append(el("p","जाँचे गए दिनों में संयोग नहीं मिला। यह निषेध नहीं है।"));
+  else if(r.unavailableDates.length)c.append(el("p",r.unavailableDates.length===r.scanned?"किसी दिन की गणना उपलब्ध नहीं; संयोग की पुष्टि नहीं हो सकी।":"उपलब्ध दिनों में संयोग नहीं मिला; कुछ दिनों की गणना उपलब्ध नहीं। यह निषेध नहीं है।"));
+  else c.append(el("p","जाँचे गए दिनों में संयोग नहीं मिला। यह निषेध नहीं है।"));
   if(r.unavailableDates.length){
    const d=disclosure("गणना उपलब्ध नहीं — "+r.unavailableDates.length+" दिन");
    for(const date of r.unavailableDates)d.append(el("p",dateLabel(date)));
@@ -163,7 +258,7 @@ $("form").addEventListener("submit",async e=>{
  try{
   const {latitude,longitude,elevation}=selected;
   if(![latitude,longitude,elevation].every(Number.isFinite)||selected.elevationStatus==="unknown")throw Error("observer");
-  const observer=new Panchang.Observer(latitude,longitude,elevation),activity=$("activity").value,mode=$("mode").value,date=$("date").value,firstOnly=mode==="next";
+  const observer=new Panchang.Observer(latitude,longitude,elevation),activity=activeActivity(),mode=$("mode").value,date=$("date").value,firstOnly=mode==="next";
   const after=firstOnly?Math.max(Date.now(),Date.parse(date+"T00:00:00+05:30")):null;
   const nextFrom=firstOnly?getIsoDateInTimeZone(after,zone):null;
   const nextTo=firstOnly?addIsoCalendarDays(nextFrom,365):null;
@@ -172,29 +267,57 @@ $("form").addEventListener("submit",async e=>{
   $("status").textContent="गणना 0 / "+bounds.count+" दिन";
   const ayanamsa=typeof Panchang.getAyanamsa==="function"?Panchang.getAyanamsa:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/ephemeris/ayanamsa.js")).getAyanamsa;
   if(controller!==current)return;
+  const category=krishiCategories[activity];
+  if(!category&&!Object.hasOwn(folkProfiles,activity))throw Error("activity");
+  const sourceEntries=category?category.sources.filter(x=>x.status==="available"):[];
+  if(category&&!sourceEntries.length){renderCategory([],category,firstOnly);$("status").textContent=selected.name+" · "+bounds.from+" से "+bounds.to+" · भारतीय मानक समय";return;}
+  const requestedFields=category?[...new Set(sourceEntries.flatMap(entry=>entry.kind==="agni"?(entry.id==="agni-hindi-plough"?["nakshatras","tithis","lagnas"]:["nakshatras"]):agricultureSourceFields(entry.id)))]:activities[activity].fields;
   const provider=createMuhurtaIntervalProvider({astronomy,ayanamsa,latitude,longitude});
-  if(!Object.hasOwn(activities,activity))throw Error("activity");
-  const fields=activities[activity].fields||agricultureSourceFields(activity);
-  const result=await searchMuhurtaRange({range,after,firstOnly,signal:current.signal,
-   calculateDay:d=>{
-    const at=zonedDateTimeToUtc(d,12,0,zone);
-    const p=Panchang.getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"});
-    const sunrise=p?.sunrise==null?NaN:+new Date(p.sunrise),sunset=p?.sunset==null?NaN:+new Date(p.sunset);
-    const intervals=provider({start:sunrise,end:sunset,fields});
-    if(Object.hasOwn(folkProfiles,activity))return folkDay({activity,sunrise,sunset,intervals,masa:p.masa});
-    if(activities[activity].fields)return selectedAgniDay({activity,date:d,sunrise,sunset,intervals});
-    const day=agricultureSourceDay({id:activity,date:d,sunrise,sunset,intervals});
-    // Future profiles with pending criteria must not be treated as complete.
-    return day.incomplete.length?null:day;
-   },
-   onProgress:({scanned,total})=>{if(controller===current)$("status").textContent="गणना "+scanned+" / "+total+" दिन"},
-   yieldControl:()=>new Promise(resolve=>setTimeout(resolve,0))});
-  if(controller!==current)return;
-  render(result,activity,firstOnly);
-  $("status").textContent=selected.name+" · "+result.from+" से "+result.to+" · भारतीय मानक समय";
+  if(!category){
+   const result=await searchMuhurtaRange({range,after,firstOnly,signal:current.signal,
+    calculateDay:d=>{
+     const at=zonedDateTimeToUtc(d,12,0,zone);
+     const p=Panchang.getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"});
+     const sunrise=p?.sunrise==null?NaN:+new Date(p.sunrise),sunset=p?.sunset==null?NaN:+new Date(p.sunset);
+     const intervals=provider({start:sunrise,end:sunset,fields:requestedFields});
+     return folkDay({activity,date:d,sunrise,sunset,intervals,masa:p.masa});
+    },
+    onProgress:({scanned,total})=>{if(controller===current)$("status").textContent="गणना "+scanned+" / "+total+" दिन"},
+    yieldControl:()=>new Promise(resolve=>setTimeout(resolve,0))});
+   if(controller!==current)return;
+   render(result,activity,firstOnly);
+  }else{
+   const dayCache=new Map();
+   const getDay=d=>{
+    if(!dayCache.has(d))dayCache.set(d,(async()=>{
+     const at=zonedDateTimeToUtc(d,12,0,zone);
+     const p=Panchang.getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"});
+     const sunrise=p?.sunrise==null?NaN:+new Date(p.sunrise),sunset=p?.sunset==null?NaN:+new Date(p.sunset);
+     const intervals=provider({start:sunrise,end:sunset,fields:requestedFields});
+     return {sunrise,sunset,intervals};
+    })());
+    return dayCache.get(d);
+   };
+   const sourceResults=await Promise.all(sourceEntries.map(async entry=>{
+    const result=await searchMuhurtaRange({range,after,firstOnly,signal:current.signal,
+     calculateDay:async d=>{
+      const day=await getDay(d);
+      if(entry.kind==="agni")return selectedAgniDay({activity:entry.id,date:d,...day});
+      const sourceDay=agricultureSourceDay({id:entry.id,date:d,...day});
+      return sourceDay.incomplete.length?null:sourceDay;
+     },
+     onProgress:({scanned,total})=>{if(controller===current)$("status").textContent="ग्रंथानुसार गणना "+scanned+" / "+total+" दिन"},
+     yieldControl:()=>new Promise(resolve=>setTimeout(resolve,0))});
+    return {entry,result};
+   }));
+   if(controller!==current)return;
+   renderCategory(sourceResults,category,firstOnly);
+  }
+  $("status").textContent=selected.name+" · "+bounds.from+" से "+bounds.to+" · भारतीय मानक समय";
  }catch(error){if(controller===current&&!current.signal.aborted)$("status").textContent="गणना उपलब्ध नहीं। स्थान, दिनांक एवं अधिकतम 366 दिन की अवधि जाँचें।"}
  finally{if(controller===current){controller=null;setBusy()}}
 });
+updateModeAvailability();
 updateMode();
 if(window.parent!==window&&typeof ResizeObserver==="function"){
  const notify=()=>window.parent.postMessage({type:"ohd-krishi-height",height:Math.ceil(document.querySelector("main").getBoundingClientRect().height)},"https://ourhindudharm.blogspot.com");

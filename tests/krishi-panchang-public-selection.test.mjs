@@ -1,19 +1,93 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {krishiCategories} from "../krishi-panchang-categories.mjs";
+import {folkProfiles} from "../krishi-lokmat.mjs";
+import {karanaName} from "../krishi-panchang-labels.mjs";
+import {evaluateAgricultureSource} from "../agriculture-source-profiles.mjs";
 const html=readFileSync(new URL("../krishi-panchang.html",import.meta.url),"utf8");
+const bloggerSnippet=readFileSync(new URL("../docs/krishi-panchang-blogger-snippet.html",import.meta.url),"utf8");
 const selector=html.match(/<select id="activity">([\s\S]*?)<\/select>/)?.[1]??"";
+const folkSelector=html.match(/<select id="folk-activity">([\s\S]*?)<\/select>/)?.[1]??"";
 
-test("public selector exposes the verified Parashara 132 source-specific harvest rule",()=>{
- assert.match(selector,/value="kpHarvest"/);
- assert.match(selector,/कृषि-पाराशर 132/);
+test("public selector exposes activity categories and calculable folk sayings only",()=>{
+ for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","mushtiGathering","threshing","storage"])assert.match(selector,new RegExp('value="'+id+'"'));
+ for(const id of ["folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"])assert.match(folkSelector,new RegExp('value="'+id+'"'));
+ for(const id of ["agni-hindi-seed","agni-hindi-plough","mcHarvest","kpHarvest","kpMushti","kpStorage","folkArdra","folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"])assert.doesNotMatch(selector,new RegExp('value="'+id+'"'));
+ assert.match(html,/id="search-kind"/);
 });
 
-test("public selector withholds incomplete Parashara profiles and ambiguous Sathi basis",()=>{
- for(const id of ["kpMushti","kpStorage","folkArdra"])assert.doesNotMatch(selector,new RegExp('value="'+id+'"'));
+test("each public category contains only complete available source profiles",()=>{
+ for(const category of Object.values(krishiCategories)){
+  assert.ok(category.sources.length>0);
+  assert.ok(category.sources.every(x=>x.status==="available"));
+  assert.ok(category.sources.every(x=>!x.reason));
+ }
 });
 
-test("only the explicit Shukla Shashthi plus Anuradha folk marker is selectable",()=>{
- assert.match(selector,/value="folkBhado"/);
- assert.doesNotMatch(selector,/value="folkArdra"/);
+test("mushti gathering exposes only its explicit prohibition filter",()=>{
+ const entry=krishiCategories.mushtiGathering.sources[0];
+ assert.equal(entry.id,"kpMushti");
+ assert.equal(entry.kind,"prohibition");
+ assert.match(entry.verse,/मुष्टिसंग्रहणं त्यजेत्/);
+ assert.match(entry.meaning,/विष्टि \(भद्रा\) करण/);
+});
+
+test("harvest shows two independent source profiles",()=>{
+ const ids=krishiCategories.harvest.sources.map(x=>x.id);
+ assert.deepEqual(ids,["mcHarvest","kpHarvest"]);
+ assert.notEqual(krishiCategories.harvest.sources[0].reference,krishiCategories.harvest.sources[1].reference);
+});
+
+test("all folk selector entries render a text, meaning and calculable basis",()=>{
+ assert.deepEqual(Object.keys(folkProfiles),["folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"]);
+ for(const profile of Object.values(folkProfiles)){
+  assert.ok(profile.originalText);
+  assert.ok(profile.meaning);
+  assert.ok(profile.fields.length);
+  assert.ok(profile.panchangBasis.type);
+ }
+});
+
+test("page includes the separate Parashara source note, glossary and FAQ without research placeholders",()=>{
+ assert.match(html,/id="krishi-lokmat"/);
+ assert.match(html,/id="krishi-parashara"/);
+ assert.match(html,/id="krishi-shabdavali"/);
+ assert.match(html,/id="krishi-prashnottar"/);
+ assert.match(html,/मुष्टिग्रहण/);
+ assert.doesNotMatch(html,/शोधाधीन|परीक्षणाधीन/);
+ assert.match(html,/कृषि-मुहूर्त पारम्परिक समय-चयन का एक अतिरिक्त आधार है/);
+ assert.match(html,/अन्य सामान्य मुहूर्त-दोषों, व्यक्तिगत ताराबल\/चन्द्रबल/);
+ assert.match(bloggerSnippet,/क्या दिखाया गया समय पूर्ण मुहूर्त है/);
+ assert.match(html,/अखै तीज तिथि के दिना, गुरु होवे संजूत। तो भाखैं यों भड्डरी, उपजै नाज बहूत/);
+ assert.match(bloggerSnippet,/खेती में मुहूर्त के साथ व्यावहारिक परिस्थितियाँ/);
+ assert.match(bloggerSnippet,/क्या यह सब्जियों की बुवाई का मासवार कैलेंडर है/);
+ assert.match(bloggerSnippet,/पकी फसल को नुकसान होने की आशंका में केवल मुहूर्त की प्रतीक्षा न करें/);
+});
+
+test("all 60 karana half-tithi labels follow the traditional sequence",()=>{
+ const movable=["बव","बालव","कौलव","तैतिल","गर","वणिज","विष्टि (भद्रा)"];
+ const fixed=["शकुनि","चतुष्पद","नाग","किंस्तुघ्न"];
+ for(let i=0;i<56;i++)assert.equal(karanaName(i),movable[i%7],`karana half ${i}`);
+ for(let i=56;i<60;i++)assert.equal(karanaName(i),fixed[i-56],`karana half ${i}`);
+ assert.equal(karanaName(6),"विष्टि (भद्रा)");
+ assert.equal(karanaName(55),"विष्टि (भद्रा)");
+ assert.equal(karanaName(56),"शकुनि");
+ assert.equal(karanaName(59),"किंस्तुघ्न");
+ assert.throws(()=>karanaName(-1),RangeError);
+ assert.throws(()=>karanaName(60),RangeError);
+});
+
+test("Muhurtachintamani storage profile follows the 1945 Piyushadhara count",()=>{
+ const good=[],excluded=[];
+ for(let nakshatra=0;nakshatra<27;nakshatra++){
+  const v=evaluateAgricultureSource("mcStorage",{nakshatra,weekday:1,lagna:2});
+  if(v.prohibited.includes("nakshatra"))excluded.push(nakshatra);
+  else if(!v.notPrescribed.includes("nakshatra"))good.push(nakshatra);
+ }
+ assert.equal(excluded.length,10);
+ assert.equal(good.length,17);
+ assert.match(krishiCategories.storage.sources[0].scope,/‘षोडशसु’ \(16\).*‘सप्तदशसु’ \(17\)/);
+ assert.match(krishiCategories.storage.sources[0].reference,/पृ\. 75/);
+ assert.match(krishiCategories.storage.sources[0].scope,/धान्यवृद्धि \(उधार देने\).*शामिल नहीं/);
 });
