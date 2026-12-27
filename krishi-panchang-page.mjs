@@ -213,7 +213,8 @@ function render(r,activity,firstOnly){
  if(Object.hasOwn(folkProfiles,activity)){
   const c=card("कृषि लोकमत · "+title),profile=folkProfiles[activity],record=profile.sourceRecord;
   c.append(el("p",profile.originalText),el("p",profile.meaning),el("p",source));
-  const provenance=el("small",record.compiler+" · "+record.work+" ("+record.year+")"+(record.printedPage!=null?" · मुद्रित पृष्ठ "+record.printedPage:" · मुद्रित पृष्ठ उपलब्ध नहीं")+". "+record.digitalLocator+". "+record.attributionStatus+".");
+  const attribution=record.attributionStatus==="NOT_ATTRIBUTED_TO_GHAGH_BHADDARI"?"यह घाघ–भड्डरी का पाठ नहीं है":record.attributionStatus==="INDIVIDUAL_AUTHORSHIP_UNPROVEN"?"व्यक्तिगत लेखकत्व प्रमाणित नहीं":record.attributionStatus;
+  const provenance=el("small",record.compiler+" · "+record.work+" ("+record.year+")"+(record.printedPage!=null?" · मुद्रित पृष्ठ "+record.printedPage:" · मुद्रित पृष्ठ उपलब्ध नहीं")+". "+record.digitalLocator+". "+attribution+".");
   provenance.className="muted";c.append(provenance,el("p",r.scanned+" दिन जाँचे"));
   if(firstOnly&&r.next)c.append(resultRow(r.next,r.next.phase==="active"?"अभी यह संयोग है":"अगला संयोग"));
   else if(firstOnly&&r.nextStatus==="unresolved")c.append(el("p","अधूरी गणना के कारण अगला संयोग निश्चित नहीं है।"));
