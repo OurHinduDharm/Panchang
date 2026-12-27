@@ -21,7 +21,7 @@ import {muhurtaSearchDates,selectedAgniDay,searchMuhurtaRange} from "./muhurta-r
 import {agricultureSourceFields} from "./agriculture-source-profiles.mjs";
 import {agricultureSourceDay} from "./agriculture-source-intervals.mjs";
 import {folkProfiles,folkDay} from "./krishi-lokmat.mjs";
-const activities=Object.freeze({...folkProfiles,"agni-hindi-seed":{title:"बीजवपन",source:"अग्निपुराण 121.48–49 — चयनित हिन्दी व्याख्या",fields:["nakshatras"]},"agni-hindi-plough":{title:"हलप्रवहण",source:"अग्निपुराण 121.46–48 — चयनित हिन्दी व्याख्या",fields:["nakshatras","tithis","lagnas"]},mcTransplant:{title:"सस्यरोपण",source:"मुहूर्तचिन्तामणि 2.32 एवं पीयूषधारा"},bsTree:{title:"वृक्षारोपण",source:"बृहत्संहिता 54.31 (अन्य संस्करण 55.31)"},mcHarvest:{title:"धान्यच्छेदन",source:"मुहूर्तचिन्तामणि 2.31 एवं पीयूषधारा"},mcThresh:{title:"कणमर्दन (मड़ाई)",source:"मुहूर्तचिन्तामणि 2.32 एवं पीयूषधारा"},mcStorage:{title:"धान्य संग्रह",source:"मुहूर्तचिन्तामणि 2.33 एवं पीयूषधारा"}});
+const activities=Object.freeze({...folkProfiles,"agni-hindi-seed":{title:"बीजवपन",source:"अग्निपुराण 121.48–49 — चयनित हिन्दी व्याख्या",fields:["nakshatras"]},"agni-hindi-plough":{title:"हलप्रवहण",source:"अग्निपुराण 121.46–48 — चयनित हिन्दी व्याख्या",fields:["nakshatras","tithis","lagnas"]},mcTransplant:{title:"सस्यरोपण",source:"मुहूर्तचिन्तामणि 2.32 एवं पीयूषधारा"},bsTree:{title:"वृक्षारोपण",source:"बृहत्संहिता 54.31 (अन्य संस्करण 55.31)"},mcHarvest:{title:"धान्यच्छेदन",source:"मुहूर्तचिन्तामणि 2.31 एवं पीयूषधारा"},kpHarvest:{title:"परिपक्व धान्य की कटाई — नक्षत्र-संकेत",source:"कृषि-पाराशरः, प्रो. रामचन्द्र पाण्डेय, 2002, कृषिखण्ड 132",scope:"यह केवल श्लोक 132 में दिए 11 नक्षत्रों का समय-संकेत है। यह फसल की वास्तविक परिपक्वता, कृषि-तैयारी या अन्य सामान्य मुहूर्त-दोषों का निर्णय नहीं करता।"},mcThresh:{title:"कणमर्दन (मड़ाई)",source:"मुहूर्तचिन्तामणि 2.32 एवं पीयूषधारा"},mcStorage:{title:"धान्य संग्रह",source:"मुहूर्तचिन्तामणि 2.33 एवं पीयूषधारा"}});
 const $=id=>document.getElementById(id),zone="Asia/Kolkata";
 const fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:true});
 const dayfmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -132,6 +132,7 @@ function render(r,activity,firstOnly){
   root.append(c);return;
  }
  const proof=el("p","प्रमाण — "+source);proof.className="muted";root.append(proof);
+ if(activities[activity].scope){const scope=el("p",activities[activity].scope);scope.className="muted";root.append(scope);}
  if(firstOnly){
   const c=card("निकटतम अनुकूल समय — "+title);
   if(r.nextStatus==="found")c.append(resultRow(r.next,r.next.phase==="active"?"अभी अनुकूल अंतराल चल रहा है":"आगामी अनुकूल अंतराल"));
