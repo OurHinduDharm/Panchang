@@ -94,7 +94,7 @@ export function evaluateAgricultureSource(id,{nakshatra,weekday,tithi=null,lagna
   else if(r.badKarana.includes(karanaHalf))prohibited.push("karana");
  }
  const pending=[...(r.pending||[])];
- const status=prohibited.length?"prohibited":r.prohibitionOnly?"not-specified":notPrescribed.length?"not-specified":missing.length||pending.length?"incomplete":"prescribed";
+ const status=prohibited.length?"prohibited":missing.length||pending.length?"incomplete":r.prohibitionOnly||notPrescribed.length?"not-specified":"prescribed";
  return {source:sources[id],status,prohibited,notPrescribed,missing,pending};
 }
 // Piyushadhara printed pp 72–73 (digital 88–89): Rahu nakshatra is #1.
