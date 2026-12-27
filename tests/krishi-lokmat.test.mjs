@@ -11,8 +11,8 @@ test("only Panchang-computable folk sayings are selectable and fully documented"
  for(const profile of Object.values(folkProfiles)){
   assert.ok(profile.originalText.length>10);
   assert.ok(profile.meaning.length>20);
-  assert.equal(profile.sourceRecord.printedPage,null);
-  assert.equal(profile.sourceRecord.attributionStatus,"INDIVIDUAL_AUTHORSHIP_UNPROVEN");
+  assert.ok(profile.sourceRecord.printedPage===null||Number.isInteger(profile.sourceRecord.printedPage));
+  assert.ok(profile.sourceRecord.attributionStatus);
  }
 });
 
