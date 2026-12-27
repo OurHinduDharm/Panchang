@@ -12,6 +12,13 @@ export const PUBLIC_MUHURTA_ACTIVITIES=Object.freeze([
  Object.freeze({id:"homa",category:"devotional",label:"काम्य हवन"}),
  Object.freeze({id:"buy",category:"commerce",label:"वस्तु क्रय"})
 ]);
+const PUBLIC_MUHURTA_BASIS=Object.freeze({
+ homa:Object.freeze({source:"मुहूर्तचिन्तामणि 2.35–36",summary:"अग्निवास और ग्रहमुख का संयुक्त विचार; कर्म-विशेष अपवाद लागू।"}),
+ buy:Object.freeze({source:"मुहूर्तचिन्तामणि 2.16",summary:"क्रय के लिए निर्दिष्ट नक्षत्र और सम्बन्धित तिथि, योग एवं भद्रा-विचार।"})
+});
+export function publicMuhurtaBasis(id){
+ return PUBLIC_MUHURTA_BASIS[id]??null;
+}
 export function publicMuhurtaCategories(){
  return MUHURTA_CATEGORIES.filter(c=>PUBLIC_MUHURTA_ACTIVITIES.some(a=>a.category===c.id));
 }

@@ -14,7 +14,7 @@ import * as Panchang from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
 import {dailyPanchakaReport} from "./shubh-panchaka-core.mjs";
 import {kamyaHomaMuhurta,durationLabel} from "./shubh-homa-core.mjs";
 import {publicMuhurtaDay,searchPublicMuhurta} from "./shubh-public-muhurta.mjs";
-import {publicMuhurtaCategories,activitiesForCategory} from "./shubh-muhurta-categories.mjs";
+import {publicMuhurtaCategories,activitiesForCategory,publicMuhurtaBasis} from "./shubh-muhurta-categories.mjs";
 const {getPanchangam,Observer}=Panchang;
 import {locations} from "./annual-tara-locations.mjs";
 import {searchTaraPlaces} from "./annual-tara-place-search.mjs";
@@ -181,6 +181,13 @@ function renderRangeWindows(output,rows,activity,locationName){
  heading.className="result-heading";output.append(heading);
  const context=el("p",locationName+" · भारतीय मानक समय · "+rows.length+" अनुकूल समय");
  context.className="result-context";output.append(context);
+ const basis=publicMuhurtaBasis(activity);
+ if(basis){
+  const note=el("p","शास्त्रीय आधार: "+basis.source+" — "+basis.summary);
+  note.className="result-context";output.append(note);
+ }
+ const scope=el("small","ये अंतराल केवल चुने हुए कर्म के स्वीकृत स्रोत-नियमों के अनुसार हैं; इन्हें सभी संस्कारों या व्यक्तिगत जन्मपत्रिका का सार्वभौमिक मुहूर्त न मानें।");
+ scope.className="result-context";output.append(scope);
  const groups=[];
  for(const w of rows){
   const date=getIsoDateInTimeZone(w.start,zone);
