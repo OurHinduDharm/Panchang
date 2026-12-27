@@ -42,9 +42,11 @@ export const folkProfiles=Object.freeze({
 function pieces(rows,start,end,size){
  if(!Array.isArray(rows)||!rows.length)return false;
  let cursor=start;
+ let previous=null;
  for(const row of rows){
   if(row?.start!==cursor||!Number.isSafeInteger(row.end)||row.end<=cursor||!Number.isInteger(row.index)||row.index<0||row.index>=size)return false;
-  cursor=row.end;
+  if(previous!==null&&row.index!==(previous+1)%size)return false;
+  cursor=row.end;previous=row.index;
  }
  return cursor===end;
 }
