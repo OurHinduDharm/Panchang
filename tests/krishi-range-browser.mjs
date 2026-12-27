@@ -90,7 +90,7 @@ try{
   await page.locator("#date").fill("2027-06-21");
   await page.locator("#run").click();
   await page.locator("#result").getByText(source,{exact:true}).waitFor();
-  await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
+  await page.locator("#result").getByText(/30 दिन जाँचे/).first().waitFor();
   assert.ok((await page.locator("#result .muted").allTextContents()).join(" ").includes(proof));
   if(id==="harvest"){
    await page.locator("#result").getByText("कृषि-पाराशर के अनुसार",{exact:true}).waitFor();
