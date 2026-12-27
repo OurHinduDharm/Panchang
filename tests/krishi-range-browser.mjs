@@ -44,6 +44,7 @@ try{
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const guide=await readFile(resolve(root,"docs/krishi-panchang-blogger-snippet.html"),"utf8");
  assert.match(guide,/<h3>कणमर्दन \(मड़ाई\)<\/h3>/);
+ assert.match(guide,/<h3>कृषि-पाराशर 132 — पकी फसल की कटाई<\/h3>/);
  await page.locator("#date").fill("2027-06-22"); // Tuesday, explicit seed prohibition.
  await page.locator("#run").click();
  await page.locator("#result").getByText("निषिद्ध काल",{exact:true}).waitFor();
@@ -70,14 +71,14 @@ try{
  await page.locator("#to").fill("2027-06-23");
  await page.locator("#run").click();
  await page.locator("#result").getByText(/3 दिन जाँचे/).waitFor();
- for(const [id,title,proof] of [["mcTransplant","सस्यरोपण","2.32"],["bsTree","वृक्षारोपण","54.31"],["mcHarvest","धान्यच्छेदन","2.31"],["mcThresh","कणमर्दन (मड़ाई)","2.32"],["mcStorage","धान्य संग्रह","2.33"]]){
+ for(const [id,title,proof] of [["mcTransplant","सस्यरोपण","2.32"],["bsTree","वृक्षारोपण","54.31"],["mcHarvest","धान्यच्छेदन","2.31"],["kpHarvest","परिपक्व धान्य की कटाई — नक्षत्र-संकेत","कृषि-पाराशरः"],["mcThresh","कणमर्दन (मड़ाई)","2.32"],["mcStorage","धान्य संग्रह","2.33"]]){
   await page.locator("#activity").selectOption(id);
   await page.locator("#mode").selectOption("month");
   await page.locator("#date").fill("2027-06-21");
   await page.locator("#run").click();
   await page.locator("#result").getByText(title+" — चयनित नियम के अनुकूल समय",{exact:true}).waitFor();
   await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
-  assert.ok((await page.locator("#result .muted").textContent()).includes(proof));
+  assert.ok((await page.locator("#result .muted").allTextContents()).join(" ").includes(proof));
   if(id==="bsTree"){
    const results=page.locator("#result section").first(),rows=results.locator(".result-row"),more=results.locator(".result-more");
    const total=Number((await results.locator("p").first().textContent()).match(/^([0-9]+) अंतराल/)[1]);
@@ -103,24 +104,18 @@ try{
  }
 
  assert.equal(await page.locator("#weather-title").count(),0);
- for(const [id,from,to] of [["folkArdra","2027-06-15","2027-07-10"],["folkBhado","2026-09-01","2026-09-30"]]){
-  await page.locator("#activity").selectOption(id);
-  await page.locator("#mode").selectOption("custom");
-  await page.locator("#from").fill(from);
-  await page.locator("#to").fill(to);
-  await page.locator("#run").click();
-  await page.locator("#result h2").filter({hasText:/कृषि लोकमत/}).waitFor();
-  assert.doesNotMatch(await page.locator("#result").textContent(),/गणना उपलब्ध नहीं|निषिद्ध काल/);
-  if(id==="folkArdra"){
-   assert.equal(await page.locator("#result .result-row").count(),12);
-   await page.locator("#result .result-more").click();
-   const days=await page.locator("#result .result-day").evaluateAll(nodes=>nodes.map(n=>n.dataset.date));
-   assert.ok(days.length>=13 && days.length<=16);
-   assert.ok(days[0].startsWith("2027-06")&&days.at(-1).startsWith("2027-07"));
-   assert.match(await page.locator("#result").textContent(),/सूर्य का आर्द्रा/);
-  }else assert.match(await page.locator("#result .result-row").allTextContents().then(a=>a.join(" ")),/अनुराधा नक्षत्र.*शुक्ल षष्ठी/);
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- }
+ assert.equal(await page.locator('#activity option[value="folkArdra"]').count(),0);
+ await page.locator("#activity").selectOption("folkBhado");
+ await page.locator("#mode").selectOption("custom");
+ await page.locator("#from").fill("2026-09-01");
+ await page.locator("#to").fill("2026-09-30");
+ await page.locator("#run").click();
+ await page.locator("#result h2").filter({hasText:/कृषि लोकमत/}).waitFor();
+ assert.doesNotMatch(await page.locator("#result").textContent(),/गणना उपलब्ध नहीं|निषिद्ध काल/);
+ assert.match(await page.locator("#result").textContent(),/भादों की छठ चांदनी/);
+ assert.match(await page.locator("#result").textContent(),/व्यक्तिगत लेखकत्व प्रमाणित नहीं/);
+ assert.match(await page.locator("#result .result-row").allTextContents().then(a=>a.join(" ")),/अनुराधा नक्षत्र.*शुक्ल षष्ठी/);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.locator("#activity").selectOption("agni-hindi-seed");
  await page.locator("#mode").selectOption("next");
  await page.locator("#date").fill("2027-06-21");
