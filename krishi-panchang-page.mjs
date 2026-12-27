@@ -148,7 +148,7 @@ function updateModeAvailability(){
 $("activity").addEventListener("change",()=>{updateModeAvailability();$("form").requestSubmit()});
 function invalidate(){
  if(controller){controller.abort();controller=null}
- $("result").replaceChildren();$("status").textContent="कृषि समय देखने के लिए बटन दबाएँ।";setBusy();
+ $("result").replaceChildren();$("status").textContent="कृषि कार्य चुनें; परिणाम स्वतः दिखाई देंगे।";setBusy();
 }
 const today=getIsoDateInTimeZone(new Date(),zone);
 $("date").value=today<"2026-01-01"?"2026-01-01":today>"2040-12-31"?"2040-12-31":today;
