@@ -8,6 +8,9 @@ const bhado=(tithis,nakshatras,masa={index:5,isAdhika:false})=>folkDay({...day,d
 
 test("only Panchang-computable folk sayings are selectable and fully documented",()=>{
  assert.deepEqual(Object.keys(folkProfiles),["folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"]);
+ assert.equal(folkProfiles.folkBhado.sourceRecord.textVerification,"ONLINE_TEXT_VERIFIED");
+ assert.match(folkProfiles.folkAkshaya.originalText,/संजूत.*भाखैं.*उपजै नाज बहूत/);
+ assert.equal(folkProfiles.folkKanyaMeena.sourceRecord.textVerification,"ONLINE_TEXT_VERIFIED");
  for(const profile of Object.values(folkProfiles)){
   assert.ok(profile.originalText.length>10);
   assert.ok(profile.meaning.length>20);
