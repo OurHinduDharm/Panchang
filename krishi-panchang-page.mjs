@@ -38,12 +38,21 @@ const karanaName=index=>index===0?"किंस्तुघ्न":index>=57?["�
 let selected=locations["pithoragarh-project-target"],token=0,controller=null;
 function showSelected(){ $("selected").textContent=selected?.name||"सूची से शहर चुनें।";$("run").disabled=!selected||!!controller; }
 function setBusy(){showSelected();$("cancel").hidden=!controller;$("result").setAttribute("aria-busy",String(!!controller))}
+function activeActivity(){return $("search-kind").value==="folk"?$("folk-activity").value:$("activity").value}
 function showFolkNote(){
- const profile=folkProfiles[$("activity").value],note=$("folk-note");
+ const profile=folkProfiles[activeActivity()],note=$("folk-note");
  note.hidden=!profile;
- note.textContent=profile?profile.source+" यह लोकमत है। संयोग न मिलना निषेध नहीं है।":"";
+ note.textContent=profile?profile.source+" यह विशिष्ट कृषि-योग/लोकमत है; इसका संयोग न मिलना निषेध नहीं है।":"";
 }
+function updateSearchKind(){
+ const folk=$("search-kind").value==="folk";
+ $("activity-wrap").hidden=folk;
+ $("folk-activity-wrap").hidden=!folk;
+ invalidate();
+}
+$("search-kind").addEventListener("change",updateSearchKind);
 $("activity").addEventListener("change",invalidate);
+$("folk-activity").addEventListener("change",invalidate);
 function invalidate(){
  showFolkNote();
  if(controller){controller.abort();controller=null}
@@ -61,7 +70,7 @@ function updateMode(){
  invalidate();
 }
 $("mode").addEventListener("change",updateMode);
-for(const id of ["date","from","to","activity"])$(id).addEventListener("input",invalidate);
+for(const id of ["date","from","to","activity","folk-activity"])$(id).addEventListener("input",invalidate);
 $("cancel").addEventListener("click",()=>{invalidate();$("status").textContent="खोज रोक दी गई।"});
 $("city").addEventListener("input",async()=>{
  const q=$("city").value.trim(),ticket=++token;selected=null;invalidate();$("choices").replaceChildren();
@@ -219,7 +228,7 @@ $("form").addEventListener("submit",async e=>{
  try{
   const {latitude,longitude,elevation}=selected;
   if(![latitude,longitude,elevation].every(Number.isFinite)||selected.elevationStatus==="unknown")throw Error("observer");
-  const observer=new Panchang.Observer(latitude,longitude,elevation),activity=$("activity").value,mode=$("mode").value,date=$("date").value,firstOnly=mode==="next";
+  const observer=new Panchang.Observer(latitude,longitude,elevation),activity=activeActivity(),mode=$("mode").value,date=$("date").value,firstOnly=mode==="next";
   const after=firstOnly?Math.max(Date.now(),Date.parse(date+"T00:00:00+05:30")):null;
   const nextFrom=firstOnly?getIsoDateInTimeZone(after,zone):null;
   const nextTo=firstOnly?addIsoCalendarDays(nextFrom,365):null;
