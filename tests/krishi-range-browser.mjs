@@ -128,6 +128,12 @@ try{
  assert.doesNotMatch(await page.locator("main").innerText(),/शोधाधीन|परीक्षणाधीन/);
  await page.locator("#search-kind").selectOption("folk");
   await page.locator("#folk-activity").selectOption("folkBhado");
+  assert.equal(await page.locator("#folk-prev").isDisabled(),true);
+  assert.equal(await page.locator("#folk-next").isDisabled(),false);
+  await page.locator("#folk-next").click();
+  assert.equal(await page.locator("#folk-activity").inputValue(),"folkAkshaya");
+  await page.locator("#folk-prev").click();
+  assert.equal(await page.locator("#folk-activity").inputValue(),"folkBhado");
  await page.locator("#mode").selectOption("custom");
  await page.locator("#from").fill("2026-09-01");
  await page.locator("#to").fill("2026-09-30");
@@ -146,6 +152,8 @@ try{
  assert.match(await page.locator("#result").textContent(),/अखै तीज तिथि के दिना/);
  assert.match(await page.locator("#result").textContent(),/वैशाख शुक्ल तृतीया/);
  await page.locator("#folk-activity").selectOption("folkKanyaMeena");
+  assert.equal(await page.locator("#folk-next").isDisabled(),true);
+  assert.equal(await page.locator("#folk-prev").isDisabled(),false);
  await page.locator("#mode").selectOption("custom");
  await page.locator("#from").fill("2027-09-18");
  await page.locator("#to").fill("2027-09-20");
