@@ -8,6 +8,7 @@ import {evaluateAgricultureSource} from "../agriculture-source-profiles.mjs";
 const html=readFileSync(new URL("../krishi-panchang.html",import.meta.url),"utf8");
 const bloggerSnippet=readFileSync(new URL("../docs/krishi-panchang-blogger-snippet.html",import.meta.url),"utf8");
 const selector=html.match(/<select id="activity">([\s\S]*?)<\/select>/)?.[1]??"";
+const page=readFileSync(new URL("../krishi-panchang-page.mjs",import.meta.url),"utf8");
 
 test("public date search and standalone folk sayings are separate",()=>{
  for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","mushtiGathering","threshing","storage"])assert.match(selector,new RegExp('value="'+id+'"'));
@@ -49,7 +50,7 @@ test("harvest shows two independent source profiles",()=>{
 });
 
 test("all folk selector entries render a text, meaning and calculable basis",()=>{
- assert.deepEqual(Object.keys(folkProfiles),["folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"]);
+ assert.deepEqual(Object.keys(folkProfiles),["folkChitraAdra","folkKanyaMeena","folkBhado","folkAkshaya"]);
  for(const profile of Object.values(folkProfiles)){
   assert.ok(profile.originalText);
   assert.ok(profile.meaning);
@@ -100,4 +101,41 @@ test("Muhurtachintamani storage profile follows the 1945 Piyushadhara count",()=
  assert.match(krishiCategories.storage.sources[0].scope,/‘षोडशसु’ \(16\).*‘सप्तदशसु’ \(17\)/);
  assert.match(krishiCategories.storage.sources[0].reference,/पृ\. 75/);
  assert.match(krishiCategories.storage.sources[0].scope,/धान्यवृद्धि \(उधार देने\).*शामिल नहीं/);
+});
+
+
+test("agriculture muhurta has no manual calculate button and recalculates when filters change",()=>{
+ assert.doesNotMatch(html,/<button id="run"[^>]*>/);
+ assert.doesNotMatch(page,/\$\("run"\)/);
+ assert.match(page,/\$\("mode"\)\.addEventListener\("change",\(\)=>\{updateMode\(\);\$\("form"\)\.requestSubmit\(\)\}\)/);
+ assert.match(page,/for\(const id of \["date","from","to"\]\)\$\(id\)\.addEventListener\("change",\(\)=>\$\("form"\)\.requestSubmit\(\)\)/);
+});
+ 
+test("agriculture muhurta recalculates immediately when the activity is selected",()=>{
+ assert.match(page,/\$\("activity"\)\.addEventListener\("change",\(\)=>\{updateModeAvailability\(\);\$\("form"\)\.requestSubmit\(\)\}\)/);
+});
+
+test("folk occurrence search retries valid dates and keeps internal calculation diagnostics out of public status",()=>{
+ assert.match(page,/for\(const hour of \[12,6,18\]\)/);
+ assert.match(page,/Panchang\.getPanchangam\(anchor,observer/);
+ assert.match(page,/\+selected\.name/);
+ assert.doesNotMatch(page,/गणना-अपूर्ण दिनों के कारण/);
+ assert.match(page,/कुछ तिथियों की गणना न मिलने से निकटतम होने की पुष्टि नहीं/);
+});
+
+test("prohibited periods receive a restrained red visual treatment",()=>{
+ assert.ok(html.includes("details.prohibition-disclosure{margin:8px 0;padding:8px 10px;background:#fff5f3"));
+ assert.ok(html.includes("details.prohibition-disclosure>summary{color:#a12518}"));
+ assert.equal(page.split('d.classList.add("prohibition-disclosure")').length-1,2);
+});
+
+test("Chitra wheat and Ardra paddy folk search returns up to six distinct occurrences",()=>{
+ assert.match(page,/panchangBasis\.type==="nakshatra-crop-pairs"\?6:1/);
+ assert.match(page,/found\.length<targetCount/);
+ assert.match(page,/for\(const match of found\)\$\("folk-occurrence"\)\.append\(folkResultRow\(match\.window,match\.date,profile\)\)/);
+});
+
+test("folk sayings are ordered with Chitra-Ardra first and rare conjunctions last",()=>{
+ const keys=[...readFileSync(new URL("../krishi-lokmat.mjs",import.meta.url),"utf8").matchAll(/^  (folk[A-Za-z]+):Object\.freeze\(/gm)].map(m=>m[1]);
+ assert.deepEqual(keys,["folkChitraAdra","folkKanyaMeena","folkBhado","folkAkshaya"]);
 });

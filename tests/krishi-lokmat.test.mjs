@@ -7,7 +7,7 @@ const day={sunrise:0,sunset:100};
 const bhado=(tithis,nakshatras,masa={index:5,isAdhika:false})=>folkDay({...day,date:"2027-09-01",activity:"folkBhado",intervals:{tithis,nakshatras},masa});
 
 test("only Panchang-computable folk sayings are selectable and fully documented",()=>{
- assert.deepEqual(Object.keys(folkProfiles),["folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"]);
+ assert.deepEqual(Object.keys(folkProfiles),["folkChitraAdra","folkKanyaMeena","folkBhado","folkAkshaya"]);
  assert.equal(folkProfiles.folkBhado.sourceRecord.textVerification,"ONLINE_TEXT_VERIFIED");
  assert.match(folkProfiles.folkAkshaya.originalText,/संजूत.*भाखैं.*उपजै नाज बहूत/);
  assert.equal(folkProfiles.folkKanyaMeena.sourceRecord.textVerification,"ONLINE_TEXT_VERIFIED");

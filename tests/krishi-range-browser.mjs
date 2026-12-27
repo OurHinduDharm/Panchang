@@ -28,6 +28,7 @@ try{
  });
  await page.clock.setFixedTime(new Date("2026-12-14T06:00:00+05:30"));
  await page.goto(origin+"/krishi-panchang.html");
+ const waitForCalculation=async()=>{await page.locator('#result[aria-busy="false"]').waitFor()};
  await page.locator("#selected").getByText(/पिथौरागढ़/).waitFor();
  assert.equal(await page.locator("#date").inputValue(),"2026-12-14");
  const karanaLabels=await page.evaluate(async()=>{
@@ -52,24 +53,25 @@ try{
  assert.match(guide,/<h3>कृषि-पाराशर 132 — पकी फसल की कटाई<\/h3>/);
  await page.locator("#date").fill("2027-06-22"); // Tuesday, explicit seed prohibition.
  await page.locator("#activity").selectOption("seedSowing");
- await page.locator("#run").click();
+ await waitForCalculation();
  await page.locator("#result").getByText(/ग्रंथ में स्पष्ट निषिद्ध काल/).waitFor();
  assert.ok(await page.locator("#result").getByText(/0 अनुकूल अंतराल/).count()>0);
  assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं —/).count(),0);
  assert.match(await page.locator("#result").textContent(),/अग्निपुराण के अनुसार/);
  assert.doesNotMatch(await page.locator("#result").textContent(),/मुहूर्तचिन्तामणि के अनुसार|कृषि-पाराशर के अनुसार/);
  await page.locator("#day-next").click();
- assert.equal(await page.locator("#result section").count(),0);
+ await waitForCalculation();
+ assert.equal(await page.locator("#date").inputValue(),"2027-06-23");
  await page.locator("#day-prev").click();
  await page.locator("#mode").selectOption("month");
- await page.locator("#run").click();
+ await waitForCalculation();
  await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
  assert.ok(await page.locator("#result .result-row").count()>0);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.locator("#activity").selectOption("ploughing");
- assert.equal(await page.locator("#result section").count(),0);
+ await waitForCalculation();
  await page.locator("#mode").selectOption("week");
- await page.locator("#run").click();
+ await waitForCalculation();
  await page.locator("#result").getByText(/7 दिन जाँचे/).waitFor();
  assert.match(await page.locator("#result").textContent(),/अग्निपुराण के अनुसार/);
  assert.doesNotMatch(await page.locator("#result").textContent(),/कृषि-पाराशर के अनुसार/);
@@ -80,7 +82,7 @@ try{
  await page.locator("#from").fill("2027-06-01");
  await page.locator("#to").fill("2027-06-30");
  await page.locator("#activity").selectOption("transplanting");
- await page.locator("#run").click();
+ await waitForCalculation();
  await page.locator("#result").getByText("मुहूर्तचिन्तामणि के अनुसार",{exact:true}).waitFor();
  await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
  const categories=[
@@ -93,7 +95,7 @@ try{
   await page.locator("#activity").selectOption(id);
   await page.locator("#mode").selectOption("month");
   await page.locator("#date").fill("2027-06-21");
-  await page.locator("#run").click();
+  await waitForCalculation();
   await page.locator("#result").getByText(source,{exact:true}).waitFor();
   await page.locator("#result").getByText(/30 दिन जाँचे/).first().waitFor();
   assert.ok((await page.locator("#result .muted").allTextContents()).join(" ").includes(proof));
@@ -127,7 +129,7 @@ try{
  assert.match(await page.locator("#krishi-shabdavali").textContent(),/मुष्टिग्रहण/);
  await page.locator("#activity").selectOption("mushtiGathering");
  assert.equal(await page.locator("#mode option[value=next]").isDisabled(),true);
- await page.locator("#run").click();
+ await waitForCalculation();
  await page.locator("#result").getByText(/व्यतीपाते च भाद्रे च रिक्तायां वैधृतौ/).waitFor();
  assert.match(await page.locator("#result").textContent(),/यह श्लोक केवल वर्जित समय बताता है/);
  assert.doesNotMatch(await page.locator("#result").textContent(),/अनुकूल अंतराल|शोधाधीन|परीक्षणाधीन/);
@@ -137,22 +139,25 @@ try{
  assert.equal(await page.locator("#krishi-lokmat").isVisible(),true);
  assert.equal(await page.locator("#folk-prev").isDisabled(),true);
  assert.equal(await page.locator("#folk-next").isDisabled(),false);
- assert.match(await page.locator("#folk-card").textContent(),/भादों की छठ चांदनी/);
- assert.match(await page.locator("#folk-card").textContent(),/भाद्रपद शुक्ल षष्ठी/);
+ assert.match(await page.locator("#folk-card").textContent(),/चित्रा में गेहूँ, आर्द्रा में धान/);
  assert.match(await page.locator("#folk-position").textContent(),/1 \/ 4/);
  const statusBeforeFolk=await page.locator("#status").textContent();
  const resultBeforeFolk=await page.locator("#result").textContent();
  await page.locator("#folk-next").click();
- assert.match(await page.locator("#folk-card").textContent(),/अखै तीज तिथि के दिना/);
+ assert.match(await page.locator("#folk-card").textContent(),/कन्या धान मीनै जौ/);
  assert.match(await page.locator("#folk-position").textContent(),/2 \/ 4/);
  await page.locator("#folk-next").click();
- assert.match(await page.locator("#folk-card").textContent(),/चित्रा गेहूँ, आर्द्रा धान/);
+ assert.match(await page.locator("#folk-card").textContent(),/भादों की छठ चांदनी/);
+ assert.match(await page.locator("#folk-position").textContent(),/3 \/ 4/);
  await page.locator("#folk-next").click();
- assert.match(await page.locator("#folk-card").textContent(),/कन्या धान मीनै जौ/);
+ assert.match(await page.locator("#folk-card").textContent(),/अखै तीज तिथि के दिना/);
  assert.equal(await page.locator("#folk-next").isDisabled(),true);
  assert.equal(await page.locator("#folk-prev").isDisabled(),false);
  await page.locator("#folk-prev").click();
- assert.match(await page.locator("#folk-card").textContent(),/चित्रा गेहूँ, आर्द्रा धान/);
+ assert.match(await page.locator("#folk-card").textContent(),/भादों की छठ चांदनी/);
+ await page.locator("#folk-prev").click();
+ await page.locator("#folk-prev").click();
+ assert.match(await page.locator("#folk-card").textContent(),/चित्रा में गेहूँ, आर्द्रा में धान/);
  assert.equal(await page.locator("#status").textContent(),statusBeforeFolk);
  assert.equal(await page.locator("#result").textContent(),resultBeforeFolk);
  assert.equal(await page.locator("#date").isVisible(),true);
@@ -161,14 +166,14 @@ try{
  await page.locator("#mode").selectOption("day");
  await page.locator("#mode").selectOption("next");
  await page.locator("#date").fill("2027-06-21");
- await page.locator("#run").click();
+ await waitForCalculation();
  await page.locator("#result").getByText("आगामी अनुकूल अंतराल",{exact:true}).waitFor();
  await page.locator("#mode").selectOption("year");
- await page.locator("#run").click();
  await page.locator("#cancel").waitFor({state:"visible"});
  await page.locator("#cancel").click();
  await page.locator("#status").getByText("खोज रोक दी गई।",{exact:true}).waitFor();
  await page.waitForTimeout(300);
  assert.equal(await page.locator("#result section").count(),0);
- assert.equal(await page.locator("#run").isEnabled(),true);
+ assert.equal(await page.locator("#run").count(),0);
+ assert.equal(await page.locator("#cancel").isVisible(),false);
 }finally{await browser.close()}
