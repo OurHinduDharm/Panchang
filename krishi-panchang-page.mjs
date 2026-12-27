@@ -160,7 +160,7 @@ $("mode").addEventListener("change",updateMode);
 for(const id of ["date","from","to","activity"])$(id).addEventListener("input",invalidate);
 $("cancel").addEventListener("click",()=>{invalidate();$("status").textContent="खोज रोक दी गई।"});
 $("city").addEventListener("input",async()=>{
- const q=$("city").value.trim(),ticket=++token;selected=null;invalidate();$("choices").replaceChildren();
+ const q=$("city").value.trim(),ticket=++token;folkSearchToken++;for(const id of ["folk-find-prev","folk-find-next"])$(id).disabled=false;$("folk-occurrence").replaceChildren();$("folk-search-status").textContent="स्थान बदलने के बाद संयोग फिर से खोजें।";selected=null;invalidate();$("choices").replaceChildren();
  if(q.length<2)return;
  try{
   const places=await searchTaraPlaces(q);if(ticket!==token)return;
