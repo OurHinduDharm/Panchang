@@ -120,6 +120,7 @@ test("folk occurrence search retries valid dates and keeps internal calculation 
  assert.match(page,/Panchang\.getPanchangam\(anchor,observer/);
  assert.match(page,/\+selected\.name/);
  assert.doesNotMatch(page,/गणना-अपूर्ण दिनों के कारण/);
+ assert.match(page,/कुछ तिथियों की गणना न मिलने से निकटतम होने की पुष्टि नहीं/);
 });
 
 test("prohibited periods receive a restrained red visual treatment",()=>{
