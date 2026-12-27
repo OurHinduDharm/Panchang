@@ -126,7 +126,8 @@ try{
  assert.match(await page.locator("#result").textContent(),/यह श्लोक केवल वर्जित समय बताता है/);
  assert.doesNotMatch(await page.locator("#result").textContent(),/अनुकूल अंतराल|शोधाधीन|परीक्षणाधीन/);
  assert.doesNotMatch(await page.locator("main").innerText(),/शोधाधीन|परीक्षणाधीन/);
- await page.locator("#activity").selectOption("folkBhado");
+ await page.locator("#search-kind").selectOption("folk");
+  await page.locator("#folk-activity").selectOption("folkBhado");
  await page.locator("#mode").selectOption("custom");
  await page.locator("#from").fill("2026-09-01");
  await page.locator("#to").fill("2026-09-30");
@@ -138,13 +139,13 @@ try{
  assert.match(await page.locator("#result .result-row").allTextContents().then(a=>a.join(" ")),/अनुराधा नक्षत्र.*शुक्ल षष्ठी/);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.waitForFunction(()=>!document.querySelector("#run")?.disabled);
- await page.locator("#activity").selectOption("folkAkshaya");
+ await page.locator("#folk-activity").selectOption("folkAkshaya");
  await page.locator("#run").click();
  await page.locator("#result h2").filter({hasText:/कृषि लोकमत/}).waitFor();
  await page.waitForFunction(()=>!document.querySelector("#run")?.disabled);
  assert.match(await page.locator("#result").textContent(),/अखै तीज तिथि के दिना/);
  assert.match(await page.locator("#result").textContent(),/वैशाख शुक्ल तृतीया/);
- await page.locator("#activity").selectOption("folkKanyaMeena");
+ await page.locator("#folk-activity").selectOption("folkKanyaMeena");
  await page.locator("#mode").selectOption("custom");
  await page.locator("#from").fill("2027-09-18");
  await page.locator("#to").fill("2027-09-20");
