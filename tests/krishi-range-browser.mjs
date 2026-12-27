@@ -78,7 +78,7 @@ try{
  await page.locator("#activity").selectOption("transplanting");
  await page.locator("#run").click();
  await page.locator("#result").getByText("मुहूर्तचिन्तामणि के अनुसार",{exact:true}).waitFor();
- await page.locator("#result").getByText(/3 दिन जाँचे/).waitFor();
+ await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
  const categories=[
   ["treePlanting","बृहत्संहिता के अनुसार","54.31"],
   ["harvest","मुहूर्तचिन्तामणि के अनुसार","2.31"],
