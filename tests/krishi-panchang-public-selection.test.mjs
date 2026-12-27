@@ -104,7 +104,7 @@ test("Muhurtachintamani storage profile follows the 1945 Piyushadhara count",()=
 });
 
 
-test("folk occurrence search retries valid dates and keeps internal calculation diagnostics out of public status",()=>{
+test("agriculture muhurta recalculates immediately when the activity is selected",()=>{\n assert.match(page,/\$\("activity"\)\.addEventListener\("change",\(\)=>\{updateModeAvailability\(\);\$\("form"\)\.requestSubmit\(\)\}\)/);\n});\n\ntest("folk occurrence search retries valid dates and keeps internal calculation diagnostics out of public status",()=>{
  assert.match(page,/for\(const hour of \[12,6,18\]\)/);
  assert.match(page,/Panchang\.getPanchangam\(anchor,observer/);
  assert.match(page,/\+selected\.name/);
