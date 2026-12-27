@@ -57,6 +57,8 @@ test("page includes the separate Parashara source note, glossary and FAQ without
  assert.match(html,/मुष्टिग्रहण/);
  assert.doesNotMatch(html,/शोधाधीन|परीक्षणाधीन/);
  assert.match(html,/खेती में मुहूर्त के साथ व्यावहारिक परिस्थितियाँ/);
+ assert.match(html,/अन्य सामान्य मुहूर्त-दोषों, व्यक्तिगत ताराबल\/चन्द्रबल/);
+ assert.match(bloggerSnippet,/क्या दिखाया गया समय पूर्ण मुहूर्त है/);
  assert.match(html,/अखै तीज तिथि के दिना, गुरु होवे संजूत। तो भाखैं यों भड्डरी, उपजै नाज बहूत/);
  assert.match(bloggerSnippet,/खेती में मुहूर्त के साथ व्यावहारिक परिस्थितियाँ/);
  assert.match(bloggerSnippet,/क्या यह सब्जियों की बुवाई का मासवार कैलेंडर है/);
