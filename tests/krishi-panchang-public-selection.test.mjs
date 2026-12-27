@@ -132,3 +132,8 @@ test("Chitra wheat and Ardra paddy folk search returns up to six distinct occurr
  assert.match(page,/found\.length<targetCount/);
  assert.match(page,/for\(const match of found\)\$\("folk-occurrence"\)\.append\(folkResultRow\(match\.window,match\.date,profile\)\)/);
 });
+
+test("folk sayings are ordered with Chitra-Ardra first and rare conjunctions last",()=>{
+ const keys=[...readFileSync(new URL("../krishi-lokmat.mjs",import.meta.url),"utf8").matchAll(/^  (folk[A-Za-z]+):Object\.freeze\(/gm)].map(m=>m[1]);
+ assert.deepEqual(keys,["folkChitraAdra","folkKanyaMeena","folkBhado","folkAkshaya"]);
+});
