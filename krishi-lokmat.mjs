@@ -16,7 +16,7 @@ export const folkProfiles=Object.freeze({
   source:"देवनारायण द्विवेदी सम्पादित ‘घाघ और भड्डरी की कहावतें’ (2006) के ऑनलाइन अंश में पाठ-भेद सहित उपलब्ध।",
   fields:Object.freeze(["tithis"]),
   originalText:"अखै तीज तिथि के दिना, गुरु होवे संजूत। तो भाखैं यों भड्डरी, उपजै नाज बहूत।।",
-  meaning:"वैशाख शुक्ल तृतीया (अक्षय तृतीया) गुरुवार को पड़े तो इसे अन्न की अच्छी उपज का पारम्परिक लोक-संकेत कहा गया है। गणना वैशाख मास, शुक्ल तृतीया और गुरुवार का संयोग जाँचती है।",
+  meaning:"वैशाख शुक्ल तृतीया (अक्षय तृतीया) गुरुवार को पड़े तो इसे अन्न की अच्छी उपज का पारम्परिक लोक-संकेत कहा गया है।",
   sourceRecord:Object.freeze({work:"घाघ और भड्डरी की कहावतें",compiler:"देवनारायण द्विवेदी",publisher:"डायमंड पॉकेट बुक्स",year:2006,printedPage:null,digitalLocator:"ऑनलाइन अंश — ‘सुकाल’ शीर्षक के अंतर्गत; पाठ ‘संजूत’, ‘भाखैं’, ‘उपजै’",url:"https://prayog.pustak.org/index.php/books/bookdetails/3731",textVerification:"ONLINE_TEXT_VERIFIED",attribution:"भड्डरी के नाम से परम्परागत संग्रह",attributionStatus:"INDIVIDUAL_AUTHORSHIP_UNPROVEN"}),
   panchangBasis:Object.freeze({type:"lunar-weekday",masa:1,tithi:2,weekday:4})
  }),
@@ -25,7 +25,7 @@ export const folkProfiles=Object.freeze({
   source:"William Crooke, A Rural and Agricultural Glossary of the Northwestern Provinces and Oudh (1888), पृष्ठ 13, ‘Adra’ प्रविष्टि। उपलब्ध ऑनलाइन पाठ OCR है और पृष्ठ स्वयं अप्रमाणित चिह्नित है; मूल स्कैन से अक्षर-पुष्टि शेष।",
   fields:Object.freeze(["nakshatras"]),
   originalText:"चित्रा गेहूँ, आर्द्रा धान। न ओके गेरुई, न ओके घाम।।",
-  meaning:"लोकपाठ में चित्रा नक्षत्र में बोए गेहूँ को गेरुई (रतुआ रोग) से और आर्द्रा में बोए धान को घाम (तपन) से सुरक्षित रहने का पारम्परिक संकेत दिया गया है। यह लोकविश्वास का कथन है, कृषि-रोग नियंत्रण की वैज्ञानिक गारंटी नहीं।",
+  meaning:"लोकपाठ में चित्रा नक्षत्र को गेहूँ और आर्द्रा नक्षत्र को धान की बुवाई से जोड़ा गया है। गेरुई का आशय गेहूँ के रतुआ रोग और घाम का आशय धूप या तपन से है।",
   sourceRecord:Object.freeze({work:"A Rural and Agricultural Glossary of the Northwestern Provinces and Oudh",compiler:"William Crooke",year:1888,printedPage:13,digitalLocator:"‘Adra’ प्रविष्टि; Wisdomlib पर उपलब्ध OCR पाठ, मूल पृष्ठ का प्रूफरीड सत्यापन शेष",url:"https://www.wisdomlib.org/history/book/rural-and-agricultural-glossary/d/doc1879581.html",textVerification:"HISTORICAL_OCR_UNPROOFREAD",attribution:"क्षेत्रीय कृषि-लोककथन; घाघ–भड्डरी लेखकत्व का दावा नहीं",attributionStatus:"NOT_ATTRIBUTED_TO_GHAGH_BHADDARI"}),
   panchangBasis:Object.freeze({type:"nakshatra-crop-pairs",pairs:Object.freeze([{nakshatra:13,crop:"गेहूँ"},{nakshatra:5,crop:"धान"}])})
  }),
@@ -34,7 +34,7 @@ export const folkProfiles=Object.freeze({
   source:"देवनारायण द्विवेदी सम्पादित ‘घाघ और भड्डरी की कहावतें’ (2006) के ऑनलाइन अंश में ‘बोवाई’ शीर्षक के अंतर्गत पाठ उपलब्ध है।",
   fields:Object.freeze(["sunSigns"]),
   originalText:"कन्या धान मीनै जौ। जहां चाहै तहंवै लौ।।",
-  meaning:"कन्या राशि में सूर्य रहने के समय धान और मीन राशि में सूर्य रहने के समय जौ की कटाई का लोक-संकेत दिया गया है। गणना सूर्य की निरयन राशि के दिन के भीतर आने वाले समय को दिखाती है।",
+  meaning:"कन्या राशि में सूर्य रहने पर धान और मीन राशि में सूर्य रहने पर जौ की कटाई का लोक-संकेत दिया गया है।",
   sourceRecord:Object.freeze({work:"घाघ और भड्डरी की कहावतें",compiler:"देवनारायण द्विवेदी",publisher:"डायमंड पॉकेट बुक्स",year:2006,printedPage:null,digitalLocator:"ऑनलाइन अंश — ‘बोवाई’ शीर्षक के अंतर्गत; मुद्रित पृष्ठ उपलब्ध नहीं",url:"https://prayog.pustak.org/index.php/books/bookdetails/3731",textVerification:"ONLINE_TEXT_VERIFIED",attribution:"परम्परागत घाघ–भड्डरी संग्रह",attributionStatus:"INDIVIDUAL_AUTHORSHIP_UNPROVEN"}),
   panchangBasis:Object.freeze({type:"solar-sign",signs:Object.freeze([5,11])})
  })

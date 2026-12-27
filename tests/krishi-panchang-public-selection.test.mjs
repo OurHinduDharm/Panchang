@@ -8,13 +8,18 @@ import {evaluateAgricultureSource} from "../agriculture-source-profiles.mjs";
 const html=readFileSync(new URL("../krishi-panchang.html",import.meta.url),"utf8");
 const bloggerSnippet=readFileSync(new URL("../docs/krishi-panchang-blogger-snippet.html",import.meta.url),"utf8");
 const selector=html.match(/<select id="activity">([\s\S]*?)<\/select>/)?.[1]??"";
-const folkSelector=html.match(/<select id="folk-activity">([\s\S]*?)<\/select>/)?.[1]??"";
 
-test("public selector exposes activity categories and calculable folk sayings only",()=>{
+test("public date search and standalone folk sayings are separate",()=>{
  for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","mushtiGathering","threshing","storage"])assert.match(selector,new RegExp('value="'+id+'"'));
- for(const id of ["folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"])assert.match(folkSelector,new RegExp('value="'+id+'"'));
  for(const id of ["agni-hindi-seed","agni-hindi-plough","mcHarvest","kpHarvest","kpMushti","kpStorage","folkArdra","folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"])assert.doesNotMatch(selector,new RegExp('value="'+id+'"'));
- assert.match(html,/id="search-kind"/);
+ assert.doesNotMatch(html,/id="search-kind"|id="folk-activity"/);
+ assert.match(html,/id="krishi-lokmat"/);
+ assert.match(html,/id="folk-prev"/);
+ assert.match(html,/id="folk-next"/);
+ assert.match(html,/किसी दिनांक या समयावधि का चयन आवश्यक नहीं है/);
+ assert.match(html,/id="folk-card"/);
+ assert.match(html,/id="folk-position"/);
+ assert.match(html,/कृषि कहावतें और क्षेत्रीय लोकमत/);
 });
 
 test("each public category contains only complete available source profiles",()=>{
@@ -58,11 +63,12 @@ test("page includes the separate Parashara source note, glossary and FAQ without
  assert.doesNotMatch(html,/शोधाधीन|परीक्षणाधीन/);
  assert.match(html,/कृषि-मुहूर्त पारम्परिक समय-चयन का एक अतिरिक्त आधार है/);
  assert.match(html,/अन्य सामान्य मुहूर्त-दोषों, व्यक्तिगत ताराबल\/चन्द्रबल/);
- assert.match(bloggerSnippet,/क्या दिखाया गया समय पूर्ण मुहूर्त है/);
- assert.match(html,/अखै तीज तिथि के दिना, गुरु होवे संजूत। तो भाखैं यों भड्डरी, उपजै नाज बहूत/);
- assert.match(bloggerSnippet,/खेती में मुहूर्त के साथ व्यावहारिक परिस्थितियाँ/);
- assert.match(bloggerSnippet,/क्या यह सब्जियों की बुवाई का मासवार कैलेंडर है/);
- assert.match(bloggerSnippet,/पकी फसल को नुकसान होने की आशंका में केवल मुहूर्त की प्रतीक्षा न करें/);
+ assert.match(bloggerSnippet,/कृषि-कहावतें कहाँ और कैसे पढ़ें/);
+ assert.equal(folkProfiles.folkAkshaya.originalText,"अखै तीज तिथि के दिना, गुरु होवे संजूत। तो भाखैं यों भड्डरी, उपजै नाज बहूत।।");
+ assert.doesNotMatch(html,/खोज का प्रकार.*लोकमत|लोकमत.*समयावधि/);
+ assert.match(bloggerSnippet,/कृषि-मुहूर्त और खेती का व्यावहारिक अनुभव/);
+ assert.match(bloggerSnippet,/कृषि पंचांग में किन कार्यों के मुहूर्त देख सकते हैं/);
+ assert.match(bloggerSnippet,/स्थानीय मौसम, खेत की दशा और फसल की परिपक्वता/);
 });
 
 test("all 60 karana half-tithi labels follow the traditional sequence",()=>{
