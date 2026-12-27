@@ -89,4 +89,5 @@ test("Muhurtachintamani storage profile follows the 1945 Piyushadhara count",()=
  assert.equal(good.length,17);
  assert.match(krishiCategories.storage.sources[0].scope,/‘षोडशसु’ \(16\).*‘सप्तदशसु’ \(17\)/);
  assert.match(krishiCategories.storage.sources[0].reference,/पृ\. 75/);
+ assert.match(krishiCategories.storage.sources[0].scope,/धान्यवृद्धि \(उधार देने\).*शामिल नहीं/);
 });
