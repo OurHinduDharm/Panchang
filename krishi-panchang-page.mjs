@@ -22,7 +22,7 @@ import {agricultureSourceFields} from "./agriculture-source-profiles.mjs";
 import {krishiCategories} from "./krishi-panchang-categories.mjs";
 import {karanaName} from "./krishi-panchang-labels.mjs";
 import {agricultureSourceDay} from "./agriculture-source-intervals.mjs";
-import {folkProfiles} from "./krishi-lokmat.mjs";
+import {folkProfiles,folkDay} from "./krishi-lokmat.mjs";
 const $=id=>document.getElementById(id),zone="Asia/Kolkata";
 const fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,hour:"2-digit",minute:"2-digit",hour12:true});
 const dayfmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -51,6 +51,87 @@ function renderFolkSaying(){
  $("folk-prev").disabled=folkIndex===0;$("folk-next").disabled=folkIndex===folkEntries.length-1;
 }
 function moveFolkSaying(direction){const next=folkIndex+direction;if(next<0||next>=folkEntries.length)return;folkIndex=next;renderFolkSaying()}
+
+let folkSearchToken=0;
+const folkMinDate="2026-01-01",folkMaxDate="2040-12-31";
+const masaOrder=["Chaitra","Vaishakha","Jyeshtha","Ashadha","Shravana","Bhadrapada","Ashvina","Kartika","Margashirsha","Pausha","Magha","Phalguna"];
+function folkResultRow(w,date,profile){
+ const row=el("div");row.className="result-row";
+ row.append(el("h3",dateLabel(date)));
+ const time=el("p",fmt.format(w.start)+" – "+fmt.format(w.end));time.className="result-time";row.append(time);
+ const detail=[];
+ if(w.tithi!=null)detail.push("शुक्ल "+tithis[w.tithi%15]);
+ if(w.nakshatra!=null)detail.push(stars[w.nakshatra]);
+ if(w.masaIndex!=null)detail.push(lunarMonths[w.masaIndex]+" मास");
+ if(w.weekday!=null)detail.push(weekdays[w.weekday]);
+ if(w.crop)detail.push(w.crop+" की "+(w.activity||"कटाई")+" का लोक-संकेत");
+ if(w.solarSign!=null)detail.push("सूर्य "+rashis[w.solarSign]+" राशि में");
+ if(detail.length)row.append(el("p",detail.join(" · ")));
+ return row;
+}
+async function searchFolkOccurrence(direction){
+ const profile=folkEntries[folkIndex]?.[1];
+ if(!profile||!selected)return;
+ const token=++folkSearchToken,buttonIds=["folk-find-prev","folk-find-next"];
+ for(const id of buttonIds)$(id).disabled=true;
+ $("folk-occurrence").replaceChildren();
+ $("folk-search-status").textContent=direction==="next"?"अगला वास्तविक संयोग खोजा जा रहा है…":"पिछला वास्तविक संयोग खोजा जा रहा है…";
+ try{
+  const {latitude,longitude,elevation}=selected;
+  if(![latitude,longitude,elevation].every(Number.isFinite)||selected.elevationStatus==="unknown")throw Error("observer");
+  const observer=new Panchang.Observer(latitude,longitude,elevation);
+  const ayanamsa=typeof Panchang.getAyanamsa==="function"?Panchang.getAyanamsa:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/ephemeris/ayanamsa.js")).getAyanamsa;
+  const provider=createMuhurtaIntervalProvider({astronomy,ayanamsa,latitude,longitude});
+  const fields=profile.fields;
+  const now=Date.now(),today=getIsoDateInTimeZone(now,zone);
+  let date=direction==="next"?(today<folkMinDate?folkMinDate:today):(today>folkMaxDate?folkMaxDate:today);
+  let scanned=0,unavailable=0,found=null;
+  while(date>=folkMinDate&&date<=folkMaxDate){
+   if(token!==folkSearchToken)return;
+   const at=zonedDateTimeToUtc(date,12,0,zone);
+   let day=null;
+   try{
+    const p=Panchang.getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"});
+    const sunrise=p?.sunrise==null?NaN:+new Date(p.sunrise),sunset=p?.sunset==null?NaN:+new Date(p.sunset);
+    if(Number.isSafeInteger(sunrise)&&Number.isSafeInteger(sunset)&&sunrise<sunset){
+     const intervals=provider({start:sunrise,end:sunset,fields});
+     const masaName=p?.masa?.name;
+     const masaIndex=masaOrder.indexOf(masaName);
+     const masa=masaIndex<0?null:{index:masaIndex,isAdhika:!!p.masa.isAdhika};
+     day=folkDay({activity:folkEntries[folkIndex][0],date,sunrise,sunset,intervals,masa});
+     if(day){
+      const windows=day.windows.filter(w=>direction==="next"?w.end>now:w.end<=now);
+      if(windows.length){found={date,window:direction==="next"?windows[0]:windows[windows.length-1]};break;}
+     }
+    }
+   }catch(error){day=null}
+   if(!day)unavailable++;
+   scanned++;
+   if(scanned%4===0){
+    $("folk-search-status").textContent="खोज जारी है… "+scanned+" दिन जाँचे";
+    await new Promise(resolve=>setTimeout(resolve,0));
+   }
+   date=addIsoCalendarDays(date,direction==="next"?1:-1);
+  }
+  if(token!==folkSearchToken)return;
+  if(found){
+   $("folk-occurrence").append(folkResultRow(found.window,found.date,profile));
+   $("folk-search-status").textContent=(direction==="next"?"अगला":"पिछला")+" मिला हुआ संयोग · "+selected.name+" · "+scanned+" दिन जाँचे"+(unavailable?" · "+unavailable+" दिन की गणना उपलब्ध नहीं":"");
+   if(unavailable)$("folk-search-status").textContent+="। गणना-अपूर्ण दिनों के कारण इससे निकटतम होने की पूर्ण पुष्टि नहीं है।";
+  }else{
+   $("folk-search-status").textContent=unavailable
+    ?"खोज-सीमा में कुछ दिनों की गणना उपलब्ध नहीं रही; इसलिए निकटतम संयोग की पुष्टि नहीं हो सकी।"
+    :"उपलब्ध गणना-सीमा "+(direction==="next"?"के अंत तक":"के आरम्भ तक")+" कोई संयोग नहीं मिला।";
+  }
+ }catch(error){
+  if(token===folkSearchToken)$("folk-search-status").textContent="स्थान या पंचांग गणना उपलब्ध नहीं; संयोग की पुष्टि नहीं हो सकी।";
+ }finally{
+  if(token===folkSearchToken)for(const id of buttonIds)$(id).disabled=false;
+ }
+}
+$("folk-find-next").addEventListener("click",()=>searchFolkOccurrence("next"));
+$("folk-find-prev").addEventListener("click",()=>searchFolkOccurrence("prev"));
+
 $("folk-prev").addEventListener("click",()=>moveFolkSaying(-1));
 $("folk-next").addEventListener("click",()=>moveFolkSaying(1));
 function updateModeAvailability(){
