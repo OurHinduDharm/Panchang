@@ -54,7 +54,7 @@ function moveFolkSaying(direction){const next=folkIndex+direction;if(next<0||nex
 
 let folkSearchToken=0;
 const folkMinDate="2026-01-01",folkMaxDate="2040-12-31";
-const masaOrder=["Chaitra","Vaishakha","Jyeshtha","Ashadha","Shravana","Bhadrapada","Ashvina","Kartika","Margashirsha","Pausha","Magha","Phalguna"];
+const masaOrder=["Chaitra","Vaishakha","Jyeshtha","Ashadha","Shravana","Bhadrapada","Ashwin","Kartika","Margashirsha","Pausha","Magha","Phalguna"];
 function folkResultRow(w,date,profile){
  const row=el("div");row.className="result-row";
  row.append(el("h3",dateLabel(date)));
