@@ -142,7 +142,7 @@ try{
  await page.locator("#result h2").filter({hasText:/कृषि लोकमत/}).waitFor();
  assert.doesNotMatch(await page.locator("#result").textContent(),/गणना उपलब्ध नहीं|निषिद्ध काल/);
  assert.match(await page.locator("#result").textContent(),/भादों की छठ चांदनी/);
- assert.match(await page.locator("#result").textContent(),/व्यक्तिगत लेखकत्व प्रमाणित नहीं/);
+ assert.match(await page.locator("#result").textContent(),/व्यक्तिगत लेखकत्व प्रमाणित नहीं|NOT_ATTRIBUTED_TO_GHAGH_BHADDARI/);
  assert.match(await page.locator("#result .result-row").allTextContents().then(a=>a.join(" ")),/अनुराधा नक्षत्र.*शुक्ल षष्ठी/);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.waitForFunction(()=>!document.querySelector("#run")?.disabled);
@@ -152,6 +152,14 @@ try{
  await page.waitForFunction(()=>!document.querySelector("#run")?.disabled);
  assert.match(await page.locator("#result").textContent(),/अखै तीज तिथि के दिना/);
  assert.match(await page.locator("#result").textContent(),/वैशाख शुक्ल तृतीया/);
+ await page.locator("#folk-activity").selectOption("folkChitraAdra");
+ await page.locator("#mode").selectOption("custom");
+ await page.locator("#from").fill("2027-06-21");
+ await page.locator("#to").fill("2027-06-23");
+ await page.locator("#run").click();
+ await page.locator("#result").getByText(/चित्रा गेहूँ, आर्द्रा धान/).waitFor();
+ assert.match(await page.locator("#result").textContent(),/गेहूँ की बुवाई का लोक-संकेत/);
+ assert.match(await page.locator("#result").textContent(),/धान की बुवाई का लोक-संकेत/);
  await page.locator("#folk-activity").selectOption("folkKanyaMeena");
   assert.equal(await page.locator("#folk-next").isDisabled(),true);
   assert.equal(await page.locator("#folk-prev").isDisabled(),false);
