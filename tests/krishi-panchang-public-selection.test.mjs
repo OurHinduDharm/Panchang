@@ -64,7 +64,7 @@ test("page includes the separate Parashara source note, glossary and FAQ without
  assert.match(html,/कृषि-मुहूर्त पारम्परिक समय-चयन का एक अतिरिक्त आधार है/);
  assert.match(html,/अन्य सामान्य मुहूर्त-दोषों, व्यक्तिगत ताराबल\/चन्द्रबल/);
  assert.match(bloggerSnippet,/कृषि-कहावतें कहाँ और कैसे पढ़ें/);
- assert.match(html,/अखै तीज तिथि के दिना, गुरु होवे संजूत। तो भाखैं यों भड्डरी, उपजै नाज बहूत/);
+ assert.equal(folkProfiles.folkAkshaya.originalText,"अखै तीज तिथि के दिना, गुरु होवे संजूत। तो भाखैं यों भड्डरी, उपजै नाज बहूत।।");
  assert.doesNotMatch(html,/खोज का प्रकार.*लोकमत|लोकमत.*समयावधि/);
  assert.match(bloggerSnippet,/खेती में मुहूर्त के साथ व्यावहारिक परिस्थितियाँ/);
  assert.match(bloggerSnippet,/क्या यह सब्जियों की बुवाई का मासवार कैलेंडर है/);
