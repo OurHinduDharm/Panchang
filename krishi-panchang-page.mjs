@@ -145,7 +145,7 @@ function updateModeAvailability(){
  next.disabled=prohibitionOnly;
  if(prohibitionOnly&&$("mode").value==="next"){$("mode").value="day";updateMode()}
 }
-$("activity").addEventListener("change",()=>{updateModeAvailability();invalidate()});
+$("activity").addEventListener("change",()=>{updateModeAvailability();$("form").requestSubmit()});
 function invalidate(){
  if(controller){controller.abort();controller=null}
  $("result").replaceChildren();$("status").textContent="कृषि समय देखने के लिए बटन दबाएँ।";setBusy();
