@@ -13,6 +13,12 @@ test("public selector withholds incomplete Parashara profiles and ambiguous Sath
  for(const id of ["kpMushti","kpStorage","folkArdra"])assert.doesNotMatch(selector,new RegExp('value="'+id+'"'));
 });
 
+test("page keeps separate expandable folk and Sanskrit Parashara sections",()=>{
+ assert.match(html,/id="krishi-lokmat"/);
+ assert.match(html,/id="krishi-parashara"/);
+ assert.match(html,/कृषि-पाराशरः — संस्कृत शास्त्रीय कृषि-विधान/);
+ assert.match(html,/कृषिखण्ड 121–129/);
+});
 test("only the explicit Shukla Shashthi plus Anuradha folk marker is selectable",()=>{
  assert.match(selector,/value="folkBhado"/);
  assert.doesNotMatch(selector,/value="folkArdra"/);
