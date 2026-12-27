@@ -16,9 +16,13 @@ test("public date search and standalone folk sayings are separate",()=>{
  assert.match(html,/id="krishi-lokmat"/);
  assert.match(html,/id="folk-prev"/);
  assert.match(html,/id="folk-next"/);
- assert.match(html,/किसी दिनांक या समयावधि का चयन आवश्यक नहीं है/);
+ assert.match(html,/प्रत्येक कहावत के लिए अगला और पिछला वास्तविक संयोग अलग-अलग खोजें/);
  assert.match(html,/id="folk-card"/);
  assert.match(html,/id="folk-position"/);
+ assert.match(html,/id="folk-find-next"/);
+ assert.match(html,/id="folk-find-prev"/);
+ assert.match(html,/अगला \/ पिछला संयोग/);
+ assert.match(html,/लोकमत में बताए गए पंचांग-संयोग हर वर्ष नहीं बनते/);
  assert.match(html,/कृषि कहावतें और क्षेत्रीय लोकमत/);
 });
 
