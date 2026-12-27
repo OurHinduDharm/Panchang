@@ -60,7 +60,8 @@ try{
  assert.match(await page.locator("#result").textContent(),/अग्निपुराण के अनुसार/);
  assert.doesNotMatch(await page.locator("#result").textContent(),/मुहूर्तचिन्तामणि के अनुसार|कृषि-पाराशर के अनुसार/);
  await page.locator("#day-next").click();
- assert.equal(await page.locator("#result section").count(),0);
+ await waitForCalculation();
+ assert.equal(await page.locator("#date").inputValue(),"2027-06-23");
  await page.locator("#day-prev").click();
  await page.locator("#mode").selectOption("month");
  await waitForCalculation();
@@ -68,7 +69,7 @@ try{
  assert.ok(await page.locator("#result .result-row").count()>0);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.locator("#activity").selectOption("ploughing");
- assert.equal(await page.locator("#result section").count(),0);
+ await waitForCalculation();
  await page.locator("#mode").selectOption("week");
  await waitForCalculation();
  await page.locator("#result").getByText(/7 दिन जाँचे/).waitFor();
@@ -171,5 +172,6 @@ try{
  await page.locator("#status").getByText("खोज रोक दी गई।",{exact:true}).waitFor();
  await page.waitForTimeout(300);
  assert.equal(await page.locator("#result section").count(),0);
- assert.equal(await page.locator("#run").isEnabled(),true);
+ assert.equal(await page.locator("#run").count(),0);
+ assert.equal(await page.locator("#cancel").isVisible(),false);
 }finally{await browser.close()}
