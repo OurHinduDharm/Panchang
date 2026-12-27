@@ -53,7 +53,7 @@ function renderFolkSaying(){
 function moveFolkSaying(direction){const next=folkIndex+direction;if(next<0||next>=folkEntries.length)return;folkSearchToken++;for(const id of ["folk-find-prev","folk-find-next"])$(id).disabled=false;$("folk-occurrence").replaceChildren();$("folk-search-status").textContent="संयोग खोजने के लिए अगला या पिछला बटन दबाएँ।";folkIndex=next;renderFolkSaying()}
 
 let folkSearchToken=0;
-const folkMinDate="2026-01-01",folkMaxDate="2040-12-31";
+const folkMinDate="2026-01-01",folkMaxDate="2050-12-31";
 const masaOrder=["Chaitra","Vaishakha","Jyeshtha","Ashadha","Shravana","Bhadrapada","Ashwin","Kartika","Margashirsha","Pausha","Magha","Phalguna"];
 function folkResultRow(w,date,profile){
  const row=el("div");row.className="result-row";
