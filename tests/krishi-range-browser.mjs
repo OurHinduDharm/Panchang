@@ -119,8 +119,12 @@ try{
   assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं —/).count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
- assert.doesNotMatch(await page.locator("#activity").innerText(),/मुष्टिग्रहण/);
  assert.match(await page.locator("#krishi-shabdavali").textContent(),/मुष्टिग्रहण/);
+ await page.locator("#activity").selectOption("mushtiGathering");
+ await page.locator("#run").click();
+ await page.locator("#result").getByText(/व्यतीपाते च भाद्रे च रिक्तायां वैधृतौ/).waitFor();
+ assert.match(await page.locator("#result").textContent(),/यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता/);
+ assert.doesNotMatch(await page.locator("#result").textContent(),/शोधाधीन|परीक्षणाधीन/);
  assert.doesNotMatch(await page.locator("main").innerText(),/शोधाधीन|परीक्षणाधीन/);
  await page.locator("#activity").selectOption("folkBhado");
  await page.locator("#mode").selectOption("custom");

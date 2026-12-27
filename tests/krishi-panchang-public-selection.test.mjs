@@ -7,8 +7,8 @@ const html=readFileSync(new URL("../krishi-panchang.html",import.meta.url),"utf8
 const selector=html.match(/<select id="activity">([\\s\\S]*?)<\\/select>/)?.[1]??"";
 
 test("public selector exposes activity categories and calculable folk sayings only",()=>{
- for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","threshing","storage","folkBhado","folkAkshaya","folkKanyaMeena"])assert.match(selector,new RegExp('value="'+id+'"'));
- for(const id of ["agni-hindi-seed","agni-hindi-plough","mcHarvest","kpHarvest","kpMushti","kpStorage","mushtiGathering","folkArdra"])assert.doesNotMatch(selector,new RegExp('value="'+id+'"'));
+ for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","mushtiGathering","threshing","storage","folkBhado","folkAkshaya","folkKanyaMeena"])assert.match(selector,new RegExp('value="'+id+'"'));
+ for(const id of ["agni-hindi-seed","agni-hindi-plough","mcHarvest","kpHarvest","kpMushti","kpStorage","folkArdra"])assert.doesNotMatch(selector,new RegExp('value="'+id+'"'));
 });
 
 test("each public category contains only complete available source profiles",()=>{
@@ -17,6 +17,14 @@ test("each public category contains only complete available source profiles",()=
   assert.ok(category.sources.every(x=>x.status==="available"));
   assert.ok(category.sources.every(x=>!x.reason));
  }
+});
+
+test("mushti gathering exposes only its explicit prohibition filter",()=>{
+ const entry=krishiCategories.mushtiGathering.sources[0];
+ assert.equal(entry.id,"kpMushti");
+ assert.equal(entry.kind,"prohibition");
+ assert.match(entry.verse,/मुष्टिसंग्रहणं त्यजेत्/);
+ assert.match(entry.meaning,/विष्टि \(भद्रा\) करण/);
 });
 
 test("harvest shows two independent source profiles",()=>{

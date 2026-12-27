@@ -33,6 +33,8 @@ const rashis=["मेष","वृषभ","मिथुन","कर्क","स�
 const tithis=["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पञ्चमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा"];
 const weekdays=["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
 const lunarMonths=["चैत्र","वैशाख","ज्येष्ठ","आषाढ़","श्रावण","भाद्रपद","आश्विन","कार्तिक","मार्गशीर्ष","पौष","माघ","फाल्गुन"];
+const yogaNames=["विष्कम्भ","प्रीति","आयुष्मान","सौभाग्य","शोभन","अतिगण्ड","सुकर्मा","धृति","शूल","गण्ड","वृद्धि","ध्रुव","व्याघात","हर्षण","वज्र","सिद्धि","व्यतीपात","वरीयान","परिघ","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","ऐन्द्र","वैधृति"];
+const karanaName=index=>index===0?"किंस्तुघ्न":index>=57?["शकुनि","चतुष्पद","नाग"][index-57]:["बव","बालव","कौलव","तैतिल","गर","वणिज","विष्टि (भद्रा)"][(index-1)%7];
 let selected=locations["pithoragarh-project-target"],token=0,controller=null;
 function showSelected(){ $("selected").textContent=selected?.name||"सूची से शहर चुनें।";$("run").disabled=!selected||!!controller; }
 function setBusy(){showSelected();$("cancel").hidden=!controller;$("result").setAttribute("aria-busy",String(!!controller))}
@@ -91,6 +93,8 @@ function resultRow(w,heading,{showDate=true}={}){
  if(w.tithi!=null)info.push((w.tithi<15?"शुक्ल ":"कृष्ण ")+(w.tithi===29?"अमावस्या":tithis[w.tithi%15]));
  if(w.lagna!=null)info.push(rashis[w.lagna-1]+" लग्न");
  if(w.solarSign!=null)info.push("सूर्य "+rashis[w.solarSign]+" राशि में · "+w.crop+" की कटाई का लोक-संकेत");
+ if(w.yoga!=null)info.push(yogaNames[w.yoga]+" योग");
+ if(w.karanaHalf!=null)info.push(karanaName(w.karanaHalf)+" करण");
  const detail=el("small",info.join(" · "));row.append(detail);return row;
 }
 function card(title){const c=el("section");c.className="card";c.append(el("h2",title));return c}
@@ -129,10 +133,22 @@ function renderCategory(sourceResults,category,firstOnly){
  for(const entry of category.sources){
   const c=card(entry.title+" के अनुसार");
   const proof=el("p","ग्रंथ-संदर्भ — "+entry.reference);proof.className="muted";c.append(proof);
+  if(entry.verse)c.append(el("p","“"+entry.verse+"”"));
+  if(entry.meaning)c.append(el("p",entry.meaning));
   if(entry.scope){const scope=el("p",entry.scope);scope.className="muted";c.append(scope);}
   const item=sourceResults.find(x=>x.entry.id===entry.id);
   if(!item){c.append(el("p","इस ग्रंथ के लिए गणना उपलब्ध नहीं।"));root.append(c);continue;}
   const r=item.result;
+  if(entry.kind==="prohibition"){
+   c.append(el("p",r.prohibitions.length+" निषिद्ध अंतराल · "+r.scanned+" दिन जाँचे"));
+   if(r.prohibitions.length){
+    const d=disclosure("ग्रंथ में स्पष्ट निषिद्ध काल — "+r.prohibitions.length+" अंतराल");
+    const reasons={weekday:"वार",tithi:"तिथि",yoga:"योग",karana:"करण"};
+    appendPagedRows(d,r.prohibitions,w=>resultRow(w,w.prohibited?.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध",{showDate:false}));
+    c.append(d);
+   }else c.append(el("p","इस अवधि में श्लोक 133 के निषेध-योग नहीं मिले। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।"));
+   root.append(c);continue;
+  }
   if(firstOnly){
    if(r.nextStatus==="found")c.append(resultRow(r.next,r.next.phase==="active"?"अभी अनुकूल अंतराल चल रहा है":"आगामी अनुकूल अंतराल"));
    else c.append(el("p",r.nextStatus==="unresolved"?"पहले की किसी दिनांक की गणना उपलब्ध नहीं; निकटतम समय की पुष्टि नहीं हो सकी।":"खोजी गई अवधि में इस ग्रंथ का अनुकूल समय नहीं मिला।"));

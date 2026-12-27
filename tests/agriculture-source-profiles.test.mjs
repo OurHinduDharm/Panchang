@@ -78,15 +78,18 @@ test("Krishi Parashara 132 grain cutting: exact eleven nakshatras only",()=>{
  }
 });
 
-test("Krishi Parashara 133 first-handful: distinct from ordinary harvest",()=>{
- for(let w=0;w<7;w++)for(let t=0;t<30;t++){
-  const result=e("kpMushti",{weekday:w,tithi:t});
-  const prohibited=[2,3,6].includes(w)||[3,8,13].includes(t%15);
-  assert.equal(result.status,prohibited?"prohibited":"incomplete");
-  if(!prohibited)assert.ok(result.pending.includes("vishti-karana"));
- }
- assert.deepEqual(e("kpMushti",{weekday:2}).prohibited,["weekday"]);
- assert.throws(()=>e("kpMushti",{weekday:7}));
+test("Krishi Parashara 133 first-handful: all explicit prohibitions are calculable",()=>{
+ const clean={weekday:1,tithi:1,yoga:0,karanaHalf:1};
+ assert.equal(e("kpMushti",clean).status,"not-specified");
+ for(const weekday of [2,3,6])assert.ok(e("kpMushti",{...clean,weekday}).prohibited.includes("weekday"));
+ for(const tithi of [3,8,13,18,23,28])assert.ok(e("kpMushti",{...clean,tithi}).prohibited.includes("tithi"));
+ for(const yoga of [16,26])assert.ok(e("kpMushti",{...clean,yoga}).prohibited.includes("yoga"));
+ for(const karanaHalf of [7,14,21,28,35,42,49,56])assert.ok(e("kpMushti",{...clean,karanaHalf}).prohibited.includes("karana"));
+ assert.equal(e("kpMushti",{...clean,yoga:16}).status,"prohibited");
+ assert.equal(e("kpMushti",{weekday:2}).status,"prohibited");
+ assert.equal(e("kpMushti",{weekday:1,tithi:1}).status,"incomplete");
+ assert.throws(()=>e("kpMushti",{...clean,yoga:27}));
+ assert.throws(()=>e("kpMushti",{...clean,karanaHalf:60}));
 });
 
 test("Krishi Parashara 161-162 storage: stars, benefic weekdays, Pisces lagna; eighth-house condition pending",()=>{
