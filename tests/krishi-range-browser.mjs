@@ -122,12 +122,14 @@ try{
  }
  assert.match(await page.locator("#krishi-shabdavali").textContent(),/मुष्टिग्रहण/);
  await page.locator("#activity").selectOption("mushtiGathering");
+ assert.equal(await page.locator("#mode option[value=next]").isDisabled(),true);
  await page.locator("#run").click();
  await page.locator("#result").getByText(/व्यतीपाते च भाद्रे च रिक्तायां वैधृतौ/).waitFor();
  assert.match(await page.locator("#result").textContent(),/यह श्लोक केवल वर्जित समय बताता है/);
  assert.doesNotMatch(await page.locator("#result").textContent(),/अनुकूल अंतराल|शोधाधीन|परीक्षणाधीन/);
  assert.doesNotMatch(await page.locator("main").innerText(),/शोधाधीन|परीक्षणाधीन/);
  await page.locator("#search-kind").selectOption("folk");
+  assert.equal(await page.locator("#mode option[value=next]").isDisabled(),false);
   await page.locator("#folk-activity").selectOption("folkBhado");
   assert.equal(await page.locator("#folk-prev").isDisabled(),true);
   assert.equal(await page.locator("#folk-next").isDisabled(),false);
