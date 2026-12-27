@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {krishiCategories} from "../krishi-panchang-categories.mjs";
 import {folkProfiles} from "../krishi-lokmat.mjs";
+import {karanaName} from "../krishi-panchang-labels.mjs";
 const html=readFileSync(new URL("../krishi-panchang.html",import.meta.url),"utf8");
 const selector=html.match(/<select id="activity">([\s\S]*?)<\/select>/)?.[1]??"";
 const folkSelector=html.match(/<select id="folk-activity">([\s\S]*?)<\/select>/)?.[1]??"";
@@ -53,4 +54,17 @@ test("page includes the separate Parashara source note, glossary and FAQ without
  assert.match(html,/id="krishi-prashnottar"/);
  assert.match(html,/मुष्टिग्रहण/);
  assert.doesNotMatch(html,/शोधाधीन|परीक्षणाधीन/);
+});
+
+test("all 60 karana half-tithi labels follow the traditional sequence",()=>{
+ const movable=["बव","बालव","कौलव","तैतिल","गर","वणिज","विष्टि (भद्रा)"];
+ const fixed=["शकुनि","चतुष्पद","नाग","किंस्तुघ्न"];
+ for(let i=0;i<56;i++)assert.equal(karanaName(i),movable[i%7],`karana half ${i}`);
+ for(let i=56;i<60;i++)assert.equal(karanaName(i),fixed[i-56],`karana half ${i}`);
+ assert.equal(karanaName(6),"विष्टि (भद्रा)");
+ assert.equal(karanaName(55),"विष्टि (भद्रा)");
+ assert.equal(karanaName(56),"शकुनि");
+ assert.equal(karanaName(59),"किंस्तुघ्न");
+ assert.throws(()=>karanaName(-1),RangeError);
+ assert.throws(()=>karanaName(60),RangeError);
 });
