@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {bhadraDisplayPeriods,bhadraDisplayState,bhadraPartDisplaySegments,selectBhadraInterval,findBhadraTithi,bhadraResidencePeriods,bhadraDisplayWithResidence} from "../bhadra-display-policy.mjs";
+import {muhurtaBhadraFlags} from "../muhurta-engine/bhadra-policy.mjs";
 const d=(time,day="2026-12-03")=>new Date(day+"T"+time+":00+05:30");
 const base={start:d("10:55"),end:d("23:03"),sunrise:d("06:50"),sunset:d("17:20"),
  previousSunset:d("17:20","2026-12-02"),nextSunrise:d("06:51","2026-12-04"),
@@ -135,4 +136,33 @@ test("all eight Muhurta Chintamani mukha-puccha prahara pairs remain unchanged",
   [3,5,8],[7,2,1],[10,7,6],[14,4,3],
   [17,8,7],[21,3,2],[24,6,5],[28,1,4]
  ]);
+});
+
+
+test("Muhurta Bhadra: day/night parihara is unresolved for ordinary work",()=>{
+ const flags=muhurtaBhadraFlags({state:"relief",reason:"day-night"});
+ assert.deepEqual(flags,{failed:[],missing:["bhadra-day-night-parihara-requires-non-deferrable-work"],relieved:[]});
+});
+test("Muhurta Bhadra: day/night parihara is available only with explicit non-deferrable scope",()=>{
+ const flags=muhurtaBhadraFlags({state:"relief",reason:"day-night"},{exception:"day-night-non-deferrable"});
+ assert.deepEqual(flags,{failed:[],missing:[],relieved:["bhadra-day-night-non-deferrable-parihara"]});
+});
+test("Muhurta Bhadra: heaven and underworld residence never auto-allow a general muhurta",()=>{
+ for(const niwas of ["स्वर्ग","पाताल"]){
+  const flags=muhurtaBhadraFlags({state:"relief",reason:"residence",niwas},{exception:"day-night-non-deferrable"});
+  assert.deepEqual(flags,{failed:[],missing:["bhadra-residence-effect-unresolved"],relieved:[]});
+ }
+});
+test("Muhurta Bhadra: ordinary Martya-loka Bhadra remains excluded",()=>{
+ const flags=muhurtaBhadraFlags({state:"avoid",reason:"residence",niwas:"मृत्युलोक"});
+ assert.deepEqual(flags,{failed:["bhadra"],missing:[],relieved:[]});
+});
+test("Muhurta Bhadra: absent and unknown intervals remain distinct",()=>{
+ assert.deepEqual(muhurtaBhadraFlags({state:"absent"}),{failed:[],missing:[],relieved:[]});
+ assert.deepEqual(muhurtaBhadraFlags({state:"unknown"}),{failed:[],missing:["bhadra"],relieved:[]});
+});
+test("Muhurta engine routes the shared Bhadra display result through the separate decision policy",()=>{
+ const source=readFileSync(new URL("../muhurta-engine/rules.mjs",import.meta.url),"utf8");
+ assert.ok(source.includes('import {muhurtaBhadraFlags} from "./bhadra-policy.mjs"'));
+ assert.ok(source.includes('muhurtaBhadraFlags(vishti,{exception:request.bhadraException})'));
 });
