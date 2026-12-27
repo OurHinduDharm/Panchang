@@ -1,10 +1,10 @@
 name: Krishi Panchang preview regression
 on:
   pull_request:
-    paths: ['krishi-panchang*','krishi-lokmat.mjs','agriculture-muhurta.mjs','tests/krishi-panchang.test.mjs','tests/krishi-lokmat.test.mjs tests/krishi-panchang-public-selection.test.mjs','tests/krishi-panchang-public-selection.test.mjs','.github/workflows/krishi-panchang.yml']
+    paths: ['krishi-panchang*','krishi-lokmat.mjs','agriculture-muhurta.mjs','tests/krishi-panchang.test.mjs','tests/krishi-lokmat.test.mjs','tests/krishi-panchang-public-selection.test.mjs','.github/workflows/krishi-panchang.yml']
   push:
     branches: [main]
-    paths: ['krishi-panchang*','agriculture-muhurta.mjs','tests/krishi-panchang.test.mjs','.github/workflows/krishi-panchang.yml']
+    paths: ['krishi-panchang*','krishi-lokmat.mjs','agriculture-muhurta.mjs','tests/krishi-panchang.test.mjs','tests/krishi-lokmat.test.mjs','tests/krishi-panchang-public-selection.test.mjs','.github/workflows/krishi-panchang.yml']
 permissions:
   contents: read
 jobs:
@@ -16,4 +16,4 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save @ishubhamx/panchangam-js@3.0.0
-      - run: node --check krishi-panchang-page.mjs && node --test tests/krishi-panchang.test.mjs tests/agriculture-muhurta.test.mjs tests/krishi-lokmat.test.mjs
+      - run: node --check krishi-panchang-page.mjs && node --test tests/krishi-panchang.test.mjs tests/agriculture-muhurta.test.mjs tests/krishi-lokmat.test.mjs tests/krishi-panchang-public-selection.test.mjs
