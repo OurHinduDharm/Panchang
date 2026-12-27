@@ -126,3 +126,9 @@ test("prohibited periods receive a restrained red visual treatment",()=>{
  assert.ok(html.includes("details.prohibition-disclosure>summary{color:#a12518}"));
  assert.equal(page.split('d.classList.add("prohibition-disclosure")').length-1,2);
 });
+
+test("Chitra wheat and Ardra paddy folk search returns up to six distinct occurrences",()=>{
+ assert.match(page,/panchangBasis\.type==="nakshatra-crop-pairs"\?6:1/);
+ assert.match(page,/found\.length<targetCount/);
+ assert.match(page,/for\(const match of found\)\$\("folk-occurrence"\)\.append\(folkResultRow\(match\.window,match\.date,profile\)\)/);
+});
