@@ -28,7 +28,7 @@ try{
  });
  await page.clock.setFixedTime(new Date("2026-12-14T06:00:00+05:30"));
  await page.goto(origin+"/krishi-panchang.html");
- const waitForCalculation=async()=>{await page.locator('#result[aria-busy="true"]').waitFor();await page.locator('#result[aria-busy="false"]').waitFor()};
+ const waitForCalculation=async()=>{await page.locator('#result[aria-busy="false"]').waitFor()};
  await page.locator("#selected").getByText(/पिथौरागढ़/).waitFor();
  assert.equal(await page.locator("#date").inputValue(),"2026-12-14");
  const karanaLabels=await page.evaluate(async()=>{
