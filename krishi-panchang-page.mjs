@@ -178,7 +178,7 @@ function renderCategory(sourceResults,category,firstOnly){
     const reasons={weekday:"वार",tithi:"तिथि",yoga:"योग",karana:"करण"};
     appendPagedRows(d,r.prohibitions,w=>resultRow(w,w.prohibited?.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध",{showDate:false}));
     c.append(d);
-   }else c.append(el("p",r.status==="partial"?"उपलब्ध दिनों में श्लोक 133 के निषेध-योग नहीं मिले; कुछ दिनों की गणना उपलब्ध नहीं। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।":"इस अवधि में श्लोक 133 के निषेध-योग नहीं मिले। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।"));
+   }else c.append(el("p",r.unavailableDates.length===r.scanned?"किसी दिन की गणना उपलब्ध नहीं; निषेध का निर्णय नहीं हो सका। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।":r.status==="partial"?"उपलब्ध दिनों में श्लोक 133 के निषेध-योग नहीं मिले; कुछ दिनों की गणना उपलब्ध नहीं। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।":"इस अवधि में श्लोक 133 के निषेध-योग नहीं मिले। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।"));
    if(r.unavailableDates.length){
     const d=disclosure("गणना उपलब्ध नहीं — "+r.unavailableDates.length+" दिन");
     for(const date of r.unavailableDates)d.append(el("p",dateLabel(date)));
@@ -192,7 +192,7 @@ function renderCategory(sourceResults,category,firstOnly){
   }else{
    c.append(el("p",r.matches.length+" अनुकूल अंतराल · "+r.scanned+" दिन जाँचे"));
    if(r.matches.length)appendPagedRows(c,r.matches,w=>resultRow(w,null,{showDate:false}));
-   else c.append(el("p",r.status==="partial"?"कुछ दिनों की गणना उपलब्ध नहीं; उपलब्ध गणना में अनुकूल अंतराल नहीं मिला।":"इस अवधि में इस ग्रंथ के नियम का अनुकूल समय नहीं मिला।"));
+   else c.append(el("p",r.unavailableDates.length===r.scanned?"किसी दिन की गणना उपलब्ध नहीं; अनुकूल समय का निर्णय नहीं हो सका।":r.status==="partial"?"कुछ दिनों की गणना उपलब्ध नहीं; उपलब्ध गणना में अनुकूल अंतराल नहीं मिला।":"इस अवधि में इस ग्रंथ के नियम का अनुकूल समय नहीं मिला।"));
    if(r.prohibitions.length){
     const d=disclosure("ग्रंथ में स्पष्ट निषिद्ध काल — "+r.prohibitions.length+" अंतराल");
     const reasons={weekday:"वार",nakshatra:"नक्षत्र",tithi:"तिथि",lagna:"लग्न"};
