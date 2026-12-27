@@ -94,7 +94,7 @@ try{
   assert.ok((await page.locator("#result .muted").allTextContents()).join(" ").includes(proof));
   if(id==="harvest"){
    await page.locator("#result").getByText("कृषि-पाराशर के अनुसार",{exact:true}).waitFor();
-   assert.match(await page.locator("#result").textContent(),/केवल 11 नक्षत्रों का समय-संकेत/);
+   assert.match(await page.locator("#result").textContent(),/श्लोक 132 में दिए 11 नक्षत्रों का समय-संकेत/);
   }
   if(id==="treePlanting"){
    const results=page.locator("#result .card").nth(1),rows=results.locator(".result-row"),more=results.locator(".result-more");
