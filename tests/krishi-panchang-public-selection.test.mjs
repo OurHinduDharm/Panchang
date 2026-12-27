@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {krishiCategories} from "../krishi-panchang-categories.mjs";
 import {folkProfiles} from "../krishi-lokmat.mjs";
 import {karanaName} from "../krishi-panchang-labels.mjs";
+import {evaluateAgricultureSource} from "../agriculture-source-profiles.mjs";
 const html=readFileSync(new URL("../krishi-panchang.html",import.meta.url),"utf8");
 const selector=html.match(/<select id="activity">([\s\S]*?)<\/select>/)?.[1]??"";
 const folkSelector=html.match(/<select id="folk-activity">([\s\S]*?)<\/select>/)?.[1]??"";
@@ -67,4 +68,17 @@ test("all 60 karana half-tithi labels follow the traditional sequence",()=>{
  assert.equal(karanaName(59),"किंस्तुघ्न");
  assert.throws(()=>karanaName(-1),RangeError);
  assert.throws(()=>karanaName(60),RangeError);
+});
+
+test("Muhurtachintamani storage profile follows the 1945 Piyushadhara count",()=>{
+ const good=[],excluded=[];
+ for(let nakshatra=0;nakshatra<27;nakshatra++){
+  const v=evaluateAgricultureSource("mcStorage",{nakshatra,weekday:1,lagna:2});
+  if(v.prohibited.includes("nakshatra"))excluded.push(nakshatra);
+  else if(!v.notPrescribed.includes("nakshatra"))good.push(nakshatra);
+ }
+ assert.equal(excluded.length,10);
+ assert.equal(good.length,17);
+ assert.match(krishiCategories.storage.sources[0].scope,/‘षोडशसु’ \(16\).*‘सप्तदशसु’ \(17\)/);
+ assert.match(krishiCategories.storage.sources[0].reference,/पृ\. 75/);
 });
