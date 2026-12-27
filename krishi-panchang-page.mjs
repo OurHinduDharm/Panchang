@@ -50,7 +50,7 @@ function renderFolkSaying(){
  $("folk-position").textContent="कहावत "+(folkIndex+1)+" / "+folkEntries.length;
  $("folk-prev").disabled=folkIndex===0;$("folk-next").disabled=folkIndex===folkEntries.length-1;
 }
-function moveFolkSaying(direction){const next=folkIndex+direction;if(next<0||next>=folkEntries.length)return;folkIndex=next;renderFolkSaying()}
+function moveFolkSaying(direction){const next=folkIndex+direction;if(next<0||next>=folkEntries.length)return;folkSearchToken++;for(const id of ["folk-find-prev","folk-find-next"])$(id).disabled=false;$("folk-occurrence").replaceChildren();$("folk-search-status").textContent="संयोग खोजने के लिए अगला या पिछला बटन दबाएँ।";folkIndex=next;renderFolkSaying()}
 
 let folkSearchToken=0;
 const folkMinDate="2026-01-01",folkMaxDate="2040-12-31";
