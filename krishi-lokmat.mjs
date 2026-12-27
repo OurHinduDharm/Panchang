@@ -33,7 +33,7 @@ export const folkProfiles=Object.freeze({
   title:"कन्या और मीन संक्रान्ति — धान एवं जौ की कटाई",
   source:"देवनारायण द्विवेदी सम्पादित ‘घाघ और भड्डरी की कहावतें’ (2006) के ऑनलाइन अंश में ‘बोवाई’ शीर्षक के अंतर्गत पाठ उपलब्ध है।",
   fields:Object.freeze(["sunSigns"]),
-  originalText:"कन्या धान मीनै जौ। जहाँ चाहै तहँवै लौ।।",
+  originalText:"कन्या धान मीनै जौ। जहां चाहै तहंवै लौ।।",
   meaning:"कन्या राशि में सूर्य रहने के समय धान और मीन राशि में सूर्य रहने के समय जौ की कटाई का लोक-संकेत दिया गया है। गणना सूर्य की निरयन राशि के दिन के भीतर आने वाले समय को दिखाती है।",
   sourceRecord:Object.freeze({work:"घाघ और भड्डरी की कहावतें",compiler:"देवनारायण द्विवेदी",publisher:"डायमंड पॉकेट बुक्स",year:2006,printedPage:null,digitalLocator:"ऑनलाइन अंश — ‘बोवाई’ शीर्षक के अंतर्गत; मुद्रित पृष्ठ उपलब्ध नहीं",url:"https://prayog.pustak.org/index.php/books/bookdetails/3731",textVerification:"ONLINE_TEXT_VERIFIED",attribution:"परम्परागत घाघ–भड्डरी संग्रह",attributionStatus:"INDIVIDUAL_AUTHORSHIP_UNPROVEN"}),
   panchangBasis:Object.freeze({type:"solar-sign",signs:Object.freeze([5,11])})
