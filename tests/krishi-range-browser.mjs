@@ -51,8 +51,8 @@ try{
  await page.locator("#result").getByText(/ग्रंथ में स्पष्ट निषिद्ध काल/).waitFor();
  assert.ok(await page.locator("#result").getByText(/0 अनुकूल अंतराल/).count()>0);
  assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं —/).count(),0);
- assert.match(await page.locator("#result").textContent(),/मुहूर्तचिन्तामणि के अनुसार/);
- assert.match(await page.locator("#result").textContent(),/कृषि-पाराशर के अनुसार/);
+ assert.match(await page.locator("#result").textContent(),/अग्निपुराण के अनुसार/);
+ assert.doesNotMatch(await page.locator("#result").textContent(),/मुहूर्तचिन्तामणि के अनुसार|कृषि-पाराशर के अनुसार/);
  await page.locator("#day-next").click();
  assert.equal(await page.locator("#result section").count(),0);
  await page.locator("#day-prev").click();
@@ -67,7 +67,7 @@ try{
  await page.locator("#run").click();
  await page.locator("#result").getByText(/7 दिन जाँचे/).waitFor();
  assert.match(await page.locator("#result").textContent(),/अग्निपुराण के अनुसार/);
- assert.match(await page.locator("#result").textContent(),/कृषि-पाराशर के अनुसार/);
+ assert.doesNotMatch(await page.locator("#result").textContent(),/कृषि-पाराशर के अनुसार/);
  assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं —/).count(),0);
  await page.locator("#mode").selectOption("custom");
  assert.equal(await page.locator("#date").isVisible(),false);
