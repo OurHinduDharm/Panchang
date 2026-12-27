@@ -161,8 +161,8 @@ function updateMode(){
  $("date-label").textContent=({month:"इस मास की कोई दिनांक चुनें",year:"इस वर्ष की कोई दिनांक चुनें",week:"आरम्भ दिनांक",next:"इस दिनांक से खोजें"})[$("mode").value]||"दिनांक";
  invalidate();
 }
-$("mode").addEventListener("change",updateMode);
-for(const id of ["date","from","to","activity"])$(id).addEventListener("input",invalidate);
+$("mode").addEventListener("change",()=>{updateMode();$("form").requestSubmit()});
+for(const id of ["date","from","to"])$(id).addEventListener("change",()=>$("form").requestSubmit());
 $("cancel").addEventListener("click",()=>{invalidate();$("status").textContent="खोज रोक दी गई।"});
 $("city").addEventListener("input",async()=>{
  const q=$("city").value.trim(),ticket=++token;folkSearchToken++;for(const id of ["folk-find-prev","folk-find-next"])$(id).disabled=false;$("folk-occurrence").replaceChildren();$("folk-search-status").textContent="स्थान बदलने के बाद संयोग फिर से खोजें।";selected=null;invalidate();$("choices").replaceChildren();
@@ -177,7 +177,7 @@ $("city").addEventListener("input",async()=>{
      const resolved=await resolveCityObserver({...place,lat:place.latitude,lon:place.longitude});
      if(choice!==token)return;
      selected={...place,latitude:resolved.lat,longitude:resolved.lon,elevation:resolved.elevation,elevationStatus:resolved.elevationStatus};
-     $("city").value=place.name;invalidate();
+     $("city").value=place.name;$("form").requestSubmit();
     }catch{if(choice===token){$("choices").textContent="स्थान का विवरण उपलब्ध नहीं।";showSelected()}}
    });$("choices").append(b);
   }
