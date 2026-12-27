@@ -39,9 +39,9 @@ const rules={
  kpHarvest:{nak:[4,5,7,9,11,12,14,18,20,21,25]},
  // KP Pandey 2002, Krishikhanda 133: first handful, not ordinary harvest.
  // "Bhadre" is read as Vishti/Bhadra per this edition's Hindi translation.
- // Half-tithi indices 7,14,...,56 are the recurring Vishti karanas.
+ // Zero-based half-tithi indices 6,13,...,55 are the recurring Vishti karanas.
  // Yoga 16 = Vyatipata; yoga 26 = Vaidhriti.
- kpMushti:{badWeek:[2,3,6],badTithi:[4,9,14],badYoga:[16,26],badKarana:[7,14,21,28,35,42,49,56],prohibitionOnly:true},
+ kpMushti:{badWeek:[2,3,6],badTithi:[4,9,14],badYoga:[16,26],badKarana:[6,13,20,27,34,41,48,55],prohibitionOnly:true},
  // KP 161–162: storage; eighth-house malefic-free condition is not yet
  // represented by the present interval evaluator, so this remains partial.
  kpStorage:{nak:[1,3,6,7,9,11,12,18,20,21,22,23,25,26],week:[1,4,5],lagna:[12],pending:["eighth-house-malefic-free"]}
