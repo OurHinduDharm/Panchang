@@ -154,8 +154,8 @@ try{
  assert.match(await page.locator("#result").textContent(),/वैशाख शुक्ल तृतीया/);
  await page.locator("#folk-activity").selectOption("folkChitraAdra");
  await page.locator("#mode").selectOption("custom");
- await page.locator("#from").fill("2027-06-21");
- await page.locator("#to").fill("2027-06-23");
+ await page.locator("#from").fill("2027-06-01");
+ await page.locator("#to").fill("2027-06-30");
  await page.locator("#run").click();
  await page.locator("#result").getByText(/चित्रा गेहूँ, आर्द्रा धान/).waitFor();
  assert.match(await page.locator("#result").textContent(),/गेहूँ की बुवाई का लोक-संकेत/);
