@@ -56,17 +56,24 @@ function moveFolkSelection(direction){
  updateFolkNavigation();
  invalidate();
 }
+function updateModeAvailability(){
+ const next=$("mode").querySelector('option[value="next"]');
+ const prohibitionOnly=$("search-kind").value!=="folk"&&$("activity").value==="mushtiGathering";
+ next.disabled=prohibitionOnly;
+ if(prohibitionOnly&&$("mode").value==="next"){$("mode").value="day";updateMode()}
+}
 function updateSearchKind(){
  const folk=$("search-kind").value==="folk";
  $("activity-wrap").hidden=folk;
  $("folk-activity-wrap").hidden=!folk;
  updateFolkNavigation();
+ updateModeAvailability();
  invalidate();
 }
 $("folk-prev").addEventListener("click",()=>moveFolkSelection(-1));
 $("folk-next").addEventListener("click",()=>moveFolkSelection(1));
 $("search-kind").addEventListener("change",updateSearchKind);
-$("activity").addEventListener("change",invalidate);
+$("activity").addEventListener("change",()=>{updateModeAvailability();invalidate()});
 $("folk-activity").addEventListener("change",()=>{updateFolkNavigation();invalidate()});
 function invalidate(){
  showFolkNote();
@@ -165,13 +172,18 @@ function renderCategory(sourceResults,category,firstOnly){
   if(!item){c.append(el("p","इस ग्रंथ के लिए गणना उपलब्ध नहीं।"));root.append(c);continue;}
   const r=item.result;
   if(entry.kind==="prohibition"){
-   c.append(el("p",r.prohibitions.length+" निषिद्ध अंतराल · "+r.scanned+" दिन जाँचे"));
+   c.append(el("p",r.prohibitions.length+" निषिद्ध अंतराल · "+r.scanned+" दिन जाँचे"+(r.unavailableDates.length?" · "+r.unavailableDates.length+" दिन की गणना उपलब्ध नहीं":"")));
    if(r.prohibitions.length){
     const d=disclosure("ग्रंथ में स्पष्ट निषिद्ध काल — "+r.prohibitions.length+" अंतराल");
     const reasons={weekday:"वार",tithi:"तिथि",yoga:"योग",karana:"करण"};
     appendPagedRows(d,r.prohibitions,w=>resultRow(w,w.prohibited?.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध",{showDate:false}));
     c.append(d);
-   }else c.append(el("p","इस अवधि में श्लोक 133 के निषेध-योग नहीं मिले। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।"));
+   }else c.append(el("p",r.status==="partial"?"उपलब्ध दिनों में श्लोक 133 के निषेध-योग नहीं मिले; कुछ दिनों की गणना उपलब्ध नहीं। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।":"इस अवधि में श्लोक 133 के निषेध-योग नहीं मिले। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।"));
+   if(r.unavailableDates.length){
+    const d=disclosure("गणना उपलब्ध नहीं — "+r.unavailableDates.length+" दिन");
+    for(const date of r.unavailableDates)d.append(el("p",dateLabel(date)));
+    c.append(d);
+   }
    root.append(c);continue;
   }
   if(firstOnly){
@@ -206,7 +218,8 @@ function render(r,activity,firstOnly){
   if(firstOnly&&r.next)c.append(resultRow(r.next,r.next.phase==="active"?"अभी यह संयोग है":"अगला संयोग"));
   else if(firstOnly&&r.nextStatus==="unresolved")c.append(el("p","अधूरी गणना के कारण अगला संयोग निश्चित नहीं है।"));
   else if(r.matches.length)appendPagedRows(c,r.matches,w=>resultRow(w,null,{showDate:false}));
-  else if(r.unavailableDates.length<r.scanned)c.append(el("p","जाँचे गए दिनों में संयोग नहीं मिला। यह निषेध नहीं है।"));
+  else if(r.unavailableDates.length)c.append(el("p",r.unavailableDates.length===r.scanned?"किसी दिन की गणना उपलब्ध नहीं; संयोग की पुष्टि नहीं हो सकी।":"उपलब्ध दिनों में संयोग नहीं मिला; कुछ दिनों की गणना उपलब्ध नहीं। यह निषेध नहीं है।"));
+  else c.append(el("p","जाँचे गए दिनों में संयोग नहीं मिला। यह निषेध नहीं है।"));
   if(r.unavailableDates.length){
    const d=disclosure("गणना उपलब्ध नहीं — "+r.unavailableDates.length+" दिन");
    for(const date of r.unavailableDates)d.append(el("p",dateLabel(date)));
@@ -303,6 +316,7 @@ $("form").addEventListener("submit",async e=>{
  }catch(error){if(controller===current&&!current.signal.aborted)$("status").textContent="गणना उपलब्ध नहीं। स्थान, दिनांक एवं अधिकतम 366 दिन की अवधि जाँचें।"}
  finally{if(controller===current){controller=null;setBusy()}}
 });
+updateModeAvailability();
 updateMode();
 if(window.parent!==window&&typeof ResizeObserver==="function"){
  const notify=()=>window.parent.postMessage({type:"ohd-krishi-height",height:Math.ceil(document.querySelector("main").getBoundingClientRect().height)},"https://ourhindudharm.blogspot.com");
