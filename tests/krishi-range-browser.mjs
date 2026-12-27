@@ -137,8 +137,11 @@ try{
  assert.match(await page.locator("#result").textContent(),/व्यक्तिगत लेखकत्व प्रमाणित नहीं/);
  assert.match(await page.locator("#result .result-row").allTextContents().then(a=>a.join(" ")),/अनुराधा नक्षत्र.*शुक्ल षष्ठी/);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.waitForFunction(()=>!document.querySelector("#run")?.disabled);
  await page.locator("#activity").selectOption("folkAkshaya");
  await page.locator("#run").click();
+ await page.locator("#result h2").filter({hasText:/कृषि लोकमत/}).waitFor();
+ await page.waitForFunction(()=>!document.querySelector("#run")?.disabled);
  assert.match(await page.locator("#result").textContent(),/अखै तीज तिथि के दिना/);
  assert.match(await page.locator("#result").textContent(),/वैशाख शुक्ल तृतीया/);
  await page.locator("#activity").selectOption("folkKanyaMeena");
