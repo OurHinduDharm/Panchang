@@ -122,7 +122,7 @@ test("folk occurrence search retries valid dates and keeps internal calculation 
 });
 
 test("prohibited periods receive a restrained red visual treatment",()=>{
- assert.match(html,/details\\.prohibition-disclosure\\{[^}]*background:#fff5f3/);
- assert.match(html,/details\\.prohibition-disclosure>summary\\{color:#a12518\\}/);
- assert.equal((page.match(/d\\.classList\\.add\\("prohibition-disclosure"\\)/g)||[]).length,2);
+ assert.ok(html.includes("details.prohibition-disclosure{margin:8px 0;padding:8px 10px;background:#fff5f3"));
+ assert.ok(html.includes("details.prohibition-disclosure>summary{color:#a12518}"));
+ assert.equal(page.split('d.classList.add("prohibition-disclosure")').length-1,2);
 });
