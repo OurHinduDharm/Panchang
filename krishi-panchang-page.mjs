@@ -44,15 +44,30 @@ function showFolkNote(){
  note.hidden=!profile;
  note.textContent=profile?profile.source+" यह विशिष्ट कृषि-योग/लोकमत है; इसका संयोग न मिलना निषेध नहीं है।":"";
 }
+function updateFolkNavigation(){
+ const options=[...$("folk-activity").options],index=$("folk-activity").selectedIndex;
+ $("folk-prev").disabled=index<=0;
+ $("folk-next").disabled=index>=options.length-1;
+}
+function moveFolkSelection(direction){
+ const select=$("folk-activity"),next=select.selectedIndex+direction;
+ if(next<0||next>=select.options.length)return;
+ select.selectedIndex=next;
+ updateFolkNavigation();
+ invalidate();
+}
 function updateSearchKind(){
  const folk=$("search-kind").value==="folk";
  $("activity-wrap").hidden=folk;
  $("folk-activity-wrap").hidden=!folk;
+ updateFolkNavigation();
  invalidate();
 }
+$("folk-prev").addEventListener("click",()=>moveFolkSelection(-1));
+$("folk-next").addEventListener("click",()=>moveFolkSelection(1));
 $("search-kind").addEventListener("change",updateSearchKind);
 $("activity").addEventListener("change",invalidate);
-$("folk-activity").addEventListener("change",invalidate);
+$("folk-activity").addEventListener("change",()=>{updateFolkNavigation();invalidate()});
 function invalidate(){
  showFolkNote();
  if(controller){controller.abort();controller=null}
