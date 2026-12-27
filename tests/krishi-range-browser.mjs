@@ -157,7 +157,6 @@ try{
  assert.equal(await page.locator("#result").textContent(),resultBeforeFolk);
  assert.equal(await page.locator("#date").isVisible(),true);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- await page.locator("#search-kind").selectOption("activity");
  await page.locator("#activity").selectOption("seedSowing");
  await page.locator("#mode").selectOption("day");
  await page.locator("#mode").selectOption("next");
