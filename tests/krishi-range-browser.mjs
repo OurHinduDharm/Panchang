@@ -78,7 +78,7 @@ try{
   await page.locator("#run").click();
   await page.locator("#result").getByText(title+" — चयनित नियम के अनुकूल समय",{exact:true}).waitFor();
   await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
-  assert.ok((await page.locator("#result .muted").textContent()).includes(proof));
+  assert.ok((await page.locator("#result .muted").allTextContents()).join(" ").includes(proof));
   if(id==="bsTree"){
    const results=page.locator("#result section").first(),rows=results.locator(".result-row"),more=results.locator(".result-more");
    const total=Number((await results.locator("p").first().textContent()).match(/^([0-9]+) अंतराल/)[1]);
