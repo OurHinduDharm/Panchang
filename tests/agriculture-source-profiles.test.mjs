@@ -84,7 +84,7 @@ test("Krishi Parashara 133 first-handful: all explicit prohibitions are calculab
  for(const weekday of [2,3,6])assert.ok(e("kpMushti",{...clean,weekday}).prohibited.includes("weekday"));
  for(const tithi of [3,8,13,18,23,28])assert.ok(e("kpMushti",{...clean,tithi}).prohibited.includes("tithi"));
  for(const yoga of [16,26])assert.ok(e("kpMushti",{...clean,yoga}).prohibited.includes("yoga"));
- for(const karanaHalf of [7,14,21,28,35,42,49,56])assert.ok(e("kpMushti",{...clean,karanaHalf}).prohibited.includes("karana"));
+ for(const karanaHalf of [6,13,20,27,34,41,48,55])assert.ok(e("kpMushti",{...clean,karanaHalf}).prohibited.includes("karana"));
  assert.equal(e("kpMushti",{...clean,yoga:16}).status,"prohibited");
  assert.equal(e("kpMushti",{weekday:2}).status,"prohibited");
  assert.equal(e("kpMushti",{weekday:1,tithi:1}).status,"incomplete");
