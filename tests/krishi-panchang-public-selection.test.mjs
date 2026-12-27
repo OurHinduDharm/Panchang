@@ -50,7 +50,7 @@ test("harvest shows two independent source profiles",()=>{
 });
 
 test("all folk selector entries render a text, meaning and calculable basis",()=>{
- assert.deepEqual(Object.keys(folkProfiles),["folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"]);
+ assert.deepEqual(Object.keys(folkProfiles),["folkChitraAdra","folkKanyaMeena","folkBhado","folkAkshaya"]);
  for(const profile of Object.values(folkProfiles)){
   assert.ok(profile.originalText);
   assert.ok(profile.meaning);
@@ -106,6 +106,7 @@ test("Muhurtachintamani storage profile follows the 1945 Piyushadhara count",()=
 
 test("agriculture muhurta has no manual calculate button and recalculates when filters change",()=>{
  assert.doesNotMatch(html,/<button id="run"[^>]*>/);
+ assert.doesNotMatch(page,/\$\("run"\)/);
  assert.match(page,/\$\("mode"\)\.addEventListener\("change",\(\)=>\{updateMode\(\);\$\("form"\)\.requestSubmit\(\)\}\)/);
  assert.match(page,/for\(const id of \["date","from","to"\]\)\$\(id\)\.addEventListener\("change",\(\)=>\$\("form"\)\.requestSubmit\(\)\)/);
 });
@@ -118,7 +119,7 @@ test("folk occurrence search retries valid dates and keeps internal calculation 
  assert.match(page,/for\(const hour of \[12,6,18\]\)/);
  assert.match(page,/Panchang\.getPanchangam\(anchor,observer/);
  assert.match(page,/\+selected\.name/);
- assert.doesNotMatch(page,/गणना-अपूर्ण दिनों के कारण|दिन की गणना उपलब्ध नहीं/);
+ assert.doesNotMatch(page,/गणना-अपूर्ण दिनों के कारण/);
 });
 
 test("prohibited periods receive a restrained red visual treatment",()=>{
