@@ -199,11 +199,11 @@ function renderCategory(sourceResults,category,firstOnly){
     appendPagedRows(d,r.prohibitions,w=>resultRow(w,w.prohibited?.length?w.prohibited.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध":"ग्रंथ में स्पष्ट निषेध",{showDate:false}));
     c.append(d);
    }
-   if(r.unavailableDates.length){
-    const d=disclosure("गणना उपलब्ध नहीं — "+r.unavailableDates.length+" दिन");
-    for(const date of r.unavailableDates)d.append(el("p",dateLabel(date)));
-    c.append(d);
-   }
+  }
+  if(r.unavailableDates.length){
+   const d=disclosure("गणना उपलब्ध नहीं — "+r.unavailableDates.length+" दिन");
+   for(const date of r.unavailableDates)d.append(el("p",dateLabel(date)));
+   c.append(d);
   }
   root.append(c);
  }
