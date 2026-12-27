@@ -239,7 +239,6 @@ $("form").addEventListener("submit",async e=>{
    }));
    if(controller!==current)return;
    renderCategory(sourceResults,category,firstOnly);
-  }
   $("status").textContent=selected.name+" · "+bounds.from+" से "+bounds.to+" · भारतीय मानक समय";
  }catch(error){if(controller===current&&!current.signal.aborted)$("status").textContent="गणना उपलब्ध नहीं। स्थान, दिनांक एवं अधिकतम 366 दिन की अवधि जाँचें।"}
  finally{if(controller===current){controller=null;setBusy()}}
