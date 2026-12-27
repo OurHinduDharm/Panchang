@@ -83,9 +83,12 @@ function resultRow(w,heading,{showDate=true}={}){
  if(showDate){const date=el("h3",dateLabel(w.date));date.className="result-date";row.append(date)}
  if(heading)row.append(el("p",heading));
  const time=el("p",fmt.format(w.start)+" – "+fmt.format(w.end));time.className="result-time";row.append(time);
- const info=[(w.solar?"सूर्य का ":"")+stars[w.nakshatra]+" नक्षत्र"];
+ const info=[];
+ if(w.nakshatra!=null)info.push((w.solar?"सूर्य का ":"")+stars[w.nakshatra]+" नक्षत्र");
  if(w.tithi!=null)info.push((w.tithi<15?"शुक्ल ":"कृष्ण ")+(w.tithi===29?"अमावस्या":tithis[w.tithi%15]));
  if(w.lagna!=null)info.push(rashis[w.lagna-1]+" लग्न");
+ if(w.solarSign!=null)info.push("सूर्य "+rashis[w.solarSign]+" राशि में · "+w.crop+" की कटाई का लोक-संकेत");
+ if(w.weekday!=null)info.push("गुरुवार");
  const detail=el("small",info.join(" · "));row.append(detail);return row;
 }
 function card(title){const c=el("section");c.className="card";c.append(el("h2",title));return c}
@@ -124,10 +127,6 @@ function renderCategory(sourceResults,category,firstOnly){
  for(const entry of category.sources){
   const c=card(entry.title+" के अनुसार");
   const proof=el("p","ग्रंथ-संदर्भ — "+entry.reference);proof.className="muted";c.append(proof);
-  if(entry.status==="research"){
-   const status=el("p","शोधाधीन — अभी सार्वजनिक मुहूर्त-गणना उपलब्ध नहीं।");status.className="unresolved";c.append(status,el("p",entry.reason));
-   root.append(c);continue;
-  }
   if(entry.scope){const scope=el("p",entry.scope);scope.className="muted";c.append(scope);}
   const item=sourceResults.find(x=>x.entry.id===entry.id);
   if(!item){c.append(el("p","इस ग्रंथ के लिए गणना उपलब्ध नहीं।"));root.append(c);continue;}
@@ -224,7 +223,7 @@ $("form").addEventListener("submit",async e=>{
      const p=Panchang.getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"});
      const sunrise=p?.sunrise==null?NaN:+new Date(p.sunrise),sunset=p?.sunset==null?NaN:+new Date(p.sunset);
      const intervals=provider({start:sunrise,end:sunset,fields:requestedFields});
-     return folkDay({activity,sunrise,sunset,intervals,masa:p.masa});
+     return folkDay({activity,date:d,sunrise,sunset,intervals,masa:p.masa});
     },
     onProgress:({scanned,total})=>{if(controller===current)$("status").textContent="गणना "+scanned+" / "+total+" दिन"},
     yieldControl:()=>new Promise(resolve=>setTimeout(resolve,0))});
