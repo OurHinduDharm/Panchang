@@ -214,6 +214,7 @@ $("form").addEventListener("submit",async e=>{
   const category=krishiCategories[activity];
   if(!category&&!Object.hasOwn(folkProfiles,activity))throw Error("activity");
   const sourceEntries=category?category.sources.filter(x=>x.status==="available"):[];
+  if(category&&!sourceEntries.length){renderCategory([],category,firstOnly);$("status").textContent=selected.name+" · "+bounds.from+" से "+bounds.to+" · भारतीय मानक समय";return;}
   const requestedFields=category?[...new Set(sourceEntries.flatMap(entry=>entry.kind==="agni"?(entry.id==="agni-hindi-plough"?["nakshatras","tithis","lagnas"]:["nakshatras"]):agricultureSourceFields(entry.id)))]:activities[activity].fields;
   const provider=createMuhurtaIntervalProvider({astronomy,ayanamsa,latitude,longitude});
   if(!category){
