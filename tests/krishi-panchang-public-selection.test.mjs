@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const html=readFileSync(new URL("../krishi-panchang.html",import.meta.url),"utf8");
-const selector=html.match(/<select id="activity">([\\s\\S]*?)<\\/select>/)?.[1]??"";
+const selector=html.match(/<select id="activity">([\s\S]*?)<\/select>/)?.[1]??"";
 
 test("public selector exposes the verified Parashara 132 source-specific harvest rule",()=>{
  assert.match(selector,/value="kpHarvest"/);
