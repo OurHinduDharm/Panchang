@@ -123,8 +123,8 @@ try{
  await page.locator("#activity").selectOption("mushtiGathering");
  await page.locator("#run").click();
  await page.locator("#result").getByText(/व्यतीपाते च भाद्रे च रिक्तायां वैधृतौ/).waitFor();
- assert.match(await page.locator("#result").textContent(),/यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता/);
- assert.doesNotMatch(await page.locator("#result").textContent(),/शोधाधीन|परीक्षणाधीन/);
+ assert.match(await page.locator("#result").textContent(),/यह श्लोक केवल वर्जित समय बताता है/);
+ assert.doesNotMatch(await page.locator("#result").textContent(),/अनुकूल अंतराल|शोधाधीन|परीक्षणाधीन/);
  assert.doesNotMatch(await page.locator("main").innerText(),/शोधाधीन|परीक्षणाधीन/);
  await page.locator("#activity").selectOption("folkBhado");
  await page.locator("#mode").selectOption("custom");
