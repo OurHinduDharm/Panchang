@@ -1,56 +1,70 @@
-// Only sayings with an explicit, calculable Panchang condition are selectable.
-// A collection's traditional attribution is not proof of individual authorship.
+// Only sayings with explicit, computable Panchang conditions are selectable.
+// Traditional attribution is recorded separately from proof of individual authorship.
+import {getWeekdayForIsoDate} from "./location-timezone.mjs";
 export const folkProfiles=Object.freeze({
  folkBhado:Object.freeze({
-  title:"भादों की छठ पर अन्न की बुवाई",
-  source:"देवनारायण द्विवेदी के 2006 संग्रह में प्रकाशित पाठ; भाद्रपद शुक्ल षष्ठी और चन्द्र अनुराधा का संयोग।",
+  title:"भादों की छठ और अनुराधा — अन्न की बुवाई",
+  source:"देवनारायण द्विवेदी सम्पादित ‘घाघ और भड्डरी की कहावतें’ (2006) में प्रकाशित पाठ।",
   fields:Object.freeze(["tithis","nakshatras"]),
   originalText:"भादों की छठ चांदनी, जो अनुराधा होय। ऊबड़ खाबड़ बोय दे, अन्न घनेरा होय।।",
-  meaning:"संग्रह की व्याख्या के अनुसार भादो सुदी छठ को अनुराधा नक्षत्र पड़े तो उस दिन बुवाई का लोक-संकेत है।",
-  sourceRecord:Object.freeze({
-   work:"घाघ और भड्डरी की कहावतें",
-   compiler:"देवनारायण द्विवेदी",
-   publisher:"डायमंड पॉकेट बुक्स",
-   year:2006,
-   extentPages:95,
-   isbn:"81-288-1368-4",
-   printedPage:null,
-   digitalLocator:"पुस्तक के ऑनलाइन अंश — ‘सुकाल’, ‘भादों की छठ’",
-   url:"https://prayog.pustak.org/index.php/books/bookdetails/3731",
-   textVerification:"ONLINE_EXCERPT_VERIFIED",
-   attribution:"परम्परागत घाघ–भड्डरी संग्रह",
-   attributionStatus:"INDIVIDUAL_AUTHORSHIP_UNPROVEN"
-  }),
-  panchangBasis:Object.freeze({
-   month:"lunar-bhadrapada",
-   tithi:"shukla-shashthi",
-   nakshatra:"moon-anuradha"
-  })
+  meaning:"भाद्रपद शुक्ल षष्ठी के दिन चन्द्रमा अनुराधा नक्षत्र में हो तो इसे अन्न की बुवाई के लिए लोक-परम्परा का अनुकूल संकेत माना गया है।",
+  sourceRecord:Object.freeze({work:"घाघ और भड्डरी की कहावतें",compiler:"देवनारायण द्विवेदी",publisher:"डायमंड पॉकेट बुक्स",year:2006,printedPage:null,digitalLocator:"ऑनलाइन पुस्तक-अंश — ‘सुकाल’, ‘भादों की छठ’",url:"https://prayog.pustak.org/index.php/books/bookdetails/3731",textVerification:"ONLINE_EXCERPT_VERIFIED",attribution:"परम्परागत घाघ–भड्डरी संग्रह",attributionStatus:"INDIVIDUAL_AUTHORSHIP_UNPROVEN"}),
+  panchangBasis:Object.freeze({type:"lunar-conjunction",masa:5,tithi:5,nakshatra:16})
+ }),
+ folkAkshaya:Object.freeze({
+  title:"अक्षय तृतीया और गुरुवार — अन्नोत्पत्ति का लोकमत",
+  source:"देवनारायण द्विवेदी सम्पादित ‘घाघ और भड्डरी की कहावतें’ (2006); अक्षय तृतीया सम्बन्धी पाठ।",
+  fields:Object.freeze(["tithis"]),
+  originalText:"अखै तीज तिथि के दिना, गुरु होवे संजुता। तो भाखै यों भड्डरी, निपजै नाज बहुत।।",
+  meaning:"वैशाख शुक्ल तृतीया (अक्षय तृतीया) गुरुवार को पड़े तो इसे अन्न की अच्छी उपज का पारम्परिक लोक-संकेत कहा गया है। गणना वैशाख मास, शुक्ल तृतीया और गुरुवार का संयोग जाँचती है।",
+  sourceRecord:Object.freeze({work:"घाघ और भड्डरी की कहावतें",compiler:"देवनारायण द्विवेदी",publisher:"डायमंड पॉकेट बुक्स",year:2006,printedPage:null,digitalLocator:"ऑनलाइन पुस्तक-अंश — अक्षय तृतीया कहावत",url:"https://prayog.pustak.org/index.php/books/bookdetails/3731",textVerification:"ONLINE_EXCERPT_VERIFIED",attribution:"भड्डरी के नाम से परम्परागत संग्रह",attributionStatus:"INDIVIDUAL_AUTHORSHIP_UNPROVEN"}),
+  panchangBasis:Object.freeze({type:"lunar-weekday",masa:1,tithi:2,weekday:4})
+ }),
+ folkKanyaMeena:Object.freeze({
+  title:"कन्या और मीन संक्रान्ति — धान एवं जौ की कटाई",
+  source:"देवनारायण द्विवेदी सम्पादित ‘घाघ और भड्डरी की कहावतें’ में प्रकाशित कृषि-लोकमत; ऑनलाइन पाठ में फसल-सम्बन्धी खण्ड।",
+  fields:Object.freeze(["sunSigns"]),
+  originalText:"कन्या धान मीनै जौ। जहाँ चाहै तहँवै लौ।।",
+  meaning:"कन्या राशि में सूर्य रहने के समय धान और मीन राशि में सूर्य रहने के समय जौ की कटाई का लोक-संकेत दिया गया है। गणना सूर्य की निरयन राशि के दिन के भीतर आने वाले समय को दिखाती है।",
+  sourceRecord:Object.freeze({work:"घाघ और भड्डरी की कहावतें",compiler:"देवनारायण द्विवेदी",publisher:"डायमंड पॉकेट बुक्स",year:2006,printedPage:null,digitalLocator:"ऑनलाइन पुस्तक-अंश — फसल/बोवाई सम्बन्धी कहावतें",url:"https://prayog.pustak.org/index.php/books/bookdetails/3731",textVerification:"ONLINE_EXCERPT_VERIFIED",attribution:"परम्परागत घाघ–भड्डरी संग्रह",attributionStatus:"INDIVIDUAL_AUTHORSHIP_UNPROVEN"}),
+  panchangBasis:Object.freeze({type:"solar-sign",signs:Object.freeze([5,11])})
  })
 });
 function pieces(rows,start,end,size){
  if(!Array.isArray(rows)||!rows.length)return false;
  let cursor=start;
  for(const row of rows){
-  if(row?.start!==cursor||!Number.isSafeInteger(row.end)||row.end<=cursor||
-     !Number.isInteger(row.index)||row.index<0||row.index>=size)return false;
+  if(row?.start!==cursor||!Number.isSafeInteger(row.end)||row.end<=cursor||!Number.isInteger(row.index)||row.index<0||row.index>=size)return false;
   cursor=row.end;
  }
  return cursor===end;
 }
-export function folkDay({activity,sunrise,sunset,intervals,masa}){
- if(!Object.hasOwn(folkProfiles,activity)||!Number.isSafeInteger(sunrise)||
-    !Number.isSafeInteger(sunset)||sunrise>=sunset||!intervals)return null;
- const {tithis,nakshatras}=intervals;
- if(!pieces(tithis,sunrise,sunset,30)||!pieces(nakshatras,sunrise,sunset,27))return null;
+export function folkDay({activity,date,sunrise,sunset,intervals,masa}){
+ const profile=folkProfiles[activity],basis=profile?.panchangBasis;
+ if(!profile||typeof date!=="string"||!Number.isSafeInteger(sunrise)||!Number.isSafeInteger(sunset)||sunrise>=sunset||!intervals)return null;
  const windows=[],result={status:"calculated",sunrise,sunset,windows,prohibited:[]};
- if(!tithis.some(t=>t.index===5))return result;
- // A daylight Shukla Shashthi cannot span a lunar month boundary.
- if(!Number.isInteger(masa?.index)||masa.index<0||masa.index>11||typeof masa.isAdhika!=="boolean")return null;
- if(masa.index!==5||masa.isAdhika)return result;
- for(const t of tithis)for(const n of nakshatras){
-  const start=Math.max(t.start,n.start),end=Math.min(t.end,n.end);
-  if(t.index===5&&n.index===16&&start<end)windows.push({start,end,tithi:5,nakshatra:16});
+ if(basis.type==="lunar-conjunction"){
+  const {tithis,nakshatras}=intervals;
+  if(!pieces(tithis,sunrise,sunset,30)||!pieces(nakshatras,sunrise,sunset,27)||!Number.isInteger(masa?.index)||typeof masa.isAdhika!=="boolean")return null;
+  if(masa.index!==basis.masa||masa.isAdhika)return result;
+  for(const t of tithis)for(const n of nakshatras){
+   const start=Math.max(t.start,n.start),end=Math.min(t.end,n.end);
+   if(t.index===basis.tithi&&n.index===basis.nakshatra&&start<end)windows.push({start,end,tithi:t.index,nakshatra:n.index});
+  }
+  return result;
  }
- return result;
+ if(basis.type==="lunar-weekday"){
+  const {tithis}=intervals;
+  if(!pieces(tithis,sunrise,sunset,30)||!Number.isInteger(masa?.index)||typeof masa.isAdhika!=="boolean")return null;
+  if(masa.index!==basis.masa||masa.isAdhika||getWeekdayForIsoDate(date)!==basis.weekday)return result;
+  for(const t of tithis)if(t.index===basis.tithi)windows.push({start:t.start,end:t.end,tithi:t.index,weekday:basis.weekday});
+  return result;
+ }
+ if(basis.type==="solar-sign"){
+  const {sunSigns}=intervals;
+  if(!pieces(sunSigns,sunrise,sunset,12))return null;
+  for(const row of sunSigns)if(basis.signs.includes(row.index))windows.push({start:row.start,end:row.end,solarSign:row.index,crop:row.index===5?"धान":"जौ"});
+  return result;
+ }
+ return null;
 }
