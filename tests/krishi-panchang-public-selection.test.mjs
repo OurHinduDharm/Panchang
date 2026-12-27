@@ -10,7 +10,7 @@ const bloggerSnippet=readFileSync(new URL("../docs/krishi-panchang-blogger-snipp
 const selector=html.match(/<select id="activity">([\s\S]*?)<\/select>/)?.[1]??"";
 const folkSelector=html.match(/<select id="folk-activity">([\s\S]*?)<\/select>/)?.[1]??"";
 
-test("public selector exposes activity categories and calculable folk sayings only",()=>{
+test("public date search and standalone folk sayings are separate",()=>{
  for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","mushtiGathering","threshing","storage"])assert.match(selector,new RegExp('value="'+id+'"'));
  for(const id of ["agni-hindi-seed","agni-hindi-plough","mcHarvest","kpHarvest","kpMushti","kpStorage","folkArdra","folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"])assert.doesNotMatch(selector,new RegExp('value="'+id+'"'));
  assert.doesNotMatch(html,/id="search-kind"|id="folk-activity"/);
@@ -18,6 +18,9 @@ test("public selector exposes activity categories and calculable folk sayings on
  assert.match(html,/id="folk-prev"/);
  assert.match(html,/id="folk-next"/);
  assert.match(html,/किसी दिनांक या समयावधि का चयन आवश्यक नहीं है/);
+ assert.match(html,/id="folk-card"/);
+ assert.match(html,/id="folk-position"/);
+ assert.match(html,/कृषि कहावतें और क्षेत्रीय लोकमत/);
 });
 
 test("each public category contains only complete available source profiles",()=>{
