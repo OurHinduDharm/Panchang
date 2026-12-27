@@ -66,9 +66,9 @@ test("page includes the separate Parashara source note, glossary and FAQ without
  assert.match(bloggerSnippet,/कृषि-कहावतें कहाँ और कैसे पढ़ें/);
  assert.equal(folkProfiles.folkAkshaya.originalText,"अखै तीज तिथि के दिना, गुरु होवे संजूत। तो भाखैं यों भड्डरी, उपजै नाज बहूत।।");
  assert.doesNotMatch(html,/खोज का प्रकार.*लोकमत|लोकमत.*समयावधि/);
- assert.match(bloggerSnippet,/खेती में मुहूर्त के साथ व्यावहारिक परिस्थितियाँ/);
- assert.match(bloggerSnippet,/क्या यह सब्जियों की बुवाई का मासवार कैलेंडर है/);
- assert.match(bloggerSnippet,/पकी फसल को नुकसान होने की आशंका में केवल मुहूर्त की प्रतीक्षा न करें/);
+ assert.match(bloggerSnippet,/कृषि-मुहूर्त और खेती का व्यावहारिक अनुभव/);
+ assert.match(bloggerSnippet,/कृषि पंचांग में किन कार्यों के मुहूर्त देख सकते हैं/);
+ assert.match(bloggerSnippet,/स्थानीय मौसम, खेत की दशा और फसल की परिपक्वता/);
 });
 
 test("all 60 karana half-tithi labels follow the traditional sequence",()=>{
