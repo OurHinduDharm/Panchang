@@ -9,8 +9,8 @@ const folkSelector=html.match(/<select id="folk-activity">([\s\S]*?)<\/select>/)
 
 test("public selector exposes activity categories and calculable folk sayings only",()=>{
  for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","mushtiGathering","threshing","storage"])assert.match(selector,new RegExp('value="'+id+'"'));
- for(const id of ["folkBhado","folkAkshaya","folkKanyaMeena"])assert.match(folkSelector,new RegExp('value="'+id+'"'));
- for(const id of ["agni-hindi-seed","agni-hindi-plough","mcHarvest","kpHarvest","kpMushti","kpStorage","folkArdra","folkBhado","folkAkshaya","folkKanyaMeena"])assert.doesNotMatch(selector,new RegExp('value="'+id+'"'));
+ for(const id of ["folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"])assert.match(folkSelector,new RegExp('value="'+id+'"'));
+ for(const id of ["agni-hindi-seed","agni-hindi-plough","mcHarvest","kpHarvest","kpMushti","kpStorage","folkArdra","folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"])assert.doesNotMatch(selector,new RegExp('value="'+id+'"'));
  assert.match(html,/id="search-kind"/);
 });
 
@@ -37,7 +37,7 @@ test("harvest shows two independent source profiles",()=>{
 });
 
 test("all folk selector entries render a text, meaning and calculable basis",()=>{
- assert.deepEqual(Object.keys(folkProfiles),["folkBhado","folkAkshaya","folkKanyaMeena"]);
+ assert.deepEqual(Object.keys(folkProfiles),["folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"]);
  for(const profile of Object.values(folkProfiles)){
   assert.ok(profile.originalText);
   assert.ok(profile.meaning);
