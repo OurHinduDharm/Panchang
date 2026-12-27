@@ -120,3 +120,9 @@ test("folk occurrence search retries valid dates and keeps internal calculation 
  assert.match(page,/\+selected\.name/);
  assert.doesNotMatch(page,/गणना-अपूर्ण दिनों के कारण|दिन की गणना उपलब्ध नहीं/);
 });
+
+test("prohibited periods receive a restrained red visual treatment",()=>{
+ assert.match(html,/details\\.prohibition-disclosure\\{[^}]*background:#fff5f3/);
+ assert.match(html,/details\\.prohibition-disclosure>summary\\{color:#a12518\\}/);
+ assert.equal((page.match(/d\\.classList\\.add\\("prohibition-disclosure"\\)/g)||[]).length,2);
+});
