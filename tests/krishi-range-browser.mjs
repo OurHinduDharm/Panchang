@@ -144,7 +144,7 @@ try{
  await page.locator("#result h2").filter({hasText:/कृषि लोकमत/}).waitFor();
  assert.doesNotMatch(await page.locator("#result").textContent(),/गणना उपलब्ध नहीं|निषिद्ध काल/);
  assert.match(await page.locator("#result").textContent(),/भादों की छठ चांदनी/);
- assert.match(await page.locator("#result").textContent(),/व्यक्तिगत लेखकत्व प्रमाणित नहीं|NOT_ATTRIBUTED_TO_GHAGH_BHADDARI|INDIVIDUAL_AUTHORSHIP_UNPROVEN/);
+ assert.match(await page.locator("#result").textContent(),/व्यक्तिगत लेखकत्व प्रमाणित नहीं|यह घाघ–भड्डरी का पाठ नहीं है/);
  assert.match(await page.locator("#result .result-row").allTextContents().then(a=>a.join(" ")),/अनुराधा नक्षत्र.*शुक्ल षष्ठी/);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.waitForFunction(()=>!document.querySelector("#run")?.disabled);
