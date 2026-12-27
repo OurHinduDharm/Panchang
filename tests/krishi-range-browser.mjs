@@ -98,7 +98,7 @@ try{
   }
   if(id==="treePlanting"){
    const results=page.locator("#result .card").nth(1),rows=results.locator(".result-row"),more=results.locator(".result-more");
-   const total=Number((await results.locator("p").first().textContent()).match(/^([0-9]+) अनुकूल अंतराल/)[1]);
+   const total=Number((await results.locator("p").nth(1).textContent()).match(/^([0-9]+) अनुकूल अंतराल/)[1]);
    const groups=results.locator(".result-day");
    assert.equal(await groups.count(),12);
    assert.ok(await more.isVisible(),"Monthly tree planting fixture must exercise pagination");
