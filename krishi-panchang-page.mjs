@@ -118,8 +118,10 @@ function appendPagedRows(container,rows,renderRow){
 function render(r,activity,firstOnly){
  const root=$("result"),{title,source}=activities[activity];
  if(Object.hasOwn(folkProfiles,activity)){
-  const c=card("कृषि लोकमत · "+title);
-  c.append(el("p",source),el("p",r.scanned+" दिन जाँचे"));
+  const c=card("कृषि लोकमत · "+title),profile=folkProfiles[activity],record=profile.sourceRecord;
+  c.append(el("p",profile.originalText),el("p",profile.meaning),el("p",source));
+  const provenance=el("small","स्रोत-संकलन: "+record.compiler+" · "+record.work+" · "+record.publisher+" ("+record.year+")। मुद्रित पृष्ठ उपलब्ध नहीं; व्यक्तिगत लेखकत्व प्रमाणित नहीं।");
+  provenance.className="muted";c.append(provenance,el("p",r.scanned+" दिन जाँचे"));
   if(firstOnly&&r.next)c.append(resultRow(r.next,r.next.phase==="active"?"अभी यह संयोग है":"अगला संयोग"));
   else if(firstOnly&&r.nextStatus==="unresolved")c.append(el("p","अधूरी गणना के कारण अगला संयोग निश्चित नहीं है।"));
   else if(r.matches.length)appendPagedRows(c,r.matches,w=>resultRow(w,null,{showDate:false}));
