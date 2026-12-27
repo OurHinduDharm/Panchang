@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {krishiCategories} from "../krishi-panchang-categories.mjs";
 import {folkProfiles} from "../krishi-lokmat.mjs";
 const html=readFileSync(new URL("../krishi-panchang.html",import.meta.url),"utf8");
-const selector=html.match(/<select id="activity">([\\s\\S]*?)<\\/select>/)?.[1]??"";
+const selector=html.match(/<select id="activity">([\s\S]*?)<\/select>/)?.[1]??"";
 
 test("public selector exposes activity categories and calculable folk sayings only",()=>{
  for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","mushtiGathering","threshing","storage","folkBhado","folkAkshaya","folkKanyaMeena"])assert.match(selector,new RegExp('value="'+id+'"'));
