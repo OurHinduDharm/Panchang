@@ -119,11 +119,9 @@ try{
   assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं —/).count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
- await page.locator("#activity").selectOption("mushtiGathering");
- await page.locator("#run").click();
- await page.locator("#result").getByText(/शोधाधीन/).waitFor();
- assert.equal(await page.locator("#result .result-row").count(),0);
- assert.match(await page.locator("#result").textContent(),/कृषिखण्ड 133/);
+ assert.doesNotMatch(await page.locator("#activity").innerText(),/मुष्टिग्रहण/);
+ assert.match(await page.locator("#krishi-shabdavali").textContent(),/मुष्टिग्रहण/);
+ assert.doesNotMatch(await page.locator("main").innerText(),/शोधाधीन|परीक्षणाधीन/);
  await page.locator("#activity").selectOption("folkBhado");
  await page.locator("#mode").selectOption("custom");
  await page.locator("#from").fill("2026-09-01");
@@ -135,7 +133,19 @@ try{
  assert.match(await page.locator("#result").textContent(),/व्यक्तिगत लेखकत्व प्रमाणित नहीं/);
  assert.match(await page.locator("#result .result-row").allTextContents().then(a=>a.join(" ")),/अनुराधा नक्षत्र.*शुक्ल षष्ठी/);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.locator("#activity").selectOption("folkAkshaya");
+ await page.locator("#run").click();
+ assert.match(await page.locator("#result").textContent(),/अखै तीज तिथि के दिना/);
+ assert.match(await page.locator("#result").textContent(),/वैशाख शुक्ल तृतीया/);
+ await page.locator("#activity").selectOption("folkKanyaMeena");
+ await page.locator("#mode").selectOption("year");
+ await page.locator("#date").fill("2027-06-21");
+ await page.locator("#run").click();
+ await page.locator("#result").getByText(/कन्या धान मीनै जौ/).waitFor();
+ assert.match(await page.locator("#result").textContent(),/सूर्य .* राशि में/);
+ assert.ok(await page.locator("#result .result-row").count()>0);
  await page.locator("#activity").selectOption("seedSowing");
+ await page.locator("#mode").selectOption("day");
  await page.locator("#mode").selectOption("next");
  await page.locator("#date").fill("2027-06-21");
  await page.locator("#run").click();
