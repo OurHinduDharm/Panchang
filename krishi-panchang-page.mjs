@@ -41,7 +41,7 @@ let folkIndex=0;
 const folkEntries=Object.entries(folkProfiles);
 function renderFolkSaying(){
  const [,profile]=folkEntries[folkIndex],record=profile.sourceRecord,root=$("folk-card");
- root.replaceChildren();
+ root.textContent="";
  const title=el("h3",profile.title),quote=el("p","“"+profile.originalText+"”"),meaning=el("p",profile.meaning);
  quote.className="folk-quote";meaning.className="folk-meaning";
  const sourceText=record.compiler==="William Crooke"?"स्रोत: William Crooke, "+record.work+" ("+record.year+"), ‘Adra’ प्रविष्टि।":"संग्रह: "+record.compiler+" सम्पादित ‘"+record.work+"’ ("+record.year+")।";
