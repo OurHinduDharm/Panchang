@@ -85,8 +85,9 @@ async function searchFolkOccurrence(direction){
   const fields=profile.fields;
   const now=Date.now(),today=getIsoDateInTimeZone(now,zone);
   let date=direction==="next"?(today<folkMinDate?folkMinDate:today):(today>folkMaxDate?folkMaxDate:today);
-  let scanned=0,unavailable=0,found=null;
-  while(date>=folkMinDate&&date<=folkMaxDate){
+  const targetCount=profile.panchangBasis.type==="nakshatra-crop-pairs"?6:1;
+  let scanned=0,unavailable=0,found=[];
+  while(date>=folkMinDate&&date<=folkMaxDate&&found.length<targetCount){
    if(token!==folkSearchToken)return;
    const at=zonedDateTimeToUtc(date,12,0,zone);
    let day=null;
@@ -108,8 +109,13 @@ async function searchFolkOccurrence(direction){
     }catch(error){day=null}
    }
    if(day){
-    const windows=day.windows.filter(w=>direction==="next"?w.end>now:w.end<=now);
-    if(windows.length){found={date,window:direction==="next"?windows[0]:windows[windows.length-1]};break;}
+    const windows=day.windows
+     .filter(w=>direction==="next"?w.end>now:w.end<=now)
+     .sort((a,b)=>direction==="next"?a.start-b.start:b.start-a.start);
+    for(const window of windows){
+     found.push({date,window});
+     if(found.length>=targetCount)break;
+    }
    }
    if(!day)unavailable++;
    scanned++;
@@ -120,9 +126,12 @@ async function searchFolkOccurrence(direction){
    date=addIsoCalendarDays(date,direction==="next"?1:-1);
   }
   if(token!==folkSearchToken)return;
-  if(found){
-   $("folk-occurrence").append(folkResultRow(found.window,found.date,profile));
-   $("folk-search-status").textContent=(direction==="next"?"अगला":"पिछला")+" संयोग · "+selected.name;
+  if(found.length){
+   for(const match of found)$("folk-occurrence").append(folkResultRow(match.window,match.date,profile));
+   const label=targetCount>1?(direction==="next"?"अगले ":"पिछले ")+found.length+" संयोग":"एक "+(direction==="next"?"अगला":"पिछला")+" संयोग";
+   $("folk-search-status").textContent=(unavailable
+    ?"उपलब्ध गणना में मिले "+found.length+" संयोग"
+    :label)+" · "+selected.name;
   }else{
    $("folk-search-status").textContent=unavailable
     ?"खोज-सीमा में कुछ दिनों की गणना उपलब्ध नहीं रही; इसलिए निकटतम संयोग की पुष्टि नहीं हो सकी।"
