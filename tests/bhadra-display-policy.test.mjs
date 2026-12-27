@@ -166,3 +166,52 @@ test("Muhurta engine routes the shared Bhadra display result through the separat
  assert.ok(source.includes('import {muhurtaBhadraFlags} from "./bhadra-policy.mjs"'));
  assert.ok(source.includes('muhurtaBhadraFlags(vishti,{exception:request.bhadraException})'));
 });
+
+
+const muhurtaBhadraDay={
+ sunrise:d("06:50"),sunset:d("17:20"),
+ previousSunset:d("17:20","2026-12-02"),nextSunrise:d("06:51","2026-12-04")
+};
+function muhurtaBhadraRow({moonRashi=4,karanaIndex=2,start=d("10:55"),end=d("12:00")}={}){
+ return {
+  start,end,weekday:0,tithi:3,nakshatra:13,
+  lagna:{rashi:1},
+  grahas:{
+   sun:{rashi:1},moon:{rashi:moonRashi},mars:{rashi:1},mercury:{rashi:1},
+   jupiter:{rashi:1},venus:{rashi:1},saturn:{rashi:1}
+  },
+  limbs:{karanaName:"विष्टि",karanaIndex,tithi:3,nakshatra:13,pada:1},
+  yoga:{barred:false}
+ };
+}
+test("evaluateRow does not auto-allow ordinary day/night Bhadra parihara",async()=>{
+ const {evaluateRow}=await import("../muhurta-engine/rules.mjs");
+ const result=evaluateRow(muhurtaBhadraRow(),{activity:"buy",birth:{}},muhurtaBhadraDay);
+ assert.equal(result.bhadra.reason,"day-night");
+ assert.ok(result.missing.includes("bhadra-day-night-parihara-requires-non-deferrable-work"));
+ assert.ok(!result.relieved.includes("bhadra-day-night-non-deferrable-parihara"));
+ assert.equal(result.status,"unresolved");
+});
+test("evaluateRow accepts day/night parihara only under explicit non-deferrable scope",async()=>{
+ const {evaluateRow}=await import("../muhurta-engine/rules.mjs");
+ const result=evaluateRow(muhurtaBhadraRow(),{activity:"buy",birth:{},bhadraException:"day-night-non-deferrable"},muhurtaBhadraDay);
+ assert.equal(result.bhadra.reason,"day-night");
+ assert.ok(result.relieved.includes("bhadra-day-night-non-deferrable-parihara"));
+ assert.ok(!result.missing.some(x=>x.startsWith("bhadra-")));
+ assert.equal(result.status,"matched");
+});
+test("evaluateRow keeps Svarga residence separate and unresolved",async()=>{
+ const {evaluateRow}=await import("../muhurta-engine/rules.mjs");
+ const result=evaluateRow(muhurtaBhadraRow({moonRashi:1}),{activity:"buy",birth:{},bhadraException:"day-night-non-deferrable"},muhurtaBhadraDay);
+ assert.equal(result.bhadra.reason,"residence");
+ assert.ok(result.missing.includes("bhadra-residence-effect-unresolved"));
+ assert.ok(!result.relieved.some(x=>x.startsWith("bhadra-")));
+ assert.equal(result.status,"unresolved");
+});
+test("evaluateRow keeps an unrelieved Martya Bhadra excluded",async()=>{
+ const {evaluateRow}=await import("../muhurta-engine/rules.mjs");
+ const result=evaluateRow(muhurtaBhadraRow({karanaIndex:1}),{activity:"buy",birth:{}},muhurtaBhadraDay);
+ assert.equal(result.bhadra.state,"avoid");
+ assert.ok(result.failed.includes("bhadra"));
+ assert.equal(result.status,"excluded");
+});
