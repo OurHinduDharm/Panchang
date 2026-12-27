@@ -8,7 +8,6 @@ import {evaluateAgricultureSource} from "../agriculture-source-profiles.mjs";
 const html=readFileSync(new URL("../krishi-panchang.html",import.meta.url),"utf8");
 const bloggerSnippet=readFileSync(new URL("../docs/krishi-panchang-blogger-snippet.html",import.meta.url),"utf8");
 const selector=html.match(/<select id="activity">([\s\S]*?)<\/select>/)?.[1]??"";
-const folkSelector=html.match(/<select id="folk-activity">([\s\S]*?)<\/select>/)?.[1]??"";
 
 test("public date search and standalone folk sayings are separate",()=>{
  for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","mushtiGathering","threshing","storage"])assert.match(selector,new RegExp('value="'+id+'"'));
