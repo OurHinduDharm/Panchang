@@ -47,7 +47,6 @@ try{
  assert.match(guide,/<h3>कृषि-पाराशर 132 — पकी फसल की कटाई<\/h3>/);
  await page.locator("#date").fill("2027-06-22"); // Tuesday, explicit seed prohibition.
  await page.locator("#search-kind").selectOption("activity");
- await page.locator("#search-kind").selectOption("activity");
  await page.locator("#activity").selectOption("seedSowing");
  await page.locator("#run").click();
  await page.locator("#result").getByText(/ग्रंथ में स्पष्ट निषिद्ध काल/).waitFor();
@@ -163,6 +162,7 @@ try{
  await page.locator("#result").getByText(/कन्या धान मीनै जौ/).waitFor();
  assert.match(await page.locator("#result").textContent(),/सूर्य .* राशि में/);
  assert.ok(await page.locator("#result .result-row").count()>0);
+ await page.locator("#search-kind").selectOption("activity");
  await page.locator("#activity").selectOption("seedSowing");
  await page.locator("#mode").selectOption("day");
  await page.locator("#mode").selectOption("next");
