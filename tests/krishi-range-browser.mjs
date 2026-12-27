@@ -30,6 +30,11 @@ try{
  await page.goto(origin+"/krishi-panchang.html");
  await page.locator("#selected").getByText(/पिथौरागढ़/).waitFor();
  assert.equal(await page.locator("#date").inputValue(),"2026-12-14");
+ const karanaLabels=await page.evaluate(async()=>{
+  const m=await import("/krishi-panchang-labels.mjs");
+  return [m.karanaName(6),m.karanaName(55),m.karanaName(56),m.karanaName(59)];
+ });
+ assert.deepEqual(karanaLabels,["विष्टि (भद्रा)","विष्टि (भद्रा)","शकुनि","किंस्तुघ्न"]);
  await page.locator("#day-next").click();
  assert.equal(await page.locator("#date").inputValue(),"2026-12-15");
  assert.match(await page.locator("#selected-date").textContent(),/15.*2026/);
