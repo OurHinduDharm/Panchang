@@ -20,6 +20,15 @@ export const folkProfiles=Object.freeze({
   sourceRecord:Object.freeze({work:"घाघ और भड्डरी की कहावतें",compiler:"देवनारायण द्विवेदी",publisher:"डायमंड पॉकेट बुक्स",year:2006,printedPage:null,digitalLocator:"ऑनलाइन अंश — पाठ-भेद ‘संजूत’",url:"https://prayog.pustak.org/index.php/books/bookdetails/3731",textVerification:"VARIANT_TEXT_VERIFIED",attribution:"भड्डरी के नाम से परम्परागत संग्रह",attributionStatus:"INDIVIDUAL_AUTHORSHIP_UNPROVEN"}),
   panchangBasis:Object.freeze({type:"lunar-weekday",masa:1,tithi:2,weekday:4})
  }),
+ folkChitraAdra:Object.freeze({
+  title:"चित्रा में गेहूँ, आर्द्रा में धान — बुवाई का लोकमत",
+  source:"William Crooke, A Rural and Agricultural Glossary of the Northwestern Provinces and Oudh (1888), पृष्ठ 13, ‘Adra’ प्रविष्टि। उपलब्ध ऑनलाइन पाठ OCR है और पृष्ठ स्वयं अप्रमाणित चिह्नित है; मूल स्कैन से अक्षर-पुष्टि शेष।",
+  fields:Object.freeze(["nakshatras"]),
+  originalText:"चित्रा गेहूँ, आर्द्रा धान। न ओके गेरुई, न ओके घाम।।",
+  meaning:"लोकपाठ में चित्रा नक्षत्र में बोए गेहूँ को गेरुई (रतुआ रोग) से और आर्द्रा में बोए धान को घाम (तपन) से सुरक्षित रहने का पारम्परिक संकेत दिया गया है। यह लोकविश्वास का कथन है, कृषि-रोग नियंत्रण की वैज्ञानिक गारंटी नहीं।",
+  sourceRecord:Object.freeze({work:"A Rural and Agricultural Glossary of the Northwestern Provinces and Oudh",compiler:"William Crooke",year:1888,printedPage:13,digitalLocator:"‘Adra’ प्रविष्टि; Wisdomlib पर उपलब्ध OCR पाठ, मूल पृष्ठ का प्रूफरीड सत्यापन शेष",url:"https://www.wisdomlib.org/history/book/rural-and-agricultural-glossary/d/doc1879581.html",textVerification:"HISTORICAL_OCR_UNPROOFREAD",attribution:"क्षेत्रीय कृषि-लोककथन; घाघ–भड्डरी लेखकत्व का दावा नहीं",attributionStatus:"NOT_ATTRIBUTED_TO_GHAGH_BHADDARI"}),
+  panchangBasis:Object.freeze({type:"nakshatra-crop-pairs",pairs:Object.freeze([{nakshatra:13,crop:"गेहूँ"},{nakshatra:5,crop:"धान"}])})
+ }),
  folkKanyaMeena:Object.freeze({
   title:"कन्या और मीन संक्रान्ति — धान एवं जौ की कटाई",
   source:"प्रचलित लोकपाठ (द्वितीयक लोक-स्रोत); देवनारायण द्विवेदी (2006) के उपलब्ध ऑनलाइन अंशों में इसकी उपस्थिति अप्रमाणित।",
@@ -58,6 +67,15 @@ export function folkDay({activity,date,sunrise,sunset,intervals,masa}){
   if(!pieces(tithis,sunrise,sunset,30)||!Number.isInteger(masa?.index)||typeof masa.isAdhika!=="boolean")return null;
   if(masa.index!==basis.masa||masa.isAdhika||getWeekdayForIsoDate(date)!==basis.weekday)return result;
   for(const t of tithis)if(t.index===basis.tithi)windows.push({start:t.start,end:t.end,tithi:t.index,weekday:basis.weekday,masaIndex:masa.index});
+  return result;
+ }
+ if(basis.type==="nakshatra-crop-pairs"){
+  const {nakshatras}=intervals;
+  if(!pieces(nakshatras,sunrise,sunset,27))return null;
+  for(const row of nakshatras){
+   const pair=basis.pairs.find(item=>item.nakshatra===row.index);
+   if(pair)windows.push({start:row.start,end:row.end,nakshatra:row.index,crop:pair.crop,activity:"बुवाई"});
+  }
   return result;
  }
  if(basis.type==="solar-sign"){
