@@ -39,8 +39,10 @@ test("Akshaya Tritiya saying requires Vaishakha Shukla Tritiya and Thursday",()=
 });
 
 test("Kanya and Meena solar signs show only their own crop windows",()=>{
- const r=folkDay({...day,date:"2027-09-17",activity:"folkKanyaMeena",intervals:{sunSigns:[part(4,0,20),part(5,20,70),part(11,70)]}});
- assert.deepEqual(r.windows,[{start:20,end:70,solarSign:5,crop:"धान"},{start:70,end:100,solarSign:11,crop:"जौ"}]);
+ const kanya=folkDay({...day,date:"2027-09-17",activity:"folkKanyaMeena",intervals:{sunSigns:[part(4,0,20),part(5,20,70),part(6,70)]}});
+ const meena=folkDay({...day,date:"2027-03-17",activity:"folkKanyaMeena",intervals:{sunSigns:[part(10,0,20),part(11,20,70),part(0,70)]}});
+ assert.deepEqual(kanya.windows,[{start:20,end:70,solarSign:5,crop:"धान"}]);
+ assert.deepEqual(meena.windows,[{start:20,end:70,solarSign:11,crop:"जौ"}]);
 });
 
 test("unsupported saying and incomplete interval coverage stay unavailable",()=>{
@@ -69,11 +71,11 @@ test("tithi and Anuradha transitions are intersected before the next-time search
  assert.equal(r.next.end,sunrise+4*3600000);
 });
 
-test("Chitra wheat and Ardra paddy folk saying returns only its two stated nakshatra windows",()=>{
- const r=folkDay({...day,date:"2027-06-22",activity:"folkChitraAdra",intervals:{nakshatras:[part(4,0,20),part(13,20,60),part(5,60,90),part(6,90)]}});
- assert.deepEqual(r.windows,[
-  {start:20,end:60,nakshatra:13,crop:"गेहूँ",activity:"बुवाई"},
-  {start:60,end:90,nakshatra:5,crop:"धान",activity:"बुवाई"}
- ]);
+test("Chitra wheat and Ardra paddy folk saying returns each crop only in its own nakshatra",()=>{
+ const chitra=folkDay({...day,date:"2027-06-22",activity:"folkChitraAdra",intervals:{nakshatras:[part(12,0,20),part(13,20,60),part(14,60)]}});
+ const ardra=folkDay({...day,date:"2027-06-23",activity:"folkChitraAdra",intervals:{nakshatras:[part(4,0,20),part(5,20,60),part(6,60)]}});
+ assert.deepEqual(chitra.windows,[{start:20,end:60,nakshatra:13,crop:"गेहूँ",activity:"बुवाई"}]);
+ assert.deepEqual(ardra.windows,[{start:20,end:60,nakshatra:5,crop:"धान",activity:"बुवाई"}]);
+ assert.equal(folkDay({...day,date:"2027-06-22",activity:"folkChitraAdra",intervals:{nakshatras:[part(4,0,20),part(13,20,60),part(14,60)]}}),null);
  assert.equal(folkDay({...day,date:"2027-06-22",activity:"folkChitraAdra",intervals:{nakshatras:[part(6)]}}).windows.length,0);
 });
