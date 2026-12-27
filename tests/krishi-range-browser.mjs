@@ -138,8 +138,9 @@ try{
  assert.match(await page.locator("#result").textContent(),/अखै तीज तिथि के दिना/);
  assert.match(await page.locator("#result").textContent(),/वैशाख शुक्ल तृतीया/);
  await page.locator("#activity").selectOption("folkKanyaMeena");
- await page.locator("#mode").selectOption("year");
- await page.locator("#date").fill("2027-06-21");
+ await page.locator("#mode").selectOption("custom");
+ await page.locator("#from").fill("2027-09-18");
+ await page.locator("#to").fill("2027-09-20");
  await page.locator("#run").click();
  await page.locator("#result").getByText(/कन्या धान मीनै जौ/).waitFor();
  assert.match(await page.locator("#result").textContent(),/सूर्य .* राशि में/);
