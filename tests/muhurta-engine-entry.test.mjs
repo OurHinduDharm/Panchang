@@ -77,6 +77,7 @@ test("Dvandvabhaya is limited to calamity restoration and exempts kalashuddhi",(
   const ordinary=grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaDvandvabhaya",
     restorationConfirmed:true,restorationCause:"ordinary-renovation"});
   assert.ok(ordinary.failed.includes("ordinary-renovation-is-not-dvandvabhaya"));
+  assert.notEqual(ordinary.profile.kalashuddhi,"exempt-under-vasistha");
   const unknown=grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaDvandvabhaya",
     restorationConfirmed:true,restorationCause:"other-calamity"});
   assert.ok(unknown.missing.includes("other-calamity-source-scope"));
@@ -98,6 +99,8 @@ test("engine integration keeps all three research profiles unresolved, never pub
     for(const row of day.rows){
       assert.equal(row.decision.status==="matched",false);
       assert.ok(row.decision.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
+      assert.equal(row.decision.grihaPravesha.type,request.activity);
+      assert.equal(row.decision.ritual.vastuPujaRequired,true);
       assert.ok(!row.decision.failed.some(x=>x.startsWith("door-")||x.startsWith("kalasha-")||
         x==="entry-moon"||x.startsWith("occupied-")||x.startsWith("eighth-from-")));
     }
