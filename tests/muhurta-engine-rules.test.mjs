@@ -59,8 +59,9 @@ test("day filters, bhadra relief, mandatory inputs and scoped exceptions",()=>{
   assert.deepEqual(check("shantika",{ritualScope:"naimittika-shanti"}).relieved,["guruPhase","shukraPhase"]);
   assert.ok(check("shantika",{ritualScope:"discretionary"}).failed.includes("guruPhase"));
   assert.ok(check("vrata-start",{ruleScope:"fixed-or-special"}).missing.includes("vrata-specific-vidhi"));
-  assert.ok(check("grihapraveshaRestored",{confirmedRestored:true}).relieved.includes("restored-house-phase-exception"));
-  assert.ok(check("grihapraveshaNew").failed.includes("guruPhase-asta"));
+  assert.ok(check("grihapraveshaDvandvabhaya",{restorationConfirmed:true,restorationCause:"fire"}).relieved.includes("restored-house-phase-exception"));
+  assert.ok(check("grihapraveshaApoorva").failed.includes("guruPhase-asta"));
+  assert.ok(!check("grihapraveshaSupoorva",{journeyReturnConfirmed:true,kalashuddhiTradition:"vasistha"}).failed.includes("guruPhase-asta"));
   assert.ok(check("travel",{sameDayEntry:true}).missing.includes("destination-entry-muhurta"));
   assert.ok(check("buy",{require:["tara"]}).missing.includes("tara-context"));
   assert.throws(()=>check("buy",{require:["bogus"]}));
@@ -150,7 +151,7 @@ test("unresolved conditions are never substituted by an invented prohibition or 
   }
   const r=day.rows[0];
   const g={...r.grahas,moon:{...r.grahas.moon,nature:"uncertain"}};
-  for(const activity of ["vivaha","annaprashana","upanayana","grihapraveshaNew"])
+  for(const activity of ["vivaha","annaprashana","upanayana","grihapraveshaApoorva"])
     assert.ok(evaluateRow({...r,grahas:g},{activity},day).missing.includes("graha-nature"));
   const star=evaluateRow({...r,nakshatra:3},{activity:"buy"},day);
   assert.ok(star.missing.includes("buy-star-not-specified"));
