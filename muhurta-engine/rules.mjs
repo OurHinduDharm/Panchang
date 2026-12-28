@@ -1,4 +1,4 @@
-import {bhadraResidencePeriods,bhadraDisplayPeriods} from "../bhadra-display-policy.mjs";
+import {bhadraResidencePeriods,bhadraMuhurtaPeriods} from "../bhadra-display-policy.mjs";
 import {ceremonyScreen,ceremonyScreenIds} from "../muhurta-ceremony-screens.mjs";
 import {shantiAnushthanaScreen,vrataFirstOrUdyapanaScreen} from "../devotional-muhurta.mjs";
 import {panchakaRahita,tradeNakshatra,travelShoola} from "../muhurta-source-rules.mjs";
@@ -18,7 +18,7 @@ function bhadra(row,solar){
   // existing residence rule on this constant sign and split at local sunset.
   const [{niwas}]=bhadraResidencePeriods(row.start,row.end,()=>30*(row.grahas.moon.rashi-1));
   const half=row.limbs.karanaIndex%2?"पूर्वार्ध":"उत्तरार्ध";
-  const [period]=bhadraDisplayPeriods({...solar,start:row.start,end:row.end,niwas,bhadraHalf:half});
+  const [period]=bhadraMuhurtaPeriods({...solar,start:row.start,end:row.end,niwas,bhadraHalf:half});
   return {state:period.state,reason:period.reason,niwas,half,source:"MC 1.43–45"};
 }
 
@@ -112,7 +112,8 @@ export function evaluateRow(row,request,day){
   if(!adhocShanti&&!specialVrata){
     if(row.yoga.barred)failed.push("nitya-yoga-"+limbs.yogaName);
     if(vishti.state==="avoid")failed.push("bhadra");
-    if(vishti.state==="unknown")missing.push("bhadra");
+    if(vishti.state==="unknown")missing.push("bhadra-"+vishti.reason);
+    if(vishti.state==="conditional")missing.push("bhadra-parihara-urgency-unconfirmed");
     if(vishti.state==="relief")relieved.push("bhadra-"+vishti.reason);
   }
   if(row.calendar&&!specialVrata){
