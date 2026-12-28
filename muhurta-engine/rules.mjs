@@ -210,8 +210,7 @@ export function evaluateRow(row,request,day){
   }else{
     const screen=ceremonyScreen(activity,{weekday,tithi,nakshatra,lagna:lagna.rashi,
       ayana:g.sun.rashi>=10||g.sun.rashi<=3?"U":"D",month:row.calendar?row.calendar.masa.month:request.month});
-    apply(screen,activity==="annaprashana"?["birth-relative-lagna-navamsa","planetary-houses","tithi-kshaya"]:
-      entry?["guru-shukra-phases","door-direction-nakshatra","birth-relative-lagna","house-4-8-purity"]:[]);
+    apply(screen,activity==="annaprashana"?["birth-relative-lagna-navamsa","planetary-houses","tithi-kshaya"]:[]);
     if(activity==="annaprashana")annaprashana(row,request,day,result);
     if(activity==="devapratishtha")requirePhases(row,result);
     if(activity==="akshararambha"){
