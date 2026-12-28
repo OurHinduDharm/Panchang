@@ -23,6 +23,18 @@ export function bhadraDisplayPeriods({start,end,niwas,bhadraHalf,sunrise,sunset,
   }
   return out;
 }
+// Muhurta decisions are stricter than the daily Panchang's informational display.
+// MC 1.44's day/night parihara is limited by Piyushadhara to urgent work;
+// MC 1.45's residence result is not, by itself, a universally reconciled clearance.
+export function bhadraMuhurtaPeriods(input={}){
+ const periods=bhadraDisplayPeriods(input);
+ return periods.map(period=>{
+  if(period.state!=="relief")return period;
+  if(period.reason==="day-night")return {...period,state:"conditional",reason:"day-night-urgency-required"};
+  if(period.reason==="residence")return {...period,state:"unknown",reason:"residence-opinion-unresolved"};
+  return {...period,state:"unknown",reason:"unclassified-parihara"};
+ });
+}
 export function bhadraDisplayState(periods,referenceNow){
   const now=ms(referenceNow);
   const active=periods.find(p=>ms(p.start)<=now&&now<ms(p.end));
