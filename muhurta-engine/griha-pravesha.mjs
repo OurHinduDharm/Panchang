@@ -170,9 +170,17 @@ function applySelectedSourceProfile(row,request,profile,failed,missing,pending){
     else if(ghata.status==="excluded-by-this-cycle")failed.push("dharmasindhu-ghata-chakra");
     pending.push("dharmasindhu-counting-and-commentary-scope-review");
   }else{
-    const moon=checks.naradaPurana.moonHouse;
-    if(moon.status==="unavailable")missing.push("narada-moon-house");
-    else if(moon.status==="candidate-exclusion")failed.push("narada-moon-house-"+moon.house);
+    const reading=request.narada5618Reading;
+    if(reading==null){
+      missing.push("narada-56-718-reading-choice");
+    }else if(reading!=="himanshuna"){
+      throw new RangeError('narada5618Reading must be "himanshuna" to activate the Moon-house reading');
+    }else{
+      profile.narada5618Reading="हिमांशुना";
+      const moon=checks.naradaPurana.moonHouse;
+      if(moon.status==="unavailable")missing.push("narada-moon-house");
+      else if(moon.status==="candidate-exclusion")failed.push("narada-moon-house-"+moon.house);
+    }
     pending.push("narada-56-718-reading-finality",
       "narada-56-718-benefic-malefic-placement-interpretation");
   }
