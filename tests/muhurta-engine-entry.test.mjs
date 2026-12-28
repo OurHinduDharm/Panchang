@@ -1,51 +1,103 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {grihaPraveshaScreen,grihaPraveshaActivities} from "../muhurta-engine/griha-pravesha.mjs";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
-import {doorConditions,kalashaChakra} from "../muhurta-engine/entry.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 
-test("door tithi, direction of Sun and extra stars for a restored house",()=>{
-  for(const [facing,star,extra,first,last,tithi] of [
-    ["E",3,7,8,12,5],["S",13,14,5,9,6],["W",20,null,2,6,7],["N",26,23,11,3,8]
-  ]){
-    const check=(n=star,t=tithi,s=first,restored=false)=>doorConditions(facing,restored,n,t-1,s);
-    assert.deepEqual(check(),{star:true,tithi:true,sunLeft:true});
-    assert.ok(check(star,tithi+15,last).sunLeft);
-    assert.ok(!check(star,tithi,last%12+1).sunLeft);
-    assert.ok(!check(star,tithi+1).tithi);
-    if(extra!==null){
-      assert.equal(check(extra).star,false);
-      assert.equal(check(extra,tithi,first,true).star,true);
-    }
-  }
-  assert.equal(doorConditions("E",true,3,29,8).tithi,false);
-  assert.throws(()=>doorConditions("NE",false,4,4,10));
+const baseRow=()=>({
+  tithi:0,
+  nakshatra:0,
+  lagna:{rashi:5,navamshaRashi:5},
+  grahas:{sun:{rashi:10}},
+  calendar:{masa:{month:"magha",kind:"ordinary"}},
+  guruPhase:"clear",
+  shukraPhase:"clear"
 });
-test("kalasha chakra uses all 27 inclusive positions including wrap",()=>{
-  for(let sun=0;sun<27;sun++){
-    for(let i=1;i<=27;i++){
-      const result=kalashaChakra(sun,(sun+i-1)%27);
-      assert.equal(result.count,i);
-      assert.equal(result.favorable,(i>=6&&i<=13)||i>=22);
-    }
+
+test("three independent Griha Pravesha types are explicit and no legacy default remains",()=>{
+  assert.deepEqual(grihaPraveshaActivities,[
+    "grihapraveshaApoorva","grihapraveshaSupoorva","grihapraveshaDvandvabhaya"
+  ]);
+  assert.throws(()=>grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaNew"}));
+  assert.throws(()=>grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaRestored"}));
+});
+
+test("all three types retain common tri-vidha rikta and Amavasya prohibitions",()=>{
+  for(const activity of grihaPraveshaActivities){
+    const rikta=grihaPraveshaScreen({...baseRow(),tithi:3},{activity,
+      journeyReturnConfirmed:true,kalashuddhiTradition:"vasistha",
+      restorationConfirmed:true,restorationCause:"fire"});
+    assert.ok(rikta.failed.includes("rikta-tithi"),activity);
+    const amavasya=grihaPraveshaScreen({...baseRow(),tithi:29},{activity,
+      journeyReturnConfirmed:true,kalashuddhiTradition:"vasistha",
+      restorationConfirmed:true,restorationCause:"fire"});
+    assert.ok(amavasya.failed.includes("amavasya"),activity);
   }
 });
-test("entry uses actual D9, door, natal eighths and unoccupied fourth/eighth",()=>{
+
+test("Apoorva requires its own lunar month, Uttarayana and Guru-Shukra phase checks",()=>{
+  const ok=grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaApoorva"});
+  assert.equal(ok.profile.kalashuddhi,"required");
+  assert.ok(ok.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
+  assert.ok(ok.pending.includes("other-kalashuddhi-components-balya-vardhya-and-year"));
+  const badMonth=grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"kartika"}}},{activity:"grihapraveshaApoorva"});
+  assert.ok(badMonth.failed.includes("apoorva-month"));
+  const badAyana=grihaPraveshaScreen({...baseRow(),grahas:{sun:{rashi:4}}},{activity:"grihapraveshaApoorva"});
+  assert.ok(badAyana.failed.includes("uttarayana"));
+  const badPhase=grihaPraveshaScreen({...baseRow(),guruPhase:"asta"},{activity:"grihapraveshaApoorva"});
+  assert.ok(badPhase.failed.includes("guruPhase-asta"));
+});
+
+test("Supoorva requires an explicit return and an explicit Vasistha/Narada choice",()=>{
+  const undecided=grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaSupoorva"});
+  assert.ok(undecided.missing.includes("journey-return-confirmation"));
+  assert.ok(undecided.missing.includes("kalashuddhi-tradition-choice"));
+  const vasistha=grihaPraveshaScreen({...baseRow(),guruPhase:"asta"},{activity:"grihapraveshaSupoorva",
+    journeyReturnConfirmed:true,kalashuddhiTradition:"vasistha"});
+  assert.equal(vasistha.profile.kalashuddhiExemption,"Vasistha");
+  assert.ok(!vasistha.failed.includes("guruPhase-asta"));
+  const narada=grihaPraveshaScreen({...baseRow(),guruPhase:"asta"},{activity:"grihapraveshaSupoorva",
+    journeyReturnConfirmed:true,kalashuddhiTradition:"narada"});
+  assert.ok(narada.failed.includes("guruPhase-asta"));
+  assert.throws(()=>grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaSupoorva",
+    journeyReturnConfirmed:true,kalashuddhiTradition:"default"}));
+});
+
+test("Dvandvabhaya is limited to calamity restoration and exempts kalashuddhi",()=>{
+  const missing=grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaDvandvabhaya"});
+  assert.ok(missing.missing.includes("calamity-restoration-confirmation"));
+  assert.ok(missing.missing.includes("restoration-cause"));
+  const valid=grihaPraveshaScreen({...baseRow(),guruPhase:"asta",shukraPhase:"bala"},{activity:"grihapraveshaDvandvabhaya",
+    restorationConfirmed:true,restorationCause:"fire"});
+  assert.equal(valid.profile.kalashuddhi,"exempt-under-vasistha");
+  assert.equal(valid.profile.guruShukraAndOtherKaladoshaExemption,true);
+  assert.ok(!valid.failed.some(x=>x.startsWith("guruPhase-")||x.startsWith("shukraPhase-")));
+  const ordinary=grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaDvandvabhaya",
+    restorationConfirmed:true,restorationCause:"ordinary-renovation"});
+  assert.ok(ordinary.failed.includes("ordinary-renovation-is-not-dvandvabhaya"));
+  const unknown=grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaDvandvabhaya",
+    restorationConfirmed:true,restorationCause:"other-calamity"});
+  assert.ok(unknown.missing.includes("other-calamity-source-scope"));
+});
+
+test("engine integration keeps all three research profiles unresolved, never public-approved",()=>{
   const engine=createMuhurtaEngine(options);
-  const activity="grihapraveshaNew";
-  const unknown=engine.day("2027-03-04",{activity});
-  assert.ok(!unknown.windows.length&&unknown.rows.every(r=>r.decision.missing.includes("outward-door-direction")));
-  const result=engine.day("2027-03-04",{activity,facing:"E",birth:{lagna:1,rashi:2}});
-  assert.ok(result.parts.lagnaPada.length>=108);
-  for(const r of result.rows){
-    const end=engine.at(r.end-1,{detail:false});
-    assert.equal(r.lagna.navamshaRashi,end.lagna.navamshaRashi);
-    const {failed,pending}=r.decision;
-    assert.equal(failed.includes("eighth-from-lagna"),r.lagna.rashi===8);
-    assert.equal(failed.includes("eighth-from-rashi"),r.lagna.rashi===9);
-    for(const house of [4,8])assert.equal(failed.includes("occupied-"+house),
-      Object.values(end.grahas).some(p=>p.house===house));
-    assert.ok(!pending.includes("house-4-8-purity"));
-    assert.ok(pending.includes("bhakuta"));
+  const requests=[
+    {activity:"grihapraveshaApoorva"},
+    {activity:"grihapraveshaSupoorva",journeyReturnConfirmed:true,kalashuddhiTradition:"vasistha"},
+    {activity:"grihapraveshaDvandvabhaya",restorationConfirmed:true,restorationCause:"fire"}
+  ];
+  for(const request of requests){
+    const day=engine.day("2027-03-04",request);
+    assert.equal(day.activity,request.activity);
+    assert.equal(day.windows.length,0);
+    assert.ok(day.unresolved.length>0);
+    assert.ok(day.pending.includes("auspicious-lagna-definition"));
+    for(const row of day.rows){
+      assert.equal(row.decision.status==="matched",false);
+      assert.ok(row.decision.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
+      assert.ok(!row.decision.failed.some(x=>x.startsWith("door-")||x.startsWith("kalasha-")||
+        x==="entry-moon"||x.startsWith("occupied-")||x.startsWith("eighth-from-")));
+    }
   }
 });
