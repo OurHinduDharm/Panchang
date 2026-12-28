@@ -144,6 +144,14 @@ function applySelectedSourceProfile(row,request,profile,failed,missing,pending){
 
   const checks=profile.sourceChecks;
   profile.selectedSourceProfile=selected;
+  // The newly collated Dharmasindhu and Narada passages have not been
+  // mapped to MC's Supoorva/Dvandvabhaya categories. Apply only to Apoorva.
+  if(profile.type!=="grihapraveshaApoorva"){
+    profile.sourceProfileNotAppliedReason="The cited passages are not proven to cover Supoorva or Dvandvabhaya.";
+    missing.push(selected+"-scope-not-established-for-"+profile.type);
+    pending.push(selected+"-scope-mapping-to-mc-entry-types");
+    return;
+  }
   if(selected==="dharmasindhu1888"){
     const variant=request.dharmasindhuVrishaVariant;
     if(variant==null)missing.push("dharmasindhu-vrisha-variant-choice");
