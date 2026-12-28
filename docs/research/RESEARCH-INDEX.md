@@ -78,6 +78,7 @@
 | [shubh-muhurta-evidence-register.md](../../research/shubh-muhurta-evidence-register.md) | गतिविधि-विशिष्ट शास्त्रीय साक्ष्य/विश्वसनीयता रजिस्टर। | प्रत्येक प्रविष्टि का अपना evidence status लागू होगा। |
 | [shubh-muhurta-griha-pravesha-source-audit.md](../../research/shubh-muhurta-griha-pravesha-source-audit.md) | गृहप्रवेश के स्रोत और कर्म-विशिष्ट नियमों का ऑडिट। | मूल पाठ, टीका और अपवाद से बँधा हुआ; दूसरे कर्मों पर सामान्यीकृत न करें। |
 | [shubh-muhurta-primary-source-audit-mc132-mc144.md](../../research/shubh-muhurta-primary-source-audit-mc132-mc144.md) | मुहूर्तचिन्तामणि 1.32 और 1.44 के प्राथमिक स्रोत/टीका का परीक्षण। | MC 1.32 के सामान्य दोष बनाम 2.17 के विपणि निर्देश का दायरा unresolved; भद्रा निष्कर्ष PR #1191/#1192 से जुड़ता है। |
+| [shubh-muhurta-gemini-response-audit-2026-12-28.md](../../research/shubh-muhurta-gemini-response-audit-2026-12-28.md) | 1945 पीयूषधारा के पृष्ठ 40–44 और 79–80 से Gemini उत्तर का पुनः परीक्षण। | MC 1.32–1.33 ग्रहण/उत्पात पाठ के कई दावे स्पष्ट; विपणि-चन्द्र लग्न विरोध और भद्रा-पुच्छ गणना अभी unresolved। [PR #1196](https://github.com/OurHinduDharm/Panchang/pull/1196) merged.
 | [shubh-muhurta-source-audit-2026-12.md](../../research/shubh-muhurta-source-audit-2026-12.md) | दिसम्बर 2026 का विस्तृत स्रोत ऑडिट। | संबंधित दावे के स्तर पर ही उपयोग करें; केवल शोध-फाइल में होने से runtime approval नहीं मिलता। |
 
 ### पर्व-तिथि, पंचांग मिलान और अन्य शोध
