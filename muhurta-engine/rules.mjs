@@ -9,7 +9,7 @@ import {personalStrength} from "./personal.mjs";
 
 const anushthana=["shantika","mangalika","paushtika"];
 const vratas=["vrata-start","vrata-udyapana"];
-export const activities=Object.freeze(["buy","travel","vivaha","upanayana",...ceremonyScreenIds,...anushthana,...vratas]);
+export const activities=Object.freeze(["buy","travel","vivaha","upanayana",...ceremonyScreenIds,...grihaPraveshaActivities,...anushthana,...vratas]);
 const lords=["mars","venus","mercury","moon","sun","mercury","venus","mars","jupiter","saturn","saturn","jupiter"];
 
 function bhadra(row,solar){
