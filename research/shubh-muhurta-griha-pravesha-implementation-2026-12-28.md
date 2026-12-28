@@ -99,3 +99,8 @@ Internal request field:
 - घटचक्र की 1–5 और 14–21 सीमा।
 - Default diagnostic-only व्यवहार तथा explicit source selection पर ही exclusions।
 - नारद चन्द्र-भाव 1/12/8/6 का explicit-selection व्यवहार।
+
+
+### Applicability सीमा — केवल अपूर्व
+
+धर्मसिन्धु §§135–136 और नारदपुराण 1.56.713–720 के उद्धृत प्रसंग MC के अपूर्व/सुपूर्व/द्वन्द्वाभय तीनों प्रकारों का अलग-अलग वर्गीकरण नहीं देते। नारद का प्रसंग स्पष्टतः नववास्तु-प्रवेशनम् है। अतः इन दो source profiles को code में अभी केवल grihapraveshaApoorva पर लागू किया गया है। सुपूर्व या द्वन्द्वाभय पर चयन करने पर source result diagnostic ही रहेगा और *-scope-not-established-for-* missing स्थिति आएगी; कोई निषेध लागू नहीं होगा। इसे आगे के प्रमाण के बिना व्यापक न करें।
