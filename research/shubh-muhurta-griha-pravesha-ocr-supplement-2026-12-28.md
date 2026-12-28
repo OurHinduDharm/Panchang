@@ -4,9 +4,9 @@
 
 ## 1. इस चरण की समग्र स्थिति
 
-धर्मसिन्धु 1888 और मानसार Vol. 3 के Archive.org metadata/files endpoints से file-name और page-number index नहीं मिले; नारदपुराण पूर्वभाग 56 के Venkateswara Press संस्कृत मूल का स्पष्ट Archive identifier भी नहीं मिला। किसी भी पुस्तक का संबंधित मुद्रित page scan इस चरण में प्रत्यक्ष पढ़ा नहीं गया।
+धर्मसिन्धु 1888 के लिए इस चरण में file-name/page index अब भी नहीं मिला। मानसार Vol. 3 के लिए बाद में Jain Quantum पर मुद्रित पृष्ठों के page-level text मिले (विवरण §7)। नारदपुराण के लिए आगे की खोज में Venkateshwar Steam Press से मुद्रित संस्कृत मूल का स्पष्ट Archive.org item मिला (विवरण §8)। किसी भी पुस्तक के संबंधित scan image को इस चरण में zoom करके प्रत्यक्ष अक्षर-मिलान नहीं किया गया।
 
-इसलिए तीनों में से किसी का भी दावा scan-verified नहीं है। निम्न OCR खोज केवल मानसार Vol. 3 के उपलब्ध text stream के बारे में एक सीमित नया तथ्य जोड़ती है।
+इसलिए किसी भी ग्रंथ का दावा अभी scan-image verified नहीं है। मानसार का page-located OCR और नारदपुराण का exact printer-identified Archive item, दोनों उपयोगी नए स्रोत-स्थान हैं; इनके बावजूद प्रत्यक्ष scan-reading बाकी है।
 
 ## 2. मानसार Vol. 3 — उपलब्ध OCR stream की प्रत्यक्ष जाँच
 
@@ -46,9 +46,39 @@ Identifier: https://archive.org/details/in.ernet.dli.2015.513461
 
 ## 4. नारदपुराण पूर्वभाग 56
 
-इस चरण में Venkateswara Press के संस्कृत मूल का स्पष्ट Archive identifier या संबंधित scan page नहीं मिला। Motilal Banarsidass अंग्रेज़ी अनुवाद भाग 2 का OCR stream उपलब्ध होना, अपने-आप Venkateswara Press संस्कृत मूल के मुद्रित पाठ का प्रमाण नहीं है।
+बाद की खोज में Archive.org पर यह item मिला:
 
-56.713–720, विशेषतः 56.718 के 6/8/12 चन्द्र-स्थान, transcription/translation-स्तर पर ही शोधाधीन रहेंगे। कोई पाठ-निर्णय scan-verified नहीं है।
+https://archive.org/details/naradiyapurana
+
+Archive item metadata स्पष्ट रूप से देता है:
+- Title: Naradiya Purana (Sanskrit Text Only)
+- Publisher: Khemraj ShriKrishnadas
+- Printer: Venkateshwar Steam Press, Bombay (Mumbai)
+- Language: Sanskrit
+- Scan: 600 PPI; OCR Tesseract, Devanagari
+- Identifier: naradiyapurana; ARK: ark:/13960/t62547h5b
+
+Archive directory में निम्न वास्तविक file names भी सूचीबद्ध हैं:
+- naradiya_purana.pdf
+- naradiya_purana_text.pdf
+- naradiya_purana_djvu.txt
+- naradiya_purana_djvu.xml
+- naradiya_purana_jp2.zip
+- naradiya_purana_scandata.xml
+- naradiya_purana_page_numbers.json
+
+Directory listing: https://archive.org/download/naradiyapurana
+
+सीधा OCR stream:
+https://archive.org/stream/naradiyapurana/naradiya_purana_djvu.txt
+
+OCR stream के प्रारम्भिक भाग में भूमिका/प्रकाशकीय पाठ Khemraj ShriKrishnadas और Venkateshwar Steam Press का उल्लेख करता है। अतः पहले “Venkateswara Press संस्कृत मूल का identifier नहीं मिला” वाला निष्कर्ष अब superseded है। यह exact printer-identified Sanskrit item है।
+
+**अभी क्या शेष है:**
+- Archive file list से filenames सत्यापित हैं, पर इस चरण में page_numbers.json/scandata.xml की सामग्री पढ़कर 1,56.713–720 का scan-page index नहीं निकाला गया।
+- OCR stream में पृष्ठ-विशेष की खराब Devanagari recognition के कारण 56.713–720 का अक्षरशः पाठ उससे अभी निर्णीत नहीं है।
+- Wikisource/अन्य digital transcription में 1,56.718 का पाठ “लग्नान्त्याष्टमषष्ठस्थवर्जितेन हिमांशुना” है; यह transcription-level reading है, scan-match नहीं।
+- इसलिए 6/8/12 चन्द्र-स्थान का अर्थ Sanskrit transcription से समर्थित है, पर इस Venkateshwar scan से प्रत्यक्ष मिलान और मुद्रित पृष्ठ संख्या अभी लंबित है।
 
 ## 5. स्थिति-सारणी
 
@@ -56,16 +86,16 @@ Identifier: https://archive.org/details/in.ernet.dli.2015.513461
 |---|---|---|---|
 | धर्मसिन्धु 1888 | Archive item identifier; पुराने audit में chapter 26 transcription | 26.27–26.28 के मुद्रित पृष्ठ, page index, वृष-वास्तुचक्र का गृहप्रवेश-प्रसंग | scan-pending |
 | मानसार Vol. 3 | सीधा OCR stream; Chapter XXXVII critical-notes heading और कुछ note entries | श्लोक 1–6 का मूल पाठ, शुरुआती पाठान्तर, scan page/image, उभयोः स्थिरराशौ का प्रमाण | OCR-evidence only; scan-pending |
-| नारदपुराण पूर्वभाग 56 | Venkateswara Press-आधारित अनुवाद का संदर्भ; संस्कृत transcription पूर्व रिपोर्ट में | Venkateswara Sanskrit identifier, 56.713–720 का मूल scan, 56.718 का scan-matched पाठ | scan-pending |
+| नारदपुराण पूर्वभाग 56 | Archive item naradiyapurana में Khemraj ShriKrishnadas publisher और Venkateshwar Steam Press printer; PDF/JP2/OCR/scandata/page-number files सूचीबद्ध | 56.713–720 का printed page और scan-page index; scan-image visual match; 56.718 पाठ का प्रत्यक्ष मिलान | scan-pending; exact source located |
 
 ## 6. आगे का कार्य
 
 1. मानसार Vol. 3 के OCR stream को page-image locator मानें; अध्याय XXXVII के मूल श्लोक 1–6 के लिए वास्तविक scan pages खोजें। उपलब्ध OCR में Chapter XXXVII critical-notes block की उपस्थिति दर्ज करें, लेकिन उसके आधार पर कोई संस्कृत पाठ पुनर्निर्मित न करें।
 2. धर्मसिन्धु के लिए 1888 identifier से अलग किसी public catalogue/scan mirror या स्थानीय डाउनलोड प्रति का पता लगाएँ; filename/page index अनुमान से न लिखें।
-3. नारदपुराण के संस्कृत मूल के लिए Venkateswara Press की स्पष्ट edition identity और Archive/catalogue record खोजें; अंग्रेज़ी अनुवाद को संस्कृत scan का विकल्प न मानें।
+3. नारदपुराण item naradiyapurana के page_numbers.json और scandata.xml से 1,56.713–720 का exact scan-page index निकालें; फिर JP2/PDF में उसी page का zoomed visual reading करें।
 4. scan image वास्तव में पढ़े जाने तक तीनों स्रोतों का status scan-pending रहे।
 
-**अंतिम निर्णय:** OCR stream की एक उपयोगी खोज के अतिरिक्त कोई scan-level प्रमाण नहीं जुड़ा। गृहप्रवेश के तीन प्रकार, MC-आधारित स्रोत-सीमाएँ और production calculation यथावत रहेंगे।
+**अंतिम निर्णय:** मानसार अध्याय 37 के लिए page-located text और नारदपुराण के लिए Venkateshwar Steam Press का exact Archive scan item खोज लिया गया है। फिर भी किसी संबंधित पृष्ठ का zoomed visual scan verification अभी नहीं हुआ। गृहप्रवेश के तीन प्रकार, MC-आधारित स्रोत-सीमाएँ और production calculation यथावत रहेंगे।
 
 
 ## 7. मानसार अध्याय 37 — 1979 पुनर्मुद्रित प्रति के पृष्ठ-स्तरीय पाठ-साक्ष्य (नया परीक्षण)
@@ -132,3 +162,23 @@ https://sa.wikisource.org/wiki/मानसारम्#गृहप्रवे
 - कोई production filter या date calculation स्वीकृत नहीं करता।
 
 **स्थिति:** संस्करण-पृष्ठ स्तर पर उपयोगी OCR/page-text साक्ष्य मिला; scan image का zoomed visual verification, कठिन पाठ का भाष्यगत अर्थ और runtime applicability अभी शेष हैं।
+
+
+## 8. नारदपुराण — Venkateshwar Steam Press मूल प्रति का Archive locator (नया परीक्षण)
+
+Archive item page:
+https://archive.org/details/naradiyapurana
+
+Archive directory:
+https://archive.org/download/naradiyapurana
+
+इस item की metadata में Publisher Khemraj ShriKrishnadas और Printer Venkateshwar Steam Press, Bombay स्पष्ट हैं। यह उपयोगकर्ता के पूर्व लक्ष्य—Venkateswara Press Sanskrit original—से मेल खाने वाला प्राथमिक मुद्रित-स्रोत scan है; इसे Motilal Banarsidass अंग्रेज़ी अनुवाद से अलग रखें।
+
+Directory में PDF, OCR text/XML, JP2 ZIP, scandata XML और page-number JSON के filenames मौजूद हैं। अभी file-list स्तर पर ही पुष्टि हुई है; page-number JSON और scandata का actual mapping नहीं निकला। अतः 1,56.713–720 का मुद्रित page number या scan index अनुमान से न लिखें।
+
+Wikisource अध्याय 56 में 713–720 का पाठ उपलब्ध है:
+https://sa.wikisource.org/wiki/नारदपुराणम्-_पूर्वार्धः/अध्यायः_५६
+
+इस transcription में 717–720 गृहप्रवेश-योग की निरन्तर शृंखला है। 718 में पढ़ा गया पद “लग्नान्त्याष्टमषष्ठस्थवर्जितेन हिमांशुना” है। इसे Archive scan से अभी मिलाया नहीं गया है। विशेषतः Archive OCR stream में Devanagari recognition बहुत विकृत है; OCR अकेले से अक्षर-निर्णय न करें।
+
+**अगला सटीक काम:** naradiya_purana_page_numbers.json और naradiya_purana_scandata.xml को पढ़कर 1,56.713–720 का image/page locator निकालना; फिर उसी JP2 page को zoom करके 718 के पाठ और 6/8/12 संदर्भ का प्रत्यक्ष मिलान करना।
