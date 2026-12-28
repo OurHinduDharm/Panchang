@@ -1,12 +1,28 @@
 // Source-aware, research-only Griha Pravesha profiles.
-// These profiles deliberately do not certify a complete muhurta or expose
-// public windows. Unresolved rules remain missing/pending, never guessed.
+// Source-specific checks are opt-in and never certify a complete muhurta.
+// The public activity allowlist and the fail-closed approval gate are separate.
 const VALID_MONTHS = new Set([
   "chaitra","vaishakha","jyeshtha","ashadha","shravana","bhadrapada",
   "ashvina","kartika","margashirsha","pausha","magha","phalguna"
 ]);
 const RIKTA = new Set([4,9,14]);
 const PHASE_REQUIRED = ["guruPhase","shukraPhase"];
+const SOURCE_PROFILES = Object.freeze(["dharmasindhu1888","naradaPurana"]);
+const VRISHA_VARIANTS = Object.freeze(["four-four-five","seven-eleven-ten"]);
+const VRISHA_27_BLOCKS = Object.freeze([[4,7],[15,18],[23,27]]);
+const VRISHA_28_BLOCKS = Object.freeze([[1,7],[19,28]]);
+const GHATA_BLOCKS = Object.freeze([[1,5],[14,21]]);
+const GHATA_SEGMENTS = Object.freeze([
+  {start:1,end:1,sector:"मुख",outcome:"अग्निदाह",excluded:true},
+  {start:2,end:5,sector:"पूर्व",outcome:"उद्वास/चिन्ता",excluded:true},
+  {start:6,end:9,sector:"दक्षिण",outcome:"लाभ",excluded:false},
+  {start:10,end:13,sector:"पश्चिम",outcome:"लक्ष्मीप्राप्ति",excluded:false},
+  {start:14,end:17,sector:"उत्तर",outcome:"कलह",excluded:true},
+  {start:18,end:21,sector:"गर्भ",outcome:"विनाश",excluded:true},
+  {start:22,end:24,sector:"गुदा",outcome:"स्थिरता",excluded:false},
+  {start:25,end:27,sector:"कण्ठ",outcome:"स्थिरता",excluded:false}
+]);
+const NARADA_MOON_HOUSES = Object.freeze([1,12,8,6]);
 
 export const grihaPraveshaActivities = Object.freeze([
   "grihapraveshaApoorva",
@@ -21,9 +37,10 @@ const commonPending = Object.freeze([
   "vasistha-complex-placement-verses",
   "door-direction-tithi-and-solar-cycle",
   "scan-collation-of-muhurtachintamani-pages",
-  "dharmasindhu-1888-scan-collation",
+  "dharmasindhu-cycle-tradition-and-counting-validation",
+  "ghata-chakra-commentarial-interpretation",
   "manasara-ubhayoh-sthirarashau-meaning",
-  "narada-56-718-scan-collation"
+  "narada-56-718-reading-finality"
 ]);
 
 function validateActivity(activity){
@@ -44,6 +61,146 @@ function validateRow(row){
     throw new RangeError("Griha Pravesha requires nakshatra index 0..26");
 }
 
+// Distances are inclusive: the Sun's own star is number 1.
+export function cyclicNakshatraDistance(from,to,count=27){
+  if(!Number.isInteger(count)||count<1||!Number.isInteger(from)||!Number.isInteger(to)||
+     from<1||from>count||to<1||to>count)return null;
+  return ((to-from+count)%count)+1;
+}
+function blockedRange(distance,ranges){
+  return ranges.find(([start,end])=>distance>=start&&distance<=end)??null;
+}
+function cycleResult(distance,ranges){
+  if(distance===null)return {status:"unavailable",distance:null,blockedRange:null};
+  const range=blockedRange(distance,ranges);
+  return {status:range?"excluded-by-this-cycle":"not-excluded-by-this-cycle",
+    distance,blockedRange:range};
+}
+function ghataResult(distance){
+  if(distance===null)return {status:"unavailable",distance:null,sector:null,outcome:null,blockedRange:null};
+  const segment=GHATA_SEGMENTS.find(x=>distance>=x.start&&distance<=x.end);
+  const range=blockedRange(distance,GHATA_BLOCKS);
+  return {status:segment.excluded?"excluded-by-this-cycle":"not-excluded-by-this-cycle",
+    distance,sector:segment.sector,outcome:segment.outcome,blockedRange:range};
+}
+function nakshatra28Index(graha){
+  if(!graha||!Number.isInteger(graha.nakshatra)||graha.nakshatra<1||graha.nakshatra>27||
+     typeof graha.abhijit!=="boolean")return null;
+  // Abhijit is inserted after Uttara Ashadha in the 28-star convention.
+  if(graha.abhijit)return 22;
+  return graha.nakshatra>=22?graha.nakshatra+1:graha.nakshatra;
+}
+
+export function grihaPraveshaSourceChecks(row){
+  const sun=row.grahas?.sun,moon=row.grahas?.moon;
+  const distance27=cyclicNakshatraDistance(sun?.nakshatra,moon?.nakshatra,27);
+  const sun28=nakshatra28Index(sun),moon28=nakshatra28Index(moon);
+  const distance28=cyclicNakshatraDistance(sun28,moon28,28);
+  const moonHouse=moon?.house;
+  return {
+    dharmasindhu1888:{
+      source:"Dharmasindhu 1888, §§135.6–7 and 136.4",
+      countFrom:"Sun's nakshatra to the entry (Moon's) nakshatra, inclusive",
+      vrishaVastu:{
+        fourFourFive:{
+          ...cycleResult(distance27,VRISHA_27_BLOCKS),
+          blockedRanges:VRISHA_27_BLOCKS,
+          applicability:"griharambha-and-pravesha",
+          useForPravesha:true,
+          interpretationSource:"Dharmasindhu §135.7 dual reference; Muhurtamartanda 6.6 commentary"
+        },
+        sevenElevenTen:{
+          ...cycleResult(distance28,VRISHA_28_BLOCKS),
+          blockedRanges:VRISHA_28_BLOCKS,
+          convention:"28-star cycle with Abhijit inserted after Uttara Ashadha",
+          applicability:"griharambha-only; do not apply to Griha Pravesha",
+          useForPravesha:false,
+          interpretationSource:"Dharmasindhu §135.6; Muhurtamartanda commentary contrasts MC house-start Vrisha with MC entry Kumbha"
+        }
+      },
+      ghataChakra:{
+        ...ghataResult(distance27),
+        blockedRanges:GHATA_BLOCKS,
+        countConvention:"27-star Kumbha sequence, without separate Abhijit insertion",
+        applicability:"griha-pravesha",
+        useForPravesha:true,
+        interpretationSource:"Dharmasindhu §136.4; Martandapriya Hindi commentary; corroborating DVS-103 (UOU 2021), Kumbha Chakra Unit 1.5"
+      }
+    },
+    naradaPurana:{
+      source:"Narada Purana, Purvabhaga 1.56.718",
+      reportedReading:"हिमांशुना",
+      transcriptionVariant:"द्वियांशुना",
+      moonHouse:Number.isInteger(moonHouse)&&moonHouse>=1&&moonHouse<=12?{
+        house:moonHouse,
+        status:NARADA_MOON_HOUSES.includes(moonHouse)?"candidate-exclusion":"not-excluded-by-this-reading",
+        excludedHouses:NARADA_MOON_HOUSES
+      }:{house:null,status:"unavailable",excludedHouses:NARADA_MOON_HOUSES},
+      interpretationStatus:"conditional-on-himanshuna-reading",
+      evidenceNote:"Scan-reading supplied in the research report; online transcriptions disagree."
+    }
+  };
+}
+
+function applySelectedSourceProfile(row,request,profile,failed,missing,pending){
+  const selected=request.grihaEntrySourceProfile;
+  if(selected==null)return;
+  if(!SOURCE_PROFILES.includes(selected))
+    throw new RangeError("grihaEntrySourceProfile must be dharmasindhu1888 or naradaPurana");
+
+  const checks=profile.sourceChecks;
+  profile.selectedSourceProfile=selected;
+  // The newly collated Dharmasindhu and Narada passages have not been
+  // mapped to MC's Supoorva/Dvandvabhaya categories. Apply only to Apoorva.
+  if(profile.type!=="grihapraveshaApoorva"){
+    profile.sourceProfileNotAppliedReason="The cited passages are not proven to cover Supoorva or Dvandvabhaya.";
+    missing.push(selected+"-scope-not-established-for-"+profile.type);
+    pending.push(selected+"-scope-mapping-to-mc-entry-types");
+    return;
+  }
+  if(selected==="dharmasindhu1888"){
+    const variant=request.dharmasindhuVrishaVariant;
+    if(variant==null)missing.push("dharmasindhu-vrisha-variant-choice");
+    else if(!VRISHA_VARIANTS.includes(variant))
+      throw new RangeError("dharmasindhuVrishaVariant must be four-four-five or seven-eleven-ten");
+    else{
+      const result=checks.dharmasindhu1888.vrishaVastu[
+        variant==="four-four-five"?"fourFourFive":"sevenElevenTen"];
+      profile.selectedVrishaVastuVariant=variant;
+      if(variant==="seven-eleven-ten"){
+        // §135.6/DVS-103 describe the 28-star Vrisha pattern for house-start.
+        // MC's own entry passage uses Kumbha; §135.7's 4/4/5 alternative is
+        // the one that explicitly names both house-start and entry.
+        profile.vrishaVastuVariantNotApplied="griharambha-only";
+        missing.push("dharmasindhu-seven-eleven-ten-not-applicable-to-pravesha");
+        pending.push("dharmasindhu-vrisha-28-star-cycle-house-start-only");
+      }else if(result.status==="unavailable"){
+        missing.push("dharmasindhu-vrisha-nakshatra-index");
+      }else if(result.status==="excluded-by-this-cycle"){
+        failed.push("dharmasindhu-vrisha-vastu-four-four-five");
+      }
+    }
+    const ghata=checks.dharmasindhu1888.ghataChakra;
+    if(ghata.status==="unavailable")missing.push("dharmasindhu-ghata-nakshatra-index");
+    else if(ghata.status==="excluded-by-this-cycle")failed.push("dharmasindhu-ghata-chakra");
+    pending.push("dharmasindhu-counting-and-commentary-scope-review");
+  }else{
+    const reading=request.narada5618Reading;
+    if(reading==null){
+      missing.push("narada-56-718-reading-choice");
+    }else if(reading!=="himanshuna"){
+      throw new RangeError('narada5618Reading must be "himanshuna" to activate the Moon-house reading');
+    }else{
+      profile.narada5618Reading="हिमांशुना";
+      const moon=checks.naradaPurana.moonHouse;
+      if(moon.status==="unavailable")missing.push("narada-moon-house");
+      else if(moon.status==="candidate-exclusion")failed.push("narada-moon-house-"+moon.house);
+    }
+    pending.push("narada-56-718-reading-finality",
+      "narada-56-718-benefic-malefic-placement-interpretation");
+  }
+}
+
 export function grihaPraveshaScreen(row,request={}){
   const activity=request.activity;
   validateActivity(activity);
@@ -59,7 +216,9 @@ export function grihaPraveshaScreen(row,request={}){
     suitableLagnaRequired:true,
     vastuPujaRequired:true,
     avoidMaleficOccupiedOrVedhaNakshatra:true,
-    publicationApproved:false
+    publicationApproved:false,
+    sourceChecks:grihaPraveshaSourceChecks(row),
+    selectedSourceProfile:null
   };
 
   if(activity==="grihapraveshaApoorva"){
@@ -120,6 +279,8 @@ export function grihaPraveshaScreen(row,request={}){
     profile.additionalTraditionalMonths=["shravana","kartika","margashirsha"];
     pending.push("precise-dvandvabhaya-month-and-nakshatra-application");
   }
+
+  applySelectedSourceProfile(row,request,profile,failed,missing,pending);
 
   // A lagna value exists in the astronomical row, but the source's full
   // eligibility criteria (including difficult Vasistha terms) are not yet

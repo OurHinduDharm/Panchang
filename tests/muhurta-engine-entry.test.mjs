@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {grihaPraveshaScreen,grihaPraveshaActivities} from "../muhurta-engine/griha-pravesha.mjs";
+import {grihaPraveshaScreen,grihaPraveshaActivities,grihaPraveshaSourceChecks,cyclicNakshatraDistance} from "../muhurta-engine/griha-pravesha.mjs";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
 import {isPublicMuhurtaActivity} from "../shubh-muhurta-categories.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
@@ -9,7 +9,7 @@ const baseRow=()=>({
   tithi:0,
   nakshatra:0,
   lagna:{rashi:5,navamshaRashi:5},
-  grahas:{sun:{rashi:10}},
+  grahas:{sun:{rashi:10,nakshatra:1,abhijit:false},moon:{rashi:5,nakshatra:1,abhijit:false,house:2}},
   calendar:{masa:{month:"magha",kind:"ordinary"}},
   guruPhase:"clear",
   shukraPhase:"clear"
@@ -109,4 +109,169 @@ test("engine integration keeps all three research profiles unresolved, never pub
         x==="entry-moon"||x.startsWith("occupied-")||x.startsWith("eighth-from-")));
     }
   }
+});
+
+
+test("Dharmasindhu Vrisha Vastu and Ghata Chakra remain distinct source checks",()=>{
+  const row={...baseRow(),grahas:{
+    sun:{rashi:10,nakshatra:1,abhijit:false},
+    moon:{rashi:5,nakshatra:4,abhijit:false,house:4}
+  }};
+  const checks=grihaPraveshaSourceChecks(row).dharmasindhu1888;
+  assert.equal(checks.vrishaVastu.fourFourFive.distance,4);
+  assert.equal(checks.vrishaVastu.fourFourFive.status,"excluded-by-this-cycle");
+  assert.equal(checks.vrishaVastu.sevenElevenTen.status,"excluded-by-this-cycle");
+  assert.equal(checks.vrishaVastu.sevenElevenTen.useForPravesha,false);
+  assert.equal(checks.vrishaVastu.fourFourFive.useForPravesha,true);
+  assert.equal(checks.ghataChakra.useForPravesha,true);
+  assert.equal(checks.ghataChakra.distance,4);
+  assert.equal(checks.ghataChakra.status,"excluded-by-this-cycle");
+  assert.deepEqual(checks.vrishaVastu.fourFourFive.blockedRanges,[[4,7],[15,18],[23,27]]);
+  assert.deepEqual(checks.ghataChakra.blockedRanges,[[1,5],[14,21]]);
+  assert.equal(checks.ghataChakra.sector,"पूर्व");
+  assert.equal(checks.ghataChakra.outcome,"उद्वास/चिन्ता");
+  assert.equal(cyclicNakshatraDistance(27,1,27),2);
+  assert.equal(cyclicNakshatraDistance(0,1,27),null);
+});
+
+test("Dharmasindhu 28-star variant inserts Abhijit after Uttara Ashadha",()=>{
+  const row={...baseRow(),grahas:{
+    sun:{rashi:10,nakshatra:1,abhijit:false},
+    moon:{rashi:10,nakshatra:22,abhijit:false,house:2}
+  }};
+  const check=grihaPraveshaSourceChecks(row).dharmasindhu1888.vrishaVastu.sevenElevenTen;
+  assert.equal(check.distance,23);
+  assert.equal(check.status,"excluded-by-this-cycle");
+  const middle={...row,grahas:{...row.grahas,moon:{...row.grahas.moon,nakshatra:8,abhijit:false}}};
+  assert.equal(grihaPraveshaSourceChecks(middle).dharmasindhu1888.vrishaVastu.sevenElevenTen.status,
+    "not-excluded-by-this-cycle");
+  const withAbhijit={...row,grahas:{...row.grahas,moon:{...row.grahas.moon,nakshatra:21,abhijit:true}}};
+  const abhijitCheck=grihaPraveshaSourceChecks(withAbhijit).dharmasindhu1888.vrishaVastu.sevenElevenTen;
+  assert.equal(abhijitCheck.distance,22);
+  assert.equal(abhijitCheck.status,"excluded-by-this-cycle");
+});
+
+test("Source-specific checks are diagnostic by default and require explicit source selection to veto",()=>{
+  const row={...baseRow(),grahas:{
+    sun:{rashi:10,nakshatra:1,abhijit:false},
+    moon:{rashi:5,nakshatra:4,abhijit:false,house:4}
+  }};
+  const diagnostic=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva"});
+  assert.equal(diagnostic.profile.selectedSourceProfile,null);
+  assert.ok(!diagnostic.failed.some(x=>x.startsWith("dharmasindhu-")));
+  assert.equal(diagnostic.profile.sourceChecks.dharmasindhu1888.ghataChakra.status,"excluded-by-this-cycle");
+
+  const selected=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
+    grihaEntrySourceProfile:"dharmasindhu1888",dharmasindhuVrishaVariant:"four-four-five"});
+  assert.equal(selected.profile.selectedSourceProfile,"dharmasindhu1888");
+  assert.ok(selected.failed.includes("dharmasindhu-vrisha-vastu-four-four-five"));
+  assert.ok(selected.failed.includes("dharmasindhu-ghata-chakra"));
+  assert.ok(selected.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
+
+  const variantMissing=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
+    grihaEntrySourceProfile:"dharmasindhu1888"});
+  assert.ok(variantMissing.missing.includes("dharmasindhu-vrisha-variant-choice"));
+});
+
+test("Narada 56.718 Moon-house check is selected explicitly and stays conditional",()=>{
+  const row={...baseRow(),grahas:{
+    sun:{rashi:10,nakshatra:1,abhijit:false},
+    moon:{rashi:5,nakshatra:4,abhijit:false,house:12}
+  }};
+  const diagnostic=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva"});
+  assert.equal(diagnostic.profile.sourceChecks.naradaPurana.moonHouse.status,"candidate-exclusion");
+  assert.ok(!diagnostic.failed.includes("narada-moon-house-12"));
+  const undecided=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
+    grihaEntrySourceProfile:"naradaPurana"});
+  assert.ok(undecided.missing.includes("narada-56-718-reading-choice"));
+  assert.ok(!undecided.failed.includes("narada-moon-house-12"));
+  const selected=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
+    grihaEntrySourceProfile:"naradaPurana",narada5618Reading:"himanshuna"});
+  assert.ok(selected.failed.includes("narada-moon-house-12"));
+  assert.equal(selected.profile.narada5618Reading,"हिमांशुना");
+  assert.ok(selected.pending.includes("narada-56-718-reading-finality"));
+  assert.ok(selected.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
+  assert.throws(()=>grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
+    grihaEntrySourceProfile:"naradaPurana",narada5618Reading:"dvyamshuna"}));
+  assert.throws(()=>grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
+    grihaEntrySourceProfile:"unknown"}));
+});
+
+
+test("Ghata/Kumbha chakra returns its eight traditional sectors, not a generic positive label",()=>{
+  const at=(moonNakshatra)=>({...baseRow(),grahas:{
+    sun:{rashi:10,nakshatra:1,abhijit:false},
+    moon:{rashi:5,nakshatra:moonNakshatra,abhijit:false,house:2}
+  }});
+  const checks=n=>grihaPraveshaSourceChecks(at(n)).dharmasindhu1888.ghataChakra;
+  assert.deepEqual([checks(1).sector,checks(1).outcome,checks(1).status],
+    ["मुख","अग्निदाह","excluded-by-this-cycle"]);
+  assert.deepEqual([checks(8).sector,checks(8).outcome,checks(8).status],
+    ["दक्षिण","लाभ","not-excluded-by-this-cycle"]);
+  assert.deepEqual([checks(12).sector,checks(12).outcome],
+    ["पश्चिम","लक्ष्मीप्राप्ति"]);
+  assert.deepEqual([checks(15).sector,checks(15).outcome,checks(15).status],
+    ["उत्तर","कलह","excluded-by-this-cycle"]);
+  assert.deepEqual([checks(19).sector,checks(19).outcome,checks(19).status],
+    ["गर्भ","विनाश","excluded-by-this-cycle"]);
+  assert.deepEqual([checks(23).sector,checks(23).outcome],
+    ["गुदा","स्थिरता"]);
+  assert.deepEqual([checks(26).sector,checks(26).outcome],
+    ["कण्ठ","स्थिरता"]);
+});
+
+
+test("Published DVS-103 worked examples reproduce 27-star Kumbha and 28-star Vrisha counts",()=>{
+  // DVS-103 Kumbha example: Sun Shatabhisha (24), Moon Rohini (4) => count 8, Dakshina/Labha.
+  const kumbha={...baseRow(),grahas:{
+    sun:{rashi:10,nakshatra:24,abhijit:false},
+    moon:{rashi:2,nakshatra:4,abhijit:false,house:2}
+  }};
+  const kumbhaCheck=grihaPraveshaSourceChecks(kumbha).dharmasindhu1888.ghataChakra;
+  assert.equal(kumbhaCheck.distance,8);
+  assert.equal(kumbhaCheck.sector,"दक्षिण");
+  assert.equal(kumbhaCheck.outcome,"लाभ");
+
+  // DVS-103 Vrisha example: Sun Dhanishtha (23), Moon Hasta (13) => 28-star count 18.
+  const vrisha={...baseRow(),grahas:{
+    sun:{rashi:10,nakshatra:23,abhijit:false},
+    moon:{rashi:5,nakshatra:13,abhijit:false,house:2}
+  }};
+  const vrishaCheck=grihaPraveshaSourceChecks(vrisha).dharmasindhu1888.vrishaVastu.sevenElevenTen;
+  assert.equal(vrishaCheck.distance,18);
+  assert.equal(vrishaCheck.status,"not-excluded-by-this-cycle");
+});
+
+
+test("Dharmasindhu and Narada source rules are not generalized to Supoorva or Dvandvabhaya",()=>{
+  const row={...baseRow(),grahas:{
+    sun:{rashi:10,nakshatra:1,abhijit:false},
+    moon:{rashi:5,nakshatra:4,abhijit:false,house:12}
+  }};
+  for(const activity of ["grihapraveshaSupoorva","grihapraveshaDvandvabhaya"]){
+    const request=activity==="grihapraveshaSupoorva"
+      ?{activity,journeyReturnConfirmed:true,kalashuddhiTradition:"vasistha"}
+      :{activity,restorationConfirmed:true,restorationCause:"fire"};
+    for(const profile of ["dharmasindhu1888","naradaPurana"]){
+      const selected=grihaPraveshaScreen(row,{...request,grihaEntrySourceProfile:profile,
+        dharmasindhuVrishaVariant:"four-four-five"});
+      assert.equal(selected.profile.sourceProfileNotAppliedReason!==undefined,true);
+      assert.ok(selected.missing.includes(profile+"-scope-not-established-for-"+activity));
+      assert.ok(!selected.failed.some(x=>x.startsWith("dharmasindhu-")||x.startsWith("narada-moon-house-")));
+    }
+  }
+});
+
+
+test("Dharmasindhu 7/11/10 house-start Vrisha cycle is never applied as a Griha Pravesha veto",()=>{
+  const row={...baseRow(),grahas:{
+    sun:{rashi:10,nakshatra:1,abhijit:false},
+    moon:{rashi:5,nakshatra:4,abhijit:false,house:2}
+  }};
+  const entry=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
+    grihaEntrySourceProfile:"dharmasindhu1888",dharmasindhuVrishaVariant:"seven-eleven-ten"});
+  assert.ok(entry.missing.includes("dharmasindhu-seven-eleven-ten-not-applicable-to-pravesha"));
+  assert.ok(!entry.failed.includes("dharmasindhu-vrisha-vastu-seven-eleven-ten"));
+  assert.ok(entry.failed.includes("dharmasindhu-ghata-chakra"));
+  assert.equal(entry.profile.vrishaVastuVariantNotApplied,"griharambha-only");
 });
