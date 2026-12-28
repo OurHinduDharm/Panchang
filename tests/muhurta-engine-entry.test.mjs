@@ -120,7 +120,7 @@ test("Dharmasindhu Vrisha Vastu and Ghata Chakra remain distinct source checks",
   const checks=grihaPraveshaSourceChecks(row).dharmasindhu1888;
   assert.equal(checks.vrishaVastu.fourFourFive.distance,4);
   assert.equal(checks.vrishaVastu.fourFourFive.status,"excluded-by-this-cycle");
-  assert.equal(checks.vrishaVastu.sevenElevenTen.status,"not-excluded-by-this-cycle");
+  assert.equal(checks.vrishaVastu.sevenElevenTen.status,"excluded-by-this-cycle");
   assert.equal(checks.ghataChakra.distance,4);
   assert.equal(checks.ghataChakra.status,"excluded-by-this-cycle");
   assert.deepEqual(checks.vrishaVastu.fourFourFive.blockedRanges,[[4,7],[15,18],[23,27]]);
@@ -139,6 +139,9 @@ test("Dharmasindhu 28-star variant inserts Abhijit after Uttara Ashadha",()=>{
   const check=grihaPraveshaSourceChecks(row).dharmasindhu1888.vrishaVastu.sevenElevenTen;
   assert.equal(check.distance,23);
   assert.equal(check.status,"excluded-by-this-cycle");
+  const middle={...row,grahas:{...row.grahas,moon:{...row.grahas.moon,nakshatra:8,abhijit:false}}};
+  assert.equal(grihaPraveshaSourceChecks(middle).dharmasindhu1888.vrishaVastu.sevenElevenTen.status,
+    "not-excluded-by-this-cycle");
   const withAbhijit={...row,grahas:{...row.grahas,moon:{...row.grahas.moon,nakshatra:21,abhijit:true}}};
   const abhijitCheck=grihaPraveshaSourceChecks(withAbhijit).dharmasindhu1888.vrishaVastu.sevenElevenTen;
   assert.equal(abhijitCheck.distance,22);
