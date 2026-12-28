@@ -86,7 +86,9 @@ export function grihaPraveshaScreen(row,request={}){
     const tradition=request.kalashuddhiTradition;
     if(tradition==null)missing.push("kalashuddhi-tradition-choice");
     else if(tradition==="narada")requirePhases(row,failed,missing);
-    else if(tradition==="vasistha"&&request.journeyReturnConfirmed===true)profile.kalashuddhiExemption="Vasistha";
+    else if(tradition==="vasistha"){
+      if(request.journeyReturnConfirmed===true)profile.kalashuddhiExemption="Vasistha";
+    }
     else throw new RangeError("kalashuddhiTradition must be narada or vasistha");
     pending.push("narada-vs-vasistha-supoorva-conflict",
       "mc-11-106-royal-victory-return-scope",
