@@ -206,7 +206,11 @@ export function evaluateRow(row,request,day){
       pending.push("age-season-shakha","anadhyaya-and-other-conditions");
     }
   }else if(entry){
-    apply(grihaPraveshaScreen(row,request));
+    const screen=grihaPraveshaScreen(row,request);
+    result.grihaPravesha=screen.profile;
+    result.ritual=screen.ritual;
+    result.appliedCommon=screen.appliedCommon;
+    apply(screen);
   }else{
     const screen=ceremonyScreen(activity,{weekday,tithi,nakshatra,lagna:lagna.rashi,
       ayana:g.sun.rashi>=10||g.sun.rashi<=3?"U":"D",month:row.calendar?row.calendar.masa.month:request.month});
