@@ -115,3 +115,27 @@ https://sanskritvidya.com/hi/library/naradapurana/32
 5. तीनों ग्रंथों के ये तुलनात्मक पाठ MC के अपूर्व/सुपूर्व/द्वन्द्वाभय विभाजन को स्वतः प्रतिस्थापित नहीं करते।
 
 **अंतिम स्थिति:** केवल शोध-अभिलेख और source locator अद्यतन। कोई नया गृहप्रवेश activity, filter, योग, तिथि-नियम, ग्रह-स्थिति नियम, annual date feed, public selector या Blogger UI स्वीकृत/परिवर्तित नहीं। PR #1209 का fail-closed व्यवहार और public allowlist यथावत रहेंगे।
+
+
+## 5. 2026-12-29 — समानांतर पाठों से प्राप्त अतिरिक्त पाठांतर
+
+### 5.1 धर्मसिन्धु §135.7: चार/चार/पाँच नक्षत्रों का पाठांतर
+
+VedicPupil के ऑनलाइन अध्याय 26.27 में उपलब्ध संस्कृत transcription का पाठ `वेदाब्धिपञ्चमेष्टानि` (कुछ rendering में `वेदाब्धिपंचमेष्टानि`) है; उसी पृष्ठ की टिप्पणी कहती है कि उनकी मुद्रित प्रति में ये चार, चार और पाँच नक्षत्र शुभ हैं, जबकि दूसरी पुरानी प्रति में अशुभ, और वे दूसरी प्रति को स्वीकार करते हैं। इसके विपरीत, उपयोगकर्ता द्वारा उपलब्ध कराए गए निर्णयसागर 1888 scan-transcription में `वेदाब्धिपञ्च नेष्टानि` पढ़ा गया है। अतः इस स्थान पर `इष्टानि/नेष्टानि` का वास्तविक edition-specific पाठांतर है; इसे एक ही नियम में normalize न करें।
+
+VedicPupil का उसी अनुच्छेद का अनुवाद वृष-वास्तु गणना को सूर्य-नक्षत्र से 28-नक्षत्र चक्र के रूप में समझाता है: प्रथम 7 निषिद्ध, अष्टम से 11 शुभ, शेष 10 निषिद्ध। यह उस वेबसाइट की व्याख्या है, 1888 scan से स्वतंत्र रूप से प्रमाणित algorithm नहीं। वैकल्पिक 4/15/23 से 4/4/5 समूहों की गणना और पहले विन्यास से उसका संबंध अभी अस्पष्ट है। इसलिए §135.6–7 का कोई runtime filter न बनाया जाए। स्रोत-पृष्ठ: https://vedicpupil.in/hi/library/books/dharmasindhu/chapter-26 (विशेषतः 26.27 और उसकी पाठांतर टिप्पणी)।
+
+### 5.2 नारदपुराण 1.56.718: ऑनलाइन पाठ-साक्षियों का विभाजन
+
+तीन online transcription witnesses में पाठ एकसमान नहीं है:
+- Sanskrit Vidya: `द्वियांशुना` — https://sanskritvidya.com/hi/library/naradapurana/32
+- Wikisource: `हिमांशुना` — https://sa.wikisource.org/wiki/नारदपुराणम्-_पूर्वार्धः/अध्यायः_५६
+- Dharmasthan: `हिमांशुना` — https://lalbaug.dharmasthan.in/books/narada-purana/purva-bhaga/adhyaya-56/mr
+
+उपयोगकर्ता द्वारा रिपोर्टेड Venkateshwar Steam Press scan-reading भी `हिमांशुना` है। दो online transcriptions और report की scan-reading इस पाठ के पक्ष में हैं, जबकि Sanskrit Vidya अलग पाठ देता है। चूँकि इस निष्पादन में मूल Archive image स्वयं नहीं खुली, इसे स्वतंत्र scan-verification नहीं कहा जा रहा। फिलहाल `हिमांशुना` को reported printed reading तथा `द्वियांशुना` को transcription variant के रूप में दर्ज करें; चन्द्र-निषेध का production उपयोग अभी भी अनुमोदित नहीं।
+
+### 5.3 स्रोतों से सुरक्षित निष्कर्ष
+
+- धर्मसिन्धु §135.6–7 में वृष-वास्तु चक्र का 28-नक्षत्र वाला online explanatory model उपलब्ध है, लेकिन scan-text और transcription में 4/4/5 समूहों के शुभ/अशुभ होने का variant है। गणना-एल्गोरिद्म और edition priority unresolved हैं।
+- नारद 1.56.718 में `हिमांशुना` अधिक online witnesses से समर्थित है, पर मूल scan को इस निष्पादन में प्रत्यक्ष न देख पाने के कारण reading को report-attributed ही रखें।
+- किसी भी निष्कर्ष से public activity, selector, allowlist, annual feed या runtime filter नहीं बदलेगा।
