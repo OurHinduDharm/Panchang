@@ -86,15 +86,14 @@ export function grihaPraveshaScreen(row,request={}){
     const tradition=request.kalashuddhiTradition;
     if(tradition==null)missing.push("kalashuddhi-tradition-choice");
     else if(tradition==="narada")requirePhases(row,failed,missing);
-    else if(tradition==="vasistha")profile.kalashuddhiExemption="Vasistha";
+    else if(tradition==="vasistha"&&request.journeyReturnConfirmed===true)profile.kalashuddhiExemption="Vasistha";
     else throw new RangeError("kalashuddhiTradition must be narada or vasistha");
     pending.push("narada-vs-vasistha-supoorva-conflict",
       "mc-11-106-royal-victory-return-scope",
       "general-traveller-return-generalization");
   }else{
     profile.entryLabel="द्वन्द्वाभय — आपदा-पश्चात पुनर्निर्मित गृह में प्रवेश";
-    profile.kalashuddhi="exempt-under-vasistha";
-    profile.kalashuddhiExemption="Vasistha";
+    profile.kalashuddhi="requires-confirmed-dvandvabhaya-scope";
     const cause=request.restorationCause;
     const allowed=["fire","flood","royal-oppression"];
     if(request.restorationConfirmed!==true){
@@ -107,10 +106,16 @@ export function grihaPraveshaScreen(row,request={}){
       if(cause==="other-calamity")missing.push("other-calamity-source-scope");
       else throw new RangeError("Unsupported restorationCause");
     }
+    // Grant the exception only after the calamity/restoration scope is
+    // explicitly confirmed; ordinary renovation and unknown causes get none.
+    if(request.restorationConfirmed===true&&["fire","flood","royal-oppression"].includes(cause)){
+      profile.kalashuddhi="exempt-under-vasistha";
+      profile.kalashuddhiExemption="Vasistha";
+      profile.guruShukraAndOtherKaladoshaExemption=true;
+    }
     // MC 13.2's additional southern-month allowance is recorded as source
     // metadata only; no whitelist is imposed until its exact scope is coded.
     profile.additionalTraditionalMonths=["shravana","kartika","margashirsha"];
-    profile.guruShukraAndOtherKaladoshaExemption=true;
     pending.push("precise-dvandvabhaya-month-and-nakshatra-application");
   }
 
