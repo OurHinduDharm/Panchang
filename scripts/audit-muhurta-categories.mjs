@@ -30,7 +30,9 @@ const synthetic=[
  {id:"annaprashana-elective",activity:"annaprashana",birth,timing:"elective"},
  {id:"annaprashana-grhya-primary",activity:"annaprashana",birth,timing:"grhya-primary"},
  {id:"akshararambha-fifth-year",activity:"akshararambha",inFifthYear:true},
- ...["grihapraveshaNew","grihapraveshaRestored"].flatMap(activity=>["E","S","W","N"].map(facing=>({id:activity+"-"+facing,activity,facing,birth,...(activity==="grihapraveshaRestored"?{confirmedRestored:true}:{})}))),
+ {id:"grihapraveshaApoorva",activity:"grihapraveshaApoorva"},
+ {id:"grihapraveshaSupoorva",activity:"grihapraveshaSupoorva",journeyReturnConfirmed:true,kalashuddhiTradition:"vasistha"},
+ {id:"grihapraveshaDvandvabhaya",activity:"grihapraveshaDvandvabhaya",restorationConfirmed:true,restorationCause:"fire"},
  {id:"shantika-discretionary",activity:"shantika",ritualScope:"discretionary"},
  {id:"shantika-naimittika",activity:"shantika",ritualScope:"naimittika-shanti"},
  ...["mangalika","paushtika"].map(activity=>({id:activity+"-discretionary",activity,ritualScope:"discretionary"})),
@@ -42,7 +44,7 @@ assert.ok(activities.every(x=>all.some(p=>p.activity===x)));
 // Quarterly sampling cannot distinguish an impossible conjunction from a
 // rare event. Run every 2027 day for the initially zero/low-occurrence groups.
 // No public activity, scope, shastric condition, or search window is changed.
-const focused=new Set(["vivaha","upanayana","grihapraveshaNew","grihapraveshaRestored","shantika","mangalika","paushtika","annaprashana","akshararambha"]);
+const focused=new Set(["vivaha","upanayana","grihapraveshaApoorva","grihapraveshaSupoorva","grihapraveshaDvandvabhaya","shantika","mangalika","paushtika","annaprashana","akshararambha"]);
 const selected=mode==="full2027"?all.filter(p=>focused.has(p.activity)):all;
 const profiles=selected.filter((_,i)=>i%count===shard);
 assert.ok(profiles.length);

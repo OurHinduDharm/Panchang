@@ -57,9 +57,8 @@ test("annaprashana excludes both paksha rikta, not full moon on this specific ru
  for(const tithi of [3,8,13,18,23,28,29])assert.ok(ceremonyScreen("annaprashana",{...a,tithi}).failed.includes("tithi"));
  assert.equal(ceremonyScreen("annaprashana",{...a,tithi:14}).failed.includes("tithi"),false);
 });
-test("restored entry separate from first entry; deity alternative not guessed",()=>{
- const a={month:"kartika",ayana:"D",tithi:1,weekday:1,lagna:2};
- assert.deepEqual(ceremonyScreen("grihapraveshaNew",a).failed,["ayana","month"]);
- assert.equal(ceremonyScreen("grihapraveshaRestored",a).failed.length,0);
+test("Griha Pravesha types are not accepted by the generic ceremony screen",()=>{
+ assert.throws(()=>ceremonyScreen("grihapraveshaNew",{}));
+ assert.throws(()=>ceremonyScreen("grihapraveshaRestored",{}));
  assert.ok(ceremonyScreen("devapratishtha",{tithi:1,weekday:2,ayana:"U"}).failed.includes("weekday"));
 });

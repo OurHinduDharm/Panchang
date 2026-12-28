@@ -1,7 +1,7 @@
 # गृहप्रवेश — स्रोत-समीक्षा एवं नियम-सीमा रजिस्टर
 
 स्थिति: शोध दस्तावेज़; सार्वजनिक गणना/चयनकर्ता में अनुमोदन नहीं।
-अंतिम समीक्षा: 2026-12-26
+अंतिम समीक्षा: 2026-12-28
 
 ## 1. उद्देश्य
 
@@ -394,3 +394,27 @@ Archive item के page_numbers.json और scandata.xml filenames मिल �
 2. नारदपुराण का exact Khemraj ShriKrishnadas / Venkateshwar Steam Press Archive item मिल गया है; अब उसका page_numbers.json/scandata.xml parse करके 1,56.713–720 का scan-page locator निकालना है।
 3. धर्मसिन्धु 1888 के लिए अभी भी 26.27–26.28 के exact scan page/file mapping नहीं मिला।
 4. तीनों स्रोतों में कोई नया नियम production selector, annual JSON या live calculation में स्वीकृत नहीं है।
+
+
+## 12. 2026-12-28 — तीन प्रवेश-प्रकारों का fail-closed आन्तरिक adapter
+
+तीन स्वतंत्र प्रकारों को अब code में अलग identifiers मिले हैं: `grihapraveshaApoorva`, `grihapraveshaSupoorva`, `grihapraveshaDvandvabhaya`। पुराने `grihapraveshaNew` और `grihapraveshaRestored` identifiers हटाए गए; एक restored mode में सुपूर्व और द्वन्द्वाभय को मिलाना बंद किया गया।
+
+विस्तृत implementation record: [shubh-muhurta-griha-pravesha-implementation-2026-12-28.md](shubh-muhurta-griha-pravesha-implementation-2026-12-28.md)
+
+### 12.1 सीमित सक्रिय checks
+
+- तीनों प्रकारों पर वसिष्ठ के स्पष्ट त्रिविध-वचन के अनुसार रिक्ता तिथि और अमावस्या निषेध।
+- अपूर्व में पहले से दर्ज MC 13.1 profile: माघ, फाल्गुन, वैशाख, ज्येष्ठ lunar months, उत्तरायण और गुरु/शुक्र दृश्यता।
+- सुपूर्व में यात्रा-वापसी की स्पष्ट पुष्टि तथा कालशुद्धि पर `vasistha` या `narada` परम्परा का explicit चयन; default नहीं।
+- द्वन्द्वाभय में वास्तविक आपदा-पश्चात पुनर्स्थापन की पुष्टि; अग्नि, अतिवृष्टि/जलप्लावन या राजकोप जैसे कारण। सामान्य renovation अस्वीकृत। वसिष्ठ की कालशुद्धि-छूट अलग profile में दर्ज।
+
+### 12.2 हटाए गए अनुमानित hard filters
+
+पुराने `muhurta-engine/entry.mjs` के द्वार-दिशा तिथि/नक्षत्र, सूर्य-दिशा, कलशचक्र, चन्द्र 1/6/8/12, जन्मलग्न/जन्मराशि से अष्टम, भाव 4/8 शुद्धि और नवांश-आधारित filters production-style evaluation से हटाए गए। ये शोध में बने रहेंगे, लेकिन पाठ/दायरा/गणना की पुष्टि के बिना candidate interval को अस्वीकार नहीं करेंगे।
+
+### 12.3 Fail-closed और publication status
+
+तीनों modes में पंचांगशुद्धि की पूरी operational checklist, सुलग्न का प्रमाणित निर्णय, क्रूरग्रहाधिष्ठित/विद्ध नक्षत्र algorithm और कठिन वसिष्ठ पद अभी लंबित हैं। इसलिए हर row में `griha-pravesha-rule-set-not-yet-public-approved` missing रहता है; engine कोई matched शुभ interval नहीं देता। तीनों activities public allowlist, Blogger selector या public date feed में नहीं जोड़ी गईं। वास्तुपूजा ritual guidance है, astronomical veto नहीं।
+
+यह implementation शोध-सीमाओं को code में सुरक्षित करती है; इसे public muhurta approval न माना जाए।

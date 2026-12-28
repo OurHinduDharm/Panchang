@@ -14,9 +14,6 @@ const rules={
  // MC 5.37, Piyushadhara 1945 printed p.197: five non-movable signs
  // whose lords are benefic; fifth-year and wider safeguards stay pending.
  akshararambha:{source:"MC 5.37; Piyushadhara 1945 p.197",nak:[0,5,6,7,12,13,14,16,21,26],week:goodWeek,tithi:[2,3,5,6,10,11,12],lagna:[2,3,6,9,12],uttarayana:true,pending:["fifth-year","general-panchanga-and-exceptions"]},
- // New and restored entry must never share unconditional asta exemption.
- grihapraveshaNew:{source:"MC 13.1,4",months:["magha","phalguna","vaishakha","jyeshtha"],uttarayana:true,badWeek:[0,2],badTithi:rikta,badAmavasya:true,badLagna:[1,4,7,10],pending:["door-direction-nakshatra","birth-relative-lagna","bhakuta","house-4-8-purity","guru-shukra-phases","general-panchanga-and-exceptions"]},
- grihapraveshaRestored:{source:"MC 13.2,4",months:["magha","phalguna","vaishakha","jyeshtha","margashirsha","kartika","shravana"],badWeek:[0,2],badTithi:rikta,badAmavasya:true,badLagna:[1,4,7,10],pending:["entry-type-confirmation","door-direction-nakshatra","birth-relative-lagna","bhakuta","house-4-8-purity","general-panchanga-and-exceptions"]},
  // Common deity consecration rule; deity-specific alternative separate.
  devapratishtha:{source:"MC 2.61–63",badWeek:[2],badTithi:rikta,uttarayana:true,pending:["shukla-paksha-or-deity-specific-alternative","nakshatra-and-deity-lagna","guru-moon-shukra-visibility","planetary-houses","general-panchanga-and-exceptions"]}
 };

@@ -4,12 +4,12 @@ import {shantiAnushthanaScreen,vrataFirstOrUdyapanaScreen} from "../devotional-m
 import {panchakaRahita,tradeNakshatra,travelShoola} from "../muhurta-source-rules.mjs";
 import {wholeSignHouse} from "./kundli/kundli.mjs";
 import {vivahaConditions,saptaShalaka} from "./vivaha.mjs";
-import {entryConditions} from "./entry.mjs";
+import {grihaPraveshaActivities,grihaPraveshaScreen} from "./griha-pravesha.mjs";
 import {personalStrength} from "./personal.mjs";
 
 const anushthana=["shantika","mangalika","paushtika"];
 const vratas=["vrata-start","vrata-udyapana"];
-export const activities=Object.freeze(["buy","travel","vivaha","upanayana",...ceremonyScreenIds,...anushthana,...vratas]);
+export const activities=Object.freeze(["buy","travel","vivaha","upanayana",...ceremonyScreenIds,...grihaPraveshaActivities,...anushthana,...vratas]);
 const lords=["mars","venus","mercury","moon","sun","mercury","venus","mars","jupiter","saturn","saturn","jupiter"];
 
 function bhadra(row,solar){
@@ -96,7 +96,7 @@ export function evaluateRow(row,request,day){
   const vishti=bhadra(row,day);
   const result={failed:[],missing:[],pending:[],relieved:[],personal,panchaka,bhadra:vishti};
   const {failed,missing,pending,relieved}=result;
-  const entry=["grihapraveshaNew","grihapraveshaRestored"].includes(activity);
+  const entry=grihaPraveshaActivities.includes(activity);
   if((entry||["vivaha","upanayana","annaprashana"].includes(activity)||request.require?.includes("chandra"))&&
      Object.values(g).some(p=>p.nature==="uncertain"))missing.push("graha-nature");
   function apply(screen,resolved=[]){
@@ -109,14 +109,14 @@ export function evaluateRow(row,request,day){
   const adhocShanti=activity==="shantika"&&request.ritualScope==="naimittika-shanti";
   const specialVrata=vratas.includes(activity)&&request.ruleScope!=="general-discretionary";
   // Keep the general MC 1.34–45 layer separate from prescribed exceptions.
-  if(!adhocShanti&&!specialVrata){
+  if(!adhocShanti&&!specialVrata&&!entry){
     if(row.yoga.barred)failed.push("nitya-yoga-"+limbs.yogaName);
     if(vishti.state==="avoid")failed.push("bhadra");
     if(vishti.state==="unknown")missing.push("bhadra-"+vishti.reason);
     if(vishti.state==="conditional")missing.push("bhadra-parihara-urgency-unconfirmed");
     if(vishti.state==="relief")relieved.push("bhadra-"+vishti.reason);
   }
-  if(row.calendar&&!specialVrata){
+  if(row.calendar&&!specialVrata&&!entry){
     const {masa,mahapata,kshaya,vriddhi}=row.calendar;
     // A Mahapata excludes this mangala interval. Do not extend it to japa,
     // snana, dana or a prescribed vrata. No universal day-long exclusion.
@@ -205,21 +205,18 @@ export function evaluateRow(row,request,day){
       }
       pending.push("age-season-shakha","anadhyaya-and-other-conditions");
     }
+  }else if(entry){
+    const screen=grihaPraveshaScreen(row,request);
+    result.grihaPravesha=screen.profile;
+    result.ritual=screen.ritual;
+    result.appliedCommon=screen.appliedCommon;
+    apply(screen);
   }else{
     const screen=ceremonyScreen(activity,{weekday,tithi,nakshatra,lagna:lagna.rashi,
       ayana:g.sun.rashi>=10||g.sun.rashi<=3?"U":"D",month:row.calendar?row.calendar.masa.month:request.month});
-    apply(screen,activity==="annaprashana"?["birth-relative-lagna-navamsa","planetary-houses","tithi-kshaya"]:
-      entry?["guru-shukra-phases","door-direction-nakshatra","birth-relative-lagna","house-4-8-purity"]:[]);
-    if(entry)entryConditions(row,request,result);
+    apply(screen,activity==="annaprashana"?["birth-relative-lagna-navamsa","planetary-houses","tithi-kshaya"]:[]);
     if(activity==="annaprashana")annaprashana(row,request,day,result);
-    if(["devapratishtha","grihapraveshaNew"].includes(activity))requirePhases(row,result);
-    if(activity==="grihapraveshaRestored"){
-      if(request.confirmedRestored!==true)missing.push("entry-type-confirmation");
-      else {
-        relieved.push("restored-house-phase-exception");
-        result.pending=result.pending.filter(x=>x!=="entry-type-confirmation");
-      }
-    }
+    if(activity==="devapratishtha")requirePhases(row,result);
     if(activity==="akshararambha"){
       if(request.inFifthYear!==true)missing.push("fifth-year");
       else result.pending=result.pending.filter(x=>x!=="fifth-year");
