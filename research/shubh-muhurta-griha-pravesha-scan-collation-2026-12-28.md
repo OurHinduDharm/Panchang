@@ -197,3 +197,18 @@ DVS-103 (उत्तराखण्ड मुक्त विश्वविद
 - §136.4 घट/कुम्भ चक्र = गृहप्रवेश के लिए अलग check।
 
 इसी अंतर से पूर्व संस्करण के implementation draft में जो सामान्यीकृत “दोनों वृष-वास्तु विकल्प प्रवेश पर” अर्थ निकल सकता था, उसे सीमित किया गया है। यह संशोधन MC की source-specific applicability को MM की अलग परम्परा के साथ मिलाने से रोकता है।
+
+
+### 5.8 नारदपुराण 1.56.718 — हिमांशुना / द्वियांशुना पाठ-साक्ष्य की तुलना — 2026-12-29
+
+इस पद के लिए अब तीन अलग online text witnesses की तुलना दर्ज की गई है:
+
+1. **धर्मस्थान, पूर्वभाग अध्याय 56, श्लोक 718:** `... लग्नान्त्याष्टमषष्ठस्थवर्जितेन हिमांशुना` — https://dharmasthan.in/books/narada-purana/purva-bhaga/adhyaya-56/hi (श्लोक 718)।
+2. **Wisdomlib, Narada Purana Sanskrit, Chapter 56:** `... lagnāntyāṣṭamaṣaṣṭhasthavarjitena himāṃśunā` — https://www.wisdomlib.org/hinduism/book/narada-purana-sanskrit/d/doc1863279.html (अध्याय 56, श्लोक 718)।
+3. **Sanskrit Vidya, भाग 32:** `... लग्रान्त्याष्टमषष्टस्थवर्जितेन द्वियांशुना`; इसकी अपनी provenance सूचना इसे GRETIL से आया “बाहरी संग्रह” और “यहाँ जाँचा नहीं गया” बताती है — https://sanskritvidya.com/hi/library/naradapurana/32 (1.56.718)।
+
+उपयोगकर्ता द्वारा उपलब्ध कराई गई प्रत्यक्ष scan-collation रिपोर्ट में वेंकटेश्वर प्रेस के Archive leaf 247 पर `हिमांशुना` पढ़ा गया है। इस रिपोर्टेड scan-reading का समर्थन धर्मस्थान और Wisdomlib के ऊपर दिए गए पाठ भी करते हैं; Sanskrit Vidya का `द्वियांशुना` अलग, unverified GRETIL-derived transcription है। Sanskrit Vidya की उसी पंक्ति में `लग्रान्त्य...` जैसे अन्य विकृत अक्षर भी हैं, इसलिए इस witness को अकेले मुद्रित पाठ के बराबर नहीं माना गया है।
+
+**निर्णय-सीमा:** उपलब्ध साक्ष्य `हिमांशुना` को अधिक समर्थित reading बनाते हैं, पर इस repository audit में Archive image को स्वतंत्र रूप से load करके पुनः नहीं पढ़ा गया। अतः implementation में `narada5618Reading: "himanshuna"` का explicit चयन अभी रखा गया है; इससे बिना source profile चुने कोई Moon-house veto सक्रिय नहीं होता। `द्वियांशुना` के लिए कोई ज्योतिषीय/व्याकरणिक अर्थ अनुमान से नहीं बनाया जाएगा।
+
+**शेष जाँच:** Archive leaf 247 की मूल image पर अक्षर का स्वतंत्र visual verification, और यदि सम्भव हो तो वेंकटेश्वर प्रेस के दूसरे मुद्रण/पांडुलिपि-साक्ष्य से collation। जब तक यह न हो, कोई production approval नहीं।
