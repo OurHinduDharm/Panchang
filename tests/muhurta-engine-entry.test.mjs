@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {grihaPraveshaScreen,grihaPraveshaActivities} from "../muhurta-engine/griha-pravesha.mjs";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
+import {isPublicMuhurtaActivity} from "../shubh-muhurta-categories.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 
 const baseRow=()=>({
@@ -18,6 +19,7 @@ test("three independent Griha Pravesha types are explicit and no legacy default 
   assert.deepEqual(grihaPraveshaActivities,[
     "grihapraveshaApoorva","grihapraveshaSupoorva","grihapraveshaDvandvabhaya"
   ]);
+  for(const activity of grihaPraveshaActivities)assert.equal(isPublicMuhurtaActivity(activity),false);
   assert.throws(()=>grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaNew"}));
   assert.throws(()=>grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaRestored"}));
 });
