@@ -54,3 +54,54 @@
 ## अद्यतन नियम
 
 इस फाइल को हर नए शोध PR में संबंधित प्रविष्टि/लिंक के साथ अपडेट करें। केवल prompt पर चर्चा हो जाने से उसे completed न लिखें। Merged documentation, verified primary-text claim और production implementation — ये तीन अलग अवस्थाएँ हैं।
+
+## 28 दिसम्बर 2026 — repository-wide शोध सूचीकरण विस्तार
+
+मुख्य शाखा की recursive file-tree जाँच में नीचे दिए गए अतिरिक्त शोध-अभिलेख मिले। ये फाइलें पहले से repository में थीं; इस सूचकांक में अब उनका विषय और सत्यापन-सीमा भी दर्ज की जा रही है।
+
+### कृषि पंचांग और Gemini चरण-3
+
+| शोध अभिलेख | विषय/निष्कर्ष | स्थिति |
+|---|---|---|
+| [agriculture-gemini-audit-2026-12-26.md](../../research/agriculture-gemini-audit-2026-12-26.md) | Gemini के कृषि-पाराशर दावों का संस्करण/श्लोक-संख्या ऑडिट; 2002 पाण्डेय संस्करण में कृषिखण्ड 97–100, 132–133, 134–135, 161–163; कुछ Gemini उद्धरण source mismatch; घाघ-भड्डरी स्कैन सत्यापन लंबित। | शोध-ऑडिट मौजूद; सभी कहावतों के मूल स्कैन-पृष्ठ अभी प्रमाणित नहीं। |
+| [agriculture-phase3-review-2026-12-26.md](../../research/agriculture-phase3-review-2026-12-26.md) | Gemini के krishi-panchang-final-phase3.md और krishi-panchang-muhurta-v3.json की समीक्षा; सात गतिविधियों का पृथक्करण; पुराने source profiles का पुनःउपयोग; संस्करण क्रमांकन और unresolved नियम। | समीक्षा मौजूद; Gemini JSON को सीधे production data मानने की अनुमति नहीं। |
+| [agriculture-muhurta.md](../../research/agriculture-muhurta.md) | कृषि मुहूर्त के स्रोत-आधारित नियम/कार्यधारा। | मौजूदा शोध दस्तावेज़; प्रत्येक rule का स्रोत-विशिष्ट status उसके मूल रिकॉर्ड से पढ़ें। |
+| [agriculture-source-profiles.md](../../research/agriculture-source-profiles.md) | कृषि-पाराशर, अग्निपुराण, मुहूर्तचिन्तामणि आदि के गतिविधि-विशिष्ट source profiles। | मौजूदा profiles; pending पाठ/शर्तों को verified न मानें। |
+
+**कृषि के लिए सुरक्षित निष्कर्ष:** कृषि-पाराशर 2002 संस्करण के 132–133 कटाई/मुष्टि-संग्रहण, 134–135 मेधि स्थापना, 161–162 धान्यस्थापन और 163 मंत्र अलग रिकॉर्ड हैं। इन्हें एक नियम न बनाएं। घाघ–भड्डरी के GH-001–015 के लिए 1931 स्कैन का प्रत्यक्ष पृष्ठ-पाठ अभी शेष है। UNSPECIFIED पंचांग आधार वाले लोकवाक्य को स्वतः सूर्य/चन्द्र नक्षत्र न दें। लोकमत, सांस्कृतिक अभ्यास, शास्त्रीय मुहूर्त और आधुनिक कृषि सलाह अलग वर्ग रहें।
+
+### शुभ मुहूर्त — अतिरिक्त स्रोत ऑडिट
+
+| शोध अभिलेख | विषय/निष्कर्ष | स्थिति |
+|---|---|---|
+| [shubh-muhurta-category-roadmap.md](../../research/shubh-muhurta-category-roadmap.md) | सात शुभ मुहूर्त श्रेणियों के लिए गतिविधि-विस्तार और चरणबद्ध roadmap। | PR #1174 के category inventory के साथ पढ़ें; यह अपने-आप public approval नहीं। |
+| [shubh-muhurta-evidence-register.md](../../research/shubh-muhurta-evidence-register.md) | गतिविधि-विशिष्ट शास्त्रीय साक्ष्य/विश्वसनीयता रजिस्टर। | प्रत्येक प्रविष्टि का अपना evidence status लागू होगा। |
+| [shubh-muhurta-griha-pravesha-source-audit.md](../../research/shubh-muhurta-griha-pravesha-source-audit.md) | गृहप्रवेश के स्रोत और कर्म-विशिष्ट नियमों का ऑडिट। | मूल पाठ, टीका और अपवाद से बँधा हुआ; दूसरे कर्मों पर सामान्यीकृत न करें। |
+| [shubh-muhurta-primary-source-audit-mc132-mc144.md](../../research/shubh-muhurta-primary-source-audit-mc132-mc144.md) | मुहूर्तचिन्तामणि 1.32 और 1.44 के प्राथमिक स्रोत/टीका का परीक्षण। | MC 1.32 के सामान्य दोष बनाम 2.17 के विपणि निर्देश का दायरा unresolved; भद्रा निष्कर्ष PR #1191/#1192 से जुड़ता है। |
+| [shubh-muhurta-source-audit-2026-12.md](../../research/shubh-muhurta-source-audit-2026-12.md) | दिसम्बर 2026 का विस्तृत स्रोत ऑडिट। | संबंधित दावे के स्तर पर ही उपयोग करें; केवल शोध-फाइल में होने से runtime approval नहीं मिलता। |
+
+### पर्व-तिथि, पंचांग मिलान और अन्य शोध
+
+| शोध अभिलेख | विषय/निष्कर्ष | स्थिति |
+|---|---|---|
+| [2026-festival-catalog-integrity-audit.md](../../data/references/2026-festival-catalog-integrity-audit.md) | 2026 पर्व सूची की integrity जाँच। | reference audit; exact मुहूर्त/पारण की स्वीकृति अलग है। |
+| [2027-festival-source-crosscheck.md](../../data/references/2027-festival-source-crosscheck.md), [2028-festival-source-crosscheck.md](../../data/references/2028-festival-source-crosscheck.md), [2029-2030-festival-source-crosscheck.md](../../data/references/2029-2030-festival-source-crosscheck.md) | 2027–2030 पर्व तिथियों का वार्षिक/समर्पित स्रोत मिलान। | फाइलों में दी गई approval scope तक; अनजाँचे exact muhurta/parana को स्वीकृत न मानें। |
+| [yugadi-maharatri-drik-crosscheck.md](../../data/references/yugadi-maharatri-drik-crosscheck.md) | चार युगादि दिवस और महारात्रि के शास्त्रीय/Drik cross-check; पिथौरागढ़ 2026–2030 तिथियाँ। | local date set और वैकल्पिक परंपरा अलग दर्ज; संस्कृत मूल का प्रत्यक्ष संस्करण-पृष्ठ सत्यापन जहाँ लंबित है, वहीं लंबित। |
+| [DRIK-GANITA-TIME-SEPARATION.md](../../research/DRIK-GANITA-TIME-SEPARATION.md) | दृक्-गणित, समय और स्थान-आधारित परिणामों का पृथक्करण। | तकनीकी/reference शोध; इसे शास्त्रीय प्रमाण न कहें। |
+| [FREE-ASTRONOMY-ENGINE-LICENSE-AND-TARA-BOUNDARY-RESEARCH.md](../../docs/FREE-ASTRONOMY-ENGINE-LICENSE-AND-TARA-BOUNDARY-RESEARCH.md) | Guru/Shukra/Agastya समय के लिए मुक्त astronomy stack, license boundary और local horizon validation। | तकनीकी शोध; छोटे holdout और प्रतिनिधि coordinates की सीमाएँ दस्तावेज़ में स्पष्ट हैं। |
+| [2027-navratri-local-closeout.md](../../research/2027-navratri-local-closeout.md) | 2027 नवरात्र स्थानीय closeout। | विषय-विशिष्ट closeout; अन्य वर्षों/स्थानों पर स्वतः लागू नहीं। |
+
+### TKS Lab और Vrat Parichay — वास्तविक स्थिति
+
+- TKS Lab (https://tksephemeris.com/tks-lab) से उपयोगकर्ता द्वारा साझा किए गए उदाहरण: मत्स्य जयन्ती (21 मार्च 2026), लक्ष्मी पंचमी (23 मार्च 2026), कामदा एकादशी (29 मार्च 2026)। उदाहरणों में तिथि, संस्कृत/स्रोत पंक्तियाँ, चुना गया नियम, profile, interval और candidate scoring जैसे fields थे।
+- इन रिकॉर्डों को पूर्ण TKS dataset या स्वतंत्र रूप से सत्यापित शास्त्रीय प्रमाण नहीं मानना है। पुराने संदर्भ में उपयोगकर्ता ने उपलब्ध TKS details को reference file में सुरक्षित रखने की सहमति दी थी, लेकिन मौजूदा repository tree में कोई स्पष्ट tks-comparison.md नहीं मिला। इसलिए TKS data को “GitHub में पूरा दर्ज” नहीं कहा जा सकता।
+- Gita Press की व्रत परिचय पुस्तक का Archive.org PDF संदर्भ पहले साझा हुआ था: https://archive.org/details/610-vrat-parichay । पहले दिया गया raw-text संदर्भ data/vrat-parichay.txt उस समय खाली बताया गया था; वर्तमान repository tree में भी उस path की फ़ाइल नहीं मिली। पुस्तक से कोई श्लोक/विवरण बिना मूल PDF पृष्ठ जाँचे न जोड़ें।
+- अगला कदम: TKS के प्रत्येक उपलब्ध पर्व रिकॉर्ड को अलग-अलग capture करें—पर्व/वर्ष/profile, exact Sanskrit line और उसका ग्रंथ/पृष्ठ, tithi/interval, चुनी तिथि, सभी candidates और चयन-कारण। अनुपलब्ध field खाली/unknown रहे; अनुमान न भरें। व्रत परिचय के लिए PDF पृष्ठ और उद्धरण का प्रत्यक्ष मिलान अलग रखें।
+
+### पुराने Gemini prompts का हिसाब — क्या मिला, क्या नहीं
+
+- **मिला और repository में audit के रूप में दर्ज:** कृषि Gemini Phase-3 JSON/Markdown की समीक्षा और 26 दिसम्बर 2026 का स्वतंत्र कृषि-पाराशर/लोकमत ऑडिट।
+- **दर्ज, लेकिन सभी मूल prompt responses का पूर्ण archive नहीं:** शुभ मुहूर्त गतिविधि-सूची, स्रोत-ऑडिट, गृहप्रवेश, MC 1.32/1.44, और भद्रा के चरणबद्ध शोध।
+- **केवल संदर्भ/उदाहरण उपलब्ध, पूर्ण dataset नहीं:** TKS Lab के तीन पर्व उदाहरण।
+- **मूल सामग्री/पृष्ठ के बिना अधूरा:** व्रत परिचय का पूर्ण text extraction; GH-001–015 के मूल 1931 scan pages; कुछ कृषि-पाराशर/काश्यपीय/सुरपाल दावों के संस्करण-पृष्ठ।
+- **सीमा:** पुराने ChatGPT/Gemini conversations के सभी prompt bodies और सभी Gemini output attachments का complete export उपलब्ध नहीं था। इसलिए यह repository audit है, पूर्ण conversation archive नहीं।
