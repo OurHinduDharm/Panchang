@@ -105,19 +105,25 @@ export function grihaPraveshaSourceChecks(row){
         fourFourFive:{
           ...cycleResult(distance27,VRISHA_27_BLOCKS),
           blockedRanges:VRISHA_27_BLOCKS,
-          interpretationSource:"Dharmasindhu §135.7; Muhurtamartanda 6.6 commentary"
+          applicability:"griharambha-and-pravesha",
+          useForPravesha:true,
+          interpretationSource:"Dharmasindhu §135.7 dual reference; Muhurtamartanda 6.6 commentary"
         },
         sevenElevenTen:{
           ...cycleResult(distance28,VRISHA_28_BLOCKS),
           blockedRanges:VRISHA_28_BLOCKS,
           convention:"28-star cycle with Abhijit inserted after Uttara Ashadha",
-          interpretationSource:"Dharmasindhu §135.6"
+          applicability:"griharambha-only; do not apply to Griha Pravesha",
+          useForPravesha:false,
+          interpretationSource:"Dharmasindhu §135.6; Muhurtamartanda commentary contrasts MC house-start Vrisha with MC entry Kumbha"
         }
       },
       ghataChakra:{
         ...ghataResult(distance27),
         blockedRanges:GHATA_BLOCKS,
-        countConvention:"27 nirabhijit nakshatras",
+        countConvention:"27-star Kumbha sequence, without separate Abhijit insertion",
+        applicability:"griha-pravesha",
+        useForPravesha:true,
         interpretationSource:"Dharmasindhu §136.4; Martandapriya Hindi commentary; corroborating DVS-103 (UOU 2021), Kumbha Chakra Unit 1.5"
       }
     },
@@ -161,9 +167,18 @@ function applySelectedSourceProfile(row,request,profile,failed,missing,pending){
       const result=checks.dharmasindhu1888.vrishaVastu[
         variant==="four-four-five"?"fourFourFive":"sevenElevenTen"];
       profile.selectedVrishaVastuVariant=variant;
-      if(result.status==="unavailable")missing.push("dharmasindhu-vrisha-nakshatra-index");
-      else if(result.status==="excluded-by-this-cycle")
-        failed.push("dharmasindhu-vrisha-vastu-"+variant);
+      if(variant==="seven-eleven-ten"){
+        // §135.6/DVS-103 describe the 28-star Vrisha pattern for house-start.
+        // MC's own entry passage uses Kumbha; §135.7's 4/4/5 alternative is
+        // the one that explicitly names both house-start and entry.
+        profile.vrishaVastuVariantNotApplied="griharambha-only";
+        missing.push("dharmasindhu-seven-eleven-ten-not-applicable-to-pravesha");
+        pending.push("dharmasindhu-vrisha-28-star-cycle-house-start-only");
+      }else if(result.status==="unavailable"){
+        missing.push("dharmasindhu-vrisha-nakshatra-index");
+      }else if(result.status==="excluded-by-this-cycle"){
+        failed.push("dharmasindhu-vrisha-vastu-four-four-five");
+      }
     }
     const ghata=checks.dharmasindhu1888.ghataChakra;
     if(ghata.status==="unavailable")missing.push("dharmasindhu-ghata-nakshatra-index");
