@@ -175,11 +175,11 @@ test("Narada 56.718 Moon-house check is selected explicitly and stays conditiona
     sun:{rashi:10,nakshatra:1,abhijit:false},
     moon:{rashi:5,nakshatra:4,abhijit:false,house:12}
   }};
-  const diagnostic=grihaPraveshaScreen(row,{activity:"grihapraveshaSupoorva"});
+  const diagnostic=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva"});
   assert.equal(diagnostic.profile.sourceChecks.naradaPurana.moonHouse.status,"candidate-exclusion");
   assert.ok(!diagnostic.failed.includes("narada-moon-house-12"));
-  const selected=grihaPraveshaScreen(row,{activity:"grihapraveshaSupoorva",
-    grihaEntrySourceProfile:"naradaPurana",journeyReturnConfirmed:true,kalashuddhiTradition:"vasistha"});
+  const selected=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
+    grihaEntrySourceProfile:"naradaPurana"});
   assert.ok(selected.failed.includes("narada-moon-house-12"));
   assert.ok(selected.pending.includes("narada-56-718-reading-finality"));
   assert.ok(selected.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
@@ -230,4 +230,24 @@ test("Published DVS-103 worked examples reproduce 27-star Kumbha and 28-star Vri
   const vrishaCheck=grihaPraveshaSourceChecks(vrisha).dharmasindhu1888.vrishaVastu.sevenElevenTen;
   assert.equal(vrishaCheck.distance,18);
   assert.equal(vrishaCheck.status,"not-excluded-by-this-cycle");
+});
+
+
+test("Dharmasindhu and Narada source rules are not generalized to Supoorva or Dvandvabhaya",()=>{
+  const row={...baseRow(),grahas:{
+    sun:{rashi:10,nakshatra:1,abhijit:false},
+    moon:{rashi:5,nakshatra:4,abhijit:false,house:12}
+  }};
+  for(const activity of ["grihapraveshaSupoorva","grihapraveshaDvandvabhaya"]){
+    const request=activity==="grihapraveshaSupoorva"
+      ?{activity,journeyReturnConfirmed:true,kalashuddhiTradition:"vasistha"}
+      :{activity,restorationConfirmed:true,restorationCause:"fire"};
+    for(const profile of ["dharmasindhu1888","naradaPurana"]){
+      const selected=grihaPraveshaScreen(row,{...request,grihaEntrySourceProfile:profile,
+        dharmasindhuVrishaVariant:"four-four-five"});
+      assert.equal(selected.profile.sourceProfileNotAppliedReason!==undefined,true);
+      assert.ok(selected.missing.includes(profile+"-scope-not-established-for-"+activity));
+      assert.ok(!selected.failed.some(x=>x.startsWith("dharmasindhu-")||x.startsWith("narada-moon-house-")));
+    }
+  }
 });
