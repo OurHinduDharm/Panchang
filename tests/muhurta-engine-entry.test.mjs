@@ -209,3 +209,25 @@ test("Ghata/Kumbha chakra returns its eight traditional sectors, not a generic p
   assert.deepEqual([checks(26).sector,checks(26).outcome],
     ["कण्ठ","स्थिरता"]);
 });
+
+
+test("Published DVS-103 worked examples reproduce 27-star Kumbha and 28-star Vrisha counts",()=>{
+  // DVS-103 Kumbha example: Sun Shatabhisha (24), Moon Rohini (4) => count 8, Dakshina/Labha.
+  const kumbha={...baseRow(),grahas:{
+    sun:{rashi:10,nakshatra:24,abhijit:false},
+    moon:{rashi:2,nakshatra:4,abhijit:false,house:2}
+  }};
+  const kumbhaCheck=grihaPraveshaSourceChecks(kumbha).dharmasindhu1888.ghataChakra;
+  assert.equal(kumbhaCheck.distance,8);
+  assert.equal(kumbhaCheck.sector,"दक्षिण");
+  assert.equal(kumbhaCheck.outcome,"लाभ");
+
+  // DVS-103 Vrisha example: Sun Dhanishtha (23), Moon Hasta (13) => 28-star count 18.
+  const vrisha={...baseRow(),grahas:{
+    sun:{rashi:10,nakshatra:23,abhijit:false},
+    moon:{rashi:5,nakshatra:13,abhijit:false,house:2}
+  }};
+  const vrishaCheck=grihaPraveshaSourceChecks(vrisha).dharmasindhu1888.vrishaVastu.sevenElevenTen;
+  assert.equal(vrishaCheck.distance,18);
+  assert.equal(vrishaCheck.status,"not-excluded-by-this-cycle");
+});
