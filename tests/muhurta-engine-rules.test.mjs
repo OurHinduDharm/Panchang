@@ -59,7 +59,7 @@ test("day filters, bhadra relief, mandatory inputs and scoped exceptions",()=>{
   assert.deepEqual(check("shantika",{ritualScope:"naimittika-shanti"}).relieved,["guruPhase","shukraPhase"]);
   assert.ok(check("shantika",{ritualScope:"discretionary"}).failed.includes("guruPhase"));
   assert.ok(check("vrata-start",{ruleScope:"fixed-or-special"}).missing.includes("vrata-specific-vidhi"));
-  assert.ok(check("grihapraveshaDvandvabhaya",{restorationConfirmed:true,restorationCause:"fire"}).relieved.includes("restored-house-phase-exception"));
+  assert.ok(!check("grihapraveshaDvandvabhaya",{restorationConfirmed:true,restorationCause:"fire"}).failed.some(x=>x.startsWith("guruPhase-")));
   assert.ok(check("grihapraveshaApoorva").failed.includes("guruPhase-asta"));
   assert.ok(!check("grihapraveshaSupoorva",{journeyReturnConfirmed:true,kalashuddhiTradition:"vasistha"}).failed.includes("guruPhase-asta"));
   assert.ok(check("travel",{sameDayEntry:true}).missing.includes("destination-entry-muhurta"));
