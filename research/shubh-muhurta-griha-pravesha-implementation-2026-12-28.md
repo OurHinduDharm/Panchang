@@ -55,3 +55,47 @@
 - Engine integration: तीनों modes unresolved रहें, कोई legacy door/kalasha/birth-house hard filter न लगे।
 
 **प्रकाशन निर्णय:** यह implementation शास्त्रीय वर्गीकरण और प्रमाणित सीमित शर्तों को code में संरक्षित करती है; पूर्ण गृहप्रवेश मुहूर्त उपलब्ध कराने या सार्वजनिक करने की अनुमति नहीं है।
+
+
+## 2026-12-29 — अलग स्रोत-प्रोफाइल के रूप में धर्मसिन्धु और नारद के परीक्षण
+
+नए code में धर्मसिन्धु 1888 §§135–136 और नारदपुराण 1.56.718 के checks को MC के तीन प्रकारों में स्वतः नहीं मिलाया गया है। उनका परिणाम प्रत्येक row में `profile.sourceChecks` के अंतर्गत diagnostic रूप में उपलब्ध है। Default व्यवहार में ये checks `failed` में नहीं जुड़ते; किसी स्रोत-परम्परा को चुनने पर ही संबंधित source-specific conditions `failed` में लागू होते हैं। किसी भी स्थिति में `griha-pravesha-rule-set-not-yet-public-approved` missing रहता है।
+
+### 1. धर्मसिन्धु 1888
+
+Internal request fields:
+- `grihaEntrySourceProfile: "dharmasindhu1888"`
+- `dharmasindhuVrishaVariant: "four-four-five" | "seven-eleven-ten"`
+
+दोनों वृष-वास्तु विकल्प परस्पर वैकल्पिक हैं; एक साथ नहीं लगाए जाते।
+
+- **4/4/5, 27 नक्षत्र:** सूर्य-नक्षत्र से प्रवेश-नक्षत्र तक inclusive दूरी 4–7, 15–18 या 23–27 होने पर चुना गया विकल्प उस cycle से excluded बताता है। यह §135.7 के `यद्वा` विकल्प और मुहूर्तमार्तण्ड 6.6 की टीका से लिया गया।
+- **7/11/10, 28 नक्षत्र:** Abhijit को उत्तराषाढ़ा के बाद 22वाँ स्थान देकर cycle distance 1–7 और 19–28 को निषिद्ध समूह, 8–18 को इस cycle से not-excluded रखा गया। यह §135.6 के “सप्त / एकादश / दश” विभाजन का अलग विकल्प है।
+- **घटचक्र, 27 नक्षत्र:** सूर्य-नक्षत्र से प्रवेश-नक्षत्र की inclusive दूरी 1–5 और 14–21 होने पर इस व्याख्या में excluded। यह §136.4 के अलग प्रवेश-चक्र पर मुहूर्तमार्तण्ड की “मार्तण्डप्रिया” हिन्दी टीका में दी गई कुम्भ/घटचक्र व्याख्या से आया है; इसे वृष-वास्तु के साथ एक चक्र नहीं माना गया।
+
+पहले दोनों checks के लिए cycle distance और blocked range code में स्पष्ट लौटते हैं। “Not excluded by this cycle” को शुभ मुहूर्त का प्रमाण नहीं माना जाता। §135.6 के 28-star विकल्प में Abhijit-indexing assumption और §136.4 की commentarial interpretation अभी source-review pending हैं।
+
+### 2. नारदपुराण
+
+Internal request field:
+- `grihaEntrySourceProfile: "naradaPurana"`
+
+56.718 के reported `हिमांशुना` पाठ के आधार पर लग्न से 1, 12, 8 और 6 भावों में चन्द्रमा होने को candidate exclusion के रूप में जोड़ा गया। वैकल्पिक transcription `द्वियांशुना` और मूल scan-reading की finality लंबित है। इसीलिए default में यह केवल diagnostic है; चुने जाने पर ही `narada-moon-house-<भाव>` failed condition बनता है। अन्य ग्रहों के `त्रिकोणकेन्द्र` तथा `त्र्यायारिग` placement को अभी code नहीं किया गया है।
+
+### 3. अभी भी लागू सुरक्षा सीमाएँ
+
+- Source profile न चुनने पर धर्मसिन्धु/नारद checks सिर्फ diagnostic रहते हैं।
+- धर्मसिन्धु चुनने पर भी एक ही वृष-वास्तु विकल्प स्पष्ट चुनना होगा; अज्ञात variant पर result missing रहता है।
+- किसी cycle से not-excluded होना शुभता का प्रमाण नहीं।
+- मानसार 37.3 का `उभयोः स्थिरराशौ` अभी unimplemented है।
+- कोई नया public selector, allowlist, Blogger UI या annual feed नहीं बदला।
+- प्रत्येक Griha Pravesha row fail-closed है और publication approval के बिना कोई matched window नहीं देती।
+
+### 4. परीक्षण
+
+- 27-star cyclic distance और wrap-around।
+- 4/4/5 और 7/11/10 वृष-वास्तु variants की अलग boundaries।
+- Abhijit को 28-star क्रम में insert करने का परीक्षण।
+- घटचक्र की 1–5 और 14–21 सीमा।
+- Default diagnostic-only व्यवहार तथा explicit source selection पर ही exclusions।
+- नारद चन्द्र-भाव 1/12/8/6 का explicit-selection व्यवहार।
