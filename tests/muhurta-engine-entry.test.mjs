@@ -178,11 +178,18 @@ test("Narada 56.718 Moon-house check is selected explicitly and stays conditiona
   const diagnostic=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva"});
   assert.equal(diagnostic.profile.sourceChecks.naradaPurana.moonHouse.status,"candidate-exclusion");
   assert.ok(!diagnostic.failed.includes("narada-moon-house-12"));
-  const selected=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
+  const undecided=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
     grihaEntrySourceProfile:"naradaPurana"});
+  assert.ok(undecided.missing.includes("narada-56-718-reading-choice"));
+  assert.ok(!undecided.failed.includes("narada-moon-house-12"));
+  const selected=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
+    grihaEntrySourceProfile:"naradaPurana",narada5618Reading:"himanshuna"});
   assert.ok(selected.failed.includes("narada-moon-house-12"));
+  assert.equal(selected.profile.narada5618Reading,"हिमांशुना");
   assert.ok(selected.pending.includes("narada-56-718-reading-finality"));
   assert.ok(selected.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
+  assert.throws(()=>grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
+    grihaEntrySourceProfile:"naradaPurana",narada5618Reading:"dvyamshuna"}));
   assert.throws(()=>grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
     grihaEntrySourceProfile:"unknown"}));
 });
