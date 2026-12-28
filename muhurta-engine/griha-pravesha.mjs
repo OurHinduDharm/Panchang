@@ -12,6 +12,16 @@ const VRISHA_VARIANTS = Object.freeze(["four-four-five","seven-eleven-ten"]);
 const VRISHA_27_BLOCKS = Object.freeze([[4,7],[15,18],[23,27]]);
 const VRISHA_28_BLOCKS = Object.freeze([[1,7],[19,28]]);
 const GHATA_BLOCKS = Object.freeze([[1,5],[14,21]]);
+const GHATA_SEGMENTS = Object.freeze([
+  {start:1,end:1,sector:"मुख",outcome:"अग्निदाह",excluded:true},
+  {start:2,end:5,sector:"पूर्व",outcome:"उद्वास/चिन्ता",excluded:true},
+  {start:6,end:9,sector:"दक्षिण",outcome:"लाभ",excluded:false},
+  {start:10,end:13,sector:"पश्चिम",outcome:"लक्ष्मीप्राप्ति",excluded:false},
+  {start:14,end:17,sector:"उत्तर",outcome:"कलह",excluded:true},
+  {start:18,end:21,sector:"गर्भ",outcome:"विनाश",excluded:true},
+  {start:22,end:24,sector:"गुदा",outcome:"स्थिरता",excluded:false},
+  {start:25,end:27,sector:"कण्ठ",outcome:"स्थिरता",excluded:false}
+]);
 const NARADA_MOON_HOUSES = Object.freeze([1,12,8,6]);
 
 export const grihaPraveshaActivities = Object.freeze([
@@ -66,6 +76,13 @@ function cycleResult(distance,ranges){
   return {status:range?"excluded-by-this-cycle":"not-excluded-by-this-cycle",
     distance,blockedRange:range};
 }
+function ghataResult(distance){
+  if(distance===null)return {status:"unavailable",distance:null,sector:null,outcome:null,blockedRange:null};
+  const segment=GHATA_SEGMENTS.find(x=>distance>=x.start&&distance<=x.end);
+  const range=blockedRange(distance,GHATA_BLOCKS);
+  return {status:segment.excluded?"excluded-by-this-cycle":"not-excluded-by-this-cycle",
+    distance,sector:segment.sector,outcome:segment.outcome,blockedRange:range};
+}
 function nakshatra28Index(graha){
   if(!graha||!Number.isInteger(graha.nakshatra)||graha.nakshatra<1||graha.nakshatra>27||
      typeof graha.abhijit!=="boolean")return null;
@@ -98,9 +115,10 @@ export function grihaPraveshaSourceChecks(row){
         }
       },
       ghataChakra:{
-        ...cycleResult(distance27,GHATA_BLOCKS),
+        ...ghataResult(distance27),
         blockedRanges:GHATA_BLOCKS,
-        interpretationSource:"Dharmasindhu §136.4; explanatory ranges from Martandapriya Hindi commentary"
+        countConvention:"27 nirabhijit nakshatras",
+        interpretationSource:"Dharmasindhu §136.4; Martandapriya Hindi commentary; corroborating DVS-103 (UOU 2021), Kumbha Chakra Unit 1.5"
       }
     },
     naradaPurana:{
