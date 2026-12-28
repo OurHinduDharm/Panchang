@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {bhadraDisplayPeriods,bhadraDisplayState,bhadraPartDisplaySegments,selectBhadraInterval,findBhadraTithi,bhadraResidencePeriods,bhadraDisplayWithResidence} from "../bhadra-display-policy.mjs";
+import {bhadraDisplayPeriods,bhadraMuhurtaPeriods,bhadraDisplayState,bhadraPartDisplaySegments,selectBhadraInterval,findBhadraTithi,bhadraResidencePeriods,bhadraDisplayWithResidence} from "../bhadra-display-policy.mjs";
 const d=(time,day="2026-12-03")=>new Date(day+"T"+time+":00+05:30");
 const base={start:d("10:55"),end:d("23:03"),sunrise:d("06:50"),sunset:d("17:20"),
  previousSunset:d("17:20","2026-12-02"),nextSunrise:d("06:51","2026-12-04"),
@@ -32,6 +32,21 @@ test("non-earth residence has no adverse effect sections",()=>{
   assert.equal(bhadraDisplayState(periods,d("16:57")).icon,"🟢");
   assert.equal(bhadraDisplayState(periods,null).showDetails,false);
   assert.ok(bhadraPartDisplaySegments({start:base.start,end:base.end},periods).every(p=>p.state==="relief"));
+ }
+});
+test("Muhurta policy does not turn day-night parihara into unconditional approval",()=>{
+ const periods=bhadraMuhurtaPeriods(base);
+ assert.deepEqual(periods.map(p=>[p.state,p.reason]),[
+  ["conditional","day-night-urgency-required"],["avoid","residence"]
+ ]);
+ // The daily Panchang display remains informational and unchanged.
+ assert.equal(bhadraDisplayPeriods(base)[0].state,"relief");
+});
+test("Muhurta policy keeps disputed non-earth residence unresolved",()=>{
+ for(const niwas of ["स्वर्ग","पाताल"]){
+  const [period]=bhadraMuhurtaPeriods({...base,niwas});
+  assert.equal(period.state,"unknown");
+  assert.equal(period.reason,"residence-opinion-unresolved");
  }
 });
 test("missing solar or residence evidence never implies unsupported relief or adverse effects",()=>{
