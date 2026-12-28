@@ -69,6 +69,10 @@ test("day filters, bhadra relief, mandatory inputs and scoped exceptions",()=>{
   const dayDecision=evaluateRow(vishti,{activity:"buy"},day);
   assert.equal(dayDecision.bhadra.state,"conditional");
   assert.ok(dayDecision.missing.includes("bhadra-parihara-urgency-unconfirmed"));
+  const nonEarth={...vishti,grahas:{...vishti.grahas,moon:{...vishti.grahas.moon,rashi:1}}};
+  const residenceDecision=evaluateRow(nonEarth,{activity:"buy"},day);
+  assert.equal(residenceDecision.bhadra.state,"unknown");
+  assert.ok(residenceDecision.missing.includes("bhadra-residence-opinion-unresolved"));
   const night={...vishti,start:day.sunset,end:day.nextSunrise};
   assert.equal(evaluateRow(night,{activity:"buy"},day).bhadra.state,"avoid");
 });
