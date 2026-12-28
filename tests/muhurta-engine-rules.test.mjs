@@ -66,7 +66,9 @@ test("day filters, bhadra relief, mandatory inputs and scoped exceptions",()=>{
   assert.throws(()=>check("buy",{require:["bogus"]}));
   const vishti={...r,limbs:{...r.limbs,karanaName:"विष्टि",karanaIndex:8},
     grahas:{...r.grahas,moon:{...r.grahas.moon,rashi:4}}};
-  assert.equal(evaluateRow(vishti,{activity:"buy"},day).bhadra.state,"relief");
+  const dayDecision=evaluateRow(vishti,{activity:"buy"},day);
+  assert.equal(dayDecision.bhadra.state,"conditional");
+  assert.ok(dayDecision.missing.includes("bhadra-parihara-urgency-unconfirmed"));
   const night={...vishti,start:day.sunset,end:day.nextSunrise};
   assert.equal(evaluateRow(night,{activity:"buy"},day).bhadra.state,"avoid");
 });
