@@ -158,7 +158,10 @@ D — पाठ, व्याकरण, अर्थ, दायरा या प
 
 इस खंड में VedicPupil के संस्कृत transcription और Jain Quantum के मानसार पाठ का ऑनलाइन मिलान किया गया है। ये उपयोगी पाठ-साक्ष्य हैं, पर जहाँ मुद्रित scan का पृष्ठ-चित्र/पाठांतर apparatus नहीं देखा गया, वहाँ इन्हें A/B प्रमाण नहीं माना गया है।
 
-### 9.1 धर्मसिन्धु, काशीनाथ उपाध्याय — अध्याय 26.27–26.28
+### 9.1 धर्मसिन्धु, काशीनाथ उपाध्याय — ऑनलाइन transcription 26.27–26.28
+
+
+**1888 संस्करण का क्रमांकन-संशोधन (2026-12-28):** इस उपशीर्षक में 26.27/26.28 केवल VedicPupil online transcription के section labels हैं। निर्णयसागर प्रेस 1888 के मुद्रित संस्करण में संबंधित पाठ तृतीयपरिच्छेदः के §135 “गृहारम्भः” और §136 “अथ गृहप्रवेशः” के अंतर्गत है; मुद्रित पृ.241–242, Archive leaves 263–264। दोनों numbering systems को edition-specific रखें। नवीनतम locator/transcription audit: [तीन मूल स्रोतों की scan-collation पूरक रिपोर्ट](shubh-muhurta-griha-pravesha-scan-collation-2026-12-28.md)।
 
 ऑनलाइन पाठ: https://vedicpupil.in/library/books/dharmasindhu/chapter-26
 मुद्रित संस्करण का स्वतंत्र catalogue record: 1888, जनार्दन-महादेव-गुर्जर, सम्पादक कृष्णजी-रामचन्द्र-शास्त्री, NDLI record: https://www.ndl.iitkgp.ac.in/ch_document/e_bharatisampat/e_bharatisampat/mdm2otaxmjk1mdi4ntk0
@@ -418,3 +421,20 @@ Archive item के page_numbers.json और scandata.xml filenames मिल �
 तीनों modes में पंचांगशुद्धि की पूरी operational checklist, सुलग्न का प्रमाणित निर्णय, क्रूरग्रहाधिष्ठित/विद्ध नक्षत्र algorithm और कठिन वसिष्ठ पद अभी लंबित हैं। इसलिए हर row में `griha-pravesha-rule-set-not-yet-public-approved` missing रहता है; engine कोई matched शुभ interval नहीं देता। तीनों activities public allowlist, Blogger selector या public date feed में नहीं जोड़ी गईं। वास्तुपूजा ritual guidance है, astronomical veto नहीं।
 
 यह implementation शोध-सीमाओं को code में सुरक्षित करती है; इसे public muhurta approval न माना जाए।
+
+
+## 13. 2026-12-28 — तीन मूल स्रोतों की scan-collation रिपोर्ट से प्राप्त संशोधन
+
+नई पूरक रिपोर्ट: [shubh-muhurta-griha-pravesha-scan-collation-2026-12-28.md](shubh-muhurta-griha-pravesha-scan-collation-2026-12-28.md)। इसमें धर्मसिन्धु 1888 के §135/§136 और printed pp.241–242 (Archive leaves 263–264), मानसार 37 के printed p.261/critical pp.224–225, तथा नारदपुराण 1.56.713–720 के पत्र 117 (leaves 247–248) के scan locators और रिपोर्टेड पाठ दर्ज हैं।
+
+### 13.1 निर्णायक सुधार
+
+- धर्मसिन्धु 1888 की सही section numbering §135 गृहारम्भः और §136 अथ गृहप्रवेशः है; VedicPupil के 26.27/26.28 labels edition के printed section numbers नहीं।
+- §135.7 का गृहारम्भप्रवेशयोः द्विवचन दोनों कार्यों को जोड़ता है। -योः रूप षष्ठी/सप्तमी द्विवचन में समान है; केवल रूप से सप्तमी निश्चित न करें। यह §135.6–7 के वृष-वास्तुचक्र-संबद्ध पाठ के गृहप्रवेश तक दायरे का प्रमाण है, पर गणना का algorithm नहीं।
+- §136.4 में अलग प्रवेशे घटचक्रकम् है; इसे §135 के वृष-वास्तुचक्र से न मिलाएँ।
+- मानसार 37.3 में उभयोः स्थिरराशौ के referents अज्ञात हैं; इसे लग्न+चन्द्र का नियम न बनाएं।
+- नारद 1.56.718 के हिमांशुना scan-reading के मुकाबले Sanskrit Vidya transcription द्वियांशुना देती है। जब तक source image में अंतिम अक्षर निर्णायक रूप से verify न हो, चन्द्रमा का 1/12/8/6 निषेध conditional ही रहेगा।
+
+### 13.2 प्रमाण-सीमा
+
+Scan leaf mapping और transcription उपयोगकर्ता द्वारा साझा प्रत्यक्ष-scan inspection report से आए हैं। इस निष्पादन में Archive/Jain Quantum raw image URLs स्वयं load नहीं हुए; अतः इस सहायक ने नया independent visual scan-verification करने का दावा नहीं किया है। कोई production filter/selector/date feed स्वीकृत नहीं है।

@@ -182,3 +182,14 @@ https://sa.wikisource.org/wiki/नारदपुराणम्-_पूर्�
 इस transcription में 717–720 गृहप्रवेश-योग की निरन्तर शृंखला है। 718 में पढ़ा गया पद “लग्नान्त्याष्टमषष्ठस्थवर्जितेन हिमांशुना” है। इसे Archive scan से अभी मिलाया नहीं गया है। विशेषतः Archive OCR stream में Devanagari recognition बहुत विकृत है; OCR अकेले से अक्षर-निर्णय न करें।
 
 **अगला सटीक काम:** naradiya_purana_page_numbers.json और naradiya_purana_scandata.xml को पढ़कर 1,56.713–720 का image/page locator निकालना; फिर उसी JP2 page को zoom करके 718 के पाठ और 6/8/12 संदर्भ का प्रत्यक्ष मिलान करना।
+
+
+## 9. 2026-12-28 — scan-inspection report से मिले page locators और संशोधन
+
+पुराने §§1 और 8 उस समय की स्थिति दर्ज करते हैं जब scan page mapping नहीं मिला था। नीचे दिया गया नया विवरण उन ऐतिहासिक प्रविष्टियों को अद्यतन करता है; पुराने चरणों को मिटाया नहीं गया है। पूरा source-wise record: [shubh-muhurta-griha-pravesha-scan-collation-2026-12-28.md](shubh-muhurta-griha-pravesha-scan-collation-2026-12-28.md)।
+
+- **धर्मसिन्धु 1888:** printed pp.241–242 = Archive leaves 263–264; मूल section §135 “गृहारम्भः” और §136 “अथ गृहप्रवेशः” हैं। 26.27/26.28 VedicPupil transcription labels हैं, 1888 edition numbering नहीं। §135.7 का गृहारम्भप्रवेशयोः दोनों activities का dual reference है; §136.4 में प्रवेश के लिए अलग घटचक्रकम् है।
+- **मानसार 37:** printed p.261 = Jain Quantum digital 297; Critical Notes printed pp.224–225 = digital 772–773 (1932 Archive leaves 770–771)। उभयोः स्थिरराशौ का अर्थ अभी unresolved है। 1932/1979 photo-offset identity इस report में supplied collation claim के रूप में दर्ज है; यहाँ स्वतंत्र रूप से image-to-image पुनःजाँच नहीं हुई।
+- **नारदपुराण 1.56.713–720:** printed folio 117 recto/verso = Archive leaves 247–248। 56.718 के अंतिम पद पर reported scan-reading हिमांशुना और Sanskrit Vidya transcription द्वियांशुना में भेद है; यह अर्थ-निर्णायक है और पुनःपुष्टि लंबित है।
+
+**प्रमाण-सीमा:** ऊपर के locators और scan पाठ उपयोगकर्ता द्वारा साझा inspection report से आए। इस निष्पादन में image endpoints load न होने के कारण इन्हें assistant की स्वतंत्र visual verification न कहें। कोई rule या filter production-approved नहीं।

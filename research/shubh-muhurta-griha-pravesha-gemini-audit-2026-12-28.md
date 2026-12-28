@@ -77,3 +77,14 @@ Research-only रखें:
 ## 5. निष्कर्ष
 
 Gemini रिपोर्ट ने उपयोगी archive identifiers और कुछ textual discrepancies सामने रखीं, लेकिन repository में पहले से दर्ज धर्मसिन्धु अध्याय 26 transcription को नहीं पहचाना और scan-पठन का कोई नया प्रत्यक्ष प्रमाण नहीं दिया। इसे गृहप्रवेश research ledger में पूरक रिपोर्ट के रूप में जोड़ा जाए; production rules अपरिवर्तित रहें।
+
+
+## 6. 2026-12-28 — बाद में प्राप्त scan-inspection विवरण का cross-audit
+
+बाद की scan-inspection report को [अलग scan-collation अभिलेख](shubh-muhurta-griha-pravesha-scan-collation-2026-12-28.md) में रखा गया है। §§2–5 प्रारम्भिक OCR/locator स्थिति का historical record हैं; नए निष्कर्षों के लिए नीचे की स्थिति लागू होगी:
+
+- **धर्मसिन्धु:** 1888 निर्णयसागर मुद्रित संस्करण में 26.27/26.28 नहीं, बल्कि तृतीयपरिच्छेद §135/§136 हैं; printed pp.241–242, Archive leaves 263–264। गृहारम्भप्रवेशयोः dual-form both activities joins; §136.4 separately names घटचक्रकम् for entry. Exact counting algorithm pending.
+- **मानसार:** printed p.261 and critical notes pp.224–225 locators are supplied. उभयोः स्थिरराशौ remains semantically ambiguous; no Lagna+Moon rule.
+- **नारदपुराण:** folio 117 / Archive leaves 247–248 are supplied. The final word in 56.718 is reported as हिमांशुना, while Sanskrit Vidya's online transcription reads द्वियांशुना; the Moon-based reading remains conditional until the printed image is independently rechecked.
+
+इस निष्पादन में raw scan images स्वयं load न होने के कारण report's image-reading claims को independent assistant verification का दर्जा नहीं दिया गया। कोई production rule, selector या calculation change स्वीकृत नहीं।
