@@ -54,6 +54,9 @@ test("Supoorva requires an explicit return and an explicit Vasistha/Narada choic
   const undecided=grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaSupoorva"});
   assert.ok(undecided.missing.includes("journey-return-confirmation"));
   assert.ok(undecided.missing.includes("kalashuddhi-tradition-choice"));
+  const unconfirmed=grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaSupoorva",kalashuddhiTradition:"vasistha"});
+  assert.ok(unconfirmed.missing.includes("journey-return-confirmation"));
+  assert.equal(unconfirmed.profile.kalashuddhiExemption,undefined);
   const vasistha=grihaPraveshaScreen({...baseRow(),guruPhase:"asta"},{activity:"grihapraveshaSupoorva",
     journeyReturnConfirmed:true,kalashuddhiTradition:"vasistha"});
   assert.equal(vasistha.profile.kalashuddhiExemption,"Vasistha");
@@ -69,6 +72,7 @@ test("Dvandvabhaya is limited to calamity restoration and exempts kalashuddhi",(
   const missing=grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaDvandvabhaya"});
   assert.ok(missing.missing.includes("calamity-restoration-confirmation"));
   assert.ok(missing.missing.includes("restoration-cause"));
+  assert.equal(missing.profile.kalashuddhi,"requires-confirmed-dvandvabhaya-scope");
   const valid=grihaPraveshaScreen({...baseRow(),guruPhase:"asta",shukraPhase:"bala"},{activity:"grihapraveshaDvandvabhaya",
     restorationConfirmed:true,restorationCause:"fire"});
   assert.equal(valid.profile.kalashuddhi,"exempt-under-vasistha");
