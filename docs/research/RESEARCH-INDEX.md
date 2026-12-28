@@ -19,7 +19,7 @@
 | भद्रा — प्राथमिक ग्रंथ एवं पाठ-वंशावली | बृहत्संहिता, मुहूर्तचिन्तामणि, मुहूर्तगणपति, मुहूर्तमार्तण्ड, धर्मसिन्धु/निर्णयसिन्धु आदि पर स्रोत-स्थिति और पाठ-भेद | [PR #1191](https://github.com/OurHinduDharm/Panchang/pull/1191), `docs/research/bhadra/RESEARCH-LOG.md` | Merged. कई दावे अभी संस्करण/पृष्ठ सत्यापन के अधीन। |
 | भद्रा — आधुनिक पंचांग तुलना | अवधि, समय-अंतर, मुख-पुच्छ प्रदर्शन, निवास-परिवर्तन और सोशल-मीडिया दावों का तुलनात्मक सर्वेक्षण | [PR #1191](https://github.com/OurHinduDharm/Panchang/pull/1191) | Merged as internal comparison. उपयोगकर्ता-प्रदत्त सर्वेक्षण; सभी स्रोतों का स्वतंत्र पुनःपरीक्षण पूर्ण नहीं। |
 | भद्रा — मुहूर्त परिहार policy | दैनिक पंचांग display यथावत; मुहूर्त इंजन में दिन/रात्रि परिहार conditional, निवास unknown; रत्नमाला पुच्छ लागू नहीं | [PR #1192](https://github.com/OurHinduDharm/Panchang/pull/1192) | Merged; PR workflows और regression suite सफल। |
-| भद्रा — रत्नमाला पुच्छ | पीयूषधारा पृ. 36 का `समस्तकार्येषु` वचन; प्रहर अवधि (स्थिर 7.5 घटी बनाम T/8) और partial overlap | [PR #1174](https://github.com/OurHinduDharm/Panchang/pull/1174), [PR #1191](https://github.com/OurHinduDharm/Panchang/pull/1191) | पाठ का अर्थ दर्ज; गणना-पद्धति unresolved, production में लागू नहीं। |
+| भद्रा — रत्नमाला पुच्छ | पीयूषधारा पृ. 36–37 (डिजिटल पृ. 52–53): `समस्तकार्येषु` वचन, व्यवहारसमुच्चय उद्धरण, याम/प्रहर क्रम और अलग 30-नाड़ी अंग-सारणी | [PR #1174](https://github.com/OurHinduDharm/Panchang/pull/1174), [PR #1191](https://github.com/OurHinduDharm/Panchang/pull/1191), [PR #1198](https://github.com/OurHinduDharm/Panchang/pull/1198) | पुच्छ का शुभत्व पाठ-स्तर पर दर्ज; याम-अवधि और partial overlap unresolved, production में लागू नहीं। |
 
 ## भद्रा शोध: प्रमुख खुले प्रश्न
 
