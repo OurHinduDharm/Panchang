@@ -125,6 +125,8 @@ test("Dharmasindhu Vrisha Vastu and Ghata Chakra remain distinct source checks",
   assert.equal(checks.ghataChakra.status,"excluded-by-this-cycle");
   assert.deepEqual(checks.vrishaVastu.fourFourFive.blockedRanges,[[4,7],[15,18],[23,27]]);
   assert.deepEqual(checks.ghataChakra.blockedRanges,[[1,5],[14,21]]);
+  assert.equal(checks.ghataChakra.sector,"पूर्व");
+  assert.equal(checks.ghataChakra.outcome,"उद्वास/चिन्ता");
   assert.equal(cyclicNakshatraDistance(27,1,27),2);
   assert.equal(cyclicNakshatraDistance(0,1,27),null);
 });
@@ -180,4 +182,27 @@ test("Narada 56.718 Moon-house check is selected explicitly and stays conditiona
   assert.ok(selected.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
   assert.throws(()=>grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
     grihaEntrySourceProfile:"unknown"}));
+});
+
+
+test("Ghata/Kumbha chakra returns its eight traditional sectors, not a generic positive label",()=>{
+  const at=(moonNakshatra)=>({...baseRow(),grahas:{
+    sun:{rashi:10,nakshatra:1,abhijit:false},
+    moon:{rashi:5,nakshatra:moonNakshatra,abhijit:false,house:2}
+  }});
+  const checks=n=>grihaPraveshaSourceChecks(at(n)).dharmasindhu1888.ghataChakra;
+  assert.deepEqual([checks(1).sector,checks(1).outcome,checks(1).status],
+    ["मुख","अग्निदाह","excluded-by-this-cycle"]);
+  assert.deepEqual([checks(8).sector,checks(8).outcome,checks(8).status],
+    ["दक्षिण","लाभ","not-excluded-by-this-cycle"]);
+  assert.deepEqual([checks(12).sector,checks(12).outcome],
+    ["पश्चिम","लक्ष्मीप्राप्ति"]);
+  assert.deepEqual([checks(15).sector,checks(15).outcome,checks(15).status],
+    ["उत्तर","कलह","excluded-by-this-cycle"]);
+  assert.deepEqual([checks(19).sector,checks(19).outcome,checks(19).status],
+    ["गर्भ","विनाश","excluded-by-this-cycle"]);
+  assert.deepEqual([checks(23).sector,checks(23).outcome],
+    ["गुदा","स्थिरता"]);
+  assert.deepEqual([checks(26).sector,checks(26).outcome],
+    ["कण्ठ","स्थिरता"]);
 });
