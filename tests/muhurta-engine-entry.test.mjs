@@ -121,6 +121,9 @@ test("Dharmasindhu Vrisha Vastu and Ghata Chakra remain distinct source checks",
   assert.equal(checks.vrishaVastu.fourFourFive.distance,4);
   assert.equal(checks.vrishaVastu.fourFourFive.status,"excluded-by-this-cycle");
   assert.equal(checks.vrishaVastu.sevenElevenTen.status,"excluded-by-this-cycle");
+  assert.equal(checks.vrishaVastu.sevenElevenTen.useForPravesha,false);
+  assert.equal(checks.vrishaVastu.fourFourFive.useForPravesha,true);
+  assert.equal(checks.ghataChakra.useForPravesha,true);
   assert.equal(checks.ghataChakra.distance,4);
   assert.equal(checks.ghataChakra.status,"excluded-by-this-cycle");
   assert.deepEqual(checks.vrishaVastu.fourFourFive.blockedRanges,[[4,7],[15,18],[23,27]]);
@@ -257,4 +260,18 @@ test("Dharmasindhu and Narada source rules are not generalized to Supoorva or Dv
       assert.ok(!selected.failed.some(x=>x.startsWith("dharmasindhu-")||x.startsWith("narada-moon-house-")));
     }
   }
+});
+
+
+test("Dharmasindhu 7/11/10 house-start Vrisha cycle is never applied as a Griha Pravesha veto",()=>{
+  const row={...baseRow(),grahas:{
+    sun:{rashi:10,nakshatra:1,abhijit:false},
+    moon:{rashi:5,nakshatra:4,abhijit:false,house:2}
+  }};
+  const entry=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",
+    grihaEntrySourceProfile:"dharmasindhu1888",dharmasindhuVrishaVariant:"seven-eleven-ten"});
+  assert.ok(entry.missing.includes("dharmasindhu-seven-eleven-ten-not-applicable-to-pravesha"));
+  assert.ok(!entry.failed.includes("dharmasindhu-vrisha-vastu-seven-eleven-ten"));
+  assert.ok(entry.failed.includes("dharmasindhu-ghata-chakra"));
+  assert.equal(entry.profile.vrishaVastuVariantNotApplied,"griharambha-only");
 });
