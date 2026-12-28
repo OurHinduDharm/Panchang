@@ -20,13 +20,13 @@ https://archive.org/stream/in.gov.ignca.22948/22948_djvu.txt
 - इसके बाद अध्याय XXXVII से संबद्ध numbered critical-note entries (उदाहरणतः 59, 64, 66, 67 आदि) दिखाई देते हैं।
 - उसके बाद OCR में अगले अध्याय XXXVIII की critical-notes heading भी आती है।
 
-इससे Gemini रिपोर्ट का यह व्यापक कथन कि Vol. 3 में Chapter XXXVII के critical notes का कोई OCR साक्ष्य नहीं मिला, संशोधित होना चाहिए: कम-से-कम Chapter XXXVII critical-notes section और कुछ apparatus entries OCR stream में उपलब्ध हैं।
+इससे Gemini रिपोर्ट का यह व्यापक कथन कि Vol. 3 में Chapter XXXVII के critical notes का कोई OCR साक्ष्य नहीं मिला, संशोधित होना चाहिए: critical-notes section और कुछ apparatus entries OCR stream में उपलब्ध हैं। इसके अतिरिक्त, 1979 पुनर्मुद्रित प्रति के Jain Quantum digital pages 297–300 पर अध्याय 37 का page-level text भी मिला है (विवरण §7)।
 
 **लेकिन इसकी सीमा महत्वपूर्ण है:**
 - यह Archive.org का OCR/DJVU text है, मुद्रित page image नहीं।
 - OCR में संस्कृत/IAST अक्षरों और punctuation का स्पष्ट विकार है।
 - OCR heading में 226 मुद्रित पृष्ठ-संख्या का संकेत देता है; Archive digital page number या page-number index इससे स्थापित नहीं होता।
-- इस उपलब्ध excerpt से Chapter XXXVII के श्लोक 1–6 का मूल संस्कृत पाठ, उन शुरुआती श्लोकों के पाठान्तर या उभयोः स्थिरराशौ का पाठ-रूप स्थापित नहीं किया गया।
+- यह Archive.org OCR stream अकेले अध्याय के श्लोक 1–6 का विश्वसनीय पाठ नहीं देता; उनके लिए अलग 1979 page-level transcription साक्ष्य §7 में दर्ज है।
 - critical-notes heading की उपस्थिति को अध्याय 37 के श्लोक 1–6 के scan verification के बराबर न माना जाए।
 
 संबंधित प्रत्यक्ष OCR evidence:
@@ -85,12 +85,12 @@ OCR stream के प्रारम्भिक भाग में भूम�
 | स्रोत | इस चरण में उपलब्ध नया साक्ष्य | क्या स्थापित नहीं हुआ | स्थिति |
 |---|---|---|---|
 | धर्मसिन्धु 1888 | Archive item identifier; पुराने audit में chapter 26 transcription | 26.27–26.28 के मुद्रित पृष्ठ, page index, वृष-वास्तुचक्र का गृहप्रवेश-प्रसंग | scan-pending |
-| मानसार Vol. 3 | सीधा OCR stream; Chapter XXXVII critical-notes heading और कुछ note entries | श्लोक 1–6 का मूल पाठ, शुरुआती पाठान्तर, scan page/image, उभयोः स्थिरराशौ का प्रमाण | OCR-evidence only; scan-pending |
+| मानसार Vol. III | 1979 reprint के digital pp. 297–300 / printed pp. 261–264 पर अध्याय 37 का पाठ; pp. 772–773 पर critical apparatus | scan-image visual check; उभयोः स्थिरराशौ के referents/अर्थ | page-located OCR/transcription; scan-image verification pending |
 | नारदपुराण पूर्वभाग 56 | Archive item naradiyapurana में Khemraj ShriKrishnadas publisher और Venkateshwar Steam Press printer; PDF/JP2/OCR/scandata/page-number files सूचीबद्ध | 56.713–720 का printed page और scan-page index; scan-image visual match; 56.718 पाठ का प्रत्यक्ष मिलान | scan-pending; exact source located |
 
 ## 6. आगे का कार्य
 
-1. मानसार Vol. 3 के OCR stream को page-image locator मानें; अध्याय XXXVII के मूल श्लोक 1–6 के लिए वास्तविक scan pages खोजें। उपलब्ध OCR में Chapter XXXVII critical-notes block की उपस्थिति दर्ज करें, लेकिन उसके आधार पर कोई संस्कृत पाठ पुनर्निर्मित न करें।
+1. मानसार के लिए Jain Quantum digital pp. 297–300 के image/zoom links खोलकर मुद्रित pp. 261–264 का प्रत्यक्ष अक्षर-मिलान करें; विशेषतः श्लोक 1, 2 और 3 तथा critical apparatus pp. 772–773 के variants जाँचें।
 2. धर्मसिन्धु के लिए 1888 identifier से अलग किसी public catalogue/scan mirror या स्थानीय डाउनलोड प्रति का पता लगाएँ; filename/page index अनुमान से न लिखें।
 3. नारदपुराण item naradiyapurana के page_numbers.json और scandata.xml से 1,56.713–720 का exact scan-page index निकालें; फिर JP2/PDF में उसी page का zoomed visual reading करें।
 4. scan image वास्तव में पढ़े जाने तक तीनों स्रोतों का status scan-pending रहे।
