@@ -65,10 +65,22 @@ test("fully adverse periods retain visible limb list",()=>{
 });
 test("daily card gates limb effects, advice and header on shared display policy",()=>{
  const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
- assert.ok(source.includes('const effect=adverse?getPartEffect(part.name):null'));
- assert.ok(source.includes('bhadraDisplay.showDetails?"open":""'));
+ assert.ok(source.includes("const effect=getPartEffect(part.name)"));
+ assert.ok(source.includes("<details open"));
  assert.ok(source.includes('${bhadraDisplay.icon} भद्रा (विष्टि करण)'));
  assert.ok(source.includes("bhadraDisplayState(bhadraDetails.displayPeriods,referenceNow)"));
+ assert.ok(source.includes("सम्बद्ध तिथि"));
+ assert.ok(source.includes("rashiHindi[residence.rashiIndex]"));
+ assert.ok(source.includes("रत्नमाला की तिथि-प्रहर मुख-पुच्छ सारणी"));
+ assert.ok(source.includes("दिन-रात्रि परिहार-विचार"));
+ assert.ok(source.includes("फल-विचार: ${residencePhal}"));
+ assert.ok(!source.includes("tithiDuration / 8"));
+ assert.ok(!source.includes("tithiDuration / 12"));
+ assert.ok(!source.includes("tithiDuration / 20"));
+ assert.ok(source.includes('"गल"'));
+ assert.ok(source.includes('"वक्ष"'));
+ assert.ok(source.includes('nadi:partRatios[i]'));
+ assert.ok(source.includes('part.nadi}/३० नाड़ी'));
 });
 
 test("Vishti is detected even if the sunrise tithi is not a Bhadrā tithi",()=>{
@@ -148,9 +160,15 @@ test("pinned Panchang engine supplies actual Vishti tithi across adjacent local 
 test("knowledge data is shared and describes both distinct Bhadrā methods",async()=>{
  const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
  const knowledge=getShastriyaDetails("bhadra","भद्रा",null);
- assert.equal(knowledge.rows.length,5);
- assert.ok(knowledge.rows[4][1].includes("नारदपुराण"));
- assert.ok(knowledge.rows[4][1].includes("मुहूर्त चिन्तामणि"));
+ assert.equal(knowledge.rows.length,12);
+ const rows=new Map(knowledge.rows);
+ assert.ok(rows.get("नारदपुराण के छह अंग").includes("गल"));
+ assert.ok(rows.get("नारदपुराण के छह अंग").includes("वक्ष"));
+ assert.ok(rows.get("काश्यप अंग-काल गणना").includes("त्रैराशिक"));
+ assert.ok(rows.get("रत्नमाला — मुख एवं पुच्छ").includes("चतुर्दशी १/४"));
+ assert.ok(rows.get("प्रहर की अवधि — पाठ-सीमा").includes("T/8"));
+ assert.ok(rows.get("रत्नमाला के समय-खंड").includes("समस्तकार्येषु"));
+ assert.ok(rows.get("मंगलवार का उल्लेख").includes("विष्टिर्नेष्टा"));
  const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
  assert.ok(source.includes('renderShastriyaDisclosure("bhadra","भद्रा","भद्रा")'));
  assert.ok(source.includes('import("./panchang-shastriya-details.mjs")'));

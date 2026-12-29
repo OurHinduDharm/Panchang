@@ -72,11 +72,14 @@ test("wrong half, missing interval, and non-Ratnamala tithis fail closed",()=>{
   }).reason,"missing-or-invalid-interval");
 });
 
-test("audit helper mirrors the current app's T/8 arithmetic without changing it",()=>{
+test("daily Panchang does not present unresolved Ratnamala T/8 estimates as clock times",()=>{
   const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
-  assert.ok(source.includes("const tithiPraharMs =\n      tithiDuration / 8;"));
-  assert.ok(source.includes("const mukhaDurationMs =\n      tithiDuration / 12;"));
-  assert.ok(source.includes("const pucchaDurationMs =\n      tithiDuration / 20;"));
+  assert.ok(!source.includes("const tithiPraharMs =\n      tithiDuration / 8;"));
+  assert.ok(!source.includes("const mukhaDurationMs =\n      tithiDuration / 12;"));
+  assert.ok(!source.includes("const pucchaDurationMs =\n      tithiDuration / 20;"));
+  assert.ok(source.includes("रत्नमाला की तिथि-प्रहर मुख-पुच्छ सारणी"));
+  assert.ok(source.includes("bhadra.mukhaPrahar"));
+  assert.ok(source.includes("bhadra.pucchaPrahar"));
 });
 
 test("duration sensitivity keeps three disputed Ratnamala models separate",()=>{
