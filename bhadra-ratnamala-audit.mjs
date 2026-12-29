@@ -116,7 +116,7 @@ export function auditRatnamalaBhadraSensitivity({tithi,vishti}={}) {
       pucchaDurationMs:model.pucchaMs,
       mukha,
       puccha,
-      outcome:[mukha,puccha].some(row=>row.relation==="partial")?"partial":"non-partial"
+      outcome:[mukha,puccha].some(row=>row.relation==="partial")?"partial":"complete"
     };
   }
   const reference=results.tithiProportional.outcome;
