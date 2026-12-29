@@ -24,7 +24,7 @@
 - स्थान-प्रोफ़ाइल: पिथौरागढ़, 29.5828°N, 80.2182°E, 1650 m।
 - Panchang engine: @ishubhamx/panchangam-js@3.0.0; पूर्णिमान्त; Asia/Kolkata।
 - Unique Vishti interval को एक बार गिना जाता है; स्थानीय नागरिक-दिन पर उसका overlap अलग day-observation होता है।
-- प्रत्येक model में मुख और पुच्छ को उसी actual Vishti interval से अलग-अलग मिलाया जाता है। कोई भी नामित window आंशिक कटे तो उस occurrence का model outcome partial होता है; अन्यथा non-partial। यह केवल geometrical classification है, शुभ/अशुभ की स्वतंत्र स्वीकृति नहीं।
+- प्रत्येक model में मुख और पुच्छ को उसी actual Vishti interval से अलग-अलग मिलाया जाता है। कोई भी नामित window आंशिक कटे तो उस occurrence का model outcome partial होता है; अन्यथा complete (कोई आंशिक कटाव नहीं)। यह केवल geometrical classification है, शुभ/अशुभ की स्वतंत्र स्वीकृति नहीं।
 
 ## परिणाम
 
