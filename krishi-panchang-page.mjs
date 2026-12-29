@@ -171,7 +171,9 @@ function updateMode(){
  invalidate();
 }
 $("mode").addEventListener("change",()=>{updateMode();$("form").requestSubmit()});
-for(const id of ["date","from","to"])$(id).addEventListener("change",()=>$("form").requestSubmit());
+// Date navigation dispatches an input event; recalculate on that event as well as manual date changes.
+$("date").addEventListener("input",()=>$("form").requestSubmit());
+for(const id of ["from","to"])$(id).addEventListener("change",()=>$("form").requestSubmit());
 $("cancel").addEventListener("click",()=>{invalidate();$("status").textContent="खोज रोक दी गई।"});
 $("city").addEventListener("input",async()=>{
  const q=$("city").value.trim(),ticket=++token;folkSearchToken++;for(const id of ["folk-find-prev","folk-find-next"])$(id).disabled=false;$("folk-occurrence").replaceChildren();$("folk-search-status").textContent="स्थान बदलने के बाद संयोग फिर से खोजें।";selected=null;invalidate();$("choices").replaceChildren();
