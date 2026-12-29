@@ -1423,17 +1423,17 @@ const sankalpState = {
         type:"avoid"
       };
 
-    case "कंठ":
+    case "गल":
       return {
         text:
-          "मृत्यु-फल से संबद्ध — शुभ कार्यों में त्याज्य।",
+          "मृत्यु-फल से संबद्ध — यह परम्परागत फल-वर्णन है।",
         type:"avoid"
       };
 
-    case "हृदय":
+    case "वक्ष":
       return {
         text:
-          "निःस्वता अर्थात् धन-क्षय का फल।",
+          "निःस्वता अर्थात् धन-हानि/दरिद्रता का फल-वर्णन।",
         type:"avoid"
       };
 
@@ -1512,8 +1512,8 @@ const sankalpState = {
 
   const partNames = [
     "मुख",
-    "कंठ",
-    "हृदय",
+    "गल",
+    "वक्ष",
     "नाभि",
     "कटि",
     "पुच्छ"
@@ -1655,138 +1655,13 @@ const sankalpState = {
       tithiIndex
     ] || null;
 
-  let mukha = null;
-  let puccha = null;
-
-  /*
-   * ---------------------------------------------------------
-   * वास्तविक तिथि का Start / End
-   *
-   * विष्टि से मेल खाती सम्पूर्ण तिथि का interval।
-   * ---------------------------------------------------------
-   */
   const tithiStart=actualTithi?.start??null;
   const tithiEnd=actualTithi?.end??null;
 
-  if(
-    praharRule &&
-    tithiStart &&
-    tithiEnd &&
-    !isNaN(tithiStart.getTime()) &&
-    !isNaN(tithiEnd.getTime()) &&
-    tithiEnd > tithiStart
-  ){
-
-    const tithiDuration =
-      tithiEnd.getTime() -
-      tithiStart.getTime();
-
-    /*
-     * एक शास्त्रीय प्रहर =
-     * पूर्ण तिथि का 1/8
-     */
-    const tithiPraharMs =
-      tithiDuration / 8;
-
-    /*
-     * 5 घटी मुख =
-     * वास्तविक तिथि का 5/60 = 1/12
-     */
-    const mukhaDurationMs =
-      tithiDuration / 12;
-
-    /*
-     * 3 घटी पुच्छ =
-     * वास्तविक तिथि का 3/60 = 1/20
-     */
-    const pucchaDurationMs =
-      tithiDuration / 20;
-
-    /*
-     * -------------------------------------------------------
-     * मुख
-     *
-     * संबंधित प्रहर के आरंभ से।
-     * -------------------------------------------------------
-     */
-    const mukhaPraharStart =
-      new Date(
-        tithiStart.getTime() +
-        (
-          praharRule.mukha - 1
-        ) *
-        tithiPraharMs
-      );
-
-    const mukhaEnd =
-      new Date(
-        mukhaPraharStart.getTime() +
-        mukhaDurationMs
-      );
-
-    mukha = {
-      prahar:
-        praharRule.mukha,
-
-      start:
-        mukhaPraharStart,
-
-      end:
-        mukhaEnd,
-
-      isActive:!!(
-        referenceNow &&
-        referenceNow >= mukhaPraharStart &&
-        referenceNow < mukhaEnd
-      )
-    };
-
-    /*
-     * -------------------------------------------------------
-     * पुच्छ
-     *
-     * संबंधित प्रहर के अंतिम 3 घटी।
-     * -------------------------------------------------------
-     */
-    const pucchaPraharStart =
-      new Date(
-        tithiStart.getTime() +
-        (
-          praharRule.puccha - 1
-        ) *
-        tithiPraharMs
-      );
-
-    const pucchaPraharEnd =
-      new Date(
-        pucchaPraharStart.getTime() +
-        tithiPraharMs
-      );
-
-    const pucchaStart =
-      new Date(
-        pucchaPraharEnd.getTime() -
-        pucchaDurationMs
-      );
-
-    puccha = {
-      prahar:
-        praharRule.puccha,
-
-      start:
-        pucchaStart,
-
-      end:
-        pucchaPraharEnd,
-
-      isActive:!!(
-        referenceNow &&
-        referenceNow >= pucchaStart &&
-        referenceNow < pucchaPraharEnd
-      )
-    };
-
-  }
+  // रत्नमाला के नामित प्रहरों का क्रम तिथ्यारम्भ से पढ़ा जाता है।
+  // 1945 पीयूषधारा पृ. 35–37 में वास्तविक तिथि के लिए T/8 बनाम
+  // स्थिर 7.5 घटी का निर्णय नहीं है; इसलिए अनुमानित घड़ी-समय न निकालें।
+  // काश्यप की 30-नाड़ी अंग-सारणी का त्रैराशिक इस रत्नमाला गणना से अलग है।
 
   /*
    * =========================================================
@@ -1962,9 +1837,13 @@ const sankalpState = {
       isActiveOverall,
 
     bhadraHalf,
+    tithiStart,
+    tithiEnd,
+    pakshaKey,
 
-    mukha,
-    puccha,
+    // Ratnamala prahara numbers are provided; unverified wall-clock windows are not.
+    mukha:null,
+    puccha:null,
 
     mukhaPrahar:
       praharRule?.mukha ||
@@ -6450,17 +6329,21 @@ praharHtml += `
       ? formatDateTimeHindi(start)+" से "+formatDateTimeHindi(end)+" तक"
       : formatTimeRange(start,end);
   };
+  const bhadraPakshaLabel=bhadra.pakshaKey==="Shukla"?"शुक्ल पक्ष":bhadra.pakshaKey==="Krishna"?"कृष्ण पक्ष":"";
+  const bhadraTithiName=Number.isInteger(bhadra.tithiIndex)?(tithiHindi[bhadra.tithiIndex]||"—"):"—";
   bhadraPartsHtml = `
-    <div class="time-row"><b>भद्रा काल</b><span>${interval(bhadra.start,bhadra.end)}</span></div>
-    <div class="time-row"><b>निवास स्थान</b><span>${bhadra.niwas}</span></div>
-    <div class="time-row"><b>भद्रा अर्ध</b><span>${bhadra.bhadraHalf||"—"}</span></div>`;
-  if(bhadra.residences.length>1)for(const residence of bhadra.residences){
-    bhadraPartsHtml+=`<div class="time-row"><b>${residence.niwas}</b><span>${interval(residence.start,residence.end)}</span></div>`;
+    <div class="time-row"><b>विष्टि / भद्रा काल</b><span>${interval(bhadra.start,bhadra.end)}</span></div>
+    <div class="time-row"><b>सम्बद्ध तिथि</b><span>${bhadraPakshaLabel?bhadraPakshaLabel+" ":""}${bhadraTithiName} — ${bhadra.bhadraHalf||"अर्ध उपलब्ध नहीं"}</span></div>
+    ${bhadra.tithiStart&&bhadra.tithiEnd?`<div class="time-row"><b>सम्पूर्ण तिथि</b><span>${interval(bhadra.tithiStart,bhadra.tithiEnd)}</span></div>`:""}
+    <div class="time-row"><b>चन्द्र-निवास क्रम</b><span>${bhadra.niwas||"उपलब्ध नहीं"}</span></div>`;
+  for(const residence of bhadra.residences){
+    const residenceRashi=rashiHindi[residence.rashiIndex]||"राशि अज्ञात";
+    bhadraPartsHtml+=`<div class="time-row"><b>चन्द्र राशि / निवास</b><span>${residenceRashi} — ${residence.niwas} · ${interval(residence.start,residence.end)}</span></div>`;
   }
   for(const period of bhadra.displayPeriods){
     const reason=period.reason==="day-night"
       ? (bhadra.bhadraHalf==="उत्तरार्ध"?"उत्तरार्ध की भद्रा दिन में":"पूर्वार्ध की भद्रा रात्रि में")
-      : period.state==="relief"?"स्वर्ग/पाताल निवास के अनुसार पृथ्वी पर सामान्य भद्रा-दोष नहीं":period.state==="unknown"?"आवश्यक दिन-रात्रि या निवास जानकारी अपूर्ण":"मृत्युलोक निवास; सामान्य मांगलिक कार्यों में त्याज्य";
+      : period.state==="relief"?"स्वर्ग/पाताल निवास के अनुसार पृथ्वी पर सामान्य भद्रा-दोष नहीं":period.state==="unknown"?"सूर्योदय-सूर्यास्त अथवा चन्द्र-निवास का पर्याप्त गणितीय आधार उपलब्ध नहीं; इस खण्ड पर एकतरफा निर्णय नहीं दिया गया।":"मृत्युलोक निवास; सामान्य मांगलिक कार्यों में त्याज्य";
     bhadraPartsHtml += `
       <div style="margin:8px 0;padding:8px 10px;border-left:3px solid ${periodColor[period.state]};border-radius:4px;font-size:13px;line-height:1.55;">
         <b style="color:${periodColor[period.state]}">${periodIcon[period.state]} ${periodLabel[period.state]}</b>
@@ -6479,21 +6362,22 @@ praharHtml += `
     for(const segment of segments){
       const active=!!(referenceNow&&referenceNow>=segment.start&&referenceNow<segment.end);
       const adverse=segment.state==="avoid";
-      const effect=adverse?getPartEffect(part.name):null;
+      const effect=getPartEffect(part.name);
       const bg=active?(adverse?"#c62828":segment.state==="relief"?"#188038":"#666"):"";
       const color=active?"#fff":"inherit";
       detailsHtml+=`<div class="bhadra-part" style="display:block;margin-bottom:7px;padding:7px 9px;${bg?"background:"+bg+";":""}color:${color};">
         <div><b style="color:${color}">${part.name}</b> — ${interval(segment.start,segment.end)}</div>
-        ${effect?`<div style="margin-top:4px;font-size:11px;line-height:1.5;color:${active?"#fff":"inherit"};">📜 ${effect.text}</div>`:`<div style="font-size:11px;">${periodLabel[segment.state]}</div>`}
+        ${effect?`<div style="margin-top:4px;font-size:11px;line-height:1.5;color:${active?"#fff":"inherit"};">📜 परम्परागत अंग-फल: ${effect.text}</div>`:""}
+        <div style="font-size:11px;margin-top:3px;">${periodIcon[segment.state]} ${periodLabel[segment.state]}</div>
       </div>`;
     }
   }
-  detailsHtml+='</div><div style="font-weight:600;margin:10px 0 6px;">तिथि-प्रहर अनुसार मुख-पुच्छ</div><div style="font-size:11px;color:#777;margin-bottom:6px;">📖 मुहूर्त चिन्तामणि, शुभाशुभ प्रकरण</div><div style="font-size:12px;line-height:1.5;margin-bottom:6px;">यह अलग प्रहर-आधारित निर्णय है; इसके समय अंग-विभाग के मुख और पुच्छ से भिन्न हो सकते हैं।</div>';
-  for(const [name,part,prahar] of [["मुख",bhadra.mukha,bhadra.mukhaPrahar],["पुच्छ",bhadra.puccha,bhadra.pucchaPrahar]]){
-    if(part)detailsHtml+=`<div class="time-row"><b>भद्रा ${name}</b><span>${interval(part.start,part.end)} ${prahar?`<small>— तिथि का ${prahar}वाँ प्रहर</small>`:""}</span></div>`;
-  }
-  if(!bhadra.mukha||!bhadra.puccha)detailsHtml+='<div style="font-size:12px;">सम्पूर्ण तिथि-अंतराल उपलब्ध नहीं है; प्रहर-आधारित समय नहीं दिखाया गया।</div>';
-  bhadraPartsHtml+=`<details ${bhadraDisplay.showDetails?"open":""} style="margin-top:10px;">
+  detailsHtml+='</div><div style="font-weight:600;margin:10px 0 6px;">रत्नमाला की तिथि-प्रहर मुख-पुच्छ सारणी</div><div style="font-size:11px;color:#777;margin-bottom:6px;">📖 मुहूर्तचिन्तामणि १.४३–४४; पीयूषधारा, निर्णयसागर १९४५, मुद्रित पृ. ३६–३७</div><div style="font-size:12px;line-height:1.55;margin-bottom:6px;">प्रहर १ से तिथि के आरम्भ पर गिने जाते हैं। मुख नामित प्रहर की पहली ५ घटी और पुच्छ नामित प्रहर की अन्तिम ३ घटी है।</div>';
+  if(bhadra.mukhaPrahar)detailsHtml+=`<div class="time-row"><b>भद्रा मुख</b><span>तिथि का ${bhadra.mukhaPrahar}वाँ प्रहर — पहली ५ घटी</span></div>`;
+  if(bhadra.pucchaPrahar)detailsHtml+=`<div class="time-row"><b>भद्रा पुच्छ</b><span>तिथि का ${bhadra.pucchaPrahar}वाँ प्रहर — अन्तिम ३ घटी</span></div>`;
+  if(!bhadra.mukhaPrahar||!bhadra.pucchaPrahar)detailsHtml+='<div style="font-size:12px;">यह सम्बद्ध तिथि मुहूर्तचिन्तामणि की आठ भद्रा-तिथियों में नहीं है अथवा पूर्ण तिथि-सीमा उपलब्ध नहीं है; इसलिए प्रहर-संख्या निर्धारित नहीं की गई।</div>';
+  detailsHtml+='<div style="font-size:12px;line-height:1.6;margin-top:8px;padding:8px;border-radius:6px;background:rgba(128,128,128,.07);">इस १९४५ संस्करण की पीयूषधारा में वास्तविक तिथि छोटी-बड़ी होने पर प्रत्येक प्रहर T/8 होगा या स्थिर ७.५ घटी — यह स्पष्ट नहीं है। इसलिए यहाँ अनुमानित मुख-पुच्छ घड़ी-समय नहीं दिखाया जाता। पूर्ण नामित पुच्छ की अन्तिम ३ घटी को “समस्तकार्येषु” शुभ कहा गया है; आंशिक overlap का निर्णय स्पष्ट नहीं है। नारदपुराण का ३०-नाड़ी अंग-विभाग अलग पद्धति है; उसका अनुपात रत्नमाला के प्रहर-समय पर लागू नहीं किया गया है।</div>';
+  bhadraPartsHtml+=`<details open style="margin-top:10px;">
     <summary style="cursor:pointer;font-weight:600;">भद्रा अंग, मुख एवं पुच्छ का विवरण</summary>
     <div style="margin-top:8px;">${detailsHtml}</div>
   </details>
