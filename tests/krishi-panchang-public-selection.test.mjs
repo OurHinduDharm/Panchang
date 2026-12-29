@@ -108,7 +108,8 @@ test("agriculture muhurta has no manual calculate button and recalculates when f
  assert.doesNotMatch(html,/<button id="run"[^>]*>/);
  assert.doesNotMatch(page,/\$\("run"\)/);
  assert.match(page,/\$\("mode"\)\.addEventListener\("change",\(\)=>\{updateMode\(\);\$\("form"\)\.requestSubmit\(\)\}\)/);
- assert.match(page,/\$\("date"\)\.addEventListener\("input",\(\)=>\$\("form"\)\.requestSubmit\(\)\)/);\n assert.match(page,/for\(const id of \["from","to"\]\)\$\(id\)\.addEventListener\("change",\(\)=>\$\("form"\)\.requestSubmit\(\)\)/);
+ assert.match(page,/\$\("date"\)\.addEventListener\("input",\(\)=>\$\("form"\)\.requestSubmit\(\)\)/);
+ assert.match(page,/for\(const id of ["from","to"]\)\$\(id\)\.addEventListener\("change",\(\)=>\$\("form"\)\.requestSubmit\(\)\)/);
 });
  
 test("agriculture muhurta recalculates immediately when the activity is selected",()=>{
