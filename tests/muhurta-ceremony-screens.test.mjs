@@ -15,7 +15,7 @@ test("no partial screen can certify a muhurta, missing inputs visible",()=>{
  }
  assert.throws(()=>ceremonyScreen("unknown",{}));
 });
-test("commentary includes Chara in naming and five benefic-lord signs in akshararambha",()=>{
+test("MC 5.37 accepts four Chara lagnas and five benefic-lord non-Chara lagnas",()=>{
  assert.equal(ceremonyScreen("namakarana",{tithi:1,weekday:1,nakshatra:21}).failed.length,0);
  const base={tithi:1,weekday:1,nakshatra:0,ayana:"U",lagna:2};
  const complete=ceremonyScreen("akshararambha",base);
@@ -25,7 +25,7 @@ test("commentary includes Chara in naming and five benefic-lord signs in akshara
  assert.equal(complete.status,"incomplete");
  for(let lagna=1;lagna<=12;lagna++){
   const failed=ceremonyScreen("akshararambha",{...base,lagna}).failed.includes("lagna");
-  assert.equal(failed,![2,3,6,9,12].includes(lagna),`lagna ${lagna}`);
+  assert.equal(failed,![1,2,3,4,6,7,9,10,12].includes(lagna),`lagna ${lagna}`);
  }
 });
 
