@@ -31,6 +31,7 @@ for(let i=-1;i<=dayCount;i++){
   records.push(getPanchangam(new Date(startDay+i*DAY+6.5*3600000),observer,settings));
 }
 const byStart=new Map();
+const unmatchedDiagnostics=[];
 let inconsistentDuplicate=0;
 for(let i=0;i<dayCount;i++){
   const sources=records.slice(i,i+3);
@@ -54,6 +55,19 @@ for(let i=0;i<dayCount;i++){
     const audit=tithi?auditRatnamalaBhadraInterval({tithi,vishti}):{
       outcome:"unresolved",reason:"matching-complete-bhadra-tithi-not-found"
     };
+    if(!tithi&&unmatchedDiagnostics.length<8){
+      unmatchedDiagnostics.push({
+        vishti:{start:vishti.start.toISOString(),end:vishti.end.toISOString()},
+        sources:sources.map(p=>p?{
+          tithi:p.tithi,
+          tithiStartTime:p.tithiStartTime,
+          tithiEndTime:p.tithiEndTime,
+          tithis:(p.tithis??[]).map(t=>({index:t.index,startTime:t.startTime??t.start,endTime:t.endTime??t.end})),
+          vishti:(p.karanas??[]).filter(k=>String(k?.name??"").toLowerCase()==="vishti")
+            .map(k=>({startTime:k.startTime??k.start,endTime:k.endTime??k.end}))
+        }:null)
+      });
+    }
     byStart.set(key,{vishti,tithi,audit});
   }
 }
@@ -78,6 +92,7 @@ const summary={
   uniqueVishtiIntervals:rows.length,
   counts,
   byTithi,
+  unmatchedDiagnostics,
   inconsistentDuplicateEndTimes:inconsistentDuplicate,
   referenceCounts:{uniqueVishtiIntervals:2224,complete:1992,partial:232,unresolved:0},
   referenceCountsMatch:rows.length===2224&&counts.complete===1992&&counts.partial===232&&counts.unresolved===0&&inconsistentDuplicate===0
