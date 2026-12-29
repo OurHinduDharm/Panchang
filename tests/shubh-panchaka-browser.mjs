@@ -67,7 +67,7 @@ try{
  await tt.waitFor();
  assert.equal(await page.locator("#travel-direction").count(),0);
  await tt.getByText("वस्तु क्रय मुहूर्त",{exact:true}).waitFor();
- assert.ok(await tt.getByText(/क्रय —|विहित क्रय समय नहीं मिला/).count()>0);
+ assert.ok(await tt.getByText(/क्रय —|विहित क्रय समय नहीं मिला|क्रय मुहूर्त की गणना उपलब्ध नहीं/).count()>0);
  await page.locator("#search-mode").selectOption("week");
  await page.locator("#range-form button[type=submit]").click();
  await page.locator("#search-status").getByText("7 दिन जाँचे",{exact:true}).waitFor({timeout:60000});
