@@ -137,7 +137,18 @@ const summary={
   },
   auditBaselineMatches:rows.length===1484&&counts.complete===1221&&counts.partial===263&&counts.unresolved===0&&dailyObservationCounts.total===2231&&dailyObservationCounts.complete===1829&&dailyObservationCounts.partial===402&&dailyObservationCounts.unresolved===0&&inconsistentDuplicate===0,
   legacyAggregate:{observations:2224,complete:1992,partial:232,unresolved:0},
-  legacyAggregateMatches:false
+  legacyAggregateMatches:false,
+  sensitivity:{
+    models:{
+      tithiProportional:"T/8 prahara; mukha T/12; puccha T/20",
+      tithiPraharFixedGhati:"T/8 prahara; fixed mukha 5 ghati and puccha 3 ghati",
+      fixedSevenAndHalfGhati:"fixed 7.5-ghati prahara; fixed mukha 5 ghati and puccha 3 ghati"
+    },
+    ghatiMinutes:24,
+    counts:sensitivityCounts,
+    changedFromTithiProportional:sensitivityChanges,
+    byTithi:sensitivityByTithi
+  }
 };
 const ist=ms=>new Date(ms+IST).toISOString().replace("T"," ").slice(0,19)+" +05:30";
 const csvEscape=value=>{
