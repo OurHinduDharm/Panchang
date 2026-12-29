@@ -6340,7 +6340,12 @@ praharHtml += `
     <div class="time-row"><b>चन्द्र-निवास क्रम</b><span>${bhadra.niwas||"उपलब्ध नहीं"}</span></div>`;
   for(const residence of bhadra.residences){
     const residenceRashi=rashiHindi[residence.rashiIndex]||"राशि अज्ञात";
-    bhadraPartsHtml+=`<div class="time-row"><b>चन्द्र राशि / निवास</b><span>${residenceRashi} — ${residence.niwas} · ${interval(residence.start,residence.end)}</span></div>`;
+    const residencePhal=residence.niwas==="स्वर्ग"
+      ?"इस मत में भद्रा का फल स्वर्ग से सम्बद्ध है; इसे पृथ्वी के हर शुभ कर्म की स्वतः अनुमति न समझें।"
+      :residence.niwas==="पाताल"
+        ?"इस मत में फल पाताल से सम्बद्ध है; परम्परागत व्याख्या में धनागम का उल्लेख है। यह सभी कर्मों की स्वतः अनुमति नहीं।"
+        :"मृत्युलोक पृथ्वी से सम्बद्ध है; सामान्य शुभ एवं मांगलिक आरम्भ में भद्रा-त्याग का विचार किया जाता है।";
+    bhadraPartsHtml+=`<div class="time-row"><b>चन्द्र राशि / निवास</b><span>${residenceRashi} — ${residence.niwas} · ${interval(residence.start,residence.end)}</span></div><div style="font-size:12px;line-height:1.5;margin:-3px 0 7px 0;">फल-विचार: ${residencePhal}</div>`;
   }
   for(const period of bhadra.displayPeriods){
     const reason=period.reason==="day-night"
@@ -6352,12 +6357,14 @@ praharHtml += `
         <div>${interval(period.start,period.end)}</div><div>${reason}।</div>
       </div>`;
   }
+  if(bhadra.pariharaText){
+    bhadraPartsHtml+=`<div style="margin:8px 0;padding:9px 10px;border-left:3px solid #a36a1a;border-radius:4px;font-size:13px;line-height:1.6;"><b>दिन-रात्रि परिहार-विचार:</b> ${bhadra.pariharaText} यह दैनिक पंचांग का परिहार-संकेत है; इसे हर कर्म का स्वतः स्वीकृत मुहूर्त न मानें।</div>`;
+  }
   if(bhadraSuggestion){
     const cls=bhadraSuggestion.type==="avoid"?"bhadra-suggestion avoid":"bhadra-suggestion";
     bhadraPartsHtml+=`<div class="${cls}">💡 ${bhadraSuggestion.text}</div>`;
   }
-  // Keep all six physical limbs accessible, but only attach traditional
-  // adverse-effect text to the portions where the defect actually applies.
+  // Display each limb's sourced fruit separately from its interval's parihara state.
   let detailsHtml='<div style="font-weight:600;margin-bottom:7px;">भद्रा के छह अंग — समय-विभाग एवं परम्परागत फल</div><div style="font-size:11px;color:#777;margin-bottom:6px;">📖 ३०-नाड़ी अनुपात: काश्यप-वचन की पीयूषधारा व्याख्या, मुहूर्तचिन्तामणि १.४४ · अंग-नाम/फल: नारदपुराण ५६.२२१–२२३</div><div class="bhadra-parts">';
   for(const part of bhadra.parts){
     const segments=bhadraPartDisplaySegments(part,bhadra.displayPeriods);
