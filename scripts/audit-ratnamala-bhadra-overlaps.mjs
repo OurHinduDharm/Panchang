@@ -39,7 +39,7 @@ for(let i=0;i<dayCount;i++){
   const vishtiRows=mergeBhadraIntervals(sources.flatMap(p=>
     (p?.karanas??[])
       .filter(k=>String(k?.name??"").toLowerCase()==="vishti")
-      .map(k=>({start:k.startTime,end:k.endTime,index:0}))
+      .map(k=>({start:new Date(k.startTime).getTime(),end:new Date(k.endTime).getTime(),index:0}))
   )).filter(row=>row.start<dayEnd&&row.end>dayStart);
 
   for(const row of vishtiRows){
