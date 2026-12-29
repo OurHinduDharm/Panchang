@@ -77,6 +77,8 @@ test("daily card gates limb effects, advice and header on shared display policy"
  assert.ok(!source.includes("tithiDuration / 20"));
  assert.ok(source.includes('"गल"'));
  assert.ok(source.includes('"वक्ष"'));
+ assert.ok(source.includes('nadi:partRatios[i]'));
+ assert.ok(source.includes('part.nadi}/३० नाड़ी'));
 });
 
 test("Vishti is detected even if the sunrise tithi is not a Bhadrā tithi",()=>{
@@ -156,10 +158,11 @@ test("pinned Panchang engine supplies actual Vishti tithi across adjacent local 
 test("knowledge data is shared and describes both distinct Bhadrā methods",async()=>{
  const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
  const knowledge=getShastriyaDetails("bhadra","भद्रा",null);
- assert.equal(knowledge.rows.length,11);
+ assert.equal(knowledge.rows.length,12);
  const rows=new Map(knowledge.rows);
  assert.ok(rows.get("नारदपुराण के छह अंग").includes("गल"));
  assert.ok(rows.get("नारदपुराण के छह अंग").includes("वक्ष"));
+ assert.ok(rows.get("काश्यप अंग-काल गणना").includes("त्रैराशिक"));
  assert.ok(rows.get("रत्नमाला — मुख एवं पुच्छ").includes("चतुर्दशी १/४"));
  assert.ok(rows.get("प्रहर की अवधि — पाठ-सीमा").includes("T/8"));
  assert.ok(rows.get("रत्नमाला के समय-खंड").includes("समस्तकार्येषु"));
