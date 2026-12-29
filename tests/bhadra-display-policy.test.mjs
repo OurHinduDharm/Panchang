@@ -162,6 +162,7 @@ test("knowledge data is shared and describes both distinct Bhadrā methods",asyn
  const knowledge=getShastriyaDetails("bhadra","भद्रा",null);
  assert.equal(knowledge.rows.length,12);
  const rows=new Map(knowledge.rows);
+ assert.ok(rows.get("क्या है?").includes("विष्टि सात चर करणों में से एक"));
  assert.ok(rows.get("नारदपुराण के छह अंग").includes("गल"));
  assert.ok(rows.get("नारदपुराण के छह अंग").includes("वक्ष"));
  assert.ok(rows.get("काश्यप अंग-काल गणना").includes("त्रैराशिक"));
