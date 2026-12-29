@@ -11,9 +11,11 @@ const rules={
  namakarana:{source:"MC 5.11",nak:common,week:goodWeek,badTithi:[4,8,9,14,15],pending:["birth-day-and-ashaucha","parva-definition-and-other-exceptions"]},
  // MC 5.17–18. Birth-relative navamsa and house constraints are separate.
  annaprashana:{source:"MC 5.17–18",nak:common,week:goodWeek,badWeek:[0,2,6],badTithi:[1,4,6,8,9,11,12,14],badAmavasya:true,badLagna:[1,8,12],pending:["age-and-readiness","birth-relative-lagna-navamsa","planetary-houses","tithi-kshaya","source-exceptions"]},
- // MC 5.37, Piyushadhara 1945 printed p.197: five non-movable signs
- // whose lords are benefic; fifth-year and wider safeguards stay pending.
- akshararambha:{source:"MC 5.37; Piyushadhara 1945 p.197",nak:[0,5,6,7,12,13,14,16,21,26],week:goodWeek,tithi:[2,3,5,6,10,11,12],lagna:[2,3,6,9,12],uttarayana:true,pending:["fifth-year","general-panchanga-and-exceptions"]},
+ // MC 5.37, Piyushadhara 1945 printed p.197: movable lagnas (Aries,
+ // Cancer, Libra, Capricorn), or non-movable signs with benefic lords
+ // (Taurus, Gemini, Virgo, Sagittarius, Pisces). Fifth-year and wider
+ // safeguards remain pending; the public activity is not approved.
+ akshararambha:{source:"MC 5.37; Piyushadhara 1945 p.197",nak:[0,5,6,7,12,13,14,16,21,26],week:goodWeek,tithi:[2,3,5,6,10,11,12],lagna:[1,2,3,4,6,7,9,10,12],uttarayana:true,pending:["fifth-year","general-panchanga-and-exceptions"]},
  // Common deity consecration rule; deity-specific alternative separate.
  devapratishtha:{source:"MC 2.61–63",badWeek:[2],badTithi:rikta,uttarayana:true,pending:["shukla-paksha-or-deity-specific-alternative","nakshatra-and-deity-lagna","guru-moon-shukra-visibility","planetary-houses","general-panchanga-and-exceptions"]}
 };
