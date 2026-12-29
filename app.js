@@ -1497,16 +1497,17 @@ const sankalpState = {
    * =========================================================
    * भद्रा के 6 अंग
    *
-   * मुख  5
-   * कंठ  1
-   * हृदय 11
-   * नाभि  4
-   * कटि   6
-   * पुच्छ 3
+   * मुख  5 नाड़ी
+   * गल   1 नाड़ी
+   * वक्ष 11 नाड़ी
+   * नाभि  4 नाड़ी
+   * कटि   6 नाड़ी
+   * पुच्छ 3 नाड़ी
    *
-   * कुल = 30
+   * कुल = 30 नाड़ी
    *
-   * वास्तविक Vishti अवधि पर त्रैराशिक।
+   * अंगों का नाम/फल नारदपुराण 56.221–223 में;
+   * 30-नाड़ी त्रैराशिक काश्यप-वचन की पीयूषधारा-व्याख्या में।
    * =========================================================
    */
 
@@ -1570,6 +1571,7 @@ const sankalpState = {
 
     parts.push({
       name:partNames[i],
+      nadi:partRatios[i],
       start:pStart,
       end:pEnd,
       isActive
@@ -6356,7 +6358,7 @@ praharHtml += `
   }
   // Keep all six physical limbs accessible, but only attach traditional
   // adverse-effect text to the portions where the defect actually applies.
-  let detailsHtml='<div style="font-weight:600;margin-bottom:7px;">भद्रा अंग-विभाग</div><div style="font-size:11px;color:#777;margin-bottom:6px;">📖 नारदपुराण ५६.२२१–२२३</div><div class="bhadra-parts">';
+  let detailsHtml='<div style="font-weight:600;margin-bottom:7px;">भद्रा के छह अंग — समय-विभाग एवं परम्परागत फल</div><div style="font-size:11px;color:#777;margin-bottom:6px;">📖 ३०-नाड़ी अनुपात: काश्यप-वचन की पीयूषधारा व्याख्या, मुहूर्तचिन्तामणि १.४४ · अंग-नाम/फल: नारदपुराण ५६.२२१–२२३</div><div class="bhadra-parts">';
   for(const part of bhadra.parts){
     const segments=bhadraPartDisplaySegments(part,bhadra.displayPeriods);
     for(const segment of segments){
@@ -6366,7 +6368,7 @@ praharHtml += `
       const bg=active?(adverse?"#c62828":segment.state==="relief"?"#188038":"#666"):"";
       const color=active?"#fff":"inherit";
       detailsHtml+=`<div class="bhadra-part" style="display:block;margin-bottom:7px;padding:7px 9px;${bg?"background:"+bg+";":""}color:${color};">
-        <div><b style="color:${color}">${part.name}</b> — ${interval(segment.start,segment.end)}</div>
+        <div><b style="color:${color}">${part.name}</b> (${part.nadi}/३० नाड़ी) — ${interval(segment.start,segment.end)}</div>
         ${effect?`<div style="margin-top:4px;font-size:11px;line-height:1.5;color:${active?"#fff":"inherit"};">📜 परम्परागत अंग-फल: ${effect.text}</div>`:""}
         <div style="font-size:11px;margin-top:3px;">${periodIcon[segment.state]} ${periodLabel[segment.state]}</div>
       </div>`;
