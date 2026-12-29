@@ -30,7 +30,21 @@
 
 CI में उत्पन्न ratnamala-bhadra-model-sensitivity-2026-2040.csv प्रत्येक unique Vishti के लिए तीनों model की प्रहर-अवधि, मुख/पुच्छ की IST boundaries, overlap relation, overlap minutes और T/8 proportional के सापेक्ष बदलती partial/non-partial classification देता है।
 
-मशीन-पठनीय counts ratnamala-bhadra-2026-2040-summary.json के sensitivity भाग में हैं। मुख्य audit baseline अलग और अपरिवर्तित रहता है: 1,484 unique Vishti intervals (1,221 complete / 263 partial) तथा 2,231 civil-day observations (1,829 complete / 402 partial)। पुराने 2,224 / 1,992 / 232 aggregate का mismatch अलग दर्ज रहता है।
+### 2026–2040 के गणना-परिणाम
+
+सभी 1,484 unique Vishti intervals के लिए तीनों models सफलतापूर्वक गणना हुए; कोई unresolved input नहीं रहा।
+
+| मॉडल | Complete (किसी window का partial clipping नहीं) | Partial |
+|---|---:|---:|
+| T/8 + अनुपातिक T/12, T/20 | 1,221 | 263 |
+| T/8 + स्थिर 5/3 घटी | 1,221 | 263 |
+| स्थिर 7.5 घटी प्रहर + स्थिर 5/3 घटी | 1,046 | 438 |
+
+**T/8 + स्थिर 5/3 घटी:** partial/non-partial classification किसी भी occurrence में नहीं बदली। फिर भी समय-सीमाएँ लगभग सभी घटनाओं में अलग हुईं: मुख के दोनों किनारों में median absolute shift 9.57 मिनट (अधिकतम 19.8 मिनट) और पुच्छ के किनारों में median 5.74 मिनट (अधिकतम 11.88 मिनट)। इसलिए समान गिनती का अर्थ समान मुहूर्त-सीमा नहीं है।
+
+**स्थिर 7.5 घटी प्रहर:** T/8 अनुपातिक model की तुलना में 235 occurrences का classification बदला—205 complete से partial और 30 partial से complete। शुद्ध वृद्धि 175 partial है। इस model में 38 मुख windows और 139 पुच्छ windows का वास्तविक Vishti से कोई overlap नहीं था; CSV में इन्हें अलग से no-overlap लिखा गया है। “Complete” का अर्थ केवल “कोई partial clipping नहीं” है; इसमें contained और no-overlap दोनों संभव हैं।
+
+मुख्य audit baseline अलग और अपरिवर्तित रहता है: 1,484 unique Vishti intervals (1,221 complete / 263 partial) तथा 2,231 civil-day observations (1,829 complete / 402 partial)। पुराने 2,224 / 1,992 / 232 aggregate का mismatch अलग दर्ज रहता है।
 
 ## शास्त्रीय निष्कर्ष — अभी कोई चयन नहीं
 
