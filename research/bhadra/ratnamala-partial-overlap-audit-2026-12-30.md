@@ -20,11 +20,17 @@ npm install --no-save @ishubhamx/panchangam-js@3.0.0
 node scripts/audit-ratnamala-bhadra-overlaps.mjs --csv=/tmp/ratnamala-bhadra-2026-2040.csv --json=/tmp/ratnamala-bhadra-2026-2040-summary.json --strict
 ```
 
-डिफ़ॉल्ट अवधि 2026-01-01 से 2040-12-31 (समावेशी), स्थान-प्रोफ़ाइल Pithoragarh (29.5828°N, 80.2182°E, 1650 m), timezone Asia/Kolkata और Panchang library @ishubhamx/panchangam-js@3.0.0 है। अलग तारीख़-सीमा देने के लिए --from=YYYY-MM-DD और --to=YYYY-MM-DD उपयोग करें। --strict ऐतिहासिक reference aggregate से मिलान करता है; mismatch होने पर exit code 1 लौटाता है।
+डिफ़ॉल्ट अवधि 2026-01-01 से 2040-12-31 (समावेशी), स्थान-प्रोफ़ाइल Pithoragarh (29.5828°N, 80.2182°E, 1650 m), timezone Asia/Kolkata और Panchang library @ishubhamx/panchangam-js@3.0.0 है। अलग तारीख़-सीमा देने के लिए --from=YYYY-MM-DD और --to=YYYY-MM-DD उपयोग करें। --strict पुनरुत्पाद्य CI baseline से unique तथा civil-day गणना मिलाता है; mismatch होने पर exit code 1 लौटाता है।
 
-## ऐतिहासिक aggregate — अभी पुनःपरीक्षण अपेक्षित
+## CI में पुनरुत्पादित परिणाम
 
-पूर्व शोध-रजिस्टर में इसी T/8 model के लिए 2,224 unique Vishti intervals, 1,992 non-partial और 232 partial परिणाम दर्ज हैं। यह aggregate न तो T/8 को शास्त्रीय रूप से सिद्ध करता है, न partial handling का नियम। नई script का strict mode इन्हीं संख्याओं को स्वतंत्र रूप से पुनःगणित करेगा; सफल execution और CSV के निरीक्षण से पहले इसे पुनरुत्पादित परिणाम न कहें।
+61,000 ms tithi-boundary tolerance वाले संशोधन के बाद 2026-01-01 से 2040-12-31 की पूरी गणना में:
+- **1,484 unique विष्टि-अंतराल**: 1,221 complete, 263 partial, 0 unresolved।
+- **2,231 civil-day observations**: 1,829 complete, 402 partial, 0 unresolved।
+- 747 अतिरिक्त day observations वही unique interval दूसरी स्थानीय तारीख़ पर overlap करने से हैं; उन्हें अलग खगोलीय घटना नहीं गिना गया।
+- किसी unique start के लिए परस्पर-विरोधी end-time नहीं मिला।
+
+पूर्व शोध-रजिस्टर का 2,224 / 1,992 / 232 aggregate इस पुनरुत्पाद्य गणना से **मेल नहीं खाता**। इसलिए उसे सत्यापित परिणाम नहीं माना जा रहा और न ही उसे baseline को जबरन पास कराने के लिए इस्तेमाल किया गया है। नया baseline exact engine/version, interval de-duplication और civil-day scope के साथ CI में जाँचा जाता है।
 
 ## शास्त्रीय सीमा — अपरिवर्तित
 
@@ -33,4 +39,4 @@ Jain Quantum 1945 संस्करण, मुद्रित पृ. 35–37 (
 - रत्नमाला के 5/3 घटी खण्डों को वास्तविक विष्टि-अवधि के अनुपात में बदलने का सूत्र नहीं;
 - वास्तविक विष्टि के साथ partial overlap को मान्य/अमान्य बताने का नियम नहीं।
 
-काश्यपसंहिता की अलग 30-नाड़ी अंग-सारणी का त्रैराशिक रत्नमाला पर लागू नहीं किया जाएगा। कोई runtime calculation, public UI, approved window या activity gate इस audit के कारण नहीं बदलेगा।
+काश्यपसंहिता की अलग 30-नाड़ी अंग-सारणी का त्रैराशिक रत्नमाला पर लागू नहीं किया जाएगा। runtime में केवल तिथि-सीमा मिलान की तकनीकी tolerance 60,000 ms से 61,000 ms की गई है: pinned Panchang engine के कुछ Vishti आरम्भ पूर्ण तिथि-सीमा से 60.1 s बाद निकलते हैं। यह एक सेकंड का rounding cushion है; इससे T/8, 5/3 घटी की अवधि, prahara pairing, overlap का अर्थ, niwas/parihara या किसी गतिविधि की eligibility नहीं बदली गई।
