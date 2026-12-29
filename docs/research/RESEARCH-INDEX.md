@@ -20,6 +20,7 @@
 | भद्रा — आधुनिक पंचांग तुलना | अवधि, समय-अंतर, मुख-पुच्छ प्रदर्शन, निवास-परिवर्तन और सोशल-मीडिया दावों का तुलनात्मक सर्वेक्षण | [PR #1191](https://github.com/OurHinduDharm/Panchang/pull/1191) | Merged as internal comparison. उपयोगकर्ता-प्रदत्त सर्वेक्षण; सभी स्रोतों का स्वतंत्र पुनःपरीक्षण पूर्ण नहीं। |
 | भद्रा — मुहूर्त परिहार policy | दैनिक पंचांग display यथावत; मुहूर्त इंजन में दिन/रात्रि परिहार conditional, निवास unknown; रत्नमाला पुच्छ लागू नहीं | [PR #1192](https://github.com/OurHinduDharm/Panchang/pull/1192) | Merged; PR workflows और regression suite सफल। |
 | भद्रा — रत्नमाला पुच्छ | पीयूषधारा पृ. 36–37 (डिजिटल पृ. 52–53): `समस्तकार्येषु` वचन, व्यवहारसमुच्चय उद्धरण, याम/प्रहर क्रम और अलग 30-नाड़ी अंग-सारणी | [PR #1174](https://github.com/OurHinduDharm/Panchang/pull/1174), [PR #1191](https://github.com/OurHinduDharm/Panchang/pull/1191), [PR #1198](https://github.com/OurHinduDharm/Panchang/pull/1198) | पुच्छ का शुभत्व पाठ-स्तर पर दर्ज; याम-अवधि और partial overlap unresolved, production में लागू नहीं। |
+| भद्रा — रत्नमाला 2026–2040 case-level audit | प्रत्येक वास्तविक विष्टि-अंतराल के लिए T/8 मॉडल के मुख/पुच्छ overlap की CSV/JSON पुनरुत्पाद्य जाँच | [Audit method and command](../../research/bhadra/ratnamala-partial-overlap-audit-2026-12-30.md), `scripts/audit-ratnamala-bhadra-overlaps.mjs` | Historical aggregate 2,224 / 1,992 / 232 को CI में पुनःगणित करना है; इस audit से runtime या शास्त्रीय निष्कर्ष नहीं बदलता। |
 
 ## भद्रा शोध: प्रमुख खुले प्रश्न
 
