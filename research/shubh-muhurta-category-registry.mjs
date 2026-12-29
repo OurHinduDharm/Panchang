@@ -36,7 +36,6 @@ export const MUHURTA_ACTIVITY_ROADMAP = Object.freeze([
   activity("karnavedha","sanskar","कर्णवेध संस्कार"),
   activity("upanayana","sanskar","उपनयन संस्कार"),
   activity("vedarambha","sanskar","वेदारम्भ"),
-  activity("vidyarambha","sanskar","विद्यारम्भ एवं अक्षरारम्भ"),
   activity("samavartana","sanskar","समावर्तन संस्कार"),
 
   activity("bhumi-kraya","griha","भूमि क्रय"),
@@ -66,7 +65,9 @@ export const MUHURTA_ACTIVITY_ROADMAP = Object.freeze([
   activity("foreign-travel","vehicle-travel","विदेश यात्रा एवं प्रवास आरम्भ"),
 
   activity("school-admission","education-art","विद्यालय एवं गुरुकुल प्रवेश"),
-  activity("study-start","education-art","अध्ययन आरम्भ"),
+  activity("study-start","education-art","नियमित स्वाध्याय एवं अध्ययन-सत्र आरम्भ"),
+  activity("akshararambha","education-art","अक्षरारम्भ — नवीन अक्षर-लेखन का आरम्भ","research","मुहूर्तचिन्तामणि ५.३७; पीयूषधारा, निर्णयसागर प्रेस १९४५, मुद्रित पृ. १९७। पंचम वर्ष की पृथक शर्त। सामान्य पंचांग-शुद्धि और कर्म-विशेष अपवादों की पूर्ण जाँच तक सार्वजनिक नहीं।"),
+  activity("vidyarambha","education-art","विद्यारम्भ — विद्या-अध्ययन का आरम्भ","research","मुहूर्तचिन्तामणि ५.३८; पीयूषधारा, निर्णयसागर प्रेस १९४५, मुद्रित पृ. १९७–१९८। अक्षरारम्भ से पृथक कर्म; नक्षत्र-समूहों और शुभवारों के टीका-पाठ/आचार्य-मत अलग हैं, अतः परम्परा-विशिष्ट चयन और सामान्य पंचांग-शुद्धि की जाँच शेष।"),
   activity("writing-start","education-art","लेखन एवं पुस्तक-रचना आरम्भ"),
   activity("music-learning","education-art","संगीत एवं वाद्य-शिक्षा आरम्भ"),
   activity("skill-training","education-art","शिल्प एवं कौशल-प्रशिक्षण आरम्भ"),
