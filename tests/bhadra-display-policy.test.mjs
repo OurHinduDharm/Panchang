@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {bhadraDisplayPeriods,bhadraMuhurtaPeriods,bhadraDisplayState,bhadraPartDisplaySegments,selectBhadraInterval,findBhadraTithi,bhadraResidencePeriods,bhadraDisplayWithResidence} from "../bhadra-display-policy.mjs";
+import {kashyapaBhadraLimbPeriods,bhadraDisplayPeriods,bhadraMuhurtaPeriods,bhadraDisplayState,bhadraPartDisplaySegments,selectBhadraInterval,findBhadraTithi,bhadraResidencePeriods,bhadraDisplayWithResidence} from "../bhadra-display-policy.mjs";
 const d=(time,day="2026-12-03")=>new Date(day+"T"+time+":00+05:30");
 const base={start:d("10:55"),end:d("23:03"),sunrise:d("06:50"),sunset:d("17:20"),
  previousSunset:d("17:20","2026-12-02"),nextSunrise:d("06:51","2026-12-04"),
@@ -150,4 +150,30 @@ test("all eight Muhurta Chintamani mukha-puccha prahara pairs remain unchanged",
   [3,5,8],[7,2,1],[10,7,6],[14,4,3],
   [17,8,7],[21,3,2],[24,6,5],[28,1,4]
  ]);
+});
+
+test("Kashyapa 30-nadi limbs scale proportionally within the actual Vishti interval",()=>{
+ const start=d("10:00"),end=d("10:50");
+ const periods=kashyapaBhadraLimbPeriods(start,end);
+ assert.deepEqual(periods.map(p=>[p.limb,p.nadi]),[
+  ["मुख",5],["गल",1],["वक्ष",11],["नाभि",4],["कटि",6],["पुच्छ",3]
+ ]);
+ assert.equal(periods.length,6);
+ assert.equal(+periods[0].start,+start);
+ assert.equal(+periods.at(-1).end,+end);
+ for(let i=1;i<periods.length;i++)assert.equal(+periods[i-1].end,+periods[i].start);
+ assert.equal(periods[0].fraction,5/30);
+ assert.equal(periods.at(-1).fraction,3/30);
+ assert.ok(periods.every(p=>+p.start>=+start&&+p.end<=+end&&+p.start<+p.end));
+});
+test("Kashyapa limb scaling follows actual interval duration, not fixed ghati",()=>{
+ const short=kashyapaBhadraLimbPeriods(0,3000);
+ const long=kashyapaBhadraLimbPeriods(0,6000);
+ assert.deepEqual(short.map(p=>+p.end-+p.start),[500,100,1100,400,600,300]);
+ assert.deepEqual(long.map(p=>+p.end-+p.start),[1000,200,2200,800,1200,600]);
+});
+test("Kashyapa limb scaling rejects missing, reversed and zero-length intervals",()=>{
+ assert.deepEqual(kashyapaBhadraLimbPeriods(null,1000),[]);
+ assert.deepEqual(kashyapaBhadraLimbPeriods(1000,1000),[]);
+ assert.deepEqual(kashyapaBhadraLimbPeriods(2000,1000),[]);
 });

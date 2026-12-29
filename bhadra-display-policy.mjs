@@ -137,3 +137,27 @@ export function bhadraDisplayWithResidence(input,residences){
  if(!covered)return bhadraDisplayPeriods({...input,niwas:"—"});
  return rows.flatMap(r=>bhadraDisplayPeriods({...input,start:r.start,end:r.end,niwas:r.niwas}).map(p=>({...p,niwas:r.niwas})));
 }
+
+// Kāśyapa's 30-nāḍī limb division, proportionally scaled to the actual
+// Vishti interval. This is a separate research API: it does not replace the
+// Ratnamala eight-prahara / fixed-ghati rules used by the current UI.
+const KASHYAPA_BHADRA_LIMBS = Object.freeze([
+  {limb:"मुख",nadi:5},
+  {limb:"गल",nadi:1},
+  {limb:"वक्ष",nadi:11},
+  {limb:"नाभि",nadi:4},
+  {limb:"कटि",nadi:6},
+  {limb:"पुच्छ",nadi:3}
+]);
+export function kashyapaBhadraLimbPeriods(start,end){
+  const a=ms(start),b=ms(end);
+  if(!valid(a,b))return [];
+  const duration=b-a;
+  let elapsedNadi=0;
+  return KASHYAPA_BHADRA_LIMBS.map(({limb,nadi})=>{
+    const from=a+duration*elapsedNadi/30;
+    elapsedNadi+=nadi;
+    const to=elapsedNadi===30?b:a+duration*elapsedNadi/30;
+    return {limb,nadi,start:new Date(from),end:new Date(to),fraction:nadi/30};
+  });
+}
