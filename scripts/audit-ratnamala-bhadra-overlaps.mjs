@@ -31,6 +31,7 @@ for(let i=-1;i<=dayCount;i++){
   records.push(getPanchangam(new Date(startDay+i*DAY+6.5*3600000),observer,settings));
 }
 const byStart=new Map();
+const dailyObservationKeys=[];
 const unmatchedDiagnostics=[];
 let inconsistentDuplicate=0;
 for(let i=0;i<dayCount;i++){
@@ -45,6 +46,7 @@ for(let i=0;i<dayCount;i++){
 
   for(const row of vishtiRows){
     const key=String(row.start);
+    dailyObservationKeys.push(key);
     const existing=byStart.get(key);
     if(existing){
       if(+existing.vishti.end!==+row.end)inconsistentDuplicate++;
@@ -74,6 +76,12 @@ for(let i=0;i<dayCount;i++){
 
 const rows=[...byStart.values()].sort((a,b)=>+a.vishti.start-+b.vishti.start);
 const counts={complete:0,partial:0,unresolved:0};
+const dailyObservationCounts={complete:0,partial:0,unresolved:0};
+for(const key of dailyObservationKeys){
+  const outcome=byStart.get(key)?.audit?.outcome??"unresolved";
+  dailyObservationCounts[outcome]=(dailyObservationCounts[outcome]??0)+1;
+}
+dailyObservationCounts.total=dailyObservationKeys.length;
 const byTithi={};
 for(const row of rows){
   counts[row.audit.outcome]=(counts[row.audit.outcome]??0)+1;
@@ -91,11 +99,12 @@ const summary={
   model:"Ratnamala table with elapsed tithi divided into eight equal praharas (T/8); mukha T/12, puccha T/20",
   uniqueVishtiIntervals:rows.length,
   counts,
+  dailyObservationCounts,
   byTithi,
   unmatchedDiagnostics,
   inconsistentDuplicateEndTimes:inconsistentDuplicate,
-  referenceCounts:{uniqueVishtiIntervals:2224,complete:1992,partial:232,unresolved:0},
-  referenceCountsMatch:rows.length===2224&&counts.complete===1992&&counts.partial===232&&counts.unresolved===0&&inconsistentDuplicate===0
+  referenceCounts:{dailyObservations:2224,complete:1992,partial:232,unresolved:0},
+  referenceCountsMatch:dailyObservationCounts.total===2224&&dailyObservationCounts.complete===1992&&dailyObservationCounts.partial===232&&dailyObservationCounts.unresolved===0&&inconsistentDuplicate===0
 };
 const ist=ms=>new Date(ms+IST).toISOString().replace("T"," ").slice(0,19)+" +05:30";
 const csvEscape=value=>{
