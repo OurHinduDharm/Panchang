@@ -72,6 +72,8 @@ test("daily card gates limb effects, advice and header on shared display policy"
  assert.ok(source.includes("सम्बद्ध तिथि"));
  assert.ok(source.includes("rashiHindi[residence.rashiIndex]"));
  assert.ok(source.includes("रत्नमाला की तिथि-प्रहर मुख-पुच्छ सारणी"));
+ assert.ok(source.includes("दिन-रात्रि परिहार-विचार"));
+ assert.ok(source.includes("फल-विचार: ${residencePhal}"));
  assert.ok(!source.includes("tithiDuration / 8"));
  assert.ok(!source.includes("tithiDuration / 12"));
  assert.ok(!source.includes("tithiDuration / 20"));
