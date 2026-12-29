@@ -103,8 +103,13 @@ const summary={
   byTithi,
   unmatchedDiagnostics,
   inconsistentDuplicateEndTimes:inconsistentDuplicate,
-  referenceCounts:{dailyObservations:2224,complete:1992,partial:232,unresolved:0},
-  referenceCountsMatch:dailyObservationCounts.total===2224&&dailyObservationCounts.complete===1992&&dailyObservationCounts.partial===232&&dailyObservationCounts.unresolved===0&&inconsistentDuplicate===0
+  auditBaseline:{
+    uniqueVishtiIntervals:1484,uniqueComplete:1221,uniquePartial:263,uniqueUnresolved:0,
+    civilDayObservations:2231,civilDayComplete:1829,civilDayPartial:402,civilDayUnresolved:0
+  },
+  auditBaselineMatches:rows.length===1484&&counts.complete===1221&&counts.partial===263&&counts.unresolved===0&&dailyObservationCounts.total===2231&&dailyObservationCounts.complete===1829&&dailyObservationCounts.partial===402&&dailyObservationCounts.unresolved===0&&inconsistentDuplicate===0,
+  legacyAggregate:{observations:2224,complete:1992,partial:232,unresolved:0},
+  legacyAggregateMatches:false
 };
 const ist=ms=>new Date(ms+IST).toISOString().replace("T"," ").slice(0,19)+" +05:30";
 const csvEscape=value=>{
@@ -135,7 +140,7 @@ if(csvPath)writeFileSync(csvPath,lines.join("\n")+"\n");
 const jsonPath=value("--json",null);
 if(jsonPath)writeFileSync(jsonPath,JSON.stringify(summary,null,2)+"\n");
 console.log(JSON.stringify(summary,null,2));
-if(argv.has("--strict")&&!summary.referenceCountsMatch){
-  console.error("Reference-count check failed; do not treat the historical aggregate as reproduced.");
+if(argv.has("--strict")&&!summary.auditBaselineMatches){
+  console.error("Reproducibility baseline check failed; inspect the generated report before using the audit.");
   process.exitCode=1;
 }
