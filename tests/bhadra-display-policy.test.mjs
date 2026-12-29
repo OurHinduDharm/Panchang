@@ -167,7 +167,7 @@ test("knowledge data is shared and describes both distinct Bhadrā methods",asyn
  assert.ok(rows.get("नारदपुराण के छह अंग").includes("वक्ष"));
  assert.ok(rows.get("काश्यप अंग-काल गणना").includes("त्रैराशिक"));
  assert.ok(rows.get("रत्नमाला — मुख एवं पुच्छ").includes("चतुर्दशी १/४"));
- assert.ok(rows.get("प्रहर की अवधि — पाठ-सीमा").includes("T/8"));
+ assert.ok(rows.get("प्रहर की अवधि — पाठ-सीमा").includes("आठ प्रहर")); assert.ok(rows.get("प्रहर की अवधि — पाठ-सीमा").includes("अनुपात नहीं दिया गया"));
  assert.ok(rows.get("रत्नमाला के समय-खंड").includes("समस्तकार्येषु"));
  assert.ok(rows.get("मंगलवार का उल्लेख").includes("विष्टिर्नेष्टा"));
  const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
