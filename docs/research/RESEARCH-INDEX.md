@@ -21,6 +21,7 @@
 | भद्रा — मुहूर्त परिहार policy | दैनिक पंचांग display यथावत; मुहूर्त इंजन में दिन/रात्रि परिहार conditional, निवास unknown; रत्नमाला पुच्छ लागू नहीं | [PR #1192](https://github.com/OurHinduDharm/Panchang/pull/1192) | Merged; PR workflows और regression suite सफल। |
 | भद्रा — रत्नमाला पुच्छ | पीयूषधारा पृ. 36–37 (डिजिटल पृ. 52–53): `समस्तकार्येषु` वचन, व्यवहारसमुच्चय उद्धरण, याम/प्रहर क्रम और अलग 30-नाड़ी अंग-सारणी | [PR #1174](https://github.com/OurHinduDharm/Panchang/pull/1174), [PR #1191](https://github.com/OurHinduDharm/Panchang/pull/1191), [PR #1198](https://github.com/OurHinduDharm/Panchang/pull/1198) | पुच्छ का शुभत्व पाठ-स्तर पर दर्ज; याम-अवधि और partial overlap unresolved, production में लागू नहीं। |
 | भद्रा — रत्नमाला 2026–2040 case-level audit | प्रत्येक unique विष्टि-अंतराल के लिए T/8 मॉडल के मुख/पुच्छ overlap की CSV/JSON जाँच | [Audit method and verified results](../../research/bhadra/ratnamala-partial-overlap-audit-2026-12-30.md), `scripts/audit-ratnamala-bhadra-overlaps.mjs` | CI: 1,484 unique (1,221 complete / 263 partial), 2,231 civil-day observations; legacy 2,224 / 1,992 / 232 mismatch दर्ज, शास्त्रीय सीमाएँ unresolved। |
+| भद्रा — रत्नमाला अवधि-विकल्प sensitivity | T/8 अनुपातिक, T/8 प्रहर + स्थिर 5/3 घटी, तथा स्थिर 7.5 घटी प्रहर की घटना-वार तुलना | [तीन गणितीय विकल्पों की तुलना](../../research/bhadra/ratnamala-duration-model-sensitivity-2026-12-30.md), sensitivity CSV/JSON in CI artifact | तुलना शोध-मात्र; T/8/7.5 घटी का शास्त्रीय निर्णय नहीं और runtime unchanged। |
 
 ## भद्रा शोध: प्रमुख खुले प्रश्न
 

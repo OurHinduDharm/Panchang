@@ -4,7 +4,8 @@ import {readFileSync} from "node:fs";
 import {
   RATNAMALA_BHADRA_RULES,
   classifyRatnamalaOverlap,
-  auditRatnamalaBhadraInterval
+  auditRatnamalaBhadraInterval,
+  auditRatnamalaBhadraSensitivity
 } from "../bhadra-ratnamala-audit.mjs";
 
 const at=hours=>new Date(Date.UTC(2026,0,1)+hours*3600000);
@@ -76,4 +77,35 @@ test("audit helper mirrors the current app's T/8 arithmetic without changing it"
   assert.ok(source.includes("const tithiPraharMs =\n      tithiDuration / 8;"));
   assert.ok(source.includes("const mukhaDurationMs =\n      tithiDuration / 12;"));
   assert.ok(source.includes("const pucchaDurationMs =\n      tithiDuration / 20;"));
+});
+
+test("duration sensitivity keeps three disputed Ratnamala models separate",()=>{
+  const result=auditRatnamalaBhadraSensitivity({
+    tithi:{index:3,half:"उत्तरार्ध",start:at(0),end:at(48)},
+    vishti:interval(25,48)
+  });
+  assert.equal(result.outcome,undefined);
+  assert.equal(result.models.tithiProportional.praharaMs,6*3600000);
+  assert.equal(result.models.tithiProportional.mukhaDurationMs,4*3600000);
+  assert.equal(result.models.tithiProportional.pucchaDurationMs,2.4*3600000);
+  assert.equal(result.models.tithiPraharFixedGhati.praharaMs,6*3600000);
+  assert.equal(result.models.tithiPraharFixedGhati.mukhaDurationMs,2*3600000);
+  assert.equal(result.models.tithiPraharFixedGhati.pucchaDurationMs,1.2*3600000);
+  assert.equal(result.models.fixedSevenAndHalfGhati.praharaMs,3*3600000);
+  assert.equal(result.models.fixedSevenAndHalfGhati.mukhaDurationMs,2*3600000);
+  assert.equal(result.models.fixedSevenAndHalfGhati.pucchaDurationMs,1.2*3600000);
+  assert.equal(result.models.tithiProportional.outcome,"partial");
+  assert.equal(result.models.tithiPraharFixedGhati.outcome,"partial");
+  assert.equal(result.models.fixedSevenAndHalfGhati.outcome,"complete");
+  assert.equal(result.changedFromTithiProportional.tithiPraharFixedGhati,false);
+  assert.equal(result.changedFromTithiProportional.fixedSevenAndHalfGhati,true);
+});
+
+test("duration sensitivity rejects incomplete or mismatched tithi evidence",()=>{
+  const result=auditRatnamalaBhadraSensitivity({
+    tithi:{index:3,half:"पूर्वार्ध",start:at(0),end:at(48)},
+    vishti:interval(25,48)
+  });
+  assert.equal(result.outcome,"unresolved");
+  assert.equal(result.reason,"missing-invalid-or-mismatched-interval");
 });

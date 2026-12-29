@@ -4,7 +4,7 @@
 import {writeFileSync} from "node:fs";
 import {getPanchangam,Observer} from "@ishubhamx/panchangam-js";
 import {findBhadraTithi,mergeBhadraIntervals} from "../bhadra-display-policy.mjs";
-import {auditRatnamalaBhadraInterval} from "../bhadra-ratnamala-audit.mjs";
+import {auditRatnamalaBhadraInterval,auditRatnamalaBhadraSensitivity} from "../bhadra-ratnamala-audit.mjs";
 
 const DAY=86400000, IST=330*60000;
 const argv=new Map(process.argv.slice(2).map(arg=>{
@@ -70,7 +70,8 @@ for(let i=0;i<dayCount;i++){
         }:null)
       });
     }
-    byStart.set(key,{vishti,tithi,audit});
+    const sensitivity=tithi?auditRatnamalaBhadraSensitivity({tithi,vishti}):{outcome:"unresolved",reason:"matching-tithi-unavailable"};
+    byStart.set(key,{vishti,tithi,audit,sensitivity});
   }
 }
 
@@ -89,6 +90,33 @@ for(const row of rows){
   byTithi[key]??={total:0,complete:0,partial:0,unresolved:0};
   byTithi[key].total++;
   byTithi[key][row.audit.outcome]=(byTithi[key][row.audit.outcome]??0)+1;
+}
+const sensitivityModels=["tithiProportional","tithiPraharFixedGhati","fixedSevenAndHalfGhati"];
+const sensitivityCounts=Object.fromEntries(sensitivityModels.map(model=>[model,{
+  complete:0,partial:0,unresolved:0,
+  mukha:{contained:0,partial:0,"no-overlap":0,invalid:0},
+  puccha:{contained:0,partial:0,"no-overlap":0,invalid:0}
+}]));
+const sensitivityChanges=Object.fromEntries(sensitivityModels.filter(k=>k!=="tithiProportional").map(k=>[k,0]));
+const sensitivityByTithi={};
+for(const row of rows){
+  const audit=row.sensitivity;
+  if(audit.outcome==="unresolved"){
+    for(const model of sensitivityModels)sensitivityCounts[model].unresolved++;
+    continue;
+  }
+  const ref=audit.models.tithiProportional.outcome;
+  const tithiKey=String(audit.index);
+  sensitivityByTithi[tithiKey]??={total:0,models:Object.fromEntries(sensitivityModels.map(model=>[model,{complete:0,partial:0}]))};
+  sensitivityByTithi[tithiKey].total++;
+  for(const model of sensitivityModels){
+    const result=audit.models[model];
+    sensitivityCounts[model][result.outcome]++;
+    sensitivityCounts[model].mukha[result.mukha.relation]++;
+    sensitivityCounts[model].puccha[result.puccha.relation]++;
+    sensitivityByTithi[tithiKey].models[model][result.outcome]++;
+    if(model!=="tithiProportional"&&result.outcome!==ref)sensitivityChanges[model]++;
+  }
 }
 const summary={
   period:{from:startText,to:endText,inclusiveDays:dayCount},
@@ -109,7 +137,18 @@ const summary={
   },
   auditBaselineMatches:rows.length===1484&&counts.complete===1221&&counts.partial===263&&counts.unresolved===0&&dailyObservationCounts.total===2231&&dailyObservationCounts.complete===1829&&dailyObservationCounts.partial===402&&dailyObservationCounts.unresolved===0&&inconsistentDuplicate===0,
   legacyAggregate:{observations:2224,complete:1992,partial:232,unresolved:0},
-  legacyAggregateMatches:false
+  legacyAggregateMatches:false,
+  sensitivity:{
+    models:{
+      tithiProportional:"T/8 prahara; mukha T/12; puccha T/20",
+      tithiPraharFixedGhati:"T/8 prahara; fixed mukha 5 ghati and puccha 3 ghati",
+      fixedSevenAndHalfGhati:"fixed 7.5-ghati prahara; fixed mukha 5 ghati and puccha 3 ghati"
+    },
+    ghatiMinutes:24,
+    counts:sensitivityCounts,
+    changedFromTithiProportional:sensitivityChanges,
+    byTithi:sensitivityByTithi
+  }
 };
 const ist=ms=>new Date(ms+IST).toISOString().replace("T"," ").slice(0,19)+" +05:30";
 const csvEscape=value=>{
@@ -137,6 +176,35 @@ for(const row of rows){
 }
 const csvPath=value("--csv",null);
 if(csvPath)writeFileSync(csvPath,lines.join("\n")+"\n");
+const sensitivityColumns=[
+  "vishti_start_ist","vishti_end_ist","tithi_index","tithi_duration_hours",
+  ...sensitivityModels.flatMap(model=>[
+    model+"_prahara_minutes",
+    model+"_mukha_start_ist",model+"_mukha_end_ist",model+"_mukha_relation",model+"_mukha_overlap_minutes",
+    model+"_puccha_start_ist",model+"_puccha_end_ist",model+"_puccha_relation",model+"_puccha_overlap_minutes",
+    model+"_outcome",model+"_changed_vs_tithi_proportional"
+  ])
+];
+const sensitivityLines=[sensitivityColumns.join(",")];
+for(const row of rows){
+  const audit=row.sensitivity,t=row.tithi;
+  const values=[ist(+row.vishti.start),ist(+row.vishti.end),t?.index??"",t?(+audit.tithiDurationMs/3600000).toFixed(6):""];
+  for(const model of sensitivityModels){
+    const result=audit.models?.[model];
+    values.push(
+      result?(result.praharaMs/60000).toFixed(3):"",
+      result?ist(+result.mukha.start):"",result?ist(+result.mukha.end):"",result?.mukha.relation??"",
+      result?(result.mukha.overlapMs/60000).toFixed(3):"",
+      result?ist(+result.puccha.start):"",result?ist(+result.puccha.end):"",result?.puccha.relation??"",
+      result?(result.puccha.overlapMs/60000).toFixed(3):"",
+      result?.outcome??"unresolved",
+      model==="tithiProportional"?"false":String(!!audit.changedFromTithiProportional?.[model])
+    );
+  }
+  sensitivityLines.push(values.map(csvEscape).join(","));
+}
+const sensitivityCsvPath=value("--sensitivity-csv",null);
+if(sensitivityCsvPath)writeFileSync(sensitivityCsvPath,sensitivityLines.join("\n")+"\n");
 const jsonPath=value("--json",null);
 if(jsonPath)writeFileSync(jsonPath,JSON.stringify(summary,null,2)+"\n");
 console.log(JSON.stringify(summary,null,2));
