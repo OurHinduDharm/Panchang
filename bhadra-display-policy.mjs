@@ -90,7 +90,7 @@ export function findBhadraTithi(sources,vishti){
   // A karana spans six degrees of elongation, not exactly half the elapsed
   // time of a tithi. Require the appropriate shared endpoint, containment
   // and a plausible half-duration (not an incomplete/clipped tithi).
-  const tolerance=60000;
+  const tolerance=61000; // one-second cushion for the engine's one-minute sunrise-boundary rounding
   const fraction=(b-a)/(r.end-r.start);
   const endpoint=half==="पूर्वार्ध"?Math.abs(r.start-a):Math.abs(r.end-b);
   return endpoint<=tolerance&&a>=r.start-tolerance&&b<=r.end+tolerance&&fraction>=0.4&&fraction<=0.6;

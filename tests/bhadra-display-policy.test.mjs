@@ -82,6 +82,23 @@ test("Vishti is detected even if the sunrise tithi is not a Bhadrā tithi",()=>{
  assert.equal(t.index,3);assert.equal(t.half,"उत्तरार्ध");
  assert.equal(+t.start,+t0);assert.equal(+t.end,+end);
 });
+test("one-minute boundary rounding does not discard a valid first-half Vishti tithi",()=>{
+ const vishti={
+  start:new Date("2026-01-02T13:24:53.730Z"),
+  end:new Date("2026-01-02T23:41:43.043Z")
+ };
+ const source={
+  tithi:14,
+  tithiStartTime:new Date("2026-01-02T13:23:53.618Z"),
+  tithiEndTime:new Date("2026-01-03T10:02:49.859Z")
+ };
+ const tithi=findBhadraTithi([source],vishti);
+ assert.ok(tithi,"a 60.112-second engine boundary offset must remain matchable");
+ assert.equal(tithi.index,14);
+ assert.equal(tithi.half,"पूर्वार्ध");
+ assert.equal(+tithi.start,+source.tithiStartTime);
+ assert.equal(+tithi.end,+source.tithiEndTime);
+});
 test("unrelated or clipped tithi cannot supply a guessed prahara",()=>{
  const vishti={start:d("08:00"),end:d("20:00")};
  assert.equal(findBhadraTithi([{tithi:2,tithiStartTime:d("00:00"),tithiEndTime:d("08:00")}],vishti),null);
