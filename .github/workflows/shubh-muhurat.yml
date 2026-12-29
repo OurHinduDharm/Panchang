@@ -18,7 +18,7 @@ jobs:
           node-version: 22
       - run: npm install --no-save @ishubhamx/panchangam-js@3.0.0
       - run: node --check shubh-muhurat-page.mjs && node --test tests/shubh-muhurat.test.mjs tests/shubh-panchaka.test.mjs tests/shubh-travel-trade.test.mjs tests/shubh-homa.test.mjs tests/shubh-public-muhurta.test.mjs tests/shubh-muhurta-categories.test.mjs tests/shubh-muhurta-category-registry.test.mjs tests/bhadra-display-policy.test.mjs tests/muhurta-ceremony-screens.test.mjs tests/muhurta-engine-entry.test.mjs tests/muhurta-engine-rules.test.mjs tests/bhadra-ratnamala-audit.test.mjs && node --check bhadra-ratnamala-audit.mjs && node --check scripts/audit-ratnamala-bhadra-overlaps.mjs && mkdir -p artifacts/ratnamala-bhadra && node scripts/audit-ratnamala-bhadra-overlaps.mjs --csv=artifacts/ratnamala-bhadra/ratnamala-bhadra-2026-2040.csv --sensitivity-csv=artifacts/ratnamala-bhadra/ratnamala-bhadra-model-sensitivity-2026-2040.csv --json=artifacts/ratnamala-bhadra/ratnamala-bhadra-2026-2040-summary.json --strict
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: ratnamala-bhadra-case-audit
