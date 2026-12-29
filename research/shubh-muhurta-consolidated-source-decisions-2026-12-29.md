@@ -98,7 +98,7 @@
 - GRETIL/Sanskrit Vidya के द्वियांशुना पाठ को अप्रमाणित transcription/OCR variant के रूप में रखें।
 - इस scan-reading से केवल पाठ-पठन का विवाद हल होता है; इससे पूर्ण गृहप्रवेश मुहूर्त अपने-आप स्वीकृत नहीं होता।
 
-स्कैन: [Naradiya Purana — Venkateshwar Press](https://archive.org/details/narad iyapurana)
+स्कैन: [Naradiya Purana — Venkateshwar Press](https://archive.org/details/naradiyapurana)
 
 ### 4.2 मानसार 37.2–37.3
 1932 OUP मुद्रित पृ. 261 पर उभयोः स्थिरराशौ है। 37.1–37.3 में चन्द्र/सूर्य का स्पष्ट नाम नहीं है। इसलिए “लग्न + चन्द्रमा दोनों स्थिर राशि में” को मूल पाठ से निश्चित अर्थ न दें। P. K. Acharya के अंग्रेज़ी अनुवाद में “the moon” का जोड़ा जाना मूल संस्कृत का प्रत्यक्ष शब्द-साक्ष्य नहीं है। Critical Notes में उक्त पंक्तियों के लिए कोई पाठांतर दर्ज न होना अर्थ को स्वतः स्पष्ट नहीं करता।
