@@ -27,11 +27,15 @@ const rules={
  // No partial screen can certify until these independent gates are resolved.
  vidyarambha:{
   source:"MC 5.38; Piyushadhara 1945 pp.197–198, 212–217",
+  sourceScanProvenance:[
+   {work:"Muhurtachintamani with Piyushadhara",edition:"Nirnaysagar Press, 1945, fifth edition, edited by Narayanram Acharya",archiveId:"in.ernet.dli.2015.553968",printedPages:"pp.50–52, 197–198, 212–217",scanLeaves:["n62","n63","n64","n197","n198","n212","n213","n216","n217"]},
+   {work:"Nirnaya Sindhu with Setu Bhashatika",edition:"Khemraj Shrikrishnadas, Mumbai, 1913, commentary by Pt. Jwalaprasad Mishra",archiveId:"YIiA_nirnaya-sindhu-of-shri-kamalakar-bhatta-with-setu-commentary-by-pt.-jwala-prasad",printedPages:"pp.343–344, 347–348",scanLeaves:["n386","n387","n390","n391"]}
+  ],
   tithi:[2,3,5,6,10,11,12],week:[0,3,4,5],
   // Preserve the four named authorities as separate textual witnesses.
   // These are not merged into an executable nakshatra allow-list.
   tithiWitnesses:[
-   {authority:"Muhurtachintamani 5.38, printed pp.197–198 / Jain Quantum Pages 213–214",rootText:"शिवार्कदिग्द्विके षट्शरत्रिके",rootDerived:[2,3,5,6,10,11,12],commentaryText:"षष्ठीपंचमीतृतीयैकादशीद्वितीयानामन्यतमतिथावधीतिः कार्या",editorialFootnote:"अत्र 'दशमी'युक्तः पाठो ह्युचितः, मूले शिवार्कदिगित्यत्र दिक्शब्दोपादानात् ।",scope:"मूल श्लोक से 2,3,5,6,10,11,12; मुख्य टीका में 2,3,5,6,11 हैं; पादटिप्पणी 10 जोड़ती है। द्वादशी (अर्क=12) मूल में है पर उपलब्ध मुख्य टीका-पाठ/पादटिप्पणी में उसका पृथक् स्पष्टीकरण नहीं मिला; इसे संपादकीय पाठांतर/टीका-लोप के रूप में खुला रखें।"}
+   {authority:"Muhurtachintamani 5.38, printed pp.197–198 / Archive.org leaves n197–n198",rootText:"शिवार्कदिग्द्विके षट्शरत्रिके",rootDerived:[2,3,5,6,10,11,12],commentaryText:"षष्ठीपंचमीतृतीयैकादशीद्वितीयानामन्यतमतिथावधीतिः कार्या",previousVerseTithiGloss:"शिव एकादशी, अर्को द्वादशी, दिक् दशमी, द्वौ द्वितीया, षट् षष्ठी, शराः पंचमी, त्रयस्तृतीया; एतासामन्यतमातिथौ च सति",editorialFootnote:"अत्र 'दशमी'युक्तः पाठो ह्युचितः, मूले शिवार्कदिगित्यत्र दिक्शब्दोपादानात् ।",sourceNote:"MC 5.37 की पृ.197 टीका उसी 'शिवार्कदिग्द्वि' पदावली का स्पष्ट विग्रह करती है: अर्क=द्वादशी, दिक्=दशमी; इसलिए 5.38 के मूल पाठ से दोनों तिथियाँ आती हैं।",scope:"मूल श्लोक और पृ.197 के पूर्ववर्ती टीका-विग्रह से 2,3,5,6,10,11,12। पृ.198 की मुख्य टीका में केवल 2,3,5,6,11 लिखे हैं; दशमी 10 की अनुपस्थिति पादटिप्पणी से सुधारी गई है, जबकि द्वादशी 12 का लोप मुख्य टीका में है और उसके लिए पृथक पादटिप्पणी नहीं। इसे 5.38 मूल-पाठ और 5.37 टीका के आधार पर रखें; मुद्रित टीका-असंगति स्पष्ट दिखाएँ।"}
   ],
   nakshatraWitnesses:[
    {authority:"Shripati",text:"मृगादिपंचस्वपि भेषु मूलहस्तादिके च त्रितयेऽश्विनीषु । पूर्वात्रये च श्रवणे च तद्वद्विद्यासमारंभमुशंति सिद्ध्यै ॥",note:"टीका पहले 'तद्वत्' का अर्थ श्रवणत्रय बताती है, फिर उसे विद्यासमारंभ से जोड़ने का अपना वैकल्पिक अन्वय देती है; दोनों व्याख्याएँ सुरक्षित रहें।"},
@@ -40,8 +44,27 @@ const rules={
    {authority:"Vasishtha",text:"पूर्वात्रये मूलमृगादिपंचके तथाश्विनीषु त्रितये च हस्तात् । सविष्णुधिष्ण्येष्वथ सर्वविद्याप्रारंभ इष्टः शुभवासरेषु ॥",note:"स्कैन-पाठ के रूप में उपलब्ध संशोधन: पूर्वात्रये; डिजिटल OCR में पूर्वानये। स्वतंत्र पाठ; शुभवार का निर्देश।"}
   ],
   planetaryHouseWitnesses:[
-   {authority:"Piyushadhara on MC 5.38",text:"शुभैर्ग्रहैस्त्रिकोणकेंद्रगैः सद्भिरधीतिरुत्तमा स्मृता",scope:"सामान्य विद्यारम्भ में शुभग्रह केन्द्र/त्रिकोणस्थ हों।"},
-   {authority:"Nrisimha, quoted in Piyushadhara",text:"शुभाः पापाश्च रंध्रस्थाः सर्वे नेष्टाः सदा ग्रहाः। भ्रातृषष्ठायकर्म्मस्थाः पापाः सर्वे शुभावहाः॥ शुभाः केंद्रत्रिकोणस्था धनभ्रातृगताः शुभाः। सर्वे लाभे प्रशस्ताः स्युरक्षरग्रहणे शिशोः॥",scope:"टीका 'अक्षरग्रहणं विद्योपलक्षणम्' कहती है; इसे विद्यारम्भ तक विस्तृत करने का स्पष्ट भाष्य-साक्ष्य। ग्रहों की वास्तविक स्थिति और नियम-प्राथमिकता का executable model अभी नहीं।"}
+   {authority:"Piyushadhara on MC 5.38, printed p.198 / Archive.org leaf n198",text:"शुभैर्ग्रहैस्त्रिकोणकेंद्रगैः सद्भिरधीतिरुत्तमा स्मृता",scope:"सामान्य विद्यारम्भ-विधान: शुभ ग्रह केन्द्र और त्रिकोण में हों; यह नृसिंह के अधिक विशिष्ट भाव-वचन से अलग सामान्य टीका-वाक्य है।"},
+   {authority:"Nrisimha, quoted in Piyushadhara on MC 5.38, printed p.198 / Archive.org leaf n198",text:"शुभा पापाश्च रंध्रस्था सर्वे नेष्टा सदा ग्रहा । भ्रातृषष्ठायकर्मस्था पापा सर्वे शुभावहा ॥ शुभा केंद्रत्रिकोणस्था धनभ्रातृगता शुभा । सर्वे लाभे प्रशस्ता: स्युरक्षरग्रहणे शिशोः ॥",commentary:"अक्षरग्रहणं विद्योपलक्षणम् । इति विद्यारंभः ॥",scope:"टीका इसे सामान्य विद्यारम्भ तक स्पष्ट रूप से बढ़ाती है।"},
+   {authority:"Nrisimha house-word interpretation, Piyushadhara 1945 printed p.198",houseRules:[
+    {group:"all planets",houses:[8],result:"inauspicious",sourceTerm:"रंध्रस्था"},
+    {group:"malefic planets",houses:[3,6,10,11],result:"auspicious",sourceTerm:"भ्रातृषष्ठायकर्मस्था"},
+    {group:"benefic planets",houses:[1,2,3,4,5,7,9,10],result:"auspicious",sourceTerm:"केंद्रत्रिकोणस्था धनभ्रातृगता"},
+    {group:"all planets",houses:[11],result:"praised",sourceTerm:"सर्वे लाभे प्रशस्ताः"}
+   ],scope:"भाव-संज्ञा: भ्रातृ=3, षष्ठ=6, कर्म=10, लाभ=11, धन=2; केन्द्र=1,4,7,10 और त्रिकोण=1,5,9। 8वाँ सभी ग्रहों के लिए अनिष्ट; 11वाँ सभी ग्रहों के लिए प्रशस्त।"},
+   {authority:"Source silence, Piyushadhara 1945 printed p.198",notSpecified:["natural-vs-functional-benefic-or-malefic","planetary-strength","planetary-aspect","planetary-conjunction","priority-between-general-benefic-kendra-trikona-rule-and-Nrisimha-house-rule"],scope:"इन विषयों का इस उद्धरण/टीका में स्पष्ट विधान नहीं; आधुनिक या अन्य परम्परा के नियम स्वतः न जोड़ें।"}
+  ],
+  anadhyayaRuleMatrix:[
+   {kind:"nitya",printedPages:"212,216",texts:["द्विविधा अनध्यायाः—नित्या नैमित्तिकाश्च । नित्या अष्टम्यादयः ।","भूतं चतुर्दशी, तदादित्रितयं चतुर्दशीपूर्णिमाप्रतिपत् । कृष्णपक्षे च अमावास्या च तन्मध्ये । तथाष्टमी ..."],scope:"नित्य अनध्याय तिथियाँ; पृ.213 का 'एतच्च सामान्यतः सर्वासामप्यनध्यायतिथीनां प्रयोजनम्' सकल विद्यारम्भ तक विस्तार देता है। पूर्ण तिथि-मास मैपिंग अलग जाँच के अधीन।",previousDay:"चतुर्दशी आदि के पूर्वदिन पर प्रदोष-सद्भाव की शर्त अलग नियम है।"},
+   {kind:"naimittika",printedPages:"212–213,217",texts:["द्विविधा अनध्यायाः—नित्या नैमित्तिकाश्च ।","नैमित्तिका मन्वाद्याः ।","नैमित्तिकानध्यायानां तर्हि किं प्रयोजनमिति चेत् । वेदाद्यध्ययननिवृत्तिरित्यवगच्छ ।"],scope:"नैमित्तिक अनध्याय का सामान्य प्रयोजन वेदादि-अध्ययन की निवृत्ति; पृ.213 का उपलक्षण-विस्तार सामान्यतः सकल विद्यारम्भ तक है।",exception:"नार्तः कालमपेक्षते; कालान्तर-प्रतीक्षामसहमानस्य अतीतकालस्य बटोः आवश्यक-उपनयन-प्रसंग में विशेष अपवाद। इसे सामान्य विद्यारम्भ की छूट न मानें।"},
+   {kind:"sopapada",printedPages:"212,216–217",texts:["सिता ज्येष्ठे द्वितीया च आषाढे दशमी सिता । चतुर्थी द्वादशी माघे एता सोपपदाः स्मृताः","आषाढशुक्लदशमी ज्येष्ठशुक्लद्वितीया पौषशुक्लैकादशी मन्वादि माघशुक्लद्वादशी"],scope:"सोपपदा तिथियाँ अनध्याय-सूची का भाग; सामान्य प्रयोजन-विस्तार के कारण विद्यारम्भ में भी विचारणीय।"},
+   {kind:"manvadi-yugadi",printedPages:"50–52,212–217",texts:["मन्वाद्यास्त्रितिथी मधौ तिथिरवी ऊर्जे शुचौ दिक्तिथी ज्येष्ठेऽन्त्ये च तिथिस्त्वपे नव तपस्याश्वाः सहस्ये शिवा । भाद्रेऽग्निश्च सिते त्वमाष्ट नभसः कृष्णे युगाद्याः सिते गोऽग्नी बाहुलराधयोर्मदनदशौ भाद्रमाघासिते ॥","चकारात् 'मन्वाद्यास्त्रितिथी मधौ' (1।57) इति पद्योक्ता मन्वादयो युगादयश्चानध्याया ज्ञेयाः ।"],scope:"14 मन्वादि और 4 युगादि तिथियाँ; चैत्र शुक्ल तृतीया तथा वैशाख शुक्ल तृतीया वसिष्ठ के विशेष वाचनिक व्रतबन्ध-विधान में हैं। अन्य दक्षिणायनगत मन्वादि स्वाध्याय-तिथियों पर अनध्याय का विशेष उल्लेख है; पृ.213 इसे सामान्यतः सभी अनध्याय तिथियों के प्रयोजन से जोड़ती है।",previousDay:"हारीत-वचन में 'श्वोऽनध्यायाद्यशर्वर्याम्' मन्वादि आदि के पूर्वरात्रि प्रसंग में; चतुर्दशी-पूर्वदिन का पृथक प्रदोष नियम।"},
+   {kind:"chaturmasya-dvitiya",printedPages:"216–217",texts:["आषाढफाल्गुनोर्जेषु या द्वितीया विधुक्षये । चातुर्मास्यद्वितीयास्ताः ...","कृष्णादिमासगणनया चैत्रश्रावणमार्गशीर्षमासकृष्णपक्षसंबन्धिन्यो द्वितीयाश्चातुर्मास्यद्वितीया इत्यर्थः"],scope:"गर्ग-वचन में आषाढ, ऊर्ज/कार्तिक और फाल्गुन कृष्ण द्वितीया; टीका कृष्णादि मास-गणना से चैत्र, श्रावण, मार्गशीर्ष कहती है। मास convention को बिना normalization न मिलाएँ।"},
+   {kind:"ashtaka",printedPages:"217",texts:["पौषादित्रिषु मासेषु कृष्णे चैवाष्टकात्रयम् । एका ज्ञेयाश्विने मासि हायने चतुरष्टकाः","अष्टका च समुद्दिष्टा सप्तम्यादिदिनत्रयम् । नाधीयीत च शास्त्राणि व्रतबंधं च वर्जयेत्"],scope:"पौष, माघ, फाल्गुन तथा आश्विन की अष्टकाएँ; सप्तमी से नवमी तक तीन दिन। उद्धरण शास्त्र-अध्ययन और व्रतबन्ध दोनों को स्पष्टतः रोकता है; प्रदोष-शर्त नहीं।"},
+   {kind:"nirayana-sankranti",printedPages:"216",texts:["तथा संक्रमणं सूर्यस्य निरयनसंक्रांतिदिनम्"],scope:"निरयन संक्रान्ति-दिन अनध्याय; स्थानीय दिन-निर्णय/संक्रान्ति-समय का executable mapping अलग है।"},
+   {kind:"hari-shayana-bodhana",printedPages:"216–217",texts:["चातुर्मास्यद्वितीयासु मन्वादिषु युगादिषु । अष्टकासु च संक्रांतीः शयने बोधने हरेः ॥ अनध्यायं प्रकुर्वीत तथा सोपपदासु च ॥"],scope:"वृद्धमनु उद्धरण में हरि-शयन और हरि-बोधन पर अनध्याय; तिथि/व्रत-निर्णय को इस श्लोक से आगे स्वयं अनुमानित न करें।"},
+   {kind:"pradosha-previous-day",printedPages:"216–217",texts:["प्रतिपत्सु चतुर्दश्यामष्टम्यां पर्वणोर्द्वयोः । श्वोऽनध्यायाद्यशर्वर्याम् नाधीयीत कदाचन ।","श्वोऽनध्यायाद्यशर्वर्यामिति मन्वाद्याद्यनध्यायविषयम् । चतुर्दश्यादिषु तु पूर्वदिने प्रदोषसद्भावादेवाध्ययनाभावः ।"],scope:"चतुर्दशी आदि के पूर्वदिन में अध्ययनाभाव प्रदोष-सद्भाव पर निर्भर; हारीत-वाक्य का 'श्वः' मन्वादि आदि के प्रसंग में अलग। इसे पूरे पूर्वदिन का सार्वभौम निषेध न बनाएं।"},
+   {kind:"nirnaya-sindhu-vasishtha-prev-next",printedPages:"347–348",scanLeaves:["n390","n391"],texts:["अनध्यायस्य पूर्वेद्युस्तस्य चैवापरेहनि । व्रतबन्धं विसर्गं च विद्यारम्भं न कारयेत्"],scope:"निर्णयसिन्धु 1913 में उपनयन-प्रकरण के भीतर वसिष्ठ-वचन; शब्दशः पूर्वदिन और परवर्ती दिन दोनों में व्रतबन्ध, विसर्ग और विद्यारम्भ निषिद्ध। पीयूषधारा के प्रदोष-सापेक्ष नियम से पृथक् स्रोत-नियम।"}
   ],
   // Anadhyaya witnesses are preserved as scope-specific evidence, not yet a date filter.
   anadhyayaWitnesses:[
@@ -52,16 +75,16 @@ const rules={
    {authority:"Piyushadhara, printed p.213",text:"एतच्च सामान्यतः सर्वासामप्यनध्यायतिथीनां प्रयोजनम्",scope:"टीका इसे सामान्यतः सभी अनध्याय तिथियों का प्रयोजन बताती है; तारीख़-मैपिंग सभी लागू अनध्याय-वर्गों के लिए चाहिए, केवल दक्षिणायन मन्वादियों के लिए नहीं।"},
    {authority:"Piyushadhara, printed p.216",text:"चतुर्दश्यादिषु तु पूर्वदिने प्रदोषसद्भावादेवाध्ययनाभावः",scope:"चतुर्दशी आदि के पूर्वदिन का अध्ययनाभाव प्रदोष-सद्भाव से बँधा है; इसे हर अनध्याय पर लागू न करें।"},
    {authority:"Piyushadhara, printed p.217",text:"नैमित्तिकानध्यायानां तर्हि किं प्रयोजनमिति चेत् । वेदाद्यध्ययननिवृत्तिरित्यवगच्छ",scope:"Naimittika anadhyaya का सामान्य प्रयोजन वेदादि-अध्ययन की निवृत्ति है; टीका इसके बाद अतीतकाल के बालक के आवश्यक उपनयन का विशेष अपवाद स्पष्ट करती है।"},
-   {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed p.347 (scan collation supplied in this conversation)",text:"अनध्यायस्य पूर्वेद्युस्तस्य चैवापरेहनि । व्रतबन्धं विसर्गञ्च विद्यारम्भं न कारयेत्",scope:"वसिष्ठ-वचन, उपनयन-प्रकरण में उद्धृत; पूर्व और परवर्ती दिन का स्पष्ट विद्यारम्भ-निषेध। इसे पीयूषधारा के प्रदोष-सापेक्ष कथन में स्वतः न मिलाएँ।"},
-   {authority:"Piyushadhara, MC 5.54, printed p.216",text:"शुचिशुक्रपौषतपसां दिगविरुद्रार्कसंख्यसिततिथयः । भूतादित्रितयाष्टमि संक्रमणं च व्रतेष्वनध्यायाः ॥",scope:"मूल श्लोक का अनध्याय-सूत्र; टीका इसे सोपपद तिथियों, भूतादित्रितय, अष्टमी और निरयन-संक्रान्ति से खोलती है।"},
+   {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed p.347 / Archive.org leaf n390",text:"अनध्यायस्य पूर्वेद्युस्तस्य चैवापरेहनि । व्रतबन्धं विसर्गं च विद्यारम्भं न कारयेत्",scope:"वसिष्ठ-वचन, अथोपनयनम् प्रकरण में उद्धृत; सेतु टीका पृ.348/leaf n391 भी इसे अनध्याय के पहले और बाद के दिन से जोड़ती है। पूर्व और परवर्ती दिन का स्पष्ट विद्यारम्भ-निषेध। इसे पीयूषधारा के प्रदोष-सापेक्ष कथन में स्वतः न मिलाएँ।"},
+   {authority:"Piyushadhara, MC 5.54, printed p.216",text:"शुचिशुक्रपौषतपसां दिगश्विरुद्रार्कसंख्यसिततिथयः । भूतादित्रितयाष्टमि संक्रमणं च व्रतेष्वनध्यायाः ॥",scope:"मूल श्लोक का अनध्याय-सूत्र; टीका इसे सोपपद तिथियों, भूतादित्रितय, अष्टमी और निरयन-संक्रान्ति से खोलती है।"},
    {authority:"Piyushadhara, printed p.216",text:"भूतं चतुर्दशी, तदादित्रितयं चतुर्दशीपूर्णिमाप्रतिपदः । कृष्णपक्षे च अमावास्या च तन्मध्ये । तथाष्टमी ... संक्रमणं सूर्यस्य निरयनसंक्रांतिदिनं",scope:"टीका में चतुर्दशी, पूर्णिमा, प्रतिपदा, कृष्ण अमावस्या, अष्टमी और निरयन-संक्रान्ति की व्याख्या; इसे तिथि/संक्रान्ति-क्षण की गणना से जोड़ने से पहले स्थानीय दिन-सीमा अलग निर्धारित करनी होगी।"},
-   {authority:"Muhurtachintamani 1.57 with Piyushadhara, printed p.51 / Jain Quantum Page 67",text:"मन्वाद्यास्त्रितिथी मधौ तिथिरवी ऊर्जे शुचौ दिक्तिथी ज्येष्ठेऽन्त्ये च तिथिस्त्विषे नव तपस्यश्वाः सहस्से शिवा । भाद्रेऽग्निश्च सिते त्वमाष्ट नभसः कृष्णे युगाद्याः सिते गोऽग्नी बाहुलराधयोर्मदनदर्शी भाद्रमाघासिते ॥",scope:"टीका 14 मन्वादि तिथियाँ खोलती है: चैत्र शुक्ल तृतीया/पूर्णिमा; कार्तिक शुक्ल पूर्णिमा/द्वादशी; आषाढ़ शुक्ल दशमी/पूर्णिमा; ज्येष्ठ और फाल्गुन पूर्णिमा; आश्विन शुक्ल नवमी; माघ शुक्ल सप्तमी; पौष शुक्ल एकादशी; भाद्रपद शुक्ल तृतीया; श्रावण कृष्ण अष्टमी तथा उसके बाद की अमावस्या। चार युगादि अलग: कार्तिक शुक्ल नवमी, वैशाख शुक्ल तृतीया, भाद्रपद कृष्ण त्रयोदशी, माघ कृष्ण अमावस्या। तिथि-गणना में मास-पक्ष की पारम्परिक संज्ञा और स्थानीय दिन-सीमा अलग लागू करनी होगी।"},
+   {authority:"Muhurtachintamani 1.57 with Piyushadhara, printed p.51 / Jain Quantum Page 67",text:"मन्वाद्यास्त्रितिथी मधौ तिथिरवी ऊर्जे शुचौ दिक्तिथी ज्येष्ठेऽन्त्ये च तिथिस्त्वपे नव तपस्याश्वाः सहस्ये शिवा । भाद्रेऽग्निश्च सिते त्वमाष्ट नभसः कृष्णे युगाद्याः सिते गोऽग्नी बाहुलराधयोर्मदनदशौ भाद्रमाघासिते ॥",scope:"टीका 14 मन्वादि तिथियाँ खोलती है: चैत्र शुक्ल तृतीया/पूर्णिमा; कार्तिक शुक्ल पूर्णिमा/द्वादशी; आषाढ़ शुक्ल दशमी/पूर्णिमा; ज्येष्ठ और फाल्गुन पूर्णिमा; आश्विन शुक्ल नवमी; माघ शुक्ल सप्तमी; पौष शुक्ल एकादशी; भाद्रपद शुक्ल तृतीया; श्रावण कृष्ण अष्टमी तथा उसके बाद की अमावस्या। चार युगादि अलग: कार्तिक शुक्ल नवमी, वैशाख शुक्ल तृतीया, भाद्रपद कृष्ण त्रयोदशी, माघ कृष्ण अमावस्या। तिथि-गणना में मास-पक्ष की पारम्परिक संज्ञा और स्थानीय दिन-सीमा अलग लागू करनी होगी।"},
    {authority:"Piyushadhara, printed p.217",text:"चातुर्मास्यद्वितीयासु मन्वादिषु युगादिषु । अष्टकासु च संक्रांतीः शयने बोधने हरेः ॥ अनध्यायं प्रकुर्वीत तथा सोपपदासु च ॥",scope:"वृद्धमनु उद्धरण: चातुर्मास्य-द्वितीया, मन्वादि/युगादि, अष्टका, संक्रान्ति, हरि-शयन/बोधन और सोपपदा; प्रत्येक उपवर्ग का तिथि-निर्धारण अलग शास्त्रीय स्रोत से चाहिए।"},
    {authority:"Piyushadhara, printed p.217",text:"अष्टका च समुद्दिष्टा सप्तम्यादिदिनत्रयम् । नाधीयीत च शास्त्राणि व्रतबंधं च वर्जयेत्",scope:"अष्टका के लिए सप्तमी से आरम्भ तीन-दिवसीय दायरा उद्धृत; सम्बद्ध मास/पक्ष-निर्धारण को उसी पृष्ठ के पूर्ववर्ती स्मृति-वचन से अलग मिलाना होगा।"},
    {authority:"Piyushadhara, printed p.217",text:"अत्रानध्याये इत्येतद्विहितानध्यायव्यतिरिक्तानध्यायविषयम्",scope:"वसिष्ठ के उपनयन-प्रसंग में प्रयुक्त 'अनध्याय' पद की सीमा पर टीका का स्पष्ट भेद; इसे सामान्य विद्यारम्भ के सभी अवरोधों के साथ बिना भेद न मिलाएँ।"}
   ],
   anadhyayaDateEvidence:[
-   {kind:"manvadi",authority:"Muhurtachintamani 1.57, printed p.51 / Jain Quantum Page 67",monthBasis:"पाठ में निर्दिष्ट मास-पक्ष; Purnimanta/Amanta normalization अभी नहीं",events:[
+   {kind:"manvadi",authority:"Muhurtachintamani 1.57, printed pp.50–52 / Archive.org leaves n62–n64",monthBasis:"मूल पाठ के निर्दिष्ट मास-पक्ष; Purnimanta/Amanta normalization जानबूझकर नहीं",events:[
     {month:"chaitra",paksha:"shukla",tithi:3},{month:"chaitra",paksha:"shukla",tithi:15},
     {month:"kartika",paksha:"shukla",tithi:15},{month:"kartika",paksha:"shukla",tithi:12},
     {month:"ashadha",paksha:"shukla",tithi:10},{month:"ashadha",paksha:"shukla",tithi:15},
@@ -69,11 +92,11 @@ const rules={
     {month:"ashvina",paksha:"shukla",tithi:9},{month:"magha",paksha:"shukla",tithi:7},
     {month:"pausha",paksha:"shukla",tithi:11},{month:"bhadrapada",paksha:"shukla",tithi:3},
     {month:"shravana",paksha:"krishna",tithi:8},{month:"shravana",paksha:"krishna",tithi:15}
-   ],note:"टीका इन्हें चतुर्दश मन्वादि कहती है; श्रावण कृष्ण अष्टमी जन्माष्टमी और उसके बाद की अमावस्या को ग्रहण करती है। मूल पाठ के मास-नाम को अभी astronomical month key न मानें।",scopeExceptions:[{month:"chaitra",paksha:"shukla",tithi:3,scope:"वसिष्ठ-वचन से व्रतबन्ध-विषयत्व वाचनिक"},{month:"vaishakha",paksha:"shukla",tithi:3,scope:"वसिष्ठ-वचन से व्रतबन्ध-विषयत्व वाचनिक"}]},
-   {kind:"yugadi",authority:"Muhurtachintamani 1.57, printed p.51 / Jain Quantum Page 67",monthBasis:"पाठ में निर्दिष्ट मास-पक्ष; normalization लंबित",events:[
+   ],note:"टीका इन्हें चतुर्दश मन्वादि कहती है। श्रावण/नभस् कृष्ण अष्टमी और उसके बाद की अमावस्या का नामकरण कृष्णादि/शुक्लादि मास-गणना के अनुसार अलग हो सकता है; मूल पाठ के मास-नाम को किसी एक खगोलीय month key में स्वतः normalize न करें।",monthConventionNotes:["नारदवाक्ये—'नभस्येऽप्यसिताष्टमी' इति, तत् कृष्णादिमासाभिप्रायेण । मत्स्यपुराणवचनं तु—'श्रावणस्याष्टमी कृष्णा' इति तच्छुक्लादिमासाभिप्रायेण ।","उभयमते अमावास्या शुक्लामासाभिप्रायेण जन्माष्टम्यनन्तरभाविनी गृह्यते ।"],scopeExceptions:[{month:"chaitra",paksha:"shukla",tithi:3,scope:"वसिष्ठ-वचन से व्रतबन्ध-विषयत्व वाचनिक"}]},
+   {kind:"yugadi",authority:"Muhurtachintamani 1.57, printed pp.50–52 / Archive.org leaves n62–n64",monthBasis:"मूल पाठ के निर्दिष्ट मास-पक्ष; शुक्लादि/कृष्णादि परम्परा का normalization लंबित",events:[
     {month:"kartika",paksha:"shukla",tithi:9},{month:"vaishakha",paksha:"shukla",tithi:3},
     {month:"bhadrapada",paksha:"krishna",tithi:13},{month:"magha",paksha:"krishna",tithi:15}
-   ],note:"चार युगादि; कृष्णपक्षीय मास-नाम को project month convention में बदले बिना रखें।"},
+   ],note:"चार युगादि; कृष्णपक्षीय मास-नाम को project month convention में बदले बिना रखें।",monthConventionNotes:["शुक्लादिमासाभिप्रायेण श्राद्धपक्षत्रयोदशी प्रसिद्धशिवरात्र्यनन्तरभाविन्यमावास्या च गृह्यते ।"],scopeExceptions:[{month:"vaishakha",paksha:"shukla",tithi:3,scope:"वसिष्ठ-वचन से व्रतबन्ध-विषयत्व वाचनिक"}]},
    {kind:"sopapada",authority:"Piyushadhara on MC 5.54, printed p.216",events:[
     {month:"ashadha",paksha:"shukla",tithi:10},{month:"jyeshtha",paksha:"shukla",tithi:2},
     {month:"pausha",paksha:"shukla",tithi:11},{month:"magha",paksha:"shukla",tithi:12}
@@ -87,7 +110,14 @@ const rules={
   ],
   sectionWitnesses:[
    {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed p.343 (scan collation supplied in this conversation)",heading:"अथ विद्यारम्भः",scope:"मदनरत्न के नृसिंह का अक्षरस्वीकृति-वचन और श्रीधर का प्रोक्ताक्षरस्वीकृति-वचन इसी विद्यारम्भ-शीर्षक के अंतर्गत संकलित हैं; शीर्षक-संरचना से इन्हें अलग सार्वजनिक गतिविधि मानना उचित नहीं।"},
-   {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed pp.343–344 (scan collation supplied in this conversation)",heading:"अथ धनुर्विद्या",scope:"धनुर्विद्या पृथक् शीर्षक है; दीपिका का शनिवार/अश्विनी पाठांतर विद्यारम्भ-नियम में न मिलाएँ।"}
+   {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed pp.343–344 / Archive.org leaves n386–n387",heading:"अथ धनुर्विद्या",scope:"धनुर्विद्या पृथक् शीर्षक है; दीपिका का शनिवार/अश्विनी पाठांतर विद्यारम्भ-नियम में न मिलाएँ।"}
+  ],
+  dhanurvidyaWitnesses:[
+   {authority:"Dipika as cited under 'अथ धनुर्विद्या', Nirnaya Sindhu 1913 printed pp.343–344 / Archive.org leaves n386–n387",scope:"केवल धनुर्विद्या-प्रदान का पृथक् विधान; विद्यारम्भ में उपयोग न करें।"},
+   {subject:"Saturday",edition:"Muhurtachintamani 1945 p.198",reading:"विशनिशशिबुधाहे",effect:"शनिवार-वर्जन"},
+   {subject:"Saturday",edition:"Nirnaya Sindhu 1913 p.343",reading:"शनिशशिबुधवारे",effect:"शनिवार-ग्रहण"},
+   {subject:"Ashvini",edition:"Muhurtachintamani 1945 p.198",reading:"मूलाश्वींदु",effect:"मूल तथा अश्विनी-पाठ"},
+   {subject:"Ashvini",edition:"Nirnaya Sindhu 1913 p.343",reading:"मूलेष्विन्दु",effect:"अश्विनी-पद का अभाव"}
   ],
   textualVariants:[
    {subject:"Shridhara akshara-svikriti",edition:"Muhurtachintamani 1945 p.197",reading:"पुरजित्; लग्ने"},
@@ -118,7 +148,7 @@ export function ceremonyScreen(id,input={}){
  if(r.uttarayana)check("ayana",ayana,v=>v==="U");
  if(r.months)check("month",month,v=>r.months.includes(v));
  if(r.missingEvidence)missing.push(...r.missingEvidence);
- return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],nakshatraWitnesses:r.nakshatraWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]};
+ return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],sourceScanProvenance:r.sourceScanProvenance??[],nakshatraWitnesses:r.nakshatraWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaRuleMatrix:r.anadhyayaRuleMatrix??[],anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],dhanurvidyaWitnesses:r.dhanurvidyaWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]};
 }
 // MC vastu 12, verse numbering varies (Muhurtraj cites 19).
 // Ritual foundation corner only; never structural or safety advice.
