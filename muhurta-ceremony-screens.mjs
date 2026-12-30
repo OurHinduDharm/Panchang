@@ -10,8 +10,8 @@ const rules={
  // MC 5.11: delayed rites; commentary reads chara, not vara.
  namakarana:{source:"MC 5.11",nak:common,week:goodWeek,badTithi:[4,8,9,14,15],pending:["birth-day-and-ashaucha","parva-definition-and-other-exceptions"]},
  // MC 5.17–18. Birth-relative navamsa and house constraints are separate.
- // MC 5.17: rikta (4,9,14), nanda (1,6,11), ashtami (8), darsha (amavasya); no Dwadashi exclusion is explicit in the root verse.
- annaprashana:{source:"MC 5.17–18",nak:common,week:goodWeek,badWeek:[0,2,6],badTithi:[1,4,6,8,9,11,14],badAmavasya:true,badLagna:[1,8,12],pending:["age-and-readiness","birth-relative-lagna-navamsa","planetary-houses","tithi-kshaya","source-exceptions"]},
+ // MC 5.17 root categories; Piyushadhara p.178 explicitly adds Dwadashi (12), citing Narada and Kashyapa.
+ annaprashana:{source:"MC 5.17–18; Piyushadhara p.178",nak:common,week:goodWeek,badWeek:[0,2,6],badTithi:[1,4,6,8,9,11,12,14],badAmavasya:true,badLagna:[1,8,12],pending:["age-and-readiness","birth-relative-lagna-navamsa","planetary-houses","tithi-kshaya","source-exceptions"]},
  // MC 5.37, Piyushadhara 1945 printed p.197: movable lagnas (Aries,
  // Cancer, Libra, Capricorn), or non-movable signs with benefic lords
  // (Taurus, Gemini, Virgo, Sagittarius, Pisces). Fifth-year and wider
