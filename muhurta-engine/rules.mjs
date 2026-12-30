@@ -72,10 +72,13 @@ function annaprashana(row,request,day,decision){
     requirePhases(row,decision);
     const age=annaprashanaAgeEligibility({ageMonths:request.ageMonths,childSex:request.childSex});
     decision.ageEligibility=age;
-    if(age.status==="eligible")decision.pending=decision.pending.filter(x=>x!=="age-and-readiness");
-    else if(age.status==="ineligible"){
+    if(age.status==="eligible"){
+      const index=pending.indexOf("age-and-readiness");
+      if(index!==-1)pending.splice(index,1);
+    }else if(age.status==="ineligible"){
       failed.push("age-month-not-permitted");
-      decision.pending=decision.pending.filter(x=>x!=="age-and-readiness");
+      const index=pending.indexOf("age-and-readiness");
+      if(index!==-1)pending.splice(index,1);
     }else missing.push(...age.missing,"age-and-readiness");
   }
 
