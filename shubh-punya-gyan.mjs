@@ -52,7 +52,7 @@ function connect(source,heading,title,kind="पंचांग"){
  const button=document.createElement("button");button.type="button";
  button.className="punya-gyan-button punya-gyan-branded";button.textContent="📖";button.title="OurHinduDharm · "+kind+" ज्ञान";
  const mark=document.createElement("span");mark.className="punya-gyan-button-brand";mark.textContent="OurHinduDharm";button.append(mark);
- button.setAttribute("aria-label","OurHinduDharm — "+title+" का "+kind+" ज्ञान पढ़ें");
+ button.setAttribute("aria-label","OurHinduDharm — "+title+(kind==="मुहूर्त"?" ज्ञान पढ़ें":" का "+kind+" ज्ञान पढ़ें"));
  button.setAttribute("aria-haspopup","dialog");
  button.guideSource=source;
  button.addEventListener("click",()=>openKnowledge(source,title,button));
