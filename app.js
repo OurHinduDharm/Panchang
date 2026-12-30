@@ -6362,32 +6362,7 @@ praharHtml += `
     bhadraPartsHtml+=`<div class="${cls}">${bhadraSuggestion.text}</div>`;
   }
 
-  // Expanded reference material is intentionally collapsed; keep the daily card concise.
-  let detailsHtml='<div style="font-weight:600;margin-bottom:7px;">भद्रा के छह अंग — ३० नाड़ी विभाग</div><div style="font-size:12px;line-height:1.5;margin-bottom:8px;">यह काश्यप-वचन की ३०-नाड़ी पद्धति है। इसे रत्नमाला के तिथि-प्रहर नियम से अलग समझें।</div><div class="bhadra-parts">';
-  for(const part of bhadra.parts){
-    const effect=getPartEffect(part.name);
-    const active=!!(referenceNow&&referenceNow>=part.start&&referenceNow<part.end);
-    detailsHtml+=`<div class="bhadra-part" style="display:block;margin-bottom:6px;padding:7px 9px;${active?"background:rgba(128,128,128,.12);":""}">
-      <div><b>${part.name}</b> — ${part.nadi}/३० नाड़ी · ${interval(part.start,part.end)} ${active?"(वर्तमान)":""}</div>
-      ${effect?`<div style="margin-top:3px;font-size:12px;line-height:1.5;">परम्परागत फल: ${effect.text}</div>`:""}
-    </div>`;
-  }
-  detailsHtml+='</div><div style="font-weight:600;margin:12px 0 6px;">रत्नमाला — मुख एवं पुच्छ</div><div style="font-size:12px;line-height:1.55;">प्रहर तिथि के आरम्भ से गिने जाते हैं। मुख नामित प्रहर की पहली ५ घटी और पुच्छ नामित प्रहर की अन्तिम ३ घटी है।</div>';
-  if(bhadra.mukhaPrahar)detailsHtml+=`<div class="time-row"><b>भद्रा मुख</b><span>तिथि का ${bhadra.mukhaPrahar}वाँ प्रहर — पहली ५ घटी</span></div>`;
-  if(bhadra.pucchaPrahar)detailsHtml+=`<div class="time-row"><b>भद्रा पुच्छ</b><span>तिथि का ${bhadra.pucchaPrahar}वाँ प्रहर — अन्तिम ३ घटी</span></div>`;
-  if(!bhadra.mukhaPrahar||!bhadra.pucchaPrahar)detailsHtml+='<div style="font-size:12px;margin-top:5px;">इस तिथि के लिए मुख-पुच्छ प्रहर-संख्या निर्धारित नहीं हुई।</div>';
-  detailsHtml+='<div style="font-size:12px;line-height:1.55;margin-top:8px;">निर्णयसागर १९४५, पीयूषधारा, मुद्रित पृ. ३६–३७ में दी गई घटी-सीमा को वास्तविक छोटी-बड़ी तिथि पर बदलने का स्पष्ट नियम नहीं मिलता; इसलिए इनसे अनुमानित घड़ी-समय नहीं निकाला गया।</div>';
-  if(bhadra.residences?.length>1){
-    detailsHtml+='<div style="font-weight:600;margin:12px 0 6px;">चन्द्र-निवास के परिवर्तन</div>';
-    for(const residence of bhadra.residences){
-      detailsHtml+=`<div class="time-row"><b>${rashiHindi[residence.rashiIndex]||"चन्द्र राशि"} — ${residence.niwas}</b><span>${interval(residence.start,residence.end)}</span></div>`;
-    }
-  }
-  detailsHtml+='<div style="font-size:12px;color:#777;margin-top:8px;">संदर्भ: मुहूर्तचिन्तामणि १.४३–४५, पीयूषधारा, निर्णयसागर प्रेस १९४५, मुद्रित पृ. ३५–३७; नारदपुराण, पूर्वभाग ५६.२२१–२२३।</div>';
-  bhadraPartsHtml+=`<details style="margin-top:10px;">
-    <summary style="cursor:pointer;font-weight:600;">भद्रा का विस्तृत शास्त्रीय विवेचन</summary>
-    <div style="margin-top:9px;">${detailsHtml}</div>
-  </details>`;
+
  }else{
   bhadraPartsHtml='<div style="font-size:13px;color:#777;">भद्रा नहीं है</div>';
  }
