@@ -30,6 +30,9 @@ const rules={
   tithi:[2,3,5,6,10,11,12],week:[0,3,4,5],
   // Preserve the four named authorities as separate textual witnesses.
   // These are not merged into an executable nakshatra allow-list.
+  tithiWitnesses:[
+   {authority:"Muhurtachintamani 5.38, printed pp.197–198 / Jain Quantum Pages 213–214",rootText:"शिवार्कदिग्द्विके षट्शरत्रिके",rootDerived:[2,3,5,6,10,11,12],commentaryText:"षष्ठीपंचमीतृतीयैकादशीद्वितीयानामन्यतमतिथावधीतिः कार्या",editorialFootnote:"अत्र 'दशमी'युक्तः पाठो ह्युचितः, मूले शिवार्कदिगित्यत्र दिक्शब्दोपादानात् ।",scope:"मूल श्लोक से 2,3,5,6,10,11,12; मुख्य टीका में 2,3,5,6,11 हैं; पादटिप्पणी 10 जोड़ती है। द्वादशी (अर्क=12) मूल में है पर उपलब्ध मुख्य टीका-पाठ/पादटिप्पणी में उसका पृथक् स्पष्टीकरण नहीं मिला; इसे संपादकीय पाठांतर/टीका-लोप के रूप में खुला रखें।"}
+  ],
   nakshatraWitnesses:[
    {authority:"Shripati",text:"मृगादिपंचस्वपि भेषु मूलहस्तादिके च त्रितयेऽश्विनीषु । पूर्वात्रये च श्रवणे च तद्वद्विद्यासमारंभमुशंति सिद्ध्यै ॥",note:"टीका पहले 'तद्वत्' का अर्थ श्रवणत्रय बताती है, फिर उसे विद्यासमारंभ से जोड़ने का अपना वैकल्पिक अन्वय देती है; दोनों व्याख्याएँ सुरक्षित रहें।"},
    {authority:"Maheshvara",text:"हस्तादित्रितये तथा निर्ऋतिभे पूर्वांत्यभेष्वश्विनीमित्रर्क्षे च मृगादिपंचसु शुभः प्रारंभ आद्यैः स्मृतः । विद्यानां हरिभात्रये च दिवसे सूरेर्भृगोर्वा विदोऽनध्यायाख्यतदाद्यवर्जिततिथौ केंद्रस्थितैः सद्ग्रहैः ॥",note:"स्कैन-पाठ के रूप में उपलब्ध संशोधन: पूर्वांत्यभेषु; डिजिटल OCR में पूर्वोत्यभेषु। टीका इसे ग्रन्थकार का अभिप्राय बताती है।"},
@@ -115,7 +118,7 @@ export function ceremonyScreen(id,input={}){
  if(r.uttarayana)check("ayana",ayana,v=>v==="U");
  if(r.months)check("month",month,v=>r.months.includes(v));
  if(r.missingEvidence)missing.push(...r.missingEvidence);
- return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],nakshatraWitnesses:r.nakshatraWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]};
+ return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],nakshatraWitnesses:r.nakshatraWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]};
 }
 // MC vastu 12, verse numbering varies (Muhurtraj cites 19).
 // Ritual foundation corner only; never structural or safety advice.
