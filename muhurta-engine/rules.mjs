@@ -87,10 +87,9 @@ function annaprashana(row,request,day,decision){
   // MC 5.17–18 does not make the entire Krishna paksha a hard exclusion;
   // retain the explicit tithi prohibitions in the ceremony screen instead.
   if(row.start>=day.midday)failed.push("outside-forenoon");
-  // "kha-shuddhi" is stated, but the commentary scope (empty tenth house
-  // versus only malefic affliction) is not resolved. Do not reject every
-  // occupied tenth house as if the source had defined that interpretation.
-  if(Object.values(g).some(p=>p.house===10))missing.push("tenth-house-purity-scope");
+  // "kha-shuddhi" is explicit, but its exact scope is unresolved. Do not
+  // certify either an empty tenth house or a merely malefic-free one by guess.
+  missing.push("tenth-house-purity-scope");
   // MC 5.18 says the Moon should be free from the 1st, 6th and 8th houses;
   // no first-house exception is established by the cited root verse.
   if([1,6,8].includes(g.moon.house))failed.push("moon-inauspicious-house");
