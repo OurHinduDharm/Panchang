@@ -48,8 +48,11 @@ export function marriagePlacements(g,lagna){
 
 function annaprashana(row,request,day,decision){
   const {grahas:g,lagna,limbs}=row,{failed,missing,pending,relieved}=decision;
-  // MC 5.17–18. A specified primary time in the family's Grhya text
-  // has its own status. No assumption from the age or ceremony name.
+  // MC 5.17–18. Age/month eligibility is a distinct prerequisite,
+  // not implied by selecting the ceremony or a Grhya/elective timing mode.
+  // Until the birth-relative month rule is implemented with an explicit
+  // tradition and sex input, never return a matched Annaprashana interval.
+  missing.push("age-and-readiness");
   if(!["grhya-primary","elective"].includes(request.timing))missing.push("timing");
   else if(request.timing==="grhya-primary")relieved.push("grhya-primary-planet-phases");
   else requirePhases(row,decision);
