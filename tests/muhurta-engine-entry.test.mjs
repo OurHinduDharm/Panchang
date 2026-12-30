@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {grihaPraveshaScreen,grihaPraveshaActivities,grihaPraveshaSourceChecks,cyclicNakshatraDistance} from "../muhurta-engine/griha-pravesha.mjs";
+import {grihaPraveshaScreen,grihaPraveshaActivities,grihaPraveshaSourceChecks,cyclicNakshatraDistance,grihaPraveshaDirectionChecks} from "../muhurta-engine/griha-pravesha.mjs";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
 import {isPublicMuhurtaActivity} from "../shubh-muhurta-categories.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
@@ -274,4 +274,51 @@ test("Dharmasindhu 7/11/10 house-start Vrisha cycle is never applied as a Griha 
   assert.ok(!entry.failed.includes("dharmasindhu-vrisha-vastu-seven-eleven-ten"));
   assert.ok(entry.failed.includes("dharmasindhu-ghata-chakra"));
   assert.equal(entry.profile.vrishaVastuVariantNotApplied,"griharambha-only");
+});
+
+
+
+test("Griha Pravesha door-direction tithi mapping is exhaustive and diagnostic-only",()=>{
+  const expected={
+    east:{group:"purna",tithis:[5,10,15]},
+    south:{group:"nanda",tithis:[1,6,11]},
+    west:{group:"bhadra",tithis:[2,7,12]},
+    north:{group:"jaya",tithis:[3,8,13]}
+  };
+  for(const [direction,rule] of Object.entries(expected)){
+    for(let phase=1;phase<=15;phase++){
+      const result=grihaPraveshaDirectionChecks({doorDirection:direction,tithiPhase:phase,sunHouse:1});
+      assert.equal(result.tithi.status,rule.tithis.includes(phase)?"matches":"does-not-match");
+      assert.equal(result.tithi.group,rule.group);
+      assert.equal(result.appliedAsVeto,false);
+    }
+  }
+  assert.throws(()=>grihaPraveshaDirectionChecks({doorDirection:"northeast"}));
+  assert.throws(()=>grihaPraveshaDirectionChecks({doorDirection:"east",tithiPhase:16}));
+});
+
+test("Griha Pravesha vama-Surya house ranges match all four directions",()=>{
+  const expected={
+    east:[8,9,10,11,12],
+    south:[5,6,7,8,9],
+    west:[2,3,4,5,6],
+    north:[11,12,1,2,3]
+  };
+  for(const [direction,houses] of Object.entries(expected)){
+    for(let house=1;house<=12;house++){
+      const result=grihaPraveshaDirectionChecks({doorDirection:direction,tithiPhase:5,sunHouse:house});
+      assert.equal(result.vamaSurya.status,houses.includes(house)?"matches":"does-not-match");
+      assert.deepEqual(result.vamaSurya.allowed,houses);
+    }
+  }
+});
+
+test("directional checks are exposed as diagnostics without creating a match or veto",()=>{
+  const row={...baseRow(),grahas:{...baseRow().grahas,sun:{...baseRow().grahas.sun,house:4}}};
+  const result=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",doorDirection:"east"});
+  assert.equal(result.profile.directionChecks.status,"diagnostic-only");
+  assert.equal(result.profile.directionChecks.tithi.status,"matches");
+  assert.equal(result.profile.directionChecks.vamaSurya.status,"does-not-match");
+  assert.equal(result.profile.directionChecks.appliedAsVeto,false);
+  assert.ok(result.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
 });
