@@ -51,8 +51,10 @@ export function marriagePlacements(g,lagna){
 export function annaprashanaAgeEligibility({ageMonths,childSex,ageRule="mc-elective"}={}){
   if(ageRule==="grhya-primary")return {status:"unresolved",missing:["grhya-age-profile"],source:"family Grhya text required"};
   if(ageRule!=="mc-elective")throw new RangeError("Unknown Annaprashana age rule");
-  if(!Number.isInteger(ageMonths)||ageMonths<1||ageMonths>12||!['boy','girl'].includes(childSex))
-    return {status:"unresolved",missing:[!Number.isInteger(ageMonths)||ageMonths<1||ageMonths>12?"age-months":"child-sex"],source:"MC 5.17–18"};
+  const missing=[];
+  if(!Number.isInteger(ageMonths)||ageMonths<1||ageMonths>12)missing.push("age-months");
+  if(!["boy","girl"].includes(childSex))missing.push("child-sex");
+  if(missing.length)return {status:"unresolved",missing,source:"MC 5.17–18"};
   const permitted=childSex==="boy"?[6,8,10,12]:[5,7,9,11];
   return {status:permitted.includes(ageMonths)?"eligible":"ineligible",ageMonths,childSex,
     permittedMonths:permitted,source:"MC 5.17–18"};
