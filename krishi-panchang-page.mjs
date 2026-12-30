@@ -260,7 +260,7 @@ function renderCategory(sourceResults,category,firstOnly){
     const reasons={weekday:"वार",tithi:"तिथि",yoga:"योग",karana:"करण"};
     appendPagedRows(d,r.prohibitions,w=>resultRow(w,w.prohibited?.map(k=>reasons[k]||k).join(" एवं ")+" का स्पष्ट निषेध",{showDate:false}));
     c.append(d);
-   }else c.append(el("p",r.unavailableDates.length===r.scanned?"किसी दिन की गणना उपलब्ध नहीं; निषेध का निर्णय नहीं हो सका। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।":r.status==="partial"?"उपलब्ध दिनों में श्लोक 133 के निषेध-योग नहीं मिले; कुछ दिनों की गणना उपलब्ध नहीं। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।":"इस अवधि में श्लोक 133 के निषेध-योग नहीं मिले। यह श्लोक शेष समय को स्वतः शुभ घोषित नहीं करता।"));
+   }else c.append(el("p",r.unavailableDates.length===r.scanned?"किसी दिन की गणना उपलब्ध नहीं; निषेध का निर्णय नहीं हो सका। यह श्लोक केवल उक्त निषिद्ध योगों का निर्देश देता है; अन्य समय का विचार संबंधित कृषि-मुहूर्त से करें।":r.status==="partial"?"उपलब्ध दिनों में श्लोक 133 के निषेध-योग नहीं मिले; कुछ दिनों की गणना उपलब्ध नहीं। यह श्लोक केवल उक्त निषिद्ध योगों का निर्देश देता है; अन्य समय का विचार संबंधित कृषि-मुहूर्त से करें।":"इस अवधि में श्लोक 133 के निषेध-योग नहीं मिले। यह श्लोक केवल उक्त निषिद्ध योगों का निर्देश देता है; अन्य समय का विचार संबंधित कृषि-मुहूर्त से करें।"));
    if(r.unavailableDates.length){
     const d=disclosure("गणना उपलब्ध नहीं — "+r.unavailableDates.length+" दिन");
     for(const date of r.unavailableDates)d.append(el("p",dateLabel(date)));
@@ -344,7 +344,24 @@ $("form").addEventListener("submit",async e=>{
 updateModeAvailability();
 updateMode();
 renderFolkSaying();
-if(window.parent!==window&&typeof ResizeObserver==="function"){
- const notify=()=>window.parent.postMessage({type:"ohd-krishi-height",height:Math.ceil(document.querySelector("main").getBoundingClientRect().height)},"https://ourhindudharm.blogspot.com");
- new ResizeObserver(notify).observe(document.querySelector("main"));notify();
+if(window.parent!==window){
+ const main=document.querySelector("main");
+ let queued=false;
+ const notify=()=>{
+  queued=false;
+  const height=Math.ceil(Math.max(document.documentElement.scrollHeight,document.body.scrollHeight,main?.getBoundingClientRect().height||0));
+  window.parent.postMessage({type:"ohd-krishi-height",height},"https://ourhindudharm.blogspot.com");
+ };
+ const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(notify)};
+ if(typeof ResizeObserver==="function"){
+  const observer=new ResizeObserver(schedule);
+  observer.observe(document.documentElement);
+  if(document.body)observer.observe(document.body);
+  if(main)observer.observe(main);
+ }
+ if(typeof MutationObserver==="function"&&main)new MutationObserver(schedule).observe(main,{childList:true,subtree:true,characterData:true,attributes:true});
+ window.addEventListener("load",schedule);
+ window.addEventListener("resize",schedule,{passive:true});
+ if(document.fonts?.ready)document.fonts.ready.then(schedule);
+ schedule();
 }
