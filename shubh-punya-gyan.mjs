@@ -44,14 +44,14 @@ function openKnowledge(source,title,trigger){
   source.hidden=false;source.open=true;source.scrollIntoView({block:"nearest"});
  }
 }
-function connect(source,heading,title){
+function connect(source,heading,title,kind="पंचांग"){
  if(!source||!heading)return;
  const current=heading.querySelector(".punya-gyan-button");
  if(current?.guideSource===source)return;
  current?.remove();
  const button=document.createElement("button");button.type="button";
- button.className="punya-gyan-button";button.textContent="📖";button.title="पंचांग ज्ञान";
- button.setAttribute("aria-label",title+" का पंचांग ज्ञान पढ़ें");
+ button.className="punya-gyan-button";button.textContent="📖";button.title=kind+" ज्ञान";
+ button.setAttribute("aria-label",title+" का "+kind+" ज्ञान पढ़ें");
  button.setAttribute("aria-haspopup","dialog");
  button.guideSource=source;
  button.addEventListener("click",()=>openKnowledge(source,title,button));
@@ -69,3 +69,6 @@ if(events&&mahapataHeading){
  };
  new MutationObserver(refresh).observe(events,{childList:true,subtree:true});refresh();
 }
+
+const muhurta=document.getElementById("muhurta-knowledge");
+connect(muhurta,document.getElementById("muhurta-title"),"मुहूर्त","मुहूर्त");
