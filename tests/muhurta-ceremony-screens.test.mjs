@@ -83,15 +83,23 @@ test("Vidyarambha keeps its source-backed tithi and weekday core but never certi
  // Four source witnesses are returned independently, never as a merged list.
  assert.deepEqual(result.nakshatraWitnesses.map(x=>x.authority),["Shripati","Maheshvara","Vishvaprakasha","Vasishtha"]);
  assert.ok(result.nakshatraWitnesses.every(x=>x.text.length>20));
- assert.equal(result.planetaryHouseWitnesses.length,2);
+ assert.equal(result.planetaryHouseWitnesses.length,4);
  assert.equal(result.tithiWitnesses.length,1);
  assert.deepEqual(result.tithiWitnesses[0].rootDerived,[2,3,5,6,10,11,12]);
- assert.ok(result.tithiWitnesses[0].commentaryText.includes("एकादशीद्वितीयानाम्"));
+ assert.ok(result.tithiWitnesses[0].commentaryText.includes("एकादशीद्वितीयानामन्यतमातिथावधीतिः"));
  assert.ok(result.tithiWitnesses[0].scope.includes("द्वादशी"));
  assert.ok(result.tithiWitnesses[0].editorialFootnote.includes("दशमी"));
+ assert.ok(result.tithiWitnesses[0].previousVerseTithiGloss.includes("अर्को द्वादशी"));
+ assert.ok(result.tithiWitnesses[0].previousVerseTithiGloss.includes("दिक् दशमी"));
 
  assert.ok(result.planetaryHouseWitnesses.some(x=>x.authority.includes("Nrisimha")));
- assert.ok(result.planetaryHouseWitnesses[1].scope.includes("अक्षरग्रहणं विद्योपलक्षणम्"));
+ assert.ok(result.planetaryHouseWitnesses[1].commentary.includes("अक्षरग्रहणं विद्योपलक्षणम्"));
+ const houseRules=result.planetaryHouseWitnesses.find(x=>Array.isArray(x.houseRules)).houseRules;
+ assert.deepEqual(houseRules[0].houses,[8]);
+ assert.deepEqual(houseRules[1].houses,[3,6,10,11]);
+ assert.deepEqual(houseRules[2].houses,[1,2,3,4,5,7,9,10]);
+ assert.deepEqual(houseRules[3].houses,[11]);
+ assert.ok(result.planetaryHouseWitnesses.find(x=>x.notSpecified).notSpecified.includes("planetary-aspect"));
  assert.equal(result.anadhyayaWitnesses.length,15);
  assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("दक्षिणायनगतानामनध्यायत्वं")));
  assert.ok(result.anadhyayaWitnesses.some(x=>x.scope.includes("प्रदोष-सद्भाव")));
@@ -103,8 +111,11 @@ test("Vidyarambha keeps its source-backed tithi and weekday core but never certi
  assert.ok(manvadi);
  assert.ok(manvadi.scope.includes("14 मन्वादि तिथियाँ"));
  assert.ok(manvadi.scope.includes("चार युगादि अलग"));
- assert.deepEqual(manvadi.scopeExceptions.map(x=>x.month),["chaitra","vaishakha"]);
+ assert.deepEqual(manvadi.scopeExceptions.map(x=>x.month),["chaitra"]);
  assert.ok(manvadi.scopeExceptions.every(x=>x.scope.includes("व्रतबन्ध-विषयत्व")));
+ const yugadiEvidence=result.anadhyayaDateEvidence.find(x=>x.kind==="yugadi");
+ assert.deepEqual(yugadiEvidence.scopeExceptions.map(x=>x.month),["vaishakha"]);
+ assert.ok(yugadiEvidence.monthConventionNotes[0].includes("शुक्लादिमासाभिप्रायेण"));
 
  assert.ok(manvadi.text.includes("मन्वाद्यास्त्रितिथी मधौ"));
 
@@ -125,6 +136,15 @@ test("Vidyarambha keeps its source-backed tithi and weekday core but never certi
  assert.deepEqual(dateEvidence.find(x=>x.kind==="ashtaka").tithiPhases,[7,8,9]);
  assert.equal(dateEvidence.find(x=>x.kind==="sankranti").definition,"सूर्यस्य निरयनसंक्रांतिदिनम्");
  assert.ok(dateEvidence.find(x=>x.kind==="chaturmasya-dvitiya").monthBasis.includes("कृष्णादि"));
+ assert.deepEqual(dateEvidence.find(x=>x.kind==="chaturmasya-dvitiya").events.map(x=>x.month),["chaitra","shravana","margashirsha"]);
+ assert.deepEqual(dateEvidence.find(x=>x.kind==="chaturmasya-dvitiya").events.map(x=>x.sourceMonth),["आषाढ","फाल्गुन","ऊर्ज"]);
+ assert.equal(result.sourceScanProvenance.length,2);
+ assert.ok(result.sourceScanProvenance[0].scanLeaves.includes("n198"));
+ assert.ok(result.sourceScanProvenance[1].scanLeaves.includes("n390"));
+ assert.deepEqual(result.anadhyayaRuleMatrix.map(x=>x.kind),["nitya","naimittika","sopapada","manvadi-yugadi","chaturmasya-dvitiya","ashtaka","nirayana-sankranti","hari-shayana-bodhana","pradosha-previous-day","nirnaya-sindhu-vasishtha-prev-next"]);
+ assert.ok(result.anadhyayaRuleMatrix.find(x=>x.kind==="pradosha-previous-day").scope.includes("प्रदोष-सद्भाव"));
+ assert.ok(result.anadhyayaRuleMatrix.find(x=>x.kind==="nirnaya-sindhu-vasishtha-prev-next").texts[0].includes("अपरेहनि"));
+ assert.equal(result.dhanurvidyaWitnesses.length,5);
 
  assert.ok(result.textualVariants.some(x=>x.edition.includes("1945")&&x.reading.includes("विशनिश")));
  assert.ok(result.textualVariants.some(x=>x.edition.includes("1913")&&x.reading.includes("शनिशशि")));
