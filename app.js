@@ -6333,7 +6333,7 @@ praharHtml += `
   const residenceNames=[...new Set((bhadra.residences||[]).map(r=>r.niwas))];
   const residenceLabel=residenceNames.length===1?residenceNames[0]:residenceNames.length>1?residenceNames.join(" → "):"गणना उपलब्ध नहीं";
   const residenceMeaning=residenceNames.length===1
-    ? residenceNames[0]==="मृत्युलोक"?"मृत्युलोक-निवास; सामान्य शुभ एवं मांगलिक आरम्भ में भद्रा-त्याग का विचार करें।"
+    ? residenceNames[0]==="मृत्युलोक"?"मृत्युलोक-निवास; सामान्य शुभ एवं मांगलिक आरम्भ में भद्रा-त्याग का विचार करें। दिन-रात्रि परिहार का नियम अलग है।"
       : residenceNames[0]==="स्वर्ग"?"इस निवास-मत में पृथ्वी पर सामान्य भद्रा-दोष नहीं माना गया।"
       :"इस निवास-मत में भद्रा का फल पाताल से सम्बद्ध है।"
     : residenceNames.length>1?"भद्रा-अवधि में चन्द्र-निवास बदलता है; विस्तृत खण्ड नीचे देखें।":"चन्द्र-निवास का निष्कर्ष उपलब्ध नहीं।";
@@ -6345,7 +6345,7 @@ praharHtml += `
     ?"इस अवधि का निर्णय उपलब्ध गणना से स्पष्ट नहीं"
     :states.size===1
     ? states.has("avoid")?"सामान्य शुभ एवं मांगलिक आरम्भ के लिए त्याज्य"
-      :states.has("relief")?(hasDayNightRelief&&hasResidenceRelief?"दिन-रात्रि एवं निवास-मत के अनुसार परिहार":hasDayNightRelief?"दिन-रात्रि परिहार का नियम लागू":"निवास-मत के अनुसार पृथ्वी पर भद्रा-दोष नहीं")
+      :states.has("relief")?(hasDayNightRelief&&hasResidenceRelief?"दिन-रात्रि एवं निवास-मत के अनुसार परिहार":hasDayNightRelief?"दिन-रात्रि परिहार का विचार करें":"निवास-मत के अनुसार पृथ्वी पर भद्रा-दोष नहीं")
       :"इस अवधि का निर्णय उपलब्ध गणना से स्पष्ट नहीं"
     :"इस अवधि में दोष और परिहार के खण्ड अलग-अलग हैं";
   const statusColor=states.size===1&&states.has("avoid")?"#b3261e":states.size===1&&states.has("relief")?"#188038":"#777";
