@@ -42,8 +42,24 @@ test("Apoorva requires its own lunar month, Uttarayana and Guru-Shukra phase che
   assert.equal(ok.profile.kalashuddhi,"required");
   assert.ok(ok.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
   assert.ok(ok.pending.includes("other-kalashuddhi-components-balya-vardhya-and-year"));
-  const badMonth=grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"kartika"}}},{activity:"grihapraveshaApoorva"});
-  assert.ok(badMonth.failed.includes("apoorva-month"));
+  const mediumMonth=grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"kartika"}}},{activity:"grihapraveshaApoorva"});
+  assert.equal(mediumMonth.profile.apoorvaMonth.status,"medium-necessity-confirmation-required");
+  assert.ok(mediumMonth.missing.includes("apoorva-medium-month-necessity-confirmation"));
+  assert.ok(!mediumMonth.failed.includes("apoorva-month-generally-prohibited"));
+  const confirmedMedium=grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"margashirsha"}}},
+    {activity:"grihapraveshaApoorva",monthNecessityConfirmed:true});
+  assert.equal(confirmedMedium.profile.apoorvaMonth.status,"medium-necessity-confirmed");
+  const unnecessaryMedium=grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"kartika"}}},
+    {activity:"grihapraveshaApoorva",monthNecessityConfirmed:false});
+  assert.ok(unnecessaryMedium.failed.includes("apoorva-medium-month-without-necessity"));
+  const prohibitedMonth=grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"chaitra"}}},
+    {activity:"grihapraveshaApoorva"});
+  assert.ok(prohibitedMonth.failed.includes("apoorva-month-generally-prohibited"));
+  const unclassifiedMonth=grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"ashvina"}}},
+    {activity:"grihapraveshaApoorva"});
+  assert.ok(unclassifiedMonth.missing.includes("apoorva-month-source-classification"));
+  assert.throws(()=>grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"kartika"}}},
+    {activity:"grihapraveshaApoorva",monthNecessityConfirmed:"yes"}));
   const badAyana=grihaPraveshaScreen({...baseRow(),grahas:{sun:{rashi:4}}},{activity:"grihapraveshaApoorva"});
   assert.ok(badAyana.failed.includes("uttarayana"));
   const badPhase=grihaPraveshaScreen({...baseRow(),guruPhase:"asta"},{activity:"grihapraveshaApoorva"});
