@@ -108,7 +108,8 @@ test("Vidyarambha keeps its source-backed tithi and weekday core but never certi
  assert.ok(result.planetaryHouseWitnesses[1].commentary.includes("अक्षरग्रहणं विद्योपलक्षणम्"));
  const houseRules=result.planetaryHouseWitnesses.find(x=>Array.isArray(x.houseRules)).houseRules;
  assert.deepEqual(houseRules[0].houses,[8]);
- assert.deepEqual(houseRules[1].houses,[3,6,10,11]);
+ assert.deepEqual(houseRules[1].houses,[3,6,10]);
+ assert.deepEqual(houseRules[3].houses,[11],"the separate labha verse praises all planets in the eleventh house");
  assert.deepEqual(houseRules[2].houses,[1,2,3,4,5,7,9,10]);
  assert.deepEqual(houseRules[3].houses,[11]);
  assert.ok(result.planetaryHouseWitnesses.find(x=>x.notSpecified).notSpecified.includes("planetary-aspect"));
