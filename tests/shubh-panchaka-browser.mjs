@@ -51,7 +51,7 @@ try{
  await page.locator("#panchaka-result .panchaka-clear").first().waitFor();
  const panchakaGyan=page.getByRole("button",{name:"OurHinduDharm — पंचक-रहित मुहूर्त ज्ञान पढ़ें"});
  await panchakaGyan.waitFor();
- assert.match(await panchakaGyan.innerText(),/📖[\\s\\S]*OurHinduDharm/);
+ assert.match(await panchakaGyan.innerText(),/📖[\s\S]*OurHinduDharm/);
  await panchakaGyan.click();
  const panchakaDialog=page.locator("dialog.punya-gyan-dialog");
  await panchakaDialog.waitFor({state:"visible"});
