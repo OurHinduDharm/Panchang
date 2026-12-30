@@ -16,6 +16,54 @@ const rules={
  // (Taurus, Gemini, Virgo, Sagittarius, Pisces). Fifth-year and wider
  // safeguards remain pending; the public activity is not approved.
  akshararambha:{source:"MC 5.37; Piyushadhara 1945 p.197",nak:[0,5,6,7,12,13,14,16,21,26],week:goodWeek,tithi:[2,3,5,6,10,11,12],lagna:[1,2,3,4,6,7,9,10,12],uttarayana:true,pending:["fifth-year","general-panchanga-and-exceptions"]},
+ // MC 5.38, Piyushadhara 1945 printed pp.197–198: tithis 2,3,5,6,10,11,12;
+ // the editor's p.198 footnote supports Dashami from "dik". The p.197
+ // weekday note supports Sunday, Wednesday, Thursday, Friday.
+ // The four cited nakshatra authorities remain separate witnesses; no
+ // merged list is encoded. Piyushadhara pp.212–217 explicitly extends the
+ // purpose of anadhyaya to all vidyarambha ("vedasyopalakshanat sakala-
+ // vidyarambho'pi"), but its nitya/naimittika calendar mapping is unresolved.
+ // Dhanurvidya is a separately headed subject, not part of this profile.
+ // No partial screen can certify until these independent gates are resolved.
+ vidyarambha:{
+  source:"MC 5.38; Piyushadhara 1945 pp.197–198, 212–217",
+  tithi:[2,3,5,6,10,11,12],week:[0,3,4,5],
+  // Preserve the four named authorities as separate textual witnesses.
+  // These are not merged into an executable nakshatra allow-list.
+  nakshatraWitnesses:[
+   {authority:"Shripati",text:"मृगादिपंचस्वपि भेषु मूलहस्तादिके च त्रितयेऽश्विनीषु । पूर्वात्रये च श्रवणे च तद्वद्विद्यासमारंभमुशंति सिद्ध्यै ॥",note:"टीका पहले 'तद्वत्' का अर्थ श्रवणत्रय बताती है, फिर उसे विद्यासमारंभ से जोड़ने का अपना वैकल्पिक अन्वय देती है; दोनों व्याख्याएँ सुरक्षित रहें।"},
+   {authority:"Maheshvara",text:"हस्तादित्रितये तथा निर्ऋतिभे पूर्वांत्यभेष्वश्विनीमित्रर्क्षे च मृगादिपंचसु शुभः प्रारंभ आद्यैः स्मृतः । विद्यानां हरिभात्रये च दिवसे सूरेर्भृगोर्वा विदोऽनध्यायाख्यतदाद्यवर्जिततिथौ केंद्रस्थितैः सद्ग्रहैः ॥",note:"स्कैन-पाठ के रूप में उपलब्ध संशोधन: पूर्वांत्यभेषु; डिजिटल OCR में पूर्वोत्यभेषु। टीका इसे ग्रन्थकार का अभिप्राय बताती है।"},
+   {authority:"Vishvaprakasha",text:"मृगादिपंचके हस्तत्रिके विष्णुत्रिकाश्विभे । मैत्रांत्यमूलपूर्वासु विद्यारंभः शुभे दिने ॥",note:"स्वतंत्र पाठ; अन्य सूचियों में विलय नहीं।"},
+   {authority:"Vasishtha",text:"पूर्वात्रये मूलमृगादिपंचके तथाश्विनीषु त्रितये च हस्तात् । सविष्णुधिष्ण्येष्वथ सर्वविद्याप्रारंभ इष्टः शुभवासरेषु ॥",note:"स्कैन-पाठ के रूप में उपलब्ध संशोधन: पूर्वात्रये; डिजिटल OCR में पूर्वानये। स्वतंत्र पाठ; शुभवार का निर्देश।"}
+  ],
+  planetaryHouseWitnesses:[
+   {authority:"Piyushadhara on MC 5.38",text:"शुभैर्ग्रहैस्त्रिकोणकेंद्रगैः सद्भिरधीतिरुत्तमा स्मृता",scope:"सामान्य विद्यारम्भ में शुभग्रह केन्द्र/त्रिकोणस्थ हों।"},
+   {authority:"Nrisimha, quoted in Piyushadhara",text:"शुभाः पापाश्च रंध्रस्थाः सर्वे नेष्टाः सदा ग्रहाः। भ्रातृषष्ठायकर्म्मस्थाः पापाः सर्वे शुभावहाः॥ शुभाः केंद्रत्रिकोणस्था धनभ्रातृगताः शुभाः। सर्वे लाभे प्रशस्ताः स्युरक्षरग्रहणे शिशोः॥",scope:"टीका 'अक्षरग्रहणं विद्योपलक्षणम्' कहती है; इसे विद्यारम्भ तक विस्तृत करने का स्पष्ट भाष्य-साक्ष्य। ग्रहों की वास्तविक स्थिति और नियम-प्राथमिकता का executable model अभी नहीं।"}
+  ],
+  // Anadhyaya witnesses are preserved as scope-specific evidence, not yet a date filter.
+  anadhyayaWitnesses:[
+   {authority:"Piyushadhara on MC 5.38, printed p.198",text:"अनध्यायाख्यतदाद्यवर्जिततिथौ",scope:"Maheshvara's nakshatra/weekday statement excludes a tithi identified as anadhyaya; the verse does not itself supply a full calendar map."},
+   {authority:"Piyushadhara, printed p.212",text:"द्विविधा अनध्यायाः - नित्या नैमित्तिकाश्च",scope:"Distinguishes nitya and naimittika anadhyaya; the surrounding discussion first treats vrata-bandha and svadhyaya applicability."},
+   {authority:"Piyushadhara, printed p.212",text:"मन्वादिराषाढशुक्ल दशमी स्वाध्याय एव",scope:"This Manvadi observance is stated as svadhyaya-only in the vrata-bandha discussion; do not automatically treat that sentence as a universal vidyarambha date ban."},
+   {authority:"Piyushadhara, printed p.213",text:"अन्यासां मन्वादिस्वाध्यायतिथीनां दक्षिणायनगतानामनध्यायत्वं प्रथमवेदारंभो मा भूदिति प्रयोजनम् । 'ब्रह्म नाधीयते नरैः' इति वाक्यांतेऽभिधानात् । वेदस्योपलक्षणात्सकलविद्यारंभोऽपि ।",scope:"दक्षिणायनगत मन्वादि-स्वाध्याय तिथियों का विशेष प्रसंग; वेद को उपलक्षण मानकर सकल विद्यारम्भ तक विस्तार।"},
+   {authority:"Piyushadhara, printed p.213",text:"एतच्च सामान्यतः सर्वासामप्यनध्यायतिथीनां प्रयोजनम्",scope:"टीका इसे सामान्यतः सभी अनध्याय तिथियों का प्रयोजन बताती है; तारीख़-मैपिंग सभी लागू अनध्याय-वर्गों के लिए चाहिए, केवल दक्षिणायन मन्वादियों के लिए नहीं।"},
+   {authority:"Piyushadhara, printed p.216",text:"चतुर्दश्यादिषु तु पूर्वदिने प्रदोषसद्भावादेवाध्ययनाभावः",scope:"चतुर्दशी आदि के पूर्वदिन का अध्ययनाभाव प्रदोष-सद्भाव से बँधा है; इसे हर अनध्याय पर लागू न करें।"},
+   {authority:"Piyushadhara, printed p.217",text:"नैमित्तिकानध्यायानां तर्हि किं प्रयोजनमिति चेत् । वेदाद्यध्ययननिवृत्तिरित्यवगच्छ",scope:"Naimittika anadhyaya का सामान्य प्रयोजन वेदादि-अध्ययन की निवृत्ति है; टीका इसके बाद अतीतकाल के बालक के आवश्यक उपनयन का विशेष अपवाद स्पष्ट करती है।"},
+   {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed p.347 (scan collation supplied in this conversation)",text:"अनध्यायस्य पूर्वेद्युस्तस्य चैवापरेहनि । व्रतबन्धं विसर्गञ्च विद्यारम्भं न कारयेत्",scope:"वसिष्ठ-वचन, उपनयन-प्रकरण में उद्धृत; पूर्व और परवर्ती दिन का स्पष्ट विद्यारम्भ-निषेध। इसे पीयूषधारा के प्रदोष-सापेक्ष कथन में स्वतः न मिलाएँ।"}
+  ],
+  sectionWitnesses:[
+   {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed p.343 (scan collation supplied in this conversation)",heading:"अथ विद्यारम्भः",scope:"मदनरत्न के नृसिंह का अक्षरस्वीकृति-वचन और श्रीधर का प्रोक्ताक्षरस्वीकृति-वचन इसी विद्यारम्भ-शीर्षक के अंतर्गत संकलित हैं; शीर्षक-संरचना से इन्हें अलग सार्वजनिक गतिविधि मानना उचित नहीं।"},
+   {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed pp.343–344 (scan collation supplied in this conversation)",heading:"अथ धनुर्विद्या",scope:"धनुर्विद्या पृथक् शीर्षक है; दीपिका का शनिवार/अश्विनी पाठांतर विद्यारम्भ-नियम में न मिलाएँ।"}
+  ],
+  textualVariants:[
+   {subject:"Shridhara akshara-svikriti",edition:"Muhurtachintamani 1945 p.197",reading:"पुरजित्; लग्ने"},
+   {subject:"Shridhara akshara-svikriti",edition:"Nirnaya Sindhu 1913 p.343",reading:"पुरुजित्; राशौ"},
+   {subject:"Dipika dhanurvidya",edition:"Muhurtachintamani 1945 p.198",reading:"मूलाश्वींदु; विशनिशशिबुधाहे"},
+   {subject:"Dipika dhanurvidya",edition:"Nirnaya Sindhu 1913 p.343",reading:"मूलेष्विन्दु; शनिशशिबुधवारे"}
+  ],
+  missingEvidence:["nakshatra-selection-policy","anadhyaya-date-calendar","planetary-house-computation-and-priority"],
+  pending:["nakshatra-variant-collation","anadhyaya-nitya-naimittika-date-mapping","grahabala-and-house-rules","dhanurvidya-independent-profile","general-panchanga-and-exceptions"]
+ },
  // Common deity consecration rule; deity-specific alternative separate.
  devapratishtha:{source:"MC 2.61–63",badWeek:[2],badTithi:rikta,uttarayana:true,pending:["shukla-paksha-or-deity-specific-alternative","nakshatra-and-deity-lagna","guru-moon-shukra-visibility","planetary-houses","general-panchanga-and-exceptions"]}
 };
@@ -35,7 +83,8 @@ export function ceremonyScreen(id,input={}){
  if(r.lagna||r.badLagna)check("lagna",lagna,v=>(!r.lagna||r.lagna.includes(v))&&!r.badLagna?.includes(v));
  if(r.uttarayana)check("ayana",ayana,v=>v==="U");
  if(r.months)check("month",month,v=>r.months.includes(v));
- return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending]};
+ if(r.missingEvidence)missing.push(...r.missingEvidence);
+ return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],nakshatraWitnesses:r.nakshatraWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],textualVariants:r.textualVariants??[]};
 }
 // MC vastu 12, verse numbering varies (Muhurtraj cites 19).
 // Ritual foundation corner only; never structural or safety advice.
