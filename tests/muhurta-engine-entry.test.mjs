@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {grihaPraveshaScreen,grihaPraveshaActivities,grihaPraveshaSourceChecks,cyclicNakshatraDistance,grihaPraveshaDirectionChecks,grihaPraveshaScanWitness} from "../muhurta-engine/griha-pravesha.mjs";
+import {grihaPraveshaScreen,grihaPraveshaActivities,grihaPraveshaSourceChecks,cyclicNakshatraDistance,grihaPraveshaDirectionChecks,grihaPraveshaScanWitness,grihaPraveshaMoonFromLagnaCheck} from "../muhurta-engine/griha-pravesha.mjs";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
 import {isPublicMuhurtaActivity} from "../shubh-muhurta-categories.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
@@ -340,4 +340,38 @@ test("1945 Muhurtachintamani scan witness is indexed in code without implying in
   assert.equal(result.profile.publicationApproved,false);
   assert.ok(result.pending.includes("mc-443-447-subtype-scope-matrix"));
   assert.ok(result.pending.includes("directional-door-nakshatra-scope"));
+});
+
+
+test("Moon-from-lagna positions 1, 6, 8 and 12 are separately exposed as diagnostic candidates",()=>{
+  const excluded=[1,6,8,12];
+  for(let house=1;house<=12;house++){
+    const result=grihaPraveshaMoonFromLagnaCheck(house);
+    assert.equal(result.status,excluded.includes(house)?"candidate-exclusion":"not-excluded-by-this-rule");
+    assert.equal(result.houseFromLagna,house);
+    assert.equal(result.appliedAsVeto,false);
+    assert.equal(result.applicability,"entry-type-scope-to-confirm");
+  }
+  assert.equal(grihaPraveshaMoonFromLagnaCheck(null).status,"unavailable");
+  assert.throws(()=>grihaPraveshaMoonFromLagnaCheck(0));
+  assert.throws(()=>grihaPraveshaMoonFromLagnaCheck(13));
+});
+
+test("Moon-from-lagna candidate exclusions are visible but never become hard failures",()=>{
+  const row={...baseRow(),grahas:{
+    ...baseRow().grahas,
+    moon:{...baseRow().grahas.moon,house:8}
+  }};
+  for(const activity of grihaPraveshaActivities){
+    const request=activity==="grihapraveshaSupoorva"
+      ?{activity,journeyReturnConfirmed:true,kalashuddhiTradition:"vasistha"}
+      :activity==="grihapraveshaDvandvabhaya"
+        ?{activity,restorationConfirmed:true,restorationCause:"fire"}
+        :{activity};
+    const result=grihaPraveshaScreen(row,request);
+    assert.equal(result.profile.houseChecks.moonFromLagna.status,"candidate-exclusion");
+    assert.equal(result.profile.houseChecks.moonFromLagna.appliedAsVeto,false);
+    assert.ok(!result.failed.includes("moon-house-8"));
+    assert.ok(result.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
+  }
 });
