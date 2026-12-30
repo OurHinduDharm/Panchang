@@ -108,6 +108,12 @@ const rules={
    {kind:"sankranti",authority:"Piyushadhara on MC 5.54, printed p.216",definition:"सूर्यस्य निरयनसंक्रांतिदिनम्",note:"सिर्फ राशि-परिवर्तन का क्षण नहीं; स्थानीय दिन-सीमा और संक्रान्ति-समय का निर्णय अलग आवश्यक।"},
    {kind:"hari-shayana-bodhana",authority:"Vriddha Manu quoted in Piyushadhara, printed p.217",events:["हरि-शयन","हरि-बोधन"],note:"उद्धरण में दोनों पर्वों पर अनध्याय कहा है; तिथि/व्रत-निर्णय का स्वतंत्र स्रोत-सामंजस्य आवश्यक।"}
   ],
+  nirnayaSindhuVidyarambhaWitnesses:[
+   {authority:"Madanaratna quoting Nrisimha, Nirnaya Sindhu 1913 printed p.343 / Archive.org leaf n386",text:"अक्षरस्वक्रितिं कुर्यात्प्राप्ते पञ्चमहायने । उत्तरायणगे सूर्ये कुम्भमासं विवर्जयेत् ॥",printedReadingNote:"स्कैन में 'स्वक्रितिं' मुद्रित; अर्थानुमान से मूल उद्धरण को 'स्वीकृतिं' करके न बदलें।",scope:"अथ विद्यारम्भः शीर्षक के भीतर अक्षरस्वीकृति-संबंधी उद्धरण।"},
+   {authority:"Dipika, Nirnaya Sindhu 1913 printed p.343 / Archive.org leaf n386",text:"वर्षे पर्जन्यके काले षष्ठीं रिक्तां शनिं कुजम् । अनध्यायान्विना नत्वा देवं ग्रन्थकृतं गुरुम् ॥",scope:"विद्यारम्भ के अंतर्गत अनध्याय-त्याग का निर्देश; इस उद्धरण में पूर्व/परवर्ती दिन का पृथक् निषेध नहीं।"},
+   {authority:"Shridhara, Nirnaya Sindhu 1913 printed p.343 / Archive.org leaf n386",text:"हस्तादित्यसमीरमित्रपुरुजित्पौष्णाश्विचित्राच्युतेष्वारार्क्यशदिनोदयादिरहिते राशौ स्थिरे चोभये । पक्षे पूर्णनिशाकरे प्रतिपदं रिक्तां विहायाष्टमीं षष्ठीमष्टमशुद्धिभाजि भवने प्रोक्ताक्षरस्वीकृतिः ॥",printedVariants:["पुरुजित्","राशौ"],comparison:"Muhurtachintamani 1945 p.197 gives 'पुरजित्' and 'लग्ने'; preserve the edition difference.",scope:"अथ विद्यारम्भः शीर्षक के भीतर श्रीधर का अक्षरस्वीकृति-वचन।"},
+   {authority:"Vishnudharmottara, Nirnaya Sindhu 1913 printed p.343 / Archive.org leaf n386",text:"पूजयित्वा हरिं लक्ष्मीं तथा देवीं सरस्वतीम् । स्वविद्यासूत्रकारांश्च स्वां विद्यां च विशेषतः ॥ एतेषामेव देवानां नाम्ना तु जुहुयाद्धृतम् । दक्षिणाभिर्द्विजेन्द्राणां कर्तव्यं चात्र पूजनम् ॥",scope:"विद्यारम्भ के पूजन-विधान का उद्धरण।"}
+  ],
   sectionWitnesses:[
    {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed p.343 / Archive.org leaf n386",heading:"अथ विद्यारम्भः",scope:"मदनरत्न के नृसिंह का अक्षरस्वीकृति-वचन और श्रीधर का प्रोक्ताक्षरस्वीकृति-वचन इसी विद्यारम्भ-शीर्षक के अंतर्गत संकलित हैं; शीर्षक-संरचना से इन्हें अलग सार्वजनिक गतिविधि मानना उचित नहीं।"},
    {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed pp.343–344 / Archive.org leaves n386–n387",heading:"अथ धनुर्विद्या",scope:"धनुर्विद्या पृथक् शीर्षक है; दीपिका का शनिवार/अश्विनी पाठांतर विद्यारम्भ-नियम में न मिलाएँ।"}
@@ -148,7 +154,7 @@ export function ceremonyScreen(id,input={}){
  if(r.uttarayana)check("ayana",ayana,v=>v==="U");
  if(r.months)check("month",month,v=>r.months.includes(v));
  if(r.missingEvidence)missing.push(...r.missingEvidence);
- return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],sourceScanProvenance:r.sourceScanProvenance??[],nakshatraWitnesses:r.nakshatraWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaRuleMatrix:r.anadhyayaRuleMatrix??[],anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],dhanurvidyaWitnesses:r.dhanurvidyaWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]};
+ return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],sourceScanProvenance:r.sourceScanProvenance??[],nakshatraWitnesses:r.nakshatraWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaRuleMatrix:r.anadhyayaRuleMatrix??[],anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],nirnayaSindhuVidyarambhaWitnesses:r.nirnayaSindhuVidyarambhaWitnesses??[],dhanurvidyaWitnesses:r.dhanurvidyaWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]};
 }
 // MC vastu 12, verse numbering varies (Muhurtraj cites 19).
 // Ritual foundation corner only; never structural or safety advice.
