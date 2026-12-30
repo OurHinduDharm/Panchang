@@ -93,6 +93,13 @@ test("Vidyarambha keeps its source-backed tithi and weekday core but never certi
  assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("सामान्यतः सर्वासामप्यनध्यायतिथीनां"))); 
  assert.ok(result.anadhyayaWitnesses.some(x=>x.authority.includes("Nirnaya Sindhu")&&x.text.includes("पूर्वेद्युस्तस्य चैवापरेहनि")));
  assert.equal(result.textualVariants.length,4);
+ assert.deepEqual(result.sectionWitnesses.map(x=>x.heading),["अथ विद्यारम्भः","अथ धनुर्विद्या"]);
+ assert.ok(result.sectionWitnesses[0].scope.includes("इसी विद्यारम्भ-शीर्षक"));
+ assert.ok(result.sectionWitnesses[1].scope.includes("पृथक् शीर्षक"));
+ assert.ok(result.textualVariants.some(x=>x.edition.includes("1945")&&x.reading.includes("विशनिश")));
+ assert.ok(result.textualVariants.some(x=>x.edition.includes("1913")&&x.reading.includes("शनिशशि")));
+ assert.ok(result.textualVariants.some(x=>x.subject.includes("Shridhara")&&x.reading.includes("राशौ")));
+
  assert.ok(result.nakshatraWitnesses[1].text.includes("पूर्वांत्यभेष्व"));
  assert.ok(result.nakshatraWitnesses[3].text.includes("पूर्वात्रये"));
  assert.ok(result.nakshatraWitnesses[0].note.includes("वैकल्पिक"));
