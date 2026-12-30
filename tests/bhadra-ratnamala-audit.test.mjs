@@ -72,12 +72,14 @@ test("wrong half, missing interval, and non-Ratnamala tithis fail closed",()=>{
   }).reason,"missing-or-invalid-interval");
 });
 
-test("daily Panchang does not present unresolved Ratnamala T/8 estimates as clock times",()=>{
+test("daily Panchang shows Ratnamala prahara numbers without inventing clock-time estimates",async()=>{
   const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+  const guide=readFileSync(new URL("../panchang-shastriya-details.mjs",import.meta.url),"utf8");
   assert.ok(!source.includes("const tithiPraharMs =\n      tithiDuration / 8;"));
   assert.ok(!source.includes("const mukhaDurationMs =\n      tithiDuration / 12;"));
   assert.ok(!source.includes("const pucchaDurationMs =\n      tithiDuration / 20;"));
-  assert.ok(source.includes("रत्नमाला की तिथि-प्रहर मुख-पुच्छ सारणी"));
+  assert.ok(!source.includes("रत्नमाला की तिथि-प्रहर मुख-पुच्छ सारणी"));
+  assert.ok(guide.includes("रत्नमाला — मुख एवं पुच्छ"));
   assert.ok(source.includes("bhadra.mukhaPrahar"));
   assert.ok(source.includes("bhadra.pucchaPrahar"));
 });
