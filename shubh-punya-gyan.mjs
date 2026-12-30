@@ -50,8 +50,12 @@ function connect(source,heading,title,kind="पंचांग"){
  if(current?.guideSource===source)return;
  current?.remove();
  const button=document.createElement("button");button.type="button";
- button.className="punya-gyan-button";button.textContent="📖";button.title=kind+" ज्ञान";
- button.setAttribute("aria-label",title+" का "+kind+" ज्ञान पढ़ें");
+ button.className="punya-gyan-button";button.textContent="📖";button.title=(kind==="मुहूर्त"?"OurHinduDharm · ":"")+kind+" ज्ञान";
+ if(kind==="मुहूर्त"){
+  button.classList.add("punya-gyan-branded");
+  const mark=document.createElement("span");mark.className="punya-gyan-button-brand";mark.textContent="OurHinduDharm";button.append(mark);
+ }
+ button.setAttribute("aria-label",kind==="मुहूर्त"?"OurHinduDharm — "+title+" का ज्ञान पढ़ें":title+" का "+kind+" ज्ञान पढ़ें");
  button.setAttribute("aria-haspopup","dialog");
  button.guideSource=source;
  button.addEventListener("click",()=>openKnowledge(source,title,button));
@@ -72,3 +76,12 @@ if(events&&mahapataHeading){
 
 const muhurta=document.getElementById("muhurta-knowledge");
 connect(muhurta,document.getElementById("muhurta-title"),"मुहूर्त","मुहूर्त");
+const panchakaKnowledge=document.getElementById("panchaka-knowledge"),resultRoot=document.getElementById("result");
+if(panchakaKnowledge&&resultRoot){
+ const refreshPanchaka=()=>{
+  const heading=resultRoot.querySelector("#panchaka-result h2");
+  if(heading)connect(panchakaKnowledge,heading,"पंचक-रहित मुहूर्त","मुहूर्त");
+ };
+ new MutationObserver(refreshPanchaka).observe(resultRoot,{childList:true,subtree:true});
+ refreshPanchaka();
+}
