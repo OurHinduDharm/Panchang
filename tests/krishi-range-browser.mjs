@@ -53,6 +53,12 @@ try{
  assert.match(guide,/सम्बन्धित पंचांग सुविधाएँ/);
  assert.doesNotMatch(guide,/कृषि पंचांग का उपयोग कैसे करें|कृषि शब्दावली|सामान्य प्रश्न|गणना की विशेषता|कृषि कार्य और उनके पारम्परिक मुहूर्त|कृषि-मुहूर्त और खेती का व्यावहारिक अनुभव/);
  assert.doesNotMatch(guide,/बीजवपन और हलप्रवहण|सस्यरोपण और वृक्षारोपण|कृषि-पाराशर 132/);
+ assert.ok(guide.includes("खेती के प्रत्येक चरण का अपना महत्व"));
+ assert.ok(guide.includes("शास्त्रीय विधान और लोकपरम्परा"));
+ assert.ok(guide.includes("परम्परागत ज्ञान और आज की खेती"));
+ assert.ok(guide.includes("OurHinduDharm कृषि पंचांग की विशेषताएँ"));
+ assert.doesNotMatch(guide,/कृषि पंचांग का उपयोग कैसे करें|कृषि शब्दावली|सामान्य प्रश्न|गणना की विशेषता|कृषि कार्य और उनके पारम्परिक मुहूर्त/);
+ assert.ok(guide.length>6000,"Blogger page must retain substantial original editorial content");
  assert.match(guide,/scrolling="no"/);
  assert.ok(guide.includes('e.origin!=="https://ourhindudharm.github.io"'));
  assert.ok(guide.includes("e.source!==frame.contentWindow"));
