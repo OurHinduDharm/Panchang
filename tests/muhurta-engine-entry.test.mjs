@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {grihaPraveshaScreen,grihaPraveshaActivities,grihaPraveshaSourceChecks,cyclicNakshatraDistance,grihaPraveshaDirectionChecks,grihaPraveshaScanWitness,grihaPraveshaMoonFromLagnaCheck} from "../muhurta-engine/griha-pravesha.mjs";
+import {grihaPraveshaScreen,grihaPraveshaActivities,grihaPraveshaSourceChecks,cyclicNakshatraDistance,grihaPraveshaDirectionChecks,grihaPraveshaScanWitness,grihaPraveshaMoonFromLagnaCheck,grihaPraveshaDoorNakshatraCheck} from "../muhurta-engine/griha-pravesha.mjs";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
 import {isPublicMuhurtaActivity} from "../shubh-muhurta-categories.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
@@ -374,4 +374,35 @@ test("Moon-from-lagna candidate exclusions are visible but never become hard fai
     assert.ok(!result.failed.includes("moon-house-8"));
     assert.ok(result.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
   }
+});
+
+
+test("direction-specific entry nakshatras are exhaustive and remain separate diagnostics",()=>{
+  const expected={
+    east:[3,4],
+    south:[11,13],
+    west:[16,20],
+    north:[25,26]
+  };
+  for(const [direction,allowed] of Object.entries(expected)){
+    for(let nakshatraIndex=0;nakshatraIndex<27;nakshatraIndex++){
+      const result=grihaPraveshaDoorNakshatraCheck(direction,nakshatraIndex);
+      assert.equal(result.status,allowed.includes(nakshatraIndex)?"matches":"does-not-match");
+      assert.deepEqual(result.allowed,allowed);
+      assert.equal(result.applicability,"entry-type-scope-to-confirm");
+      assert.equal(result.appliedAsVeto,false);
+    }
+  }
+  assert.equal(grihaPraveshaDoorNakshatraCheck("east",null).status,"unavailable");
+  assert.throws(()=>grihaPraveshaDoorNakshatraCheck("northeast",3));
+  assert.throws(()=>grihaPraveshaDoorNakshatraCheck("east",27));
+});
+
+test("door-direction nakshatra diagnostic is exposed without becoming an exclusion",()=>{
+  const row={...baseRow(),nakshatra:3};
+  const result=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",doorDirection:"east"});
+  assert.equal(result.profile.doorNakshatraCheck.status,"matches");
+  assert.equal(result.profile.doorNakshatraCheck.appliedAsVeto,false);
+  assert.ok(!result.failed.includes("door-nakshatra"));
+  assert.ok(result.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
 });
