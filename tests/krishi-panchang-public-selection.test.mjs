@@ -66,14 +66,16 @@ test("page includes the separate Parashara source note, glossary and FAQ without
  assert.match(html,/id="krishi-prashnottar"/);
  assert.match(html,/मुष्टिग्रहण/);
  assert.doesNotMatch(html,/शोधाधीन|परीक्षणाधीन/);
- assert.match(html,/कृषि-मुहूर्त पारम्परिक समय-चयन का एक अतिरिक्त आधार है/);
- assert.match(html,/अन्य सामान्य मुहूर्त-दोषों, व्यक्तिगत ताराबल\/चन्द्रबल/);
- assert.match(bloggerSnippet,/कृषि-कहावतें कहाँ और कैसे पढ़ें/);
+ assert.match(html,/कृषि-मुहूर्त के साथ ऋतु, वर्षा, सिंचाई, मिट्टी, तापमान और फसल की अवस्था/);
+ assert.doesNotMatch(html,/अन्य सामान्य मुहूर्त-दोषों, व्यक्तिगत ताराबल\/चन्द्रबल/);
+ assert.match(bloggerSnippet,/खेती के प्रत्येक चरण का अपना महत्व/);
+ assert.match(bloggerSnippet,/शास्त्रीय विधान और लोकपरम्परा/);
  assert.equal(folkProfiles.folkAkshaya.originalText,"अखै तीज तिथि के दिना, गुरु होवे संजूत। तो भाखैं यों भड्डरी, उपजै नाज बहूत।।");
  assert.doesNotMatch(html,/खोज का प्रकार.*लोकमत|लोकमत.*समयावधि/);
- assert.match(bloggerSnippet,/कृषि-मुहूर्त और खेती का व्यावहारिक अनुभव/);
- assert.match(bloggerSnippet,/कृषि पंचांग में किन कार्यों के मुहूर्त देख सकते हैं/);
- assert.match(bloggerSnippet,/स्थानीय मौसम, खेत की दशा और फसल की परिपक्वता/);
+ assert.match(bloggerSnippet,/परम्परागत ज्ञान और आज की खेती/);
+ assert.match(bloggerSnippet,/OurHinduDharm कृषि पंचांग की विशेषताएँ/);
+ assert.match(bloggerSnippet,/स्थानीय मौसम, वर्षा, सिंचाई की उपलब्धता, मिट्टी की दशा/);
+ assert.doesNotMatch(bloggerSnippet,/कृषि-कहावतें कहाँ और कैसे पढ़ें|कृषि पंचांग में किन कार्यों के मुहूर्त देख सकते हैं|कृषि-मुहूर्त और खेती का व्यावहारिक अनुभव/);
 });
 
 test("all 60 karana half-tithi labels follow the traditional sequence",()=>{
