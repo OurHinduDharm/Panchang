@@ -15,6 +15,7 @@ test("daily Bhadra card keeps only concise summary fields by default",()=>{
   assert.match(block,/चन्द्र-निवास/);
   assert.match(block,/सामान्य शुभ एवं मांगलिक आरम्भ के लिए त्याज्य/);
   assert.doesNotMatch(block,/<details/);
+  assert.doesNotMatch(block,/bhadraSuggestion/);
   assert.doesNotMatch(block,/३० नाड़ी विभाग|रत्नमाला — मुख एवं पुच्छ/);
 });
 
