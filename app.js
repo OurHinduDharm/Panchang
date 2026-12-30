@@ -1,5 +1,5 @@
 import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
-import { bhadraDisplayState, bhadraPartDisplaySegments, selectBhadraInterval, findBhadraTithi, bhadraResidencePeriods, bhadraDisplayWithResidence } from "./bhadra-display-policy.mjs";
+import { bhadraDisplayState, selectBhadraInterval, findBhadraTithi, bhadraResidencePeriods, bhadraDisplayWithResidence } from "./bhadra-display-policy.mjs";
 import { normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 import { resolveCityObserver } from "./panchang-city-observer.mjs";
 import {normalizeSavedCityId} from "./annual-tara-pithoragarh-identity.mjs";
@@ -6056,15 +6056,7 @@ const ghatiPal = getGhatiPal(
     isPreSunriseToday
   );
 
-  const timePeriodContext = createTimePeriodContext(p, previousPanchang, dateInput.value, selectedLocation, referenceNow);
-
-  const bhadraSuggestion =
-  getBhadraSuggestion(
-    bhadra,
-    referenceNow
-  );
-  
-  /*
+  const timePeriodContext = createTimePeriodContext(p, previousPanchang, dateInput.value, selectedLocation, referenceNow);/*
    * Sankalp का वर्तमान वार सूर्योदय-से-सूर्योदय
    * परंपरा के अनुसार लें। दैनिक Panchang के p.vara
    * को स्वयं नहीं बदलते; केवल आज सूर्योदय से पहले
