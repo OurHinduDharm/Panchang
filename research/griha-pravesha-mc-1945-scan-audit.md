@@ -84,7 +84,7 @@
 | वास्तुपूजा और भूतबलि | 442 | पूर्व-दिन निर्देश | प्रवेश-प्रसंग से संबद्ध; सटीक सीमा पुनः जाँचें | आपदा-पुनर्निर्माण के साथ भी पूजा का निर्देश | पूजा-नक्षत्र और सभी प्रकारों पर applicability अलग से निर्धारित हो |
 | रिक्ता, अमावस्या, दग्ध तिथि; वार | 443 | सामान्य अध्याय नियम का संभावित प्रयोग | scope पुनः मिलाना है | scope पुनः मिलाना है | अभी उपलब्ध तीनों पर एकसमान पूर्ण निषेध-सूची न मानें |
 | लग्न, चतुर्थ/अष्टम भाव, ग्रह-स्थिति | 443 | संभावित सामान्य नियम | scope पुनः मिलाना है | scope पुनः मिलाना है | भाव-सूचियों और ग्रह-समूहों का पदच्छेद/टीका सत्यापन बाकी; hard veto सक्रिय न करें |
-| चन्द्र के 1/6/8/12 स्थान; जन्मराशि/लग्न से संबंध | 443 | मूल/टीका का भेद बाकी | applicability अनिश्चित | applicability अनिश्चित | अलग-अलग source rule IDs और scope चाहिए |
+| चन्द्र के लग्न से 1/6/8/12 स्थान; जन्मराशि/लग्न से संबंध | 443 | diagnostic candidate check उपलब्ध | applicability अनिश्चित | applicability अनिश्चित | Moon check diagnostic-only; शेष birth-relative नियमों के अलग source IDs और scope चाहिए |
 | वाम सूर्य | 444 | दिशा-आधारित diagnostic | subtype scope अज्ञात | subtype scope अज्ञात | direction-wise गणना अलग; अकेले इससे मुहूर्त स्वीकृत न हो |
 | दिशा-आधारित तिथि | 445 | दिशा-आधारित diagnostic | subtype scope अज्ञात | subtype scope अज्ञात | तिथि-वर्ग, द्वार-दिशा और विदिशा-टिप्पणी अलग रखें |
 | कलशवास्तुचक्र | 446 | अलग चक्र | अलग चक्र | अलग चक्र | वाम सूर्य का विकल्प नहीं; स्वतंत्र algorithm/प्रमाण चाहिए |
@@ -95,7 +95,7 @@
 
 - तीनों activity IDs स्वतंत्र हैं और publication approval बंद है।
 - सुपूर्व की यात्रा-पुष्टि तथा द्वन्द्वाभय की आपदा-पुनर्निर्माण पुष्टि अलग-अलग बनी रहती है।
-- दिशा-तिथि और वाम सूर्य के pure checks केवल diagnostic हैं; वे अपने-आप hard veto या approval नहीं देते।
+- दिशा-तिथि, वाम सूर्य और चन्द्र-लग्न स्थान के pure checks केवल diagnostic हैं; वे अपने-आप hard veto या approval नहीं देते।
 - 1945 संस्करण का printed-page/scan-page index engine metadata में रखा जा रहा है। यह पृष्ठ-साक्षी की पहचान है, उद्धृत वसिष्ठ/नारद आदि के स्वतंत्र संस्करणों का प्रमाण नहीं।
 - अगली नियम-कोडिंग से पहले पृ.443–447 के प्रत्येक पद्य का subtype scope और टीका-व्याख्या अलग से दर्ज की जाएगी।
 
@@ -122,7 +122,7 @@
 ### अगला implementation चरण
 1. इस scan witness को वर्तमान code के source metadata से जोड़ें और पुराने generic `scan-collation-of-muhurtachintamani-pages` pending item को केवल तभी हटाएँ जब संबंधित सभी page readings की code-level provenance दर्ज हो।
 2. पृ.443–447 के प्रत्येक rule का source-scope matrix बनाएं: all-three / apurva-only / supoorva-only / dvandvabhaya-only / uncertain।
-3. दिशा-तिथि और वाम-सूर्य चक्र के लिए अलग pure functions तथा exhaustive unit tests लिखें।
+3. दिशा-तिथि, वाम-सूर्य और चन्द्र-लग्न स्थान के लिए अलग pure diagnostic functions तथा exhaustive unit tests लिखे जा चुके हैं; आगे इनके subtype-scope की पुष्टि करें।
 4. 4th/8th house emptiness, Moon houses, benefic/malefic placements और Janma-relative rules के लिए exact source-derived tests लिखें।
 5. sunrise-day clipping, missing-input behavior और multi-year regression जाँचें।
 6. सभी unresolved scopes बंद होने और तीनों profiles के स्वतंत्र tests पास होने तक publication gate बंद रखें।
