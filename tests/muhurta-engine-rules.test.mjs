@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {personalStrength,taraBala,guruBala,chandraBala} from "../muhurta-engine/personal.mjs";
 import {createMuhurtaEngine,activities} from "../muhurta-engine/index.mjs";
-import {marriagePlacements,evaluateRow} from "../muhurta-engine/rules.mjs";
+import {marriagePlacements,evaluateRow,annaprashanaAgeEligibility} from "../muhurta-engine/rules.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 const engine=createMuhurtaEngine(options);
 
@@ -76,6 +76,15 @@ test("day filters, bhadra relief, mandatory inputs and scoped exceptions",()=>{
   assert.ok(residenceDecision.missing.includes("bhadra-residence-opinion-unresolved"));
   const night={...vishti,start:day.sunset,end:day.nextSunrise};
   assert.equal(evaluateRow(night,{activity:"buy"},day).bhadra.state,"avoid");
+});
+test("Annaprashana elective age months are explicit, sex-specific and fail closed",()=>{
+  for(const [age,sex,status] of [[6,"boy","eligible"],[8,"boy","eligible"],[5,"boy","ineligible"],
+    [7,"boy","ineligible"],[5,"girl","eligible"],[7,"girl","eligible"],[6,"girl","ineligible"],[12,"girl","ineligible"]])
+    assert.equal(annaprashanaAgeEligibility({ageMonths:age,childSex:sex}).status,status);
+  assert.equal(annaprashanaAgeEligibility({ageMonths:6}).status,"unresolved");
+  assert.equal(annaprashanaAgeEligibility({ageMonths:13,childSex:"boy"}).status,"unresolved");
+  assert.deepEqual(annaprashanaAgeEligibility({ageRule:"grhya-primary"}).missing,["grhya-age-profile"]);
+  assert.throws(()=>annaprashanaAgeEligibility({ageMonths:6,childSex:"boy",ageRule:"guess"}));
 });
 test("Annaprashana cannot match before birth-relative age eligibility is established",()=>{
   const day=engine.day("2026-12-14",{activity:"annaprashana"});
