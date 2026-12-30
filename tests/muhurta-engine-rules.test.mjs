@@ -82,6 +82,8 @@ test("Annaprashana elective age months are explicit, sex-specific and fail close
     [7,"boy","ineligible"],[5,"girl","eligible"],[7,"girl","eligible"],[6,"girl","ineligible"],[12,"girl","ineligible"]])
     assert.equal(annaprashanaAgeEligibility({ageMonths:age,childSex:sex}).status,status);
   assert.equal(annaprashanaAgeEligibility({ageMonths:6}).status,"unresolved");
+  assert.deepEqual(annaprashanaAgeEligibility({}).missing,["age-months","child-sex"]);
+  assert.deepEqual(annaprashanaAgeEligibility({ageMonths:6}).missing,["child-sex"]);
   assert.equal(annaprashanaAgeEligibility({ageMonths:13,childSex:"boy"}).status,"unresolved");
   assert.deepEqual(annaprashanaAgeEligibility({ageRule:"grhya-primary"}).missing,["grhya-age-profile"]);
   assert.throws(()=>annaprashanaAgeEligibility({ageMonths:6,childSex:"boy",ageRule:"guess"}));
