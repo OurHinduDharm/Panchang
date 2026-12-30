@@ -54,6 +54,14 @@ const rules={
    ],scope:"भाव-संज्ञा: भ्रातृ=3, षष्ठ=6, कर्म=10, लाभ=11, धन=2; केन्द्र=1,4,7,10 और त्रिकोण=1,5,9। 8वाँ सभी ग्रहों के लिए अनिष्ट; 11वाँ सभी ग्रहों के लिए प्रशस्त।"},
    {authority:"Source silence, Piyushadhara 1945 printed p.198",notSpecified:["natural-vs-functional-benefic-or-malefic","planetary-strength","planetary-aspect","planetary-conjunction","priority-between-general-benefic-kendra-trikona-rule-and-Nrisimha-house-rule"],scope:"इन विषयों का इस उद्धरण/टीका में स्पष्ट विधान नहीं; आधुनिक या अन्य परम्परा के नियम स्वतः न जोड़ें।"}
   ],
+  anadhyayaPolicyProfiles:{
+   defaultProfile:null,
+   profiles:[
+    {id:"piyushadhara_pradosha_only",enabledByDefault:false,source:"Muhurtachintamani 1945, Piyushadhara, printed p.216",previousDayRequires:"प्रदोषसद्भाव",followingDay:false,scope:"चतुर्दशी आदि के पूर्वदिन का अध्ययनाभाव तभी जब उस पूर्वदिन प्रदोष-सद्भाव हो।"},
+    {id:"strict_vasishtha_prev_next_day",enabledByDefault:false,source:"Nirnaya Sindhu 1913, Vasishtha quoted in Upanayana, printed p.347 / Archive.org leaf n390",previousDayRequires:null,followingDay:true,scope:"अनध्याय के पूर्वेद्यु और अपरेहनि दोनों में व्रतबन्ध, विसर्ग और विद्यारम्भ न कराने का पृथक् पाठ।"}
+   ],
+   note:"कोई default profile सक्रिय नहीं; दो स्रोतों को स्वतः न मिलाएँ। स्पष्ट रूप से चुनी गई परम्परा/config के बिना runtime blocker न बनाएं।"
+  },
   anadhyayaRuleMatrix:[
    {kind:"nitya",printedPages:"212,216",texts:["द्विविधा अनध्यायाः—नित्या नैमित्तिकाश्च । नित्या अष्टम्यादयः ।","भूतं चतुर्दशी, तदादित्रितयं चतुर्दशीपूर्णिमाप्रतिपत् । कृष्णपक्षे च अमावास्या च तन्मध्ये । तथाष्टमी ..."],scope:"नित्य अनध्याय तिथियाँ; पृ.213 का 'एतच्च सामान्यतः सर्वासामप्यनध्यायतिथीनां प्रयोजनम्' सकल विद्यारम्भ तक विस्तार देता है। पूर्ण तिथि-मास मैपिंग अलग जाँच के अधीन।",previousDay:"चतुर्दशी आदि के पूर्वदिन पर प्रदोष-सद्भाव की शर्त अलग नियम है।"},
    {kind:"naimittika",printedPages:"212–213,217",texts:["द्विविधा अनध्यायाः—नित्या नैमित्तिकाश्च ।","नैमित्तिका मन्वाद्याः ।","नैमित्तिकानध्यायानां तर्हि किं प्रयोजनमिति चेत् । वेदाद्यध्ययननिवृत्तिरित्यवगच्छ ।"],scope:"नैमित्तिक अनध्याय का सामान्य प्रयोजन वेदादि-अध्ययन की निवृत्ति; पृ.213 का उपलक्षण-विस्तार सामान्यतः सकल विद्यारम्भ तक है।",exception:"नार्तः कालमपेक्षते; कालान्तर-प्रतीक्षामसहमानस्य अतीतकालस्य बटोः आवश्यक-उपनयन-प्रसंग में विशेष अपवाद। इसे सामान्य विद्यारम्भ की छूट न मानें।"},
@@ -154,7 +162,7 @@ export function ceremonyScreen(id,input={}){
  if(r.uttarayana)check("ayana",ayana,v=>v==="U");
  if(r.months)check("month",month,v=>r.months.includes(v));
  if(r.missingEvidence)missing.push(...r.missingEvidence);
- return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],sourceScanProvenance:r.sourceScanProvenance??[],nakshatraWitnesses:r.nakshatraWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaRuleMatrix:r.anadhyayaRuleMatrix??[],anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],nirnayaSindhuVidyarambhaWitnesses:r.nirnayaSindhuVidyarambhaWitnesses??[],dhanurvidyaWitnesses:r.dhanurvidyaWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]};
+ return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],sourceScanProvenance:r.sourceScanProvenance??[],nakshatraWitnesses:r.nakshatraWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaRuleMatrix:r.anadhyayaRuleMatrix??[],anadhyayaPolicyProfiles:r.anadhyayaPolicyProfiles??null,anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],nirnayaSindhuVidyarambhaWitnesses:r.nirnayaSindhuVidyarambhaWitnesses??[],dhanurvidyaWitnesses:r.dhanurvidyaWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]};
 }
 // MC vastu 12, verse numbering varies (Muhurtraj cites 19).
 // Ritual foundation corner only; never structural or safety advice.
