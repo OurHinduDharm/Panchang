@@ -107,17 +107,18 @@ test("Vidyarambha keeps its source-backed tithi and weekday core but never certi
  assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("सामान्यतः सर्वासामप्यनध्यायतिथीनां")));
  assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("भूतादित्रितयाष्टमि संक्रमणं")));
  assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("मन्वादयो युगादयश्चानध्याया")));
- const manvadi=result.anadhyayaWitnesses.find(x=>x.authority.includes("Muhurtachintamani 1.57"));
- assert.ok(manvadi);
- assert.ok(manvadi.scope.includes("14 मन्वादि तिथियाँ"));
- assert.ok(manvadi.scope.includes("चार युगादि अलग"));
+ const manvadiWitness=result.anadhyayaWitnesses.find(x=>x.authority.includes("Muhurtachintamani 1.57"));
+ assert.ok(manvadiWitness);
+ assert.ok(manvadiWitness.scope.includes("14 मन्वादि तिथियाँ"));
+ assert.ok(manvadiWitness.scope.includes("चार युगादि अलग"));
+ const manvadi=result.anadhyayaDateEvidence.find(x=>x.kind==="manvadi");
  assert.deepEqual(manvadi.scopeExceptions.map(x=>x.month),["chaitra"]);
  assert.ok(manvadi.scopeExceptions.every(x=>x.scope.includes("व्रतबन्ध-विषयत्व")));
  const yugadiEvidence=result.anadhyayaDateEvidence.find(x=>x.kind==="yugadi");
  assert.deepEqual(yugadiEvidence.scopeExceptions.map(x=>x.month),["vaishakha"]);
  assert.ok(yugadiEvidence.monthConventionNotes[0].includes("शुक्लादिमासाभिप्रायेण"));
 
- assert.ok(manvadi.text.includes("मन्वाद्यास्त्रितिथी मधौ"));
+ assert.ok(manvadiWitness.text.includes("मन्वाद्यास्त्रितिथी मधौ"));
 
  assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("चातुर्मास्यद्वितीयासु")));
  assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("सप्तम्यादिदिनत्रयम्")));
