@@ -35,13 +35,51 @@ const commonPending = Object.freeze([
   "auspicious-lagna-definition",
   "malefic-occupied-or-vedha-nakshatra-algorithm",
   "vasistha-complex-placement-verses",
-  "door-direction-tithi-and-solar-cycle",
-  "scan-collation-of-muhurtachintamani-pages",
+  "door-direction-tithi-and-vama-surya-profile-scope",
+  "directional-door-nakshatra-scope",
+  "vastu-puja-nakshatra-scope",
+  "mc-443-447-subtype-scope-matrix",
+  "supoorva-general-traveller-scope",
+  "dvandvabhaya-exception-months-exact-scope",
   "dharmasindhu-cycle-tradition-and-counting-validation",
   "ghata-chakra-commentarial-interpretation",
   "manasara-ubhayoh-sthirarashau-meaning",
   "narada-56-718-reading-finality"
 ]);
+
+// Scan witness index for the inspected 1945 fifth edition.
+// These are printed-page / digital-scan coordinates, not independent
+// verification of the authorities quoted inside Muhurtachintamani.
+const MC_SCAN_WITNESS = Object.freeze({
+  work: "Muhurtachintamani",
+  author: "Ram Daivajna",
+  editor: "Narayanram Acharya",
+  press: "Nirnayasagar Press, Bombay",
+  year: 1945,
+  edition: 5,
+  commentary: "Piyushadhara by Govinda Jyotirvid",
+  digitalWitness: "Jain Quantum item 002342",
+  pages: Object.freeze([
+    Object.freeze({printed:409,scan:425,scope:"entry taxonomy; Supoorva journey-return context"}),
+    Object.freeze({printed:437,scan:453,scope:"Apoorva new-house entry"}),
+    Object.freeze({printed:438,scan:454,scope:"Apoorva ayana, month, paksha and planetary phase"}),
+    Object.freeze({printed:439,scan:455,scope:"Apoorva solar/lunar month and nakshatra material"}),
+    Object.freeze({printed:440,scan:456,scope:"Dvandvabhaya calamity-restoration entry"}),
+    Object.freeze({printed:441,scan:457,scope:"Vasistha/Narada kala-shuddhi and exception scope"}),
+    Object.freeze({printed:442,scan:458,scope:"Vastu puja and bhuta-bali"}),
+    Object.freeze({printed:443,scan:459,scope:"candidate common rules: houses, Moon, lagna and weekday"}),
+    Object.freeze({printed:444,scan:460,scope:"Vama Surya and Guru/Shukra directional material"}),
+    Object.freeze({printed:445,scan:461,scope:"directional tithi and entry chakra"}),
+    Object.freeze({printed:446,scan:462,scope:"Kalasha Vastu chakra; distinct from Vama Surya"}),
+    Object.freeze({printed:447,scan:463,scope:"door-direction nakshatra and Abdatraya result"}),
+    Object.freeze({printed:448,scan:464,scope:"chapter colophon"})
+  ]),
+  evidenceLimit:"Quoted Vasistha, Narada, Sripati and other authorities are not thereby independently verified from their own editions."
+});
+
+export function grihaPraveshaScanWitness(){
+  return MC_SCAN_WITNESS;
+}
 
 
 // MC 13.5 / Piyushadhara 1945 printed pp.444–445.
@@ -255,6 +293,7 @@ export function grihaPraveshaScreen(row,request={}){
     vastuPujaRequired:true,
     avoidMaleficOccupiedOrVedhaNakshatra:true,
     publicationApproved:false,
+    scanWitness:MC_SCAN_WITNESS,
     sourceChecks:grihaPraveshaSourceChecks(row),
     selectedSourceProfile:null,
     directionChecks:request.doorDirection==null?null:grihaPraveshaDirectionChecks({
