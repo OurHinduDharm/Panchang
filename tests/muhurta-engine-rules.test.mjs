@@ -91,9 +91,22 @@ test("Annaprashana cannot match before birth-relative age eligibility is establi
   const row=day.rows[0];
   const decision=evaluateRow(row,{activity:"annaprashana",timing:"grhya-primary",
     birth:{rashi:1,lagna:1}},day);
-  assert.ok(decision.missing.includes("age-and-readiness"));
+  assert.ok(decision.missing.includes("grhya-age-profile"));
   assert.equal(decision.status,"unresolved");
   assert.ok(decision.pending.includes("age-and-readiness"));
+});
+test("elective Annaprashana applies only the explicit MC age-month profile",()=>{
+  const day=engine.day("2026-12-14",{activity:"annaprashana"});
+  const row=day.rows[0];
+  const eligible=evaluateRow(row,{activity:"annaprashana",timing:"elective",ageMonths:6,childSex:"boy",
+    birth:{rashi:1,lagna:1}},day);
+  assert.equal(eligible.ageEligibility.status,"eligible");
+  assert.ok(!eligible.missing.includes("age-and-readiness"));
+  assert.ok(!eligible.pending.includes("age-and-readiness"));
+  const ineligible=evaluateRow(row,{activity:"annaprashana",timing:"elective",ageMonths:7,childSex:"boy",
+    birth:{rashi:1,lagna:1}},day);
+  assert.ok(ineligible.failed.includes("age-month-not-permitted"));
+  assert.equal(ineligible.ageEligibility.status,"ineligible");
 });
 test("every activity produces explained partitions including missing inputs",()=>{
   for(const activity of activities){
