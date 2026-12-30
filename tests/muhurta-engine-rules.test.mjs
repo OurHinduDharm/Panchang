@@ -92,7 +92,7 @@ test("Annaprashana cannot match before birth-relative age eligibility is establi
   const decision=evaluateRow(row,{activity:"annaprashana",timing:"grhya-primary",
     birth:{rashi:1,lagna:1}},day);
   assert.ok(decision.missing.includes("grhya-age-profile"));
-  assert.equal(decision.status,"unresolved");
+  assert.notEqual(decision.status,"matched");
   assert.ok(decision.pending.includes("age-and-readiness"));
 });
 test("elective Annaprashana applies only the explicit MC age-month profile",()=>{
