@@ -86,11 +86,17 @@ test("Vidyarambha keeps its source-backed tithi and weekday core but never certi
  assert.equal(result.planetaryHouseWitnesses.length,2);
  assert.ok(result.planetaryHouseWitnesses.some(x=>x.authority.includes("Nrisimha")));
  assert.ok(result.planetaryHouseWitnesses[1].scope.includes("अक्षरग्रहणं विद्योपलक्षणम्"));
- assert.equal(result.anadhyayaWitnesses.length,8);
+ assert.equal(result.anadhyayaWitnesses.length,14);
  assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("दक्षिणायनगतानामनध्यायत्वं")));
  assert.ok(result.anadhyayaWitnesses.some(x=>x.scope.includes("प्रदोष-सद्भाव")));
  assert.ok(result.anadhyayaWitnesses.some(x=>x.scope.includes("Naimittika")));
- assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("सामान्यतः सर्वासामप्यनध्यायतिथीनां"))); 
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("सामान्यतः सर्वासामप्यनध्यायतिथीनां")));
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("भूतादित्रितयाष्टमि संक्रमणं")));
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("मन्वादयो युगादयश्चानध्याया")));
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("चातुर्मास्यद्वितीयासु")));
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("सप्तम्यादिदिनत्रयम्")));
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("विहितानध्यायव्यतिरिक्त")));
+ 
  assert.ok(result.anadhyayaWitnesses.some(x=>x.authority.includes("Nirnaya Sindhu")&&x.text.includes("पूर्वेद्युस्तस्य चैवापरेहनि")));
  assert.equal(result.textualVariants.length,4);
  assert.deepEqual(result.sectionWitnesses.map(x=>x.heading),["अथ विद्यारम्भः","अथ धनुर्विद्या"]);
