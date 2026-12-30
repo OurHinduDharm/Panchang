@@ -193,3 +193,21 @@ test("unresolved conditions are never substituted by an invented prohibition or 
   assert.ok(star.missing.includes("buy-star-not-specified"));
   assert.ok(!star.failed.some(k=>k.startsWith("buy-")));
 });
+
+test("Annaprashana does not turn unresolved or unsupported readings into hard blockers",()=>{
+  const day=engine.day("2026-12-14",{activity:"annaprashana"});
+  const base=day.rows[0];
+  const request={activity:"annaprashana",timing:"elective",ageMonths:6,childSex:"boy",
+    birth:{rashi:1,lagna:1}};
+  const darkPaksha=evaluateRow({...base,limbs:{...base.limbs,tithi:20},
+    grahas:{...base.grahas,moon:{...base.grahas.moon,house:2}}},request,day);
+  assert.ok(!darkPaksha.failed.includes("krishna"));
+  const moonFirst=evaluateRow({...base,
+    grahas:{...base.grahas,moon:{...base.grahas.moon,house:1,nature:"benefic"}}},request,day);
+  assert.ok(moonFirst.failed.includes("moon-inauspicious-house"));
+  assert.ok(!moonFirst.missing.includes("full-moon-lagna-exception"));
+  const tenthOccupied=evaluateRow({...base,
+    grahas:{...base.grahas,jupiter:{...base.grahas.jupiter,house:10}}},request,day);
+  assert.ok(tenthOccupied.missing.includes("tenth-house-purity-scope"));
+  assert.ok(!tenthOccupied.failed.includes("occupied-tenth"));
+});
