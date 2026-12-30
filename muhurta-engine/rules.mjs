@@ -87,9 +87,9 @@ function annaprashana(row,request,day,decision){
   // MC 5.17–18 does not make the entire Krishna paksha a hard exclusion;
   // retain the explicit tithi prohibitions in the ceremony screen instead.
   if(row.start>=day.midday)failed.push("outside-forenoon");
-  // "kha-shuddhi" is explicit, but its exact scope is unresolved. Do not
-  // certify either an empty tenth house or a merely malefic-free one by guess.
-  missing.push("tenth-house-purity-scope");
+  // Piyushadhara on MC 5.18, printed p.180: "दशमशुद्धिः सर्वग्रह राहित्यम्".
+  // Any graha in the tenth violates this explicit all-graha-free condition.
+  if(Object.values(g).some(p=>p.house===10))failed.push("occupied-tenth");
   // MC 5.18 says the Moon should be free from the 1st, 6th and 8th houses;
   // no first-house exception is established by the cited root verse.
   if([1,6,8].includes(g.moon.house))failed.push("moon-inauspicious-house");
@@ -101,7 +101,7 @@ function annaprashana(row,request,day,decision){
   // Both opposed nodes cannot simultaneously occupy 3/6/11. Retain
   // the placement evidence without declaring an unverified node exception.
   decision.placementMatches=Object.fromEntries(Object.entries(g).map(([k,p])=>
-    [k,p.nature==="benefic"?[1,3,4,5,7,9,10].includes(p.house):p.nature==="malefic"?[3,6,11].includes(p.house):null]));
+    [k,p.nature==="benefic"?[1,3,4,5,7,9].includes(p.house):p.nature==="malefic"?[3,6,11].includes(p.house):null]));
   pending.push("benefic-malefic-group-scope","historical-star-occupation");
 }
 
