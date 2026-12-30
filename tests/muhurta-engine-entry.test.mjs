@@ -314,7 +314,7 @@ test("Griha Pravesha vama-Surya house ranges match all four directions",()=>{
 });
 
 test("directional checks are exposed as diagnostics without creating a match or veto",()=>{
-  const row={...baseRow(),grahas:{...baseRow().grahas,sun:{...baseRow().grahas.sun,house:4}}};
+  const row={...baseRow(),tithi:4,grahas:{...baseRow().grahas,sun:{...baseRow().grahas.sun,house:4}}};
   const result=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",doorDirection:"east"});
   assert.equal(result.profile.directionChecks.status,"diagnostic-only");
   assert.equal(result.profile.directionChecks.tithi.status,"matches");
