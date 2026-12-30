@@ -63,24 +63,29 @@ test("fully adverse periods retain visible limb list",()=>{
  assert.equal(bhadraDisplayState(periods,null).showDetails,true);
  assert.equal(bhadraDisplayState(periods,d("12:00")).icon,"🔴");
 });
-test("daily card gates limb effects, advice and header on shared display policy",()=>{
+test("daily card keeps essential Bhadra details while extended explanations live in Panchang Gyan",async()=>{
  const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
- assert.ok(source.includes("const effect=getPartEffect(part.name)"));
- assert.ok(source.includes("<details open"));
+ const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
+ const guide=getShastriyaDetails("bhadra","भद्रा",null);
+ const rows=new Map(guide.rows);
  assert.ok(source.includes('${bhadraDisplay.icon} भद्रा (विष्टि करण)'));
- assert.ok(source.includes("bhadraDisplayState(bhadraDetails.displayPeriods,referenceNow)"));
+ assert.ok(source.includes("bhadraDisplayState(bhadra.displayPeriods,referenceNow)"));
+ assert.ok(source.includes("भद्रा काल"));
  assert.ok(source.includes("सम्बद्ध तिथि"));
- assert.ok(source.includes("rashiHindi[residence.rashiIndex]"));
- assert.ok(source.includes("रत्नमाला की तिथि-प्रहर मुख-पुच्छ सारणी"));
- assert.ok(source.includes("दिन-रात्रि परिहार-विचार"));
- assert.ok(source.includes("फल-विचार: ${residencePhal}"));
+ assert.ok(source.includes("bhadra.residences"));
+ assert.ok(source.includes("bhadra.shastriyaPhal"));
+ assert.ok(source.includes("दिन/रात्रि परिहार"));
+ assert.ok(source.includes("मुख / पुच्छ"));
+ assert.ok(source.includes('renderShastriyaDisclosure("bhadra","भद्रा","भद्रा")'));
+ assert.ok(!source.includes("const effect=getPartEffect(part.name)"));
+ assert.ok(!source.includes("रत्नमाला की तिथि-प्रहर मुख-पुच्छ सारणी"));
+ assert.ok(rows.get("नारदपुराण के छह अंग").includes("गल"));
+ assert.ok(rows.get("नारदपुराण के छह अंग").includes("वक्ष"));
+ assert.ok(rows.get("काश्यप अंग-काल गणना").includes("त्रैराशिक"));
+ assert.ok(rows.get("रत्नमाला — मुख एवं पुच्छ").includes("चतुर्दशी १/४"));
  assert.ok(!source.includes("tithiDuration / 8"));
  assert.ok(!source.includes("tithiDuration / 12"));
  assert.ok(!source.includes("tithiDuration / 20"));
- assert.ok(source.includes('"गल"'));
- assert.ok(source.includes('"वक्ष"'));
- assert.ok(source.includes('nadi:partRatios[i]'));
- assert.ok(source.includes('part.nadi}/३० नाड़ी'));
 });
 
 test("Vishti is detected even if the sunrise tithi is not a Bhadrā tithi",()=>{

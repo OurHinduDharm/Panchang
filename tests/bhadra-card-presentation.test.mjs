@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+const guide=readFileSync(new URL("../panchang-shastriya-details.mjs",import.meta.url),"utf8");
+const start=source.indexOf(' let bhadraPartsHtml = "";');
+const end=source.indexOf('\n  let abhijitDisplay = "";',start);
+assert.ok(start>=0&&end>start,"Bhadra card renderer must remain identifiable");
+const block=source.slice(start,end);
+
+test("daily Bhadra card retains the essential timing and traditional context",()=>{
+  assert.match(block,/भद्रा काल/);
+  assert.match(block,/formatTimeRange\(start,end\)/);
+  assert.match(block,/सम्बद्ध तिथि/);
+  assert.match(block,/bhadra\.bhadraHalf/);
+  assert.match(block,/bhadra\.residences/);
+  assert.match(block,/bhadra\.shastriyaPhal/);
+  assert.match(block,/भद्रा-दोष काल/);
+  assert.match(block,/दिन\/रात्रि परिहार/);
+  assert.match(block,/मुख \/ पुच्छ/);
+  assert.match(block,/नहीं है/);
+  assert.doesNotMatch(block,/उपलब्ध नहीं|अभी शोध|अपूर्ण|सार्वभौम निषेध/);
+});
+
+test("detailed Bhadra knowledge remains in the dedicated Muhurta Gyan guide",()=>{
+  const bhadra=guide.slice(guide.indexOf('if(kind === "bhadra")'),guide.indexOf('if(kind === "tithi")'));
+  assert.match(source,/renderShastriyaDisclosure\("bhadra","भद्रा","भद्रा"\)/);
+  assert.match(bhadra,/नारदपुराण के छह अंग/);
+  assert.match(bhadra,/काश्यप अंग-काल गणना/);
+  assert.match(bhadra,/रत्नमाला — मुख एवं पुच्छ/);
+  assert.match(bhadra,/externalLinks:false/);
+  assert.match(bhadra,/मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण १\.४३–४५/);
+  assert.match(bhadra,/नारदपुराण, पूर्वभाग ५६\.२२१–२२३/);
+  assert.doesNotMatch(bhadra,/url:|extraSource:/);
+});
