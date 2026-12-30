@@ -6312,48 +6312,16 @@ praharHtml += `
   ? bhadraDisplayState(bhadra.displayPeriods,referenceNow)
   : {icon:"⚪",state:"unknown"};
  let bhadraPartsHtml = "";
- if(bhadra.available && bhadra.parts){
-  const interval=(start,end)=>{
-    const zone=selectedLocation?.timeZone || "Asia/Kolkata";
-    const dateKey=value=>getIsoDateInTimeZone(value,zone);
-    return dateKey(start)!==dateKey(end)
-      ? formatDateTimeHindi(start)+" से "+formatDateTimeHindi(end)+" तक"
-      : formatTimeRange(start,end);
-  };
-  const paksha=bhadra.pakshaKey==="Shukla"?"शुक्ल पक्ष":bhadra.pakshaKey==="Krishna"?"कृष्ण पक्ष":"";
-  const tithi=Number.isInteger(bhadra.tithiIndex)?(tithiHindi[bhadra.tithiIndex]||""):"";
-  const residenceNames=[...new Set((bhadra.residences||[]).map(r=>r.niwas))];
-  const residenceLabel=residenceNames.length===1?residenceNames[0]:residenceNames.length>1?residenceNames.join(" → "):"गणना उपलब्ध नहीं";
-  const residenceMeaning=residenceNames.length===1
-    ? residenceNames[0]==="मृत्युलोक"?"मृत्युलोक-निवास; सामान्य शुभ एवं मांगलिक आरम्भ में भद्रा-त्याग का विचार करें। दिन-रात्रि परिहार का नियम अलग है।"
-      : residenceNames[0]==="स्वर्ग"?"इस निवास-मत में पृथ्वी पर सामान्य भद्रा-दोष नहीं माना गया।"
-      :"इस निवास-मत में भद्रा का फल पाताल से सम्बद्ध है।"
-    : residenceNames.length>1?"भद्रा-अवधि में चन्द्र-निवास बदलता है; विस्तृत खण्ड नीचे देखें।":"चन्द्र-निवास का निष्कर्ष उपलब्ध नहीं।";
-  const displayPeriods=bhadra.displayPeriods||[];
-  const states=new Set(displayPeriods.map(p=>p.state));
-  const hasDayNightRelief=displayPeriods.some(p=>p.state==="relief"&&p.reason==="day-night");
-  const hasResidenceRelief=displayPeriods.some(p=>p.state==="relief"&&p.reason==="residence");
-  const statusText=states.size===0
-    ?"इस अवधि का निर्णय उपलब्ध गणना से स्पष्ट नहीं"
-    :states.size===1
-    ? states.has("avoid")?"सामान्य शुभ एवं मांगलिक आरम्भ के लिए त्याज्य"
-      :states.has("relief")?(hasDayNightRelief&&hasResidenceRelief?"दिन-रात्रि एवं निवास-मत के अनुसार परिहार":hasDayNightRelief?"दिन-रात्रि परिहार का विचार करें":"निवास-मत के अनुसार पृथ्वी पर भद्रा-दोष नहीं")
-      :"इस अवधि का निर्णय उपलब्ध गणना से स्पष्ट नहीं"
-    :"इस अवधि में दोष और परिहार के खण्ड अलग-अलग हैं";
-  const statusColor=states.size===1&&states.has("avoid")?"#b3261e":states.size===1&&states.has("relief")?"#188038":"#777";
-  bhadraPartsHtml = `
-    <div class="time-row"><b>भद्रा का समय</b><span>${interval(bhadra.start,bhadra.end)}</span></div>
-    <div class="time-row"><b>सम्बद्ध तिथि</b><span>${paksha?paksha+" — ":""}${tithi||"तिथि-निर्णय उपलब्ध नहीं"}${bhadra.bhadraHalf?" ("+bhadra.bhadraHalf+")":""}</span></div>
-    <div class="time-row"><b>चन्द्र-निवास</b><span>${residenceLabel}</span></div>
-    <div style="margin:8px 0;padding:9px 11px;border-left:3px solid ${statusColor};background:rgba(128,128,128,.06);border-radius:4px;font-size:13px;line-height:1.55;">
-      <b style="color:${statusColor}">${statusText}</b>
-      <div>${residenceMeaning}</div>
-    </div>`;
-  if(bhadra.pariharaText){
-    bhadraPartsHtml+=`<div style="font-size:13px;line-height:1.55;margin:7px 0;"><b>दिन-रात्रि परिहार:</b> ${bhadra.pariharaText}</div>`;
-  }
+ if(bhadra.available){
+  const zone=selectedLocation?.timeZone || "Asia/Kolkata";
+  const startDate=getIsoDateInTimeZone(bhadra.start,zone);
+  const endDate=getIsoDateInTimeZone(bhadra.end,zone);
+  const bhadraTime=startDate!==endDate
+    ? formatDateTimeHindi(bhadra.start)+" से "+formatDateTimeHindi(bhadra.end)+" तक"
+    : formatTimeRange(bhadra.start,bhadra.end);
+  bhadraPartsHtml=`<div class="time-row"><b>भद्रा</b><span>${bhadraTime}</span></div>`;
  }else{
-  bhadraPartsHtml='<div style="font-size:13px;color:#777;">भद्रा नहीं है</div>';
+  bhadraPartsHtml='<div class="time-row"><b>भद्रा</b><span>नहीं है</span></div>';
  }
 
   let abhijitDisplay = "";
