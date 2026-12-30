@@ -97,6 +97,9 @@ test("Vidyarambha keeps its source-backed tithi and weekday core but never certi
  assert.ok(manvadi);
  assert.ok(manvadi.scope.includes("14 मन्वादि तिथियाँ"));
  assert.ok(manvadi.scope.includes("चार युगादि अलग"));
+ assert.deepEqual(manvadi.scopeExceptions.map(x=>x.month),["chaitra","vaishakha"]);
+ assert.ok(manvadi.scopeExceptions.every(x=>x.scope.includes("व्रतबन्ध-विषयत्व")));
+
  assert.ok(manvadi.text.includes("मन्वाद्यास्त्रितिथी मधौ"));
 
  assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("चातुर्मास्यद्वितीयासु")));
