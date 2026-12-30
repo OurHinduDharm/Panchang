@@ -100,7 +100,7 @@ function annaprashana(row,request,day,decision){
   // Both opposed nodes cannot simultaneously occupy 3/6/11. Retain
   // the placement evidence without declaring an unverified node exception.
   decision.placementMatches=Object.fromEntries(Object.entries(g).map(([k,p])=>
-    [k,p.nature==="benefic"?[1,3,4,5,7,9].includes(p.house):p.nature==="malefic"?[3,6,11].includes(p.house):null]));
+    [k,p.nature==="benefic"?[1,3,4,5,7,9,10].includes(p.house):p.nature==="malefic"?[3,6,11].includes(p.house):null]));
   pending.push("benefic-malefic-group-scope","historical-star-occupation");
 }
 
