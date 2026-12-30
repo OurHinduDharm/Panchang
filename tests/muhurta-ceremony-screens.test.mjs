@@ -110,7 +110,7 @@ test("Vidyarambha keeps its source-backed tithi and weekday core but never certi
  assert.ok(result.anadhyayaWitnesses.some(x=>x.scope.includes("Naimittika")));
  assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("सामान्यतः सर्वासामप्यनध्यायतिथीनां")));
  assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("भूतादित्रितयाष्टमि संक्रमणं")));
- assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("मन्वादयो युगादयश्चानध्याया")));
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("मन्वाद्यास्त्रितिथी मधौ")));
  const manvadiWitness=result.anadhyayaWitnesses.find(x=>x.authority.includes("Muhurtachintamani 1.57"));
  assert.ok(manvadiWitness);
  assert.ok(manvadiWitness.scope.includes("14 मन्वादि तिथियाँ"));
