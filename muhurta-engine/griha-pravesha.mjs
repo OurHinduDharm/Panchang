@@ -35,6 +35,10 @@ const commonPending = Object.freeze([
   "auspicious-lagna-definition",
   "malefic-occupied-or-vedha-nakshatra-algorithm",
   "vasistha-complex-placement-verses",
+  "fourth-eighth-house-emptiness-interpretation",
+  "benefic-malefic-house-placement-verses",
+  "janma-relative-upachaya-rules",
+  "moon-from-lagna-entry-type-scope",
   "door-direction-tithi-and-vama-surya-profile-scope",
   "directional-door-nakshatra-scope",
   "vastu-puja-nakshatra-scope",
@@ -81,6 +85,27 @@ export function grihaPraveshaScanWitness(){
   return MC_SCAN_WITNESS;
 }
 
+
+// MC 13.3 / Piyushadhara 1945 printed p.443.
+// The Moon's position is counted from the lagna. Diagnostic only until the
+// verse/commentary applicability is mapped separately to all three entry types.
+const MOON_FROM_LAGNA_CANDIDATE_EXCLUSIONS = Object.freeze([1,6,8,12]);
+export function grihaPraveshaMoonFromLagnaCheck(moonHouseFromLagna){
+  if(moonHouseFromLagna!=null&&(!Number.isInteger(moonHouseFromLagna)||
+    moonHouseFromLagna<1||moonHouseFromLagna>12))
+    throw new RangeError("moonHouseFromLagna must be 1..12");
+  const unavailable=moonHouseFromLagna==null;
+  return {
+    status:unavailable?"unavailable":
+      MOON_FROM_LAGNA_CANDIDATE_EXCLUSIONS.includes(moonHouseFromLagna)
+        ?"candidate-exclusion":"not-excluded-by-this-rule",
+    houseFromLagna:moonHouseFromLagna??null,
+    candidateExcludedHouses:MOON_FROM_LAGNA_CANDIDATE_EXCLUSIONS,
+    applicability:"entry-type-scope-to-confirm",
+    source:"MC 13.3; Piyushadhara 1945 printed p.443 (scan 459)",
+    appliedAsVeto:false
+  };
+}
 
 // MC 13.5 / Piyushadhara 1945 printed pp.444–445.
 // Diagnostic only: direction-specific tithi and the "Sun on the left" cycle
@@ -295,6 +320,9 @@ export function grihaPraveshaScreen(row,request={}){
     publicationApproved:false,
     scanWitness:MC_SCAN_WITNESS,
     sourceChecks:grihaPraveshaSourceChecks(row),
+    houseChecks:{
+      moonFromLagna:grihaPraveshaMoonFromLagnaCheck(row.grahas?.moon?.house)
+    },
     selectedSourceProfile:null,
     directionChecks:request.doorDirection==null?null:grihaPraveshaDirectionChecks({
       doorDirection:request.doorDirection,tithiPhase:phase,sunHouse:row.grahas?.sun?.house
