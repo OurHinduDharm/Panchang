@@ -49,6 +49,16 @@ try{
  await page.locator("#daily-overview summary").click();
  await page.locator("#run").click();
  await page.locator("#panchaka-result .panchaka-clear").first().waitFor();
+ const panchakaGyan=page.getByRole("button",{name:"OurHinduDharm — पंचक-रहित मुहूर्त ज्ञान पढ़ें"});
+ await panchakaGyan.waitFor();
+ assert.match(await panchakaGyan.innerText(),/📖[\s\S]*OurHinduDharm/);
+ await panchakaGyan.click();
+ const panchakaDialog=page.locator("dialog.punya-gyan-dialog");
+ await panchakaDialog.waitFor({state:"visible"});
+ for(const phrase of ["एके मृत्युर्द्वयोर्वह्निश्चतुर्थे राजपञ्चकम्","मुहूर्तचिन्तामणि","चार-अंग गणना"])assert.ok((await panchakaDialog.innerText()).includes(phrase),phrase);
+ await panchakaDialog.getByRole("button",{name:"बंद करें"}).click();
+ await panchakaDialog.waitFor({state:"detached"});
+ assert.equal(await panchakaGyan.evaluate(el=>document.activeElement===el),true);
  for(const text of ["दैनिक शुभ-अशुभ काल","दिन के चौघड़िया","रात्रि के चौघड़िया","दिशाशूल","नक्षत्रशूल"])assert.equal(await page.locator("#result").getByText(text,{exact:true}).count(),0);
  assert.equal(await page.getByRole("link",{name:"दैनिक पंचांग — चौघड़िया, राहुकाल एवं दिशाशूल देखें"}).count(),1);
  const rows=await page.locator("#panchaka-result .panchaka-row").evaluateAll(nodes=>nodes.map(n=>({start:+n.dataset.start,end:+n.dataset.end,remainder:+n.dataset.remainder,clear:n.dataset.clear==="true"})));
