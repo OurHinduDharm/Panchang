@@ -66,7 +66,7 @@ const rules={
     {month:"ashvina",paksha:"shukla",tithi:9},{month:"magha",paksha:"shukla",tithi:7},
     {month:"pausha",paksha:"shukla",tithi:11},{month:"bhadrapada",paksha:"shukla",tithi:3},
     {month:"shravana",paksha:"krishna",tithi:8},{month:"shravana",paksha:"krishna",tithi:15}
-   ],note:"टीका इन्हें चतुर्दश मन्वादि कहती है; श्रावण कृष्ण अष्टमी जन्माष्टमी और उसके बाद की अमावस्या को ग्रहण करती है। मूल पाठ के मास-नाम को अभी astronomical month key न मानें।"},
+   ],note:"टीका इन्हें चतुर्दश मन्वादि कहती है; श्रावण कृष्ण अष्टमी जन्माष्टमी और उसके बाद की अमावस्या को ग्रहण करती है। मूल पाठ के मास-नाम को अभी astronomical month key न मानें।",scopeExceptions:[{month:"chaitra",paksha:"shukla",tithi:3,scope:"वसिष्ठ-वचन से व्रतबन्ध-विषयत्व वाचनिक"},{month:"vaishakha",paksha:"shukla",tithi:3,scope:"वसिष्ठ-वचन से व्रतबन्ध-विषयत्व वाचनिक"}]},
    {kind:"yugadi",authority:"Muhurtachintamani 1.57, printed p.51 / Jain Quantum Page 67",monthBasis:"पाठ में निर्दिष्ट मास-पक्ष; normalization लंबित",events:[
     {month:"kartika",paksha:"shukla",tithi:9},{month:"vaishakha",paksha:"shukla",tithi:3},
     {month:"bhadrapada",paksha:"krishna",tithi:13},{month:"magha",paksha:"krishna",tithi:15}
