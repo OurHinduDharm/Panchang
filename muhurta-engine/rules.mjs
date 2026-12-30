@@ -82,14 +82,16 @@ function annaprashana(row,request,day,decision){
     }else missing.push(...age.missing,"age-and-readiness");
   }
 
-  if(limbs.tithi>15)failed.push("krishna");
+  // MC 5.17–18 does not make the entire Krishna paksha a hard exclusion;
+  // retain the explicit tithi prohibitions in the ceremony screen instead.
   if(row.start>=day.midday)failed.push("outside-forenoon");
-  if(Object.values(g).some(p=>p.house===10))failed.push("occupied-tenth");
-  if([6,8].includes(g.moon.house))failed.push("moon-six-eight");
-  if(g.moon.house===1){
-    if(g.moon.nature==="malefic")failed.push("waning-moon-first");
-    else missing.push("full-moon-lagna-exception");
-  }
+  // "kha-shuddhi" is stated, but the commentary scope (empty tenth house
+  // versus only malefic affliction) is not resolved. Do not reject every
+  // occupied tenth house as if the source had defined that interpretation.
+  if(Object.values(g).some(p=>p.house===10))missing.push("tenth-house-purity-scope");
+  // MC 5.18 says the Moon should be free from the 1st, 6th and 8th houses;
+  // no first-house exception is established by the cited root verse.
+  if([1,6,8].includes(g.moon.house))failed.push("moon-inauspicious-house");
   for(const name of ["rashi","lagna"]){
     const sign=request.birth?.[name];
     if(sign==null)missing.push("birth-"+name);
