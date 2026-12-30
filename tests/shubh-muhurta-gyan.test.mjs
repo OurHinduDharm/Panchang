@@ -13,7 +13,9 @@ test("Shubh Muhurat exposes only a compact on-demand Muhurta Gyan button",()=>{
   assert.match(html,/मुहूर्तचिन्तामणि, विवाह-प्रकरण ६\.७२/);
   assert.match(html,/यह पद्य शेषों के नाम बताता है/);
   assert.match(controller,/connect\(muhurta,document\.getElementById\("muhurta-title"\),"मुहूर्त","मुहूर्त"\)/);
-  assert.match(controller,/button\.title=kind\+" ज्ञान"/);
+  assert.match(controller,/OurHinduDharm · /);
+  assert.match(controller,/punya-gyan-button-brand/);
+  assert.match(controller,/panchakaKnowledge,heading,"पंचक-रहित मुहूर्त","मुहूर्त"/);
   assert.match(controller,/button\.setAttribute\("aria-haspopup","dialog"\)/);
   assert.match(controller,/dialog\.showModal\(\)/);
   assert.match(controller,/close\.focus\(\{preventScroll:true\}\)/);
