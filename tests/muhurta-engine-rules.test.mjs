@@ -103,10 +103,15 @@ test("elective Annaprashana applies only the explicit MC age-month profile",()=>
   assert.equal(eligible.ageEligibility.status,"eligible");
   assert.ok(!eligible.missing.includes("age-and-readiness"));
   assert.ok(!eligible.pending.includes("age-and-readiness"));
+  assert.ok(eligible.pending.includes("benefic-malefic-group-scope"));
+  assert.ok(eligible.pending.includes("historical-star-occupation"));
   const ineligible=evaluateRow(row,{activity:"annaprashana",timing:"elective",ageMonths:7,childSex:"boy",
     birth:{rashi:1,lagna:1}},day);
   assert.ok(ineligible.failed.includes("age-month-not-permitted"));
   assert.equal(ineligible.ageEligibility.status,"ineligible");
+  assert.ok(!ineligible.pending.includes("age-and-readiness"));
+  assert.ok(ineligible.pending.includes("benefic-malefic-group-scope"));
+  assert.ok(ineligible.pending.includes("historical-star-occupation"));
 });
 test("every activity produces explained partitions including missing inputs",()=>{
   for(const activity of activities){
