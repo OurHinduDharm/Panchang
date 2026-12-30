@@ -9,6 +9,8 @@ test("Shubh Muhurat exposes only a compact on-demand Muhurta Gyan button",()=>{
   assert.match(html,/<h1 id="muhurta-title">शुभ मुहूर्त<\/h1>/);
   assert.match(html,/<details id="muhurta-knowledge" hidden>/);
   assert.match(html,/<details id="panchaka-knowledge" hidden>/);
+  assert.match(html,/क्रियाकलापप्रतिपत्तिहेतुं संक्षिप्तसारार्थविलासगर्भम्/);
+  assert.match(html,/मुहूर्तचिन्तामणि, शुभाशुभ-प्रकरण १\.२/);
   assert.match(html,/एके मृत्युर्द्वयोर्वह्निश्चतुर्थे राजपञ्चकम्/);
   assert.match(html,/मुहूर्तचिन्तामणि, विवाह-प्रकरण ६\.७२/);
   assert.match(html,/यह पद्य शेषों के नाम बताता है/);
