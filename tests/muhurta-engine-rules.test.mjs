@@ -77,6 +77,15 @@ test("day filters, bhadra relief, mandatory inputs and scoped exceptions",()=>{
   const night={...vishti,start:day.sunset,end:day.nextSunrise};
   assert.equal(evaluateRow(night,{activity:"buy"},day).bhadra.state,"avoid");
 });
+test("Annaprashana cannot match before birth-relative age eligibility is established",()=>{
+  const day=engine.day("2026-12-14",{activity:"annaprashana"});
+  const row=day.rows[0];
+  const decision=evaluateRow(row,{activity:"annaprashana",timing:"grhya-primary",
+    birth:{rashi:1,lagna:1}},day);
+  assert.ok(decision.missing.includes("age-and-readiness"));
+  assert.equal(decision.status,"unresolved");
+  assert.ok(decision.pending.includes("age-and-readiness"));
+});
 test("every activity produces explained partitions including missing inputs",()=>{
   for(const activity of activities){
     const r=engine.day("2026-12-14",{activity});
