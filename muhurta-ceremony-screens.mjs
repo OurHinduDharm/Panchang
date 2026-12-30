@@ -34,6 +34,9 @@ const rules={
   tithi:[2,3,5,6,10,11,12],week:[0,3,4,5],
   // Preserve the four named authorities as separate textual witnesses.
   // These are not merged into an executable nakshatra allow-list.
+  weekdayWitnesses:[
+   {authority:"Piyushadhara on Muhurtachintamani 5.38, printed p.197 / Archive.org leaf n197",rootText:"गुरुद्वयेऽर्कजीववित्सितेऽह्नि",commentaryText:"तथा सूर्यगुरुशुक्रवाराणां",editorialFootnote:"अत्र 'सूर्यगुरुबुधशुक्रवाराणां' इति पाठो युक्तः । मूले प्रमाणोक्तौ च विच्छब्ददर्शनात् ।",weekdays:[0,3,4,5],weekdayNames:["रविवार","बुधवार","गुरुवार","शुक्रवार"],scope:"मूल में 'अर्कजीववित्' (सूर्य, गुरु, बुध) और टीका की पादटिप्पणी में बुध-सहित पाठ का स्पष्ट समर्थन; मुख्य टीका-पंक्ति में बुध छूटा है।"},
+  ],
   tithiWitnesses:[
    {authority:"Muhurtachintamani 5.38, printed pp.197–198 / Archive.org leaves n197–n198",rootText:"शिवार्कदिग्द्विके षट्शरत्रिके",rootDerived:[2,3,5,6,10,11,12],commentaryText:"षष्ठीपंचमीतृतीयैकादशीद्वितीयानामन्यतमातिथावधीतिः कार्या",previousVerseTithiGloss:"शिव एकादशी, अर्को द्वादशी, दिक् दशमी, द्वौ द्वितीया, षट् षष्ठी, शराः पंचमी, त्रयस्तृतीया; एतासामन्यतमातिथौ च सति",editorialFootnote:"अत्र 'दशमी'युक्तः पाठो ह्युचितः, मूले शिवार्कदिगित्यत्र दिक्शब्दोपादानात् ।",sourceNote:"MC 5.37 की पृ.197 टीका उसी 'शिवार्कदिग्द्वि' पदावली का स्पष्ट विग्रह करती है: अर्क=द्वादशी, दिक्=दशमी; इसलिए 5.38 के मूल पाठ से दोनों तिथियाँ आती हैं।",scope:"मूल श्लोक और पृ.197 के पूर्ववर्ती टीका-विग्रह से 2,3,5,6,10,11,12। पृ.198 की मुख्य टीका में केवल 2,3,5,6,11 लिखे हैं; दशमी 10 की अनुपस्थिति पादटिप्पणी से सुधारी गई है, जबकि द्वादशी 12 का लोप मुख्य टीका में है और उसके लिए पृथक पादटिप्पणी नहीं। इसे 5.38 मूल-पाठ और 5.37 टीका के आधार पर रखें; मुद्रित टीका-असंगति स्पष्ट दिखाएँ।"}
   ],
@@ -162,7 +165,7 @@ export function ceremonyScreen(id,input={}){
  if(r.uttarayana)check("ayana",ayana,v=>v==="U");
  if(r.months)check("month",month,v=>r.months.includes(v));
  if(r.missingEvidence)missing.push(...r.missingEvidence);
- return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],sourceScanProvenance:r.sourceScanProvenance??[],nakshatraWitnesses:r.nakshatraWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaRuleMatrix:r.anadhyayaRuleMatrix??[],anadhyayaPolicyProfiles:r.anadhyayaPolicyProfiles??null,anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],nirnayaSindhuVidyarambhaWitnesses:r.nirnayaSindhuVidyarambhaWitnesses??[],dhanurvidyaWitnesses:r.dhanurvidyaWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]};
+ return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],sourceScanProvenance:r.sourceScanProvenance??[],nakshatraWitnesses:r.nakshatraWitnesses??[],weekdayWitnesses:r.weekdayWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaRuleMatrix:r.anadhyayaRuleMatrix??[],anadhyayaPolicyProfiles:r.anadhyayaPolicyProfiles??null,anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],nirnayaSindhuVidyarambhaWitnesses:r.nirnayaSindhuVidyarambhaWitnesses??[],dhanurvidyaWitnesses:r.dhanurvidyaWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]};
 }
 // MC vastu 12, verse numbering varies (Muhurtraj cites 19).
 // Ritual foundation corner only; never structural or safety advice.
