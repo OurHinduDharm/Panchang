@@ -6357,12 +6357,6 @@ praharHtml += `
   if(bhadra.pariharaText){
     bhadraPartsHtml+=`<div style="font-size:13px;line-height:1.55;margin:7px 0;"><b>दिन-रात्रि परिहार:</b> ${bhadra.pariharaText}</div>`;
   }
-  if(bhadraSuggestion){
-    const cls=bhadraSuggestion.type==="avoid"?"bhadra-suggestion avoid":"bhadra-suggestion";
-    bhadraPartsHtml+=`<div class="${cls}">${bhadraSuggestion.text}</div>`;
-  }
-
-
  }else{
   bhadraPartsHtml='<div style="font-size:13px;color:#777;">भद्रा नहीं है</div>';
  }
