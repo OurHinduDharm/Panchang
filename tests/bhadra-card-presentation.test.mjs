@@ -9,11 +9,18 @@ const end=source.indexOf('\n  let abhijitDisplay = "";',start);
 assert.ok(start>=0&&end>start,"Bhadra card renderer must remain identifiable");
 const block=source.slice(start,end);
 
-test("daily Bhadra card shows only the interval or that Bhadra is absent",()=>{
-  assert.match(block,/भद्रा/);
-  assert.match(block,/formatTimeRange\(bhadra.start,bhadra.end\)/);
+test("daily Bhadra card retains the essential timing and traditional context",()=>{
+  assert.match(block,/भद्रा काल/);
+  assert.match(block,/formatTimeRange\(start,end\)/);
+  assert.match(block,/सम्बद्ध तिथि/);
+  assert.match(block,/bhadra\.bhadraHalf/);
+  assert.match(block,/bhadra\.residences/);
+  assert.match(block,/bhadra\.shastriyaPhal/);
+  assert.match(block,/भद्रा-दोष काल/);
+  assert.match(block,/दिन\/रात्रि परिहार/);
+  assert.match(block,/मुख \/ पुच्छ/);
   assert.match(block,/नहीं है/);
-  assert.doesNotMatch(block,/सम्बद्ध तिथि|चन्द्र-निवास|परिहार|दोष|३० नाड़ी|रत्नमाला/);
+  assert.doesNotMatch(block,/उपलब्ध नहीं|अभी शोध|अपूर्ण|सार्वभौम निषेध/);
 });
 
 test("detailed Bhadra knowledge remains in the dedicated Muhurta Gyan guide",()=>{
