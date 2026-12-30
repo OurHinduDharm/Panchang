@@ -43,6 +43,44 @@ const commonPending = Object.freeze([
   "narada-56-718-reading-finality"
 ]);
 
+
+// MC 13.5 / Piyushadhara 1945 printed pp.444–445.
+// Diagnostic only: direction-specific tithi and the "Sun on the left" cycle
+// are separate checks and do not by themselves approve a complete entry muhurta.
+const DOOR_TITHI = Object.freeze({
+  east:{name:"पूर्वमुखी",group:"purna",tithis:[5,10,15]},
+  south:{name:"दक्षिणमुखी",group:"nanda",tithis:[1,6,11]},
+  west:{name:"पश्चिममुखी",group:"bhadra",tithis:[2,7,12]},
+  north:{name:"उत्तरमुखी",group:"jaya",tithis:[3,8,13]}
+});
+const VAMA_SUN_HOUSES = Object.freeze({
+  east:[8,9,10,11,12],
+  south:[5,6,7,8,9],
+  west:[2,3,4,5,6],
+  north:[11,12,1,2,3]
+});
+export function grihaPraveshaDirectionChecks({doorDirection,tithiPhase,sunHouse}={}){
+  if(doorDirection!=null&&!Object.hasOwn(DOOR_TITHI,doorDirection))
+    throw new RangeError("doorDirection must be east, south, west or north");
+  if(tithiPhase!=null&&(!Number.isInteger(tithiPhase)||tithiPhase<1||tithiPhase>15))
+    throw new RangeError("tithiPhase must be 1..15");
+  if(sunHouse!=null&&(!Number.isInteger(sunHouse)||sunHouse<1||sunHouse>12))
+    throw new RangeError("sunHouse must be 1..12");
+  if(doorDirection==null)return {status:"unavailable",source:"MC 13.5; Piyushadhara 1945 pp.444–445"};
+  const tithiRule=DOOR_TITHI[doorDirection],sunAllowed=VAMA_SUN_HOUSES[doorDirection];
+  return {
+    status:"diagnostic-only",
+    doorDirection,
+    directionName:tithiRule.name,
+    tithi:{status:tithiPhase==null?"unavailable":tithiRule.tithis.includes(tithiPhase)?"matches":"does-not-match",
+      group:tithiRule.group,allowed:tithiRule.tithis,actual:tithiPhase??null},
+    vamaSurya:{status:sunHouse==null?"unavailable":sunAllowed.includes(sunHouse)?"matches":"does-not-match",
+      allowed:sunAllowed,actual:sunHouse??null},
+    source:"MC 13.5; Piyushadhara 1945 pp.444–445",
+    appliedAsVeto:false
+  };
+}
+
 function validateActivity(activity){
   if(!grihaPraveshaActivities.includes(activity))throw new RangeError("Unknown Griha Pravesha type");
 }
@@ -218,7 +256,10 @@ export function grihaPraveshaScreen(row,request={}){
     avoidMaleficOccupiedOrVedhaNakshatra:true,
     publicationApproved:false,
     sourceChecks:grihaPraveshaSourceChecks(row),
-    selectedSourceProfile:null
+    selectedSourceProfile:null,
+    directionChecks:request.doorDirection==null?null:grihaPraveshaDirectionChecks({
+      doorDirection:request.doorDirection,tithiPhase:phase,sunHouse:row.grahas?.sun?.house
+    })
   };
 
   if(activity==="grihapraveshaApoorva"){
