@@ -45,7 +45,7 @@ const rules={
   ],
   planetaryHouseWitnesses:[
    {authority:"Piyushadhara on MC 5.38, printed p.198 / Archive.org leaf n198",text:"शुभैर्ग्रहैस्त्रिकोणकेंद्रगैः सद्भिरधीतिरुत्तमा स्मृता",scope:"सामान्य विद्यारम्भ-विधान: शुभ ग्रह केन्द्र और त्रिकोण में हों; यह नृसिंह के अधिक विशिष्ट भाव-वचन से अलग सामान्य टीका-वाक्य है।"},
-   {authority:"Nrisimha, quoted in Piyushadhara on MC 5.38, printed p.198 / Archive.org leaf n198",text:"शुभा पापाश्च रंध्रस्था सर्वे नेष्टा सदा ग्रहा । भ्रातृषष्ठायकर्मस्था पापा सर्वे शुभावहा ॥ शुभा केंद्रत्रिकोणस्था धनभ्रातृगता शुभा । सर्वे लाभे प्रशस्ता: स्युरक्षरग्रहणे शिशोः ॥",commentary:"अक्षरग्रहणं विद्योपलक्षणम् । इति विद्यारंभः ॥",scope:"टीका इसे सामान्य विद्यारम्भ तक स्पष्ट रूप से बढ़ाती है।"},
+   {authority:"Nrisimha, quoted in Piyushadhara on MC 5.38, printed p.198 / Archive.org leaf n198",text:"शुभा पापाश्च रंध्रस्था सर्वे नेष्टा सदा ग्रहा । भ्रातृषष्ठायकर्मस्था पापा सर्वे शुभावहा ॥ शुभा केंद्रत्रिकोणस्था धनभ्रातृगता शुभा । सर्वे लाभे प्रशस्ताः स्युरक्षरग्रहणे शिशोः ॥",commentary:"अक्षरग्रहणं विद्योपलक्षणम् । इति विद्यारंभः ॥",scope:"टीका इसे सामान्य विद्यारम्भ तक स्पष्ट रूप से बढ़ाती है।"},
    {authority:"Nrisimha house-word interpretation, Piyushadhara 1945 printed p.198",houseRules:[
     {group:"all planets",houses:[8],result:"inauspicious",sourceTerm:"रंध्रस्था"},
     {group:"malefic planets",houses:[3,6,10,11],result:"auspicious",sourceTerm:"भ्रातृषष्ठायकर्मस्था"},
@@ -101,15 +101,15 @@ const rules={
     {month:"ashadha",paksha:"shukla",tithi:10},{month:"jyeshtha",paksha:"shukla",tithi:2},
     {month:"pausha",paksha:"shukla",tithi:11},{month:"magha",paksha:"shukla",tithi:12}
    ],note:"पृ.216 पर सोपपदा अनध्याय; पृ.213 का सामान्य प्रयोजन इन्हें विद्यारम्भ-विचार से जोड़ता है।"},
-   {kind:"chaturmasya-dvitiya",authority:"Piyushadhara on MC 5.54, printed p.217",monthBasis:"कृष्णादि मास-गणना स्पष्टतः निर्दिष्ट",events:[
-    {month:"ashadha",paksha:"krishna",tithi:2},{month:"kartika",paksha:"krishna",tithi:2},{month:"phalguna",paksha:"krishna",tithi:2}
-   ],note:"गर्ग-वचन: आषाढ, ऊर्ज (कार्तिक), फाल्गुन कृष्ण द्वितीया; पृ.217 पर कृष्णादि मास-गणना स्पष्ट है।"},
+   {kind:"chaturmasya-dvitiya",authority:"Piyushadhara on MC 5.54, printed p.217",monthBasis:"कृष्णादि मास-गणना; टीका मूल मास-संज्ञाओं का रूपान्तर स्वयं देती है",sourceMonthLabels:["आषाढ","ऊर्ज","फाल्गुन"],events:[
+    {month:"chaitra",paksha:"krishna",tithi:2,sourceMonth:"आषाढ"},{month:"shravana",paksha:"krishna",tithi:2,sourceMonth:"ऊर्ज"},{month:"margashirsha",paksha:"krishna",tithi:2,sourceMonth:"फाल्गुन"}
+   ],note:"गर्ग-वचन के आषाढ, ऊर्ज और फाल्गुन कृष्ण द्वितीया को टीका कृष्णादि मास-गणना में चैत्र, श्रावण और मार्गशीर्ष कृष्ण द्वितीया कहती है; event month इसी टीका-निर्दिष्ट mapping पर है।"},
    {kind:"ashtaka",authority:"Piyushadhara on MC 5.54, printed p.217",monthBasis:"स्मृति-पाठ के अनुसार कृष्णपक्ष; मास-विभाजन को मूल रूप में रखें",months:["pausha","magha","phalguna","ashvina"],paksha:"krishna",tithiPhases:[7,8,9],note:"तीन अष्टकाएँ पौषादि तीन मासों में, एक आश्विन में; प्रत्येक अष्टका सप्तमी-आदि तीन दिन कही गई है।"},
    {kind:"sankranti",authority:"Piyushadhara on MC 5.54, printed p.216",definition:"सूर्यस्य निरयनसंक्रांतिदिनम्",note:"सिर्फ राशि-परिवर्तन का क्षण नहीं; स्थानीय दिन-सीमा और संक्रान्ति-समय का निर्णय अलग आवश्यक।"},
    {kind:"hari-shayana-bodhana",authority:"Vriddha Manu quoted in Piyushadhara, printed p.217",events:["हरि-शयन","हरि-बोधन"],note:"उद्धरण में दोनों पर्वों पर अनध्याय कहा है; तिथि/व्रत-निर्णय का स्वतंत्र स्रोत-सामंजस्य आवश्यक।"}
   ],
   sectionWitnesses:[
-   {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed p.343 (scan collation supplied in this conversation)",heading:"अथ विद्यारम्भः",scope:"मदनरत्न के नृसिंह का अक्षरस्वीकृति-वचन और श्रीधर का प्रोक्ताक्षरस्वीकृति-वचन इसी विद्यारम्भ-शीर्षक के अंतर्गत संकलित हैं; शीर्षक-संरचना से इन्हें अलग सार्वजनिक गतिविधि मानना उचित नहीं।"},
+   {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed p.343 / Archive.org leaf n386",heading:"अथ विद्यारम्भः",scope:"मदनरत्न के नृसिंह का अक्षरस्वीकृति-वचन और श्रीधर का प्रोक्ताक्षरस्वीकृति-वचन इसी विद्यारम्भ-शीर्षक के अंतर्गत संकलित हैं; शीर्षक-संरचना से इन्हें अलग सार्वजनिक गतिविधि मानना उचित नहीं।"},
    {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed pp.343–344 / Archive.org leaves n386–n387",heading:"अथ धनुर्विद्या",scope:"धनुर्विद्या पृथक् शीर्षक है; दीपिका का शनिवार/अश्विनी पाठांतर विद्यारम्भ-नियम में न मिलाएँ।"}
   ],
   dhanurvidyaWitnesses:[
