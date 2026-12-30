@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {grihaPraveshaScreen,grihaPraveshaActivities,grihaPraveshaSourceChecks,cyclicNakshatraDistance,grihaPraveshaDirectionChecks} from "../muhurta-engine/griha-pravesha.mjs";
+import {grihaPraveshaScreen,grihaPraveshaActivities,grihaPraveshaSourceChecks,cyclicNakshatraDistance,grihaPraveshaDirectionChecks,grihaPraveshaScanWitness} from "../muhurta-engine/griha-pravesha.mjs";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
 import {isPublicMuhurtaActivity} from "../shubh-muhurta-categories.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
@@ -321,4 +321,23 @@ test("directional checks are exposed as diagnostics without creating a match or 
   assert.equal(result.profile.directionChecks.vamaSurya.status,"does-not-match");
   assert.equal(result.profile.directionChecks.appliedAsVeto,false);
   assert.ok(result.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
+});
+
+
+test("1945 Muhurtachintamani scan witness is indexed in code without implying independent source verification",()=>{
+  const witness=grihaPraveshaScanWitness();
+  assert.equal(witness.work,"Muhurtachintamani");
+  assert.equal(witness.year,1945);
+  assert.equal(witness.edition,5);
+  assert.equal(witness.digitalWitness,"Jain Quantum item 002342");
+  assert.deepEqual(witness.pages.map(x=>[x.printed,x.scan]),[
+    [409,425],[437,453],[438,454],[439,455],[440,456],[441,457],[442,458],
+    [443,459],[444,460],[445,461],[446,462],[447,463],[448,464]
+  ]);
+  assert.match(witness.evidenceLimit,/not thereby independently verified/);
+  const result=grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaApoorva"});
+  assert.equal(result.profile.scanWitness,witness);
+  assert.equal(result.profile.publicationApproved,false);
+  assert.ok(result.pending.includes("mc-443-447-subtype-scope-matrix"));
+  assert.ok(result.pending.includes("directional-door-nakshatra-scope"));
 });
