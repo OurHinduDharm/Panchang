@@ -6326,7 +6326,7 @@ praharHtml += `
     : "";
   const tithiText=bhadraPaksha&&bhadraTithi
     ? bhadraPaksha+" "+bhadraTithi+(bhadra.bhadraHalf?" — "+bhadra.bhadraHalf:"")
-    : "तिथि-विभाग उपलब्ध नहीं";
+    : "";
   const residenceHtml=(bhadra.residences||[]).map(row=>{
     const rashi=rashiHindi[row.rashiIndex]||"";
     return `<div class="time-row"><b>${rashi} — ${row.niwas}</b><span>${interval(row.start,row.end)}</span></div>`;
@@ -6344,7 +6344,7 @@ praharHtml += `
   const bhadraTime=interval(bhadra.start,bhadra.end);
   bhadraPartsHtml=`
     <div class="time-row"><b>भद्रा काल</b><span>${bhadraTime}</span></div>
-    <div class="time-row"><b>सम्बद्ध तिथि</b><span>${tithiText}</span></div>
+    ${tithiText?`<div class="time-row"><b>सम्बद्ध तिथि</b><span>${tithiText}</span></div>`:""}
     ${residenceHtml}
     ${bhadra.shastriyaPhal?`<div style="font-size:12px;line-height:1.55;margin:2px 0 8px;">${bhadra.shastriyaPhal}</div>`:""}
     ${periodHtml}
