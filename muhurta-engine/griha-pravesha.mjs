@@ -122,6 +122,32 @@ const VAMA_SUN_HOUSES = Object.freeze({
   west:[2,3,4,5,6],
   north:[11,12,1,2,3]
 });
+// Zero-based nakshatra indices in the engine's 27-nakshatra order.
+const DOOR_NAKSHATRA = Object.freeze({
+  east:[3,4],       // Rohini, Mrigashira
+  south:[11,13],    // Uttara Phalguni, Chitra
+  west:[16,20],     // Anuradha, Uttara Ashadha
+  north:[25,26]     // Uttara Bhadrapada, Revati
+});
+export function grihaPraveshaDoorNakshatraCheck(doorDirection,nakshatraIndex){
+  if(doorDirection!=null&&!Object.hasOwn(DOOR_NAKSHATRA,doorDirection))
+    throw new RangeError("doorDirection must be east, south, west or north");
+  if(nakshatraIndex!=null&&(!Number.isInteger(nakshatraIndex)||nakshatraIndex<0||nakshatraIndex>26))
+    throw new RangeError("nakshatraIndex must be 0..26");
+  if(doorDirection==null||nakshatraIndex==null)
+    return {status:"unavailable",doorDirection:doorDirection??null,
+      nakshatraIndex:nakshatraIndex??null,allowed:doorDirection==null?null:DOOR_NAKSHATRA[doorDirection],
+      applicability:"entry-type-scope-to-confirm",appliedAsVeto:false,
+      source:"MC 13.5; Piyushadhara 1945 printed p.447 (scan 463)"};
+  const allowed=DOOR_NAKSHATRA[doorDirection];
+  return {
+    status:allowed.includes(nakshatraIndex)?"matches":"does-not-match",
+    doorDirection,nakshatraIndex,allowed,
+    applicability:"entry-type-scope-to-confirm",
+    appliedAsVeto:false,
+    source:"MC 13.5; Piyushadhara 1945 printed p.447 (scan 463)"
+  };
+}
 export function grihaPraveshaDirectionChecks({doorDirection,tithiPhase,sunHouse}={}){
   if(doorDirection!=null&&!Object.hasOwn(DOOR_TITHI,doorDirection))
     throw new RangeError("doorDirection must be east, south, west or north");
@@ -326,7 +352,9 @@ export function grihaPraveshaScreen(row,request={}){
     selectedSourceProfile:null,
     directionChecks:request.doorDirection==null?null:grihaPraveshaDirectionChecks({
       doorDirection:request.doorDirection,tithiPhase:phase,sunHouse:row.grahas?.sun?.house
-    })
+    }),
+    doorNakshatraCheck:request.doorDirection==null?null:
+      grihaPraveshaDoorNakshatraCheck(request.doorDirection,row.nakshatra)
   };
 
   if(activity==="grihapraveshaApoorva"){
