@@ -86,7 +86,7 @@ test("Vidyarambha keeps its source-backed tithi and weekday core but never certi
  assert.equal(result.planetaryHouseWitnesses.length,4);
  assert.equal(result.tithiWitnesses.length,1);
  assert.deepEqual(result.tithiWitnesses[0].rootDerived,[2,3,5,6,10,11,12]);
- assert.ok(result.tithiWitnesses[0].commentaryText.includes("एकादशीद्वितीयानामन्यतमातिथावधीतिः"));
+ assert.ok(result.tithiWitnesses[0].commentaryText.includes("षष्ठीपंचमीतृतीयैकादशीद्वितीयानामन्यतमातिथावधीतिः"));
  assert.ok(result.tithiWitnesses[0].scope.includes("द्वादशी"));
  assert.ok(result.tithiWitnesses[0].editorialFootnote.includes("दशमी"));
  assert.ok(result.tithiWitnesses[0].previousVerseTithiGloss.includes("अर्को द्वादशी"));
