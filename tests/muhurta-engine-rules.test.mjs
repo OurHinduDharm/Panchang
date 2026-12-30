@@ -210,4 +210,5 @@ test("Annaprashana does not turn unresolved or unsupported readings into hard bl
     grahas:{...base.grahas,jupiter:{...base.grahas.jupiter,house:10}}},request,day);
   assert.ok(tenthOccupied.missing.includes("tenth-house-purity-scope"));
   assert.ok(!tenthOccupied.failed.includes("occupied-tenth"));
+  assert.equal(tenthOccupied.placementMatches.jupiter,true,"benefic in the tenth is a kendra placement; kha-shuddhi remains separately unresolved");
 });
