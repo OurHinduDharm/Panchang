@@ -108,6 +108,15 @@ test("Vidyarambha keeps its source-backed tithi and weekday core but never certi
  assert.deepEqual(result.sectionWitnesses.map(x=>x.heading),["अथ विद्यारम्भः","अथ धनुर्विद्या"]);
  assert.ok(result.sectionWitnesses[0].scope.includes("इसी विद्यारम्भ-शीर्षक"));
  assert.ok(result.sectionWitnesses[1].scope.includes("पृथक् शीर्षक"));
+ const dateEvidence=result.anadhyayaDateEvidence;
+ assert.equal(dateEvidence.find(x=>x.kind==="manvadi").events.length,14);
+ assert.equal(dateEvidence.find(x=>x.kind==="yugadi").events.length,4);
+ assert.equal(dateEvidence.find(x=>x.kind==="sopapada").events.length,4);
+ assert.equal(dateEvidence.find(x=>x.kind==="chaturmasya-dvitiya").events.length,3);
+ assert.deepEqual(dateEvidence.find(x=>x.kind==="ashtaka").tithiPhases,[7,8,9]);
+ assert.equal(dateEvidence.find(x=>x.kind==="sankranti").definition,"सूर्यस्य निरयनसंक्रांतिदिनम्");
+ assert.ok(dateEvidence.find(x=>x.kind==="chaturmasya-dvitiya").monthBasis.includes("कृष्णादि"));
+
  assert.ok(result.textualVariants.some(x=>x.edition.includes("1945")&&x.reading.includes("विशनिश")));
  assert.ok(result.textualVariants.some(x=>x.edition.includes("1913")&&x.reading.includes("शनिशशि")));
  assert.ok(result.textualVariants.some(x=>x.subject.includes("Shridhara")&&x.reading.includes("राशौ")));
