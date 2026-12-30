@@ -57,6 +57,31 @@ const rules={
    {authority:"Piyushadhara, printed p.217",text:"अष्टका च समुद्दिष्टा सप्तम्यादिदिनत्रयम् । नाधीयीत च शास्त्राणि व्रतबंधं च वर्जयेत्",scope:"अष्टका के लिए सप्तमी से आरम्भ तीन-दिवसीय दायरा उद्धृत; सम्बद्ध मास/पक्ष-निर्धारण को उसी पृष्ठ के पूर्ववर्ती स्मृति-वचन से अलग मिलाना होगा।"},
    {authority:"Piyushadhara, printed p.217",text:"अत्रानध्याये इत्येतद्विहितानध्यायव्यतिरिक्तानध्यायविषयम्",scope:"वसिष्ठ के उपनयन-प्रसंग में प्रयुक्त 'अनध्याय' पद की सीमा पर टीका का स्पष्ट भेद; इसे सामान्य विद्यारम्भ के सभी अवरोधों के साथ बिना भेद न मिलाएँ।"}
   ],
+  anadhyayaDateEvidence:[
+   {kind:"manvadi",authority:"Muhurtachintamani 1.57, printed p.51 / Jain Quantum Page 67",monthBasis:"पाठ में निर्दिष्ट मास-पक्ष; Purnimanta/Amanta normalization अभी नहीं",events:[
+    {month:"chaitra",paksha:"shukla",tithi:3},{month:"chaitra",paksha:"shukla",tithi:15},
+    {month:"kartika",paksha:"shukla",tithi:15},{month:"kartika",paksha:"shukla",tithi:12},
+    {month:"ashadha",paksha:"shukla",tithi:10},{month:"ashadha",paksha:"shukla",tithi:15},
+    {month:"jyeshtha",paksha:"shukla",tithi:15},{month:"phalguna",paksha:"shukla",tithi:15},
+    {month:"ashvina",paksha:"shukla",tithi:9},{month:"magha",paksha:"shukla",tithi:7},
+    {month:"pausha",paksha:"shukla",tithi:11},{month:"bhadrapada",paksha:"shukla",tithi:3},
+    {month:"shravana",paksha:"krishna",tithi:8},{month:"shravana",paksha:"krishna",tithi:15}
+   ],note:"टीका इन्हें चतुर्दश मन्वादि कहती है; श्रावण कृष्ण अष्टमी जन्माष्टमी और उसके बाद की अमावस्या को ग्रहण करती है। मूल पाठ के मास-नाम को अभी astronomical month key न मानें।"},
+   {kind:"yugadi",authority:"Muhurtachintamani 1.57, printed p.51 / Jain Quantum Page 67",monthBasis:"पाठ में निर्दिष्ट मास-पक्ष; normalization लंबित",events:[
+    {month:"kartika",paksha:"shukla",tithi:9},{month:"vaishakha",paksha:"shukla",tithi:3},
+    {month:"bhadrapada",paksha:"krishna",tithi:13},{month:"magha",paksha:"krishna",tithi:15}
+   ],note:"चार युगादि; कृष्णपक्षीय मास-नाम को project month convention में बदले बिना रखें।"},
+   {kind:"sopapada",authority:"Piyushadhara on MC 5.54, printed p.216",events:[
+    {month:"ashadha",paksha:"shukla",tithi:10},{month:"jyeshtha",paksha:"shukla",tithi:2},
+    {month:"pausha",paksha:"shukla",tithi:11},{month:"magha",paksha:"shukla",tithi:12}
+   ],note:"पृ.216 पर सोपपदा अनध्याय; पृ.213 का सामान्य प्रयोजन इन्हें विद्यारम्भ-विचार से जोड़ता है।"},
+   {kind:"chaturmasya-dvitiya",authority:"Piyushadhara on MC 5.54, printed p.217",monthBasis:"कृष्णादि मास-गणना स्पष्टतः निर्दिष्ट",events:[
+    {month:"ashadha",paksha:"krishna",tithi:2},{month:"kartika",paksha:"krishna",tithi:2},{month:"phalguna",paksha:"krishna",tithi:2}
+   ],note:"गर्ग-वचन: आषाढ, ऊर्ज (कार्तिक), फाल्गुन कृष्ण द्वितीया; पृ.217 पर कृष्णादि मास-गणना स्पष्ट है।"},
+   {kind:"ashtaka",authority:"Piyushadhara on MC 5.54, printed p.217",monthBasis:"स्मृति-पाठ के अनुसार कृष्णपक्ष; मास-विभाजन को मूल रूप में रखें",months:["pausha","magha","phalguna","ashvina"],paksha:"krishna",tithiPhases:[7,8,9],note:"तीन अष्टकाएँ पौषादि तीन मासों में, एक आश्विन में; प्रत्येक अष्टका सप्तमी-आदि तीन दिन कही गई है।"},
+   {kind:"sankranti",authority:"Piyushadhara on MC 5.54, printed p.216",definition:"सूर्यस्य निरयनसंक्रांतिदिनम्",note:"सिर्फ राशि-परिवर्तन का क्षण नहीं; स्थानीय दिन-सीमा और संक्रान्ति-समय का निर्णय अलग आवश्यक।"},
+   {kind:"hari-shayana-bodhana",authority:"Vriddha Manu quoted in Piyushadhara, printed p.217",events:["हरि-शयन","हरि-बोधन"],note:"उद्धरण में दोनों पर्वों पर अनध्याय कहा है; तिथि/व्रत-निर्णय का स्वतंत्र स्रोत-सामंजस्य आवश्यक।"}
+  ],
   sectionWitnesses:[
    {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed p.343 (scan collation supplied in this conversation)",heading:"अथ विद्यारम्भः",scope:"मदनरत्न के नृसिंह का अक्षरस्वीकृति-वचन और श्रीधर का प्रोक्ताक्षरस्वीकृति-वचन इसी विद्यारम्भ-शीर्षक के अंतर्गत संकलित हैं; शीर्षक-संरचना से इन्हें अलग सार्वजनिक गतिविधि मानना उचित नहीं।"},
    {authority:"Nirnaya Sindhu, Setu commentary, 1913 printed pp.343–344 (scan collation supplied in this conversation)",heading:"अथ धनुर्विद्या",scope:"धनुर्विद्या पृथक् शीर्षक है; दीपिका का शनिवार/अश्विनी पाठांतर विद्यारम्भ-नियम में न मिलाएँ।"}
@@ -90,7 +115,7 @@ export function ceremonyScreen(id,input={}){
  if(r.uttarayana)check("ayana",ayana,v=>v==="U");
  if(r.months)check("month",month,v=>r.months.includes(v));
  if(r.missingEvidence)missing.push(...r.missingEvidence);
- return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],nakshatraWitnesses:r.nakshatraWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],textualVariants:r.textualVariants??[]};
+ return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],nakshatraWitnesses:r.nakshatraWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]};
 }
 // MC vastu 12, verse numbering varies (Muhurtraj cites 19).
 // Ritual foundation corner only; never structural or safety advice.
