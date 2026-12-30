@@ -129,6 +129,12 @@ test("Vidyarambha keeps its source-backed tithi and weekday core but never certi
  assert.deepEqual(result.sectionWitnesses.map(x=>x.heading),["अथ विद्यारम्भः","अथ धनुर्विद्या"]);
  assert.ok(result.sectionWitnesses[0].scope.includes("इसी विद्यारम्भ-शीर्षक"));
  assert.ok(result.sectionWitnesses[1].scope.includes("पृथक् शीर्षक"));
+ assert.equal(result.nirnayaSindhuVidyarambhaWitnesses.length,4);
+ assert.ok(result.nirnayaSindhuVidyarambhaWitnesses[0].text.includes("स्वक्रितिं"));
+ assert.ok(result.nirnayaSindhuVidyarambhaWitnesses[1].text.includes("अनध्यायान्विना"));
+ assert.ok(result.nirnayaSindhuVidyarambhaWitnesses[2].printedVariants.includes("राशौ"));
+ assert.ok(result.nirnayaSindhuVidyarambhaWitnesses[2].comparison.includes("लग्ने"));
+ assert.ok(result.nirnayaSindhuVidyarambhaWitnesses[3].text.includes("स्वां विद्यां च"));
  const dateEvidence=result.anadhyayaDateEvidence;
  assert.equal(dateEvidence.find(x=>x.kind==="manvadi").events.length,14);
  assert.equal(dateEvidence.find(x=>x.kind==="yugadi").events.length,4);
