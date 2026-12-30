@@ -344,7 +344,24 @@ $("form").addEventListener("submit",async e=>{
 updateModeAvailability();
 updateMode();
 renderFolkSaying();
-if(window.parent!==window&&typeof ResizeObserver==="function"){
- const notify=()=>window.parent.postMessage({type:"ohd-krishi-height",height:Math.ceil(document.querySelector("main").getBoundingClientRect().height)},"https://ourhindudharm.blogspot.com");
- new ResizeObserver(notify).observe(document.querySelector("main"));notify();
+if(window.parent!==window){
+ const main=document.querySelector("main");
+ let queued=false;
+ const notify=()=>{
+  queued=false;
+  const height=Math.ceil(Math.max(document.documentElement.scrollHeight,document.body.scrollHeight,main?.getBoundingClientRect().height||0));
+  window.parent.postMessage({type:"ohd-krishi-height",height},"https://ourhindudharm.blogspot.com");
+ };
+ const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(notify)};
+ if(typeof ResizeObserver==="function"){
+  const observer=new ResizeObserver(schedule);
+  observer.observe(document.documentElement);
+  if(document.body)observer.observe(document.body);
+  if(main)observer.observe(main);
+ }
+ if(typeof MutationObserver==="function"&&main)new MutationObserver(schedule).observe(main,{childList:true,subtree:true,characterData:true,attributes:true});
+ window.addEventListener("load",schedule);
+ window.addEventListener("resize",schedule,{passive:true});
+ if(document.fonts?.ready)document.fonts.ready.then(schedule);
+ schedule();
 }
