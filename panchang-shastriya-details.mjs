@@ -289,6 +289,7 @@ function sourceUrlPriority(url,workId){
 export function getShastriyaSourceGroups(data){
   if(!data||typeof data!=="object")return [];
   const groups=new Map();
+  const allowExternalLinks=data.externalLinks!==false;
   const addWorkFragment=(label,url,continuationWork=null)=>{
     const text=String(label||"").trim();
     if(!text)return continuationWork;
@@ -297,10 +298,10 @@ export function getShastriyaSourceGroups(data){
     const known=Boolean(work);
     const id=work?.id||(url?"url:"+String(url):"text:"+normalizeCitationText(text));
     const title=work?.title||(url?"अन्य ग्रंथ-संदर्भ":text.split(/[—–-]/u)[0].trim());
-    const matchForUrl=known?sourceUrlMatchesWork(url,work.id):Boolean(url);
+    const matchForUrl=allowExternalLinks&&(known?sourceUrlMatchesWork(url,work.id):Boolean(url));
     let group=groups.get(id);
     if(!group){
-      group={id,title,url:work?.defaultUrl||null,kind:work?.kind||"text",references:[],_urlPriority:0,_seen:new Set()};
+      group={id,title,url:allowExternalLinks?(work?.defaultUrl||null):null,kind:work?.kind||"text",references:[],_urlPriority:0,_seen:new Set()};
       groups.set(id,group);
     }
     const key=normalizeCitationText(text);
@@ -392,6 +393,7 @@ export function getShastriyaDetails(kind, name, paksha){
         ["प्रहर की अवधि — पाठ-सीमा","निर्णयसागर १९४५, पीयूषधारा, मुद्रित पृ. ३६–३७ में मुख-प्रहर की आरम्भिक ५ घटी, पुच्छ-प्रहर की अन्तिम ३ घटी और तिथि के आरम्भ से प्रहर-क्रम स्पष्ट है। करण आधी तिथि है; टीका भद्रा के प्रहर-क्रम को चार प्रहर आगे रखकर समझाती है, जिससे तिथि में आठ प्रहरों का क्रम बनता है। परन्तु इन पृष्ठों में छोटी-बड़ी वास्तविक तिथि के अनुसार मुख की ५ और पुच्छ की ३ घटी को बदलने का स्पष्ट अनुपात नहीं दिया गया। इसलिए अनुमानित घड़ी-समय नहीं निकाले जाते। काश्यप की ३०-नाड़ी अंग-सारणी का त्रैराशिक अलग पद्धति है; उसे रत्नमाला के ५/३ घटी-खंडों पर लागू न करें।"],
         ["स्रोत-भेद व उपयोग","नारदपुराण का अंग-नाम/फल, काश्यप की ३०-नाड़ी अंग-काल गणना और मुहूर्तचिन्तामणि/रत्नमाला की तिथि-प्रहर पद्धति अलग-अलग विषय हैं। दैनिक पंचांग में निवास और दिन-रात्रि की स्थिति सूचना के लिए है; विवाह, गृहप्रवेश, व्यापार या अन्य कर्म का पूर्ण मुहूर्त-निर्णय अलग नियमों और परम्पराओं के अनुसार किया जाता है।"]
       ],
+      externalLinks:false,
       source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण १.४३–४५; पीयूषधारा टीका, निर्णयसागर प्रेस, १९४५, मुद्रित पृ. ३५–३७; नारदपुराण, पूर्वभाग ५६.२२१–२२३।"
     };
   }
