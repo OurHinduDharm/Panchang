@@ -101,8 +101,8 @@ const rules={
     {month:"ashadha",paksha:"shukla",tithi:10},{month:"jyeshtha",paksha:"shukla",tithi:2},
     {month:"pausha",paksha:"shukla",tithi:11},{month:"magha",paksha:"shukla",tithi:12}
    ],note:"पृ.216 पर सोपपदा अनध्याय; पृ.213 का सामान्य प्रयोजन इन्हें विद्यारम्भ-विचार से जोड़ता है।"},
-   {kind:"chaturmasya-dvitiya",authority:"Piyushadhara on MC 5.54, printed p.217",monthBasis:"कृष्णादि मास-गणना; टीका मूल मास-संज्ञाओं का रूपान्तर स्वयं देती है",sourceMonthLabels:["आषाढ","ऊर्ज","फाल्गुन"],events:[
-    {month:"chaitra",paksha:"krishna",tithi:2,sourceMonth:"आषाढ"},{month:"shravana",paksha:"krishna",tithi:2,sourceMonth:"ऊर्ज"},{month:"margashirsha",paksha:"krishna",tithi:2,sourceMonth:"फाल्गुन"}
+   {kind:"chaturmasya-dvitiya",authority:"Piyushadhara on MC 5.54, printed p.217",monthBasis:"कृष्णादि मास-गणना; टीका मूल मास-संज्ञाओं का रूपान्तर स्वयं देती है",sourceMonthLabels:["आषाढ","फाल्गुन","ऊर्ज"],events:[
+    {month:"chaitra",paksha:"krishna",tithi:2,sourceMonth:"आषाढ"},{month:"shravana",paksha:"krishna",tithi:2,sourceMonth:"फाल्गुन"},{month:"margashirsha",paksha:"krishna",tithi:2,sourceMonth:"ऊर्ज"}
    ],note:"गर्ग-वचन के आषाढ, ऊर्ज और फाल्गुन कृष्ण द्वितीया को टीका कृष्णादि मास-गणना में चैत्र, श्रावण और मार्गशीर्ष कृष्ण द्वितीया कहती है; event month इसी टीका-निर्दिष्ट mapping पर है।"},
    {kind:"ashtaka",authority:"Piyushadhara on MC 5.54, printed p.217",monthBasis:"स्मृति-पाठ के अनुसार कृष्णपक्ष; मास-विभाजन को मूल रूप में रखें",months:["pausha","magha","phalguna","ashvina"],paksha:"krishna",tithiPhases:[7,8,9],note:"तीन अष्टकाएँ पौषादि तीन मासों में, एक आश्विन में; प्रत्येक अष्टका सप्तमी-आदि तीन दिन कही गई है।"},
    {kind:"sankranti",authority:"Piyushadhara on MC 5.54, printed p.216",definition:"सूर्यस्य निरयनसंक्रांतिदिनम्",note:"सिर्फ राशि-परिवर्तन का क्षण नहीं; स्थानीय दिन-सीमा और संक्रान्ति-समय का निर्णय अलग आवश्यक।"},
