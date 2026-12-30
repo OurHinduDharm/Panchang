@@ -210,13 +210,16 @@ test("Annaprashana does not turn unresolved or unsupported readings into hard bl
   assert.ok(!moonFirst.missing.includes("full-moon-lagna-exception"));
   const tenthOccupied=evaluateRow({...base,
     grahas:{...base.grahas,jupiter:{...base.grahas.jupiter,house:10}}},request,day);
-  assert.ok(tenthOccupied.missing.includes("tenth-house-purity-scope"));
+  assert.ok(tenthOccupied.failed.includes("occupied-tenth"));
+  assert.ok(!tenthOccupied.missing.includes("tenth-house-purity-scope"));
+  assert.equal(tenthOccupied.placementMatches.jupiter,false,
+    "the tenth house is excluded from the kendra placement list when kha-shuddhi applies");
   const tenthClearGrahas=Object.fromEntries(Object.entries(base.grahas).map(([name,p])=>
     [name,{...p,house:p.house===10?9:p.house}]));
   assert.ok(Object.values(tenthClearGrahas).every(p=>p.house!==10));
   const tenthClear=evaluateRow({...base,grahas:tenthClearGrahas},request,day);
-  assert.ok(tenthClear.missing.includes("tenth-house-purity-scope"),
-    "an empty tenth house is not silently certified while kha-shuddhi scope is unresolved");
+  assert.ok(!tenthClear.missing.includes("tenth-house-purity-scope"));
+  assert.ok(!tenthClear.failed.includes("occupied-tenth"));
   assert.ok(!tenthOccupied.failed.includes("occupied-tenth"));
   assert.equal(tenthOccupied.placementMatches.jupiter,true,"benefic in the tenth is a kendra placement; kha-shuddhi remains separately unresolved");
 });
