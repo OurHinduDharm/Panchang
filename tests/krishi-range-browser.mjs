@@ -51,6 +51,14 @@ try{
  const guide=await readFile(resolve(root,"docs/krishi-panchang-blogger-snippet.html"),"utf8");
  assert.match(guide,/<h3>कणमर्दन \(मड़ाई\)<\/h3>/);
  assert.match(guide,/<h3>कृषि-पाराशर 132 — पकी फसल की कटाई<\/h3>/);
+ assert.match(guide,/scrolling="no"/);
+ assert.match(guide,/e\\.origin!==["\x27]https:\\/\\/ourhindudharm\\.github\\.io["\x27]/);
+ assert.match(guide,/e\\.source!==frame\\.contentWindow/);
+ assert.match(guide,/frame\\.style\\.height=Math\\.min\\(20000,Math\\.ceil\\(d\\.height\\)\\)\\+"px"/);
+ const embeddedPage=await readFile(resolve(root,"krishi-panchang-page.mjs"),"utf8");
+ assert.match(embeddedPage,/document\\.documentElement\\.scrollHeight/);
+ assert.match(embeddedPage,/new ResizeObserver\\(schedule\\)/);
+ assert.match(embeddedPage,/new MutationObserver\\(schedule\\)/);
  await page.locator("#date").fill("2027-06-22"); // Tuesday, explicit seed prohibition.
  await page.locator("#activity").selectOption("seedSowing");
  await waitForCalculation();
