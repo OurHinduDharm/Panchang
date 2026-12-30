@@ -162,7 +162,7 @@ test("Vidyarambha keeps its source-backed tithi and weekday core but never certi
  assert.ok(result.sourceScanProvenance[1].scanLeaves.includes("n390"));
  assert.deepEqual(result.anadhyayaRuleMatrix.map(x=>x.kind),["nitya","naimittika","sopapada","manvadi-yugadi","chaturmasya-dvitiya","ashtaka","nirayana-sankranti","hari-shayana-bodhana","pradosha-previous-day","nirnaya-sindhu-vasishtha-prev-next"]);
  assert.ok(result.anadhyayaRuleMatrix.find(x=>x.kind==="pradosha-previous-day").scope.includes("प्रदोष-सद्भाव"));
- assert.ok(result.anadhyayaRuleMatrix.find(x=>x.kind==="nirnaya-sindhu-vasishtha-prev-next").texts[0].includes("अपरेहनि"));
+ assert.ok(result.anadhyayaRuleMatrix.find(x=>x.kind==="nirnaya-sindhu-vasishtha-prev-next").texts[0].includes("पूर्वेद्युस्तस्य चैवापरेहनि"));
  assert.equal(result.anadhyayaPolicyProfiles.defaultProfile,null);
  assert.deepEqual(result.anadhyayaPolicyProfiles.profiles.map(x=>x.id),["piyushadhara_pradosha_only","strict_vasishtha_prev_next_day"]);
  assert.ok(result.anadhyayaPolicyProfiles.profiles.every(x=>x.enabledByDefault===false));
