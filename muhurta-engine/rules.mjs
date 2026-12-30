@@ -46,16 +46,38 @@ export function marriagePlacements(g,lagna){
   return {failed,relieved,pending,source:"MC 6.86–88"};
 }
 
+// MC 5.17–18 elective age pattern. The month is supplied explicitly:
+// converting a civil birth date to a ritual month-count is tradition-dependent.
+export function annaprashanaAgeEligibility({ageMonths,childSex,ageRule="mc-elective"}={}){
+  if(ageRule==="grhya-primary")return {status:"unresolved",missing:["grhya-age-profile"],source:"family Grhya text required"};
+  if(ageRule!=="mc-elective")throw new RangeError("Unknown Annaprashana age rule");
+  if(!Number.isInteger(ageMonths)||ageMonths<1||ageMonths>12||!['boy','girl'].includes(childSex))
+    return {status:"unresolved",missing:[!Number.isInteger(ageMonths)||ageMonths<1||ageMonths>12?"age-months":"child-sex"],source:"MC 5.17–18"};
+  const permitted=childSex==="boy"?[6,8,10,12]:[5,7,9,11];
+  return {status:permitted.includes(ageMonths)?"eligible":"ineligible",ageMonths,childSex,
+    permittedMonths:permitted,source:"MC 5.17–18"};
+}
+
 function annaprashana(row,request,day,decision){
   const {grahas:g,lagna,limbs}=row,{failed,missing,pending,relieved}=decision;
-  // MC 5.17–18. Age/month eligibility is a distinct prerequisite,
-  // not implied by selecting the ceremony or a Grhya/elective timing mode.
-  // Until the birth-relative month rule is implemented with an explicit
-  // tradition and sex input, never return a matched Annaprashana interval.
-  missing.push("age-and-readiness");
-  if(!["grhya-primary","elective"].includes(request.timing))missing.push("timing");
-  else if(request.timing==="grhya-primary")relieved.push("grhya-primary-planet-phases");
-  else requirePhases(row,decision);
+  // The family's Grhya prescription takes priority. The MC elective age
+  // pattern is applied only when the user explicitly selects elective timing.
+  if(!["grhya-primary","elective"].includes(request.timing)){
+    missing.push("timing","age-and-readiness");
+  }else if(request.timing==="grhya-primary"){
+    relieved.push("grhya-primary-planet-phases");
+    decision.ageEligibility=annaprashanaAgeEligibility({ageRule:"grhya-primary"});
+    missing.push("grhya-age-profile");
+  }else{
+    requirePhases(row,decision);
+    const age=annaprashanaAgeEligibility({ageMonths:request.ageMonths,childSex:request.childSex});
+    decision.ageEligibility=age;
+    if(age.status==="eligible")decision.pending=decision.pending.filter(x=>x!=="age-and-readiness");
+    else if(age.status==="ineligible"){
+      failed.push("age-month-not-permitted");
+      decision.pending=decision.pending.filter(x=>x!=="age-and-readiness");
+    }else missing.push(...age.missing,"age-and-readiness");
+  }
 
   if(limbs.tithi>15)failed.push("krishna");
   if(row.start>=day.midday)failed.push("outside-forenoon");
