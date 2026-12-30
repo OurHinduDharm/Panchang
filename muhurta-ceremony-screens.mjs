@@ -52,7 +52,7 @@ const rules={
    {authority:"Nrisimha, quoted in Piyushadhara on MC 5.38, printed p.198 / Archive.org leaf n198",text:"शुभा पापाश्च रंध्रस्था सर्वे नेष्टा सदा ग्रहा । भ्रातृषष्ठायकर्मस्था पापा सर्वे शुभावहा ॥ शुभा केंद्रत्रिकोणस्था धनभ्रातृगता शुभा । सर्वे लाभे प्रशस्ताः स्युरक्षरग्रहणे शिशोः ॥",commentary:"अक्षरग्रहणं विद्योपलक्षणम् । इति विद्यारंभः ॥",scope:"टीका इसे सामान्य विद्यारम्भ तक स्पष्ट रूप से बढ़ाती है।"},
    {authority:"Nrisimha house-word interpretation, Piyushadhara 1945 printed p.198",houseRules:[
     {group:"all planets",houses:[8],result:"inauspicious",sourceTerm:"रंध्रस्था"},
-    {group:"malefic planets",houses:[3,6,10,11],result:"auspicious",sourceTerm:"भ्रातृषष्ठायकर्मस्था"},
+    {group:"malefic planets",houses:[3,6,10],result:"auspicious",sourceTerm:"भ्रातृषष्ठायकर्मस्था"},
     {group:"benefic planets",houses:[1,2,3,4,5,7,9,10],result:"auspicious",sourceTerm:"केंद्रत्रिकोणस्था धनभ्रातृगता"},
     {group:"all planets",houses:[11],result:"praised",sourceTerm:"सर्वे लाभे प्रशस्ताः"}
    ],scope:"भाव-संज्ञा: भ्रातृ=3, षष्ठ=6, कर्म=10, लाभ=11, धन=2; केन्द्र=1,4,7,10 और त्रिकोण=1,5,9। 8वाँ सभी ग्रहों के लिए अनिष्ट; 11वाँ सभी ग्रहों के लिए प्रशस्त।"},
