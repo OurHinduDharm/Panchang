@@ -6314,12 +6314,43 @@ praharHtml += `
  let bhadraPartsHtml = "";
  if(bhadra.available){
   const zone=selectedLocation?.timeZone || "Asia/Kolkata";
-  const startDate=getIsoDateInTimeZone(bhadra.start,zone);
-  const endDate=getIsoDateInTimeZone(bhadra.end,zone);
-  const bhadraTime=startDate!==endDate
-    ? formatDateTimeHindi(bhadra.start)+" से "+formatDateTimeHindi(bhadra.end)+" तक"
-    : formatTimeRange(bhadra.start,bhadra.end);
-  bhadraPartsHtml=`<div class="time-row"><b>भद्रा</b><span>${bhadraTime}</span></div>`;
+  const interval=(start,end)=>{
+    const a=getIsoDateInTimeZone(start,zone),b=getIsoDateInTimeZone(end,zone);
+    return a!==b
+      ? formatDateTimeHindi(start)+" से "+formatDateTimeHindi(end)+" तक"
+      : formatTimeRange(start,end);
+  };
+  const bhadraPaksha=bhadra.pakshaKey==="Shukla"?"शुक्ल पक्ष":bhadra.pakshaKey==="Krishna"?"कृष्ण पक्ष":"";
+  const bhadraTithi=Number.isInteger(bhadra.tithiIndex)
+    ? (tithiHindi[bhadra.tithiIndex%15]||"")
+    : "";
+  const tithiText=bhadraPaksha&&bhadraTithi
+    ? bhadraPaksha+" "+bhadraTithi+(bhadra.bhadraHalf?" — "+bhadra.bhadraHalf:"")
+    : "तिथि-विभाग उपलब्ध नहीं";
+  const residenceHtml=(bhadra.residences||[]).map(row=>{
+    const rashi=rashiHindi[row.rashiIndex]||"";
+    return `<div class="time-row"><b>${rashi} — ${row.niwas}</b><span>${interval(row.start,row.end)}</span></div>`;
+  }).join("");
+  const periodHtml=(bhadra.displayPeriods||[])
+    .filter(row=>row.state==="avoid"||row.state==="relief")
+    .map(row=>{
+      const label=row.reason==="day-night"?"दिन/रात्रि परिहार"
+        :row.state==="avoid"?"भद्रा-दोष काल":"निवासानुसार परिहार";
+      return `<div class="time-row"><b>${label}</b><span>${interval(row.start,row.end)}</span></div>`;
+    }).join("");
+  const mukhaPuccha=bhadra.mukhaPrahar&&bhadra.pucchaPrahar
+    ? `<div class="time-row"><b>मुख / पुच्छ</b><span>${bhadra.mukhaPrahar}वाँ / ${bhadra.pucchaPrahar}वाँ प्रहर</span></div>`
+    : "";
+  const bhadraTime=interval(bhadra.start,bhadra.end);
+  bhadraPartsHtml=`
+    <div class="time-row"><b>भद्रा काल</b><span>${bhadraTime}</span></div>
+    <div class="time-row"><b>सम्बद्ध तिथि</b><span>${tithiText}</span></div>
+    ${residenceHtml}
+    ${bhadra.shastriyaPhal?`<div style="font-size:12px;line-height:1.55;margin:2px 0 8px;">${bhadra.shastriyaPhal}</div>`:""}
+    ${periodHtml}
+    ${bhadra.pariharaText?`<div style="font-size:12px;line-height:1.55;margin:2px 0 8px;">${bhadra.pariharaText}</div>`:""}
+    ${mukhaPuccha}
+  `;
  }else{
   bhadraPartsHtml='<div class="time-row"><b>भद्रा</b><span>नहीं है</span></div>';
  }
