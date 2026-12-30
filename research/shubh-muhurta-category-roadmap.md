@@ -437,3 +437,16 @@ Jain Quantum के पूर्ण पुस्तक-पाठ में 1945 
 - दोनों में साझा astronomical / Panchang calculation core और अलग activity rule profiles रहेंगे। Personal profile सामान्य profile की शर्तों को स्वतः override नहीं करेगी।
 - व्यक्तिगत पृष्ठ का UI तभी सक्रिय होगा जब जन्मकुण्डली, ग्रह-भाव, लग्न, timezone/place validation, privacy handling और activity-specific tests तैयार हों। तब तक कोई अधूरी जन्म-विवरण form सार्वजनिक नहीं होगी।
 - अभी इस PR में केवल architecture decision दर्ज है; कोई Blogger page, public link, calculation या selector परिवर्तन नहीं।
+
+
+## 2026-12-30 — अन्नप्राशन आयु-पात्रता का प्रथम implementation
+
+- `annaprashanaAgeEligibility()` को `muhurta-engine/rules.mjs` में स्वतंत्र pure evaluator बनाया और engine public exports में जोड़ा।
+- ऐच्छिक मुहूर्त के लिए स्पष्ट input contract: `ageMonths` (1–12 के भीतर परम्परा द्वारा निर्धारित मास-संख्या) और `childSex` (`boy` / `girl`)। MC 5.17–18 के सीमित elective profile में बालक के लिए 6, 8, 10, 12 तथा बालिका के लिए 5, 7, 9, 11 मास स्वीकार्य हैं।
+- यह function जन्मतिथि से आयु-मास स्वयं नहीं निकालता। चान्द्र/सौर मास-गणना, जन्म-मास को गिनने की परम्परा और गृह्यसूत्र-भेद का निर्णय हुए बिना civil DOB से स्वतः age-month बनाना अनुचित होगा। इसलिए caller को स्पष्ट मास-संख्या देनी होगी।
+- गृह्यसूत्र-प्राथमिक समय पर MC elective मास-सूची स्वतः लागू नहीं होती; उसके लिए `grhya-age-profile` अभी unresolved रहता है। किसी अज्ञात गृह्यसूत्र-नियम को अनुमान से eligible नहीं बनाया जाता।
+- ऐच्छिक समय में गलत/अनुपलब्ध आयु या लिंग unresolved है; अनुमत सूची से बाहर मास excluded है। पात्र मास होने पर ही `age-and-readiness` pending हटता है।
+- Unit tests में बालक/बालिका की अनुमत और निषिद्ध मास-संख्या, missing/invalid input, unknown rule, गृह्यसूत्र-primary unresolved तथा engine integration की जाँच जोड़ी गई।
+- अन्नप्राशन अभी भी public allowlist से बाहर है। जन्मराशि/जन्मलग्न, ग्रह-भाव, तिथि-क्षय, नक्षत्र-मतभेद तथा अन्य pending नियम पूरे हुए बिना इसे पूर्ण मुहूर्त नहीं कहा जाएगा।
+
+**सीमा:** अभी आयु-मास eligibility का स्वतंत्र evaluator ही पूरा हुआ है; DOB-to-age conversion, गृह्यसूत्र profile registry, readiness/feeding suitability, शेष ग्रह-भाव exceptions और public UI जानबूझकर लागू नहीं किए गए।
