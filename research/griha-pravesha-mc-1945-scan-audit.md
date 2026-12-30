@@ -122,7 +122,7 @@
 ### अगला implementation चरण
 1. इस scan witness को वर्तमान code के source metadata से जोड़ें और पुराने generic `scan-collation-of-muhurtachintamani-pages` pending item को केवल तभी हटाएँ जब संबंधित सभी page readings की code-level provenance दर्ज हो।
 2. पृ.443–447 के प्रत्येक rule का source-scope matrix बनाएं: all-three / apurva-only / supoorva-only / dvandvabhaya-only / uncertain।
-3. दिशा-तिथि, वाम-सूर्य और चन्द्र-लग्न स्थान के लिए अलग pure diagnostic functions तथा exhaustive unit tests लिखे जा चुके हैं; आगे इनके subtype-scope की पुष्टि करें।
+3. दिशा-तिथि, वाम-सूर्य, द्वार-दिशा नक्षत्र और चन्द्र-लग्न स्थान के लिए अलग pure diagnostic functions तथा exhaustive unit tests लिखे जा चुके हैं; आगे इनके subtype-scope की पुष्टि करें।
 4. 4th/8th house emptiness, Moon houses, benefic/malefic placements और Janma-relative rules के लिए exact source-derived tests लिखें।
 5. sunrise-day clipping, missing-input behavior और multi-year regression जाँचें।
 6. सभी unresolved scopes बंद होने और तीनों profiles के स्वतंत्र tests पास होने तक publication gate बंद रखें।
