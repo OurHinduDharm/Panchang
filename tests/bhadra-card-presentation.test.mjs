@@ -29,4 +29,8 @@ test("detailed Bhadra knowledge remains in the dedicated Muhurta Gyan guide",()=
   assert.match(bhadra,/नारदपुराण के छह अंग/);
   assert.match(bhadra,/काश्यप अंग-काल गणना/);
   assert.match(bhadra,/रत्नमाला — मुख एवं पुच्छ/);
+  assert.match(bhadra,/externalLinks:false/);
+  assert.match(bhadra,/मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण १\.४३–४५/);
+  assert.match(bhadra,/नारदपुराण, पूर्वभाग ५६\.२२१–२२३/);
+  assert.doesNotMatch(bhadra,/url:|extraSource:/);
 });
