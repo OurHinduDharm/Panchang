@@ -138,3 +138,8 @@
 उपलब्ध e-Bharati प्रति के शीर्षक-पृष्ठ पर संवत् 1963 / शक 1828 अंकित है; Wikimedia Commons और NDLI 1906 date metadata देते हैं। *Muhūrta Cintāmaṇi* fifth-edition (1945) title page राम दैवज्ञ को मूल लेखक, गोविन्द को Pīyūṣadhārā टीकाकार और नारायण राम आचार्य को editor/reviser दिखाता है।
 
 यह 11→12 को traditional/parallel Vedha pairing के रूप में बहुत मजबूत बनाता है, पर Phaladīpikā 26.6 के printed प्राप्ति और 1.15 glossary को emend नहीं करता। अतः MVP में छठा बुध-pair अभी लागू नहीं होगा।
+
+
+## 31 दिसम्बर 2026 — Nārada gloss count evidence qualification
+
+Gemini की नवीन 300-DPI crop रिपोर्ट छह संख्याएँ `5,3,9,1,8,12` बताती है; पूर्व OCR/search transcription सात `5,3,9,1,7,8,12` देता था। Crop इस सत्र में स्वतंत्र रूप से नहीं खुला, इसलिए अतिरिक्त `7` को resolved न मानें; scan-vs-OCR discrepancy खुली है। 1783 manuscript `MS_00000312` का catalogue metadata corroborated, पर folio scan और Gochar 12.4 text उपलब्ध नहीं। Mercury 11→12 traditional pair strongly supported; Phaladīpikā 26.6 remains unresolved and not executable. See `notes/2026-12-31-narada-samhita-scan-collation-followup.md`।
