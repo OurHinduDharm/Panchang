@@ -541,3 +541,14 @@ Gemini ने 300-DPI crop के आधार पर Hindi gloss में छ�
 मूल printed Nārada p.101 / scan p.108 page-image की प्रत्यक्ष पुनः-जाँच में हिन्दी gloss की वेध-सूची `५ । ३ । ९ । १ । ८ । १२ ।` (छह संख्याएँ) पढ़ी गई। `१` और `८` के बीच `७` नहीं है; पूर्व OCR/द्वितीयक transcription का अतिरिक्त `७` **खारिज** है। पुरानी “scan-vs-OCR pending” स्थिति superseded है।
 
 MS_00000312 की पूरी 48-page Wikimedia PDF scan उपलब्ध है; उसके folio images का प्रारम्भिक निरीक्षण हुआ। folio 22–23 के आसपास `गोचरमार्ग` जैसा provisional cue दिखता है, लेकिन बुध-वेध/नारद 12.4-equivalent verse अभी positively identified और transcribed नहीं। अतः manuscript status **scan available; target passage not yet identified** है, “scan unavailable” नहीं। 37-chapter catalogue description और printed witness की chapter count/contents के कारण recension relation अभी unresolved है। विस्तृत note: `notes/2026-12-31-ms-00000312-folio-scan-review.md`।
+
+
+
+## 31 दिसम्बर 2026 — MS_00000312 का बुध-वेध पांडुलिपि-साक्ष्य
+
+Gemini की folio-level scan report अब MS_00000312 में बुध-वेध 12.4 को folio 16 / PDF page-index 17 पर locate करती है। Reported diplomatic reading “धीअंकाद्याष्टांत्यखेटैः ... जन्मतोऽविधुभिः” में अंतिम “अंत्य” = 12 है। Final colophon का Śaka 1705 / Śobhakṛt year 1783 के साथ मेल खाता है। इससे Nārada tradition का 11→12 बुध-वेध अब pre-print manuscript-level पर strongly corroborated है। Earlier “गोचरमार्गजं” clue folio 22 verso के marriage section में है, Gocharādhyāya में नहीं।
+
+Variants/limits: manuscript report में Vedha sequence से “त्रि” (3) अनुपस्थित है; Moon-exclusion पद “अविधुभिः” printed “व्यब्जकैः” से अलग है। Contents index में Gocharādhya item 16 और chapter-ending formula में 12 का numbering difference है। Shared verse sequence strongly supports common textual family with printed Nārada, but direct descent/exact recension remains unproven. Dedicated note: `notes/2026-12-31-ms-00000312-gochar-adhyaya-mercury-vedha-collation.md`।
+
+**Phaladīpikā 26.6 अलग प्रश्न है:** उसका extant printed “प्राप्तिगैः” और internal 1.15 glossary 11वें की ओर हैं। Nārada manuscript Phaladīpikā का मूल पाठ नहीं है; इसलिए sixth Mercury pair अब भी unresolved और executable fixture से बाहर है।
+
