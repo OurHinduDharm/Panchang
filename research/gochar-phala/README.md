@@ -19,6 +19,8 @@
 
 - `rule-register.md` — ग्रह/राशि/भाव/वेध/अष्टकवर्ग नियमों का स्रोत रजिस्टर।
 - `mvp-readiness-audit.md` — Moon-sign MVP की नियम-लागूता, exclusions, event model और implementation/test gates.
+- `fixtures/phaladeepika-1950-ch26-vedha.json` — 1950 Phaladīpikā 26.3–8 का research-only machine-readable table; कोई production approval नहीं।
+- `fixtures/phaladeepika-1950-ch26-vedha.test.mjs` — fixture integrity, 1,008 Moon-house placement cases, 432 pair-house mappings और चार named exceptions की data checks। चलाएँ: `node --test research/gochar-phala/fixtures/phaladeepika-1950-ch26-vedha.test.mjs`; यह prediction engine test नहीं है।
 - `event-model.md` — फलादेश बदलने वाले astronomical/astrological events और validity intervals।
 - `test-vectors.md` — स्वतंत्र रूप से जाँचे गए representative cases।
 - `open-questions.md` — स्रोत-विवाद, अपवाद और unresolved decisions।
