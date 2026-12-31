@@ -93,3 +93,17 @@ Gemini का व्याकरण/छन्द विश्लेषण शो
 - `प्राप्ति` से `अन्त्य` या किसी अन्य reading तक पहुँचने का कोई manuscript/printing history — अनुमान नहीं।
 
 कोई production code, public prediction text, UI, CI, deployment, merge या branch-history rewrite इस शोध-नोट के कारण नहीं हुआ।
+
+
+## 8. 31 दिसम्बर 2026 — Nārada Saṃhitā 12.4 का scan-पृष्ठ मिला
+
+पिछले खंड में “मूल नारद ग्रंथ का विशिष्ट अध्याय/श्लोक/संस्करण अभी नहीं मिला” उस समय उपलब्ध साक्ष्य की स्थिति थी। इसके बाद Gemini ने Nārada Saṃhitā 12.4 का मुद्रित witness पहचाना; इस सत्र में e-Bharati PDF का पृष्ठ-चित्र भी खोला गया। विस्तृत समीक्षा: [Nārada Saṃhitā 12.4 — बुध के वेध का स्वतंत्र पाठ-साक्ष्य](./2026-12-31-narada-samhita-chapter-12-mercury-vedha-source.md)।
+
+अद्यतन:
+- मुद्रित p.101 / scan p.108 पर श्लोक 12.4 का दूसरा पाद अन्त्य-पाठ का समर्थन करता है। अतः 11→12 के लिए अब एक स्वतंत्र scan-attested Nārada Saṃhitā printed witness उपलब्ध है।
+- उसी पृष्ठ की हिन्दी भाषाटीका की संख्या-सूची scan में ५।३।९।१।७।८।१२ दिखाती है — छह के बजाय सात संख्याएँ। इस अतिरिक्त ७ को हटाकर सूची को मनचाहा छह-पद रूप न दें; इसे commentary/print anomaly के रूप में दर्ज किया गया है।
+- उपलब्ध e-Bharati प्रति के title page पर माघे संवत् १९६३, शाके १८२८ छपा है; Wikimedia Commons catalogue 1906 कहता है। PDF filename में 1965 होना publication date नहीं। Gemini का 1967 edition claim किसी अन्य impression से जुड़ा हो सकता है, पर इस प्रति का title-page evidence 1963/1828 है।
+- Muhūrta Cintāmaṇi के 1945 fifth-edition title page पर राम दैवज्ञ मूल लेखक, गोविन्द की Pīyūṣadhārā टीका, और नारायण राम आचार्य संशोधक/सम्पादक के रूप में पहचाने गए।
+- Nārada Saṃhitā के शीर्षक/मुद्रित attribution से उसके मूल ऐतिहासिक लेखक या प्राचीन पाठ-परंपरा का critical proof नहीं मिलता। एक अलग Asiatic Society manuscript catalogue record (MS_00000312, Śaka 1705/1783) मिला है, लेकिन उसके folios में यही 12.4 पाठ है या नहीं, अभी अज्ञात है।
+
+**निर्णय अपरिवर्तित:** परंपरागत Mercury Vedha map में 11→12 अब बहुत मजबूत reading है; फिर भी Phaladīpikā 26.6 का literal प्राप्तिगैः और 1.15 का internal glossary 11वें की ओर संकेत करते हैं। इसलिए मन्त्रेश्वर का मूल पाठ अभी unresolved है; fixture में 11 और 12 दोनों candidates रखें, कोई छठा pair executable न करें।
