@@ -5,6 +5,9 @@ const VALID_MONTHS = new Set([
   "chaitra","vaishakha","jyeshtha","ashadha","shravana","bhadrapada",
   "ashvina","kartika","margashirsha","pausha","magha","phalguna"
 ]);
+const APOORVA_PREFERRED_MONTHS = new Set(["magha","phalguna","vaishakha","jyeshtha"]);
+const APOORVA_MEDIUM_MONTHS = new Set(["kartika","margashirsha"]);
+const APOORVA_GENERAL_PROHIBITIONS = new Set(["chaitra","ashadha"]);
 const RIKTA = new Set([4,9,14]);
 const PHASE_REQUIRED = ["guruPhase","shukraPhase"];
 const SOURCE_PROFILES = Object.freeze(["dharmasindhu1888","naradaPurana"]);
@@ -362,10 +365,31 @@ export function grihaPraveshaScreen(row,request={}){
     profile.kalashuddhi="required";
     // MC 13.1 / Piyushadhara's new-house profile; keep lunar month
     // separate from Manasara's unresolved solar-sign wording.
-    const months=["magha","phalguna","vaishakha","jyeshtha"];
     const month=row.calendar?.masa?.month;
-    if(!VALID_MONTHS.has(month))missing.push("lunar-month");
-    else if(!months.includes(month))failed.push("apoorva-month");
+    if(!VALID_MONTHS.has(month)){
+      missing.push("lunar-month");
+      profile.apoorvaMonth={month:month??null,status:"unavailable",source:"MC 13.1; Piyushadhara pp.437–439"};
+    }else if(APOORVA_PREFERRED_MONTHS.has(month)){
+      profile.apoorvaMonth={month,status:"preferred",source:"MC 13.1; Piyushadhara pp.437–439"};
+    }else if(APOORVA_MEDIUM_MONTHS.has(month)){
+      if(request.monthNecessityConfirmed===true){
+        profile.apoorvaMonth={month,status:"medium-necessity-confirmed",source:"MC 13.1; Piyushadhara pp.437–439"};
+      }else if(request.monthNecessityConfirmed===false){
+        profile.apoorvaMonth={month,status:"medium-necessity-not-confirmed",source:"MC 13.1; Piyushadhara pp.437–439"};
+        failed.push("apoorva-medium-month-without-necessity");
+      }else{
+        profile.apoorvaMonth={month,status:"medium-necessity-confirmation-required",source:"MC 13.1; Piyushadhara pp.437–439"};
+        missing.push("apoorva-medium-month-necessity-confirmation");
+      }
+    }else if(APOORVA_GENERAL_PROHIBITIONS.has(month)){
+      profile.apoorvaMonth={month,status:"generally-prohibited",source:"MC 13.1; Piyushadhara pp.437–439"};
+      failed.push("apoorva-month-generally-prohibited");
+    }else{
+      profile.apoorvaMonth={month,status:"source-classification-not-established",source:"MC 13.1; Piyushadhara pp.437–439"};
+      missing.push("apoorva-month-source-classification");
+    }
+    if(request.monthNecessityConfirmed!=null&&typeof request.monthNecessityConfirmed!=="boolean")
+      throw new RangeError("monthNecessityConfirmed must be true, false or omitted");
     const sunRashi=row.grahas?.sun?.rashi;
     if(!Number.isInteger(sunRashi))missing.push("solar-sign");
     else if(!(sunRashi>=10||sunRashi<=3))failed.push("uttarayana");
