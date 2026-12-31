@@ -147,3 +147,11 @@ Gemini की नवीन 300-DPI crop रिपोर्ट छह संख�
 ## 31 दिसम्बर 2026 — Nārada scan correction और manuscript review
 
 Nārada Saṃhitā printed p.101 / scan p.108 की page-image पर हिन्दी gloss की सूची छह values `5,3,9,1,8,12` है। OCR में आया अतिरिक्त `7` मूल मुद्रण में नहीं है और rejected OCR error है। MS_00000312 की 48-page scan PDF उपलब्ध है और प्रारम्भिक पृष्ठ समीक्षा हुई; `गोचरमार्ग` जैसा पाठ-संकेत मिला, लेकिन exact Mercury Vedha/12.4-equivalent passage अभी पहचाना नहीं गया। Manuscript-level corroboration अभी स्थापित नहीं; कारण scan unavailability नहीं, passage identification बाकी होना है। Mercury 11→12 traditional pairing strong; Phaladīpikā 26.6 authorial reading unresolved और executable fixture से बाहर। नया note: `notes/2026-12-31-ms-00000312-folio-scan-review.md`।
+
+
+
+## 31 दिसम्बर 2026 — MS_00000312 का pre-print Nārada manuscript witness
+
+Gemini की नई scan-collation report MS_00000312, reported folio 16 / PDF page-index 17 में बुध-वेध 12.4 का पाठ देती है: अंतिम वेध-पद `अंत्य` (12) और Moon-exclusion `अविधुभिः`; manuscript का अंतिम colophon Śaka 1705 / Śobhakṛt कहता है। इससे Nārada tradition का बुध 11→12 वेध manuscript-level पर strongly corroborated है। Manuscript में preceding series से `त्रि` (3) reported missing है; contents index Gocharādhya item 16 दिखाता है जबकि chapter-ending formula 12 कहता है; ये variants / numbering open हैं। Shared Gochar text printed Nārada witness से textual-family relation मजबूत करता है, पर direct descent या exact same recension अभी सिद्ध नहीं।
+
+यह नया Nārada witness Phaladīpikā 26.6 को emend नहीं करता। Phaladīpikā का printed `प्राप्तिगैः` और उसका 1.15 glossary 11वें का समर्थन करते हैं; उसका authorial reading unresolved और sixth Mercury Vedha pair MVP/engine से बाहर रहे। विस्तृत note: `notes/2026-12-31-ms-00000312-gochar-adhyaya-mercury-vedha-collation.md`।
