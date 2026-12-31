@@ -44,3 +44,14 @@ Wikimedia catalogue date 1783 को corroborate करता है, लेक�
 - इसलिए manuscript passage status: **scan available; relevant text not yet positively identified** — “scan unavailable” नहीं।
 - Manuscript/printed edition recension relationship unresolved. Phaladīpikā 26.6 `प्राप्तिगैः` बनाम `अन्त्य` reading remains unresolved; no fixture/production pair changes.
 - Full note: `2026-12-31-ms-00000312-folio-scan-review.md`।
+
+
+
+## 1783 MS_00000312 — Mercury Vedha folio identified (new report)
+
+The earlier status “scan available; relevant passage not identified” is superseded by Gemini's new scan-collation report. The report locates Gocharādhyāya Mercury Vedha 12.4 at folio 16, PDF page-index 17, upper block; the lower block reportedly closes the chapter with “इति श्रीनारदसंहितायां गोचराध्यायः १२”. The diplomatic text includes “ज्ञः स्वाब्ध्यर्यष्टखायेषु” and “धीअंकाद्याष्टांत्यखेटैर्जन्मतोऽविधुभिः”; final “अंत्य” = 12 is reported clearly.
+
+The manuscript is dated Śaka 1705 / Śobhakṛt in the reported final colophon, matching the year-level 1783 attribution. The earlier “गोचरमार्गजं” word is reported on PDF index 23 in marriage material, not in the Gochar chapter. A numbering issue remains: contents index reportedly marks Gocharadhyāya as item 16, while its ending formula reads 12. The manuscript also reportedly omits “त्रि” (3) in the preceding number series and uses “अविधुभिः” instead of the printed witness's “व्यब्जकैः”. See the dedicated folio collation note.
+
+This gives a strong pre-print manuscript witness for the Nārada tradition's 11→12 pairing. It does not alter Phaladīpikā 26.6's separate unresolved “प्राप्तिगैः” reading.
+
