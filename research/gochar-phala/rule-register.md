@@ -1269,3 +1269,11 @@ The numerical bands are broadly aligned at the 5–7 points mentioned by Vinay A
 ## 31 दिसम्बर 2026 — Nārada scan correction / MS_00000312 review
 
 Nārada 12.4 printed p.101 / scan p.108 की original page-image reinspection: हिन्दी gloss छह वेध-संख्याएँ `5,3,9,1,8,12` देती है; OCR में आया अतिरिक्त `7` मूल मुद्रण में अनुपस्थित है और transcription error के रूप में rejected है। MS_00000312 की पूर्ण 48-page manuscript PDF उपलब्ध है; folio 22–23 के आसपास `गोचरमार्ग` जैसा अपूर्ण संकेत है, लेकिन exact Mercury Vedha stanza अभी identified नहीं। 1783 manuscript बनाम printed Nārada edition recension relationship unresolved। पारंपरिक 11→12 support strong; Phaladīpikā 26.6 `प्राप्तिगैः` बनाम `अन्त्य` authorial reading unresolved; sixth Mercury pair executable fixture में न जाए।
+
+
+
+## 31 दिसम्बर 2026 — Nārada MS_00000312 का बुध-वेध पाठ-साक्ष्य
+
+Gemini की folio-scan report MS_00000312 (reported Śaka 1705 / Śobhakṛt, 1783) में Gocharādhyāya Mercury verse 4 को folio 16 / PDF index 17 पर locate करती है। Reported diplomatic reading का अंतिम पद `अंत्य` (12) है; Moon-exclusion `अविधुभिः` है। Manuscript में `त्रि` (3) का reported omission और index item 16 बनाम chapter colophon 12 का numbering difference unresolved हैं। यह Nārada textual tradition में 11→12 pair का मजबूत pre-print manuscript witness है; printed Nārada witness के साथ shared text family strongly supported है, direct descent/exact recension unproven।
+
+Phaladīpikā 26.6 का `प्राप्तिगैः` और 1.15 का internal glossary अलग textual crux है; Nārada manuscript को उस पाठ का emendation न मानें। Mercury का sixth pair research fixture में unresolved और executable `vedhaPairs` से बाहर रहे। विस्तृत collation: `notes/2026-12-31-ms-00000312-gochar-adhyaya-mercury-vedha-collation.md`।
