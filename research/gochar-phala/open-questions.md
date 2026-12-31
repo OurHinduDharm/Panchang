@@ -560,3 +560,11 @@ Variants/limits: manuscript report में Vedha sequence से “त्र�
 - Manuscript and 1906/1910 print are reported to share 13-verse topic sequence, but have variants; textual family supported, direct descent not established.
 - Nārada Mercury 11→12 remains strong; Phaladīpikā 26.6 `प्राप्तिगैः` vs translation/Nārada `अन्त्य` remains separately unresolved. No production rule change.
 - Detailed report: [MS_00000312 collation note](notes/2026-12-31-ms-00000312-gochar-adhyaya-mercury-vedha-collation.md).
+
+## 31 दिसम्बर 2026 — GOCH-26-06: pre-1937 Phaladīpikā editions की bibliography
+
+Sastri की 1937 प्रथम-संस्करण भूमिका (1950 revised edition में पुनर्मुद्रित) कहती है कि Phaladīpikā पहले Grantha लिपि में उपलब्ध थी; Devanagari हाल में आई थी; पुराने मुद्रित संस्करणों में कुछ अध्याय/श्लोक अधूरे या गलत क्रम में थे। यह पुराने witnesses की जाँच का प्राथमिक ऐतिहासिक संकेत है, 26.6 के किसी खास पाठ का प्रमाण नहीं। New Catalogus Catalogorum Vol. XIII में 1898 Grantha (Śrī Vidyā Press, Kumbhakonam), 1905/06 Grantha (Vidyākalpataru Press, Kalpatti), 1914 Śāstrasañjīvanī Press, और 1928 Tamil-gloss edition के bibliographic entries मिलते हैं। 1928/1914 की Sanskrit script title-page inspection के बिना मानकर न चलें।
+
+वर्तमान चरण में इन पुराने संस्करणों के actual 26.6 page-images नहीं मिले। Gopesh Kumar Ojha की 1969 Bhāvārthabodhanī और G. S. Kapoor की 2005 English commentary के catalogue records मिले, पर 26.6 की व्याख्या inspect नहीं हुई; कोई premodern Sanskrit ṭīkā इस search pass में प्रमाणित नहीं हुई। Sastri 1937 first edition का RMRL shelfmark 55130 और 410-page bibliographic record मिला, लेकिन full scan/page 26.6 अभी locate करना है।
+
+**निर्णय नहीं बदला:** 26.6 sixth Mercury pair unresolved; literal प्राप्ति/11 candidate तथा parallel अन्त्य/12 candidate दोनों सुरक्षित; executable fixture और production से बाहर। अगला काम केवल ऊपर सूचीबद्ध actual Grantha/Devanagari editions, 1937 first edition और commentary passages की page-level collation है। विस्तृत note: [pre-1937 edition bibliography](./notes/2026-12-31-phaladeepika-pre-1937-grantha-editions-bibliography.md)।
