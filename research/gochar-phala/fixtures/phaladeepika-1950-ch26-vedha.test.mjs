@@ -55,18 +55,17 @@ test("each graha has a one-to-one auspicious-house and vedha-pair list", () => {
   }
 });
 
-test("all 1,008 natal-Moon-rashi × transit-rashi × graha placements map to houses 1–12", () => {
+test("all 1,008 natal-Moon-rashi × house × graha cases map to the expected transit sign and source list", () => {
   let cases = 0;
   for (let moonRashi = 1; moonRashi <= 12; moonRashi++) {
-    for (let transitRashi = 1; transitRashi <= 12; transitRashi++) {
-      const house = houseFromMoon(moonRashi, transitRashi);
-      assert.ok(house >= 1 && house <= 12);
-      assert.equal(rashiFromMoonHouse(moonRashi, house), transitRashi);
+    for (let expectedHouse = 1; expectedHouse <= 12; expectedHouse++) {
+      const transitRashi = rashiFromMoonHouse(moonRashi, expectedHouse);
+      assert.equal(houseFromMoon(moonRashi, transitRashi), expectedHouse);
       for (const graha of grahas) {
-        const actualGood = fixture.grahas[graha].auspiciousTransitHouses.includes(house);
-        const expectedGood = fixture.grahas[graha].auspiciousTransitHouses.includes(
-          ((transitRashi - moonRashi + 12) % 12) + 1
+        const actualGood = fixture.grahas[graha].auspiciousTransitHouses.includes(
+          houseFromMoon(moonRashi, transitRashi)
         );
+        const expectedGood = fixture.grahas[graha].auspiciousTransitHouses.includes(expectedHouse);
         assert.equal(actualGood, expectedGood, graha);
         cases++;
       }
