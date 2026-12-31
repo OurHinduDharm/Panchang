@@ -208,7 +208,7 @@ test("Samarangana 35.1–4 checks nine stars, waxing paksha, four fixed signs ex
  assert.equal(passes,9*15*4);
  assert.deepEqual(shilanyasaScreen("samarangana",{}).missing,["nakshatra","paksha","lagna"]);
 });
-test("Vyavaharasara witnesses keep Mrigashira reading unresolved or supported as appropriate",()=>{
+test("Both Vyavaharasara common-text witnesses support Mrigashira without certifying a muhurta",()=>{
  const stars=[0,3,7,11,12,20,21,25,26];
  for(let nakshatra=0;nakshatra<27;nakshatra++)for(let tithi=0;tithi<30;tithi++)for(let lagna=1;lagna<=12;lagna++){
   const input={nakshatra,tithi,lagna};
@@ -217,11 +217,12 @@ test("Vyavaharasara witnesses keep Mrigashira reading unresolved or supported as
   const supported=stars.includes(nakshatra)||nakshatra===4;
   assert.equal(ns.status,supported?"incomplete":"base-conditions-not-met");
   assert.equal(jn.status,supported?"incomplete":"base-conditions-not-met");
-  assert.deepEqual(ns.missing,nakshatra===4?["mrigashira-reading-variant"]:[]);
+  assert.deepEqual(ns.missing,[]);
   assert.deepEqual(jn.missing,[]);
   assert.deepEqual(ns.failed,supported?[]:["nakshatra"]);
   assert.deepEqual(jn.failed,supported?[]:["nakshatra"]);
   assert.ok(ns.pending.length&&jn.pending.length);
+  assert.ok(!ns.pending.includes("mrigashira-reading-variant"));
  }
 });
 test("first stone invalid numeric indices are rejected without silently normalizing",()=>{
