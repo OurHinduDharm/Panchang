@@ -143,9 +143,18 @@ Kundli-Private से कोड/डेटा साझा करने से �
 - कोई Kundli-Private सामग्री या dependency नहीं।
 - कोई GitHub Pages deployment, workflow run, CI trigger या release नहीं।
 
-## 10. अगला ठोस कार्य
+## 10. अगला ठोस कार्य — अद्यतन 31 दिसम्बर 2026
 
-पहले चरण A का code inventory पूरा करें; फिर चरण B के लिए source register भरना शुरू करें। जब तक नियमावली और गणना साक्ष्य स्वीकृत न हों, public prediction text न लिखें।
+प्रारंभिक source register और code inventory अब काफी विस्तृत हैं। अगला काम और स्रोत जोड़ना नहीं, बल्कि उपलब्ध साक्ष्य को implementation-ready / unresolved में साफ़ अलग करना है।
+
+1. [दैनिक गोचर MVP नियम-लागूता ऑडिट](../research/gochar-phala/mvp-readiness-audit.md) के अनुसार प्रथम संस्करण को सात पारम्परिक ग्रहों और जन्म चन्द्र राशि तक सीमित रखें; Nodes, BAV, दशा, विषय-विशिष्ट mapping और उपाय अभी बाहर।
+2. `open-questions.md` में पुराने unresolved checkboxes और बाद के resolved findings का status reconcile करें।
+3. Phaladīpikā 26.3–8 के scan-verified Vedha pairs को structured fixtures में बदलें और exhaustive tests तैयार करें।
+4. Phaladīpikā 26.9–24 के प्रत्येक सम्बद्ध मुद्रित पृष्ठ का visual Sanskrit/translation audit करें; उसके बाद ही public Hindi prose लिखें।
+5. Sidereal calculation, TT−UTC provenance, ingress root precision और event validity का contract निश्चित करें।
+6. उपर्युक्त gates पूर्ण होने से पहले production engine, Blogger UI, Android entry point या prediction publication न करें।
+
+कोई नियम केवल दस्तावेज़ में दर्ज होने से production-approved नहीं होता।
 
 ## 11. चरण A — प्रारंभिक कोड inventory (25 दिसम्बर 2026)
 
