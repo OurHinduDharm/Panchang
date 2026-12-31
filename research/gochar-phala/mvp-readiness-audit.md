@@ -1,0 +1,122 @@
+# दैनिक गोचर MVP — नियम-लागूता और तत्परता ऑडिट
+
+दिनांक: 31 दिसम्बर 2026  
+स्थिति: research-only निर्णय-पत्र; production नियम, सार्वजनिक फलादेश या release approval नहीं।  
+संबद्ध परियोजना: [वर्तमान गोचर फल परियोजना योजना](../../docs/CURRENT-GOCHAR-PHALA-PROJECT.md)  
+संबद्ध शोध: [नियम-साक्ष्य रजिस्टर](./rule-register.md), [खुले प्रश्न](./open-questions.md)
+
+## 1. इस ऑडिट का निर्णय
+
+प्रथम सार्वजनिक संस्करण को **जन्म चन्द्र राशि-आधारित, सात पारम्परिक दृश्य ग्रहों का सीमित गोचर-संकेतक** माना जाए। यह पूर्ण जन्मकुण्डली या सार्वभौम फलादेश प्रणाली नहीं होगा।
+
+मुख्य परंपरा: V. Subrahmanya Sastri, *Phaladeepika*, revised and enlarged 2nd edition (1950), अध्याय 26 और आवश्यक अध्याय 23 cross-references।
+
+अलग स्रोत-प्रोफ़ाइल:
+- *Praśna Mārga*, अध्याय 22 और 32: classical alternate profile। इसका स्पष्ट Vāma-Vedha और अपना BAV + Moon-Gochar + Vedha संयोजन Phaladīpikā baseline में स्वतः नहीं मिलाया जाएगा।
+- B.V. Raman, Vinay Aditya, M.S. Mehta तथा Meenakshi Raut/K.N. Rao की आधुनिक व्याख्याएँ: अलग modern research profiles; इन्हें Phaladīpikā के मूल नियम नहीं कहा जाएगा।
+
+इस ऑडिट से कोई code, prediction text, उपाय, Blogger UI या Android बदलाव स्वीकृत नहीं होता।
+
+## 2. प्रथम संस्करण के लिए नियम-लागूता
+
+| नियम-परिवार | संदर्भ | Moon-sign-only MVP में स्थिति | कारण / आगे की शर्त |
+|---|---|---|---|
+| जन्म चन्द्र राशि से गोचर-स्थान | Phaladīpikā 26.1 | **आधार के रूप में स्वीकार्य** | उपयोगकर्ता की चुनी चन्द्र राशि और वर्तमान गोचर राशि से 1–12 स्थान निकलेगा। मूल संस्करण/पृष्ठ-संदर्भ की final provenance सूची परीक्षण से पहले बाँधें। |
+| सात ग्रहों के शुभ गोचर-स्थान | Phaladīpikā 26.2 | **उम्मीदवार; test-ready बनाने हैं** | सूर्य, चन्द्र, मंगल, बुध, गुरु, शुक्र, शनि की सूची 1950 baseline पर रखी जाए। इसे अंतिम फल न समझें; 26.3–8 के वेध के बिना अकेले लागू न करें। |
+| ग्रहवार राशि-वेध | Phaladīpikā 26.3–8 | **उम्मीदवार; rule fixtures आवश्यक** | 1950 printed pp.287–288 के scan checks रजिस्टर में दर्ज हैं। सातों ग्रहों के प्रत्येक pair, direction और exceptions को machine-readable fixtures में उतारकर दोबारा जाँचना होगा। |
+| विस्तृत 12-स्थान फल | Phaladīpikā 26.9–24 | **अभी सार्वजनिक पाठ के लिए तैयार नहीं** | मौजूदा register में कई अंश scan-derived translation/OCR review के रूप में हैं। प्रत्येक अध्याय-पृष्ठ, संस्कृत पद, अनुवाद और neutral Hindi paraphrase का page-image audit आवश्यक है। |
+| राशि के भीतर 10° timing | Phaladīpikā 26.25 | **MVP से फिलहाल बाहर** | 10° भाग का फल-समय अर्थ है, calendar duration नहीं। boundary inclusion, retrograde re-entry और यह किन rule layers पर लागू है—ये अभी पूर्णतः तय नहीं। |
+| अपना BAV / 26.41 | Phaladīpikā 23.2–11, 26.41 | **Moon-sign-only MVP से बाहर** | BAV जन्मकालीन ग्रह-स्थितियों और लग्न से बनता है। केवल चन्द्र राशि से नकली/आंशिक BAV बनाना अनुचित होगा। बाद में full birth-data आधारित अलग profile में विचार करें। |
+| 23.10 dignity / Upachaya modifiers | Phaladīpikā 23.10–12 | **अभी hold** | ग्रह की अपनी जन्मराशि/BAV reference frame और Upachaya/Apachaya के संदर्भ पर अलग व्याख्याएँ हैं। Moon-relative house count के साथ एक ही score में न मिलाएँ। |
+| dignity और combustion | Phaladīpikā 26.31–32 | **सीमित research; अभी लागू नहीं** | उपलब्ध matrix Moon-house result तक सीमित है। शत्रु-सम्बन्ध, मौढ्य/combustion की सटीक परिभाषा और BAV पर प्रभाव का दायरा अलग से तय करना होगा। |
+| aspect cancellation | Phaladīpikā 26.30 | **लागू नहीं** | 2.23 की aspect geometry का आधार है, पर न्यूनतम fractional aspect, शत्रु की परिभाषा और BAV बनाम Moon-house ফল पर cancellation का दायरा खुला है। |
+| कठोर विशेष योग | Phaladīpikā 26.33–34 | **सार्वजनिक MVP से निषिद्ध** | जीवन-हानि/मृत्यु/अत्यधिक भय वाली भाषा और unresolved precedence; इसे user-facing deterministic prediction नहीं बनाना। |
+| राहु और केतु | Phaladīpikā 26.2, 26.24; Praśna Mārga 22.51 | **प्रथम सात-ग्रह संस्करण से बाहर** | Phaladīpikā में 26.2 का node संकेत और राहु का 26.24 फल है, पर केतु का समान पूर्ण 12-house फल स्पष्ट नहीं। Praśna Mārga की Saturn-like node Vedha mapping अलग named profile है। |
+| नक्षत्र/तारा/लत्ता | Phaladīpikā 26.26 onward | **अलग चरण** | इन्हें राशि-वेध या सामान्य house count में न मिलाएँ। अलग नियम, गणना और tests चाहिए। |
+| विषय-विशिष्ट फल और उपाय | परियोजना scope | **प्रथम MVP से बाहर** | career, धन, विवाह, स्वास्थ्य या उपाय के लिए अलग source-backed mapping और safety review चाहिए। बिना प्रमाण विषय-फ़िल्टर सक्रिय न करें। |
+
+### 2.1 एक महत्त्वपूर्ण निषेध
+
+अनुकूल गोचर की अनुपस्थिति अपने-आप किसी घटना को “अशुभ” सिद्ध नहीं करती। किसी ग्रह/भाव के लिए जो स्रोत स्पष्ट फल देता है, उसी सीमा में संकेत दिखे। विरोधी या अधूरे साक्ष्य पर परिणाम को **मिश्रित / अपर्याप्त साक्ष्य** रखा जाए; मनमाना net score, weighted score या universal hierarchy न बने।
+
+## 3. दैनिक अनुभव का सही अर्थ
+
+“दैनिक गोचर फल” का अर्थ रोज़ आधी रात नया राशिफल बनाना नहीं होगा।
+
+- चन्द्रमा के राशि-परिवर्तन से अल्पकालिक संकेत बदल सकते हैं; वास्तविक sidereal ingress instant से validity शुरू हो।
+- सूर्य, मंगल, बुध, गुरु, शुक्र और शनि के संकेत अपनी वास्तविक राशि-परिवर्तन/स्वीकृत event तक बने रहें। दिन बदलने से नया फल न बने।
+- जब तक कोई प्रमाणित नियम अतिरिक्त trigger न माँगे, station, नक्षत्र, युति, दृष्टि या retrograde event को स्वतः prediction trigger न बनाएं।
+- UI में स्पष्ट दिखे: **वर्तमान संकेत**, **किस नियम से**, **कब से प्रभावी**, **अगला प्रमाणित परिवर्तन**। हर ग्रह के लिए अलग validity interval रहे।
+- चन्द्र-आधारित अल्पकालिक संकेत और धीमे ग्रहों की पृष्ठभूमि अलग sections में दिखें; इन्हें मिलाकर एक अस्पष्ट “आज का कुल score” न दें।
+
+## 4. प्रथम MVP का न्यूनतम data contract
+
+हर निकले हुए संकेत में कम-से-कम यह evidence सुरक्षित रहे:
+
+- `profileId`: जैसे `phaladeepika-1950-moon-gochara`
+- `birthMoonRashi`: 1–12
+- `transitingGraha`: सात ग्रहों में से एक
+- `transitSiderealLongitude` और `transitRashi`
+- `moonRelativeHouse`: 1–12
+- `ruleIds`: 26.2 तथा लागू 26.3–8 rule/exception IDs
+- `vedhaStatus`: unobstructed / obstructed / exception / insufficient-evidence
+- `activeFrom`, `activeUntil`, `nextRelevantEvent`
+- `sourceEdition`, `sourceReference`, `evidenceStatus`
+- `interpretationStatus`: supported / mixed / insufficient
+
+एक ही फलादेश record में अलग reference frames (Moon-relative house, own-BAV, dignity, aspect, Nakṣatra) को एक संख्या में collapse न करें।
+
+## 5. गणना के लिए तकनीकी सीमाएँ
+
+1. जन्म-समय/स्थान MVP में नहीं माँगना है; आवश्यक input केवल उपयोगकर्ता की जन्म चन्द्र राशि है।
+2. वर्तमान गोचर के लिए geocentric sidereal longitude और स्पष्ट ayanāṃśa/node नीति चाहिए। उपलब्ध `core/sphuta-v1.mjs` को उपयोग करने से पहले dependency, provenance और numerical validation की स्वीकृति अलग होगी।
+3. `sphuta-v1` explicit TT−UTC offset माँगता है। किसी स्थिर/अनुमानित offset को बिना validity और source के hardcode न करें।
+4. Mean और True Rahu/Ketu को एक ही calculation profile में चुपचाप न मिलाएँ। चूँकि nodes MVP से बाहर हैं, प्रथम चरण में node calculation की आवश्यकता नहीं।
+5. राशि-परिवर्तन exact event/root से निकालें; केवल दिन में एक बार sampling से सटीक ingress समय न घोषित करें।
+6. हर event में sign-boundary के ठीक पहले, boundary पर और ठीक बाद test करें। Retrograde re-entry और repeated crossing के tests तभी जोड़ें जब संबंधित rule सक्रिय हो।
+
+## 6. अनिवार्य परीक्षण-द्वार
+
+### A. राशि और house arithmetic
+- 12 जन्म चन्द्र राशियाँ × 12 वर्तमान गोचर राशियाँ × 7 ग्रह = 1,008 deterministic placement cases।
+- प्रत्येक case में 1–12 house index, ग्रह का शुभ-स्थान rule और missing/unsupported state जाँचे।
+- एक ही house-relative परिणाम सभी 12 sign labels पर समान होना चाहिए; केवल राशि-नाम बदलेंगे।
+
+### B. वेध
+- 26.3–8 की हर ग्रहवार Vedhya→Vedha pair को अलग fixture में जाँचे।
+- Sun–Saturn, Moon–Mercury और Mars/Saturn वाले श्लोकों के reciprocal/विशिष्ट exceptions को अलग tests दें।
+- दूसरे ग्रह की occupancy, कोई occupancy नहीं, तथा exception वाली occupancy—तीनों स्थितियाँ जाँची जाएँ।
+- Phaladīpikā profile में Vāma-Vedha लागू न हो; उसके tests अलग Praśna Mārga profile में ही बनें।
+
+### C. घटना और समय
+- प्रत्येक स्वीकृत graha-ingress के लिए pre-boundary / exact-boundary / post-boundary test।
+- UTC, TT−UTC, IST display और तारीख-परिवर्तन के बीच reproducibility।
+- केवल midnight गुजरने पर rule state अपरिवर्तित रहनी चाहिए।
+- वास्तविक ingress पर केवल प्रभावित ग्रह के active interval और उससे जुड़े संकेत बदलें।
+
+### D. स्वतंत्र सत्यापन
+- deterministic reference instants पर sidereal longitude, rashi और ingress समय को independent ephemeris/reference से cross-check करें।
+- ephemeris match, rule correctness और classical interpretation—तीन अलग validation claims हों; एक की सफलता दूसरे का प्रमाण नहीं है।
+
+## 7. अभी के अगले कार्य — सही क्रम
+
+1. **Research cleanup:** `open-questions.md` में पुराने unresolved checkboxes और बाद में resolved निष्कर्षों के बीच टकराव हटाएँ; हर प्रश्न को resolved / partially resolved / open / rejected दर्ज करें। पुराने evidence को मिटाएँ नहीं।
+2. **Phaladīpikā 26.3–8 fixtures:** scan-verified table को structured rule records और exhaustive Vedha tests के लिए तैयार करें। कोई reverse Vedha न जोड़ें।
+3. **26.9–24 visual audit:** printed 1950 edition के प्रत्येक सम्बद्ध पृष्ठ का image-level Sanskrit/translation comparison; OCR-संदिग्ध पाठ अलग दर्ज करें। उसके बाद ही public Hindi prose लिखें।
+4. **Rule approval:** 12 राशियों के सभी 7×12 house cases और Vedha exceptions पर owner-review matrix बनाएं। कोई unresolved rule production में न जाए।
+5. **Calculation contract:** sidereal ayanāṃśa, provider versions, TT−UTC source/validity, ingress root precision और event serialization तय करें।
+6. **Implementation:** उपर्युक्त स्रोत/परीक्षण-द्वार पूरे होने के बाद अलग production PR में छोटा gochara engine और tests बनाएँ। Blogger और Android UI उससे बाद में आएँ।
+
+## 8. वर्तमान repo और PR स्थिति
+
+- मौजूदा research branch: `research/current-gochar-phala-foundation`।
+- इस branch पर प्रारम्भिक rule-register में 1,200 से अधिक पंक्तियों का विस्तृत evidence है; इसे दोहराने के बजाय व्यवस्थित करना प्राथमिक है।
+- 31 दिसम्बर 2026 के compare में branch `main` से diverged दिखी (80 commits ahead, 50 behind; merge-base `b543e936e437e1923286013216ca23ed0fc7faa8`)। इस कारण rebase/mergeable status की अलग समीक्षा आवश्यक है। बिना owner की स्पष्ट अनुमति history rewrite या merge नहीं करें।
+- यह document research-only है। कोई production code, tests, workflow, deployment, Blogger content या Android entry point इस commit से नहीं बदलेगा।
+
+## 9. स्रोत और cross-check
+
+- Phaladīpikā 26.1–8: [verse-wise Sanskrit and translation](https://askjyotish.ai/library/phaladeepika/26) — secondary digital transcription; project के 1950 printed-page audit का विकल्प नहीं।
+- Phaladīpikā 23.2–13: [Granthālayaḥ, Chapter 23](https://nithinpalal.com/granthalaya/jyotisha/phaladipika/23) — BAV जन्मकालीन ग्रह-स्थितियों से बनाए जाने और अलग reference frames के cross-check हेतु।
+- Praśna Mārga 22.34–55: [Granthālayaḥ, Chapter 22](https://nithinpalal.com/granthalaya/jyotisha/prashna-marga/22) — स्वतंत्र Vedha/Vāma-Vedha profile के cross-check हेतु।
+- [AstroKendra, Praśna Mārga 22 study guide](https://astrokendra.app/library/prashna-marga/chapter-22) — named edition, scan-based reading और verse numbering caveats के लिए; इसे मूल ग्रंथ का विकल्प न मानें।
