@@ -23,7 +23,7 @@
 |---|---|---|---|
 | जन्म चन्द्र राशि से गोचर-स्थान | Phaladīpikā 26.1 | **आधार के रूप में स्वीकार्य** | उपयोगकर्ता की चुनी चन्द्र राशि और वर्तमान गोचर राशि से 1–12 स्थान निकलेगा। मूल संस्करण/पृष्ठ-संदर्भ की final provenance सूची परीक्षण से पहले बाँधें। |
 | सात ग्रहों के शुभ गोचर-स्थान | Phaladīpikā 26.2 | **उम्मीदवार; test-ready बनाने हैं** | सूर्य, चन्द्र, मंगल, बुध, गुरु, शुक्र, शनि की सूची 1950 baseline पर रखी जाए। इसे अंतिम फल न समझें; 26.3–8 के वेध के बिना अकेले लागू न करें। |
-| ग्रहवार राशि-वेध | Phaladīpikā 26.3–8 | **आंशिक; एक pair unresolved** | 35 resolved pairs fixture में हैं। Mercury 26.6 में printed `prāpti` + फलदीपिका 1.15 का 11th-house glossary, और 1950/1937 translation + Nārada quotation + *Muhūrta Cintāmaṇi* का 11→12 parallel pair परस्पर विरोधी हैं। 12th intended reading अधिक समर्थित है, पर final text decision तक pair engine से बाहर रहेगा। |
+| ग्रहवार राशि-वेध | Phaladīpikā 26.3–8 | **आंशिक; एक pair unresolved** | 35 resolved pairs fixture में हैं। Mercury 26.6 का literal `prāpti` और Phaladīpikā 1.15 glossary 11वें की ओर हैं; Sastri translations, स्वतंत्र Nārada Saṃhitā 12.4 scan का `antya`, और *Muhūrta Cintāmaṇi* 11→12 pair 12वें को बहुत मजबूत करते हैं। Nārada commentary में सात-number list anomaly भी है। Phaladīpikā का authorial text unresolved; sixth pair engine से बाहर। |
 | विस्तृत 12-स्थान फल | Phaladīpikā 26.9–24 | **दो संस्करणों की visual collation रिपोर्ट; सार्वजनिक भाषा अभी hold** | Gemini-reported 1950/1937 page-image comparison और स्वतंत्र डिजिटल Sanskrit cross-check research note में दर्ज हैं। विशिष्ट शब्दार्थ, edition translation differences, neutral Hindi paraphrase और public-language review अभी शेष हैं। |
 | राशि के भीतर 10° timing | Phaladīpikā 26.25 | **MVP से फिलहाल बाहर** | 10° भाग का फल-समय अर्थ है, calendar duration नहीं। boundary inclusion, retrograde re-entry और यह किन rule layers पर लागू है—ये अभी पूर्णतः तय नहीं। |
 | अपना BAV / 26.41 | Phaladīpikā 23.2–11, 26.41 | **Moon-sign-only MVP से बाहर** | BAV जन्मकालीन ग्रह-स्थितियों और लग्न से बनता है। केवल चन्द्र राशि से नकली/आंशिक BAV बनाना अनुचित होगा। बाद में full birth-data आधारित अलग profile में विचार करें। |
@@ -129,3 +129,12 @@
 नया शोध-नोट: [26.6 बुध के छठे वेध का पुनः-परीक्षण](./notes/2026-12-31-26-6-mercury-vedha-followup.md)।
 
 यहाँ एक स्वतंत्र parallel source मिला: *Muhūrta Cintāmaṇi*, गोचर-प्रकरण, printed p.141, बुध के लिए `lābha-vyaya = 11th–12th` pair और Nārada citation देता है। Sastri 1950 का अपना Chapter 1.15 glossary `prāpti` को 11वें और 1.16 `antya` को 12वें से जोड़ता है। परिणाम: 12th rule-reading अब अधिक समर्थित है, लेकिन फलदीपिका 26.6 के दोनों reported printed संस्कृत पाठों में `prāpti` होने से critical text resolution बाकी है। 35 resolved pairs, 420 resolved pair-house mappings और एक unresolved Mercury pair यथावत हैं। कोई public/production implementation approved नहीं।
+
+
+## 8. 26.6 बुध-वेध — Nārada Saṃhitā scan-साक्ष्य
+
+[विस्तृत शोध-नोट](./notes/2026-12-31-narada-samhita-chapter-12-mercury-vedha-source.md) में मुद्रित Nārada Saṃhitā, गोचराध्याय 12.4, p.101 / scan p.108 का पृष्ठ-चित्र देखा गया। संस्कृत पाद में अन्त्य-पाठ 12वें वेध का स्वतंत्र समर्थन करता है; साथ की हिन्दी टीका बुध के शुभ 2/4/6/8/10/11 स्थान और चन्द्रमा-अपवाद का आशय देती है। मगर उसी टीका की वेध-सूची में ५।३।९।१।७।८।१२ सात पद हैं; इसे बिना explanation छह पदों में normalize नहीं किया गया।
+
+उपलब्ध e-Bharati प्रति के शीर्षक-पृष्ठ पर संवत् 1963 / शक 1828 अंकित है; Wikimedia Commons और NDLI 1906 date metadata देते हैं। *Muhūrta Cintāmaṇi* fifth-edition (1945) title page राम दैवज्ञ को मूल लेखक, गोविन्द को Pīyūṣadhārā टीकाकार और नारायण राम आचार्य को editor/reviser दिखाता है।
+
+यह 11→12 को traditional/parallel Vedha pairing के रूप में बहुत मजबूत बनाता है, पर Phaladīpikā 26.6 के printed प्राप्ति और 1.15 glossary को emend नहीं करता। अतः MVP में छठा बुध-pair अभी लागू नहीं होगा।
