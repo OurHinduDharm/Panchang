@@ -65,7 +65,7 @@ Working data decision:
 
 The supplied report provides a verse-to-page map, Sanskrit transcription, 1950 translation comparison and 1937 comparison. The following findings are considered **substantially corroborated at the Sanskrit/transcription level** by accessible Chapter 26 digital witnesses; individual lexical meanings and edition-to-edition English gloss differences remain separately tagged below.
 
-- **26.9 Sun:** `sragdharābhogavighnam` supports a disturbance/obstruction in enjoyment; Sastri's “sexual enjoyments” is a narrower gloss than the compound alone compels. Keep its scope provisional. The exact reading/meaning of `akalpakṛt` also remains provisional.
+- **26.9 Sun:** `sragdharābhogavighnam` supports a disturbance/obstruction in enjoyment; Sastri's “sexual enjoyments” is a narrower gloss than the compound alone compels. Keep its scope provisional. The compound's exact segmentation and digital-transcription form (`udākalpa-/udākalya-...kṛt`) also remain provisional; do not silently normalize the OCR/transliteration before rechecking the printed type.
 - **26.10 Sun:** `cittakṣobha`, `rogamoha`, `jaṭharagudabhaya`, `ruk-trāsa` are source terms; do not turn them into a modern disease diagnosis or predict a specific medical condition.
 - **26.11 Sun:** `cittaceṣṭānirodhaṃ` is the Sanskrit wording. Gemini reports 1937 “general disappointment” and 1950 “mental depression”; neither English phrase should be treated as a precise literal equivalent without a commentary.
 - **26.12 Moon:** the verse gives twelve terms in order: fortune, wealth-loss, victory, fear, grief, health, happiness, undesired event, illness, wish-fulfilment, joy, expenditure. “Undesired event” must not be expanded into a catastrophic prediction.
