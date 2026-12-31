@@ -1277,3 +1277,7 @@ Nārada 12.4 printed p.101 / scan p.108 की original page-image reinspection:
 Gemini की folio-scan report MS_00000312 (reported Śaka 1705 / Śobhakṛt, 1783) में Gocharādhyāya Mercury verse 4 को folio 16 / PDF index 17 पर locate करती है। Reported diplomatic reading का अंतिम पद `अंत्य` (12) है; Moon-exclusion `अविधुभिः` है। Manuscript में `त्रि` (3) का reported omission और index item 16 बनाम chapter colophon 12 का numbering difference unresolved हैं। यह Nārada textual tradition में 11→12 pair का मजबूत pre-print manuscript witness है; printed Nārada witness के साथ shared text family strongly supported है, direct descent/exact recension unproven।
 
 Phaladīpikā 26.6 का `प्राप्तिगैः` और 1.15 का internal glossary अलग textual crux है; Nārada manuscript को उस पाठ का emendation न मानें। Mercury का sixth pair research fixture में unresolved और executable `vedhaPairs` से बाहर रहे। विस्तृत collation: `notes/2026-12-31-ms-00000312-gochar-adhyaya-mercury-vedha-collation.md`।
+
+
+## 2026-12-31 — MS_00000312 paleographic follow-up
+The latest crop report says MS_00000312 12.4 has diplomatic `धीअंकाद्याष्टांत्य...` with a genuine scribal omission of `त्रि`, and that index 16 is folio locator while colophon identifies Gocharādhya chapter 12. Its reported 13-verse sequence matches the print chapter, but variants prevent direct-copy claim. Nārada's Mercury 11→12 pairing is strongly corroborated; Phaladīpikā 26.6 remains independently unresolved. See the detailed note. Research evidence only; no production rule approval.
