@@ -10,10 +10,10 @@ function combine(rows){
  return out;
 }
 export function publicPurchaseDay(day){
- if(!day||!Array.isArray(day.rows)||!day.rows.length||day.activity!=="buy"||!Number.isSafeInteger(day.start)||!Number.isSafeInteger(day.end)||day.start!==day.sunrise||day.end!==day.nextSunrise||day.rows[0].start!==day.start||day.rows.at(-1).end!==day.end)return unavailable();
+ if(!completeSunriseDay(day))return unavailable();
  const matches=[],prohibited=[];
- for(const [i,r] of day.rows.entries()){
-  if(!Number.isSafeInteger(r.start)||!Number.isSafeInteger(r.end)||r.end<=r.start||(i&&day.rows[i-1].end!==r.start)||!r.decision||!Array.isArray(r.decision.pending)||!Array.isArray(r.decision.missing)||!Array.isArray(r.decision.failed))return unavailable();
+ for(const r of day.rows){
+  if(!r.decision||!Array.isArray(r.decision.pending)||!Array.isArray(r.decision.missing)||!Array.isArray(r.decision.failed))return unavailable();
   const d=r.decision;
   if(d.status==="excluded"){prohibited.push(r);continue}
   if(d.pending.length)return unavailable();
@@ -31,19 +31,22 @@ function nakshatraParts(rows){
  for(const r of rows){if(!Number.isInteger(r.index)||r.index<0||r.index>107)return null;const index=Math.floor(r.index/4),last=out.at(-1);if(last?.index===index&&last.end===r.start)last.end=r.end;else out.push({start:r.start,end:r.end,index})}
  return out;
 }
-function completeHomaSunriseDay(day){
+// Both public activities require complete, ordered local solar boundaries
+// and a contiguous sunrise-to-next-sunrise partition. Invalid rows fail closed.
+function completeSunriseDay(day){
  if(!day||day.activity!=="buy"||!Array.isArray(day.rows)||!day.rows.length||
     ![day.start,day.end,day.sunrise,day.sunset,day.nextSunrise].every(Number.isSafeInteger)||
     day.start!==day.sunrise||day.end!==day.nextSunrise||
     !(day.start<day.sunset&&day.sunset<day.end)||
-    day.rows[0].start!==day.sunrise||day.rows.at(-1).end!==day.nextSunrise||
-    !Number.isInteger(day.weekday)||day.weekday<0||day.weekday>6)return false;
- // Agnivasa is evaluated from the tithi at sunrise. A partial first row,
- // a gap, or a malformed tithi must not be mistaken for that sunrise tithi.
+    day.rows[0]?.start!==day.start||day.rows.at(-1)?.end!==day.nextSunrise)return false;
  return day.rows.every((row,i)=>row&&Number.isSafeInteger(row.start)&&
   Number.isSafeInteger(row.end)&&row.end>row.start&&
-  Number.isInteger(row.tithi)&&row.tithi>=0&&row.tithi<=29&&
   (!i||day.rows[i-1].end===row.start));
+}
+function completeHomaSunriseDay(day){
+ // Agnivasa uses the first row's sunrise tithi and civil weekday.
+ return completeSunriseDay(day)&&Number.isInteger(day.weekday)&&day.weekday>=0&&day.weekday<=6&&
+  day.rows.every(row=>Number.isInteger(row.tithi)&&row.tithi>=0&&row.tithi<=29);
 }
 export function publicHomaDay(day){
  if(!completeHomaSunriseDay(day))return unavailable();

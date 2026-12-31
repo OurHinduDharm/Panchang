@@ -15,19 +15,166 @@ test("no partial screen can certify a muhurta, missing inputs visible",()=>{
  }
  assert.throws(()=>ceremonyScreen("unknown",{}));
 });
-test("commentary includes Chara in naming and five signs in alphabet rite",()=>{
+test("MC 5.37 accepts four Chara lagnas and five benefic-lord non-Chara lagnas",()=>{
  assert.equal(ceremonyScreen("namakarana",{tithi:1,weekday:1,nakshatra:21}).failed.length,0);
- const base={tithi:1,weekday:1,nakshatra:0,ayana:"U"};
- for(let lagna=1;lagna<=12;lagna++)assert.equal(ceremonyScreen("akshararambha",{...base,lagna}).failed.includes("lagna"),![2,3,6,9,12].includes(lagna));
+ const base={tithi:1,weekday:1,nakshatra:0,ayana:"U",lagna:2};
+ const complete=ceremonyScreen("akshararambha",base);
+ assert.deepEqual(complete.failed,[]);
+ assert.deepEqual(complete.missing,[]);
+ assert.ok(complete.pending.includes("fifth-year"));
+ assert.equal(complete.status,"incomplete");
+ for(let lagna=1;lagna<=12;lagna++){
+  const failed=ceremonyScreen("akshararambha",{...base,lagna}).failed.includes("lagna");
+  assert.equal(failed,![1,2,3,4,6,7,9,10,12].includes(lagna),`lagna ${lagna}`);
+ }
 });
-test("annaprashana excludes both paksha rikta, not full moon on this specific rule",()=>{
+
+test("akshararambha tithis are exact and apply in both pakshas",()=>{
+ const allowed=[2,3,5,6,10,11,12];
+ for(let tithi=0;tithi<30;tithi++){
+  const phase=tithi%15+1;
+  const failed=ceremonyScreen("akshararambha",{weekday:1,nakshatra:0,lagna:2,ayana:"U",tithi}).failed.includes("tithi");
+  assert.equal(failed,!allowed.includes(phase),`tithi index ${tithi}, phase ${phase}`);
+ }
+});
+
+test("akshararambha weekday, nakshatra and ayana sets are exhaustive",()=>{
+ const base={tithi:1,lagna:2,ayana:"U"};
+ const allowedWeekdays=[1,3,4,5],allowedStars=[0,5,6,7,12,13,14,16,21,26];
+ for(let weekday=0;weekday<=6;weekday++){
+  const failed=ceremonyScreen("akshararambha",{...base,weekday,nakshatra:0}).failed.includes("weekday");
+  assert.equal(failed,!allowedWeekdays.includes(weekday),`weekday ${weekday}`);
+ }
+ for(let nakshatra=0;nakshatra<=26;nakshatra++){
+  const failed=ceremonyScreen("akshararambha",{...base,weekday:1,nakshatra}).failed.includes("nakshatra");
+  assert.equal(failed,!allowedStars.includes(nakshatra),`nakshatra ${nakshatra}`);
+ }
+ assert.equal(ceremonyScreen("akshararambha",{...base,weekday:1,nakshatra:0,ayana:"U"}).failed.includes("ayana"),false);
+ assert.equal(ceremonyScreen("akshararambha",{...base,weekday:1,nakshatra:0,ayana:"D"}).failed.includes("ayana"),true);
+});
+test("annaprashana tithi exclusions follow rikta, nanda, ashtami and amavasya without adding Dwadashi",()=>{
  const a={weekday:1,nakshatra:3,lagna:2};
- for(const tithi of [3,8,13,18,23,28,29])assert.ok(ceremonyScreen("annaprashana",{...a,tithi}).failed.includes("tithi"));
+ const prohibitedPhases=[1,4,6,8,9,11,12,14];
+ for(let tithi=0;tithi<30;tithi++){
+  const phase=tithi%15+1;
+  const expected=prohibitedPhases.includes(phase)||(tithi===29);
+  assert.equal(ceremonyScreen("annaprashana",{...a,tithi}).failed.includes("tithi"),expected,"tithi index "+tithi);
+ }
+ // Purnima is not Darsha; Piyushadhara p.178 explicitly excludes Dwadashi in both pakshas.
  assert.equal(ceremonyScreen("annaprashana",{...a,tithi:14}).failed.includes("tithi"),false);
+ assert.equal(ceremonyScreen("annaprashana",{...a,tithi:11}).failed.includes("tithi"),true);
+ assert.equal(ceremonyScreen("annaprashana",{...a,tithi:26}).failed.includes("tithi"),true);
 });
-test("restored entry separate from first entry; deity alternative not guessed",()=>{
- const a={month:"kartika",ayana:"D",tithi:1,weekday:1,lagna:2};
- assert.deepEqual(ceremonyScreen("grihapraveshaNew",a).failed,["ayana","month"]);
- assert.equal(ceremonyScreen("grihapraveshaRestored",a).failed.length,0);
+test("Griha Pravesha types are not accepted by the generic ceremony screen",()=>{
+ assert.throws(()=>ceremonyScreen("grihapraveshaNew",{}));
+ assert.throws(()=>ceremonyScreen("grihapraveshaRestored",{}));
  assert.ok(ceremonyScreen("devapratishtha",{tithi:1,weekday:2,ayana:"U"}).failed.includes("weekday"));
+});
+
+test("Vidyarambha keeps its source-backed tithi and weekday core but never certifies without variant evidence",()=>{
+ const allowedTithis=[2,3,5,6,10,11,12],allowedWeekdays=[0,3,4,5];
+ const base={nakshatra:0,lagna:2,ayana:"U"};
+ for(let tithi=0;tithi<30;tithi++){
+  const result=ceremonyScreen("vidyarambha",{...base,tithi,weekday:4});
+  assert.equal(result.failed.includes("tithi"),!allowedTithis.includes(tithi%15+1),`tithi index ${tithi}`);
+ }
+ for(let weekday=0;weekday<=6;weekday++){
+  const result=ceremonyScreen("vidyarambha",{...base,tithi:1,weekday});
+  assert.equal(result.failed.includes("weekday"),!allowedWeekdays.includes(weekday),`weekday ${weekday}`);
+ }
+ const result=ceremonyScreen("vidyarambha",{...base,tithi:1,weekday:4});
+ assert.equal(result.status,"incomplete");
+ assert.deepEqual(result.missing,["nakshatra-selection-policy","anadhyaya-date-calendar","planetary-house-computation-and-priority"]);
+ assert.ok(result.pending.includes("nakshatra-variant-collation"));
+ assert.ok(result.pending.includes("anadhyaya-nitya-naimittika-date-mapping"));
+ assert.ok(result.pending.includes("dhanurvidya-independent-profile"));
+ // Four source witnesses are returned independently, never as a merged list.
+ assert.deepEqual(result.nakshatraWitnesses.map(x=>x.authority),["Shripati","Maheshvara","Vishvaprakasha","Vasishtha"]);
+ assert.ok(result.nakshatraWitnesses.every(x=>x.text.length>20));
+ assert.equal(result.planetaryHouseWitnesses.length,4);
+ assert.equal(result.tithiWitnesses.length,1);
+ assert.equal(result.weekdayWitnesses.length,1);
+ assert.deepEqual(result.weekdayWitnesses[0].weekdays,[0,3,4,5]);
+ assert.deepEqual(result.weekdayWitnesses[0].weekdayNames,["रविवार","बुधवार","गुरुवार","शुक्रवार"]);
+ assert.ok(result.weekdayWitnesses[0].editorialFootnote.includes("सूर्यगुरुबुधशुक्रवाराणां"));
+ assert.deepEqual(result.tithiWitnesses[0].rootDerived,[2,3,5,6,10,11,12]);
+ assert.ok(result.tithiWitnesses[0].commentaryText.includes("षष्ठीपंचमीतृतीयैकादशीद्वितीयानामन्यतमातिथावधीतिः"));
+ assert.ok(result.tithiWitnesses[0].scope.includes("द्वादशी"));
+ assert.ok(result.tithiWitnesses[0].editorialFootnote.includes("दशमी"));
+ assert.ok(result.tithiWitnesses[0].previousVerseTithiGloss.includes("अर्को द्वादशी"));
+ assert.ok(result.tithiWitnesses[0].previousVerseTithiGloss.includes("दिक् दशमी"));
+
+ assert.ok(result.planetaryHouseWitnesses.some(x=>x.authority.includes("Nrisimha")));
+ assert.ok(result.planetaryHouseWitnesses[1].commentary.includes("अक्षरग्रहणं विद्योपलक्षणम्"));
+ const houseRules=result.planetaryHouseWitnesses.find(x=>Array.isArray(x.houseRules)).houseRules;
+ assert.deepEqual(houseRules[0].houses,[8]);
+ assert.deepEqual(houseRules[1].houses,[3,6,10]);
+ assert.deepEqual(houseRules[3].houses,[11],"the separate labha verse praises all planets in the eleventh house");
+ assert.deepEqual(houseRules[2].houses,[1,2,3,4,5,7,9,10]);
+ assert.deepEqual(houseRules[3].houses,[11]);
+ assert.ok(result.planetaryHouseWitnesses.find(x=>x.notSpecified).notSpecified.includes("planetary-aspect"));
+ assert.equal(result.anadhyayaWitnesses.length,15);
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("दक्षिणायनगतानामनध्यायत्वं")));
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.scope.includes("प्रदोष-सद्भाव")));
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.scope.includes("Naimittika")));
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("सामान्यतः सर्वासामप्यनध्यायतिथीनां")));
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("भूतादित्रितयाष्टमि संक्रमणं")));
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("मन्वाद्यास्त्रितिथी मधौ")));
+ const manvadiWitness=result.anadhyayaWitnesses.find(x=>x.authority.includes("Muhurtachintamani 1.57"));
+ assert.ok(manvadiWitness);
+ assert.ok(manvadiWitness.scope.includes("14 मन्वादि तिथियाँ"));
+ assert.ok(manvadiWitness.scope.includes("चार युगादि अलग"));
+ const manvadi=result.anadhyayaDateEvidence.find(x=>x.kind==="manvadi");
+ assert.deepEqual(manvadi.scopeExceptions.map(x=>x.month),["chaitra"]);
+ assert.ok(manvadi.scopeExceptions.every(x=>x.scope.includes("व्रतबन्ध-विषयत्व")));
+ const yugadiEvidence=result.anadhyayaDateEvidence.find(x=>x.kind==="yugadi");
+ assert.deepEqual(yugadiEvidence.scopeExceptions.map(x=>x.month),["vaishakha"]);
+ assert.ok(yugadiEvidence.monthConventionNotes[0].includes("शुक्लादिमासाभिप्रायेण"));
+
+ assert.ok(manvadiWitness.text.includes("मन्वाद्यास्त्रितिथी मधौ"));
+
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("चातुर्मास्यद्वितीयासु")));
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("सप्तम्यादिदिनत्रयम्")));
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.text.includes("विहितानध्यायव्यतिरिक्त")));
+ 
+ assert.ok(result.anadhyayaWitnesses.some(x=>x.authority.includes("Nirnaya Sindhu")&&x.text.includes("पूर्वेद्युस्तस्य चैवापरेहनि")));
+ assert.equal(result.textualVariants.length,4);
+ assert.deepEqual(result.sectionWitnesses.map(x=>x.heading),["अथ विद्यारम्भः","अथ धनुर्विद्या"]);
+ assert.ok(result.sectionWitnesses[0].scope.includes("इसी विद्यारम्भ-शीर्षक"));
+ assert.ok(result.sectionWitnesses[1].scope.includes("पृथक् शीर्षक"));
+ assert.equal(result.nirnayaSindhuVidyarambhaWitnesses.length,4);
+ assert.ok(result.nirnayaSindhuVidyarambhaWitnesses[0].text.includes("स्वक्रितिं"));
+ assert.ok(result.nirnayaSindhuVidyarambhaWitnesses[1].text.includes("अनध्यायान्विना"));
+ assert.ok(result.nirnayaSindhuVidyarambhaWitnesses[2].printedVariants.includes("राशौ"));
+ assert.ok(result.nirnayaSindhuVidyarambhaWitnesses[2].comparison.includes("लग्ने"));
+ assert.ok(result.nirnayaSindhuVidyarambhaWitnesses[3].text.includes("स्वां विद्यां च"));
+ const dateEvidence=result.anadhyayaDateEvidence;
+ assert.equal(dateEvidence.find(x=>x.kind==="manvadi").events.length,14);
+ assert.equal(dateEvidence.find(x=>x.kind==="yugadi").events.length,4);
+ assert.equal(dateEvidence.find(x=>x.kind==="sopapada").events.length,4);
+ assert.equal(dateEvidence.find(x=>x.kind==="chaturmasya-dvitiya").events.length,3);
+ assert.deepEqual(dateEvidence.find(x=>x.kind==="ashtaka").tithiPhases,[7,8,9]);
+ assert.equal(dateEvidence.find(x=>x.kind==="sankranti").definition,"सूर्यस्य निरयनसंक्रांतिदिनम्");
+ assert.ok(dateEvidence.find(x=>x.kind==="chaturmasya-dvitiya").monthBasis.includes("कृष्णादि"));
+ assert.deepEqual(dateEvidence.find(x=>x.kind==="chaturmasya-dvitiya").events.map(x=>x.month),["chaitra","shravana","margashirsha"]);
+ assert.deepEqual(dateEvidence.find(x=>x.kind==="chaturmasya-dvitiya").events.map(x=>x.sourceMonth),["आषाढ","फाल्गुन","ऊर्ज"]);
+ assert.equal(result.sourceScanProvenance.length,2);
+ assert.ok(result.sourceScanProvenance[0].scanLeaves.includes("n198"));
+ assert.ok(result.sourceScanProvenance[1].scanLeaves.includes("n390"));
+ assert.deepEqual(result.anadhyayaRuleMatrix.map(x=>x.kind),["nitya","naimittika","sopapada","manvadi-yugadi","chaturmasya-dvitiya","ashtaka","nirayana-sankranti","hari-shayana-bodhana","pradosha-previous-day","nirnaya-sindhu-vasishtha-prev-next"]);
+ assert.ok(result.anadhyayaRuleMatrix.find(x=>x.kind==="pradosha-previous-day").scope.includes("प्रदोष-सद्भाव"));
+ assert.ok(result.anadhyayaRuleMatrix.find(x=>x.kind==="nirnaya-sindhu-vasishtha-prev-next").texts[0].includes("पूर्वेद्युस्तस्य चैवापरेहनि"));
+ assert.equal(result.anadhyayaPolicyProfiles.defaultProfile,null);
+ assert.deepEqual(result.anadhyayaPolicyProfiles.profiles.map(x=>x.id),["piyushadhara_pradosha_only","strict_vasishtha_prev_next_day"]);
+ assert.ok(result.anadhyayaPolicyProfiles.profiles.every(x=>x.enabledByDefault===false));
+ assert.equal(result.dhanurvidyaWitnesses.length,5);
+
+ assert.ok(result.textualVariants.some(x=>x.edition.includes("1945")&&x.reading.includes("विशनिश")));
+ assert.ok(result.textualVariants.some(x=>x.edition.includes("1913")&&x.reading.includes("शनिशशि")));
+ assert.ok(result.textualVariants.some(x=>x.subject.includes("Shridhara")&&x.reading.includes("राशौ")));
+
+ assert.ok(result.nakshatraWitnesses[1].text.includes("पूर्वांत्यभेष्व"));
+ assert.ok(result.nakshatraWitnesses[3].text.includes("पूर्वात्रये"));
+ assert.ok(result.nakshatraWitnesses[0].note.includes("वैकल्पिक"));
+
 });

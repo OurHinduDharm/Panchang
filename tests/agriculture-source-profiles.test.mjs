@@ -68,3 +68,37 @@ test("MC 2.32a threshing: nine stars, no transplanted weekday restriction",()=>{
  assert.equal(e("mcThresh",{nakshatra:3,weekday:6,tithi:29,lagna:1}).status,"prescribed");
  assert.equal(e("mcThresh",{nakshatra:4,weekday:1}).status,"not-specified");
 });
+
+
+test("Krishi Parashara 132 grain cutting: exact eleven nakshatras only",()=>{
+ const stars=[4,5,7,9,11,12,14,18,20,21,25];
+ assert.equal(stars.length,11);
+ for(let n=0;n<27;n++)for(let w=0;w<7;w++){
+  assert.equal(e("kpHarvest",{nakshatra:n,weekday:w}).status,stars.includes(n)?"prescribed":"not-specified");
+ }
+});
+
+test("Krishi Parashara 133 first-handful: all explicit prohibitions are calculable",()=>{
+ const clean={weekday:1,tithi:1,yoga:0,karanaHalf:1};
+ assert.equal(e("kpMushti",clean).status,"not-specified");
+ for(const weekday of [2,3,6])assert.ok(e("kpMushti",{...clean,weekday}).prohibited.includes("weekday"));
+ for(const tithi of [3,8,13,18,23,28])assert.ok(e("kpMushti",{...clean,tithi}).prohibited.includes("tithi"));
+ for(const yoga of [16,26])assert.ok(e("kpMushti",{...clean,yoga}).prohibited.includes("yoga"));
+ for(const karanaHalf of [6,13,20,27,34,41,48,55])assert.ok(e("kpMushti",{...clean,karanaHalf}).prohibited.includes("karana"));
+ assert.equal(e("kpMushti",{...clean,yoga:16}).status,"prohibited");
+ assert.equal(e("kpMushti",{weekday:2}).status,"prohibited");
+ assert.equal(e("kpMushti",{weekday:1,tithi:1}).status,"incomplete");
+ assert.throws(()=>e("kpMushti",{...clean,yoga:27}));
+ assert.throws(()=>e("kpMushti",{...clean,karanaHalf:60}));
+});
+
+test("Krishi Parashara 161-162 storage: stars, benefic weekdays, Pisces lagna; eighth-house condition pending",()=>{
+ const stars=[1,3,6,7,9,11,12,18,20,21,22,23,25,26];
+ for(let n=0;n<27;n++)for(let w=0;w<7;w++)for(let l=1;l<=12;l++){
+  const result=e("kpStorage",{nakshatra:n,weekday:w,lagna:l});
+  const matches=stars.includes(n)&&[1,4,5].includes(w)&&l===12;
+  assert.equal(result.status,matches?"incomplete":"not-specified");
+  if(matches)assert.deepEqual(result.pending,["eighth-house-malefic-free"]);
+ }
+ assert.equal(e("kpStorage",{nakshatra:3,weekday:4,lagna:12}).status,"incomplete");
+});

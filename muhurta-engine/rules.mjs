@@ -1,15 +1,15 @@
-import {bhadraResidencePeriods,bhadraDisplayPeriods} from "../bhadra-display-policy.mjs";
+import {bhadraResidencePeriods,bhadraMuhurtaPeriods} from "../bhadra-display-policy.mjs";
 import {ceremonyScreen,ceremonyScreenIds} from "../muhurta-ceremony-screens.mjs";
 import {shantiAnushthanaScreen,vrataFirstOrUdyapanaScreen} from "../devotional-muhurta.mjs";
 import {panchakaRahita,tradeNakshatra,travelShoola} from "../muhurta-source-rules.mjs";
 import {wholeSignHouse} from "./kundli/kundli.mjs";
 import {vivahaConditions,saptaShalaka} from "./vivaha.mjs";
-import {entryConditions} from "./entry.mjs";
+import {grihaPraveshaActivities,grihaPraveshaScreen} from "./griha-pravesha.mjs";
 import {personalStrength} from "./personal.mjs";
 
 const anushthana=["shantika","mangalika","paushtika"];
 const vratas=["vrata-start","vrata-udyapana"];
-export const activities=Object.freeze(["buy","travel","vivaha","upanayana",...ceremonyScreenIds,...anushthana,...vratas]);
+export const activities=Object.freeze(["buy","travel","vivaha","upanayana",...ceremonyScreenIds,...grihaPraveshaActivities,...anushthana,...vratas]);
 const lords=["mars","venus","mercury","moon","sun","mercury","venus","mars","jupiter","saturn","saturn","jupiter"];
 
 function bhadra(row,solar){
@@ -18,7 +18,7 @@ function bhadra(row,solar){
   // existing residence rule on this constant sign and split at local sunset.
   const [{niwas}]=bhadraResidencePeriods(row.start,row.end,()=>30*(row.grahas.moon.rashi-1));
   const half=row.limbs.karanaIndex%2?"पूर्वार्ध":"उत्तरार्ध";
-  const [period]=bhadraDisplayPeriods({...solar,start:row.start,end:row.end,niwas,bhadraHalf:half});
+  const [period]=bhadraMuhurtaPeriods({...solar,start:row.start,end:row.end,niwas,bhadraHalf:half});
   return {state:period.state,reason:period.reason,niwas,half,source:"MC 1.43–45"};
 }
 
@@ -46,22 +46,53 @@ export function marriagePlacements(g,lagna){
   return {failed,relieved,pending,source:"MC 6.86–88"};
 }
 
+// MC 5.17–18 elective age pattern. The month is supplied explicitly:
+// converting a civil birth date to a ritual month-count is tradition-dependent.
+export function annaprashanaAgeEligibility({ageMonths,childSex,ageRule="mc-elective"}={}){
+  if(ageRule==="grhya-primary")return {status:"unresolved",missing:["grhya-age-profile"],source:"family Grhya text required"};
+  if(ageRule!=="mc-elective")throw new RangeError("Unknown Annaprashana age rule");
+  const missing=[];
+  if(!Number.isInteger(ageMonths)||ageMonths<1||ageMonths>12)missing.push("age-months");
+  if(!["boy","girl"].includes(childSex))missing.push("child-sex");
+  if(missing.length)return {status:"unresolved",missing,source:"MC 5.17–18"};
+  const permitted=childSex==="boy"?[6,8,10,12]:[5,7,9,11];
+  return {status:permitted.includes(ageMonths)?"eligible":"ineligible",ageMonths,childSex,
+    permittedMonths:permitted,source:"MC 5.17–18"};
+}
+
 function annaprashana(row,request,day,decision){
   const {grahas:g,lagna,limbs}=row,{failed,missing,pending,relieved}=decision;
-  // MC 5.17–18. A specified primary time in the family's Grhya text
-  // has its own status. No assumption from the age or ceremony name.
-  if(!["grhya-primary","elective"].includes(request.timing))missing.push("timing");
-  else if(request.timing==="grhya-primary")relieved.push("grhya-primary-planet-phases");
-  else requirePhases(row,decision);
-
-  if(limbs.tithi>15)failed.push("krishna");
-  if(row.start>=day.midday)failed.push("outside-forenoon");
-  if(Object.values(g).some(p=>p.house===10))failed.push("occupied-tenth");
-  if([6,8].includes(g.moon.house))failed.push("moon-six-eight");
-  if(g.moon.house===1){
-    if(g.moon.nature==="malefic")failed.push("waning-moon-first");
-    else missing.push("full-moon-lagna-exception");
+  // The family's Grhya prescription takes priority. The MC elective age
+  // pattern is applied only when the user explicitly selects elective timing.
+  if(!["grhya-primary","elective"].includes(request.timing)){
+    missing.push("timing","age-and-readiness");
+  }else if(request.timing==="grhya-primary"){
+    relieved.push("grhya-primary-planet-phases");
+    decision.ageEligibility=annaprashanaAgeEligibility({ageRule:"grhya-primary"});
+    missing.push("grhya-age-profile");
+  }else{
+    requirePhases(row,decision);
+    const age=annaprashanaAgeEligibility({ageMonths:request.ageMonths,childSex:request.childSex});
+    decision.ageEligibility=age;
+    if(age.status==="eligible"){
+      const index=pending.indexOf("age-and-readiness");
+      if(index!==-1)pending.splice(index,1);
+    }else if(age.status==="ineligible"){
+      failed.push("age-month-not-permitted");
+      const index=pending.indexOf("age-and-readiness");
+      if(index!==-1)pending.splice(index,1);
+    }else missing.push(...age.missing,"age-and-readiness");
   }
+
+  // MC 5.17–18 does not make the entire Krishna paksha a hard exclusion;
+  // retain the explicit tithi prohibitions in the ceremony screen instead.
+  if(row.start>=day.midday)failed.push("outside-forenoon");
+  // Piyushadhara on MC 5.18, printed p.180: "दशमशुद्धिः सर्वग्रह राहित्यम्".
+  // Any graha in the tenth violates this explicit all-graha-free condition.
+  if(Object.values(g).some(p=>p.house===10))failed.push("occupied-tenth");
+  // MC 5.18 says the Moon should be free from the 1st, 6th and 8th houses;
+  // no first-house exception is established by the cited root verse.
+  if([1,6,8].includes(g.moon.house))failed.push("moon-inauspicious-house");
   for(const name of ["rashi","lagna"]){
     const sign=request.birth?.[name];
     if(sign==null)missing.push("birth-"+name);
@@ -96,7 +127,7 @@ export function evaluateRow(row,request,day){
   const vishti=bhadra(row,day);
   const result={failed:[],missing:[],pending:[],relieved:[],personal,panchaka,bhadra:vishti};
   const {failed,missing,pending,relieved}=result;
-  const entry=["grihapraveshaNew","grihapraveshaRestored"].includes(activity);
+  const entry=grihaPraveshaActivities.includes(activity);
   if((entry||["vivaha","upanayana","annaprashana"].includes(activity)||request.require?.includes("chandra"))&&
      Object.values(g).some(p=>p.nature==="uncertain"))missing.push("graha-nature");
   function apply(screen,resolved=[]){
@@ -109,13 +140,14 @@ export function evaluateRow(row,request,day){
   const adhocShanti=activity==="shantika"&&request.ritualScope==="naimittika-shanti";
   const specialVrata=vratas.includes(activity)&&request.ruleScope!=="general-discretionary";
   // Keep the general MC 1.34–45 layer separate from prescribed exceptions.
-  if(!adhocShanti&&!specialVrata){
+  if(!adhocShanti&&!specialVrata&&!entry){
     if(row.yoga.barred)failed.push("nitya-yoga-"+limbs.yogaName);
     if(vishti.state==="avoid")failed.push("bhadra");
-    if(vishti.state==="unknown")missing.push("bhadra");
+    if(vishti.state==="unknown")missing.push("bhadra-"+vishti.reason);
+    if(vishti.state==="conditional")missing.push("bhadra-parihara-urgency-unconfirmed");
     if(vishti.state==="relief")relieved.push("bhadra-"+vishti.reason);
   }
-  if(row.calendar&&!specialVrata){
+  if(row.calendar&&!specialVrata&&!entry){
     const {masa,mahapata,kshaya,vriddhi}=row.calendar;
     // A Mahapata excludes this mangala interval. Do not extend it to japa,
     // snana, dana or a prescribed vrata. No universal day-long exclusion.
@@ -204,21 +236,18 @@ export function evaluateRow(row,request,day){
       }
       pending.push("age-season-shakha","anadhyaya-and-other-conditions");
     }
+  }else if(entry){
+    const screen=grihaPraveshaScreen(row,request);
+    result.grihaPravesha=screen.profile;
+    result.ritual=screen.ritual;
+    result.appliedCommon=screen.appliedCommon;
+    apply(screen);
   }else{
     const screen=ceremonyScreen(activity,{weekday,tithi,nakshatra,lagna:lagna.rashi,
       ayana:g.sun.rashi>=10||g.sun.rashi<=3?"U":"D",month:row.calendar?row.calendar.masa.month:request.month});
-    apply(screen,activity==="annaprashana"?["birth-relative-lagna-navamsa","planetary-houses","tithi-kshaya"]:
-      entry?["guru-shukra-phases","door-direction-nakshatra","birth-relative-lagna","house-4-8-purity"]:[]);
-    if(entry)entryConditions(row,request,result);
+    apply(screen,activity==="annaprashana"?["birth-relative-lagna-navamsa","planetary-houses","tithi-kshaya"]:[]);
     if(activity==="annaprashana")annaprashana(row,request,day,result);
-    if(["devapratishtha","grihapraveshaNew"].includes(activity))requirePhases(row,result);
-    if(activity==="grihapraveshaRestored"){
-      if(request.confirmedRestored!==true)missing.push("entry-type-confirmation");
-      else {
-        relieved.push("restored-house-phase-exception");
-        result.pending=result.pending.filter(x=>x!=="entry-type-confirmation");
-      }
-    }
+    if(activity==="devapratishtha")requirePhases(row,result);
     if(activity==="akshararambha"){
       if(request.inFifthYear!==true)missing.push("fifth-year");
       else result.pending=result.pending.filter(x=>x!=="fifth-year");

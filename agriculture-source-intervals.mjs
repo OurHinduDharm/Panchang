@@ -3,7 +3,7 @@
 import {agricultureSourceFields,evaluateAgricultureSource} from "./agriculture-source-profiles.mjs";
 import {getIsoDateInTimeZone,getWeekdayForIsoDate} from "./location-timezone.mjs";
 const ZONE="Asia/Kolkata";
-const limits={nakshatras:[0,26],tithis:[0,29],lagnas:[1,12]};
+const limits={nakshatras:[0,26],tithis:[0,29],lagnas:[1,12],yogas:[0,26],karanaHalves:[0,59]};
 function partition(rows,start,end,field){
  const [lo,hi]=limits[field];
  if(!Array.isArray(rows))throw new TypeError("Missing "+field);
@@ -31,7 +31,7 @@ export function agricultureSourceDay({id,date,sunrise,sunset,intervals}={}){
  for(let i=1;i<edges.length;i++){
   const a=edges[i-1],b=edges[i];
   const index=f=>partitions[f]?.find(r=>r.start<=a&&r.end>=b)?.index??null;
-  const context={nakshatra:index("nakshatras"),tithi:index("tithis"),lagna:index("lagnas"),weekday};
+  const context={nakshatra:index("nakshatras"),tithi:index("tithis"),lagna:index("lagnas"),yoga:index("yogas"),karanaHalf:index("karanaHalves"),weekday};
   const verdict=evaluateAgricultureSource(id,context);
   const row={start:a,end:b,...context,...verdict};
   rows.push(row);

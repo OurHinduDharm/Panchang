@@ -30,3 +30,19 @@ test("each roadmap category has an activity and all research entries remain unpu
   assert.ok(MUHURTA_ACTIVITY_ROADMAP.length>=50);
   assert.ok(MUHURTA_ACTIVITY_ROADMAP.filter(x=>x.status!=="public").every(x=>x.publicationApproved===false));
 });
+
+test("Akshararambha and Vidyarambha are distinct education activities with separate 1945 sources",()=>{
+  const akshara=MUHURTA_ACTIVITY_ROADMAP.find(x=>x.id==="akshararambha");
+  const vidya=MUHURTA_ACTIVITY_ROADMAP.find(x=>x.id==="vidyarambha");
+  assert.ok(akshara);
+  assert.ok(vidya);
+  assert.equal(akshara.category,"education-art");
+  assert.equal(vidya.category,"education-art");
+  assert.notEqual(akshara.id,vidya.id);
+  assert.match(akshara.note,/५\.३७.*१९७/);
+  assert.match(vidya.note,/५\.३८.*१९७–१९८/);
+  assert.equal(akshara.status,"research");
+  assert.equal(vidya.status,"research");
+  assert.equal(akshara.publicationApproved,false);
+  assert.equal(vidya.publicationApproved,false);
+});

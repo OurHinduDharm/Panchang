@@ -1,7 +1,7 @@
 # गृहप्रवेश — स्रोत-समीक्षा एवं नियम-सीमा रजिस्टर
 
 स्थिति: शोध दस्तावेज़; सार्वजनिक गणना/चयनकर्ता में अनुमोदन नहीं।
-अंतिम समीक्षा: 2026-12-26
+अंतिम समीक्षा: 2026-12-28
 
 ## 1. उद्देश्य
 
@@ -158,7 +158,10 @@ D — पाठ, व्याकरण, अर्थ, दायरा या प
 
 इस खंड में VedicPupil के संस्कृत transcription और Jain Quantum के मानसार पाठ का ऑनलाइन मिलान किया गया है। ये उपयोगी पाठ-साक्ष्य हैं, पर जहाँ मुद्रित scan का पृष्ठ-चित्र/पाठांतर apparatus नहीं देखा गया, वहाँ इन्हें A/B प्रमाण नहीं माना गया है।
 
-### 9.1 धर्मसिन्धु, काशीनाथ उपाध्याय — अध्याय 26.27–26.28
+### 9.1 धर्मसिन्धु, काशीनाथ उपाध्याय — ऑनलाइन transcription 26.27–26.28
+
+
+**1888 संस्करण का क्रमांकन-संशोधन (2026-12-28):** इस उपशीर्षक में 26.27/26.28 केवल VedicPupil online transcription के section labels हैं। निर्णयसागर प्रेस 1888 के मुद्रित संस्करण में संबंधित पाठ तृतीयपरिच्छेदः के §135 “गृहारम्भः” और §136 “अथ गृहप्रवेशः” के अंतर्गत है; मुद्रित पृ.241–242, Archive leaves 263–264। दोनों numbering systems को edition-specific रखें। नवीनतम locator/transcription audit: [तीन मूल स्रोतों की scan-collation पूरक रिपोर्ट](shubh-muhurta-griha-pravesha-scan-collation-2026-12-28.md)।
 
 ऑनलाइन पाठ: https://vedicpupil.in/library/books/dharmasindhu/chapter-26
 मुद्रित संस्करण का स्वतंत्र catalogue record: 1888, जनार्दन-महादेव-गुर्जर, सम्पादक कृष्णजी-रामचन्द्र-शास्त्री, NDLI record: https://www.ndl.iitkgp.ac.in/ch_document/e_bharatisampat/e_bharatisampat/mdm2otaxmjk1mdi4ntk0
@@ -296,3 +299,142 @@ https://www.ndl.iitkgp.ac.in/ch_document/e_bharatisampat/e_bharatisampat/mdm2ota
 2. नारदपुराण 56.718 का gap स्पष्ट रूप से unresolved दर्ज रहेगा।
 3. धर्मसिन्धु 26.27–26.28 को scan verification मिलने तक provisional transcription माना जाएगा।
 4. किसी भी स्रोत से कोई नियम अभी production selector, annual data या live calculation में नहीं जोड़ा जाएगा।
+
+
+## 11. 2026-12-28 — प्राथमिक संस्करण/Archive स्रोतों का नया पृष्ठ-स्तरीय परीक्षण
+
+यह अद्यतन §10 के बाद मिले अतिरिक्त स्रोत-साक्ष्य को दर्ज करता है। पुराने sections 9–10 अपने समय के निरीक्षण-रिकॉर्ड हैं; नीचे की स्थिति नवीनतम है। किसी scan image को इस चरण में zoom करके प्रत्यक्ष अक्षर-मिलान नहीं किया गया।
+
+### 11.1 मानसार Vol. III — अध्याय 37 के पृष्ठ और critical apparatus
+
+Jain Quantum पुस्तक SR 032595 की bibliographic details में Prasanna Kumar Acharya, *Manasara on Architecture and Sculpture*, Oriental Books Reprint Corporation, 1979, 860 pages दर्ज है। यह 1979 reprint है; इसे Archive.org के IGNCA item in.gov.ignca.22948 से edition-identical कहने के लिए अलग collation आवश्यक है।
+
+| Jain Quantum digital page | मुद्रित पृष्ठ | सामग्री |
+|---:|---:|---|
+| 296 | 260 | अध्याय 36 का समापन |
+| 297 | 261 | अध्याय 37, श्लोक 1–11 |
+| 298 | 262 | श्लोक 12–25 |
+| 299 | 263 | श्लोक 26–38 |
+| 300 | 264 | श्लोक 39–45 और colophon |
+
+Page links:
+- https://jainqq.org/explore/032595/296
+- https://jainqq.org/explore/032595/297
+- https://jainqq.org/explore/032595/298
+- https://jainqq.org/explore/032595/299
+- https://jainqq.org/explore/032595/300
+
+Critical apparatus:
+- https://jainqq.org/explore/032595/772
+- https://jainqq.org/explore/032595/773
+
+पृष्ठ 297 / मुद्रित p.261 पर श्लोक 3 का page text है:
+> प्रशस्तपक्षनक्षत्रे सुमुहूर्ते सुलग्नके । उभयोः स्थिरराशौ च शुक्लपक्षे प्रवेशयेत् ॥
+
+Chapter XXXVII apparatus में:
+- B और D manuscripts के बारे में “omit this chapter” दर्ज है।
+- श्लोक 1 के लिए C में नराणां, I/J में गृहाणां पाठ दिया है।
+- श्लोक 2 के लिए I का क्रियतात् गृहम् पाठ क्रिययान्वितम् के स्थान पर दर्ज है।
+- उपलब्ध apparatus excerpt में श्लोक 3 का अलग variant note सूचीबद्ध नहीं है। यह पूर्ण manuscript agreement का प्रमाण नहीं।
+
+इससे उभयोः स्थिरराशौ का पाठ-रूप 1979 reprint के page-level transcription में उपलब्ध है; पर:
+- image को zoom करके अक्षरशः मिलान नहीं हुआ।
+- Acharya का critical apparatus इस पद का भाष्य नहीं है।
+- उभयोः के referents स्पष्ट नहीं किए गए।
+- इसे “लग्न और चन्द्र दोनों स्थिर राशि में” मानकर code न करें; यह अभी एक सम्भावित व्याख्या मात्र होगी।
+
+### 11.2 नारदपुराण पूर्वभाग 56 — Venkateshwar Steam Press का मूल संस्कृत scan item
+
+Archive.org item:
+https://archive.org/details/naradiyapurana
+
+Archive metadata में:
+- Title: Naradiya Purana (Sanskrit Text Only)
+- Publisher: Khemraj ShriKrishnadas
+- Printer: Venkateshwar Steam Press, Bombay (Mumbai)
+- Language: Sanskrit
+- PPI: 600
+- OCR: Tesseract, Devanagari
+- Identifier: naradiyapurana
+- ARK: ark:/13960/t62547h5b
+
+Archive directory:
+https://archive.org/download/naradiyapurana
+
+Directory listing में ये वास्तविक file names दिखते हैं:
+- naradiya_purana.pdf
+- naradiya_purana_text.pdf
+- naradiya_purana_djvu.txt
+- naradiya_purana_djvu.xml
+- naradiya_purana_jp2.zip
+- naradiya_purana_scandata.xml
+- naradiya_purana_page_numbers.json
+
+सीधा OCR text stream:
+https://archive.org/stream/naradiyapurana/naradiya_purana_djvu.txt
+
+Archive OCR के प्रारम्भिक भूमिका/इम्प्रिन्ट पाठ में Khemraj ShriKrishnadas और Venkateshwar Steam Press का उल्लेख मिलता है। इसलिए अब यह कहना सही नहीं कि Venkateshwar Press Sanskrit मूल का कोई Archive identifier नहीं मिला। यह exact printer-identified source item है। इस Archive item का मुद्रण-वर्ष अभी निश्चित नहीं; upload date को publication year न मानें।
+
+### 11.3 नारदपुराण 1,56.713–720 — पाठ और सत्यापन सीमा
+
+विकिस्रोतः पर पूर्वभाग अध्याय 56 का पूर्ण पाठ उपलब्ध है:
+https://sa.wikisource.org/wiki/नारदपुराणम्-_पूर्वार्धः/अध्यायः_५६
+
+गृहप्रवेश के श्लोक 713–720 में 717–719 विशेषतः लग्न/नवांश, ग्रहस्थिति और चन्द्रस्थान की बातें रखते हैं। 718 का Wikisource पाठ:
+> त्रिकोणकेन्द्र संस्थैश्च सौम्यैस्त्र्यायारिगैः परैः । लग्नान्त्याष्टमषष्ठस्थवर्जितेन हिमांशुना ॥
+
+यहाँ लग्न से अन्त्य (द्वादश), अष्टम और षष्ठ स्थान में स्थित चन्द्रमा का निषेध transcription-आधारित पाठ से निकलता है। Sanskritvidya की दूसरी transcription में अंतिम पद OCR-रूप से द्वियांशुना दिखता है, जबकि Wikisource और Dharmasthan पाठ हिमांशुना देते हैं। Scan image से निर्णायक reading अभी नहीं हुई।
+
+Archive item के page_numbers.json और scandata.xml filenames मिल गए हैं, पर इस चरण में इन files की सामग्री से श्लोक 713–720 का scan-page index नहीं निकाला गया। इसलिए:
+- मुद्रित पृष्ठ संख्या अभी अज्ञात।
+- scan-page number अभी अज्ञात।
+- 718 का Venkateshwar scan से अक्षरशः मिलान बाकी।
+- 6/8/12 चन्द्रस्थान की व्याख्या transcription-स्तर पर समर्थित है; अभी scan-verified नहीं।
+
+### 11.4 अद्यतन निर्णय और अगला कदम
+
+1. मानसार अध्याय 37 के printed pp.261–264 का page-level transcription और critical apparatus उपलब्ध है; scan-image visual verification और उभयोः का अर्थ बाकी।
+2. नारदपुराण का exact Khemraj ShriKrishnadas / Venkateshwar Steam Press Archive item मिल गया है; अब उसका page_numbers.json/scandata.xml parse करके 1,56.713–720 का scan-page locator निकालना है।
+3. धर्मसिन्धु 1888 के लिए अभी भी 26.27–26.28 के exact scan page/file mapping नहीं मिला।
+4. तीनों स्रोतों में कोई नया नियम production selector, annual JSON या live calculation में स्वीकृत नहीं है।
+
+
+## 12. 2026-12-28 — तीन प्रवेश-प्रकारों का fail-closed आन्तरिक adapter
+
+तीन स्वतंत्र प्रकारों को अब code में अलग identifiers मिले हैं: `grihapraveshaApoorva`, `grihapraveshaSupoorva`, `grihapraveshaDvandvabhaya`। पुराने `grihapraveshaNew` और `grihapraveshaRestored` identifiers हटाए गए; एक restored mode में सुपूर्व और द्वन्द्वाभय को मिलाना बंद किया गया।
+
+विस्तृत implementation record: [shubh-muhurta-griha-pravesha-implementation-2026-12-28.md](shubh-muhurta-griha-pravesha-implementation-2026-12-28.md)
+
+### 12.1 सीमित सक्रिय checks
+
+- तीनों प्रकारों पर वसिष्ठ के स्पष्ट त्रिविध-वचन के अनुसार रिक्ता तिथि और अमावस्या निषेध।
+- अपूर्व में पहले से दर्ज MC 13.1 profile: माघ, फाल्गुन, वैशाख, ज्येष्ठ lunar months, उत्तरायण और गुरु/शुक्र दृश्यता।
+- सुपूर्व में यात्रा-वापसी की स्पष्ट पुष्टि तथा कालशुद्धि पर `vasistha` या `narada` परम्परा का explicit चयन; default नहीं।
+- द्वन्द्वाभय में वास्तविक आपदा-पश्चात पुनर्स्थापन की पुष्टि; अग्नि, अतिवृष्टि/जलप्लावन या राजकोप जैसे कारण। सामान्य renovation अस्वीकृत। वसिष्ठ की कालशुद्धि-छूट अलग profile में दर्ज।
+
+### 12.2 हटाए गए अनुमानित hard filters
+
+पुराने `muhurta-engine/entry.mjs` के द्वार-दिशा तिथि/नक्षत्र, सूर्य-दिशा, कलशचक्र, चन्द्र 1/6/8/12, जन्मलग्न/जन्मराशि से अष्टम, भाव 4/8 शुद्धि और नवांश-आधारित filters production-style evaluation से हटाए गए। ये शोध में बने रहेंगे, लेकिन पाठ/दायरा/गणना की पुष्टि के बिना candidate interval को अस्वीकार नहीं करेंगे।
+
+### 12.3 Fail-closed और publication status
+
+तीनों modes में पंचांगशुद्धि की पूरी operational checklist, सुलग्न का प्रमाणित निर्णय, क्रूरग्रहाधिष्ठित/विद्ध नक्षत्र algorithm और कठिन वसिष्ठ पद अभी लंबित हैं। इसलिए हर row में `griha-pravesha-rule-set-not-yet-public-approved` missing रहता है; engine कोई matched शुभ interval नहीं देता। तीनों activities public allowlist, Blogger selector या public date feed में नहीं जोड़ी गईं। वास्तुपूजा ritual guidance है, astronomical veto नहीं।
+
+यह implementation शोध-सीमाओं को code में सुरक्षित करती है; इसे public muhurta approval न माना जाए।
+
+
+## 13. 2026-12-28 — तीन मूल स्रोतों की scan-collation रिपोर्ट से प्राप्त संशोधन
+
+नई पूरक रिपोर्ट: [shubh-muhurta-griha-pravesha-scan-collation-2026-12-28.md](shubh-muhurta-griha-pravesha-scan-collation-2026-12-28.md)। इसमें धर्मसिन्धु 1888 के §135/§136 और printed pp.241–242 (Archive leaves 263–264), मानसार 37 के printed p.261/critical pp.224–225, तथा नारदपुराण 1.56.713–720 के पत्र 117 (leaves 247–248) के scan locators और रिपोर्टेड पाठ दर्ज हैं।
+
+### 13.1 निर्णायक सुधार
+
+- धर्मसिन्धु 1888 की सही section numbering §135 गृहारम्भः और §136 अथ गृहप्रवेशः है; VedicPupil के 26.27/26.28 labels edition के printed section numbers नहीं।
+- §135.6 का 7/11/10 (28-साभिजित) वृष-वास्तु विभाजन और §135.7 का `यद्वा` विकल्प अलग रखे जाएँ। §135.7 के `गृहारम्भप्रवेशयोः` पद का द्विवचन 4/4/5 विकल्प को गृहआरम्भ तथा गृहप्रवेश दोनों से जोड़ता है; `-योः` रूप षष्ठी/सप्तमी द्विवचन में समान है, इसलिए केवल रूप से विभक्ति निश्चित न करें। 7/11/10 को गृहप्रवेश पर veto न बनाएं; गृहप्रवेश में §136.4 का अलग घटचक्र भी है।
+- §136.4 में अलग प्रवेशे घटचक्रकम् है; इसे §135 के वृष-वास्तुचक्र से न मिलाएँ।
+- मानसार 37.3 में उभयोः स्थिरराशौ के referents अज्ञात हैं; इसे लग्न+चन्द्र का नियम न बनाएं।
+- नारद 1.56.718 के हिमांशुना scan-reading के मुकाबले Sanskrit Vidya transcription द्वियांशुना देती है। जब तक source image में अंतिम अक्षर निर्णायक रूप से verify न हो, चन्द्रमा का 1/12/8/6 निषेध conditional ही रहेगा।
+
+### 13.2 प्रमाण-सीमा
+
+Scan leaf mapping और transcription उपयोगकर्ता द्वारा साझा प्रत्यक्ष-scan inspection report से आए हैं। इस निष्पादन में Archive/Jain Quantum raw image URLs स्वयं load नहीं हुए; अतः इस सहायक ने नया independent visual scan-verification करने का दावा नहीं किया है। कोई production filter/selector/date feed स्वीकृत नहीं है।
