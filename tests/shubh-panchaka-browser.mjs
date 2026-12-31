@@ -39,6 +39,29 @@ try{
   assert.equal(await page.locator("#search-cancel").isVisible(),false);
  }
  await page.locator("#date").fill("2027-06-21");
+ // Cancel while the first lazy engine import is blocked. A cancellation
+ // must be visible immediately and must not be overwritten on import completion.
+ const engineUrl=origin+"/muhurta-engine/index.mjs";
+ let releaseEngine;
+ const engineGate=new Promise(resolve=>{releaseEngine=resolve});
+ const holdEngine=async route=>{await engineGate;await route.fallback()};
+ await page.route(engineUrl,holdEngine);
+ try{
+  const pendingRequest=page.waitForRequest(engineUrl);
+  await page.locator("#search-mode").selectOption("day");
+  await page.locator("#range-form button[type=submit]").click();
+  await pendingRequest;
+  await page.locator("#search-cancel").click();
+  await page.locator("#search-status").getByText("खोज रोक दी गई।",{exact:true}).waitFor({timeout:5000});
+  assert.equal(await page.locator("#search-cancel").isVisible(),false);
+  assert.equal(await page.locator("#search-result").textContent(),"");
+ }finally{releaseEngine();await page.unroute(engineUrl,holdEngine)}
+ // A fresh search must work after the cancelled import finishes.
+ await page.locator("#range-form button[type=submit]").click();
+ await page.locator("#search-status").getByText(/1 दिन जाँचे/).waitFor({timeout:60000});
+ assert.equal(await page.locator("#search-cancel").isVisible(),false);
+ // Clear the search so date-navigation tests start from their original state.
+ await page.locator("#search-mode").selectOption("week");
  assert.equal(await page.locator("#daily-overview").getAttribute("open"),null);
  assert.equal(await page.locator("#muhurta-categories button").count(),2);
  assert.equal(await page.locator("#search-activity").inputValue(),"homa");
