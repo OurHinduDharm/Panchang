@@ -1260,3 +1260,8 @@ The numerical bands are broadly aligned at the 5–7 points mentioned by Vinay A
 - इस सत्र में खोली गई प्रति के title page पर संवत् 1963 / शक 1828 छपा है; Commons/NDLI metadata 1906 देता है। इसे Gemini के 1967 claim से अलग impression/metadata question समझें, resolved bibliographic identity नहीं।
 - *Muhūrta Cintāmaṇi* fifth edition title page Ram Daivajna (original author), Govinda (Pīyūṣadhārā commentator), Narayan Ram Acharya (editor/reviser) की भूमिकाएँ अलग करता है; edition date Śaka 1867 / 1945।
 - **Evidence distinction:** 11→12 traditional/parallel rule is now strongly attested; Phaladīpikā 26.6 authorial reading remains unresolved because its printed प्राप्ति and 1.15 own glossary support 11. Keep both candidate readings in research fixture; do not encode a sixth Mercury pair.
+
+
+## 31 दिसम्बर 2026 — Nārada 12.4 latest collation status
+
+नारदसंहिता 12.4 के बुध-वेध में `अन्त्य`/12वें के पारंपरिक समर्थन को मजबूत रखें। हिन्दी भाषाटीका की सूची पर पूर्व OCR ने `5,3,9,1,7,8,12` (7 items) दिया; Gemini की नवीन 300-DPI crop रिपोर्ट `5,3,9,1,8,12` (6 items) बताती है। इस सत्र में crop स्वतंत्र रूप से नहीं खुला, इसलिए extra 7 **unresolved scan-vs-OCR discrepancy** है, settled scan fact नहीं। MS_00000312 केवल catalogue metadata से पुष्ट; 12.4 folio/text नहीं। Phaladīpikā 26.6 `प्राप्तिगैः` बनाम `अन्त्य` authorial reading unresolved; कोई production pair नहीं।
