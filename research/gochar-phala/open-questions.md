@@ -7,11 +7,11 @@
 | विषय | वर्तमान स्थिति | निर्णय / शेष काम |
 |---|---|---|
 | प्रथम स्रोत-परंपरा | **निर्धारित** | प्रथम सार्वजनिक baseline: Phaladīpikā, Sastri 1950 main text/translation। Varāhamihira variant, Praśna Mārga और आधुनिक authors अलग named profiles रहेंगे। |
-| 26.1 Moon reference | **कार्यशील आधार** | जन्म चन्द्र राशि से गोचर-स्थान गिनना baseline है। इससे बिना जन्म-कुंडली हर विषय का दावा स्वतः मान्य नहीं होता। |
-| 26.2 शुभ-स्थान | **पाठ-सार उपलब्ध** | 7 ग्रहों की favourable-house lists और universal 11th दर्ज हैं; executable fixture/coverage अभी बनना है। |
-| 26.3–8 rāśi-vedha | **1950 table visually checked; tests बाकी** | सात ग्रहों की paired houses और Sun–Saturn / Moon–Mercury सहित श्लोक-विशिष्ट exceptions दर्ज हैं। Phaladīpikā profile में Vāma-Vedha न जोड़ें। |
-| 26.6 बुध-वेध | **house mapping कार्यशील; शब्दार्थ आंशिक खुला** | Sastri 1950 main reading का 12th Vedha रखा जाए; `prāpti` का lexical history अलग unresolved note में रहे। इसे 11th/12th पर पुनः अनिर्णीत न दिखाएँ। |
-| 26.9–24 विस्तृत फल | **provisional** | मौजूदा OCR/translation summaries को प्रत्येक मुद्रित पृष्ठ के visual Sanskrit/translation audit और सुरक्षित Hindi paraphrase की आवश्यकता है। |
+| 26.1 Moon reference | **मुख्य संदर्भ समर्थित; exclusivity अनिर्णीत** | `api` पद और 26.1 का अर्थ Moon को प्रमुख transit reference बनाता है; इससे जन्म-लग्न/अतिरिक्त संदर्भ का पूर्ण निषेध सिद्ध नहीं होता। सार्वजनिक MVP फिर भी Moon-sign आधारित रहेगा। |
+| 26.2 शुभ-स्थान | **पाठ-सार corroborated** | सात दृश्य ग्रहों की favourable-house lists और universal 11th; राहु/केतु सूर्य-समान केवल शुभ-स्थान सूची के लिए। इससे राहु के 26.24 फल केतु पर लागू नहीं होते। |
+| 26.3–8 rāśi-vedha | **scan-collation प्राप्त; 35 pairs structured, 1 unresolved** | 26.3–5, 26.7–8 के pairs और named exceptions दर्ज हैं। 26.6 Mercury का 11th-house good transit अंतिम pair unresolved होने से executable Vedha fixture से बाहर है। Phaladīpikā profile में Vāma-Vedha न जोड़ें। |
+| 26.6 बुध-वेध | **unresolved; fixture से छठा pair हटाया** | Gemini-reported 1937/1950 printed Sanskrit और online Sanskrit transcriptions में `prāpti` (11th) है; 1950 English translation और उद्धृत Nārada reading `antya` (12th) देती है। दोनों candidates सुरक्षित हैं; किसी एक को अभी लागू न करें। |
+| 26.9–24 विस्तृत फल | **दो संस्करणों की visual collation रिपोर्ट हुई; अर्थ-समीक्षा जारी** | Gemini-reported 1950/1937 scan comparison और digital Sanskrit cross-check दर्ज हैं। कई पदों/अनुवादों के मतभेद provisional हैं; safe Hindi paraphrase से पहले शब्दार्थ और public-language audit आवश्यक है। |
 | 26.25 अंश-समय | **मूल mapping पुष्ट; implementation scope खुला** | Sun/Mars प्रथम 10°, Jupiter/Venus मध्य 10°, Moon/Saturn अंतिम 10°, Mercury/Rahu पूरी राशि; Ketu अनुपस्थित। Boundary, retrograde re-entry और किन rule layers पर लागू—खुले हैं। |
 | 26.30 दृष्टि-निष्फलता | **आंशिक** | Chapter 2.23 की aspect geometry और printed scan cross-check हैं; fractional-aspect threshold, `śatru` का exact अर्थ, और BAV पर प्रभाव अभी unresolved। |
 | 26.31–32 dignity | **Moon-house layer तक provisional** | अच्छा/बुरा गोचर-स्थान और dignity के local modifiers दर्ज हैं; exact terminology और BAV/26.33 precedence unresolved। |
@@ -27,9 +27,9 @@
 
 ### MVP के लिए अभी लागू सीमा
 
-दैनिक सार्वजनिक MVP का candidate scope केवल सात ग्रह + जन्म चन्द्र राशि + Phaladīpikā 1950 का 26.2–8 house/Vedha model है। यह भी **implementation-approved नहीं** है: पहले fixtures, exhaustive tests, exact calculation policy और owner review आवश्यक हैं। 26.9–24 का सार्वजनिक फल-पाठ scan audit पूरा होने तक provisional रहेगा। BAV, 23.10, 26.25, 26.30–34, nodes, Nakṣatra rules, Dasha, विषय-विशिष्ट फल और remedies इस प्रारंभिक build का भाग नहीं हैं।
+दैनिक सार्वजनिक MVP का candidate scope केवल सात ग्रह + जन्म चन्द्र राशि + Phaladīpikā 1950 का 26.2–8 house/Vedha model है। यह भी **implementation-approved नहीं** है: 26.6 के बुध-वेध का छठा pair unresolved है; शेष fixture data-integrity tests, exact calculation policy और owner review आवश्यक हैं। 26.9–24 के संस्कृत/अनुवादों की 1950/1937 visual collation रिपोर्ट हुई है, पर provisional शब्दार्थ और सुरक्षित हिंदी भाषा की समीक्षा बाकी है। BAV, 23.10, 26.25, 26.30–34, nodes, Nakṣatra rules, Dasha, विषय-विशिष्ट फल और remedies इस प्रारंभिक build का भाग नहीं हैं।
 
-अगला काम: [MVP readiness audit](./mvp-readiness-audit.md) में दिए क्रम के अनुसार (1) Vedha fixtures, (2) 26.9–24 visual audit, (3) calculation/event contract, (4) tests और owner-review। Production code या public prediction text अभी नहीं।
+नया source note: [Phaladīpikā अध्याय 26 scan-collation review](./notes/2026-12-31-phaladeepika-chapter-26-scan-collation-review.md)। अगला focused शोध केवल 26.6 `prāpti` बनाम `antya` को resolve करे।
 
 
 यह सूची जानबूझकर unresolved है। किसी प्रश्न का उत्तर अनुमान से production rule नहीं बनेगा।
