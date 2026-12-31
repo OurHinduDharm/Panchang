@@ -18,6 +18,7 @@
 ## सुझाई गई फाइलें
 
 - `rule-register.md` — ग्रह/राशि/भाव/वेध/अष्टकवर्ग नियमों का स्रोत रजिस्टर।
+- `mvp-readiness-audit.md` — Moon-sign MVP की नियम-लागूता, exclusions, event model और implementation/test gates.
 - `event-model.md` — फलादेश बदलने वाले astronomical/astrological events और validity intervals।
 - `test-vectors.md` — स्वतंत्र रूप से जाँचे गए representative cases।
 - `open-questions.md` — स्रोत-विवाद, अपवाद और unresolved decisions।
