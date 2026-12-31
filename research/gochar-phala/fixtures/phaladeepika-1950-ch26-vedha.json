@@ -1,0 +1,277 @@
+{
+  "schema": "OHD_GOCHAR_RESEARCH_FIXTURE_V1",
+  "status": "research-only-not-production-approved",
+  "profile": {
+    "id": "phaladeepika-1950-main",
+    "work": "Phaladīpikā",
+    "edition": "V. Subrahmanya Sastri, revised and enlarged 2nd edition, Aruna Press, Bangalore, 1950",
+    "chapter": "26.3–8",
+    "printedPages": "287–288",
+    "scanImages": [
+      "322.jpg",
+      "323.jpg"
+    ],
+    "referenceFrame": "houses counted from natal Moon sign; inclusive ordinal houses 1–12",
+    "evidenceNote": "The consolidated table in the research register records these pairs as visually checked against the 1950 printed pages. The fixture transcribes that table only; it does not certify an executable forecast."
+  },
+  "interpretation": {
+    "operation": "A transit in an auspicious house is obstructed when another transiting graha occupies its paired vedha house, except for a named graha-specific exception.",
+    "boundary": "This fixture models obstruction of the named auspicious result only. It does not reverse adverse results, implement mutual aspects, implement Vāma-Vedha, or infer rules for Rāhu/Ketu."
+  },
+  "grahas": {
+    "Sun": {
+      "auspiciousTransitHouses": [
+        11,
+        3,
+        10,
+        6
+      ],
+      "vedhaPairs": [
+        {
+          "goodHouse": 11,
+          "vedhaHouse": 5
+        },
+        {
+          "goodHouse": 3,
+          "vedhaHouse": 9
+        },
+        {
+          "goodHouse": 10,
+          "vedhaHouse": 4
+        },
+        {
+          "goodHouse": 6,
+          "vedhaHouse": 12
+        }
+      ]
+    },
+    "Moon": {
+      "auspiciousTransitHouses": [
+        7,
+        1,
+        6,
+        11,
+        10,
+        3
+      ],
+      "vedhaPairs": [
+        {
+          "goodHouse": 7,
+          "vedhaHouse": 2
+        },
+        {
+          "goodHouse": 1,
+          "vedhaHouse": 5
+        },
+        {
+          "goodHouse": 6,
+          "vedhaHouse": 12
+        },
+        {
+          "goodHouse": 11,
+          "vedhaHouse": 8
+        },
+        {
+          "goodHouse": 10,
+          "vedhaHouse": 4
+        },
+        {
+          "goodHouse": 3,
+          "vedhaHouse": 9
+        }
+      ]
+    },
+    "Mars": {
+      "auspiciousTransitHouses": [
+        3,
+        11,
+        6
+      ],
+      "vedhaPairs": [
+        {
+          "goodHouse": 3,
+          "vedhaHouse": 12
+        },
+        {
+          "goodHouse": 11,
+          "vedhaHouse": 5
+        },
+        {
+          "goodHouse": 6,
+          "vedhaHouse": 9
+        }
+      ]
+    },
+    "Saturn": {
+      "auspiciousTransitHouses": [
+        3,
+        11,
+        6
+      ],
+      "vedhaPairs": [
+        {
+          "goodHouse": 3,
+          "vedhaHouse": 12
+        },
+        {
+          "goodHouse": 11,
+          "vedhaHouse": 5
+        },
+        {
+          "goodHouse": 6,
+          "vedhaHouse": 9
+        }
+      ]
+    },
+    "Mercury": {
+      "auspiciousTransitHouses": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        11
+      ],
+      "vedhaPairs": [
+        {
+          "goodHouse": 2,
+          "vedhaHouse": 5
+        },
+        {
+          "goodHouse": 4,
+          "vedhaHouse": 3
+        },
+        {
+          "goodHouse": 6,
+          "vedhaHouse": 9
+        },
+        {
+          "goodHouse": 8,
+          "vedhaHouse": 1
+        },
+        {
+          "goodHouse": 10,
+          "vedhaHouse": 8
+        },
+        {
+          "goodHouse": 11,
+          "vedhaHouse": 12
+        }
+      ]
+    },
+    "Jupiter": {
+      "auspiciousTransitHouses": [
+        2,
+        11,
+        9,
+        5,
+        7
+      ],
+      "vedhaPairs": [
+        {
+          "goodHouse": 2,
+          "vedhaHouse": 12
+        },
+        {
+          "goodHouse": 11,
+          "vedhaHouse": 8
+        },
+        {
+          "goodHouse": 9,
+          "vedhaHouse": 10
+        },
+        {
+          "goodHouse": 5,
+          "vedhaHouse": 4
+        },
+        {
+          "goodHouse": 7,
+          "vedhaHouse": 3
+        }
+      ]
+    },
+    "Venus": {
+      "auspiciousTransitHouses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        12,
+        11
+      ],
+      "vedhaPairs": [
+        {
+          "goodHouse": 1,
+          "vedhaHouse": 8
+        },
+        {
+          "goodHouse": 2,
+          "vedhaHouse": 7
+        },
+        {
+          "goodHouse": 3,
+          "vedhaHouse": 1
+        },
+        {
+          "goodHouse": 4,
+          "vedhaHouse": 10
+        },
+        {
+          "goodHouse": 5,
+          "vedhaHouse": 9
+        },
+        {
+          "goodHouse": 8,
+          "vedhaHouse": 5
+        },
+        {
+          "goodHouse": 9,
+          "vedhaHouse": 11
+        },
+        {
+          "goodHouse": 12,
+          "vedhaHouse": 6
+        },
+        {
+          "goodHouse": 11,
+          "vedhaHouse": 3
+        }
+      ]
+    }
+  },
+  "exceptions": [
+    {
+      "blockedGraha": "Sun",
+      "obstructingGraha": "Saturn",
+      "sourceVerse": "26.3",
+      "rule": "Saturn in the corresponding vedha house does not obstruct Sun."
+    },
+    {
+      "blockedGraha": "Moon",
+      "obstructingGraha": "Mercury",
+      "sourceVerse": "26.4",
+      "rule": "Mercury in the corresponding vedha house does not obstruct Moon."
+    },
+    {
+      "blockedGraha": "Saturn",
+      "obstructingGraha": "Sun",
+      "sourceVerse": "26.5",
+      "rule": "Sun in Saturn's corresponding vedha house does not obstruct Saturn."
+    },
+    {
+      "blockedGraha": "Mercury",
+      "obstructingGraha": "Moon",
+      "sourceVerse": "26.6",
+      "rule": "Moon in Mercury's corresponding vedha house does not obstruct Mercury."
+    }
+  ],
+  "exclusions": [
+    "Rahu/Ketu: their inherited full Vedha map is not encoded.",
+    "Praśna Mārga Vāma-Vedha / Viparīta-Vedha: separate named profile only.",
+    "Phaladīpikā 26.30 graha-aspect cancellation is not rāśi-Vedha and is not encoded.",
+    "No BAV, dignity, retrograde, Nakṣatra, daśā, prose prediction, or combined score."
+  ]
+}
