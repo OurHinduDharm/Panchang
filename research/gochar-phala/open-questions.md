@@ -10,7 +10,7 @@
 | 26.1 Moon reference | **मुख्य संदर्भ समर्थित; exclusivity अनिर्णीत** | `api` पद और 26.1 का अर्थ Moon को प्रमुख transit reference बनाता है; इससे जन्म-लग्न/अतिरिक्त संदर्भ का पूर्ण निषेध सिद्ध नहीं होता। सार्वजनिक MVP फिर भी Moon-sign आधारित रहेगा। |
 | 26.2 शुभ-स्थान | **पाठ-सार corroborated** | सात दृश्य ग्रहों की favourable-house lists और universal 11th; राहु/केतु सूर्य-समान केवल शुभ-स्थान सूची के लिए। इससे राहु के 26.24 फल केतु पर लागू नहीं होते। |
 | 26.3–8 rāśi-vedha | **scan-collation प्राप्त; 35 pairs structured, 1 unresolved** | 26.3–5, 26.7–8 के pairs और named exceptions दर्ज हैं। 26.6 Mercury का 11th-house good transit अंतिम pair unresolved होने से executable Vedha fixture से बाहर है। Phaladīpikā profile में Vāma-Vedha न जोड़ें। |
-| 26.6 बुध-वेध | **unresolved; fixture से छठा pair हटाया** | Gemini-reported 1937/1950 printed Sanskrit और online Sanskrit transcriptions में `prāpti` (11th) है; 1950 English translation और उद्धृत Nārada reading `antya` (12th) देती है। दोनों candidates सुरक्षित हैं; किसी एक को अभी लागू न करें। |
+| 26.6 बुध-वेध | **unresolved; 12वाँ अब अधिक समर्थित सम्भावना, पर fixture से बाहर** | 1937/1950 के reported printed Sanskrit में `prāpti` है और फलदीपिका 1.15 इसे 11वें भाव का नाम देती है; दूसरी ओर दोनों English translations, `antya` वाला Nārada उद्धरण और *Muhūrta Cintāmaṇi* की स्पष्ट `लाभव्यये एकादशद्वादशयोः` व्याख्या 11→12 का मजबूत समानान्तर समर्थन देती हैं। Literal पाठ और intended pair में मतभेद अभी unresolved है; 11 या 12 कोई भी encode न करें। देखें नया 26.6 follow-up note। |
 | 26.9–24 विस्तृत फल | **दो संस्करणों की visual collation रिपोर्ट हुई; अर्थ-समीक्षा जारी** | Gemini-reported 1950/1937 scan comparison और digital Sanskrit cross-check दर्ज हैं। कई पदों/अनुवादों के मतभेद provisional हैं; safe Hindi paraphrase से पहले शब्दार्थ और public-language audit आवश्यक है। |
 | 26.25 अंश-समय | **मूल mapping पुष्ट; implementation scope खुला** | Sun/Mars प्रथम 10°, Jupiter/Venus मध्य 10°, Moon/Saturn अंतिम 10°, Mercury/Rahu पूरी राशि; Ketu अनुपस्थित। Boundary, retrograde re-entry और किन rule layers पर लागू—खुले हैं। |
 | 26.30 दृष्टि-निष्फलता | **आंशिक** | Chapter 2.23 की aspect geometry और printed scan cross-check हैं; fractional-aspect threshold, `śatru` का exact अर्थ, और BAV पर प्रभाव अभी unresolved। |
@@ -510,3 +510,14 @@
 - [ ] A degree-based Sāḍhesātī start/end method attributed to Shri Katwe is mentioned, but the article says more testing is needed. Do not adopt.
 - [x] Keep this Meenakshi Raut / K.N. Rao 1998 method separate from M.S. Mehta 2002's six-condition synthesis, Vinay Aditya's method and primary Phaladīpikā 1950.
 
+
+
+## 31 दिसम्बर 2026 — 26.6 बुध-वेध का पुनः-परीक्षण
+
+नया focused note: [26.6 बुध के छठे वेध का पुनः-परीक्षण](./notes/2026-12-31-26-6-mercury-vedha-followup.md)।
+
+**नया स्वतंत्र साक्ष्य:** *मुहूर्तचिन्तामणि*, गोचर-प्रकरण, printed p.141 (Jain Quantum digital p.157) में बुध के लिए `लाभव्यये एकादशद्वादशयोः` अर्थात् 11वें–12वें स्थान की जोड़ी स्पष्ट है और उसी अनुच्छेद में नारद-वचन उद्धृत है। Vācaspatiyam की searchable गोचर-प्रविष्टि भी इस जोड़ी को दोहराती है। ये समानान्तर पारंपरिक witnesses 12वें वेध-पक्ष को मजबूत करते हैं; इनमें से कोई मूल नारद-ग्रंथ या फलदीपिका की प्रत्यक्ष टीका सिद्ध नहीं है।
+
+**आंतरिक विरोध:** फलदीपिका 1.15 में `प्राप्ति` 11वें भाव की संज्ञा है और Sastri 1950 उसका gloss “Prapthi — profit” देता है; 1.16 में `अन्त्य` 12वें भाव की संज्ञा है। इसलिए 26.6 का मुद्रित `प्राप्तिगैः` शाब्दिक रूप से 11वें की ओर संकेत करता है, जबकि अनुवाद और समानान्तर परंपरा 12वें को।
+
+**अद्यतन निर्णय:** 12वाँ intended rule-reading के रूप में अधिक समर्थित है, लेकिन मूल printed Sanskrit के पाठ-इतिहास के बिना final emendation नहीं। 11→11 और 11→12 दोनों candidates fixture में रहें; unresolved status और production exclusion अपरिवर्तित। पहले के किसी checklist/notes में 12वें को “final working reading” कहा गया हो, उसे इस addendum के बाद superseded provisional judgement समझें।
