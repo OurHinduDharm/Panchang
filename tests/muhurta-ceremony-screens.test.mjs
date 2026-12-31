@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {ceremonyScreen,khataCorner,ceremonyScreenIds} from "../muhurta-ceremony-screens.mjs";
+import {ceremonyScreen,khataCorner,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds} from "../muhurta-ceremony-screens.mjs";
 test("explicit three different solar cycles, opposite corner",()=>{
  const expected={house:[5,8,11,2],temple:[12,3,6,9],reservoir:[10,1,4,7]},corners=["NE","NW","SW","SE"];
  for(const [activity,starts] of Object.entries(expected))for(let i=0;i<4;i++)for(let j=0;j<3;j++){
@@ -61,4 +61,54 @@ test("Griha Pravesha types are not accepted by the generic ceremony screen",()=>
  assert.throws(()=>ceremonyScreen("grihapraveshaNew",{}));
  assert.throws(()=>ceremonyScreen("grihapraveshaRestored",{}));
  assert.ok(ceremonyScreen("devapratishtha",{tithi:1,weekday:2,ayana:"U"}).failed.includes("weekday"));
+});
+
+test("first stone source screens remain outside the generic ceremony engine",()=>{
+ for(const id of shilanyasaScreenIds){
+  assert.ok(!ceremonyScreenIds.includes(id));
+  assert.throws(()=>ceremonyScreen(id,{}));
+  const r=shilanyasaScreen(id,{});
+  assert.equal(r.status,"incomplete");
+  assert.ok(r.pending.length);
+  assert.ok(r.missing.includes("nakshatra"));
+ }
+ for(const id of ["khata","bhumi-puja","stambha","grihapraveshaNew","unknown"])
+  assert.throws(()=>shilanyasaScreen(id,{}));
+});
+test("Samarangana 35.1–4 checks nine stars, waxing paksha, four fixed signs exhaustively",()=>{
+ const stars=[0,3,7,11,12,20,21,25,26],fixed=[2,5,8,11];
+ let passes=0;
+ for(let nakshatra=0;nakshatra<27;nakshatra++)for(let tithi=0;tithi<30;tithi++)for(let lagna=1;lagna<=12;lagna++){
+  const r=shilanyasaScreen("samarangana",{nakshatra,tithi,lagna});
+  assert.equal(r.failed.includes("nakshatra"),!stars.includes(nakshatra));
+  assert.equal(r.failed.includes("paksha"),tithi>=15);
+  assert.equal(r.failed.includes("lagna"),!fixed.includes(lagna));
+  assert.deepEqual(r.missing,[]);
+  assert.ok(r.pending.includes("sthira-graha-weekday"));
+  assert.ok(r.pending.includes("benefic-friend-aspects"));
+  assert.equal(r.status,r.failed.length?"base-conditions-not-met":"incomplete");
+  if(!r.failed.length)passes++;
+ }
+ assert.equal(passes,9*15*4);
+ assert.deepEqual(shilanyasaScreen("samarangana",{}).missing,["nakshatra","paksha","lagna"]);
+});
+test("Vyavaharasara witnesses keep Mrigashira reading unresolved or supported as appropriate",()=>{
+ const stars=[0,3,7,11,12,20,21,25,26];
+ for(let nakshatra=0;nakshatra<27;nakshatra++)for(let tithi=0;tithi<30;tithi++)for(let lagna=1;lagna<=12;lagna++){
+  const input={nakshatra,tithi,lagna};
+  const ns=shilanyasaScreen("vyavaharasara-nirnayasindhu",input);
+  const jn=shilanyasaScreen("vyavaharasara-jyotirnibandha",input);
+  const supported=stars.includes(nakshatra)||nakshatra===4;
+  assert.equal(ns.status,supported?"incomplete":"base-conditions-not-met");
+  assert.equal(jn.status,supported?"incomplete":"base-conditions-not-met");
+  assert.deepEqual(ns.missing,nakshatra===4?["mrigashira-reading-variant"]:[]);
+  assert.deepEqual(jn.missing,[]);
+  assert.deepEqual(ns.failed,supported?[]:["nakshatra"]);
+  assert.deepEqual(jn.failed,supported?[]:["nakshatra"]);
+  assert.ok(ns.pending.length&&jn.pending.length);
+ }
+});
+test("first stone invalid numeric indices are rejected without silently normalizing",()=>{
+ for(const id of shilanyasaScreenIds)for(const input of [{nakshatra:-1},{nakshatra:27},{nakshatra:4.5},{nakshatra:"4"},{tithi:30},{tithi:-1},{lagna:0},{lagna:13}])
+  assert.throws(()=>shilanyasaScreen(id,input),RangeError);
 });
