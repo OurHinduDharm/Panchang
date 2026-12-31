@@ -530,3 +530,8 @@
 मुद्रित p.101 / scan p.108 पर उपलब्ध Nārada Saṃhitā प्रति का scan-पृष्ठ देखा गया; 12.4 में अन्त्य-पाठ 12वें वेध का स्वतंत्र समर्थन करता है। उसी पृष्ठ की हिन्दी भाषाटीका की संख्या-सूची ५।३।९।१।७।८।१२ सात entries देती है; इस anomaly को अनदेखा नहीं किया जाएगा। e-Bharati प्रति के title page पर संवत् 1963/शक 1828 है, 1967 नहीं; Commons/NDLI 1906 date metadata देता है। *Muhūrta Cintāmaṇi* fifth edition (1945) title page Ram Daivajna/Govinda/Narayanram Acharya की अलग-अलग भूमिकाएँ स्पष्ट करता है।
 
 यह नया Nārada witness 11→12 को पारंपरिक नियम के रूप में बहुत मजबूत करता है, लेकिन Phaladīpikā 26.6 के मूल प्राप्ति पाठ और 1.15 glossary को संशोधित नहीं करता। इसलिए Phaladīpikā के लिए 26.6 unresolved रहेगा।
+
+
+## 31 दिसम्बर 2026 — Nārada Hindi-gloss scan/OCR discrepancy follow-up
+
+Gemini ने 300-DPI crop के आधार पर Hindi gloss में छह वेध-संख्याएँ `5,3,9,1,8,12` बताईं और पूर्व OCR में `7` को misread माना। पहले search/OCR transcription में सात values `5,3,9,1,7,8,12` थीं। Gemini crop इस सत्र में स्वतंत्र रूप से उपलब्ध नहीं हुआ; इसलिए extra 7 का status अब **scan-vs-OCR report conflict, awaiting independently inspectable crop/page** है। इसे scan-verified extra 7 या scan-verified absence of 7 न कहें। 1783 MS_00000312 के catalogue metadata को Wikimedia corroborates, पर folio text/12.4 presence अप्रमाणित है। पारंपरिक 11→12 rule मजबूत; Phaladīpikā 26.6 पाठ unresolved। नया note: `notes/2026-12-31-narada-samhita-scan-collation-followup.md`।
