@@ -78,7 +78,7 @@ jobs:
         run: gcc -O2 -fPIC -shared -o libswe.so swecl.c swedate.c swehel.c swehouse.c swejpl.c swemmoon.c swemplan.c sweph.c swephlib.c -lm -ldl
       - name: Verify the independent contacts and retain the diagnostics
         run: python3 scripts/audit-mahapat-independent.py swiss-audit/libswe.so --verify > "$RUNNER_TEMP/independent-mahapata.json"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: independent-mahapata
           path: ${{ runner.temp }}/independent-mahapata.json
@@ -98,7 +98,7 @@ jobs:
           python scripts/audit-mahapata-extended-swiss.py 2031 2050 --verify > "$RUNNER_TEMP/extended-mahapata.json"
       - name: Verify both reference conventions
         run: python scripts/audit-mahapat-contact-conventions.py > "$RUNNER_TEMP/contact-conventions.json"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mahapata-contact-conventions
           path: ${{ runner.temp }}/contact-conventions.json
