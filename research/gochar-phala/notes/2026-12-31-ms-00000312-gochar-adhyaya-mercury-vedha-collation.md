@@ -104,3 +104,29 @@ Commons के मूल PDF को खोलकर page-index 1 और 45 क�
 - PDF page-index 17 का page screenshot खोला गया; exact high-resolution supplied crop इस सत्र में अलग image attachment के रूप में उपलब्ध न होने से verse की अक्षर-दर-अक्षर diplomatic reading Gemini की 300-DPI crop report के रूप में ही रहेगी।
 
 स्रोत references: Commons PDF page screenshots turn473488view0 (index 17), turn473488view2 (index 46), turn589648view0 (index 1), turn589648view1 (index 45); Commons catalogue and 48-page file metadata turn553414view0 / turn395969view0. Śaka 1705 + Śobhakṛt का AD 1783 year-level correspondence *Indian Antiquary*, Vol. 23 p.144 से corroborated है (turn737395search0).
+
+
+## नवीन 450-DPI paleographic तथा अध्याय-संरचना रिपोर्ट (user/Gemini evidence; 31 Dec 2026)
+
+यह अनुभाग बाद की 450-DPI crop-based रिपोर्ट दर्ज करता है। नीचे के अक्षर-स्तरीय निष्कर्ष उस रिपोर्ट के निरीक्षण पर आधारित हैं; इस turn में crops अलग से visual attachments के रूप में उपलब्ध न होने के कारण उन्हें assistant द्वारा independently image-inspected घोषित नहीं किया जा रहा।
+
+### 1. 12.4 में त्रि-लोप
+- Reported diplomatic reading: `धीअंकाद्याष्टांत्यखेटैर्जन्मतोऽविधुभिः शुभः ४`.
+- Reported crop: PDF page-index 17, top block, folio 16 recto.
+- उसी folio पर 12.2 के `त्रिषु` से लिपिकार का `त्रि`-shape तुलना कर, 12.4 में `धी` और `अं` के बीच कोई `त्रि/त्र्य` अक्षर नहीं बताया गया।
+- इसे reported genuine scribal omission वर्गीकृत किया गया है; छंद में 8 syllables बने रहने का दावा भी report में है। Diplomatic transcription में `त्रि` नहीं जोड़ें; normalized/printed reading अलग रखें।
+
+### 2. अध्याय संख्या बनाम folio
+- Reported index: PDF page-index 47 पर `१६ गोचराध्या०`; यह folio 16 locator है, chapter number नहीं।
+- Reported chapter colophons: PDF p.16/top `उपग्रहाध्यायः १०`; PDF p.17/top `संक्रांतिलक्षणाध्यायः ११`; p.17/bottom `गोचराध्यायः १२`; p.18/top `चंद्रबलाध्यायः १३`; p.18/bottom `लग्नाध्यायः १४`.
+- इससे chapter 12 और index folio 16 का अंतर सुसंगत है; nearby colophons की exact readings user/Gemini visual report के रूप में दर्ज हैं।
+
+### 3. गोचराध्याय 12.1–13
+Reported manuscript and 1906/1910 print both have 13 verses in same topic order:
+1 Sun; 2 Moon; 3 Mars/Saturn; 4 Mercury; 5 Jupiter; 6 Venus; 7 Vedha-conjoined transit ineffective; 8 Vāma-vedha; 9 prediction without knowing Vedha; 10 benefic/malefic/enemy aspect; 11 debilitated/enemy-sign/combust planets; 12 peace/worship for adverse placements; 13 planetary gems.
+Reported collation identifies variants in 3, 4, 6, 8, 9, 10, 11, 13; avoid treating the manuscript as a direct exemplar for the printed copy. It supports a shared chapter/textual tradition with independent variants, not demonstrated direct descent.
+
+### 4. Stable decision
+- Nārada tradition's Mercury transit 11th benefic house → 12th Vedha house is strongly supported by the 1783 manuscript report and the printed Nārada verse/gloss.
+- Phaladīpikā 26.6 remains unresolved independently: printed Sanskrit `प्राप्तिगैः` + Phaladīpikā 1.15 glossary point to 11th, while translation/Nārada tradition point to 12th. Do not change source reading or add the 6th Mercury pair to executable rules based on Nārada alone.
+- No production implementation authorized or changed.
