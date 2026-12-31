@@ -105,3 +105,16 @@ Wikimedia Commons के मूल printed-page image को इस सत्र
 **MS_00000312 पर नई स्थिति:** पहले “folio scans उपलब्ध नहीं” कहना पुरानी स्थिति थी। Wikimedia Commons पर इस manuscript की पूरी 48-page PDF अब उपलब्ध है और उसके page-images खोले गए। प्रारम्भिक visual review में astrology manuscript के folios और folio 22–23 के आसपास `गोचरमार्ग` जैसा अपूर्ण/अस्थिर पाठ-संकेत दिखता है; लेकिन exact heading, verse number, बुध-वेध stanza या नारद 12.4-equivalent पाठ अभी confidently transcribe/identify नहीं हुआ। इसलिए manuscript-level corroboration अभी भी **not established**, पर इसका कारण अब scan unavailability नहीं, बल्कि target passage की अधूरी identification है। नया विस्तृत note: `2026-12-31-ms-00000312-folio-scan-review.md`।
 
 Catalogue के 37 chapters और printed edition की अलग chapter-count/contents सूचना के कारण recension relationship unresolved रखें। केवल title similarity से दोनों को एक recension न मानें।
+
+
+
+## 1783 manuscript witness located — superseding the earlier “scan unavailable” status
+
+Detailed folio note: [MS_00000312 — Gocharādhyāya 12.4 collation](./2026-12-31-ms-00000312-gochar-adhyaya-mercury-vedha-collation.md).
+
+Gemini reports the actual Mercury Vedha verse in MS_00000312, folio 16 / PDF page-index 17, with chapter-ending formula “इति श्रीनारदसंहितायां गोचराध्यायः १२”. The reported diplomatic manuscript reading includes “धीअंकाद्याष्टांत्यखेटैः” and “जन्मतोऽविधुभिः”; the final “अंत्य” (12th) is present. The manuscript is dated Śaka 1705 / Śobhakṛt in its final colophon, consistent at year level with 1783 CE. This is now a pre-print manuscript-level witness for the Nārada tradition's 11→12 Mercury pairing.
+
+Important variants remain: the reported manuscript text omits “त्रि” (3) from the preceding Vedha series; the printed Nārada witness has it. The Moon-exclusion expression also differs. The manuscript's index lists Gocharādhya as item 16, while the chapter-ending colophon is reported as 12; this numbering needs explanation. Shared Gochar text supports a strong textual-family link to the printed Nārada witness, but direct descent / exact identical recension is not proven.
+
+The earlier unrelated “गोचरमार्गजं” clue belongs to marriage material, not the Mercury Vedha section. Phaladīpikā 26.6 itself remains unresolved: this Nārada manuscript cannot emend its printed “प्राप्तिगैः”.
+
