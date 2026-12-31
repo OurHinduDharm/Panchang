@@ -23,8 +23,8 @@
 |---|---|---|---|
 | जन्म चन्द्र राशि से गोचर-स्थान | Phaladīpikā 26.1 | **आधार के रूप में स्वीकार्य** | उपयोगकर्ता की चुनी चन्द्र राशि और वर्तमान गोचर राशि से 1–12 स्थान निकलेगा। मूल संस्करण/पृष्ठ-संदर्भ की final provenance सूची परीक्षण से पहले बाँधें। |
 | सात ग्रहों के शुभ गोचर-स्थान | Phaladīpikā 26.2 | **उम्मीदवार; test-ready बनाने हैं** | सूर्य, चन्द्र, मंगल, बुध, गुरु, शुक्र, शनि की सूची 1950 baseline पर रखी जाए। इसे अंतिम फल न समझें; 26.3–8 के वेध के बिना अकेले लागू न करें। |
-| ग्रहवार राशि-वेध | Phaladīpikā 26.3–8 | **उम्मीदवार; rule fixtures आवश्यक** | 1950 printed pp.287–288 के scan checks रजिस्टर में दर्ज हैं। सातों ग्रहों के प्रत्येक pair, direction और exceptions को machine-readable fixtures में उतारकर दोबारा जाँचना होगा। |
-| विस्तृत 12-स्थान फल | Phaladīpikā 26.9–24 | **अभी सार्वजनिक पाठ के लिए तैयार नहीं** | मौजूदा register में कई अंश scan-derived translation/OCR review के रूप में हैं। प्रत्येक अध्याय-पृष्ठ, संस्कृत पद, अनुवाद और neutral Hindi paraphrase का page-image audit आवश्यक है। |
+| ग्रहवार राशि-वेध | Phaladīpikā 26.3–8 | **आंशिक; एक pair unresolved** | 35 resolved pairs fixture में हैं। Mercury 26.6 का 11th-house good transit pair Sanskrit `prāpti` (11th) बनाम 1950 English/Nārada `antya` (12th) के कारण अलग unresolved record में है; इसे engine में न लगाएँ। |
+| विस्तृत 12-स्थान फल | Phaladīpikā 26.9–24 | **दो संस्करणों की visual collation रिपोर्ट; सार्वजनिक भाषा अभी hold** | Gemini-reported 1950/1937 page-image comparison और स्वतंत्र डिजिटल Sanskrit cross-check research note में दर्ज हैं। विशिष्ट शब्दार्थ, edition translation differences, neutral Hindi paraphrase और public-language review अभी शेष हैं। |
 | राशि के भीतर 10° timing | Phaladīpikā 26.25 | **MVP से फिलहाल बाहर** | 10° भाग का फल-समय अर्थ है, calendar duration नहीं। boundary inclusion, retrograde re-entry और यह किन rule layers पर लागू है—ये अभी पूर्णतः तय नहीं। |
 | अपना BAV / 26.41 | Phaladīpikā 23.2–11, 26.41 | **Moon-sign-only MVP से बाहर** | BAV जन्मकालीन ग्रह-स्थितियों और लग्न से बनता है। केवल चन्द्र राशि से नकली/आंशिक BAV बनाना अनुचित होगा। बाद में full birth-data आधारित अलग profile में विचार करें। |
 | 23.10 dignity / Upachaya modifiers | Phaladīpikā 23.10–12 | **अभी hold** | ग्रह की अपनी जन्मराशि/BAV reference frame और Upachaya/Apachaya के संदर्भ पर अलग व्याख्याएँ हैं। Moon-relative house count के साथ एक ही score में न मिलाएँ। |
@@ -100,9 +100,11 @@
 
 ## 7. अभी के अगले कार्य — सही क्रम
 
-1. **Research cleanup:** `open-questions.md` में पुराने unresolved checkboxes और बाद में resolved निष्कर्षों के बीच टकराव हटाएँ; हर प्रश्न को resolved / partially resolved / open / rejected दर्ज करें। पुराने evidence को मिटाएँ नहीं।
-2. **Phaladīpikā 26.3–8 fixtures:** scan-verified table को structured rule records और exhaustive Vedha tests के लिए तैयार करें। प्रारंभिक research fixture `fixtures/phaladeepika-1950-ch26-vedha.json` और data-integrity test `fixtures/phaladeepika-1950-ch26-vedha.test.mjs` अब मौजूद हैं; यह production logic नहीं है। कोई reverse Vedha न जोड़ें।
-3. **26.9–24 visual audit:** printed 1950 edition के प्रत्येक सम्बद्ध पृष्ठ का image-level Sanskrit/translation comparison; OCR-संदिग्ध पाठ अलग दर्ज करें। उसके बाद ही public Hindi prose लिखें।
+1. **26.6 Mercury Vedha philology:** Sanskrit `prāpti` बनाम 1950 English/Nārada `antya` को स्वतंत्र स्रोत, छन्द, व्याकरण और पारिभाषिक प्रयोग से सुलझाएँ; तब तक छठा pair unresolved रहे। पुराने evidence को मिटाएँ नहीं।
+2. **Phaladīpikā 26.3–8 fixtures:** 35 resolved Vedha pairs और चार named exceptions का research fixture `fixtures/phaladeepika-1950-ch26-vedha.json` में है। Mercury 26.6 का अंतिम pair unresolved है; fixture इसे अलग रखता है। Data-integrity test `fixtures/phaladeepika-1950-ch26-vedha.test.mjs` में है; यह production logic नहीं है। कोई reverse Vedha न जोड़ें।
+3. **26.9–24 editorial pass:** दो संस्करणों की reported visual collation के बाद provisional शब्दार्थ, अनुवाद-भेद और भय/रोग-संबंधी भाषा का neutral Hindi paraphrase review; किसी ग्रहफल को medical diagnosis या मृत्यु-निश्चय न बनाएं।
+4. **Calculation contract:** sidereal ayanāṃśa, provider versions, TT−UTC source/validity, ingress root precision और event serialization तय करें.
+5. **Implementation gate:** उपर्युक्त स्रोत/परीक्षण-द्वार पूरे होने के बाद ही अलग production PR में engine और UI शुरू करें।
 4. **Rule approval:** 12 राशियों के सभी 7×12 house cases और Vedha exceptions पर owner-review matrix बनाएं। कोई unresolved rule production में न जाए।
 5. **Calculation contract:** sidereal ayanāṃśa, provider versions, TT−UTC source/validity, ingress root precision और event serialization तय करें।
 6. **Implementation:** उपर्युक्त स्रोत/परीक्षण-द्वार पूरे होने के बाद अलग production PR में छोटा gochara engine और tests बनाएँ। Blogger और Android UI उससे बाद में आएँ।
