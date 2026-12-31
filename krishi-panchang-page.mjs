@@ -180,7 +180,10 @@ $("form").addEventListener("invalid",e=>{
  invalidate();
  $("status").textContent="कृपया मान्य दिनांक चुनें (2026 से 2040)।";
 },true);
-for(const id of ["from","to"])$(id).addEventListener("input",()=>$("form").requestSubmit());
+// Keep custom-range recalculation on committed changes. Validate as the
+// user edits too, so an incomplete date cannot leave stale results visible.
+for(const id of ["from","to"])$(id).addEventListener("input",()=>$("form").checkValidity());
+for(const id of ["from","to"])$(id).addEventListener("change",()=>$("form").requestSubmit());
 $("cancel").addEventListener("click",()=>{invalidate();$("status").textContent="खोज रोक दी गई।"});
 $("city").addEventListener("input",async()=>{
  const q=$("city").value.trim(),ticket=++token;folkSearchToken++;for(const id of ["folk-find-prev","folk-find-next"])$(id).disabled=false;$("folk-occurrence").replaceChildren();$("folk-search-status").textContent="स्थान बदलने के बाद संयोग फिर से खोजें।";selected=null;invalidate();$("choices").replaceChildren();
