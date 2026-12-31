@@ -7380,7 +7380,11 @@ window.useMyLocation = function(){
         if (!publishSelectedLocation()) throw new Error("GPS_LOCATION_INVALID");
         updateTodayForLocation();
       }catch(locationError){
+        // A failed GPS observer must not remain published or leave a spinner.
+        selectedLocation = null;
+        publishSelectedLocation();
         selectedCity.textContent = "⚠️ इस स्थान का समय क्षेत्र निर्धारित नहीं हो सका।";
+        result.textContent = "स्थान की गणना उपलब्ध नहीं। कृपया शहर का नाम खोजकर चुनें।";
         console.warn("GPS location timezone lookup failed:", locationError);
         return;
       }

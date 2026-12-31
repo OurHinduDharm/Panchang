@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {grihaPraveshaScreen,grihaPraveshaActivities,grihaPraveshaSourceChecks,cyclicNakshatraDistance} from "../muhurta-engine/griha-pravesha.mjs";
+import {grihaPraveshaScreen,grihaPraveshaActivities,grihaPraveshaSourceChecks,cyclicNakshatraDistance,grihaPraveshaDirectionChecks,grihaPraveshaScanWitness,grihaPraveshaMoonFromLagnaCheck,grihaPraveshaDoorNakshatraCheck} from "../muhurta-engine/griha-pravesha.mjs";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
 import {isPublicMuhurtaActivity} from "../shubh-muhurta-categories.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
@@ -42,8 +42,24 @@ test("Apoorva requires its own lunar month, Uttarayana and Guru-Shukra phase che
   assert.equal(ok.profile.kalashuddhi,"required");
   assert.ok(ok.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
   assert.ok(ok.pending.includes("other-kalashuddhi-components-balya-vardhya-and-year"));
-  const badMonth=grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"kartika"}}},{activity:"grihapraveshaApoorva"});
-  assert.ok(badMonth.failed.includes("apoorva-month"));
+  const mediumMonth=grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"kartika"}}},{activity:"grihapraveshaApoorva"});
+  assert.equal(mediumMonth.profile.apoorvaMonth.status,"medium-necessity-confirmation-required");
+  assert.ok(mediumMonth.missing.includes("apoorva-medium-month-necessity-confirmation"));
+  assert.ok(!mediumMonth.failed.includes("apoorva-month-generally-prohibited"));
+  const confirmedMedium=grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"margashirsha"}}},
+    {activity:"grihapraveshaApoorva",monthNecessityConfirmed:true});
+  assert.equal(confirmedMedium.profile.apoorvaMonth.status,"medium-necessity-confirmed");
+  const unnecessaryMedium=grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"kartika"}}},
+    {activity:"grihapraveshaApoorva",monthNecessityConfirmed:false});
+  assert.ok(unnecessaryMedium.failed.includes("apoorva-medium-month-without-necessity"));
+  const prohibitedMonth=grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"chaitra"}}},
+    {activity:"grihapraveshaApoorva"});
+  assert.ok(prohibitedMonth.failed.includes("apoorva-month-generally-prohibited"));
+  const unclassifiedMonth=grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"ashvina"}}},
+    {activity:"grihapraveshaApoorva"});
+  assert.ok(unclassifiedMonth.missing.includes("apoorva-month-source-classification"));
+  assert.throws(()=>grihaPraveshaScreen({...baseRow(),calendar:{masa:{month:"kartika"}}},
+    {activity:"grihapraveshaApoorva",monthNecessityConfirmed:"yes"}));
   const badAyana=grihaPraveshaScreen({...baseRow(),grahas:{sun:{rashi:4}}},{activity:"grihapraveshaApoorva"});
   assert.ok(badAyana.failed.includes("uttarayana"));
   const badPhase=grihaPraveshaScreen({...baseRow(),guruPhase:"asta"},{activity:"grihapraveshaApoorva"});
@@ -274,4 +290,135 @@ test("Dharmasindhu 7/11/10 house-start Vrisha cycle is never applied as a Griha 
   assert.ok(!entry.failed.includes("dharmasindhu-vrisha-vastu-seven-eleven-ten"));
   assert.ok(entry.failed.includes("dharmasindhu-ghata-chakra"));
   assert.equal(entry.profile.vrishaVastuVariantNotApplied,"griharambha-only");
+});
+
+
+
+test("Griha Pravesha door-direction tithi mapping is exhaustive and diagnostic-only",()=>{
+  const expected={
+    east:{group:"purna",tithis:[5,10,15]},
+    south:{group:"nanda",tithis:[1,6,11]},
+    west:{group:"bhadra",tithis:[2,7,12]},
+    north:{group:"jaya",tithis:[3,8,13]}
+  };
+  for(const [direction,rule] of Object.entries(expected)){
+    for(let phase=1;phase<=15;phase++){
+      const result=grihaPraveshaDirectionChecks({doorDirection:direction,tithiPhase:phase,sunHouse:1});
+      assert.equal(result.tithi.status,rule.tithis.includes(phase)?"matches":"does-not-match");
+      assert.equal(result.tithi.group,rule.group);
+      assert.equal(result.appliedAsVeto,false);
+    }
+  }
+  assert.throws(()=>grihaPraveshaDirectionChecks({doorDirection:"northeast"}));
+  assert.throws(()=>grihaPraveshaDirectionChecks({doorDirection:"east",tithiPhase:16}));
+});
+
+test("Griha Pravesha vama-Surya house ranges match all four directions",()=>{
+  const expected={
+    east:[8,9,10,11,12],
+    south:[5,6,7,8,9],
+    west:[2,3,4,5,6],
+    north:[11,12,1,2,3]
+  };
+  for(const [direction,houses] of Object.entries(expected)){
+    for(let house=1;house<=12;house++){
+      const result=grihaPraveshaDirectionChecks({doorDirection:direction,tithiPhase:5,sunHouse:house});
+      assert.equal(result.vamaSurya.status,houses.includes(house)?"matches":"does-not-match");
+      assert.deepEqual(result.vamaSurya.allowed,houses);
+    }
+  }
+});
+
+test("directional checks are exposed as diagnostics without creating a match or veto",()=>{
+  const row={...baseRow(),tithi:4,grahas:{...baseRow().grahas,sun:{...baseRow().grahas.sun,house:4}}};
+  const result=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",doorDirection:"east"});
+  assert.equal(result.profile.directionChecks.status,"diagnostic-only");
+  assert.equal(result.profile.directionChecks.tithi.status,"matches");
+  assert.equal(result.profile.directionChecks.vamaSurya.status,"does-not-match");
+  assert.equal(result.profile.directionChecks.appliedAsVeto,false);
+  assert.ok(result.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
+});
+
+
+test("1945 Muhurtachintamani scan witness is indexed in code without implying independent source verification",()=>{
+  const witness=grihaPraveshaScanWitness();
+  assert.equal(witness.work,"Muhurtachintamani");
+  assert.equal(witness.year,1945);
+  assert.equal(witness.edition,5);
+  assert.equal(witness.digitalWitness,"Jain Quantum item 002342");
+  assert.deepEqual(witness.pages.map(x=>[x.printed,x.scan]),[
+    [409,425],[437,453],[438,454],[439,455],[440,456],[441,457],[442,458],
+    [443,459],[444,460],[445,461],[446,462],[447,463],[448,464]
+  ]);
+  assert.match(witness.evidenceLimit,/not thereby independently verified/);
+  const result=grihaPraveshaScreen(baseRow(),{activity:"grihapraveshaApoorva"});
+  assert.equal(result.profile.scanWitness,witness);
+  assert.equal(result.profile.publicationApproved,false);
+  assert.ok(result.pending.includes("mc-443-447-subtype-scope-matrix"));
+  assert.ok(result.pending.includes("directional-door-nakshatra-scope"));
+});
+
+
+test("Moon-from-lagna positions 1, 6, 8 and 12 are separately exposed as diagnostic candidates",()=>{
+  const excluded=[1,6,8,12];
+  for(let house=1;house<=12;house++){
+    const result=grihaPraveshaMoonFromLagnaCheck(house);
+    assert.equal(result.status,excluded.includes(house)?"candidate-exclusion":"not-excluded-by-this-rule");
+    assert.equal(result.houseFromLagna,house);
+    assert.equal(result.appliedAsVeto,false);
+    assert.equal(result.applicability,"entry-type-scope-to-confirm");
+  }
+  assert.equal(grihaPraveshaMoonFromLagnaCheck(null).status,"unavailable");
+  assert.throws(()=>grihaPraveshaMoonFromLagnaCheck(0));
+  assert.throws(()=>grihaPraveshaMoonFromLagnaCheck(13));
+});
+
+test("Moon-from-lagna candidate exclusions are visible but never become hard failures",()=>{
+  const row={...baseRow(),grahas:{
+    ...baseRow().grahas,
+    moon:{...baseRow().grahas.moon,house:8}
+  }};
+  for(const activity of grihaPraveshaActivities){
+    const request=activity==="grihapraveshaSupoorva"
+      ?{activity,journeyReturnConfirmed:true,kalashuddhiTradition:"vasistha"}
+      :activity==="grihapraveshaDvandvabhaya"
+        ?{activity,restorationConfirmed:true,restorationCause:"fire"}
+        :{activity};
+    const result=grihaPraveshaScreen(row,request);
+    assert.equal(result.profile.houseChecks.moonFromLagna.status,"candidate-exclusion");
+    assert.equal(result.profile.houseChecks.moonFromLagna.appliedAsVeto,false);
+    assert.ok(!result.failed.includes("moon-house-8"));
+    assert.ok(result.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
+  }
+});
+
+
+test("direction-specific entry nakshatras are exhaustive and remain separate diagnostics",()=>{
+  const expected={
+    east:[3,4],
+    south:[11,13],
+    west:[16,20],
+    north:[25,26]
+  };
+  for(const [direction,allowed] of Object.entries(expected)){
+    for(let nakshatraIndex=0;nakshatraIndex<27;nakshatraIndex++){
+      const result=grihaPraveshaDoorNakshatraCheck(direction,nakshatraIndex);
+      assert.equal(result.status,allowed.includes(nakshatraIndex)?"matches":"does-not-match");
+      assert.deepEqual(result.allowed,allowed);
+      assert.equal(result.applicability,"entry-type-scope-to-confirm");
+      assert.equal(result.appliedAsVeto,false);
+    }
+  }
+  assert.equal(grihaPraveshaDoorNakshatraCheck("east",null).status,"unavailable");
+  assert.throws(()=>grihaPraveshaDoorNakshatraCheck("northeast",3));
+  assert.throws(()=>grihaPraveshaDoorNakshatraCheck("east",27));
+});
+
+test("door-direction nakshatra diagnostic is exposed without becoming an exclusion",()=>{
+  const row={...baseRow(),nakshatra:3};
+  const result=grihaPraveshaScreen(row,{activity:"grihapraveshaApoorva",doorDirection:"east"});
+  assert.equal(result.profile.doorNakshatraCheck.status,"matches");
+  assert.equal(result.profile.doorNakshatraCheck.appliedAsVeto,false);
+  assert.ok(!result.failed.includes("door-nakshatra"));
+  assert.ok(result.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
 });

@@ -147,7 +147,12 @@ $("form").addEventListener("submit",async e=>{
 });
 $("status").textContent="मुहूर्त देखने के लिए बटन दबाएँ।";
 
-$("search-cancel").addEventListener("click",()=>searchController?.abort());
+$("search-cancel").addEventListener("click",()=>{
+ if(!searchController)return;
+ searchController.abort();searchController=null;
+ $("search-cancel").hidden=true;
+ $("search-status").textContent="खोज रोक दी गई।";
+});
 function resetRangeResults(){
  searchController?.abort();searchController=null;
  $("search-cancel").hidden=true;
@@ -215,8 +220,8 @@ function renderRangeWindows(output,rows,activity,locationName){
  more.addEventListener("click",appendBatch);output.append(more);appendBatch();
 }
 $("range-form").addEventListener("submit",async e=>{
- e.preventDefault();searchController?.abort();const controller=new AbortController();searchController=controller;
- const output=$("search-result"),status=$("search-status");output.replaceChildren();
+ e.preventDefault();resetRangeResults();
+ const output=$("search-result"),status=$("search-status");
  if(!selected){status.textContent="पहले कार्य का स्थान चुनें।";return}
  if(!$("date").checkValidity()){status.textContent="2026 से 2040 के बीच मान्य दिनांक चुनें।";$("date").reportValidity();return}
  const date=$("date").value,activity=$("search-activity").value,mode=$("search-mode").value;
@@ -228,6 +233,7 @@ $("range-form").addEventListener("submit",async e=>{
   if(from>max){status.textContent="स्वीकृत वर्ष सीमा समाप्त।";return}
   const to=addIsoCalendarDays(from,365);range={mode:"custom",from,to:to>max?max:to};after=Math.max(Date.now(),Date.parse(from+"T00:00:00+05:30"));
  }
+ const controller=new AbortController();searchController=controller;
  status.textContent="मुहूर्त खोजे जा रहे हैं…";$("search-cancel").hidden=false;
  try{
   const astronomy=await import("https://esm.sh/astronomy-engine@2.1.19"),engine=await newEngine(location,astronomy);
