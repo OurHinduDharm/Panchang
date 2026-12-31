@@ -95,3 +95,13 @@ Gemini Hilium ने 300-DPI crop की नई दृश्य-जाँच र
 Gemini ने 1783 manuscript `MS_00000312` के folio scans न मिलने की सीमा भी स्पष्ट की। Wikimedia Commons catalogue metadata में accession, Śaka 1705/1783 और digitization sponsor corroborated हैं, पर manuscript में Gocharādhyāya 12.4 का होना या पाठ नहीं। [Catalogue record](https://commons.wikimedia.org/wiki/File:%E0%A4%A8%E0%A4%BE%E0%A4%B0%E0%A4%A6%E0%A4%B8%E0%A4%82%E0%A4%B9%E0%A4%BF%E0%A4%A4%E0%A4%BE._(IA_dli.granth.16445).pdf)।
 
 अंतिम rule-text निर्णय नहीं बदला: पारंपरिक Mercury 11→12 pair मजबूत; Phaladīpikā 26.6 `प्राप्तिगैः` बनाम `अन्त्य` unresolved; कोई production pair नहीं। विस्तृत नई रिपोर्ट `notes/2026-12-31-narada-samhita-scan-collation-followup.md` में है।
+
+
+
+## निर्णायक scan-collation correction और manuscript scan review — 31 दिसम्बर 2026
+
+Wikimedia Commons के मूल printed-page image को इस सत्र में दोबारा देखकर हिन्दी भाषाटीका की सूची अक्षरशः `५ । ३ । ९ । १ । ८ । १२ ।` पढ़ी गई। इसमें छह संख्याएँ हैं; `१` और `८` के बीच केवल दण्ड है, सातवीं `७` नहीं। पहले OCR/search transcription में आया `७` **गलत OCR/द्वितीयक transcription** है, मूल मुद्रण का पाठ नहीं। इस बिंदु पर scan-vs-OCR विवाद समाप्त है। स्रोत: [printed p.101 / scan p.108 image](https://commons.wikimedia.org/wiki/File:%E0%A4%A8%E0%A4%BE%E0%A4%B0%E0%A4%A6%E0%A4%B8%E0%A4%82%E0%A4%B9%E0%A4%BF%E0%A4%A4%E0%A4%BE.pdf) और [Wikimedia page-image transcription](https://sa.wikisource.org/wiki/%E0%A4%AA%E0%A5%83%E0%A4%B7%E0%A5%8D%E0%A4%A0%E0%A4%AE%E0%A5%8D:%E0%A4%A8%E0%A4%BE%E0%A4%B0%E0%A4%A6%E0%A4%B8%E0%A4%82%E0%A4%B9%E0%A4%BF%E0%A4%A4%E0%A4%BE.pdf/%E0%A5%A7%E0%A5%A6%E0%A5%AE)।
+
+**MS_00000312 पर नई स्थिति:** पहले “folio scans उपलब्ध नहीं” कहना पुरानी स्थिति थी। Wikimedia Commons पर इस manuscript की पूरी 48-page PDF अब उपलब्ध है और उसके page-images खोले गए। प्रारम्भिक visual review में astrology manuscript के folios और folio 22–23 के आसपास `गोचरमार्ग` जैसा अपूर्ण/अस्थिर पाठ-संकेत दिखता है; लेकिन exact heading, verse number, बुध-वेध stanza या नारद 12.4-equivalent पाठ अभी confidently transcribe/identify नहीं हुआ। इसलिए manuscript-level corroboration अभी भी **not established**, पर इसका कारण अब scan unavailability नहीं, बल्कि target passage की अधूरी identification है। नया विस्तृत note: `2026-12-31-ms-00000312-folio-scan-review.md`।
+
+Catalogue के 37 chapters और printed edition की अलग chapter-count/contents सूचना के कारण recension relationship unresolved रखें। केवल title similarity से दोनों को एक recension न मानें।
