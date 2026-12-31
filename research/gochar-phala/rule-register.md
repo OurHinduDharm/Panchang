@@ -1226,3 +1226,14 @@ The numerical bands are broadly aligned at the 5–7 points mentioned by Vinay A
 
 **Source provenance:** [Official Journal of Astrology, July–September 1998, Vol.2-6 contents](https://www.journalofastrology.com/product_details.php?category_id=51&item_id=166); [K.N. Rao & Meenakshi Raut, Applied Astrology digitised text, including “A Study of Sade-Sati”, pp.154–172](https://www.scribd.com/document/860339047/K-N-Rao-and-Meenakshi-Raut-Applied-Astrology); [text location showing SAV 36 example and subsequent Moon-BAV/Kakṣā checks](https://www.scribd.com/document/860339047/K-N-Rao-and-Meenakshi-Raut-Applied-Astrology); [Mehta's later 2002 six-condition modern synthesis, kept separate](https://storage.yandexcloud.net/j108/library/lahxrclh/M.S._Mehta_-_Ashtakvarga_-_concept_%26_application.pdf).
 
+
+
+
+
+## 31 दिसम्बर 2026 — अध्याय 26 की scan-collation और edition-comparison प्रविष्टि
+
+दोनों submitted research replies का consolidated review `notes/2026-12-31-phaladeepika-chapter-26-scan-collation-review.md` में है। इसमें 1950/1937 scan-page mapping, 26.1–8 के house/Vedha pairs, 26.9–24 के verse-level translation observations, rejected glosses और public-language limits अलग-अलग दर्ज हैं।
+
+**वर्तमान नियम-सुधार:** Mercury 26.6 का छठा Vedha pair अब fixture में किसी निश्चित house पर encode नहीं है। Sanskrit `prāpti` बनाम Sastri 1950 translation/Nārada quotation `antya` का 11th/12th conflict खुला है। देखें `fixtures/phaladeepika-1950-ch26-vedha.json` का `unresolvedPairings` record।
+
+**साक्ष्य सीमा:** 1950/1937 page-image visual check Gemini research reply द्वारा reported है। इस review में Granthālayaḥ, Karma Sakha और Wisdomlib digital edition text से स्वतंत्र cross-check किया गया; Wisdomlib PDF screenshot endpoint इस session में image render नहीं कर पाया। इसलिए इस सहायक समीक्षा को मूल scan का स्वतंत्र visual certificate न समझें। कोई पारंपरिक टीका उपलब्ध न होने के कारण टीकाकार का मत उद्धृत नहीं किया गया।
