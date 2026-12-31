@@ -101,7 +101,7 @@
 ## 7. अभी के अगले कार्य — सही क्रम
 
 1. **Research cleanup:** `open-questions.md` में पुराने unresolved checkboxes और बाद में resolved निष्कर्षों के बीच टकराव हटाएँ; हर प्रश्न को resolved / partially resolved / open / rejected दर्ज करें। पुराने evidence को मिटाएँ नहीं।
-2. **Phaladīpikā 26.3–8 fixtures:** scan-verified table को structured rule records और exhaustive Vedha tests के लिए तैयार करें। कोई reverse Vedha न जोड़ें।
+2. **Phaladīpikā 26.3–8 fixtures:** scan-verified table को structured rule records और exhaustive Vedha tests के लिए तैयार करें। प्रारंभिक research fixture `fixtures/phaladeepika-1950-ch26-vedha.json` और data-integrity test `fixtures/phaladeepika-1950-ch26-vedha.test.mjs` अब मौजूद हैं; यह production logic नहीं है। कोई reverse Vedha न जोड़ें।
 3. **26.9–24 visual audit:** printed 1950 edition के प्रत्येक सम्बद्ध पृष्ठ का image-level Sanskrit/translation comparison; OCR-संदिग्ध पाठ अलग दर्ज करें। उसके बाद ही public Hindi prose लिखें।
 4. **Rule approval:** 12 राशियों के सभी 7×12 house cases और Vedha exceptions पर owner-review matrix बनाएं। कोई unresolved rule production में न जाए।
 5. **Calculation contract:** sidereal ayanāṃśa, provider versions, TT−UTC source/validity, ingress root precision और event serialization तय करें।
