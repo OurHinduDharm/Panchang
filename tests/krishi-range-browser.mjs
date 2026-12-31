@@ -116,6 +116,7 @@ try{
  assert.equal(await page.locator("#result").textContent(),"");
  assert.equal(await page.locator("#result").getAttribute("aria-busy"),"false");
  await page.locator("#to").fill("2027-06-30");
+ await page.locator("#to").blur();
  await waitForCalculation();
  await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
  const categories=[
