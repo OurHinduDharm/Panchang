@@ -12,11 +12,11 @@
       "323.jpg"
     ],
     "referenceFrame": "houses counted from natal Moon sign; inclusive ordinal houses 1–12",
-    "evidenceNote": "The consolidated table in the research register records these pairs as visually checked against the 1950 printed pages. The fixture transcribes that table only; it does not certify an executable forecast."
+    "evidenceNote": "The consolidated table in the research register records these pairs as visually checked against the 1950 printed pages. The fixture transcribes that table only; it does not certify an executable forecast. Mercury 26.6 final 11th-house auspicious transit pair is deliberately excluded from vedhaPairs: Sanskrit prāpti versus Sastri translation/Nārada antya (12th) is unresolved."
   },
   "interpretation": {
     "operation": "A transit in an auspicious house is obstructed when another transiting graha occupies its paired vedha house, except for a named graha-specific exception.",
-    "boundary": "This fixture models obstruction of the named auspicious result only. It does not reverse adverse results, implement mutual aspects, implement Vāma-Vedha, or infer rules for Rāhu/Ketu."
+    "boundary": "This fixture models obstruction of the named auspicious result only. It does not reverse adverse results, implement mutual aspects, implement Vāma-Vedha, or infer rules for Rāhu/Ketu. The Mercury 11th-house Vedha pairing is intentionally not encoded while 26.6 remains unresolved."
   },
   "grahas": {
     "Sun": {
@@ -152,10 +152,6 @@
         {
           "goodHouse": 10,
           "vedhaHouse": 8
-        },
-        {
-          "goodHouse": 11,
-          "vedhaHouse": 12
         }
       ]
     },
@@ -273,5 +269,26 @@
     "Praśna Mārga Vāma-Vedha / Viparīta-Vedha: separate named profile only.",
     "Phaladīpikā 26.30 graha-aspect cancellation is not rāśi-Vedha and is not encoded.",
     "No BAV, dignity, retrograde, Nakṣatra, daśā, prose prediction, or combined score."
+  ],
+  "unresolvedPairings": [
+    {
+      "graha": "Mercury",
+      "sourceVerse": "26.6",
+      "goodHouse": 11,
+      "status": "unresolved",
+      "candidates": [
+        {
+          "vedhaHouse": 11,
+          "reading": "prāpti",
+          "evidence": "Gemini-reported 1937 and 1950 printed Sanskrit; independently accessible Sanskrit digital transcriptions also show prāpti."
+        },
+        {
+          "vedhaHouse": 12,
+          "reading": "antya",
+          "evidence": "Gemini-reported Sastri 1950 English translation and the associated Nārada quotation; Wisdomlib digital scan transcription shows the printed English translation as 12th."
+        }
+      ],
+      "decision": "Do not encode a sixth Mercury Vedha pair until the Sanskrit term, Nārada source and printed witnesses are reconciled."
+    }
   ]
 }
