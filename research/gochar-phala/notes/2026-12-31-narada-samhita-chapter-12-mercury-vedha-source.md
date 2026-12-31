@@ -87,3 +87,11 @@ Jain Quantum के catalogue header में Narayanram Acharya को “Auth
 - Phaladīpikā के pre-1937 print/manuscript/ṭīkā witnesses में 26.6 प्राप्ति बनाम अन्त्य की स्थिति खोजें।
 
 कोई production code, UI, prediction rule, CI, deployment, merge या branch-history rewrite इस चरण में स्वीकृत नहीं है।
+
+## नवीन scan-collation follow-up (31 दिसम्बर 2026)
+
+Gemini Hilium ने 300-DPI crop की नई दृश्य-जाँच रिपोर्ट की है: हिन्दी भाषाटीका की सूची `५।३।९।१।८।१२` (छह संख्याएँ) है; पूर्व OCR/search transcription का `७` संभवतः `१।८` के बीच दण्ड/धब्बे का OCR misread है। इस सत्र में crop स्वतंत्र रूप से उपलब्ध नहीं हुआ, इसलिए पुराने note में सात-संख्या को scan-verified कहना अब अनुचित होगा। **वर्तमान status: scan-vs-OCR conflict, independent crop confirmation pending।**
+
+Gemini ने 1783 manuscript `MS_00000312` के folio scans न मिलने की सीमा भी स्पष्ट की। Wikimedia Commons catalogue metadata में accession, Śaka 1705/1783 और digitization sponsor corroborated हैं, पर manuscript में Gocharādhyāya 12.4 का होना या पाठ नहीं। [Catalogue record](https://commons.wikimedia.org/wiki/File:%E0%A4%A8%E0%A4%BE%E0%A4%B0%E0%A4%A6%E0%A4%B8%E0%A4%82%E0%A4%B9%E0%A4%BF%E0%A4%A4%E0%A4%BE._(IA_dli.granth.16445).pdf)।
+
+अंतिम rule-text निर्णय नहीं बदला: पारंपरिक Mercury 11→12 pair मजबूत; Phaladīpikā 26.6 `प्राप्तिगैः` बनाम `अन्त्य` unresolved; कोई production pair नहीं। विस्तृत नई रिपोर्ट `notes/2026-12-31-narada-samhita-scan-collation-followup.md` में है।
