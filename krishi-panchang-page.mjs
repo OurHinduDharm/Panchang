@@ -173,6 +173,16 @@ function updateMode(){
 $("mode").addEventListener("change",()=>{updateMode();$("form").requestSubmit()});
 // Date navigation dispatches an input event; recalculate on that event as well as manual date changes.
 $("date").addEventListener("input",()=>$("form").requestSubmit());
+// Native constraint validation suppresses submit for an empty/out-of-range date.
+// Clear previous results and abort pending calculations even when submit never fires.
+$("form").addEventListener("invalid",e=>{
+ if(!["date","from","to"].includes(e.target.id))return;
+ invalidate();
+ $("status").textContent="कृपया मान्य दिनांक चुनें (2026 से 2040)।";
+},true);
+// Keep custom-range recalculation on committed changes. Validate as the
+// user edits too, so an incomplete date cannot leave stale results visible.
+for(const id of ["from","to"])$(id).addEventListener("input",()=>$("form").checkValidity());
 for(const id of ["from","to"])$(id).addEventListener("change",()=>$("form").requestSubmit());
 $("cancel").addEventListener("click",()=>{invalidate();$("status").textContent="खोज रोक दी गई।"});
 $("city").addEventListener("input",async()=>{

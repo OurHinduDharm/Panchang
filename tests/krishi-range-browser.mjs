@@ -75,6 +75,16 @@ try{
  assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं —/).count(),0);
  assert.match(await page.locator("#result").textContent(),/अग्निपुराण के अनुसार/);
  assert.doesNotMatch(await page.locator("#result").textContent(),/मुहूर्तचिन्तामणि के अनुसार|कृषि-पाराशर के अनुसार/);
+ // A native-invalid date does not dispatch submit. Stale calculated windows
+ // must disappear immediately, and recovery must work with a valid date.
+ await page.locator("#date").fill("");
+ await page.locator("#status").getByText(/कृपया मान्य दिनांक चुनें/).waitFor();
+ assert.equal(await page.locator("#result").textContent(),"");
+ assert.equal(await page.locator("#result").getAttribute("aria-busy"),"false");
+ assert.equal(await page.locator("#cancel").isVisible(),false);
+ await page.locator("#date").fill("2027-06-22");
+ await waitForCalculation();
+ await page.locator("#result").getByText(/ग्रंथ में स्पष्ट निषिद्ध काल/).waitFor();
  await page.locator("#day-next").click();
  await waitForCalculation();
  assert.equal(await page.locator("#date").inputValue(),"2027-06-23");
@@ -100,6 +110,14 @@ try{
  await page.locator("#activity").selectOption("transplanting");
  await waitForCalculation();
  await page.locator("#result").getByText("मुहूर्तचिन्तामणि के अनुसार",{exact:true}).waitFor();
+ await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
+ await page.locator("#to").fill("");
+ await page.locator("#status").getByText(/कृपया मान्य दिनांक चुनें/).waitFor();
+ assert.equal(await page.locator("#result").textContent(),"");
+ assert.equal(await page.locator("#result").getAttribute("aria-busy"),"false");
+ await page.locator("#to").fill("2027-06-30");
+ await page.locator("#to").blur();
+ await waitForCalculation();
  await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
  const categories=[
   ["treePlanting","बृहत्संहिता के अनुसार","54.31"],
