@@ -1249,3 +1249,14 @@ The numerical bands are broadly aligned at the 5–7 points mentioned by Vinay A
 - *Muhūrta Cintāmaṇi* मूल Nārada ग्रंथ नहीं है; original Nārada source और Phaladīpikā की critical commentary/manuscript अभी नहीं मिली। इसलिए यह parallel witness है, emendation का निर्णायक अधिकार नहीं।
 - **वर्तमान निर्णय:** 26.6 छठा pair `unresolved`; literal Sanskrit `prāpti` और intended/parallel `antya` दोनों सुरक्षित। 35 resolved pairs ही fixture में executable रूप में दर्ज रहेंगे; कोई production implementation नहीं।
 - पुराना 12th “working reading” ऐतिहासिक रूप में सुरक्षित है, पर इस follow-up के बाद वह current final decision नहीं है।
+
+
+## 31 दिसम्बर 2026 — GOCH-26-06: स्वतंत्र Nārada Saṃhitā scan की पुष्टि
+
+विस्तृत note: [Nārada Saṃhitā 12.4 — बुध के वेध का स्वतंत्र पाठ-साक्ष्य](./notes/2026-12-31-narada-samhita-chapter-12-mercury-vedha-source.md)।
+
+- *Nārada Saṃhitā*, गोचराध्याय 12.4, मुद्रित p.101 / scan p.108 के उपलब्ध 1906-catalogued scan में दूसरे पाद का अन्त्य पाठ देखा गया। यह बुध के 11वें शुभ गोचर के 12वें वेध का स्वतंत्र printed witness है।
+- उसी पृष्ठ की हिन्दी भाषाटीका बुध के शुभ 2/4/6/8/10/11 स्थान और चन्द्रमा exception बताती है; लेकिन वेध-सूची ५।३।९।१।७।८।१२ सात संख्याएँ देती है। इस extra 7 को editorial anomaly के रूप में सुरक्षित रखें।
+- इस सत्र में खोली गई प्रति के title page पर संवत् 1963 / शक 1828 छपा है; Commons/NDLI metadata 1906 देता है। इसे Gemini के 1967 claim से अलग impression/metadata question समझें, resolved bibliographic identity नहीं।
+- *Muhūrta Cintāmaṇi* fifth edition title page Ram Daivajna (original author), Govinda (Pīyūṣadhārā commentator), Narayan Ram Acharya (editor/reviser) की भूमिकाएँ अलग करता है; edition date Śaka 1867 / 1945।
+- **Evidence distinction:** 11→12 traditional/parallel rule is now strongly attested; Phaladīpikā 26.6 authorial reading remains unresolved because its printed प्राप्ति and 1.15 own glossary support 11. Keep both candidate readings in research fixture; do not encode a sixth Mercury pair.
