@@ -36,7 +36,6 @@ export const MUHURTA_ACTIVITY_ROADMAP = Object.freeze([
   activity("karnavedha","sanskar","कर्णवेध संस्कार"),
   activity("upanayana","sanskar","उपनयन संस्कार"),
   activity("vedarambha","sanskar","वेदारम्भ"),
-  activity("vidyarambha","sanskar","विद्यारम्भ एवं अक्षरारम्भ"),
   activity("samavartana","sanskar","समावर्तन संस्कार"),
 
   activity("bhumi-kraya","griha","भूमि क्रय"),
@@ -66,7 +65,9 @@ export const MUHURTA_ACTIVITY_ROADMAP = Object.freeze([
   activity("foreign-travel","vehicle-travel","विदेश यात्रा एवं प्रवास आरम्भ"),
 
   activity("school-admission","education-art","विद्यालय एवं गुरुकुल प्रवेश"),
-  activity("study-start","education-art","अध्ययन आरम्भ"),
+  activity("study-start","education-art","नियमित स्वाध्याय एवं अध्ययन-सत्र आरम्भ"),
+  activity("akshararambha","education-art","अक्षरारम्भ — नवीन अक्षर-लेखन का आरम्भ","research","मुहूर्तचिन्तामणि ५.३७; पीयूषधारा, निर्णयसागर प्रेस १९४५, मुद्रित पृ. १९७। टीका में चार चर लग्न (मेष, कर्क, तुला, मकर) अथवा पाँच अन्य शुभ-स्वामी लग्न स्पष्ट हैं। मूल श्लोक में षष्ठी सम्मिलित है, पर उसी टीका में मार्कण्डेय का षष्ठी-निषेध उद्धृत कर पाठ को विचारणीय कहा है; श्रीधर का वैकल्पिक पाठ भी अलग है। नक्षत्र-पदों और तिथि-मतभेद का पृथक scan-collation, पंचम-वर्ष की शर्त तथा सामान्य पंचांग-शुद्धि शेष; सार्वजनिक नहीं।"),
+  activity("vidyarambha","education-art","विद्यारम्भ — विद्या-अध्ययन का आरम्भ","research","मुहूर्तचिन्तामणि ५.३८; पीयूषधारा, निर्णयसागर प्रेस १९४५, मुद्रित पृ. १९७–१९८। अक्षरारम्भ से पृथक कर्म। श्रीपति, महेश्वर, विश्वप्रकाश और वसिष्ठ के नक्षत्र-पाठ अलग हैं; मुख्य टीका इन्हें सम्प्रदायानुसार व्यवस्थित करती है। तिथि-सूची, बुध सहित शुभवार-पाठान्तर, अनध्याय, ग्रहबल और धनुर्विद्या-विशेष नियम का अलगाव आवश्यक; सामान्य पंचांग-शुद्धि और कर्म-विशिष्ट अपवादों की जाँच शेष। सार्वजनिक नहीं।"),
   activity("writing-start","education-art","लेखन एवं पुस्तक-रचना आरम्भ"),
   activity("music-learning","education-art","संगीत एवं वाद्य-शिक्षा आरम्भ"),
   activity("skill-training","education-art","शिल्प एवं कौशल-प्रशिक्षण आरम्भ"),

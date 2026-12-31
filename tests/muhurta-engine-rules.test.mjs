@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {personalStrength,taraBala,guruBala,chandraBala} from "../muhurta-engine/personal.mjs";
 import {createMuhurtaEngine,activities} from "../muhurta-engine/index.mjs";
-import {marriagePlacements,evaluateRow} from "../muhurta-engine/rules.mjs";
+import {marriagePlacements,evaluateRow,annaprashanaAgeEligibility} from "../muhurta-engine/rules.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 const engine=createMuhurtaEngine(options);
 
@@ -76,6 +76,44 @@ test("day filters, bhadra relief, mandatory inputs and scoped exceptions",()=>{
   assert.ok(residenceDecision.missing.includes("bhadra-residence-opinion-unresolved"));
   const night={...vishti,start:day.sunset,end:day.nextSunrise};
   assert.equal(evaluateRow(night,{activity:"buy"},day).bhadra.state,"avoid");
+});
+test("Annaprashana elective age months are explicit, sex-specific and fail closed",()=>{
+  for(const [age,sex,status] of [[6,"boy","eligible"],[8,"boy","eligible"],[5,"boy","ineligible"],
+    [7,"boy","ineligible"],[5,"girl","eligible"],[7,"girl","eligible"],[6,"girl","ineligible"],[12,"girl","ineligible"]])
+    assert.equal(annaprashanaAgeEligibility({ageMonths:age,childSex:sex}).status,status);
+  assert.equal(annaprashanaAgeEligibility({ageMonths:6}).status,"unresolved");
+  assert.deepEqual(annaprashanaAgeEligibility({}).missing,["age-months","child-sex"]);
+  assert.deepEqual(annaprashanaAgeEligibility({ageMonths:6}).missing,["child-sex"]);
+  assert.equal(annaprashanaAgeEligibility({ageMonths:13,childSex:"boy"}).status,"unresolved");
+  assert.deepEqual(annaprashanaAgeEligibility({ageRule:"grhya-primary"}).missing,["grhya-age-profile"]);
+  assert.throws(()=>annaprashanaAgeEligibility({ageMonths:6,childSex:"boy",ageRule:"guess"}));
+});
+test("Annaprashana cannot match before birth-relative age eligibility is established",()=>{
+  const day=engine.day("2026-12-14",{activity:"annaprashana"});
+  const row=day.rows[0];
+  const decision=evaluateRow(row,{activity:"annaprashana",timing:"grhya-primary",
+    birth:{rashi:1,lagna:1}},day);
+  assert.ok(decision.missing.includes("grhya-age-profile"));
+  assert.notEqual(decision.status,"matched");
+  assert.ok(decision.pending.includes("age-and-readiness"));
+});
+test("elective Annaprashana applies only the explicit MC age-month profile",()=>{
+  const day=engine.day("2026-12-14",{activity:"annaprashana"});
+  const row=day.rows[0];
+  const eligible=evaluateRow(row,{activity:"annaprashana",timing:"elective",ageMonths:6,childSex:"boy",
+    birth:{rashi:1,lagna:1}},day);
+  assert.equal(eligible.ageEligibility.status,"eligible");
+  assert.ok(!eligible.missing.includes("age-and-readiness"));
+  assert.ok(!eligible.pending.includes("age-and-readiness"));
+  assert.ok(eligible.pending.includes("benefic-malefic-group-scope"));
+  assert.ok(eligible.pending.includes("historical-star-occupation"));
+  const ineligible=evaluateRow(row,{activity:"annaprashana",timing:"elective",ageMonths:7,childSex:"boy",
+    birth:{rashi:1,lagna:1}},day);
+  assert.ok(ineligible.failed.includes("age-month-not-permitted"));
+  assert.equal(ineligible.ageEligibility.status,"ineligible");
+  assert.ok(!ineligible.pending.includes("age-and-readiness"));
+  assert.ok(ineligible.pending.includes("benefic-malefic-group-scope"));
+  assert.ok(ineligible.pending.includes("historical-star-occupation"));
 });
 test("every activity produces explained partitions including missing inputs",()=>{
   for(const activity of activities){
@@ -156,4 +194,31 @@ test("unresolved conditions are never substituted by an invented prohibition or 
   const star=evaluateRow({...r,nakshatra:3},{activity:"buy"},day);
   assert.ok(star.missing.includes("buy-star-not-specified"));
   assert.ok(!star.failed.some(k=>k.startsWith("buy-")));
+});
+
+test("Annaprashana does not turn unresolved or unsupported readings into hard blockers",()=>{
+  const day=engine.day("2026-12-14",{activity:"annaprashana"});
+  const base=day.rows[0];
+  const request={activity:"annaprashana",timing:"elective",ageMonths:6,childSex:"boy",
+    birth:{rashi:1,lagna:1}};
+  const darkPaksha=evaluateRow({...base,limbs:{...base.limbs,tithi:20},
+    grahas:{...base.grahas,moon:{...base.grahas.moon,house:2}}},request,day);
+  assert.ok(!darkPaksha.failed.includes("krishna"));
+  const moonFirst=evaluateRow({...base,
+    grahas:{...base.grahas,moon:{...base.grahas.moon,house:1,nature:"benefic"}}},request,day);
+  assert.ok(moonFirst.failed.includes("moon-inauspicious-house"));
+  assert.ok(!moonFirst.missing.includes("full-moon-lagna-exception"));
+  const tenthOccupied=evaluateRow({...base,
+    grahas:{...base.grahas,jupiter:{...base.grahas.jupiter,house:10}}},request,day);
+  assert.ok(tenthOccupied.failed.includes("occupied-tenth"));
+  assert.ok(!tenthOccupied.missing.includes("tenth-house-purity-scope"));
+  assert.equal(tenthOccupied.placementMatches.jupiter,false,
+    "the tenth house is excluded from the kendra placement list when kha-shuddhi applies");
+  const tenthClearGrahas=Object.fromEntries(Object.entries(base.grahas).map(([name,p])=>
+    [name,{...p,house:p.house===10?9:p.house}]));
+  assert.ok(Object.values(tenthClearGrahas).every(p=>p.house!==10));
+  const tenthClear=evaluateRow({...base,grahas:tenthClearGrahas},request,day);
+  assert.ok(!tenthClear.missing.includes("tenth-house-purity-scope"));
+  assert.ok(!tenthClear.failed.includes("occupied-tenth"));
+
 });

@@ -63,12 +63,29 @@ test("fully adverse periods retain visible limb list",()=>{
  assert.equal(bhadraDisplayState(periods,null).showDetails,true);
  assert.equal(bhadraDisplayState(periods,d("12:00")).icon,"🔴");
 });
-test("daily card gates limb effects, advice and header on shared display policy",()=>{
+test("daily card keeps essential Bhadra details while extended explanations live in Panchang Gyan",async()=>{
  const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
- assert.ok(source.includes('const effect=adverse?getPartEffect(part.name):null'));
- assert.ok(source.includes('bhadraDisplay.showDetails?"open":""'));
+ const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
+ const guide=getShastriyaDetails("bhadra","भद्रा",null);
+ const rows=new Map(guide.rows);
  assert.ok(source.includes('${bhadraDisplay.icon} भद्रा (विष्टि करण)'));
- assert.ok(source.includes("bhadraDisplayState(bhadraDetails.displayPeriods,referenceNow)"));
+ assert.ok(source.includes("bhadraDisplayState(bhadra.displayPeriods,referenceNow)"));
+ assert.ok(source.includes("भद्रा काल"));
+ assert.ok(source.includes("सम्बद्ध तिथि"));
+ assert.ok(source.includes("bhadra.residences"));
+ assert.ok(source.includes("bhadra.shastriyaPhal"));
+ assert.ok(source.includes("दिन/रात्रि परिहार"));
+ assert.ok(source.includes("मुख / पुच्छ"));
+ assert.ok(source.includes('renderShastriyaDisclosure("bhadra","भद्रा","भद्रा")'));
+ assert.ok(!source.includes("const effect=getPartEffect(part.name)"));
+ assert.ok(!source.includes("रत्नमाला की तिथि-प्रहर मुख-पुच्छ सारणी"));
+ assert.ok(rows.get("नारदपुराण के छह अंग").includes("गल"));
+ assert.ok(rows.get("नारदपुराण के छह अंग").includes("वक्ष"));
+ assert.ok(rows.get("काश्यप अंग-काल गणना").includes("त्रैराशिक"));
+ assert.ok(rows.get("रत्नमाला — मुख एवं पुच्छ").includes("चतुर्दशी १/४"));
+ assert.ok(!source.includes("tithiDuration / 8"));
+ assert.ok(!source.includes("tithiDuration / 12"));
+ assert.ok(!source.includes("tithiDuration / 20"));
 });
 
 test("Vishti is detected even if the sunrise tithi is not a Bhadrā tithi",()=>{
@@ -148,9 +165,16 @@ test("pinned Panchang engine supplies actual Vishti tithi across adjacent local 
 test("knowledge data is shared and describes both distinct Bhadrā methods",async()=>{
  const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
  const knowledge=getShastriyaDetails("bhadra","भद्रा",null);
- assert.equal(knowledge.rows.length,5);
- assert.ok(knowledge.rows[4][1].includes("नारदपुराण"));
- assert.ok(knowledge.rows[4][1].includes("मुहूर्त चिन्तामणि"));
+ assert.equal(knowledge.rows.length,12);
+ const rows=new Map(knowledge.rows);
+ assert.ok(rows.get("क्या है?").includes("विष्टि सात चर करणों में से एक"));
+ assert.ok(rows.get("नारदपुराण के छह अंग").includes("गल"));
+ assert.ok(rows.get("नारदपुराण के छह अंग").includes("वक्ष"));
+ assert.ok(rows.get("काश्यप अंग-काल गणना").includes("त्रैराशिक"));
+ assert.ok(rows.get("रत्नमाला — मुख एवं पुच्छ").includes("चतुर्दशी १/४"));
+ assert.ok(rows.get("प्रहर की अवधि — पाठ-सीमा").includes("आठ प्रहर")); assert.ok(rows.get("प्रहर की अवधि — पाठ-सीमा").includes("अनुपात नहीं दिया गया"));
+ assert.ok(rows.get("रत्नमाला के समय-खंड").includes("समस्तकार्येषु"));
+ assert.ok(rows.get("मंगलवार का उल्लेख").includes("विष्टिर्नेष्टा"));
  const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
  assert.ok(source.includes('renderShastriyaDisclosure("bhadra","भद्रा","भद्रा")'));
  assert.ok(source.includes('import("./panchang-shastriya-details.mjs")'));

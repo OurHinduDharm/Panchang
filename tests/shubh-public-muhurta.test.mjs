@@ -30,3 +30,18 @@ test("nearest search blocks earlier unknown and clips daylight",async()=>{
  const r=await searchPublicMuhurta({engine:{day:d=>d===date?null:next},activity:"buy",range:{mode:"custom",from:date,to:d2},firstOnly:true,after:start});
  assert.equal(r.next,null);assert.equal(r.nextStatus,"unresolved");assert.equal(r.matches[0].end,next.sunset);
 });
+
+test("both public activities fail closed for invalid solar boundaries or malformed partitions",()=>{
+ for(const candidate of [
+  {...day,sunset:null},{...day,sunset:NaN},{...day,sunset:start},{...day,sunset:end},
+  {...day,sunset:end+1},{...day,rows:[null]},
+  {...day,rows:[day.rows[0],null,day.rows[1]]},
+  {...day,rows:[{...day.rows[0],end:mid+1},day.rows[1]]}
+ ]){
+  for(const fn of [publicPurchaseDay,publicHomaDay]){
+   assert.deepEqual(fn(candidate),{status:"unavailable",windows:[],prohibited:[]});
+  }
+ }
+ assert.equal(publicPurchaseDay(day).status,"calculated");
+ assert.equal(publicHomaDay(day).status,"calculated");
+});

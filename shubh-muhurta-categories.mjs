@@ -6,6 +6,7 @@ export const MUHURTA_CATEGORIES=Object.freeze([
  Object.freeze({id:"home",label:"गृह एवं सम्पत्ति"}),
  Object.freeze({id:"commerce",label:"व्यापार एवं क्रय-विक्रय"}),
  Object.freeze({id:"vehicle",label:"वाहन एवं यात्रा"}),
+ Object.freeze({id:"education-art",label:"शिक्षा एवं कला"}),
  Object.freeze({id:"special",label:"विशेष मुहूर्त"})
 ]);
 export const PUBLIC_MUHURTA_ACTIVITIES=Object.freeze([

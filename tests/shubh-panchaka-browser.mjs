@@ -39,6 +39,29 @@ try{
   assert.equal(await page.locator("#search-cancel").isVisible(),false);
  }
  await page.locator("#date").fill("2027-06-21");
+ // Cancel while the first lazy engine import is blocked. A cancellation
+ // must be visible immediately and must not be overwritten on import completion.
+ const engineUrl=origin+"/muhurta-engine/index.mjs";
+ let releaseEngine;
+ const engineGate=new Promise(resolve=>{releaseEngine=resolve});
+ const holdEngine=async route=>{await engineGate;await route.fallback()};
+ await page.route(engineUrl,holdEngine);
+ try{
+  const pendingRequest=page.waitForRequest(engineUrl);
+  await page.locator("#search-mode").selectOption("day");
+  await page.locator("#range-form button[type=submit]").click();
+  await pendingRequest;
+  await page.locator("#search-cancel").click();
+  await page.locator("#search-status").getByText("खोज रोक दी गई।",{exact:true}).waitFor({timeout:5000});
+  assert.equal(await page.locator("#search-cancel").isVisible(),false);
+  assert.equal(await page.locator("#search-result").textContent(),"");
+ }finally{releaseEngine();await page.unroute(engineUrl,holdEngine)}
+ // A fresh search must work after the cancelled import finishes.
+ await page.locator("#range-form button[type=submit]").click();
+ await page.locator("#search-status").getByText(/1 दिन जाँचे/).waitFor({timeout:60000});
+ assert.equal(await page.locator("#search-cancel").isVisible(),false);
+ // Clear the search so date-navigation tests start from their original state.
+ await page.locator("#search-mode").selectOption("week");
  assert.equal(await page.locator("#daily-overview").getAttribute("open"),null);
  assert.equal(await page.locator("#muhurta-categories button").count(),2);
  assert.equal(await page.locator("#search-activity").inputValue(),"homa");
@@ -49,6 +72,16 @@ try{
  await page.locator("#daily-overview summary").click();
  await page.locator("#run").click();
  await page.locator("#panchaka-result .panchaka-clear").first().waitFor();
+ const panchakaGyan=page.getByRole("button",{name:"OurHinduDharm — पंचक-रहित मुहूर्त ज्ञान पढ़ें"});
+ await panchakaGyan.waitFor();
+ assert.match(await panchakaGyan.innerText(),/📖[\s\S]*OurHinduDharm/);
+ await panchakaGyan.click();
+ const panchakaDialog=page.locator("dialog.punya-gyan-dialog");
+ await panchakaDialog.waitFor({state:"visible"});
+ for(const phrase of ["एके मृत्युर्द्वयोर्वह्निश्चतुर्थे राजपञ्चकम्","मुहूर्तचिन्तामणि","चार-अंग गणना"])assert.ok((await panchakaDialog.innerText()).includes(phrase),phrase);
+ await panchakaDialog.getByRole("button",{name:"बंद करें"}).click();
+ await panchakaDialog.waitFor({state:"detached"});
+ assert.equal(await panchakaGyan.evaluate(el=>document.activeElement===el),true);
  for(const text of ["दैनिक शुभ-अशुभ काल","दिन के चौघड़िया","रात्रि के चौघड़िया","दिशाशूल","नक्षत्रशूल"])assert.equal(await page.locator("#result").getByText(text,{exact:true}).count(),0);
  assert.equal(await page.getByRole("link",{name:"दैनिक पंचांग — चौघड़िया, राहुकाल एवं दिशाशूल देखें"}).count(),1);
  const rows=await page.locator("#panchaka-result .panchaka-row").evaluateAll(nodes=>nodes.map(n=>({start:+n.dataset.start,end:+n.dataset.end,remainder:+n.dataset.remainder,clear:n.dataset.clear==="true"})));

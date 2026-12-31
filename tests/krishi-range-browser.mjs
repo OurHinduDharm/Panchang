@@ -49,8 +49,24 @@ try{
  assert.equal(await page.locator("#date").inputValue(),"2026-12-14");
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const guide=await readFile(resolve(root,"docs/krishi-panchang-blogger-snippet.html"),"utf8");
- assert.match(guide,/<h3>कणमर्दन \(मड़ाई\)<\/h3>/);
- assert.match(guide,/<h3>कृषि-पाराशर 132 — पकी फसल की कटाई<\/h3>/);
+ assert.ok(guide.includes("<h2>भारतीय कृषि पंचांग — खेती के कार्यों का पारम्परिक काल-विचार</h2>"));
+ assert.match(guide,/सम्बन्धित पंचांग सुविधाएँ/);
+ assert.doesNotMatch(guide,/कृषि पंचांग का उपयोग कैसे करें|कृषि शब्दावली|सामान्य प्रश्न|गणना की विशेषता|कृषि कार्य और उनके पारम्परिक मुहूर्त|कृषि-मुहूर्त और खेती का व्यावहारिक अनुभव/);
+ assert.doesNotMatch(guide,/बीजवपन और हलप्रवहण|सस्यरोपण और वृक्षारोपण|कृषि-पाराशर 132/);
+ assert.ok(guide.includes("खेती के प्रत्येक चरण का अपना महत्व"));
+ assert.ok(guide.includes("शास्त्रीय विधान और लोकपरम्परा"));
+ assert.ok(guide.includes("परम्परागत ज्ञान और आज की खेती"));
+ assert.ok(guide.includes("OurHinduDharm कृषि पंचांग की विशेषताएँ"));
+ assert.doesNotMatch(guide,/कृषि पंचांग का उपयोग कैसे करें|कृषि शब्दावली|सामान्य प्रश्न|गणना की विशेषता|कृषि कार्य और उनके पारम्परिक मुहूर्त/);
+ assert.ok(guide.length>6000,"Blogger page must retain substantial original editorial content");
+ assert.match(guide,/scrolling="no"/);
+ assert.ok(guide.includes('e.origin!=="https://ourhindudharm.github.io"'));
+ assert.ok(guide.includes("e.source!==frame.contentWindow"));
+ assert.ok(guide.includes('frame.style.height=Math.min(20000,Math.ceil(d.height))+"px"'));
+ const embeddedPage=await readFile(resolve(root,"krishi-panchang-page.mjs"),"utf8");
+ assert.ok(embeddedPage.includes("document.documentElement.scrollHeight"));
+ assert.ok(embeddedPage.includes("new ResizeObserver(schedule)"));
+ assert.ok(embeddedPage.includes("new MutationObserver(schedule)"));
  await page.locator("#date").fill("2027-06-22"); // Tuesday, explicit seed prohibition.
  await page.locator("#activity").selectOption("seedSowing");
  await waitForCalculation();
@@ -59,6 +75,16 @@ try{
  assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं —/).count(),0);
  assert.match(await page.locator("#result").textContent(),/अग्निपुराण के अनुसार/);
  assert.doesNotMatch(await page.locator("#result").textContent(),/मुहूर्तचिन्तामणि के अनुसार|कृषि-पाराशर के अनुसार/);
+ // A native-invalid date does not dispatch submit. Stale calculated windows
+ // must disappear immediately, and recovery must work with a valid date.
+ await page.locator("#date").fill("");
+ await page.locator("#status").getByText(/कृपया मान्य दिनांक चुनें/).waitFor();
+ assert.equal(await page.locator("#result").textContent(),"");
+ assert.equal(await page.locator("#result").getAttribute("aria-busy"),"false");
+ assert.equal(await page.locator("#cancel").isVisible(),false);
+ await page.locator("#date").fill("2027-06-22");
+ await waitForCalculation();
+ await page.locator("#result").getByText(/ग्रंथ में स्पष्ट निषिद्ध काल/).waitFor();
  await page.locator("#day-next").click();
  await waitForCalculation();
  assert.equal(await page.locator("#date").inputValue(),"2027-06-23");
@@ -84,6 +110,14 @@ try{
  await page.locator("#activity").selectOption("transplanting");
  await waitForCalculation();
  await page.locator("#result").getByText("मुहूर्तचिन्तामणि के अनुसार",{exact:true}).waitFor();
+ await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
+ await page.locator("#to").fill("");
+ await page.locator("#status").getByText(/कृपया मान्य दिनांक चुनें/).waitFor();
+ assert.equal(await page.locator("#result").textContent(),"");
+ assert.equal(await page.locator("#result").getAttribute("aria-busy"),"false");
+ await page.locator("#to").fill("2027-06-30");
+ await page.locator("#to").blur();
+ await waitForCalculation();
  await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
  const categories=[
   ["treePlanting","बृहत्संहिता के अनुसार","54.31"],
