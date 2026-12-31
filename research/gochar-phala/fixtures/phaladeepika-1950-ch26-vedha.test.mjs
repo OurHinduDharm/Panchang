@@ -63,8 +63,11 @@ test("all 1,008 natal-Moon-rashi × transit-rashi × graha placements map to hou
       assert.ok(house >= 1 && house <= 12);
       assert.equal(rashiFromMoonHouse(moonRashi, house), transitRashi);
       for (const graha of grahas) {
-        assert.ok(fixture.grahas[graha].auspiciousTransitHouses.includes(house) ||
-          !fixture.grahas[graha].auspiciousTransitHouses.includes(house));
+        const actualGood = fixture.grahas[graha].auspiciousTransitHouses.includes(house);
+        const expectedGood = fixture.grahas[graha].auspiciousTransitHouses.includes(
+          ((transitRashi - moonRashi + 12) % 12) + 1
+        );
+        assert.equal(actualGood, expectedGood, graha);
         cases++;
       }
     }
