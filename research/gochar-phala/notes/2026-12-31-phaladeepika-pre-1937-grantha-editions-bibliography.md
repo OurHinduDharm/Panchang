@@ -53,11 +53,11 @@ Catalogue same entry में V. Subrahmanya Sastri की English translation 
 
 ### 4.1 1922 Grantha-script clue
 AstroKendra के secondary research page में 1922 Madras DLI Grantha printing का संदर्भ है, लेकिन वह page मुख्यतः Phaladīpikā chapter 25 के लिए use करता है; इससे 26.6 की उस edition में उपस्थिति या reading सिद्ध नहीं होती। इसे अतिरिक्त catalogue/scan-identification lead मानें।  
-[AstroKendra Phaladīpikā discussion](https://astrokendra.com/phaladeepika-chapter-25-upagrahas/)
+[AstroKendra Phaladīpikā edition notes](https://astrokendra.app/library/phaladeepika)
 
 ### 4.2 1937 first edition
 Sastri की first edition स्वयं एक महत्त्वपूर्ण pre-1950 witness है, पर अभी हमारे उपलब्ध scanned copies में यह 1950 revised/enlarged second edition की preface material है। Bibliographic record RMRL में Bangalore: V. B. Soobbiah & Sons, 1937 के रूप में दर्ज है। 1937 copy की independently accessible full scan / 26.6 page अभी अलग से locate करनी है।  
-[RMRL catalogue record](https://rmrl.in/catalogue/)
+[RMRL catalogue record for the 1937 Sastri edition](https://rmrl.in/en/onlinecat/40869/mantreswara's-phaladeepika)
 
 ### 4.3 Manuscript catalogues
 Tirupati manuscript catalogue search results में *Phaladīpikā* / Mantreśvara के नाम से Grantha-script manuscript lead surfaced हुआ है। अभी उस specific manuscript का shelfmark, folio span, completeness, date और 26.6 folio verify नहीं हुए। इसे unverified lead ही रखें; कोई reading quote न करें।
