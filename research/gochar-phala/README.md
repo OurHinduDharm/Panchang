@@ -19,6 +19,7 @@
 
 - `rule-register.md` — ग्रह/राशि/भाव/वेध/अष्टकवर्ग नियमों का स्रोत रजिस्टर।
 - `notes/2026-12-31-phaladeepika-chapter-26-scan-collation-review.md` — 1950/1937 chapter 26 scan-collation report, independent digital-text cross-check and unresolved 26.6 Mercury Vedha issue.
+- `notes/2026-12-31-phaladeepika-pre-1937-grantha-editions-bibliography.md` — Sastri 1937 preface और NCC catalogue से 1898/1905–06/1914/1928 pre-1937 editions की bibliography; अभी 26.6 scan-collation बाकी, इसलिए reading unresolved।
 - `notes/2026-12-31-26-6-mercury-vedha-followup.md` — 26.6 `prāpti` vs `antya` re-audit, including Phaladīpikā 1.15–16 internal terminology and a *Muhūrta Cintāmaṇi* 11→12 parallel witness.
 - `notes/2026-12-31-narada-samhita-chapter-12-mercury-vedha-source.md` — Nārada Saṃhitā 12.4 scan/OCR cross-check, Muhūrta Cintāmaṇi fifth-edition title page, edition-date and Hindi-gloss count issue; 11→12 traditional pair strongly supported while Phaladīpikā 26.6 remains textually unresolved.
 - `notes/2026-12-31-narada-samhita-scan-collation-followup.md` — Nārada printed page-image reinspection confirms six Hindi gloss values (5,3,9,1,8,12); earlier OCR's extra 7 is rejected. MS_00000312 full scan PDF is accessible, but its exact Mercury Vedha passage remains unidentified.
