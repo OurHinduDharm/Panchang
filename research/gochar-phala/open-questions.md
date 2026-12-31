@@ -535,3 +535,9 @@
 ## 31 दिसम्बर 2026 — Nārada Hindi-gloss scan/OCR discrepancy follow-up
 
 Gemini ने 300-DPI crop के आधार पर Hindi gloss में छह वेध-संख्याएँ `5,3,9,1,8,12` बताईं और पूर्व OCR में `7` को misread माना। पहले search/OCR transcription में सात values `5,3,9,1,7,8,12` थीं। Gemini crop इस सत्र में स्वतंत्र रूप से उपलब्ध नहीं हुआ; इसलिए extra 7 का status अब **scan-vs-OCR report conflict, awaiting independently inspectable crop/page** है। इसे scan-verified extra 7 या scan-verified absence of 7 न कहें। 1783 MS_00000312 के catalogue metadata को Wikimedia corroborates, पर folio text/12.4 presence अप्रमाणित है। पारंपरिक 11→12 rule मजबूत; Phaladīpikā 26.6 पाठ unresolved। नया note: `notes/2026-12-31-narada-samhita-scan-collation-followup.md`।
+
+## 31 दिसम्बर 2026 — Nārada gloss correction और MS_00000312 scan उपलब्धता
+
+मूल printed Nārada p.101 / scan p.108 page-image की प्रत्यक्ष पुनः-जाँच में हिन्दी gloss की वेध-सूची `५ । ३ । ९ । १ । ८ । १२ ।` (छह संख्याएँ) पढ़ी गई। `१` और `८` के बीच `७` नहीं है; पूर्व OCR/द्वितीयक transcription का अतिरिक्त `७` **खारिज** है। पुरानी “scan-vs-OCR pending” स्थिति superseded है।
+
+MS_00000312 की पूरी 48-page Wikimedia PDF scan उपलब्ध है; उसके folio images का प्रारम्भिक निरीक्षण हुआ। folio 22–23 के आसपास `गोचरमार्ग` जैसा provisional cue दिखता है, लेकिन बुध-वेध/नारद 12.4-equivalent verse अभी positively identified और transcribed नहीं। अतः manuscript status **scan available; target passage not yet identified** है, “scan unavailable” नहीं। 37-chapter catalogue description और printed witness की chapter count/contents के कारण recension relation अभी unresolved है। विस्तृत note: `notes/2026-12-31-ms-00000312-folio-scan-review.md`।
