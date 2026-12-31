@@ -92,3 +92,15 @@ Manuscript colophon का reported Śaka 1705 + Śobhakṛt date designation 17
 - Phaladīpikā pre-1937 edition/manuscript/commentary search अलग जारी रहे।
 
 कोई production code, executable Vedha pair, UI, prediction, CI, deployment, merge, rebase या branch-history rewrite इस update से स्वीकृत नहीं है।
+
+
+
+## इस सत्र में स्वतंत्र रूप से देखे गए PDF पृष्ठ
+
+Commons के मूल PDF को खोलकर page-index 1 और 45 के screenshots अलग से देखे गए:
+- PDF page-index 1 (मानवीय PDF p.2) पर “सप्तत्रिंशद्भिरध्यायैरियं नारदसंहिता” वाला 37-अध्याय कथन manuscript text में दिखाई देता है।
+- PDF page-index 45 (मानवीय PDF p.46) पर अंतिम पुष्पिका में “सप्तत्रिंशत्तमोऽध्यायः”, “श्रीशके १७०५”, “शोभकृत्संवत्सरे” और “आश्विनशुक्लप्रतिपदि” तथा पुस्तक-समाप्ति/लिखित होने का कथन दिखाई देता है।
+- PDF page-index 46 screenshot (मानवीय PDF p.47) विषय-अनुक्रमणिका है; उसमें Gocharādhya के सामने item number 16 पढ़ा जाता है। यह chapter-ending formula में reported 12 के साथ numbering question को पुष्ट करता है।
+- PDF page-index 17 का page screenshot खोला गया; exact high-resolution supplied crop इस सत्र में अलग image attachment के रूप में उपलब्ध न होने से verse की अक्षर-दर-अक्षर diplomatic reading Gemini की 300-DPI crop report के रूप में ही रहेगी।
+
+स्रोत references: Commons PDF page screenshots turn473488view0 (index 17), turn473488view2 (index 46), turn589648view0 (index 1), turn589648view1 (index 45); Commons catalogue and 48-page file metadata turn553414view0 / turn395969view0. Śaka 1705 + Śobhakṛt का AD 1783 year-level correspondence *Indian Antiquary*, Vol. 23 p.144 से corroborated है (turn737395search0).
