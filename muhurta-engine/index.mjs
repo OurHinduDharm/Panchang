@@ -3,13 +3,13 @@ import {createSky} from "./astronomy.mjs";
 import {createLunarMonth,createMahapataCalendar} from "./calendar.mjs";
 import {createVisibility} from "./visibility.mjs";
 import {transitions,joinPartitions,extraAngularCuts} from "./transitions.mjs";
-import {activities,evaluateRow} from "./rules.mjs";
+import {activities,evaluateRow,annaprashanaAgeEligibility} from "./rules.mjs";
 import {personalStrength} from "./personal.mjs";
 import {findLocalRiseSet} from "../local-horizon-events.mjs";
 import {addIsoCalendarDays,getWeekdayForIsoDate} from "../location-timezone.mjs";
 import {muhurtaSearchDates,searchMuhurtaRange} from "../muhurta-range-search.mjs";
 
-export {activities,personalStrength};
+export {activities,personalStrength,annaprashanaAgeEligibility};
 export {loadDE440s} from "./de440s.mjs";
 export {planningTime} from "./astronomy.mjs";
 export const VERSION="0.1.0";

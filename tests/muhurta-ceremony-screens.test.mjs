@@ -52,10 +52,18 @@ test("akshararambha weekday, nakshatra and ayana sets are exhaustive",()=>{
  assert.equal(ceremonyScreen("akshararambha",{...base,weekday:1,nakshatra:0,ayana:"U"}).failed.includes("ayana"),false);
  assert.equal(ceremonyScreen("akshararambha",{...base,weekday:1,nakshatra:0,ayana:"D"}).failed.includes("ayana"),true);
 });
-test("annaprashana excludes both paksha rikta, not full moon on this specific rule",()=>{
+test("annaprashana tithi exclusions follow rikta, nanda, ashtami and amavasya without adding Dwadashi",()=>{
  const a={weekday:1,nakshatra:3,lagna:2};
- for(const tithi of [3,8,13,18,23,28,29])assert.ok(ceremonyScreen("annaprashana",{...a,tithi}).failed.includes("tithi"));
+ const prohibitedPhases=[1,4,6,8,9,11,12,14];
+ for(let tithi=0;tithi<30;tithi++){
+  const phase=tithi%15+1;
+  const expected=prohibitedPhases.includes(phase)||(tithi===29);
+  assert.equal(ceremonyScreen("annaprashana",{...a,tithi}).failed.includes("tithi"),expected,"tithi index "+tithi);
+ }
+ // Purnima is not Darsha; Piyushadhara p.178 explicitly excludes Dwadashi in both pakshas.
  assert.equal(ceremonyScreen("annaprashana",{...a,tithi:14}).failed.includes("tithi"),false);
+ assert.equal(ceremonyScreen("annaprashana",{...a,tithi:11}).failed.includes("tithi"),true);
+ assert.equal(ceremonyScreen("annaprashana",{...a,tithi:26}).failed.includes("tithi"),true);
 });
 test("Griha Pravesha types are not accepted by the generic ceremony screen",()=>{
  assert.throws(()=>ceremonyScreen("grihapraveshaNew",{}));
