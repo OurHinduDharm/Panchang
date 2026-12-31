@@ -12,7 +12,7 @@
       "323.jpg"
     ],
     "referenceFrame": "houses counted from natal Moon sign; inclusive ordinal houses 1–12",
-    "evidenceNote": "The consolidated table records the 35 resolved pairs only. Mercury 26.6 final 11th-house auspicious transit pair remains deliberately excluded from vedhaPairs. Literal Sanskrit prāpti is supported as 11th by Phaladīpikā 1.15, while Sastri translations, the cited Nārada verse and a separate Muhūrta Cintāmaṇi parallel explicitly support 12th; see note 2026-12-31-26-6-mercury-vedha-followup.md."
+    "evidenceNote": "The consolidated table records the 35 resolved pairs only. Mercury 26.6 final 11th-house auspicious transit pair remains deliberately excluded from vedhaPairs. Literal Sanskrit prāpti is supported as 11th by Phaladīpikā 1.15, while Sastri translations, the cited Nārada verse and a separate Muhūrta Cintāmaṇi parallel explicitly support 12th; see note 2026-12-31-26-6-mercury-vedha-followup.md. New 31 Dec follow-up: independent printed Nārada Saṃhitā 12.4 scan (printed p.101 / scan p.108) supports antya/12th as traditional pairing; its Hindi gloss oddly lists seven values 5,3,9,1,7,8,12. The available copy's title page reads Vikrama 1963 / Śaka 1828 (catalogued 1906), not the Gemini-reported 1967. Phaladīpikā 26.6 authorial text remains unresolved; see notes/2026-12-31-narada-samhita-chapter-12-mercury-vedha-source.md."
   },
   "interpretation": {
     "operation": "A transit in an auspicious house is obstructed when another transiting graha occupies its paired vedha house, except for a named graha-specific exception.",
@@ -285,11 +285,11 @@
         {
           "vedhaHouse": 12,
           "reading": "antya",
-          "evidence": "Gemini-reported 1937/1950 English translations and Nārada quotation; Sastri 1950 scan-derived page transcription gives 12th; separate Muhūrta Cintāmaṇi Gochar passage (printed p.141) explicitly pairs lābha-vyaya as 11th–12th and quotes Nārada. Stronger support for intended/parallel rule, but not a critical witness to Phaladīpikā's printed Sanskrit."
+          "evidence": "Gemini-reported 1937/1950 English translations and Nārada quotation; Sastri 1950 scan-derived page transcription gives 12th; separate Muhūrta Cintāmaṇi Gochar passage (printed p.141) explicitly pairs lābha-vyaya as 11th–12th and quotes Nārada. Stronger support for intended/parallel rule, but not a critical witness to Phaladīpikā's printed Sanskrit. Additional independent printed witness: Nārada Saṃhitā, Gocharādhyāya 12.4, printed p.101 / scan p.108, scan image shows antya in the Sanskrit verse; the adjacent Hindi gloss states Moon exception but its Vedha number list has an unexplained extra 7 (5,3,9,1,7,8,12). Muhūrta Cintāmaṇi fifth-edition title page confirms Ram Daivajna/Govinda/Narayan Ram Acharya roles and 1945 edition."
         }
       ],
-      "decision": "Keep both 11 and 12 as unresolved candidates. The 12th is the stronger intended-rule hypothesis, but the printed Sanskrit plus the work's own 1.15 glossary prevents a final text decision. Do not encode the sixth Mercury Vedha pair.",
-      "provisionalAssessment": "The 12th-house rule reading is now better supported by translation and parallel traditional transmission, while 11th remains the literal reading of printed prāpti under Phaladīpikā 1.15. Do not emend or encode either candidate before critical text/commentary evidence."
+      "decision": "Do not encode a sixth Mercury Vedha pair. The 12th is now the strongly supported traditional/parallel rule pairing, but the Phaladīpikā 26.6 printed prāpti and internal glossary prevent a final emendation or authorial-text decision. Preserve 11 and 12 as unresolved candidates and record the Narada commentary's extra 7 anomaly.",
+      "provisionalAssessment": "Traditional/parallel Mercury pairing 11→12 is now strongly supported by Sastri translations and cited Nārada verse, an independently scanned Nārada Saṃhitā 12.4 printed witness, and Muhūrta Cintāmaṇi. However Phaladīpikā's literal printed prāpti plus its own 1.15 glossary still support 11 as the reading of its extant printed text. Retain both candidates; distinguish the traditional rule-map from the unresolved Phaladīpikā textual reading."
     }
   ]
 }
