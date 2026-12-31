@@ -10,7 +10,7 @@
 | 26.1 Moon reference | **मुख्य संदर्भ समर्थित; exclusivity अनिर्णीत** | `api` पद और 26.1 का अर्थ Moon को प्रमुख transit reference बनाता है; इससे जन्म-लग्न/अतिरिक्त संदर्भ का पूर्ण निषेध सिद्ध नहीं होता। सार्वजनिक MVP फिर भी Moon-sign आधारित रहेगा। |
 | 26.2 शुभ-स्थान | **पाठ-सार corroborated** | सात दृश्य ग्रहों की favourable-house lists और universal 11th; राहु/केतु सूर्य-समान केवल शुभ-स्थान सूची के लिए। इससे राहु के 26.24 फल केतु पर लागू नहीं होते। |
 | 26.3–8 rāśi-vedha | **scan-collation प्राप्त; 35 pairs structured, 1 unresolved** | 26.3–5, 26.7–8 के pairs और named exceptions दर्ज हैं। 26.6 Mercury का 11th-house good transit अंतिम pair unresolved होने से executable Vedha fixture से बाहर है। Phaladīpikā profile में Vāma-Vedha न जोड़ें। |
-| 26.6 बुध-वेध | **unresolved; 12वाँ अब अधिक समर्थित सम्भावना, पर fixture से बाहर** | 1937/1950 के reported printed Sanskrit में `prāpti` है और फलदीपिका 1.15 इसे 11वें भाव का नाम देती है; दूसरी ओर दोनों English translations, `antya` वाला Nārada उद्धरण और *Muhūrta Cintāmaṇi* की स्पष्ट `लाभव्यये एकादशद्वादशयोः` व्याख्या 11→12 का मजबूत समानान्तर समर्थन देती हैं। Literal पाठ और intended pair में मतभेद अभी unresolved है; 11 या 12 कोई भी encode न करें। देखें नया 26.6 follow-up note। |
+| 26.6 बुध-वेध | **unresolved; 11→12 परंपरागत pair अत्यंत मजबूत, पर Phaladīpikā पाठ-अभिप्राय खुला** | Sastri 1937/1950 का reported printed पाठ `prāpti` और Phaladīpikā 1.15 का internal glossary 11वें की ओर है। इसके विरुद्ध Sastri के दोनों अनुवाद, Phaladīpikā का `cf. Nārada`, स्वतंत्र *Nārada Saṃhitā* 12.4 मुद्रित scan (p.101) का `antya`, तथा *Muhūrta Cintāmaṇi* p.141 का स्पष्ट 11→12 pair 12वें को बहुत मजबूत करते हैं। Nārada भाषाटीका की संख्या-सूची में अतिरिक्त `7` की anomaly और edition-date discrepancy अलग दर्ज हैं। Phaladīpikā का मूल निर्णय unresolved; कोई pair encode न करें। देखें दोनों 26.6 follow-up notes। |
 | 26.9–24 विस्तृत फल | **दो संस्करणों की visual collation रिपोर्ट हुई; अर्थ-समीक्षा जारी** | Gemini-reported 1950/1937 scan comparison और digital Sanskrit cross-check दर्ज हैं। कई पदों/अनुवादों के मतभेद provisional हैं; safe Hindi paraphrase से पहले शब्दार्थ और public-language audit आवश्यक है। |
 | 26.25 अंश-समय | **मूल mapping पुष्ट; implementation scope खुला** | Sun/Mars प्रथम 10°, Jupiter/Venus मध्य 10°, Moon/Saturn अंतिम 10°, Mercury/Rahu पूरी राशि; Ketu अनुपस्थित। Boundary, retrograde re-entry और किन rule layers पर लागू—खुले हैं। |
 | 26.30 दृष्टि-निष्फलता | **आंशिक** | Chapter 2.23 की aspect geometry और printed scan cross-check हैं; fractional-aspect threshold, `śatru` का exact अर्थ, और BAV पर प्रभाव अभी unresolved। |
@@ -521,3 +521,12 @@
 **आंतरिक विरोध:** फलदीपिका 1.15 में `प्राप्ति` 11वें भाव की संज्ञा है और Sastri 1950 उसका gloss “Prapthi — profit” देता है; 1.16 में `अन्त्य` 12वें भाव की संज्ञा है। इसलिए 26.6 का मुद्रित `प्राप्तिगैः` शाब्दिक रूप से 11वें की ओर संकेत करता है, जबकि अनुवाद और समानान्तर परंपरा 12वें को।
 
 **अद्यतन निर्णय:** 12वाँ intended rule-reading के रूप में अधिक समर्थित है, लेकिन मूल printed Sanskrit के पाठ-इतिहास के बिना final emendation नहीं। 11→11 और 11→12 दोनों candidates fixture में रहें; unresolved status और production exclusion अपरिवर्तित। पहले के किसी checklist/notes में 12वें को “final working reading” कहा गया हो, उसे इस addendum के बाद superseded provisional judgement समझें।
+
+
+### 26.6 पर नया Nārada scan-साक्ष्य (31 दिसम्बर 2026)
+
+नया note: [Nārada Saṃhitā 12.4 — बुध के वेध का स्वतंत्र पाठ-साक्ष्य](./notes/2026-12-31-narada-samhita-chapter-12-mercury-vedha-source.md)।
+
+मुद्रित p.101 / scan p.108 पर उपलब्ध Nārada Saṃhitā प्रति का scan-पृष्ठ देखा गया; 12.4 में अन्त्य-पाठ 12वें वेध का स्वतंत्र समर्थन करता है। उसी पृष्ठ की हिन्दी भाषाटीका की संख्या-सूची ५।३।९।१।७।८।१२ सात entries देती है; इस anomaly को अनदेखा नहीं किया जाएगा। e-Bharati प्रति के title page पर संवत् 1963/शक 1828 है, 1967 नहीं; Commons/NDLI 1906 date metadata देता है। *Muhūrta Cintāmaṇi* fifth edition (1945) title page Ram Daivajna/Govinda/Narayanram Acharya की अलग-अलग भूमिकाएँ स्पष्ट करता है।
+
+यह नया Nārada witness 11→12 को पारंपरिक नियम के रूप में बहुत मजबूत करता है, लेकिन Phaladīpikā 26.6 के मूल प्राप्ति पाठ और 1.15 glossary को संशोधित नहीं करता। इसलिए Phaladīpikā के लिए 26.6 unresolved रहेगा।
