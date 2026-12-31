@@ -178,3 +178,31 @@ export function khataCorner({activity,sunRashi}){
  const sector=Math.floor(mod(sunRashi-starts[activity],12)/3),corners=["NE","NW","SW","SE"];
  return {activity,rahuMukha:corners[sector],khataCorner:corners[(sector+2)%4],source:"MC Vastu; Muhurtraj p.195"};
 }
+
+// First foundation-stone only. These source screens intentionally stay
+ // outside ceremonyScreenIds: the generic muhurta engine applies additional
+ // MC rules that must not silently be attributed to these distinct sources.
+ // https://sa.wikisource.org/wiki/समराङ्गणसूत्रधार_अध्याय_३५
+// https://jainqq.org/explore/034200/201 (Jyotirnibandha p.175 v.17)
+// https://whm.cdsharma.in/dharma-nirnay?g=ns&p=51&t=path (Nirnayasindhu, Griharambha)
+const shilanyasaNine=Object.freeze([0,3,7,11,12,20,21,25,26]);
+ const shilanyasaProfiles=Object.freeze({
+  samarangana:{source:"Samarangana Sutradhara 35.1–4",pending:["uttarayana-reading-and-definition","sthira-graha-weekday","auspicious-day-and-karana","benefic-friend-aspects","ritual-and-other-conditions"]},
+  "vyavaharasara-nirnayasindhu":{source:"Nirnayasindhu, Vyavaharasara quotation (common corroborated text)",pending:["other-muhurta-conditions-not-stated"]},
+  "vyavaharasara-jyotirnibandha":{source:"Jyotirnibandha p.175 v.17, Vyavaharasara quotation",pending:["other-muhurta-conditions-not-stated"]}
+ });
+ export const shilanyasaScreenIds=Object.freeze(Object.keys(shilanyasaProfiles));
+ export function shilanyasaScreen(id,{nakshatra,tithi,lagna}={}){
+  if(!Object.hasOwn(shilanyasaProfiles,id))throw new RangeError("Unknown shilanyasa source");
+  const r=shilanyasaProfiles[id],failed=[],missing=[];
+  for(const [value,min,max,name] of [[tithi,0,29,"tithi"],[nakshatra,0,26,"nakshatra"],[lagna,1,12,"lagna"]])if(value!=null)valid(value,min,max,name);
+  const check=(name,value,predicate)=>{if(value==null)missing.push(name);else if(!predicate(value))failed.push(name)};
+  // Both quoted common texts support mrge (Mrigashira, index 4).
+  // This is textual corroboration, not a claim of an inspected 1940 scan.
+  check("nakshatra",nakshatra,v=>shilanyasaNine.includes(v)||(id!=="samarangana"&&v===4));
+  if(id==="samarangana"){
+   check("paksha",tithi,v=>v<15);
+   check("lagna",lagna,v=>[2,5,8,11].includes(v));
+  }
+  return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending]};
+ }
