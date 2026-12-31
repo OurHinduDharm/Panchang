@@ -43,8 +43,11 @@ test("each graha has a one-to-one auspicious-house and vedha-pair list", () => {
   for (const [graha, record] of Object.entries(fixture.grahas)) {
     const good = record.auspiciousTransitHouses;
     const pairedGood = record.vedhaPairs.map(pair => pair.goodHouse);
+    const unresolvedGood = fixture.unresolvedPairings
+      .filter(item => item.graha === graha)
+      .map(item => item.goodHouse);
     assert.ok(Array.isArray(good) && good.length > 0, graha);
-    assert.deepEqual(pairedGood, good, graha);
+    assert.deepEqual([...pairedGood, ...unresolvedGood].sort((a,b) => a-b), [...good].sort((a,b) => a-b), graha);
     assert.equal(new Set(good).size, good.length, graha);
     for (const house of [...good, ...record.vedhaPairs.map(pair => pair.vedhaHouse)]) {
       assert.ok(Number.isInteger(house) && house >= 1 && house <= 12, graha);
@@ -88,7 +91,20 @@ test("every Vedha pair maps to the stated two houses for all 12 natal Moon signs
       }
     }
   }
-  assert.equal(cases, 432);
+  assert.equal(cases, 420);
+});
+
+
+test("Mercury's 11th-house sixth Vedha pairing is recorded as unresolved, not silently chosen", () => {
+  assert.equal(fixture.unresolvedPairings.length, 1);
+  const item = fixture.unresolvedPairings[0];
+  assert.equal(item.graha, "Mercury");
+  assert.equal(item.sourceVerse, "26.6");
+  assert.equal(item.goodHouse, 11);
+  assert.equal(item.status, "unresolved");
+  assert.deepEqual(item.candidates.map(x => x.vedhaHouse), [11, 12]);
+  assert.equal(fixture.grahas.Mercury.vedhaPairs.some(x => x.goodHouse === 11), false);
+  assert.match(item.decision, /Do not encode/i);
 });
 
 test("only the four stated Phaladīpikā exceptions are encoded", () => {
