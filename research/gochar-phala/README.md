@@ -39,3 +39,6 @@
 - `rejected`: चुनी हुई परंपरा/दायरे में लागू नहीं; कारण दर्ज हो।
 
 कोई भी नियम केवल दस्तावेज़ में दर्ज होने से production-approved नहीं होता।
+
+
+Latest manuscript collation follow-up: [MS_00000312 paleographic and chapter-structure report](notes/2026-12-31-ms-00000312-gochar-adhyaya-mercury-vedha-collation.md). It records the reported genuine `त्रि` omission, folio 16/index versus chapter 12 distinction, 13-verse sequence, and variant readings. Nārada 11→12 is strongly supported; Phaladīpikā 26.6 remains unresolved.
