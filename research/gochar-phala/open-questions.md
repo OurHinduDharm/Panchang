@@ -552,3 +552,11 @@ Variants/limits: manuscript report में Vedha sequence से “त्र�
 
 **Phaladīpikā 26.6 अलग प्रश्न है:** उसका extant printed “प्राप्तिगैः” और internal 1.15 glossary 11वें की ओर हैं। Nārada manuscript Phaladīpikā का मूल पाठ नहीं है; इसलिए sixth Mercury pair अब भी unresolved और executable fixture से बाहर है।
 
+
+
+### 2026-12-31 — MS_00000312 paleographic / chapter-index follow-up
+- User/Gemini reports 450-DPI crop inspection of 12.4: manuscript diplomatic `धीअंकाद्याष्टांत्यखेटैः...`; `त्रि` is genuinely absent (scribal omission), not OCR. Keep the diplomatic reading untouched; printed/normalized form remains distinct.
+- Index `१६ गोचराध्या०` is reported as folio 16 locator; chapter colophons around it run 10, 11, 12, 13, 14, establishing Gocharādhya as chapter 12.
+- Manuscript and 1906/1910 print are reported to share 13-verse topic sequence, but have variants; textual family supported, direct descent not established.
+- Nārada Mercury 11→12 remains strong; Phaladīpikā 26.6 `प्राप्तिगैः` vs translation/Nārada `अन्त्य` remains separately unresolved. No production rule change.
+- Detailed report: [MS_00000312 collation note](notes/2026-12-31-ms-00000312-gochar-adhyaya-mercury-vedha-collation.md).
