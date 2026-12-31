@@ -34,3 +34,13 @@ Wikimedia catalogue date 1783 को corroborate करता है, लेक�
 - 12→traditional rule evidence strong लिखें, लेकिन Phaladīpikā text-resolution status unresolved।
 - कोई production engine/UI/forecast/CI/deployment change नहीं।
 
+
+
+
+## नवीनतम प्रत्यक्ष page-image और manuscript PDF review — 31 दिसम्बर 2026
+
+- Printed Nārada p.101 / scan p.108 की Wikimedia page-image पर हिन्दी gloss अब स्वतंत्र रूप से visually rechecked है: `५ । ३ । ९ । १ । ८ । १२ ।` — छह संख्याएँ; `१` और `८` के बीच `७` नहीं है। पहले OCR में दिखाई दिया `७` **OCR/द्वितीयक transcription error** है। इस मुद्दे को settled मानें; पुराने “scan-vs-OCR discrepancy pending” status को supersede किया जाता है।
+- 1783 catalogue-listed manuscript `MS_00000312` की पूरी 48-page PDF Commons पर वास्तव में उपलब्ध है; उसे खोलकर folio images का प्रारम्भिक अवलोकन किया गया। लगभग folio 22–23 के आसपास `गोचरमार्ग` जैसा एक provisional lexical cue दिखता है, पर उसका full context/heading/verse unread and unverified है। 12.4 या बुध-वेध passage अभी identify नहीं हुआ।
+- इसलिए manuscript passage status: **scan available; relevant text not yet positively identified** — “scan unavailable” नहीं।
+- Manuscript/printed edition recension relationship unresolved. Phaladīpikā 26.6 `प्राप्तिगैः` बनाम `अन्त्य` reading remains unresolved; no fixture/production pair changes.
+- Full note: `2026-12-31-ms-00000312-folio-scan-review.md`।
