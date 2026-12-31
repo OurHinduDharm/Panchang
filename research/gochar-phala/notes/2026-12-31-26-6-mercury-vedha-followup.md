@@ -107,3 +107,16 @@ Gemini का व्याकरण/छन्द विश्लेषण शो
 - Nārada Saṃhitā के शीर्षक/मुद्रित attribution से उसके मूल ऐतिहासिक लेखक या प्राचीन पाठ-परंपरा का critical proof नहीं मिलता। एक अलग Asiatic Society manuscript catalogue record (MS_00000312, Śaka 1705/1783) मिला है, लेकिन उसके folios में यही 12.4 पाठ है या नहीं, अभी अज्ञात है।
 
 **निर्णय अपरिवर्तित:** परंपरागत Mercury Vedha map में 11→12 अब बहुत मजबूत reading है; फिर भी Phaladīpikā 26.6 का literal प्राप्तिगैः और 1.15 का internal glossary 11वें की ओर संकेत करते हैं। इसलिए मन्त्रेश्वर का मूल पाठ अभी unresolved है; fixture में 11 और 12 दोनों candidates रखें, कोई छठा pair executable न करें।
+
+
+## 9. Pre-1937 Phaladīpikā edition-history follow-up (31 दिसम्बर 2026)
+
+Sastri की 1937 first-edition preface (1950 second edition में पुनर्मुद्रित) स्पष्ट करती है कि Phaladīpikā पहले Grantha characters में उपलब्ध थी और Devanagari हाल में आई थी; Sastri पुराने publications में chapter omissions तथा misplaced ślokas की समस्या बताते हैं। यह early-edition collation की आवश्यकता सिद्ध करने वाला firsthand editorial testimony है, लेकिन 26.6 के प्राप्तिगैः का कोई alternative reading नहीं देता।
+
+New Catalogus Catalogorum, Vol. XIII, Phaladīpikā entry चार pre-1937 printed targets सूचीबद्ध करती है: 1898 Grantha, Śrī Vidyā Press, Kumbhakonam; 1905/1906 Grantha, Vidyākalpataru Press, Kalpatti; 1914 Śāstrasañjīvanī Press, Madras; 1928 Tamil-gloss edition, Śāstrasañjīvanī Press, Madras। 1914/1928 के Sanskrit-script details title page के बिना अनुमानित न हों। 1937 Sastri first edition की Roja Muthiah Research Library catalogue entry (shelfmark 55130; 410 pages) भी मिली, पर scan और actual 26.6 page अभी locate करने हैं।
+
+Modern commentary leads: Gopesh Kumar Ojha, Bhāvārthabodhanī (1969 bibliographic record; current MLBD 13th reprint) तथा G. S. Kapoor's 2005 English translation/commentary/annotation (CiNii record)। दोनों modern interpretive sources हैं; किसी का 26.6 passage अभी inspect नहीं हुआ। इस शोध pass में premodern Sanskrit ṭīkā का direct witness नहीं मिला।
+
+विस्तृत bibliography, provenance boundaries और अगले source targets: [pre-1937 Grantha editions note](./2026-12-31-phaladeepika-pre-1937-grantha-editions-bibliography.md)。
+
+**स्थिति अपरिवर्तित:** 26.6 unresolved; no sixth pair in executable fixture; no production update.
