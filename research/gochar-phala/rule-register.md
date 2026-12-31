@@ -363,13 +363,13 @@
 
 इस चरण में 1950 revised/enlarged second edition के दो मूल scan-page images प्रत्यक्ष देखे गए: मुद्रित पृष्ठ 288 (अध्याय 26, श्लोक 6–8) और पृष्ठ 299 (श्लोक 30–33)। यह अब केवल OCR transcription cross-check नहीं है; नीचे जहाँ कहा गया है वहाँ scan image की दृश्य पुष्टि उपलब्ध है। फिर भी यह किसी स्वतंत्र प्राचीन टीका का विकल्प नहीं है।
 
-### GOCH-26-06 — बुध के वेध का अंतिम कार्यशील पठन
+### GOCH-26-06 — पूर्व कार्यशील पठन (31 दिसम्बर 2026 के पुनः-परीक्षण से superseded)
 
 - **मूल साक्ष्य:** V. Subrahmanya Sastri, 1950 edition, अध्याय 26, मुद्रित पृष्ठ 288 के scan image में श्लोक 26.6 का संस्कृत पाठ और अनुवाद स्पष्ट हैं। अनुवाद बुध के शुभ स्थान 2, 4, 6, 8, 10, 11 तथा उनके वेध-स्थान क्रमशः 5, 3, 9, 1, 8, 12 देता है; चन्द्रमा को वेध से छूट है।
 - **समानांतर साक्ष्य:** *प्रश्नमार्ग* 22.49 में बुध के लिए `भवान्त्यौ` पद के साथ 11वें–12वें स्थान का जोड़ा दिया गया है। उपलब्ध संस्कृत/हिन्दी पाठ में यह जोड़ा स्पष्ट है। यह 11वें को शुभ और 12वें को उसके वेध के रूप में पढ़ने के अनुकूल है।
 - **पाठ-सीमा:** फलदीपिका के मूल पद `प्राप्ति` को बदलना या उसे चुपचाप `अन्त्य` पढ़ना उचित नहीं। इस संस्करण का अनुवाद और समानांतर जोड़ा 12वें स्थान को मजबूत अभिप्रेत पठन बनाते हैं, लेकिन `प्राप्ति` के शब्दार्थ/पाठ-इतिहास का प्रश्न अलग दर्ज रहेगा।
-- **निर्णय:** कार्यशील शोध-नियम में बुध का अंतिम वेध-स्थान **12वाँ** माना जाए; 11वें को वेध-स्थान न माना जाए। मूल पद `प्राप्ति` यथावत उद्धृत होगा।
-- **स्थिति:** `PROVISIONAL_RULE_READING_SUPPORTED / LEXICAL_HISTORY_OPEN`। इसे अभी production rule नहीं मानेंगे, क्योंकि पूरे ग्रहवार वेध-तंत्र, प्रतिवेध और ग्रह-अपवादों का एकीकृत सत्यापन बाकी है।
+- **ऐतिहासिक निर्णय (अब superseded):** उस समय उपलब्ध अंग्रेज़ी अनुवाद और समानांतर citation के आधार पर 12वें को कार्यशील provisional reading माना गया था।
+- **वर्तमान स्थिति:** नीचे 31 दिसम्बर 2026 के follow-up ने फलदीपिका 1.15–16 के internal glossary और *Muhūrta Cintāmaṇi* के अलग parallel witness को जोड़ा है; इसलिए 11/12 का literal-text बनाम intended-rule conflict फिर से `OPEN_TEXTUAL_CRUX` है।
 - **चित्र:** [1950 edition, printed p. 288 scan](https://www.wisdomlib.org/uploads/ocr/essays/phaladeepika/phaladeepika-2nd-ed-1950-by-v-subrahmanya-sastri-text/323.jpg)。
 
 ### GOCH-26-30 — द्विवचन और शत्रु-दृष्टि
@@ -1237,3 +1237,15 @@ The numerical bands are broadly aligned at the 5–7 points mentioned by Vinay A
 **वर्तमान नियम-सुधार:** Mercury 26.6 का छठा Vedha pair अब fixture में किसी निश्चित house पर encode नहीं है। Sanskrit `prāpti` बनाम Sastri 1950 translation/Nārada quotation `antya` का 11th/12th conflict खुला है। देखें `fixtures/phaladeepika-1950-ch26-vedha.json` का `unresolvedPairings` record।
 
 **साक्ष्य सीमा:** 1950/1937 page-image visual check Gemini research reply द्वारा reported है। इस review में Granthālayaḥ, Karma Sakha और Wisdomlib digital edition text से स्वतंत्र cross-check किया गया; Wisdomlib PDF screenshot endpoint इस session में image render नहीं कर पाया। इसलिए इस सहायक समीक्षा को मूल scan का स्वतंत्र visual certificate न समझें। कोई पारंपरिक टीका उपलब्ध न होने के कारण टीकाकार का मत उद्धृत नहीं किया गया।
+
+
+## 31 दिसम्बर 2026 — GOCH-26-06 का textual follow-up
+
+नया शोध-नोट: [26.6 बुध के छठे वेध का पुनः-परीक्षण](./notes/2026-12-31-26-6-mercury-vedha-followup.md)।
+
+- फलदीपिका 1.15 में `प्राप्ति` 11वें भाव की संज्ञा है; 1.16 में `अन्त्य` 12वें की। Sastri 1950 English glossary यह भेद स्पष्ट करता है।
+- Gemini-reported 1937/1950 printed Sanskrit `प्राप्तिगैः` होने से literal reading 11→11 है; इसे मूल पाठ से हटाया नहीं जा सकता।
+- Sastri के दोनों reported translations, उसी पृष्ठ का Nārada quotation और *Muhūrta Cintāmaṇi* का `लाभव्यये एकादशद्वादशयोः` स्पष्ट 11→12 परंपरा का समर्थन करते हैं। यह 12 को अधिक समर्थित intended pair बनाता है।
+- *Muhūrta Cintāmaṇi* मूल Nārada ग्रंथ नहीं है; original Nārada source और Phaladīpikā की critical commentary/manuscript अभी नहीं मिली। इसलिए यह parallel witness है, emendation का निर्णायक अधिकार नहीं।
+- **वर्तमान निर्णय:** 26.6 छठा pair `unresolved`; literal Sanskrit `prāpti` और intended/parallel `antya` दोनों सुरक्षित। 35 resolved pairs ही fixture में executable रूप में दर्ज रहेंगे; कोई production implementation नहीं।
+- पुराना 12th “working reading” ऐतिहासिक रूप में सुरक्षित है, पर इस follow-up के बाद वह current final decision नहीं है।
