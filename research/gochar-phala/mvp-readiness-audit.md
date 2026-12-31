@@ -143,3 +143,7 @@
 ## 31 दिसम्बर 2026 — Nārada gloss count evidence qualification
 
 Gemini की नवीन 300-DPI crop रिपोर्ट छह संख्याएँ `5,3,9,1,8,12` बताती है; पूर्व OCR/search transcription सात `5,3,9,1,7,8,12` देता था। Crop इस सत्र में स्वतंत्र रूप से नहीं खुला, इसलिए अतिरिक्त `7` को resolved न मानें; scan-vs-OCR discrepancy खुली है। 1783 manuscript `MS_00000312` का catalogue metadata corroborated, पर folio scan और Gochar 12.4 text उपलब्ध नहीं। Mercury 11→12 traditional pair strongly supported; Phaladīpikā 26.6 remains unresolved and not executable. See `notes/2026-12-31-narada-samhita-scan-collation-followup.md`।
+
+## 31 दिसम्बर 2026 — Nārada scan correction और manuscript review
+
+Nārada Saṃhitā printed p.101 / scan p.108 की page-image पर हिन्दी gloss की सूची छह values `5,3,9,1,8,12` है। OCR में आया अतिरिक्त `7` मूल मुद्रण में नहीं है और rejected OCR error है। MS_00000312 की 48-page scan PDF उपलब्ध है और प्रारम्भिक पृष्ठ समीक्षा हुई; `गोचरमार्ग` जैसा पाठ-संकेत मिला, लेकिन exact Mercury Vedha/12.4-equivalent passage अभी पहचाना नहीं गया। Manuscript-level corroboration अभी स्थापित नहीं; कारण scan unavailability नहीं, passage identification बाकी होना है। Mercury 11→12 traditional pairing strong; Phaladīpikā 26.6 authorial reading unresolved और executable fixture से बाहर। नया note: `notes/2026-12-31-ms-00000312-folio-scan-review.md`।
