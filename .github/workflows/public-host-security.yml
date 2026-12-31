@@ -11,6 +11,8 @@ on:
       - 'eclipse-panchang.js'
       - 'janma-nakshatra.html'
       - 'tests/public-host-guard*'
+      - 'tests/festival-widget-pagination-browser.mjs'
+      - 'tests/festival-widget-month-recovery.test.mjs'
       - '.github/workflows/public-host-security.yml'
 permissions:
   contents: read
@@ -25,7 +27,8 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - run: node --test tests/public-host-guard.test.mjs
+      - run: node --test tests/public-host-guard.test.mjs tests/festival-widget-month-recovery.test.mjs
       - run: npm install --no-save playwright@1.56.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/public-host-guard-browser.mjs
+      - run: node tests/festival-widget-pagination-browser.mjs
