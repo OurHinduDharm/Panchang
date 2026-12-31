@@ -1,5 +1,37 @@
 # गोचर फल परियोजना — खुले निर्णय और शोध प्रश्न
 
+## वर्तमान आधिकारिक स्थिति — 31 दिसम्बर 2026
+
+**स्थिति पढ़ने का नियम:** नीचे दी गई तालिका इस फ़ाइल की पुरानी, दिनांकित शोध-प्रविष्टियों का वर्तमान सार है। पुराने checkbox ऐतिहासिक कार्य-लॉग हैं; उनके पुराने `[ ]` को वर्तमान निर्णय न मानें। नया शोध मिलने पर इसी सार को अद्यतन करें और पुराने साक्ष्य न मिटाएँ।
+
+| विषय | वर्तमान स्थिति | निर्णय / शेष काम |
+|---|---|---|
+| प्रथम स्रोत-परंपरा | **निर्धारित** | प्रथम सार्वजनिक baseline: Phaladīpikā, Sastri 1950 main text/translation। Varāhamihira variant, Praśna Mārga और आधुनिक authors अलग named profiles रहेंगे। |
+| 26.1 Moon reference | **कार्यशील आधार** | जन्म चन्द्र राशि से गोचर-स्थान गिनना baseline है। इससे बिना जन्म-कुंडली हर विषय का दावा स्वतः मान्य नहीं होता। |
+| 26.2 शुभ-स्थान | **पाठ-सार उपलब्ध** | 7 ग्रहों की favourable-house lists और universal 11th दर्ज हैं; executable fixture/coverage अभी बनना है। |
+| 26.3–8 rāśi-vedha | **1950 table visually checked; tests बाकी** | सात ग्रहों की paired houses और Sun–Saturn / Moon–Mercury सहित श्लोक-विशिष्ट exceptions दर्ज हैं। Phaladīpikā profile में Vāma-Vedha न जोड़ें। |
+| 26.6 बुध-वेध | **house mapping कार्यशील; शब्दार्थ आंशिक खुला** | Sastri 1950 main reading का 12th Vedha रखा जाए; `prāpti` का lexical history अलग unresolved note में रहे। इसे 11th/12th पर पुनः अनिर्णीत न दिखाएँ। |
+| 26.9–24 विस्तृत फल | **provisional** | मौजूदा OCR/translation summaries को प्रत्येक मुद्रित पृष्ठ के visual Sanskrit/translation audit और सुरक्षित Hindi paraphrase की आवश्यकता है। |
+| 26.25 अंश-समय | **मूल mapping पुष्ट; implementation scope खुला** | Sun/Mars प्रथम 10°, Jupiter/Venus मध्य 10°, Moon/Saturn अंतिम 10°, Mercury/Rahu पूरी राशि; Ketu अनुपस्थित। Boundary, retrograde re-entry और किन rule layers पर लागू—खुले हैं। |
+| 26.30 दृष्टि-निष्फलता | **आंशिक** | Chapter 2.23 की aspect geometry और printed scan cross-check हैं; fractional-aspect threshold, `śatru` का exact अर्थ, और BAV पर प्रभाव अभी unresolved। |
+| 26.31–32 dignity | **Moon-house layer तक provisional** | अच्छा/बुरा गोचर-स्थान और dignity के local modifiers दर्ज हैं; exact terminology और BAV/26.33 precedence unresolved। |
+| 23.3–9 BAV lists | **textual decoding verified; independent 1950-main chart check बाकी** | 56 contributor lists का Kaṭapayādi decode और Varāhamihira published-chart fixture मौजूद है। Phaladīpikā 1950 main variant का अलग published 7×12 worked chart अभी बाकी है। |
+| 23.11 / 26.41 BAV threshold | **ग्रंथ के भीतर cutoff resolved** | Phaladīpikā 23.11 में 5 पहला favourable bindu result है; 5–8 positive band। इससे BAV, Vedha, dignity और Moon-house layers का overall precedence हल नहीं होता। |
+| 26.41 reference / exception | **आंशिक** | अपना BAV और 12/6/8 Moon-relative reading सबसे मजबूत contextual interpretation है; 26.33 से collision और modifiers की priority unresolved। |
+| 23.10 Upachaya | **unresolved** | Phaladīpikā स्वयं reference origin स्पष्ट नहीं करती; Patel–Aiyar का Lagna reading secondary lead है, final classical ruling नहीं। |
+| 26.33–34 | **MVP से बाहर** | 26.33 vs 26.41 unresolved; 26.34 translation/interpretation conflict। जीवन-हानि/मृत्यु के deterministic public outputs निषिद्ध। |
+| Rahu/Ketu | **MVP से बाहर** | Phaladīpikā node profile अपूर्ण; Praśna Mārga 22.51 का Saturn-like node Vedha केवल उसी named profile में रहेगा। |
+| Praśna Mārga Vāma-Vedha | **classical alternate में प्रमाणित** | 22.35, 22.43, 22.45, 22.53 reverse operation को स्पष्ट करते हैं; Phaladīpikā baseline में merge नहीं होगा। |
+| आधुनिक Sāḍhesātī models | **अलग research profiles** | Vinay Aditya, Mehta और Raut/K.N. Rao की conditions व thresholds source-specific रहें; कोई universal classical override नहीं। |
+| Moon-sign-only BAV applicability | **निर्णीत: लागू नहीं** | पूरा own-BAV निकालने के लिए जन्मकालीन ग्रह-स्थितियाँ और लग्न चाहिए। केवल जन्म चन्द्र राशि से अनुमानित/partial BAV न बनाएं। |
+
+### MVP के लिए अभी लागू सीमा
+
+दैनिक सार्वजनिक MVP का candidate scope केवल सात ग्रह + जन्म चन्द्र राशि + Phaladīpikā 1950 का 26.2–8 house/Vedha model है। यह भी **implementation-approved नहीं** है: पहले fixtures, exhaustive tests, exact calculation policy और owner review आवश्यक हैं। 26.9–24 का सार्वजनिक फल-पाठ scan audit पूरा होने तक provisional रहेगा। BAV, 23.10, 26.25, 26.30–34, nodes, Nakṣatra rules, Dasha, विषय-विशिष्ट फल और remedies इस प्रारंभिक build का भाग नहीं हैं।
+
+अगला काम: [MVP readiness audit](./mvp-readiness-audit.md) में दिए क्रम के अनुसार (1) Vedha fixtures, (2) 26.9–24 visual audit, (3) calculation/event contract, (4) tests और owner-review। Production code या public prediction text अभी नहीं।
+
+
 यह सूची जानबूझकर unresolved है। किसी प्रश्न का उत्तर अनुमान से production rule नहीं बनेगा।
 
 ## प्राथमिकता 0 — फलादेश की परंपरा और मूल आधार
