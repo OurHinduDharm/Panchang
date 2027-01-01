@@ -139,3 +139,31 @@ test("range reports affected source days without changing matches or nearest gat
  assert.equal(nearest.nextStatus,"unresolved");assert.equal(nearest.next,null);
  assert.deepEqual(nearest.bhadraUnresolvedDates,[date]);
 });
+
+test("a source-disputed purchase day does not mask unrelated unresolved rows in either order",async()=>{
+ const sourceReason="bhadra-residence-opinion-unresolved";
+ const source={...matched,status:"unresolved",missing:[sourceReason]};
+ const unknown={status:"unavailable",windows:[],prohibited:[]};
+ const known={...unknown,reason:sourceReason};
+ const withRows=(a,b)=>({...day,rows:[{...day.rows[0],decision:a},{...day.rows[1],decision:b}]});
+ for(const other of [
+  {...source,missing:["bhadra-day-night-urgency-required"]},
+  {...source,missing:["ephemeris"]},
+  {...matched,pending:["ritual-unknown"]},
+  {...matched,failed:["rule-failed"]},
+  null
+ ]){
+  for(const [a,b] of [[source,other],[other,source]]){
+   const candidate=withRows(a,b);
+   assert.deepEqual(publicPurchaseDay(candidate,date),unknown);
+   const range=await searchPublicMuhurta({engine:{day:()=>candidate},activity:"buy",range:{mode:"day",date}});
+   assert.deepEqual(range.bhadraUnresolvedDates,[]);
+   assert.deepEqual(range.unavailableDates,[date]);
+   assert.deepEqual(range.matches,[]);
+  }
+ }
+ for(const other of [matched,unspecified,source,{...matched,status:"excluded",failed:["prohibited"]}]){
+  assert.deepEqual(publicPurchaseDay(withRows(source,other),date),known);
+  assert.deepEqual(publicPurchaseDay(withRows(other,source),date),known);
+ }
+});

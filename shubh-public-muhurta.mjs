@@ -15,6 +15,7 @@ function combine(rows){
 export function publicPurchaseDay(day,expectedDate){
  if(!completeSunriseDay(day,expectedDate))return unavailable();
  const matches=[],prohibited=[];
+ let bhadraResidenceUnresolved=false;
  for(const r of day.rows){
   if(!r.decision||!Array.isArray(r.decision.pending)||!Array.isArray(r.decision.missing)||!Array.isArray(r.decision.failed))return unavailable();
   const d=r.decision;
@@ -26,11 +27,15 @@ export function publicPurchaseDay(day,expectedDate){
   // Preserve the existing fail-closed result. Distinguish a known source
   // disagreement from missing calculation data without publishing any slot.
   if(d.status==="unresolved"&&!d.failed.length&&d.missing.includes(BHADRA_RESIDENCE_UNRESOLVED)&&
-     d.missing.every(id=>[BHADRA_RESIDENCE_UNRESOLVED,"buy-star-not-specified"].includes(id)))
-   return unavailable(BHADRA_RESIDENCE_UNRESOLVED);
+     d.missing.every(id=>[BHADRA_RESIDENCE_UNRESOLVED,"buy-star-not-specified"].includes(id))){
+   bhadraResidenceUnresolved=true;
+   continue;
+  }
   if(d.status!=="matched"||d.missing.length||d.failed.length)return unavailable();
   matches.push(r);
  }
+ // Only identify a source dispute after checking every nonexcluded row.
+ if(bhadraResidenceUnresolved)return unavailable(BHADRA_RESIDENCE_UNRESOLVED);
  return {status:"calculated",sunrise:day.sunrise,sunset:day.sunset,windows:combine(matches),prohibited:combine(prohibited)};
 }
 function nakshatraParts(rows){
