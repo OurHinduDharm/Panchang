@@ -13,6 +13,29 @@ export function moonRelativeHouse(moonRashi, transitRashi) {
   return ((transitRashi - moonRashi + 12) % 12) + 1;
 }
 
+function evaluateKnownPair(graha, vedhaHouse, houses) {
+  const blockers = [], exceptions = [], missingPotentialBlockers = [];
+  for (const other of grahas) {
+    if (other === graha) continue;
+    const exempt = fixture.exceptions.some(rule =>
+      rule.blockedGraha === graha && rule.obstructingGraha === other);
+    if (houses[other] === null) {
+      // A missing exempt graha cannot block this subject.
+      if (!exempt) missingPotentialBlockers.push(other);
+    } else if (houses[other] === vedhaHouse) {
+      (exempt ? exceptions : blockers).push(other);
+    }
+  }
+  const status = blockers.length ? "obstructed"
+    : missingPotentialBlockers.length ? "insufficient-evidence"
+    : exceptions.length ? "exception" : "unobstructed";
+  const reason = blockers.length ? "known-blocker"
+    : missingPotentialBlockers.length ? "missing-potential-blocker"
+    : exceptions.length ? "only-exempt-occupants" : "no-blockers-in-seven-graha-profile";
+  return {vedhaHouse, blockers, exceptions,
+    missingPotentialBlockers, status, reason};
+}
+
 // A missing or null placement is unknown, never Aries/0 and never absence.
 // All results are base Vedha diagnostics, not a complete phala, score or
 // prediction. The fixture has no approved node, BAV, strength or aspect layer.
@@ -55,26 +78,7 @@ export function evaluateMoonVedha(moonRashi, transitRashis) {
       // Mercury 11→11 or 11→12: both are witnesses, neither executable here.
       return {...base, reason: "unresolved-26.6-pair"};
     }
-    const blockers = [], exceptions = [], missingPotentialBlockers = [];
-    for (const other of grahas) {
-      if (other === graha) continue;
-      const exempt = fixture.exceptions.some(rule =>
-        rule.blockedGraha === graha && rule.obstructingGraha === other);
-      if (houses[other] === null) {
-        // A missing exempt graha cannot block this subject.
-        if (!exempt) missingPotentialBlockers.push(other);
-      } else if (houses[other] === pair.vedhaHouse) {
-        (exempt ? exceptions : blockers).push(other);
-      }
-    }
-    const status = blockers.length ? "obstructed"
-      : missingPotentialBlockers.length ? "insufficient-evidence"
-      : exceptions.length ? "exception" : "unobstructed";
-    const reason = blockers.length ? "known-blocker"
-      : missingPotentialBlockers.length ? "missing-potential-blocker"
-      : exceptions.length ? "only-exempt-occupants" : "no-blockers-in-seven-graha-profile";
-    return {...base, vedhaHouse: pair.vedhaHouse, blockers, exceptions,
-      missingPotentialBlockers, status, reason};
+    return {...base, ...evaluateKnownPair(graha, pair.vedhaHouse, houses)};
   });
   return {
     profileId: fixture.profile.id,
@@ -84,4 +88,38 @@ export function evaluateMoonVedha(moonRashi, transitRashis) {
     excludedLayers: ["Rahu/Ketu", "Vāma-Vedha", "BAV", "dignity", "aspects", "combustion", "nakshatra", "timing", "prediction"],
     results
   };
+}
+
+
+// Explicit comparison of the disputed sixth Mercury pair, not an executable
+// default profile or public approval. The 35-pair baseline remains unchanged.
+// Both branches use the same seven-graha boundary and Moon exception; the
+// literal branch is a lexical hypothesis, not an authorial-text decision.
+export function compareMercuryEleventhVedha(moonRashi, transitRashis) {
+  const baseline = evaluateMoonVedha(moonRashi, transitRashis);
+  const houses = Object.fromEntries(baseline.results.map(row =>
+    [row.graha, row.moonRelativeHouse]));
+  const mercuryHouse = houses.Mercury;
+  const base = {
+    status: "research-only-not-production-approved",
+    mercuryHouse,
+    applicable: mercuryHouse === null ? null : mercuryHouse === 11,
+    authorialReading: "unresolved",
+    candidates: []
+  };
+  if (mercuryHouse !== 11) return base;
+  return {...base, candidates: [
+    {
+      sourceId: "phaladeepika-26.6-literal-prapti",
+      evidenceStatus: "literal-text-supported-authorial-meaning-unresolved",
+      source: "Phaladipika 26.6 and 1.15; BL EAP729/1/1/82 image 118; Madras 1922 p.89",
+      ...evaluateKnownPair("Mercury", 11, houses)
+    },
+    {
+      sourceId: "narada-sastri-ojha-11-12",
+      evidenceStatus: "corroborated-interpretive-tradition",
+      source: "Narada Samhita 12.4; Sastri 1950 p.288; Ojha Bhavarthabodhini p.625",
+      ...evaluateKnownPair("Mercury", 12, houses)
+    }
+  ]};
 }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fixture from "./phaladeepika-1950-ch26-vedha.json" with { type: "json" };
-import {evaluateMoonVedha, moonRelativeHouse} from "./moon-vedha-research.mjs";
+import {compareMercuryEleventhVedha, evaluateMoonVedha, moonRelativeHouse} from "./moon-vedha-research.mjs";
 
 const grahas = Object.keys(fixture.grahas);
 const sign = (moon, house) => ((moon + house - 2) % 12) + 1;
@@ -99,4 +99,57 @@ test("unsupported nodes, invalid types and invalid rashi rejected; outputs are i
   const row=result(1,{...at(1,3),Moon:9},"Sun");
   row.blockers.push("Venus");
   assert.deepEqual(result(1,{...at(1,3),Moon:9},"Sun").blockers,["Moon"]);
+});
+
+test("Mercury 11th sources stay distinct across all natal signs and blocker placements", () => {
+  let count = 0;
+  for (let moon=1; moon<=12; moon++) {
+    for (const other of grahas.filter(g => g !== "Mercury" && g !== "Moon")) {
+      for (const house of [3,11,12]) {
+        const placements = {...at(moon,3), Mercury:sign(moon,11), [other]:sign(moon,house)};
+        const compared = compareMercuryEleventhVedha(moon,placements);
+        assert.equal(compared.status,"research-only-not-production-approved");
+        assert.equal(compared.authorialReading,"unresolved");
+        assert.equal(compared.applicable,true);
+        const [literal,traditional] = compared.candidates;
+        assert.equal(literal.sourceId,"phaladeepika-26.6-literal-prapti");
+        assert.equal(traditional.sourceId,"narada-sastri-ojha-11-12");
+        assert.equal(literal.vedhaHouse,11);
+        assert.equal(traditional.vedhaHouse,12);
+        for (const candidate of [literal,traditional]) {
+          assert.equal(candidate.status,house===candidate.vedhaHouse?"obstructed":"unobstructed");
+          assert.deepEqual(candidate.blockers,house===candidate.vedhaHouse?[other]:[]);
+        }
+        assert.equal(result(moon,placements,"Mercury").reason,"unresolved-26.6-pair");
+        count++;
+      }
+    }
+  }
+  assert.equal(count,180);
+});
+
+test("Mercury comparison preserves Moon exemption, missing data and independent results", () => {
+  for (let moon=1; moon<=12; moon++) {
+    const placements={...at(moon,3), Mercury:sign(moon,11)};
+    for (const house of [11,12]) {
+      const cases=compareMercuryEleventhVedha(moon,{...placements,Moon:sign(moon,house)}).candidates;
+      assert.equal(cases.find(x=>x.vedhaHouse===house).status,"exception");
+      assert.deepEqual(cases.find(x=>x.vedhaHouse===house).exceptions,["Moon"]);
+      assert.equal(cases.find(x=>x.vedhaHouse!==house).status,"unobstructed");
+    }
+    const both=compareMercuryEleventhVedha(moon,{...placements,Sun:sign(moon,11),Mars:sign(moon,12)});
+    assert.deepEqual(both.candidates.map(x=>x.blockers),[["Sun"],["Mars"]]);
+    both.candidates[0].blockers.push("Venus");
+    assert.deepEqual(compareMercuryEleventhVedha(moon,{...placements,Sun:sign(moon,11),Mars:sign(moon,12)}).candidates.map(x=>x.blockers),[["Sun"],["Mars"]]);
+    const unknown=compareMercuryEleventhVedha(moon,{...placements,Sun:null});
+    assert.ok(unknown.candidates.every(x=>x.status==="insufficient-evidence" && x.missingPotentialBlockers.includes("Sun")));
+    const noMoon=compareMercuryEleventhVedha(moon,{...placements,Moon:null});
+    assert.ok(noMoon.candidates.every(x=>x.status==="unobstructed"));
+    const missingMercury=compareMercuryEleventhVedha(moon,{...placements,Mercury:null});
+    assert.equal(missingMercury.applicable,null);
+    assert.deepEqual(missingMercury.candidates,[]);
+    assert.deepEqual(compareMercuryEleventhVedha(moon,at(moon,3)).candidates,[]);
+  }
+  assert.throws(()=>compareMercuryEleventhVedha(0,{}),RangeError);
+  assert.throws(()=>compareMercuryEleventhVedha(1,{Mercury:11,Rahu:12}),RangeError);
 });
