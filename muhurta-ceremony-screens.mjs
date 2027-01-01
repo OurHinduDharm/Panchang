@@ -205,6 +205,35 @@ export function khataCorner(input){
  // https://sa.wikisource.org/wiki/समराङ्गणसूत्रधार_अध्याय_३५
 // https://jainqq.org/explore/034200/201 (Jyotirnibandha p.175 v.17)
 // https://whm.cdsharma.in/dharma-nirnay?g=ns&p=51&t=path (Nirnayasindhu, Griharambha)
+// Mandavya as quoted in Piyushadhara (1945 p.431, leaf 447), with
+// face classes defined in MC 2.9 and its commentary (pp.56–57, leaves 72–73).
+// This is only a nakshatra indication, not a complete timing rule or
+// a universal prohibition. Never combine it with the first-stone profiles
+// below or with solar-sign corner selection by default.
+const mandavyaFaceGroups=Object.freeze({
+ down:Object.freeze([18,8,2,15,1,9,10,19,24]),
+ up:Object.freeze([5,7,21,22,23,...dhruva]),
+ lateral:Object.freeze([...mridu,12,14,6,17,0])
+});
+const mandavyaActivities=Object.freeze({khata:"down",shilanyasa:"up",patta:"up"});
+export const mandavyaNakshatraActivityIds=Object.freeze(Object.keys(mandavyaActivities));
+export function mandavyaNakshatraScreen(activity,{nakshatra}={}){
+ if(typeof activity!=="string"||!Object.hasOwn(mandavyaActivities,activity))throw new RangeError("Unknown Mandavya activity");
+ const requiredFace=mandavyaActivities[activity];
+ if(nakshatra!=null)valid(nakshatra,0,26,"nakshatra");
+ const face=nakshatra==null?null:Object.keys(mandavyaFaceGroups).find(key=>mandavyaFaceGroups[key].includes(nakshatra));
+ return {
+  activity,face,requiredFace,
+  matches:face==null?null:face===requiredFace,
+  status:face==null||face===requiredFace?"incomplete":"not-indicated-by-source",
+  source:"Piyushadhara 1945 p.431 (Mandavya), MC 2.9 pp.56–57",
+  evidenceStatus:"verified-scan",
+  scope:"nakshatra-face-only",
+  missing:nakshatra==null?["nakshatra"]:[],
+  pending:["other-muhurta-conditions-not-established"]
+ };
+}
+
 const shilanyasaNine=Object.freeze([0,3,7,11,12,20,21,25,26]);
  const shilanyasaProfiles=Object.freeze({
   samarangana:{source:"Samarangana Sutradhara 35.1–4",pending:["uttarayana-reading-and-definition","sthira-graha-weekday","auspicious-day-and-karana","benefic-friend-aspects","ritual-and-other-conditions"]},
