@@ -90,23 +90,21 @@ try{
  await page.locator("#only-favorable").uncheck();
  assert.equal(await page.locator("[data-activity]:visible").count(),8);
  assert.equal(await page.locator("#filter-notice").isVisible(),false);
- await page.locator(".day-share summary").click();
- const share=await page.locator(".day-share textarea").inputValue();
+ const shareLink=page.locator("a.day-share");
+ assert.equal(await shareLink.count(),1);
+ assert.match(await shareLink.innerText(),/WhatsApp पर शेयर/);
+ assert.equal(await page.locator("#result textarea").count(),0);
+ assert.equal(await page.locator("#result").getByRole("button",{name:/कॉपी/}).count(),0);
+ const shareUrl=new URL(await shareLink.getAttribute("href"));
+ assert.equal(shareUrl.origin,"https://wa.me");
+ const share=shareUrl.searchParams.get("text");
  assert.match(share,/1 जनवरी 2027/);
  assert.match(share,/सूर्योदय .*सूर्यास्त /);
  assert.match(share,/मुहूर्तचिन्तामणि के अनुसार/);
  assert.match(share,/कृषि-पाराशर के अनुसार/);
  assert.match(share,/केवल निषिद्ध काल का नियम/);
  assert.match(share,/स्थानीय मौसम/);
- assert.equal(new URL(await page.locator(".day-share a").getAttribute("href")).searchParams.get("text"),share);
- await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async text=>{globalThis.__copiedKrishi=text}}}));
- await page.locator(".day-share button").click();
- assert.equal(await page.evaluate(()=>globalThis.__copiedKrishi),share);
- await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async()=>{throw Error("blocked by iframe")}}}));
- await page.locator(".day-share button").click();
- assert.match(await page.locator(".day-share [role=status]").innerText(),/स्वतः कॉपी उपलब्ध नहीं/);
- assert.equal(await page.locator(".day-share textarea").evaluate(n=>n.selectionEnd-n.selectionStart),share.length);
- await page.locator(".day-share summary").click();
+ assert.notEqual(await page.locator("#result .result-time").first().evaluate(n=>getComputedStyle(n).userSelect),"none");
  const sourceSnapshot=()=>page.locator("#result [data-source]").evaluateAll(nodes=>Object.fromEntries(nodes.map(n=>[
   n.dataset.source,{rows:[...n.querySelectorAll(".result-row")].map(r=>r.textContent),status:[...n.querySelectorAll(":scope > p")].filter(p=>/अंतराल|उपलब्ध नहीं|निषेध-योग|अनुकूल समय/.test(p.textContent)&&!p.classList.contains("muted")).map(p=>p.textContent)}
  ])));
@@ -131,8 +129,8 @@ try{
  await waitForCalculation();
  assert.equal(await page.locator("#only-favorable").isChecked(),true);
  assert.equal(await page.locator("[data-activity]:visible").count(),await page.locator('[data-activity][data-favorable="true"]').count());
- assert.match(await page.locator(".day-share textarea").inputValue(),/2 जनवरी 2027/);
- assert.doesNotMatch(await page.locator(".day-share textarea").inputValue(),/1 जनवरी 2027/);
+ assert.match(new URL(await shareLink.getAttribute("href")).searchParams.get("text"),/2 जनवरी 2027/);
+ assert.doesNotMatch(new URL(await shareLink.getAttribute("href")).searchParams.get("text"),/1 जनवरी 2027/);
  await page.locator("#only-favorable").uncheck();
  await assertAll();
  assert.match(await page.locator('#result [data-source="agni-hindi-plough"]').textContent(),/गणना उपलब्ध नहीं/);

@@ -293,27 +293,10 @@ function addDayShare(root,categoryEntries,sourceResults,date,locationLabel,solar
  }
  lines.push("",practicalNote,"https://ourhindudharm.blogspot.com/p/krishi-panchang.html");
  const shareText=lines.join("\n");
- const details=disclosure("दिन का परिणाम कॉपी / शेयर करें");
- details.className="card day-share";
- const area=el("textarea");area.readOnly=true;area.rows=5;area.value=shareText;area.setAttribute("aria-label","शेयर करने के लिए पूरे दिन का परिणाम");
- const status=el("p");status.setAttribute("role","status");status.className="muted";
- const copy=el("button","परिणाम कॉपी करें");copy.type="button";
- copy.addEventListener("click",async()=>{
-  try{
-   if(!navigator.clipboard?.writeText)throw Error("clipboard unavailable");
-   await navigator.clipboard.writeText(shareText);
-   status.textContent="परिणाम कॉपी हो गया।";
-  }catch{
-   area.focus();area.select();
-   status.textContent="स्वतः कॉपी उपलब्ध नहीं। ऊपर चुने हुए पाठ को कॉपी करें।";
-  }
- });
- const whatsapp=el("a","WhatsApp पर शेयर करें");
+ const whatsapp=el("a","दिन का परिणाम WhatsApp पर शेयर करें");
  whatsapp.href="https://wa.me/?text="+encodeURIComponent(shareText);
- whatsapp.target="_blank";whatsapp.rel="noopener noreferrer";whatsapp.className="share-link";
- const controls=el("div");controls.className="share-controls";controls.append(copy,whatsapp);
- details.append(el("p","सभी चुने हुए ग्रंथों के परिणाम, निषेध और अनुपलब्ध गणना सहित।"),area,controls,status);
- root.append(details);
+ whatsapp.target="_blank";whatsapp.rel="noopener noreferrer";whatsapp.className="day-share share-link";
+ root.append(whatsapp);
 }
 function renderCategory(sourceResults,category,firstOnly,{activityId,all=false,day=false}={}){
  const root=$("result"),heading=card(category.title+" — ग्रंथानुसार परिणाम");
