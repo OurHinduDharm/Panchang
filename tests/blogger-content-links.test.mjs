@@ -64,3 +64,17 @@ test("anchors already in the page and anchors inserted later are handled once",(
  assert.equal(installBloggerContentAnchors(documentRoot),stop,"installation is idempotent");
  stop();assert.equal(observers[0].disconnected,true);
 });
+
+test("all public page entry points install the shared link policy",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ for(const file of ["app.js","monthly-vrat-parv-widget.js","festival-widget.js","annual-tara-city-page.mjs","krishi-panchang-page.mjs","shubh-muhurat-page.mjs"]){
+  const source=await readFile(new URL("../"+file,import.meta.url),"utf8");
+  assert.match(source,/blogger-content-links\.mjs/,file);
+ }
+ const janma=await readFile(new URL("../janma-nakshatra.html",import.meta.url),"utf8");
+ assert.match(janma,/blogger-content-links\.mjs/);
+ for(const file of ["shubh-muhurat","krishi-panchang"]){
+  const snippet=await readFile(new URL("../docs/"+file+"-blogger-snippet.html",import.meta.url),"utf8");
+  assert.match(snippet,/blogger-content-links\.mjs/);
+ }
+});
