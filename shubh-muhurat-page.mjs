@@ -28,7 +28,8 @@ const time=v=>fmt.format(v)+" ("+dayfmt.format(v)+")";
 const resultDateFmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,weekday:"long",day:"numeric",month:"long",year:"numeric"});
 let selected=locations["pithoragarh-project-target"],token=0,calculation=0,searchController=null,engineCache=null;
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
-function invalidate(){ searchController?.abort();searchController=null;$("search-result").replaceChildren();$("search-status").textContent="";$("search-cancel").hidden=true; ++calculation; $("result").replaceChildren();$("status").textContent="मुहूर्त देखने के लिए बटन दबाएँ।"; }
+function resetOverview(){ ++calculation; $("result").replaceChildren();$("status").textContent="मुहूर्त देखने के लिए बटन दबाएँ।"; }
+function invalidate(){ resetRangeResults();resetOverview(); }
 function showSelected(){ $("selected").textContent=selected?.name||"सूची से शहर चुनें।";$("run").disabled=!selected; }
 showSelected();
 // Recalculate a previously opened single-day result, never restart a costly
@@ -38,8 +39,9 @@ $("date").addEventListener("input",()=>{
  const repeatOverview=$("result").childElementCount>0&&$("daily-overview").open;
  invalidate();
  if(!selected||!$("date").checkValidity())return;
+ // Both panels share the selected day, but neither calculation owns the other.
  if(repeatDaySearch)$("range-form").requestSubmit();
- else if(repeatOverview)$("form").requestSubmit();
+ if(repeatOverview)$("form").requestSubmit();
 });
 $("city").addEventListener("input",async()=>{
  const q=$("city").value.trim(),ticket=++token;selected=null;showSelected();invalidate();$("choices").replaceChildren();
@@ -114,7 +116,7 @@ function renderHoma(card,report){
  card.append(details,el("small","अग्निवास की गणना सूर्योदय की तिथि से है। संस्कार, नित्य-नैमित्तिक तथा वैष्णव होम में अग्निवास का यह नियम लागू नहीं होता।"));
 }
 $("form").addEventListener("submit",async e=>{
- e.preventDefault();invalidate();if(!selected)return;
+ e.preventDefault();resetOverview();if(!selected)return;
  const ticket=calculation;
  try{
   const {latitude,longitude,elevation}=selected;
