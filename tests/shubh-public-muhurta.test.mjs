@@ -89,3 +89,26 @@ test("malformed nakshatra provider rows cannot throw or certify homa",()=>{
   assert.deepEqual(publicHomaDay({...day,parts:{...day.parts,Sun:rows}}),unavailable);
  }
 });
+
+test("public Homa rejects nonconsecutive Sun/Moon quarters before nakshatra coalescing",()=>{
+ const unavailable={status:"unavailable",windows:[],prohibited:[]};
+ // Every possible starting quarter, both sources, including 107 -> 0.
+ for(const body of ["Sun","Moon"])for(let index=0;index<108;index++){
+  const candidate=next=>({...day,parts:{...day.parts,[body]:[
+    {start,end:mid,index},
+    {start:mid,end,index:next}
+  ]}});
+  assert.equal(publicHomaDay(candidate((index+1)%108)).status,"calculated",body+" valid quarter "+index);
+  for(const next of [index,(index+2)%108,(index+107)%108,(index+4)%108]){
+   assert.deepEqual(publicHomaDay(candidate(next)),unavailable,body+" "+index+" -> "+next);
+  }
+ }
+});
+test("skipped Moon quarter 12 to 14 cannot produce a favorable public range result",async()=>{
+ const broken={...day,parts:{...day.parts,Moon:[{start,end:mid,index:12},{start:mid,end,index:14}]}};
+ const r=await searchPublicMuhurta({
+  engine:{day:()=>broken},activity:"homa",range:{mode:"day",date},firstOnly:true,after:start
+ });
+ assert.equal(r.status,"partial");assert.deepEqual(r.unavailableDates,[date]);
+ assert.deepEqual(r.matches,[]);assert.equal(r.nextStatus,"unresolved");assert.equal(r.next,null);
+});
