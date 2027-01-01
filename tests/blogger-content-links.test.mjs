@@ -74,6 +74,9 @@ test("all public page entry points install the shared link policy",async()=>{
  const janma=await readFile(new URL("../janma-nakshatra.html",import.meta.url),"utf8");
  assert.match(janma,/blogger-content-links-init\.mjs/);
  for(const file of ["shubh-muhurat","krishi-panchang"]){
+  // Navigation must load independently of the external astronomy engine.
+  const standalone=await readFile(new URL("../"+file+".html",import.meta.url),"utf8");
+  assert.match(standalone,/blogger-content-links-init\.mjs/);
   const snippet=await readFile(new URL("../docs/"+file+"-blogger-snippet.html",import.meta.url),"utf8");
   assert.match(snippet,/blogger-content-links-init\.mjs/);
  }
@@ -95,7 +98,7 @@ test("every remaining public HTML entry point loads the guarded link installer",
   assert.ok(html.includes(entry),file+" must load its page entry point");
  }
  const eclipse=await readFile(new URL("../eclipse-panchang.js",import.meta.url),"utf8");
- assert.match(eclipse,/blogger-content-links\\.mjs/);
+ assert.match(eclipse,/blogger-content-links\.mjs/);
 });
 
 test("Grahan Panchang installs the helper only after its host policy passes",async()=>{
