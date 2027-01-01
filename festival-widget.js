@@ -1,4 +1,5 @@
 import {publicReferenceUrl} from "./public-reference-links.mjs";
+import {installBloggerContentAnchors} from "./blogger-content-links.mjs";
 // OurHinduDharm compact upcoming-festivals widget.
 // Blogger snippet: <div id="ohd-festival-widget"></div>
 // Load this file as a module. Festival text/links come from approved monthly JSON data.
@@ -14,6 +15,7 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
 import {permitPublicWidget} from "./public-host-guard.mjs";
 (function () {
   if(!permitPublicWidget(window,document,"#ohd-festival-widget","https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html"))return;
+  installBloggerContentAnchors(document);
   const mount = document.getElementById("ohd-festival-widget");
   if (!mount) return;
 

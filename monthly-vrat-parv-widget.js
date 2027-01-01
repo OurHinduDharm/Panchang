@@ -1,4 +1,5 @@
 import {publicReferenceUrl} from "./public-reference-links.mjs";
+import {installBloggerContentAnchors} from "./blogger-content-links.mjs";
 import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
 import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards,kumaonSolarFestivalNote} from "./festival-public-scope.mjs";
 import {publishedYearNavigation, syncPublishedYearOptions,isPartialPublishedYear} from "./festival-public-years.mjs";
@@ -13,6 +14,7 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
 (function(){
   "use strict";
   if(!permitPublicWidget(window,document,"#ohd-monthly-festivals","https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html"))return;
+  installBloggerContentAnchors(document);
   // सार्वजनिक दृश्य में केवल स्वीकृत प्रविष्टियाँ; ?review=1 से समीक्षा संकेत दिखते हैं।
   // Blogger page editor may drop or ignore a stylesheet link in the page body.
   // Ensure the shared stylesheet is attached even when the HTML link is stripped.
