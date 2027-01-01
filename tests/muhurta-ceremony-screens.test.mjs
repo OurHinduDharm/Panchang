@@ -1,13 +1,51 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {ceremonyScreen,khataCorner,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds} from "../muhurta-ceremony-screens.mjs";
-test("explicit three different solar cycles, opposite corner",()=>{
- const expected={house:[5,8,11,2],temple:[12,3,6,9],reservoir:[10,1,4,7]},corners=["NE","NW","SW","SE"];
- for(const [activity,starts] of Object.entries(expected))for(let i=0;i<4;i++)for(let j=0;j<3;j++){
-  const r=khataCorner({activity,sunRashi:(starts[i]+j-1)%12+1});
-  assert.equal(r.rahuMukha,corners[i]);assert.equal(r.khataCorner,corners[(i+2)%4]);
+import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds} from "../muhurta-ceremony-screens.mjs";
+test("source-specific khata: 36 solar sign/activity pairs for each of two witnesses",()=>{
+ assert.deepEqual(khataCornerSourceIds,["muhurtraj-p195","piyushadhara-mc12-19"]);
+ // Independent expected table by printed source sign groups:
+ // activity, solar signs, Rahu face, opposite corner, fourth empty corner.
+ const rows=[
+  ["house",[5,6,7],"NE","SW","SE"],["house",[8,9,10],"NW","SE","NE"],
+  ["house",[11,12,1],"SW","NE","NW"],["house",[2,3,4],"SE","NW","SW"],
+  ["temple",[12,1,2],"NE","SW","SE"],["temple",[3,4,5],"NW","SE","NE"],
+  ["temple",[6,7,8],"SW","NE","NW"],["temple",[9,10,11],"SE","NW","SW"],
+  ["reservoir",[10,11,12],"NE","SW","SE"],["reservoir",[1,2,3],"NW","SE","NE"],
+  ["reservoir",[4,5,6],"SW","NE","NW"],["reservoir",[7,8,9],"SE","NW","SW"]
+ ];
+ const covered=new Set();
+ for(const [activity,signs,face,opposite,fourth] of rows)for(const sunRashi of signs){
+  const input={activity,sunRashi};
+  covered.add(activity+":"+sunRashi);
+  const m=khataCornerForSource("muhurtraj-p195",input),p=khataCornerForSource("piyushadhara-mc12-19",input);
+  assert.equal(m.rahuMukha,face);assert.equal(p.rahuMukha,face);
+  assert.equal(m.khataCorner,opposite);assert.equal(p.khataCorner,fourth);
+  assert.notEqual(m.khataCorner,p.khataCorner);
+  for(const [id,r] of [[khataCornerSourceIds[0],m],[khataCornerSourceIds[1],p]]){
+   assert.equal(r.activity,activity);
+   assert.equal(r.sourceProfile,id);assert.equal(r.scope,"ritual-first-excavation-corner-only");
+   assert.equal(r.evidenceStatus,"corroborated-text");
+   assert.equal(Object.hasOwn(r,"status"),false);
+  }
+  assert.ok(m.source.includes("Muhurtraj p.195"));assert.ok(p.source.includes("Piyushadhara p.431"));
+  assert.deepEqual(khataCorner(input),{activity,rahuMukha:face,khataCorner:opposite,source:m.source});
  }
- assert.throws(()=>khataCorner({activity:"house",sunRashi:0}));
+ assert.equal(covered.size,36);
+});
+test("khata source selection is explicit; malformed signs, activities and IDs fail closed",()=>{
+ const input={activity:"house",sunRashi:5};
+ for(const id of [undefined,null,"","unknown","toString","__proto__",0,["muhurtraj-p195"]])
+  assert.throws(()=>khataCornerForSource(id,input),RangeError);
+ for(const id of khataCornerSourceIds){
+  assert.throws(()=>khataCornerForSource(id),RangeError);
+  for(const sunRashi of [undefined,null,0,13,-1,1.5,"5",NaN,Infinity])
+   assert.throws(()=>khataCornerForSource(id,{...input,sunRashi}),RangeError);
+  for(const activity of [undefined,null,"","unknown","__proto__","toString",["house"]])
+   assert.throws(()=>khataCornerForSource(id,{...input,activity}),RangeError);
+  assert.ok(!ceremonyScreenIds.includes(id));
+  assert.throws(()=>ceremonyScreen(id,{}),RangeError);
+ }
+ assert.throws(()=>khataCorner({activity:"house",sunRashi:0}),RangeError);
 });
 test("no partial screen can certify a muhurta, missing inputs visible",()=>{
  for(const id of ceremonyScreenIds){
