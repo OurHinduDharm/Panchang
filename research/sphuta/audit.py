@@ -160,7 +160,14 @@ def main(folder, kernel, output):
     grid = np.arange(swe.julday(2026, 1, 1, 0), swe.julday(2041, 1, 1, 0))
     jds = sorted(set(grid) | {row[0] for batches in horizons.values() for batch in batches for row in batch['rows']})
     events = enumerate_events()
-    payload = dict(epochs=[clock(x) for x in jds], events=events, bodies=list(BODIES))
+    # Same time interval as the reference enumerator, but no reference-led
+    # targets or bracket times are passed to the independent scanner.
+    start_ms, offset = clock(float(grid[0]))
+    end_ms, end_offset = clock(swe.julday(2041, 1, 1, 0))
+    if offset != end_offset:
+        raise ValueError('Forward discovery requires a fixed TT-UTC interval')
+    payload = dict(epochs=[clock(x) for x in jds], events=events, bodies=list(BODIES),
+                   discoveryRange=dict(start=start_ms, end=end_ms, offset=offset))
     data = json.loads(subprocess.run(['node', HERE / 'measure.mjs'], input=json.dumps(payload),
                                      text=True, capture_output=True, check=True).stdout)
     rows = data['positions']
@@ -201,6 +208,11 @@ def main(folder, kernel, output):
     report['events'] = group_crossings(eph, events, data['crossings'])
     output.write_text(json.dumps(report, indent=2, allow_nan=False) + '\n')
     print(f'{len(grid)} daily epochs; {len(events)} reference crossings; {output}')
+    # Keep the original measured.json schema stable. This is a separate,
+    # model-only discovery witness, not a new physical accuracy claim.
+    forward_output = output.with_name(output.stem + '-forward-discovery.json')
+    forward_output.write_text(json.dumps(data['forwardDiscovery'], indent=2, allow_nan=False) + '\n')
+    print('Independent forward discovery:', json.dumps(data['forwardDiscovery']))
 
 
 if __name__ == '__main__':
