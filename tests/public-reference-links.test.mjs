@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import {publicReferenceUrl} from "../public-reference-links.mjs";
 import {getShastriyaDetails,getShastriyaSourceGroups} from "../panchang-shastriya-details.mjs";
 
-test("commercial and unknown source hosts are never public links",()=>{
- for(const url of ["https://whm.cdsharma.in/dharma-nirnay","https://vedicpupil.in/library","https://www.drikpanchang.com/dwadashi/","https://private.example.org/a","https://sa.wikisource.org.evil.example/a","https://user@sa.wikisource.org/a","javascript:alert(1)"])assert.equal(publicReferenceUrl(url),"",url);
- for(const host of ["sa.wikisource.org","sanskritdocuments.org","vishvasa.github.io","archive.org","jainqq.org","www.transliteral.org","ourhindudharm.blogspot.com"])assert.ok(publicReferenceUrl("https://"+host+"/a"));
+test("excluded and unknown source hosts are never public links",()=>{
+ for(const url of ["https://whm.cdsharma.in/dharma-nirnay","https://vedicpupil.in/library","https://www.drikpanchang.com/dwadashi/","https://jainqq.org/explore/002342/462","https://www.jainqq.org/a","https://sanskritdocuments.org/doc_z_misc_sociology_astrology/brihajjAtakam.html","https://www.sanskritdocuments.org/a","https://jainelibrary.org/a","https://private.example.org/a","https://sa.wikisource.org.evil.example/a","https://user@sa.wikisource.org/a","javascript:alert(1)"])assert.equal(publicReferenceUrl(url),"",url);
+ for(const host of ["sa.wikisource.org","vishvasa.github.io","archive.org","www.transliteral.org","ourhindudharm.blogspot.com"])assert.ok(publicReferenceUrl("https://"+host+"/a"));
 });
 test("citation labels survive filtered links",()=>{
  const citations=getShastriyaSourceGroups({source:"निर्णयसिन्धु, तृतीय परिच्छेद",url:"https://whm.cdsharma.in/dharma-nirnay",additionalSources:[{label:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"}]});

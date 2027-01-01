@@ -4,9 +4,9 @@ const hosts = new Set([
   "ourhindudharm.blogspot.com", "ourhindudharm.github.io",
   "sa.wikisource.org", "hi.wikisource.org", "en.wikisource.org", "wikisource.org",
   "sa.wikipedia.org", "hi.wikipedia.org", "en.wikipedia.org", "wikipedia.org",
-  "sanskritdocuments.org", "www.sanskritdocuments.org", "vishvasa.github.io",
+  "vishvasa.github.io",
   "www.transliteral.org", "transliteral.org", "archive.org", "www.archive.org",
-  "jainqq.org", "www.jainqq.org", "ignca.gov.in", "nainital.nic.in"
+  "ignca.gov.in", "nainital.nic.in"
 ]);
 export function publicReferenceUrl(value, base) {
   if (typeof value !== "string" || !value.trim()) return "";
