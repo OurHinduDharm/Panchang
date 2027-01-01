@@ -72,9 +72,9 @@ test("all public page entry points install the shared link policy",async()=>{
   assert.match(source,/blogger-content-links\.mjs/,file);
  }
  const janma=await readFile(new URL("../janma-nakshatra.html",import.meta.url),"utf8");
- assert.match(janma,/blogger-content-links\.mjs/);
+ assert.match(janma,/blogger-content-links-init\.mjs/);
  for(const file of ["shubh-muhurat","krishi-panchang"]){
   const snippet=await readFile(new URL("../docs/"+file+"-blogger-snippet.html",import.meta.url),"utf8");
-  assert.match(snippet,/blogger-content-links\.mjs/);
+  assert.match(snippet,/blogger-content-links-init\.mjs/);
  }
 });
