@@ -1,3 +1,4 @@
+import "./mahalaya-ordinary-catalogue.test.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -144,8 +145,7 @@ test("2029 annual review snapshot agrees with approved public dates for key loca
   assert.equal(junePurnima.sunriseTithi?.tithi,"चतुर्दशी");
   assert.equal(nextJunePurnima.sunriseTithi?.tithi,"पूर्णिमा");
   for(const [month,title,date,label] of [
-    [6,"ज्येष्ठ पूर्णिमा","2029-06-26","26 जून"],
-    [10,"मासिक स्कन्द षष्ठी","2029-10-13","13 अक्टूबर"]
+    [6,"ज्येष्ठ पूर्णिमा","2029-06-26","26 जून"]
   ]){
     const publicEvent=monthly(month,title);
     const reviewEvent=reviewed(month,title);
@@ -362,11 +362,6 @@ test("2029 monthly festival records remain in chronological civil-date order", (
 });
 
 test("2029 Pithoragarh Sharad Navratri combines Katyayani and Kalaratri on the Shashthi sunrise day when Saptami is kshaya", () => {
-  const skandaShashthi = has("2029-10-13", /^मासिक स्कन्द षष्ठी$/);
-  assert.ok(skandaShashthi);
-  assert.equal(skandaShashthi.hinduTithi, "आश्विन शुक्ल षष्ठी");
-  assert.equal(has("2029-10-12", /^मासिक स्कन्द षष्ठी$/), undefined);
-
   const dayFive = has("2029-10-12", /^शारदीय नवरात्र पंचमी — माँ स्कन्दमाता$/);
   assert.ok(dayFive);
   assert.equal(dayFive.hinduTithi, "आश्विन शुक्ल पंचमी");
@@ -382,14 +377,23 @@ test("2029 Pithoragarh Sharad Navratri combines Katyayani and Kalaratri on the S
 });
 
 
-test("2029 monthly catalog inventory contains 346 event cards with 33 November entries", () => {
-  let total = 0;
+test("2029 inventory preserves 387 earlier cards and adds separate Magha and Chaturdashi Shraddha cards", () => {
+  let earlier = 0, total = 0;
+  const magha = [], chaturdashi = [];
   for (let month = 1; month <= 12; month++) {
     const monthEvents = JSON.parse(readFileSync(join(folder, "2029-" + String(month).padStart(2, "0") + ".json"), "utf8")).events;
+    const matches = monthEvents.filter(event => event.title === "मघा श्राद्ध");
+    magha.push(...matches.map(event => [month, event.date]));
     total += monthEvents.length;
-    if (month === 11) assert.equal(monthEvents.length, 33);
+    const special = monthEvents.filter(event => event.title === "चतुर्दशी श्राद्ध");
+    chaturdashi.push(...special.map(event => [month, event.date]));
+    earlier += monthEvents.length - matches.length - special.length;
+    if (month === 11) assert.equal(monthEvents.length, 35);
   }
-  assert.equal(total, 346); // General Purnima and fasting are separate; Kali Jayanti and Kalashtami are separate.
+  assert.deepEqual(magha, [[10, "2029-10-04"]]);
+  assert.equal(earlier, 387); // Includes ordinary Mahalaya, Purnima and Maha Bharani.
+  assert.deepEqual(chaturdashi, [[10, "2029-10-06"]]);
+  assert.equal(total, 389);
 });
 
 // Pithoragarh Drik reference supplied by owner on 6 December 2026:

@@ -136,8 +136,8 @@ jobs:
   rule-engine:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20
       - name: Install pinned Panchanga and crescent ephemeris engines
@@ -145,7 +145,7 @@ jobs:
       - name: Run year-independent festival rule engine tests
         run: node --test tests/festival-rule-engine.test.mjs tests/festival-observance-rules.test.mjs tests/annual-festival-review.test.mjs tests/hybrid-festival-year.test.mjs tests/chandra-darshan-evidence.test.mjs tests/direct-shravana-coverage.test.mjs
       - name: Check combined direct annual scopes without enabling publication
-        run: node --test tests/direct-annual-scope.test.mjs tests/sankashti-real-panchang-2026.test.js
+        run: node --test tests/direct-annual-scope.test.mjs tests/sankashti-real-panchang-2026.test.js tests/festival-extension-boundaries.test.mjs
       - name: Compare 2030 calculated candidates with the reviewed calendar
         run: node scripts/generate-annual-festival-review.mjs --year=2030 --source-year=2030
       - name: Validate actual 2031–2032 recurring year seam
@@ -218,13 +218,13 @@ jobs:
       - name: Measure real annual review and month calculation cost
         run: node scripts/benchmark-hybrid-festival-year.mjs
       - name: Upload annual review output
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: festival-annual-review-2031
           path: artifacts/festival-annual-review/2031-from-2030.json
           if-no-files-found: error
       - name: Upload 2030 comparison
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: festival-annual-review-2030
           path: artifacts/festival-annual-review/2030-from-2030.json

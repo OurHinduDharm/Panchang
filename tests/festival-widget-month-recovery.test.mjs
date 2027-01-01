@@ -2,9 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
+import {permitPublicWidget} from "../public-host-guard.mjs";
 import { inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards } from "../festival-public-scope.mjs";
 
 const source = (await readFile(new URL("../festival-widget.js", import.meta.url), "utf8"))
+  .replace(/^import \{permitPublicWidget\}[^\n]+\n/m, "")
   .replace(/^import \{inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards\}[^\n]+\n/m, "")
   .replace(/const tithiVyaptiModulePromise = import\([^\n]+\n[^\n]+\n  \}\);/,
     "const tithiVyaptiModulePromise = Promise.resolve(null);")
@@ -23,18 +25,23 @@ function node() {
 
 function fixture(fetchMonth, day = 25) {
   const mount = node();
-  const calls = new Map(), listeners = {}, intervals = [], requestOptions=[];
+  const calls = new Map(), listeners = {}, intervals = [], requestOptions=[], frames=[], scrolls=[];
+  let focused = null;
+  const win = {addEventListener(event,fn){listeners[event]=fn;}, requestAnimationFrame(fn){frames.push(fn);}, scrollY:1500, scrollTo(options){scrolls.push(options);}};
   let clock = new Date(2026,7,day,12);
   class AugustDate extends Date {
     constructor(...args) { super(...(args.length ? args : [clock.getTime()])); }
   }
   runInNewContext(source, {
     URL, Date: AugustDate, console, AbortController, setTimeout, clearTimeout,
-    setInterval(fn){intervals.push(fn);}, window:{addEventListener(event,fn){listeners[event]=fn;}},
-    inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards,
+    setInterval(fn){intervals.push(fn);}, window:win,
+    permitPublicWidget, inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards,
     Node: {TEXT_NODE:3,ELEMENT_NODE:1},
     document: {visibilityState:"visible",addEventListener(event,fn){listeners[event]=fn;},getElementById: () => mount, createElement(tag) {
       const el=node();
+      Object.defineProperty(el,"isConnected",{get:()=>Boolean(find(n=>n===el))});
+      el.focus=options=>{focused={el,options};};
+      el.getBoundingClientRect=()=>({top:-1000});
       // This fixture only exercises plain-text descriptions.
       if(tag==="template"){
         el.content={childNodes:[]};
@@ -60,7 +67,7 @@ function fixture(fetchMonth, day = 25) {
     }
   }
   function count(predicate,root=mount){return Number(predicate(root))+root.children.reduce((sum,c)=>sum+count(predicate,c),0);}
-  return {find, count, calls, requestOptions, tick(){intervals.forEach(fn=>fn());},
+  return {find, count, calls, requestOptions, scrolls, get focused(){return focused;}, flushFrames(){while(frames.length)frames.shift()();}, tick(){intervals.forEach(fn=>fn());},
     advance(ms){clock=new Date(clock.getTime()+ms);}, emit(event){listeners[event]?.();}, click(label) {
     const button = find(n => n.type === "button" && n.textContent.includes(label));
     assert.ok(button, "expected button: " + label);
@@ -164,4 +171,31 @@ test("failed visible month retries on reconnect without simultaneous loads",asyn
  assert.equal(h.calls.get("2026-08"),2);
  assert.equal(findClass(h,"name")?.textContent,"फिर उपलब्ध");
  assert.equal(findClass(h,"load-error"),undefined);
+});
+
+test("pagination alone focuses the current heading and resets scroll after layout", async () => {
+  const h=fixture(key=>key==="2026-08"?month([approved("2026-08-28","पहला पर्व")]):month([approved("2026-09-07","दूसरा पर्व")]));
+  await settle();
+  h.flushFrames();
+  assert.equal(h.scrolls.length,0);
+  assert.equal(h.focused,null);
+  h.click("अगले");
+  const nextTitle=findClass(h,"title");
+  assert.equal(h.focused.el,nextTitle);
+  assert.equal(h.focused.options.preventScroll,true);
+  assert.equal(h.scrolls.length,0);
+  h.flushFrames();
+  assert.equal(h.scrolls.length,1);
+  assert.equal(h.scrolls[0].top,400);
+  assert.equal(h.scrolls[0].behavior,"instant");
+  h.click("पिछले");
+  assert.equal(h.focused.el,findClass(h,"title"));
+  h.flushFrames();
+  assert.equal(h.scrolls.length,2);
+  h.click("अगले");
+  h.click("पिछले");
+  h.flushFrames();
+  assert.equal(h.scrolls.length,3,"the replaced page must not scroll");
+  h.advance(15*60000);h.tick();await settle();h.flushFrames();
+  assert.equal(h.scrolls.length,3,"automatic refresh must not scroll");
 });

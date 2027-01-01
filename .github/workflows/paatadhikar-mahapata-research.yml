@@ -12,6 +12,7 @@ on:
       - 'scripts/audit-mahapat-independent.py'
       - 'scripts/audit-mahapat-contact-conventions.py'
       - 'scripts/audit-mahapata-annual-release.py'
+      - 'scripts/audit-mahapata-extended-swiss.py'
       - 'special-punya-kaal*.mjs'
       - 'karana-kutuhula-*.mjs'
       - 'package*.json'
@@ -30,8 +31,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
       - name: Install pinned MIT-licensed astronomy engine
@@ -62,8 +63,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: aloistr/swisseph
           ref: 6fd0678e1ba819a01dae4964b85b7e7f38e5d689
@@ -77,25 +78,27 @@ jobs:
         run: gcc -O2 -fPIC -shared -o libswe.so swecl.c swedate.c swehel.c swehouse.c swejpl.c swemmoon.c swemplan.c sweph.c swephlib.c -lm -ldl
       - name: Verify the independent contacts and retain the diagnostics
         run: python3 scripts/audit-mahapat-independent.py swiss-audit/libswe.so --verify > "$RUNNER_TEMP/independent-mahapata.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: independent-mahapata
           path: ${{ runner.temp }}/independent-mahapata.json
 
   contact-conventions:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: pip install pyswisseph==2.10.3.2 scipy numpy
       - name: Recompute every published interval independently
-        run: python scripts/audit-mahapata-annual-release.py --verify > "$RUNNER_TEMP/annual-mahapata.json"
+        run: |
+          python scripts/audit-mahapata-annual-release.py --verify > "$RUNNER_TEMP/annual-mahapata.json"
+          python scripts/audit-mahapata-extended-swiss.py 2031 2050 --verify > "$RUNNER_TEMP/extended-mahapata.json"
       - name: Verify both reference conventions
         run: python scripts/audit-mahapat-contact-conventions.py > "$RUNNER_TEMP/contact-conventions.json"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mahapata-contact-conventions
           path: ${{ runner.temp }}/contact-conventions.json

@@ -207,42 +207,43 @@ test("a city-specific calculation failure never displays canonical dates for tha
 });
 
 
-test("secondary special calendar waits for the requested month, but explicit special links do not",async()=>{
-  const start=widget.indexOf("  let specialCalendar;");
-  const end=widget.indexOf("  const partialAnnualCache",start);
+test("monthly festival list no longer schedules the relocated Mahapata calendar",()=>{
+ assert.doesNotMatch(widget,/scheduleSpecialPunyaKaal\(/);
+ assert.match(widget,/getElementById\("special-punya-kaal"\)\?\.remove\(\)/);
+ assert.match(widget,/window\.location\.replace\(target\.href\)/);
+});
+
+test("annual observer cache retains the most recently used two city-years",async()=>{
+  const start=widget.indexOf("  const partialAnnualCache=new Map();");
+  const end=widget.indexOf("  async function loadMonth(",start);
   assert.ok(start>=0&&end>start);
-  const source=widget.slice(start,end).replace(
-    'await import("./monthly-special-punya-kaal.mjs").catch(()=>import("https://ourhindudharm.github.io/Panchang/monthly-special-punya-kaal.mjs"))',
-    "await loadModule()");
-  assert.ok(source.includes("await loadModule()"));
-  function setup(search="",hash=""){
-    const calls=[],section={hidden:false};
-    const h=new Function("calls","section","search","hash",`
-      let requestToken=1;
-      const document={getElementById:()=>section},window={location:{search,hash}};
-      const yearSelect={value:"2032"},monthSelect={value:"1"};
-      const getLocalLocation=()=>({}),eventsEl={};
-      const loadModule=async()=>{calls.push("import");return {createMonthlySpecialCalendar:()=>()=>calls.push("render")}};
-      `+source+`
-      return {schedule:scheduleSpecialPunyaKaal,navigate:()=>++requestToken};
-    `)(calls,section,search,hash);
-    return {...h,calls,section};
+  const names={A:[28.65,77.23,228],B:[19.076,72.877,14],C:[25.31668,83.01041,86]};
+  let active="A",cancelled=0;
+  const workerCalls=[];
+  const dependencies={
+    normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,
+    isPartialFestivalYear,partialFestivalMonth,
+    getLocalLocation:()=>{const [lat,lon,elevation]=names[active];return {name:active,lat,lon,elevation,timeZone:"Asia/Kolkata"};},
+    cancelLocalFestivalYear:()=>cancelled++,
+    loadLocalFestivalYear:async(year,{name})=>{
+      workerCalls.push(name);
+      const fixture=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+year+".json",import.meta.url)));
+      return {...fixture,locationScope:name,events:fixture.events.map(e=>({...e,observer:name}))};
+    }
+  };
+  const load=new Function(...Object.keys(dependencies),widget.slice(start,end)+"\nreturn loadPartialMonth;")(...Object.values(dependencies));
+  const signal=new AbortController().signal;
+  for(const name of ["A","B","A","C","A"]){
+    active=name;
+    const month=await load(2037,9,signal,()=>{});
+    assert.equal(month.locationName,name);
+    assert.ok(month.events.length>0&&month.events.every(e=>e.observer===name));
   }
-  let release;
-  const layout=new Promise(resolve=>{release=resolve;});
-  const normal=setup();
-  const pending=normal.schedule(2032,1,layout,1);
-  assert.equal(normal.section.hidden,true);
-  await Promise.resolve();
-  assert.deepEqual(normal.calls,[]);
-  release();await pending;
-  assert.deepEqual(normal.calls,["import","render"]);
-  let releaseOld;
-  const stale=setup(),oldLayout=new Promise(resolve=>{releaseOld=resolve;});
-  const old=stale.schedule(2032,1,oldLayout,1);
-  stale.navigate();releaseOld();await old;
-  assert.deepEqual(stale.calls,[]);
-  const focused=setup("?year=2032&month=01&special=mahapat");
-  await focused.schedule(2032,1,new Promise(()=>{}),1);
-  assert.deepEqual(focused.calls,["import","render"]);
+  assert.deepEqual(workerCalls,["A","B","C"]);
+  const before=cancelled, aborted=new AbortController();aborted.abort();
+  await assert.rejects(load(2037,9,aborted.signal,()=>{}),{name:"AbortError"});
+  assert.equal(cancelled,before);
+  active="B";
+  await load(2037,9,signal,()=>{});
+  assert.deepEqual(workerCalls,["A","B","C","B"]);
 });

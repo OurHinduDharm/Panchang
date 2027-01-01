@@ -3,7 +3,8 @@ import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles,normalizeAnnualIndexedIntervals,completeDay} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
-import {selectSaraswatiSouthDates} from "../saraswati-muhurta.mjs";
+import {selectSaraswatiSouthDates,selectMulaAvahanaDay} from "../saraswati-muhurta.mjs";
+import {getPlanetaryPosition,getAyanamsa} from "./annual-panchang-engine.mjs";
 export const SARASWATI_SLOTS=[
  ["देवी सरस्वती का आवाहन स्थापना","देवी सरस्वती का आवाहन / स्थापना","saraswati-mula-avahana","आश्विन, मूल नक्षत्र"],
  ["सरस्वती पूजा","सरस्वती पूजा","saraswati-purvashadha-puja","आश्विन, पूर्वाषाढ़ा नक्षत्र"],
@@ -48,6 +49,14 @@ export function selectSaraswatiDates(days,spans){
      for(let i=0;i<4;i++){
        const {start:lo,end:hi}=targets[i][0];
        const eligible=scope.filter(d=>ms(d.sunrise)<hi&&ms(d.nextSunrise)>lo);
+       if(i===0){
+         const selected=selectMulaAvahanaDay({start:lo,end:hi},scope,t=>{
+           const date=new Date(t);
+           return getPlanetaryPosition("Moon",date,getAyanamsa(date)).longitude;
+         });
+         if(selected)set(i,selected.date,selected.evidence);
+         continue;
+       }
        if(i===3){
          // Brahmanda Purana in Nirnayasindhu permits night udvasana
          // at the beginning of Shravana. Assign the local sunrise day.

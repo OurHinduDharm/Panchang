@@ -25,7 +25,12 @@ const ashtamiRules=[
  {title:"मासिक कृष्ण जन्माष्टमी",kind:"krishna",excludeRegular:"भाद्रपद",muhurtaRule:"janmashtami-nishita"},
  {title:"कालभैरव जयंती",key:"कालभैरव जयंती मासिक कालाष्टमी",kind:"bhairava",onlyRegular:"मार्गशीर्ष",muhurtaRule:"kalashtami-pradosh"}
 ].map(r=>({...r,index:22,paksha:"कृष्ण",tithi:"अष्टमी",ruleId:"ashtami-"+r.kind+"-guarded-date",
- source:"Existing ritual windows; Vrataraja night prevalence for Bhairava; unique qualified local overlap only; disputed cases held",
+ ruleVersion:r.kind==="krishna"?"1":"2",
+ source:({
+  kala:"Existing qualified Pradosha; Drik Panchang's published Vrataraj night-prevalence reading for the narrow earlier-night calendar-only case",
+  bhairava:"Existing annual night-vrata geometry; Nirnayasindhu II Margashirsha and Dharmasindhu I Ashtami for a calendar-only Jayanti when Madhyahna is complete and prior Pradosha is absent",
+  krishna:"Existing Nishitha and guarded night precedence"
+ })[r.kind],
  review:annual=>reviewDirectKrishnaAshtami(annual,r.kind)}));
 const darshaRule={
  title:"दर्श अमावस्या", index:29, paksha:"कृष्ण", tithi:"अमावस्या",
@@ -68,8 +73,8 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
   if(matches.length!==1||matches[0].title!=="शारदीय नवरात्र महाष्टमी — माँ महागौरी"||!matches[0].description?.trim()||!inPublicFestivalScope(matches[0]))
    throw Error("Missing Mahashtami content");
   templates.push(matches[0]);
-  ruleBindings.push({contentKey:mahaKey,ruleId:mahaRule,ruleVersion:"1",
-   source:"पुरश्चरणार्णव 11.238 एवं टीका; निर्णयसिन्धु एक घटिका और समयप्रकाश तीन मुहूर्त; only agreement of existing annual source policies; separate from monthly fast"});
+  ruleBindings.push({contentKey:mahaKey,ruleId:mahaRule,ruleVersion:"2",
+   source:"पुरश्चरणार्णव 11.238 एवं टीका; निर्णयसिन्धु एक घटिका और समयप्रकाश तीन मुहूर्त; source agreement for an isolated sunrise; धर्मसिन्धु, आश्विन, for the separate complete first day and Pithoragarh one-ghati calendar policy"});
  }
  const seam=window?{boundaries:[]}:reviewAdjacentMonthlyCycles(annual,{previous,next});
  const verified=side=>seam.boundaries.some(b=>b.side===side&&b.status==="context-validated-review-only");
@@ -103,9 +108,9 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
    if(rule.excludeRegular&&c?.monthKind==="regular"&&c.month===rule.excludeRegular)continue;
    if(rule.onlyRegular&&!(c?.monthKind==="regular"&&c.month===rule.onlyRegular))continue;
    if(includeMahaAshtami&&rule.index===7&&c?.month==="आश्विन"&&c.monthKind==="regular"&&c.cycleId){
-    const decision=reviewMahaAshtamiSourcePrecedence(c,byDate);
+    const decision=reviewMahaAshtamiSourcePrecedence(c,byDate,annual.location);
     const date=decision.selectedDate;
-    const identity={occurrenceId:mahaRule+"::"+c.cycleId,contentKey:mahaKey,ruleId:mahaRule,ruleVersion:"1"};
+    const identity={occurrenceId:mahaRule+"::"+c.cycleId,contentKey:mahaKey,ruleId:mahaRule,ruleVersion:"2"};
     inventory.records.push({...identity,mode:"automatic"});
     if(belongs(date)&&dates.includes(date)){
       automatic.records.push({...identity,date,selectedDate:date,calculationStatus:"selected",
@@ -143,10 +148,15 @@ export function calculateDirectMonthlyVrataBatch({annual,previous=null,next=null
     automatic.records.push({...identity,calculationStatus:"unresolved"});
     issues.push({occurrenceId,reason,...(c?.traditionAlternatives?.length&&{traditionAlternatives:c.traditionAlternatives})});continue;
    }
+   const localDay=byDate.get(selected), rise=ms(localDay?.sunrise), set=ms(localDay?.sunset);
+   const [tithiStart,tithiEnd]=c.cycleId.split("/").map(ms);
+   const bhairavaNightOnly=rule.kind==="bhairava"&&rise<set&&tithiStart<tithiEnd&&
+     (tithiStart>=rise+3*(set-rise)/5||tithiEnd<=rise+2*(set-rise)/5);
    automatic.records.push({...identity,date:selected,selectedDate:selected,calculationStatus:"selected",
     hinduTithi:(c.monthKind==="adhika"?"अधिक ":"")+c.month+" "+(rule.paksha??"शुक्ल")+" "+rule.tithi,
     calculationEvidence:JSON.stringify({cycleId:c.cycleId,windows:c.windows,reason:c.reason,selectionBasis:basis,
-     ...(rule.kind&&{ritualWindows:c.ritualWindows}),
+     ...(rule.kind&&{ritualWindows:c.ritualWindows,...(c.calendarLabelOnly&&{calendarLabelOnly:true})}),
+     ...(bhairavaNightOnly&&{bhairavaNightOnly:true}),
      ...(calendarException&&{calendarLabelOnly:true,traditionAlternatives:alternatives})})});
   }
  }

@@ -1,5 +1,5 @@
 // Pure helpers: dates and lunar longitudes supplied by the local Panchang.
-const ms=x=>new Date(x).getTime();
+const ms=x=>x==null||typeof x==="boolean"||(typeof x==="string"&&!x.trim())?NaN:new Date(x).getTime();
 const norm=x=>((x%360)+360)%360;
 const window=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&b>a?{start:new Date(a),end:new Date(b)}:null;
 
@@ -12,6 +12,43 @@ export function mulaFirstPadaAvahanaWindow(span,sunrise,sunset,moonAt){
   const x=norm(moonAt(a)),y=norm(moonAt(b));
   if(![x,y].every(Number.isFinite)||x<240||y<x||y>243+1/3)return null;
   return window(a,b);
+}
+
+// Dharmasindhu Ashvina Saraswati-pujana: the physical first-pada
+// owner's daylight is tested for six ghatis. If not fully covered,
+// select the following local sunrise day only when Mula's later padas
+// really overlap its daylight. This selects a ritual date, not an
+// exact third-/fourth-pada clock window.
+export function selectMulaAvahanaDay(span,days,moonAt){
+  const lo=ms(span?.start),hi=ms(span?.end);
+  if(!Number.isFinite(lo)||!Number.isFinite(hi)||hi<=lo||typeof moonAt!=="function"||!Array.isArray(days))return null;
+  const owners=days.filter(d=>ms(d?.sunrise)<=lo&&lo<ms(d?.nextSunrise));
+  if(owners.length!==1)return null;
+  const d=owners[0],r=ms(d.sunrise),s=ms(d.sunset),next=ms(d.nextSunrise);
+  if(!(r<s&&s<next)||!/^\d{4}-\d{2}-\d{2}$/.test(d.date))return null;
+  const onset=norm(moonAt(lo)),end=norm(moonAt(hi));
+  // The pinned scanner can introduce one minute of cursor offset.
+  // Require a complete physical Mula interval before choosing its day.
+  if(!Number.isFinite(onset)||!Number.isFinite(end)||onset<239.95||onset>240.05||
+     end<253+1/3-0.05||end>253+1/3+0.05)return null;
+  const primaryStart=s-144*60000;
+  if(r<=primaryStart&&lo<=primaryStart&&s<=hi&&
+     ![moonAt(primaryStart),moonAt(s)].every(Number.isFinite))return null;
+  const primary=mulaFirstPadaAvahanaWindow(span,d.sunrise,d.sunset,moonAt);
+  if(primary)return {date:d.date,evidence:"dharmasindhu-mula-first-pada-six-ghati",window:primary};
+  // Incomplete/missing longitude data is not evidence of a fallback.
+  // Verify the following local daylight from its actual solar events.
+  const nextDate=new Date(Date.parse(d.date+"T00:00:00Z")+86400000).toISOString().slice(0,10);
+  const candidates=days.filter(day=>day.date===nextDate&&ms(day.sunrise)===next);
+  if(candidates.length!==1)return null;
+  const f=candidates[0],fr=ms(f.sunrise),fs=ms(f.sunset),fn=ms(f.nextSunrise);
+  if(!(fr<fs&&fs<fn))return null;
+  const a=Math.max(lo,fr),b=Math.min(hi,fs);
+  if(!(a<b))return null;
+  const u=norm(moonAt(a)),v=norm(moonAt(b));
+  if(!Number.isFinite(u)||!Number.isFinite(v)||u<239.95||v>253+1/3+0.05||v<=243+1/3||u>=253+1/3||v<u)return null;
+  const window=mulaSecondPadaWindow(span,f.sunrise,f.sunset,moonAt);
+  return {date:f.date,evidence:"dharmasindhu-mula-following-day-later-pada",window};
 }
 
 // Find exact intersection with the second angular quarter of Mula.

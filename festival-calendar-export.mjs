@@ -1,5 +1,6 @@
 import {inPublicFestivalScope,publicDeviJayantiCards} from "./festival-public-scope.mjs";
 import {validPanchangDate} from "./panchang-event-links.mjs";
+const calendarKey = item => item.date + "|" + item.title.normalize("NFC").trim().replace(/\s+/g," ");
 
 const escapeText = value => String(value).replace(/\\/g,"\\\\").replace(/\r\n|\r|\n/g,"\\n").replace(/;/g,"\\;").replace(/,/g,"\\,");
 function fold(line) {
@@ -26,6 +27,8 @@ export function isMajorFestival(item) {
   const category = String(item?.category || "").trim();
   if (/^(प्रमुख पर्व|एकादशी|पूर्णिमा|अमावस्या|संक्रांति|संक्रान्ति|सङ्क्रान्ति|श्रावण सोमवार|महाविद्या जय(?:ं|न्)ती|अवतार जय(?:ं|न्)ती)$/.test(category)) return true;
   if (hasNamedLunarVrata(item)) return true;
+  // Keep Gita Jayanti in the monthly export when a legacy Mokshada card is split.
+  if (namedComponents(item).some(part => /^गीता जय(?:ं|न्)ती$/.test(part))) return true;
   if (namedComponents(item).some(part => /(?:^|\s)श्रावण सोमवार(?:\s+व्रत)?(?:\s*\([^()]+\))?$/.test(part))) return true;
   // Catalogues use different labels across years; also recognize named observances.
   if (/संक्रां?ति|संक्रान्ति|सङ्क्रान्ति/.test(title)) return true;
@@ -43,8 +46,8 @@ export function approvedCalendarEvents(data,year,month) {
   return publicDeviJayantiCards(data.events).filter(item => {
     if (!item || item.reviewStatus !== "approved" || !validPanchangDate(item.date) ||
         !item.date.startsWith(prefix) || typeof item.title !== "string" || !item.title.trim() ||
-        !inPublicFestivalScope(item) || !isMajorFestival(item) || /ग्रहण|grahan|eclipse/i.test(item.title + " " + (item.category || ""))) return false;
-    const key = item.date + "|" + item.title.trim();
+        !inPublicFestivalScope(item) || (item.specialPunyaKaalProfile==="chaitra-krishna-trayodashi-shatabhisha"&&["वारुणी योग","महावारुणी योग","महामहावारुणी योग"].includes(item.title)) || !isMajorFestival(item) || /ग्रहण|grahan|eclipse/i.test(item.title + " " + (item.category || ""))) return false;
+    const key = calendarKey(item);
     if (seen.has(key)) return false;
     seen.add(key); return true;
   });
@@ -87,7 +90,6 @@ export function isGoogleCalendarFestival(item) {
 }
 export function createFestivalCalendarLinks(eventsEl) {
   let approved = new Map(), monthlyEvents = [], filename = "";
-  const key = item => item.date + "|" + item.title.trim();
   // One optional bulk download after the list, not another button on each card.
   let footer, button;
   if (eventsEl) {
@@ -125,13 +127,13 @@ export function createFestivalCalendarLinks(eventsEl) {
   return {
     update(data,year,month) {
       monthlyEvents = approvedCalendarEvents(data,year,month);
-      approved = new Map(monthlyEvents.filter(isGoogleCalendarFestival).map(item=>[key(item),buildGoogleCalendarUrl(item)]));
+      approved = new Map(monthlyEvents.filter(isGoogleCalendarFestival).map(item=>[calendarKey(item),buildGoogleCalendarUrl(item)]));
       filename = monthlyEvents.length ? "OurHinduDharm-"+year+"-"+String(month).padStart(2,"0")+".ics" : "";
       if (footer) footer.hidden = !monthlyEvents.length;
     },
     urlFor(item) {
       if (!item || item.reviewStatus !== "approved" || item.isLocationEclipse || typeof item.title !== "string") return "";
-      return approved.get(key(item)) || "";
+      return approved.get(calendarKey(item)) || "";
     },
     monthlyDownload() {
       return monthlyEvents.length ? {filename,content:buildFestivalIcs(monthlyEvents)} : null;

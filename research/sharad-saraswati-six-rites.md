@@ -41,3 +41,25 @@ Primary text: https://whm.cdsharma.in/dharma-nirnay?g=ns&p=23&t=path . Comparati
 The review covers these scoped observances and the six Saraswati identities. A partial-year coverage pass does not certify every observance from 2026 to 2040. No push, merge, deployment, cache change, or source-data change is part of this review.
 
 For #853, [Nirnayasindhu, Navaratri Puja Vidhi](https://whm.cdsharma.in/dharma-nirnay?g=ns&p=23&t=path) supports repeating both rites on one day when one tithi is skipped. [Dharmasindhu, Tithi Nirnaya](https://whm.cdsharma.in/dharma-nirnay?g=ds&p=2&t=path) requires the tithi at the rite's prescribed kala. Neither passage establishes full Madhyahna as the particular kala of these ordinary Devi forms, nor the proposed first-complete-day choice on two sunrises. The five remain draft candidates.
+
+## 2027-01-01 public draft rebase and Avahana source-profile audit
+
+The Sanskrit [Dharmasindhu, Saraswati-pujana](https://www.transliteral.org/pages/z80501061101/view) (primary digital text, printed scan not independently checked in this pass) confirms that the first Mula pada must pervade all three muhurta before sunset; when this is insufficient or the first pada is at night, the next day in the second or later padas is designated. The existing Nirnayasindhu learned first-pada view is a distinct rule; absent a source-selection decision it must not be silently combined with the Dharmasindhu sunset-relative rule.
+
+The previous annual selector accepted any positive evening overlap of the whole Mula span. It now uses the explicit Dharmasindhu profile and actual angular lunar longitude in both annual and monthly paths, requires a complete physical nakshatra and local sunrise-day ownership, and emits a date-only candidate for later (third or fourth) pada fallback without inventing a timing. The 2035 second-pada witness is compatible with the exact angular interval and sunrise clipping. The date-only profile records only source-specific evidence; legacy approved dates and all other main-branch event rows must remain unchanged. Three muhurta = 144 minutes follows the draft's existing convention, pending a printed-edition review of its implementation.
+
+Pinned Panchang engine, canonical Pithoragarh (IST; raw scanner onset can lag about one minute):
+
+| Mula onset date | First angular pada end | Sunset | overlap of first pada with pre-sunset 144 minutes | source-specific following-day candidate | retained legacy/draft date |
+| --- | --- | --- | --- | --- | --- |
+| 2026-10-16 06:48 | 13:31 | 17:37 | 0 | Oct 17 (fourth pada at sunrise) | Oct 16 |
+| 2029-10-12 16:56 | 22:38 | 17:41 | ~45 min | Oct 13 (third pada at sunrise) | Oct 13 |
+| 2035-10-07 19:41 | Oct 08 02:23 | 17:47 | 0 | Oct 08 (second pada) | Oct 08 |
+| 2038-10-04 08:11 | 13:54 | 17:51 | 0 | Oct 05 (fourth pada at sunrise) | Oct 04 (draft) |
+| 2040-10-11 17:23 | 23:07 | 17:42 | ~19 min | Oct 12 (third pada at sunrise) | Oct 11 (draft) |
+
+The revised annual 2029 Avahana date therefore agrees with the approved Oct 13 card; no exact third-pada time is claimed. Fresh Pithoragarh date-only samples across 2031–2040 yielded six identities each, and match the prior draft's Avahana dates for eight of ten years; the two discrepancies above are **release blockers**, not approved date corrections. The 2026 difference is consistent with the separate first-pada-only view but remains unresolved as an intended publication tradition. Principal Purvashadha Puja has no proven universal dual-day or exact timing precedence. The 2029 approved Oct 14 date is still held against the experimental candidate Oct 13; its much longer daylight overlap supports the approved date but does not establish a universal rule. Balidan and Visarjana dual-day timing precedence and source-specific first-prahara restriction remain separate from verified physical nakshatra/pada intervals.
+
+Reconciled the draft with public main 8e3c2ffa (288 commits behind, 14 conflicting files). All 3,637 main partial-calendar rows across 2031–2040 are preserved unchanged, with the six existing draft candidates per year appended; no new publication or approval. The two divergent future Avahana candidates are not substituted in draft cache. An exact-head release audit must regenerate and explicitly disposition those cache discrepancies before main merge. The 390px Chromium browser test against the local checked-out implementation verified all six 2035 cards and the 2033 September-to-October cycle, including the observed angular Avahana/Visarjana windows and absence of invented Balidan time. These are UI regression results, not scriptural approval of the experimental principal-puja timing. Restored the current browser readiness selector and used the Playwright browser-only install (previous apt MS repository HTTP 403 was runner setup, not a rule failure).
+
+Keep the PR draft until source-selection, remaining date/timing decisions and exact-head public CI are resolved. Do not publish these research candidates or override approved legacy monthly card dates.

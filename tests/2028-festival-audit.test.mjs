@@ -326,3 +326,21 @@ test("2028 Ekadanta Sankashti uses the established neither-moonrise later-day ru
   const end=Date.parse(b.tithiIntervals.find(t=>t.tithi==="चतुर्थी").endTime);
   assert.ok(Date.parse(a.moonrise)<start&&start<end&&end<Date.parse(b.moonrise));
 });
+
+test("Official Simhastha opening and closing bracket the separately listed 2027 bathing events",() => {
+  const open = JSON.parse(readFileSync(join(folder, "2026-10.json"), "utf8")).events;
+  const year = JSON.parse(readFileSync(join(folder, "2027-08.json"), "utf8")).events;
+  const match = (list, ceremony) => list.filter(event => event.title.includes("सिंहस्थ कुंभ") && event.title.includes(ceremony));
+  for (const [cards, date, link] of [
+    [match(open, "ध्वजारोहण"), "2026-10-31", "dhwajaarohan-ceremony"],
+    [match(events, "ध्वजावतरण"), "2028-07-24", "dhwajavatarana-and-flag-lowering"]
+  ]){
+    assert.equal(cards.length, 1);
+    assert.equal(cards[0].date, date);
+    assert.equal(cards[0].sourceUrl, "https://simhasthamahakumbh.maharashtra.gov.in/" + link);
+    assert.equal(cards[0].reviewStatus, "approved");
+    assert.ok(!cards[0].muhurtaRule && !cards[0].hinduTithi);
+  }
+  assert.equal(match(year, "ध्वजावतरण").length, 0);
+  assert.equal(match(year, "पर्वकाल स्नान")[0].date, "2027-08-17");
+});

@@ -1,3 +1,4 @@
+import {isSupportedTaraYear} from "../research/tara-public-year-range.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -32,10 +33,14 @@ test("Agastya row displays deferred next rise and set and links to annual year w
   assert.equal([...card.matchAll(/href="\$\{annualTaraPageUrl\(\)\}"/g)].length,1);
   const start=source.indexOf("function annualTaraPageUrl()");
   const end=source.indexOf("function createPlanetCard",start);
-  const make=new Function("getLocation","getSelectedDate",source.slice(start,end)+"\nreturn annualTaraPageUrl;")(()=>({cityProfileKey:"delhi"}),()=>"2031-06-10");
-  const url=new URL(make());
-  assert.equal(url.searchParams.get("year"),"2031");
-  assert.equal(url.searchParams.get("city"),"delhi");
+  const make=new Function("getLocation","getSelectedDate","isSupportedTaraYear",source.slice(start,end)+"\nreturn annualTaraPageUrl;");
+  const urlFor=year=>new URL(make(()=>({cityProfileKey:"delhi"}),()=>year+"-06-10",isSupportedTaraYear)());
+  for(const year of [2031,2050]) {
+    const url=urlFor(year);
+    assert.equal(url.searchParams.get("year"),String(year));
+    assert.equal(url.searchParams.get("city"),"delhi");
+  }
+  assert.equal(urlFor(2051).searchParams.has("year"),false);
   assert.doesNotMatch(card,/new Worker|annual-tara-runtime|agastya-arghya-pithoragarh/);
 });
 

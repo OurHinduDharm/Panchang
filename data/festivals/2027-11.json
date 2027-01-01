@@ -121,6 +121,19 @@
     {
       "date": "2027-11-10",
       "dateLabel": "10 नवंबर",
+      "title": "ईगास-बग्वाल / बूढ़ी दिवाली",
+      "description": "उत्तराखण्ड में देवोत्थानी एकादशी के अवसर पर ईगास-बग्वाल मनाई जाती है। दीप जलाने, लोकगीत और भैलो खेलने की परंपरा है।",
+      "category": "उत्तराखण्ड लोकपर्व",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "sourceName": "उत्तराखण्ड शासन — 2027 सार्वजनिक अवकाश अधिसूचना, अनुसूची 1",
+      "sourceUrl": "https://uttarakhandnewsnetwork.com/wp-content/uploads/2026/12/uttarakhand-holiday-list-2027.pdf#page=1",
+      "secondarySourceName": "लोक भवन उत्तराखण्ड — ईगास-बग्वाल",
+      "secondarySourceUrl": "https://governoruk.gov.in/19-11-2026-governor-extends-greetings-to-the-people-of-uttarakhand-on-the-occasion-of-igas-bagwal/"
+    },
+    {
+      "date": "2027-11-10",
+      "dateLabel": "10 नवंबर",
       "title": "देवोत्थानी एकादशी (स्मार्त)",
       "description": "कार्तिक शुक्ल एकादशी पर भगवान विष्णु के योगनिद्रा से जागरण और चातुर्मास-समापन की परंपरा है। व्रत, विष्णु-पूजन, तुलसी-शालिग्राम आराधना और द्वादशी पारण किया जाता है। <a href=\"https://ourhindudharm.blogspot.com/2013/11/About-Shree-Hari-Prabodhini-Ekaadashi.html\" target=\"_blank\" rel=\"noopener noreferrer\">देवोत्थानी एकादशी का महत्व पढ़ें</a> <a href=\"http://ourhindudharm.blogspot.com/2014/10/About-Ekadashi-Vrat-Vidhan.html\" target=\"_blank\" rel=\"noopener noreferrer\">एकादशी व्रत का पवित्र विधान</a>",
       "category": "एकादशी",
@@ -245,6 +258,18 @@
       "hinduTithi": "कार्तिक शुक्ल पूर्णिमा",
       "sourceName": "Drik Panchang — Dev Deepawali 2027",
       "sourceUrl": "https://www.drikpanchang.com/diwali/dev-diwali/dev-deepawali-date-time.html?lang=en&year=2027"
+    },
+    {
+      "date": "2027-11-13",
+      "dateLabel": "13 नवंबर",
+      "title": "कार्तिक पूर्णिमा व्रत",
+      "description": "कार्तिक पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "कार्तिक शुक्ल पूर्णिमा",
+      "sourceName": "Drik Panchang — पिथौरागढ़, पूर्णिमा व्रत 2027",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?geoname-id=1259503&year=2027"
     },
     {
       "date": "2027-11-14",
@@ -438,6 +463,18 @@
       "category": "देवी जयंती",
       "reviewStatus": "approved",
       "hinduTithi": "मार्गशीर्ष कृष्ण चतुर्दशी"
+    },
+    {
+      "date": "2027-11-27",
+      "dateLabel": "27 नवंबर",
+      "title": "दर्श अमावस्या",
+      "description": "अपराह्ण में अमावस्या की व्याप्ति के अनुसार दर्श-श्राद्ध का दिन। पितरों के निमित्त तर्पण और दान की परंपरा है।",
+      "category": "अमावस्या",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "मार्गशीर्ष कृष्ण अमावस्या",
+      "sourceName": "पिथौरागढ़ की गणना · धर्मसिन्धु, दर्श-निर्णय",
+      "sourceUrl": "https://whm.cdsharma.in/dharma-nirnay?g=ds&p=5&t=path"
     },
     {
       "date": "2027-11-28",

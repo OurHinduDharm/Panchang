@@ -100,6 +100,8 @@ const isMonthlyPair=t=>/^(?:मासिक कालाष्टमी\s*\/\s*�
 const isBhairava=t=>/^(?:कालभैरव जयंती|कालभैरवाष्टमी)(?:\s*\(कालभैरव जयंती\)|\s*\/\s*मासिक कालाष्टमी)?$/.test(t);
 const isAnnualKrishna=t=>/^श्री\s*कृष्ण जन्माष्टमी(?:$|[\s,(/—-])/.test(t)&&!/वैष्णव|गौण|इस्कॉन/i.test(t);
 function ownAshtamiRule(event,rule){
+  if(rule===kalaRule&&event.muhurtaRule==="kalashtami-calendar-only")return event;
+  if(rule===krishnaRule&&event.muhurtaRule==="monthly-krishna-calendar-only")return event;
   const other=rule===kalaRule?krishnaRule:kalaRule;
   const ids=Array.isArray(event.muhurtaRules)?event.muhurtaRules:[event.muhurtaRule];
   const cleaned=[...new Set([rule,...ids.filter(id=>id&&id!==other)])];
@@ -349,4 +351,25 @@ export function mergeMonthlySaraswatiCards(stored,computed,preferReviewed=true){
     }
   }
   return uniqueMonthlyFestivalCards(out);
+}
+
+const kumaonSolarAssociations = new Map([
+  ["मकर","उत्तरायणी / घुघुतिया"],["मीन","फूलदेई"],["मेष","बिखौती"],
+  ["कर्क","श्रावणी हरेला"],["सिंह","घी संक्रांति / ओलगिया"],["कन्या","खतड़ुवा"]
+]);
+const kumaonKnownPlaces = /^(?:almora|pithoragarh|nainital|haldwani|bageshwar|champawat|rudrapur|kashipur|udham singh nagar|ramnagar|अल्मोड़ा|अल्मोड़ा|पिथौरागढ़|पिथौरागढ़|नैनीताल|हल्द्वानी|बागेश्वर|चम्पावत|चंपावत|रुद्रपुर|काशीपुर|ऊधम सिंह नगर|उधम सिंह नगर|रामनगर)(?:\s+district|\s+जिला)?$/iu;
+const kumaonPlaceKey = value => String(value??"").normalize("NFC").trim().replace(/\s+/g," ");
+// Regional solar-month associations, not a date rule or a puṇyakāla.
+// https://ignca.gov.in/coilnet/utrn0005.htm
+// https://ignca.gov.in/coilnet/utrn0036.htm
+// https://nainital.nic.in/culture-heritage/
+export function kumaonSolarFestivalNote(event, location) {
+  if(!location||kumaonPlaceKey(location.countryCode).toLowerCase()!=="in"||
+     !/^(?:uttarakhand|उत्तराखण्ड|उत्तराखंड)$/iu.test(kumaonPlaceKey(location.state)))return "";
+  const place=kumaonPlaceKey(location.city||location.name?.split(",")[0]);
+  if(!kumaonKnownPlaces.test(place)&&!kumaonKnownPlaces.test(kumaonPlaceKey(location.district)))return "";
+  const primary=kumaonPlaceKey(event?.title).split(/\s*\/\s*/)[0];
+  const sign=/^(मकर|मीन|मेष|कर्क|सिंह|कन्या) संक्रा(?:ंति|न्ति)$/.exec(primary)?.[1];
+  const association=kumaonSolarAssociations.get(sign);
+  return association?"कुमाऊँ की परम्परा: "+association+" इस सौर मास के आरम्भ से जुड़ा है। लोकपर्व का दिन स्थानीय परम्परा से तय होता है।":"";
 }

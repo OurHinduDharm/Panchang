@@ -1,15 +1,18 @@
-import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,saraswatiCardKey,uniqueMonthlyFestivalCards} from "./festival-public-scope.mjs";
+import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
+import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,saraswatiCardKey,uniqueMonthlyFestivalCards,kumaonSolarFestivalNote} from "./festival-public-scope.mjs";
 import {publishedYearNavigation, syncPublishedYearOptions,isPartialPublishedYear} from "./festival-public-years.mjs";
 import {partialFestivalMonth,isPartialFestivalYear} from "./festival-partial-year.mjs";
 import {normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,loadLocalFestivalYear,cancelLocalFestivalYear} from "./festival-local-year-client.mjs";
 import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
 
-import {mulaFirstPadaAvahanaWindow,mulaSecondPadaWindow,principalSaraswatiWindow,shravanaFirstPadaWindow,selectSaraswatiSouthDates} from "./saraswati-muhurta.mjs";
+import {selectMulaAvahanaDay,principalSaraswatiWindow,shravanaFirstPadaWindow,selectSaraswatiSouthDates} from "./saraswati-muhurta.mjs";
 import tzLookup from "./vendor/tz-lookup-11.8.0.mjs";
 import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay,isValidTimeZone} from "./location-timezone.mjs";
 
+import {permitPublicWidget} from "./public-host-guard.mjs";
 (function(){
   "use strict";
+  if(!permitPublicWidget(window,document,"#ohd-monthly-festivals","https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html"))return;
   // सार्वजनिक दृश्य में केवल स्वीकृत प्रविष्टियाँ; ?review=1 से समीक्षा संकेत दिखते हैं।
   // Blogger page editor may drop or ignore a stylesheet link in the page body.
   // Ensure the shared stylesheet is attached even when the HTML link is stripped.
@@ -18,7 +21,24 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     var cssLink=document.createElement("link");
     cssLink.rel="stylesheet";cssLink.href=cssHref;document.head.appendChild(cssLink);
   }
+  // The separate Shubh Muhurat page is now the only Mahapata calendar.
+  document.getElementById("special-punya-kaal")?.remove();
+  document.getElementById("special-punya-kaal-sentinel")?.remove();
   var pageParams=new URLSearchParams(window.location.search);
+  // Preserve bookmarks to the former Mahapata section, not ordinary festival links.
+  var oldVaruniType=({"वारुणी योग":"varuni","महावारुणी योग":"mahavaruni","महामहावारुणी योग":"mahamahavaruni"})[pageParams.get("focusTitle")];
+  var oldVaruniDate=pageParams.get("focus")||"";
+  var legacyDate=pageParams.get("specialFocus")||(oldVaruniType?oldVaruniDate:""),legacyType=pageParams.get("specialType")||oldVaruniType||"";
+  var legacyPrecise= /^202[6-9]-\d{2}-\d{2}$|^2030-\d{2}-\d{2}$/.test(legacyDate)&&["vyatipata-mahapat","vaidhriti-mahapat","varuni","mahavaruni","mahamahavaruni"].includes(legacyType);
+  var legacyRequested=pageParams.has("specialFocus")||pageParams.has("specialType");
+  if(legacyPrecise||(!legacyRequested&&(window.location.hash==="#special-punya-kaal"||pageParams.get("special")==="mahapat"))){
+    var target=new URL("https://ourhindudharm.blogspot.com/p/shubh-muhurat.html");
+    var legacyYear=legacyPrecise?legacyDate.slice(0,4):pageParams.get("year"),legacyMonth=legacyPrecise?legacyDate.slice(5,7):pageParams.get("month");
+    if(/^202[6-9]$|^2030$/.test(legacyYear||""))target.searchParams.set("year",legacyYear);
+    if(/^(0?[1-9]|1[0-2])$/.test(legacyMonth||""))target.searchParams.set("month",String(legacyMonth).padStart(2,"0"));
+    if(legacyPrecise){target.searchParams.set("specialFocus",legacyDate);target.searchParams.set("specialType",legacyType);}
+    target.hash="special-punya-kaal";window.location.replace(target.href);return;
+  }
   var focusDate=pageParams.get("focus")||"";
   var focusTitle=pageParams.get("focusTitle")||"";
   var focusPending=/^\d{4}-\d{2}-\d{2}$/.test(focusDate);
@@ -67,7 +87,7 @@ import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOf
     var list=document.createElement("ul");list.style.cssText="margin:0;padding-left:20px";
     [
       ["पहले अपना नगर चुनें: ","सूर्योदय, सूर्यास्त, चंद्रोदय और पूजा-मुहूर्त स्थान के अनुसार बदल सकते हैं।"],
-      ["पर्व-तिथि: ","2026–2030 की प्रकाशित पर्व-तिथियाँ स्थिर हैं। 2031–2040 में उपलब्ध पर्वों की तिथियाँ चुने हुए भारतीय शहर के अनुसार गणना की जाती हैं।"],
+      ["पर्व-तिथि: ","2026–2030 की प्रकाशित पर्व-तिथियाँ स्थिर हैं। 2031–2050 में उपलब्ध पर्वों की तिथियाँ चुने हुए भारतीय शहर के अनुसार गणना की जाती हैं।"],
       ["मुहूर्त की गणना: ","प्रत्येक उपलब्ध मुहूर्त चुने गए नगर के खगोलीय समय और संबंधित तिथि-व्याप्ति से निकाला जाता है।"],
       ["विधि और पंचांग: ","पर्व के उपलब्ध लेख और “इस दिन का पंचांग देखें” लिंक से विस्तृत जानकारी खोलें।"]
     ].forEach(function(pair){
@@ -234,6 +254,7 @@ function installQueryClear(input, label) {
     return Number.isFinite(value)&&Math.abs(value)<=limit?value:NaN;
   }
   function chooseMonthlyCity(location,id){
+    ++locationSearchGeneration;
     if(id){
       try{window.localStorage.setItem(publicCityPreferenceKey,id);}catch(_){}
     }
@@ -280,7 +301,8 @@ function installQueryClear(input, label) {
     try{
       if(isPartialPublishedYear(Number(yearSelect.value))){
         var indexed=await withPublicCityPreference(module=>module.searchPublicFestivalCities(query));
-        if(searchGeneration!==locationSearchGeneration||controller.signal.aborted)return;
+        if(searchGeneration!==locationSearchGeneration)return;
+        if(controller.signal.aborted)throw new Error("Location search timed out");
         if(indexed?.length){
           indexed.forEach(choice=>locationSuggestions.appendChild(publicCityOption(choice,searchGeneration)));
           locationStatus.textContent="नीचे दिए शहरों में से अपना शहर चुनें।";
@@ -292,23 +314,29 @@ function installQueryClear(input, label) {
       if(!response.ok) throw new Error("HTTP_"+response.status);
       var places=await response.json();
       if(searchGeneration!==locationSearchGeneration)return;
+      if(controller.signal.aborted)throw new Error("Location search timed out");
       if(!Array.isArray(places))throw new Error("Invalid location search response");
-      if(!places.length){
-        locationStatus.textContent="स्थान नहीं मिला। नाम थोड़ा बदलकर खोजें।";
-        return;
-      }
+      var seenPlaces=new Set();
       places.forEach(function(place){
-        if(!place||typeof place!=="object")return;
+        if(!place||typeof place!=="object"||Array.isArray(place))return;
+        var label=String(place.display_name||place.name||"").trim();
+        if(!label)return;
+        var lat=parseSearchCoordinate(place.lat,90),lon=parseSearchCoordinate(place.lon,180);
+        var key=JSON.stringify([label.normalize("NFC"),lat,lon]);
+        if(seenPlaces.has(key))return;
+        seenPlaces.add(key);
         var button=document.createElement("button");
         button.type="button";
         button.setAttribute("role","option");
-        button.textContent=place.display_name||place.name||query;
+        button.textContent=label;
         button.addEventListener("click",async function(){
           if(searchGeneration!==locationSearchGeneration)return;
+          // Even a rejected choice supersedes an earlier pending city lookup.
+          var selection=++locationSelectionGeneration,publicId=null;
           var address=place.address||{};
           var selected={
-            name:place.display_name||place.name||query,
-            lat:parseSearchCoordinate(place.lat,90),lon:parseSearchCoordinate(place.lon,180),elevation:0,elevationStatus:"unknown",
+            name:label,
+            lat:lat,lon:lon,elevation:0,elevationStatus:"unknown",
             state:address.state||address.state_district||address.region||"",
             city:address.city||address.town||address.village||address.municipality||place.name||query,
             country:address.country||"",
@@ -326,7 +354,6 @@ function installQueryClear(input, label) {
             locationStatus.textContent="इस स्थान का समय क्षेत्र निर्धारित नहीं हो सका। दूसरा परिणाम चुनें।";
             return;
           }
-          var selection=++locationSelectionGeneration,publicId=null;
           if(selected.countryCode==="in"){
             var publicCity=await withPublicCityPreference(module=>module.resolveShareablePublicCity(selected));
             if(selection!==locationSelectionGeneration||searchGeneration!==locationSearchGeneration)return;
@@ -337,7 +364,7 @@ function installQueryClear(input, label) {
           }
           if(isPartialPublishedYear(Number(yearSelect.value))){
             if(selected.timeZone!=="Asia/Kolkata"){
-              locationStatus.textContent="2031–2040 के लिए अभी भारतीय समय-क्षेत्र का शहर चुनें।";
+              locationStatus.textContent="2031–2050 के लिए अभी भारतीय समय-क्षेत्र का शहर चुनें।";
               return;
             }
             if(selected.elevationStatus==="unknown"){
@@ -349,7 +376,7 @@ function installQueryClear(input, label) {
         });
         locationSuggestions.appendChild(button);
       });
-      locationStatus.textContent="नीचे दिए परिणामों में से अपना स्थान चुनें।";
+      locationStatus.textContent=seenPlaces.size?"नीचे दिए परिणामों में से अपना स्थान चुनें।":"स्थान नहीं मिला। नाम थोड़ा बदलकर खोजें।";
     }catch(error){
       if(searchGeneration!==locationSearchGeneration)return;
       console.warn("Location search failed:",error);
@@ -711,6 +738,11 @@ function installQueryClear(input, label) {
     }catch(error){console.warn("Radha Kund local muhurta unavailable",error);}
   }
 
+  function isAshadhaGhataStart(item){
+    if(item.navratriFamily==="ashadha-gupta"&&item.navratriTithiIndex===0) return true;
+    return /^आषाढ़\s+शुक्ल\s+प्रतिपदा(?:\s|$)/.test(String(item.hinduTithi||"").trim()) &&
+      /^आषाढ़\s+गुप्त\s+नवरात्र(?:ि)?\s+प्रार(?:ंभ|म्भ)(?=$|[\s—–-])/.test(String(item.title||"").trim());
+  }
   async function appendMuhurta(item,dateIso,content,token){
     if(["राधाकुण्ड स्नान","राधाकुंड स्नान","राधा कुण्ड स्नान","राधा कुंड स्नान"].includes(String(item.title||"").trim())){
       return appendRadhaKundSnan(dateIso,content,token);
@@ -746,6 +778,10 @@ function installQueryClear(input, label) {
       if(ruleIds.indexOf("masik-shivaratri-four-prahar")===-1) ruleIds.push("masik-shivaratri-four-prahar");
     }
     var eventTitle=String(item.title||"");
+    if(isAshadhaGhataStart(item)){
+      ruleIds=ruleIds.filter(function(rule){return rule!=="ghata-sthapana"&&rule!=="ashadha-ghata-pratipada";});
+      ruleIds.push("ashadha-ghata-pratipada");
+    }
     // कालाष्टमी का प्रदोष-पूजन जन्माष्टमी के निशीथ मुहूर्त से अलग है।
     // सार्वजनिक प्रक्षेपण में दोनों अनुष्ठानों के अलग कार्ड होते हैं।
     if(/कालाष्टमी|कालभैरव/i.test(eventTitle)&&ruleIds.indexOf("kalashtami-pradosh")===-1){
@@ -789,6 +825,9 @@ function installQueryClear(input, label) {
         followingDate.setUTCDate(followingDate.getUTCDate()+2);
         return values.panchangLib.getPanchangam(followingDate,values.observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(followingDate,values.location.timeZone),calendarType:"purnimanta"});
       },values.location.timeZone);
+      if(usableRules.some(function(ruleItem){return ruleItem.muhurtaRule==="ashadha-ghata-pratipada";})){
+        context.ashadhaGhataDays=[values.p,values.next];
+      }
       if(usableRules.some(function(ruleItem){return ruleItem.muhurtaRule==="sankranti-punya-kala";})){
         context.sankrantiMoment=findSankrantiMoment(values,item,dateIso);
         context.sankrantiRashiIndex=getSankrantiRashiIndex(item);
@@ -996,7 +1035,7 @@ function installQueryClear(input, label) {
     // Repeated Navami can put the only Dashami sunrise just beyond this
     // default range. Include that local day, not just its tithi fragments.
     end.setUTCDate(end.getUTCDate()+1);
-    var found=[],avahanScheduled=false;
+    var found=[],mulaEvidence=new Map(),mulaLibrary=null;
     var pujaScheduled=false,balidanScheduled=false,visarjanaScheduled=false;
     var localObservanceDays=[],tithiEvidence={8:new Map(),9:new Map()},observanceLocationName="";
     function rememberTithiIntervals(panchang){
@@ -1020,20 +1059,23 @@ function installQueryClear(input, label) {
       }
       return end>start?{start:new Date(start),end:new Date(end)}:null;
     }
-    function findNakshatraCivilDayInterval(panchang,dateIso,name){
-      var rows=Array.isArray(panchang&&panchang.nakshatras)?panchang.nakshatras:[];
-      var timeZone=getLocationTimeZone();
-      var dayStart=zonedDateTimeToUtc(dateIso,0,0,timeZone);
-      var dayEnd=zonedDateTimeToUtc(addIsoCalendarDays(dateIso,1),0,0,timeZone);
-      for(var ri=0;ri<rows.length;ri++){
-        var row=rows[ri],a=new Date(row&&row.startTime),b=new Date(row&&row.endTime);
-        if(row&&normalizedPanchangName(row.index,"nakshatra")===name&&Number.isFinite(a.getTime())&&Number.isFinite(b.getTime())&&b>a&&b>dayStart&&a<dayEnd) return {start:a,end:b};
-      }
-      return null;
+    function rememberMula(panchang){
+      (Array.isArray(panchang?.nakshatras)?panchang.nakshatras:[]).forEach(function(row){
+        if(row?.index!==18||row.startTime==null||row.endTime==null)return;
+        var a=new Date(row.startTime),b=new Date(row.endTime);
+        if(!Number.isFinite(+a)||!Number.isFinite(+b)||b<=a)return;
+        mulaEvidence.set(+a+"|"+(+b),{start:a,end:b});
+      });
     }
-    function clockRange(a,b){
-      var fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:getLocationTimeZone(),hour:"2-digit",minute:"2-digit",hour12:true});
-      return fmt.format(a)+"–"+fmt.format(b)+" (स्थानीय समय)";
+    function completeMulaSpan(){
+      var rows=Array.from(mulaEvidence.values()).sort((a,b)=>a.start-b.start);
+      if(!rows.length)return null;
+      var a=rows[0].start,b=rows[0].end;
+      for(var i=1;i<rows.length;i++){
+        if(rows[i].start>b)return null;
+        if(rows[i].end>b)b=rows[i].end;
+      }
+      return b>a?{start:a,end:b}:null;
     }
     for(var cursor=new Date(start);cursor<=end;cursor.setUTCDate(cursor.getUTCDate()+1)){
       if(token!==requestToken) return [];
@@ -1050,57 +1092,11 @@ function installQueryClear(input, label) {
         localObservanceDays.push({date:iso,sunrise:p.sunrise,sunset:p.sunset,nextSunrise:nextSunrise.toISOString()});
         rememberTithiIntervals(p);
         rememberTithiIntervals(values.next);
+        rememberMula(p);
+        rememberMula(values.next);
+        mulaLibrary=values.panchangLib;
       }
       if(values.location&&values.location.name)observanceLocationName=values.location.name;
-      // Dharmasindhu requires Mula's FIRST pada throughout all six
-      // ghatis before sunset. Any overlap with the whole nakshatra is insufficient.
-      var mulaWindow=findNakshatraCivilDayInterval(p,iso,"मूल");
-      if(!avahanScheduled&&mulaWindow&&
-        mulaWindow.start>=zonedDateTimeToUtc(iso,0,0,getLocationTimeZone())){
-        try{
-          var mulaAstro=await import("https://esm.sh/astronomy-engine@2.1.19");
-          if(token!==requestToken)return [];
-          var primaryAvahana=mulaFirstPadaAvahanaWindow(mulaWindow,sunrise,sunset,function(ms){
-            var instant=new Date(ms);
-            return mulaAstro.EclipticGeoMoon(instant).lon-values.panchangLib.getAyanamsa(instant);
-          });
-          if(primaryAvahana){
-            addSaraswatiEvent(found,iso,"देवी सरस्वती का आवाहन / स्थापना","मूल नक्षत्र के प्रथम पाद में आवाहन / स्थापना। सूर्यास्त से पहले के तीन मुहूर्त।","avahana","मूल का प्रथम पाद",values.location&&values.location.name);
-            setSaraswatiTimeWindow(found[found.length-1],primaryAvahana.start,primaryAvahana.end,"आवाहन का मुहूर्त");
-            found[found.length-1].muhurtaInstant=primaryAvahana.start.toISOString();
-            avahanScheduled=true;
-          }
-        }catch(_){/* No primary time without valid astronomical evidence. */}
-        // The source allows later padas. Only the vetted second-pada time
-        // template is displayed by this widget; no exact third-pada claim.
-        if(!avahanScheduled){
-          var nextCursor=new Date(cursor);nextCursor.setUTCDate(nextCursor.getUTCDate()+1);
-          var nextIso=nextCursor.getUTCFullYear()+"-"+String(nextCursor.getUTCMonth()+1).padStart(2,"0")+"-"+String(nextCursor.getUTCDate()).padStart(2,"0");
-          if(nextCursor<=end){
-            try{
-              var nextValues=await getDatePanchang(nextIso);
-              var nextMula=findNakshatraCivilDayInterval(nextValues.p,nextIso,"मूल");
-              if(nextMula){
-                // Angular boundaries of Mula's second pada: 243°20′–246°40′.
-                // Solve with the project's pinned geocentric lunar engine.
-                var astro=await import("https://esm.sh/astronomy-engine@2.1.19");
-                if(token!==requestToken)return [];
-                var moonAt=function(ms){
-                  var d=new Date(ms);
-                  return astro.EclipticGeoMoon(d).lon-nextValues.panchangLib.getAyanamsa(d);
-                };
-                var pada=mulaSecondPadaWindow(nextMula,nextValues.p.sunrise,nextValues.p.sunset,moonAt);
-                if(pada){
-                  var padaStart=pada.start,padaEnd=pada.end;
-                  addSaraswatiEvent(found,nextIso,"देवी सरस्वती का आवाहन / स्थापना","मूल नक्षत्र के द्वितीय पाद में विकल्प: "+clockRange(padaStart,padaEnd)+"।","avahana-fallback","मूल का द्वितीय पाद",nextValues.location&&nextValues.location.name);
-                  setSaraswatiTimeWindow(found[found.length-1],padaStart,padaEnd,"आवाहन का विकल्प-मुहूर्त");
-                  avahanScheduled=true;
-                }
-              }
-            }catch(_){/* मूल-द्वितीय-पाद का समय न निकले तो अनुमान न दिखाएँ */}
-          }
-        }
-      }
       // आवाहन/मुख्य पूजन के समय-खंड अलग हैं; बलिदान उत्तराषाढ़ा में और उद्वासन श्रवण के प्रथम पाद में है।
       // प्रधान पूजा में रात्रि से चली आ रही पूर्वाषाढ़ा के लिए पूर्वाह्न विकल्प; अन्य कर्मों के वर्तमान नियम अलग हैं।
       // नक्षत्र दो दिनों के मुहूर्त में फैला हो तो एक ही अनुष्ठान की दो प्रविष्टियाँ न बनाएँ।
@@ -1153,6 +1149,30 @@ function installQueryClear(input, label) {
           }
         }catch(_){/* No timing is shown without the full angular boundary. */}
       }
+    }
+    // Annual and live paths must select the same physical Mula owner.
+    // A third-/fourth-pada fallback yields a date-only result, not a
+    // fabricated exact muhurta.
+    if(mulaLibrary){
+      try{
+        var mulaAstro=await import("https://esm.sh/astronomy-engine@2.1.19");
+        if(token!==requestToken)return [];
+        var avahana=selectMulaAvahanaDay(completeMulaSpan(),localObservanceDays,function(t){
+          var date=new Date(t);
+          return mulaAstro.EclipticGeoMoon(date).lon-mulaLibrary.getAyanamsa(date);
+        });
+        if(avahana){
+          var primary=avahana.evidence==="dharmasindhu-mula-first-pada-six-ghati";
+          var description=primary?"मूल नक्षत्र के प्रथम पाद में सूर्यास्त से पूर्व तीन मुहूर्त का आवाहन / स्थापना।":
+            "मूल नक्षत्र के द्वितीयादि पाद में अगले दिन का आवाहन-विकल्प (धर्मसिन्धु)।";
+          addSaraswatiEvent(found,avahana.date,"देवी सरस्वती का आवाहन / स्थापना",description,
+            primary?"avahana":"avahana-fallback",primary?"मूल का प्रथम पाद":"मूल का द्वितीयादि पाद",observanceLocationName);
+          if(avahana.window){
+            setSaraswatiTimeWindow(found[found.length-1],avahana.window.start,avahana.window.end,
+              primary?"आवाहन का मुहूर्त":"आवाहन का विकल्प-मुहूर्त");
+          }
+        }
+      }catch(_){/* No date or claimed time without actual Mula evidence. */}
     }
     // South Navami Puja and Vidyarambham are separate date-only observances.
     // Derive them from full local tithi spans and sunrise ownership, not fixed dates.
@@ -1445,7 +1465,7 @@ function installQueryClear(input, label) {
       .replace(/[०-९]/g,function(d){return String(d.charCodeAt(0)-0x0966);})
       .toLocaleLowerCase("hi")
       .replace(/[।॥,;:()\[\]{}·—–-]+/g," ")
-      .replace(/[\s\u200b\u200c\u200d]+/g," ")
+      .replace(/[\u200c\u200d]/g,"").replace(/[\s\u200b]+/g," ")
       .trim();
   }
   // डीप-लिंक डेटा तैयार होने के दौरान यूज़र स्क्रोल करे तो फोकस रद्द नहीं होगा।
@@ -1479,7 +1499,8 @@ function installQueryClear(input, label) {
 
     var wanted=normalizeSearch(focusTitle);
     var target=wanted?sameDate.find(function(card){
-      return normalizeSearch(card.dataset.eventTitle)===wanted;
+      return normalizeSearch(card.dataset.eventTitle)===wanted||
+        normalizeSearch(card.querySelector?.(".title")?.textContent)===wanted;
     }):null;
     // Festival titles can be normalized/expanded by dynamic monthly rules.
     // If exact matching fails, prefer a title containing the other title, then the date's first card.
@@ -1526,15 +1547,29 @@ function installQueryClear(input, label) {
     var query=normalizeSearch(searchInput.value);
     var cards=Array.from(eventsEl.querySelectorAll(".event"));
     var visible=0,total=cards.length;
+    if(!total)return;
     // Civil-date searches match the card date, not dates quoted in the description.
-    var isoQuery=query.match(/^(\d{4}) (\d{1,2}) (\d{1,2})$/);
+    var dateQuery=query.replace(/\s*[/.]\s*/g," ");
+    var dayOnly=/^\d{1,2}$/.test(query)?Number(query):null;
+    var isoQuery=dateQuery.match(/^(\d{4}) (\d{1,2}) (\d{1,2})$/);
+    var indianQuery=dateQuery.match(/^(\d{1,2}) (\d{1,2})(?: (\d{4}))?$/);
     var dayQuery=query.match(/^(\d{1,2}) (\S+)(?: (\d{4}))?$/);
-    var monthIndex=dayQuery?months.indexOf(dayQuery[2]):-1;
+    var monthSpelling=function(value){return value.replace(/\u093c/g,"").replace(/म्बर$/,"ंबर");};
+    var monthIndex=dayQuery?months.findIndex(function(name){return monthSpelling(name)===monthSpelling(dayQuery[2]);}):-1;
+    var wantedDate=isoQuery?[Number(isoQuery[1]),Number(isoQuery[2]),Number(isoQuery[3])]
+      :indianQuery?[indianQuery[3]===undefined?null:Number(indianQuery[3]),Number(indianQuery[2]),Number(indianQuery[1])]
+      :monthIndex>=0?[dayQuery[3]===undefined?null:Number(dayQuery[3]),monthIndex+1,Number(dayQuery[1])]:null;
     cards.forEach(function(card){
-      var parts=card.dataset.date.split("-").map(Number);
-      var matchesDate=isoQuery?parts[0]===Number(isoQuery[1])&&parts[1]===Number(isoQuery[2])&&parts[2]===Number(isoQuery[3])
-        :monthIndex>=0?parts[1]===monthIndex+1&&parts[2]===Number(dayQuery[1])&&(!dayQuery[3]||parts[0]===Number(dayQuery[3])):false;
-      var hide=Boolean(query)&&!((isoQuery||monthIndex>=0)?matchesDate:card.dataset.search.includes(query)||card.dataset.dateSearch.includes(query));
+      var matches;
+      if(dayOnly!==null){
+        matches=Number(card.dataset.date.split("-")[2])===dayOnly;
+      }else if(wantedDate){
+        var parts=card.dataset.date.split("-").map(Number);
+        matches=(wantedDate[0]===null||parts[0]===wantedDate[0])&&parts[1]===wantedDate[1]&&parts[2]===wantedDate[2];
+      }else{
+        matches=card.dataset.search.includes(query)||card.dataset.dateSearch.includes(query);
+      }
+      var hide=Boolean(query)&&!matches;
       if(card.hidden!==hide)card.hidden=hide;
       if(!hide)visible++;
     });
@@ -1643,12 +1678,12 @@ function installQueryClear(input, label) {
   }
   function render(data,year,month,token){
     eventsEl.replaceChildren();
-    if(data?.status==="partial"){
+    eventsEl.dataset.stage=data?.status==="partial"?(data.progress??"ready"):"ready";
+    if(data?.status==="partial"&&(data.progress==="month-first"||data.progress==="month-stalled")){
       var partialNotice=document.createElement("div");partialNotice.className="note";partialNotice.style.marginTop="0";
       partialNotice.dataset.stage=data.progress??"ready";
       var note=data.progress==="month-first"?" इस महीने के और कार्ड लोड हो रहे हैं…":
-        data.progress==="month-stalled"?" इस महीने की बाकी सूची लोड नहीं हुई।":
-        " शेष पर्व क्रमशः जोड़े जाएंगे।";
+        " इस महीने की बाकी सूची लोड नहीं हुई।";
       partialNotice.textContent="व्रत-पर्व — "+String(data.locationName||data.locationScope||"चुना हुआ स्थान")+"।"+note;
       if(data.progress==="month-stalled"){
         var retry=document.createElement("button");
@@ -1657,7 +1692,7 @@ function installQueryClear(input, label) {
         partialNotice.append(" ",retry);
       }
       eventsEl.appendChild(partialNotice);
-    }else if(reviewMode&&data&&data.status&&data.status!=="approved"){
+    }else if(reviewMode&&data&&data.status&&data.status!=="approved"&&data.status!=="partial"){
       var dataNotice=document.createElement("div");dataNotice.className="note";dataNotice.style.marginTop="0";
       dataNotice.textContent="डेटा स्थिति: "+String(data.status)+"। "+String(data.locationScope||"इस महीने की प्रविष्टियों की प्रकाशन-पूर्व समीक्षा आवश्यक है।")+" सार्वजनिक सूची में केवल स्वीकृत प्रविष्टियाँ दिखाई जाती हैं।";
       eventsEl.appendChild(dataNotice);
@@ -1665,7 +1700,7 @@ function installQueryClear(input, label) {
     listTitle.textContent=months[month-1]+" "+year+" के व्रत-पर्व";
     var pageTitle=document.getElementById("pageTitle");
     if(pageTitle) pageTitle.textContent=months[month-1]+" "+year+" — व्रत एवं त्योहार";
-    var list=publicDeviJayantiCards(data?.events).filter(inPublicFestivalScope);
+    var list=publicDeviJayantiCards(data?.events).filter(inPublicFestivalScope).filter(item=>!isVaruniFestival(item));
     // वर्ष के सामान्य ग्रहण-कैटलॉग कार्ड स्थान-विशिष्ट नहीं होते।
     // उन्हें हटाकर केवल ऊपर की स्थानीय दृश्यता-जाँच से बने कार्ड दिखाएँ।
     list=list.filter(function(item){
@@ -1682,8 +1717,10 @@ function installQueryClear(input, label) {
       empty.textContent="इस महीने का डेटा अभी उपलब्ध नहीं है। सत्यापित डेटा जोड़ने पर यहाँ व्रत-पर्व दिखाई देंगे।";
       eventsEl.appendChild(empty);return;
     }
+    var festivalLocation=getLocalLocation();
     list.forEach(function(item){
-      var signature=JSON.stringify(item);
+      var regionalNote=kumaonSolarFestivalNote(item,festivalLocation);
+      var signature=JSON.stringify([item,regionalNote]);
       var previous=renderedCards.get(item);
       if(previous&&previous.signature===signature){
         eventsEl.appendChild(previous.card);
@@ -1709,10 +1746,11 @@ function installQueryClear(input, label) {
 
       var dateSearch=Number.isNaN(dateObj.getTime())?"":[item.date,dateObj.getUTCDate()+" "+monthName.textContent+" "+year,String(dateObj.getUTCDate()).padStart(2,"0")+" "+monthName.textContent].join(" ");
       card.dataset.dateSearch=normalizeSearch(dateSearch);
-      card.dataset.search=normalizeSearch([item.title,item.hinduTithi,item.description,item.category].join(" "));
       card.dataset.category=String(item.category||"");
       var content=document.createElement("div");content.className="content";
       var title=document.createElement("div");title.className="title";title.textContent=navratriDisplayTitle(item)||"व्रत-पर्व";
+      card.dataset.search=normalizeSearch([item.title,item.hinduTithi,item.description,item.category].join(" "));
+      if(title.textContent!==item.title)card.dataset.search+=" "+normalizeSearch(title.textContent);
       content.appendChild(title);
       if(item.hinduTithi){var tithi=document.createElement("div");tithi.className="hindu-tithi";tithi.textContent=item.hinduTithi;content.appendChild(tithi);}
       if(!isVaruniFestival(item))appendTithiVyapti(item,String(item.date||""),content,token);
@@ -1737,7 +1775,17 @@ function installQueryClear(input, label) {
             .replace(/\s{2,}/g," ")
             .trim();
         }
+        if (/(?:स्तोत्र|स्तुति)/.test(description) && !description.includes("/p/stotra.html")) {
+          description+=" <a href=\"https://ourhindudharm.blogspot.com/p/stotra.html?m=1\" target=\"_blank\" rel=\"noopener noreferrer\">स्तोत्रात्मक उपासना के आलेखों की सूची</a>।";
+        }
         renderDescription(desc,description,cardLinkUrls);content.appendChild(desc);
+      }
+      if(regionalNote){
+        var folkNote=document.createElement("p");
+        folkNote.className="desc kumaon-folk-note";
+        folkNote.textContent=regionalNote;
+        content.appendChild(folkNote);
+        card.dataset.search+=" "+normalizeSearch(regionalNote);
       }
       var rakshaGuidance=rakshaBandhanShastraGuidance(item);
       if(rakshaGuidance){
@@ -2022,33 +2070,9 @@ function installQueryClear(input, label) {
     return Object.assign({},data,{events:events});
   }
 
-  let specialCalendar;
-  async function scheduleSpecialPunyaKaal(year,month,layoutReady,token){
-    // Hide the previous month's cards immediately; the dynamic import below
-    // yields, and stale Mahapata dates must not remain visible during navigation.
-    const existingSection=document.getElementById("special-punya-kaal");
-    if(existingSection)existingSection.hidden=true;
-    // Do not compete with the selected month for network or main-thread time.
-    // Layout resolves after the primary list (or its error/fallback) is ready.
-    const params=new URLSearchParams(window.location.search);
-    const directFocus=(window.location.hash==="#special-punya-kaal"||params.get("special")==="mahapat"||params.has("specialFocus"))&&
-      (!params.get("year")||Number(params.get("year"))===year)&&(!params.get("month")||Number(params.get("month"))===month);
-    // A direct link to this section is itself the visitor\u0027s requested content.
-    if(!directFocus){
-      await layoutReady;
-      if(token!==requestToken)return;
-      await new Promise(resolve=>setTimeout(resolve,0));
-    }
-    if(token!==requestToken)return;
-    try{
-      const {createMonthlySpecialCalendar}=await import("./monthly-special-punya-kaal.mjs").catch(()=>import("https://ourhindudharm.github.io/Panchang/monthly-special-punya-kaal.mjs"));
-      if(token!==requestToken||Number(yearSelect.value)!==year||Number(monthSelect.value)!==month)return;
-      specialCalendar??=createMonthlySpecialCalendar(getLocalLocation,yearSelect,monthSelect,eventsEl);
-      specialCalendar(year,month,layoutReady);
-    }catch(error){console.warn("Special calendar unavailable",error);}
-  }
   const partialAnnualCache=new Map();
   async function loadPartialMonth(year,month,signal,onFirstMonth){
+    if(signal.aborted)throw new DOMException("Aborted","AbortError");
     const location=normalizeFestivalObserver(getLocalLocation());
     const canonical=isCanonicalFestivalObserver(location);
     const scope=canonical?"Pithoragarh, India":location.name;
@@ -2067,11 +2091,14 @@ function installQueryClear(input, label) {
       }
       if(signal.aborted)throw new DOMException("Aborted","AbortError");
       if(!isPartialFestivalYear(data,year,scope))throw new Error("Invalid observer-specific annual data");
-      partialAnnualCache.set(key,data);
-      if(partialAnnualCache.size>2)partialAnnualCache.delete(partialAnnualCache.keys().next().value);
     }
     const result=partialFestivalMonth(data,year,month,scope);
     if(!result)throw new Error("Invalid partial month");
+    // Map insertion order is the eviction order. Refresh only successful
+    // reads, without expanding the two-city-year memory budget.
+    partialAnnualCache.delete(key);
+    partialAnnualCache.set(key,data);
+    if(partialAnnualCache.size>2)partialAnnualCache.delete(partialAnnualCache.keys().next().value);
     // Keep the adjacent month’s start evidence from the same location
     // and year; future calendars do not have legacy per-month JSON files.
     const previousSharadStart=month===10?data.events.find(item=>
@@ -2102,9 +2129,6 @@ function installQueryClear(input, label) {
     var year=Number(yearSelect.value),month=Number(monthSelect.value);
     var timeoutId=setTimeout(function(){controller.abort();},isPartialPublishedYear(year)?185000:15000);
     if(!isPartialPublishedYear(year))cancelLocalFestivalYear();
-    var finishSpecialLayout;
-    var specialLayoutReady=new Promise(resolve=>{finishSpecialLayout=resolve;});
-    scheduleSpecialPunyaKaal(year,month,specialLayoutReady,token);
     syncMonthNavigationButtons();
     listTitle.textContent=months[month-1]+" "+year+" के व्रत-पर्व";
     countEl.textContent="लोड हो रहा है…";
@@ -2240,7 +2264,7 @@ function installQueryClear(input, label) {
         render({events:[]},year,month,token);
         restoreViewportAnchor();
         const location=getLocalLocation();
-        countEl.textContent=location.timeZone!=="Asia/Kolkata"?"2031–2040 के लिए अभी भारतीय समय-क्षेत्र का शहर चुनें।":
+        countEl.textContent=location.timeZone!=="Asia/Kolkata"?"2031–2050 के लिए अभी भारतीय समय-क्षेत्र का शहर चुनें।":
           location.elevationStatus==="unknown"?"इस जगह की ऊँचाई उपलब्ध नहीं है। नज़दीकी शहर का नाम खोजकर चुनें।":
           "चुने हुए स्थान की व्रत-पर्व सूची अभी उपलब्ध नहीं हुई। कृपया फिर प्रयास करें।";
         return;
@@ -2270,7 +2294,6 @@ function installQueryClear(input, label) {
         }
       }
     }finally{
-      finishSpecialLayout();
       clearTimeout(timeoutId);
       if(token===requestToken)activeMonthRequest=null;
     }
@@ -2302,7 +2325,10 @@ function installQueryClear(input, label) {
     focusPending=false;
     for(const key of ["focus","focusTitle","specialFocus","specialType","special"])url.searchParams.delete(key);
     if(url.hash==="#events"||url.hash==="#special-punya-kaal")url.hash="";
-    if(url.href!==window.location.href)window.history.replaceState(window.history.state,"",url);
+    if(url.href!==window.location.href){
+      try{window.history.replaceState(window.history.state,"",url);}
+      catch(_){/* Embedded browsers can block history changes. Keep loading the month. */}
+    }
     loadMonth(anchor);
   }
   function shiftMonth(delta,shouldScrollToHeading,preserveViewportAnchor){
@@ -2380,6 +2406,7 @@ function installQueryClear(input, label) {
     searchLocation();
   });
   ensureFooterMonthNav();
+  ensureRelatedMuhurtaFooter(widgetRoot,{currentPath:"/p/masik-vrat-parv.html"});
   syncLocationUI();
   searchInput.addEventListener("input",applyFilters);
   monthSelect.addEventListener("change",()=>loadSelectedMonth());

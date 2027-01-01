@@ -259,6 +259,17 @@
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-june.html?year=2027"
     },
     {
+      "date": "2027-06-15",
+      "dateLabel": "15 जून",
+      "title": "नासिक–त्र्यंबकेश्वर सिंहस्थ कुंभ — मुख्य मेला अवधि आरंभ",
+      "description": "मेला प्राधिकरण के कार्यक्रम के अनुसार इस दिन मुख्य मेला अवधि आरंभ होती है। यह ध्वजारोहण या अमृत स्नान की तारीख़ नहीं है।",
+      "category": "तीर्थ-पर्व",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "sourceName": "नासिक–त्र्यंबकेश्वर कुंभ मेला प्राधिकरण",
+      "sourceUrl": "https://simhasthamahakumbh.maharashtra.gov.in/snan-calendar"
+    },
+    {
       "date": "2027-06-16",
       "dateLabel": "16 जून",
       "title": "बुध प्रदोष व्रत",
@@ -292,6 +303,18 @@
       "hinduTithi": "ज्येष्ठ शुक्ल पूर्णिमा",
       "sourceName": "Drik Panchang — June 2027 Hindu Festivals",
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-june.html?year=2027"
+    },
+    {
+      "date": "2027-06-18",
+      "dateLabel": "18 जून",
+      "title": "ज्येष्ठ पूर्णिमा व्रत",
+      "description": "ज्येष्ठ पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "ज्येष्ठ शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2027"
     },
     {
       "date": "2027-06-19",

@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {embeddingDecision} from "../public-host-guard.mjs";
+const blog="https://ourhindudharm.blogspot.com", pages="https://ourhindudharm.github.io", other="https://other.example";
+const frame={origin:pages,protocol:"https:",hostname:"ourhindudharm.github.io",embedded:true};
+test("explicit origin and complete visible ancestor chain",()=>{
+ assert.equal(embeddingDecision({...frame,ancestors:[blog]}),"allowed");
+ assert.equal(embeddingDecision({...frame,ancestors:[blog,other]}),"blocked");
+ assert.equal(embeddingDecision({...frame,ancestors:[other],referrer:blog+"/p/test.html"}),"blocked");
+ assert.equal(embeddingDecision({...frame,referrer:other+"/copy"}),"blocked");
+ assert.equal(embeddingDecision({...frame,referrer:blog+"/p/test.html"}),"allowed");
+ assert.equal(embeddingDecision({...frame,ancestors:[blog+".evil.example"]}),"blocked");
+ assert.equal(embeddingDecision({...frame}),"unknown");
+ assert.equal(embeddingDecision({...frame,ancestors:["null"]}),"unknown");
+ assert.equal(embeddingDecision({...frame,embedded:false}),"allowed");
+ assert.equal(embeddingDecision({origin:blog,protocol:"https:",hostname:"ourhindudharm.blogspot.com"}),"allowed");
+ assert.equal(embeddingDecision({origin:other,protocol:"https:",hostname:"other.example"}),"blocked");
+ assert.equal(embeddingDecision({origin:"http://127.0.0.1:8000",protocol:"http:",hostname:"127.0.0.1"}),"allowed");
+ assert.equal(embeddingDecision({...frame,ancestors:["http://localhost:8000"]}),"blocked");
+});

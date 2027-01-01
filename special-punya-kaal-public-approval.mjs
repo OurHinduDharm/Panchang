@@ -1,3 +1,4 @@
+import { mahapataExtendedPublicRecords } from "./data/special-punya-kaal/mahapata-2031-2050.mjs";
 import { mahapataPublicRecords } from "./data/special-punya-kaal/mahapata-2026-2030.mjs";
 
 /**
@@ -49,7 +50,7 @@ export const SPECIAL_PUNYA_KAAL_PUBLIC_APPROVAL = Object.freeze({
 
 // Generated primary-model intervals; release gated by independent cross-engine CI.
 // Reference tables and research diagnostics are never imported into the public page.
-const reviewedMahapata = mahapataPublicRecords;
+const reviewedMahapata = Object.freeze([...mahapataPublicRecords,...mahapataExtendedPublicRecords]);
 const mahapataLabels = new Map([
   ["vyatipata-mahapat", "व्यतीपात महापात"],
   ["vaidhriti-mahapat", "वैधृति महापात"]
@@ -81,11 +82,26 @@ function approvedMahapataEvents(records) {
     const middle = Date.parse(record.middle);
     const middleTime = Number.isFinite(middle) && middle >= start && middle <= end &&
       new Date(middle).toISOString() === record.middle ? record.middle : null;
+    let middleTimes;
+    if (Object.hasOwn(record,"middles")) {
+      // One interval may contain multiple exact centres. Do not collapse,
+      // reorder, silently drop an invalid centre, or emit duplicate cards.
+      if(record.middle!=null||!Array.isArray(record.middles)||record.middles.length<2)continue;
+      let previous=start;
+      const valid=record.middles.every(value=>{
+        const instant=Date.parse(value);
+        if(!Number.isFinite(instant)||instant<=previous||instant>=end||new Date(instant).toISOString()!==value)return false;
+        previous=instant;
+        return true;
+      });
+      if(!valid)continue;
+      middleTimes=record.middles.slice();
+    }
     const key = [record.type, record.start, record.end].join("|");
     if (seen.has(key)) continue;
     seen.add(key);
     events.push({type: record.type, labels: [label], startTime: record.start, endTime: record.end,
-      middleTime, date: new Date(start + 330 * 60000).toISOString().slice(0, 10), isMahapata: true});
+      ...(middleTimes?{middleTimes}:{middleTime}), date: new Date(start + 330 * 60000).toISOString().slice(0, 10), isMahapata: true});
   }
   return events.sort((a, b) => Date.parse(a.startTime) - Date.parse(b.startTime));
 }

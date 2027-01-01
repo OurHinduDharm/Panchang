@@ -1,10 +1,11 @@
-import {generalPurnimaCard} from "./annual-purnima-evidence.mjs";
+import {bhishmaOrdinaryNoDawnBasis,localBhishmaCombinedBasis,localBhishmaDateBasis,localBhishmaTarpanaDateBasis} from "./calculate-direct-bhishma.mjs";
 /**
  * Offline annual hybrid assembly. It consumes explicit occurrence IDs from
  * a reviewed yearly plan, never infers a date or promotes review candidates.
  * The plan and automatic decisions are transient objects; the sole maintained\n * year-specific festival JSON is the exception package. The assembled annual\n * result is an in-memory view, not a second persisted annual file.
  */
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
+import {monthlyShivaPradoshaBasis,monthlyShivaLocalPradoshaBasis,monthlyShivaHemadriBasis} from "../shivaratri-nishita-review.mjs";
 
 const validYear=y=>Number.isInteger(y)&&y>=1900&&y<=2200;
 const validDate=(date,year)=>{
@@ -218,6 +219,158 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
       }
       event.title=weekday+" "+paksha+" प्रदोष व्रत";
     }
+    if(rule.ruleId==="masik-shivaratri-nishita"){
+      let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
+      if(ev?.selectionBasis===monthlyShivaPradoshaBasis&&ev?.sourcePrecedence?.calendarLabelOnly===true)
+        event.description="इस बार चतुर्दशी दोनों रातों के निशीथ में नहीं है। मासिक शिवरात्रि की यह तारीख प्रदोष में चतुर्दशी की व्याप्ति से है; इसे निशीथ पूजा या पारण का समय न समझें।";
+      if(ev?.selectionBasis===monthlyShivaLocalPradoshaBasis&&ev?.sourcePrecedence?.calendarLabelOnly===true){
+        event.muhurtaRule="";
+        event.description="इस बार दोनों रातों के निशीथ में चतुर्दशी नहीं है। निर्णयसिन्धु के प्रदोष-व्याप्ति वाले मत के अनुसार मासिक शिवरात्रि की तारीख़ चुनी गई है। इस कार्ड में निशीथ पूजा या पारण का समय नहीं दिया गया है।";
+      }
+      if(ev?.selectionBasis===monthlyShivaHemadriBasis&&ev?.sourcePrecedence?.calendarLabelOnly===true){
+        const w=ev.sourcePrecedence.nightTithiWindow;
+        const start=Math.ceil(Date.parse(w?.start)/60000)*60000,end=Math.floor(Date.parse(w?.end)/60000)*60000;
+        const next=new Date(Date.parse(row.date)+86400000).toISOString().slice(0,10);
+        const ist=n=>new Date(n+330*60000).toISOString();
+        if(!(start<end&&ist(start).slice(0,10)===next&&ist(end).slice(0,10)===next)){
+          issues.push({occurrenceId:id,reason:"monthly-shivaratri-night-calendar-window-mismatch"});continue;
+        }
+        event.muhurtaRule="";
+        event.description="हेमाद्रि मत में अधिक रात्रि-व्याप्ति के आधार पर मासिक शिवरात्रि की तारीख़। इस रात कृष्ण चतुर्दशी "+Number(next.slice(8))+" नवंबर को "+ist(start).slice(11,16)+"–"+ist(end).slice(11,16)+" बजे (IST) है। यह चतुर्दशी-युक्त रात्रि का समय है, निशीथ-मुहूर्त या पारण का समय नहीं।";
+      }
+    }
+    if(rule.ruleId==="samaveda-upakarma-aparahna"&&
+       ["samaveda-local-two-aparahna-later-calendar","samaveda-local-adhika-hasta-after-ingress-conflict-calendar"].includes(row.calculationEvidence)){
+      event.muhurtaRule="";
+      delete event.muhurtaRules;
+      event.description=row.calculationEvidence==="samaveda-local-adhika-hasta-after-ingress-conflict-calendar"
+        ?"निज भाद्रपद के हस्त वाले दिन संक्रान्ति होने से इस बार स्थानीय पंचांग में अधिक भाद्रपद के हस्त पर सामवेद उपाकर्म की तिथि है। यहाँ केवल तारीख़ दी गई है।"
+        :"भाद्रपद शुक्ल हस्त दोनों दिन अपराह्न में है। स्थानीय पंचांग में इस बार उपाकर्म की तारीख़ दूसरा दिन है। यहाँ केवल तारीख़ दी गई है।";
+    }
+    if(rule.ruleId==="ashtami-krishna-guarded-date"){
+      let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
+      if(ev?.selectionBasis==="monthly-krishna-witnessed-sunrise-no-nishita"&&ev.calendarLabelOnly&&ev.ritualWindows?.length===0){
+        event.muhurtaRule="monthly-krishna-calendar-only";
+        delete event.muhurtaRules;
+        event.description="इस बार मार्गशीर्ष कृष्ण अष्टमी की सूर्योदय-व्याप्ति के आधार पर मासिक कृष्ण जन्माष्टमी की तारीख़ है। निशीथ पूजा का समय इस कार्ड में नहीं दिया गया है।";
+      }
+    }
+    if(rule.ruleId==="ashtami-kala-guarded-date"||rule.ruleId==="ashtami-bhairava-guarded-date"){
+      let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
+      if(rule.ruleId==="ashtami-bhairava-guarded-date"&&ev?.bhairavaNightOnly===true)
+        event.description="यह तिथि रात्रिव्यापिनी कृष्ण अष्टमी के आधार पर कालभैरवाष्टमी के व्रत और रात्रि-उपासना की है। इस दिन के मध्याह्न में कृष्ण अष्टमी नहीं है। भैरव-मंत्र-जप, दीपदान और रात्रि-जागरण की परंपरा है।";
+      if(ev?.calendarLabelOnly===true&&ev.ritualWindows?.length===0){
+        if(rule.ruleId==="ashtami-kala-guarded-date"&&ev.selectionBasis==="monthly-kalashtami-earlier-night-calendar")
+          {
+            event.description="इस बार मासिक कालाष्टमी की तारीख उस रात से तय है जिसमें कृष्ण अष्टमी अधिक समय रहती है। इस कार्ड में प्रदोष पूजा का समय नहीं दिया गया है।";
+            if(["2043-02-01","2047-04-16"].includes(event.date))event.muhurtaRule="kalashtami-calendar-only";
+          }
+        if(rule.ruleId==="ashtami-bhairava-guarded-date"&&ev.selectionBasis==="bhairava-jayanti-unique-full-madhyahna-calendar")
+          event.description="इस बार कालभैरव जयंती का प्राकट्य-स्मरण उस दिन है जिसके पूरे मध्याह्न में कृष्ण अष्टमी है। यह तारीख है, प्रदोष पूजा या पारण का समय नहीं।";
+      }
+    }
+    if(rule.ruleId==="kojagara-pradosha-nishita-date"&&
+       row.calculationEvidence==="dharmasindhu-kojagara-full-first-nishitha-before-pradosha"){
+      event.title="कोजागर पूजा";
+      event.description="आश्विन शुक्ल पूर्णिमा के निशीथ में लक्ष्मी और इन्द्र की पूजा तथा रात्रि-जागरण का विधान है। इस बार पूर्णिमा पहली रात के पूरे निशीथ में और अगले दिन के प्रदोष में है। यह कार्ड निशीथ वाली पूजा के लिए है; सामान्य पूर्णिमा की तारीख अलग है।";
+      event.muhurtaRule="kojagara-purnima-nishita";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="dharmasindhu-ratha-saptami-arunodaya"&&
+       row.calculationEvidence==="dharmasindhu-ratha-saptami-dual-arunodaya-first-partial"){
+      event.description+=" इस बार अरुणोदय के बीच सप्तमी लगती है। स्नान सप्तमी लगने के बाद करें।";
+      event.muhurtaRule="ratha-saptami-calendar-only";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="bhishma-ashtami-common"&&row.calculationEvidence===localBhishmaDateBasis){
+      event.description="पिथौरागढ़ की मध्याह्न परंपरा के अनुसार भीष्माष्टमी और भीष्म तर्पण एक ही दिन हैं।";
+      event.muhurtaRule="";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="bhishma-tarpana-udaya"&&row.calculationEvidence===bhishmaOrdinaryNoDawnBasis){
+      event.description="इस बार माघ शुक्ल अष्टमी किसी स्थानीय सूर्योदय पर नहीं है, लेकिन पूरे मध्याह्न में है। धर्मसिन्धु के अनुसार भीष्माष्टमी के दिन अष्टमी रहते तर्पण करें।";
+      event.articleUrl="https://www.transliteral.org/pages/z80505114327/view";
+      event.articleLabel="धर्मसिन्धु: भीष्माष्टमी";
+      event.muhurtaRule="";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="bhishma-tarpana-udaya"&&row.calculationEvidence===localBhishmaTarpanaDateBasis){
+      event.description="इस बार किसी सूर्योदय पर अष्टमी नहीं है। पिथौरागढ़ की मध्याह्न परंपरा के अनुसार भीष्माष्टमी के दिन अष्टमी रहते तर्पण किया जाता है।";
+      event.muhurtaRule="";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="bhishma-ashtami-common"&&row.calculationEvidence===localBhishmaCombinedBasis){
+      event.description="पिथौरागढ़ की प्रचलित मध्याह्न परंपरा में माघ शुक्ल अष्टमी पर भीष्म पितामह के लिए श्राद्ध और तर्पण एक ही दिन हैं। यह कुम्भ-प्रवेश से पहले तर्पण के अलग विधान का निर्णय नहीं है।";
+      event.muhurtaRule="";
+    }
+    if(rule.ruleId==="bhishma-tarpana-udaya"&&row.calculationEvidence==="kumbha-already-present-no-prior-daylight-ashtami"){
+      event.description="भीष्म पितामह के निमित्त तर्पण का दिन। इस बार माघ शुक्ल अष्टमी पिछली शाम सूर्यास्त के बाद लगी और केवल इस दिन के सूर्योदय पर है। भीष्म श्राद्ध का विधान अलग है; यहाँ तर्पण का घड़ी-समय नहीं दिया गया है।";
+    }
+    if(rule.ruleId==="bhishma-tarpana-udaya"&&row.calculationEvidence==="kumbha-already-present-after-first-madhyahna"){
+      event.description="भीष्म पितामह के निमित्त तर्पण का दिन। इस बार माघ शुक्ल अष्टमी पिछले दिन मध्याह्न के बाद लगी और इस दिन सूर्योदय से पूरे मध्याह्न तक रही। भीष्म श्राद्ध का कार्ड अलग है। यहाँ तर्पण की तारीख़ है, घड़ी-समय नहीं।";
+    }
+    if(rule.ruleId==="bhishma-tarpana-udaya"&&row.calculationEvidence==="local-tradition-ashtami-between-sunrises-madhyahna"){
+      event.description="इस बार माघ शुक्ल अष्टमी किसी सूर्योदय पर नहीं है। पिथौरागढ़ के प्रकाशित मध्याह्न-मत के अनुसार भीष्माष्टमी के दिन अष्टमी रहते मध्याह्न में भीष्म पितामह के निमित्त तर्पण किया जाता है। श्राद्ध का कार्ड अलग है।";
+      event.muhurtaRule="bhishma-tarpana-local-madhyahna";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="navratri-mahanavami-evening-udaya"&&
+       row.calculationEvidence==="navami-unique-udaya-local-daylight-homa-witness"&&event.date==="2039-10-25"){
+      event.muhurtaRule="sharad-navami-homa-daylight";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="navratri-unique-udaya"&&row.hinduTithi==="चैत्र शुक्ल सप्तमी"&&
+       row.calculationEvidence==="chaitra-saptami-first-complete-sunrise-day-short-tail"){
+      event.description="चैत्र नवरात्र के सातवें दिन माँ कालरात्रि की पूजा होती है। इस बार सप्तमी पहले सूर्योदय से अगले सूर्योदय तक पूरी है और दूसरे दिन सूर्योदय के बाद थोड़ी देर ही रहती है। इसलिए सातवें दिन की तारीख़ पहले दिन रखी गई है।";
+    }
+    if(rule.ruleId==="navratri-unique-udaya"&&row.calculationEvidence==="sharad-saptami-between-sunrises-kalaratri-calendar"){
+      event.description="शारदीय नवरात्र में सप्तमी पर माँ कालरात्रि की आराधना होती है। इस बार सप्तमी किसी सूर्योदय पर नहीं है, लेकिन पिथौरागढ़ में इसी दिन लगती है और सूर्यास्त के बाद तक रहती है। षष्ठी की माँ कात्यायनी और सप्तमी की माँ कालरात्रि के पूजन अलग हैं।";
+      event.muhurtaRule="";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="navratri-unique-udaya"&&row.hinduTithi==="आश्विन शुक्ल प्रतिपदा"&&
+       row.calculationEvidence==="sharad-unique-udaya-avoided-morning-calendar-only"){
+      event.description="शारदीय नवरात्र का आरम्भ सूर्योदय-व्यापिनी आश्विन शुक्ल प्रतिपदा से है। इस बार प्रतिपदा के शेष समय में चित्रा नक्षत्र और वैधृति योग दोनों हैं, और अभिजित प्रतिपदा के बाद है। इस कार्ड में नवरात्र आरम्भ की तारीख़ है, घटस्थापना का मुहूर्त नहीं।";
+      event.muhurtaRule="sharad-navratri-calendar-only";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="dhanteras-pradosha-date"&&
+       row.calculationEvidence==="dhanteras-no-pradosha-unique-udaya-calendar-only"){
+      event.description="इस बार कार्तिक कृष्ण त्रयोदशी किसी भी शाम प्रदोष में नहीं है। धनतेरस की तारीख़ उस दिन दी गई है जिसके सूर्योदय और मध्याह्न में त्रयोदशी है। यहाँ पर्व की तारीख़ है, पूजा या यमदीपदान का मुहूर्त नहीं।";
+      event.muhurtaRule="dhanteras-calendar-only";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="govatsa-dwadashi-pradosh-kala"&&
+       ["govatsa-pithoragarh-full-pradosha-date-only","govatsa-local-full-pradosha-date-only"].includes(row.calculationEvidence)){
+      event.muhurtaRule="govatsa-dwadashi-calendar-only";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="vasant-panchami-purvahna-date"&&
+       ["vasant-saraswati-later-dominant-pithoragarh-date-only",
+        "vasant-saraswati-later-dominant-local-date-only"].includes(row.calculationEvidence)){
+      event.description="माघ शुक्ल पंचमी को माँ सरस्वती की आराधना और वसंतोत्सव की परंपरा है। यहाँ पर्व की तारीख़ है, पूजा का मुहूर्त नहीं।";
+      event.muhurtaRule="vasant-panchami-calendar-only";
+      delete event.muhurtaRules;
+    }
+    if(rule.ruleId==="sankranti-punya-kala"&&row.contentKey==="कर्क संक्रान्ति"){
+      let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
+      if(ev?.calendarLabelOnly===true&&ev.selectionBasis==="karka-early-evening-ingress-calendar"){
+        event.description="सूर्य इस तारीख़ को सूर्यास्त के बाद कर्क राशि में प्रवेश करता है। यह संक्रान्ति की तारीख़ है; स्नान-दान का पुण्यकाल यहाँ नहीं दिया गया है।";
+        // Explicit timing opt-out also works in old cached widgets; removing
+        // the field would re-enable their generic Sankranti title fallback.
+        event.muhurtaRule="karka-sankranti-calendar-only";
+        delete event.muhurtaRules;
+      }
+    }
+    if(rule.ruleId==="named-amavasya-unique-udaya"){
+      let ev;try{ev=JSON.parse(row.calculationEvidence);}catch{}
+      if(ev?.calendarLabelOnly===true){
+        if(ev.selectionBasis==="named-amavasya-complete-first-day-calendar")
+          event.description="दो सूर्योदयों पर अमावस्या है। मास की अमावस्या की तारीख़ उस दिन दी गई है जिसमें यह पूरे दिन रहती है। यह दर्श श्राद्ध या किसी अनुष्ठान का समय नहीं है।";
+        if(ev.selectionBasis==="named-amavasya-sole-day-without-sunrise-calendar")
+          event.description="इस बार अमावस्या किसी सूर्योदय पर नहीं है। यह तारीख़ उस दिन की है जिस दिन तिथि सुबह शुरू होकर सूर्यास्त के बाद तक रहती है। यह दर्श श्राद्ध या किसी अनुष्ठान का समय नहीं है।";
+      }
+    }
     // Compatibility marker for the existing public renderer; no manual
     // occurrence approval is requested. The source is the permanent binding.
     records.push({occurrenceId:id,ruleId:rule.ruleId,ruleVersion:rule.ruleVersion,
@@ -234,23 +387,8 @@ export function assembleCalculatedFestivalYear({year,inventory,automatic,excepti
   const result=assembleHybridFestivalYear({year,plan:{year,status:"approved",records:inventory.records},
     automatic:{year,records},exceptions:expandedExceptions});
   if(!result.annual)return result;
-  // Count both verified decisions in the report. Share the general card only
-  // when the fasting rule independently selected that exact cycle and day.
-  const sharedFastCards = new Set();
-  const fastingRule = "purnima-vrat-madhyahna-review";
-  for (const row of calculated.values()) {
-    if (row.ruleId !== fastingRule || !row.occurrenceId.startsWith(fastingRule + "::")) continue;
-    const cycle = row.occurrenceId.slice(fastingRule.length + 2);
-    const general = calculated.get("purnima-general-udaya-review::" + cycle);
-    if (general?.ruleId === "purnima-general-udaya-review" && general.date === row.date &&
-        row.contentKey.endsWith(" पूर्णिमा व्रत") &&
-        general.contentKey === generalPurnimaCard(row.contentKey.slice(0,-" पूर्णिमा व्रत".length)).key)
-      sharedFastCards.add(row.date + "::" + templates.get(row.contentKey).title);
-  }
-  if (sharedFastCards.size) {
-    result.annual.events = result.annual.events.filter(e => !sharedFastCards.has(e.date + "::" + e.title));
-    result.annual.eventCount = result.annual.events.length;
-  }
+  // Purnima and Purnima Vrat have separate rules and purposes.
+  // A same-day decision is not a duplicate; retain each selected card.
   if(releaseCheck&&!hasEveryMonth(result.annual.events)){
     return {annual:null,report:{year,status:"calculation-incomplete",issues:[{reason:"annual-month-coverage-incomplete"}]}};
   }

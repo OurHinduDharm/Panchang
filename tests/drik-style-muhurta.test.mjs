@@ -171,3 +171,32 @@ test("Govatsa Dwadashi Pradosh window requires Kartika Krishna Dwadashi", () => 
   assert.equal(noPradoshOverlap.status, "unavailable");
 });
 
+
+test("Raksha Bandhan does not present a sunrise-clipped Vishti as the true Bhadra start", () => {
+  const sunrise="2035-08-18T05:39:00+05:30",sunset="2035-08-18T18:46:00+05:30";
+  const nextSunrise="2035-08-19T05:39:00+05:30",bhadraEnd="2035-08-18T17:52:00+05:30";
+  const result=getFestivalMuhurta({muhurtaRule:"raksha-bandhan-thread"},{
+    sunrise,sunset,nextSunrise,timeZone:"Asia/Kolkata",
+    tithis:[{index:14,startTime:sunrise,endTime:nextSunrise}],
+    karanas:[{name:"विष्टि",startTime:sunrise,endTime:bhadraEnd},
+             {name:"बव",startTime:bhadraEnd,endTime:nextSunrise}]
+  });
+  assert.equal(result.status,"calculated");
+  assert.equal(result.windows[0].start.toISOString(),new Date(sunset).toISOString());
+  assert.match(result.note,/सूर्योदय पर भद्रा है/);
+  assert.doesNotMatch(result.note,/05:39/);
+});
+
+test("future Pradosha shows only the declared paksha's actual overlap", () => {
+  const event = { date: "2027-04-15", hinduTithi: "कृष्ण त्रयोदशी", muhurtaRule: "pradosh-trayodashi-overlap" };
+  const candidate = { index: 27, name: "त्रयोदशी", startTime: "2027-04-15T17:00:00+05:30", endTime: "2027-04-15T19:09:00+05:30" };
+  const calculate = (row, e = event) => getFestivalMuhurta(e, { ...day, tithis: [row] });
+  const result = calculate(candidate);
+  assert.equal(result.status, "calculated");
+  assert.equal(result.windows[0].start.getTime(), day.sunset.getTime());
+  assert.equal(result.windows[0].end.toISOString(), at(candidate.endTime).toISOString());
+  assert.equal(calculate({ ...candidate, index: 12 }).status, "unavailable");
+  assert.equal(calculate({ ...candidate, index: undefined }).status, "unavailable");
+  assert.equal(calculate(candidate, { ...event, hinduTithi: "" }).status, "unavailable");
+  assert.equal(calculate({ ...candidate, endTime: day.sunset }).status, "unavailable");
+});

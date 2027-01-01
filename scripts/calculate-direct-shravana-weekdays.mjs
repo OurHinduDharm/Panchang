@@ -33,11 +33,13 @@ export function enumerateShravanaWeekdayInventory({year, dailyPanchang}) {
   // dates or reading proposed cards. Never assume a fifth weekday exists.
   const start = Date.parse(days[0].date), end = Date.parse(days.at(-1).date);
   const firstDay = new Date(start).getUTCDay();
+  const regularDates = new Set(days.map(d=>d.date));
   const records = families.flatMap(family => {
     const slots = [];
     for (let at = start + ((family.day - firstDay + 7) % 7) * dayMs, ordinal = 1;
-         at <= end; at += 7 * dayMs, ordinal++) {
-      slots.push({...slot(year, family, ordinal), expectedDate: civil(at)});
+         at <= end; at += 7 * dayMs) {
+      const date=civil(at);
+      if(regularDates.has(date))slots.push({...slot(year, family, ordinal++), expectedDate: date});
     }
     return slots;
   });

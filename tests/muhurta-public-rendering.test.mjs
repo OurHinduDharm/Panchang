@@ -71,7 +71,8 @@ test("eligible cards can attach after appendMuhurta begins; stale cards skip cal
   const vm=await import("node:vm");
   for(const file of renderers){
     const source=readFileSync(join(process.cwd(),file),"utf8");
-    const append=source.match(/  async function appendMuhurta\([\s\S]*?\n  \}/)?.[0];
+    // Evaluate the actual helper alongside its consumer, as the browser does.
+    const append=source.match(/  function isAshadhaGhataStart\([\s\S]*?\n  \}\n  async function appendMuhurta\([\s\S]*?\n  \}/)?.[0];
     assert.ok(append,file);
     let requests=0, calculations=0;
     const context={requestToken:1,console:{warn(){}},

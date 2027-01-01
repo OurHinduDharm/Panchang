@@ -60,6 +60,17 @@
       "sourceUrl": "https://www.pujyamaharajshri.org/hi/pujaymaharajji.html"
     },
     {
+      "date": "2027-08-02",
+      "dateLabel": "2 अगस्त",
+      "title": "नासिक–त्र्यंबकेश्वर सिंहस्थ कुंभ — प्रथम अमृत स्नान",
+      "description": "यह मेला प्राधिकरण द्वारा घोषित पहला अमृत स्नान है।",
+      "category": "तीर्थ-पर्व",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "sourceName": "नासिक–त्र्यंबकेश्वर कुंभ मेला प्राधिकरण",
+      "sourceUrl": "https://simhasthamahakumbh.maharashtra.gov.in/snan-calendar"
+    },
+    {
       "date": "2027-08-03",
       "dateLabel": "3 अगस्त",
       "title": "चन्द्र दर्शन",
@@ -136,13 +147,13 @@
       "date": "2027-08-06",
       "dateLabel": "6 अगस्त",
       "title": "यजुर्वेद उपाकर्म",
-      "description": "श्रावण शुक्ल पंचमी पर यजुर्वेदी ब्राह्मणों में उपाकर्म, ऋषि-पूजन, वेदाध्ययन का पुनः आरंभ और यज्ञोपवीत-परिवर्तन की परंपरा है।",
+      "description": "दृक पंचांग के 2027 के निर्णय में यजुर्वेद उपाकर्म श्रावण शुक्ल पंचमी को है। उपाकर्म में ऋषि-पूजन, वेदाध्ययन का पुनः आरंभ और यज्ञोपवीत-परिवर्तन होता है। अलग वेद-शाखाओं और परंपराओं का तिथि-निर्णय भिन्न हो सकता है।",
       "category": "वैदिक अनुष्ठान",
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "hinduTithi": "श्रावण शुक्ल पंचमी",
-      "sourceName": "Drik Panchang — August 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-august.html?year=2027"
+      "sourceName": "दृक पंचांग — यजुर्वेद उपाकर्म 2027",
+      "sourceUrl": "https://www.drikpanchang.com/ceremony/upakarma/yajurveda/yajurveda-upakarma-date-time.html?year=2027"
     },
     {
       "date": "2027-08-07",
@@ -333,10 +344,22 @@
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-august.html?year=2027"
     },
     {
+      "date": "2027-08-16",
+      "dateLabel": "16 अगस्त",
+      "title": "श्रावण पूर्णिमा व्रत",
+      "description": "श्रावण पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "श्रावण शुक्ल पूर्णिमा",
+      "sourceName": "Drik Panchang — पिथौरागढ़, पूर्णिमा व्रत 2027",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?geoname-id=1259503&year=2027"
+    },
+    {
       "date": "2027-08-17",
       "dateLabel": "17 अगस्त",
       "title": "रक्षाबंधन / श्रावण पूर्णिमा",
-      "description": "श्रावण पूर्णिमा पर रक्षाबंधन का पर्व मनाया जाता है। बहनें भाइयों की कलाई पर रक्षा-सूत्र बाँधकर मंगलकामना करती हैं; वैदिक परंपरा में श्रावणी उपाकर्म भी किया जाता है। <a href=\"https://ourhindudharm.blogspot.com/2013/08/About-RakshaBandhan-SanskritDiwas-LavKushJayanti-On-ShraawanPurnima.html\" target=\"_blank\" rel=\"noopener noreferrer\">रक्षाबंधन और श्रावण पूर्णिमा का महत्व पढ़ें</a>",
+      "description": "श्रावण पूर्णिमा पर रक्षाबंधन का पर्व मनाया जाता है। बहनें भाइयों की कलाई पर रक्षा-सूत्र बाँधकर मंगलकामना करती हैं; श्रावणी उपाकर्म की तिथि वेद-शाखा और परंपरा के अनुसार अलग निर्धारित होती है। <a href=\"https://ourhindudharm.blogspot.com/2013/08/About-RakshaBandhan-SanskritDiwas-LavKushJayanti-On-ShraawanPurnima.html\" target=\"_blank\" rel=\"noopener noreferrer\">रक्षाबंधन और श्रावण पूर्णिमा का महत्व पढ़ें</a>",
       "category": "प्रमुख पर्व",
       "reviewStatus": "approved",
       "showReviewStatus": false,
@@ -399,13 +422,13 @@
     {
       "date": "2027-08-17",
       "dateLabel": "17 अगस्त",
-      "title": "नासिक सिंहस्थ कुंभ समापन",
-      "description": "नासिक सिंहस्थ कुंभ के समापन पर गोदावरी स्नान, तीर्थ-पूजन और साधु-संतों के दर्शन की परंपरा है।",
+      "title": "नासिक सिंहस्थ कुंभ योग समाप्ति / पर्वकाल स्नान",
+      "description": "दृक् पंचांग के अनुसार इस दिन कुंभ योग समाप्त होता है। मेला प्राधिकरण के अनुसार इस दिन रामतीर्थ, नासिक और कुशावर्त तीर्थ, त्र्यंबकेश्वर में पर्वकाल स्नान है। यह मेले का समापन नहीं है।",
       "category": "तीर्थ-पर्व",
       "reviewStatus": "approved",
       "showReviewStatus": false,
-      "sourceName": "Drik Panchang — August 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-august.html?year=2027"
+      "sourceName": "नासिक–त्र्यंबकेश्वर कुंभ मेला प्राधिकरण",
+      "sourceUrl": "https://simhasthamahakumbh.maharashtra.gov.in/snan-calendar"
     },
     {
       "date": "2027-08-18",
@@ -518,7 +541,7 @@
       "date": "2027-08-24",
       "dateLabel": "24 अगस्त",
       "title": "श्रीकृष्ण जन्माष्टमी (स्मार्त)",
-      "description": "भाद्रपद कृष्ण अष्टमी की निशीथ-व्याप्ति के आधार पर स्मार्त परंपरा में भगवान श्रीकृष्ण का जन्मोत्सव मनाया जाता है। व्रत, श्रीकृष्ण-पूजन, भजन और मध्यरात्रि जन्मोत्सव की परंपरा है।",
+      "description": "निशीथ में भाद्रपद कृष्ण अष्टमी को प्रधान मानने वाली स्मार्त परंपरा में इस दिन भगवान श्रीकृष्ण का जन्मोत्सव मनाया जाता है। व्रत, श्रीकृष्ण-पूजन, भजन और मध्यरात्रि जन्मोत्सव की परंपरा है।",
       "category": "प्रमुख पर्व",
       "reviewStatus": "approved",
       "showReviewStatus": false,
@@ -548,13 +571,13 @@
       "date": "2027-08-24",
       "dateLabel": "24 अगस्त",
       "title": "शीतला सतम",
-      "description": "भाद्रपद कृष्ण सप्तमी/अष्टमी के आसपास गुजरात में शीतला सतम का पर्व मनाया जाता है। माँ शीतला की पूजा कर परिवार के आरोग्य की कामना की जाती है।",
+      "description": "गुजरात में श्रावण वद सातम, यानी अमान्त श्रावण कृष्ण सप्तमी पर माँ शीतला की पूजा होती है। पहले दिन रांधण छठ पर बनाया भोजन ग्रहण करने की परंपरा है।",
       "category": "क्षेत्रीय देवी-पर्व",
       "reviewStatus": "approved",
       "showReviewStatus": false,
-      "hinduTithi": "भाद्रपद कृष्ण अष्टमी",
-      "sourceName": "Drik Panchang — August 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-august.html?year=2027"
+      "hinduTithi": "श्रावण कृष्ण सप्तमी (गुजराती अमान्त)",
+      "sourceName": "स्वामीनारायण पंचांग — अहमदाबाद, 24 अगस्त 2027",
+      "sourceUrl": "https://swaminarayanpanchang.com/day?clock=24&date=2027-08-24&digits=native&lang=en&place=ahmedabad-1279233"
     },
     {
       "date": "2027-08-24",
@@ -569,8 +592,8 @@
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-august.html?year=2027"
     },
     {
-      "date": "2027-08-25",
-      "dateLabel": "25 अगस्त",
+      "date": "2027-08-24",
+      "dateLabel": "24 अगस्त",
       "title": "मासिक कालाष्टमी",
       "description": "प्रत्येक माह के कृष्ण पक्ष की अष्टमी कालाष्टमी कहलाती है। इस दिन भगवान भैरव जी की पूजा की जाती है। शिवपूजन व रुद्राभिषेक किया जाता है। शास्त्रानुसार मार्गशीर्ष कृष्ण अष्टमी को भगवान भैरव मध्याह्न में प्रकट हुए थे। रात्रिव्रत होने के कारण इस व्रत के लिए रात्रिव्यापिनी अष्टमी को व्रत करना चाहिए। <a href=\"http://ourhindudharm.blogspot.com/2013/11/AboutBhairavashtamiOn-BhairavaJayanti.html\" target=\"_blank\" rel=\"noopener noreferrer\">भैरवाष्टमी की महिमा पढ़ें</a>",
       "category": "व्रत",
@@ -579,8 +602,8 @@
       "hinduTithi": "भाद्रपद कृष्ण अष्टमी",
       "articleUrl": "http://ourhindudharm.blogspot.com/2013/11/AboutBhairavashtamiOn-BhairavaJayanti.html",
       "articleLabel": "भैरवाष्टमी की महिमा पढ़ें",
-      "sourceName": "Drik Panchang — August 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-august.html?year=2027"
+      "sourceName": "Drik Panchang — पिथौरागढ़, मासिक कालाष्टमी 2027",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/masik-kalashtami-dates.html?geoname-id=1259503&year=2027"
     },
     {
       "date": "2027-08-25",
@@ -600,7 +623,7 @@
       "date": "2027-08-26",
       "dateLabel": "26 अगस्त",
       "title": "दही हांडी",
-      "description": "जन्माष्टमी के अगले दिन दही हांडी उत्सव में भगवान श्रीकृष्ण की बाल-लीलाओं का स्मरण करते हुए मटकी फोड़ने का आयोजन किया जाता है।",
+      "description": "दही हांडी उत्सव में भगवान श्रीकृष्ण की बाल-लीलाओं का स्मरण करते हुए मटकी फोड़ने का आयोजन किया जाता है।",
       "category": "कृष्ण-पर्व",
       "reviewStatus": "approved",
       "showReviewStatus": false,
@@ -706,6 +729,17 @@
       "hinduTithi": "भाद्रपद कृष्ण अमावस्या",
       "sourceName": "Drik Panchang — August 2027 Hindu Festivals",
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-august.html?year=2027"
+    },
+    {
+      "date": "2027-08-31",
+      "dateLabel": "31 अगस्त",
+      "title": "नासिक–त्र्यंबकेश्वर सिंहस्थ कुंभ — द्वितीय अमृत स्नान",
+      "description": "यह मेला प्राधिकरण द्वारा घोषित दूसरा अमृत स्नान है।",
+      "category": "तीर्थ-पर्व",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "sourceName": "नासिक–त्र्यंबकेश्वर कुंभ मेला प्राधिकरण",
+      "sourceUrl": "https://simhasthamahakumbh.maharashtra.gov.in/snan-calendar"
     }
   ]
 }

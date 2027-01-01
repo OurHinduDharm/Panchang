@@ -5,7 +5,7 @@
 // not asserted as the final special threshold for monthly Durgashtami.
 import {buildFestivalRuleContexts} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
-import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
+import {completeDay,reviewTithiWindowCycles,uniqueCompleteSunriseDay} from "../festival-tithi-partitions.mjs";
 const months="चैत्र वैशाख ज्येष्ठ आषाढ़ श्रावण भाद्रपद आश्विन कार्तिक मार्गशीर्ष पौष माघ फाल्गुन".split(" ");
 const ms=Date.parse,minute=60000,guard=144*minute;
 // General Shukla Ashtami para is textually supported. The numeric cutoffs
@@ -131,7 +131,9 @@ export function monthlyDurgashtamiCatalogueComponent(event,title,cycles){
 // distinguish the one-ghati sunrise opinion from the three-muhurta
 // opinion of Samayaprakasha and others. Keep disagreement explicit;
 // do not reinterpret these passages as a universal monthly Ashtami rule.
-export function reviewMahaAshtamiSourcePrecedence(c,byDate){
+// Dharmasindhu, Ashvina Mahashtami, separately chooses the complete first
+// day when Ashtami is present at both sunrises without Saptami vedha.
+export function reviewMahaAshtamiSourcePrecedence(c,byDate,location){
  const nextDate=(date,delta)=>new Date(ms(date)+delta*86400000).toISOString().slice(0,10);
  const atRise=(date,index)=>{
   const d=byDate.get(date);
@@ -142,7 +144,26 @@ export function reviewMahaAshtamiSourcePrecedence(c,byDate){
  if(c.month!=="आश्विन"||c.monthKind!=="regular"||!c.cycleId||!c.evaluations?.length||!c.evaluations.every(Boolean))return hold("complete-regular-ashwin-cycle-required");
  const riseRows=c.evaluations.filter(e=>e.atSunrise);
  const daytime=c.evaluations.filter(e=>e.daylightMs>0);
- if(riseRows.length>1)return hold("multiple-sunrise-precedence-review");
+ if(riseRows.length>1){
+  const date=riseRows.length===2?uniqueCompleteSunriseDay(c.windows,byDate):null;
+  if(date===null)return hold("multiple-sunrise-precedence-review");
+  const [onset,full,tail]=c.windows;
+  const prior=byDate.get(onset.date),middle=byDate.get(full.date),later=byDate.get(tail.date);
+  const nextDateAfterTail=nextDate(tail.date,1),after=byDate.get(nextDateAfterTail);
+  const start=ms(onset.start),end=ms(tail.end);
+  if(date!==riseRows[0].date||tail.date!==riseRows[1].date||
+     c.cycleId!==onset.start+"/"+tail.end||!completeDay(prior,middle)||
+     !completeDay(middle,later)||!completeDay(later,after)||
+     !atRise(onset.date,6)||!atRise(full.date,7)||!atRise(tail.date,7)||!atRise(nextDateAfterTail,8)||
+     prior.tithis.length!==2||prior.tithis[1].index!==7||
+     ms(prior.tithis[1].startTime)!==start||middle.tithis.length!==1||
+     later.tithis[1]?.index!==8||ms(later.tithis[1].startTime)!==end)
+   return hold("multiple-sunrise-precedence-review");
+  const reason="dharmasindhu-mahashtami-shuddha-complete-first-day";
+  return {cycleId:c.cycleId,month:c.month,monthKind:c.monthKind,
+   alternatives:[{policy:"dharmasindhu-shuddhadhika",date,reason}],
+   selectedDate:date,reason,publishable:false};
+ }
  if(!riseRows.length){
   const only=c.windows.length===1&&daytime.length===1?daytime[0].date:null;
   if(!only||!atRise(only,6)||!atRise(nextDate(only,1),8))return hold("kshaya-or-navami-sequence-needs-review");
@@ -152,7 +173,31 @@ export function reviewMahaAshtamiSourcePrecedence(c,byDate){
  const later=riseRows[0],earlier=nextDate(later.date,-1);
  // The separate Navami-kshaya exception must never be treated as
  // the ordinary Saptami-vedha case.
- if(!atRise(earlier,6)||!atRise(nextDate(later.date,1),8))return hold("saptami-or-navami-sequence-needs-review");
+ const after=nextDate(later.date,1);
+ if(!atRise(after,8))return hold("saptami-or-navami-sequence-needs-review");
+ if(!atRise(earlier,6)){
+  // A sunrise-skipped Saptami can still be the actual preceding tithi.
+  // Dharmasindhu Mahashtami: the later sunrise Ashtami is not Saptami-
+  // vedha when Ashtami already started before dawn and lasts all daytime.
+  // Require intact Shashthi → Saptami → Ashtami → Navami partitions.
+  const p=byDate.get(earlier),d=byDate.get(later.date),n=byDate.get(after);
+  const [onset,finish]=c.windows;
+  const start=ms(onset?.start),end=ms(finish?.end),dawn=ms(d?.sunrise);
+  if(!atRise(earlier,5)||!atRise(later.date,7)||!completeDay(p,d)||!completeDay(d,n)||
+     p.tithis.length!==3||d.tithis.length!==2||c.windows.length!==2||
+     onset.date!==earlier||finish.date!==later.date||
+     ms(p.tithis[2].startTime)!==start||ms(p.tithis[2].endTime)!==dawn||
+     ms(onset.end)!==dawn||ms(finish.start)!==dawn||
+     ms(d.tithis[0].endTime)!==end||d.tithis[1].index!==8||
+     c.cycleId!==onset.start+"/"+finish.end||
+     !(ms(p.sunset)+minute<start&&start+minute<dawn&&ms(d.sunset)+minute<end&&end+minute<ms(n.sunrise))||
+     later.sunriseRemainingMs!==end-dawn||end-dawn<=145*minute)
+   return hold("saptami-or-navami-sequence-needs-review");
+  const reason="dharmasindhu-mahashtami-after-skipped-saptami";
+  return {cycleId:c.cycleId,month:c.month,monthKind:c.monthKind,
+   alternatives:policies.map(([policy,thresholdMs])=>({policy,thresholdMs,date:later.date,reason})),
+   selectedDate:later.date,reason,publishable:false};
+ }
  const earlierDaylight=daytime.some(e=>e.date===earlier);
  const alternatives=policies.map(([policy,thresholdMs])=>{
   const remaining=later.sunriseRemainingMs;
@@ -164,11 +209,28 @@ export function reviewMahaAshtamiSourcePrecedence(c,byDate){
   return {policy,thresholdMs,date:null,reason:"short-udaya-coverage-needs-source-review"};
  });
  const selectedDate=alternatives.every(a=>a.date&&a.date===alternatives[0].date)?alternatives[0].date:null;
+ // The Pithoragarh calendar follows the Dharmasindhu one-ghati
+ // reading here. Keep both source alternatives visible. This selects
+ // Mahashtami only, never Sandhi, Mahanavami, or a puja time.
+ const [onset,tail]=c.windows;
+ const p=byDate.get(earlier),d=byDate.get(later.date),n=byDate.get(after);
+ const start=ms(onset?.start),end=ms(tail?.end),dawn=ms(d?.sunrise);
+ const localOneGhati=!selectedDate&&alternatives[0].date===later.date&&alternatives[1].date===earlier&&
+  Math.abs(location?.latitude-29.5828)<.005&&Math.abs(location?.longitude-80.2182)<.005&&
+  c.windows.length===2&&onset?.date===earlier&&tail?.date===later.date&&
+  completeDay(p,d)&&completeDay(d,n)&&atRise(later.date,7)&&
+  p.tithis.map(t=>t.index).join(",")==="6,7"&&d.tithis.map(t=>t.index).join(",")==="7,8"&&
+  ms(p.sunrise)+minute<start&&start+minute<ms(p.sunset)&&
+  ms(p.tithis[1].startTime)===start&&ms(onset.end)===dawn&&ms(tail.start)===dawn&&
+  ms(d.tithis[1].startTime)===end&&c.cycleId===onset.start+"/"+tail.end&&
+  later.sunriseRemainingMs===end-dawn&&end+minute<ms(n.sunrise);
+ if(localOneGhati)return {cycleId:c.cycleId,month:c.month,monthKind:c.monthKind,alternatives,
+  selectedDate:later.date,reason:"dharmasindhu-mahashtami-local-one-ghati",publishable:false};
  return {cycleId:c.cycleId,month:c.month,monthKind:c.monthKind,alternatives,selectedDate,
   reason:selectedDate?"source-policies-agree":"source-policy-disagreement-or-insufficient-coverage",publishable:false};
 }
 export function reviewAnnualMahaAshtami(annual,cycles=reviewAnnualMonthlyDurgashtami(annual)){
  const days=normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(annual.dailyPanchang));
  const byDate=new Map(days.map(d=>[d.date,d]));
- return cycles.filter(c=>c.month==="आश्विन"&&c.monthKind==="regular").map(c=>reviewMahaAshtamiSourcePrecedence(c,byDate));
+ return cycles.filter(c=>c.month==="आश्विन"&&c.monthKind==="regular").map(c=>reviewMahaAshtamiSourcePrecedence(c,byDate,annual.location));
 }

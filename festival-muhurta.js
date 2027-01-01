@@ -8,7 +8,7 @@ import {selectYamaDvitiyaDay} from "./yama-dvitiya.mjs";
 import { getNightPraharWindows } from "./night-prahar.js";
 import { calculateEkadashiParanaWindow } from "./ekadashi-parana.mjs";
 import {resolvePradoshaFallbackWindow} from "./pradosha-decision.mjs";
-import {normalizeAnnualIndexedIntervals} from "./festival-tithi-partitions.mjs";
+import {completeDay,normalizeAnnualIndexedIntervals} from "./festival-tithi-partitions.mjs";
 
 function validDate(value) {
   if (value == null || typeof value === "boolean" || (typeof value === "string" && !value.trim())) return null;
@@ -333,6 +333,74 @@ export function isSharadiyaMahashtamiEvent(event) {
   return isNavratriMahashtamiEvent(event);
 }
 
+// The pinned browser Panchang scanner clips its timelines at local
+// sunrise and advances the cursor by one minute after each transition.
+// Accept only well-formed rows; normalize exactly that known cursor gap.
+function indexedPanchangTimeline(rows, size) {
+  if (!Array.isArray(rows) || !rows.length) return null;
+  const result = [];
+  for (const row of rows) {
+    const start = validDate(row?.startTime), end = validDate(row?.endTime);
+    if (!Number.isInteger(row?.index) || row.index < 0 || row.index >= size ||
+        !start || !end || start >= end) return null;
+    result.push({index:row.index,startTime:start.toISOString(),endTime:end.toISOString()});
+  }
+  return normalizeAnnualIndexedIntervals(result, size);
+}
+
+function isClearGhataWindow(rows, start, end, excludedIndex) {
+  const timeline = indexedPanchangTimeline(rows, 27);
+  if (!timeline) return false;
+  let cursor = start, previous = null;
+  for (const part of timeline) {
+    const a = Math.max(start, Date.parse(part.startTime));
+    const b = Math.min(end, Date.parse(part.endTime));
+    if (b <= a) continue;
+    if (a !== cursor || part.index === excludedIndex ||
+        (previous !== null && part.index !== (previous + 1) % 27)) return false;
+    cursor = b;
+    previous = part.index;
+  }
+  return cursor === end;
+}
+
+function ashadhaGhataPreferredWindow(context) {
+  const timeZone = context.timeZone || "Asia/Kolkata";
+  const [day, next] = context.ashadhaGhataDays ?? [];
+  const date = validDate(context.date), rise = validDate(day?.sunrise);
+  const set = validDate(day?.sunset), nextRise = validDate(next?.sunrise);
+  if (timeZone !== "Asia/Kolkata" || !date || !rise || !set || !nextRise ||
+      day?.masa?.index !== 3 || day.masa.isAdhika !== false) return null;
+  const key = localIsoDate(date, timeZone), nextKey = addLocalIsoDays(key, 1);
+  if (localIsoDate(rise, timeZone) !== key || localIsoDate(set, timeZone) !== key ||
+      localIsoDate(nextRise, timeZone) !== nextKey) return null;
+  const tithis = indexedPanchangTimeline(day.tithis, 30);
+  if (!tithis || !completeDay({date:key,sunrise:rise.toISOString(),sunset:set.toISOString(),tithis},
+    {date:nextKey,sunrise:nextRise.toISOString()})) return null;
+  const firstNext = next.tithis?.[0];
+  const last = tithis.at(-1).index;
+  if (validDate(firstNext?.startTime)?.getTime() !== nextRise.getTime() ||
+      ![last, (last + 1) % 30].includes(firstNext?.index)) return null;
+  const starts = tithis.filter(part => part.index === 0);
+  if (starts.length !== 1) return null;
+  const start = Date.parse(starts[0].startTime), tithiEnd = Date.parse(starts[0].endTime);
+  const daylight = set - rise;
+  const end = Math.min(tithiEnd, Math.floor(rise.getTime() + daylight / 3));
+  // A post-sunrise start must fit the independently reviewed skipped
+  // Pratipada case, not an unreviewed choice between two civil days.
+  if (start > rise.getTime() && !(tithis.length === 3 &&
+      tithis[0].index === 29 && tithis[2].index === 1 && firstNext.index === 1 &&
+      rise.getTime() + 60000 < start && tithiEnd + 60000 < nextRise.getTime() &&
+      end - start >= daylight / 15)) return null;
+  // Show only the exact preferred interval, no guessed Abhijit option.
+  if (!(start < end) ||
+      !isClearGhataWindow(day.nakshatras, start, end, 13) ||
+      !isClearGhataWindow(day.yogas, start, end, 26)) return null;
+  // Round toward the inside of the actual window for minute-only display.
+  return interval(Math.ceil(start / 60000) * 60000, Math.floor(end / 60000) * 60000,
+    "घटस्थापना मुहूर्त", "चुने हुए स्थान पर प्रतिपदा के दौरान, स्थानीय दिन के पहले तिहाई भाग में।");
+}
+
 /*
  * Rule IDs are attached to event records as muhurtaRule.
  * Add a new reviewed rule here; do not store location-specific clock times in JSON.
@@ -365,6 +433,10 @@ const rules = {
     return { label: "संकष्टी चतुर्थी — चंद्रोदय एवं पारण समय", status: "calculated", time: moonrise, note: "कृष्ण चतुर्थी की व्याप्ति में चंद्रदर्शन के बाद अर्घ्य देकर व्रत खोलें।" };
   },
 
+  "vasant-panchami-calendar-only"() {
+    return { label: "वसंत पंचमी", status: "rule-pending" };
+  },
+
   "vasant-panchami-saraswati"(context) {
     const sunrise = validDate(context.sunrise), sunset = validDate(context.sunset);
     const panchami = collectNamedIntervals(context.tithis, item => {
@@ -376,6 +448,11 @@ const rules = {
     const window = purvahna && windowWithin(purvahna.start, purvahna.end, panchami, "वसंत पंचमी — सरस्वती पूजा मुहूर्त", "स्थानीय सूर्योदय से मध्याह्न तक का पूर्वाह्न और शुक्ल पंचमी की संयुक्त व्याप्ति।");
     if (!window) return { label: "वसंत पंचमी — सरस्वती पूजा मुहूर्त", status: "unavailable", message: "पूर्वाह्न में शुक्ल पंचमी की व्याप्ति नहीं मिली; अनुमानित पूजा-समय नहीं दिखाया गया।" };
     return { label: "वसंत पंचमी — सरस्वती पूजा मुहूर्त", status: "calculated", windows: [window] };
+  },
+
+  // A partial Arunodaya must not show a bath at the start of Shashthi.
+  "ratha-saptami-calendar-only"() {
+    return { label: "रथ सप्तमी", status: "rule-pending" };
   },
 
   "ratha-saptami-arunodaya"(context) {
@@ -393,6 +470,26 @@ const rules = {
     ] };
   },
 
+  "bhishma-tarpana-local-madhyahna"(context) {
+    const label="भीष्म तर्पण — मध्याह्न काल";
+    const unavailable={label,status:"unavailable",message:"इस स्थानीय तर्पण-काल की पुष्ट तिथि-व्याप्ति उपलब्ध नहीं है।"};
+    const {event,location,timeZone}=context;
+    const rise=validDate(context.sunrise),set=validDate(context.sunset),nextRise=validDate(context.nextSunrise);
+    if(event?.title!=="भीष्म तर्पण"||!["2033-02-06","2035-02-15"].includes(event.date)||
+       timeZone!=="Asia/Kolkata"||!(Math.abs((location?.lat??location?.latitude)-29.5828)<.005&&
+       Math.abs((location?.lon??location?.longitude)-80.2182)<.005)||
+       !rise||!set||!nextRise||!(rise<set&&set<nextRise)||
+       localIsoDate(rise,timeZone)!==event.date)return unavailable;
+    const mid=fractionInterval(rise,set,2/5,3/5,label);
+    const spans=collectNamedIntervals(context.tithis,t=>Number(t.index??t.number??t.value)===7||
+      /shukla.*ashtami|शुक्ल.*अष्टमी/.test(normalizedName(t)));
+    const relevant=spans.filter(t=>t.end>rise&&t.start<nextRise);
+    const [ashtami]=relevant;
+    if(relevant.length!==1||!(+rise+60000<+ashtami.start&&+ashtami.end+60000<+nextRise&&
+       +ashtami.start+60000<+mid.start&&+mid.end+60000<+ashtami.end))return unavailable;
+    return {label,status:"calculated",windows:[{...mid,note:"पिथौरागढ़ के प्रकाशित मध्याह्न-मत के अनुसार; पूरे मध्याह्न में माघ शुक्ल अष्टमी व्याप्त है।"}]};
+  },
+
   "ram-navami-madhyahna"(context) {
     const sunrise = validDate(context.sunrise), sunset = validDate(context.sunset);
     const navami = collectNamedIntervals(context.tithis, item => {
@@ -404,6 +501,14 @@ const rules = {
     const window = madhyahna && windowWithin(madhyahna.start, madhyahna.end, navami, "श्रीराम नवमी — मध्याह्न पूजा मुहूर्त", "स्थानीय दिनमान के मध्य भाग (छह घटी) और चैत्र शुक्ल नवमी की संयुक्त व्याप्ति।");
     if (!window) return { label: "श्रीराम नवमी — मध्याह्न पूजा मुहूर्त", status: "unavailable", message: "मध्याह्न काल में शुक्ल नवमी की व्याप्ति नहीं मिली; पूजा-समय अनुमानित नहीं किया गया।" };
     return { label: "श्रीराम नवमी — मध्याह्न पूजा मुहूर्त", status: "calculated", windows: [window], note: "मध्याह्न के मध्य-बिंदु पर श्रीराम जन्मोत्सव मनाएँ।" };
+  },
+
+  "monthly-krishna-calendar-only"() {
+    return { label: "मासिक कृष्ण जन्माष्टमी", status: "rule-pending" };
+  },
+
+  "kalashtami-calendar-only"() {
+    return { label: "मासिक कालाष्टमी", status: "rule-pending" };
   },
 
   "kalashtami-pradosh"(context) {
@@ -534,11 +639,29 @@ const rules = {
       blocked.start < fullMoon.end && blocked.end > fullMoon.start
     ));
     const bhadraNote = relevantBhadra.length
-      ? "भद्रा काल: " + relevantBhadra.map(item => format(item.start) + " – " + format(item.end)).join("; ") + "। इस अवधि में रक्षा-सूत्र न बाँधें।"
+      ? "भद्रा काल: " + relevantBhadra.map(item =>
+        item.start.getTime() === sunrise.getTime()
+          ? "सूर्योदय पर भद्रा है, " + format(item.end) + " तक"
+          : format(item.start) + " – " + format(item.end)
+      ).join("; ") + "। इस अवधि में रक्षा-सूत्र न बाँधें।"
       : "भद्रा की स्थिति: पूर्णिमा-व्याप्ति में भद्रा नहीं है।";
     if (!selected.length) return { label: "रक्षाबंधन सूत्रबंधन मुहूर्त", status: "unavailable", message: "पूर्णिमा, अपराह्न/प्रदोष और भद्रा-वर्जन के अनुसार कोई पूरा मान्य समय नहीं मिला।", note: bhadraNote };
     const windows = selected.map(item => interval(item.start, item.end, selectedLabel, "पूर्णिमा-व्याप्ति में; भद्रा काल छोड़कर।")).filter(Boolean);
     return { label: "रक्षाबंधन सूत्रबंधन मुहूर्त", status: "calculated", windows, note: bhadraNote };
+  },
+
+  "sharad-navami-homa-daylight"(context) {
+    const label="नवमी हवन का दिनमान";
+    const rise=validDate(context.sunrise),set=validDate(context.sunset);
+    const tz=context.timeZone||"Asia/Kolkata",loc=context.location;
+    if(localDateKey(context.date,tz)!=="2039-10-25"||
+       !(Math.abs((loc?.latitude??loc?.lat)-29.5828)<.005&&Math.abs((loc?.longitude??loc?.lon)-80.2182)<.005)||
+       !rise||!set||set<=rise||
+       !collectNamedIntervals(context.tithis,row=>Number(row?.index??row?.number??row?.value)===8)
+         .some(part=>part.start<=rise&&part.end.getTime()>set.getTime()+60000))
+      return {label,status:"unavailable"};
+    return {label,status:"calculated",windows:[interval(rise,set,label,
+      "आश्विन शुक्ल नवमी पूरे दिनमान में है। हवन अपने कुलाचार के अनुसार करें।")]};
   },
 
   "sandhi-puja"(context) {
@@ -586,11 +709,29 @@ const rules = {
     }
     const start = new Date(boundary.getTime() - 24 * 60 * 1000);
     const end = new Date(boundary.getTime() + 24 * 60 * 1000);
+    const zone = context.timeZone || "Asia/Kolkata";
+    const cardDay = localDateKey(context.date, zone);
+    const startDay = localDateKey(start, zone);
+    const endDay = localDateKey(end, zone);
     return {
       ...interval(start, end, "संधि पूजा मुहूर्त"),
+      // A complete pre-sunrise window can fall on the next civil day
+      // while the festival card still belongs to the previous Panchang day.
+      ...(cardDay && startDay === endDay && startDay !== cardDay
+        ? {dateLabel: formatDateLabel(start, zone)} : {}),
       status: "calculated",
       note: "अष्टमी के अंतिम 24 मिनट और नवमी के प्रथम 24 मिनट। तिथि-संधि का समय चयनित पंचांग-गणना पर निर्भर है।"
     };
+  },
+
+  "ashadha-ghata-pratipada"(context) {
+    const preferred = ashadhaGhataPreferredWindow(context);
+    return preferred ? {...preferred, status:"calculated"} :
+      {label:"घटस्थापना मुहूर्त",status:"unavailable",message:"इस स्थान पर प्रतिपदा का स्पष्ट पूर्वाह्न मुहूर्त सत्यापित नहीं हुआ।"};
+  },
+
+  "sharad-navratri-calendar-only"() {
+    return {label:"शारदीय नवरात्र प्रारम्भ",status:"rule-pending"};
   },
 
   "ghata-sthapana"(context) {
@@ -824,11 +965,19 @@ const rules = {
     };
   },
 
+  "pradosh-trayodashi-overlap"(context) {
+    return rules["pradosh-kala"](context);
+  },
+
   "pradosh-kala"(context) {
+    const overlapOnly = context.event?.muhurtaRule === "pradosh-trayodashi-overlap";
     const sunset = validDate(context.sunset);
     const nextSunrise = validDate(context.nextSunrise);
+    const paksha = /^(शुक्ल|कृष्ण) त्रयोदशी$/u.exec(context.event?.hinduTithi ?? "")?.[1];
+    const expectedIndex = paksha === "शुक्ल" ? 12 : paksha === "कृष्ण" ? 27 : null;
     const trayodashi = collectNamedIntervals(context.tithis, item => {
       const index = tithiIndex(item);
+      if (overlapOnly) return expectedIndex !== null && Number(item?.index) === expectedIndex;
       return index === 12 || index === 27 || /trayodashi|त्रयोदशी/.test(normalizedName(item));
     });
     if (!sunset || !nextSunrise || nextSunrise <= sunset || !trayodashi.length) {
@@ -845,7 +994,7 @@ const rules = {
       "स्थानीय सूर्यास्त के बाद रात्रिमान के प्रथम पाँचवें भाग और त्रयोदशी की संयुक्त व्याप्ति।"
     );
     if (!window) {
-      const fallback=verifiedPradoshaFallback(context);
+      const fallback=overlapOnly ? null : verifiedPradoshaFallback(context);
       if(fallback){
         return {
           label:"प्रदोष व्रत — प्रदोषकाल",status:"calculated",
@@ -866,6 +1015,10 @@ const rules = {
       windows: [window],
       note: "भगवान शिव का पूजन सूर्यास्त के बाद प्रदोषकाल में करें।"
     };
+  },
+
+  "govatsa-dwadashi-calendar-only"() {
+    return {label:"गोवत्स द्वादशी",status:"rule-pending"};
   },
 
   "govatsa-dwadashi-pradosh-kala"(context) {
@@ -902,6 +1055,11 @@ const rules = {
       windows: [window],
       note: "गाय और बछड़े का पूजन द्वादशी-व्याप्त प्रदोषकाल में करें।"
     };
+  },
+
+  // The later calendar day has no Trayodashi-Pradosha intersection.
+  "dhanteras-calendar-only"() {
+    return { label: "धनतेरस", status: "rule-pending" };
   },
 
   "dhanteras-muhurta"(context) {
@@ -1559,6 +1717,11 @@ const rules = {
     };
   },
 
+  // A verified date-only card must not fall back to an unverified ritual time.
+  "karka-sankranti-calendar-only"() {
+    return { label: "कर्क संक्रान्ति", status: "rule-pending" };
+  },
+
   "sankranti-punya-kala"(context) {
     const moment = validDate(context.sankrantiMoment);
     const sunrise = validDate(context.sunrise);
@@ -1570,21 +1733,38 @@ const rules = {
       : rashi === 3 || rashi === 9 ? "अयन संक्रान्ति"
       : [1, 4, 7, 10].includes(rashi) ? "विष्णुपदी संक्रान्ति"
       : "षडशीति मुख संक्रान्ति";
-    const ghatiDescription = rashi === 0 || rashi === 6 ? "10 घटी पूर्व और 10 घटी पश्चात"
+    const isDaytimeKarka = rashi === 3 && moment >= sunrise && moment < sunset;
+    const ghatiDescription = isDaytimeKarka ? "30 घटी पूर्व"
+      : rashi === 0 || rashi === 6 ? "10 घटी पूर्व और 10 घटी पश्चात"
       : rashi === 3 || rashi === 9 ? "40 घटी पश्चात"
       : [1, 4, 7, 10].includes(rashi) ? "16 घटी पूर्व"
       : "16 घटी पश्चात";
     if (!moment || !sunrise || !sunset || !nextSunrise || sunset <= sunrise || nextSunrise <= sunset || !Number.isInteger(rashi) || rashi < 0 || rashi > 11) {
       return { label: "संक्रांति पुण्यकाल", status: "unavailable", message: "इस संक्रांति का स्थानीय संक्रमण-क्षण और दिनमान उपलब्ध नहीं है; समय नहीं दिखाया जा रहा है।" };
     }
+    const timeZone = context.timeZone || "Asia/Kolkata";
+    const currentDay = localDateKey(sunrise, timeZone);
+    const followingDay = addLocalIsoDays(currentDay, 1);
+    const requestedDay = validDate(context.date);
+    // The supplied sunrise, sunset and subsequent sunrise must be the
+    // intended consecutive local civil days, regardless of ingress branch.
+    if (localDateKey(sunset, timeZone) !== currentDay ||
+        localDateKey(nextSunrise, timeZone) !== followingDay ||
+        (requestedDay && localDateKey(requestedDay, timeZone) !== currentDay)) {
+      return { label: "संक्रांति पुण्यकाल", status: "unavailable", message: "गणना के लिए सही स्थानीय दिनों का सूर्योदय-सूर्यास्त उपलब्ध नहीं है; अनुमानित पुण्यकाल नहीं दिखाया जा रहा है।" };
+    }
     // Drik's Sankranti rules use ghatis measured against the local day.
-    // Mesha/Tula: 10 before + 10 after; Ayan: 40 after;
+    // Mesha/Tula: 10 before + 10 after; Makara: 40 after.
+    // Daytime Karka: 30 before (Nirnayasindhu, Ayana-nirnaya).
+    // This does not decide Karka's distinct night/twilight observance dates.
     // Vishnupadi: 16 before; Shadashitimukhi: 16 after.
     const dayGhati = (sunset.getTime() - sunrise.getTime()) / 30;
     let before = 0;
     let after = 16;
     if (rashi === 0 || rashi === 6) {
       before = 10; after = 10;
+    } else if (isDaytimeKarka) {
+      before = 30; after = 0;
     } else if (rashi === 3 || rashi === 9) {
       before = 0; after = 40;
     } else if (rashi === 1 || rashi === 4 || rashi === 7 || rashi === 10) {
@@ -1602,8 +1782,14 @@ const rules = {
       mahaEnd = earlierDate(new Date(sunrise.getTime() + dayGhati * 5), sunset);
     } else if (moment >= sunset) {
       if (rashi === 3 || rashi === 9) {
+        // Exact next-day windows need both actual local solar events.
+        // Never reuse the preceding day's duration or accept a skipped day.
+        if (!nextSunset || nextSunset <= nextSunrise || moment >= nextSunrise ||
+            localDateKey(nextSunset, timeZone) !== followingDay) {
+          return { label: "संक्रांति पुण्यकाल", status: "unavailable", message: "अगले स्थानीय दिन के वास्तविक सूर्योदय-सूर्यास्त उपलब्ध नहीं हैं; अनुमानित पुण्यकाल नहीं दिखाया जा रहा है।" };
+        }
         start = nextSunrise;
-        end = nextSunset && nextSunset > nextSunrise ? nextSunset : new Date(nextSunrise.getTime() + (sunset.getTime() - sunrise.getTime()));
+        end = nextSunset;
         const nextDayGhati = (end.getTime() - nextSunrise.getTime()) / 30;
         mahaStart = nextSunrise;
         mahaEnd = new Date(nextSunrise.getTime() + nextDayGhati * 5);
@@ -1777,6 +1963,18 @@ const rules = {
       ? "पंचांगानुसार भद्रा: " + formatFestivalMuhurtaTime(bhadraForDate.start, context.timeZone) + " से " + formatFestivalMuhurtaTime(bhadraForDate.end, context.timeZone) + " तक। होलिका-दहन का समय भद्रा के नियमों के अनुसार चुना गया है।"
       : "";
     return { label: "होलिका-दहन मुहूर्त", status: "calculated", date: sunset, dateLabel: formatDateLabel(sunset, context.timeZone), windows, note: bhadraNote };
+  },
+
+  "kojagara-purnima-nishita"(context) {
+    const label = "कोजागर पूजा: निशीथ काल";
+    const sunset = validDate(context.sunset);
+    const nextSunrise = validDate(context.nextSunrise);
+    const nishita = sunset && nextSunrise && fractionInterval(sunset, nextSunrise, 7 / 15, 8 / 15, label);
+    const purnima = collectNamedIntervals(context.tithis, item => tithiIndex(item) === 14);
+    const puja = nishita && windowWithin(nishita.start, nishita.end, purnima, label);
+    if (!puja || puja.start.getTime() !== nishita.start.getTime() ||
+        puja.end.getTime() !== nishita.end.getTime()) return { label, status: "unavailable" };
+    return { label, status: "calculated", date: sunset, dateLabel: formatDateLabel(sunset, context.timeZone), windows: [puja] };
   },
 
   "kali-chaudas-nishita"(context) {

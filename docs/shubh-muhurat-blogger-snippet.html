@@ -1,0 +1,109 @@
+<!-- Preview: publish only after the PR and GitHub Pages deployment are verified. -->
+<style>
+.ohd-muhurta-guide{--ohd-ink:#482b16;--ohd-accent:#9a400b;--ohd-line:#ead2ad;max-width:960px;margin:0 auto;color:var(--ohd-ink);font:inherit;font-size:16px;line-height:1.75;overflow-wrap:anywhere}
+.ohd-muhurta-guide *{box-sizing:border-box}
+.ohd-muhurta-guide .ohd-intro{background:#fff7e9;border:1px solid var(--ohd-line);border-inline-start:4px solid #cf650f;border-radius:12px;padding:16px 18px;margin:0 0 14px}
+.ohd-muhurta-guide .ohd-intro p{margin:0}
+.ohd-muhurta-guide .ohd-eyebrow{display:block;color:var(--ohd-accent);font-weight:700;font-size:.88em;letter-spacing:.025em;margin-bottom:6px}
+.ohd-muhurta-guide .ohd-calculator{background:#fffaf2;border:1px solid var(--ohd-line);border-radius:14px;padding:4px;margin:0 auto 20px}
+.ohd-muhurta-guide a{color:#934009;text-decoration:underline;text-underline-offset:3px}
+.ohd-muhurta-guide a:focus-visible{outline:2px solid #934009;outline-offset:4px}
+.ohd-muhurta-guide .ohd-reading{padding:0 2px}
+.ohd-muhurta-guide .ohd-topic{background:#fffdf8;border:1px solid var(--ohd-line);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+.ohd-muhurta-guide .ohd-topic h2{font-size:1.2em;line-height:1.5;color:#873509;border-bottom:1px solid var(--ohd-line);padding:0 0 8px;margin:0 0 12px}
+.ohd-muhurta-guide .ohd-topic h3{font-size:1.04em;line-height:1.5;color:#804219;margin:16px 0 6px}
+.ohd-muhurta-guide .ohd-topic p{margin:0 0 12px}
+.ohd-muhurta-guide .ohd-topic p:last-child{margin-bottom:0}
+.ohd-muhurta-guide .ohd-topic ol{padding-inline-start:1.5em;margin:0}
+.ohd-muhurta-guide .ohd-topic li{padding-inline-start:3px;margin:0 0 8px}
+.ohd-muhurta-guide .ohd-topic li:last-child{margin-bottom:0}
+.ohd-muhurta-guide .ohd-links{display:flex;flex-wrap:wrap;gap:8px}
+.ohd-muhurta-guide .ohd-links a{display:inline-flex;align-items:center;min-height:44px;padding:7px 12px;background:#fff3df;border:1px solid var(--ohd-line);border-radius:8px;text-decoration:none;font-weight:600}
+@media(max-width:480px){.ohd-muhurta-guide .ohd-topic,.ohd-muhurta-guide .ohd-intro{padding:13px}.ohd-muhurta-guide .ohd-calculator{padding:0}.ohd-muhurta-guide .ohd-reading{padding:0}}
+</style>
+<div class="ohd-muhurta-guide" lang="hi">
+<section class="ohd-intro" aria-label="शुभ मुहूर्त परिचय">
+  <span class="ohd-eyebrow">OurHinduDharm · स्थानानुसार शुभ मुहूर्त</span>
+  <p>भारतीय ज्योतिष परम्परा में शुभ कार्यों के लिए अनुकूल काल का विचार मुहूर्त कहलाता है। यहाँ अपने नगर और दिनांक के अनुसार काम्य हवन, वस्तु क्रय एवं पंचक-रहित समय देख सकते हैं। साधना के लिए व्यतीपात एवं वैधृति महापात, वारुणी, महावारुणी और महामहावारुणी के विशेष पुण्यकाल भी उपलब्ध हैं।</p>
+</section>
+<div id="ohd-muhurta-embed" class="ohd-calculator">
+  <iframe id="ohd-muhurta-frame" title="शुभ मुहूर्त एवं विशेष पुण्यकाल — OurHinduDharm" src="https://ourhindudharm.github.io/Panchang/shubh-muhurat.html?outerNav=1" loading="lazy" style="display:block;width:100%;height:1250px;border:0;border-radius:12px" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+
+</div>
+<script>
+(function(){
+ var frame=document.getElementById("ohd-muhurta-frame");
+ if(!frame)return;
+ var url=new URL(frame.src),q=new URLSearchParams(location.search);
+ var year=q.get("year"),month=q.get("month"),focus=q.get("specialFocus"),type=q.get("specialType");
+ if(/^202[6-9]$|^2030$/.test(year||""))url.searchParams.set("year",year);
+ if(/^(0?[1-9]|1[0-2])$/.test(month||""))url.searchParams.set("month",month);
+ if(/^\d{4}-\d{2}-\d{2}$/.test(focus||"")&&["vyatipata-mahapat","vaidhriti-mahapat","varuni","mahavaruni","mahamahavaruni"].includes(type)){
+   url.searchParams.set("specialFocus",focus);url.searchParams.set("specialType",type);
+ }
+ if(q.get("special")==="mahapat")url.searchParams.set("special","mahapat");
+ if(location.hash==="#special-punya-kaal")url.hash="special-punya-kaal";
+ if(url.href!==frame.src)frame.src=url.href;
+ // The child document may already fit entirely inside the resized iframe.
+ // Scroll the Blogger document itself to the requested, exact card.
+ var focusCancelled=false;
+ var stopFocus=function(){focusCancelled=true;};
+ window.addEventListener("wheel",stopFocus,{passive:true});
+ window.addEventListener("touchmove",stopFocus,{passive:true});
+ window.addEventListener("keydown",function(e){if(["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "].indexOf(e.key)!==-1)stopFocus();});
+ window.addEventListener("message",function(e){
+  if(e.origin!=="https://ourhindudharm.github.io"||e.source!==frame.contentWindow)return;
+  var d=e.data;
+  if(!d)return;
+  if(d.type==="ohd-muhurta-focus"){
+   var exact=q.has("specialFocus")||q.has("specialType");
+   var requested=exact||q.get("special")==="mahapat"||location.hash==="#special-punya-kaal";
+   if(focusCancelled||!requested||!Number.isFinite(d.top)||d.top<0||d.top>20000)return;
+   if(exact&&(d.date!==focus||d.eventType!==type))return;
+   window.scrollTo({top:Math.max(0,frame.getBoundingClientRect().top+window.scrollY+d.top-100),behavior:"auto"});
+   return;
+  }
+  if(d.type!=="ohd-muhurta-height"||!Number.isFinite(d.height)||d.height<200)return;
+  frame.style.height=Math.min(20000,Math.ceil(d.height))+"px";
+ });
+})();
+</script>
+<section class="ohd-reading" aria-label="शुभ मुहूर्त की जानकारी">
+  <div class="ohd-topic">
+  <h2>शुभ मुहूर्त कैसे देखें?</h2>
+  <ol>
+    <li>जिस स्थान पर कार्य करना है, उसका शहर चुनें।</li>
+    <li>कार्य की श्रेणी और उपलब्ध कार्य चुनें।</li>
+    <li>दिनांक तथा अपेक्षित खोज अवधि चुनकर गणना करें।</li>
+    <li>प्राप्त समय-अंतराल में से अपनी सुविधा के अनुसार समय देखें। सभी समय भारतीय मानक समय (IST) में हैं।</li>
+  </ol>
+  </div>
+  <div class="ohd-topic">
+  <h2>मुहूर्त में पंचांग का महत्त्व</h2>
+  <p>तिथि, वार, नक्षत्र, योग और करण पंचांग के पाँच अंग हैं। ज्योतिषशास्त्र में कार्यविशेष के अनुसार इन अंगों के साथ लग्न, ग्रहस्थिति तथा अन्य शास्त्रीय विधानों का विचार करके अनुकूल समय चुना जाता है।</p>
+  <h3>पंचक-रहित मुहूर्त</h3>
+  <p>तिथि, वार, नक्षत्र और लग्न के क्रमांक से पंचक-रहित समय का विचार किया जाता है। यहाँ दिन भर के पंचक-रहित समय तथा मृत्यु, अग्नि, राज, चोर और रोग पंचक के काल देख सकते हैं।</p>
+  <h3>काम्य हवन एवं वस्तु क्रय</h3>
+  <p>काम्य हवन के लिए अग्निवास और ग्रहमुख का संयुक्त विचार किया जाता है। वस्तु क्रय के लिए शास्त्र में विहित नक्षत्रों, योग एवं भद्रा का विचार करके अनुकूल समय निकाला जाता है।</p>
+  </div>
+  <div class="ohd-topic">
+  <h2>साधना हेतु विशेष पुण्यकाल</h2>
+  <p>महापात तथा वारुणी आदि योग स्नान, दान और उपासना के लिए विशेष महत्त्व रखते हैं। यहाँ व्यतीपात एवं वैधृति महापात के स्पर्श, मध्य और मोक्षकाल तथा वारुणी, महावारुणी एवं महामहावारुणी योगों के समय देख सकते हैं। इनके शास्त्रीय महत्त्व की जानकारी संबंधित 📖 पंचांग ज्ञान चिह्न में दी गई है।</p>
+  </div>
+  <div class="ohd-topic">
+  <h2>गणना का शास्त्रीय आधार</h2>
+  <p>मुहूर्तचिन्तामणि एवं उसकी परम्परागत टीकाओं के विधानों तथा दृग्गणित से प्राप्त सूर्य, चन्द्र और ग्रहों की स्थितियों के आधार पर गणना की जाती है। स्थानीय सूर्योदय, सूर्यास्त, पंचांग अंगों और लग्न के परिवर्तन से समय-अंतराल निर्धारित होते हैं।</p>
+  </div>
+  <div class="ohd-topic">
+  <h2>सामान्य प्रश्न</h2>
+  <h3>अपने नगर का मुहूर्त कैसे देखें?</h3>
+  <p>नगर का चयन करके कार्य और दिनांक चुनें। स्थानीय सूर्योदय, सूर्यास्त और लग्न के कारण मुहूर्त का समय नगरानुसार बदल सकता है। महापात का भूकेन्द्रीय काल भारतीय मानक समय में दिया गया है।</p>
+  <h3>आगामी शुभ समय कैसे खोजें?</h3>
+  <p>चयनित दिन के साथ आगामी सात दिन, सम्पूर्ण मास, वर्ष या निकटतम अनुकूल समय की खोज कर सकते हैं।</p>
+  </div>
+  <div class="ohd-topic">
+  <h2>सम्बन्धित पंचांग सुविधाएँ</h2>
+  <p class="ohd-links"><a href="https://ourhindudharm.blogspot.com/p/panchang-today.html">आज का पंचांग</a> <a href="https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html">मासिक व्रत-पर्व</a> <a href="https://ourhindudharm.blogspot.com/p/krishi-panchang.html">भारतीय कृषि पंचांग</a> <a href="https://ourhindudharm.blogspot.com/p/grahan-panchang.html">ग्रहण पंचांग</a> <a href="https://ourhindudharm.blogspot.com/p/guru-shukra-agastya-tara-uday-ast.html">गुरु-शुक्र-अगस्त्य उदय-अस्त</a></p>
+  </div>
+</section>
+</div>

@@ -162,10 +162,11 @@ export function resolveNagPanchamiCandidates(candidateDays) {
     return fail("manual-review", ["single-day-candidate-does-not-meet-three-muhurta-rule"], dayInfo);
   }
   const earlier = dayInfo[0], later = dayInfo[1];
-  const expectedNext = new Date(earlier.sunrise.getTime());
-  expectedNext.setUTCDate(expectedNext.getUTCDate() + 1);
-  const actualNext = new Date(later.sunrise.getTime());
-  if (expectedNext.toISOString().slice(0, 10) !== actualNext.toISOString().slice(0, 10)) {
+  // Consecutive local date labels need not be consecutive UTC dates:
+  // a local sunrise moving past 05:30 IST can straddle UTC midnight.
+  const elapsed=+later.sunrise-+earlier.sunrise;
+  if (Date.parse(later.date+"T00:00:00Z")-Date.parse(earlier.date+"T00:00:00Z")!==86400000 ||
+      elapsed<43200000 || elapsed>129600000) {
     return fail("insufficient-data", ["candidate-days-are-not-consecutive"]);
   }
   const laterPanchami = later.panchamiAfterSunriseMs;

@@ -42,11 +42,32 @@ try {
   browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH});
   await checkAnnualBloggerCity(browser);
   const annualPage = "http://127.0.0.1:" + server.address().port + "/planetary-asta-udaya.html";
-  const yearPage = await browser.newPage();
+  const yearPage = await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   try {
-    await yearPage.clock.setFixedTime(new Date("2036-01-02T00:00:00Z"));
-    await yearPage.goto(annualPage);
-    assert.equal(await yearPage.locator("#forecast-year").inputValue(), "2035");
+    await yearPage.clock.setFixedTime(new Date("2051-01-02T00:00:00Z"));
+    await yearPage.goto(annualPage + "?city=delhi");
+    assert.equal(await yearPage.locator("#forecast-year").inputValue(), "2050");
+    async function check2050() {
+      await yearPage.locator("#city-events .planet").first().waitFor();
+      const links=await yearPage.locator("#city-events .event-link").evaluateAll(rows=>rows.map(link=>new URL(link.href).searchParams.get("date")));
+      assert.ok(links.length>=5&&links.every(date=>date?.startsWith("2050-")),JSON.stringify(links));
+      assert.match(await yearPage.locator("#city-status").innerText(), /स्वतंत्र पंचांग-सत्यापन अभी नहीं/);
+      return yearPage.locator("#city-events").innerText();
+    }
+    const delhi2050=await check2050();
+    await yearPage.selectOption("#city","dehradun");
+    await yearPage.waitForFunction(prev=>document.querySelector("#city-events")?.innerText!==prev,delhi2050);
+    assert.notEqual(await check2050(),delhi2050);
+    const daily2050=await yearPage.evaluate(()=>new Promise((resolve,reject)=>{
+      const worker=new Worker("/daily-tara-planet-worker.mjs",{type:"module"});
+      const timer=setTimeout(()=>{worker.terminate();reject(Error("Daily 2050 timeout"));},30000);
+      const close=()=>{clearTimeout(timer);worker.terminate();};
+      worker.onmessage=({data})=>{close();resolve(data);};
+      worker.onerror=error=>{close();reject(Error(error.message));};
+      worker.postMessage({id:2050,date:"2050-07-25",location:{latitude:29.5828,longitude:80.2182,elevation:1650}});
+    }));
+    assert.equal(daily2050.id,2050);
+    assert.equal(daily2050.windows?.Jupiter?.status,"active");
   } finally {
     await yearPage.close();
   }
@@ -188,7 +209,7 @@ try {
   assert.equal(await page.locator(".planet").count(), 3);
   const yearOptions = await page.locator("#forecast-year option").evaluateAll(options => options.map(option => option.value));
   assert.equal(yearOptions[0], "2021");
-  assert.equal(yearOptions.at(-1), "2035");
+  assert.equal(yearOptions.at(-1), "2050");
   await page.selectOption("#forecast-year", "2035");
   await page.locator("#city-events .planet").first().waitFor();
   const year2035 = await page.locator("#city-events").innerText();

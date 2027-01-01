@@ -1,9 +1,13 @@
 // A deliberately incomplete public calendar, never a full-year approval.
 import {inPublicFestivalScope} from "./festival-public-scope.mjs";
 import {validPanchangDate} from "./panchang-event-links.mjs";
+export const FIRST_CALCULATED_FESTIVAL_YEAR=2031;
+export const LAST_CALCULATED_FESTIVAL_YEAR=2050;
+export const isCalculatedFestivalYear=year=>Number.isInteger(year)&&
+  year>=FIRST_CALCULATED_FESTIVAL_YEAR&&year<=LAST_CALCULATED_FESTIVAL_YEAR;
 const names=["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
 export function isPartialFestivalYear(data,year,expectedLocation="Pithoragarh, India"){
-  if(!Number.isInteger(year)||year<2031||year>2040||data?.schemaVersion!==1||data.year!==year||
+  if(!isCalculatedFestivalYear(year)||data?.schemaVersion!==1||data.year!==year||
     data.status!=="partial"||data.completeYear!==false||typeof expectedLocation!=="string"||!expectedLocation.trim()||data.locationScope!==expectedLocation||
     !Number.isInteger(data.eventCount)||!Array.isArray(data.events)||data.events.length!==data.eventCount||
     !Number.isInteger(data.registeredCount)||!Number.isInteger(data.heldCount)||data.heldCount<0||
@@ -29,7 +33,7 @@ export function partialFestivalMonth(data,year,month,expectedLocation="Pithoraga
 // Separate protocol for the verified recurring cards, not an annual-cache
 // payload. The receiver validates the requested observer and exact month.
 export function isFirstFestivalMonth(data,year,month,location){
-  if(!Number.isInteger(year)||year<2031||year>2040||!Number.isInteger(month)||month<1||month>12||
+  if(!isCalculatedFestivalYear(year)||!Number.isInteger(month)||month<1||month>12||
      data?.schemaVersion!==1||data.year!==year||data.month!==month||data.status!=="partial"||
      data.completeYear!==false||data.progress!=="month-first"||typeof location!=="string"||!location.trim()||
      data.locationScope!==location||!Array.isArray(data.events)||!data.events.length)return false;

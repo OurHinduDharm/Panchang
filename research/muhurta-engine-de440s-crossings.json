@@ -1,0 +1,161 @@
+{
+  "integration": {
+    "model": "NAIF-DE440s",
+    "days": 5479,
+    "rows": 129582,
+    "barred": 2873,
+    "relieved": 14391,
+    "unknown": 0,
+    "dates": []
+  },
+  "swissVersion": "2.10.03",
+  "results": {
+    "karana": {
+      "unmatched": [],
+      "worstMs": 2009539946275,
+      "matched": 11132,
+      "maxSeconds": 0.012,
+      "p95Seconds": 0.008
+    },
+    "tithi": {
+      "unmatched": [],
+      "worstMs": 2009539946275,
+      "matched": 5566,
+      "maxSeconds": 0.012,
+      "p95Seconds": 0.008
+    },
+    "Moon": {
+      "unmatched": [],
+      "worstMs": 2230124109470,
+      "matched": 21656,
+      "maxSeconds": 0.267,
+      "p95Seconds": 0.249
+    },
+    "nakshatra": {
+      "unmatched": [],
+      "worstMs": 2230124109470,
+      "matched": 5414,
+      "maxSeconds": 0.267,
+      "p95Seconds": 0.249
+    },
+    "Sun": {
+      "unmatched": [],
+      "worstMs": 2225737637619,
+      "matched": 1620,
+      "maxSeconds": 3.248,
+      "p95Seconds": 3.139
+    },
+    "yoga": {
+      "unmatched": [],
+      "worstMs": 2230110450648,
+      "matched": 5819,
+      "maxSeconds": 0.49,
+      "p95Seconds": 0.459
+    },
+    "lagna": {
+      "unmatched": [],
+      "worstMs": 2154698892738,
+      "matched": 65928,
+      "maxSeconds": 0.015,
+      "p95Seconds": 0.011
+    },
+    "MoonSign": {
+      "unmatched": [],
+      "worstMs": 2230197177609,
+      "matched": 2406,
+      "maxSeconds": 0.266,
+      "p95Seconds": 0.249
+    },
+    "Mercury": {
+      "unmatched": [],
+      "worstMs": 1945106686267,
+      "matched": 2017,
+      "maxSeconds": 52.408,
+      "p95Seconds": 4.718
+    },
+    "Venus": {
+      "unmatched": [],
+      "worstMs": 2097650693275,
+      "matched": 1721,
+      "maxSeconds": 94.7,
+      "p95Seconds": 3.904
+    },
+    "Mars": {
+      "unmatched": [],
+      "worstMs": 2204819687068,
+      "matched": 928,
+      "maxSeconds": 23.062,
+      "p95Seconds": 7.765
+    },
+    "Jupiter": {
+      "unmatched": [],
+      "worstMs": 1899919741809,
+      "matched": 219,
+      "maxSeconds": 233.803,
+      "p95Seconds": 59.479
+    },
+    "VenusSign": {
+      "unmatched": [],
+      "worstMs": 1997653815966,
+      "matched": 190,
+      "maxSeconds": 7.11,
+      "p95Seconds": 3.634
+    },
+    "SunSign": {
+      "unmatched": [],
+      "worstMs": 2226039540561,
+      "matched": 180,
+      "maxSeconds": 3.248,
+      "p95Seconds": 3.139
+    },
+    "MarsSign": {
+      "unmatched": [],
+      "worstMs": 2147523076471,
+      "matched": 102,
+      "maxSeconds": 10.126,
+      "p95Seconds": 7.665
+    },
+    "MercurySign": {
+      "unmatched": [],
+      "worstMs": 2103097557564,
+      "matched": 226,
+      "maxSeconds": 12.908,
+      "p95Seconds": 4.816
+    },
+    "Saturn": {
+      "unmatched": [],
+      "worstMs": 2016159577248,
+      "matched": 118,
+      "maxSeconds": 75.457,
+      "p95Seconds": 61.428
+    },
+    "MeanRahu": {
+      "unmatched": [],
+      "worstMs": 2236707624808,
+      "matched": 87,
+      "maxSeconds": 76.718,
+      "p95Seconds": 76.376
+    },
+    "JupiterSign": {
+      "unmatched": [],
+      "worstMs": 2217298640603,
+      "matched": 36,
+      "maxSeconds": 27.419,
+      "p95Seconds": 27.125
+    },
+    "MeanRahuSign": {
+      "unmatched": [],
+      "worstMs": 2236707624808,
+      "matched": 10,
+      "maxSeconds": 76.718,
+      "p95Seconds": 76.718
+    },
+    "SaturnSign": {
+      "unmatched": [],
+      "worstMs": 1885893720819,
+      "matched": 12,
+      "maxSeconds": 47.088,
+      "p95Seconds": 47.088
+    }
+  }
+}

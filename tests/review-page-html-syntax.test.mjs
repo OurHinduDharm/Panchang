@@ -19,9 +19,10 @@ test("GitHub monthly preview uses exactly the Blogger renderer and shared styles
   }
 });
 
- test("GitHub daily navigation opens the local shared monthly page",()=>{
+ test("Daily navigation opens the canonical Blogger monthly page",()=>{
   const html=readFileSync(resolve("index.html"),"utf8");
-  assert.match(html,/<a class="site-page-link" href="\.\/monthly-vrat-parv\.html">/);
+  assert.match(html,/<a class="site-page-link" href="https:\/\/ourhindudharm\.blogspot\.com\/p\/masik-vrat-parv\.html">/);
+  assert.doesNotMatch(html,/<a class="site-page-link" href="\.\/monthly-vrat-parv\.html">/);
 });
 
 

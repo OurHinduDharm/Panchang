@@ -59,6 +59,32 @@
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-september.html?year=2028"
     },
     {
+      "date": "2028-09-03",
+      "dateLabel": "3 सितंबर",
+      "title": "भाद्रपद पूर्णिमा व्रत",
+      "description": "भाद्रपद पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "भाद्रपद शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2028"
+    },
+    {
+      "date": "2028-09-03",
+      "dateLabel": "3 सितंबर",
+      "title": "पूर्णिमा श्राद्ध",
+      "description": "भाद्रपद शुक्ल पूर्णिमा का प्रौष्ठपदी श्राद्ध पितृपक्ष की कृष्ण प्रतिपदा से पहले होता है। इस दिन पितरों के निमित्त श्राद्ध और तर्पण की परंपरा है।",
+      "category": "श्राद्ध",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "भाद्रपद शुक्ल पूर्णिमा",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
+    },
+    {
       "date": "2028-09-04",
       "dateLabel": "4 सितंबर",
       "title": "पितृपक्ष प्रारंभ",
@@ -84,6 +110,20 @@
       "hinduTithi": "अगस्त्य तारा दर्शन पर आधारित",
       "sourceName": "Drik Panchang — 2028 Agastya Arghya",
       "sourceUrl": "https://www.drikpanchang.com/rituals/agastya-arghya/agastya-arghya-date-time.html?year=2028"
+    },
+    {
+      "date": "2028-09-04",
+      "dateLabel": "4 सितंबर",
+      "title": "प्रतिपदा श्राद्ध",
+      "description": "पितृपक्ष की आश्विन कृष्ण प्रतिपदा पर जिन पितरों का निधन प्रतिपदा तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।",
+      "category": "श्राद्ध",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण प्रतिपदा",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
     },
     {
       "date": "2028-09-05",
@@ -126,6 +166,20 @@
       "hinduTithi": "आश्विन कृष्ण चतुर्थी",
       "sourceName": "Drik Panchang — September 2028 Hindu Festivals",
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-september.html?year=2028"
+    },
+    {
+      "date": "2028-09-07",
+      "dateLabel": "7 सितंबर",
+      "title": "चतुर्थी श्राद्ध",
+      "description": "पितृपक्ष की आश्विन कृष्ण चतुर्थी पर जिन पितरों का निधन चतुर्थी तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।",
+      "category": "श्राद्ध",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण चतुर्थी",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
     },
     {
       "date": "2028-09-09",
@@ -212,6 +266,20 @@
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-september.html?lang=en&year=2028"
     },
     {
+      "date": "2028-09-12",
+      "dateLabel": "12 सितंबर",
+      "title": "अष्टमी श्राद्ध",
+      "description": "पितृपक्ष की आश्विन कृष्ण अष्टमी पर जिन पितरों का निधन अष्टमी तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।",
+      "category": "श्राद्ध",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण अष्टमी",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
+    },
+    {
       "date": "2028-09-13",
       "dateLabel": "13 सितम्बर",
       "title": "नवमी श्राद्ध",
@@ -285,6 +353,20 @@
       "hinduTithi": "आश्विन कृष्ण द्वादशी"
     },
     {
+      "date": "2028-09-15",
+      "dateLabel": "15 सितंबर",
+      "title": "एकादशी श्राद्ध",
+      "description": "पितृपक्ष की आश्विन कृष्ण एकादशी पर जिन पितरों का निधन एकादशी तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।",
+      "category": "श्राद्ध",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण एकादशी",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
+    },
+    {
       "date": "2028-09-16",
       "dateLabel": "16 सितंबर",
       "title": "शनि प्रदोष व्रत",
@@ -314,6 +396,20 @@
       "category": "पर्व",
       "reviewStatus": "approved",
       "showReviewStatus": false
+    },
+    {
+      "date": "2028-09-16",
+      "dateLabel": "16 सितंबर",
+      "title": "त्रयोदशी श्राद्ध",
+      "description": "पितृपक्ष की आश्विन कृष्ण त्रयोदशी पर जिन पितरों का निधन त्रयोदशी तिथि को हुआ हो, उनके निमित्त श्राद्ध, तर्पण और दान किया जाता है।",
+      "category": "श्राद्ध",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण त्रयोदशी",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें"
     },
     {
       "date": "2028-09-17",
@@ -354,6 +450,34 @@
       "sourceUrl": "https://newindiasamachar.pib.gov.in/WriteReadData/Magazine/2023/Mar/M202303161.pdf"
     },
     {
+      "date": "2028-09-17",
+      "dateLabel": "17 सितंबर",
+      "title": "मघा श्राद्ध",
+      "category": "श्राद्ध",
+      "description": "पितृपक्ष में अपराह्ण-व्यापिनी मघा नक्षत्र पर पितरों के निमित्त मघा श्राद्ध किया जाता है। इसका दिन नक्षत्र से तय होता है, किसी एक तिथि से नहीं।",
+      "articleUrl": "http://ourhindudharm.blogspot.com/2013/09/About-Shraaddhs-and-Pitripaksha-on-Mahalaya.html",
+      "articleLabel": "श्राद्ध और पितृपक्ष का महत्व पढ़ें",
+      "secondaryArticleUrl": "https://ourhindudharm.blogspot.com/p/pitri-tarpan-vidhi.html",
+      "secondaryArticleLabel": "पितृ तर्पण विधि पढ़ें",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण मघा नक्षत्र"
+    },
+    {
+      "date": "2028-09-17",
+      "dateLabel": "17 सितंबर",
+      "title": "चतुर्दशी श्राद्ध",
+      "category": "श्राद्ध",
+      "description": "पितृपक्ष की अपराह्ण-व्यापिनी कृष्ण चतुर्दशी पर शस्त्रादि से दुर्मरण पाए पितरों के निमित्त यह विशेष श्राद्ध है। केवल चतुर्दशी तिथि को निधन होने से यह विशेष विधान लागू नहीं होता।",
+      "articleUrl": "https://www.transliteral.org/pages/z80503222830/view",
+      "articleLabel": "धर्मसिन्धु में चतुर्दशी श्राद्ध का विधान",
+      "secondaryArticleUrl": "https://whm.cdsharma.in/dharma-nirnay?g=ns&p=19&t=path",
+      "secondaryArticleLabel": "निर्णयसिन्धु का महालय प्रकरण",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण चतुर्दशी"
+    },
+    {
       "date": "2028-09-18",
       "dateLabel": "18 सितंबर",
       "title": "महालया अमावस्या",
@@ -379,6 +503,18 @@
       "sourceName": "Drik Panchang — September 2028 Hindu Festivals",
       "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-september.html?year=2028",
       "hinduTithi": "आश्विन कृष्ण चतुर्दशी"
+    },
+    {
+      "date": "2028-09-18",
+      "dateLabel": "18 सितंबर",
+      "title": "दर्श अमावस्या",
+      "description": "अपराह्ण में अमावस्या की व्याप्ति के अनुसार दर्श-श्राद्ध का दिन। पितरों के निमित्त तर्पण और दान की परंपरा है।",
+      "category": "अमावस्या",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आश्विन कृष्ण अमावस्या",
+      "sourceName": "पिथौरागढ़ की गणना · धर्मसिन्धु, दर्श-निर्णय",
+      "sourceUrl": "https://whm.cdsharma.in/dharma-nirnay?g=ds&p=5&t=path"
     },
     {
       "date": "2028-09-19",
@@ -599,6 +735,18 @@
       "manvadiMonthKind": "regular",
       "sourceName": "धर्मसिन्धु एवं निर्णयसिन्धु · पिथौरागढ़ की स्थानीय गणना",
       "sourceUrl": "https://www.transliteral.org/pages/z80422070211/view"
+    },
+    {
+      "date": "2028-09-27",
+      "dateLabel": "27 सितंबर",
+      "title": "श्री अपराजिता पूजन",
+      "description": "विजयादशमी के अपराह्ण में देवी अपराजिता का पूजन किया जाता है। कुछ परंपराओं में इसके साथ शमी-पूजन और सीमोल्लंघन भी करते हैं।",
+      "category": "पर्व",
+      "hinduTithi": "आश्विन शुक्ल दशमी",
+      "sourceName": "निर्णयसिन्धु, विजयादशमी · दृक् पंचांग पिथौरागढ़",
+      "sourceUrl": "https://www.drikpanchang.com/festivals/vijayadashami/aparajita-puja-date-time.html?geoname-id=1259503&year=2028&lang=hi",
+      "reviewStatus": "approved",
+      "showReviewStatus": false
     },
     {
       "date": "2028-09-28",

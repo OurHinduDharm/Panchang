@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import {yallopClass,odehClass,crescentEvening,reviewAnnualChandraDarshan,reviewAnnualDwitiyaNamaskara,reviewDwitiyaPrecedence,chandraDarshanComponent} from "../scripts/annual-chandra-darshan-evidence.mjs";
+import {sampleFestivalPanchangDays} from "../scripts/generate-annual-dwadashi-review.mjs";
 const engine=createRequire(import.meta.url)("astronomy-engine");
 const read=p=>JSON.parse(readFileSync(new URL("../data/"+p,import.meta.url),"utf8"));
 test("Yallop q uses published polynomial and distinguishes optical and naked-eye classes",()=>{
@@ -206,4 +207,29 @@ test("Odeh uses published independent topocentric classification boundaries",()=
  assert.equal(odehClass(6,0).category,"D");
  assert.equal(odehClass(NaN,0),null);
  assert.equal(odehClass(10,-1),null);
+});
+
+
+test("an adhika exit normalizes only with two full local days and an independently corroborated ingress",()=>{
+  const location={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650,timezone:"Asia/Kolkata"};
+  for(const [year,month,day,monthName,expected] of [
+    [2045,6,15,"ज्येष्ठ","2045-06-16"],
+    [2048,4,13,"चैत्र","2048-04-14"],
+    [2050,9,16,"भाद्रपद","2050-09-18"]
+  ]){
+    const start=new Date(Date.UTC(year,month-1,day)).toISOString().slice(0,10);
+    const offset=(Date.parse(start)-Date.UTC(year,0,1))/86400000-3;
+    const dailyPanchang=sampleFestivalPanchangDays(year,location,offset,9);
+    const annual={year,location,dailyPanchang};
+    const row=reviewAnnualChandraDarshan(annual,engine).find(r=>r.firstEvidenceDate===start);
+    assert.equal(row.month,monthName);
+    assert.equal(row.monthKind,"regular");
+    assert.equal(row.physicalCandidateDate,expected);
+    assert.equal(row.evenings.find(e=>e.date===expected).visibility.category,"A");
+    assert.equal(row.publishable,false);
+    for(const incomplete of [reviewAnnualChandraDarshan(annual,{...engine,SunPosition:()=>({elon:0})}),
+      reviewAnnualChandraDarshan({...annual,dailyPanchang:dailyPanchang.filter(d=>d.date!==start)},engine)]){
+      assert.ok(!incomplete.some(r=>r.firstEvidenceDate===start&&r.monthKind==="regular"));
+    }
+  }
 });

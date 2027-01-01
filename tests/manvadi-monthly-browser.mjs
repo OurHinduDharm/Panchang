@@ -5,7 +5,7 @@ import {build} from "esbuild";
 import {chromium} from "playwright";
 
 const root=resolve(".");
-const origin="https://calendar.test";
+const origin="https://ourhindudharm.github.io";
 const bloggerCdn="https://cdn.jsdelivr.net/gh/OurHinduDharm/Panchang@main";
 const mime={".mjs":"text/javascript",".js":"text/javascript",".html":"text/html; charset=utf-8",".json":"application/json",".css":"text/css"};
 // Same pinned browser dependency mapping as the existing monthly browser tests.
@@ -119,6 +119,12 @@ try{
     await search.fill("2030-04-06");
     await manu.waitFor({state:"visible"});
     await matsya.waitFor({state:"hidden"});
+    await search.fill("०५/०४/२०३०");
+    await matsya.waitFor({state:"visible"});
+    await manu.waitFor({state:"hidden"});
+    await search.fill("06.04.2030");
+    await manu.waitFor({state:"visible"});
+    await matsya.waitFor({state:"hidden"});
     const adDisplays=await matsya.evaluate(el=>{
       const mockAd=document.createElement("div");
       mockAd.className="google-auto-placed";
@@ -153,7 +159,8 @@ try{
     await page.reload();
     await ch.waitFor({state:"visible"});
     assert.equal(await page.locator("#monthSelect").inputValue(),"07");
-    const kokila=byTitle("कोकिला व्रत / व्यास पूजा / आषाढ़ पूर्णिमा व्रत","2030-07-14");
+    const kokila=byTitle("कोकिला व्रत / व्यास पूजा","2030-07-14");
+    await byTitle("आषाढ़ पूर्णिमा व्रत","2030-07-14").waitFor({state:"visible"});
     assert.equal(await kokila.count(),1);
     assert.match(await ch.locator(".desc").first().innerText(),/14 जुलाई.*ग्राह्य है/);
     await page.locator("#monthSelect").selectOption("08");

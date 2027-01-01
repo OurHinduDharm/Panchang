@@ -35,6 +35,12 @@ try{
    let path=url.pathname;
    if(url.origin==="https://nominatim.openstreetmap.org"){
      mapSearches++;
+     if(url.searchParams.get("q")==="मुंबई"){
+       return route.fulfill({headers,contentType:"application/json",body:JSON.stringify([{
+         display_name:"Mumbai, Maharashtra, India",name:"Mumbai",lat:"19.07283",lon:"72.88261",
+         address:{city:"Mumbai",state:"Maharashtra",country:"भारत",country_code:"in"}
+       }])});
+     }
      return route.fulfill({headers,contentType:"application/json",body:JSON.stringify([{
        display_name:"Unindexed village, India",name:"Unindexed village",lat:"25",lon:"83",
        address:{village:"Unindexed village",country_code:"in"}
@@ -85,6 +91,41 @@ try{
      }
    };
  });
+ // The Pithoragarh cache must show fasting separately from the ordinary
+ // Purnima even when both use the same civil day, including the last year.
+ await page.goto(blogger+"/p/masik-vrat-parv.html?m=1&year=2040&month=12");
+ const purnimaPair=page.locator('#events article.event[data-date="2040-12-18"] .title');
+ await purnimaPair.filter({hasText:/^मार्गशीर्ष पूर्णिमा व्रत$/}).waitFor({timeout:30000});
+ assert.equal(await purnimaPair.filter({hasText:/^मार्गशीर्ष पूर्णिमा$/}).count(),1);
+ assert.equal(await purnimaPair.filter({hasText:/^मार्गशीर्ष पूर्णिमा व्रत$/}).count(),1);
+ // Completed partial lists are normal calendar results, not a loading notice.
+ await page.goto(blogger+"/p/masik-vrat-parv.html?m=1&year=2031&month=12");
+ const sankashti=page.locator('#events .event[data-date="2031-12-02"]').filter({hasText:"गणाधिप संकष्टी चतुर्थी"});
+ await sankashti.locator(".muhurta-box").waitFor({timeout:30000});
+ assert.equal(await sankashti.count(),1);
+ assert.equal(await page.locator("#events > .note").count(),0);
+ assert.equal(await page.locator("#events").getAttribute("data-stage"),"ready");
+ // The regular approved July card gets the chosen city's window,
+ // not a sunrise-time guess or a second Ashadha start card.
+ await page.goto(blogger+"/p/masik-vrat-parv.html?m=1&year=2027&month=07");
+ const ashadaCard=page.locator('#events .event[data-date="2027-07-04"]').filter({hasText:/आषाढ़ गुप्त नवरात्र प्रारं/});
+ const ashadaMuhurta=ashadaCard.locator(".muhurta-box").filter({hasText:"घटस्थापना मुहूर्त"});
+ await ashadaMuhurta.waitFor({timeout:30000});
+ assert.equal(await ashadaCard.count(),1);
+ assert.equal(await ashadaMuhurta.count(),1);
+ assert.match(await ashadaMuhurta.innerText(),/0?8:32.*0?9:53/s);
+ assert.match(await ashadaCard.getByRole("link",{name:"Google Calendar में जोड़ें"}).getAttribute("href"),/20270704(?:%2F|\/)20270705/);
+ assert.equal(await page.locator('#events .event[data-date="2027-07-04"]').filter({hasText:/आषाढ़ कृष्ण अमावस्या/}).locator(".muhurta-box").count(),0);
+ await page.locator("#locationInput").fill("मुंबई");
+ await page.locator("#locationSearchBtn").click();
+ await page.getByRole("option",{name:/^Mumbai,/}).first().click();
+ await page.waitForFunction(()=>[...document.querySelectorAll('#events .event[data-date="2027-07-04"] .muhurta-box')]
+   .some(b=>b.textContent.includes("घटस्थापना मुहूर्त")&&b.textContent.includes("10:30")),{},{timeout:30000});
+ assert.match(await page.locator("#locationStatus").innerText(),/Mumbai/);
+ assert.equal(await ashadaMuhurta.count(),1);
+ assert.match(await ashadaMuhurta.innerText(),/0?8:32.*10:30/s);
+ console.log("ASHADHA_CARD_CITY_WINDOWS=2027-07-04 Pithoragarh 08:32–09:53; Mumbai 08:32–10:30");
+
  for(const host of [site+"/monthly-vrat-parv.html",blogger+"/p/masik-vrat-parv.html"]){
    // Restore an existing selected city ID using the same real page mechanism.
    // Use the existing supported Varanasi preset, not a mocked annual reply.
@@ -99,7 +140,7 @@ try{
    const cards=page.locator("#events .event");
    const waitForStage=(month,stage,count)=>page.waitForFunction(({month,stage,count})=>{
      const cards=[...document.querySelectorAll("#events .event")];
-     return document.querySelector("#events .note")?.dataset.stage===stage &&
+     return document.querySelector("#events")?.dataset.stage===stage &&
        cards.length===count && cards.every(c=>c.dataset.date.startsWith("2032-"+month+"-"));
    },{month,stage,count},{timeout:30000});
    const identities=()=>cards.evaluateAll(cards=>cards.map(c=>c.dataset.date+"::"+c.dataset.eventTitle));
@@ -122,7 +163,7 @@ try{
    }finally{
      releaseAnnual();annualGate=null;
    }
-   await page.waitForFunction(()=>Array.isArray(window.__testAnnualEvents)&&document.querySelector("#events .note")?.dataset.stage==="ready",{},{timeout:30000});
+   await page.waitForFunction(()=>Array.isArray(window.__testAnnualEvents)&&document.querySelector("#events")?.dataset.stage==="ready",{},{timeout:30000});
    const expectedJanuary=publicDeviJayantiCards(await page.evaluate(()=>window.__testAnnualEvents.filter(x=>x.date.startsWith("2032-01-")))).map(x=>x.date+"::"+x.title);
    assert.ok(expectedJanuary.length>=19,"retain earlier January coverage plus Shakambhari");
    assert.ok(expectedJanuary.some(id=>id.endsWith("::श्री शाकंभरी माता जयंती")),"local annual Shakambhari is present");
@@ -149,7 +190,7 @@ try{
  await page.evaluate(()=>localStorage.setItem("ohdPanchangCityId","profile:pithoragarh-project-target"));
  await page.reload();
  await page.waitForFunction(()=>/पिथौरागढ़|Pithoragarh/i.test(document.querySelector("#locationStatus")?.textContent??""),{},{timeout:30000});
- await page.waitForFunction(()=>document.querySelector("#events .note")?.dataset.stage==="ready",{},{timeout:60000});
+ await page.waitForFunction(()=>document.querySelector("#events")?.dataset.stage==="ready",{},{timeout:60000});
  // The audited list renders before same-date timing enrichment. Wait
  // for all six reconciled cards, and fail if any one is never enriched.
  await page.waitForFunction(()=>[...document.querySelectorAll("#events .saraswati-location")]
@@ -210,7 +251,7 @@ try{
  assert.equal(await page.locator("#events .event").count(),12,"annual failure retains actual first cards");
  blockAnnualAsFailure=false;
  await retry.click();
- await page.waitForFunction(()=>document.querySelector("#events .note")?.dataset.stage==="ready"&&Array.isArray(window.__testAnnualEvents),{},{timeout:30000});
+ await page.waitForFunction(()=>document.querySelector("#events")?.dataset.stage==="ready"&&Array.isArray(window.__testAnnualEvents),{},{timeout:30000});
  const retryExpected=publicDeviJayantiCards(await page.evaluate(()=>window.__testAnnualEvents.filter(x=>x.date.startsWith("2032-01-")))).map(x=>x.date+"::"+x.title).sort();
  assert.ok(retryExpected.length>=19);
  assert.deepEqual(await page.locator("#events .event").evaluateAll(cards=>cards.map(c=>c.dataset.date+"::"+c.dataset.eventTitle).sort()),retryExpected);
@@ -224,8 +265,8 @@ try{
    await page.locator("#locationInput").fill(query);
    await page.locator("#locationSearchBtn").click();
    await page.getByRole("option",{name:new RegExp("^"+name+",")}).first().click();
-   await page.waitForFunction(({name})=>document.querySelector("#events .note")?.dataset.stage==="ready"&&
-     document.querySelector("#events .note")?.textContent.includes(name)&&
+   await page.waitForFunction(({name})=>document.querySelector("#events")?.dataset.stage==="ready"&&
+     document.querySelector("#locationStatus")?.textContent.includes(name)&&
      document.querySelectorAll("#events .event").length>5,{name},{timeout:30000});
    assert.equal(await page.evaluate(()=>localStorage.getItem("ohdPanchangCityId")),"geonames:"+id);
    assert.doesNotMatch(await page.locator("#locationStatus").innerText(),/अज्ञात/);
@@ -247,7 +288,8 @@ try{
  await page.locator("#locationSearchBtn").click();
  await page.getByRole("option",{name:"Unindexed village, India"}).click();
  await page.waitForFunction(()=>document.querySelector("#locationStatus")?.textContent.includes("ऊँचाई उपलब्ध नहीं है"));
- assert.match(await page.locator("#events .note").innerText(),/Varanasi/);
+ assert.equal(await page.locator("#events > .note").count(),0);
+ assert.deepEqual(await page.locator("#events .event").evaluateAll(cards=>cards.map(c=>c.dataset.date+"::"+c.dataset.eventTitle).sort()),cityJanuary.get("Varanasi"));
  assert.equal(await page.evaluate(()=>localStorage.getItem("ohdPanchangCityId")),"geonames:1253405");
  await context.close();
 }finally{await browser.close();}

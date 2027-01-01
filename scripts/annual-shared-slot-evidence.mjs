@@ -21,29 +21,41 @@ const aliases = new Map([
 ]);
 const ordinals = ["प्रथम","द्वितीय","तृतीय","चतुर्थ","पंचम"];
 
-function crossesPurnima(day, next) {
+function crossesFortnight(day, next, closing) {
   if (!day || !next || !completeDay(day, next)) return false;
   const before = day.tithis.at(-1)?.index;
   const after = next.tithis[0];
   // A kshaya Pratipada can put Krishna Dvitiya at the next sunrise.
-  return day.tithis.some(tithi => tithi.index === 14) &&
-    [15, 16].includes(after?.index) &&
+  return day.tithis.some(tithi => tithi.index === closing) &&
+    [nextIndex(closing), nextIndex(nextIndex(closing))].includes(after?.index) &&
     Date.parse(after.startTime) === Date.parse(next.sunrise) &&
     (before === after.index || nextIndex(before) === after.index);
 }
 
 export function regularShravanaDays(dailyPanchang) {
   const monthDays = dailyPanchang.filter(day => day.sunriseTithi?.masa === "श्रावण");
-  const continuous = monthDays.length >= 28 && monthDays.length <= 31 &&
-    monthDays.every((day, index) => !index || Date.parse(day.date) - Date.parse(monthDays[index - 1].date) === 86400000);
-  if (!continuous) return null;
+  if (monthDays.length < 28 || monthDays.length > 31) return null;
 
   const first = dailyPanchang.indexOf(monthDays[0]);
   const last = dailyPanchang.indexOf(monthDays.at(-1));
   const boundaries = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang.slice(Math.max(0, first - 1), last + 2)));
-  if (first < 1 || last + 1 >= dailyPanchang.length || !crossesPurnima(boundaries[0], boundaries[1]) ||
-      !crossesPurnima(boundaries.at(-2), boundaries.at(-1))) return null;
+  if (first < 1 || last + 1 >= dailyPanchang.length || !crossesFortnight(boundaries[0], boundaries[1], 14) ||
+      !crossesFortnight(boundaries.at(-2), boundaries.at(-1), 14)) return null;
+  if (last-first+1===monthDays.length) return monthDays.every((d,i)=>!i||
+    Date.parse(d.date)-Date.parse(monthDays[i-1].date)===86400000)?monthDays:null;
 
+  // A Purnimanta regular month can have its two fortnights separated
+  // by a whole Adhika lunation. Exclude that intervening lunation, not
+  // the surrounding regular weekdays. No fixed month or festival dates.
+  const body=boundaries.slice(1,-1);
+  const adhika=body.filter(d=>d.sunriseMasa==="अधिक श्रावण");
+  const a=body.indexOf(adhika[0]), b=body.indexOf(adhika.at(-1));
+  if(a<=0||b>=body.length-1||adhika.length<28||adhika.length>31||b-a+1!==adhika.length||
+     body.length!==monthDays.length+adhika.length||
+     !boundaries.slice(0,-1).every((d,i)=>completeDay(d,boundaries[i+1]))||
+     !crossesFortnight(body[a-1],body[a],29)||!crossesFortnight(body[b],body[b+1],29)||
+     !body.slice(0,a).every(d=>d.sunriseMasa==="श्रावण"&&d.tithis[0]?.index>=15)||
+     !body.slice(b+1).every(d=>d.sunriseMasa==="श्रावण"&&d.tithis[0]?.index<=14)) return null;
   return monthDays;
 }
 

@@ -48,3 +48,13 @@ test("discovery excludes incomplete, unapproved, and invalid-month years",async(
     assert.equal(isPublishedMonth({...month(2031,1),events:[]},2031,1),false);
   }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test("staged 2041–2050 release offers all months and navigation stops at 2050",()=>{
+  for(let year=2041;year<=2050;year++){
+    assert.ok(nav.has(year),String(year));
+    assert.ok(partialYears.includes(year)&&!publishedYears.includes(year),String(year));
+  }
+  assert.deepEqual(nav.shift(2040,12,1),{year:2041,month:1});
+  assert.equal(nav.shift(2050,12,1),null);
+  assert.ok(!nav.has(2051));
+});

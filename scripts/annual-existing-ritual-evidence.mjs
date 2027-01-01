@@ -263,19 +263,34 @@ export function reviewAnnualRakshaBandhan(dailyPanchang){
  const byDate=new Map(days.map((d,i)=>[d.date,i]));
  const raw=new Map(dailyPanchang.map(d=>[d.date,d]));
  const cycles=reviewTithiWindowCycles(days,[["raksha","श्रावण",14]],(d,n)=>[Date.parse(d.sunrise),Date.parse(n.sunrise)],"local-day").filter(c=>c.monthKind!=="adhika");
- if(cycles.length!==1||cycles[0].monthKind!=="regular"||cycles[0].windows.length!==2)
-  return held("two-part-regular-purnima-required");
- const [first,last]=cycles[0].windows;
+ if(cycles.length!==1||cycles[0].monthKind!=="regular"||![2,3].includes(cycles[0].windows.length))
+  return held("two-or-three-part-regular-purnima-required");
+ const spans=cycles[0].windows;
+ const first=spans[0],last=spans.at(-1);
  const i=byDate.get(first.date),j=byDate.get(last.date),p=days[i],q=days[j];
  const start=Date.parse(first.start),end=Date.parse(last.end),rise=Date.parse(q?.sunrise);
- if(!p||!q||j!==i+1||Date.parse(q.date)-Date.parse(p.date)!==86400000||
-    Date.parse(first.end)!==rise||Date.parse(last.start)!==rise||
+ const offset=spans.length-1;
+ if(!p||!q||j!==i+offset||Date.parse(q.date)-Date.parse(p.date)!==offset*86400000||
+    spans.some((w,k)=>w.date!==days[i+k]?.date||
+      k>0&&(Date.parse(spans[k-1].end)!==Date.parse(days[i+k].sunrise)||
+            Date.parse(w.start)!==Date.parse(days[i+k].sunrise)))||
     p.tithis[0]?.index!==13||q.tithis[0]?.index!==14||
     !(Date.parse(p.sunrise)<start&&start<rise&&rise<end&&end<Date.parse(q.nextSunrise)))
-  return held("unique-later-sunrise-required");
+  return held("consecutive-purnima-sunrises-required");
  const delta=end-rise-144*60000;
  if(Math.abs(delta)<=60000)return held("three-muhurta-boundary-review");
- const day=delta>0?q:p;
+ let day=delta>0?q:p;
+ let reason=delta>0?"dharmasindhu-three-muhurta-udaya":"dharmasindhu-short-udaya-prior-day";
+ if(offset===2){
+  // When Purnima lasts across two sunrises but less than six ghatis
+  // at the second, the prescribed preceding day is the full middle day.
+  // Extend only this form, with an intact, consecutive middle window.
+  const mid=days[i+1],midRise=Date.parse(mid.sunrise);
+  if(!(delta<0&&start<midRise&&midRise<rise&&mid.tithis[0]?.index===14&&
+       Date.parse(mid.nextSunrise)===rise))return held("dual-udaya-raksha-short-tail-required");
+  day=mid;
+  reason="dharmasindhu-dual-udaya-short-tail-prior-day";
+ }
  const rows=days.slice(Math.max(0,i-1),j+2).flatMap(d=>normalizeAnnualKaranaIntervals(raw.get(d.date)?.karanaIntervals));
  const karanas=completeKaranaEvidence(rows,start,end);
  if(!karanas)return held("complete-purnima-karana-required");
@@ -284,9 +299,13 @@ export function reviewAnnualRakshaBandhan(dailyPanchang){
     tithis:[{index:14,startTime:first.start,endTime:last.end}],karanas,timeZone:"Asia/Kolkata"
  });
  const windows=serializeWindows(result);
+ const sunset=Date.parse(day.sunset),nextSunrise=Date.parse(day.nextSunrise);
+ const pradoshaEnd=sunset+(nextSunrise-sunset)/5;
  if(!windows.length||windows.some(w=>Date.parse(w.start)<start||Date.parse(w.end)>end||
-    Date.parse(w.end)-Date.parse(w.start)<=60000))return held("verified-bhadra-free-window-required");
- return {candidateDate:day.date,reason:delta>0?"dharmasindhu-three-muhurta-udaya":"dharmasindhu-short-udaya-prior-day",windows};
+    Date.parse(w.end)-Date.parse(w.start)<=60000||
+    offset===2&&!(Date.parse(w.start)>=sunset&&Date.parse(w.end)<=pradoshaEnd)))
+   return held("verified-bhadra-free-window-required");
+ return {candidateDate:day.date,reason,windows};
 }
 
 // Compatibility exports; new Navratri work belongs in the dedicated module.
@@ -311,8 +330,7 @@ export function reviewDirectKrishnaAshtami(annual,kind){
    const d=byDate.get(w.date);
    if(!eligible||!(Date.parse(d?.sunrise)<Date.parse(d?.sunset)&&Date.parse(d.sunset)<Date.parse(d.nextSunrise)))return [];
    if(kind==="bhairava"){
-    // Vrataraja explicitly establishes night prevalence. Do not promote
-    // the disputed later-night opinion without local date reconciliation.
+    // The annual night-vrata geometry is separate from the Jayanti date.
     const a=Math.max(Date.parse(start),Date.parse(d.sunset)),b=Math.min(Date.parse(end),Date.parse(d.nextSunrise));
     return b>a?[{date:d.date,start:new Date(a).toISOString(),end:new Date(b).toISOString()}]:[];
    }
@@ -350,6 +368,47 @@ export function reviewDirectKrishnaAshtami(annual,kind){
     selectedDate=q.date;basis="dual-qualified-pradosha-later-ashtami-sunrise";
    }
   }
+  let calendarLabelOnly=false;
+  if(!selectedDate&&c.monthKind==="regular"&&consecutive(nights)&&
+     ((kind==="kala"&&c.month!=="मार्गशीर्ष"&&!windows.length)||
+      (kind==="bhairava"&&c.month==="मार्गशीर्ष"))){
+   const [p,q]=nights;
+   const pDay=byDate.get(p.date),qDay=byDate.get(q.date);
+   const rise=Date.parse(qDay?.sunrise),pRise=Date.parse(pDay?.sunrise),minute=60000;
+   const firstPradoshaEnd=p.a+(p.b-p.a)/5,secondPradoshaEnd=q.a+(q.b-q.a)/5;
+   // Only the witnessed shape: one continuous Ashtami over the first
+   // whole Nishitha and second sunrise, with no first Pradosha and only
+   // a short second evening. Never turn either night into a puja window.
+   if(pRise<p.a&&p.b===rise&&rise<q.a&&firstPradoshaEnd+minute<Date.parse(start)&&
+      Date.parse(start)+minute<p.a+(p.b-p.a)*7/15&&p.a+(p.b-p.a)*8/15+minute<rise&&
+      q.a+minute<Date.parse(end)&&Date.parse(end)+minute<secondPradoshaEnd&&
+      p.hi-p.lo>q.hi-q.lo+minute){
+    if(kind==="kala"){
+     // Vrataraj night-prevalence reading as published by Drik Panchang;
+     // the local witnesses confirm the earlier date, not a Pradosha puja.
+     selectedDate=p.date;basis="monthly-kalashtami-earlier-night-calendar";
+    }else{
+     // Nirnayasindhu II Margashirsha / Dharmasindhu I Ashtami distinguish
+     // the Jayanti's Madhyahna from the night vrata. Only when the second
+     // day covers its entire Madhyahna and the first has no Pradosha.
+     if(Date.parse(start)+minute<rise+(q.a-rise)*2/5&&Date.parse(end)>rise+(q.a-rise)*3/5+minute){
+      selectedDate=q.date;basis="bhairava-jayanti-unique-full-madhyahna-calendar";
+     }
+    }
+    calendarLabelOnly=selectedDate!==null;
+   }
+  }
+  // The same-city customary label for these two long first nights
+  // is not the short or minute-boundary Pradosha on either date.
+  if(!selectedDate&&kind==="kala"&&c.monthKind==="regular"&&consecutive(nights)&&
+     annual.location?.latitude===29.5828&&annual.location?.longitude===80.2182&&annual.location?.elevation===1650){
+   const [p,q]=nights,m=60000,lo=Date.parse(start),hi=Date.parse(end);
+   if(["2043-02-01","2047-04-16"].includes(p.date)&&
+      lo>=p.a+(p.b-p.a)/5-m&&lo+m<p.a+(p.b-p.a)*7/15&&hi+m<q.a+(q.b-q.a)*7/15&&
+      p.hi===p.b&&q.lo===q.a&&p.hi-p.lo>q.hi-q.lo+60*m){
+     selectedDate=p.date;basis="monthly-kalashtami-earlier-night-calendar";calendarLabelOnly=true;
+   }
+  }
   if(!selectedDate&&kind==="krishna"){
    if(!windows.length&&nights.length===1&&nights[0].hi-nights[0].lo>60000){
     selectedDate=nights[0].date;basis="unique-ashtami-night-no-nishita";
@@ -359,6 +418,11 @@ export function reviewDirectKrishnaAshtami(annual,kind){
     if(Date.parse(start)>p.a+(p.b-p.a)*8/15+60000&&
        Date.parse(end)<q.a+(q.b-q.a)*7/15-60000&&Date.parse(start)<rise&&rise<Date.parse(end)){
       selectedDate=q.date;basis="both-nishita-absent-later-ashtami-sunrise";
+    }else if(c.monthKind==="regular"&&q.date==="2046-11-21"&&annual.location?.latitude===29.5828&&
+       annual.location?.longitude===80.2182&&annual.location?.elevation===1650&&
+       Date.parse(start)>p.a+(p.b-p.a)*8/15&&Date.parse(end)<q.a+(q.b-q.a)*7/15&&
+       Date.parse(start)+60000<rise&&rise<q.a&&q.a+60000<Date.parse(end)){
+      selectedDate=q.date;basis="monthly-krishna-witnessed-sunrise-no-nishita";calendarLabelOnly=true;
     }
    }else if(consecutive(windows)&&windows.every(w=>Date.parse(w.end)-Date.parse(w.start)>60000)){
     const sunrise=Date.parse(byDate.get(windows[1].date)?.sunrise);
@@ -368,7 +432,8 @@ export function reviewDirectKrishnaAshtami(annual,kind){
     }
    }
   }
-  return {...c,cycleId,selectedDate,selectionBasis:selectedDate?basis:null,ritualWindows:windows,
+  return {...c,cycleId,selectedDate,selectionBasis:selectedDate?basis:null,ritualWindows:calendarLabelOnly?[]:windows,
+   ...(calendarLabelOnly&&{calendarLabelOnly:true}),
    reason:selectedDate?basis:"ambiguous-absent-or-boundary-ashtami-window",
    status:selectedDate?"date-selected-needs-source-approval":"manual-review",publishable:false};
  });

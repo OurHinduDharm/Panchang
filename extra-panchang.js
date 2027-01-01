@@ -1,3 +1,4 @@
+import {TARA_LAST_YEAR, TARA_PREVIOUS_UI_LAST_YEAR, isSupportedTaraYear} from "./research/tara-public-year-range.mjs";
 import { dailyCardOrder, normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 // Load the independent classical-yoga engine here so Blogger, GitHub Pages,
 // and CDN consumers do not need a separate script tag.
@@ -22,6 +23,8 @@ import {
    ग्रह सूची
    ========================================= */
 
+import {permitPublicWidget} from "./public-host-guard.mjs";
+if(!permitPublicWidget(window,document,"#ohdPanchang","https://ourhindudharm.blogspot.com/p/panchang-today.html"))throw new Error("Unauthorized Panchang host");
 const PLANETS = [
   // सप्ताह के वार-क्रम में: मंगल, बुध, गुरु, शुक्र, शनि।
   {
@@ -356,7 +359,7 @@ function requestDailyPlanetWindows(location, date) {
       window.__ohdPanchangLocation?.elevation == null ||
       String(window.__ohdPanchangLocation.elevation).trim() === "") return Promise.resolve(null);
   const year = Number(String(date).slice(0,4));
-  if (!Number.isInteger(year) || year < 2021 || year > 2035) return Promise.resolve(null);
+  if (!isSupportedTaraYear(year)) return Promise.resolve(null);
   const observerKey = [location.latitude,location.longitude,location.elevation].join("/");
   const key = observerKey+"/"+date;
   if (dailyPlanetResults.has(key)) return Promise.resolve(dailyPlanetResults.get(key));
@@ -448,7 +451,7 @@ async function showNextAgastyaEvents(location, selectedDate, version) {
         window.__ohdPanchangLocation?.elevation == null ||
         String(window.__ohdPanchangLocation.elevation).trim() === "") return;
     const year = Number(selectedDate.slice(0,4));
-    if (!Number.isInteger(year) || year < 2021 || year > 2035) return;
+    if (!isSupportedTaraYear(year)) return;
     const [engine, runtime, {profiles}] = await Promise.all([
       import("https://esm.sh/astronomy-engine@2.1.19"),
       import("./research/annual-tara-runtime.mjs"),
@@ -476,7 +479,7 @@ async function showNextAgastyaEvents(location, selectedDate, version) {
     };
     const current = getAnnual(year);
     const needsFollowing = Object.values(current).some(value => Number.isFinite(value) && value < selectedStart);
-    const following = needsFollowing && year < 2035 ? getAnnual(year+1) : null;
+    const following = needsFollowing && year < TARA_LAST_YEAR ? getAnnual(year+1) : null;
     const next = runtime.nextAgastyaEvents(current,following,selectedStart);
     if (!stillCurrent()) return;
     const formatter = new Intl.DateTimeFormat("hi-IN",{timeZone:location.timeZone,day:"numeric",month:"long",year:"numeric"});
@@ -508,7 +511,7 @@ function annualTaraPageUrl() {
   const url = new URL("https://ourhindudharm.blogspot.com/p/guru-shukra-agastya-tara-uday-ast.html");
   const location = getLocation();
   const selectedYear = Number(String(getSelectedDate() || "").slice(0, 4));
-  if (Number.isInteger(selectedYear) && selectedYear >= 2021 && selectedYear <= 2035) {
+  if (isSupportedTaraYear(selectedYear)) {
     url.searchParams.set("year", String(selectedYear));
   }
   if (location?.cityProfileKey && Object.hasOwn({
@@ -552,8 +555,12 @@ function createPlanetCard(data, dailyEvents = {}) {
     `;
   }).join("");
 
+  const selectedYear=Number(String(getSelectedDate()||"").slice(0,4));
+  const modelNote=isSupportedTaraYear(selectedYear)&&selectedYear>TARA_PREVIOUS_UI_LAST_YEAR
+    ?'<p class="desc">स्थानीय खगोलीय मॉडल की गणना; इन वर्षों का स्वतंत्र पंचांग-सत्यापन बाकी है।</p>':"";
   card.innerHTML = `
     <h3>🌟 गुरु, शुक्र एवं अगस्त्य तारा उदय-अस्त</h3>
+    ${modelNote}
     <div class="planet-rise-set-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px">${rows}<div class="planet-rise-set-row" style="display:grid;gap:7px;padding:12px;border:1px solid var(--border-color,#d8dce2);border-radius:8px"><strong style="font-size:1.02em">अगस्त्य तारा</strong><span data-agastya-next="Asta" hidden></span><span data-agastya-next="Udaya" hidden></span><a href="${annualTaraPageUrl()}" data-agastya-link>गुरु, शुक्र एवं अगस्त्य की वर्षवार सूची देखें</a></div></div>
   `;
   return card;
@@ -1673,52 +1680,53 @@ const CLASSICAL_YOGA_KNOWLEDGE = {
   }
 };
 
-// Travel-specific fruits; not general auspicious-work permissions. Variant labels
-// प्रजापति, ध्वज, मुद्र, लम्बक, स्थिर and वर्धमान are matched by their sequence.
-// The printed twelfth name differs; do not infer a travel fruit for मित्र.
-const ANANDADI_TRAVEL_FRUITS = {
-  "आनन्द": "सुख",
-  "कालदण्ड": "नाश",
-  "धूम्र": "ताप",
-  "धाता": "सौभाग्य",
-  "सौम्य": "सौख्य",
-  "ध्वाङ्क्ष": "दुःख",
-  "केतु": "लाभ",
-  "श्रीवत्स": "सुख",
-  "वज्र": "क्षय",
-  "मुद्गर": "दुःख",
-  "छत्र": "सुख",
-  "मानस": "सौभाग्य",
-  "पद्म": "धन",
-  "लुम्बक": "धनहानि",
-  "उत्पात": "रोग",
-  "मृत्यु": "नाश",
-  "काण": "क्लेश",
-  "सिद्धि": "कार्यसिद्धि",
-  "शुभ": "मंगल",
-  "अमृत": "सुख",
-  "मुसल": "व्यय",
-  "गद": "नाश",
-  "मातंग": "लाभ",
-  "राक्षस": "कलह",
-  "चर": "सिद्धि",
-  "सुस्थिर": "लाभ",
-  "प्रवर्धमान": "सुख"
-};
-const ANANDADI_TRAVEL_SOURCE = "श्रीमदुत्तरादिमठ पंचांग २०२६–२७, प्रयाणमुहूर्त, पृष्ठ ६५";
-
+// MC 1.23–24: फलदाः स्वनाम्ना. These are brief name interpretations,
+// not separately quoted predictions or a travel-specific fruit table.
+// Ambiguous names keep the general source statement instead of guessed results.
 function classicalYogaKnowledgeFor(item, section){
   if(section === "आनन्दादि योग"){
-    const fruit = ANANDADI_TRAVEL_FRUITS[item.name];
-    const travel = fruit || null;
+    const meanings = {
+      "आनन्द":"आनन्द और प्रसन्नता",
+      "कालदण्ड":"दण्ड और कष्ट",
+      "धूम्र":"धूमिलता और अस्पष्टता",
+      "धाता":"धारण और पोषण",
+      "सौम्य":"सौम्यता और शान्ति",
+      "ध्वाङ्क्ष":"कौए का बोधक नाम; विशिष्ट फल निश्चित नहीं",
+      "केतु":"ध्वज का बोधक नाम; विशिष्ट फल निश्चित नहीं",
+      "श्रीवत्स":"श्री का मंगलचिह्न",
+      "वज्र":"वज्र का बोधक नाम; विशिष्ट फल निश्चित नहीं",
+      "मुद्गर":"प्रहार करने वाले आयुध का बोधक नाम",
+      "छत्र":"छत्र और संरक्षण",
+      "मित्र":"मैत्री और सौहार्द",
+      "मानस":"मन से सम्बन्धित नाम; विशिष्ट फल निश्चित नहीं",
+      "पद्म":"कमल और समृद्धि का संकेत",
+      "लुम्बक":"नाम का विशिष्ट फल निश्चित नहीं",
+      "उत्पात":"उपद्रव",
+      "मृत्यु":"नाश का संकेत",
+      "काण":"दृष्टिदोष का बोधक नाम; विशिष्ट फल निश्चित नहीं",
+      "सिद्धि":"कार्यसिद्धि",
+      "शुभ":"मंगल और कल्याण",
+      "अमृत":"अमृतत्व का मंगलसूचक नाम",
+      "मुसल":"प्रहार करने वाले आयुध का बोधक नाम",
+      "गद":"रोग का संकेत",
+      "मातंग":"हाथी का बोधक नाम; विशिष्ट फल निश्चित नहीं",
+      "राक्षस":"राक्षस का बोधक नाम; विशिष्ट फल निश्चित नहीं",
+      "चर":"गति और परिवर्तन",
+      "सुस्थिर":"स्थिरता",
+      "प्रवर्धमान":"वृद्धि"
+    };
+    const nameMeaning = Object.hasOwn(meanings,item.name) ? meanings[item.name] : null;
     const rule = window.OHDPanchangClassicalYogas?.anandadiTyajya?.(item.name,item.intervals);
+    if(typeof window.OHDPanchangClassicalYogas?.anandadiTyajya !== "function" || !nameMeaning){
+      return {heading:section,nameMeaning,meaning:"इस योग का त्याज्य काल निर्धारित नहीं हो सका।",source:"मुहूर्त्तचिन्तामणि १.२३–२६"};
+    }
     if(rule){
       const meaning = rule.ghati === null
         ? "शुभ कार्यारम्भ में इस योग की सम्पूर्ण अवधि त्याज्य है।"
         : "शुभ कर्मों में इस योग की आरम्भिक " + rule.ghati + " घटी (" + rule.ghati*24 + " मिनट) त्याज्य हैं।";
-      return {heading:section,meaning,tyajyaPeriods:rule.periods,travel,travelSource:travel ? ANANDADI_TRAVEL_SOURCE : null,source:item.name === "चर" ? "ज्योतिःसारसागर — मुहूर्त्तचिन्तामणि १.२६ की टीका में उद्धृत" : "मुहूर्त्तचिन्तामणि १.२६"};
+      return {heading:section,nameMeaning,meaning,tyajyaPeriods:rule.periods,source:item.name === "चर" ? "मुहूर्त्तचिन्तामणि १.२३–२४; ज्योतिःसारसागर — मुहूर्त्तचिन्तामणि १.२६ की टीका में उद्धृत" : "मुहूर्त्तचिन्तामणि १.२३–२६"};
     }
-    return {heading:section,travel,travelSource:travel ? ANANDADI_TRAVEL_SOURCE : null,meaning:item.name === "मित्र" ? "मित्रता और सौहार्द का सूचक फल (नामानुसार)।" : null,source:item.name === "मित्र" ? "मुहूर्त्तचिन्तामणि १.२३–२४" : null};
+    return {heading:section,nameMeaning,meaning:"मुहूर्त्तचिन्तामणि में आनन्दादि योग अपने नाम के अनुरूप फल देने वाले कहे गए हैं। इस योग के लिए उक्त विधान में कोई विशिष्ट त्याज्य घटी नहीं बताई गई है।",source:"मुहूर्त्तचिन्तामणि १.२३–२६"};
   }
   return {...(CLASSICAL_YOGA_KNOWLEDGE[item.name] || {}),heading:"शास्त्रीय योग"};
 }
@@ -1813,7 +1821,7 @@ function openClassicalYogaKnowledge(item, section, trigger){
   status.textContent = displayCategory + " • " + info.heading;
   status.style.cssText = "font-weight:700;color:" + (displayCategory === "अशुभ" ? "#b42318" : displayCategory === "शुभ" ? "#188038" : displayCategory === "आंशिक त्याज्य" ? "#b45309" : "#666") + ";margin-bottom:10px;";
   body.append(status);
-  for(const [label,value] of [["शास्त्रीय विधान एवं उपयोग",info.meaning],["tyajya-timeline",info.tyajyaPeriods],["विशेष निषेध / मत",info.note],["यात्रा में फल",info.travel],["ग्रंथ-संदर्भ",[info.source,info.travelSource].filter(Boolean).join("। ")]]){
+  for(const [label,value] of [["नामानुसार अर्थ / फल",info.nameMeaning],["शास्त्रीय विधान एवं उपयोग",info.meaning],["tyajya-timeline",info.tyajyaPeriods],["विशेष निषेध / मत",info.note],["ग्रंथ-संदर्भ",info.source]]){
     if(label === "tyajya-timeline"){
       for(const period of value || []){
         const timeline = createClassicalYogaTyajyaTimeline(period);

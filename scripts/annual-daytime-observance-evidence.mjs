@@ -89,7 +89,11 @@ export function reviewAnnualDaytimeObservances(annual,gangaEphemeris=null){
   if(c.name==="jivitputrika")return {...base,jivitputrika:reviewJivitputrika(c,days,byDate)};
   if(c.name==="hala"){
    const madhyahna=windows(2/5,3/5);
-   return {...base,sunriseDates,madhyahna,udayaCandidateDate:single(sunriseDates.map(date=>({date}))),madhyahnaCandidateDate:single(madhyahna),
+   const fullMadhyahna=madhyahna.filter(w=>{
+    const d=byDate.get(w.date),rise=ms(d.sunrise),day=ms(d.sunset)-rise;
+    return ms(w.start)===Math.floor(rise+day*2/5)&&ms(w.end)===Math.floor(rise+day*3/5);
+   });
+   return {...base,sunriseDates,madhyahna,fullMadhyahna,udayaCandidateDate:single(sunriseDates.map(date=>({date}))),madhyahnaCandidateDate:single(madhyahna),
      reason:"regional-hala-shashthi-udaya-vs-madhyahna-review-primary-source-pending"};
   }
   const purvahna=windows(0,0.5),narrowPurvahna=windows(1/5,2/5);

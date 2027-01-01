@@ -3,6 +3,42 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { getFestivalMuhurta } from "../festival-muhurta.js";
 import { separateAshtamiCards } from "../festival-public-scope.mjs";
+import { reviewDirectKrishnaAshtami } from "../scripts/annual-existing-ritual-evidence.mjs";
+import { sampleFestivalPanchangDays } from "../scripts/generate-annual-dwadashi-review.mjs";
+import { buildFestivalRuleContexts } from "../festival-rule-engine.mjs";
+import { normalizeAnnualTrisprishaPartitions } from "../ekadashi-trisprisha.mjs";
+
+for (const [firstDate, selectedDate, kind, month] of [
+  ["2033-07-18", "2033-07-18", "kala", "श्रावण"],
+  ["2036-11-10", "2036-11-11", "bhairava", "मार्गशीर्ष"],
+  ["2039-02-15", "2039-02-15", "kala", "फाल्गुन"],
+  ["2039-05-14", "2039-05-14", "kala", "ज्येष्ठ"]
+]) test("Pithoragarh " + selectedDate + " " + kind + " selects only the calendar date", () => {
+  const year = Number(firstDate.slice(0, 4));
+  const offset = (Date.parse(firstDate) - Date.UTC(year, 0, 1)) / 86400000;
+  const loc = { name: "Pithoragarh", latitude: 29.5828, longitude: 80.2182, elevation: 1650 };
+  const dailyPanchang = sampleFestivalPanchangDays(year, loc, offset - 3, 8);
+  const resolve = rows => reviewDirectKrishnaAshtami({ year, dailyPanchang: rows }, kind);
+  const [row] = resolve(dailyPanchang);
+  assert.equal(row.month, month);
+  assert.equal(row.firstEvidenceDate, firstDate);
+  assert.equal(row.selectedDate, selectedDate);
+  assert.equal(row.calendarLabelOnly, true);
+  assert.equal(row.selectionBasis, kind === "bhairava" ?
+    "bhairava-jayanti-unique-full-madhyahna-calendar" : "monthly-kalashtami-earlier-night-calendar");
+  assert.deepEqual(row.ritualWindows, []);
+  const day = normalizeAnnualTrisprishaPartitions(buildFestivalRuleContexts(dailyPanchang)).find(d => d.date === selectedDate);
+  const [startTime, endTime] = row.cycleId.split("/");
+  const result = getFestivalMuhurta({ title: kind === "bhairava" ? "कालभैरव जयंती" : "मासिक कालाष्टमी",
+    muhurtaRule: "kalashtami-pradosh" }, { sunset: day.sunset, nextSunrise: day.nextSunrise,
+    tithis: [{ index: 22, startTime, endTime }] });
+  assert.equal(result.status, "unavailable");
+  assert.equal(result.windows?.length ?? 0, 0);
+  const nextDate = new Date(Date.parse(firstDate) + 86400000).toISOString().slice(0, 10);
+  for (const omit of [firstDate, nextDate]) assert.ok(
+    resolve(dailyPanchang.filter(d => d.date !== omit)).every(a => !a.calendarLabelOnly),
+    "An incomplete pair cannot use the fallback");
+});
 
 test("monthly Krishna Janmashtami uses its own muhurta label", () => {
   const result = getFestivalMuhurta(
@@ -31,7 +67,7 @@ test("Margashirsha Kalashtami is represented by annual Kalabhairavashtami, not a
 
 test("annual Janmashtami is not duplicated as monthly Krishna Janmashtami", () => {
   for (const [file, date] of [
-    ["2027-08.json", "2027-08-25"],
+    ["2027-08.json", "2027-08-24"],
     ["2028-08.json", "2028-08-13"]
   ]) {
     const data = JSON.parse(readFileSync(new URL("../data/festivals/" + file, import.meta.url), "utf8"));
@@ -85,4 +121,38 @@ test("annual Bhairava and Krishna titles survive the display projection; only th
   assert.ok(rows.some(e=>e.title==="कालभैरव जयंती"));
   assert.ok(rows.some(e=>e.title==="मासिक कृष्ण जन्माष्टमी"));
   assert.ok(!rows.some(e=>e.title==="मासिक कालाष्टमी"));
+});
+
+test("future Bhairava night-vrat cards do not advertise a midday before Krishna Ashtami",()=>{
+ const onlyNight=["2032-11-24","2033-11-13","2038-11-19","2039-12-08","2040-11-26"];
+ const all=["2031-12-07",...onlyNight,"2034-12-02","2035-11-22","2036-11-11","2037-11-30"];
+ for(const date of all){
+  const data=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+date.slice(0,4)+".json",import.meta.url),"utf8"));
+  const rows=data.events.filter(e=>e.title==="कालभैरव जयंती");
+  assert.deepEqual(rows.map(e=>e.date),[date]);
+  const [card]=rows;
+  assert.equal(card.muhurtaRule,"kalashtami-pradosh",date);
+  if(onlyNight.includes(date)){
+   assert.match(card.description,/इस दिन के मध्याह्न में कृष्ण अष्टमी नहीं है/);
+   assert.doesNotMatch(card.description,/मध्याह्नकाल में प्राकट्य-स्मरण/);
+  }else assert.doesNotMatch(card.description,/इस दिन के मध्याह्न में कृष्ण अष्टमी नहीं है/);
+ }
+});
+
+test("2046 Pithoragarh only: witnessed no-Nishitha monthly Krishna date remains a clock-free standalone card",()=>{
+ const year=2046,offset=(Date.UTC(year,10,17)-Date.UTC(year,0,1))/86400000;
+ const p={name:"Pithoragarh",latitude:29.5828,longitude:80.2182,elevation:1650};
+ const witness=location=>reviewDirectKrishnaAshtami(
+   {location,dailyPanchang:sampleFestivalPanchangDays(year,location,offset,7)},"krishna")[0];
+ const local=witness(p);
+ assert.equal(local.selectedDate,"2046-11-21");
+ assert.equal(local.selectionBasis,"monthly-krishna-witnessed-sunrise-no-nishita");
+ assert.deepEqual(local.ritualWindows,[]);
+ assert.equal(witness({...p,elevation:0}).selectedDate,null);
+ const inDelhi=witness({name:"New Delhi",latitude:28.6139,longitude:77.209,elevation:216});
+ assert.equal(inDelhi.selectedDate,"2046-11-20");
+ assert.equal(inDelhi.selectionBasis,"unique-nishita-ashtami");
+ const card={title:"मासिक कृष्ण जन्माष्टमी",date:"2046-11-21",muhurtaRule:"monthly-krishna-calendar-only"};
+ assert.deepEqual(separateAshtamiCards([card]),[card]);
+ assert.equal(getFestivalMuhurta(card,{}).status,"rule-pending");
 });

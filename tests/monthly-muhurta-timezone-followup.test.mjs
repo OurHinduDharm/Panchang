@@ -62,3 +62,37 @@ test("parana labels both local dates only when the interval crosses midnight",()
   const london=formatFestivalMuhurtaInterval(result,"Europe/London");
   assert.equal(london,result.dateLabel+" · "+formatFestivalMuhurtaTime(start,"Europe/London")+" – "+formatFestivalMuhurtaTime(end,"Europe/London"));
 });
+
+test("pre-sunrise Sandhi names the next civil date even when the whole window is after midnight",()=>{
+ const timeZone="Asia/Kolkata", rule={muhurtaRule:"sandhi-puja"};
+ const date=new Date("2039-10-24T00:00:00Z");
+ const boundary=new Date("2039-10-24T23:02:03Z");
+ const result=getFestivalMuhurta(rule,{date,timeZone,tithi:7,tithiEndTime:boundary});
+ assert.equal(result.start.toISOString(),"2039-10-24T22:38:03.000Z");
+ assert.equal(result.end.toISOString(),"2039-10-24T23:26:03.000Z");
+ assert.match(formatFestivalMuhurtaInterval(result,timeZone),/^25 अक्टूबर 2039 · 04:08.*04:56/);
+ const same=getFestivalMuhurta(rule,{date,timeZone,tithi:7,tithiEndTime:new Date("2039-10-24T15:00:00Z")});
+ assert.equal(same.dateLabel,undefined);
+ const crosses=getFestivalMuhurta(rule,{date,timeZone,tithi:7,tithiEndTime:new Date("2039-10-24T18:30:00Z")});
+ assert.match(formatFestivalMuhurtaInterval(crosses,timeZone),/24 अक्टूबर 2039.*25 अक्टूबर 2039/);
+});
+
+test("witnessed Sharad Navami Homa uses full local Navami daylight and fails closed",()=>{
+ const rule={muhurtaRule:"sharad-navami-homa-daylight"};
+ const context={date:"2039-10-25T00:00:00Z",sunrise:"2039-10-25T00:47:24Z",
+   sunset:"2039-10-25T11:58:41Z",timeZone:"Asia/Kolkata",
+   location:{latitude:29.5828,longitude:80.2182},
+   tithis:[{index:8,startTime:"2039-10-25T00:47:24Z",endTime:"2039-10-25T21:42:46Z"}]};
+ const result=getFestivalMuhurta(rule,context);
+ assert.equal(result.status,"calculated");
+ assert.deepEqual(result.windows.map(({start,end})=>[start.toISOString(),end.toISOString()]),
+   [["2039-10-25T00:47:24.000Z","2039-10-25T11:58:41.000Z"]]);
+ assert.equal(getFestivalMuhurta(rule,{...context,location:{lat:29.5828,lon:80.2182}}).status,"calculated");
+ const tithi=context.tithis[0];
+ for(const patch of [
+   {date:"2039-10-24T00:00:00Z"},{location:{latitude:28.61,longitude:77.2}},
+   {tithis:[]},{tithis:[{...tithi,index:7}]},
+   {tithis:[{...tithi,startTime:"2039-10-25T00:48:00Z"}]},
+   {tithis:[{...tithi,endTime:"2039-10-25T11:12:00Z"}]}
+ ])assert.equal(getFestivalMuhurta(rule,{...context,...patch}).status,"unavailable");
+});

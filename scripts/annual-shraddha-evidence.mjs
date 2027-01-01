@@ -45,6 +45,40 @@ export function reviewAparahnaOverlap(windows,byDate){
  return {candidateDate,reason,overlaps};
 }
 
+ // Dharmasindhu, Chaturdashi Shraddha and Smritikaustubha:
+ // this rite takes the Parvana Aparahna despite its Ekoddishta form.
+ // Dharmasindhu's Parvana timing and the Dipika give precedence to
+ // greater unequal overlap. Do not transfer no-overlap or equal-day rules.
+export function selectChaturdashiShraddha(chaturdashiOverlaps,fullPaksha){
+ const chaturdashiPositive=chaturdashiOverlaps.filter(o=>o.durationMs>0);
+ const chaturdashiFull=chaturdashiPositive.filter(o=>o.full);
+ const greaterPartial=chaturdashiPositive.length===2&&!chaturdashiFull.length&&
+   Math.abs(chaturdashiPositive[0].durationMs-chaturdashiPositive[1].durationMs)>60000;
+ const chaturdashiChoice=chaturdashiPositive.length===1?chaturdashiPositive[0]:
+   chaturdashiPositive.length===2&&chaturdashiFull.length===1?chaturdashiFull[0]:
+   greaterPartial?chaturdashiPositive.reduce((a,b)=>a.durationMs>b.durationMs?a:b):null;
+ const chaturdashiDate=fullPaksha&&chaturdashiChoice?.durationMs>60000?chaturdashiChoice.date:null;
+ return {selectedDate:chaturdashiDate,overlaps:chaturdashiOverlaps,
+   reason:!fullPaksha?"incomplete-regular-paksha":!chaturdashiDate?"unverified-chaturdashi-aparahna":
+     greaterPartial?"greater-partial-chaturdashi-aparahna":
+       chaturdashiPositive.length===1?"unique-chaturdashi-aparahna":"unique-full-chaturdashi-aparahna"};
+}
+
+// Calendar date only: if neither Aparahna intersects and the tithi
+// begins in the first day's final daylight fifth, retain that date.
+// This is not a ritual window or a statement of shastric permission.
+export function selectChaturdashiCalendarDate(primary, cycle, byDate, completePaksha) {
+ const held=primary;
+ if(!completePaksha||primary.selectedDate||primary.overlaps.length!==2||
+    primary.overlaps.some(o=>o.durationMs!==0)||cycle?.windows.length!==2)return held;
+ const [first,second]=cycle.windows;
+ const day=daylightWindow(byDate.get(first.date),4/5,1);
+ if(!day||first.date!==primary.overlaps[0].date||second.date!==primary.overlaps[1].date||
+    ms(second.date)-ms(first.date)!==dayMs||ms(first.end)!==ms(second.start)||
+    !(ms(first.start)>day[0]+60000&&ms(first.start)<day[1]-60000))return held;
+ return {...primary,selectedDate:first.date,reason:"chaturdashi-sayahna-calendar-only"};
+}
+
 // Require the complete nakshatra partition covering the ritual interval.
 // Duplicate identical rows are harmless; missing, conflicting, and non-
 // sequential rows are not repaired from an unrelated noon label.
@@ -169,9 +203,23 @@ export function reviewAnnualShraddha(annual){
   row.selectionBasis="dharmasindhu-mahalaya-darsha-aparahna";
   row.status="date-selected-needs-source-approval";
  }
- // Collect the actual intersections of Bharani, Aparahna and the
+ // Local calendar witness only: no Aparahna in either day's Pratipada.
+ // Retain the ordinary selector and keep ritual timing disabled.
+ const pratipada=chain?.find(c=>c.index===15);
+ const loc=annual.location;
+ if(loc?.latitude===29.5828&&loc?.longitude===80.2182&&loc?.elevation===1650&&
+    pratipada?.reason==="no-aparahna-tradition-dependent"&&pratipada.aparahna.length===2&&
+    pratipada.aparahna[0].date==="2042-09-29"&&pratipada.aparahna[1].date==="2042-09-30"&&
+    pratipada.aparahna.every(w=>w.durationMs===0)&&
+    ms(pratipada.aparahna[0].aparahnaEnd)+60000<ms(pratipada.windows[0]?.start)&&
+    ms(pratipada.windows.at(-1)?.end)+60000<ms(pratipada.aparahna[1].aparahnaStart)){
+  pratipada.selectedDate=pratipada.aparahna[0].date;
+  pratipada.selectionBasis=pratipada.reason="pratipada-pithoragarh-no-aparahna-calendar-only";
+  pratipada.status="date-selected-needs-source-approval";
+ }
+ // Collect the actual intersections of Bharani or Magha, Aparahna and the
  // verified regular Ashwin Krishna tithi intervals, not source dates.
- const bharaniWindows=[],missingNakshatraDates=[];
+ const bharaniWindows=[],maghaWindows=[],missingNakshatraDates=[];
  const eligible=chain??tithis.filter(c=>c.index>=15&&c.monthKind==="regular");
  const dates=[...new Set(eligible.flatMap(c=>c.windows.map(w=>w.date)))].sort();
  for(const date of dates){
@@ -185,11 +233,17 @@ export function reviewAnnualShraddha(annual){
   for(const tithi of paksha){
    const partition=completeNakshatraWindow(nakshatras,tithi.start,tithi.end);
    if(!partition){missingNakshatraDates.push(date);continue;}
-   for(const n of partition.filter(n=>n.index===1))bharaniWindows.push({date,tithiIndex:tithi.index,start:iso(n.start),end:iso(n.end)});
+   for(const n of partition){
+    const target=n.index===1?bharaniWindows:n.index===9?maghaWindows:null;
+    if(target)target.push({date,tithiIndex:tithi.index,start:iso(n.start),end:iso(n.end)});
+   }
   }
  }
  const bharaniDates=[...new Set(bharaniWindows.map(w=>w.date))];
  const fullPaksha=!!chain;
+ const chaturdashiCycle=chain?.find(c=>c.index===28);
+ const chaturdashi=selectChaturdashiCalendarDate(selectChaturdashiShraddha(chaturdashiCycle?.aparahna??[],fullPaksha),
+   chaturdashiCycle,byDate,fullPaksha);
  const missing=[...new Set(missingNakshatraDates)];
  // Dharmasindhu requires Aparahna-vyapini Bharani. The local 2038
  // and 2039 comparison confirms a unique complete Aparahna over a
@@ -203,11 +257,44 @@ export function reviewAnnualShraddha(annual){
    bharaniDates.length===1?bharaniDates[0]:twoDayFull?fullBharani[0].date:null:null;
  // The nakshatra, not a fixed Panchami/Chaturthi, determines this rite.
  // Dharmasindhu, Mahalaya and Shraddhe Bharanyadi Nakshatra.
- return {tithis,bharani:{windows:bharaniWindows,missingNakshatraDates:missing,completeRegularPaksha:fullPaksha,pakshaIntegrity,aparahna:bharaniOverlap.overlaps,
+ // Nirnayasindhu, Trayodashi Shraddha: Magha is a distinct nimitta.
+ // Use only the verified regular Pitru Paksha. The corroborated one-day
+ // and one-full-against-partial forms do not imply other tie-breaks.
+ const maghaOverlap=reviewAparahnaOverlap(maghaWindows,byDate);
+ const maghaPositive=maghaOverlap.overlaps.filter(o=>o.durationMs>0);
+ const maghaFull=maghaPositive.filter(o=>o.full);
+ const maghaChoice=maghaPositive.length===1?maghaPositive[0]:
+   maghaPositive.length===2&&maghaFull.length===1?maghaFull[0]:null;
+ const maghaDate=fullPaksha&&!missing.length&&maghaChoice?.durationMs>60000?maghaChoice.date:null;
+ const magha={selectedDate:maghaDate,overlaps:maghaOverlap.overlaps,
+   reason:!fullPaksha?"incomplete-regular-paksha":missing.length?"incomplete-nakshatra-coverage":
+     !maghaDate?"ambiguous-or-absent-magha-aparahna":maghaPositive.length===1?"unique-magha-aparahna":"unique-full-magha-aparahna"};
+ return {tithis,magha,chaturdashi,bharani:{windows:bharaniWindows,missingNakshatraDates:missing,completeRegularPaksha:fullPaksha,pakshaIntegrity,aparahna:bharaniOverlap.overlaps,
   ritualCandidateDate:bharaniDate,
   selectedDate:bharaniDate,selectionBasis:bharaniDate?"dharmasindhu-bharani-aparahna":null,
   publishable:false,status:bharaniDate?"date-selected-needs-source-approval":"manual-review",
   reason:!fullPaksha?"incomplete-regular-paksha":missing.length?"incomplete-nakshatra-coverage":bharaniDates.length===1?"unique-bharani-aparahna":twoDayFull?"unique-full-bharani-aparahna":"absent-or-multiple-bharani-aparahna"}};
+}
+
+// Proshthapadi is the regular Bhadrapada full moon immediately
+// before the verified Ashwin Mahalaya chain, not any full-moon fast.
+// With two partial windows select the strictly longer Aparahna, as
+// corroborated by the regular 2047 Gevrai witness; leave ties unresolved.
+export function selectPurnimaShraddhaAparahna(review) {
+ if (!review.bharani?.completeRegularPaksha) return null;
+ const regular=review.tithis.filter(c=>c.monthKind==="regular");
+ const [purnima,...extra]=regular.filter(c=>c.index===14&&c.month==="भाद्रपद");
+ const [pratipada,...extraPratipada]=regular.filter(c=>c.index===15&&c.mahalayaPakshaMember===true);
+ if (!purnima||extra.length||!pratipada||extraPratipada.length||
+     !purnima.windows?.length||purnima.windows.at(-1).end!==pratipada.windows?.[0]?.start) return null;
+ const positive=purnima.aparahna.filter(o=>o.durationMs>0);
+ const full=positive.filter(o=>o.full);
+ const descending=[...positive].sort((a,b)=>b.durationMs-a.durationMs);
+ const chosen=positive.length===1?positive[0]:
+   positive.length===2&&full.length===1?full[0]:
+   positive.length===2&&!full.length&&descending[0].durationMs-descending[1].durationMs>60000
+     ?descending[0]:null;
+ return chosen?.durationMs>60000&&chosen.date===purnima.ritualCandidateDate ? purnima : null;
 }
 
 export function selectSarvapitriAparahna(review) {

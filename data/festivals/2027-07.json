@@ -278,6 +278,21 @@
       "articleLabel": "माँ सिद्धिदात्री की पूजा पढ़ें"
     },
     {
+      "date": "2027-07-12",
+      "dateLabel": "12 जुलाई",
+      "title": "आषाढ़ गुप्त नवरात्र पारण एवं कलश विसर्जन",
+      "description": "नवमी समाप्त होने के बाद दशमी में व्रत का पारण करें। जिन्होंने घटस्थापना की है, वे स्थापित कलश का विधिपूर्वक विसर्जन करें।",
+      "category": "नवरात्रि",
+      "hinduTithi": "आषाढ़ शुक्ल दशमी",
+      "muhurtaRule": "navratri-parana",
+      "articleUrl": "https://ourhindudharm.blogspot.com/p/kalashvisarjan.html",
+      "articleLabel": "कलश-विसर्जन की विधि पढ़ें",
+      "sourceName": "पिथौरागढ़ की स्थानीय गणना · दृक् पंचांग आषाढ़ गुप्त नवरात्र पारण",
+      "sourceUrl": "https://www.drikpanchang.com/navratri/ashadha/ashadha-gupta-navratri-parana-time.html?year=2027",
+      "reviewStatus": "approved",
+      "showReviewStatus": false
+    },
+    {
       "date": "2027-07-13",
       "dateLabel": "13 जुलाई",
       "title": "आषाढ़ दशमी व्रत",
@@ -364,6 +379,19 @@
     {
       "date": "2027-07-17",
       "dateLabel": "17 जुलाई",
+      "title": "श्रावणी हरेला",
+      "description": "कर्क संक्रांति पर कुमाऊँ में श्रावणी हरेला मनाया जाता है। हरियाली और अच्छी फसल की कामना के साथ अंकुरित हरेला काटकर घर में बाँटने की परंपरा है।",
+      "category": "उत्तराखण्ड लोकपर्व",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "sourceName": "उत्तराखण्ड शासन — 2027 सार्वजनिक अवकाश अधिसूचना, अनुसूची 1",
+      "sourceUrl": "https://uttarakhandnewsnetwork.com/wp-content/uploads/2026/12/uttarakhand-holiday-list-2027.pdf#page=1",
+      "secondarySourceName": "उत्तराखण्ड पर्यटन — हरेला",
+      "secondarySourceUrl": "https://www.uttarakhandtourism.gov.in/page/voices-and-culture"
+    },
+    {
+      "date": "2027-07-17",
+      "dateLabel": "17 जुलाई",
       "title": "कर्क संक्रांति",
       "description": "कर्क संक्रांति सूर्य के राशि-परिवर्तन से जुड़ी है। स्नान, दान और जप की परंपरा है; पुण्यकाल संक्रमण के वास्तविक समय से तय करें।",
       "category": "संक्रांति",
@@ -387,14 +415,13 @@
     {
       "date": "2027-07-17",
       "dateLabel": "17 जुलाई",
-      "title": "नासिक सिंहस्थ कुंभ",
-      "description": "नासिक में सिंहस्थ कुंभ का पर्व-काल गोदावरी स्नान, तीर्थ-पूजन और साधु-संतों के दर्शन से जुड़ा है।",
+      "title": "नासिक सिंहस्थ कुंभ योग आरंभ",
+      "description": "दृक् पंचांग में इस दिन नासिक के लिए कुंभ योग आरंभ बताया गया है। यह मेले के आधिकारिक आरंभ की तारीख़ नहीं है।",
       "category": "तीर्थ-पर्व",
       "reviewStatus": "approved",
       "showReviewStatus": false,
-      "hinduTithi": "आषाढ़ शुक्ल पूर्णिमा",
-      "sourceName": "Drik Panchang — July 2027 Hindu Festivals",
-      "sourceUrl": "https://www.drikpanchang.com/festivals/month/festivals-july.html?year=2027"
+      "sourceName": "दृक् पंचांग — नासिक सिंहस्थ कुंभ योग",
+      "sourceUrl": "https://www.drikpanchang.com/kumbh-mela/kumbh-mela-bathing-dates.html?year=2027"
     },
     {
       "date": "2027-07-18",
@@ -443,6 +470,18 @@
       "reviewStatus": "approved",
       "sourceName": "OurHinduDharm — local tithi calculation and traditional date reference",
       "sourceUrl": "https://www.drikpanchang.com/hindu-goddesses/siddhividya/siddhividya-jayanti-dates.html?lang=hi&year=2027"
+    },
+    {
+      "date": "2027-07-18",
+      "dateLabel": "18 जुलाई",
+      "title": "आषाढ़ पूर्णिमा व्रत",
+      "description": "आषाढ़ पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "आषाढ़ शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2027"
     },
     {
       "date": "2027-07-19",
@@ -554,6 +593,17 @@
       "articleLabel": "एकादशी व्रत का पवित्र विधान",
       "secondaryArticleUrl": "http://ourhindudharm.blogspot.com/2019/12/About-Ekadashi-Vrat-Udyapan-vidhi.html",
       "secondaryArticleLabel": "एकादशी व्रत के उद्यापन की विस्तृत विधि"
+    },
+    {
+      "date": "2027-07-29",
+      "dateLabel": "29 जुलाई",
+      "title": "नासिक सिंहस्थ कुंभ — नगर प्रदक्षिणा",
+      "description": "मेला प्राधिकरण के कार्यक्रम में इस दिन नासिक में पारंपरिक नगर प्रदक्षिणा है।",
+      "category": "तीर्थ-पर्व",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "sourceName": "नासिक–त्र्यंबकेश्वर कुंभ मेला प्राधिकरण",
+      "sourceUrl": "https://simhasthamahakumbh.maharashtra.gov.in/snan-calendar"
     },
     {
       "date": "2027-07-30",

@@ -1,6 +1,7 @@
 // Shared by the standalone page and the Blogger widget. Older Blogger snippets
 // have no section markup; install it next to the event list at first use.
-export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, monthSelect, eventsEl) {
+export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, monthSelect, eventsEl, options = {}) {
+  const sectionTitle = options.sectionTitle || "इस महीने — विशेष साधना काल";
   if (!document.getElementById("special-punya-kaal")) {
     eventsEl.insertAdjacentHTML("afterend", `<div id="special-punya-kaal-sentinel" class="special-punya-kaal-sentinel" aria-hidden="true"></div>
 <section id="special-punya-kaal" class="special-calendar" aria-label="इस महीने — विशेष साधना काल" hidden>
@@ -16,9 +17,9 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
   }
   // Normalize pre-existing markup too, including older Blogger snippets.
   const specialSection=document.getElementById("special-punya-kaal");
-  specialSection.setAttribute("aria-label","इस महीने — विशेष साधना काल");
+  specialSection.setAttribute("aria-label",sectionTitle);
   const specialHeading=document.getElementById("specialPunyaKaalDetails")?.querySelector("summary");
-  if(specialHeading)specialHeading.textContent="इस महीने — विशेष साधना काल";
+  if(specialHeading)specialHeading.textContent=sectionTitle;
   // Keep old fragment links and query-only links working. A bounded landing
   // correction handles late Blogger headers/ads/fonts, never a user's scroll.
   const params=new URLSearchParams(window.location.search);
@@ -74,6 +75,7 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
       if(generation!==focusGeneration||!currentRequest(token,year,month)||!destination.isConnected||section.hidden||!details.open)return;
       const top=destination.getBoundingClientRect().top+window.pageYOffset-100;
       if(Math.abs(window.pageYOffset-Math.max(0,top))>8)window.scrollTo({top:Math.max(0,top),behavior:"auto"});
+      options.onFocus?.(destination);
     }
     window.requestAnimationFrame(()=>window.requestAnimationFrame(()=>{
       if(!focusPending||generation!==focusGeneration||!currentRequest(token,year,month)||!destination.isConnected||section.hidden)return;
@@ -104,7 +106,7 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
     content.replaceChildren();
   }
   var specialDateTimeFormatter=new Intl.DateTimeFormat("hi-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hourCycle:"h23",numberingSystem:"latn"});
-  var specialDateFormatter=new Intl.DateTimeFormat("hi-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"long",year:"numeric"});
+  var specialDateFormatter=new Intl.DateTimeFormat("hi-IN",{timeZone:"Asia/Kolkata",weekday:"long",day:"numeric",month:"long",year:"numeric"});
   var specialPunyaKaalApprovalPromise=import("./special-punya-kaal-public-approval.mjs");
   function formatSpecialPunyaKaalDateTime(value){
     var date=new Date(value);
@@ -144,12 +146,14 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
         +(item.isMahapata?" · मोक्ष ":" · संयोग समाप्ति : ")+formatSpecialPunyaKaalDateTime(item.endTime);
       card.appendChild(time);
       if(item.isMahapata){
-        if(item.middleTime){
-          var middle=document.createElement("div");
+        const middles=item.middleTimes??(item.middleTime?[item.middleTime]:[]);
+        middles.forEach((instant,index)=>{
+          const middle=document.createElement("div");
           middle.className="special-kaal-middle";
-          middle.textContent="मध्यकाल : "+formatSpecialPunyaKaalDateTime(item.middleTime);
+          const label=middles.length>1?"मध्य-बिंदु "+(index+1):"मध्यकाल";
+          middle.textContent=label+" : "+formatSpecialPunyaKaalDateTime(instant);
           card.appendChild(middle);
-        }
+        });
         var minutes=Math.round((Date.parse(item.endTime)-Date.parse(item.startTime))/60000);
         if(Number.isFinite(minutes)&&minutes>=0){
           var duration=document.createElement("div");
@@ -165,10 +169,16 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
     if(approved.some(item=>item.isMahapata)){
       var guide=document.createElement("details");guide.className="special-mahapata-guide";
       guide.open=mahapataGuideOpen;
-      var heading=document.createElement("summary");heading.textContent="महापात का धार्मिक महत्त्व";guide.appendChild(heading);
+      var heading=document.createElement("summary");heading.className="punya-gyan-summary";heading.title="पंचांग ज्ञान";
+      var book=document.createElementNS("http://www.w3.org/2000/svg","svg");
+      for(const [key,value] of Object.entries({"aria-hidden":"true",focusable:"false",viewBox:"0 0 24 24",width:"19",height:"19",fill:"none",stroke:"currentColor","stroke-width":"1.7","stroke-linecap":"round","stroke-linejoin":"round"}))book.setAttribute(key,value);
+      var bookPath=document.createElementNS("http://www.w3.org/2000/svg","path");bookPath.setAttribute("d","M12 6C9 3.8 5.5 3.8 2.5 5v14c3-1.2 6.5-1.2 9.5 1 3-2.2 6.5-2.2 9.5-1V5c-3-1.2-6.5-1.2-9.5 1Zm0 0v14");book.appendChild(bookPath);
+      heading.append(book,document.createTextNode("पंचांग ज्ञान — महापात"));guide.appendChild(heading);
       var guidance=document.createElement("p");
       guidance.className="special-kaal-guidance";
-      guidance.textContent="महापात काल में विवाहादि मांगलिक कार्य वर्जित माने गए हैं, किन्तु स्नान, दान, जप, तप एवं होम का विशेष महत्त्व है। इस पुण्यकाल में साधक अपनी श्रद्धा एवं रुचि के अनुसार किसी भी देवी-देवता की स्तोत्रात्मक उपासना भी कर सकते हैं।";
+      guidance.textContent="महापात काल में विवाहादि मांगलिक कार्य वर्जित माने गए हैं, किन्तु स्नान, दान, जप, तप एवं होम का विशेष महत्त्व है। इस पुण्यकाल में साधक अपनी श्रद्धा एवं रुचि के अनुसार किसी भी देवी-देवता की ";
+      var stotraLink=document.createElement("a");stotraLink.href="https://ourhindudharm.blogspot.com/p/stotra.html?m=1";stotraLink.target="_blank";stotraLink.rel="noopener noreferrer";stotraLink.textContent="स्तोत्रात्मक उपासना";
+      guidance.append(stotraLink,document.createTextNode(" भी कर सकते हैं।"));
       var verse=document.createElement("blockquote");
       verse.className="special-kaal-verse";
       verse.textContent="स्नानदानजपश्राद्धव्रतहोमादिकर्मभिः । प्राप्यते सुमहच्छ्रेयस्तत्कालज्ञानतस्तथा ॥";
@@ -210,7 +220,7 @@ export function createMonthlySpecialCalendar(getLocalLocation, yearSelect, month
     lastRenderKey=null;
     document.getElementById("special-punya-kaal").hidden=true;
     clearSpecialContent(document.getElementById("specialPunyaKaalContent"));
-    // Varuni-family dates are included in the ordinary monthly catalogue.
+    // Varuni-family dates are rendered separately beneath this calendar.
     // Never load the local ephemeris from the special calendar.
     loadSpecialPunyaKaal(year,month,token,layoutReady);
   };

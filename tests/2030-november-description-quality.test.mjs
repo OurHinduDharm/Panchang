@@ -22,7 +22,7 @@ test("2030 November festival cards have specific descriptions and known links", 
   assert.match(devDeepawali.description, /प्रदोषव्याप्ति/);
   assert.equal(devDeepawali.muhurtaRule, "dev-deepawali-pradosh");
   assert.match(devDeepawali.articleUrl || "", /aakash-deep-daan-vidhi/);
-  assert.match(find(/कार्तिक पूर्णिमा/).description, /गुरु नानक देव/);
+  assert.match(find(/^कार्तिक पूर्णिमा \/ गुरु नानक जयंती$/).description, /गुरु नानक देव/);
   assert.match(find(/वृश्चिक संक्रांति/).description, /वृश्चिक राशि/);
   const bhairav = find(/कालभैरव जयंती/);
   assert.match(bhairav.description, /मंत्र-जप और रात्रि-उपासना/);

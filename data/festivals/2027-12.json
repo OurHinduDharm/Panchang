@@ -56,7 +56,7 @@
       "date": "2027-12-05",
       "dateLabel": "5 दिसम्बर",
       "title": "भानु सप्तमी",
-      "description": "पौष पक्ष की सप्तमी को भानु सप्तमी पर सूर्यदेव की उपासना, प्रातः स्नान और सूर्य को अर्घ्य अर्पित करने की परंपरा है।",
+      "description": "रविवार और सप्तमी के योग को भानु सप्तमी कहते हैं। इस दिन सूर्यदेव की उपासना, प्रातः स्नान और सूर्य को अर्घ्य अर्पित करने की परंपरा है।",
       "category": "व्रत",
       "reviewStatus": "approved",
       "sourceName": "Drik Panchang — December 2027 Hindu Festivals",
@@ -203,6 +203,18 @@
       "sourceUrl": "https://www.drikpanchang.com/hindu-goddesses/parvati/mahavidya/dasha-mahavidya-jayanti-dates.html?year=2027"
     },
     {
+      "date": "2027-12-13",
+      "dateLabel": "13 दिसंबर",
+      "title": "मार्गशीर्ष पूर्णिमा व्रत",
+      "description": "मार्गशीर्ष पूर्णिमा के उपवास का दिन। इस दिन स्नान, जप और भगवान विष्णु की उपासना की परंपरा है।",
+      "category": "व्रत",
+      "reviewStatus": "approved",
+      "showReviewStatus": false,
+      "hinduTithi": "मार्गशीर्ष शुक्ल पूर्णिमा",
+      "sourceName": "पिथौरागढ़ की गणना · दृक् पंचांग का पूर्णिमा व्रत नियम",
+      "sourceUrl": "https://www.drikpanchang.com/vrats/purnimasidates.html?year=2027"
+    },
+    {
       "date": "2027-12-14",
       "dateLabel": "14 दिसम्बर",
       "title": "पौष मासारंभ (उत्तर)",
@@ -216,12 +228,14 @@
     {
       "date": "2027-12-16",
       "dateLabel": "16 दिसंबर",
-      "title": "संकष्टी चतुर्थी",
-      "description": "संकष्टी चतुर्थी पर भगवान गणेश का व्रत और पूजन किया जाता है। सामान्यतः चंद्रोदय के बाद चंद्रमा को अर्घ्य देकर व्रत खोला जाता है; चंद्रोदय का समय नगर के अनुसार अलग होता है।",
+      "title": "अखुरथ संकष्टी चतुर्थी",
+      "description": "पौष कृष्ण चतुर्थी की अखुरथ संकष्टी पर भगवान गणेश का व्रत और पूजन किया जाता है। सामान्यतः चंद्रोदय के बाद चंद्रमा को अर्घ्य देकर व्रत खोला जाता है; चंद्रोदय का समय नगर के अनुसार अलग होता है।",
       "category": "व्रत",
       "reviewStatus": "approved",
       "showReviewStatus": false,
-      "hinduTithi": "पौष कृष्ण चतुर्थी"
+      "hinduTithi": "पौष कृष्ण चतुर्थी",
+      "sourceName": "Drik Panchang — 2027 Akhuratha Sankashti Chaturthi",
+      "sourceUrl": "https://www.drikpanchang.com/sankashti/akhuratha/akhuratha-sankashti-date-time.html?year=2027"
     },
     {
       "date": "2027-12-16",
@@ -236,7 +250,7 @@
       "date": "2027-12-19",
       "dateLabel": "19 दिसम्बर",
       "title": "भानु सप्तमी",
-      "description": "पौष पक्ष की सप्तमी को भानु सप्तमी पर सूर्यदेव की उपासना, प्रातः स्नान और सूर्य को अर्घ्य अर्पित करने की परंपरा है।",
+      "description": "रविवार और सप्तमी के योग को भानु सप्तमी कहते हैं। इस दिन सूर्यदेव की उपासना, प्रातः स्नान और सूर्य को अर्घ्य अर्पित करने की परंपरा है।",
       "category": "व्रत",
       "reviewStatus": "approved",
       "sourceName": "Drik Panchang — December 2027 Hindu Festivals",
@@ -261,12 +275,14 @@
       "date": "2027-12-23",
       "dateLabel": "23 दिसंबर",
       "title": "सफला एकादशी",
-      "description": "सफला एकादशी पर भगवान विष्णु की उपासना, व्रत, जप और दान की परंपरा है। पारण द्वादशी-व्याप्ति और हरिवासर के नियम देखकर पारण का समय द्वादशी-व्याप्ति और हरिवासर की समाप्ति के नियमों से निर्धारित होता है।",
+      "description": "सफला एकादशी पर भगवान विष्णु की उपासना, व्रत, जप और दान की परंपरा है। पारण का समय द्वादशी-व्याप्ति और हरिवासर के नियम से निर्धारित होता है।",
       "category": "एकादशी",
       "reviewStatus": "approved",
       "showReviewStatus": false,
       "muhurtaRule": "ekadashi-parana",
-      "hinduTithi": "पौष कृष्ण एकादशी"
+      "hinduTithi": "पौष कृष्ण एकादशी",
+      "articleUrl": "https://ourhindudharm.blogspot.com/2014/10/About-Ekadashi-Vrat-Vidhan.html",
+      "articleLabel": "एकादशी व्रत की विधि पढ़ें"
     },
     {
       "date": "2027-12-24",

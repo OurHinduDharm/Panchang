@@ -82,3 +82,21 @@ test("public local scans are restricted to months and years that can produce app
   assert.equal(mayHaveApprovedLocalPunyaKaal(2030,4),true); // March 31 boundary
   assert.equal(publicSpecialPunyaKaalMonth(null,2026,11).length>0,true); // Mahapata unaffected
 });
+
+test("one Mahapata interval retains two strictly ordered middle instants",()=>{
+  const event={type:"vaidhriti-mahapat",status:"approved",ruleProfile:"drik-geocentric-apparent-disks",
+    start:"2048-06-23T22:00:00.000Z",middles:["2048-06-24T01:00:00.000Z","2048-06-24T12:00:00.000Z"],end:"2048-06-24T18:00:00.000Z"};
+  const results=publicSpecialPunyaKaalMonth(null,2048,6,[event,event]);
+  assert.equal(results.length,1);
+  assert.deepEqual(results[0].middleTimes,event.middles);
+  assert.equal(results[0].middleTime,undefined);
+  assert.deepEqual(nextApprovedMahapata(Date.parse(event.start),[event]).middleTimes,event.middles);
+  for(const variant of [
+    {...event,middles:[event.middles[0],event.middles[0]]},
+    {...event,middles:[...event.middles].reverse()},
+    {...event,middles:[event.start,event.middles[1]]},
+    {...event,middles:[event.middles[0],event.end]},
+    {...event,middle:event.middles[0]},
+    {...event,middles:[event.middles[0]]}
+  ])assert.deepEqual(publicSpecialPunyaKaalMonth(null,2048,6,[variant]),[]);
+});

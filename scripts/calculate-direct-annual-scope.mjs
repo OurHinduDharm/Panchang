@@ -1,3 +1,6 @@
+import {calculateDirectLateDaytime} from "./calculate-direct-late-daytime.mjs";
+import {calculateDirectAhoi} from "./calculate-direct-ahoi.mjs";
+import {calculateDirectGangaDashahara} from "./calculate-direct-ganga-dashahara.mjs";
 // Offline composition of the direct rules already on main. This is not the
 // independently enumerated full-year inventory or an alternate public reader.
 import {assembleCalculatedFestivalYear} from "./assemble-hybrid-festival-year.mjs";
@@ -5,8 +8,13 @@ import {calculateExtendedPermanentWithShravana,calculateMajorFestivalOccurrences
 import {calculateDirectManvadiBatch} from "./calculate-direct-manvadi-batch.mjs";
 import {calculateDirectMonthlyVrataBatch} from "./calculate-direct-monthly-vrata-batch.mjs";
 import {calculateDirectPradoshaShivaratriBatch} from "./calculate-direct-pradosha-shivaratri.mjs";
-import {calculateDirectNamedVrataBatch} from "./calculate-direct-named-vrata-batch.mjs";
+import {calculateDirectNamedVrataBatch,calculateGitaJayantiCompanion} from "./calculate-direct-named-vrata-batch.mjs";
 import {calculateDirectLunarSolarOccurrences} from "./calculate-direct-purnima-vinayaka-sankranti.mjs";
+import {calculateDirectBhishma} from "./calculate-direct-bhishma.mjs";
+import {calculateDirectGovardhan} from "./calculate-direct-govardhan.mjs";
+import {calculateDirectAnant} from "./calculate-direct-anant.mjs";
+import {calculateGaneshVisarjanCompanion} from "./calculate-direct-ganesh-visarjan.mjs";
+import {calculateDirectGauriTritiya} from "./calculate-direct-gauri-tritiya.mjs";
 import {auditDirectOccurrenceCoverage} from "./direct-occurrence-coverage.mjs";
 import {inPublicFestivalScope} from "../festival-public-scope.mjs";
 
@@ -108,8 +116,7 @@ export function combineDirectFestivalScopes(year, batches) {
 export function calculateDirectAnnualScope(input) {
   const {annual, catalogue, astronomy} = input;
   const year = annual.year;
-  const permanent = calculateExtendedPermanentWithShravana({year, dailyPanchang: annual.dailyPanchang, catalogue, astronomy});
-  const major = calculateMajorFestivalOccurrences({year,dailyPanchang:annual.dailyPanchang,catalogue,astronomy,provenance:{library:annual.library,location:annual.location}});
+  const permanent = calculateExtendedPermanentWithShravana({year, dailyPanchang: annual.dailyPanchang, location: annual.location, catalogue, astronomy});
   const manvadi = calculateDirectManvadiBatch(input);
   const monthly = calculateDirectMonthlyVrataBatch({...input, includeDarsha: true, includeAshtami: true, includeMahaAshtami: true});
   const shiva = calculateDirectPradoshaShivaratriBatch({...input, includeMahashivaratri: true});
@@ -119,15 +126,37 @@ export function calculateDirectAnnualScope(input) {
     ...annual.dailyPanchang,
     ...(input.next && !monthly.issues.some(i => i.side === "next") ? input.next.dailyPanchang.slice(0, 4) : [])
   ];
+  // Use only the adjacent evidence already validated by the monthly
+  // calculation; other annual rites keep their existing year-only input.
+  const major = calculateMajorFestivalOccurrences({year,dailyPanchang:annual.dailyPanchang,
+    maghaBoundaryPanchang:raw,catalogue,astronomy,provenance:{library:annual.library,location:annual.location}});
+  // For the witnessed Chaitra event, one named Aṣṭamī card takes
+  // the exact same-date monthly card's place; do not collapse an
+  // unresolved cycle or a different observance/date.
+  const chaitra=major.automatic.records.find(r=>r.ruleId==="chaitra-mahagauri-navami-yuta-udaya"&&r.calculationStatus==="selected");
+  const matchingMonthly=chaitra?monthly.automatic.records.filter(r=>r.contentKey==="मासिक दुर्गाष्टमी"&&
+    r.hinduTithi===chaitra.hinduTithi&&r.date===chaitra.date&&r.calculationStatus==="selected"):[];
+  const retireId=matchingMonthly.length===1?matchingMonthly[0].occurrenceId:null;
+  const monthlyPublication=retireId?{...monthly,
+    inventory:{...monthly.inventory,records:monthly.inventory.records.filter(r=>r.occurrenceId!==retireId)},
+    automatic:{...monthly.automatic,records:monthly.automatic.records.filter(r=>r.occurrenceId!==retireId)}
+  }:monthly;
   const crescentRaw=[
     ...(input.previous && !monthly.issues.some(i=>i.side==="previous")?input.previous.dailyPanchang.slice(-5):[]),
     ...annual.dailyPanchang,
     ...(input.next && !monthly.issues.some(i=>i.side==="next")?input.next.dailyPanchang.slice(0,5):[])
   ];
   const lunarSolar = calculateDirectLunarSolarOccurrences({annual, catalogue, raw, astronomy, crescentRaw});
+  const anant = calculateDirectAnant(input);
+  const ganga = calculateDirectGangaDashahara(input);
+  const ahoi = calculateDirectAhoi(input);
+  const late = calculateDirectLateDaytime(input);
   const batches = [
+    ...(late?[late]:[]),
+    ...(ganga?[ganga]:[]),
+    ...(ahoi?[ahoi]:[]),
     {...manvadi, catalogue: {templates: catalogue.templates.filter(row => manvadi.ruleBindings.some(rule => rule.contentKey === row.key))}},
-    monthly, shiva, named, lunarSolar, {...major,scope:"major-festivals"}
+    monthlyPublication, shiva, named, calculateGitaJayantiCompanion(named,catalogue), calculateDirectBhishma(input), calculateDirectGovardhan(input), anant, calculateGaneshVisarjanCompanion(anant,catalogue), calculateDirectGauriTritiya(input), lunarSolar, {...major,scope:"major-festivals"}
   ];
   if (permanent.calculation) batches.unshift({...permanent.calculation, scope: "permanent-and-regular-shravana"});
   const combined = combineDirectFestivalScopes(year, batches);
