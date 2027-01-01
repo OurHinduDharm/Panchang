@@ -29,6 +29,16 @@ test("four condition intersection and coverage, unknown stays unavailable",()=>{
  assert.equal(day("kpPlough",date,3,{tithis,lagnas:gap}).status,"unavailable");
 });
 
+test("Krishi Parashara 132 is exposed as a separate nakshatra-only mature-grain rule",()=>{
+ assert.deepEqual(agricultureSourceFields("kpHarvest"),["nakshatras"]);
+ const r=day("kpHarvest","2027-06-22",5);
+ assert.equal(r.windows.length,1);
+ assert.equal(r.notSpecified.length,1);
+ assert.equal(r.prohibited.length,0);
+ assert.equal(r.windows[0].start,r.sunrise);
+ assert.equal(r.windows[0].nakshatra,5);
+ assert.equal(r.notSpecified[0].nakshatra,6);
+});
 test("harvest and storage request different interval families and keep explicit exclusions",()=>{
  assert.deepEqual(agricultureSourceFields("mcHarvest"),["nakshatras","tithis","lagnas"]);
  assert.deepEqual(agricultureSourceFields("mcStorage"),["nakshatras","lagnas"]);

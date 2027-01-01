@@ -75,5 +75,12 @@ export function tradeNakshatra({nakshatra,activity}){
  valid(nakshatra,0,26,"nakshatra");
  if(activity!=="buy"&&activity!=="sell")throw new RangeError("activity");
  const own=activity==="buy"?buy:sell,other=activity==="buy"?sell:buy;
- return {source:"MC 2.16–17",status:other.includes(nakshatra)?"prohibited":own.includes(nakshatra)?(activity==="sell"?"incomplete":"prescribed"):"not-specified",pending:activity==="sell"?["tithi","lagna","planetary-placement"]:[]};
+ const classification=other.includes(nakshatra)?"prohibited":own.includes(nakshatra)?"prescribed":"middling";
+ return {
+  source:"MC 2.16–17",
+  status:classification==="prohibited"?"prohibited":classification==="prescribed"?(activity==="sell"?"incomplete":"prescribed"):"not-specified",
+  classification,
+  fallbackPolicy:classification!=="middling"?null:activity==="sell"?"only-if-prescribed-sale-window-unavailable":"not-established-for-purchase",
+  pending:activity==="sell"?["tithi","lagna","planetary-placement"]:[]
+ };
 }

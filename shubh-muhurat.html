@@ -29,7 +29,8 @@
 body{color:var(--ink);background:#fff9ef}
 main{max-width:780px;padding:12px}
 header{padding:22px 16px 20px;background:linear-gradient(135deg,#9c3908,#c55a12);border-radius:16px;box-shadow:0 3px 10px #7c3a1014}
-header h1{font-size:clamp(26px,5vw,32px);margin:2px 0 4px;line-height:1.35}header p{margin:0;font-size:14px;color:#fff6e7}
+header h1{font-size:clamp(26px,5vw,32px);margin:2px 0 4px;line-height:1.35}
+#muhurta-title{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}header p{margin:0;font-size:14px;color:#fff6e7}
 .site-kicker{font-size:12px;letter-spacing:.08em;color:#fff2da;font-weight:600}
 .card{border-color:var(--line);background:var(--paper);padding:16px;border-radius:14px;margin:12px 0;box-shadow:0 2px 8px #75401908}
 h2{font-size:20px;line-height:1.4;margin:0 0 8px}
@@ -61,6 +62,8 @@ input,select,button{border-color:#d7b995;min-height:46px}
 button.punya-gyan-button{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:38px;min-height:38px;padding:3px;border:0;border-radius:8px;background:transparent;color:#7a2500;font-size:18px;cursor:pointer;flex:0 0 auto}
 .punya-gyan-dialog{box-sizing:border-box;width:min(92vw,520px);max-height:min(82dvh,520px);overflow:auto;overscroll-behavior:contain;border:1px solid #ead9c4;border-radius:16px;padding:0;color:#3b2415;background:#fffdf9;box-shadow:0 18px 60px rgba(0,0,0,.25)}
 .punya-gyan-dialog::backdrop{background:rgba(0,0,0,.32)}
+button.punya-gyan-button.punya-gyan-branded{display:inline-flex;flex-direction:column;gap:0;min-width:68px;min-height:42px;padding:2px 5px;border:1px solid #e5cba8;border-radius:9px;background:#fff8ec;color:#7a2500;line-height:1.05}
+.punya-gyan-button-brand{font-size:9px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;color:#8b4a17}
 .punya-gyan-dialog.punya-gyan-embedded{position:absolute;inset-inline:0;bottom:auto;margin:0 auto;max-height:min(480px,82dvh)}
 .punya-gyan-dialog-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 16px 10px;border-bottom:1px solid #eee2d4;background:#fffdf9;box-shadow:none;border-radius:0;text-align:left}
 .punya-gyan-brand{font-size:12px;font-weight:700;color:#986225;margin-bottom:3px}
@@ -91,7 +94,33 @@ button.punya-gyan-close{width:auto;min-width:44px;min-height:44px;padding:0 4px;
 
 #varuni-events .varuni-rare-tag{display:inline-block;margin-inline-start:6px;padding:2px 7px;border:1px solid #d9b57e;border-radius:999px;background:#fff2d8;color:#8b410d;font-size:11px;line-height:1.45;font-weight:600;vertical-align:middle;white-space:nowrap}
 </style></head>
-<body><main><header><div class="site-kicker">OurHinduDharm</div><h1>शुभ मुहूर्त</h1><p>कार्य चुनें और अपने स्थान के अनुसार शुभ समय जानें</p></header>
+<body><main><header><div class="site-kicker">OurHinduDharm</div><h1 id="muhurta-title">शुभ मुहूर्त</h1><p>कार्य चुनें और अपने स्थान के अनुसार शुभ समय जानें</p></header>
+<details id="muhurta-knowledge" hidden>
+<summary>मुहूर्त ज्ञान</summary>
+<p><strong>मुहूर्त क्या है?</strong> किसी विशेष कार्य के लिए उपयुक्त काल का विचार। हर कार्य के लिए एक ही समय शुभ नहीं होता।</p>
+<p><strong>किन बातों का विचार होता है?</strong> तिथि, वार, नक्षत्र, योग और करण के साथ आवश्यकतानुसार लग्न, ग्रहस्थिति तथा कार्य-विशेष के नियम देखे जाते हैं। सभी अंगों का महत्व हर कर्म में समान नहीं होता।</p>
+<p><strong>कार्य के अनुसार नियम बदलते हैं।</strong> विद्यारम्भ, गृहप्रवेश, विवाह, यात्रा, क्रय और साधना के मुहूर्त अलग-अलग शास्त्रीय विधानों से तय होते हैं। किसी एक सामान्य नियम को सभी कार्यों पर लागू नहीं करना चाहिए।</p>
+<p><strong>स्थान और समय क्यों जरूरी हैं?</strong> सूर्योदय, दिनमान और लग्न स्थान के अनुसार बदलते हैं। इसलिए मुहूर्त का समय चुने हुए स्थान की गणना पर आधारित होता है।</p>
+<p><strong>परिणाम कैसे समझें?</strong> दिखाया गया समय चुने हुए कार्य के उपलब्ध नियमों के अनुसार अनुकूल काल है; यह हर व्यक्ति और हर परिस्थिति के लिए स्वतः पूर्ण निर्णय नहीं है। विवाह जैसे संस्कारों में व्यक्तिगत जन्मकुंडली और परम्परा के अनुसार अतिरिक्त विचार आवश्यक हो सकता है।</p>
+<p><strong>शास्त्रीय पद्य</strong></p>
+<blockquote>क्रियाकलापप्रतिपत्तिहेतुं संक्षिप्तसारार्थविलासगर्भम्।<br>अनन्तदैवज्ञसुतः स रामो मुहूर्त्तचिन्तामणिमातनोति॥</blockquote>
+<p><strong>अर्थ</strong> — अनन्त दैवज्ञ के पुत्र रामाचार्य कर्मों के करने अथवा न करने योग्य शुभाशुभ मुहूर्त का ज्ञान कराने के लिए इस ग्रन्थ की रचना करते हैं।</p>
+<p><strong>स्रोत</strong> — मुहूर्तचिन्तामणि, शुभाशुभ-प्रकरण १.२।</p>
+<p><strong>शास्त्रीय आधार</strong> — मुहूर्तचिन्तामणि, धर्मसिन्धु और निर्णयसिन्धु सहित कर्म-विशेष के पारम्परिक ग्रन्थ।</p>
+</details>
+<details id="panchaka-knowledge" hidden>
+<summary>पंचक-रहित मुहूर्त ज्ञान</summary>
+<p><strong>यह क्या बताता है?</strong> यह चार अंगों—तिथि, वार, नक्षत्र और लग्न—के संख्यात्मक क्रमांकों से किया जाने वाला पारम्परिक मुहूर्त-विचार है। इनके योग को नौ से भाग देकर शेष देखा जाता है।</p>
+<p><strong>शेष के अनुसार पंचक</strong> — १ मृत्यु, २ अग्नि, ४ राज, ६ चोर और ८ रोग पंचक। शेष ०, ३, ५ या ७ होने पर इस गणना में काल पंचक-रहित माना जाता है।</p>
+<p><strong>शास्त्रीय पद्य</strong></p>
+<blockquote>एके मृत्युर्द्वयोर्वह्निश्चतुर्थे राजपञ्चकम्।<br>षष्ठे चौरमष्टमे रोगं बाणमेवं विचारयेत्॥</blockquote>
+<p><strong>अर्थ</strong> — प्रथम शेष पर मृत्यु, दूसरे पर अग्नि, चौथे पर राज, छठे पर चोर और आठवें पर रोग-बाण कहा गया है। यह पद्य शेषों के नाम बताता है; चारों अंगों को जोड़ने की पूरी गणना-पद्धति का स्वतंत्र प्रमाण नहीं है।</p>
+<p><strong>एक आवश्यक भेद</strong> — मुहूर्तचिन्तामणि ६.७२ में दक्षिणात्य प्रसिद्ध बाण-विचार अलग है; उसमें बीती तिथि और लग्न का योग लिया जाता है। उसे यहाँ दिखाई जा रही तिथि-वार-नक्षत्र-लग्न वाली चार-अंग गणना न समझें।</p>
+<blockquote>लग्नेनाढ्या याततिथ्योऽङ्कतष्टाः शेषे नागद्व्यब्धितर्केन्दुसङ्ख्ये।<br>रोगो वह्नी राजचौरौ च मृत्युर्बाणश्चायं दाक्षिणात्यप्रसिद्धः॥</blockquote>
+<p><strong>अर्थ</strong> — बीती हुई तिथियों में लग्न जोड़कर नौ से भाग देने पर शेष के अनुसार रोग, अग्नि, राज, चोर अथवा मृत्यु-बाण का विचार किया जाता है।</p>
+<p><strong>स्रोत-स्मरण</strong> — प्रथम पद्य: ज्योतिष-सर्व-संग्रहः, पंचक-चक्रम्। द्वितीय पद्य: मुहूर्तचिन्तामणि, विवाह-प्रकरण ६.७२।</p>
+<p><strong>ध्यान दें</strong> — पंचक-रहित होना केवल इस एक गणना का परिणाम है; इससे अपने-आप हर कार्य का पूर्ण शुभ मुहूर्त सिद्ध नहीं होता। कार्य-विशेष के नियम और अन्य आवश्यक विचार अलग रहते हैं। यहाँ का पंचक चन्द्रमा के धनिष्ठादि नक्षत्र-पंचक से भिन्न है।</p>
+</details>
 <form class="card" id="form"><label for="city">कार्य का स्थान</label><input id="city" type="search" autocomplete="off" placeholder="शहर खोजें" maxlength="100"><div id="choices" aria-live="polite"></div><p id="selected"></p><label for="date">दिनांक</label><input id="date" type="date" required min="2026-01-01" max="2040-12-31"><div class="period-nav" role="group" aria-label="दिन बदलें"><button type="button" id="day-prev">‹ पिछला दिन</button><button type="button" id="day-today" class="current-period">आज</button><button type="button" id="day-next">अगला दिन ›</button></div><p id="selected-date" class="selected-period" aria-live="polite"></p></form>
 <section class="card" id="range-panel"><h2>शुभ समय की खोज</h2><p class="section-intro">श्रेणी, कार्य और अवधि चुनें। परिणाम दिनमान के अनुसार हैं।</p><form id="range-form"><div id="category-title" style="font-weight:600">मुहूर्त की श्रेणी</div><div id="muhurta-categories" role="group" aria-labelledby="category-title"></div><label for="search-activity">कार्य चुनें</label><select id="search-activity" required></select><label for="search-mode">अवधि</label><select id="search-mode"><option value="day">चयनित दिन</option><option value="week">आगामी सात दिन</option><option value="month">सम्पूर्ण मास</option><option value="year">सम्पूर्ण वर्ष</option><option value="next">निकटतम अनुकूल समय</option></select><button type="submit" style="margin-top:12px">शुभ समय खोजें</button><button type="button" id="search-cancel" hidden>खोज रोकें</button></form><p id="search-status" role="status"></p><div id="search-result" aria-live="polite"></div></section>
 <details class="card" id="daily-overview"><summary>चयनित दिन के सभी उपलब्ध मुहूर्त<span id="daily-selected-date"></span></summary><button id="run" form="form" type="submit" style="margin-top:12px">एक दिन के मुहूर्त देखें</button><p id="status" role="status">गणना उपकरण लोड हो रहा है।</p><div id="result" aria-live="polite"></div></details>

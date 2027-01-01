@@ -28,8 +28,14 @@ try{
  });
  await page.clock.setFixedTime(new Date("2026-12-14T06:00:00+05:30"));
  await page.goto(origin+"/krishi-panchang.html");
+ const waitForCalculation=async()=>{await page.locator('#result[aria-busy="false"]').waitFor()};
  await page.locator("#selected").getByText(/पिथौरागढ़/).waitFor();
  assert.equal(await page.locator("#date").inputValue(),"2026-12-14");
+ const karanaLabels=await page.evaluate(async()=>{
+  const m=await import("/krishi-panchang-labels.mjs");
+  return [m.karanaName(6),m.karanaName(55),m.karanaName(56),m.karanaName(59)];
+ });
+ assert.deepEqual(karanaLabels,["विष्टि (भद्रा)","विष्टि (भद्रा)","शकुनि","किंस्तुघ्न"]);
  await page.locator("#day-next").click();
  assert.equal(await page.locator("#date").inputValue(),"2026-12-15");
  assert.match(await page.locator("#selected-date").textContent(),/15.*2026/);
@@ -43,44 +49,97 @@ try{
  assert.equal(await page.locator("#date").inputValue(),"2026-12-14");
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const guide=await readFile(resolve(root,"docs/krishi-panchang-blogger-snippet.html"),"utf8");
- assert.match(guide,/<h3>कणमर्दन \(मड़ाई\)<\/h3>/);
+ assert.ok(guide.includes("<h2>भारतीय कृषि पंचांग — खेती के कार्यों का पारम्परिक काल-विचार</h2>"));
+ assert.match(guide,/सम्बन्धित पंचांग सुविधाएँ/);
+ assert.doesNotMatch(guide,/कृषि पंचांग का उपयोग कैसे करें|कृषि शब्दावली|सामान्य प्रश्न|गणना की विशेषता|कृषि कार्य और उनके पारम्परिक मुहूर्त|कृषि-मुहूर्त और खेती का व्यावहारिक अनुभव/);
+ assert.doesNotMatch(guide,/बीजवपन और हलप्रवहण|सस्यरोपण और वृक्षारोपण|कृषि-पाराशर 132/);
+ assert.ok(guide.includes("खेती के प्रत्येक चरण का अपना महत्व"));
+ assert.ok(guide.includes("शास्त्रीय विधान और लोकपरम्परा"));
+ assert.ok(guide.includes("परम्परागत ज्ञान और आज की खेती"));
+ assert.ok(guide.includes("OurHinduDharm कृषि पंचांग की विशेषताएँ"));
+ assert.doesNotMatch(guide,/कृषि पंचांग का उपयोग कैसे करें|कृषि शब्दावली|सामान्य प्रश्न|गणना की विशेषता|कृषि कार्य और उनके पारम्परिक मुहूर्त/);
+ assert.ok(guide.length>6000,"Blogger page must retain substantial original editorial content");
+ assert.match(guide,/scrolling="no"/);
+ assert.ok(guide.includes('e.origin!=="https://ourhindudharm.github.io"'));
+ assert.ok(guide.includes("e.source!==frame.contentWindow"));
+ assert.ok(guide.includes('frame.style.height=Math.min(20000,Math.ceil(d.height))+"px"'));
+ const embeddedPage=await readFile(resolve(root,"krishi-panchang-page.mjs"),"utf8");
+ assert.ok(embeddedPage.includes("document.documentElement.scrollHeight"));
+ assert.ok(embeddedPage.includes("new ResizeObserver(schedule)"));
+ assert.ok(embeddedPage.includes("new MutationObserver(schedule)"));
  await page.locator("#date").fill("2027-06-22"); // Tuesday, explicit seed prohibition.
- await page.locator("#run").click();
- await page.locator("#result").getByText("निषिद्ध काल",{exact:true}).waitFor();
- assert.equal(await page.locator("#result section").first().getByText(/0 अंतराल/).count(),1);
- assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं/).count(),0);
+ await page.locator("#activity").selectOption("seedSowing");
+ await waitForCalculation();
+ await page.locator("#result").getByText(/ग्रंथ में स्पष्ट निषिद्ध काल/).waitFor();
+ assert.ok(await page.locator("#result").getByText(/0 अनुकूल अंतराल/).count()>0);
+ assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं —/).count(),0);
+ assert.match(await page.locator("#result").textContent(),/अग्निपुराण के अनुसार/);
+ assert.doesNotMatch(await page.locator("#result").textContent(),/मुहूर्तचिन्तामणि के अनुसार|कृषि-पाराशर के अनुसार/);
+ // A native-invalid date does not dispatch submit. Stale calculated windows
+ // must disappear immediately, and recovery must work with a valid date.
+ await page.locator("#date").fill("");
+ await page.locator("#status").getByText(/कृपया मान्य दिनांक चुनें/).waitFor();
+ assert.equal(await page.locator("#result").textContent(),"");
+ assert.equal(await page.locator("#result").getAttribute("aria-busy"),"false");
+ assert.equal(await page.locator("#cancel").isVisible(),false);
+ await page.locator("#date").fill("2027-06-22");
+ await waitForCalculation();
+ await page.locator("#result").getByText(/ग्रंथ में स्पष्ट निषिद्ध काल/).waitFor();
  await page.locator("#day-next").click();
- assert.equal(await page.locator("#result section").count(),0);
+ await waitForCalculation();
+ assert.equal(await page.locator("#date").inputValue(),"2027-06-23");
  await page.locator("#day-prev").click();
  await page.locator("#mode").selectOption("month");
- await page.locator("#run").click();
+ await waitForCalculation();
  await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
  assert.ok(await page.locator("#result .result-row").count()>0);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- await page.locator("#activity").selectOption("agni-hindi-plough");
- assert.equal(await page.locator("#result section").count(),0);
+ await page.locator("#activity").selectOption("ploughing");
+ await waitForCalculation();
  await page.locator("#mode").selectOption("week");
- await page.locator("#run").click();
+ await waitForCalculation();
  await page.locator("#result").getByText(/7 दिन जाँचे/).waitFor();
- assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं/).count(),0);
+ assert.match(await page.locator("#result").textContent(),/अग्निपुराण के अनुसार/);
+ assert.doesNotMatch(await page.locator("#result").textContent(),/कृषि-पाराशर के अनुसार/);
+ assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं —/).count(),0);
  await page.locator("#mode").selectOption("custom");
  assert.equal(await page.locator("#date").isVisible(),false);
  assert.equal(await page.locator("#day-next").isVisible(),false);
- await page.locator("#from").fill("2027-06-21");
- await page.locator("#to").fill("2027-06-23");
- await page.locator("#run").click();
- await page.locator("#result").getByText(/3 दिन जाँचे/).waitFor();
- for(const [id,title,proof] of [["mcTransplant","सस्यरोपण","2.32"],["bsTree","वृक्षारोपण","54.31"],["mcHarvest","धान्यच्छेदन","2.31"],["mcThresh","कणमर्दन (मड़ाई)","2.32"],["mcStorage","धान्य संग्रह","2.33"]]){
+ await page.locator("#from").fill("2027-06-01");
+ await page.locator("#to").fill("2027-06-30");
+ await page.locator("#activity").selectOption("transplanting");
+ await waitForCalculation();
+ await page.locator("#result").getByText("मुहूर्तचिन्तामणि के अनुसार",{exact:true}).waitFor();
+ await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
+ await page.locator("#to").fill("");
+ await page.locator("#status").getByText(/कृपया मान्य दिनांक चुनें/).waitFor();
+ assert.equal(await page.locator("#result").textContent(),"");
+ assert.equal(await page.locator("#result").getAttribute("aria-busy"),"false");
+ await page.locator("#to").fill("2027-06-30");
+ await page.locator("#to").blur();
+ await waitForCalculation();
+ await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
+ const categories=[
+  ["treePlanting","बृहत्संहिता के अनुसार","54.31"],
+  ["harvest","मुहूर्तचिन्तामणि के अनुसार","2.31"],
+  ["threshing","मुहूर्तचिन्तामणि के अनुसार","2.32"],
+  ["storage","मुहूर्तचिन्तामणि के अनुसार","2.33"]
+ ];
+ for(const [id,source,proof] of categories){
   await page.locator("#activity").selectOption(id);
   await page.locator("#mode").selectOption("month");
   await page.locator("#date").fill("2027-06-21");
-  await page.locator("#run").click();
-  await page.locator("#result").getByText(title+" — चयनित नियम के अनुकूल समय",{exact:true}).waitFor();
-  await page.locator("#result").getByText(/30 दिन जाँचे/).waitFor();
-  assert.ok((await page.locator("#result .muted").textContent()).includes(proof));
-  if(id==="bsTree"){
-   const results=page.locator("#result section").first(),rows=results.locator(".result-row"),more=results.locator(".result-more");
-   const total=Number((await results.locator("p").first().textContent()).match(/^([0-9]+) अंतराल/)[1]);
+  await waitForCalculation();
+  await page.locator("#result").getByText(source,{exact:true}).waitFor();
+  await page.locator("#result").getByText(/30 दिन जाँचे/).first().waitFor();
+  assert.ok((await page.locator("#result .muted").allTextContents()).join(" ").includes(proof));
+  if(id==="harvest"){
+   await page.locator("#result").getByText("कृषि-पाराशर के अनुसार",{exact:true}).waitFor();
+   assert.match(await page.locator("#result").textContent(),/श्लोक 132 में दिए 11 नक्षत्रों का समय-संकेत/);
+  }
+  if(id==="treePlanting"){
+   const results=page.locator("#result .card").nth(1),rows=results.locator(".result-row"),more=results.locator(".result-more");
+   const total=Number((await results.locator("p").nth(1).textContent()).match(/^([0-9]+) अनुकूल अंतराल/)[1]);
    const groups=results.locator(".result-day");
    assert.equal(await groups.count(),12);
    assert.ok(await more.isVisible(),"Monthly tree planting fixture must exercise pagination");
@@ -98,40 +157,57 @@ try{
    assert.equal(await rows.first().textContent(),first);
    assert.equal(await more.isVisible(),false);
   }
-  assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं/).count(),0);
+  assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं —/).count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  }
-
- assert.equal(await page.locator("#weather-title").count(),0);
- for(const [id,from,to] of [["folkArdra","2027-06-15","2027-07-10"],["folkBhado","2026-09-01","2026-09-30"]]){
-  await page.locator("#activity").selectOption(id);
-  await page.locator("#mode").selectOption("custom");
-  await page.locator("#from").fill(from);
-  await page.locator("#to").fill(to);
-  await page.locator("#run").click();
-  await page.locator("#result h2").filter({hasText:/कृषि लोकमत/}).waitFor();
-  assert.doesNotMatch(await page.locator("#result").textContent(),/गणना उपलब्ध नहीं|निषिद्ध काल/);
-  if(id==="folkArdra"){
-   assert.equal(await page.locator("#result .result-row").count(),12);
-   await page.locator("#result .result-more").click();
-   const days=await page.locator("#result .result-day").evaluateAll(nodes=>nodes.map(n=>n.dataset.date));
-   assert.ok(days.length>=13 && days.length<=16);
-   assert.ok(days[0].startsWith("2027-06")&&days.at(-1).startsWith("2027-07"));
-   assert.match(await page.locator("#result").textContent(),/सूर्य का आर्द्रा/);
-  }else assert.match(await page.locator("#result .result-row").allTextContents().then(a=>a.join(" ")),/अनुराधा नक्षत्र.*शुक्ल षष्ठी/);
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- }
- await page.locator("#activity").selectOption("agni-hindi-seed");
+ assert.match(await page.locator("#krishi-shabdavali").textContent(),/मुष्टिग्रहण/);
+ await page.locator("#activity").selectOption("mushtiGathering");
+ assert.equal(await page.locator("#mode option[value=next]").isDisabled(),true);
+ await waitForCalculation();
+ await page.locator("#result").getByText(/व्यतीपाते च भाद्रे च रिक्तायां वैधृतौ/).waitFor();
+ assert.match(await page.locator("#result").textContent(),/यह श्लोक केवल वर्जित समय बताता है/);
+ assert.doesNotMatch(await page.locator("#result").textContent(),/अनुकूल अंतराल|शोधाधीन|परीक्षणाधीन/);
+ assert.doesNotMatch(await page.locator("main").innerText(),/शोधाधीन|परीक्षणाधीन/);
+ assert.equal(await page.locator("#search-kind").count(),0);
+ assert.equal(await page.locator("#folk-activity").count(),0);
+ assert.equal(await page.locator("#krishi-lokmat").isVisible(),true);
+ assert.equal(await page.locator("#folk-prev").isDisabled(),true);
+ assert.equal(await page.locator("#folk-next").isDisabled(),false);
+ assert.match(await page.locator("#folk-card").textContent(),/चित्रा में गेहूँ, आर्द्रा में धान/);
+ assert.match(await page.locator("#folk-position").textContent(),/1 \/ 4/);
+ const statusBeforeFolk=await page.locator("#status").textContent();
+ const resultBeforeFolk=await page.locator("#result").textContent();
+ await page.locator("#folk-next").click();
+ assert.match(await page.locator("#folk-card").textContent(),/कन्या धान मीनै जौ/);
+ assert.match(await page.locator("#folk-position").textContent(),/2 \/ 4/);
+ await page.locator("#folk-next").click();
+ assert.match(await page.locator("#folk-card").textContent(),/भादों की छठ चांदनी/);
+ assert.match(await page.locator("#folk-position").textContent(),/3 \/ 4/);
+ await page.locator("#folk-next").click();
+ assert.match(await page.locator("#folk-card").textContent(),/अखै तीज तिथि के दिना/);
+ assert.equal(await page.locator("#folk-next").isDisabled(),true);
+ assert.equal(await page.locator("#folk-prev").isDisabled(),false);
+ await page.locator("#folk-prev").click();
+ assert.match(await page.locator("#folk-card").textContent(),/भादों की छठ चांदनी/);
+ await page.locator("#folk-prev").click();
+ await page.locator("#folk-prev").click();
+ assert.match(await page.locator("#folk-card").textContent(),/चित्रा में गेहूँ, आर्द्रा में धान/);
+ assert.equal(await page.locator("#status").textContent(),statusBeforeFolk);
+ assert.equal(await page.locator("#result").textContent(),resultBeforeFolk);
+ assert.equal(await page.locator("#date").isVisible(),true);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.locator("#activity").selectOption("seedSowing");
+ await page.locator("#mode").selectOption("day");
  await page.locator("#mode").selectOption("next");
  await page.locator("#date").fill("2027-06-21");
- await page.locator("#run").click();
+ await waitForCalculation();
  await page.locator("#result").getByText("आगामी अनुकूल अंतराल",{exact:true}).waitFor();
  await page.locator("#mode").selectOption("year");
- await page.locator("#run").click();
  await page.locator("#cancel").waitFor({state:"visible"});
  await page.locator("#cancel").click();
  await page.locator("#status").getByText("खोज रोक दी गई।",{exact:true}).waitFor();
  await page.waitForTimeout(300);
  assert.equal(await page.locator("#result section").count(),0);
- assert.equal(await page.locator("#run").isEnabled(),true);
+ assert.equal(await page.locator("#run").count(),0);
+ assert.equal(await page.locator("#cancel").isVisible(),false);
 }finally{await browser.close()}

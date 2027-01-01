@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {bhadraDisplayPeriods,bhadraDisplayState,bhadraPartDisplaySegments,selectBhadraInterval,findBhadraTithi,bhadraResidencePeriods,bhadraDisplayWithResidence} from "../bhadra-display-policy.mjs";
+import {kashyapaBhadraLimbPeriods,bhadraDisplayPeriods,bhadraMuhurtaPeriods,bhadraDisplayState,bhadraPartDisplaySegments,selectBhadraInterval,findBhadraTithi,bhadraResidencePeriods,bhadraDisplayWithResidence} from "../bhadra-display-policy.mjs";
 const d=(time,day="2026-12-03")=>new Date(day+"T"+time+":00+05:30");
 const base={start:d("10:55"),end:d("23:03"),sunrise:d("06:50"),sunset:d("17:20"),
  previousSunset:d("17:20","2026-12-02"),nextSunrise:d("06:51","2026-12-04"),
@@ -34,6 +34,21 @@ test("non-earth residence has no adverse effect sections",()=>{
   assert.ok(bhadraPartDisplaySegments({start:base.start,end:base.end},periods).every(p=>p.state==="relief"));
  }
 });
+test("Muhurta policy does not turn day-night parihara into unconditional approval",()=>{
+ const periods=bhadraMuhurtaPeriods(base);
+ assert.deepEqual(periods.map(p=>[p.state,p.reason]),[
+  ["conditional","day-night-urgency-required"],["avoid","residence"]
+ ]);
+ // The daily Panchang display remains informational and unchanged.
+ assert.equal(bhadraDisplayPeriods(base)[0].state,"relief");
+});
+test("Muhurta policy keeps disputed non-earth residence unresolved",()=>{
+ for(const niwas of ["स्वर्ग","पाताल"]){
+  const [period]=bhadraMuhurtaPeriods({...base,niwas});
+  assert.equal(period.state,"unknown");
+  assert.equal(period.reason,"residence-opinion-unresolved");
+ }
+});
 test("missing solar or residence evidence never implies unsupported relief or adverse effects",()=>{
  const missing=bhadraDisplayPeriods({...base,sunrise:null,sunset:null,previousSunset:null,nextSunrise:null});
  assert.equal(missing[0].state,"unknown");
@@ -48,12 +63,29 @@ test("fully adverse periods retain visible limb list",()=>{
  assert.equal(bhadraDisplayState(periods,null).showDetails,true);
  assert.equal(bhadraDisplayState(periods,d("12:00")).icon,"🔴");
 });
-test("daily card gates limb effects, advice and header on shared display policy",()=>{
+test("daily card keeps essential Bhadra details while extended explanations live in Panchang Gyan",async()=>{
  const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
- assert.ok(source.includes('const effect=adverse?getPartEffect(part.name):null'));
- assert.ok(source.includes('bhadraDisplay.showDetails?"open":""'));
+ const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
+ const guide=getShastriyaDetails("bhadra","भद्रा",null);
+ const rows=new Map(guide.rows);
  assert.ok(source.includes('${bhadraDisplay.icon} भद्रा (विष्टि करण)'));
- assert.ok(source.includes("bhadraDisplayState(bhadraDetails.displayPeriods,referenceNow)"));
+ assert.ok(source.includes("bhadraDisplayState(bhadra.displayPeriods,referenceNow)"));
+ assert.ok(source.includes("भद्रा काल"));
+ assert.ok(source.includes("सम्बद्ध तिथि"));
+ assert.ok(source.includes("bhadra.residences"));
+ assert.ok(source.includes("bhadra.shastriyaPhal"));
+ assert.ok(source.includes("दिन/रात्रि परिहार"));
+ assert.ok(source.includes("मुख / पुच्छ"));
+ assert.ok(source.includes('renderShastriyaDisclosure("bhadra","भद्रा","भद्रा")'));
+ assert.ok(!source.includes("const effect=getPartEffect(part.name)"));
+ assert.ok(!source.includes("रत्नमाला की तिथि-प्रहर मुख-पुच्छ सारणी"));
+ assert.ok(rows.get("नारदपुराण के छह अंग").includes("गल"));
+ assert.ok(rows.get("नारदपुराण के छह अंग").includes("वक्ष"));
+ assert.ok(rows.get("काश्यप अंग-काल गणना").includes("त्रैराशिक"));
+ assert.ok(rows.get("रत्नमाला — मुख एवं पुच्छ").includes("चतुर्दशी १/४"));
+ assert.ok(!source.includes("tithiDuration / 8"));
+ assert.ok(!source.includes("tithiDuration / 12"));
+ assert.ok(!source.includes("tithiDuration / 20"));
 });
 
 test("Vishti is detected even if the sunrise tithi is not a Bhadrā tithi",()=>{
@@ -66,6 +98,23 @@ test("Vishti is detected even if the sunrise tithi is not a Bhadrā tithi",()=>{
  const t=findBhadraTithi(sources,vishti);
  assert.equal(t.index,3);assert.equal(t.half,"उत्तरार्ध");
  assert.equal(+t.start,+t0);assert.equal(+t.end,+end);
+});
+test("one-minute boundary rounding does not discard a valid first-half Vishti tithi",()=>{
+ const vishti={
+  start:new Date("2026-01-02T13:24:53.730Z"),
+  end:new Date("2026-01-02T23:41:43.043Z")
+ };
+ const source={
+  tithi:14,
+  tithiStartTime:new Date("2026-01-02T13:23:53.618Z"),
+  tithiEndTime:new Date("2026-01-03T10:02:49.859Z")
+ };
+ const tithi=findBhadraTithi([source],vishti);
+ assert.ok(tithi,"a 60.112-second engine boundary offset must remain matchable");
+ assert.equal(tithi.index,14);
+ assert.equal(tithi.half,"पूर्वार्ध");
+ assert.equal(+tithi.start,+source.tithiStartTime);
+ assert.equal(+tithi.end,+source.tithiEndTime);
 });
 test("unrelated or clipped tithi cannot supply a guessed prahara",()=>{
  const vishti={start:d("08:00"),end:d("20:00")};
@@ -116,11 +165,56 @@ test("pinned Panchang engine supplies actual Vishti tithi across adjacent local 
 test("knowledge data is shared and describes both distinct Bhadrā methods",async()=>{
  const {getShastriyaDetails}=await import("../panchang-shastriya-details.mjs");
  const knowledge=getShastriyaDetails("bhadra","भद्रा",null);
- assert.equal(knowledge.rows.length,5);
- assert.ok(knowledge.rows[4][1].includes("नारदपुराण"));
- assert.ok(knowledge.rows[4][1].includes("मुहूर्त चिन्तामणि"));
+ assert.equal(knowledge.rows.length,12);
+ const rows=new Map(knowledge.rows);
+ assert.ok(rows.get("क्या है?").includes("विष्टि सात चर करणों में से एक"));
+ assert.ok(rows.get("नारदपुराण के छह अंग").includes("गल"));
+ assert.ok(rows.get("नारदपुराण के छह अंग").includes("वक्ष"));
+ assert.ok(rows.get("काश्यप अंग-काल गणना").includes("त्रैराशिक"));
+ assert.ok(rows.get("रत्नमाला — मुख एवं पुच्छ").includes("चतुर्दशी १/४"));
+ assert.ok(rows.get("प्रहर की अवधि — पाठ-सीमा").includes("आठ प्रहर")); assert.ok(rows.get("प्रहर की अवधि — पाठ-सीमा").includes("अनुपात नहीं दिया गया"));
+ assert.ok(rows.get("रत्नमाला के समय-खंड").includes("समस्तकार्येषु"));
+ assert.ok(rows.get("मंगलवार का उल्लेख").includes("विष्टिर्नेष्टा"));
  const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
  assert.ok(source.includes('renderShastriyaDisclosure("bhadra","भद्रा","भद्रा")'));
  assert.ok(source.includes('import("./panchang-shastriya-details.mjs")'));
  assert.ok(!source.split("\n").some(line=>line.startsWith("import ")&&line.includes("panchang-shastriya-details")));
+});
+
+test("all eight Muhurta Chintamani mukha-puccha prahara pairs remain unchanged",()=>{
+ const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+ const block=source.match(/const bhadraPraharRules\s*=\s*\{([\s\S]*?)\n\s*\};/);
+ assert.ok(block,"the dedicated Bhadrā prahara rule table must remain explicit");
+ const rows=[...block[1].matchAll(/(\d+)\s*:\s*\{\s*mukha\s*:\s*(\d+)\s*,\s*puccha\s*:\s*(\d+)\s*\}/g)]
+  .map(([,tithi,mukha,puccha])=>[Number(tithi),Number(mukha),Number(puccha)]);
+ assert.deepEqual(rows,[
+  [3,5,8],[7,2,1],[10,7,6],[14,4,3],
+  [17,8,7],[21,3,2],[24,6,5],[28,1,4]
+ ]);
+});
+
+test("Kashyapa 30-nadi limbs scale proportionally within the actual Vishti interval",()=>{
+ const start=d("10:00"),end=d("10:50");
+ const periods=kashyapaBhadraLimbPeriods(start,end);
+ assert.deepEqual(periods.map(p=>[p.limb,p.nadi]),[
+  ["मुख",5],["गल",1],["वक्ष",11],["नाभि",4],["कटि",6],["पुच्छ",3]
+ ]);
+ assert.equal(periods.length,6);
+ assert.equal(+periods[0].start,+start);
+ assert.equal(+periods.at(-1).end,+end);
+ for(let i=1;i<periods.length;i++)assert.equal(+periods[i-1].end,+periods[i].start);
+ assert.equal(periods[0].fraction,5/30);
+ assert.equal(periods.at(-1).fraction,3/30);
+ assert.ok(periods.every(p=>+p.start>=+start&&+p.end<=+end&&+p.start<+p.end));
+});
+test("Kashyapa limb scaling follows actual interval duration, not fixed ghati",()=>{
+ const short=kashyapaBhadraLimbPeriods(0,3000);
+ const long=kashyapaBhadraLimbPeriods(0,6000);
+ assert.deepEqual(short.map(p=>+p.end-+p.start),[500,100,1100,400,600,300]);
+ assert.deepEqual(long.map(p=>+p.end-+p.start),[1000,200,2200,800,1200,600]);
+});
+test("Kashyapa limb scaling rejects missing, reversed and zero-length intervals",()=>{
+ assert.deepEqual(kashyapaBhadraLimbPeriods(null,1000),[]);
+ assert.deepEqual(kashyapaBhadraLimbPeriods(1000,1000),[]);
+ assert.deepEqual(kashyapaBhadraLimbPeriods(2000,1000),[]);
 });

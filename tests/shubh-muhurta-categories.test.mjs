@@ -14,3 +14,9 @@ test("visible categories are ordered by priority and contain only implemented ac
  assert.deepEqual(activitiesForCategory("sanskar"),[]);
  assert.deepEqual(activitiesForCategory("__proto__"),[]);
 });
+
+test("education category is registered but remains hidden until an approved activity exists",()=>{
+ assert.ok(MUHURTA_CATEGORIES.some(c=>c.id==="education-art"&&c.label==="शिक्षा एवं कला"));
+ assert.equal(activitiesForCategory("education-art").length,0);
+ assert.ok(!publicMuhurtaCategories().some(c=>c.id==="education-art"));
+});

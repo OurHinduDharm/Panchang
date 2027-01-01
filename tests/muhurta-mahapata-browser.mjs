@@ -26,9 +26,9 @@ try{
  assert.equal(await section.locator(".special-kaal-middle").count(),rows.length);
  assert.equal(await section.locator(".special-kaal-duration").count(),rows.length);
  assert.equal(await section.locator(".special-mahapata-guide").count(),1);
- const mahaGyan=page.getByRole("button",{name:"महापात पुण्यकाल का पंचांग ज्ञान पढ़ें"});
+ const mahaGyan=page.getByRole("button",{name:"OurHinduDharm — महापात पुण्यकाल का पंचांग ज्ञान पढ़ें"});
  await mahaGyan.waitFor();
- assert.equal(await mahaGyan.innerText(),"📖");
+ assert.match(await mahaGyan.innerText(),/📖[\s\S]*OurHinduDharm/);
  assert.equal(await section.locator(".special-mahapata-guide").isVisible(),false);
  assert.match(await section.locator(".special-kaal-date").first().innerText(),/वार/);
  await mahaGyan.click();
@@ -99,8 +99,8 @@ try{
  assert.equal(await varuni.locator(".varuni-significance").count(),0);
  assert.doesNotMatch(await ordinary.innerText(),/सूर्यग्रहणों|गंगास्नान|त्रयोदशी/);
  assert.doesNotMatch(await rare.innerText(),/कुलोद्धार/);
- const varuniGyan=page.getByRole("button",{name:"वारुणी, महावारुणी एवं महामहावारुणी योग का पंचांग ज्ञान पढ़ें"});
- assert.equal(await varuniGyan.innerText(),"📖");
+ const varuniGyan=page.getByRole("button",{name:"OurHinduDharm — वारुणी, महावारुणी एवं महामहावारुणी योग का पंचांग ज्ञान पढ़ें"});
+ assert.match(await varuniGyan.innerText(),/📖[\s\S]*OurHinduDharm/);
  assert.equal(await page.locator("#varuni-knowledge").isVisible(),false);
  await varuniGyan.click();
  await popup.waitFor({state:"visible"});

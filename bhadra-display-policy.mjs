@@ -23,6 +23,18 @@ export function bhadraDisplayPeriods({start,end,niwas,bhadraHalf,sunrise,sunset,
   }
   return out;
 }
+// Muhurta decisions are stricter than the daily Panchang's informational display.
+// MC 1.44's day/night parihara is limited by Piyushadhara to urgent work;
+// MC 1.45's residence result is not, by itself, a universally reconciled clearance.
+export function bhadraMuhurtaPeriods(input={}){
+ const periods=bhadraDisplayPeriods(input);
+ return periods.map(period=>{
+  if(period.state!=="relief")return period;
+  if(period.reason==="day-night")return {...period,state:"conditional",reason:"day-night-urgency-required"};
+  if(period.reason==="residence")return {...period,state:"unknown",reason:"residence-opinion-unresolved"};
+  return {...period,state:"unknown",reason:"unclassified-parihara"};
+ });
+}
 export function bhadraDisplayState(periods,referenceNow){
   const now=ms(referenceNow);
   const active=periods.find(p=>ms(p.start)<=now&&now<ms(p.end));
@@ -78,7 +90,7 @@ export function findBhadraTithi(sources,vishti){
   // A karana spans six degrees of elongation, not exactly half the elapsed
   // time of a tithi. Require the appropriate shared endpoint, containment
   // and a plausible half-duration (not an incomplete/clipped tithi).
-  const tolerance=60000;
+  const tolerance=61000; // one-second cushion for the engine's one-minute sunrise-boundary rounding
   const fraction=(b-a)/(r.end-r.start);
   const endpoint=half==="पूर्वार्ध"?Math.abs(r.start-a):Math.abs(r.end-b);
   return endpoint<=tolerance&&a>=r.start-tolerance&&b<=r.end+tolerance&&fraction>=0.4&&fraction<=0.6;
@@ -124,4 +136,28 @@ export function bhadraDisplayWithResidence(input,residences){
  const covered=rows.length&&ms(rows[0].start)===a&&ms(rows.at(-1).end)===b&&rows.every((r,i)=>valid(ms(r.start),ms(r.end))&&(!i||ms(rows[i-1].end)===ms(r.start)));
  if(!covered)return bhadraDisplayPeriods({...input,niwas:"—"});
  return rows.flatMap(r=>bhadraDisplayPeriods({...input,start:r.start,end:r.end,niwas:r.niwas}).map(p=>({...p,niwas:r.niwas})));
+}
+
+// Kāśyapa's 30-nāḍī limb division, proportionally scaled to the actual
+// Vishti interval. This is a separate research API: it does not replace the
+// Ratnamala eight-prahara / fixed-ghati rules used by the current UI.
+const KASHYAPA_BHADRA_LIMBS = Object.freeze([
+  {limb:"मुख",nadi:5},
+  {limb:"गल",nadi:1},
+  {limb:"वक्ष",nadi:11},
+  {limb:"नाभि",nadi:4},
+  {limb:"कटि",nadi:6},
+  {limb:"पुच्छ",nadi:3}
+]);
+export function kashyapaBhadraLimbPeriods(start,end){
+  const a=ms(start),b=ms(end);
+  if(!valid(a,b))return [];
+  const duration=b-a;
+  let elapsedNadi=0;
+  return KASHYAPA_BHADRA_LIMBS.map(({limb,nadi})=>{
+    const from=a+duration*elapsedNadi/30;
+    elapsedNadi+=nadi;
+    const to=elapsedNadi===30?b:a+duration*elapsedNadi/30;
+    return {limb,nadi,start:new Date(from),end:new Date(to),fraction:nadi/30};
+  });
 }

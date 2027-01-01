@@ -366,7 +366,7 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
     }
   }
 
-  function render(items, today, chaturmas, pageOffset, failedMonths) {
+  function render(items, today, chaturmas, pageOffset, failedMonths, revealPage = false) {
     refreshState.pageOffset = pageOffset;
     mount.replaceChildren();
     mount.classList.add("ohd-festival-widget");
@@ -470,7 +470,8 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
     mount.appendChild(style);
 
     const head = element("div", "ohd-fw-head");
-    head.appendChild(element("h3", "ohd-fw-title", "🪔 आगामी व्रत-पर्व-त्यौहार"));
+    const title = element("h3", "ohd-fw-title", "🪔 आगामी व्रत-पर्व-त्यौहार");
+    head.appendChild(title);
     mount.appendChild(head);
 
     const list = element("div", "ohd-fw-list");
@@ -615,7 +616,7 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
       const previous = element("button", "ohd-fw-page-button", "← पिछले १० दिन");
       previous.type = "button";
       previous.addEventListener("click", function () {
-        render(items, today, chaturmas, Math.max(0, pageOffset - 10), failedMonths);
+        render(items, today, chaturmas, Math.max(0, pageOffset - 10), failedMonths, true);
       });
       nav.appendChild(previous);
     }
@@ -623,7 +624,7 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
       const next = element("button", "ohd-fw-page-button", "अगले १० दिन →");
       next.type = "button";
       next.addEventListener("click", function () {
-        render(items, today, chaturmas, Math.min(DAYS_AHEAD - 10, pageOffset + 10), failedMonths);
+        render(items, today, chaturmas, Math.min(DAYS_AHEAD - 10, pageOffset + 10), failedMonths, true);
       });
       nav.appendChild(next);
     }
@@ -634,6 +635,21 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
     more.rel = "noopener noreferrer";
     list.appendChild(more);
     mount.appendChild(list);
+
+    // Pagination replaces the clicked button and may drastically change the
+    // widget's height. Explicitly land on the new heading after layout rather
+    // than letting the browser anchor to a blog post below the shorter list.
+    // The 100px gap matches the Blogger fixed-header clearance used elsewhere.
+    // Initial loads, automatic refreshes and retries must not steal scroll/focus.
+    if (revealPage) {
+      title.tabIndex = -1;
+      title.focus({preventScroll:true});
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+        if (!title.isConnected) return; // another page replaced it
+        const top = head.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({top:Math.max(0, top - 100), behavior:"instant"});
+      }));
+    }
   }
 
   // Revalidate the catalogue instead of relying on a cached HTTP response.

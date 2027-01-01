@@ -38,3 +38,19 @@ test("trade sets mutually exclusive, other stars not prescribed",()=>{
   assert.equal(tradeNakshatra({nakshatra:n,activity:"sell"}).status,sell.includes(n)?"incomplete":buy.includes(n)?"prohibited":"not-specified");
  }
 });
+
+test("trade classification distinguishes middling stars without approving the fallback",()=>{
+ const buy=[0,13,14,21,23,26],sell=[1,2,8,10,15,19,24];
+ for(let n=0;n<27;n++){
+  const purchase=tradeNakshatra({nakshatra:n,activity:"buy"});
+  const sale=tradeNakshatra({nakshatra:n,activity:"sell"});
+  assert.equal(purchase.classification,buy.includes(n)?"prescribed":sell.includes(n)?"prohibited":"middling");
+  assert.equal(sale.classification,sell.includes(n)?"prescribed":buy.includes(n)?"prohibited":"middling");
+  if(!buy.includes(n)&&!sell.includes(n)){
+   assert.equal(purchase.status,"not-specified");
+   assert.equal(purchase.fallbackPolicy,"not-established-for-purchase");
+   assert.equal(sale.status,"not-specified");
+   assert.equal(sale.fallbackPolicy,"only-if-prescribed-sale-window-unavailable");
+  }
+ }
+});
