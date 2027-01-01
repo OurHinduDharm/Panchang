@@ -1434,6 +1434,85 @@ test("Karka date-only cards suppress the generic next-day timing rule", () => {
   assert.equal(makara.windows[0].start.toISOString(),context.nextSunrise.toISOString());
 });
 
+test("After-sunset Ayana Sankranti requires the actual consecutive local daylight", () => {
+  const event = {muhurtaRule:"sankranti-punya-kala"};
+  const context = {
+    timeZone:"Asia/Kolkata",
+    sankrantiMoment:date("2027-01-14T21:14:00+05:30"),
+    sunrise:date("2027-01-14T07:05:00+05:30"),
+    sunset:date("2027-01-14T17:31:00+05:30"),
+    nextSunrise:date("2027-01-15T07:05:00+05:30"),
+    nextSunset:date("2027-01-15T17:32:00+05:30"),
+  };
+  for (const sign of [3,9]) {
+    const run = overrides => getFestivalMuhurta(event, {...context,sankrantiRashiIndex:sign,...overrides});
+    const valid = run({});
+    assert.equal(valid.status,"calculated");
+    assert.deepEqual(valid.windows.map(w=>[w.start,w.end]),[
+      [context.nextSunrise,context.nextSunset],
+      [context.nextSunrise,date("2027-01-15T08:49:30+05:30")],
+    ]);
+    for (const invalid of [
+      {nextSunset:null},{nextSunset:undefined},{nextSunset:"bad"},
+      {nextSunset:false},{nextSunset:""},{nextSunset:0},
+      {nextSunset:date("2027-01-15T06:59:00+05:30")},
+      {nextSunset:context.nextSunrise},
+      {nextSunset:date("2027-01-16T17:32:00+05:30")},
+      {nextSunrise:date("2027-01-16T07:05:00+05:30"),nextSunset:date("2027-01-16T17:32:00+05:30")},
+      {sunset:date("2027-01-15T00:01:00+05:30"),sankrantiMoment:date("2027-01-15T01:00:00+05:30")},
+      {sankrantiMoment:date("2027-01-15T07:05:00+05:30")},
+    ]) {
+      const result = run(invalid);
+      assert.equal(result.status,"unavailable",JSON.stringify(invalid));
+      assert.equal(result.windows,undefined);
+    }
+  }
+  // The approved date-only Karka rule and non-Ayana branch are unaffected.
+  const karka = getFestivalMuhurta({muhurtaRule:"karka-sankranti-calendar-only"},
+    {...context,nextSunset:null,sankrantiRashiIndex:3});
+  assert.equal(karka.status,"rule-pending");
+  const other = getFestivalMuhurta(event,{...context,nextSunset:null,sankrantiRashiIndex:6});
+  assert.equal(other.status,"calculated");
+  assert.equal(+other.windows[0].end,+context.sunset);
+});
+
+test("Monthly Makara observance day rejects a stale or wrong-day current sunset", () => {
+  const event={muhurtaRule:"sankranti-punya-kala"};
+  const context={
+    timeZone:"Asia/Kolkata",date:date("2027-01-15T12:00:00+05:30"),
+    sankrantiRashiIndex:9,sankrantiMoment:date("2027-01-14T21:14:00+05:30"),
+    sunrise:date("2027-01-15T07:05:00+05:30"),sunset:date("2027-01-15T17:32:00+05:30"),
+    nextSunrise:date("2027-01-16T07:05:00+05:30"),
+  };
+  const run=extra=>getFestivalMuhurta(event,{...context,...extra});
+  const valid=run({});
+  assert.equal(valid.status,"calculated");
+  assert.equal(+valid.windows[0].end,+context.sunset);
+  for(const invalid of [
+    {sunset:null},{sunset:date("2027-01-16T17:32:00+05:30"),nextSunrise:date("2027-01-17T07:05:00+05:30")},
+    {sunrise:date("2027-01-14T07:05:00+05:30"),sunset:date("2027-01-14T17:31:00+05:30"),nextSunrise:date("2027-01-15T07:05:00+05:30")},
+  ]) {
+    const result=run(invalid);
+    assert.equal(result.status,"unavailable");
+    assert.equal(result.windows,undefined);
+  }
+});
+
+test("After-sunset Ayana local-day validation follows the observer's timezone, not UTC", () => {
+  const context = {
+    timeZone:"America/Los_Angeles",sankrantiRashiIndex:9,
+    sankrantiMoment:date("2027-01-14T21:00:00-08:00"),
+    sunrise:date("2027-01-14T07:00:00-08:00"),
+    sunset:date("2027-01-14T17:00:00-08:00"),
+    nextSunrise:date("2027-01-15T07:00:00-08:00"),
+    nextSunset:date("2027-01-15T17:01:00-08:00"),
+  };
+  const run = extra => getFestivalMuhurta({muhurtaRule:"sankranti-punya-kala"},{...context,...extra});
+  assert.equal(run({}).status,"calculated");
+  assert.equal(+run({}).windows[0].end,+context.nextSunset);
+  assert.equal(run({nextSunset:date("2027-01-16T00:01:00-08:00")}).status,"unavailable");
+});
+
 test("Ratha Saptami partial-Arunodaya date-only marker has no early bath time",()=>{
  const context={sunrise:date("2037-01-23T07:03:17+05:30"),
    tithis:[{index:6,start:date("2037-01-23T06:06:48+05:30"),end:date("2037-01-24T07:48:49+05:30")}]};
@@ -1447,7 +1526,7 @@ test("Daytime Karka ends both windows at ingress, clipping dawn and retaining Ma
   const sunset = date("2036-07-16T19:10:00+05:30");
   const nextSunrise = date("2036-07-17T05:20:00+05:30");
   const run = (clock, sign = 3) => getFestivalMuhurta({muhurtaRule:"sankranti-punya-kala"}, {
-    sunrise, sunset, nextSunrise, sankrantiRashiIndex:sign,
+    sunrise, sunset, nextSunrise, nextSunset:date("2036-07-17T19:10:00+05:30"), sankrantiRashiIndex:sign,
     sankrantiMoment: date(`2036-07-16T${clock}:00+05:30`)
   });
   const local = clock => date(`2036-07-16T${clock}+05:30`);

@@ -1742,6 +1742,17 @@ const rules = {
     if (!moment || !sunrise || !sunset || !nextSunrise || sunset <= sunrise || nextSunrise <= sunset || !Number.isInteger(rashi) || rashi < 0 || rashi > 11) {
       return { label: "संक्रांति पुण्यकाल", status: "unavailable", message: "इस संक्रांति का स्थानीय संक्रमण-क्षण और दिनमान उपलब्ध नहीं है; समय नहीं दिखाया जा रहा है।" };
     }
+    const timeZone = context.timeZone || "Asia/Kolkata";
+    const currentDay = localDateKey(sunrise, timeZone);
+    const followingDay = addLocalIsoDays(currentDay, 1);
+    const requestedDay = validDate(context.date);
+    // The supplied sunrise, sunset and subsequent sunrise must be the
+    // intended consecutive local civil days, regardless of ingress branch.
+    if (localDateKey(sunset, timeZone) !== currentDay ||
+        localDateKey(nextSunrise, timeZone) !== followingDay ||
+        (requestedDay && localDateKey(requestedDay, timeZone) !== currentDay)) {
+      return { label: "संक्रांति पुण्यकाल", status: "unavailable", message: "गणना के लिए सही स्थानीय दिनों का सूर्योदय-सूर्यास्त उपलब्ध नहीं है; अनुमानित पुण्यकाल नहीं दिखाया जा रहा है।" };
+    }
     // Drik's Sankranti rules use ghatis measured against the local day.
     // Mesha/Tula: 10 before + 10 after; Makara: 40 after.
     // Daytime Karka: 30 before (Nirnayasindhu, Ayana-nirnaya).
@@ -1771,8 +1782,14 @@ const rules = {
       mahaEnd = earlierDate(new Date(sunrise.getTime() + dayGhati * 5), sunset);
     } else if (moment >= sunset) {
       if (rashi === 3 || rashi === 9) {
+        // Exact next-day windows need both actual local solar events.
+        // Never reuse the preceding day's duration or accept a skipped day.
+        if (!nextSunset || nextSunset <= nextSunrise || moment >= nextSunrise ||
+            localDateKey(nextSunset, timeZone) !== followingDay) {
+          return { label: "संक्रांति पुण्यकाल", status: "unavailable", message: "अगले स्थानीय दिन के वास्तविक सूर्योदय-सूर्यास्त उपलब्ध नहीं हैं; अनुमानित पुण्यकाल नहीं दिखाया जा रहा है।" };
+        }
         start = nextSunrise;
-        end = nextSunset && nextSunset > nextSunrise ? nextSunset : new Date(nextSunrise.getTime() + (sunset.getTime() - sunrise.getTime()));
+        end = nextSunset;
         const nextDayGhati = (end.getTime() - nextSunrise.getTime()) / 30;
         mahaStart = nextSunrise;
         mahaEnd = new Date(nextSunrise.getTime() + nextDayGhati * 5);
