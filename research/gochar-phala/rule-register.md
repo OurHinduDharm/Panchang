@@ -1296,3 +1296,7 @@ Direct EAP729/1/1/82 image 118 word-region supports prāpti-gai, agreeing with M
 ## 1 January 2027 — 26.41 text correction and separate BAV/SAV thresholds
 
 [1 Jan 2027 direct-scan and parallel-source review](notes/2027-01-01-26-41-bav-sav-boundary-source-review.md). Direct pages 261, 262 and 303 checked: 26.41 fuller wording restores the OCR omissions; 23.11 confirms 5 first favourable, 4 fear in Phaladīpikā. Jātaka Pārijāta 10.4/6/9 supports a distinct mixed-at-4 profile (digital text only). 23.20 >28 and <28 are strict, exactly 28 unresolved by that verse. Moon-relative 6/8/12 contextual; neither high BAV nor BPHS general precedence proves vedha cancellation. No integration into the Moon-sign-only MVP.
+
+## 1 January 2027 — direct Jātaka Pārijāta scan: precedence and natal frame
+
+[Independent scan review](notes/2027-01-01-26-30-35-jataka-parijata-precedence-review.md) verifies Sastri JP pp.655–656, 667–668, 683–684. 10.11's excess dots do not mention asta or vedha; 10.35 follows prastāra/kakṣā analysis and does not state ≥5. Comparison is scope-sensitive, not a resolved contradiction. Sastri's notes allow natal Lagna or natal Moon and explicitly distinguish birth-position modifiers from general transit effects; not a definitive Phaladīpikā 23.10 reading. 26.30 own-enemy orientation supported, friendship type and aspect thresholds unresolved. No universal BAV override, no extension to 26.33 first house, no runtime change.

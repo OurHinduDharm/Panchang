@@ -587,3 +587,12 @@ Direct EAP729/1/1/82 image 118 word-region supports prāpti-gai, agreeing with M
 - [ ] Full natal-chart context and implementation validation before any BAV/SAV integration. Moon-sign-only MVP remains unchanged.
 
 [1 Jan 2027 direct-scan and parallel-source review](notes/2027-01-01-26-41-bav-sav-boundary-source-review.md).
+
+## 1 January 2027 — independent JP scan findings
+
+- [x] JP 10.9–11, 10.34–35 and Sastri chapter X notes, pp.655–656, 667–668, 683–684 directly inspected; retain source-specific evidence.
+- [ ] Resolve scope of 10.35 prastāra/kakṣā versus aggregate favourable BAV 10.11; no automatic cancellation or priority over vedha, enemy aspect, debility or combustion.
+- [ ] For 23.10 separately verify natal Lagna vs natal Moon, and natal vs transit position of the planet; JP translator's natal-frame commentary is not a direct Phaladīpikā definition.
+- [ ] 26.30 exact natural/temporary/compound enemy definition and aspect method; 26.33 first-house exception not established.
+
+[Detailed evidence and scope guard](notes/2027-01-01-26-30-35-jataka-parijata-precedence-review.md). No runtime policy approved.
