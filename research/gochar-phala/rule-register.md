@@ -1300,3 +1300,7 @@ Direct EAP729/1/1/82 image 118 word-region supports prāpti-gai, agreeing with M
 ## 1 January 2027 — direct Jātaka Pārijāta scan: precedence and natal frame
 
 [Independent scan review](notes/2027-01-01-26-30-35-jataka-parijata-precedence-review.md) verifies Sastri JP pp.655–656, 667–668, 683–684. 10.11's excess dots do not mention asta or vedha; 10.35 follows prastāra/kakṣā analysis and does not state ≥5. Comparison is scope-sensitive, not a resolved contradiction. Sastri's notes allow natal Lagna or natal Moon and explicitly distinguish birth-position modifiers from general transit effects; not a definitive Phaladīpikā 23.10 reading. 26.30 own-enemy orientation supported, friendship type and aspect thresholds unresolved. No universal BAV override, no extension to 26.33 first house, no runtime change.
+
+## 1 January 2027 — Bhaṭṭotpala on Bṛhajjātaka 9.8
+
+[Classical commentary comparison](notes/2027-01-01-brihat-jataka-9-8-bhattotpala-natal-frame.md): PD 23.10 printed p.261 reads जन्मिनां; BJ 9.8 digital/printed-edition OCR reads जन्मभात्. The latter is explained as respective natal planetary positions, not solely natal Moon. Two editions' digital commentary witnesses independently corroborate Lagna or Moon for upacaya and natal-planet placement for dignity modifiers, with strength at transit/result time distinguished. Attributed Devakīrti/Yavaneśvara/Satya quotations located in the medieval commentary; standalone originals still unresolved. No universal PD modifier or override approved, and neutral-contributor prastāra example is source-specific.

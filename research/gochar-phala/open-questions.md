@@ -596,3 +596,11 @@ Direct EAP729/1/1/82 image 118 word-region supports prāpti-gai, agreeing with M
 - [ ] 26.30 exact natural/temporary/compound enemy definition and aspect method; 26.33 first-house exception not established.
 
 [Detailed evidence and scope guard](notes/2027-01-01-26-30-35-jataka-parijata-precedence-review.md). No runtime policy approved.
+
+## 1 January 2027 — classical commentary advances natal-frame question
+
+- [x] Correctly distinguish BJ 9.8 जन्मभात् from PD 23.10 जन्मिनां (direct PD p.261).
+- [x] Locate classical Bhaṭṭotpala commentary with the Lagna-or-Moon and natal-placement answer, and embedded Devakīrti/Yavaneśvara/Satya quotations, corroborated digital text and independent Jha pp.230–234 OCR.
+- [ ] Direct old printed page images and independent original-author works; resolve mixed Lagna/Moon classifications, PD-specific commentary and Mars neutral contributor scope. No generic BAV/vedha override or runtime change.
+
+[Detailed evidence](notes/2027-01-01-brihat-jataka-9-8-bhattotpala-natal-frame.md).
