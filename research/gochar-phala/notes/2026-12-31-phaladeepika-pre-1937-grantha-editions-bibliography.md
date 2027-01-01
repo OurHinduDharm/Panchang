@@ -115,3 +115,6 @@ Tirupati manuscript catalogue search results में *Phaladīpikā* / Mantre�
 हर witness के लिए title page, publisher, year, script, page/folio number, exact diplomatic reading (no silent normalization), page image/crop, archive identifier/URL, completeness and chapter numbering दर्ज हों। यदि copy नहीं मिलती, search query/catalogue/OPAC के साथ “not located” लिखें। किसी reading को तभी cite करें जब वास्तविक पृष्ठ/फोलियो सामने हो।
 
 कोई production implementation या branch-history operation इस शोध से स्वीकृत नहीं है।
+
+### 1 Jan 2027 follow-up
+Item 7's 26.6 commentary page is now independently and directly inspected; see [Ojha p.625 evidence note](2027-01-01-ojha-26-6-direct-image.md). A literal Sanskrit prāpti and explicit sixth numerical pair with 12 coexist in his text. Other older witnesses and G. S. Kapoor remain pending; no silent Sanskrit emendation.

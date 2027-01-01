@@ -43,3 +43,8 @@
 
 
 Latest manuscript collation follow-up: [MS_00000312 paleographic and chapter-structure report](notes/2026-12-31-ms-00000312-gochar-adhyaya-mercury-vedha-collation.md). It records the reported genuine `त्रि` omission, folio 16/index versus chapter 12 distinction, 13-verse sequence, and variant readings. Nārada 11→12 is strongly supported; Phaladīpikā 26.6 remains unresolved.
+
+## 1 जनवरी 2027 — स्वतंत्र पृष्ठ-साक्ष्य और executable research checks
+- [Ojha p.625 की प्रत्यक्ष scan जाँच](notes/2027-01-01-ojha-26-6-direct-image.md): Sanskrit में prāpti और Hindi युग्म-सूची में 11→12 दोनों प्रत्यक्ष दिखाई देते हैं। यह interpretation corroborates; मूल पाठ-विवाद अभी unresolved है।
+- `fixtures/moon-vedha-research.mjs`: केवल 35 समर्थित pairs का testable seven-graha research evaluator; छहठा Mercury pair, nodes, predictions और अन्य layers excluded.
+- `fixtures/moon-vedha-research.test.mjs`: `node --test research/gochar-phala/fixtures/*.test.mjs` — incomplete evidence, each blocker/exemption, unresolved pair and invalid data; कोई सार्वजनिक UI नहीं।
