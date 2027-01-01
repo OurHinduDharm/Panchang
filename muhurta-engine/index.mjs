@@ -29,15 +29,20 @@ function tithiRows(karanas){
 }
 
 export function tithiStartBeforeSunrise(sky,sunrise,tithiIndex,currentKaranaIndex){
-  // Even the first karana can have begun before sunrise; never infer the
-  // tithi start from its current half. Always recover the prior first-karana boundary.
-  const searchStart=sunrise-30*HOUR;
-  const prior=forwardAngleIntervals({start:searchStart,end:sunrise,divisions:60,
+  if(!Number.isSafeInteger(sunrise)||!Number.isInteger(tithiIndex)||tithiIndex<0||tithiIndex>29||
+     !Number.isInteger(currentKaranaIndex)||Math.floor(currentKaranaIndex/2)!==tithiIndex)return null;
+  // The interval provider is half-open. Include the sunrise millisecond
+  // itself, otherwise a first-karana transition exactly at sunrise is
+  // invisible in the preceding intervals. Keep the full 30-hour span.
+  const searchEnd=sunrise+1,searchStart=searchEnd-30*HOUR;
+  const prior=forwardAngleIntervals({start:searchStart,end:searchEnd,divisions:60,
     angleAt:t=>sky.epoch(t).instant.angle("Karana")});
+  // Confirm the independently recovered current half agrees with the daily
+  // partition. A mismatch is unavailable, not a guessed tithi start.
+  if(prior.at(-1)?.index!==currentKaranaIndex)return null;
   const candidate=[...prior].reverse().find(p=>p.index===2*tithiIndex);
-  // A 30-hour bracket exceeds a complete tithi even at the slowest normal
-  // lunar elongation. A clipped bracket edge is not accepted as a true start.
-  if(!candidate||candidate.start===searchStart||candidate.end>sunrise)return null;
+  // A clipped search edge is not an astronomical boundary.
+  if(!candidate||candidate.start===searchStart||candidate.start>sunrise)return null;
   return candidate.start;
 }
 

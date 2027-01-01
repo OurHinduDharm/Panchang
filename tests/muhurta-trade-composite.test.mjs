@@ -255,13 +255,26 @@ test("MC1.38–39 weekday day-slots use the local daylight sixteenths",()=>{
  assert.throws(()=>dayDefectPeriods({sunrise,sunset,weekday:7}),RangeError);
 });
 
-test("MC1.36 preceding sunrise tithi start is found independently or fails closed",()=>{
+test("MC1.36 actual tithi start at or before sunrise, including lunar-cycle wrap",()=>{
  const sunrise=Date.UTC(2026,0,1,6),sectorMs=2*60*60*1000;
- const sky={epoch:ms=>({instant:{angle:()=>((((5+(ms-sunrise)/sectorMs)%60)+60)%60)*6}})};
- assert.equal(tithiStartBeforeSunrise(sky,sunrise,2,5),sunrise-sectorMs);
- assert.equal(tithiStartBeforeSunrise(sky,sunrise,2,4),sunrise-sectorMs);
+ const skyAt=(karana,at=sunrise)=>({epoch:ms=>({instant:{angle:()=>((((karana+(ms-at)/sectorMs)%60)+60)%60)*6}})});
+ for(let tithiIndex=0;tithiIndex<30;tithiIndex++){
+  const first=2*tithiIndex,second=first+1;
+  // Exactly at, one millisecond before, and well before sunrise.
+  for(const offset of [0,-1,-sectorMs/2]){
+   assert.equal(tithiStartBeforeSunrise(skyAt(first,sunrise+offset),sunrise,tithiIndex,first),sunrise+offset);
+  }
+  // The following half begins exactly at sunrise; the first did not.
+  assert.equal(tithiStartBeforeSunrise(skyAt(second),sunrise,tithiIndex,second),sunrise-sectorMs);
+  // First half has not begun yet: do not attribute it to this sunrise.
+  assert.equal(tithiStartBeforeSunrise(skyAt(first,sunrise+1),sunrise,tithiIndex,first),null);
+  // Supplied day-partition half disagrees with the independent calculation.
+  assert.equal(tithiStartBeforeSunrise(skyAt(second),sunrise,tithiIndex,first),null);
+ }
  const broken={epoch:()=>({instant:{angle:()=>0}})};
  assert.equal(tithiStartBeforeSunrise(broken,sunrise,2,5),null);
+ assert.equal(tithiStartBeforeSunrise(broken,sunrise,0,0),null); // clipped bracket
+ assert.equal(tithiStartBeforeSunrise(broken,sunrise,30,60),null);
 });
 
 test("MC1.36 paksha-randhra ghati limits apply to both pakshas with exact tithi starts",()=>{
