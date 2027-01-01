@@ -63,3 +63,27 @@ The revised annual 2029 Avahana date therefore agrees with the approved Oct 13 c
 Reconciled the draft with public main 8e3c2ffa (288 commits behind, 14 conflicting files). All 3,637 main partial-calendar rows across 2031–2040 are preserved unchanged, with the six existing draft candidates per year appended; no new publication or approval. The two divergent future Avahana candidates are not substituted in draft cache. An exact-head release audit must regenerate and explicitly disposition those cache discrepancies before main merge. The 390px Chromium browser test against the local checked-out implementation verified all six 2035 cards and the 2033 September-to-October cycle, including the observed angular Avahana/Visarjana windows and absence of invented Balidan time. These are UI regression results, not scriptural approval of the experimental principal-puja timing. Restored the current browser readiness selector and used the Playwright browser-only install (previous apt MS repository HTTP 403 was runner setup, not a rule failure).
 
 Keep the PR draft until source-selection, remaining date/timing decisions and exact-head public CI are resolved. Do not publish these research candidates or override approved legacy monthly card dates.
+
+
+## 2027-01-01 partial-release CI mismatch audit and safe ordering repair
+
+Exact failing head `ecb0158dd934ee1a15721cc614b6c6f74c6222db`, [partial-release CI run 53096976952](https://github.com/OurHinduDharm/Panchang/actions/runs/53096976952): all four five-year jobs completed calculations, tests and artifact uploads, then the strict byte comparison failed on the first year in each shard. Reconstructed all twenty fresh payloads from the complete `PARTIAL_RELEASE_META`, `PARTIAL_RELEASE_EVENT` and `PARTIAL_RELEASE_END` JSON log records; every declared event count matched. Compared each committed cache at that head by exact metadata and full event-object multiset, then by date/title ordering. No unrelated event content or dates differ.
+
+- **2031–2037 and 2039:** metadata and every event object are identical. Only same-date ordering differed because the rebase appended Saraswati candidates after existing cards instead of following the assembler's established `a.date.localeCompare(b.date)||a.title.localeCompare(b.title,"hi")` comparator. Restoring that deterministic ordering makes all eight complete payloads byte-identical to the reconstructed generated JSON (including trailing newline), without reordering non-Saraswati cards relative to each other or changing a single date, description, review flag or metadata field. No change to the generator's established comparator.
+- **2038 and 2040:** same sorting repair only; no date is changed. The new Dharmasindhu-based Avahana candidate differs from the retained draft (2038-10-04 versus 2038-10-05, 2040-10-11 versus 2040-10-12). Apart from these two candidate-date differences, event content and year metadata match. This is not a purely technical mismatch. The source-selection conflict remains a release blocker.
+- **2041–2050:** committed caches contain no six Sharad Saraswati rows. The current experimental bindings generate six candidates per year (60 total), increasing registeredCount/eventCount by six and decreasing unboundKeyCount by three per year. All existing event objects are unchanged. The generator's assembled output carries `reviewStatus: "approved"` for selected rows; this does **not** establish source-level review or owner approval of these new candidates. Do not insert them in the partial release caches while the principal-Puja timing/dual-day selection, Avahana source precedence and applicable rites remain unresolved. The following are **research-only proposed calendar dates from CI**, not public approved dates (month-day, canonical Pithoragarh). These proposals do not assert exact muhurta windows.
+
+| Year | Avahana | Pradhan Puja | Balidan | Visarjana | South Navami Puja | Vidyarambham |
+|---|---|---|---|---|---|---|
+| 2041 | 10-02 | 10-03 | 10-04 | 10-04 | 10-04 | 10-05 |
+| 2042 | 10-20 | 10-20 | 10-22 | 10-22 | 10-23 | 10-24 |
+| 2043 | 10-09 | 10-10 | 10-12 | 10-12 | 10-12 | 10-13 |
+| 2044 | 09-29 | 09-29 | 09-30 | 10-01 | 09-30 | 10-01 |
+| 2045 | 10-15 | 10-16 | 10-17 | 10-18 | 10-19 | 10-20 |
+| 2046 | 10-05 | 10-06 | 10-07 | 10-08 | 10-08 | 10-09 |
+| 2047 | 09-26 | 09-27 | 09-28 | 09-28 | 09-27 | 09-28 |
+| 2048 | 10-13 | 10-14 | 10-14 | 10-15 | 10-15 | 10-16 |
+| 2049 | 10-04 | 10-04 | 10-05 | 10-05 | 10-05 | 10-06 |
+| 2050 | 10-21 | 10-22 | 10-23 | 10-23 | 10-24 | 10-25 |
+
+The release workflow still performs its original strict `cmp` check. No publication or merge approval is inferred from the order-only repair, and the draft must remain unmerged until source disagreements and new future candidates have been independently dispositioned. Re-running the old head will repeat the same mismatch; the new strict check should clear the 2031–35 shard and still block the other three where substantial data differs.
