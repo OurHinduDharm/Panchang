@@ -79,3 +79,31 @@ test('requires exact natal input and rejects unknown planets, nodes and invalid 
     assert.throws(()=>classifyBhattotpalaContributor(...args));
   }
 });
+
+test('Vimala printed tables independently match three distinct natal-sign examples', () => {
+  // Absolute signs in contributor order (synthetic test charts, not personal birth data).
+  // Expected totals were independently calculated by adding each favorable relative house
+  // from Vimala p.166 (Moon) and p.170 (Jupiter) to its natal contributor sign.
+  const examples = [
+    {signs:[1,2,10,2,4,12,7,12], Moon:[1,6,4,4,3,4,4,5,4,4,6,4], Jupiter:[5,3,4,5,5,5,4,5,4,7,5,4]},
+    {signs:[12,5,2,11,9,1,6,3], Moon:[2,3,5,4,5,4,5,4,4,5,5,3], Jupiter:[3,4,6,3,3,5,4,5,7,4,7,5]},
+    {signs:[6,12,8,7,1,5,11,9], Moon:[6,4,3,5,3,3,4,3,5,4,5,4], Jupiter:[6,5,7,5,3,5,4,5,4,6,3,3]},
+  ];
+  for (const example of examples) {
+    const input=Object.fromEntries(CONTRIBUTORS.map((c,i)=>[c,example.signs[i]]));
+    const {planets}=evaluateBhattotpalaPrastara(input);
+    for (const [graha,total] of [['Moon',49],['Jupiter',56]]) {
+      assert.deepEqual(planets[graha].map(row=>row.bindus),example[graha]);
+      assert.deepEqual(planets[graha].map(row=>row.rekhas),example[graha].map(n=>8-n));
+      assert.equal(planets[graha].reduce((sum,row)=>sum+row.bindus,0),total);
+      assert.ok(planets[graha].every(row=>row.neutral===0));
+    }
+    const contributorAt=(target,contributor,house)=>planets[target][(input[contributor]+house-2)%12].contributors[contributor];
+    assert.equal(contributorAt('Jupiter','Mars',7),'bindu');
+    assert.equal(contributorAt('Jupiter','Mars',5),'rekha');
+    assert.equal(contributorAt('Moon','Mercury',5),'bindu');
+    assert.equal(contributorAt('Moon','Mercury',2),'rekha');
+    assert.equal(contributorAt('Jupiter','Jupiter',2),'bindu');
+    assert.equal(contributorAt('Jupiter','Jupiter',5),'rekha');
+  }
+});

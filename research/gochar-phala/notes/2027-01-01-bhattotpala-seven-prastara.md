@@ -42,3 +42,5 @@ Read the Sanskrit ordinal words and the verse's cross-references where the print
 `fixtures/bhattotpala-seven-prastara-research.mjs` evaluates all seven targets using exactly eight natal signs. The output retains each contributor, bindu, rekha, neutral, signed net and fixed denominator eight, with no cross-source overrides, aggregate SAV, default, or predictive score. It does not import a production module or expose a UI.
 
 Four new Node tests cover all 8,064 relative placements, 12 rotations, per-planet and grand totals, old Mars evaluator equivalence, source-specific variant cells and invalid-input rejection. Along with the existing five Mars tests, all nine passed locally. The previous all-twelve worked-example check (including Scorpio) remains unchanged. Public draft PR scope only; no private CI or repository changes. 
+
+Follow-up: [2 January independent Vimala/Gunakara collation](2027-01-02-bhattotpala-jupiter-moon-collation.md) confirms the selected Jupiter and Moon base cells and clarifies the Satya correspondence. The textual status of the later passive clause remains separate from the numerical table.

@@ -59,3 +59,7 @@ The 1922 Madras edition is now independently identified from its direct [title i
 ### Bhattotpala seven-graha prastara (source-specific research diagnostic)
 
 [Complete direct-scan table, source variants and tests](notes/2027-01-01-bhattotpala-seven-prastara.md): 337 bindus, 334 rekhas, one neutral (Mars ← Moon tenth), fixed denominator eight. Run `node --test research/gochar-phala/fixtures/bhattotpala-seven-prastara-research.test.mjs`. No production defaults, binary BAV/SAV changes or override order.
+
+### 2 January 2027 — Jupiter and Moon collation
+
+[Independent Vimala and Gunakara page-image verification](notes/2027-01-02-bhattotpala-jupiter-moon-collation.md): confirms Jupiter from Mars seventh and Moon from Mercury fifth, with three independent twelve-sign regression vectors. The base table remains unchanged; the precise parallel-commentary reading remains unresolved.
