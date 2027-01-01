@@ -398,9 +398,20 @@ $("form").addEventListener("submit",async e=>{
    const dayCache=new Map();
    const getDay=d=>{
     if(!dayCache.has(d))dayCache.set(d,(async()=>{
-     const at=zonedDateTimeToUtc(d,12,0,zone);
-     const p=Panchang.getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"});
-     const sunrise=p?.sunrise==null?NaN:+new Date(p.sunrise),sunset=p?.sunset==null?NaN:+new Date(p.sunset);
+     // Recover an incomplete/wrong-day payload from another anchor on
+     // the same civil date. Never borrow daylight from an adjacent date.
+     let sunrise=NaN,sunset=NaN;
+     for(const hour of [12,6,18]){
+      try{
+       const at=zonedDateTimeToUtc(d,hour,0,zone);
+       const p=Panchang.getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"});
+       const a=p?.sunrise==null?NaN:+new Date(p.sunrise),b=p?.sunset==null?NaN:+new Date(p.sunset);
+       if(Number.isSafeInteger(a)&&Number.isSafeInteger(b)&&a<b&&getIsoDateInTimeZone(a,zone)===d&&getIsoDateInTimeZone(b,zone)===d){
+        sunrise=a;sunset=b;break;
+       }
+      }catch(error){if(error?.name==="AbortError")throw error}
+     }
+     if(!Number.isSafeInteger(sunrise)||!Number.isSafeInteger(sunset))throw Error("Local daylight unavailable");
      // Share expensive interval calculations across all source profiles.
      // If one field fails, retry the individual source's required fields so
      // a missing lagna, for example, cannot hide a nakshatra-only result.
