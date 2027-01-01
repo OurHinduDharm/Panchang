@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createTradeRejectionAudit,recordTradeRejection,createWindowDurationAudit,recordWindowDuration,stageFunnel,middlingTradeWindows} from "../scripts/trade-rejection-audit.mjs";
-import {tradeCompositeDay,tradeDecision} from "../muhurta-trade-composite.mjs";
+import {tradeCompositeDay,tradeDecision,tradeNakshatraPrescription} from "../muhurta-trade-composite.mjs";
 
 const status=(failed,missing)=>failed.length?"not-matched":missing.length?"unavailable":"matched";
 const combine=(a,b)=>[a,b].includes("not-matched")?"not-matched":[a,b].includes("unavailable")?"unavailable":"matched";
@@ -121,10 +121,30 @@ test("deterministic funnel uses disjoint first failures and preserves no-recorde
 
 test("middling trade tier never accepts prohibited or favored stars, other failures, or missing source input",()=>{
  const sky=[0,1,2,3,4,5].map((nakshatra,i)=>({nakshatra,start:i*10,end:(i+1)*10}));
- const rows=sky.map((c,i)=>({...c,failed:i===4?["nakshatra","other"]:["nakshatra"],missing:i===5?["birth"]:[],general:{evaluatedStatus:i===3?"not-matched":"matched"}}));
+ const condition="middling-nakshatra-fallback-condition";
+ const rows=sky.map((c,i)=>({...c,status:i===4?"not-matched":"unavailable",failed:i===4?["other"]:[],missing:i===5?[condition,"birth"]:[condition],general:{evaluatedStatus:i===3?"not-matched":"matched"}}));
  const prescription=(_,n)=>n===0?"favored":n===1?"prohibited":"unlisted";
  const r=middlingTradeWindows(rows,sky,prescription,"buy");
  assert.deepEqual(r.source,[{start:20,end:40}]);
  assert.deepEqual(r.evaluated,[{start:20,end:30}]);
  assert.equal(r.publicationApproved,false);
+});
+
+test("middling audit follows current decision output without changing or approving it",()=>{
+ for(const [activity,saleProfile] of [["buy",null],["sell","nss-2016-eight-grahas"]]){
+  const input={activity,saleProfile,tithi:1,weekday:1,lagna:1,grahas:chart};
+  const sky=Array.from({length:27},(_,n)=>({nakshatra:n,start:n*10,end:(n+1)*10}));
+  const rows=sky.map(c=>({...c,...tradeDecision({...input,nakshatra:c.nakshatra}),general:{evaluatedStatus:"matched"}}));
+  const before=JSON.stringify(rows);
+  const expected=sky.filter(c=>tradeNakshatraPrescription(activity,c.nakshatra)==="unlisted").reduce((a,c)=>{
+   if(a.at(-1)?.end===c.start)a.at(-1).end=c.end;else a.push({start:c.start,end:c.end});
+   return a;
+  },[]);
+  const result=middlingTradeWindows(rows,sky,tradeNakshatraPrescription,activity);
+  assert.deepEqual(result.source,expected);
+  assert.deepEqual(result.evaluated,expected);
+  assert.ok(expected.length>0);
+  assert.equal(result.publicationApproved,false);
+  assert.equal(JSON.stringify(rows),before);
+ }
 });

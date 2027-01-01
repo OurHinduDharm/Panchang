@@ -109,7 +109,11 @@ export function middlingTradeWindows(rows,sky,prescription,activity){
     const r=rows[i],c=sky[i];
     assert.equal(r.start,c.start);assert.equal(r.end,c.end);
     const tier=prescription(activity,c.nakshatra);
-    if(tier!=="unlisted"||keys(r.failed).join(",")!=="nakshatra"||keys(r.missing).length)continue;
+    // Current tradeDecision marks an unlisted star as a conditional source
+    // result, not a rejected star. Count only that one unresolved condition
+    // diagnostically; the original row and publication gate stay unchanged.
+    if(tier!=="unlisted"||r.status!=="unavailable"||keys(r.failed).length||
+       keys(r.missing).join(",")!=="middling-nakshatra-fallback-condition")continue;
     append(source,r);
     if(r.general.evaluatedStatus==="matched")append(evaluated,r);
   }

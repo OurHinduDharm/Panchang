@@ -23,7 +23,9 @@ export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=nu
  const failed=[],missing=[];
  const check=(condition,name)=>{if(!condition)failed.push(name)};
  if(activity==="buy"){
-  check(buy.has(nakshatra),"nakshatra");
+  const prescription=tradeNakshatraPrescription(activity,nakshatra);
+  if(prescription==="prohibited")check(false,"nakshatra");
+  else if(prescription==="unlisted")missing.push("middling-nakshatra-fallback-condition");
  }else{
   const rikta=[4,9,14].includes(tithi%15+1);
   check(lagna!==11,"aquarius-lagna");
@@ -31,7 +33,9 @@ export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=nu
    // The explicit Rikta/Tuesday/Aquarius triad is the Vipani clause.
    // Sale has a separate Satika gloss: "sattithi" = free from Rikta and Ama.
    check(!rikta,"rikta-tithi");
-   check(sell.has(nakshatra),"nakshatra");
+   const prescription=tradeNakshatraPrescription(activity,nakshatra);
+   if(prescription==="prohibited")check(false,"nakshatra");
+   else if(prescription==="unlisted")missing.push("middling-nakshatra-fallback-condition");
    check(tithi!==29,"amavasya");
    if(saleProfile===null)missing.push("sale-source-profile");
    else if(!SALE_PROFILES.includes(saleProfile))throw new RangeError("sale source profile");
