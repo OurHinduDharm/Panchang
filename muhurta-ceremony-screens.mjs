@@ -171,6 +171,32 @@ export function ceremonyScreen(id,input={}){
  // are part of the source record; consumers must not mutate a subsequent result.
  return structuredClone({source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],sourceScanProvenance:r.sourceScanProvenance??[],nakshatraWitnesses:r.nakshatraWitnesses??[],weekdayWitnesses:r.weekdayWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaRuleMatrix:r.anadhyayaRuleMatrix??[],anadhyayaPolicyProfiles:r.anadhyayaPolicyProfiles??null,anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],nirnayaSindhuVidyarambhaWitnesses:r.nirnayaSindhuVidyarambhaWitnesses??[],dhanurvidyaWitnesses:r.dhanurvidyaWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]});
 }
+// Nrisimha as quoted in Piyushadhara on MC 5.38 (1945, printed p.198).
+// A single caller-supplied house/nature, not a graha classifier or a full
+// Vidyarambha decision. Unlisted combinations are not prohibitions.
+export function vidyarambhaNrisimhaHouseScreen({house,nature}={}){
+ if(house!=null)valid(house,1,12,"house");
+ if(nature!=null&&!["benefic","malefic"].includes(nature))throw new RangeError("nature");
+ const witnesses=rules.vidyarambha.planetaryHouseWitnesses;
+ const witness=witnesses.find(w=>Array.isArray(w.houseRules));
+ const silence=witnesses.find(w=>Array.isArray(w.notSpecified));
+ const group=nature==null?null:nature+" planets";
+ const match=house==null?null:witness.houseRules.find(r=>r.houses.includes(house)&&(r.group==="all planets"||r.group===group));
+ const missing=[];
+ if(house==null)missing.push("house");
+ // Universal 8/11 clauses require no benefic/malefic classification.
+ if(house!=null&&!match&&nature==null)missing.push("nature");
+ return {
+  source:witness.authority,
+  scope:"individual-graha-house-only",
+  status:"incomplete",
+  house:house??null,nature:nature??null,
+  indication:match?.result??(missing.length?null:"not-specified"),
+  sourceTerm:match?.sourceTerm??null,
+  missing,
+  pending:["graha-selection","house-computation",...silence.notSpecified,"other-vidyarambha-conditions"]
+ };
+}
 // MC Vastu 12.19: same solar-group/Rahu-face mapping, two distinct
 // interpretations of the first excavation corner. Text witnesses:
 // https://jainqq.org/pagetext/Muhurtraj/001933/264 (printed p.195, opposite)
