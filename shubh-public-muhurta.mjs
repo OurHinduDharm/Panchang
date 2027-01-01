@@ -5,7 +5,8 @@ import {kamyaHomaMuhurta} from "./shubh-homa-core.mjs";
 import {isPublicMuhurtaActivity} from "./shubh-muhurta-categories.mjs";
 import {getIsoDateInTimeZone,addIsoCalendarDays,getWeekdayForIsoDate} from "./location-timezone.mjs";
 const ZONE="Asia/Kolkata";
-const unavailable=()=>({status:"unavailable",windows:[],prohibited:[]});
+const unavailable=reason=>({status:"unavailable",windows:[],prohibited:[],...(reason?{reason}:{})});
+const BHADRA_RESIDENCE_UNRESOLVED="bhadra-residence-opinion-unresolved";
 function combine(rows){
  const out=[];
  for(const r of rows){const prev=out.at(-1);if(prev?.end===r.start)prev.end=r.end;else out.push({start:r.start,end:r.end})}
@@ -14,6 +15,7 @@ function combine(rows){
 export function publicPurchaseDay(day,expectedDate){
  if(!completeSunriseDay(day,expectedDate))return unavailable();
  const matches=[],prohibited=[];
+ let bhadraResidenceUnresolved=false;
  for(const r of day.rows){
   if(!r.decision||!Array.isArray(r.decision.pending)||!Array.isArray(r.decision.missing)||!Array.isArray(r.decision.failed))return unavailable();
   const d=r.decision;
@@ -22,9 +24,18 @@ export function publicPurchaseDay(day,expectedDate){
   // Unlisted purchase stars have no prescription in MC 2.16.
   // That is distinct from unknown astronomical or personal data.
   if(d.status==="unresolved"&&d.missing.length===1&&d.missing[0]==="buy-star-not-specified")continue;
+  // Preserve the existing fail-closed result. Distinguish a known source
+  // disagreement from missing calculation data without publishing any slot.
+  if(d.status==="unresolved"&&!d.failed.length&&d.missing.includes(BHADRA_RESIDENCE_UNRESOLVED)&&
+     d.missing.every(id=>[BHADRA_RESIDENCE_UNRESOLVED,"buy-star-not-specified"].includes(id))){
+   bhadraResidenceUnresolved=true;
+   continue;
+  }
   if(d.status!=="matched"||d.missing.length||d.failed.length)return unavailable();
   matches.push(r);
  }
+ // Only identify a source dispute after checking every nonexcluded row.
+ if(bhadraResidenceUnresolved)return unavailable(BHADRA_RESIDENCE_UNRESOLVED);
  return {status:"calculated",sunrise:day.sunrise,sunset:day.sunset,windows:combine(matches),prohibited:combine(prohibited)};
 }
 function nakshatraParts(rows){
@@ -84,10 +95,14 @@ export function publicMuhurtaDay(engine,date,activity){
 }
 export function searchPublicMuhurta({engine,activity,range,...controls}){
  if(!isPublicMuhurtaActivity(activity))throw new RangeError("Activity not approved");
+ const bhadraUnresolvedDates=[];
  return searchMuhurtaRange({...controls,range,calculateDay:date=>{
   const d=publicMuhurtaDay(engine,date,activity);
-  if(d.status!=="calculated")return null;
+  if(d.status!=="calculated"){
+   if(d.reason===BHADRA_RESIDENCE_UNRESOLVED)bhadraUnresolvedDates.push(date);
+   return null;
+  }
   const clip=rows=>rows.filter(r=>r.start<d.sunset).map(r=>({...r,end:Math.min(r.end,d.sunset)}));
   return {...d,windows:clip(d.windows),prohibited:clip(d.prohibited)};
- }});
+ }}).then(result=>({...result,bhadraUnresolvedDates}));
 }
