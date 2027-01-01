@@ -37,6 +37,7 @@ test("Google Calendar links carry only public title and one all-day date, with n
  assert.equal(url.searchParams.get("text"),item.title);
  assert.equal(url.searchParams.get("dates"),"20271231/20280101");
  assert.match(url.searchParams.get("details"),/ourhindudharm\.blogspot\.com/);
+ assert.ok(url.searchParams.get("details").includes("#ohd-content"));
  assert.deepEqual([...url.searchParams.keys()],["action","text","dates","details"]);
  assert.ok(!url.href.includes("private"));
  assert.equal(buildGoogleCalendarUrl(event("bad","प्रमुख पर्व","2027-02-30")),"");
