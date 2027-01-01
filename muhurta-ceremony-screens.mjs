@@ -169,14 +169,32 @@ export function ceremonyScreen(id,input={}){
  if(r.missingEvidence)missing.push(...r.missingEvidence);
  return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],sourceScanProvenance:r.sourceScanProvenance??[],nakshatraWitnesses:r.nakshatraWitnesses??[],weekdayWitnesses:r.weekdayWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaRuleMatrix:r.anadhyayaRuleMatrix??[],anadhyayaPolicyProfiles:r.anadhyayaPolicyProfiles??null,anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],nirnayaSindhuVidyarambhaWitnesses:r.nirnayaSindhuVidyarambhaWitnesses??[],dhanurvidyaWitnesses:r.dhanurvidyaWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]};
 }
-// MC vastu 12, verse numbering varies (Muhurtraj cites 19).
-// Ritual foundation corner only; never structural or safety advice.
-export function khataCorner({activity,sunRashi}){
+// MC Vastu 12.19: same solar-group/Rahu-face mapping, two distinct
+// interpretations of the first excavation corner. Text witnesses:
+// https://jainqq.org/pagetext/Muhurtraj/001933/264 (printed p.195, opposite)
+// https://jainqq.org/pagetext/Muhurt_Chintamani/002342/447 (Piyushadhara p.431, fourth)
+// https://jainqq.org/pagetext/Muhurtraj/001933/266 (p.197 distinguishes them).
+// These are ritual direction-only profiles, not full timing rules or
+// structural/safety advice. No scan-image verification is claimed.
+const khataProfiles=Object.freeze({
+ "muhurtraj-p195":Object.freeze({source:"Muhurtraj p.195 / Pitambara interpretation of MC 12.19",offset:2}),
+ "piyushadhara-mc12-19":Object.freeze({source:"Muhurtachintamani 12.19, Piyushadhara p.431",offset:3})
+});
+export const khataCornerSourceIds=Object.freeze(Object.keys(khataProfiles));
+export function khataCornerForSource(id,{activity,sunRashi}={}){
+ if(typeof id!=="string"||!Object.hasOwn(khataProfiles,id))throw new RangeError("Unknown khata direction source");
  valid(sunRashi,1,12,"solar sign");
  const starts={house:5,temple:12,reservoir:10};
- if(!Object.hasOwn(starts,activity))throw new RangeError("construction activity");
+ if(typeof activity!=="string"||!Object.hasOwn(starts,activity))throw new RangeError("construction activity");
  const sector=Math.floor(mod(sunRashi-starts[activity],12)/3),corners=["NE","NW","SW","SE"];
- return {activity,rahuMukha:corners[sector],khataCorner:corners[(sector+2)%4],source:"MC Vastu; Muhurtraj p.195"};
+ const profile=khataProfiles[id];
+ return {activity,rahuMukha:corners[sector],khataCorner:corners[(sector+profile.offset)%4],source:profile.source,sourceProfile:id,scope:"ritual-first-excavation-corner-only",evidenceStatus:"corroborated-text"};
+}
+// Legacy API preserves its existing opposite-corner result; new callers
+// must select a named source using khataCornerForSource.
+export function khataCorner(input){
+ const {activity,rahuMukha,khataCorner,source}=khataCornerForSource("muhurtraj-p195",input);
+ return {activity,rahuMukha,khataCorner,source};
 }
 
 // First foundation-stone only. These source screens intentionally stay
