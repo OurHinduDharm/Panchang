@@ -20,7 +20,7 @@ import {createMuhurtaIntervalProvider} from "./muhurta-intervals.mjs";
 import {muhurtaSearchDates,selectedAgniDay,searchMuhurtaRange} from "./muhurta-range-search.mjs";
 import {agricultureSourceFields} from "./agriculture-source-profiles.mjs";
 import {krishiCategories} from "./krishi-panchang-categories.mjs";
-import {karanaName} from "./krishi-panchang-labels.mjs";
+import {karanaName,tithiName} from "./krishi-panchang-labels.mjs";
 import {agricultureSourceDay} from "./agriculture-source-intervals.mjs";
 import {folkProfiles,folkDay} from "./krishi-lokmat.mjs";
 const $=id=>document.getElementById(id),zone="Asia/Kolkata";
@@ -34,7 +34,6 @@ const practicalNote="शास्त्रीय गणना के साथ �
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
 const stars=["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशीर्ष","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वाफाल्गुनी","उत्तराफाल्गुनी","हस्त","चित्रा","स्वाती","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपद","उत्तराभाद्रपद","रेवती"];
 const rashis=["मेष","वृषभ","मिथुन","कर्क","सिंह","कन्या","तुला","वृश्चिक","धनु","मकर","कुम्भ","मीन"];
-const tithis=["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पञ्चमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा"];
 const weekdays=["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
 const lunarMonths=["चैत्र","वैशाख","ज्येष्ठ","आषाढ़","श्रावण","भाद्रपद","आश्विन","कार्तिक","मार्गशीर्ष","पौष","माघ","फाल्गुन"];
 const yogaNames=["विष्कम्भ","प्रीति","आयुष्मान","सौभाग्य","शोभन","अतिगण्ड","सुकर्मा","धृति","शूल","गण्ड","वृद्धि","ध्रुव","व्याघात","हर्षण","वज्र","सिद्धि","व्यतीपात","वरीयान","परिघ","शिव","सिद्ध","साध्य","शुभ","शुक्ल","ब्रह्म","ऐन्द्र","वैधृति"];
@@ -64,7 +63,7 @@ function folkResultRow(w,date,profile){
  row.append(el("h3",dateLabel(date)));
  const time=el("p",fmt.format(w.start)+" – "+fmt.format(w.end));time.className="result-time";row.append(time);
  const detail=[];
- if(w.tithi!=null)detail.push("शुक्ल "+tithis[w.tithi%15]);
+ if(w.tithi!=null)detail.push(tithiName(w.tithi));
  if(w.nakshatra!=null)detail.push(stars[w.nakshatra]);
  if(w.masaIndex!=null)detail.push(lunarMonths[w.masaIndex]+" मास");
  if(w.weekday!=null)detail.push(weekdays[w.weekday]);
@@ -218,7 +217,7 @@ function resultRow(w,heading,{showDate=true}={}){
  if(w.masaIndex!=null)info.push(lunarMonths[w.masaIndex]+" मास");
  if(w.nakshatra!=null)info.push((w.solar?"सूर्य का ":"")+stars[w.nakshatra]+" नक्षत्र");
  if(w.crop)info.push(w.crop+" की बुवाई का लोक-संकेत");
- if(w.tithi!=null)info.push((w.tithi<15?"शुक्ल ":"कृष्ण ")+(w.tithi===29?"अमावस्या":tithis[w.tithi%15]));
+ if(w.tithi!=null)info.push(tithiName(w.tithi));
  if(w.lagna!=null)info.push(rashis[w.lagna-1]+" लग्न");
  if(w.solarSign!=null)info.push("सूर्य "+rashis[w.solarSign]+" राशि में · "+w.crop+" की कटाई का लोक-संकेत");
  if(w.yoga!=null)info.push(yogaNames[w.yoga]+" योग");
