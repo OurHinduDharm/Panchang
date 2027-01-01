@@ -80,6 +80,13 @@ function permitPublicWidget(win,doc,selector,officialPage){
   var cityPreferenceScript = typeof document !== "undefined" && document.currentScript?.src;
   var cityPreferenceModuleUrl = cityPreferenceScript &&
     new URL("./panchang-public-city-preference.mjs", cityPreferenceScript).href;
+  var bloggerContentLinksModuleUrl = cityPreferenceScript &&
+    new URL("./blogger-content-links.mjs", cityPreferenceScript).href;
+  if (bloggerContentLinksModuleUrl) {
+    import(bloggerContentLinksModuleUrl).then(function (module) {
+      module.installBloggerContentAnchors(document);
+    }).catch(function () {});
+  }
 
   // Site-wide default observer for first-time Grahan Panchang visitors.
   var DEFAULT_LOCATION = {
