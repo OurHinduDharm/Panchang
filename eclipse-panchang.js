@@ -82,12 +82,6 @@ function permitPublicWidget(win,doc,selector,officialPage){
     new URL("./panchang-public-city-preference.mjs", cityPreferenceScript).href;
   var bloggerContentLinksModuleUrl = cityPreferenceScript &&
     new URL("./blogger-content-links.mjs", cityPreferenceScript).href;
-  if (bloggerContentLinksModuleUrl) {
-    import(bloggerContentLinksModuleUrl).then(function (module) {
-      module.installBloggerContentAnchors(document);
-    }).catch(function () {});
-  }
-
   // Site-wide default observer for first-time Grahan Panchang visitors.
   var DEFAULT_LOCATION = {
     name: 'पिथौरागढ़, उत्तराखंड, भारत',
@@ -3758,6 +3752,11 @@ function installQueryClear(input, label) {
     }
 
     if(!permitPublicWidget(window,document,"#ohd-eclipse-panchang","https://ourhindudharm.blogspot.com/p/grahan-panchang.html"))return null;
+    if (bloggerContentLinksModuleUrl) {
+      import(bloggerContentLinksModuleUrl).then(function (module) {
+        module.installBloggerContentAnchors(document);
+      }).catch(function () {});
+    }
     renderStyles();
 
     // Outside the result container so recalculating an eclipse never removes navigation.
