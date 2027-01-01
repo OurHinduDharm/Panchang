@@ -13,7 +13,7 @@ export function bloggerContentAnchorUrl(value, base) {
   if (typeof value !== "string" || !value.trim()) return value;
   try {
     const url = new URL(value, base || "https://ourhindudharm.blogspot.com");
-    if (url.hostname !== "ourhindudharm.blogspot.com" ||
+    if (url.hostname !== "ourhindudharm.blogspot.com" || url.username || url.password || url.port ||
         !["https:", "http:"].includes(url.protocol) ||
         !isContentPagePath(url.pathname) ||
         url.hash) return value;
