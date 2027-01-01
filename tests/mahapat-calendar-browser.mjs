@@ -316,13 +316,13 @@ try {
       await page.waitForTimeout(1000);
       assert.equal(await page.locator(".special-punya-kaal-card").count(),0);
     }
-    let resolveDailyRuntime;
-    const dailyRuntimeFinished = new Promise(resolveRuntime => {
-      resolveDailyRuntime = resolveRuntime;
+    const dailyRuntimeFinished = new Promise((resolveRuntime, rejectRuntime) => {
+      const timeout = setTimeout(() => rejectRuntime(new Error("Daily Mahapata runtime request did not finish")), 10000);
       const onRuntimeFinished = request => {
         if (request.url().endsWith("/special-punya-kaal-runtime.mjs")) {
+          clearTimeout(timeout);
           page.off("requestfinished", onRuntimeFinished);
-          resolveDailyRuntime();
+          resolveRuntime();
         }
       };
       page.on("requestfinished", onRuntimeFinished);
