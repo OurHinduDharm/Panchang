@@ -28,6 +28,15 @@ try{
   const context=await browser.newContext({viewport:{width:360,height:800},timezoneId:"Asia/Kolkata",isMobile:true,hasTouch:true});
   const page=await context.newPage();
   const chartRequests=[];
+  // Hold a GPS request open while the user navigates dates. No real location
+  // permission or external geocoder is required for this race regression.
+  await page.addInitScript(()=>{
+   Object.defineProperty(navigator.geolocation,"getCurrentPosition",{value:(success,error)=>{
+    window.__finishTestGps=()=>success({coords:{latitude:28.61,longitude:77.20}});
+    window.__denyTestGps=()=>error({code:1});
+   }});
+  });
+
   await page.clock.setFixedTime(new Date("2026-12-15T10:00:00+05:30"));
   await context.route("**/*",async route=>{
    const url=new URL(route.request().url());
@@ -113,8 +122,43 @@ try{
   assert.notEqual(await panel.innerText(),prior);
   assert.equal(await card.count(),1);
   assert.equal(chartRequests.length,requests,"date change reuses loaded modules");
+  // The GPS loading state must not be replaced by an old city's results
+  // when the date changes. Denial and a later successful retry both recover.
+  await page.locator('button[onclick="useMyLocation()"]').click();
+  await page.waitForFunction(()=>typeof window.__denyTestGps==="function");
+  await page.locator("#dateInput").fill("2026-12-17");
+  await page.locator("#dateInput").dispatchEvent("change");
+  assert.match(await page.locator("#result").innerText(),/स्थिति ली जा रही/);
+  assert.equal(await card.count(),0);
+  assert.equal(await page.evaluate(()=>window.__ohdPanchangLocation),null,"old observer cleared while GPS is pending");
+  await page.evaluate(()=>window.__denyTestGps());
+  assert.match(await page.locator("#result").innerText(),/Location permission नहीं मिली/);
+  await page.locator("#dateInput").fill("2026-12-18");
+  await page.locator("#dateInput").dispatchEvent("change");
+  await card.waitFor({state:"visible"});
+  assert.equal(await page.evaluate(()=>window.__ohdPanchangLocation.lat),29.5828);
+  await page.locator('button[onclick="useMyLocation()"]').click();
+  await page.locator("#dateInput").fill("2026-12-19");
+  await page.locator("#dateInput").dispatchEvent("change");
+  assert.match(await page.locator("#result").innerText(),/स्थिति ली जा रही/);
+  await page.evaluate(()=>window.__finishTestGps());
+  await page.waitForFunction(()=>window.__ohdPanchangLocation?.observerSource==="gps");
+  await card.waitFor({state:"visible"});
+  assert.equal(await page.locator("#dateInput").inputValue(),"2026-12-19");
+  assert.equal(await page.evaluate(()=>window.__ohdPanchangLocation.lat),28.61);
+  assert.equal(await page.locator("[data-ohd-whatsapp-share]").count(),0);
+  // A subsequent manual selection supersedes the waiting GPS callback.
+  await page.locator('button[onclick="useMyLocation()"]').click();
+  await page.locator("#presetCitySelect").selectOption("1259503");
+  await page.waitForFunction(()=>window.__ohdPanchangLocation?.lat===29.5828&&window.__ohdPanchangLocation?.observerSource!=="gps");
+  await page.evaluate(()=>window.__finishTestGps());
+  await page.locator("#dateInput").fill("2026-12-20");
+  await page.locator("#dateInput").dispatchEvent("change");
+  await card.waitFor({state:"visible"});
+  assert.equal(await page.evaluate(()=>window.__ohdPanchangLocation.lat),29.5828);
+  assert.equal(await page.locator("#dateInput").inputValue(),"2026-12-20");
+
   console.log("DAILY_KUNDLI_BROWSER_OK",host,{initialChartRequests:0,loadedModules:requests,rows:10});
   await context.close();
  }
 }finally{await browser.close()}
-
