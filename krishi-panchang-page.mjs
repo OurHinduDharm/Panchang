@@ -20,7 +20,7 @@ import {createMuhurtaIntervalProvider} from "./muhurta-intervals.mjs";
 import {muhurtaSearchDates,selectedAgniDay,searchMuhurtaRange} from "./muhurta-range-search.mjs";
 import {agricultureSourceFields} from "./agriculture-source-profiles.mjs";
 import {krishiCategories} from "./krishi-panchang-categories.mjs";
-import {karanaName} from "./krishi-panchang-labels.mjs";
+import {karanaName,tithiName} from "./krishi-panchang-labels.mjs";
 import {agricultureSourceDay} from "./agriculture-source-intervals.mjs";
 import {folkProfiles,folkDay} from "./krishi-lokmat.mjs";
 const $=id=>document.getElementById(id),zone="Asia/Kolkata";
@@ -64,7 +64,7 @@ function folkResultRow(w,date,profile){
  row.append(el("h3",dateLabel(date)));
  const time=el("p",fmt.format(w.start)+" – "+fmt.format(w.end));time.className="result-time";row.append(time);
  const detail=[];
- if(w.tithi!=null)detail.push("शुक्ल "+tithis[w.tithi%15]);
+ if(w.tithi!=null)detail.push(tithiName(w.tithi));
  if(w.nakshatra!=null)detail.push(stars[w.nakshatra]);
  if(w.masaIndex!=null)detail.push(lunarMonths[w.masaIndex]+" मास");
  if(w.weekday!=null)detail.push(weekdays[w.weekday]);
@@ -218,7 +218,7 @@ function resultRow(w,heading,{showDate=true}={}){
  if(w.masaIndex!=null)info.push(lunarMonths[w.masaIndex]+" मास");
  if(w.nakshatra!=null)info.push((w.solar?"सूर्य का ":"")+stars[w.nakshatra]+" नक्षत्र");
  if(w.crop)info.push(w.crop+" की बुवाई का लोक-संकेत");
- if(w.tithi!=null)info.push((w.tithi<15?"शुक्ल ":"कृष्ण ")+(w.tithi===29?"अमावस्या":tithis[w.tithi%15]));
+ if(w.tithi!=null)info.push(tithiName(w.tithi));
  if(w.lagna!=null)info.push(rashis[w.lagna-1]+" लग्न");
  if(w.solarSign!=null)info.push("सूर्य "+rashis[w.solarSign]+" राशि में · "+w.crop+" की कटाई का लोक-संकेत");
  if(w.yoga!=null)info.push(yogaNames[w.yoga]+" योग");
