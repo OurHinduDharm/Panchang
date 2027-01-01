@@ -80,3 +80,6 @@ export function installBloggerContentAnchors(root) {
   installedRoots.set(observedRoot, {observer, disconnect});
   return disconnect;
 }
+
+// Also self-install when loaded directly by a Blogger page snippet.
+if (typeof document !== "undefined") installBloggerContentAnchors(document);
