@@ -19,6 +19,17 @@ try{
   const u=new URL(route.request().url());
   const headers={"Access-Control-Allow-Origin":"*"};
   if(u.href==="https://esm.sh/@ishubhamx/panchangam-js@3.0.0")return route.fulfill({headers,contentType:"text/javascript",body:bundle.outputFiles[0].text});
+  if(u.origin===origin&&u.pathname==="/muhurta-intervals.mjs"&&!u.search)return route.fulfill({headers,contentType:"text/javascript",body:`
+   import {createMuhurtaIntervalProvider as real} from "./muhurta-intervals.mjs?real";
+   export * from "./muhurta-intervals.mjs?real";
+   export const createMuhurtaIntervalProvider=options=>{
+    const provider=real(options);
+    return args=>{
+     if(globalThis.__ohdMissingLagna&&args.fields?.includes("lagnas"))throw Error("test: unavailable lagna");
+     return provider(args);
+    };
+   };
+  `});
   const pathname=u.href===astronomyUrl?"/node_modules/astronomy-engine/esm/astronomy.js":u.origin===origin?u.pathname:null;
   if(!pathname)return route.abort();
   const f=resolve(root,"."+pathname);
@@ -31,6 +42,73 @@ try{
  const waitForCalculation=async()=>{await page.locator('#result[aria-busy="false"]').waitFor()};
  await page.locator("#selected").getByText(/पिथौरागढ़/).waitFor();
  assert.equal(await page.locator("#date").inputValue(),"2026-12-14");
+ assert.equal(await page.locator("#activity").inputValue(),"all");
+ assert.equal(await page.locator("#mode").inputValue(),"day");
+ await waitForCalculation();
+ const expectedActivities=["seedSowing","ploughing","transplanting","treePlanting","harvest","mushtiGathering","threshing","storage"];
+ const assertAll=async()=>{
+  assert.deepEqual(await page.locator("#result [data-activity]").evaluateAll(nodes=>nodes.map(n=>n.dataset.activity)),expectedActivities);
+  assert.equal(await page.locator("#result [data-source]").count(),9);
+  assert.equal(await page.locator('#result [data-activity="harvest"] [data-source]').count(),2);
+  assert.doesNotMatch(await page.locator('#result [data-source="kpMushti"]').innerText(),/अनुकूल अंतराल/);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ };
+ await assertAll();
+ assert.equal(await page.locator("#mode option[value=next]").isDisabled(),true);
+ // The reported 1 Jan 2027 date: opening the page no longer requires
+ // trying all eight choices manually. Each source yields the exact same
+ // windows and classifications as the corresponding individual selection.
+ await page.locator("#date").fill("2027-01-01");
+ await waitForCalculation();
+ await assertAll();
+ assert.equal(await page.locator("#result").getByText(/गणना उपलब्ध नहीं —/).count(),0);
+ assert.match(await page.locator("#result > .card").first().innerText(),/8 कृषि कार्यों में से 3/);
+ assert.match(await page.locator("#result > .card").first().innerText(),/वृक्षारोपण.*धान्यच्छेदन.*धान्य-संग्रह/);
+ const sourceSnapshot=()=>page.locator("#result [data-source]").evaluateAll(nodes=>Object.fromEntries(nodes.map(n=>[
+  n.dataset.source,{rows:[...n.querySelectorAll(".result-row")].map(r=>r.textContent),status:[...n.querySelectorAll(":scope > p")].filter(p=>/अंतराल|उपलब्ध नहीं|निषेध-योग|अनुकूल समय/.test(p.textContent)&&!p.classList.contains("muted")).map(p=>p.textContent)}
+ ])));
+ const allSources=await sourceSnapshot();
+ for(const id of expectedActivities){
+  await page.locator("#activity").selectOption(id);
+  await waitForCalculation();
+  const individual=await sourceSnapshot();
+  for(const [source,value] of Object.entries(individual)){
+   assert.deepEqual(value.rows,allSources[source].rows,source);
+   // Single source keeps the Sanskrit verse/meaning inline; compare
+   // computed status paragraphs rather than editorial information.
+   for(const status of allSources[source].status)assert.ok(value.status.includes(status),source+" "+status);
+  }
+ }
+ await page.locator("#activity").selectOption("all");
+ await waitForCalculation();
+ await assertAll();
+ await page.evaluate(()=>{globalThis.__ohdMissingLagna=true});
+ await page.locator("#date").fill("2027-01-02");
+ await waitForCalculation();
+ await assertAll();
+ assert.match(await page.locator('#result [data-source="agni-hindi-plough"]').textContent(),/गणना उपलब्ध नहीं/);
+ assert.doesNotMatch(await page.locator('#result [data-source="agni-hindi-seed"]').textContent(),/गणना उपलब्ध नहीं/);
+ await page.evaluate(()=>{globalThis.__ohdMissingLagna=false});
+ await page.locator("#date").fill("2027-01-01");
+ await waitForCalculation();
+ await assertAll();
+ assert.deepEqual(await sourceSnapshot(),allSources);
+ await page.locator("#date").fill("");
+ await page.locator("#status").getByText(/कृपया मान्य दिनांक चुनें/).waitFor();
+ assert.equal(await page.locator("#result").textContent(),"");
+ await page.locator("#day-today").click();
+ await waitForCalculation();
+ await assertAll();
+ await page.locator("#mode").selectOption("week");
+ await waitForCalculation();
+ await assertAll();
+ assert.equal(await page.locator("#result [data-source]").getByText(/7 दिन जाँचे/).count(),9);
+ await page.locator("#mode").selectOption("day");
+ await waitForCalculation();
+ // Restore single-activity view for the existing navigation/range tests.
+ await page.locator("#activity").selectOption("seedSowing");
+ await waitForCalculation();
+ assert.equal(await page.locator("#mode option[value=next]").isDisabled(),false);
  const karanaLabels=await page.evaluate(async()=>{
   const m=await import("/krishi-panchang-labels.mjs");
   return [m.karanaName(6),m.karanaName(55),m.karanaName(56),m.karanaName(59)];
@@ -214,6 +292,10 @@ try{
  await page.locator("#date").fill("2027-06-21");
  await waitForCalculation();
  await page.locator("#result").getByText("आगामी अनुकूल अंतराल",{exact:true}).waitFor();
+ await page.locator("#activity").selectOption("all");
+ await waitForCalculation();
+ assert.equal(await page.locator("#mode").inputValue(),"day");
+ await assertAll();
  await page.locator("#mode").selectOption("year");
  await page.locator("#cancel").waitFor({state:"visible"});
  await page.locator("#cancel").click();

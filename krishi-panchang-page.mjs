@@ -150,9 +150,10 @@ $("folk-prev").addEventListener("click",()=>moveFolkSaying(-1));
 $("folk-next").addEventListener("click",()=>moveFolkSaying(1));
 function updateModeAvailability(){
  const next=$("mode").querySelector('option[value="next"]');
- const prohibitionOnly=$("activity").value==="mushtiGathering";
- next.disabled=prohibitionOnly;
- if(prohibitionOnly&&$("mode").value==="next"){$("mode").value="day";updateMode()}
+ const activity=$("activity").value, noNext=activity==="all"||activity==="mushtiGathering";
+ next.disabled=noNext;
+ $("mode-hint").hidden=activity!=="all";
+ if(noNext&&$("mode").value==="next"){$("mode").value="day";updateMode()}
 }
 $("activity").addEventListener("change",()=>{updateModeAvailability();$("form").requestSubmit()});
 function invalidate(){
@@ -248,22 +249,29 @@ function appendPagedRows(container,rows,renderRow){
  more.addEventListener("click",appendBatch);
  container.append(more);appendBatch();
 }
-function renderCategory(sourceResults,category,firstOnly){
- const root=$("result");
- const heading=card(category.title+" — ग्रंथानुसार परिणाम");
- heading.append(el("p","एक ही स्थान और समयावधि के लिए प्रत्येक ग्रंथ का नियम अलग-अलग जाँचा गया है।"));
+function renderCategory(sourceResults,category,firstOnly,{activityId,all=false,day=false}={}){
+ const root=$("result"),heading=card(category.title+" — ग्रंथानुसार परिणाम");
+ heading.dataset.activity=activityId;
+ if(!all)heading.append(el("p","एक ही स्थान और समयावधि के लिए प्रत्येक ग्रंथ का नियम अलग-अलग जाँचा गया है।"));
  root.append(heading);
+ const container=all?heading:root;
  for(const entry of category.sources){
-  const c=card(entry.title+" के अनुसार");
-  const proof=el("p","ग्रंथ-संदर्भ — "+entry.reference);proof.className="muted";c.append(proof);
-  if(entry.verse)c.append(el("p","“"+entry.verse+"”"));
-  if(entry.meaning)c.append(el("p",entry.meaning));
-  if(entry.scope){const scope=el("p",entry.scope);scope.className="muted";c.append(scope);}
+  const c=all?el("section"):card(entry.title+" के अनुसार");
+  c.dataset.source=entry.id;
+  if(all){c.className="all-activity-source";c.append(el("h3",entry.title+" के अनुसार"))}
+  const sourceInfo=all?disclosure("ग्रंथ-संदर्भ एवं नियम"):c;
+  if(all){sourceInfo.className="source-proof";c.append(sourceInfo)}
+  const proof=el("p","ग्रंथ-संदर्भ — "+entry.reference);proof.className="muted";sourceInfo.append(proof);
+  if(entry.verse)sourceInfo.append(el("p","“"+entry.verse+"”"));
+  if(entry.meaning)sourceInfo.append(el("p",entry.meaning));
+  if(entry.scope){const scope=el("p",entry.scope);scope.className="muted";sourceInfo.append(scope);}
   const item=sourceResults.find(x=>x.entry.id===entry.id);
-  if(!item){c.append(el("p","इस ग्रंथ के लिए गणना उपलब्ध नहीं।"));root.append(c);continue;}
+  if(!item){c.append(el("p","इस ग्रंथ के लिए गणना उपलब्ध नहीं।"));container.append(c);continue;}
   const r=item.result;
   if(entry.kind==="prohibition"){
-   c.append(el("p",r.prohibitions.length+" निषिद्ध अंतराल · "+r.scanned+" दिन जाँचे"+(r.unavailableDates.length?" · "+r.unavailableDates.length+" दिन की गणना उपलब्ध नहीं":"")));
+   const count=el("p",r.prohibitions.length+" निषिद्ध अंतराल · "+r.scanned+" दिन जाँचे"+(r.unavailableDates.length?" · "+r.unavailableDates.length+" दिन की गणना उपलब्ध नहीं":""));
+   if(all)count.className=r.prohibitions.length?"prohibited":r.unavailableDates.length?"unresolved":"not-specified";
+   c.append(count);
    if(r.prohibitions.length){
     const d=disclosure("ग्रंथ में स्पष्ट निषिद्ध काल — "+r.prohibitions.length+" अंतराल");
     d.classList.add("prohibition-disclosure");
@@ -276,14 +284,19 @@ function renderCategory(sourceResults,category,firstOnly){
     for(const date of r.unavailableDates)d.append(el("p",dateLabel(date)));
     c.append(d);
    }
-   root.append(c);continue;
+   container.append(c);continue;
   }
   if(firstOnly){
    if(r.nextStatus==="found")c.append(resultRow(r.next,r.next.phase==="active"?"अभी अनुकूल अंतराल चल रहा है":"आगामी अनुकूल अंतराल"));
    else c.append(el("p",r.nextStatus==="unresolved"?"पहले की किसी दिनांक की गणना उपलब्ध नहीं; निकटतम समय की पुष्टि नहीं हो सकी।":"खोजी गई अवधि में इस ग्रंथ का अनुकूल समय नहीं मिला।"));
   }else{
-   c.append(el("p",r.matches.length+" अनुकूल अंतराल · "+r.scanned+" दिन जाँचे"));
-   if(r.matches.length)appendPagedRows(c,r.matches,w=>resultRow(w,null,{showDate:false}));
+   const count=el("p",r.matches.length+" अनुकूल अंतराल · "+r.scanned+" दिन जाँचे");
+   if(all)count.className=r.matches.length?"prescribed":r.unavailableDates.length?"unresolved":"not-specified";
+   c.append(count);
+   if(r.matches.length){
+    if(all&&day)for(const w of r.matches)c.append(resultRow(w,null,{showDate:false}));
+    else appendPagedRows(c,r.matches,w=>resultRow(w,null,{showDate:false}));
+   }
    else c.append(el("p",r.unavailableDates.length===r.scanned?"किसी दिन की गणना उपलब्ध नहीं; अनुकूल समय का निर्णय नहीं हो सका।":r.status==="partial"?"कुछ दिनों की गणना उपलब्ध नहीं; उपलब्ध गणना में अनुकूल अंतराल नहीं मिला।":"इस अवधि में इस ग्रंथ के नियम का अनुकूल समय नहीं मिला।"));
    if(r.prohibitions.length){
     const d=disclosure("ग्रंथ में स्पष्ट निषिद्ध काल — "+r.prohibitions.length+" अंतराल");
@@ -298,7 +311,7 @@ function renderCategory(sourceResults,category,firstOnly){
    for(const date of r.unavailableDates)d.append(el("p",dateLabel(date)));
    c.append(d);
   }
-  root.append(c);
+  container.append(c);
  }
 }
 $("form").addEventListener("submit",async e=>{
@@ -316,11 +329,11 @@ $("form").addEventListener("submit",async e=>{
   $("status").textContent="गणना 0 / "+bounds.count+" दिन";
   const ayanamsa=typeof Panchang.getAyanamsa==="function"?Panchang.getAyanamsa:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/ephemeris/ayanamsa.js")).getAyanamsa;
   if(controller!==current)return;
-  const category=krishiCategories[activity];
-   if(!category)throw Error("activity");
-   const sourceEntries=category.sources.filter(x=>x.status==="available");
-   if(!sourceEntries.length){renderCategory([],category,firstOnly);$("status").textContent=selected.name+" · "+bounds.from+" से "+bounds.to+" · भारतीय मानक समय";return;}
-   const requestedFields=[...new Set(sourceEntries.flatMap(entry=>entry.kind==="agni"?(entry.id==="agni-hindi-plough"?["nakshatras","tithis","lagnas"]:["nakshatras"]):agricultureSourceFields(entry.id)))];
+  const all=activity==="all",categoryEntries=all?Object.entries(krishiCategories):[[activity,krishiCategories[activity]]];
+   if(categoryEntries.some(([,category])=>!category))throw Error("activity");
+   const sourceEntries=categoryEntries.flatMap(([,category])=>category.sources.filter(x=>x.status==="available"));
+   const fieldsFor=entry=>entry.kind==="agni"?(entry.id==="agni-hindi-plough"?["nakshatras","tithis","lagnas"]:["nakshatras"]):agricultureSourceFields(entry.id);
+   const requestedFields=[...new Set(sourceEntries.flatMap(fieldsFor))];
    const provider=createMuhurtaIntervalProvider({astronomy,ayanamsa,latitude,longitude});
    const dayCache=new Map();
    const getDay=d=>{
@@ -328,7 +341,11 @@ $("form").addEventListener("submit",async e=>{
      const at=zonedDateTimeToUtc(d,12,0,zone);
      const p=Panchang.getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"});
      const sunrise=p?.sunrise==null?NaN:+new Date(p.sunrise),sunset=p?.sunset==null?NaN:+new Date(p.sunset);
-     const intervals=provider({start:sunrise,end:sunset,fields:requestedFields});
+     // Share expensive interval calculations across all source profiles.
+     // If one field fails, retry the individual source's required fields so
+     // a missing lagna, for example, cannot hide a nakshatra-only result.
+     let intervals=null;
+     try{intervals=provider({start:sunrise,end:sunset,fields:requestedFields})}catch(error){if(!all)throw error}
      return {sunrise,sunset,intervals};
     })());
     return dayCache.get(d);
@@ -336,7 +353,8 @@ $("form").addEventListener("submit",async e=>{
    const sourceResults=await Promise.all(sourceEntries.map(async entry=>{
     const result=await searchMuhurtaRange({range,after,firstOnly,signal:current.signal,
      calculateDay:async d=>{
-      const day=await getDay(d);
+      const cached=await getDay(d);
+      const day=cached.intervals?cached:{...cached,intervals:provider({start:cached.sunrise,end:cached.sunset,fields:fieldsFor(entry)})};
       if(entry.kind==="agni")return selectedAgniDay({activity:entry.id,date:d,...day});
       const sourceDay=agricultureSourceDay({id:entry.id,date:d,...day});
       return sourceDay.incomplete.length?null:sourceDay;
@@ -346,7 +364,18 @@ $("form").addEventListener("submit",async e=>{
     return {entry,result};
    }));
    if(controller!==current)return;
-   renderCategory(sourceResults,category,firstOnly);
+   if(all){
+    const summary=card("सभी कृषि मुहूर्त");
+    if(mode==="day"){
+     const favorable=categoryEntries.filter(([,category])=>category.sources.some(entry=>sourceResults.some(x=>x.entry.id===entry.id&&x.result.matches.length)));
+     const count=el("p",categoryEntries.length+" कृषि कार्यों में से "+favorable.length+" के लिए कम से कम एक ग्रंथ में अनुकूल अंतराल मिले।");
+     count.className=favorable.length?"prescribed":"not-specified";summary.append(count);
+     if(favorable.length)summary.append(el("p",favorable.map(([,category])=>category.title).join(" · ")));
+    }
+    summary.append(el("p","हर कृषि कार्य और ग्रंथ का परिणाम अलग है। जहाँ अनुकूल समय नहीं मिला, निषेध है या गणना अनुपलब्ध है, उसे स्पष्ट दिखाया गया है।"));
+    $("result").append(summary);
+   }
+   for(const [activityId,category] of categoryEntries)renderCategory(sourceResults,category,firstOnly,{activityId,all,day:mode==="day"});
   $("status").textContent=selected.name+" · "+bounds.from+" से "+bounds.to+" · भारतीय मानक समय";
  }catch(error){if(controller===current&&!current.signal.aborted)$("status").textContent="गणना उपलब्ध नहीं। स्थान, दिनांक एवं अधिकतम 366 दिन की अवधि जाँचें।"}
  finally{if(controller===current){controller=null;setBusy()}}
@@ -375,3 +404,6 @@ if(window.parent!==window){
  if(document.fonts?.ready)document.fonts.ready.then(schedule);
  schedule();
 }
+
+// Default to the selected location and current Indian civil date.
+$("form").requestSubmit();
