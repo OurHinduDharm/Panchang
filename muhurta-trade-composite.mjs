@@ -44,7 +44,13 @@ export function tradeDecision({activity,nakshatra,tithi,weekday,lagna,abhijit=nu
    // MC 2.17 explicitly excludes Rikta tithi, Tuesday and Aquarius Lagna for Vipani.
    check(!rikta,"rikta-tithi");
    check(weekday!==2,"tuesday");
-   if(!shop.has(nakshatra)&&abhijit!==true){if(abhijit===null)missing.push("abhijit");else failed.push("nakshatra")}
+   // The lunar Abhijit span overlaps only Uttara Ashadha (20) and
+   // Shravana (21) in the ordinary zero-based 27-star index. An
+   // inconsistent flag is unavailable evidence, not a substitute star.
+   // The shared astronomical engine computes the exact 276°40′–280°53′20″
+   // half-open longitude interval; we only validate its categorical input.
+   if(abhijit===true&&![20,21].includes(nakshatra))missing.push("abhijit-nakshatra-inconsistent");
+   else if(!shop.has(nakshatra)&&abhijit!==true){if(abhijit===null)missing.push("abhijit");else failed.push("nakshatra")}
   }
   const complete=chart&&grahas.every(k=>valid(chart[k]?.house,1,12)&&["benefic","malefic"].includes(chart[k]?.nature));
   if(!complete)missing.push("planetary-houses-and-nature");

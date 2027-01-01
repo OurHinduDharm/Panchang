@@ -47,7 +47,22 @@ test("MC 2.17 vipani star classes are exhaustive and separate from Abhijit",()=>
   const result=tradeDecision({...shop,nakshatra:n,abhijit:false});
   assert.equal(result.status==="matched",prescribed.includes(n),"nakshatra "+n);
  }
- assert.equal(tradeDecision({...shop,nakshatra:1,abhijit:true}).status,"matched");
+ // Only the two ordinary stars overlapped by lunar Abhijit are possible.
+ for(let n=0;n<27;n++){
+  const result=tradeDecision({...shop,nakshatra:n,abhijit:true});
+  assert.equal(result.status,[20,21].includes(n)?"matched":"unavailable","Abhijit "+n);
+  assert.equal(result.missing.includes("abhijit-nakshatra-inconsistent"),![20,21].includes(n));
+ }
+ // Shravana is not otherwise in the Vipani list; genuine Abhijit does
+ // permit it, but an unrelated local clock muhurta flag may not.
+ assert.equal(tradeDecision({...shop,nakshatra:21,abhijit:false}).status,"not-matched");
+ const panchanga=[{start:0,end:500,nakshatra:1,tithi:2,lagna:1},{start:500,end:1000,nakshatra:21,tithi:2,lagna:1}];
+ const result=tradeCompositeIntervals({activity:"shop",start:0,end:1000,weekday:1,panchanga,
+  charts:[{start:0,end:1000,grahas:shopChart,abhijit:true}]});
+ assert.equal(result.status,"partial");
+ assert.deepEqual(result.windows,[{start:500,end:1000}]);
+ assert.ok(result.rows[0].missing.includes("abhijit-nakshatra-inconsistent"));
+ assert.equal(result.rows[1].status,"matched");
 });
 test("exact chart boundary and no invented gap",()=>{
  const panchanga=[{start:0,end:1000,nakshatra:1,tithi:2,lagna:1}];
