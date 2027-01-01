@@ -78,3 +78,22 @@ test("all public page entry points install the shared link policy",async()=>{
   assert.match(snippet,/blogger-content-links-init\.mjs/);
  }
 });
+
+test("every remaining public HTML entry point loads the guarded link installer",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const pages={
+  "index.html":"app.js",
+  "sankalp.html":"app.js",
+  "monthly-vrat-parv.html":"monthly-vrat-parv-widget.js",
+  "shubh-muhurat.html":"shubh-muhurat-page.mjs",
+  "krishi-panchang.html":"krishi-panchang-page.mjs",
+  "planetary-asta-udaya.html":"annual-tara-city-page.mjs",
+  "embed-festivals.html":"festival-widget.js"
+ };
+ for(const [file,entry] of Object.entries(pages)){
+  const html=await readFile(new URL("../"+file,import.meta.url),"utf8");
+  assert.ok(html.includes(entry),file+" must load its page entry point");
+ }
+ const eclipse=await readFile(new URL("../eclipse-panchang.js",import.meta.url),"utf8");
+ assert.match(eclipse,/blogger-content-links\\.mjs/);
+});
