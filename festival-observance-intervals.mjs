@@ -1,5 +1,11 @@
 // Shared interval primitives for observance evidence.
 export function asDate(value) {
+  // Null and booleans coerce to 1970 in Date(), but missing local
+  // sunrise/moonrise is not an astronomical instant. Only accept an
+  // explicit date object, non-empty string, or finite millisecond number.
+  if (!(value instanceof Date) &&
+      !(typeof value === "string" && value.trim()) &&
+      !(typeof value === "number" && Number.isFinite(value))) return null;
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
   return Number.isFinite(date.getTime()) ? date : null;
 }
