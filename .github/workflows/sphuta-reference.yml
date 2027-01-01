@@ -7,6 +7,7 @@ on:
       - 'research/sphuta/**'
       - 'tests/sphuta-v1.test.mjs'
       - 'tests/sphuta-discovery.test.mjs'
+      - 'tests/sphuta-retrograde-discovery.test.mjs'
       - '.github/workflows/sphuta-reference.yml'
   workflow_dispatch:
 
@@ -35,7 +36,7 @@ jobs:
         env:
           ESBUILD: ./node_modules/.bin/esbuild
         run: |
-          node --test tests/sphuta-v1.test.mjs tests/sphuta-discovery.test.mjs tests/mahapata-root-solver.test.mjs tests/eclipse-panchang-visibility.test.mjs tests/annual-tara-prediction.test.mjs tests/festival-observance-rules.test.mjs
+          node --test tests/sphuta-v1.test.mjs tests/sphuta-discovery.test.mjs tests/sphuta-retrograde-discovery.test.mjs tests/mahapata-root-solver.test.mjs tests/eclipse-panchang-visibility.test.mjs tests/annual-tara-prediction.test.mjs tests/festival-observance-rules.test.mjs
           node research/sphuta/browser-parity.mjs
       - name: Fetch the pinned reference files
         run: |
@@ -56,4 +57,5 @@ jobs:
           path: |
             ${{ runner.temp }}/sphuta-report.json
             ${{ runner.temp }}/sphuta-report-forward-discovery.json
+            ${{ runner.temp }}/sphuta-report-retrograde-discovery.json
           if-no-files-found: warn
