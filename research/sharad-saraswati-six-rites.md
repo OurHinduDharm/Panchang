@@ -87,3 +87,73 @@ Exact failing head `ecb0158dd934ee1a15721cc614b6c6f74c6222db`, [partial-release 
 | 2050 | 10-21 | 10-22 | 10-23 | 10-23 | 10-24 | 10-25 |
 
 The release workflow still performs its original strict `cmp` check. No publication or merge approval is inferred from the order-only repair, and the draft must remain unmerged until source disagreements and new future candidates have been independently dispositioned. Re-running the old head will repeat the same mismatch; the new strict check should clear the 2031–35 shard and still block the other three where substantial data differs.
+
+
+## 2027-01-01 additional owner Pithoragarh witnesses and comparison-only profile
+
+**Scope:** The owner supplied detailed external app screenshots on 1 January 2027 explicitly identifying Pithoragarh. This is observed behavior of an external implementation, not a primary-source edition, not proof of universal rite precedence, and not permission to overwrite a published date. Screenshots are not uploaded to this public repository.
+
+| Rite | 2038 app | 2038 retained draft / fresh result | 2040 app | 2040 retained draft / fresh result |
+|---|---|---|---|---|
+| Avahana | Oct 4 | Oct 4 / Oct 5 | Oct 12 | Oct 11 / Oct 12 |
+| Pradhan Puja | Oct 5 | Oct 5 / Oct 5 | Oct 13 | Oct 12 / Oct 12 |
+| Balidan | Oct 6 | Oct 6 / Oct 6 | Oct 13 | Oct 13 / Oct 13 |
+| Visarjana | Oct 7 | Oct 7 / Oct 7 | Oct 14 | Oct 14 / Oct 14 |
+| South Navami Puja | Oct 6 | Oct 6 / Oct 6 | Oct 14 | Oct 14 / Oct 14 |
+| Vidyarambham | Oct 7 | Oct 7 / Oct 7 | Oct 15 | Oct 15 / Oct 15 |
+
+### Source separation and observed geometry
+
+[Dharmasindhu Sanskrit digital text](https://www.transliteral.org/pages/z80501061101/view) explicitly requires the first Mula pada to pervade three muhurtas before sunset, with following-day second/later-pada fallback when insufficient or nocturnal; [Marathi rendering](https://www.transliteral.org/pages/z80504211142/view) specifies six ghati. The original Sanskrit requires daytime Purvashadha for Puja but does not establish a full-final-fifth criterion or specific later-pada precedence for it. The [Kamakoti Dharma Sindhu Essence summary](https://www.kamakoti.org/kamakoti/dharmasindhu/bookview.php?chapnum=8) describes whole Mula availability three muhurtas before sunset and second-pada fallback; its abbreviated scope differs from the primary text's first-pada requirement. The Nirnayasindhu Devipurana whole-Mula statement and learned first-pada interpretation also remain distinct. No single cited text establishes the following complete observational selection algorithm. Proportional daylight fifth is not the fixed six-ghati interval; do not silently combine them.
+
+Independent pinned project engine @ishubhamx/panchangam-js 3.0.0 with astronomy-engine 2.1.19, project Pithoragarh latitude 29.5828, longitude 80.2182, elevation 1650m, IST; lunar longitude roots at actual angular boundaries, not temporal quarters:
+
+| Rite / year | Independent calculated interval | External app witness | Interpretation |
+|---|---|---|---|
+| 2038 Avahana | Oct 4 15:29:40–17:51:00 | 15:30–17:51 | Final daylight fifth, wholly within Mula but **second** pada. Mula onset 08:10:02, first-pada end 13:54:13, Mula end Oct 5 07:20:35 (app 08:09–07:20). |
+| 2038 Puja | Oct 5 15:28:51–17:49:50 | 15:29–17:50 | Full last daylight fifth, Purvashadha onset 07:20:35 to Oct 6 07:07:57 (app 07:20–07:08). |
+| 2040 Avahana | Oct 12 06:09:22–10:34:29 | 06:09–10:33 | Onset Oct 11 17:22:33 (app 17:22) after final fifth began 15:23:37; only ~20 min remains until 17:42:20. Next dawn third pada (247.4236°) to the 250° crossing, not a fixed 3h duration. Mula ends Oct 12 16:16:48 (app 16:16). |
+| 2040 Puja | Oct 13 06:09:59–09:19:05 | 06:10–09:18 | Predicted independently *before* the detailed app screenshot: Purvashadha onset Oct 12 16:16:48, final fifth already began 15:22:51; next dawn third pada ends at 263°20′. App nakshatra 16:16–14:58 agrees with model ending Oct 13 14:58:25. |
+| 2040 Balidan | Oct 13 15:22:06–17:40:08 | approx. 15:22–17:41 | Uttarashadha starts 14:58:25, full final fifth. This one witness supports a physical interval comparison, not a classical Balidan clock rule or later-pada fallback. |
+| 2029 Avahana | Oct 13 06:09:47–10:11:24 | 06:09–10:15 | Next sunrise third pada to 250° crossing. |
+| 2029 Puja | Oct 14 06:10:24–09:48:34 | 06:10–09:52 | Onset Oct 13 16:01:48 after final fifth began 15:22:21; next sunrise third pada to 263°20′. |
+| 2035 Avahana | Oct 8 06:06:28–09:07:13 | 06:06–09:08 | Next dawn second angular pada to 246°40′. |
+| 2035 Puja | Oct 9 06:07:04–12:06:42 | 06:07–12:06 | Next dawn second angular pada to 260°, not the existing experimental daylight-midpoint endpoint. |
+
+New Delhi, public external witnesses (project calculation 28.6139° N, 77.209° E, 216 m, no assumption of identical observer altitude/model): [Drik 2025 Avahana](https://www.drikpanchang.com/navratri/saraswati-puja/saraswati-avahan-date-time.html?year=2025) Sep 29 10:30–17:06 vs exact model second-pada 10:33:10–17:09:52; [2027 Avahana](https://www.drikpanchang.com/navratri/saraswati-puja/saraswati-avahan-date-time.html?year=2027) Oct 6 08:48–15:21 vs 08:44:34–15:16:45; [2027 Puja](https://www.drikpanchang.com/navratri/saraswati-puja/saraswati-puja-date-time.html?year=2027) Oct 7 11:09–17:51 vs 11:06:58–17:47:38; [2026 Puja](https://www.drikpanchang.com/navratri/saraswati-puja/saraswati-puja-date-time.html?year=2026) Oct 17 15:32–17:50 vs 15:32:21–17:49:40. The before-sunrise onset witnesses support waiting for actual second-pada onset when sunrise lies in first pada, instead of clipping arbitrarily to sunrise. Some lunar endpoints differ by ~4 minutes; preserve independently calculated values and never round/copy to the external display.
+
+**Experimental module:** `research/saraswati-observed-comparison.mjs`, consumed only by `tests/saraswati-observed-comparison.test.mjs`. A clearly marked research-only profile checks full coverage of the final *proportional* daylight fifth by the complete nakshatra at the sunrise day owning its physical onset. If incomplete, only the immediately following local sunrise day is considered, with actual second-pada onset if dawn is still first pada, otherwise the ongoing later pada, and actual angular endpoint. Missing or incomplete geometry, missing sunrise coverage, noncontinuous day boundaries or a missing actual endpoint produces no window. For Balidan the module compares a full final fifth **only**, never extrapolates following-day precedence. No default profile, release generator, monthly runtime, original Dharmasindhu helper, publication date, or cache has changed. Twelve test groups passed locally using the pinned packages (13 observed-window comparisons plus synthetic whole/partial coverage, equality, no sunrise, malformed/insufficient data and no fallback extrapolation; canonical source profile remains distinct).
+
+### 2026–2050 Pithoragarh geometry survey — comparison-only, not approved dates
+
+Used each year's Ashvina cycle indicated by the prior legacy or fresh draft data, then physically recalculated the three consecutive nakshatras from the pinned astronomical engine at Pithoragarh. Month-day only. Puja baseline is the approved legacy 2026–30 card or CI-fresh candidate 2031–50; all observed-profile outputs are unapproved comparisons. “—” under Balidan means conservative *no comparison window*, not absence of a rite. The strict column recomputes the existing unchanged Dharmasindhu date selector.
+
+| Year | Strict Avahana date | Observed Avahana | Puja baseline | Observed Puja | Balidan full-fifth only |
+|---|---|---|---|---|---|
+| 2026 | 10-17 | 10-16 (final fifth) | 10-17 | 10-17 (final fifth) | 10-18 |
+| 2027 | 10-06 | 10-06 (p2) | 10-07 | 10-07 (p2) | 10-08 |
+| 2028 | 09-25 | 09-25 (p2) | 09-26 | 09-26 (p2) | — |
+| 2029 | 10-13 | 10-13 (p3) | 10-14 | 10-14 (p3) | — |
+| 2030 | 10-03 | 10-03 (p2) | 10-04 | 10-04 (p2) | — |
+| 2031 | 10-21 | 10-21 (p2) | 10-22 | 10-22 (p2) | — |
+| 2032 | 10-10 | 10-10 (final fifth) | 10-11 | 10-11 (final fifth) | 10-12 |
+| 2033 | 10-01 | 10-01 (p2) | 10-02 | 10-02 (p2) | — |
+| 2034 | 10-18 | 10-18 (p2) | 10-19 | 10-19 (p2) | — |
+| 2035 | 10-08 | 10-08 (p2) | 10-09 | 10-09 (p2) | — |
+| 2036 | 09-26 | 09-26 (final fifth) | 09-27 | 09-28 (p2) | — |
+| 2037 | 10-14 | 10-14 (p2) | 10-15 | 10-15 (p2) | — |
+| 2038 | 10-05 | 10-04 (final fifth) | 10-05 | 10-05 (final fifth) | 10-06 |
+| 2039 | 10-22 | 10-22 (p2) | 10-23 | 10-23 (p2) | — |
+| 2040 | 10-12 | 10-12 (p3) | 10-12 | 10-13 (p3) | 10-13 |
+| 2041 | 10-02 | 10-02 (p2) | 10-03 | 10-03 (p2) | — |
+| 2042 | 10-20 | 10-20 (p3) | 10-20 | 10-21 (p3) | — |
+| 2043 | 10-09 | 10-09 (final fifth) | 10-10 | 10-11 (p3) | — |
+| 2044 | 09-29 | 09-28 (final fifth) | 09-29 | 09-29 (final fifth) | 09-30 |
+| 2045 | 10-15 | 10-15 (final fifth) | 10-16 | 10-16 (final fifth) | — |
+| 2046 | 10-05 | 10-05 (final fifth) | 10-06 | 10-06 (final fifth) | — |
+| 2047 | 09-26 | 09-26 (p2) | 09-27 | 09-27 (p2) | — |
+| 2048 | 10-13 | 10-13 (p2) | 10-14 | 10-14 (p3) | — |
+| 2049 | 10-04 | 10-03 (final fifth) | 10-04 | 10-04 (final fifth) | 10-05 |
+| 2050 | 10-21 | 10-21 (p2) | 10-22 | 10-22 (p2) | — |
+
+Survey results: all 25 years have Avahana and Puja observed-profile windows; the Avahana profiles disagree in 2026, 2038, 2044, 2049. The 2040 fresh Avahana (Oct 12) matches the app and differs from held draft Oct 11. The Puja observed algorithm selects a different date in 2036 (Sep 27→28), 2040 (Oct 12→13), 2042 (Oct 20→21) and 2043 (Oct 10→11); these are new review priorities, not authorized date edits. The conservative Balidan comparison has a full final fifth in six years (2026, 2032, 2038, 2040, 2044, 2049) and no window in 19 years, demonstrating why not to extrapolate a universal exact time from a single witness. The 2041–50 sixty generated rite candidates in the preceding note remain held. Strict release comparison and all existing cache dates remain unchanged; **draft only, no merge** pending primary-edition and precedence review.
