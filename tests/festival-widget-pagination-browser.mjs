@@ -18,7 +18,8 @@ try {
     date: "2027-01-" + String(day).padStart(2,"0"),
     title: "परीक्षण पर्व " + day,
     reviewStatus:"approved",
-    description: "पूजन एवं व्रत की परंपरा। ".repeat(day > 10 ? 12 : 3)
+    description: "पूजन एवं व्रत की परंपरा। ".repeat(day > 10 ? 12 : 3) + (day===1 ? ' <a href="https://www.drikpanchang.com/reference">तुलना का संदर्भ</a> <a href="https://sa.wikisource.org/wiki/ग्रंथ">मूल ग्रंथ</a>' : ""),
+    ...(day===1?{articleUrl:"https://whm.cdsharma.in/dharma-nirnay",articleLabel:"निर्णयसिन्धु: परीक्षण संदर्भ"}:{})
   }));
   let januaryLoads = 0;
   await page.route("**/*", async route => {
@@ -59,6 +60,9 @@ try {
   const cards = page.locator("#ohd-festival-widget .ohd-fw-name");
   await cards.first().waitFor();
   assert.equal(await cards.count(),5);
+  assert.equal(await page.locator('#ohd-festival-widget a[href*="drikpanchang.com"], #ohd-festival-widget a[href*="cdsharma.in"]').count(),0);
+  assert.equal(await page.getByText("निर्णयसिन्धु: परीक्षण संदर्भ",{exact:true}).count(),1);
+  assert.equal(await page.locator('#ohd-festival-widget a[href*="sa.wikisource.org"]').count(),1);
   assert.equal(await page.evaluate(() => scrollY),0,"initial load must not scroll the blog");
   await page.locator("#ohd-festival-widget .ohd-fw-load-error").waitFor();
   assert.equal(await page.getByText("अमान्य अवधि",{exact:true}).count(),0);

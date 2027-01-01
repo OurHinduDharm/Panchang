@@ -1,3 +1,4 @@
+import {publicReferenceUrl} from "./public-reference-links.mjs";
 // OurHinduDharm compact upcoming-festivals widget.
 // Blogger snippet: <div id="ohd-festival-widget"></div>
 // Load this file as a module. Festival text/links come from approved monthly JSON data.
@@ -47,13 +48,7 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
   }
 
   function safeHttpUrl(value) {
-    if (!value) return "";
-    try {
-      const url = new URL(value, document.baseURI);
-      return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
-    } catch (_) {
-      return "";
-    }
+    return publicReferenceUrl(value, document.baseURI);
   }
 
   function linkKey(value) {
@@ -607,6 +602,8 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
           link.target = "_blank";
           link.rel = "noopener noreferrer";
           content.appendChild(link);
+        } else if (item.articleUrl && !articleUrl && articleLabel) {
+          content.appendChild(element("span", "ohd-fw-source", articleLabel));
         }
         card.appendChild(content);
         list.appendChild(card);

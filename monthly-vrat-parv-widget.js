@@ -1,3 +1,4 @@
+import {publicReferenceUrl} from "./public-reference-links.mjs";
 import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
 import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards,kumaonSolarFestivalNote} from "./festival-public-scope.mjs";
 import {publishedYearNavigation, syncPublishedYearOptions,isPartialPublishedYear} from "./festival-public-years.mjs";
@@ -1314,9 +1315,7 @@ function installQueryClear(input, label) {
   }
 
   function safeUrl(value){
-    if(!value) return "";
-    try { var u=new URL(value,window.location.href); return (u.protocol==="https:"||u.protocol==="http:")?u.href:""; }
-    catch(e){ return ""; }
+    return publicReferenceUrl(value, window.location.href);
   }
   function linkKey(url){
     var href=safeUrl(url);
@@ -1732,8 +1731,10 @@ function installQueryClear(input, label) {
       var links=document.createElement("div");links.className="links";
       var mainLink=makeLink(item.articleUrl,item.articleLabel,cardLinkUrls);
       if(mainLink)links.appendChild(mainLink);
+      else if(item.articleUrl&&!safeUrl(item.articleUrl)&&item.articleLabel){var citation=document.createElement("span");citation.textContent=item.articleLabel;links.appendChild(citation);}
       var secondaryLink=makeLink(item.secondaryArticleUrl,item.secondaryArticleLabel,cardLinkUrls);
       if(secondaryLink)links.appendChild(secondaryLink);
+      else if(item.secondaryArticleUrl&&!safeUrl(item.secondaryArticleUrl)&&item.secondaryArticleLabel){var secondaryCitation=document.createElement("span");secondaryCitation.textContent=item.secondaryArticleLabel;links.appendChild(secondaryCitation);}
 
       // चुनी हुई पर्व-तारीख़ के लिए मुख्य पंचांग का सीधा लिंक।
       // केवल वैध YYYY-MM-DD तारीख़ पर लिंक बनता है; गणना यहाँ दोबारा नहीं होती।
