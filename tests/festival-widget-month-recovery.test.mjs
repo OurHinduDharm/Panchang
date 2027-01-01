@@ -8,6 +8,7 @@ import { inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards } f
 
 const source = (await readFile(new URL("../festival-widget.js", import.meta.url), "utf8"))
   .replace(/^import \{publicReferenceUrl\}[^\n]+\n/m, "")
+  .replace(/^import \{installBloggerContentAnchors\}[^\n]+\n/m, "")
   .replace(/^import \{permitPublicWidget\}[^\n]+\n/m, "")
   .replace(/^import \{inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards\}[^\n]+\n/m, "")
   .replace(/const tithiVyaptiModulePromise = import\([^\n]+\n[^\n]+\n  \}\);/,
@@ -37,7 +38,7 @@ function fixture(fetchMonth, day = 25) {
   runInNewContext(source, {
     URL, Date: AugustDate, console, AbortController, setTimeout, clearTimeout,
     setInterval(fn){intervals.push(fn);}, window:win,
-    publicReferenceUrl, permitPublicWidget, inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards,
+    publicReferenceUrl, permitPublicWidget, installBloggerContentAnchors(){}, inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards,
     Node: {TEXT_NODE:3,ELEMENT_NODE:1},
     document: {baseURI:"https://ourhindudharm.blogspot.com/",visibilityState:"visible",addEventListener(event,fn){listeners[event]=fn;},getElementById: () => mount, createElement(tag) {
       const el=node();
