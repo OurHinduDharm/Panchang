@@ -45,3 +45,47 @@ test("both public activities fail closed for invalid solar boundaries or malform
  assert.equal(publicPurchaseDay(day).status,"calculated");
  assert.equal(publicHomaDay(day).status,"calculated");
 });
+
+const dayAt=(localDate,weekday,{sunsetAt,nextAt}={})=>{
+ const start=Date.parse(localDate+"T06:00:00+05:30"),sunset=sunsetAt??start+12*3600000,end=nextAt??start+86400000;
+ return {date:localDate,activity:"buy",start,end,sunrise:start,sunset,nextSunrise:end,weekday,
+  rows:[{start,end,tithi:3,decision:matched}],
+  parts:{Sun:[{start,end,index:0}],Moon:[{start,end,index:12}]}};
+};
+test("daily public results cannot reuse a coherent previous local day",()=>{
+ const stale=dayAt("2027-06-20",0),unavailable={status:"unavailable",windows:[],prohibited:[]};
+ for(const activity of ["buy","homa"]){
+  assert.deepEqual(publicMuhurtaDay({day:()=>stale},date,activity),unavailable);
+  assert.equal(publicMuhurtaDay({day:()=>day},date,activity).status,"calculated");
+ }
+ assert.deepEqual(publicPurchaseDay({...day,date:"2027-06-20"}),unavailable);
+ assert.deepEqual(publicHomaDay({...day,date:"2027-06-20"}),unavailable);
+});
+test("local day identity: valid year/leap boundaries, same-day sunset and next-day sunrise",()=>{
+ const unavailable={status:"unavailable",windows:[],prohibited:[]};
+ for(const [date,weekday] of [["2027-12-31",5],["2028-02-28",1],["2028-02-29",2],["2040-12-31",1]]){
+  const valid=dayAt(date,weekday),s=valid.sunrise;
+  for(const evaluate of [publicPurchaseDay,publicHomaDay]){
+   assert.equal(evaluate(valid,date).status,"calculated");
+   assert.deepEqual(evaluate(dayAt(date,weekday,{nextAt:s+17*3600000}),date),unavailable);
+   assert.deepEqual(evaluate(dayAt(date,weekday,{sunsetAt:s+18*3600000}),date),unavailable);
+   assert.deepEqual(evaluate(dayAt(date,weekday,{nextAt:s+48*3600000}),date),unavailable);
+  }
+ }
+});
+test("a wrong sunrise weekday cannot turn prohibited Agnivasa into a favorable homa",async()=>{
+ const date="2027-06-23",correct=dayAt(date,3),wrong={...correct,weekday:1};
+ assert.equal(publicHomaDay(correct).status,"calculated");
+ assert.equal(publicHomaDay(correct).windows.length,0);
+ assert.equal(publicHomaDay(wrong).status,"unavailable");
+ const r=await searchPublicMuhurta({engine:{day:()=>wrong},activity:"homa",range:{mode:"day",date}});
+ assert.equal(r.status,"partial");
+ assert.deepEqual(r.unavailableDates,[date]);
+ assert.deepEqual(r.matches,[]);
+});
+test("malformed nakshatra provider rows cannot throw or certify homa",()=>{
+ const unavailable={status:"unavailable",windows:[],prohibited:[]};
+ for(const rows of [[null],[{start,end,index:0},{start:end,end,index:1}],[{start:String(start),end,index:0}]]){
+  assert.deepEqual(publicHomaDay({...day,parts:{...day.parts,Sun:rows}}),unavailable);
+ }
+});
