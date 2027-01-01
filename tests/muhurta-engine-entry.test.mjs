@@ -422,3 +422,34 @@ test("door-direction nakshatra diagnostic is exposed without becoming an exclusi
   assert.ok(!result.failed.includes("door-nakshatra"));
   assert.ok(result.missing.includes("griha-pravesha-rule-set-not-yet-public-approved"));
 });
+
+
+test("MC 13.6 Kalasha Chakra uses inclusive 27-star counting without Abhijit across all pairs",()=>{
+  const sectors=["मुख",...Array(4).fill("पूर्व"),...Array(4).fill("दक्षिण"),
+    ...Array(4).fill("पश्चिम"),...Array(4).fill("उत्तर"),...Array(4).fill("गर्भ"),
+    ...Array(3).fill("गुदा"),...Array(3).fill("कण्ठ")];
+  const results=["अग्निदाह",...Array(4).fill("उद्वसन"),...Array(4).fill("लाभ"),
+    ...Array(4).fill("श्री"),...Array(4).fill("कलह"),...Array(4).fill("विनाश"),
+    ...Array(3).fill("स्थैर्य"),...Array(3).fill("स्थिरत्व")];
+  for(let sun=1;sun<=27;sun++){
+    for(let n=1;n<=27;n++){
+      const moon=(sun+n-2)%27+1;
+      const row={...baseRow(),grahas:{sun:{nakshatra:sun},moon:{nakshatra:moon}}};
+      const check=grihaPraveshaSourceChecks(row).muhurtaChintamani1945.kalashaChakra;
+      assert.equal(check.distance,n);
+      assert.equal(check.sector,sectors[n-1]);
+      assert.equal(check.outcome,results[n-1]);
+      assert.equal(check.status,n<=5||(n>=14&&n<=21)?"excluded-by-this-cycle":"not-excluded-by-this-cycle");
+      assert.equal(check.appliedAsVeto,false);
+      assert.equal(check.countEvidence,"verified-explicit-commentary");
+      // The separate Abhijit flag does not change the ordinary 27-star index.
+      row.grahas.sun.abhijit=true;row.grahas.moon.abhijit=true;
+      assert.deepEqual(grihaPraveshaSourceChecks(row).muhurtaChintamani1945.kalashaChakra,check);
+    }
+  }
+  for(const invalid of [null,0,28,1.5,"1"]){
+    const row={grahas:{sun:{nakshatra:invalid},moon:{nakshatra:1}}};
+    assert.equal(grihaPraveshaSourceChecks(row).muhurtaChintamani1945.kalashaChakra.status,"unavailable");
+  }
+  assert.equal(grihaPraveshaSourceChecks({}).muhurtaChintamani1945.kalashaChakra.status,"unavailable");
+});
