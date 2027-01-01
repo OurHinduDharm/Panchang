@@ -118,3 +118,6 @@ Tirupati manuscript catalogue search results में *Phaladīpikā* / Mantre�
 
 ### 1 Jan 2027 follow-up
 Item 7's 26.6 commentary page is now independently and directly inspected; see [Ojha p.625 evidence note](2027-01-01-ojha-26-6-direct-image.md). A literal Sanskrit prāpti and explicit sixth numerical pair with 12 coexist in his text. Other older witnesses and G. S. Kapoor remain pending; no silent Sanskrit emendation.
+
+### 1 January 2027 — pre-Sastri primary Grantha witness located and inspected
+The 1922 Madras edition is now independently identified from its direct [title image, DLI 2015.486184 n1](https://archive.org/download/in.ernet.dli.2015.486184/page/n1.jpg). Direct [printed p.89 / n95 JPEG](https://archive.org/download/in.ernet.dli.2015.486184/page/n95.jpg) and the target crop establish the word prāpti-gai (प्राप्तिगै–) in Mercury 26.6; OCR is unusable for this Grantha print. Comparison with separately rendered Grantha word forms distinguishes prāpti from antya. This establishes the reading before the 1937 Devanagari edition, not a late typo, but does not prove an authorial archetype or settle the meaning against the independently verified later Hindi 11→12 table. The sixth pair remains absent from the executable baseline. [Detailed source/collation note](2027-01-01-grantha-1922-26-6-direct-image.md).
