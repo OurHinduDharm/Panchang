@@ -392,7 +392,7 @@
 
 ### GOCH-26-41 तथा अध्याय 23 — अष्टकवर्ग का वास्तविक दायरा
 
-**26.41 का पाठ (1950 scan के अनुसार):** `यत्राऽधिकविन्दवः स्युस्तत्र स्थितो गोचरतो ग्रहेन्द्रः । तद्वत्फलं प्राह शुभं व्ययारिस्थितो वाऽपि शुभं विधत्ते`। इस श्लोक-पाठ में `अष्टवर्गे` शब्द नहीं है; “in the Ashtakavarga” Sastri के अंग्रेज़ी अनुवाद में है। अधिक शुभ-बिन्दु वाली राशि में गोचर और 12/6/8 में भी शुभ फल का कथन है।
+**26.41 का पाठ (1950 scan एवं CSU पूर्ण पाठ; 1 जनवरी पुनः निरीक्षण):** `यत्राष्टवर्गेऽधिकबिन्दवः स्युस्तत्र स्थितो गोचरतो ग्रहेन्द्रः । तद्वत्फलं प्राह शुभं व्ययारिरन्ध्रस्थितो वाऽपि शुभं विधत्ते`। 1 जनवरी 2027 के प्रत्यक्ष पुनः निरीक्षण में `अष्टवर्गे` और `रन्ध्र` मुद्रित पाठ में समर्थित हैं; पूर्व संक्षिप्त OCR पठन superseded है। अधिक शुभ-बिन्दु वाली राशि में गोचर और 12/6/8 में भी शुभ फल का कथन है।
 
 **1950 edition के अध्याय 23 से प्राप्त संरचना:**
 - 23.1–2: अष्टकवर्ग को ग्रह-गोचर के शुभ-अशुभ फल जानने का साधन कहा गया है; जन्म समय की ग्रह-स्थितियों से राशि-चक्र बनाकर आठ संदर्भ (सात ग्रह + लग्न) के अनुसार बिन्दु-सारणी तैयार होती है।
@@ -420,7 +420,7 @@
 
 ### 26.41 — मूल उद्धरण-सुधार और BAV की ओर नया साक्ष्य (मूल पृष्ठ-चित्र: मुद्रित p. 303)
 
-पिछले उपखंड में 26.41 के संस्कृत उद्धरण में `अष्टवर्गे` शब्द जोड़ दिया गया था। यह 1950 scan के मूल श्लोक का अक्षरशः पाठ नहीं है। मुद्रित पृष्ठ 303 के scan image में पाठ `यत्राऽधिकविन्दवः स्युस्तत्र स्थितो गोचरतो ग्रहेन्द्रः । तद्वत्फलं प्राह शुभं व्ययारिस्थितो वाऽपि शुभं विधत्ते` पढ़ा जाता है। अतः उद्धरण को ऊपर उसी अनुसार सुधारा गया है। Sastri का अंग्रेज़ी अनुवाद इसे “Ashtakavarga” में अधिक benefic dots वाली राशियों के रूप में स्पष्ट करता है।
+1 जनवरी 2027 के पुनः निरीक्षण में पूर्व OCR-संक्षिप्त पठन सुधारा गया। मुद्रित पृष्ठ 303 की छवि तथा CSU के पूर्ण पाठ में `यत्राष्टवर्गेऽधिकबिन्दवः स्युस्तत्र स्थितो गोचरतो ग्रहेन्द्रः । तद्वत्फलं प्राह शुभं व्ययारिरन्ध्रस्थितो वाऽपि शुभं विधत्ते` समर्थित है; बीच के कुछ अक्षर scan में धुंधले हैं। Sastri का अंग्रेज़ी अनुवाद इसे “Ashtakavarga” में अधिक benefic dots वाली राशियों के रूप में स्पष्ट करता है।
 
 **BAV बनाम SAV पर cross-chapter संकेत:**
 - अध्याय 23, श्लोक 10 (मुद्रित p. 261) में Sastri स्पष्ट लिखते हैं कि ग्रह अपने जन्मकालीन राशि से निर्मित **अपने ही Ashtakavarga chart** में अधिक शुभ-बिन्दु वाली राशि से गोचर करे तो बहुत अच्छे फल देता है। यह ग्रह-विशिष्ट BAV का सीधा साक्ष्य है।
@@ -564,7 +564,7 @@
 - Thus 24.37–40 are SAV/combined-house-total and auspicious-activity selection rules.
 
 **Chapter 26.41 context:**
-- Exact 1950 Sanskrit scan text: `यत्राऽधिकविन्दवः स्युस्तत्र स्थितो गोचरतो ग्रहेन्द्रः । तद्वत्फलं प्राह शुभं व्ययारिस्थितो वाऽपि शुभं विधत्ते ॥४१॥`
+- 1950 scan (partly faded), corroborated by CSU full Sanskrit text: `यत्राष्टवर्गेऽधिकबिन्दवः स्युस्तत्र स्थितो गोचरतो ग्रहेन्द्रः । तद्वत्फलं प्राह शुभं व्ययारिरन्ध्रस्थितो वाऽपि शुभं विधत्ते ॥४१॥`
 - Sastri's 1950 translation says planets transiting Rasis with more benefic dots in the Ashtakavarga give good results, even when those Rasis are 12th, 6th or 8th.
 - Chapter 23.10 explicitly interprets a planet's transit through a Rasi containing many benefic dots in **its own Ashtakavarga chart** as producing very good results. Read together, this is the strongest source-supported reading of 26.41: the transiting planet's own BAV, not SAV.
 - Chapter 26.1 establishes Janma Chandra-rāśi as the principal reference for Gocharaphala. Therefore the 12th/6th/8th exception in 26.41 is most reasonably read relative to the natal Moon sign; this is contextual, not repeated explicitly in 26.41 itself.
@@ -1292,3 +1292,7 @@ The 1922 Madras edition is now independently identified from its direct [title i
 
 ### 1 January 2027 — Mercury 26.6 manuscript witness and paired diagnostic
 Direct EAP729/1/1/82 image 118 word-region supports prāpti-gai, agreeing with Madras 1922 and later Sanskrit witnesses. Nārada/Sastri-Ojha pairing 11→12 is a distinct interpretive tradition; do not attribute it to the literal Phaladīpikā reading. No authorial emendation or global policy is decided. The baseline's sixth pair stays excluded; an explicit research-only comparator now reports both 11→11 and 11→12 with source labels, no publication approval and the seven-graha Moon exception unchanged. See [new evidence and comparison note](notes/2027-01-01-eap-729-26-6-mercury-source-comparison.md).
+
+## 1 January 2027 — 26.41 text correction and separate BAV/SAV thresholds
+
+[1 Jan 2027 direct-scan and parallel-source review](notes/2027-01-01-26-41-bav-sav-boundary-source-review.md). Direct pages 261, 262 and 303 checked: 26.41 fuller wording restores the OCR omissions; 23.11 confirms 5 first favourable, 4 fear in Phaladīpikā. Jātaka Pārijāta 10.4/6/9 supports a distinct mixed-at-4 profile (digital text only). 23.20 >28 and <28 are strict, exactly 28 unresolved by that verse. Moon-relative 6/8/12 contextual; neither high BAV nor BPHS general precedence proves vedha cancellation. No integration into the Moon-sign-only MVP.

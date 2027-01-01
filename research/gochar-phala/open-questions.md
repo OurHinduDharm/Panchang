@@ -98,7 +98,7 @@
 
 ## 26.41 — अष्टकवर्ग संदर्भ पर refinement (25 दिसम्बर 2026)
 
-- **मूल पाठ-सुधार:** 1950 scan के मुद्रित पृष्ठ 303 में श्लोक 26.41 `यत्राऽधिकविन्दवः स्युस्तत्र स्थितो गोचरतो ग्रहेन्द्रः...` है; संस्कृत पंक्ति में `अष्टवर्गे` शब्द नहीं। “in the Ashtakavarga” Sastri का अनुवाद है।
+- **मूल पाठ-सुधार:** 1 जनवरी 2027 के प्रत्यक्ष पुनः निरीक्षण में 1950 मुद्रित पृ.303 तथा CSU पूर्ण पाठ `यत्राष्टवर्गेऽधिकबिन्दवः...व्ययारिरन्ध्रस्थितो...` का समर्थन करते हैं; OCR ने शब्द छोड़े थे।
 - **सबसे मजबूत कार्यशील पठन:** अध्याय 23.10 (मुद्रित p.261) ग्रह के अपने जन्मकालीन **भिन्नाष्टकवर्ग (BAV)** में अधिक बिन्दु वाली राशि से उसके गोचर को अच्छे फल से जोड़ता है। 23.20 (मुद्रित p.265) अलग से **सर्वाष्टकवर्ग (SAV)** और 28 से अधिक का स्पष्ट threshold देता है; 23.21 चन्द्र-आधारित बिन्दु-योग का पृथक नियम है। 26.41 में 28 नहीं दिया गया, इसलिए BAV उसका सबसे मजबूत संभावित संदर्भ है।
 - **स्थिति:** BAV को प्राथमिक शोध-परिकल्पना मानें; पूर्ण पुष्टि से पहले implementation नहीं। SAV >28 और 23.21 का चन्द्र-आधारित योग 26.41 पर स्वतः लागू न करें।
 - [ ] BAV interpretation को स्वतंत्र संस्कृत टीका/दूसरी edition से cross-check करें।
@@ -578,3 +578,12 @@ The 1922 Madras edition is now independently identified from its direct [title i
 
 ### 1 January 2027 — Mercury 26.6 manuscript witness and paired diagnostic
 Direct EAP729/1/1/82 image 118 word-region supports prāpti-gai, agreeing with Madras 1922 and later Sanskrit witnesses. Nārada/Sastri-Ojha pairing 11→12 is a distinct interpretive tradition; do not attribute it to the literal Phaladīpikā reading. No authorial emendation or global policy is decided. The baseline's sixth pair stays excluded; an explicit research-only comparator now reports both 11→11 and 11→12 with source labels, no publication approval and the seven-graha Moon exception unchanged. See [new evidence and comparison note](notes/2027-01-01-eap-729-26-6-mercury-source-comparison.md).
+
+## 1 January 2027 — 26.41 evidence refinement
+
+- [x] Reinspect Sastri 1950 p.303, p.261 and p.262 images; correct omitted OCR words, retain source-specific 4 vs 5 BAV distinction.
+- [x] Record digital Jātaka Pārijāta 10.4/6/9/11 parallel, BPHS 72.30–31, and separate 23.20 strict boundary: 28 equality not stated.
+- [ ] Direct p.265 scan and JP/BPHS printed witnesses; independent commentary and BAV/vedha/dignity precedence; no automatic cross-layer override.
+- [ ] Full natal-chart context and implementation validation before any BAV/SAV integration. Moon-sign-only MVP remains unchanged.
+
+[1 Jan 2027 direct-scan and parallel-source review](notes/2027-01-01-26-41-bav-sav-boundary-source-review.md).
