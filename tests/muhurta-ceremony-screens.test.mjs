@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds} from "../muhurta-ceremony-screens.mjs";
+import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds,mandavyaNakshatraScreen,mandavyaNakshatraActivityIds} from "../muhurta-ceremony-screens.mjs";
 test("source-specific khata: 36 solar sign/activity pairs for each of two witnesses",()=>{
  assert.deepEqual(khataCornerSourceIds,["muhurtraj-p195","piyushadhara-mc12-19"]);
  // Independent expected table by printed source sign groups:
@@ -282,4 +282,38 @@ test("Vidyarambha returned source evidence cannot mutate the canonical witnesses
  userCopy.nakshatraWitnesses.pop();
  userCopy.pending.push("forged-source");
  assert.deepEqual(ceremonyScreen("vidyarambha",args),before);
+});
+
+test("Mandavya scan-specific face indication: 27 nakshatras for each of three separate acts",()=>{
+ const expected=["lateral","down","down","up","lateral","up","lateral","up","down","down","down","up","lateral","lateral","lateral","down","lateral","lateral","down","down","up","up","up","up","down","up","lateral"];
+ assert.deepEqual(mandavyaNakshatraActivityIds,["khata","shilanyasa","patta"]);
+ for(const activity of mandavyaNakshatraActivityIds){
+  assert.ok(!ceremonyScreenIds.includes(activity));
+  assert.throws(()=>ceremonyScreen(activity,{}));
+  let matched=0;
+  const requiredFace=activity==="khata"?"down":"up";
+  for(let nakshatra=0;nakshatra<27;nakshatra++){
+   const r=mandavyaNakshatraScreen(activity,{nakshatra});
+   assert.equal(r.face,expected[nakshatra]);
+   assert.equal(r.requiredFace,requiredFace);
+   const matches=expected[nakshatra]===requiredFace;
+   assert.equal(r.matches,matches);
+   assert.equal(r.status,matches?"incomplete":"not-indicated-by-source");
+   assert.equal(r.scope,"nakshatra-face-only");
+   assert.equal(r.evidenceStatus,"verified-scan");
+   assert.deepEqual(r.missing,[]);
+   assert.ok(r.pending.length);
+   if(matches)matched++;
+  }
+  assert.equal(matched,9);
+  for(const input of [{},{nakshatra:null}]){
+   const r=mandavyaNakshatraScreen(activity,input);
+   assert.equal(r.matches,null);assert.equal(r.face,null);
+   assert.equal(r.status,"incomplete");assert.deepEqual(r.missing,["nakshatra"]);
+  }
+  for(const nakshatra of [-1,27,NaN,Infinity,4.5,"4",false])
+   assert.throws(()=>mandavyaNakshatraScreen(activity,{nakshatra}),RangeError);
+ }
+ for(const activity of ["bhumi-pujana","stambha","house","temple","toString",null])
+  assert.throws(()=>mandavyaNakshatraScreen(activity,{}),RangeError);
 });
