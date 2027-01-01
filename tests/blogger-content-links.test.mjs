@@ -97,3 +97,11 @@ test("every remaining public HTML entry point loads the guarded link installer",
  const eclipse=await readFile(new URL("../eclipse-panchang.js",import.meta.url),"utf8");
  assert.match(eclipse,/blogger-content-links\\.mjs/);
 });
+
+test("Grahan Panchang installs the helper only after its host policy passes",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const source=await readFile(new URL("../eclipse-panchang.js",import.meta.url),"utf8");
+ const guard=source.indexOf('if(!permitPublicWidget(window,document,"#ohd-eclipse-panchang"');
+ const install=source.indexOf("module.installBloggerContentAnchors(document)");
+ assert.ok(guard>=0&&install>guard,"the page must pass host validation before installing link rewriting");
+});
