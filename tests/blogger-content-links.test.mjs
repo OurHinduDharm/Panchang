@@ -1,0 +1,80 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {bloggerContentAnchorUrl,installBloggerContentAnchors} from "../blogger-content-links.mjs";
+
+const origin="https://ourhindudharm.blogspot.com";
+
+test("Blogger page links gain the main-content fragment without losing query parameters",()=>{
+ assert.equal(bloggerContentAnchorUrl(origin+"/p/panchang-today.html?m=1"),origin+"/p/panchang-today.html?m=1#ohd-content");
+ assert.equal(bloggerContentAnchorUrl(origin+"/p/masik-vrat-parv.html?year=2027&month=02"),origin+"/p/masik-vrat-parv.html?year=2027&month=02#ohd-content");
+ assert.equal(bloggerContentAnchorUrl("http://ourhindudharm.blogspot.com/2014/04/example.html?m=1"),"http://ourhindudharm.blogspot.com/2014/04/example.html?m=1#ohd-content");
+ assert.equal(bloggerContentAnchorUrl(origin+"/"),origin+"/#ohd-content");
+});
+
+test("meaningful section fragments and non-navigation URLs are preserved",()=>{
+ for(const href of [
+  origin+"/p/shubh-muhurat.html#special-punya-kaal",
+  origin+"/p/janma-nakshatra.html?nakshatra=3#jnProfileCard",
+  origin+"/p/krishi-panchang.html#ohd-content",
+  "https://ourhindudharm.github.io/Panchang/",
+  "https://example.com/p/example.html",
+  origin+"/feeds/posts/default",
+  origin+"/search/label/व्रत",
+  origin+"/panchang-today.html.js",
+  "javascript:alert(1)"
+ ]) assert.equal(bloggerContentAnchorUrl(href),href,href);
+});
+
+test("anchors already in the page and anchors inserted later are handled once",()=>{
+ const observers=[];
+ class FakeObserver{
+  constructor(callback){this.callback=callback;observers.push(this)}
+  observe(root,options){this.root=root;this.options=options}
+  disconnect(){this.disconnected=true}
+ }
+ function makeAnchor(href,skip=false){
+  const attrs={href};
+  if(skip)attrs["data-ohd-no-content-anchor"]="";
+  return {
+   nodeType:1,
+   matches(selector){return selector==="a[href]"&&!!attrs.href},
+   hasAttribute(name){return Object.hasOwn(attrs,name)},
+   getAttribute(name){return attrs[name]??null},
+   setAttribute(name,value){attrs[name]=value},
+   attrs
+  };
+ }
+ const links=[makeAnchor(origin+"/p/panchang-today.html?m=1"),makeAnchor(origin+"/p/shubh-muhurat.html#special-punya-kaal"),makeAnchor(origin+"/p/krishi-panchang.html",true)];
+ const documentRoot={
+  nodeType:9,baseURI:origin+"/p/index.html",documentElement:{},
+  defaultView:{MutationObserver:FakeObserver},
+  querySelectorAll(selector){return selector==="a[href]"?links:[]}
+ };
+ const stop=installBloggerContentAnchors(documentRoot);
+ assert.equal(links[0].attrs.href,origin+"/p/panchang-today.html?m=1#ohd-content");
+ assert.equal(links[1].attrs.href,origin+"/p/shubh-muhurat.html#special-punya-kaal");
+ assert.equal(links[2].attrs.href,origin+"/p/krishi-panchang.html");
+ const later=makeAnchor(origin+"/p/masik-vrat-parv.html?m=1");
+ observers[0].callback([{type:"childList",addedNodes:[later]}]);
+ assert.equal(later.attrs.href,origin+"/p/masik-vrat-parv.html?m=1#ohd-content");
+ const changed=makeAnchor("https://example.com/");
+ changed.attrs.href=origin+"/p/grahan-panchang.html";
+ observers[0].callback([{type:"attributes",target:changed,addedNodes:[]}]);
+ assert.equal(changed.attrs.href,origin+"/p/grahan-panchang.html#ohd-content");
+ assert.equal(installBloggerContentAnchors(documentRoot),stop,"installation is idempotent");
+ stop();assert.equal(observers[0].disconnected,true);
+});
+
+test("all public page entry points install the shared link policy",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ for(const file of ["app.js","monthly-vrat-parv-widget.js","festival-widget.js","annual-tara-city-page.mjs","krishi-panchang-page.mjs","shubh-muhurat-page.mjs"]){
+  const source=await readFile(new URL("../"+file,import.meta.url),"utf8");
+  assert.match(source,/blogger-content-links\.mjs/,file);
+ }
+ const janma=await readFile(new URL("../janma-nakshatra.html",import.meta.url),"utf8");
+ assert.match(janma,/blogger-content-links-init\.mjs/);
+ for(const file of ["shubh-muhurat","krishi-panchang"]){
+  const snippet=await readFile(new URL("../docs/"+file+"-blogger-snippet.html",import.meta.url),"utf8");
+  assert.match(snippet,/blogger-content-links-init\.mjs/);
+ }
+});
