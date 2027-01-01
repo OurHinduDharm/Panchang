@@ -30,7 +30,20 @@ export function publicPurchaseDay(day,expectedDate){
 function nakshatraParts(rows){
  if(!Array.isArray(rows)||!rows.length)return null;
  const out=[];
- for(const r of rows){if(!r||!Number.isInteger(r.index)||r.index<0||r.index>107||!Number.isSafeInteger(r.start)||!Number.isSafeInteger(r.end)||r.start>=r.end)return null;const index=Math.floor(r.index/4),last=out.at(-1);if(last?.index===index&&last.end===r.start)last.end=r.end;else out.push({start:r.start,end:r.end,index})}
+ let previous=null;
+ for(const r of rows){
+  if(!r||!Number.isInteger(r.index)||r.index<0||r.index>107||
+     !Number.isSafeInteger(r.start)||!Number.isSafeInteger(r.end)||r.start>=r.end)return null;
+  // Sun and Moon come from forward-only 108-part solar/lunar partitions.
+  // Check continuity BEFORE coalescing quarters into 27 nakshatras:
+  // a skipped, repeated or reversed quarter inside a star can otherwise
+  // disappear during coalescing and wrongly certify a complete window.
+  if(previous&&(r.start!==previous.end||r.index!==(previous.index+1)%108))return null;
+  const index=Math.floor(r.index/4),last=out.at(-1);
+  if(last?.index===index&&last.end===r.start)last.end=r.end;
+  else out.push({start:r.start,end:r.end,index});
+  previous=r;
+ }
  return out;
 }
 // Both public activities require complete, ordered local solar boundaries

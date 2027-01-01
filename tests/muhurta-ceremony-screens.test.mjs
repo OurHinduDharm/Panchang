@@ -267,3 +267,19 @@ test("first stone invalid numeric indices are rejected without silently normaliz
  for(const id of shilanyasaScreenIds)for(const input of [{nakshatra:-1},{nakshatra:27},{nakshatra:4.5},{nakshatra:"4"},{tithi:30},{tithi:-1},{lagna:0},{lagna:13}])
   assert.throws(()=>shilanyasaScreen(id,input),RangeError);
 });
+
+test("Vidyarambha returned source evidence cannot mutate the canonical witnesses or anadhyaya defaults",()=>{
+ const args={tithi:1,weekday:4,nakshatra:0,lagna:2,ayana:"U"};
+ const before=structuredClone(ceremonyScreen("vidyarambha",args));
+ const userCopy=ceremonyScreen("vidyarambha",args);
+ userCopy.weekdayWitnesses[0].weekdays.splice(0,4,6);
+ userCopy.tithiWitnesses[0].rootDerived.push(15);
+ userCopy.sourceScanProvenance[0].scanLeaves[0]="wrong-leaf";
+ userCopy.planetaryHouseWitnesses[2].houseRules[0].houses.push(10);
+ userCopy.anadhyayaPolicyProfiles.defaultProfile="strict_vasishtha_prev_next_day";
+ userCopy.anadhyayaPolicyProfiles.profiles[0].enabledByDefault=true;
+ userCopy.anadhyayaRuleMatrix[0].texts.length=0;
+ userCopy.nakshatraWitnesses.pop();
+ userCopy.pending.push("forged-source");
+ assert.deepEqual(ceremonyScreen("vidyarambha",args),before);
+});
