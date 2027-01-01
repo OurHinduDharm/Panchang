@@ -75,3 +75,32 @@ test("portable longitude wraps when arcsecond rounding reaches 360 degrees", asy
   assert.equal(record.siderealArcsecPerDay, 0);
   assert.equal(record.pada, p.pada);
 });
+
+test("same UTC instant and TT preserve geocentric sphuta across observers and UT1, while lagna uses its own frame",async()=>{
+  const {createSky}=await import("../muhurta-engine/astronomy.mjs");
+  const observer={latitude:29.5828,longitude:80.2182,elevation:1650};
+  const other={latitude:19.076,longitude:72.8777,elevation:14};
+  const sky=(location,ut1)=>createSky({astronomy:A,panchang:P,observer:location,nodeModel:"Mean",
+    timeAt:()=>({ttMinusUtcSeconds:offset,ut1MinusUtcSeconds:ut1,timeSource:"test TT/UT1 witness"})});
+  const instant=Date.parse("2026-03-21T03:00:00Z");
+  assert.equal(instant,Date.parse("2026-03-21T08:30:00+05:30"));
+  const first=sky(observer,0).snapshot(instant,{speed:true});
+  const changedObserver=sky(other,0).snapshot(instant,{speed:true});
+  const changedUt1=sky(observer,0.5).snapshot(instant,{speed:true});
+  const geocentric=chart=>chart.positions.map(p=>[p.id,p.longitude,p.tropical,p.rashi,p.nakshatra,p.pada]);
+  assert.deepEqual(geocentric(first),geocentric(changedObserver));
+  assert.deepEqual(geocentric(first),geocentric(changedUt1));
+  assert.deepEqual(first.limbs,changedObserver.limbs);
+  assert.deepEqual(first.limbs,changedUt1.limbs);
+  assert.notEqual(first.lagna.longitude,changedObserver.lagna.longitude);
+  assert.notEqual(first.lagna.longitude,changedUt1.lagna.longitude);
+  const delta=signedDegrees(changedUt1.frames.greenwichApparentSiderealDegrees-first.frames.greenwichApparentSiderealDegrees);
+  assert.ok(Math.abs(delta-360*1.00273781191135448*0.5/86400)<1e-8);
+  assert.equal(changedUt1.frames.timeSource,"test TT/UT1 witness");
+  assert.equal(changedUt1.frames.ut1MinusUtcSeconds,0.5);
+  assert.equal(changedUt1.frames.ttMinusUtcSeconds,offset);
+  assert.equal(changedUt1.provenance.frame,"geocentric true ecliptic and equinox of date");
+  const undocumented=createSky({astronomy:A,panchang:P,observer,nodeModel:"Mean",
+    timeAt:()=>({ttMinusUtcSeconds:offset,ut1MinusUtcSeconds:0})});
+  assert.throws(()=>undocumented.epoch(instant),/timescale provenance/);
+});
