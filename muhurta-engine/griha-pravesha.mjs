@@ -139,13 +139,13 @@ export function grihaPraveshaDoorNakshatraCheck(doorDirection,nakshatraIndex){
     throw new RangeError("nakshatraIndex must be 0..26");
   if(doorDirection==null||nakshatraIndex==null)
     return {status:"unavailable",doorDirection:doorDirection??null,
-      nakshatraIndex:nakshatraIndex??null,allowed:doorDirection==null?null:DOOR_NAKSHATRA[doorDirection],
+      nakshatraIndex:nakshatraIndex??null,allowed:doorDirection==null?null:[...DOOR_NAKSHATRA[doorDirection]],
       applicability:"entry-type-scope-to-confirm",appliedAsVeto:false,
       source:"MC 13.5; Piyushadhara 1945 printed p.447 (scan 463)"};
   const allowed=DOOR_NAKSHATRA[doorDirection];
   return {
     status:allowed.includes(nakshatraIndex)?"matches":"does-not-match",
-    doorDirection,nakshatraIndex,allowed,
+    doorDirection,nakshatraIndex,allowed:[...allowed],
     applicability:"entry-type-scope-to-confirm",
     appliedAsVeto:false,
     source:"MC 13.5; Piyushadhara 1945 printed p.447 (scan 463)"
@@ -165,9 +165,9 @@ export function grihaPraveshaDirectionChecks({doorDirection,tithiPhase,sunHouse}
     doorDirection,
     directionName:tithiRule.name,
     tithi:{status:tithiPhase==null?"unavailable":tithiRule.tithis.includes(tithiPhase)?"matches":"does-not-match",
-      group:tithiRule.group,allowed:tithiRule.tithis,actual:tithiPhase??null},
+      group:tithiRule.group,allowed:[...tithiRule.tithis],actual:tithiPhase??null},
     vamaSurya:{status:sunHouse==null?"unavailable":sunAllowed.includes(sunHouse)?"matches":"does-not-match",
-      allowed:sunAllowed,actual:sunHouse??null},
+      allowed:[...sunAllowed],actual:sunHouse??null},
     source:"MC 13.5; Piyushadhara 1945 pp.444–445",
     appliedAsVeto:false
   };
@@ -198,7 +198,9 @@ export function cyclicNakshatraDistance(from,to,count=27){
   return ((to-from+count)%count)+1;
 }
 function blockedRange(distance,ranges){
-  return ranges.find(([start,end])=>distance>=start&&distance<=end)??null;
+  const match=ranges.find(([start,end])=>distance>=start&&distance<=end);
+  // Never expose the nested internal rule arrays through returned diagnostics.
+  return match?[...match]:null;
 }
 function cycleResult(distance,ranges){
   if(distance===null)return {status:"unavailable",distance:null,blockedRange:null};
@@ -255,14 +257,14 @@ export function grihaPraveshaSourceChecks(row){
       vrishaVastu:{
         fourFourFive:{
           ...cycleResult(distance27,VRISHA_27_BLOCKS),
-          blockedRanges:VRISHA_27_BLOCKS,
+          blockedRanges:VRISHA_27_BLOCKS.map(range=>[...range]),
           applicability:"griharambha-and-pravesha",
           useForPravesha:true,
           interpretationSource:"Dharmasindhu §135.7 dual reference; Muhurtamartanda 6.6 commentary"
         },
         sevenElevenTen:{
           ...cycleResult(distance28,VRISHA_28_BLOCKS),
-          blockedRanges:VRISHA_28_BLOCKS,
+          blockedRanges:VRISHA_28_BLOCKS.map(range=>[...range]),
           convention:"28-star cycle with Abhijit inserted after Uttara Ashadha",
           applicability:"griharambha-only; do not apply to Griha Pravesha",
           useForPravesha:false,
@@ -271,7 +273,7 @@ export function grihaPraveshaSourceChecks(row){
       },
       ghataChakra:{
         ...ghataResult(distance27),
-        blockedRanges:GHATA_BLOCKS,
+        blockedRanges:GHATA_BLOCKS.map(range=>[...range]),
         countConvention:"27-star Kumbha sequence, without separate Abhijit insertion",
         applicability:"griha-pravesha",
         useForPravesha:true,

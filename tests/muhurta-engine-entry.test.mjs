@@ -453,3 +453,43 @@ test("MC 13.6 Kalasha Chakra uses inclusive 27-star counting without Abhijit acr
   }
   assert.equal(grihaPraveshaSourceChecks({}).muhurtaChintamani1945.kalashaChakra.status,"unavailable");
 });
+
+
+test("Returned Griha Pravesha source metadata cannot corrupt subsequent calculations",()=>{
+  const row={...baseRow(),grahas:{
+    sun:{nakshatra:1,abhijit:false},moon:{nakshatra:4,abhijit:false}
+  }};
+  const before=structuredClone(grihaPraveshaSourceChecks(row));
+  const exposed=grihaPraveshaSourceChecks(row);
+  exposed.dharmasindhu1888.vrishaVastu.fourFourFive.blockedRange[0]=5;
+  exposed.dharmasindhu1888.vrishaVastu.fourFourFive.blockedRanges[1][0]=1;
+  exposed.dharmasindhu1888.vrishaVastu.sevenElevenTen.blockedRange[0]=5;
+  exposed.dharmasindhu1888.vrishaVastu.sevenElevenTen.blockedRanges[1][0]=1;
+  exposed.dharmasindhu1888.ghataChakra.blockedRanges[0][0]=5;
+  exposed.dharmasindhu1888.ghataChakra.blockedRange[1]=1;
+  exposed.muhurtaChintamani1945.kalashaChakra.blockedRange[0]=6;
+  assert.deepEqual(grihaPraveshaSourceChecks(row),before);
+  assert.equal(grihaPraveshaSourceChecks(row).dharmasindhu1888.vrishaVastu.fourFourFive.status,"excluded-by-this-cycle");
+  assert.equal(grihaPraveshaSourceChecks(row).dharmasindhu1888.ghataChakra.status,"excluded-by-this-cycle");
+  assert.deepEqual(grihaPraveshaSourceChecks(row).muhurtaChintamani1945.kalashaChakra.blockedRange,[1,5]);
+});
+
+test("Returned direction and nakshatra metadata cannot modify subsequent matches",()=>{
+  for(const [door,tithi,sunHouse,nakshatra] of [
+    ["east",5,8,3],["south",1,5,11],["west",2,2,16],["north",3,11,25]
+  ]){
+    const request={doorDirection:door,tithiPhase:tithi,sunHouse};
+    const before=structuredClone(grihaPraveshaDirectionChecks(request));
+    const exposed=grihaPraveshaDirectionChecks(request);
+    exposed.tithi.allowed[0]=99;
+    exposed.vamaSurya.allowed[0]=99;
+    assert.deepEqual(grihaPraveshaDirectionChecks(request),before);
+    assert.equal(grihaPraveshaDirectionChecks(request).tithi.status,"matches");
+    assert.equal(grihaPraveshaDirectionChecks(request).vamaSurya.status,"matches");
+    const n=grihaPraveshaDoorNakshatraCheck(door,nakshatra);
+    n.allowed[0]=99;
+    const unavailable=grihaPraveshaDoorNakshatraCheck(door,null);
+    unavailable.allowed[0]=99;
+    assert.equal(grihaPraveshaDoorNakshatraCheck(door,nakshatra).status,"matches");
+  }
+});
