@@ -1,4 +1,5 @@
 import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
+import {installBloggerContentAnchors} from "./blogger-content-links.mjs";
 import { bhadraDisplayState, selectBhadraInterval, findBhadraTithi, bhadraResidencePeriods, bhadraDisplayWithResidence } from "./bhadra-display-policy.mjs";
 import { normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 import { resolveCityObserver } from "./panchang-city-observer.mjs";
@@ -21,6 +22,7 @@ import {
 
 import {permitPublicWidget} from "./public-host-guard.mjs";
 if(!permitPublicWidget(window,document,"#ohdPanchang","https://ourhindudharm.blogspot.com/p/panchang-today.html"))throw new Error("Unauthorized Panchang host");
+installBloggerContentAnchors(document);
 const dedicatedSankalpView = document.getElementById("ohdPanchang")?.dataset?.ohdView === "sankalp";
 // Keep the older Android preview's direct GitHub hash working during migration.
 const legacySankalpView = window.location?.origin === "https://ourhindudharm.github.io" &&
