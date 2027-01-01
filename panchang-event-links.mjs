@@ -40,6 +40,7 @@ export function buildPanchangEventUrl(baseUrl, date, location) {
   const elevationStatus = location?.elevationStatus || "provided";
   if (!["provided", "estimated"].includes(elevationStatus)) throw new Error("Observer elevation is unverified");
   const url = new URL(baseUrl);
+  if (url.origin === "https://ourhindudharm.blogspot.com" && !url.hash) url.hash = "ohd-content";
   clearPanchangLinkLocation(url);
   url.searchParams.set("date", date);
   for (const [key, value] of Object.entries({lat: location.latitude, lon: location.longitude,
