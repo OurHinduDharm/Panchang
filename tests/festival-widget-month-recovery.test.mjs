@@ -3,9 +3,11 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
 import {permitPublicWidget} from "../public-host-guard.mjs";
+import {publicReferenceUrl} from "../public-reference-links.mjs";
 import { inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards } from "../festival-public-scope.mjs";
 
 const source = (await readFile(new URL("../festival-widget.js", import.meta.url), "utf8"))
+  .replace(/^import \{publicReferenceUrl\}[^\n]+\n/m, "")
   .replace(/^import \{permitPublicWidget\}[^\n]+\n/m, "")
   .replace(/^import \{inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards\}[^\n]+\n/m, "")
   .replace(/const tithiVyaptiModulePromise = import\([^\n]+\n[^\n]+\n  \}\);/,
@@ -35,9 +37,9 @@ function fixture(fetchMonth, day = 25) {
   runInNewContext(source, {
     URL, Date: AugustDate, console, AbortController, setTimeout, clearTimeout,
     setInterval(fn){intervals.push(fn);}, window:win,
-    permitPublicWidget, inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards,
+    publicReferenceUrl, permitPublicWidget, inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards,
     Node: {TEXT_NODE:3,ELEMENT_NODE:1},
-    document: {visibilityState:"visible",addEventListener(event,fn){listeners[event]=fn;},getElementById: () => mount, createElement(tag) {
+    document: {baseURI:"https://ourhindudharm.blogspot.com/",visibilityState:"visible",addEventListener(event,fn){listeners[event]=fn;},getElementById: () => mount, createElement(tag) {
       const el=node();
       Object.defineProperty(el,"isConnected",{get:()=>Boolean(find(n=>n===el))});
       el.focus=options=>{focused={el,options};};
