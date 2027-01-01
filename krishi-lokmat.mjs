@@ -1,6 +1,6 @@
 // Only sayings with explicit, computable Panchang conditions are selectable.
 // Traditional attribution is recorded separately from proof of individual authorship.
-import {getWeekdayForIsoDate} from "./location-timezone.mjs";
+import {getWeekdayForIsoDate,getIsoDateInTimeZone} from "./location-timezone.mjs";
 export const folkProfiles=Object.freeze({
  // पहले बार-बार मिलने वाले नक्षत्र/सौर संकेत; दुर्लभ तिथि-संयोग अंत में।
   folkChitraAdra:Object.freeze({
@@ -51,13 +51,22 @@ function pieces(rows,start,end,size){
  }
  return cursor===end;
 }
-export function folkDay({activity,date,sunrise,sunset,intervals,masa}){
- const profile=folkProfiles[activity],basis=profile?.panchangBasis;
- if(!profile||typeof date!=="string"||!Number.isSafeInteger(sunrise)||!Number.isSafeInteger(sunset)||sunrise>=sunset||!intervals)return null;
+// The folk-search page tries alternate noon/morning/evening anchors when
+// Panchang cannot provide a day. A stale provider response for a different
+// civil date is not evidence of a match (nor of no match) on this date.
+export function folkDay({activity,date,sunrise,sunset,intervals,masa}={}){
+ if(typeof activity!=="string"||!Object.hasOwn(folkProfiles,activity)||
+    typeof date!=="string"||!Number.isSafeInteger(sunrise)||!Number.isSafeInteger(sunset)||
+    sunrise>=sunset||sunset-sunrise>86400000||!intervals)return null;
+ try{
+  if(getIsoDateInTimeZone(sunrise,"Asia/Kolkata")!==date||
+     getIsoDateInTimeZone(sunset,"Asia/Kolkata")!==date)return null;
+ }catch{return null}
+ const profile=folkProfiles[activity],basis=profile.panchangBasis;
  const windows=[],result={status:"calculated",sunrise,sunset,windows,prohibited:[]};
  if(basis.type==="lunar-conjunction"){
   const {tithis,nakshatras}=intervals;
-  if(!pieces(tithis,sunrise,sunset,30)||!pieces(nakshatras,sunrise,sunset,27)||!Number.isInteger(masa?.index)||typeof masa.isAdhika!=="boolean")return null;
+  if(!pieces(tithis,sunrise,sunset,30)||!pieces(nakshatras,sunrise,sunset,27)||!Number.isInteger(masa?.index)||masa.index<0||masa.index>11||typeof masa.isAdhika!=="boolean")return null;
   if(masa.index!==basis.masa||masa.isAdhika)return result;
   for(const t of tithis)for(const n of nakshatras){
    const start=Math.max(t.start,n.start),end=Math.min(t.end,n.end);
@@ -67,7 +76,7 @@ export function folkDay({activity,date,sunrise,sunset,intervals,masa}){
  }
  if(basis.type==="lunar-weekday"){
   const {tithis}=intervals;
-  if(!pieces(tithis,sunrise,sunset,30)||!Number.isInteger(masa?.index)||typeof masa.isAdhika!=="boolean")return null;
+  if(!pieces(tithis,sunrise,sunset,30)||!Number.isInteger(masa?.index)||masa.index<0||masa.index>11||typeof masa.isAdhika!=="boolean")return null;
   if(masa.index!==basis.masa||masa.isAdhika||getWeekdayForIsoDate(date)!==basis.weekday)return result;
   for(const t of tithis)if(t.index===basis.tithi)windows.push({start:t.start,end:t.end,tithi:t.index,weekday:basis.weekday,masaIndex:masa.index});
   return result;
