@@ -90,7 +90,7 @@ try{
   assert.equal(await card.count(),1);
   assert.equal(await panel.isVisible(),false);
   assert.equal(chartRequests.length,0,"no chart modules even after scrolling to footer");
-  assert.equal(await card.getByRole("link",{name:"अपनी जन्म कुण्डली बनाएँ ›"}).getAttribute("href"),"https://ourhindudharm.blogspot.com/p/janam-kundli.html");
+  assert.equal(await card.getByRole("link",{name:"अपनी जन्म कुण्डली बनाएँ ›"}).getAttribute("href"),"https://ourhindudharm.blogspot.com/p/janam-kundli.html#ohd-content");
   const book=card.getByRole("button",{name:"दैनिक कुण्डली का अर्थ जानें"});
   await book.click();
   const dialog=page.locator("#ohd-panchang-gyan");
