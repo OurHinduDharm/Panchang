@@ -3,8 +3,18 @@ import assert from "node:assert/strict";
 import {folkDay,folkProfiles} from "../krishi-lokmat.mjs";
 import {searchMuhurtaRange} from "../muhurta-range-search.mjs";
 const part=(index,start=0,end=100)=>({index,start,end});
+// The small synthetic partitions are offsets from the actual requested
+// local sunrise. Keep their arithmetic assertions readable while exercising
+// the same civil-day validation as a real provider.
 const day={sunrise:0,sunset:100};
-const bhado=(tithis,nakshatras,masa={index:5,isAdhika:false})=>folkDay({...day,date:"2027-09-01",activity:"folkBhado",intervals:{tithis,nakshatras},masa});
+function relativeFolkDay(input){
+ const anchor=Date.parse(input.date+"T06:00:00+05:30");
+ const intervals=Object.fromEntries(Object.entries(input.intervals).map(([kind,rows])=>
+  [kind,rows.map(row=>({...row,start:row.start+anchor,end:row.end+anchor}))]));
+ const result=folkDay({...input,sunrise:anchor+input.sunrise,sunset:anchor+input.sunset,intervals});
+ return result&&{...result,windows:result.windows.map(row=>({...row,start:row.start-anchor,end:row.end-anchor}))};
+}
+const bhado=(tithis,nakshatras,masa={index:5,isAdhika:false})=>relativeFolkDay({...day,date:"2027-09-01",activity:"folkBhado",intervals:{tithis,nakshatras},masa});
 
 test("only Panchang-computable folk sayings are selectable and fully documented",()=>{
  assert.deepEqual(Object.keys(folkProfiles),["folkChitraAdra","folkKanyaMeena","folkBhado","folkAkshaya"]);
@@ -31,7 +41,7 @@ test("wrong fortnight, month and intercalary month are not prohibitions",()=>{
 });
 
 test("Akshaya Tritiya saying requires Vaishakha Shukla Tritiya and Thursday",()=>{
- const run=(masa,weekday,tithis)=>folkDay({ ...day,date:weekday,activity:"folkAkshaya",masa,intervals:{tithis} });
+ const run=(masa,weekday,tithis)=>relativeFolkDay({ ...day,date:weekday,activity:"folkAkshaya",masa,intervals:{tithis} });
  assert.deepEqual(run({index:1,isAdhika:false},"2027-04-29",[part(1,0,20),part(2,20)]).windows,[{start:20,end:100,tithi:2,weekday:4,masaIndex:1}]);
  assert.deepEqual(run({index:1,isAdhika:false},"2027-04-28",[part(2)]).windows,[]);
  assert.deepEqual(run({index:2,isAdhika:false},"2027-04-29",[part(2)]).windows,[]);
@@ -39,17 +49,17 @@ test("Akshaya Tritiya saying requires Vaishakha Shukla Tritiya and Thursday",()=
 });
 
 test("Kanya and Meena solar signs show only their own crop windows",()=>{
- const kanya=folkDay({...day,date:"2027-09-17",activity:"folkKanyaMeena",intervals:{sunSigns:[part(4,0,20),part(5,20,70),part(6,70)]}});
- const meena=folkDay({...day,date:"2027-03-17",activity:"folkKanyaMeena",intervals:{sunSigns:[part(10,0,20),part(11,20,70),part(0,70)]}});
+ const kanya=relativeFolkDay({...day,date:"2027-09-17",activity:"folkKanyaMeena",intervals:{sunSigns:[part(4,0,20),part(5,20,70),part(6,70)]}});
+ const meena=relativeFolkDay({...day,date:"2027-03-17",activity:"folkKanyaMeena",intervals:{sunSigns:[part(10,0,20),part(11,20,70),part(0,70)]}});
  assert.deepEqual(kanya.windows,[{start:20,end:70,solarSign:5,crop:"धान"}]);
  assert.deepEqual(meena.windows,[{start:20,end:70,solarSign:11,crop:"जौ"}]);
 });
 
 test("unsupported saying and incomplete interval coverage stay unavailable",()=>{
- assert.equal(folkDay({...day,date:"2027-09-01",activity:"folkArdra",intervals:{sunNakshatras:[part(5)]}}),null);
+ assert.equal(relativeFolkDay({...day,date:"2027-09-01",activity:"folkArdra",intervals:{sunNakshatras:[part(5)]}}),null);
  assert.equal(bhado([part(5,1)],[part(16)]),null);
  assert.equal(bhado([part(5)],[part(27)]),null);
- assert.equal(folkDay({...day,date:"2027-09-01",activity:"folkKanyaMeena",intervals:{sunSigns:[part(12)]}}),null);
+ assert.equal(relativeFolkDay({...day,date:"2027-09-01",activity:"folkKanyaMeena",intervals:{sunSigns:[part(12)]}}),null);
 });
 
 test("tithi and Anuradha transitions are intersected before the next-time search",async()=>{
@@ -72,10 +82,32 @@ test("tithi and Anuradha transitions are intersected before the next-time search
 });
 
 test("Chitra wheat and Ardra paddy folk saying returns each crop only in its own nakshatra",()=>{
- const chitra=folkDay({...day,date:"2027-06-22",activity:"folkChitraAdra",intervals:{nakshatras:[part(12,0,20),part(13,20,60),part(14,60)]}});
- const ardra=folkDay({...day,date:"2027-06-23",activity:"folkChitraAdra",intervals:{nakshatras:[part(4,0,20),part(5,20,60),part(6,60)]}});
+ const chitra=relativeFolkDay({...day,date:"2027-06-22",activity:"folkChitraAdra",intervals:{nakshatras:[part(12,0,20),part(13,20,60),part(14,60)]}});
+ const ardra=relativeFolkDay({...day,date:"2027-06-23",activity:"folkChitraAdra",intervals:{nakshatras:[part(4,0,20),part(5,20,60),part(6,60)]}});
  assert.deepEqual(chitra.windows,[{start:20,end:60,nakshatra:13,crop:"गेहूँ",activity:"बुवाई"}]);
  assert.deepEqual(ardra.windows,[{start:20,end:60,nakshatra:5,crop:"धान",activity:"बुवाई"}]);
- assert.equal(folkDay({...day,date:"2027-06-22",activity:"folkChitraAdra",intervals:{nakshatras:[part(4,0,20),part(13,20,60),part(14,60)]}}),null);
- assert.equal(folkDay({...day,date:"2027-06-22",activity:"folkChitraAdra",intervals:{nakshatras:[part(6)]}}).windows.length,0);
+ assert.equal(relativeFolkDay({...day,date:"2027-06-22",activity:"folkChitraAdra",intervals:{nakshatras:[part(4,0,20),part(13,20,60),part(14,60)]}}),null);
+ assert.equal(relativeFolkDay({...day,date:"2027-06-22",activity:"folkChitraAdra",intervals:{nakshatras:[part(6)]}}).windows.length,0);
+});
+
+test("all folk profiles reject a stale day or cross-midnight provider output, never a false match",()=>{
+ const date="2027-09-25",sunrise=Date.parse(date+"T06:00:00+05:30"),sunset=sunrise+12*3600000;
+ const profiles=[
+  ["folkChitraAdra",{nakshatras:13},null],
+  ["folkKanyaMeena",{sunSigns:5},null],
+  ["folkBhado",{tithis:5,nakshatras:16},{index:5,isAdhika:false}],
+  ["folkAkshaya",{tithis:2},{index:1,isAdhika:false}]
+ ];
+ for(const [activity,fields,masa] of profiles){
+  const run=(from,to,selectedDate=date)=>folkDay({activity,date:selectedDate,sunrise:from,sunset:to,masa,
+    intervals:Object.fromEntries(Object.entries(fields).map(([key,index])=>[key,[{start:from,end:to,index}]]))});
+  assert.ok(run(sunrise,sunset));
+  for(const shift of [-86400000,86400000])assert.equal(run(sunrise+shift,sunset+shift),null);
+  assert.equal(run(sunrise,sunset+86400000),null);
+  assert.equal(run(sunrise,Date.parse("2027-09-26T01:00:00+05:30")),null);
+  assert.equal(run(sunrise,sunset,"2027-02-30"),null);
+ }
+ for(const index of [-1,12,99])assert.equal(relativeFolkDay({...day,date,activity:"folkBhado",masa:{index,isAdhika:false},intervals:{tithis:[part(5)],nakshatras:[part(16)]}}),null);
+ assert.equal(relativeFolkDay({...day,date,activity:"toString",intervals:{sunSigns:[part(5)]}}),null);
+ assert.equal(folkDay(),null);
 });

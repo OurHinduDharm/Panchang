@@ -1,7 +1,7 @@
 name: Krishi muhurta range browser tests
 on:
   pull_request:
-    paths: ['krishi-panchang*','muhurta-intervals.mjs','muhurta-range-search.mjs','hal-pravahan.mjs','muhurta-lagna-geometry.mjs','tests/krishi-range-browser.mjs','.github/workflows/krishi-range-browser.yml']
+    paths: ['krishi-panchang*','krishi-lokmat.mjs','muhurta-intervals.mjs','muhurta-range-search.mjs','hal-pravahan.mjs','muhurta-lagna-geometry.mjs','tests/krishi-range-browser.mjs','.github/workflows/krishi-range-browser.yml']
 permissions:
   contents: read
 jobs:

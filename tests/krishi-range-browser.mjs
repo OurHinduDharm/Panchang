@@ -7,7 +7,7 @@ import {chromium} from "playwright";
 // assumed. This verifies rendering, not the live CDN or source certification.
 const root=resolve("."),origin="https://krishi.test",astronomyUrl="https://esm.sh/astronomy-engine@2.1.19";
 const bundle=await build({
- stdin:{contents:'export {getPanchangam} from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export {getAyanamsa} from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export {Observer} from "astronomy-engine";',resolveDir:root},
+ stdin:{contents:'import {getPanchangam as realPanchangam} from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export function getPanchangam(...args){ const p=realPanchangam(...args); if(globalThis.__ohdWrongFolkDay && args[0].toISOString().slice(0,10)==="2027-09-25" && p?.sunrise!=null && p?.sunset!=null) return {...p,sunrise:new Date(+new Date(p.sunrise)-86400000),sunset:new Date(+new Date(p.sunset)-86400000)}; return p; } export {getAyanamsa} from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export {Observer} from "astronomy-engine";',resolveDir:root},
  bundle:true,write:false,platform:"browser",format:"esm",
  banner:{js:'import * as sharedAstronomy from "https://esm.sh/astronomy-engine@2.1.19"; const require = name => { if(name === "https://esm.sh/astronomy-engine@2.1.19") return sharedAstronomy; throw new Error("Unexpected require: "+name); };'},
  plugins:[{name:"shared-observer",setup(b){b.onResolve({filter:/^astronomy-engine$/},()=>({path:astronomyUrl,external:true}))}}]
@@ -180,6 +180,18 @@ try{
  await page.locator("#folk-next").click();
  assert.match(await page.locator("#folk-card").textContent(),/कन्या धान मीनै जौ/);
  assert.match(await page.locator("#folk-position").textContent(),/2 \/ 4/);
+ // Simulate a provider returning the previous day's otherwise complete
+ // local daylight for all three requested anchors. The previous-occurrence
+ // result must not label that payload with the requested date.
+ await page.clock.setFixedTime(new Date("2027-09-25T20:00:00+05:30"));
+ await page.evaluate(()=>{globalThis.__ohdWrongFolkDay=true});
+ await page.locator("#folk-find-prev").click();
+ await page.locator("#folk-search-status").getByText(/कुछ तिथियों की गणना न मिलने से निकटतम होने की पुष्टि नहीं/).waitFor();
+ assert.equal(await page.locator("#folk-occurrence .result-row").count(),1);
+ assert.match(await page.locator("#folk-occurrence h3").textContent(),/24.*2027/);
+ assert.match(await page.locator("#folk-occurrence").textContent(),/धान/);
+ await page.evaluate(()=>{globalThis.__ohdWrongFolkDay=false});
+ await page.clock.setFixedTime(new Date("2026-12-14T06:00:00+05:30"));
  await page.locator("#folk-next").click();
  assert.match(await page.locator("#folk-card").textContent(),/भादों की छठ चांदनी/);
  assert.match(await page.locator("#folk-position").textContent(),/3 \/ 4/);
