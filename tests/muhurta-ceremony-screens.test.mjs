@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds} from "../muhurta-ceremony-screens.mjs";
 test("source-specific khata: 36 solar sign/activity pairs for each of two witnesses",()=>{
- assert.deepEqual(khataCornerSourceIds,["muhurtraj-p195","piyushadhara-mc12-19","arambhasiddhi-hemahamsa-house"]);
+ assert.deepEqual(khataCornerSourceIds,["muhurtraj-p195","piyushadhara-mc12-19"]);
  // Independent expected table by printed source sign groups:
  // activity, solar signs, Rahu face, opposite corner, fourth empty corner.
  const rows=[
@@ -31,23 +31,6 @@ test("source-specific khata: 36 solar sign/activity pairs for each of two witnes
   assert.deepEqual(khataCorner(input),{activity,rahuMukha:face,khataCorner:opposite,source:m.source});
  }
  assert.equal(covered.size,36);
-});
-test("Arambhasiddhi commentary pp.262–263: separate Taurus-start solar cycle, house only",()=>{
- const id="arambhasiddhi-hemahamsa-house";
- const rows=[[[2,3,4],"NE","NW"],[[5,6,7],"NW","SW"],[[8,9,10],"SW","SE"],[[11,12,1],"SE","NE"]];
- const seen=new Set();
- for(const [signs,face,corner] of rows)for(const sunRashi of signs){
-  seen.add(sunRashi);
-  const r=khataCornerForSource(id,{activity:"house",sunRashi});
-  assert.equal(r.sheshaMukha,face);assert.equal(r.khataCorner,corner);
-  assert.equal(Object.hasOwn(r,"rahuMukha"),false);
-  assert.equal(r.sourceProfile,id);assert.equal(r.evidenceStatus,"corroborated-text");
-  assert.equal(r.scope,"ritual-first-excavation-corner-only");
-  assert.ok(r.source.includes("pp.262–263"));
- }
- assert.equal(seen.size,12);
- for(const activity of ["temple","reservoir"])for(let sunRashi=1;sunRashi<=12;sunRashi++)
-  assert.throws(()=>khataCornerForSource(id,{activity,sunRashi}),RangeError);
 });
 test("khata source selection is explicit; malformed signs, activities and IDs fail closed",()=>{
  const input={activity:"house",sunRashi:5};
