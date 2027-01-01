@@ -55,3 +55,7 @@ The 1922 Madras edition is now independently identified from its direct [title i
 ### Bhattotpala Mars prastara (independent research diagnostic)
 
 [Direct scan verification and all twelve worked-example rows](notes/2027-01-01-bhattotpala-mars-prastara-neutral-diagnostic.md). The isolated fixture preserves the Moon-relative tenth neutral cell and fixed denominator eight; natal Lagna/Moon upachaya alternatives stay separate. Neither the standard BAV nor the public Moon-only transit evaluator is changed.
+
+### Bhattotpala seven-graha prastara (source-specific research diagnostic)
+
+[Complete direct-scan table, source variants and tests](notes/2027-01-01-bhattotpala-seven-prastara.md): 337 bindus, 334 rekhas, one neutral (Mars ← Moon tenth), fixed denominator eight. Run `node --test research/gochar-phala/fixtures/bhattotpala-seven-prastara-research.test.mjs`. No production defaults, binary BAV/SAV changes or override order.
