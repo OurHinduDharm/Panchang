@@ -11,6 +11,9 @@ const selector=html.match(/<select id="activity">([\s\S]*?)<\/select>/)?.[1]??""
 const page=readFileSync(new URL("../krishi-panchang-page.mjs",import.meta.url),"utf8");
 
 test("public date search and standalone folk sayings are separate",()=>{
+ assert.match(selector,/^<option value="all" selected>सभी कृषि मुहूर्त<\/option>/);
+ assert.match(html,/<option value="day" selected>चयनित दिन<\/option>/);
+ assert.match(page,/renderFolkSaying\(\);[\s\S]*\$\("form"\)\.requestSubmit\(\);\s*$/);
  for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","mushtiGathering","threshing","storage"])assert.match(selector,new RegExp('value="'+id+'"'));
  for(const id of ["agni-hindi-seed","agni-hindi-plough","mcHarvest","kpHarvest","kpMushti","kpStorage","folkArdra","folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"])assert.doesNotMatch(selector,new RegExp('value="'+id+'"'));
  assert.doesNotMatch(html,/id="search-kind"|id="folk-activity"/);
