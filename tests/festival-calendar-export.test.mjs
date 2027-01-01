@@ -21,6 +21,7 @@ test("ICS all-day dates, year rollover, UTF-8 folding, text escaping and stable 
  assert.ok(output.includes("DTSTART;VALUE=DATE:20271231\r\nDTEND;VALUE=DATE:20280101"));
  assert.ok(output.split("\r\n").every(line=>new TextEncoder().encode(line).length<=75));
  const unfolded=output.replace(/\r\n /g,"");
+ assert.ok(unfolded.includes("URL:https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year=2027&month=12#ohd-content"));
  assert.ok(unfolded.includes("SUMMARY:पूजा\\, व्रत\\; "));
  assert.ok(unfolded.includes("\\nBEGIN:VEVENT"));
  assert.equal(unfolded.split("\r\nBEGIN:VEVENT\r\n").length,2);
