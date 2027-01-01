@@ -20,6 +20,7 @@ try {
     reviewStatus:"approved",
     description: "पूजन एवं व्रत की परंपरा। ".repeat(day > 10 ? 12 : 3)
   }));
+  let januaryLoads = 0;
   await page.route("**/*", async route => {
     const url = route.request().url();
     if (url === blog || url.startsWith(blog + "?")) {
@@ -36,8 +37,15 @@ try {
     if (!url.startsWith(cdn)) return route.abort();
     const path = new URL(url).pathname.slice(new URL(cdn).pathname.length);
     if (/^data\/festivals\/\d{4}-\d{2}\.json$/.test(path)) {
+      let monthEvents = [];
+      if (path.endsWith("2027-01.json")) {
+        monthEvents = ++januaryLoads === 1 ? [...events,
+          {date:"2027-01-04",title:"अमान्य अवधि",reviewStatus:"approved",endDate:"2027-99-99"},
+          {date:"2027-01-06",title:"असंभव अवधि",reviewStatus:"approved",endDate:"2027-02-30"}
+        ] : events;
+      }
       return route.fulfill({status:200,headers:{"access-control-allow-origin":"*"},
-        contentType:"application/json",body:JSON.stringify({events:path.endsWith("2027-01.json") ? events : []})});
+        contentType:"application/json",body:JSON.stringify({events:monthEvents})});
     }
     if (path.startsWith("data/")) return route.fulfill({status:404,headers:{"access-control-allow-origin":"*"},body:""});
     if (!/^(?:[\w-]+\/)*[\w.-]+$/.test(path)) return route.abort();
@@ -52,6 +60,14 @@ try {
   await cards.first().waitFor();
   assert.equal(await cards.count(),5);
   assert.equal(await page.evaluate(() => scrollY),0,"initial load must not scroll the blog");
+  await page.locator("#ohd-festival-widget .ohd-fw-load-error").waitFor();
+  assert.equal(await page.getByText("अमान्य अवधि",{exact:true}).count(),0);
+  assert.equal(await page.getByText("असंभव अवधि",{exact:true}).count(),0);
+  // The retry restores a complete list without discarding valid siblings.
+  await page.getByRole("button",{name:"फिर कोशिश करें"}).click();
+  await page.locator("#ohd-festival-widget .ohd-fw-load-error").waitFor({state:"detached"});
+  assert.equal(await cards.count(),5);
+  assert.equal(januaryLoads,2);
   async function land(label, count, first, last) {
     const button = page.getByRole("button",{name:label});
     await button.scrollIntoViewIfNeeded();

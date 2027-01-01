@@ -35,9 +35,11 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
   }
 
   function parseDate(value) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return null;
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
     const date = new Date(value + "T12:00:00");
-    return Number.isNaN(date.getTime()) ? null : date;
+    // Date silently normalizes e.g. 30 February; never publish that as a
+    // different observance date from the source.
+    return Number.isNaN(date.getTime()) || dateKey(date) !== value ? null : date;
   }
 
   function isPublishable(item) {
@@ -670,7 +672,17 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
     const url = new URL(monthKey(monthDate) + ".json", baseUrl);
     try {
       const data = await fetchFreshJson(url);
-      return data && Array.isArray(data.events) ? data : null;
+      if (!data || !Array.isArray(data.events)) return null;
+      // Reject a mismatched cached month, when the catalogue declares its
+      // identity. Legacy responses without metadata remain supported.
+      if ((data.year != null && Number(data.year) !== monthDate.getFullYear()) ||
+          (data.month != null && Number(data.month) !== monthDate.getMonth() + 1)) return null;
+      // Keep valid siblings, but surface a partial month and offer retry.
+      // A malformed date or reversed range must never be a published card.
+      const events = data.events.filter(item => item && typeof item === "object" &&
+        parseDate(item.date) && (item.endDate == null || item.endDate === "" ||
+          (parseDate(item.endDate) && item.endDate >= item.date)));
+      return {...data, events, partial:events.length !== data.events.length};
     } catch (_) {
       return null;
     }
@@ -749,7 +761,7 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
       }
       visibleMonths.forEach(requestMonth);
       const responses = await readRequestedMonths();
-      const failedMonths = responses.filter(([, data]) => !data).map(([key]) => key);
+      const failedMonths = responses.filter(([, data]) => !data || data.partial).map(([key]) => key);
       const chaturmas = {
         card:refreshState.day === todayKey ? refreshState.chaturmas?.card ?? null : null
       };
