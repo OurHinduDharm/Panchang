@@ -51,3 +51,7 @@ Latest manuscript collation follow-up: [MS_00000312 paleographic and chapter-str
 
 ### 1 January 2027 — pre-Sastri primary Grantha witness located and inspected
 The 1922 Madras edition is now independently identified from its direct [title image, DLI 2015.486184 n1](https://archive.org/download/in.ernet.dli.2015.486184/page/n1.jpg). Direct [printed p.89 / n95 JPEG](https://archive.org/download/in.ernet.dli.2015.486184/page/n95.jpg) and the target crop establish the word prāpti-gai (प्राप्तिगै–) in Mercury 26.6; OCR is unusable for this Grantha print. Comparison with separately rendered Grantha word forms distinguishes prāpti from antya. This establishes the reading before the 1937 Devanagari edition, not a late typo, but does not prove an authorial archetype or settle the meaning against the independently verified later Hindi 11→12 table. The sixth pair remains absent from the executable baseline. [Detailed source/collation note](notes/2027-01-01-grantha-1922-26-6-direct-image.md).
+
+### Bhattotpala Mars prastara (independent research diagnostic)
+
+[Direct scan verification and all twelve worked-example rows](notes/2027-01-01-bhattotpala-mars-prastara-neutral-diagnostic.md). The isolated fixture preserves the Moon-relative tenth neutral cell and fixed denominator eight; natal Lagna/Moon upachaya alternatives stay separate. Neither the standard BAV nor the public Moon-only transit evaluator is changed.
