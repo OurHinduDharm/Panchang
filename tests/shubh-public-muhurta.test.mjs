@@ -112,3 +112,30 @@ test("skipped Moon quarter 12 to 14 cannot produce a favorable public range resu
  assert.equal(r.status,"partial");assert.deepEqual(r.unavailableDates,[date]);
  assert.deepEqual(r.matches,[]);assert.equal(r.nextStatus,"unresolved");assert.equal(r.next,null);
 });
+
+test("known Bhadra-residence ambiguity is explicit but still withholds every purchase slot",()=>{
+ const sourceReason="bhadra-residence-opinion-unresolved";
+ const unresolved={...matched,status:"unresolved",missing:[sourceReason]};
+ const affected={...day,rows:[day.rows[0],{...day.rows[1],decision:unresolved}]};
+ const result=publicPurchaseDay(affected,date);
+ assert.deepEqual(result,{status:"unavailable",windows:[],prohibited:[],reason:sourceReason});
+ assert.equal(publicHomaDay(affected,date).status,"calculated");
+ for(const decision of [{...unresolved,missing:[sourceReason,"ephemeris"]},{...unresolved,pending:["ritual-unknown"]}]){
+  assert.deepEqual(publicPurchaseDay({...affected,rows:[day.rows[0],{...day.rows[1],decision}]},date),
+   {status:"unavailable",windows:[],prohibited:[]});
+ }
+ assert.equal(publicPurchaseDay(day,date).reason,undefined);
+});
+test("range reports affected source days without changing matches or nearest gate",async()=>{
+ const nextDate="2027-06-23",unknownDate="2027-06-22",sourceReason="bhadra-residence-opinion-unresolved";
+ const affected={...dayAt(date,1),rows:[{...dayAt(date,1).rows[0],decision:{...matched,status:"unresolved",missing:[sourceReason,"buy-star-not-specified"]}}]};
+ const engine={day:d=>d===date?affected:d===unknownDate?null:dayAt(nextDate,3)};
+ const range={mode:"custom",from:date,to:nextDate};
+ const r=await searchPublicMuhurta({engine,activity:"buy",range});
+ assert.deepEqual(r.bhadraUnresolvedDates,[date]);
+ assert.deepEqual(r.unavailableDates,[date,unknownDate]);
+ assert.deepEqual(r.matches.map(w=>w.date),[nextDate]);
+ const nearest=await searchPublicMuhurta({engine,activity:"buy",range,after:start,firstOnly:true});
+ assert.equal(nearest.nextStatus,"unresolved");assert.equal(nearest.next,null);
+ assert.deepEqual(nearest.bhadraUnresolvedDates,[date]);
+});

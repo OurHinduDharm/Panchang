@@ -100,7 +100,7 @@ try{
  await tt.waitFor();
  assert.equal(await page.locator("#travel-direction").count(),0);
  await tt.getByText("वस्तु क्रय मुहूर्त",{exact:true}).waitFor();
- assert.ok(await tt.getByText(/क्रय —|विहित क्रय समय नहीं मिला|क्रय मुहूर्त की गणना उपलब्ध नहीं/).count()>0);
+ assert.ok(await tt.getByText(/क्रय —|विहित क्रय समय नहीं मिला|क्रय मुहूर्त की गणना उपलब्ध नहीं|भद्रा-निवास के शास्त्रीय मतभेद/).count()>0);
  await page.locator("#search-mode").selectOption("week");
  await page.locator("#range-form button[type=submit]").click();
  await page.locator("#search-status").getByText("7 दिन जाँचे",{exact:true}).waitFor({timeout:60000});
@@ -120,6 +120,24 @@ try{
  }
  assert.ok(rows.at(-1).end-rows[0].start>23*3600000);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ // Actual purchase day: a source dispute is not a technical failure or a no-match day.
+ await page.locator("#search-mode").selectOption("day");
+ await page.locator("#range-form button[type=submit]").click();
+ await page.locator("#search-status").getByText(/1 दिन जाँचे.*1 दिन अनुपलब्ध/).waitFor({timeout:60000});
+ assert.equal(await page.locator("#search-result .result-slot").count(),0);
+ assert.match(await page.locator("#search-result").textContent(),/चयनित दिन का पूर्ण परिणाम उपलब्ध नहीं/);
+ assert.doesNotMatch(await page.locator("#search-result").textContent(),/निकटतम समय निश्चित नहीं/);
+ const dispute=page.locator("#bhadra-unresolved-days");
+ await dispute.locator("summary").click();
+ assert.match(await dispute.innerText(),/भद्रा-निवास का शास्त्रीय मतभेद/);
+ assert.match(await dispute.innerText(),/21 जून 2027/);
+ assert.match(await page.locator("#trade-result").textContent(),/भद्रा-निवास के शास्त्रीय मतभेद/);
+ // A week may retain later valid slots while explicitly marking source-disputed days.
+ await page.locator("#search-mode").selectOption("week");
+ await page.locator("#range-form button[type=submit]").click();
+ await page.locator("#search-status").getByText(/7 दिन जाँचे/).waitFor({timeout:60000});
+ assert.ok(await page.locator("#search-result .result-slot").count()>0);
+ assert.ok(await page.locator("#bhadra-unresolved-days").count()>0);
  // Independent panels: running either must preserve the other's results.
  await page.locator("#date").fill("2027-06-23");
  await page.locator("#trade-result").waitFor({timeout:60000});
