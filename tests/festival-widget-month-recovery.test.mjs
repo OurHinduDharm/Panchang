@@ -199,3 +199,31 @@ test("pagination alone focuses the current heading and resets scroll after layou
   h.advance(15*60000);h.tick();await settle();h.flushFrames();
   assert.equal(h.scrolls.length,3,"automatic refresh must not scroll");
 });
+
+test("malformed approved date ranges do not erase valid sibling cards; retry restores list", async () => {
+ const h=fixture((key,attempt)=>key==="2026-08" ? month(attempt===1 ? [
+   approved("2026-08-28","सही पर्व"),
+   {...approved("2026-08-29","अमान्य अवधि"),endDate:"2026-99-99"},
+   {...approved("2026-08-30","असंभव दिन"),endDate:"2026-09-31"},
+   {...approved("2026-08-31","उलटी अवधि"),endDate:"2026-08-25"}
+ ]:[approved("2026-08-28","सही पर्व"),{...approved("2026-08-29","सुधरा पर्व"),endDate:"2026-08-30"}]):month([]));
+ await settle();
+ assert.equal(findClass(h,"name")?.textContent,"सही पर्व");
+ assert.equal(h.count(n=>n.className==="ohd-fw-name"),1);
+ assert.ok(findClass(h,"load-error"));
+ assert.equal(findClass(h,"empty"),undefined);
+ h.click("फिर");await settle();
+ assert.equal(h.count(n=>n.className==="ohd-fw-name"),2);
+ assert.equal(findClass(h,"load-error"),undefined);
+});
+test("all malformed rows and mismatched month metadata are not verified empty periods", async()=>{
+ const a=fixture(key=>key==="2026-08"?month([null,{...approved("2026-08-27","अमान्य"),endDate:"2026-08-20"}]):month([]));
+ await settle();
+ assert.ok(findClass(a,"load-error"));
+ assert.equal(findClass(a,"empty"),undefined);
+ const b=fixture(key=>key==="2026-08"?{ok:true,json:async()=>({year:2026,month:9,events:[approved("2026-08-28","गलत मास का डेटा")]})}:month([]));
+ await settle();
+ assert.ok(findClass(b,"load-error"));
+ assert.equal(findClass(b,"name"),undefined);
+ assert.equal(findClass(b,"empty"),undefined);
+});
