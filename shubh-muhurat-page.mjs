@@ -1,4 +1,6 @@
 import {ensureRelatedMuhurtaFooter,generalToolPath} from "./related-muhurta-footer.mjs";
+import {installBloggerContentAnchors} from "./blogger-content-links.mjs";
+installBloggerContentAnchors(document);
 const navigationRoot=document.querySelector("main");
 if(window.parent===window){
  ensureRelatedMuhurtaFooter(navigationRoot,{currentPath:"/p/shubh-muhurat.html"});
