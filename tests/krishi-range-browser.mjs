@@ -7,7 +7,7 @@ import {chromium} from "playwright";
 // assumed. This verifies rendering, not the live CDN or source certification.
 const root=resolve("."),origin="https://krishi.test",astronomyUrl="https://esm.sh/astronomy-engine@2.1.19";
 const bundle=await build({
- stdin:{contents:'import {getPanchangam as realPanchangam} from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export function getPanchangam(...args){ const p=realPanchangam(...args); if(globalThis.__ohdWrongFolkDay && args[0].toISOString().slice(0,10)==="2027-09-25" && p?.sunrise!=null && p?.sunset!=null) return {...p,sunrise:new Date(+new Date(p.sunrise)-86400000),sunset:new Date(+new Date(p.sunset)-86400000)}; return p; } export {getAyanamsa} from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export {Observer} from "astronomy-engine";',resolveDir:root},
+ stdin:{contents:'import {getPanchangam as realPanchangam} from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export function getPanchangam(...args){ const p=realPanchangam(...args); if(globalThis.__ohdWrongSolarAnchor && args[0].toISOString().slice(0,10)==="2027-01-01" && p?.sunrise!=null && p?.sunset!=null && (globalThis.__ohdWrongSolarAnchor==="all" || args[0].getUTCHours()===6)) return {...p,sunrise:new Date(+new Date(p.sunrise)-86400000),sunset:new Date(+new Date(p.sunset)-86400000)}; if(globalThis.__ohdWrongFolkDay && args[0].toISOString().slice(0,10)==="2027-09-25" && p?.sunrise!=null && p?.sunset!=null) return {...p,sunrise:new Date(+new Date(p.sunrise)-86400000),sunset:new Date(+new Date(p.sunset)-86400000)}; return p; } export {getAyanamsa} from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export {Observer} from "astronomy-engine";',resolveDir:root},
  bundle:true,write:false,platform:"browser",format:"esm",
  banner:{js:'import * as sharedAstronomy from "https://esm.sh/astronomy-engine@2.1.19"; const require = name => { if(name === "https://esm.sh/astronomy-engine@2.1.19") return sharedAstronomy; throw new Error("Unexpected require: "+name); };'},
  plugins:[{name:"shared-observer",setup(b){b.onResolve({filter:/^astronomy-engine$/},()=>({path:astronomyUrl,external:true}))}}]
@@ -109,6 +109,25 @@ try{
   n.dataset.source,{rows:[...n.querySelectorAll(".result-row")].map(r=>r.textContent),status:[...n.querySelectorAll(":scope > p")].filter(p=>/अंतराल|उपलब्ध नहीं|निषेध-योग|अनुकूल समय/.test(p.textContent)&&!p.classList.contains("muted")).map(p=>p.textContent)}
  ])));
  const allSources=await sourceSnapshot();
+ // An incorrect noon payload must recover using another same-day anchor.
+ // An incorrect payload at every anchor must fail closed, including share.
+ await page.evaluate(()=>{globalThis.__ohdWrongSolarAnchor="noon"});
+ await page.locator("#form").evaluate(f=>f.requestSubmit());
+ await waitForCalculation();
+ await assertAll();
+ assert.deepEqual(await sourceSnapshot(),allSources);
+ assert.equal(new URL(await shareLink.getAttribute("href")).searchParams.get("text"),share);
+ await page.evaluate(()=>{globalThis.__ohdWrongSolarAnchor="all"});
+ await page.locator("#form").evaluate(f=>f.requestSubmit());
+ await waitForCalculation();
+ await assertAll();
+ assert.equal(await page.locator('[data-activity][data-favorable="true"]').count(),0);
+ assert.match(await page.locator(".daylight-summary").innerText(),/गणना उपलब्ध नहीं/);
+ assert.doesNotMatch(new URL(await shareLink.getAttribute("href")).searchParams.get("text"),/अनुकूल: /);
+ await page.evaluate(()=>{globalThis.__ohdWrongSolarAnchor=false});
+ await page.locator("#form").evaluate(f=>f.requestSubmit());
+ await waitForCalculation();
+ assert.deepEqual(await sourceSnapshot(),allSources);
  for(const id of expectedActivities){
   await page.locator("#activity").selectOption(id);
   await waitForCalculation();
