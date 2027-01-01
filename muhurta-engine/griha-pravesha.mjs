@@ -213,6 +213,27 @@ function ghataResult(distance){
   return {status:segment.excluded?"excluded-by-this-cycle":"not-excluded-by-this-cycle",
     distance,sector:segment.sector,outcome:segment.outcome,blockedRange:range};
 }
+// MC 13.6, Piyushadhara (1945), printed p.446 / scan 462:
+// "एवमभिजिद्रहितानि सप्तविंशतिभानि स्युः" explicitly excludes Abhijit.
+// The eight sector boundaries agree with the Dharmasindhu Ghata interpretation,
+// but this is an independent textual witness, not a merged source policy.
+function mcKalashaResult(distance){
+  const result=ghataResult(distance);
+  const outcomes={
+    "मुख":"अग्निदाह","पूर्व":"उद्वसन","दक्षिण":"लाभ","पश्चिम":"श्री",
+    "उत्तर":"कलह","गर्भ":"विनाश","गुदा":"स्थैर्य","कण्ठ":"स्थिरत्व"
+  };
+  return {
+    ...result,
+    outcome:outcomes[result.sector]??null,
+    source:"Muhurtachintamani 13.6; Piyushadhara, 1945, printed p.446 / leaf 462",
+    scanUrl:"https://jainqq.org/explore/002342/462",
+    countConvention:"27-star inclusive count from Sun (first), without Abhijit",
+    countEvidence:"verified-explicit-commentary",
+    applicability:"griha-pravesha; subtype scope unresolved",
+    appliedAsVeto:false
+  };
+}
 function nakshatra28Index(graha){
   if(!graha||!Number.isInteger(graha.nakshatra)||graha.nakshatra<1||graha.nakshatra>27||
      typeof graha.abhijit!=="boolean")return null;
@@ -254,8 +275,12 @@ export function grihaPraveshaSourceChecks(row){
         countConvention:"27-star Kumbha sequence, without separate Abhijit insertion",
         applicability:"griha-pravesha",
         useForPravesha:true,
-        interpretationSource:"Dharmasindhu §136.4; Martandapriya Hindi commentary; corroborating DVS-103 (UOU 2021), Kumbha Chakra Unit 1.5"
+        interpretationSource:"Dharmasindhu §136.4; Martandapriya Hindi commentary; corroborating DVS-103 (UOU 2021), Kumbha Chakra Unit 1.5",
+        countEvidence:"Dharmasindhu §136.4 gives exclusions; MC 13.6 Piyushadhara p.446 explicitly confirms the parallel 27-star convention, not an independent explicit Dharmasindhu count"
       }
+    },
+    muhurtaChintamani1945:{
+      kalashaChakra:mcKalashaResult(distance27)
     },
     naradaPurana:{
       source:"Narada Purana, Purvabhaga 1.56.718",
