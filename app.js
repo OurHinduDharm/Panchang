@@ -1589,20 +1589,9 @@ const sankalpState = {
    *
    * मुहूर्त चिन्तामणि के अनुसार:
    *
-   * पूर्ण तिथि-मान = 60 घटी मानकर
-   *
-   * 1 प्रहर = तिथि का 1/8
-   *
-   * मुख = 5 घटी
-   *      = तिथि का 5/60
-   *      = तिथि का 1/12
-   *
-   * पुच्छ = 3 घटी
-   *       = तिथि का 3/60
-   *       = तिथि का 1/20
-   *
-   * वास्तविक तिथि छोटी/बड़ी हो तो
-   * यही अनुपात वास्तविक तिथि पर लगाया जाता है।
+   * तिथि-प्रहर क्रम और नामित 5/3 घटी अलग हैं।
+   * वास्तविक तिथि पर अवधि-रूपान्तरण का निर्णय शेष;
+   * रत्नमाला के प्रहर क्रम को घड़ी-समय न मानें।
    * =========================================================
    */
 
@@ -1783,7 +1772,8 @@ const sankalpState = {
    */
   const displayPeriods = bhadraDisplayWithResidence({
     start,end,niwas,bhadraHalf,sunrise,sunset,
-    previousSunset:previousSunsetDate,nextSunrise:nextSunriseDate
+    previousSunrise:previousPanchang?.sunrise,previousSunset:previousSunsetDate,
+    nextSunrise:nextSunriseDate,nextSunset:nextPanchang?.sunset
   },residences);
   const specialParihara = displayPeriods.some(period => period.reason==="day-night");
 

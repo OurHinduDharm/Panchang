@@ -2,11 +2,14 @@
 // only over the corresponding local interval. Keep both limb methods distinct.
 const ms=value=>value==null?NaN:new Date(value).getTime();
 const valid=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)&&a<b;
-export function bhadraDisplayPeriods({start,end,niwas,bhadraHalf,sunrise,sunset,previousSunset,nextSunrise}={}){
+export function bhadraDisplayPeriods({start,end,niwas,bhadraHalf,sunrise,sunset,previousSunrise,previousSunset,nextSunrise,nextSunset}={}){
   const a=ms(start),b=ms(end);
   if(!valid(a,b))return [];
   if(niwas==="स्वर्ग"||niwas==="पाताल")return [{start:new Date(a),end:new Date(b),state:"relief",reason:"residence"}];
-  const solar=[[ms(previousSunset),ms(sunrise),"night"],[ms(sunrise),ms(sunset),"day"],[ms(sunset),ms(nextSunrise),"night"]]
+  // Full Vishti may begin on the previous civil day or end after tomorrow's
+  // sunrise. Use the already calculated neighbouring local daylight intervals;
+  // never extend a daylight interval without its actual sunset.
+  const solar=[[ms(previousSunrise),ms(previousSunset),"day"],[ms(previousSunset),ms(sunrise),"night"],[ms(sunrise),ms(sunset),"day"],[ms(sunset),ms(nextSunrise),"night"],[ms(nextSunrise),ms(nextSunset),"day"]]
     .filter(([x,y])=>valid(x,y));
   const cuts=[...new Set([a,b,...solar.flatMap(([x,y])=>[x,y]).filter(t=>t>a&&t<b)])].sort((x,y)=>x-y);
   const out=[];
