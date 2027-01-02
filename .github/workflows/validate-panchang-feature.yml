@@ -38,13 +38,12 @@ jobs:
           [[ "$scope" == presentation ]] || scope=full
           echo "mode=$scope" >> "$GITHUB_OUTPUT"
           echo "Regression scope: $scope"
-      - name: Test CI scope selection
-        run: node --test tests/select-validation-scope.test.mjs
-      - name: Run focused presentation and link regression
-        if: steps.scope.outputs.mode == 'presentation'
+      - name: Test CI scope and complete test partition
+        run: node --test tests/select-validation-scope.test.mjs tests/validation-partition.test.mjs
+      - name: Fast presentation and link preflight
         run: |
           node --check related-muhurta-footer.mjs
-          node --test tests/related-muhurta-footer.test.mjs tests/muhurta-blogger-embed.test.mjs tests/review-page-html-syntax.test.mjs tests/monthly-year-and-eclipse-link-dedup.test.mjs
+          node scripts/run-validation-partition.mjs preflight
       - name: Audit tracked repository layout and archived paths
         run: node scripts/audit-repository-layout.mjs
       - name: Check JavaScript syntax
@@ -72,9 +71,9 @@ jobs:
       - name: Install pinned astronomy engines for regression tests
         if: steps.scope.outputs.mode == 'full'
         run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
-      - name: Run complete JavaScript module regression suite
+      - name: Run remaining complete JavaScript module regression suite
         if: steps.scope.outputs.mode == 'full'
-        run: node --experimental-default-type=module --test $(find tests -maxdepth 1 -name "*.test.mjs")
+        run: node scripts/run-validation-partition.mjs full-remainder
       - name: Smoke-test real Astronomy Engine local horizon events
         if: steps.scope.outputs.mode == 'full'
         run: node tests/local-horizon-engine-smoke.mjs
