@@ -1,6 +1,7 @@
 import {vidyarambhaAnadhyayaTithiSourceIds,vidyarambhaAnadhyayaTithiWitnessScreen,
   vidyarambhaNakshatraSourceIds,vidyarambhaNakshatraWitnessScreen,vidyarambhaNrisimhaHouseScreen,
   vidyarambhaNishithaWindow,vidyarambhaPradoshaWitnessScreen} from "../muhurta-ceremony-screens.mjs";
+import {vidyarambhaTrimuhurtaEvidence} from "./vidyarambha-trimuhurta.mjs";
 import {vidyarambhaSankrantiEvidence} from "./vidyarambha-sankranti.mjs";
 import {durmuhurta} from "./vivaha.mjs";
 import {createSky} from "./astronomy.mjs";
@@ -88,6 +89,8 @@ export function createMuhurtaEngine(options){
     if(request.activity==="vidyarambha"){
       context.vidyarambhaSankrantiEvidence=vidyarambhaSankrantiEvidence({date,
         solar:d=>d===date?bounds:solar(d),angleAt:t=>sky.epoch(t).instant.angle("Sun")});
+      context.vidyarambhaTrimuhurtaEvidence=vidyarambhaTrimuhurtaEvidence({date,
+        solar:d=>d===date?bounds:solar(d),angleAt:t=>sky.epoch(t).instant.angle("Tithi"),monthAt});
       for(const t of tithis){
         t.vidyarambhaEvidence={
           scope:"clipped-tithi-interval-witness-only",
