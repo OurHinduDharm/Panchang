@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds,mandavyaNakshatraScreen,mandavyaNakshatraActivityIds,vidyarambhaNrisimhaHouseScreen} from "../muhurta-ceremony-screens.mjs";
+import {PUBLIC_MUHURTA_ACTIVITIES} from "../shubh-muhurta-categories.mjs";
+import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds,mandavyaNakshatraScreen,mandavyaNakshatraActivityIds,vidyarambhaNrisimhaHouseScreen,vidyarambhaNakshatraSourceIds,vidyarambhaNakshatraWitnessScreen} from "../muhurta-ceremony-screens.mjs";
 test("source-specific khata: 36 solar sign/activity pairs for each of two witnesses",()=>{
  assert.deepEqual(khataCornerSourceIds,["muhurtraj-p195","piyushadhara-mc12-19"]);
  // Independent expected table by printed source sign groups:
@@ -355,4 +356,45 @@ test("Nrisimha partial screen rejects malformed inputs and cannot certify Vidyar
  const ceremony=ceremonyScreen("vidyarambha",{tithi:1,weekday:4,nakshatra:0,lagna:2,ayana:"U"});
  assert.equal(ceremony.status,"incomplete");
  assert.ok(ceremony.missing.includes("planetary-house-computation-and-priority"));
+});
+
+test("Vidyarambha: all 135 witness/27-nakshatra combinations preserve independent source lists",()=>{
+ const expected={
+  shripati_shravana_traya:[1,5,6,7,8,9,11,13,14,15,19,20,22,23,24,25],
+  shripati_shravana_only:[1,5,6,7,8,9,11,13,14,15,19,20,22,25],
+  maheshvara:[1,5,6,7,8,9,11,13,14,15,17,19,20,22,23,24,25,27],
+  vishvaprakasha:[1,5,6,7,8,9,11,13,14,15,17,19,20,22,23,24,25,27],
+  vasishtha:[1,5,6,7,8,9,11,13,14,15,19,20,22,25]
+ };
+ assert.deepEqual(vidyarambhaNakshatraSourceIds,Object.keys(expected));
+ for(const [id,numbers] of Object.entries(expected)){
+  for(let n=0;n<27;n++){
+   const result=vidyarambhaNakshatraWitnessScreen(id,{nakshatra:n});
+   assert.equal(result.matches,numbers.includes(n+1),id+" "+(n+1));
+   assert.equal(result.nakshatraNumber,n+1);
+   assert.equal(result.sourceProfile,id);
+   assert.equal(result.status,"incomplete");
+   assert.equal(result.scope,"nakshatra-witness-only");
+   assert.ok(result.pending.includes("nakshatra-selection-policy"));
+  }
+ }
+ assert.notEqual(vidyarambhaNakshatraWitnessScreen("maheshvara",{nakshatra:26}).authority,
+                 vidyarambhaNakshatraWitnessScreen("vishvaprakasha",{nakshatra:26}).authority);
+ assert.equal(vidyarambhaNakshatraWitnessScreen("vasishtha",{nakshatra:21}).evidenceStatus,"corroborated-commentarial-reading");
+});
+test("Vidyarambha witness diagnostics require explicit profile and valid zero-based nakshatra",()=>{
+ for(const id of [undefined,null,"","toString","__proto__","all",0,["maheshvara"]])
+  assert.throws(()=>vidyarambhaNakshatraWitnessScreen(id,{nakshatra:0}),RangeError);
+ for(const id of vidyarambhaNakshatraSourceIds){
+  for(const n of [-1,27,1.5,"22",NaN,Infinity])assert.throws(()=>vidyarambhaNakshatraWitnessScreen(id,{nakshatra:n}),RangeError);
+  const missing=vidyarambhaNakshatraWitnessScreen(id);
+  assert.equal(missing.matches,null);
+  assert.deepEqual(missing.missing,["nakshatra"]);
+  missing.pending.length=0;
+  assert.ok(vidyarambhaNakshatraWitnessScreen(id).pending.length>0);
+ }
+ const generic=ceremonyScreen("vidyarambha",{nakshatra:22,tithi:1,weekday:4});
+ assert.equal(generic.status,"incomplete");
+ assert.ok(generic.missing.includes("nakshatra-selection-policy"));
+ assert.deepEqual(PUBLIC_MUHURTA_ACTIVITIES.map(a=>a.id),["homa","buy"]);
 });
