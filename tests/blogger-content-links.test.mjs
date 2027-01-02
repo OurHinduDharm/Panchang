@@ -105,7 +105,7 @@ test("static first-party Blogger links in published page snippets use the main-c
  const {readFile}=await import("node:fs/promises");
  for(const file of ["janma-nakshatra.html","krishi-panchang.html","sankalp.html","embed-festivals.html","docs/shubh-muhurat-blogger-snippet.html","docs/krishi-panchang-blogger-snippet.html","docs/sankalp-blogger-snippet.html"]){
   const html=await readFile(new URL("../"+file,import.meta.url),"utf8");
-  const links=[...html.matchAll(/href=["\'](https?:\\/\\/ourhindudharm\\.blogspot\\.com(?:\\/p\\/[^"\']+|\\/)?)(?:["\'])/g)].map(match=>match[1]);
+  const links=[...html.matchAll(/href="(https:\/\/ourhindudharm\.blogspot\.com[^"]*)"/g)].map(match=>match[1]);
   for(const href of links)assert.ok(href.endsWith("#ohd-content"),file+": "+href);
  }
 });
