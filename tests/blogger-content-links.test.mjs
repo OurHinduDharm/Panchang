@@ -134,3 +134,13 @@ test("Grahan Panchang installs the helper only after its host policy passes",asy
  const install=source.indexOf("module.installBloggerContentAnchors(document)");
  assert.ok(guard>=0&&install>guard,"the page must pass host validation before installing link rewriting");
 });
+
+test("Blogger layout and preview documents are not rewritten",()=>{
+ for(const mode of ["layout","preview"]){
+  const href=origin+"/p/panchang-today.html";
+  const anchor={nodeType:1,matches:()=>true,hasAttribute:()=>false,getAttribute:()=>href,setAttribute(){throw Error("preview links must remain unchanged");}};
+  const body={id:mode==="layout"?"layout":"",classList:{contains:name=>name==="preview"&&mode==="preview"}};
+  const documentRoot={nodeType:9,body,documentElement:{},querySelectorAll:()=>[anchor]};
+  assert.equal(typeof installBloggerContentAnchors(documentRoot),"function");
+ }
+});
