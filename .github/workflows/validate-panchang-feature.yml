@@ -45,15 +45,14 @@ jobs:
           [[ "$scope" == presentation ]] || scope=full
           echo "mode=$scope" >> "$GITHUB_OUTPUT"
           echo "Regression scope: $scope"
-      - name: Test CI scope selection
-        run: node --test tests/select-validation-scope.test.mjs
-      - name: Run focused presentation and link regression
-        if: steps.scope.outputs.mode == 'presentation'
+      - name: Test CI scope and complete test partition
+        run: node --test tests/select-validation-scope.test.mjs tests/validation-partition.test.mjs
+      - name: Fast presentation and link preflight
         run: |
           node --check related-muhurta-footer.mjs
           node --check blogger-content-links.mjs
           node --check blogger-content-links-init.mjs
-          node --test tests/related-muhurta-footer.test.mjs tests/muhurta-blogger-embed.test.mjs tests/review-page-html-syntax.test.mjs tests/monthly-year-and-eclipse-link-dedup.test.mjs tests/blogger-content-links.test.mjs tests/festival-widget-link-deduplication.test.mjs tests/public-reference-links.test.mjs
+          node scripts/run-validation-partition.mjs preflight
       - name: Audit tracked repository layout and archived paths
         run: node scripts/audit-repository-layout.mjs
       - name: Check JavaScript syntax
@@ -112,9 +111,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -d '' -t tests < <(find tests -maxdepth 1 -name '*.test.mjs' -print0 | sort -z)
-          (( ${#tests[@]} >= 4 ))
-          node --experimental-default-type=module --test --test-shard="$SHARD/4" "${tests[@]}"
+          node scripts/run-validation-partition.mjs full-remainder "$SHARD/4"
 
   validation-gate:
     name: Panchang validation gate
