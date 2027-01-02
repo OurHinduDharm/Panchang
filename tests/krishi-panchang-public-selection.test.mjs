@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {krishiCategories} from "../krishi-panchang-categories.mjs";
 import {folkProfiles} from "../krishi-lokmat.mjs";
-import {karanaName} from "../krishi-panchang-labels.mjs";
+import {karanaName,tithiName} from "../krishi-panchang-labels.mjs";
 import {evaluateAgricultureSource} from "../agriculture-source-profiles.mjs";
 const html=readFileSync(new URL("../krishi-panchang.html",import.meta.url),"utf8");
 const bloggerSnippet=readFileSync(new URL("../docs/krishi-panchang-blogger-snippet.html",import.meta.url),"utf8");
@@ -11,6 +11,9 @@ const selector=html.match(/<select id="activity">([\s\S]*?)<\/select>/)?.[1]??""
 const page=readFileSync(new URL("../krishi-panchang-page.mjs",import.meta.url),"utf8");
 
 test("public date search and standalone folk sayings are separate",()=>{
+ assert.match(selector,/^<option value="all" selected>सभी कृषि मुहूर्त<\/option>/);
+ assert.match(html,/<option value="day" selected>चयनित दिन<\/option>/);
+ assert.match(page,/renderFolkSaying\(\);[\s\S]*\$\("form"\)\.requestSubmit\(\);\s*$/);
  for(const id of ["seedSowing","ploughing","transplanting","treePlanting","harvest","mushtiGathering","threshing","storage"])assert.match(selector,new RegExp('value="'+id+'"'));
  for(const id of ["agni-hindi-seed","agni-hindi-plough","mcHarvest","kpHarvest","kpMushti","kpStorage","folkArdra","folkBhado","folkAkshaya","folkChitraAdra","folkKanyaMeena"])assert.doesNotMatch(selector,new RegExp('value="'+id+'"'));
  assert.doesNotMatch(html,/id="search-kind"|id="folk-activity"/);
@@ -141,4 +144,16 @@ test("Chitra wheat and Ardra paddy folk search returns up to six distinct occurr
 test("folk sayings are ordered with Chitra-Ardra first and rare conjunctions last",()=>{
  const keys=[...readFileSync(new URL("../krishi-lokmat.mjs",import.meta.url),"utf8").matchAll(/^  (folk[A-Za-z]+):Object\.freeze\(/gm)].map(m=>m[1]);
  assert.deepEqual(keys,["folkChitraAdra","folkKanyaMeena","folkBhado","folkAkshaya"]);
+});
+
+test("tithi labels distinguish Shukla, Krishna and Amavasya in all public results",()=>{
+ assert.equal(tithiName(0),"शुक्ल प्रतिपदा");
+ assert.equal(tithiName(14),"शुक्ल पूर्णिमा");
+ assert.equal(tithiName(15),"कृष्ण प्रतिपदा");
+ assert.equal(tithiName(28),"कृष्ण चतुर्दशी");
+ assert.equal(tithiName(29),"कृष्ण अमावस्या");
+ assert.throws(()=>tithiName(-1),RangeError);
+ assert.throws(()=>tithiName(30),RangeError);
+ assert.match(page,/if\(w\.tithi!=null\)info\.push\(tithiName\(w\.tithi\)\)/);
+ assert.match(page,/if\(w\.tithi!=null\)detail\.push\(tithiName\(w\.tithi\)\)/);
 });

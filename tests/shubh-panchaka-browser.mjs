@@ -100,7 +100,7 @@ try{
  await tt.waitFor();
  assert.equal(await page.locator("#travel-direction").count(),0);
  await tt.getByText("वस्तु क्रय मुहूर्त",{exact:true}).waitFor();
- assert.ok(await tt.getByText(/क्रय —|विहित क्रय समय नहीं मिला|क्रय मुहूर्त की गणना उपलब्ध नहीं/).count()>0);
+ assert.ok(await tt.getByText(/क्रय —|विहित क्रय समय नहीं मिला|क्रय मुहूर्त की गणना उपलब्ध नहीं|भद्रा-निवास के शास्त्रीय मतभेद/).count()>0);
  await page.locator("#search-mode").selectOption("week");
  await page.locator("#range-form button[type=submit]").click();
  await page.locator("#search-status").getByText("7 दिन जाँचे",{exact:true}).waitFor({timeout:60000});
@@ -120,6 +120,53 @@ try{
  }
  assert.ok(rows.at(-1).end-rows[0].start>23*3600000);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ // Actual purchase day: a source dispute is not a technical failure or a no-match day.
+ await page.locator("#search-mode").selectOption("day");
+ await page.locator("#range-form button[type=submit]").click();
+ await page.locator("#search-status").getByText(/1 दिन जाँचे.*1 दिन अनुपलब्ध/).waitFor({timeout:60000});
+ assert.equal(await page.locator("#search-result .result-slot").count(),0);
+ assert.match(await page.locator("#search-result").textContent(),/चयनित दिन का पूर्ण परिणाम उपलब्ध नहीं/);
+ assert.doesNotMatch(await page.locator("#search-result").textContent(),/निकटतम समय निश्चित नहीं/);
+ const dispute=page.locator("#bhadra-unresolved-days");
+ await dispute.locator("summary").click();
+ assert.match(await dispute.innerText(),/भद्रा-निवास का शास्त्रीय मतभेद/);
+ assert.match(await dispute.innerText(),/21 जून 2027/);
+ assert.match(await page.locator("#trade-result").textContent(),/भद्रा-निवास के शास्त्रीय मतभेद/);
+ // A week may retain later valid slots while explicitly marking source-disputed days.
+ await page.locator("#search-mode").selectOption("week");
+ await page.locator("#range-form button[type=submit]").click();
+ await page.locator("#search-status").getByText(/7 दिन जाँचे/).waitFor({timeout:60000});
+ assert.ok(await page.locator("#search-result .result-slot").count()>0);
+ assert.ok(await page.locator("#bhadra-unresolved-days").count()>0);
+ // Independent panels: running either must preserve the other's results.
+ await page.locator("#date").fill("2027-06-23");
+ await page.locator("#trade-result").waitFor({timeout:60000});
+ await page.locator("#search-mode").selectOption("day");
+ await page.locator("#range-form button[type=submit]").click();
+ await page.locator("#search-status").getByText(/1 दिन जाँचे/).waitFor({timeout:60000});
+ const oldRange=await page.locator("#search-result").textContent();
+ assert.ok(oldRange.length>0);
+ assert.ok(await page.locator("#search-result .result-slot").count()>0,"fixture must have a real favorable purchase interval");
+ await page.locator("#run").click();
+ await page.locator("#trade-result").waitFor({timeout:60000});
+ assert.equal(await page.locator("#search-result").textContent(),oldRange,"daily overview must not erase the range result");
+ // Date changes refresh BOTH open single-day results, not just the range.
+ await page.locator("#day-next").click();
+ assert.equal(await page.locator("#date").inputValue(),"2027-06-24");
+ await page.locator("#search-status").getByText(/24.*2027.*1 दिन जाँचे/).waitFor({timeout:60000});
+ await page.locator("#trade-result").waitFor({timeout:60000});
+ assert.ok(await page.locator("#search-result .result-slot").count()>0);
+ assert.notEqual(await page.locator("#search-result").textContent(),oldRange);
+ assert.match(await page.locator("#status").textContent(),/24.*2027/);
+ const bothRows=await page.locator("#panchaka-result .panchaka-row").evaluateAll(nodes=>nodes.map(n=>+n.dataset.start));
+ assert.ok(bothRows.length>0&&Math.min(...bothRows)>=Date.parse("2027-06-24T00:00:00+05:30")&&Math.min(...bothRows)<Date.parse("2027-06-25T00:00:00+05:30"));
+ await page.locator("#date").fill("");
+ assert.equal(await page.locator("#search-result").textContent(),"");
+ assert.equal(await page.locator("#result").textContent(),"");
+ // Restore an open daily overview before checking the upper year boundary.
+ await page.locator("#date").fill("2027-06-24");
+ await page.locator("#run").click();
+ await page.locator("#trade-result").waitFor({timeout:60000});
  // A previously open daily overview recalculates on date navigation.
  await page.locator("#date").fill("2040-12-31");
  await page.locator("#panchaka-result .panchaka-clear").first().waitFor();

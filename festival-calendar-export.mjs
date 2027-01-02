@@ -62,7 +62,7 @@ export function buildFestivalIcs(events,now = new Date()) {
       "DTEND;VALUE=DATE:"+end.toISOString().slice(0,10).replace(/-/g,""),
       "SUMMARY:"+escapeText(item.title.trim()),
       "DESCRIPTION:"+escapeText("प्रकाशित व्रत-पर्व तिथि। स्थानीय मुहूर्त हेतु OurHinduDharm देखें।"),
-      "URL:https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year="+item.date.slice(0,4)+"&month="+item.date.slice(5,7),
+      "URL:https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year="+item.date.slice(0,4)+"&month="+item.date.slice(5,7)+"#ohd-content",
       "END:VEVENT");
   }
   lines.push("END:VCALENDAR");
@@ -76,6 +76,7 @@ export function buildGoogleCalendarUrl(item) {
   const page = new URL("https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html");
   page.searchParams.set("year",item.date.slice(0,4));
   page.searchParams.set("month",item.date.slice(5,7));
+  page.hash = "ohd-content";
   const url = new URL("https://calendar.google.com/calendar/render");
   url.searchParams.set("action","TEMPLATE");
   url.searchParams.set("text",item.title.trim());

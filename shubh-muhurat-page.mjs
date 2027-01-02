@@ -1,4 +1,6 @@
 import {ensureRelatedMuhurtaFooter,generalToolPath} from "./related-muhurta-footer.mjs";
+import {installBloggerContentAnchors} from "./blogger-content-links.mjs";
+installBloggerContentAnchors(document);
 const navigationRoot=document.querySelector("main");
 if(window.parent===window){
  ensureRelatedMuhurtaFooter(navigationRoot,{currentPath:"/p/shubh-muhurat.html"});
@@ -28,7 +30,8 @@ const time=v=>fmt.format(v)+" ("+dayfmt.format(v)+")";
 const resultDateFmt=new Intl.DateTimeFormat("hi-IN",{timeZone:zone,weekday:"long",day:"numeric",month:"long",year:"numeric"});
 let selected=locations["pithoragarh-project-target"],token=0,calculation=0,searchController=null,engineCache=null;
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n};
-function invalidate(){ searchController?.abort();searchController=null;$("search-result").replaceChildren();$("search-status").textContent="";$("search-cancel").hidden=true; ++calculation; $("result").replaceChildren();$("status").textContent="मुहूर्त देखने के लिए बटन दबाएँ।"; }
+function resetOverview(){ ++calculation; $("result").replaceChildren();$("status").textContent="मुहूर्त देखने के लिए बटन दबाएँ।"; }
+function invalidate(){ resetRangeResults();resetOverview(); }
 function showSelected(){ $("selected").textContent=selected?.name||"सूची से शहर चुनें।";$("run").disabled=!selected; }
 showSelected();
 // Recalculate a previously opened single-day result, never restart a costly
@@ -38,8 +41,9 @@ $("date").addEventListener("input",()=>{
  const repeatOverview=$("result").childElementCount>0&&$("daily-overview").open;
  invalidate();
  if(!selected||!$("date").checkValidity())return;
+ // Both panels share the selected day, but neither calculation owns the other.
  if(repeatDaySearch)$("range-form").requestSubmit();
- else if(repeatOverview)$("form").requestSubmit();
+ if(repeatOverview)$("form").requestSubmit();
 });
 $("city").addEventListener("input",async()=>{
  const q=$("city").value.trim(),ticket=++token;selected=null;showSelected();invalidate();$("choices").replaceChildren();
@@ -92,7 +96,10 @@ async function newEngine(location,astronomy){
 }
 function renderPurchase(day){
  const card=el("section");card.className="card";card.id="trade-result";card.append(el("h2","वस्तु क्रय मुहूर्त"));
- if(day.status!=="calculated"){card.append(el("p","क्रय मुहूर्त की गणना उपलब्ध नहीं।"));return card}
+ if(day.status!=="calculated"){
+  const message=day.reason==="bhadra-residence-opinion-unresolved"?"भद्रा-निवास के शास्त्रीय मतभेद के कारण इस दिन का पूर्ण क्रय मुहूर्त प्रमाणित नहीं है।":"क्रय मुहूर्त की गणना उपलब्ध नहीं।";
+  card.append(el("p",message));return card
+ }
  if(!day.windows.length)card.append(el("p","इस दिन विहित क्रय समय नहीं मिला।"));
  for(const w of day.windows){const p=el("p","क्रय — "+time(w.start)+" – "+time(w.end));p.className="panchaka-clear";card.append(p)}
  card.append(el("small","मुहूर्तचिन्तामणि 2.16; नक्षत्र, योग एवं भद्रा का संयुक्त विचार।"));return card;
@@ -114,7 +121,7 @@ function renderHoma(card,report){
  card.append(details,el("small","अग्निवास की गणना सूर्योदय की तिथि से है। संस्कार, नित्य-नैमित्तिक तथा वैष्णव होम में अग्निवास का यह नियम लागू नहीं होता।"));
 }
 $("form").addEventListener("submit",async e=>{
- e.preventDefault();invalidate();if(!selected)return;
+ e.preventDefault();resetOverview();if(!selected)return;
  const ticket=calculation;
  try{
   const {latitude,longitude,elevation}=selected;
@@ -241,8 +248,21 @@ $("range-form").addEventListener("submit",async e=>{
   const result=await searchPublicMuhurta({engine,activity,range,after,firstOnly:next,signal:controller.signal,yieldControl:()=>new Promise(r=>setTimeout(r,0)),onProgress:({scanned,total})=>{if(searchController===controller)status.textContent=scanned+" / "+total+" दिन जाँचे"}});
   if(searchController!==controller||controller.signal.aborted)return;
   const rows=next?(result.next?[result.next]:[]):result.matches;
-  if(!rows.length)output.append(el("p",result.status==="partial"?"कुछ दिनों की गणना उपलब्ध नहीं; निकटतम समय निश्चित नहीं।":"चयनित अवधि में अनुकूल समय नहीं मिला।"));
+  if(!rows.length){
+   const message=result.status!=="partial"?"चयनित अवधि में अनुकूल समय नहीं मिला।":
+    next?"कुछ दिनों की गणना या स्रोत-निर्णय अधूरे हैं; निकटतम समय निश्चित नहीं।":
+    mode==="day"?"चयनित दिन का पूर्ण परिणाम उपलब्ध नहीं; अनुकूल समय का निष्कर्ष निश्चित नहीं।":
+    "चयनित अवधि के कुछ दिन अनुपलब्ध हैं; पूरी अवधि का निष्कर्ष निश्चित नहीं।";
+   output.append(el("p",message));
+  }
   if(rows.length)renderRangeWindows(output,rows,activity,locationName);
+  if(result.bhadraUnresolvedDates?.length){
+   const details=el("details");details.id="bhadra-unresolved-days";
+   details.append(el("summary","भद्रा-निवास का शास्त्रीय मतभेद ("+result.bhadraUnresolvedDates.length+" दिन)"),
+    el("p","इन दिनों का पूर्ण क्रय मुहूर्त प्रमाणित नहीं है। इन्हें अनुकूल समय न मिलने के रूप में न पढ़ें।"));
+   const list=el("ul");for(const d of result.bhadraUnresolvedDates)list.append(el("li",formatMuhurtaDate(d)));
+   details.append(list);output.append(details);
+  }
   status.textContent=(mode==="day"?formatMuhurtaDate(date)+" · ":"")+result.scanned+" दिन जाँचे"+(result.unavailableDates.length?" · "+result.unavailableDates.length+" दिन अनुपलब्ध":"");
  }catch(error){if(searchController===controller)status.textContent=error?.name==="AbortError"?"खोज रोक दी गई।":"गणना उपलब्ध नहीं।"}
  finally{if(searchController===controller){$("search-cancel").hidden=true;searchController=null}}

@@ -3,9 +3,12 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
 import {permitPublicWidget} from "../public-host-guard.mjs";
+import {publicReferenceUrl} from "../public-reference-links.mjs";
 import { inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards } from "../festival-public-scope.mjs";
 
 const source = (await readFile(new URL("../festival-widget.js", import.meta.url), "utf8"))
+  .replace(/^import \{publicReferenceUrl\}[^\n]+\n/m, "")
+  .replace(/^import \{installBloggerContentAnchors\}[^\n]+\n/m, "")
   .replace(/^import \{permitPublicWidget\}[^\n]+\n/m, "")
   .replace(/^import \{inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards\}[^\n]+\n/m, "")
   .replace(/const tithiVyaptiModulePromise = import\([^\n]+\n[^\n]+\n  \}\);/,
@@ -35,9 +38,9 @@ function fixture(fetchMonth, day = 25) {
   runInNewContext(source, {
     URL, Date: AugustDate, console, AbortController, setTimeout, clearTimeout,
     setInterval(fn){intervals.push(fn);}, window:win,
-    permitPublicWidget, inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards,
+    publicReferenceUrl, permitPublicWidget, installBloggerContentAnchors(){}, inPublicFestivalScope, publicDeviJayantiCards, separateAshtamiCards,
     Node: {TEXT_NODE:3,ELEMENT_NODE:1},
-    document: {visibilityState:"visible",addEventListener(event,fn){listeners[event]=fn;},getElementById: () => mount, createElement(tag) {
+    document: {baseURI:"https://ourhindudharm.blogspot.com/",visibilityState:"visible",addEventListener(event,fn){listeners[event]=fn;},getElementById: () => mount, createElement(tag) {
       const el=node();
       Object.defineProperty(el,"isConnected",{get:()=>Boolean(find(n=>n===el))});
       el.focus=options=>{focused={el,options};};
@@ -198,4 +201,32 @@ test("pagination alone focuses the current heading and resets scroll after layou
   assert.equal(h.scrolls.length,3,"the replaced page must not scroll");
   h.advance(15*60000);h.tick();await settle();h.flushFrames();
   assert.equal(h.scrolls.length,3,"automatic refresh must not scroll");
+});
+
+test("malformed approved date ranges do not erase valid sibling cards; retry restores list", async () => {
+ const h=fixture((key,attempt)=>key==="2026-08" ? month(attempt===1 ? [
+   approved("2026-08-28","सही पर्व"),
+   {...approved("2026-08-29","अमान्य अवधि"),endDate:"2026-99-99"},
+   {...approved("2026-08-30","असंभव दिन"),endDate:"2026-09-31"},
+   {...approved("2026-08-31","उलटी अवधि"),endDate:"2026-08-25"}
+ ]:[approved("2026-08-28","सही पर्व"),{...approved("2026-08-29","सुधरा पर्व"),endDate:"2026-08-30"}]):month([]));
+ await settle();
+ assert.equal(findClass(h,"name")?.textContent,"सही पर्व");
+ assert.equal(h.count(n=>n.className==="ohd-fw-name"),1);
+ assert.ok(findClass(h,"load-error"));
+ assert.equal(findClass(h,"empty"),undefined);
+ h.click("फिर");await settle();
+ assert.equal(h.count(n=>n.className==="ohd-fw-name"),2);
+ assert.equal(findClass(h,"load-error"),undefined);
+});
+test("all malformed rows and mismatched month metadata are not verified empty periods", async()=>{
+ const a=fixture(key=>key==="2026-08"?month([null,{...approved("2026-08-27","अमान्य"),endDate:"2026-08-20"}]):month([]));
+ await settle();
+ assert.ok(findClass(a,"load-error"));
+ assert.equal(findClass(a,"empty"),undefined);
+ const b=fixture(key=>key==="2026-08"?{ok:true,json:async()=>({year:2026,month:9,events:[approved("2026-08-28","गलत मास का डेटा")]})}:month([]));
+ await settle();
+ assert.ok(findClass(b,"load-error"));
+ assert.equal(findClass(b,"name"),undefined);
+ assert.equal(findClass(b,"empty"),undefined);
 });

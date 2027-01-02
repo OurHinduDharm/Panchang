@@ -1915,6 +1915,18 @@ test("decision blockers separate dynamic dependencies from recurring rule gaps a
  assert.deepEqual({source,decisions,unmapped},before);
 });
 
+test("dynamic eclipse route includes every standalone historical eclipse, not composite festival cards", async()=>{
+ const {auditAnnualDecisionBlockers}=await import("../scripts/generate-annual-festival-review.mjs");
+ const solar=["आंशिक सूर्यग्रहण","पूर्ण सूर्यग्रहण (भारत में अदृश्य)","वलयाकार सूर्यग्रहण (भारत में अदृश्य)","पूर्ण सूर्यग्रहण","वलयाकार सूर्यग्रहण","सूर्यग्रहण"];
+ const lunar=["आंशिक चंद्रग्रहण","पूर्ण चंद्रग्रहण","चंद्रग्रहण","उपच्छाया चंद्रग्रहण","आंशिक चंद्रग्रहण (भारत में अदृश्य)"];
+ const rows=[...solar,...lunar,"पौष पूर्णिमा / शाकंभरी पूर्णिमा / शाकंभरी माता जयंती","तृतीय श्रावण सोमवार व्रत"].map((title,i)=>({date:`2029-12-${String(i+1).padStart(2,"0")}`,title,timingType:"eclipse-visibility"}));
+ rows.push({date:"2029-12-20",title:"पूर्ण चंद्रग्रहण",timingType:"tithi"});
+ const audit=auditAnnualDecisionBlockers(rows,[],rows.map(r=>({recordKey:r.date+"::"+r.title,title:r.title})));
+ assert.deepEqual(audit.dynamic.map(r=>r.route),[...solar.map(()=>"solar-eclipse-visibility"),...lunar.map(()=>"lunar-eclipse-visibility")]);
+ assert.equal(audit.counts.missingRule,3);
+ assert.ok(audit.dynamic.every(r=>r.selectedDate===null&&r.publishable===false));
+});
+
 test("readiness keeps individual component dates, generic slots, solar date bases and unbound titles distinct",async()=>{
  const {buildDecisionReadiness}=await import("../scripts/generate-annual-festival-review.mjs");
  const source=[
