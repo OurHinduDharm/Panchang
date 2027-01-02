@@ -401,7 +401,7 @@ test("Vidyarambha witness diagnostics require explicit profile and valid zero-ba
 });
 
 test("Vidyarambha Gautama nitya witness: 1, 8, 14 and 15 in each paksha",()=>{
- assert.deepEqual(vidyarambhaAnadhyayaTithiSourceIds,["gautama-nitya","garga-chaturmasya-dvitiya","mc-manvadi","mc-yugadi"]);
+ assert.deepEqual(vidyarambhaAnadhyayaTithiSourceIds,["gautama-nitya","garga-chaturmasya-dvitiya","mc-manvadi","mc-yugadi","mc554-listed-tithis","piyushadhara-smriti-sopapada","nirnaya-sindhu-smrityarthasara-sopapada"]);
  const phases=[1,8,14,15];
  for(let tithi=0;tithi<30;tithi++){
   const r=vidyarambhaAnadhyayaTithiWitnessScreen("gautama-nitya",{tithi});
@@ -607,4 +607,40 @@ test("Nishitha comparison requires an explicit convention and never promotes a d
  assert.throws(()=>vidyarambhaNishithaWindow({mode:"auto"}),RangeError);
  assert.throws(()=>vidyarambhaNishithaWindow({sunsetMs,nextSunriseMs:sunsetMs,mode:"ratrimana_15th"}),RangeError);
  assert.throws(()=>vidyarambhaNishithaWindow({sunsetMs,nextSunriseMs:sunsetMs+48*minute,mode:"fixed_2_ghati"}),RangeError);
+});
+
+
+test("Three independently scanned Sopapada readings remain separate across all ordinary lunar dates",()=>{
+ const months=["chaitra","vaishakha","jyeshtha","ashadha","shravana","bhadrapada","ashvina","kartika","margashirsha","pausha","magha","phalguna"];
+ const expected={
+  "mc554-listed-tithis":["jyeshtha:1","ashadha:9","pausha:10","magha:11"],
+  "piyushadhara-smriti-sopapada":["jyeshtha:1","ashadha:9","magha:3","magha:11"],
+  "nirnaya-sindhu-smrityarthasara-sopapada":["jyeshtha:1","ashvina:9","magha:3","magha:11"]
+ };
+ for(const [id,events] of Object.entries(expected)){
+  for(const monthConvention of ["amanta","purnimanta"]){
+   let count=0;
+   for(const month of months)for(let tithi=0;tithi<30;tithi++){
+    const r=vidyarambhaAnadhyayaTithiWitnessScreen(id,{month,monthConvention,monthKind:"ordinary",tithi});
+    const match=events.includes(month+":"+tithi);
+    assert.equal(r.matches,match,id+" "+month+" "+tithi);
+    assert.equal(r.amantaEventMonth,match?month:null);
+    assert.equal(r.status,"incomplete");
+    assert.ok(r.scopeNote);
+    assert.ok(r.pending.includes("sopapada-source-selection-and-ritual-scope"));
+    if(match)count++;
+   }
+   assert.equal(count,4);
+  }
+  const input={month:"jyeshtha",tithi:1,monthConvention:"amanta",monthKind:"ordinary"};
+  for(const key of Object.keys(input)){
+   const r=vidyarambhaAnadhyayaTithiWitnessScreen(id,{...input,[key]:null});
+   assert.equal(r.matches,null);assert.ok(r.missing.includes(key));
+  }
+  for(const monthKind of ["adhika","kshaya"]){
+   const r=vidyarambhaAnadhyayaTithiWitnessScreen(id,{...input,monthKind});
+   assert.equal(r.matches,null);assert.ok(r.pending.includes("exceptional-lunar-month-policy"));
+  }
+ }
+ assert.deepEqual(PUBLIC_MUHURTA_ACTIVITIES.map(x=>x.id),["homa","buy"]);
 });
