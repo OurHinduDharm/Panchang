@@ -24,7 +24,7 @@ function fixture(existing=[]){
  for(const href of existing){const a=make("a");a.href=href;root.appendChild(a)}
  return {root,footer,links:()=>all.filter(n=>n.tag==="a").map(n=>n.href)};
 }
-const destinations=pages.map(p=>origin+p.path);
+const destinations=pages.map(p=>origin+p.path+"#ohd-content");
 const daily=origin+"/p/panchang-today.html";
 test("five other pages get one link each; repeated initialization is safe",()=>{
  const {root,footer,links}=fixture();
