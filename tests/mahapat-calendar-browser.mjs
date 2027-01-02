@@ -57,7 +57,8 @@ try {
       } else if (url.origin === "https://ourhindudharm.github.io" && pathname.startsWith("/Panchang/")) {
         pathname = pathname.slice("/Panchang".length);
       } else if (url.href.startsWith(bloggerCdn + "/")) {
-        pathname = url.href.slice(bloggerCdn.length);
+        // Query parameters version the CDN URL, not the checkout filename.
+        pathname = pathname.slice(new URL(bloggerCdn).pathname.length);
       } else if (url.origin !== origin && url.origin !== "https://ourhindudharm.blogspot.com") return route.abort();
       const bloggerDaily = pathname === "/p/panchang-today.html";
       if (bloggerDaily) pathname = "/index.html";

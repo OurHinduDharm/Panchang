@@ -1,7 +1,8 @@
 import { selectCivilDayPeriods } from "./daily-period-display.mjs";
 import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
 import {installBloggerContentAnchors} from "./blogger-content-links.mjs";
-import { bhadraDisplayState, selectBhadraInterval, findBhadraTithi, bhadraResidencePeriods, bhadraDisplayWithResidence } from "./bhadra-display-policy.mjs";
+// Version this pure policy module when its adapter contract changes: Blogger CDN caches old modules.
+import { bhadraDisplayState, selectBhadraInterval, findBhadraTithi, bhadraResidencePeriods, bhadraDisplayWithResidence } from "./bhadra-display-policy.mjs?v=20270102-1271";
 import { normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 import { resolveCityObserver } from "./panchang-city-observer.mjs";
 import {normalizeSavedCityId} from "./annual-tara-pithoragarh-identity.mjs";
