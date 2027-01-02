@@ -9,12 +9,19 @@ on:
 # Expensive candidate generation and comparison are covered by special-punya-kaal-tests.yml.
 # Keep the complete suite for shared/runtime changes and manual runs.
 # Only reviewed, isolated presentation paths qualify for focused checks.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 
 jobs:
   syntax-and-nivasa-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,7 +51,9 @@ jobs:
         if: steps.scope.outputs.mode == 'presentation'
         run: |
           node --check related-muhurta-footer.mjs
-          node --test tests/related-muhurta-footer.test.mjs tests/muhurta-blogger-embed.test.mjs tests/review-page-html-syntax.test.mjs tests/monthly-year-and-eclipse-link-dedup.test.mjs
+          node --check blogger-content-links.mjs
+          node --check blogger-content-links-init.mjs
+          node --test tests/related-muhurta-footer.test.mjs tests/muhurta-blogger-embed.test.mjs tests/review-page-html-syntax.test.mjs tests/monthly-year-and-eclipse-link-dedup.test.mjs tests/blogger-content-links.test.mjs tests/festival-widget-link-deduplication.test.mjs tests/public-reference-links.test.mjs
       - name: Audit tracked repository layout and archived paths
         run: node scripts/audit-repository-layout.mjs
       - name: Check JavaScript syntax
@@ -72,12 +81,59 @@ jobs:
       - name: Install pinned astronomy engines for regression tests
         if: steps.scope.outputs.mode == 'full'
         run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
-      - name: Run complete JavaScript module regression suite
-        if: steps.scope.outputs.mode == 'full'
-        run: node --experimental-default-type=module --test $(find tests -maxdepth 1 -name "*.test.mjs")
       - name: Smoke-test real Astronomy Engine local horizon events
         if: steps.scope.outputs.mode == 'full'
         run: node tests/local-horizon-engine-smoke.mjs
       - name: Run planetary Asta/Udaya direction regression tests
         if: steps.scope.outputs.mode == 'full'
         run: node --experimental-default-type=module --test tests/planetary-asta-udaya-direction.test.js
+
+  full-module-regression:
+    needs: syntax-and-nivasa-tests
+    if: needs.syntax-and-nivasa-tests.outputs.mode == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install the same pinned astronomy engines
+        run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19
+      - name: Run one quarter of the complete JavaScript regression suite
+        env:
+          SHARD: ${{ matrix.shard }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' -t tests < <(find tests -maxdepth 1 -name '*.test.mjs' -print0 | sort -z)
+          (( ${#tests[@]} >= 4 ))
+          node --experimental-default-type=module --test --test-shard="$SHARD/4" "${tests[@]}"
+
+  validation-gate:
+    name: Panchang validation gate
+    if: always()
+    needs: [syntax-and-nivasa-tests, full-module-regression]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require the selected validation profile to pass
+        env:
+          SCOPE: ${{ needs.syntax-and-nivasa-tests.outputs.mode }}
+          SYNTAX_RESULT: ${{ needs.syntax-and-nivasa-tests.result }}
+          FULL_RESULT: ${{ needs.full-module-regression.result }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SYNTAX_RESULT" == success ]]
+          case "$SCOPE" in
+            presentation) [[ "$FULL_RESULT" == skipped ]] ;;
+            full) [[ "$FULL_RESULT" == success ]] ;;
+            *) exit 1 ;;
+          esac

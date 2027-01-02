@@ -5,6 +5,8 @@ import {pathToFileURL} from "node:url";
 
 const presentationOnly=new Set([
  "related-muhurta-footer.mjs",
+ "blogger-content-links.mjs",
+ "blogger-content-links-init.mjs",
  "docs/shubh-muhurat-blogger-snippet.html",
  "docs/krishi-panchang-blogger-snippet.html",
  "monthly-vrat-parv-widget.css",
