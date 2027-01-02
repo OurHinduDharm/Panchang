@@ -353,6 +353,28 @@ try {
       await page.locator(".special-punya-kaal-sentinel").last().scrollIntoViewIfNeeded();
       assert.equal(await page.locator(".upcoming-mahapata-card").isVisible(),false);
     }
+    if(staged){
+      // Owner's phone screenshot: Jan 11-12 Vishti across civil midnight.
+      // Actual clock-based status, Kashyapa limb times, and both parihara rows.
+      for(const [date,clock,status] of [
+        ["2027-01-11","2027-01-02T12:00:00+05:30","आगामी"],
+        ["2027-01-12","2027-01-12T06:00:00+05:30","चल रही है"],
+        ["2027-01-12","2027-01-12T13:00:00+05:30","समाप्त हो चुकी है"]
+      ]){
+        await page.clock.setFixedTime(new Date(clock));
+        await page.goto(origin+"/p/panchang-today.html?date="+date);
+        const bhadra=page.locator('[data-ohd-card="bhadra"]');
+        await bhadra.locator('[data-ohd-bhadra-part="मुख"]').waitFor({state:"visible",timeout:30000});
+        assert.ok((await bhadra.locator(".label").innerText()).includes(status),status);
+        assert.doesNotMatch(await bhadra.locator(".label").innerText(),/उपलब्ध/);
+        assert.match(await bhadra.locator('[data-ohd-bhadra-part="मुख"]').innerText(),/11 जनवरी.*10:33[\s\S]*12 जनवरी.*12:4[12]/);
+        assert.match(await bhadra.locator('[data-ohd-bhadra-part="पुच्छ"]').innerText(),/12 जनवरी.*10:11[\s\S]*12 जनवरी.*11:29/);
+        assert.match(await bhadra.innerText(),/दिन\/रात्रि परिहार[\s\S]*07:05[\s\S]*11:29/);
+        assert.match(await bhadra.innerText(),/काश्यप अंग-विभाग/);
+        assert.match(await bhadra.innerText(),/रत्नमाला[\s\S]*5वाँ \/ 8वाँ प्रहर/);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      }
+    }
     await context.close();
   }
 } finally {

@@ -2,7 +2,7 @@ import { selectCivilDayPeriods } from "./daily-period-display.mjs";
 import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
 import {installBloggerContentAnchors} from "./blogger-content-links.mjs";
 // Version this pure policy module when its adapter contract changes: Blogger CDN caches old modules.
-import { bhadraDisplayState, selectBhadraInterval, findBhadraTithi, bhadraResidencePeriods, bhadraDisplayWithResidence } from "./bhadra-display-policy.mjs?v=20270102-1271";
+import { bhadraDisplayState, selectBhadraInterval, findBhadraTithi, bhadraResidencePeriods, bhadraDisplayWithResidence } from "./bhadra-display-policy.mjs?v=20270102-bhadra-card";
 import { normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 import { resolveCityObserver } from "./panchang-city-observer.mjs";
 import {normalizeSavedCityId} from "./annual-tara-pithoragarh-identity.mjs";
@@ -2613,7 +2613,7 @@ function bindDailySiderealTransitions(p, nextSunrise){
 let shastriyaDetailsPromise;
 function loadShastriyaDetails(){
   if(!shastriyaDetailsPromise){
-    shastriyaDetailsPromise = import("./panchang-shastriya-details.mjs").catch(error=>{
+    shastriyaDetailsPromise = import("./panchang-shastriya-details.mjs?v=20270102-bhadra-card").catch(error=>{
       shastriyaDetailsPromise = undefined;
       throw error;
     });
@@ -6179,41 +6179,12 @@ const ghatiPal = getGhatiPal(
     }
   }catch(e){}
 
-   let bhadraStatus = "नहीं";
-
-  if(bhadra.available){
-
-    /*
-     * आज की तारीख:
-     * वर्तमान समय के आधार पर live status।
-     */
-    if(referenceNow){
-
-      if(bhadra.isActive){
-        bhadraStatus = "चल रही है";
-      }
-      else if(
-        referenceNow < bhadra.start
-      ){
-        bhadraStatus = "आगामी";
-      }
-      else{
-        bhadraStatus = "समाप्त";
-      }
-
-    }
-
-    /*
-     * पुरानी/भविष्य की चयनित तारीख:
-     * वर्तमान समय से तुलना नहीं।
-     */
-    else{
-
-      bhadraStatus = "उपलब्ध";
-
-    }
-
-  }
+  // Status is relative to the actual instant, even for a selected future or
+  // historical date. Never describe a past/future interval as merely available.
+  const bhadraStatusTime = new Date();
+  const bhadraStatus = !bhadra.available ? "नहीं है"
+    : bhadraStatusTime < bhadra.start ? "आगामी"
+    : bhadraStatusTime < bhadra.end ? "चल रही है" : "समाप्त हो चुकी है";
   /*
    * कालशूल UI data
    */
@@ -6312,9 +6283,10 @@ praharHtml += `
  let bhadraPartsHtml = "";
  if(bhadra.available){
   const zone=selectedLocation?.timeZone || "Asia/Kolkata";
+  const spansCivilDays=getIsoDateInTimeZone(bhadra.start,zone)!==getIsoDateInTimeZone(bhadra.end,zone);
   const interval=(start,end)=>{
     const a=getIsoDateInTimeZone(start,zone),b=getIsoDateInTimeZone(end,zone);
-    return a!==b
+    return a!==b||spansCivilDays
       ? formatDateTimeHindi(start)+" से "+formatDateTimeHindi(end)+" तक"
       : formatTimeRange(start,end);
   };
@@ -6336,8 +6308,12 @@ praharHtml += `
         :row.state==="avoid"?"भद्रा-दोष काल":"निवासानुसार परिहार";
       return `<div class="time-row"><b>${label}</b><span>${interval(row.start,row.end)}</span></div>`;
     }).join("");
-  const mukhaPuccha=bhadra.mukhaPrahar&&bhadra.pucchaPrahar
-    ? `<div class="time-row"><b>मुख / पुच्छ</b><span>${bhadra.mukhaPrahar}वाँ / ${bhadra.pucchaPrahar}वाँ प्रहर</span></div>`
+  // The clock times come from Kashyapa's independently attested 30-nadi
+  // limb division, never from an inferred Ratnamala prahara duration.
+  const mukhaPuccha=(bhadra.parts||[]).filter(part=>["मुख","पुच्छ"].includes(part.name))
+    .map(part=>`<div class="time-row" data-ohd-bhadra-part="${part.name}"><b>भद्रा ${part.name}</b><span>${interval(part.start,part.end)}</span></div>`).join("");
+  const ratnamalaPrahar=bhadra.mukhaPrahar&&bhadra.pucchaPrahar
+    ? `<div class="time-row"><b>रत्नमाला — मुख / पुच्छ</b><span>${bhadra.mukhaPrahar}वाँ / ${bhadra.pucchaPrahar}वाँ प्रहर</span></div>`
     : "";
   const bhadraTime=interval(bhadra.start,bhadra.end);
   bhadraPartsHtml=`
@@ -6348,6 +6324,8 @@ praharHtml += `
     ${periodHtml}
     ${bhadra.pariharaText?`<div style="font-size:12px;line-height:1.55;margin:2px 0 8px;">${bhadra.pariharaText}</div>`:""}
     ${mukhaPuccha}
+    ${mukhaPuccha?'<div style="font-size:12px;margin:2px 0 8px;">काश्यप अंग-विभाग — पीयूषधारा टीका</div>':""}
+    ${ratnamalaPrahar}
   `;
  }else{
   bhadraPartsHtml='<div class="time-row"><b>भद्रा</b><span>नहीं है</span></div>';
