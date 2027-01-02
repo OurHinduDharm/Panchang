@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readdirSync} from "node:fs";
-import {partitionValidationTests,preflightFiles} from "../scripts/run-validation-partition.mjs";
+import {partitionValidationTests,preflightFiles,balanceFullRemainder,weightForTest} from "../scripts/run-validation-partition.mjs";
 
 test("full validation covers every top-level module test exactly once",()=>{
   const names=readdirSync(new URL("./",import.meta.url), {withFileTypes:true})
@@ -21,4 +21,28 @@ test("new test files are included by default; missing preflight files fail close
   assert.deepEqual(partitionValidationTests(names)["full-remainder"],["future-calendar.test.mjs"]);
   assert.throws(()=>partitionValidationTests(names.slice(1)),/Required validation test missing/);
   assert.throws(()=>partitionValidationTests(names.filter(x=>x!=="select-validation-scope.test.mjs")),/Required validation test missing/);
+});
+
+test("weighted shards cover every remaining test exactly once, including future files",()=>{
+  const names=readdirSync(new URL("./",import.meta.url), {withFileTypes:true})
+    .filter(entry=>entry.isFile()&&entry.name.endsWith(".test.mjs")).map(entry=>entry.name);
+  const remainder=partitionValidationTests(names)["full-remainder"];
+  const additional=[...remainder,"new-unmeasured.test.mjs"];
+  const shards=balanceFullRemainder(additional);
+  const merged=shards.flatMap(s=>s.files);
+  assert.equal(shards.length,4);
+  assert.ok(shards.every(s=>s.files.length>0&&s.weight>0));
+  assert.equal(merged.length,additional.length);
+  assert.equal(new Set(merged).size,additional.length);
+  assert.deepEqual(merged.sort(),additional.sort());
+  assert.deepEqual(shards,balanceFullRemainder([...additional].reverse()));
+  assert.equal(weightForTest("new-unmeasured.test.mjs"),1);
+  assert.notEqual(shards.findIndex(s=>s.files.includes("direct-annual-scope.test.mjs")),
+                  shards.findIndex(s=>s.files.includes("local-future-calendar.test.mjs")),
+                  "the two observed largest files must not share a runner");
+});
+test("invalid shard inputs fail closed",()=>{
+  assert.throws(()=>balanceFullRemainder(["a.test.mjs"],4));
+  assert.throws(()=>balanceFullRemainder(["a.test.mjs","a.test.mjs"],2));
+  assert.throws(()=>balanceFullRemainder(["a.js"],1));
 });
