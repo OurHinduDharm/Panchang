@@ -1641,8 +1641,7 @@ const CLASSICAL_YOGA_KNOWLEDGE = {
   },
   "मृत्यु योग": {
     "meaning": "शुभ कार्य आरम्भ करने में त्याज्य तिथि-वार संयोग। यह आनन्दादि के मृत्यु योग से अलग है।",
-    "relief": "श्लोक १.४१ में मृत्यु, क्रकच और दग्ध आदि पर तीन अलग मत हैं: (१) कर्मकर्ता का गोचर चन्द्र अनुकूल हो, (२) पहला याम (प्रहर) बीत जाए, (३) दोष केवल यात्रा में हो। ये विकल्प हैं, संयुक्त नियम नहीं।",
-    "source": "मुहूर्त्तचिन्तामणि १.४१"
+    "source": "मुहूर्त्तचिन्तामणि १.५; पीयूषधारा, निर्णयसागर प्रेस, पृ. १२–१३।"
   },
   "दग्ध योग — तिथि-वार": {
     "meaning": "शुभ कार्यारम्भ में त्याज्य तिथि-वार संयोग।",
@@ -1660,19 +1659,21 @@ const CLASSICAL_YOGA_KNOWLEDGE = {
   },
   "विषाख्य योग": {
     "meaning": "विष संज्ञक वार-तिथि संयोग शुभ कार्यारम्भ में त्याज्य माना जाता है।",
-    "source": "मुहूर्त्तचिन्तामणि, शुभाशुभ प्रकरण १.८; पीयूषधारा, निर्णयसागर प्रेस, पञ्चम संस्करण, पृ. १५–१६।"
+    "relief": "पीयूषधारा १.४१ में विष और हुताशन भी शामिल हैं। अनुकूल गोचर चन्द्र, प्रथम याम के बाद और केवल यात्रा में दोष होने के अलग-अलग आचार्य-मत हैं।",
+    "source": "मुहूर्त्तचिन्तामणि, शुभाशुभ प्रकरण १.८, १.४१; पीयूषधारा, निर्णयसागर प्रेस, पञ्चम संस्करण, पृ. १५–१६, ३४।"
   },
   "हुताशन योग": {
     "meaning": "हुताशन का अर्थ अग्नि है। इस वार-तिथि संयोग में नया शुभ कार्य आरम्भ करना त्याज्य माना जाता है।",
-    "source": "मुहूर्त्तचिन्तामणि, शुभाशुभ प्रकरण १.८; पीयूषधारा, निर्णयसागर प्रेस, पञ्चम संस्करण, पृ. १५–१६।"
+    "relief": "पीयूषधारा १.४१ में विष और हुताशन भी शामिल हैं। अनुकूल गोचर चन्द्र, प्रथम याम के बाद और केवल यात्रा में दोष होने के अलग-अलग आचार्य-मत हैं।",
+    "source": "मुहूर्त्तचिन्तामणि, शुभाशुभ प्रकरण १.८, १.४१; पीयूषधारा, निर्णयसागर प्रेस, पञ्चम संस्करण, पृ. १५–१६, ३४।"
   },
   "संवर्तक योग": {
     "meaning": "नए शुभ कर्म का आरम्भ इस अवधि में टालें।",
     "source": "मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
   },
   "यमघंट योग": {
-    "meaning": "यात्रा प्रारम्भ करने में त्याज्य। गर्ग के उद्धृत मत में विन्ध्य से हिमालय तक उत्तर भाग का विशेष उल्लेख है।",
-    "relief": "अलग मत: लग्न से केन्द्र या त्रिकोण में शुभ ग्रह अथवा चन्द्रमा का होना; दीपिका में आरम्भिक आठ घटी का त्याग; वसिष्ठ के मत में रात्रि में दोष नहीं।",
+    "meaning": "शुभ कार्यारम्भ में त्याज्य, विशेषतः यात्रा प्रारम्भ करने में। गर्ग के उद्धृत मत में विन्ध्य से हिमालय तक उत्तर भाग का विशेष उल्लेख है।",
+    "relief": "अलग मत: लग्न से केन्द्र या त्रिकोण में शुभ ग्रह अथवा चन्द्रमा का होना; दीपिका में आरम्भिक आठ घटी का त्याग; वसिष्ठ के मत में रात्रि का दोष नहीं, पर शुभ कार्यारम्भ में त्याग का निर्देश है।",
     "source": "मुहूर्त्तचिन्तामणि १.९ एवं पीयूषधारा, निर्णयसागर प्रेस, पञ्चम संस्करण, पृ. १५–१६।"
   },
   "निन्दित योग": {
@@ -1770,11 +1771,31 @@ function classicalYogaKnowledgeFor(item, section, weekday){
       const meaning = rule.ghati === null
         ? "शुभ कार्यारम्भ में इस योग की सम्पूर्ण अवधि त्याज्य है।"
         : "शुभ कर्मों में इस योग की आरम्भिक " + rule.ghati + " घटी (" + rule.ghati*24 + " मिनट) त्याज्य हैं।";
-      return {heading:section,nameMeaning,meaning,tyajyaPeriods:rule.periods,source:item.name === "चर" ? "मुहूर्त्तचिन्तामणि १.२३–२४; ज्योतिःसारसागर — मुहूर्त्तचिन्तामणि १.२६ की टीका में उद्धृत" : "मुहूर्त्तचिन्तामणि १.२३–२६"};
+      const relief = item.name === "मृत्यु"
+        ? "पीयूषधारा १.४१ में आनन्दादि मृत्यु के लिए अनुकूल गोचर चन्द्र, प्रथम याम के बाद और केवल यात्रा में दोष होने के अलग आचार्य-मत हैं।"
+        : undefined;
+      return {heading:section,nameMeaning,meaning,tyajyaPeriods:rule.periods,relief,source:item.name === "चर" ? "मुहूर्त्तचिन्तामणि १.२३–२४; ज्योतिःसारसागर — मुहूर्त्तचिन्तामणि १.२६ की टीका में उद्धृत" : item.name === "मृत्यु" ? "मुहूर्त्तचिन्तामणि १.२३–२६, १.४१; पीयूषधारा, पृ. ३४।" : "मुहूर्त्तचिन्तामणि १.२३–२६"};
     }
     return {heading:section,nameMeaning,meaning:"मुहूर्त्तचिन्तामणि में आनन्दादि योग अपने नाम के अनुरूप फल देने वाले कहे गए हैं। इस योग के लिए उक्त विधान में कोई विशिष्ट त्याज्य घटी नहीं बताई गई है।",source:"मुहूर्त्तचिन्तामणि १.२३–२६"};
   }
-  return {...(CLASSICAL_YOGA_KNOWLEDGE[item.name] || {}),formation:classicalYogaFormation(item.name,weekday),heading:"शास्त्रीय योग"};
+  const info = {...(CLASSICAL_YOGA_KNOWLEDGE[item.name] || {}),formation:classicalYogaFormation(item.name,weekday),heading:"शास्त्रीय योग"};
+  if(item.category === "अशुभ" && !item.unavailable && Array.isArray(item.intervals)){
+    const intervals = item.intervals.filter(x => x && x.start != null && x.end != null)
+      .map(x => ({start:new Date(x.start),end:new Date(x.end)}))
+      .filter(x => Number.isFinite(+x.start) && Number.isFinite(+x.end) && x.end > x.start);
+    info.tyajyaPeriods = intervals.map(x => ({...x,remaining:null,title:"मुख्य विधान — योग का समय"}));
+    // MC 1.9 Piyushadhara quotes Dipika's eight-ghati alternative. Keep
+    // its timing separate from the main prohibition and all personal relief.
+    if(item.name === "यमघंट योग"){
+      for(const {start,end} of intervals){
+        const boundary = new Date(Math.min(+end,+start + 8*24*60000));
+        info.tyajyaPeriods.push({start,end:boundary,remaining:boundary < end ? {start:boundary,end} : null,
+          title:"दीपिका-मत — आरम्भ की ८ घटी (३ घंटे १२ मिनट)",
+          greenLabel:"दीपिका-मतानुसार यमघंट के दोष से मुक्त समय"});
+      }
+    }
+  }
+  return info;
 }
 
 function classicalYogaDisplayCategory(item,section){
@@ -1800,10 +1821,10 @@ function createClassicalYogaTyajyaTimeline(period){
   block.className = "classical-yoga-tyajya-timeline";
   block.style.cssText = "margin-top:12px;";
   const title = document.createElement("b");
-  title.textContent = "चयनित दिन का समय";
+  title.textContent = period.title || "चयनित दिन का समय";
   const bar = document.createElement("div");
   bar.setAttribute("aria-hidden","true");
-  bar.style.cssText = "display:flex;width:80%;max-width:220px;height:8px;overflow:hidden;border-radius:4px;background:#ead9c4;margin:8px 0;";
+  bar.style.cssText = "display:flex;width:100%;max-width:320px;height:10px;overflow:hidden;border-radius:4px;background:#ead9c4;margin:8px 0;";
   const red = document.createElement("span");
   red.style.cssText = "min-width:0;flex:0 0 " + ((boundary-start)/(end-start)*100) + "%;background:#b42318;";
   bar.append(red);
@@ -1833,7 +1854,7 @@ function createClassicalYogaTyajyaTimeline(period){
   block.append(title,bar);
   addLegend("त्याज्य समय",start,boundary,"#b42318");
   if(end > boundary){
-    addLegend("इस योग के दोष से मुक्त शेष समय",boundary,end,"#188038");
+    addLegend(period.greenLabel || "इस योग के दोष से मुक्त शेष समय",boundary,end,"#188038");
   }
   return block;
 }

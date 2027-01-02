@@ -243,6 +243,10 @@ test("Panchang Gyan timeline renders proportional red and green with explicit ti
   assert.equal(full.children[1].children.length,1);
   assert.match(full.children[1].children[0].style.cssText,/100%;background:#b42318/);
   assert.equal(full.children.length,3);
+  const alternate = ctx.createClassicalYogaTyajyaTimeline({start,end:boundary,remaining:{start:boundary,end},title:"दीपिका-मत",greenLabel:"दीपिका-मतानुसार यमघंट के दोष से मुक्त समय"});
+  assert.equal(alternate.children[0].textContent,"दीपिका-मत");
+  assert.equal(alternate.children[3].children[1].children[0].textContent,"दीपिका-मतानुसार यमघंट के दोष से मुक्त समय");
+  assert.equal(ctx.createClassicalYogaTyajyaTimeline({start,end:boundary,remaining:{start,end}}),null);
   assert.equal(ctx.createClassicalYogaTyajyaTimeline({start,end:start,remaining:null}),null);
   assert.match(extra,/tyajyaPeriods:rule\.periods/);
   assert.match(extra,/body\.append\(timeline\)/);
@@ -282,6 +286,7 @@ test("Anandadi public knowledge retains original-text tyajya references, not ins
   assert.equal(partial.travel,undefined);
   const char=ctx.classicalYogaKnowledgeFor(item("चर"),"आनन्दादि योग");
   assert.match(char.source,/ज्योतिःसारसागर/);
+  assert.match(ctx.classicalYogaKnowledgeFor(item("मृत्यु"),"आनन्दादि योग").relief,/गोचर चन्द्र.*प्रथम याम/);
   const names=["आनन्द","कालदण्ड","धूम्र","धाता","सौम्य","ध्वाङ्क्ष","केतु","श्रीवत्स","वज्र","मुद्गर","छत्र","मित्र","मानस","पद्म","लुम्बक","उत्पात","मृत्यु","काण","सिद्धि","शुभ","अमृत","मुसल","गद","मातंग","राक्षस","चर","सुस्थिर","प्रवर्धमान"];
   const counts={none:0,partial:0,full:0};
   for(const name of names){
@@ -323,12 +328,35 @@ test("all special and other classical yoga knowledge gives the formation without
   assert.equal(info("हुताशन योग",6).formation,"शनिवार + एकादशी तिथि।");
   assert.equal(info("हुताशन योग",0).formation,"रविवार + द्वादशी तिथि।");
   assert.equal(info("मृत्यु योग",6).formation,"शनिवार + पूर्णा संज्ञक तिथि (पंचमी, दशमी, पूर्णिमा/अमावस्या)।");
-  assert.match(info("मृत्यु योग",6).relief,/गोचर चन्द्र.*प्रहर.*केवल यात्रा/);
-  assert.equal(info("हुताशन योग",6).relief,undefined);
+  assert.equal(info("मृत्यु योग",6).relief,undefined);
+  assert.match(info("मृत्यु योग",6).source,/१\.५/);
+  assert.match(info("हुताशन योग",6).relief,/गोचर चन्द्र.*प्रथम याम.*केवल यात्रा/);
+  assert.match(info("विषाख्य योग",6).relief,/प्रथम याम/);
   assert.match(info("द्विपुष्कर योग",6).formation,/मृगशिरा.*चित्रा.*धनिष्ठा/);
   assert.match(info("अमृत सिद्धि योग",4).formation,/गुरुवार.*पुष्य/);
   assert.match(info("अमृत सिद्धि योग",4).meaning,/वैधृति.*विष्टि.*व्यतीपात/);
   assert.match(info("यमघंट योग",6).relief,/दीपिका.*आठ घटी.*वसिष्ठ/);
+  const ctxInfo=(name,minutes,category="अशुभ")=>ctx.classicalYogaKnowledgeFor({name,category,intervals:[{start:new Date(base),end:new Date(base+minutes*60000)}]},"अन्य शास्त्रीय योग",6);
+  for(const name of names.slice(8)){
+    const data=ctxInfo(name,300);
+    assert.equal(data.tyajyaPeriods[0].remaining,null,name);
+    assert.equal(+data.tyajyaPeriods[0].end,base+300*60000,name);
+    if(name!=="यमघंट योग")assert.equal(data.tyajyaPeriods.length,1,name);
+  }
+  const long=ctxInfo("यमघंट योग",300).tyajyaPeriods;
+  assert.equal(long.length,2);
+  assert.equal(+long[1].end,base+192*60000);
+  assert.equal(+long[1].remaining.end,base+300*60000);
+  assert.match(long[1].title,/दीपिका-मत/);
+  assert.match(long[1].greenLabel,/यमघंट/);
+  assert.equal(ctxInfo("यमघंट योग",192).tyajyaPeriods[1].remaining,null);
+  assert.equal(ctxInfo("यमघंट योग",90).tyajyaPeriods[1].remaining,null);
+  assert.equal(ctxInfo("रवि योग",300,"शुभ").tyajyaPeriods,undefined);
+  const invalid=ctx.classicalYogaKnowledgeFor({name:"यमघंट योग",category:"अशुभ",intervals:[null,{start:null,end:new Date(base)},{start:"invalid",end:new Date(base)},{start:new Date(base),end:new Date(base)}]},"अन्य शास्त्रीय योग",6);
+  assert.equal(invalid.tyajyaPeriods.length,0);
+  const multiple=ctx.classicalYogaKnowledgeFor({name:"यमघंट योग",category:"अशुभ",intervals:[{start:new Date(base),end:new Date(base+300*60000)},{start:new Date(base+600*60000),end:new Date(base+1000*60000)}]},"अन्य शास्त्रीय योग",6);
+  assert.equal(multiple.tyajyaPeriods.length,4);
+  assert.equal(+multiple.tyajyaPeriods[3].end,base+792*60000);
   assert.match(extra,/योग कैसे बनता है\?/);
   assert.match(extra,/परिहार के भिन्न आचार्य-मत/);
   assert.match(extra,/trigger,details\?\.weekday/);
