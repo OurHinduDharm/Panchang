@@ -27,6 +27,7 @@ export function installBloggerContentAnchors(root) {
   if (!root || typeof root.querySelectorAll !== "function") return () => {};
   const doc = root.nodeType === 9 ? root : root.ownerDocument;
   if (!doc) return () => {};
+  if (doc.body && (doc.body.id === "layout" || doc.body.classList.contains("preview"))) return () => {};
   const observedRoot = root.nodeType === 9 ? (root.documentElement || root) : root;
   const existing = installedRoots.get(observedRoot);
   if (existing) return existing.disconnect;
