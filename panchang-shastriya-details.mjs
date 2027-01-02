@@ -1,3 +1,4 @@
+import {publicReferenceUrl} from "./public-reference-links.mjs";
 import {getJanmaNakshatraProfile} from "./janma-nakshatra-knowledge.mjs";
 export {getJanmaNakshatraProfile};
 // Static traditional muhurta guidance. Loaded only on explicit disclosure.
@@ -33,7 +34,7 @@ const starGroups = {
 
 const naradaUrl="https://sa.wikisource.org/wiki/नारदपुराणम्-_पूर्वार्धः/अध्यायः_५६";
 const brihatKaranaUrl="https://sa.wikisource.org/wiki/बृहत्संहिता/अध्यायः_९९";
-const muhurtaUrl="https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1";
+const muhurtaUrl="https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/";
 const weekdays=[
  ["रविवार","सूर्य","स्थिर","कठोर प्रकृति के कर्मों का विचार"],
  ["सोमवार","चन्द्रमा","चर","सामान्य शुभ कर्मों में अनुकूल माना गया"],
@@ -214,7 +215,7 @@ const dantunTithis=new Set([0,5,7,8,13,14]);
 const tulsiTithis=new Set(["द्वादशी","अमावस्या","पूर्णिमा"]);
 const bilvaTithis=new Set(["चतुर्थी","अष्टमी","नवमी","चतुर्दशी","अमावस्या"]);
 const tulsiWeekdays=new Set(["रविवार","मंगलवार","शुक्रवार"]);
-const tulsiSource={label:"तुलसीग्रहणम् — निर्णयसिन्धु, तृतीय परिच्छेद (पूर्वार्ध)",url:"https://whm.cdsharma.in/dharma-nirnay?g=ns&p=49&t=path"};
+const tulsiSource={label:"तुलसीग्रहणम् — निर्णयसिन्धु, तृतीय परिच्छेद (पूर्वार्ध)",url:null};
 const padmaTulsiSource={label:"द्वादशी में तुलसी-दल चयन — पद्मपुराण, उत्तरखण्ड १०५.२५",url:"https://sa.wikisource.org/wiki/पद्मपुराणम्/खण्डः_६_(उत्तरखण्डः)/अध्यायः_१०५"};
 const bilvaSource={label:"लिङ्गपुराण",url:null}
 // Short display labels; retain Sanskrit names. Botanical names are modern identifications, not part of the Purana verse.
@@ -229,7 +230,7 @@ const faceGroups=[
  {name:"ऊर्ध्वमुख",indices:[3,5,7,11,20,21,22,23,25],work:"ऊँचाई की ओर होने वाले निर्माण, ध्वज आदि ऊर्ध्वमुखी कर्मों का विचार।"},
  {name:"तिर्यङ्मुख",indices:[0,4,6,12,13,14,16,17,26],work:"वाहन, आवागमन तथा क्षैतिज गति वाले कर्मों का विचार।"}
 ];
-const faceSource={label:"मुख-संज्ञा — मुहूर्त चिन्तामणि, नक्षत्र प्रकरण २.९ (सटीक पाठ)",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-2/verse-9"};
+const faceSource={label:"मुख-संज्ञा — मुहूर्त चिन्तामणि, नक्षत्र प्रकरण २.९ (सटीक पाठ)",url:muhurtaUrl};
 
 const SHASTRIYA_SOURCE_WORKS = [
   {id:"muhurta-chintamani",title:"मुहूर्त चिन्तामणि",match:/मुहूर्त\s*चिन्तामणि|मुहूर्तचिन्तामणि/u,defaultUrl:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},
@@ -241,7 +242,7 @@ const SHASTRIYA_SOURCE_WORKS = [
   {id:"nityashodashikarnava",title:"नित्याषोडशिकार्णव",match:/नित्याषोडशिकार्णव/u,defaultUrl:"https://vishvasa.github.io/AgamaH_shaivaH/sampradAyaH/kaulaH_shAktaH/sampradAyaH/daxiNAmnAyaH_shrI-kulam/AgamaH/nityA-ShoDashikArNavaH/bhAskara-rAya-TIkA/8/"},
   {id:"brahma-vaivarta-purana",title:"ब्रह्मवैवर्तपुराण",match:/ब्रह्मवैवर्त\s*पुराण|ब्रह्मवैवर्तपुराण/u,defaultUrl:"https://vishvasa.github.io/purANam_vaiShNavam/brahma-vaivarta-purANam/01/027/"},
   {id:"smriti-chandrika",title:"स्मृतिचन्द्रिका",match:/स्मृति\s*चन्द्रिका|स्मृतिचन्द्रिका/u,defaultUrl:"https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/devaNaH_smRti-chandrikA/Text/Ahnikam/01_shaucham/05_dantadhAvanavidhiH/"},
-  {id:"nirnaya-sindhu",title:"निर्णयसिन्धु",match:/निर्णय\s*सिन्धु|निर्णयसिन्धु/u,defaultUrl:"https://whm.cdsharma.in/dharma-nirnay?g=ns&p=49&t=path"},
+  {id:"nirnaya-sindhu",title:"निर्णयसिन्धु",match:/निर्णय\s*सिन्धु|निर्णयसिन्धु/u,defaultUrl:null},
   {id:"padma-purana",title:"पद्मपुराण",match:/पद्म\s*पुराण|पद्मपुराण/u,defaultUrl:"https://sa.wikisource.org/wiki/पद्मपुराणम्/खण्डः_६_(उत्तरखण्डः)/अध्यायः_१०५"},
   {id:"linga-purana",title:"लिङ्गपुराण",match:/लिङ्ग\s*पुराण|लिङ्गपुराण/u,defaultUrl:null},
   {id:"ganesh-martand-panchang",title:"गणेशमार्तण्ड पंचांग",match:/गणेश\s*मार्तण्ड\s*पंचांग/u,defaultUrl:null,kind:"text"},
@@ -255,7 +256,7 @@ function sourceUrlMatchesWork(url,workId){
   if(!url)return false;
   const value=String(url).toLocaleLowerCase("en");
   const checks={
-    "muhurta-chintamani":/muhurtachintamani|muhurta-chintamani/u,
+    "muhurta-chintamani":/muhurtachintamani|muhurta-chintamani|muhurt_chintamani/u,
     "narada-purana":/नारदपुराण|naradapurana/u,
     "surya-siddhanta":/सूर्यसिद्धान्त|suryasiddhanta/u,
     "brihat-samhita":/बृहत्संहिता|brihat-samhita/u,
@@ -275,7 +276,6 @@ function sourceUrlPriority(url,workId){
   if(!url)return 0;
   if(workId==="muhurta-chintamani"){
     if(/vishvasa\.github\.io.*muhurtachintamani/iu.test(url))return 30;
-    if(/vedicpupil\.in.*muhurta-chintamani/u.test(url))return 20;
   }
   return 10;
 }
@@ -289,6 +289,7 @@ function sourceUrlPriority(url,workId){
 export function getShastriyaSourceGroups(data){
   if(!data||typeof data!=="object")return [];
   const groups=new Map();
+  const allowExternalLinks=data.externalLinks!==false;
   const addWorkFragment=(label,url,continuationWork=null)=>{
     const text=String(label||"").trim();
     if(!text)return continuationWork;
@@ -297,10 +298,11 @@ export function getShastriyaSourceGroups(data){
     const known=Boolean(work);
     const id=work?.id||(url?"url:"+String(url):"text:"+normalizeCitationText(text));
     const title=work?.title||(url?"अन्य ग्रंथ-संदर्भ":text.split(/[—–-]/u)[0].trim());
-    const matchForUrl=known?sourceUrlMatchesWork(url,work.id):Boolean(url);
+    const approvedUrl=allowExternalLinks?publicReferenceUrl(url):"";
+    const matchForUrl=Boolean(approvedUrl)&&(known?sourceUrlMatchesWork(url,work.id):true);
     let group=groups.get(id);
     if(!group){
-      group={id,title,url:work?.defaultUrl||null,kind:work?.kind||"text",references:[],_urlPriority:0,_seen:new Set()};
+      group={id,title,url:allowExternalLinks?(publicReferenceUrl(work?.defaultUrl)?work.defaultUrl:null):null,kind:work?.kind||"text",references:[],_urlPriority:0,_seen:new Set()};
       groups.set(id,group);
     }
     const key=normalizeCitationText(text);
@@ -379,14 +381,21 @@ export function getShastriyaDetails(kind, name, paksha){
   if(kind === "bhadra"){
     return {
       rows:[
-        ["क्या है?","विष्टि करण को भद्रा कहते हैं। यह तिथि का एक अर्धभाग (चन्द्र-सूर्य के देशान्तर में ६ अंश का अन्तर बढ़ने का काल) है। भद्रा नाम की तिथि-संज्ञा इससे अलग है।"],
-        ["तिथि एवं अर्ध","शुक्ल चतुर्थी व एकादशी और कृष्ण तृतीया व दशमी में उत्तरार्ध; शुक्ल अष्टमी व पूर्णिमा और कृष्ण सप्तमी व चतुर्दशी में पूर्वार्ध।"],
-        ["निवास","चन्द्रमा मेष, वृषभ, मिथुन, वृश्चिक में हो तो स्वर्ग; कन्या, तुला, धनु, मकर में पाताल; कर्क, सिंह, कुम्भ, मीन में मृत्युलोक। परंपरा में पृथ्वी के लिए मृत्युलोकवासी भद्रा का विशेष दोष माना जाता है।"],
-        ["परिहार","उत्तरार्ध की भद्रा दिन में और पूर्वार्ध की भद्रा रात्रि में होने पर परिहार का विचार किया जाता है।"],
-        ["दो अंग-पद्धतियाँ","नारदपुराण में मुख, कंठ, हृदय, नाभि, कटि, पुच्छ का क्रमशः ५, १, ११, ४, ६, ३ भागों में विभाग है। मुहूर्त चिन्तामणि में तिथि के निर्दिष्ट प्रहरों से मुख-पुच्छ का अलग निर्णय है।"]
+        ["क्या है?","विष्टि सात चर करणों में से एक है; इसी विष्टि करण को भद्रा भी कहते हैं। एक करण सूर्य-चन्द्र के देशान्तर-अन्तर में ६ अंश की वृद्धि का काल है। ‘भद्रा तिथि’ की संज्ञा और ‘भद्रा/विष्टि करण’ अलग विषय हैं।"],
+        ["भद्रा वाली आठ तिथियाँ","शुक्ल चतुर्थी — उत्तरार्ध; शुक्ल अष्टमी — पूर्वार्ध; शुक्ल एकादशी — उत्तरार्ध; शुक्ल पूर्णिमा — पूर्वार्ध। कृष्ण तृतीया — उत्तरार्ध; कृष्ण सप्तमी — पूर्वार्ध; कृष्ण दशमी — उत्तरार्ध; कृष्ण चतुर्दशी — पूर्वार्ध।"],
+        ["चन्द्र-निवास","चन्द्रमा की निरयण राशि मेष, वृषभ, मिथुन या वृश्चिक हो तो स्वर्ग; कन्या, तुला, धनु या मकर हो तो पाताल; कर्क, सिंह, कुम्भ या मीन हो तो मृत्युलोक। निवास-परिवर्तन भद्रा के बीच हो तो समयानुसार अलग खण्ड बनते हैं।"],
+        ["दिन-रात्रि परिहार","उत्तरार्ध की भद्रा स्थानीय दिन में तथा पूर्वार्ध की भद्रा स्थानीय रात्रि में होने पर मुहूर्तचिन्तामणि १.४४ के अनुसार परिहार का विचार है। इसे हर कर्म की स्वतः अनुमति न समझें; पीयूषधारा की व्याख्या में अत्यावश्यकता और कर्म-क्षेत्र का विचार भी महत्त्वपूर्ण है।"],
+        ["नारदपुराण के छह अंग","पूर्वभाग ५६.२२१–२२३ में क्रमशः मुख, गल, वक्ष, नाभि, कटि और पुच्छ के लिए ५, १, ११, ४, ६, ३ नाड़ी का उल्लेख है। ‘गल’ और ‘वक्ष’ मूल पाठ के नाम हैं।"],
+        ["अंगों के परम्परागत फल","मुख — कार्यहानि; गल — मृत्यु-फल; वक्ष — निःस्वता/धन-हानि; नाभि — च्युति; कटि — उन्मत्तता; पुच्छ — ध्रुव जय। ये शास्त्रीय फल-वर्णन हैं, किसी व्यक्ति के जीवन में निश्चित घटना की भविष्यवाणी नहीं।"],
+        ["काश्यप अंग-काल गणना","मुहूर्तचिन्तामणि की पीयूषधारा ३०-नाड़ी वाली काश्यप अंग-सारणी के लिए वास्तविक भद्रा-भोग कम या अधिक होने पर त्रैराशिक से अंगों की अवधि निकालती है। यह अंग-विभाग की गणना है, रत्नमाला के आठ प्रहरों का विकल्प नहीं।"],
+        ["मंगलवार का उल्लेख","नारदपुराण ५६.२२१ में ‘विष्टिर्नेष्टा तु मङ्गले’ कहा गया है। यह विष्टि करण के मंगलवार-संबंधी निषेध का पाठ है; इसे बिना अलग प्रमाण पूरे मंगलवार के सभी कर्मों पर सार्वभौम निषेध न बनाएं।"],
+        ["रत्नमाला — मुख एवं पुच्छ","मुहूर्तचिन्तामणि १.४३–४४ की तिथि-प्रहर सारणी: शुक्ल चतुर्थी ५/८; अष्टमी २/१; एकादशी ७/६; पूर्णिमा ४/३; कृष्ण तृतीया ८/७; सप्तमी ३/२; दशमी ६/५; चतुर्दशी १/४। प्रत्येक जोड़ी में पहला अंक मुख-प्रहर और दूसरा पुच्छ-प्रहर है। प्रहर तिथि के आरम्भ से गिने जाते हैं।"],
+        ["रत्नमाला के समय-खंड","मुख नामित प्रहर की पहली ५ घटी और पुच्छ नामित प्रहर की अन्तिम ३ घटी है। पीयूषधारा के अनुसार पूरा निर्दिष्ट पुच्छ-खंड ‘समस्तकार्येषु’ शुभकर है; इसका अर्थ पूरी भद्रा को शुभ मानना नहीं है। आंशिक overlap का परिणाम मूल पाठ से निर्णीत नहीं है।"],
+        ["प्रहर की अवधि — पाठ-सीमा","निर्णयसागर १९४५, पीयूषधारा, मुद्रित पृ. ३६–३७ में मुख-प्रहर की आरम्भिक ५ घटी, पुच्छ-प्रहर की अन्तिम ३ घटी और तिथि के आरम्भ से प्रहर-क्रम स्पष्ट है। करण आधी तिथि है; टीका भद्रा के प्रहर-क्रम को चार प्रहर आगे रखकर समझाती है, जिससे तिथि में आठ प्रहरों का क्रम बनता है। परन्तु इन पृष्ठों में छोटी-बड़ी वास्तविक तिथि के अनुसार मुख की ५ और पुच्छ की ३ घटी को बदलने का स्पष्ट अनुपात नहीं दिया गया। इसलिए अनुमानित घड़ी-समय नहीं निकाले जाते। काश्यप की ३०-नाड़ी अंग-सारणी का त्रैराशिक अलग पद्धति है; उसे रत्नमाला के ५/३ घटी-खंडों पर लागू न करें।"],
+        ["स्रोत-भेद व उपयोग","नारदपुराण का अंग-नाम/फल, काश्यप की ३०-नाड़ी अंग-काल गणना और मुहूर्तचिन्तामणि/रत्नमाला की तिथि-प्रहर पद्धति अलग-अलग विषय हैं। दैनिक पंचांग में निवास और दिन-रात्रि की स्थिति सूचना के लिए है; विवाह, गृहप्रवेश, व्यापार या अन्य कर्म का पूर्ण मुहूर्त-निर्णय अलग नियमों और परम्पराओं के अनुसार किया जाता है।"]
       ],
-      source:"मुहूर्त चिन्तामणि, शुभाशुभ प्रकरण ४३–४५; नारदपुराण, पूर्वभाग ५६.२२१–२२३।",
-      url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1"
+      externalLinks:false,
+      source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण १.४३–४५; पीयूषधारा टीका, निर्णयसागर प्रेस, १९४५, मुद्रित पृ. ३५–३७; नारदपुराण, पूर्वभाग ५६.२२१–२२३।"
     };
   }
   if(kind === "tithi"){
@@ -422,7 +431,7 @@ export function getShastriyaDetails(kind, name, paksha){
       leafSources.push(bilvaSource);
     }
 
-    return {rows,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[]),...(dantunTithis.has(i)?[dantunSource]:[]),...leafSources],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
+    return {rows,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[]),...(dantunTithis.has(i)?[dantunSource]:[]),...leafSources],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:null}} : {})};
   }
   if(kind === "nakshatra"){
     const star = stars.find(s=>s[0]===name);
@@ -433,7 +442,7 @@ export function getShastriyaDetails(kind, name, paksha){
     const janma=getJanmaNakshatraProfile(i);
     const counts=[3,3,6,5,3,1,4,3,5,5,2,2,5,1,1,4,4,3,11,2,2,3,4,100,2,2,32];
     const shapes=["अश्वमुख","योनि","क्षुर","शकट","मृगमुख","मणि","गृह","बाण","चक्र","सभा भवन","मंच","शय्या","हस्त","मोती","प्रवाल","तोरण","बलि","कुण्डल","सिंहपुच्छ","गजदन्त","मंच","तीन पदचिह्न","मर्दल","वृत्त","मंच","युग्म","मर्दल"];
-    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["पारंपरिक आकृति",shapes[i]],["पारंपरिक तारा संख्या",String(counts[i])],["मुख-संज्ञा",face.name+" — "+face.work],["कर्म-विचार",work],["समान संज्ञा वाला वार",sameClassVara[star[2]]],...(janma?[["जन्मफल (परंपरागत)",janma.short]]:[])],additionalSources:[faceSource,ganeshMartandNakshatraSource,...(janma?[{label:"जन्मफल — "+janma.source,url:janma.url},{label:"विस्तृत जन्मफल, नामाक्षर एवं हिन्दू नाम देखें",url:"https://ourhindudharm.blogspot.com/p/janma-nakshatra.html?nakshatra="+(i+1)+"#jnProfileCard"}]:[])],extraSource:{label:"मुहूर्त चिन्तामणि, नक्षत्र प्रकरण ५७–५९; विवाह प्रकरण ४९–५१ (विष घटी)",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"};
+    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["पारंपरिक आकृति",shapes[i]],["पारंपरिक तारा संख्या",String(counts[i])],["मुख-संज्ञा",face.name+" — "+face.work],["कर्म-विचार",work],["समान संज्ञा वाला वार",sameClassVara[star[2]]],...(janma?[["जन्मफल (परंपरागत)",janma.short]]:[])],additionalSources:[faceSource,ganeshMartandNakshatraSource,...(janma?[{label:"जन्मफल — "+janma.source,url:janma.url},{label:"विस्तृत जन्मफल, नामाक्षर एवं हिन्दू नाम देखें",url:"https://ourhindudharm.blogspot.com/p/janma-nakshatra.html?nakshatra="+(i+1)+"#jnProfileCard"}]:[])],extraSource:{label:"मुहूर्त चिन्तामणि, नक्षत्र प्रकरण ५७–५९; विवाह प्रकरण ४९–५१ (विष घटी)",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:null};
   }
   return null;
 }

@@ -1275,3 +1275,37 @@ test("Missing Parana inputs never coerce null into the Unix epoch",async()=>{
     assert.equal(result.windowStart,null);
   }
 });
+
+test("missing first or second moonrise never masquerades as an epoch and selects Sankashti", () => {
+  const tithis = [
+    [interval(18, "2030-04-20T17:00:00Z", "2030-04-21T00:00:00Z", "कृष्ण पक्ष")],
+    [interval(18, "2030-04-21T00:00:00Z", "2030-04-21T13:30:00Z", "कृष्ण पक्ष")]
+  ];
+  const days = [
+    {date:"2030-04-20",moonrise:"2030-04-20T15:00:00Z",tithis:tithis[0]},
+    {date:"2030-04-21",moonrise:"2030-04-21T17:00:00Z",tithis:tithis[1]}
+  ];
+  assert.equal(resolveObservanceCandidates("sankashti-moonrise",days).selectedDate,"2030-04-21");
+  for (const invalid of [null,undefined,false,true,[],["2030-04-20T15:00:00Z"],{},NaN,Infinity," ","not-a-date"]) {
+    for (const missingDay of [0,1]) {
+      const contexts=days.map((d,i)=>i===missingDay?{...d,moonrise:invalid}:d);
+      const result = resolveObservanceCandidates("sankashti-moonrise",contexts);
+      assert.equal(result.status,"insufficient-data",String(invalid));
+      assert.equal(result.selectedDate??null,null);
+      assert.equal(result.finalDate,null);
+      assert.equal(result.autoApproved,false);
+    }
+  }
+});
+
+test("shared festival clock keeps absent sun events insufficient without rejecting valid numeric or Date instants", () => {
+  const start="2030-04-20T00:00:00Z",end="2030-04-20T12:00:00Z";
+  const day={date:"2030-04-20",masa:"वैशाख",sunrise:start,sunset:end,
+    tithis:[interval(3,"2030-04-20T04:00:00Z","2030-04-20T07:00:00Z","शुक्ल पक्ष")]};
+  for(const key of ["sunrise","sunset"])for(const invalid of [null,false,true,undefined," ",[]]){
+    assert.equal(evaluateObservanceRule("vinayaka-chaturthi-madhyahna",{...day,[key]:invalid}).status,"insufficient-data");
+  }
+  for(const clocks of [[start,end],[Date.parse(start),Date.parse(end)],[new Date(start),new Date(end)]]){
+    assert.equal(evaluateObservanceRule("vinayaka-chaturthi-madhyahna",{...day,sunrise:clocks[0],sunset:clocks[1]}).status,"candidate-supported");
+  }
+});

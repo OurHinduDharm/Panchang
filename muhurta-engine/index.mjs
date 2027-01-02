@@ -3,13 +3,13 @@ import {createSky} from "./astronomy.mjs";
 import {createLunarMonth,createMahapataCalendar} from "./calendar.mjs";
 import {createVisibility} from "./visibility.mjs";
 import {transitions,joinPartitions,extraAngularCuts} from "./transitions.mjs";
-import {activities,evaluateRow} from "./rules.mjs";
+import {activities,evaluateRow,annaprashanaAgeEligibility} from "./rules.mjs";
 import {personalStrength} from "./personal.mjs";
 import {findLocalRiseSet} from "../local-horizon-events.mjs";
 import {addIsoCalendarDays,getWeekdayForIsoDate} from "../location-timezone.mjs";
 import {muhurtaSearchDates,searchMuhurtaRange} from "../muhurta-range-search.mjs";
 
-export {activities,personalStrength};
+export {activities,personalStrength,annaprashanaAgeEligibility};
 export {loadDE440s} from "./de440s.mjs";
 export {planningTime} from "./astronomy.mjs";
 export const VERSION="0.1.0";
@@ -61,7 +61,7 @@ export function createMuhurtaEngine(options){
     const {sunrise:start,sunset,nextSunrise:end,midday}=bounds;
     const weekday=getWeekdayForIsoDate(date);
     const withVargas=request.shadvarga===true;
-    const lagnaNavamsha=withVargas||["annaprashana","vivaha","grihapraveshaNew","grihapraveshaRestored"].includes(request.activity)||request.lagnaNavamsha===true;
+    const lagnaNavamsha=withVargas||["annaprashana","vivaha","grihapraveshaApoorva","grihapraveshaSupoorva","grihapraveshaDvandvabhaya"].includes(request.activity)||request.lagnaNavamsha===true;
     const parts=transitions(sky,start,end,{lagnaNavamsha});
     const phases=visibility(Number(date.slice(0,4)),start,end);
     const extra=[sunset,midday,...extraAngularCuts(sky,parts,withVargas)];
@@ -69,7 +69,7 @@ export function createMuhurtaEngine(options){
       bounds.aparahna=start+Math.ceil(2*(sunset-start)/3);
       extra.push(bounds.aparahna);
     }
-    const calendar=["vivaha","upanayana","grihapraveshaNew","grihapraveshaRestored","devapratishtha",
+    const calendar=["vivaha","upanayana","grihapraveshaApoorva","grihapraveshaSupoorva","grihapraveshaDvandvabhaya","devapratishtha",
       "annaprashana","akshararambha","namakarana","vrata-start","vrata-udyapana"].includes(request.activity);
     const durmuhurtas=calendar&&!request.activity.startsWith("vrata-")?durmuhurta(bounds,weekday):[];
     for(const slot of durmuhurtas)extra.push(slot.start,slot.end);

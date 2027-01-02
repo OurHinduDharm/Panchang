@@ -1,3 +1,5 @@
+import {publicReferenceUrl} from "./public-reference-links.mjs";
+import {installBloggerContentAnchors} from "./blogger-content-links.mjs";
 // OurHinduDharm compact upcoming-festivals widget.
 // Blogger snippet: <div id="ohd-festival-widget"></div>
 // Load this file as a module. Festival text/links come from approved monthly JSON data.
@@ -13,6 +15,7 @@ if (typeof location !== "undefined" && location.origin === "https://ourhindudhar
 import {permitPublicWidget} from "./public-host-guard.mjs";
 (function () {
   if(!permitPublicWidget(window,document,"#ohd-festival-widget","https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html"))return;
+  installBloggerContentAnchors(document);
   const mount = document.getElementById("ohd-festival-widget");
   if (!mount) return;
 
@@ -35,9 +38,11 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
   }
 
   function parseDate(value) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return null;
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
     const date = new Date(value + "T12:00:00");
-    return Number.isNaN(date.getTime()) ? null : date;
+    // Date silently normalizes e.g. 30 February; never publish that as a
+    // different observance date from the source.
+    return Number.isNaN(date.getTime()) || dateKey(date) !== value ? null : date;
   }
 
   function isPublishable(item) {
@@ -45,13 +50,7 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
   }
 
   function safeHttpUrl(value) {
-    if (!value) return "";
-    try {
-      const url = new URL(value, document.baseURI);
-      return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
-    } catch (_) {
-      return "";
-    }
+    return publicReferenceUrl(value, document.baseURI);
   }
 
   function linkKey(value) {
@@ -366,7 +365,7 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
     }
   }
 
-  function render(items, today, chaturmas, pageOffset, failedMonths) {
+  function render(items, today, chaturmas, pageOffset, failedMonths, revealPage = false) {
     refreshState.pageOffset = pageOffset;
     mount.replaceChildren();
     mount.classList.add("ohd-festival-widget");
@@ -470,7 +469,8 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
     mount.appendChild(style);
 
     const head = element("div", "ohd-fw-head");
-    head.appendChild(element("h3", "ohd-fw-title", "🪔 आगामी व्रत-पर्व-त्यौहार"));
+    const title = element("h3", "ohd-fw-title", "🪔 आगामी व्रत-पर्व-त्यौहार");
+    head.appendChild(title);
     mount.appendChild(head);
 
     const list = element("div", "ohd-fw-list");
@@ -604,6 +604,8 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
           link.target = "_blank";
           link.rel = "noopener noreferrer";
           content.appendChild(link);
+        } else if (item.articleUrl && !articleUrl && articleLabel) {
+          content.appendChild(element("span", "ohd-fw-source", articleLabel));
         }
         card.appendChild(content);
         list.appendChild(card);
@@ -615,7 +617,7 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
       const previous = element("button", "ohd-fw-page-button", "← पिछले १० दिन");
       previous.type = "button";
       previous.addEventListener("click", function () {
-        render(items, today, chaturmas, Math.max(0, pageOffset - 10), failedMonths);
+        render(items, today, chaturmas, Math.max(0, pageOffset - 10), failedMonths, true);
       });
       nav.appendChild(previous);
     }
@@ -623,7 +625,7 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
       const next = element("button", "ohd-fw-page-button", "अगले १० दिन →");
       next.type = "button";
       next.addEventListener("click", function () {
-        render(items, today, chaturmas, Math.min(DAYS_AHEAD - 10, pageOffset + 10), failedMonths);
+        render(items, today, chaturmas, Math.min(DAYS_AHEAD - 10, pageOffset + 10), failedMonths, true);
       });
       nav.appendChild(next);
     }
@@ -634,6 +636,21 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
     more.rel = "noopener noreferrer";
     list.appendChild(more);
     mount.appendChild(list);
+
+    // Pagination replaces the clicked button and may drastically change the
+    // widget's height. Explicitly land on the new heading after layout rather
+    // than letting the browser anchor to a blog post below the shorter list.
+    // The 100px gap matches the Blogger fixed-header clearance used elsewhere.
+    // Initial loads, automatic refreshes and retries must not steal scroll/focus.
+    if (revealPage) {
+      title.tabIndex = -1;
+      title.focus({preventScroll:true});
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+        if (!title.isConnected) return; // another page replaced it
+        const top = head.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({top:Math.max(0, top - 100), behavior:"instant"});
+      }));
+    }
   }
 
   // Revalidate the catalogue instead of relying on a cached HTTP response.
@@ -654,7 +671,17 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
     const url = new URL(monthKey(monthDate) + ".json", baseUrl);
     try {
       const data = await fetchFreshJson(url);
-      return data && Array.isArray(data.events) ? data : null;
+      if (!data || !Array.isArray(data.events)) return null;
+      // Reject a mismatched cached month, when the catalogue declares its
+      // identity. Legacy responses without metadata remain supported.
+      if ((data.year != null && Number(data.year) !== monthDate.getFullYear()) ||
+          (data.month != null && Number(data.month) !== monthDate.getMonth() + 1)) return null;
+      // Keep valid siblings, but surface a partial month and offer retry.
+      // A malformed date or reversed range must never be a published card.
+      const events = data.events.filter(item => item && typeof item === "object" &&
+        parseDate(item.date) && (item.endDate == null || item.endDate === "" ||
+          (parseDate(item.endDate) && item.endDate >= item.date)));
+      return {...data, events, partial:events.length !== data.events.length};
     } catch (_) {
       return null;
     }
@@ -733,7 +760,7 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
       }
       visibleMonths.forEach(requestMonth);
       const responses = await readRequestedMonths();
-      const failedMonths = responses.filter(([, data]) => !data).map(([key]) => key);
+      const failedMonths = responses.filter(([, data]) => !data || data.partial).map(([key]) => key);
       const chaturmas = {
         card:refreshState.day === todayKey ? refreshState.chaturmas?.card ?? null : null
       };

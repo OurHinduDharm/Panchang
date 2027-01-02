@@ -3,8 +3,10 @@ import fs from "node:fs";
 import * as A from "astronomy-engine";
 import P from "@ishubhamx/panchangam-js";
 import { createSphutaCore } from "../../core/sphuta-v1.mjs";
+import {auditForwardDiscovery} from "./discovery.mjs";
+import {auditRetrogradeDiscovery} from "./retrograde-discovery.mjs";
 
-const { epochs, bodies, events } = JSON.parse(fs.readFileSync(0, "utf8"));
+const { epochs, bodies, events, discoveryRange, referenceStations } = JSON.parse(fs.readFileSync(0, "utf8"));
 const core = createSphutaCore(A, P);
 const positions = epochs.map(([ms, offset]) => {
   const utc = new Date(ms);
@@ -26,4 +28,6 @@ const positions = epochs.map(([ms, offset]) => {
 });
 
 const crossings = events.map(event => core.crossing(event));
-process.stdout.write(JSON.stringify({positions, crossings}));
+const forwardDiscovery=discoveryRange?auditForwardDiscovery(core,discoveryRange,events,crossings):null;
+const retrogradeDiscovery=discoveryRange&&referenceStations?auditRetrogradeDiscovery(core,discoveryRange,events,crossings,referenceStations):null;
+process.stdout.write(JSON.stringify({positions,crossings,forwardDiscovery,retrogradeDiscovery}));
