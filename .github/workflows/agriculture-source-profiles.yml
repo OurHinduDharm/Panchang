@@ -1,7 +1,7 @@
 name: Agriculture source profile research
 on:
   pull_request:
-    paths: ['agriculture-source-profiles.mjs','agriculture-source-intervals.mjs','tests/agriculture-source-intervals.test.mjs','tests/agriculture-source-profiles.test.mjs','research/agriculture-source-profiles.md','.github/workflows/agriculture-source-profiles.yml']
+    paths: ['agriculture-source-profiles.mjs','agriculture-source-intervals.mjs','tests/agriculture-source-intervals.test.mjs','tests/agriculture-source-profiles.test.mjs','research/agriculture-source-profiles.md','.github/workflows/agriculture-source-profiles.yml', 'location-timezone.mjs']
 permissions:
   contents: read
 jobs:

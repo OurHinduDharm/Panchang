@@ -1,7 +1,7 @@
 name: Panchang Gyan printed reference regression
 on:
   pull_request:
-    paths: ['panchang-shastriya-details.mjs','public-reference-links.mjs','tests/public-reference-links.test.mjs','festival-widget.js','monthly-vrat-parv-widget.js','tests/panchang-gyan-ganeshmartand.test.mjs','.github/workflows/panchang-gyan-reference.yml']
+    paths: ['panchang-shastriya-details.mjs','public-reference-links.mjs','tests/public-reference-links.test.mjs','festival-widget.js','monthly-vrat-parv-widget.js','tests/panchang-gyan-ganeshmartand.test.mjs','.github/workflows/panchang-gyan-reference.yml', 'tests/muhurta-card-gyan.test.mjs', 'tests/tithi-food-prohibitions.test.mjs', 'blogger-content-links.mjs', 'janma-nakshatra-knowledge.mjs', 'app.js']
 permissions:
   contents: read
 jobs:
