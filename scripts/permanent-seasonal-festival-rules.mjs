@@ -800,6 +800,8 @@ export function selectJagannathRathYatra(dailyPanchang){
   return full?{date:full,evidence:"rath-yatra-repeated-dwitiya-first-complete-sunrise"}:{};
 }
 
+import {SARASWATI_SLOTS,calculateSaraswatiCycle} from "./annual-saraswati-cycle.mjs";
+
 const ordinaryUniqueNewRites=new Map([
   ["सीता नवमी जानकी नवमी","Vaishakha Shukla Navami and Madhyahna: Drik Panchang Sita Navami; use only a single local Madhyahna overlap."],
   ["यमुना छठ यमुना जयंती","Chaitra Shukla Shashthi and morning worship: Drik Panchang; unique sunrise or full first morning with only a short second-morning tail."],
@@ -1101,6 +1103,10 @@ export const ordinaryCatalogueRestorations = [
 }));
 
 export const majorFestivalRules = [
+  ...SARASWATI_SLOTS.map(([contentKey,title,ruleId,hinduTithi])=>({contentKey,title,ruleId,hinduTithi,ruleVersion:"1",
+    source:"Nirnayasindhu Ashvina Shukla Saraswati: Devipurana and Brahmanda Purana; Dharmasindhu Navaratri Mula avahana; Drik 2026 and owner 2033 dates; guarded date-only local nakshatra/tithi geometry, precise pada timing not asserted.",
+    calculate({saraswati}){return saraswati[ruleId]??{};}
+  })),
   {contentKey:"चैत्र नवरात्र पारण",ruleId:"chaitra-navratri-dashami-parana",ruleVersion:"1",
     source:"निर्णयसिन्धु II, नवरात्रपारणानिर्णय; धर्मसिन्धु II, चैत्र तिथिनिर्णय; AstroSage Pithoragarh and Delhi witnesses 2041–2042. First local daylight Dashami, including the verified second-Navami-dawn morning pattern.",
     hinduTithi:"चैत्र शुक्ल दशमी",calculate:navratriDashamiParana("चैत्र")},
@@ -2048,4 +2054,4 @@ function selectReviewedHolika({year,dailyPanchang}){
     "holika-dual-pradosha-later-verified-bhadra-free"};
 }
 
-export const prepareMajorFestivalContext = input => ({...input,holikaCandidate:selectReviewedHolika(input),navratri:reviewAnnualNavratri(hydrateNavratriYogaEvidence(input.dailyPanchang,input.provenance),{location:input.provenance?.location})});
+export const prepareMajorFestivalContext = input => ({...input,saraswati:calculateSaraswatiCycle(input.dailyPanchang),holikaCandidate:selectReviewedHolika(input),navratri:reviewAnnualNavratri(hydrateNavratriYogaEvidence(input.dailyPanchang,input.provenance),{location:input.provenance?.location})});

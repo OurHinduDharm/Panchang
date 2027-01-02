@@ -708,3 +708,11 @@ test("Pithoragarh 2046 Batuk Bhairav is one local Dashami card without a puja ti
     [["2046-06-13","ज्येष्ठ शुक्ल दशमी","",[]]]);
   assert.equal(heldCount,0);
 });
+
+
+test("2031–2040 draft partial caches retain canonical date and Hindi title ordering",()=>{
+  for(let year=2031;year<=2040;year++){
+    const {events}=JSON.parse(readFileSync(new URL("../data/festivals/partial-"+year+".json",import.meta.url),"utf8"));
+    assert.deepEqual(events,[...events].sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title,"hi")),String(year));
+  }
+});

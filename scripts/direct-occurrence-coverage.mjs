@@ -13,6 +13,7 @@ import {namedRecurringContentKey} from "./named-recurring-content.mjs";
 import {crescentEvening} from "./annual-chandra-darshan-evidence.mjs";
 import {completeDay, nextIndex, normalizeAnnualIndexedIntervals} from "../festival-tithi-partitions.mjs";
 import {completeNakshatraWindow} from "./annual-shraddha-evidence.mjs";
+import {SARASWATI_SLOTS,selectSaraswatiDates} from "./annual-saraswati-cycle.mjs";
 import {generalPurnimaCard} from "./annual-purnima-evidence.mjs";
 import {ordinarySamavedaWitness} from "./annual-samaveda-witness.mjs";
 import {scoreGangaWindow} from "./annual-ganga-ten-yoga.mjs";
@@ -285,6 +286,18 @@ export function auditDirectOccurrenceCoverage({annual, previous, next, catalogue
   }
 
   const cycles = physicalCycles.filter(c => c.last >= year + "-01-01" && c.first <= year + "-12-31");
+  // Reconstruct physical Ashvina tithis independently of the annual adapter.
+  const saraswatiSpans={};
+  for(const index of [0,8,9,12]){
+    const rows=cycles.filter(c=>c.index===index&&c.months.size===1&&c.months.has("आश्विन"));
+    if(rows.length===1)saraswatiSpans[index]=rows[0];
+  }
+  const saraswati=selectSaraswatiDates(days,saraswatiSpans);
+  for(const [contentKey,,ruleId] of SARASWATI_SLOTS){
+    const date=saraswati[ruleId]?.date;
+    expected.set([year,ruleId,contentKey].join(":"),{contentKey,ruleId,ruleVersion:"1",date,mustHold:!date});
+  }
+
   {
     const contentKey="वरलक्ष्मी व्रत",ruleId="bhavishyottara-varalakshmi-friday",id=[year,ruleId,contentKey].join(":");
     const extra=cycles.filter(c=>c.index===14&&c.months.size===1&&c.months.has("अधिक श्रावण"));

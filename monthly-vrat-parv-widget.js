@@ -1,12 +1,13 @@
 import {publicReferenceUrl} from "./public-reference-links.mjs";
 import {installBloggerContentAnchors} from "./blogger-content-links.mjs";
 import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
-import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,uniqueMonthlyFestivalCards,kumaonSolarFestivalNote} from "./festival-public-scope.mjs";
+import {inPublicFestivalScope,publicDeviJayantiCards,separateAshtamiCards,separateMonthlyNavratriCards,mergeMonthlyNavratriCards,mergeMonthlySaraswatiCards,saraswatiCardKey,uniqueMonthlyFestivalCards,kumaonSolarFestivalNote} from "./festival-public-scope.mjs";
 import {publishedYearNavigation, syncPublishedYearOptions,isPartialPublishedYear} from "./festival-public-years.mjs";
 import {partialFestivalMonth,isPartialFestivalYear} from "./festival-partial-year.mjs";
 import {normalizeFestivalObserver,isCanonicalFestivalObserver,festivalObserverCacheKey,loadLocalFestivalYear,cancelLocalFestivalYear} from "./festival-local-year-client.mjs";
 import {createFestivalCalendarLinks} from "./festival-calendar-export.mjs";
 
+import {selectMulaAvahanaDay,principalSaraswatiWindow,shravanaFirstPadaWindow,selectSaraswatiSouthDates} from "./saraswati-muhurta.mjs";
 import tzLookup from "./vendor/tz-lookup-11.8.0.mjs";
 import {getIsoDateInTimeZone,addIsoCalendarDays,zonedDateTimeToUtc,getTimeZoneOffsetForLocalDay,isValidTimeZone} from "./location-timezone.mjs";
 
@@ -749,19 +750,27 @@ function installQueryClear(input, label) {
     if(["राधाकुण्ड स्नान","राधाकुंड स्नान","राधा कुण्ड स्नान","राधा कुंड स्नान"].includes(String(item.title||"").trim())){
       return appendRadhaKundSnan(dateIso,content,token);
     }
-    // नक्षत्र-आधारित सरस्वती अनुष्ठानों का मुहूर्त सीधे पंचांग से निकला है।
+    // जहाँ शास्त्रीय समय-सीमा उपलब्ध है, वही स्थानीय पंचांग से निकालकर दिखाएँ।
     // इसे नियम-मॉड्यूल वाले पर्वों से स्वतंत्र दिखाएँ।
     if(item.muhurtaStart&&item.muhurtaEnd){
       var nakshatraStart=new Date(item.muhurtaStart),nakshatraEnd=new Date(item.muhurtaEnd);
       if(Number.isFinite(nakshatraStart.getTime())&&Number.isFinite(nakshatraEnd.getTime())&&nakshatraEnd>nakshatraStart){
-        var timeFormatter=new Intl.DateTimeFormat("hi-IN",{timeZone:getLocationTimeZone(),hour:"2-digit",minute:"2-digit",hour12:true});
+        var localZone=getLocationTimeZone();
+        var timeFormatter=new Intl.DateTimeFormat("hi-IN",{timeZone:localZone,hour:"2-digit",minute:"2-digit",hour12:true});
+        var dateFormatter=new Intl.DateTimeFormat("hi-IN",{timeZone:localZone,day:"numeric",month:"short"});
         var startLabel=timeFormatter.format(nakshatraStart),endLabel=timeFormatter.format(nakshatraEnd);
+        var sameLocalDate=dateFormatter.format(nakshatraStart)===dateFormatter.format(nakshatraEnd);
+        var cardDay=zonedDateTimeToUtc(dateIso,12,0,localZone);
+        var rangeLabel=sameLocalDate
+          ?(Number.isFinite(cardDay.getTime())&&dateFormatter.format(cardDay)!==dateFormatter.format(nakshatraStart)
+            ?dateFormatter.format(nakshatraStart)+" · ":"")+startLabel+"–"+endLabel
+          :dateFormatter.format(nakshatraStart)+" "+startLabel+" – "+dateFormatter.format(nakshatraEnd)+" "+endLabel;
         var timeBox=document.createElement("div");timeBox.className="desc";
         timeBox.style.cssText="margin-top:6px;font-size:12px;line-height:1.45";
         var timeTitle=document.createElement("strong");timeTitle.textContent=item.muhurtaLabel||"मुहूर्त";
         timeBox.appendChild(timeTitle);
         var timeText=document.createElement("div");
-        timeText.textContent=startLabel+"–"+endLabel+" (स्थानीय समय)";
+        timeText.textContent=rangeLabel+" (स्थानीय समय)";
         timeBox.appendChild(timeText);content.appendChild(timeBox);
       }
     }
@@ -975,17 +984,17 @@ function installQueryClear(input, label) {
     return aliases[text]||text;
   }
   function panchangNakshatraAt(panchang){return normalizedPanchangName(panchang&&panchang.nakshatra,"nakshatra");}
-  function findNakshatraInterval(panchang,name,dayStart,dayEnd){
+  function findNakshatraInterval(panchang,name,dayStart,dayEnd,fullSpan=false){
     var rows=Array.isArray(panchang&&panchang.nakshatras)?panchang.nakshatras:[];
     for(var i=0;i<rows.length;i++){
       var row=rows[i],start=new Date(row&&row.startTime),end=new Date(row&&row.endTime);
       if(row&&normalizedPanchangName(row.index,"nakshatra")===name&&Number.isFinite(start.getTime())&&Number.isFinite(end.getTime())&&end>start&&end>dayStart&&start<dayEnd){
-        return {start:new Date(Math.max(start.getTime(),dayStart.getTime())),end:new Date(Math.min(end.getTime(),dayEnd.getTime()))};
+        return fullSpan?{start:start,end:end}:{start:new Date(Math.max(start.getTime(),dayStart.getTime())),end:new Date(Math.min(end.getTime(),dayEnd.getTime()))};
       }
     }
     return null;
   }
-  function setSaraswatiMuhurta(item,start,end,label){
+  function setSaraswatiTimeWindow(item,start,end,label){
     if(!(start instanceof Date)||!(end instanceof Date)||!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start)return;
     item.muhurtaStart=start.toISOString();
     item.muhurtaEnd=end.toISOString();
@@ -993,10 +1002,10 @@ function installQueryClear(input, label) {
   }
 
   function panchangTithiAt(panchang){return normalizedPanchangName(panchang&&panchang.tithi,"tithi");}
-  function addSaraswatiEvent(events,iso,title,description,ritual,nakshatra,locationName){
+  function addSaraswatiEvent(events,iso,title,description,ritual,nakshatra,locationName,category){
     events.push({date:iso,dateLabel:iso.slice(8,10)+" "+months[Number(iso.slice(5,7))-1],title:title,
       description:description,
-      category:"नवरात्रि",calculationStatus:"nakshatra-derived",reviewStatus:"needs-review",showReviewStatus:true,
+      category:category||"नवरात्रि",calculationStatus:"nakshatra-derived",reviewStatus:"needs-review",showReviewStatus:true,
       saraswatiRitual:ritual,saraswatiNakshatra:nakshatra,
       saraswatiLocation:locationName||"चुना हुआ स्थान"});
   }
@@ -1005,6 +1014,7 @@ function installQueryClear(input, label) {
     var events=Array.isArray(data&&data.events)?data.events:[];
     var startEvent=events.find(function(item){return /शारदीय नवरात्र.*प्रारम्भ|शारदीय नवरात्र.*प्रारंभ/.test(String(item.title||""));});
     // नवरात्रि सितंबर में आरम्भ होकर अक्टूबर में हो तो अक्टूबर सूची पिछले महीने का आरम्भ पढ़े।
+    if(!startEvent&&data?.previousSharadStart)startEvent=data.previousSharadStart;
     if(!startEvent){
       try{
         var previousMonth=month===1?12:month-1;
@@ -1025,95 +1035,162 @@ function installQueryClear(input, label) {
     var endIso=/^\d{4}-\d{2}-\d{2}$/.test(String(startEvent.endDate||""))?startEvent.endDate:"";
     var end=endIso?new Date(endIso+"T12:00:00.000Z"):new Date(start.getTime()+9*86400000);
     if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<start) return [];
-    var found=[],avahanScheduled=false,avahanFallbackScheduled=false;
+    // Repeated Navami can put the only Dashami sunrise just beyond this
+    // default range. Include that local day, not just its tithi fragments.
+    end.setUTCDate(end.getUTCDate()+1);
+    var found=[],mulaEvidence=new Map(),mulaLibrary=null;
     var pujaScheduled=false,balidanScheduled=false,visarjanaScheduled=false;
-    function findMulaInterval(panchang,dateIso){
-      var rows=Array.isArray(panchang&&panchang.nakshatras)?panchang.nakshatras:[];
-      var timeZone=getLocationTimeZone();
-      var dayStart=zonedDateTimeToUtc(dateIso,0,0,timeZone);
-      var dayEnd=zonedDateTimeToUtc(addIsoCalendarDays(dateIso,1),0,0,timeZone);
-      for(var ri=0;ri<rows.length;ri++){
-        var row=rows[ri],a=new Date(row&&row.startTime),b=new Date(row&&row.endTime);
-        if(row&&normalizedPanchangName(row.index,"nakshatra")==="मूल"&&Number.isFinite(a.getTime())&&Number.isFinite(b.getTime())&&b>a&&b>dayStart&&a<dayEnd) return {start:a,end:b};
-      }
-      return null;
+    var localObservanceDays=[],tithiEvidence={8:new Map(),9:new Map()},observanceLocationName="";
+    function rememberTithiIntervals(panchang){
+      (Array.isArray(panchang&&panchang.tithis)?panchang.tithis:[]).forEach(function(row){
+        var index=Number(row&&row.index);
+        if(index!==8&&index!==9)return;
+        var a=new Date(row&&row.startTime),b=new Date(row&&row.endTime);
+        if(!Number.isFinite(a.getTime())||!Number.isFinite(b.getTime())||b<=a)return;
+        var key=a.getTime()+"|"+b.getTime();
+        tithiEvidence[index].set(key,{start:a,end:b});
+      });
     }
-    function clockRange(a,b){
-      var fmt=new Intl.DateTimeFormat("hi-IN",{timeZone:getLocationTimeZone(),hour:"2-digit",minute:"2-digit",hour12:true});
-      return fmt.format(a)+"–"+fmt.format(b)+" (स्थानीय समय)";
+    function mergedTithiSpan(index){
+      var rows=Array.from(tithiEvidence[index].values()).sort(function(a,b){return a.start-b.start;});
+      if(!rows.length)return null;
+      var start=rows[0].start.getTime(),end=rows[0].end.getTime();
+      for(var i=1;i<rows.length;i++){
+        var a=rows[i].start.getTime(),b=rows[i].end.getTime();
+        if(a>end+60000)return null;
+        if(b>end)end=b;
+      }
+      return end>start?{start:new Date(start),end:new Date(end)}:null;
+    }
+    function rememberMula(panchang){
+      (Array.isArray(panchang?.nakshatras)?panchang.nakshatras:[]).forEach(function(row){
+        if(row?.index!==18||row.startTime==null||row.endTime==null)return;
+        var a=new Date(row.startTime),b=new Date(row.endTime);
+        if(!Number.isFinite(+a)||!Number.isFinite(+b)||b<=a)return;
+        mulaEvidence.set(+a+"|"+(+b),{start:a,end:b});
+      });
+    }
+    function completeMulaSpan(){
+      var rows=Array.from(mulaEvidence.values()).sort((a,b)=>a.start-b.start);
+      if(!rows.length)return null;
+      var a=rows[0].start,b=rows[0].end;
+      for(var i=1;i<rows.length;i++){
+        if(rows[i].start>b)return null;
+        if(rows[i].end>b)b=rows[i].end;
+      }
+      return b>a?{start:a,end:b}:null;
     }
     for(var cursor=new Date(start);cursor<=end;cursor.setUTCDate(cursor.getUTCDate()+1)){
       if(token!==requestToken) return [];
       var iso=cursor.getUTCFullYear()+"-"+String(cursor.getUTCMonth()+1).padStart(2,"0")+"-"+String(cursor.getUTCDate()).padStart(2,"0");
-      if(Number(iso.slice(5,7))!==month) continue;
+      // Scan the complete short ritual cycle across month boundaries;
+      // filter the output only after day selection.
       var values;
       try{values=await getDatePanchang(iso);}catch(_){continue;}
       if(token!==requestToken) return [];
       var p=values.p||{},sunrise=new Date(p.sunrise),sunset=new Date(p.sunset);
       if(!Number.isFinite(sunrise.getTime())||!Number.isFinite(sunset.getTime())||sunset<=sunrise) continue;
-      // मूल में स्थापना/आवाहन: धर्मसिंधु-पाठ के अनुसार सूर्यास्त से तीन मुहूर्त (144 मिनट) पहले।
-      var avahanTime=new Date(sunset.getTime()-144*60000);
-      var mulaWindow=findMulaInterval(p,iso);
-      var avahanStart=mulaWindow?new Date(Math.max(avahanTime.getTime(),mulaWindow.start.getTime())):null;
-      var avahanEnd=mulaWindow?new Date(Math.min(sunset.getTime(),mulaWindow.end.getTime())):null;
-      // आवाहन-मुहूर्त और मूल नक्षत्र का वास्तविक समय-संयोग जाँचें;
-      // केवल दिन के मुख्य नक्षत्र-लेबल पर निर्भर न रहें।
-      if(!avahanScheduled&&!avahanFallbackScheduled&&avahanStart&&avahanEnd&&avahanEnd>avahanStart){
-        addSaraswatiEvent(found,iso,"देवी सरस्वती का आवाहन / स्थापना","मूल नक्षत्र में आवाहन / स्थापना। सूर्यास्त से तीन मुहूर्त पूर्व का समय।","avahana","मूल",values.location&&values.location.name);
-        setSaraswatiMuhurta(found[found.length-1],avahanStart,avahanEnd,"आवाहन का मुहूर्त");
-        found[found.length-1].muhurtaInstant=avahanStart.toISOString();
-        avahanScheduled=true;
-      }else if(!avahanScheduled&&!avahanFallbackScheduled&&mulaWindow){
-        // धर्मसिंधु-पाठ का विकल्प: नियत समय पर मूल उपलब्ध न हो तो अगले दिन मूल का द्वितीय पाद।
-        var nextCursor=new Date(cursor);nextCursor.setUTCDate(nextCursor.getUTCDate()+1);
-        var nextIso=nextCursor.getUTCFullYear()+"-"+String(nextCursor.getUTCMonth()+1).padStart(2,"0")+"-"+String(nextCursor.getUTCDate()).padStart(2,"0");
-        if(nextCursor<=end&&Number(nextIso.slice(5,7))===month){
-          try{
-            var nextValues=await getDatePanchang(nextIso);
-            var nextMula=findMulaInterval(nextValues.p,nextIso);
-            if(nextMula){
-              var mulaDuration=nextMula.end.getTime()-nextMula.start.getTime();
-              var padaStart=new Date(nextMula.start.getTime()+mulaDuration/4);
-              var padaEnd=new Date(nextMula.start.getTime()+mulaDuration/2);
-              var nextDayStart=new Date(nextIso+"T00:00:00"),nextDayEnd=new Date(nextIso+"T23:59:59.999");
-              if(padaStart>=nextDayStart&&padaStart<nextDayEnd&&padaEnd>nextDayStart){
-                if(padaEnd>nextDayEnd)padaEnd=nextDayEnd;
-                addSaraswatiEvent(found,nextIso,"देवी सरस्वती का आवाहन / स्थापना","मूल नक्षत्र के द्वितीय पाद में विकल्प: "+clockRange(padaStart,padaEnd)+"।","avahana-fallback","मूल का द्वितीय पाद",nextValues.location&&nextValues.location.name);
-                setSaraswatiMuhurta(found[found.length-1],padaStart,padaEnd,"आवाहन का विकल्प-मुहूर्त");
-                avahanFallbackScheduled=true;
-                avahanScheduled=true;
-              }
-            }
-          }catch(_){/* मूल-द्वितीय-पाद का समय न निकले तो अनुमान न दिखाएँ */}
-        }
+      var nextSunrise=new Date(values.next&&values.next.sunrise);
+      if(Number.isFinite(nextSunrise.getTime())&&nextSunrise>sunrise){
+        localObservanceDays.push({date:iso,sunrise:p.sunrise,sunset:p.sunset,nextSunrise:nextSunrise.toISOString()});
+        rememberTithiIntervals(p);
+        rememberTithiIntervals(values.next);
+        rememberMula(p);
+        rememberMula(values.next);
+        mulaLibrary=values.panchangLib;
       }
-      // इन चार अनुष्ठानों में दिन-निर्णय नक्षत्र-विशेष के मुहूर्त से करें।
-      // पूजा/बलिदान का प्रकाशित मुहूर्त दिनमान के अंतिम पाँचवें भाग में पड़ता है।
+      if(values.location&&values.location.name)observanceLocationName=values.location.name;
+      // आवाहन/मुख्य पूजन के समय-खंड अलग हैं; बलिदान उत्तराषाढ़ा में और उद्वासन श्रवण के प्रथम पाद में है।
+      // प्रधान पूजा में रात्रि से चली आ रही पूर्वाषाढ़ा के लिए पूर्वाह्न विकल्प; अन्य कर्मों के वर्तमान नियम अलग हैं।
       // नक्षत्र दो दिनों के मुहूर्त में फैला हो तो एक ही अनुष्ठान की दो प्रविष्टियाँ न बनाएँ।
-      var dayLength=sunset.getTime()-sunrise.getTime();
-      var ritualWindowStart=new Date(sunrise.getTime()+dayLength*0.8);
-      var purvaWindow=findNakshatraInterval(p,"पूर्वाषाढ़ा",ritualWindowStart,sunset);
+      var purvaSpan=findNakshatraInterval(p,"पूर्वाषाढ़ा",sunrise,sunset,true);
+      var purvaWindow=null;
+      if(!pujaScheduled&&purvaSpan){
+        try{
+          var purvaAstro=await import("https://esm.sh/astronomy-engine@2.1.19");
+          if(token!==requestToken)return [];
+          purvaWindow=principalSaraswatiWindow(purvaSpan,sunrise,sunset,function(ms){
+            var instant=new Date(ms);
+            return purvaAstro.EclipticGeoMoon(instant).lon-values.panchangLib.getAyanamsa(instant);
+          });
+        }catch(_){/* No exact muhurta without valid longitude evidence. */}
+      }
       if(!pujaScheduled&&purvaWindow){
         addSaraswatiEvent(found,iso,"देवी सरस्वती का मुख्य पूजन","पूर्वाषाढ़ा नक्षत्र के मुहूर्त में मुख्य पूजन।","puja","पूर्वाषाढ़ा",values.location&&values.location.name);
-        setSaraswatiMuhurta(found[found.length-1],purvaWindow.start,purvaWindow.end,"मुख्य पूजन का मुहूर्त");
+        setSaraswatiTimeWindow(found[found.length-1],purvaWindow.start,purvaWindow.end,"मुख्य पूजन का मुहूर्त");
         pujaScheduled=true;
       }
-      var uttaraWindow=findNakshatraInterval(p,"उत्तराषाढ़ा",ritualWindowStart,sunset);
+      // धर्मसिन्धु में बलिदान हेतु उत्तराषाढ़ा और उद्वासन हेतु श्रवण का
+      // उल्लेख है; इनके लिए पृथक निश्चित समय-खंड का प्रमाण उपलब्ध नहीं।
+      // अतः दिन के प्रकाशकाल में नक्षत्र-स्पर्श से तिथि चुनें, समय-मुहूर्त न गढ़ें।
+      var uttaraWindow=findNakshatraInterval(p,"उत्तराषाढ़ा",sunrise,sunset);
       if(!balidanScheduled&&uttaraWindow){
-        addSaraswatiEvent(found,iso,"देवी सरस्वती की उत्तरपूजा / बलिदान","उत्तराषाढ़ा नक्षत्र के मुहूर्त में उत्तरपूजा / बलिदान।","balidan","उत्तराषाढ़ा",values.location&&values.location.name);
-        setSaraswatiMuhurta(found[found.length-1],uttaraWindow.start,uttaraWindow.end,"उत्तरपूजा / बलिदान का मुहूर्त");
+        addSaraswatiEvent(found,iso,"देवी सरस्वती की उत्तरपूजा / बलिदान","उत्तराषाढ़ा नक्षत्र में उत्तरपूजा / बलिदान।","balidan","उत्तराषाढ़ा",values.location&&values.location.name);
         balidanScheduled=true;
       }
-      // विसर्जन श्रवण नक्षत्र के अपराह्न मुहूर्त में; दशमी अनिवार्य करने से
-      // 2026 जैसी स्थिति में वास्तविक विसर्जन प्रविष्टि छूट जाती है।
-      var shravanaWindow=findNakshatraInterval(p,"श्रवण",ritualWindowStart,sunset);
-      if(!visarjanaScheduled&&shravanaWindow){
-        addSaraswatiEvent(found,iso,"देवी सरस्वती का विसर्जन / उद्वासन","श्रवण नक्षत्र के मुहूर्त में विसर्जन / उद्वासन।","visarjana","श्रवण",values.location&&values.location.name);
-        setSaraswatiMuhurta(found[found.length-1],shravanaWindow.start,shravanaWindow.end,"विसर्जन का मुहूर्त");
-        visarjanaScheduled=true;
+      // Follow the annual selector: the sunrise day owns Shravana's
+      // actual onset, including after civil midnight but before next sunrise.
+      var shravanaSpan=findNakshatraInterval(p,"श्रवण",sunrise,nextSunrise,true);
+      if(!visarjanaScheduled&&shravanaSpan&&shravanaSpan.start>sunrise&&shravanaSpan.start<nextSunrise){
+        try{
+          var shravanaAstro=await import("https://esm.sh/astronomy-engine@2.1.19");
+          if(token!==requestToken)return [];
+          // Panchang rows end at next sunrise. Rejoin the contiguous part
+          // before solving the angular end; never cap the time at sunrise.
+          var continuation=shravanaSpan.end.getTime()===nextSunrise.getTime()
+            ?findNakshatraInterval(values.next,"श्रवण",nextSunrise,new Date(nextSunrise.getTime()+1),true):null;
+          if(continuation&&continuation.start.getTime()===shravanaSpan.end.getTime())
+            shravanaSpan={start:shravanaSpan.start,end:continuation.end};
+          var firstPada=shravanaFirstPadaWindow(shravanaSpan,function(ms){
+            var instant=new Date(ms);
+            return shravanaAstro.EclipticGeoMoon(instant).lon-values.panchangLib.getAyanamsa(instant);
+          });
+          if(firstPada){
+            addSaraswatiEvent(found,iso,"देवी सरस्वती का विसर्जन / उद्वासन","श्रवण नक्षत्र के प्रथम पाद में विसर्जन / उद्वासन।","visarjana","श्रवण",values.location&&values.location.name);
+            setSaraswatiTimeWindow(found[found.length-1],firstPada.start,firstPada.end,"श्रवण का प्रथम पाद");
+            visarjanaScheduled=true;
+          }
+        }catch(_){/* No timing is shown without the full angular boundary. */}
       }
     }
-    return found;
+    // Annual and live paths must select the same physical Mula owner.
+    // A third-/fourth-pada fallback yields a date-only result, not a
+    // fabricated exact muhurta.
+    if(mulaLibrary){
+      try{
+        var mulaAstro=await import("https://esm.sh/astronomy-engine@2.1.19");
+        if(token!==requestToken)return [];
+        var avahana=selectMulaAvahanaDay(completeMulaSpan(),localObservanceDays,function(t){
+          var date=new Date(t);
+          return mulaAstro.EclipticGeoMoon(date).lon-mulaLibrary.getAyanamsa(date);
+        });
+        if(avahana){
+          var primary=avahana.evidence==="dharmasindhu-mula-first-pada-six-ghati";
+          var description=primary?"मूल नक्षत्र के प्रथम पाद में सूर्यास्त से पूर्व तीन मुहूर्त का आवाहन / स्थापना।":
+            "मूल नक्षत्र के द्वितीयादि पाद में अगले दिन का आवाहन-विकल्प (धर्मसिन्धु)।";
+          addSaraswatiEvent(found,avahana.date,"देवी सरस्वती का आवाहन / स्थापना",description,
+            primary?"avahana":"avahana-fallback",primary?"मूल का प्रथम पाद":"मूल का द्वितीयादि पाद",observanceLocationName);
+          if(avahana.window){
+            setSaraswatiTimeWindow(found[found.length-1],avahana.window.start,avahana.window.end,
+              primary?"आवाहन का मुहूर्त":"आवाहन का विकल्प-मुहूर्त");
+          }
+        }
+      }catch(_){/* No date or claimed time without actual Mula evidence. */}
+    }
+    // South Navami Puja and Vidyarambham are separate date-only observances.
+    // Derive them from full local tithi spans and sunrise ownership, not fixed dates.
+    var southern=selectSaraswatiSouthDates(mergedTithiSpan(8),mergedTithiSpan(9),localObservanceDays);
+    if(southern.southDate){
+      addSaraswatiEvent(found,southern.southDate,"दक्षिण सरस्वती पूजा",
+        "आश्विन शुक्ल नवमी पर दक्षिण भारत की परंपराओं में माँ सरस्वती की आराधना, पुस्तक-पूजन तथा विद्या और कला के साधनों का सम्मान किया जाता है।",
+        "south-puja","आश्विन शुक्ल नवमी",observanceLocationName,"क्षेत्रीय पर्व");
+    }
+    if(southern.vidyarambhamDate){
+      addSaraswatiEvent(found,southern.vidyarambhamDate,"विद्यारम्भम्",
+        "दक्षिण भारत की परंपरा में दशमी पर बच्चों का अक्षर-लेखन और विद्या-अध्ययन आरम्भ कराया जाता है।",
+        "vidyarambham","आश्विन शुक्ल दशमी",observanceLocationName,"क्षेत्रीय पर्व");
+    }
+    return found.filter(item=>Number(item.date.slice(0,4))===year&&Number(item.date.slice(5,7))===month);
   }
 
   // चारों नवरात्रों की प्रविष्टियाँ स्थिर Gregorian तारीख़ों से नहीं,
@@ -2025,7 +2102,11 @@ function installQueryClear(input, label) {
     partialAnnualCache.delete(key);
     partialAnnualCache.set(key,data);
     if(partialAnnualCache.size>2)partialAnnualCache.delete(partialAnnualCache.keys().next().value);
-    return {...result,locationName:location.name};
+    // Keep the adjacent month’s start evidence from the same location
+    // and year; future calendars do not have legacy per-month JSON files.
+    const previousSharadStart=month===10?data.events.find(item=>
+      String(item.date).startsWith(year+"-09-")&&/शारदीय नवरात्र.*प्रारम्?भ/.test(String(item.title||""))):null;
+    return {...result,locationName:location.name,previousSharadStart};
   }
   async function loadMonth(preserveViewportAnchor){
     var anchorTop=preserveViewportAnchor&&preserveViewportAnchor.isConnected
@@ -2078,11 +2159,21 @@ function installQueryClear(input, label) {
         render(partial,year,month,token);
         renderedCatalog=true;
         restoreViewportAnchor();focusFestivalCard();
-        const eclipse=await buildLocationEclipseEvents(year,month,token);
+        // Enrich only already independently selected Saraswati dates.
+        // Do not add or shift a future date from the legacy widget.
+        const [eclipse,localSaraswati]=await Promise.all([
+          buildLocationEclipseEvents(year,month,token),
+          (month===9||month===10)?buildSaraswatiNakshatraEvents(partial,year,month,token).catch(error=>{
+            console.warn("Saraswati timing unavailable",error);return [];
+          }):Promise.resolve([])
+        ]);
         if(token!==requestToken)return;
         locationEclipseCalculationFailed=eclipse.failed;
-        if(eclipse.events.length){
-          render({...partial,events:uniqueMonthlyFestivalCards(partial.events.concat(eclipse.events))},year,month,token);
+        const timedSaraswati=localSaraswati.filter(item=>partial.events.some(source=>
+          source.date===item.date&&saraswatiCardKey(source)===saraswatiCardKey(item)));
+        if(eclipse.events.length||timedSaraswati.length){
+          render({...partial,events:uniqueMonthlyFestivalCards(
+            mergeMonthlySaraswatiCards(partial.events,timedSaraswati,true).concat(eclipse.events))},year,month,token);
           restoreViewportAnchor();focusFestivalCard();
         }
         return;

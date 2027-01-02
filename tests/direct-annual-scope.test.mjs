@@ -15,6 +15,8 @@ import {calculateGaneshVisarjanCompanion} from "../scripts/calculate-direct-gane
 import {reviewHaritalikaTeej,reviewGangaur} from "../scripts/calculate-direct-gauri-tritiya.mjs";
 import {calculateGitaJayantiCompanion} from "../scripts/calculate-direct-named-vrata-batch.mjs";
 import {auditDirectOccurrenceCoverage} from "../scripts/direct-occurrence-coverage.mjs";
+import {calculateSaraswatiCycle,SARASWATI_SLOTS} from "../scripts/annual-saraswati-cycle.mjs";
+import {mergeMonthlySaraswatiCards,saraswatiCardKey} from "../festival-public-scope.mjs";
 import {buildFestivalRuleContexts,resolveFestivalObservanceFromAnnualPanchang} from "../festival-rule-engine.mjs";
 import {normalizeAnnualTrisprishaPartitions} from "../ekadashi-trisprisha.mjs";
 import {reviewTithiWindowCycles} from "../festival-tithi-partitions.mjs";
@@ -178,6 +180,48 @@ test("Gita Jayanti cannot adopt an intercalary or unresolved Mokshada fast",()=>
   }
 });
 
+
+test("Historical Saraswati six-rite cycle is independently calculated from Pithoragarh Panchanga 2026–2030",()=>{
+  const audit=[];
+  for(let year=2026;year<=2030;year++){
+    const source=annual(year);
+    assert.equal(source.location?.name,"पिथौरागढ़");
+    const calculated=calculateSaraswatiCycle(source.dailyPanchang);
+    // Primary-text date-only evidence, not a date override. 2029 now
+    // agrees with the legacy card; the 2026 candidate differs and is held.
+    if(year===2029)assert.equal(calculated["saraswati-mula-avahana"]?.date,"2029-10-13");
+    if(year===2026)assert.equal(calculated["saraswati-mula-avahana"]?.date,"2026-10-17");
+    const expectedKeys=["avahana","balidan","puja","south-puja","vidyarambham","visarjana"];
+    const computedEvents=SARASWATI_SLOTS.map(([,title,ruleId])=>{
+      const candidate=calculated[ruleId];
+      assert.ok(candidate?.date,year+" missing calculated Saraswati slot "+ruleId);
+      assert.equal(candidate.date.slice(0,4),String(year),year+" wrong-year Saraswati slot "+ruleId);
+      return {...candidate,title,calculationStatus:"nakshatra-derived",reviewStatus:"needs-review"};
+    });
+    assert.deepEqual([...new Set(computedEvents.map(saraswatiCardKey).filter(Boolean))].sort(),expectedKeys,
+      year+" must calculate six distinct Saraswati identities");
+    const monthly=[9,10].flatMap(month=>{
+      const name=year+"-"+String(month).padStart(2,"0")+".json";
+      return get("festivals/"+name).events||[];
+    });
+    const legacy=monthly.filter(row=>saraswatiCardKey(row));
+    assert.equal(new Set(legacy.map(row=>row.date+"|"+row.title)).size,legacy.length,"legacy Saraswati cards must not be duplicated: "+year);
+    assert.deepEqual(mergeMonthlySaraswatiCards(legacy,[]),legacy,"all existing Saraswati cards/descriptions must remain untouched: "+year);
+    const merged=mergeMonthlySaraswatiCards(legacy,computedEvents,true);
+    const identities=merged.filter(row=>saraswatiCardKey(row));
+    assert.equal(identities.length,6,year+" must merge to six separate Saraswati cards");
+    assert.deepEqual(identities.map(saraswatiCardKey).sort(),expectedKeys,year+" merged Saraswati identities");
+    for(const old of legacy){
+      const kept=identities.find(row=>row.date===old.date&&row.title===old.title);
+      assert.ok(kept,year+" lost approved Saraswati card "+old.title);
+      for(const field of ["description","category","articleUrl","articleLabel","secondaryArticleUrl","secondaryArticleLabel","reviewStatus"])
+        assert.equal(kept[field],old[field],year+" changed legacy Saraswati "+field+": "+old.title);
+    }
+    audit.push({year,calculated,legacy:legacy.map(row=>({date:row.date,title:row.title})),
+      merged:identities.map(row=>({date:row.date,title:row.title,identity:saraswatiCardKey(row)}))});
+  }
+  console.log("HISTORICAL_SARASWATI_PITHORAGARH_AUDIT="+JSON.stringify(audit));
+});
 
 test("enumerate the direct annual scopes through 2032 with adjacent Panchanga evidence", {timeout: 240000}, async () => {
   const years = new Map();
@@ -894,6 +938,9 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
         assert.ok(auditDirectOccurrenceCoverage(input,changed,result.adjacentOccurrences).issues.some(x=>x.occurrenceId===row.occurrenceId&&x.reason==="date-outside-independent-occurrence"));
       }
     }
+    const saraswatiAnnual=data.automatic.records.filter(r=>r.ruleId.startsWith("saraswati-"));
+    assert.equal(saraswatiAnnual.length,6);
+    console.log("SARASWATI_LEGACY_COMPARISON="+JSON.stringify({year,rows:saraswatiAnnual}));
     const vasantKey="वसंत पंचमी श्री पंचमी सरस्वती पूजन";
     const vasantRows=data.automatic.records.filter(r=>r.contentKey===vasantKey);
     assert.equal(vasantRows.length,1);
@@ -1155,7 +1202,7 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       const restoredDates={2030:[],2031:["2031-03-13","2031-04-26"],2032:["2032-04-01","2032-05-14"]};
       assert.deepEqual(restored.map(r=>r.date).sort(),restoredDates[year]);
       assert.ok(restored.every(r=>r.calculationStatus==="selected"));
-      assert.equal(result.coverage.expected-restored.length-household.length-gangaCards.length-ahoi.length-jit.length-hala.length-gangaur.length-haritalika.length-anant.length-Number(Boolean(visarjan))-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1, totals[year]);
+      assert.equal(result.coverage.expected-restored.length-household.length-gangaCards.length-ahoi.length-jit.length-hala.length-gangaur.length-haritalika.length-anant.length-Number(Boolean(visarjan))-gov.length-bhishma.length-ashtami.length-namedAmavasya.length-crescents.length-autumnMonthly.length-navami.length-samaveda.length-ratha.length-gupt.length-parana.length-ordinary.length-kojagara.length-rites.length-datta.length-shraddha.length-magha.length-chaturdashi.length-1-6, totals[year]);
       if(year===2030||year===2031){
         assert.equal(annualMaha.date,year===2030?"2030-10-04":"2031-10-23");
         assert.equal(autumnMonthly.length,0);
@@ -1336,14 +1383,14 @@ test("enumerate the direct annual scopes through 2032 with adjacent Panchanga ev
       // The 2031 bound-scope checkpoint is not a complete public calendar.
       // The documented morning-muhurta rule resolves skipped Navami.
       if(year===2031){
-        assert.deepEqual(held.map(r=>r.occurrenceId),[],JSON.stringify(result.issues));
+        assert.equal(held.filter(r=>!r.ruleId.startsWith("saraswati-")).length,0,JSON.stringify(result.issues));
         const jagaddhatri=data.automatic.records.find(r=>r.contentKey==="जगद्धात्री पूजा");
         assert.equal(jagaddhatri.calculationStatus,"selected");
         assert.equal(jagaddhatri.date,"2031-11-22");
         assert.equal(jagaddhatri.calculationEvidence,"jagaddhatri-kshaya-pratah-muhurta");
         assert.equal(annual(year).dailyPanchang.find(d=>d.date==="2031-11-22").sunriseTithi.tithi,"अष्टमी");
         assert.equal(annual(year).dailyPanchang.find(d=>d.date==="2031-11-23").sunriseTithi.tithi,"दशमी");
-        assert.ok(data.automatic.records.every(r=>r.calculationStatus==="selected"));
+        assert.equal(data.automatic.records.filter(r=>!r.ruleId.startsWith("saraswati-")).every(r=>r.calculationStatus==="selected"),true);
         assert.equal(result.publishable,false);
       }
       console.log(JSON.stringify({year, independentlyExpected: result.coverage.expected,
@@ -2335,6 +2382,25 @@ test("Matsya reference and 2033–2040 direct scope audit with explicit unresolv
       ]);
       assert.equal(result.coverage.expected,data.inventory.records.length);
       assert.equal(data.inventory.records.length,data.automatic.records.length);
+      const saraswati=data.automatic.records.filter(r=>r.ruleId.startsWith("saraswati-"));
+      assert.equal(saraswati.length,6);
+      if(year===2033){
+        const refs=["2033-10-01","2033-10-02","2033-10-03","2033-10-03","2033-10-03","2033-10-04"];
+        const ids=["mula-avahana","purvashadha-puja","uttarashadha-balidan","shravana-visarjana","south-navami","vidyarambham-dashami"];
+        for(let i=0;i<ids.length;i++)assert.equal(saraswati.find(r=>r.ruleId==="saraswati-"+ids[i])?.date,refs[i],ids[i]);
+      }
+      // Owner screenshots: 2034 five visible dated cards (avahana date
+      // cropped), and explicit Pithoragarh 2035 Vidyarambham.
+      if(year===2034){
+        const refs={"purvashadha-puja":"2034-10-19","uttarashadha-balidan":"2034-10-20","shravana-visarjana":"2034-10-21","south-navami":"2034-10-21","vidyarambham-dashami":"2034-10-22"};
+        for(const [id,date] of Object.entries(refs))assert.equal(saraswati.find(r=>r.ruleId==="saraswati-"+id)?.date,date,id);
+      }
+      if(year===2035)assert.equal(saraswati.find(r=>r.ruleId==="saraswati-vidyarambham-dashami")?.date,"2035-10-12");
+      console.log("SARASWATI_ANNUAL="+JSON.stringify({year,rows:saraswati}));
+      if([2034,2035].includes(year)){
+        const geometry=input.annual.dailyPanchang.filter(d=>d.date>=(year===2034?"2034-10-20":"2035-10-09")&&d.date<=(year===2034?"2034-10-24":"2035-10-13")).map(d=>({date:d.date,sunrise:d.sunrise,sunset:d.sunset,sunriseTithi:d.sunriseTithi,tithiIntervals:d.tithiIntervals}));
+        console.log("SARASWATI_VIDYARAMBHA_GEOMETRY="+JSON.stringify({year,geometry}));
+      }
       // Owner screenshots: Pithoragarh local full-moon date and tithi
       // bounds. General date witnessed directly; fasting supported by
       // IGNOU Vrat Nirnaya, not claimed to be a separate app card.
@@ -2571,6 +2637,20 @@ test("Independent Annapurna and Gayatri Purnima bindings use local astronomical 
     assert.equal(new Set(reports.filter(r=>r.key===key).map(r=>r.sunrise)).size,8,"independent local sunrise per observer");
   }
   console.log("DEVI_PURNIMA_MULTICITY="+JSON.stringify(reports));
+});
+
+
+test("2031–2040 partial calendars retain six approved, separate Saraswati cards",()=>{
+  const expected=["avahana","balidan","puja","south-puja","vidyarambham","visarjana"];
+  for(let year=2031;year<=2040;year++){
+    const data=get("festivals/partial-"+year+".json");
+    const cards=(data.events||[]).filter(row=>saraswatiCardKey(row));
+    assert.equal(cards.length,6,year+" must contain six Sharad Saraswati cards");
+    assert.deepEqual(cards.map(saraswatiCardKey).sort(),expected,year+" Saraswati identity coverage");
+    assert.ok(cards.every(row=>row.reviewStatus==="approved"),year+" Saraswati cards must retain approved status");
+    assert.ok(cards.every(row=>typeof row.date==="string"&&row.date.startsWith(year+"-")),year+" Saraswati dates must remain in their Gregorian year");
+    assert.equal(new Set(cards.map(row=>saraswatiCardKey(row)+"|"+row.date)).size,6,year+" duplicate Saraswati identity/date");
+  }
 });
 
 test("Anant uses six-ghatika dawn in regular Bhadrapada, not Adhika or a short unsupported dawn",()=>{
