@@ -111,6 +111,11 @@ compactPanchangStyles.textContent = `
 #result > .grid .sankalp-personal .sp-item { min-width:0; }
 #result > .grid .sankalp-personal input, #result > .grid .sankalp-personal select { box-sizing:border-box; width:100%; max-width:100%; }
 #result > .grid .time-row { gap:8px; }
+#result .bhadra-limb-disclosure:not([open]) .bhadra-limbs-hide,
+#result .bhadra-limb-disclosure[open] .bhadra-limbs-show,
+#result .bhadra-limb-disclosure[open] + .bhadra-limb-highlights { display:none; }
+#result .bhadra-limb-disclosure { margin:6px 0; }
+#result [data-ohd-bhadra-part] > b, #result [data-ohd-bhadra-highlight] > b { flex-shrink:0; }
 #classicalYogasCard .time-row { display:flex; flex-direction:column; align-items:flex-start; gap:3px; }
 #classicalYogasCard .time-row > .classical-yoga-name { display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px 6px; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; word-break:normal; }
 #classicalYogasCard .time-row > .classical-yoga-name > span:last-child { white-space:inherit; overflow-wrap:inherit; word-break:inherit; }
@@ -2613,7 +2618,7 @@ function bindDailySiderealTransitions(p, nextSunrise){
 let shastriyaDetailsPromise;
 function loadShastriyaDetails(){
   if(!shastriyaDetailsPromise){
-    shastriyaDetailsPromise = import("./panchang-shastriya-details.mjs?v=20270102-bhadra-card").catch(error=>{
+    shastriyaDetailsPromise = import("./panchang-shastriya-details.mjs?v=20270102-bhadra-limbs").catch(error=>{
       shastriyaDetailsPromise = undefined;
       throw error;
     });
@@ -6310,8 +6315,10 @@ praharHtml += `
     }).join("");
   // The clock times come from Kashyapa's independently attested 30-nadi
   // limb division, never from an inferred Ratnamala prahara duration.
-  const mukhaPuccha=(bhadra.parts||[]).filter(part=>["मुख","पुच्छ"].includes(part.name))
-    .map(part=>`<div class="time-row" data-ohd-bhadra-part="${part.name}"><b>भद्रा ${part.name}</b><span>${interval(part.start,part.end)}</span></div>`).join("");
+  const renderLimb=(part,attribute)=>`<div class="time-row" ${attribute}="${part.name}"><b>भद्रा ${part.name}</b><span>${interval(part.start,part.end)}</span></div>`;
+  const limbTimes=(bhadra.parts||[]).map(part=>renderLimb(part,"data-ohd-bhadra-part")).join("");
+  const limbHighlights=(bhadra.parts||[]).filter(part=>["मुख","पुच्छ"].includes(part.name))
+    .map(part=>renderLimb(part,"data-ohd-bhadra-highlight")).join("");
   const ratnamalaPrahar=bhadra.mukhaPrahar&&bhadra.pucchaPrahar
     ? `<div class="time-row"><b>रत्नमाला — मुख / पुच्छ</b><span>${bhadra.mukhaPrahar}वाँ / ${bhadra.pucchaPrahar}वाँ प्रहर</span></div>`
     : "";
@@ -6323,8 +6330,12 @@ praharHtml += `
     ${bhadra.shastriyaPhal?`<div style="font-size:12px;line-height:1.55;margin:2px 0 8px;">${bhadra.shastriyaPhal}</div>`:""}
     ${periodHtml}
     ${bhadra.pariharaText?`<div style="font-size:12px;line-height:1.55;margin:2px 0 8px;">${bhadra.pariharaText}</div>`:""}
-    ${mukhaPuccha}
-    ${mukhaPuccha?'<div style="font-size:12px;margin:2px 0 8px;">काश्यप अंग-विभाग — पीयूषधारा टीका</div>':""}
+    ${limbTimes?`<div style="font-size:12px;margin:8px 0 4px;">काश्यप अंग-विभाग — पीयूषधारा टीका</div>
+    <details class="bhadra-limb-disclosure" data-ohd-bhadra-limbs>
+      <summary style="cursor:pointer;color:#7a2500;background:#fbefdf;border:1px solid #e8d2b5;border-radius:10px;padding:10px 12px;min-height:44px;box-sizing:border-box;line-height:1.5;font-weight:600;overflow-wrap:anywhere;"><span class="bhadra-limbs-show">सभी छह अंग दिखाएँ</span><span class="bhadra-limbs-hide">अंग छुपाएँ</span></summary>
+      ${limbTimes}
+    </details>
+    <div class="bhadra-limb-highlights">${limbHighlights}</div>`:""}
     ${ratnamalaPrahar}
   `;
  }else{

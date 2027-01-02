@@ -364,15 +364,32 @@ try {
         await page.clock.setFixedTime(new Date(clock));
         await page.goto(origin+"/p/panchang-today.html?date="+date);
         const bhadra=page.locator('[data-ohd-card="bhadra"]');
-        await bhadra.locator('[data-ohd-bhadra-part="मुख"]').waitFor({state:"visible",timeout:30000});
+        await bhadra.locator('[data-ohd-bhadra-highlight="मुख"]').waitFor({state:"visible",timeout:30000});
+        const disclosure=bhadra.locator('[data-ohd-bhadra-limbs]');
+        const summary=disclosure.locator("summary");
+        assert.equal(await summary.innerText(),"सभी छह अंग दिखाएँ");
+        assert.equal(await disclosure.locator('[data-ohd-bhadra-part="गल"]').isVisible(),false);
+        await summary.click();
+        assert.equal(await summary.innerText(),"अंग छुपाएँ");
+        assert.equal(await bhadra.locator('[data-ohd-bhadra-highlight="मुख"]').isVisible(),false);
+        await bhadra.locator('[data-ohd-bhadra-part="मुख"]').waitFor({state:"visible"});
         assert.ok((await bhadra.locator(".label").innerText()).includes(status),status);
         assert.doesNotMatch(await bhadra.locator(".label").innerText(),/उपलब्ध/);
+        const limbs=bhadra.locator('[data-ohd-bhadra-part]');
+        assert.deepEqual(await limbs.evaluateAll(rows=>rows.map(row=>row.dataset.ohdBhadraPart)),["मुख","गल","वक्ष","नाभि","कटि","पुच्छ"]);
+        const times=await limbs.locator("span").allTextContents();
+        assert.ok(times.every(time=>/\d{2}:\d{2}.*से.*\d{2}:\d{2}/s.test(time)),"each limb has a start and end");
+        for(let i=1;i<times.length;i++)assert.equal(times[i-1].split(" से ")[1].replace(/ तक$/,""),times[i].split(" से ")[0],"adjacent limbs must share their boundary");
         assert.match(await bhadra.locator('[data-ohd-bhadra-part="मुख"]').innerText(),/11 जनवरी.*10:33[\s\S]*12 जनवरी.*12:4[12]/);
         assert.match(await bhadra.locator('[data-ohd-bhadra-part="पुच्छ"]').innerText(),/12 जनवरी.*10:11[\s\S]*12 जनवरी.*11:29/);
         assert.match(await bhadra.innerText(),/दिन\/रात्रि परिहार[\s\S]*07:05[\s\S]*11:29/);
         assert.match(await bhadra.innerText(),/काश्यप अंग-विभाग/);
         assert.match(await bhadra.innerText(),/रत्नमाला[\s\S]*5वाँ \/ 8वाँ प्रहर/);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+        await summary.click();
+        assert.equal(await summary.innerText(),"सभी छह अंग दिखाएँ");
+        assert.equal(await bhadra.locator('[data-ohd-bhadra-highlight="मुख"]').isVisible(),true);
+        assert.equal(await disclosure.locator('[data-ohd-bhadra-part="गल"]').isVisible(),false);
       }
     }
     await context.close();
