@@ -13,7 +13,7 @@ if(window.parent===window){
  }
 }
 import * as Panchang from "https://esm.sh/@ishubhamx/panchangam-js@3.0.0";
-import {dailyPanchakaReport} from "./shubh-panchaka-core.mjs";
+import {dailyPanchakaReport,recoverLocalSunrise} from "./shubh-panchaka-core.mjs";
 import {kamyaHomaMuhurta,durationLabel} from "./shubh-homa-core.mjs";
 import {publicMuhurtaDay,searchPublicMuhurta} from "./shubh-public-muhurta.mjs";
 import {publicMuhurtaCategories,activitiesForCategory,publicMuhurtaBasis} from "./shubh-muhurta-categories.mjs";
@@ -127,8 +127,8 @@ $("form").addEventListener("submit",async e=>{
   const {latitude,longitude,elevation}=selected;
   if(![latitude,longitude,elevation].every(Number.isFinite)||selected.elevationStatus==="unknown")throw Error("observer");
   const observer=new Observer(latitude,longitude,elevation),date=$("date").value;
-  const calc=d=>{const at=zonedDateTimeToUtc(d,12,0,zone);return getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"})};
-  const p=calc(date),q=calc(addIsoCalendarDays(date,1));
+  const calc=(d,hour)=>{const at=zonedDateTimeToUtc(d,hour,0,zone);return getPanchangam(at,observer,{timezoneOffset:getTimeZoneOffsetForLocalDay(at,zone),calendarType:"purnimanta"})};
+  const start=recoverLocalSunrise(date,calc),end=recoverLocalSunrise(addIsoCalendarDays(date,1),calc);
   $("status").textContent=selected.name+" · "+formatMuhurtaDate(date)+" · भारतीय मानक समय";
   const card=el("section");card.className="card";card.id="panchaka-result";card.append(el("h2","पंचक-रहित मुहूर्त"),el("p","समय की गणना हो रही है।"));$("result").append(card);
   try{
@@ -136,13 +136,13 @@ $("form").addEventListener("submit",async e=>{
    const ayanamsa=typeof Panchang.getAyanamsa==="function"?Panchang.getAyanamsa:(await import("https://esm.sh/@ishubhamx/panchangam-js@3.0.0/dist/core/ayanamsa.js")).getAyanamsa;
    if(ticket!==calculation)return;
    const intervalProvider=createMuhurtaIntervalProvider({astronomy,ayanamsa,latitude,longitude});
-   const report=dailyPanchakaReport({date,sunrise:p?.sunrise==null?NaN:+new Date(p.sunrise),nextSunrise:q?.sunrise==null?NaN:+new Date(q.sunrise),intervalProvider});
+   const report=dailyPanchakaReport({date,sunrise:start,nextSunrise:end,intervalProvider});
    renderPanchaka(card,report);
    const homa=el("section");homa.className="card";homa.id="homa-result";$("result").append(homa);
    try{
-    const start=+new Date(p.sunrise),end=+new Date(q.sunrise);
+    if(report.status!=="calculated")throw Error("Validated sunrise day unavailable");
     const intervals=intervalProvider({start,end,fields:["sunNakshatras","nakshatras"]});
-    renderHoma(homa,kamyaHomaMuhurta({start,end,...intervals,sunriseTithi:report.status==="calculated"?report.rows[0].tithi:undefined,weekday:getWeekdayForIsoDate(date)}));
+    renderHoma(homa,kamyaHomaMuhurta({start,end,...intervals,sunriseTithi:report.rows[0].tithi,weekday:getWeekdayForIsoDate(date)}));
    }catch{renderHoma(homa,{status:"unavailable"})}
    try{
     const engine=await newEngine({latitude,longitude,elevation},astronomy);
