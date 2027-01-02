@@ -272,3 +272,11 @@ test("pinned engine reproduces January 11–12 user example identically on both 
  }
  assert.deepEqual(signatures[0],signatures[1]);
 });
+
+
+test("daily adapter loads the matching version of Bhadra policy after its solar-input contract changed",async()=>{
+ const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+ assert.ok(source.includes('from "./bhadra-display-policy.mjs?v=20270102-1271"'));
+ const {bhadraDisplayPeriods:versioned}=await import("../bhadra-display-policy.mjs?v=20270102-1271");
+ assert.deepEqual(versioned(base),bhadraDisplayPeriods(base));
+});
