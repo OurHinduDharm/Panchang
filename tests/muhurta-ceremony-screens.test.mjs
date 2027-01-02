@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {PUBLIC_MUHURTA_ACTIVITIES} from "../shubh-muhurta-categories.mjs";
-import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds,mandavyaNakshatraScreen,mandavyaNakshatraActivityIds,vidyarambhaNrisimhaHouseScreen,vidyarambhaNakshatraSourceIds,vidyarambhaNakshatraWitnessScreen} from "../muhurta-ceremony-screens.mjs";
+import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds,mandavyaNakshatraScreen,mandavyaNakshatraActivityIds,vidyarambhaNrisimhaHouseScreen,vidyarambhaNakshatraSourceIds,vidyarambhaNakshatraWitnessScreen,vidyarambhaAnadhyayaTithiSourceIds,vidyarambhaAnadhyayaTithiWitnessScreen} from "../muhurta-ceremony-screens.mjs";
 test("source-specific khata: 36 solar sign/activity pairs for each of two witnesses",()=>{
  assert.deepEqual(khataCornerSourceIds,["muhurtraj-p195","piyushadhara-mc12-19"]);
  // Independent expected table by printed source sign groups:
@@ -196,7 +196,7 @@ test("Vidyarambha keeps its source-backed tithi and weekday core but never certi
  assert.equal(dateEvidence.find(x=>x.kind==="sankranti").definition,"सूर्यस्य निरयनसंक्रांतिदिनम्");
  assert.ok(dateEvidence.find(x=>x.kind==="chaturmasya-dvitiya").monthBasis.includes("कृष्णादि"));
  assert.deepEqual(dateEvidence.find(x=>x.kind==="chaturmasya-dvitiya").events.map(x=>x.month),["chaitra","shravana","margashirsha"]);
- assert.deepEqual(dateEvidence.find(x=>x.kind==="chaturmasya-dvitiya").events.map(x=>x.sourceMonth),["आषाढ","फाल्गुन","ऊर्ज"]);
+ assert.deepEqual(dateEvidence.find(x=>x.kind==="chaturmasya-dvitiya").events.map(x=>x.sourceMonth),["फाल्गुन","आषाढ","ऊर्ज"]);
  assert.equal(result.sourceScanProvenance.length,2);
  assert.ok(result.sourceScanProvenance[0].scanLeaves.includes("n198"));
  assert.ok(result.sourceScanProvenance[1].scanLeaves.includes("n390"));
@@ -397,4 +397,42 @@ test("Vidyarambha witness diagnostics require explicit profile and valid zero-ba
  assert.equal(generic.status,"incomplete");
  assert.ok(generic.missing.includes("nakshatra-selection-policy"));
  assert.deepEqual(PUBLIC_MUHURTA_ACTIVITIES.map(a=>a.id),["homa","buy"]);
+});
+
+test("Vidyarambha Gautama nitya witness: 1, 8, 14 and 15 in each paksha",()=>{
+ assert.deepEqual(vidyarambhaAnadhyayaTithiSourceIds,["gautama-nitya","garga-chaturmasya-dvitiya"]);
+ const phases=[1,8,14,15];
+ for(let tithi=0;tithi<30;tithi++){
+  const r=vidyarambhaAnadhyayaTithiWitnessScreen("gautama-nitya",{tithi});
+  assert.equal(r.matches,phases.includes(tithi%15+1));
+  assert.equal(r.status,"incomplete");assert.equal(r.scope,"tithi-witness-only");
+ }
+ assert.equal(vidyarambhaAnadhyayaTithiWitnessScreen("gautama-nitya").matches,null);
+ assert.throws(()=>vidyarambhaAnadhyayaTithiWitnessScreen("gautama-nitya",{tithi:30}),RangeError);
+});
+test("Vidyarambha Garga ordinary month pairs preserve the same physical Krishna Dvitiya",()=>{
+ const months=["chaitra","vaishakha","jyeshtha","ashadha","shravana","bhadrapada","ashvina","kartika","margashirsha","pausha","magha","phalguna"];
+ const expected={amanta:["ashadha","phalguna","kartika"],purnimanta:["shravana","chaitra","margashirsha"]};
+ const fn=(x)=>vidyarambhaAnadhyayaTithiWitnessScreen("garga-chaturmasya-dvitiya",x);
+ for(const [monthConvention,allowed] of Object.entries(expected))for(const month of months)for(let tithi=0;tithi<30;tithi++){
+  const r=fn({monthConvention,month,tithi,monthKind:"ordinary"});
+  assert.equal(r.matches,tithi===16&&allowed.includes(month));
+  assert.equal(r.status,"incomplete");
+ }
+ for(let i=0;i<3;i++){
+  const a=fn({monthConvention:"amanta",month:expected.amanta[i],tithi:16,monthKind:"ordinary"});
+  const p=fn({monthConvention:"purnimanta",month:expected.purnimanta[i],tithi:16,monthKind:"ordinary"});
+  assert.equal(a.amantaEventMonth,expected.amanta[i]);assert.equal(p.amantaEventMonth,a.amantaEventMonth);
+ }
+ const full={monthConvention:"amanta",month:"ashadha",tithi:16,monthKind:"ordinary"};
+ for(const key of Object.keys(full)){
+  const input={...full};delete input[key];const r=fn(input);
+  assert.equal(r.matches,null);assert.ok(r.missing.includes(key));
+ }
+ for(const monthKind of ["adhika","kshaya"]) {
+  const r=fn({...full,monthKind});assert.equal(r.matches,null);assert.ok(r.pending.includes("exceptional-lunar-month-policy"));
+ }
+ for(const change of [{month:"unknown"},{monthConvention:"auto"},{monthKind:"unknown"},{tithi:"16"}])assert.throws(()=>fn({...full,...change}),RangeError);
+ assert.throws(()=>vidyarambhaAnadhyayaTithiWitnessScreen("default",full),RangeError);
+ assert.deepEqual(PUBLIC_MUHURTA_ACTIVITIES.map(x=>x.id),["homa","buy"]);
 });

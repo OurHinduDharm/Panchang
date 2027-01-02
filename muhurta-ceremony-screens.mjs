@@ -115,7 +115,7 @@ const rules={
     {month:"pausha",paksha:"shukla",tithi:11},{month:"magha",paksha:"shukla",tithi:12}
    ],note:"पृ.216 पर सोपपदा अनध्याय; पृ.213 का सामान्य प्रयोजन इन्हें विद्यारम्भ-विचार से जोड़ता है।"},
    {kind:"chaturmasya-dvitiya",authority:"Piyushadhara on MC 5.54, printed p.217",monthBasis:"कृष्णादि मास-गणना; टीका मूल मास-संज्ञाओं का रूपान्तर स्वयं देती है",sourceMonthLabels:["आषाढ","फाल्गुन","ऊर्ज"],events:[
-    {month:"chaitra",paksha:"krishna",tithi:2,sourceMonth:"आषाढ"},{month:"shravana",paksha:"krishna",tithi:2,sourceMonth:"फाल्गुन"},{month:"margashirsha",paksha:"krishna",tithi:2,sourceMonth:"ऊर्ज"}
+    {month:"chaitra",paksha:"krishna",tithi:2,sourceMonth:"फाल्गुन",amantaMonth:"phalguna"},{month:"shravana",paksha:"krishna",tithi:2,sourceMonth:"आषाढ",amantaMonth:"ashadha"},{month:"margashirsha",paksha:"krishna",tithi:2,sourceMonth:"ऊर्ज",amantaMonth:"kartika"}
    ],note:"गर्ग-वचन के आषाढ, ऊर्ज और फाल्गुन कृष्ण द्वितीया को टीका कृष्णादि मास-गणना में चैत्र, श्रावण और मार्गशीर्ष कृष्ण द्वितीया कहती है; event month इसी टीका-निर्दिष्ट mapping पर है।"},
    {kind:"ashtaka",authority:"Piyushadhara on MC 5.54, printed p.217",monthBasis:"स्मृति-पाठ के अनुसार कृष्णपक्ष; मास-विभाजन को मूल रूप में रखें",months:["pausha","magha","phalguna","ashvina"],paksha:"krishna",tithiPhases:[7,8,9],note:"तीन अष्टकाएँ पौषादि तीन मासों में, एक आश्विन में; प्रत्येक अष्टका सप्तमी-आदि तीन दिन कही गई है।"},
    {kind:"sankranti",authority:"Piyushadhara on MC 5.54, printed p.216",definition:"सूर्यस्य निरयनसंक्रांतिदिनम्",note:"सिर्फ राशि-परिवर्तन का क्षण नहीं; स्थानीय दिन-सीमा और संक्रान्ति-समय का निर्णय अलग आवश्यक।"},
@@ -207,6 +207,39 @@ export function vidyarambhaNakshatraWitnessScreen(id,{nakshatra}={}){
   matches:nakshatra==null?null:numbers.includes(nakshatra+1),
   missing:nakshatra==null?["nakshatra"]:[],
   pending:["nakshatra-selection-policy","anadhyaya-date-calendar","planetary-house-computation-and-priority","other-vidyarambha-conditions"]
+ };
+}
+// MC 5.54, Piyushadhara (1945), printed pp.216–217; Gautama and Garga
+// quotations. A match concerns the supplied tithi, not a civil day, sunrise,
+// pradosha, or a complete Vidyarambha prohibition. No default source.
+const anadhyayaTithiIds=Object.freeze(["gautama-nitya","garga-chaturmasya-dvitiya"]);
+const lunarMonthKeys=Object.freeze(["chaitra","vaishakha","jyeshtha","ashadha","shravana","bhadrapada","ashvina","kartika","margashirsha","pausha","magha","phalguna"]);
+const chaturmasyaPairs=Object.freeze(rules.vidyarambha.anadhyayaDateEvidence
+ .find(w=>w.kind==="chaturmasya-dvitiya").events.map(w=>Object.freeze({amanta:w.amantaMonth,purnimanta:w.month})));
+export const vidyarambhaAnadhyayaTithiSourceIds=anadhyayaTithiIds;
+export function vidyarambhaAnadhyayaTithiWitnessScreen(id,{tithi,month,monthConvention,monthKind}={}){
+ if(!anadhyayaTithiIds.includes(id))throw new RangeError("Unknown Vidyarambha anadhyaya tithi source");
+ if(tithi!=null)valid(tithi,0,29,"tithi");
+ if(month!=null&&!lunarMonthKeys.includes(month))throw new RangeError("lunar month");
+ if(monthConvention!=null&&!["amanta","purnimanta"].includes(monthConvention))throw new RangeError("month convention");
+ if(monthKind!=null&&!["ordinary","adhika","kshaya"].includes(monthKind))throw new RangeError("month kind");
+ const nitya=id==="gautama-nitya",missing=[],pending=["civil-day-and-tithi-overlap","pradosha-and-scope-policy","other-anadhyaya-rules","other-vidyarambha-conditions"];
+ if(tithi==null)missing.push("tithi");
+ // Garga's month-specific rule is deliberately limited to ordinary months.
+ // Do not silently extrapolate the source to intercalary or missing months.
+ if(!nitya){
+  if(month==null)missing.push("month");
+  if(monthConvention==null)missing.push("monthConvention");
+  if(monthKind==null)missing.push("monthKind");
+  if(monthKind==="adhika"||monthKind==="kshaya")pending.push("exceptional-lunar-month-policy");
+ }
+ const resolved=missing.length===0&&(nitya||monthKind==="ordinary");
+ const pair=resolved&&!nitya&&tithi===16?chaturmasyaPairs.find(p=>p[monthConvention]===month):null;
+ return {
+  sourceProfile:id,source:nitya?"Gautama quoted in Piyushadhara on MC 5.54 (1945), printed p.216":"Garga quoted in Piyushadhara on MC 5.54 (1945), printed pp.216–217",
+  evidenceStatus:"verified-scan",scope:"tithi-witness-only",status:"incomplete",
+  matches:resolved?(nitya?[0,7,13,14,15,22,28,29].includes(tithi):Boolean(pair)):null,
+  amantaEventMonth:pair?.amanta??null,missing,pending
  };
 }
 // Nrisimha as quoted in Piyushadhara on MC 5.38 (1945, printed p.198).
