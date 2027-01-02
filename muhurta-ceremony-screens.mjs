@@ -10,7 +10,7 @@ const rules={
  // MC 5.11: delayed rites; commentary reads chara, not vara.
  namakarana:{source:"MC 5.11",nak:common,week:goodWeek,badTithi:[4,8,9,14,15],pending:["birth-day-and-ashaucha","parva-definition-and-other-exceptions"]},
  // MC 5.17–18. Birth-relative navamsa and house constraints are separate.
- // MC 5.17 root categories; Piyushadhara p.178 explicitly adds Dwadashi (12), citing Narada and Kashyapa.
+ // MC 5.17 root categories; Piyushadhara 1945 p.178 (direct scan n182) explicitly adds Dwadashi (12), citing Narada and Kashyapa.
  annaprashana:{source:"MC 5.17–18; Piyushadhara p.178",nak:common,week:goodWeek,badWeek:[0,2,6],badTithi:[1,4,6,8,9,11,12,14],badAmavasya:true,badLagna:[1,8,12],pending:["age-and-readiness","birth-relative-lagna-navamsa","planetary-houses","tithi-kshaya","source-exceptions"]},
  // MC 5.37, Piyushadhara 1945 printed p.197: movable lagnas (Aries,
  // Cancer, Libra, Capricorn), or non-movable signs with benefic lords
@@ -170,6 +170,33 @@ export function ceremonyScreen(id,input={}){
  // Return independent evidence snapshots. Nested witness arrays and policy data
  // are part of the source record; consumers must not mutate a subsequent result.
  return structuredClone({source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],sourceScanProvenance:r.sourceScanProvenance??[],nakshatraWitnesses:r.nakshatraWitnesses??[],weekdayWitnesses:r.weekdayWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaRuleMatrix:r.anadhyayaRuleMatrix??[],anadhyayaPolicyProfiles:r.anadhyayaPolicyProfiles??null,anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],nirnayaSindhuVidyarambhaWitnesses:r.nirnayaSindhuVidyarambhaWitnesses??[],dhanurvidyaWitnesses:r.dhanurvidyaWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]});
+}
+// Piyushadhara MC 5.17–18, direct printed pp.179–180 (n183–184).
+// Separate commentarial witnesses, not overrides of the partial root engine.
+// The exact quantitative meaning of purna/kshina is not supplied by this text.
+export function annaprashanaMoonLagnaWitnessScreen({moonHouse,moonCondition}={}){
+ if(moonHouse!=null)valid(moonHouse,1,12,"moonHouse");
+ if(moonCondition!=null&&!["purna","kshina"].includes(moonCondition))throw new RangeError("moonCondition");
+ const missing=[];
+ if(moonHouse==null)missing.push("moon-house");
+ if(moonHouse===1&&moonCondition==null)missing.push("source-defined-moon-condition");
+ const finding=moonHouse!==1||moonCondition==null?null:moonCondition==="purna"?"praised":"prohibited";
+ return {source:"Piyushadhara on MC 5.18, Nirnaysagar 1945 p.180",scope:"moon-in-lagna-commentarial-witness-only",
+  status:"incomplete",finding,missing,pending:["purna-kshina-definition","source-selection","other-annaprashana-conditions"]};
+}
+// Narada is quoted on p.179 specifically for shukla paksha and purvahna.
+// The forenoon boundary must be supplied by the selected source/calendar policy.
+export function annaprashanaNaradaTimeWitnessScreen({tithi,sunriseMs,forenoonEndMs,instantMs}={}){
+ if(tithi!=null)valid(tithi,0,29,"tithi");
+ const missing=[];
+ if(tithi==null)missing.push("tithi");
+ const times=[sunriseMs,forenoonEndMs,instantMs];
+ if(times.some(x=>x!=null&&!Number.isSafeInteger(x)))throw new RangeError("time");
+ if(sunriseMs!=null&&forenoonEndMs!=null&&sunriseMs>=forenoonEndMs)throw new RangeError("forenoon interval");
+ if(times.some(x=>x==null))missing.push("forenoon-boundary-and-instant");
+ const matches=missing.length?null:tithi<15&&instantMs>=sunriseMs&&instantMs<forenoonEndMs;
+ return {source:"Narada quoted in Piyushadhara on MC 5.17, Nirnaysagar 1945 p.179",scope:"paksha-forenoon-witness-only",
+  status:"incomplete",matches,missing,pending:["forenoon-definition","source-selection","other-annaprashana-conditions"]};
 }
 // Independent nakshatra witnesses ONLY; no default, no union, and no public
 // activation. The cited Piyushadhara quotation is not an independent manuscript

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {annaprashanaMoonLagnaWitnessScreen,annaprashanaNaradaTimeWitnessScreen} from "../muhurta-ceremony-screens.mjs";
 import {PUBLIC_MUHURTA_ACTIVITIES} from "../shubh-muhurta-categories.mjs";
 import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds,mandavyaNakshatraScreen,mandavyaNakshatraActivityIds,vidyarambhaNrisimhaHouseScreen,vidyarambhaNakshatraSourceIds,vidyarambhaNakshatraWitnessScreen,vidyarambhaAnadhyayaTithiSourceIds,vidyarambhaAnadhyayaTithiWitnessScreen,vidyarambhaPradoshaWitnessScreen,vidyarambhaAshtakaWitnessScreen,vidyarambhaPaksiniSankrantiWitnessScreen,vidyarambhaOrdinaryNightSankrantiWitnessScreen,vidyarambhaTrimuhurtaWitnessScreen} from "../muhurta-ceremony-screens.mjs";
 test("source-specific khata: 36 solar sign/activity pairs for each of two witnesses",()=>{
@@ -547,4 +548,30 @@ test("Ordinary night ingress punya day uses local night midpoint and excludes fo
  }
  assert.equal(vidyarambhaOrdinaryNightSankrantiWitnessScreen({...input,sign:1}).days,null);
  assert.throws(()=>vidyarambhaOrdinaryNightSankrantiWitnessScreen({...input,sign:1,ingressMs:25*h,nextSunriseMs:17*h}),RangeError);
+});
+
+test("Annaprashana commentary distinguishes purna and kshina Moon specifically in lagna",()=>{
+ for(let moonHouse=1;moonHouse<=12;moonHouse++)for(const moonCondition of ["purna","kshina"]){
+  const r=annaprashanaMoonLagnaWitnessScreen({moonHouse,moonCondition});
+  assert.equal(r.status,"incomplete");
+  assert.equal(r.finding,moonHouse===1?(moonCondition==="purna"?"praised":"prohibited"):null);
+ }
+ assert.deepEqual(annaprashanaMoonLagnaWitnessScreen({moonHouse:1}).missing,["source-defined-moon-condition"]);
+ assert.equal(annaprashanaMoonLagnaWitnessScreen({}).finding,null);
+ assert.throws(()=>annaprashanaMoonLagnaWitnessScreen({moonHouse:0}),RangeError);
+ assert.throws(()=>annaprashanaMoonLagnaWitnessScreen({moonHouse:1,moonCondition:"waxing"}),RangeError);
+});
+test("Narada Annaprashana time witness is separate and requires supplied forenoon boundaries",()=>{
+ const input={sunriseMs:100,forenoonEndMs:200};
+ for(let tithi=0;tithi<30;tithi++)for(const instantMs of [99,100,199,200]){
+  const r=annaprashanaNaradaTimeWitnessScreen({...input,tithi,instantMs});
+  assert.equal(r.matches,tithi<15&&instantMs>=100&&instantMs<200);
+  assert.equal(r.status,"incomplete");
+ }
+ assert.equal(annaprashanaNaradaTimeWitnessScreen({tithi:2}).matches,null);
+ assert.equal(annaprashanaNaradaTimeWitnessScreen({...input,instantMs:150}).matches,null);
+ assert.throws(()=>annaprashanaNaradaTimeWitnessScreen({tithi:30}),RangeError);
+ assert.throws(()=>annaprashanaNaradaTimeWitnessScreen({sunriseMs:200,forenoonEndMs:100}),RangeError);
+ assert.throws(()=>annaprashanaNaradaTimeWitnessScreen({instantMs:NaN}),RangeError);
+ assert.ok(!PUBLIC_MUHURTA_ACTIVITIES.includes("annaprashana"));
 });
