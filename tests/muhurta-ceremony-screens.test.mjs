@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {annaprashanaMoonLagnaWitnessScreen,annaprashanaNaradaTimeWitnessScreen} from "../muhurta-ceremony-screens.mjs";
+import {annaprashanaMoonLagnaWitnessScreen,annaprashanaNaradaTimeWitnessScreen,vidyarambhaNishithaWindow} from "../muhurta-ceremony-screens.mjs";
 import {PUBLIC_MUHURTA_ACTIVITIES} from "../shubh-muhurta-categories.mjs";
 import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds,mandavyaNakshatraScreen,mandavyaNakshatraActivityIds,vidyarambhaNrisimhaHouseScreen,vidyarambhaNakshatraSourceIds,vidyarambhaNakshatraWitnessScreen,vidyarambhaAnadhyayaTithiSourceIds,vidyarambhaAnadhyayaTithiWitnessScreen,vidyarambhaPradoshaWitnessScreen,vidyarambhaAshtakaWitnessScreen,vidyarambhaPaksiniSankrantiWitnessScreen,vidyarambhaOrdinaryNightSankrantiWitnessScreen,vidyarambhaTrimuhurtaWitnessScreen} from "../muhurta-ceremony-screens.mjs";
 test("source-specific khata: 36 solar sign/activity pairs for each of two witnesses",()=>{
@@ -574,4 +574,37 @@ test("Narada Annaprashana time witness is separate and requires supplied forenoo
  assert.throws(()=>annaprashanaNaradaTimeWitnessScreen({sunriseMs:200,forenoonEndMs:100}),RangeError);
  assert.throws(()=>annaprashanaNaradaTimeWitnessScreen({instantMs:NaN}),RangeError);
  assert.ok(!PUBLIC_MUHURTA_ACTIVITIES.includes("annaprashana"));
+});
+
+test("Nishitha comparison requires an explicit convention and never promotes a default",()=>{
+ const sunsetMs=Date.UTC(2027,0,1,12);
+ const minute=60000;
+ for(const hour of [8,10,12,14,16]){
+  const nextSunriseMs=sunsetMs+hour*60*minute;
+  const input={sunsetMs,nextSunriseMs};
+  const mid=sunsetMs+hour*30*minute;
+  const fixed=vidyarambhaNishithaWindow({...input,mode:"fixed_2_ghati"});
+  const relative=vidyarambhaNishithaWindow({...input,mode:"ratrimana_15th"});
+  assert.equal(fixed.nishithaStartMs,mid-24*minute);
+  assert.equal(fixed.nishithaEndMs,mid+24*minute);
+  assert.equal(relative.nishithaStartMs,mid-hour*2*minute);
+  assert.equal(relative.nishithaEndMs,mid+hour*2*minute);
+  for(const window of [fixed,relative]){
+   assert.equal(window.status,"incomplete");
+   const f=transitionMs=>vidyarambhaPradoshaWitnessScreen({...input,fromTithi:11,toTithi:12,transitionMs,nishithaStartMs:window.nishithaStartMs,nishithaEndMs:window.nishithaEndMs});
+   assert.equal(f(window.nishithaStartMs-1).matches,true);
+   assert.equal(f(window.nishithaStartMs).matches,null);
+   assert.equal(f(window.nishithaEndMs).matches,null);
+   assert.equal(f(window.nishithaEndMs+1).matches,false);
+  }
+  const noMode=vidyarambhaNishithaWindow(input);
+  assert.deepEqual(noMode.missing,["mode"]);
+  assert.equal(noMode.nishithaStartMs,null);
+ }
+ const odd=vidyarambhaNishithaWindow({sunsetMs,nextSunriseMs:sunsetMs+12*60*minute+1,mode:"ratrimana_15th"});
+ assert.equal(odd.nishithaStartMs,sunsetMs+336*minute);
+ assert.equal(odd.nishithaEndMs,sunsetMs+384*minute+1);
+ assert.throws(()=>vidyarambhaNishithaWindow({mode:"auto"}),RangeError);
+ assert.throws(()=>vidyarambhaNishithaWindow({sunsetMs,nextSunriseMs:sunsetMs,mode:"ratrimana_15th"}),RangeError);
+ assert.throws(()=>vidyarambhaNishithaWindow({sunsetMs,nextSunriseMs:sunsetMs+48*minute,mode:"fixed_2_ghati"}),RangeError);
 });
