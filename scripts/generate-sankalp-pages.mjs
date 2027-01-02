@@ -18,7 +18,7 @@ export function generateSankalpPages(source){
  body=body.slice(0,hintStart)+body.slice(hintEnd);
  const footer=body.indexOf('<div class="footer-pages">');
  if(footer<0)throw Error("Daily footer changed");
- body=body.slice(0,footer)+`<p><a href="https://ourhindudharm.blogspot.com/p/panchang-today.html#ohd-content#ohd-content">सम्पूर्ण दैनिक पंचांग देखें</a></p>
+ body=body.slice(0,footer)+`<p><a href="https://ourhindudharm.blogspot.com/p/panchang-today.html#ohd-content">सम्पूर्ण दैनिक पंचांग देखें</a></p>
   </div>
 </div>
 `;
