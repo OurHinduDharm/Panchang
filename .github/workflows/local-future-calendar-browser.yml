@@ -23,7 +23,37 @@ on:
 permissions:
   contents: read
 jobs:
-  local-browser:
+  local-calendar-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+      - run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19 esbuild@0.25.12 playwright@1.56.1
+      - run: node --test tests/local-future-calendar.test.mjs tests/shared-public-city-preference.test.mjs
+  local-calendar-observances:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+      - run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19 esbuild@0.25.12 playwright@1.56.1
+      - run: node --test tests/local-future-calendar-observances.test.mjs
+  local-calendar-late-years:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+      - run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19 esbuild@0.25.12 playwright@1.56.1
+      - run: node --test tests/local-future-calendar-late-years.test.mjs
+  local-calendar-chromium:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -33,5 +63,21 @@ jobs:
           node-version: 20
       - run: npm install --no-save @ishubhamx/panchangam-js@3.0.0 astronomy-engine@2.1.19 esbuild@0.25.12 playwright@1.56.1
       - run: npx playwright install --with-deps chromium
-      - run: node --test tests/local-future-calendar.test.mjs tests/local-future-calendar-observances.test.mjs tests/local-future-calendar-late-years.test.mjs tests/shared-public-city-preference.test.mjs
       - run: node tests/local-future-calendar-browser.mjs
+  local-browser:
+    if: ${{ always() }}
+    needs: [local-calendar-core, local-calendar-observances, local-calendar-late-years, local-calendar-chromium]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every validation job to succeed
+        env:
+          LOCAL_CALENDAR_CORE: ${{ needs.local-calendar-core.result }}
+          LOCAL_CALENDAR_OBSERVANCES: ${{ needs.local-calendar-observances.result }}
+          LOCAL_CALENDAR_LATE_YEARS: ${{ needs.local-calendar-late-years.result }}
+          LOCAL_CALENDAR_CHROMIUM: ${{ needs.local-calendar-chromium.result }}
+        run: |
+          set -eu
+          test "$LOCAL_CALENDAR_CORE" = success
+          test "$LOCAL_CALENDAR_OBSERVANCES" = success
+          test "$LOCAL_CALENDAR_LATE_YEARS" = success
+          test "$LOCAL_CALENDAR_CHROMIUM" = success
