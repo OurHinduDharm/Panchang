@@ -101,6 +101,15 @@ test("every remaining public HTML entry point loads the guarded link installer",
  assert.match(eclipse,/blogger-content-links\.mjs/);
 });
 
+test("static first-party Blogger links in published page snippets use the main-content anchor",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ for(const file of ["janma-nakshatra.html","krishi-panchang.html","sankalp.html","embed-festivals.html","docs/shubh-muhurat-blogger-snippet.html","docs/krishi-panchang-blogger-snippet.html","docs/sankalp-blogger-snippet.html"]){
+  const html=await readFile(new URL("../"+file,import.meta.url),"utf8");
+  const links=[...html.matchAll(/href=["\'](https?:\\/\\/ourhindudharm\\.blogspot\\.com(?:\\/p\\/[^"\']+|\\/)?)(?:["\'])/g)].map(match=>match[1]);
+  for(const href of links)assert.ok(href.endsWith("#ohd-content"),file+": "+href);
+ }
+});
+
 test("Grahan Panchang installs the helper only after its host policy passes",async()=>{
  const {readFile}=await import("node:fs/promises");
  const source=await readFile(new URL("../eclipse-panchang.js",import.meta.url),"utf8");
