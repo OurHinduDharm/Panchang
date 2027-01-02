@@ -34,7 +34,7 @@ const rules={
   ],
   tithi:[2,3,5,6,10,11,12],week:[0,3,4,5],
   // Preserve the four named authorities as separate textual witnesses.
-  // These are not merged into an executable nakshatra allow-list.
+  // A named witness-only diagnostic below does not select a public allow-list.
   weekdayWitnesses:[
    {authority:"Piyushadhara on Muhurtachintamani 5.38, printed p.197 / Archive.org leaf n197",rootText:"गुरुद्वयेऽर्कजीववित्सितेऽह्नि",commentaryText:"तथा सूर्यगुरुशुक्रवाराणां",editorialFootnote:"अत्र 'सूर्यगुरुबुधशुक्रवाराणां' इति पाठो युक्तः । मूले प्रमाणोक्तौ च विच्छब्ददर्शनात् ।",weekdays:[0,3,4,5],weekdayNames:["रविवार","बुधवार","गुरुवार","शुक्रवार"],scope:"मूल में 'अर्कजीववित्' (सूर्य, गुरु, बुध) और टीका की पादटिप्पणी में बुध-सहित पाठ का स्पष्ट समर्थन; मुख्य टीका-पंक्ति में बुध छूटा है।"},
   ],
@@ -42,10 +42,10 @@ const rules={
    {authority:"Muhurtachintamani 5.38, printed pp.197–198 / Archive.org leaves n197–n198",rootText:"शिवार्कदिग्द्विके षट्शरत्रिके",rootDerived:[2,3,5,6,10,11,12],commentaryText:"षष्ठीपंचमीतृतीयैकादशीद्वितीयानामन्यतमातिथावधीतिः कार्या",previousVerseTithiGloss:"शिव एकादशी, अर्को द्वादशी, दिक् दशमी, द्वौ द्वितीया, षट् षष्ठी, शराः पंचमी, त्रयस्तृतीया; एतासामन्यतमातिथौ च सति",editorialFootnote:"अत्र 'दशमी'युक्तः पाठो ह्युचितः, मूले शिवार्कदिगित्यत्र दिक्शब्दोपादानात् ।",sourceNote:"MC 5.37 की पृ.197 टीका उसी 'शिवार्कदिग्द्वि' पदावली का स्पष्ट विग्रह करती है: अर्क=द्वादशी, दिक्=दशमी; इसलिए 5.38 के मूल पाठ से दोनों तिथियाँ आती हैं।",scope:"मूल श्लोक और पृ.197 के पूर्ववर्ती टीका-विग्रह से 2,3,5,6,10,11,12। पृ.198 की मुख्य टीका में केवल 2,3,5,6,11 लिखे हैं; दशमी 10 की अनुपस्थिति पादटिप्पणी से सुधारी गई है, जबकि द्वादशी 12 का लोप मुख्य टीका में है और उसके लिए पृथक पादटिप्पणी नहीं। इसे 5.38 मूल-पाठ और 5.37 टीका के आधार पर रखें; मुद्रित टीका-असंगति स्पष्ट दिखाएँ।"}
   ],
   nakshatraWitnesses:[
-   {authority:"Shripati",text:"मृगादिपंचस्वपि भेषु मूलहस्तादिके च त्रितयेऽश्विनीषु । पूर्वात्रये च श्रवणे च तद्वद्विद्यासमारंभमुशंति सिद्ध्यै ॥",note:"टीका पहले 'तद्वत्' का अर्थ श्रवणत्रय बताती है, फिर उसे विद्यासमारंभ से जोड़ने का अपना वैकल्पिक अन्वय देती है; दोनों व्याख्याएँ सुरक्षित रहें।"},
-   {authority:"Maheshvara",text:"हस्तादित्रितये तथा निर्ऋतिभे पूर्वांत्यभेष्वश्विनीमित्रर्क्षे च मृगादिपंचसु शुभः प्रारंभ आद्यैः स्मृतः । विद्यानां हरिभात्रये च दिवसे सूरेर्भृगोर्वा विदोऽनध्यायाख्यतदाद्यवर्जिततिथौ केंद्रस्थितैः सद्ग्रहैः ॥",note:"स्कैन-पाठ के रूप में उपलब्ध संशोधन: पूर्वांत्यभेषु; डिजिटल OCR में पूर्वोत्यभेषु। टीका इसे ग्रन्थकार का अभिप्राय बताती है।"},
-   {authority:"Vishvaprakasha",text:"मृगादिपंचके हस्तत्रिके विष्णुत्रिकाश्विभे । मैत्रांत्यमूलपूर्वासु विद्यारंभः शुभे दिने ॥",note:"स्वतंत्र पाठ; अन्य सूचियों में विलय नहीं।"},
-   {authority:"Vasishtha",text:"पूर्वात्रये मूलमृगादिपंचके तथाश्विनीषु त्रितये च हस्तात् । सविष्णुधिष्ण्येष्वथ सर्वविद्याप्रारंभ इष्टः शुभवासरेषु ॥",note:"स्कैन-पाठ के रूप में उपलब्ध संशोधन: पूर्वात्रये; डिजिटल OCR में पूर्वानये। स्वतंत्र पाठ; शुभवार का निर्देश।"}
+   {authority:"Shripati",text:"मृगादिपंचस्वपि भेषु मूलहस्तादिके च त्रितयेऽश्विनीषु । पूर्वात्रये च श्रवणे च तद्वद्विद्यासमारंभमुशंति सिद्ध्यै ॥",note:"टीका पहले 'तद्वत्' का अर्थ श्रवणत्रय बताती है, फिर 'वयं तु' कहकर उसे विद्यासमारंभ से जोड़ने का अपना वैकल्पिक अन्वय देती है; दोनों व्याख्याएँ सुरक्षित रहें। मुहूर्तराज (जयप्रभविजय, 1996), पृ.97 के प्रत्यक्ष अन्वय में मूल और हस्तत्रय अलग हैं; श्रवणत्रय स्पष्ट है।"},
+   {authority:"Maheshvara",text:"हस्तादित्रितये तथा निर्ऋतिभे पूर्वांत्यभेष्वश्विनीमित्रर्क्षे च मृगादिपंचसु शुभः प्रारंभ आद्यैः स्मृतः । विद्यानां हरिभात्रये च दिवसे सूरेर्भृगोर्वा विदोऽनध्यायाख्यतदाद्यवर्जिततिथौ केंद्रस्थितैः सद्ग्रहैः ॥",note:"1945 पृ.198 के स्कैन में पूर्वांत्यभेषु; संस्काररत्नमाला भाग 2 पृ.905 के स्कैन में पूर्वान्त्यभे चाश्विभे और हरिभत्रये। दोनों अन्त्य (रेवती) का समर्थन करते हैं। एक डिजिटल प्रतिलेख पूर्वात्रयेषु देता है; उसे स्वतन्त्र स्कैन के बिना अलग पाठ-संदेह रखें।"},
+   {authority:"Vishvaprakasha",text:"मृगादिपंचके हस्तत्रिके विष्णुत्रिकाश्विभे । मैत्रांत्यमूलपूर्वासु विद्यारंभः शुभे दिने ॥",note:"स्वतंत्र उद्धरण; पृ.197 का श्रवणत्रय-विग्रह और पृ.198 की टीका विष्णुत्रिक = श्रवण, धनिष्ठा, शतभिषा का समर्थन करती है। स्वतंत्र मूल विश्वप्रकाशपद्धति अभी सत्यापित नहीं है।"},
+   {authority:"Vasishtha",text:"पूर्वात्रये मूलमृगादिपंचके तथाश्विनीषु त्रितये च हस्तात् । सविष्णुधिष्ण्येष्वथ सर्वविद्याप्रारंभ इष्टः शुभवासरेषु ॥",note:"स्कैन-पाठ के रूप में उपलब्ध संशोधन: पूर्वात्रये; डिजिटल OCR में पूर्वानये। स्वतंत्र पाठ; शुभवार का निर्देश। पीयूषधारा इसे केवल श्रवण वाले अन्वय के समर्थन में उद्धृत करती है; स्वतंत्र वसिष्ठ-पाठ अब भी अप्रमाणित है।"}
   ],
   planetaryHouseWitnesses:[
    {authority:"Piyushadhara on MC 5.38, printed p.198 / Archive.org leaf n198",text:"शुभैर्ग्रहैस्त्रिकोणकेंद्रगैः सद्भिरधीतिरुत्तमा स्मृता",scope:"सामान्य विद्यारम्भ-विधान: शुभ ग्रह केन्द्र और त्रिकोण में हों; यह नृसिंह के अधिक विशिष्ट भाव-वचन से अलग सामान्य टीका-वाक्य है।"},
@@ -170,6 +170,44 @@ export function ceremonyScreen(id,input={}){
  // Return independent evidence snapshots. Nested witness arrays and policy data
  // are part of the source record; consumers must not mutate a subsequent result.
  return structuredClone({source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],sourceScanProvenance:r.sourceScanProvenance??[],nakshatraWitnesses:r.nakshatraWitnesses??[],weekdayWitnesses:r.weekdayWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaRuleMatrix:r.anadhyayaRuleMatrix??[],anadhyayaPolicyProfiles:r.anadhyayaPolicyProfiles??null,anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],nirnayaSindhuVidyarambhaWitnesses:r.nirnayaSindhuVidyarambhaWitnesses??[],dhanurvidyaWitnesses:r.dhanurvidyaWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]});
+}
+// Independent nakshatra witnesses ONLY; no default, no union, and no public
+// activation. The cited Piyushadhara quotation is not an independent manuscript
+// of the named authority. Source lists are 1..27, API input is 0..26.
+const vidyarambhaNakshatraProfiles=Object.freeze({
+ "shripati_shravana_traya":Object.freeze({
+  authority:"Shripati",source:"Piyushadhara on MC 5.38, Nirnaysagar 1945 pp.197–198 (first interpretation); Muhurtraj, Jayaprabhavijay 1996 p.97",
+  evidenceStatus:"verified-scan-commentarial-reading",numbers:Object.freeze([1,5,6,7,8,9,11,13,14,15,19,20,22,23,24,25])
+ }),
+ "shripati_shravana_only":Object.freeze({
+  authority:"Shripati",source:"Govinda Daivajna's own alternate interpretation, Piyushadhara on MC 5.38, Nirnaysagar 1945 p.198",
+  evidenceStatus:"verified-scan-commentarial-reading",numbers:Object.freeze([1,5,6,7,8,9,11,13,14,15,19,20,22,25])
+ }),
+ maheshvara:Object.freeze({
+  authority:"Maheshvara",source:"Piyushadhara on MC 5.38, Nirnaysagar 1945 pp.197–198; Samskararatnamala II p.905, PDF page 97",
+  evidenceStatus:"verified-scan-quotation",numbers:Object.freeze([1,5,6,7,8,9,11,13,14,15,17,19,20,22,23,24,25,27])
+ }),
+ vishvaprakasha:Object.freeze({
+  authority:"Vishvaprakasha",source:"Piyushadhara on MC 5.38, Nirnaysagar 1945 pp.197–198 (quotation from Vishvaprakasha-paddhati)",
+  evidenceStatus:"verified-scan-quotation",numbers:Object.freeze([1,5,6,7,8,9,11,13,14,15,17,19,20,22,23,24,25,27])
+ }),
+ vasishtha:Object.freeze({
+  authority:"Vasishtha",source:"Piyushadhara on MC 5.38, Nirnaysagar 1945 p.198 (support for Shravana-only interpretation)",
+  evidenceStatus:"corroborated-commentarial-reading",numbers:Object.freeze([1,5,6,7,8,9,11,13,14,15,19,20,22,25])
+ })
+});
+export const vidyarambhaNakshatraSourceIds=Object.freeze(Object.keys(vidyarambhaNakshatraProfiles));
+export function vidyarambhaNakshatraWitnessScreen(id,{nakshatra}={}){
+ if(typeof id!=="string"||!Object.hasOwn(vidyarambhaNakshatraProfiles,id))throw new RangeError("Unknown Vidyarambha nakshatra source");
+ if(nakshatra!=null)valid(nakshatra,0,26,"nakshatra");
+ const {authority,source,evidenceStatus,numbers}=vidyarambhaNakshatraProfiles[id];
+ return {
+  sourceProfile:id,authority,source,evidenceStatus,scope:"nakshatra-witness-only",status:"incomplete",
+  nakshatra:nakshatra??null,nakshatraNumber:nakshatra==null?null:nakshatra+1,
+  matches:nakshatra==null?null:numbers.includes(nakshatra+1),
+  missing:nakshatra==null?["nakshatra"]:[],
+  pending:["nakshatra-selection-policy","anadhyaya-date-calendar","planetary-house-computation-and-priority","other-vidyarambha-conditions"]
+ };
 }
 // Nrisimha as quoted in Piyushadhara on MC 5.38 (1945, printed p.198).
 // A single caller-supplied house/nature, not a graha classifier or a full
