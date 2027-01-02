@@ -1,5 +1,5 @@
 import {TARA_FIRST_YEAR, TARA_LAST_YEAR, TARA_PREVIOUS_UI_LAST_YEAR} from "./research/tara-public-year-range.mjs";
-import { connectAnnualBloggerCity, saveAnnualBloggerCity } from "./annual-tara-blogger-city.mjs";
+import { connectAnnualBloggerCity, saveAnnualBloggerCity, installAnnualHeightPublisher } from "./annual-tara-blogger-city.mjs";
 import { resolvePithoragarhSearch } from "./annual-tara-pithoragarh-identity.mjs";
 import { buildPanchangEventUrl, panchangIsoDate } from "./panchang-event-links.mjs";
 import { findTaraPlace, searchTaraPlaces } from "./annual-tara-place-search.mjs";
@@ -13,6 +13,7 @@ if(!permitPublicWidget(window,document,"main","https://ourhindudharm.blogspot.co
 installBloggerContentAnchors(document);
 const element = id => document.getElementById(id);
 ensureRelatedMuhurtaFooter(document.querySelector("main"),{currentPath:"/p/guru-shukra-agastya-tara-uday-ast.html"});
+installAnnualHeightPublisher(document.querySelector("main"));
 const city = element("city"), year = element("forecast-year");
 const cards = element("city-events"), status = element("city-status"), retry = element("city-retry");
 // Lightweight local control: no imports, network requests, or observers.
