@@ -1603,7 +1603,7 @@ function formatClassicalYogaIntervals(details, name) {
 
 const CLASSICAL_YOGA_KNOWLEDGE = {
   "अमृत सिद्धि योग": {
-    "meaning": "नए शुभ कार्यों का आरम्भ करने के लिए प्रशस्त।",
+    "meaning": "नए शुभ कार्यों का आरम्भ करने के लिए प्रशस्त। पीयूषधारा में उद्धृत राजमार्तण्ड के अनुसार इसका योग वैधृति, विष्टि और व्यतीपात का दोष नहीं मिटाता।",
     "note": "रविवार-हस्त-पंचमी, सोमवार-मृगशीर्ष-षष्ठी, मंगलवार-अश्विनी-सप्तमी, बुधवार-अनुराधा-अष्टमी, गुरुवार-पुष्य-नवमी, शुक्रवार-रेवती-दशमी और शनिवार-रोहिणी-एकादशी का संयोग शुभ कर्मों में त्याज्य है। मंगल-अश्विनी में गृहप्रवेश, शनि-रोहिणी में यात्रा और गुरु-पुष्य में विवाह न करें।",
     "source": "मुहूर्त्तचिन्तामणि १.२०–२२"
   },
@@ -1613,15 +1613,15 @@ const CLASSICAL_YOGA_KNOWLEDGE = {
     "source": "मुहूर्त्तचिन्तामणि १.२२, २८–२९"
   },
   "रवि योग": {
-    "meaning": "शुभ कर्मों में अन्य कुयोगों के दोष का परिहार करने वाला योग कहा गया है। सूर्य से चन्द्र नक्षत्र की गणना में ४, ६, ९, १०, १३ या २० की स्थिति पर यह बनता है।",
+    "meaning": "शुभ कर्मों में अन्य कुयोगों के दोष का परिहार करने वाला योग कहा गया है।",
     "source": "मुहूर्त्तचिन्तामणि १.२७"
   },
   "रवि पुष्य योग": {
-    "meaning": "रविवार और पुष्य नक्षत्र का संयोग। परम्परा में शुभ कार्यारम्भ, आभूषण क्रय एवं निर्माण के लिए प्रशस्त।",
+    "meaning": "परम्परा में शुभ कार्यारम्भ, आभूषण क्रय एवं निर्माण के लिए प्रशस्त।",
     "source": "मुहूर्त्तचिन्तामणि, नक्षत्रप्रकरण — भूषणघटन मुहूर्त"
   },
   "गुरु पुष्य योग": {
-    "meaning": "गुरुवार और पुष्य नक्षत्र का संयोग। परम्परा में विद्यारम्भ, पूजन तथा आभूषण निर्माण एवं संग्रह के लिए प्रशस्त।",
+    "meaning": "परम्परा में विद्यारम्भ, पूजन तथा आभूषण निर्माण एवं संग्रह के लिए प्रशस्त।",
     "note": "गुरुवार के पुष्य में विवाह वर्जित है। नवमी का भी संयोग हो तो शुभ कर्मों में उसका त्याग करें।",
     "source": "मुहूर्त्तचिन्तामणि १.२०–२२; नक्षत्रप्रकरण — भूषणघटन मुहूर्त"
   },
@@ -1640,13 +1640,13 @@ const CLASSICAL_YOGA_KNOWLEDGE = {
     "source": "मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
   },
   "मृत्यु योग": {
-    "meaning": "शुभ कार्यारम्भ के लिए त्याज्य माना गया है।",
-    "note": "चन्द्रमा की अनुकूलता, प्रथम याम के बाद दोष और केवल यात्रा में दोष होने के विषय में भिन्न आचार्य-मत मिलते हैं।",
+    "meaning": "शुभ कार्य आरम्भ करने में त्याज्य तिथि-वार संयोग। यह आनन्दादि के मृत्यु योग से अलग है।",
+    "relief": "श्लोक १.४१ में मृत्यु, क्रकच और दग्ध आदि पर तीन अलग मत हैं: (१) कर्मकर्ता का गोचर चन्द्र अनुकूल हो, (२) पहला याम (प्रहर) बीत जाए, (३) दोष केवल यात्रा में हो। ये विकल्प हैं, संयुक्त नियम नहीं।",
     "source": "मुहूर्त्तचिन्तामणि १.४१"
   },
   "दग्ध योग — तिथि-वार": {
     "meaning": "शुभ कार्यारम्भ में त्याज्य तिथि-वार संयोग।",
-    "note": "इसके दोष-परिहार पर चन्द्रानुकूलता और यात्रा तक दोष सीमित होने के भिन्न मत हैं।",
+    "relief": "१.४१ में अनुकूल गोचर चन्द्र, प्रथम प्रहर बीतने और केवल यात्रा में दोष होने के अलग-अलग आचार्य-मत हैं।",
     "source": "मुहूर्त्तचिन्तामणि १.४१"
   },
   "दग्ध योग — नक्षत्र-वार": {
@@ -1655,24 +1655,25 @@ const CLASSICAL_YOGA_KNOWLEDGE = {
   },
   "क्रकच योग": {
     "meaning": "शुभ कार्यारम्भ के लिए त्याज्य।",
-    "note": "इसके दोष-परिहार और यात्रा तक दोष सीमित होने के विषय में भिन्न आचार्य-मत हैं।",
+    "relief": "१.४१ में अनुकूल गोचर चन्द्र, प्रथम प्रहर बीतने और केवल यात्रा में दोष होने के अलग-अलग आचार्य-मत हैं।",
     "source": "मुहूर्त्तचिन्तामणि १.४१"
   },
   "विषाख्य योग": {
-    "meaning": "विशेषकर यात्रा का आरम्भ टालें। चन्द्रमा अनुकूल हो अथवा पहला प्रहर बीत जाए तो दोष नहीं मानने के आचार्य-मत भी हैं।",
-    "source": "मुहूर्त्तचिन्तामणि १.८–९, ४१"
+    "meaning": "विष संज्ञक वार-तिथि संयोग शुभ कार्यारम्भ में त्याज्य माना जाता है।",
+    "source": "मुहूर्त्तचिन्तामणि, शुभाशुभ प्रकरण १.८; पीयूषधारा, निर्णयसागर प्रेस, पञ्चम संस्करण, पृ. १५–१६।"
   },
   "हुताशन योग": {
-    "meaning": "विशेषकर यात्रा का आरम्भ टालें। चन्द्रमा अनुकूल हो अथवा पहला प्रहर बीत जाए तो दोष नहीं मानने के आचार्य-मत भी हैं।",
-    "source": "मुहूर्त्तचिन्तामणि १.८–९, ४१"
+    "meaning": "हुताशन का अर्थ अग्नि है। इस वार-तिथि संयोग में नया शुभ कार्य आरम्भ करना त्याज्य माना जाता है।",
+    "source": "मुहूर्त्तचिन्तामणि, शुभाशुभ प्रकरण १.८; पीयूषधारा, निर्णयसागर प्रेस, पञ्चम संस्करण, पृ. १५–१६।"
   },
   "संवर्तक योग": {
     "meaning": "नए शुभ कर्म का आरम्भ इस अवधि में टालें।",
     "source": "मुहूर्त्तचिन्तामणि — शुभाशुभ प्रकरण"
   },
   "यमघंट योग": {
-    "meaning": "शुभ कार्यों में त्याज्य; यात्रा प्रारम्भ करने में विशेष रूप से वर्जित।",
-    "source": "मुहूर्त्तचिन्तामणि १.९"
+    "meaning": "यात्रा प्रारम्भ करने में त्याज्य। गर्ग के उद्धृत मत में विन्ध्य से हिमालय तक उत्तर भाग का विशेष उल्लेख है।",
+    "relief": "अलग मत: लग्न से केन्द्र या त्रिकोण में शुभ ग्रह अथवा चन्द्रमा का होना; दीपिका में आरम्भिक आठ घटी का त्याग; वसिष्ठ के मत में रात्रि में दोष नहीं।",
+    "source": "मुहूर्त्तचिन्तामणि १.९ एवं पीयूषधारा, निर्णयसागर प्रेस, पञ्चम संस्करण, पृ. १५–१६।"
   },
   "निन्दित योग": {
     "meaning": "इन तीनों अंगों (तिथि, वार और नक्षत्र) का एक साथ संयोग शुभ कर्मों में त्याज्य है।",
@@ -1683,7 +1684,52 @@ const CLASSICAL_YOGA_KNOWLEDGE = {
 // MC 1.23–24: फलदाः स्वनाम्ना. These are brief name interpretations,
 // not separately quoted predictions or a travel-specific fruit table.
 // Ambiguous names keep the general source statement instead of guessed results.
-function classicalYogaKnowledgeFor(item, section){
+function classicalYogaFormation(name, weekday){
+  const days=["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+  const tithis=["प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पंचमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी","पूर्णिमा/अमावस्या"];
+  const nakshatras=["अश्विनी","भरणी","कृत्तिका","रोहिणी","मृगशिरा","आर्द्रा","पुनर्वसु","पुष्य","आश्लेषा","मघा","पूर्वाफाल्गुनी","उत्तराफाल्गुनी","हस्त","चित्रा","स्वाती","विशाखा","अनुराधा","ज्येष्ठा","मूल","पूर्वाषाढ़ा","उत्तराषाढ़ा","श्रवण","धनिष्ठा","शतभिषा","पूर्वाभाद्रपदा","उत्तराभाद्रपदा","रेवती"];
+  const sanjna={Nanda:["नन्दा",[1,6,11]],Bhadra:["भद्रा",[2,7,12]],Jaya:["जया",[3,8,13]],Rikta:["रिक्ता",[4,9,14]],Purna:["पूर्णा",[5,10,15]]};
+  const tables=window.OHDPanchangClassicalYogas?.tables;
+  const day=days[weekday];
+  const names=(values,labels,offset=0)=>(values||[]).map(i=>labels[i-offset]).filter(Boolean).join(", ");
+  const rule=(key,labels,offset,kind)=>{
+    const values=tables?.[key]?.[weekday];
+    return day&&values?.length ? day+" + "+names(values,labels,offset)+" "+kind+"।" : "विशिष्ट वार और "+kind+" का संयोग।";
+  };
+  const tithi=key=>rule(key,tithis,1,"तिथि"), nak=key=>rule(key,nakshatras,0,"नक्षत्र");
+  const group=key=>{
+    const g=sanjna[tables?.[key]?.[weekday]];
+    return day&&g ? day+" + "+g[0]+" संज्ञक तिथि ("+names(g[1],tithis,1)+")।" : "विशिष्ट वार और तिथि-संज्ञा का संयोग।";
+  };
+  switch(name){
+    case "अमृत सिद्धि योग":return nak("amritSiddhi");
+    case "सर्वार्थ सिद्धि योग":return nak("sarvarthaSiddhi");
+    case "रवि योग":return "सूर्य के नक्षत्र से चन्द्रमा का नक्षत्र गिनने पर ४, ६, ९, १०, १३ या २० वाँ हो (सूर्य का नक्षत्र पहला)।";
+    case "रवि पुष्य योग":return "रविवार + पुष्य नक्षत्र।";
+    case "गुरु पुष्य योग":return "गुरुवार + पुष्य नक्षत्र।";
+    case "द्विपुष्कर योग":
+    case "त्रिपुष्कर योग":{
+      const values=tables?.[name==="द्विपुष्कर योग"?"dwipushkar":"tripushkar"];
+      return "रविवार, मंगलवार या शनिवार + द्वितीया, सप्तमी या द्वादशी।"+(values?.length?" इनके साथ "+names(values,nakshatras)+" में से कोई नक्षत्र।":"");
+    }
+    case "सिद्धा तिथि-वार योग":return group("siddhaTithi");
+    case "मृत्यु योग":return group("mrityuTithi");
+    case "दग्ध योग — तिथि-वार":return tithi("dagdhaTithi");
+    case "दग्ध योग — नक्षत्र-वार":return nak("dagdhaNakshatra");
+    case "क्रकच योग":return tithi("krakacha");
+    case "विषाख्य योग":return tithi("vishakhya");
+    case "हुताशन योग":return tithi("hutashana");
+    case "संवर्तक योग":return tithi("samvartaka");
+    case "यमघंट योग":return nak("yamaghanta");
+    case "निन्दित योग":{
+      const entry=tables?.nindita?.find(row=>row.weekday===weekday);
+      return day&&entry ? day+" + "+tithis[entry.tithi-1]+" तिथि + "+nakshatras[entry.nakshatra]+" नक्षत्र।" : "विशिष्ट वार, तिथि और चन्द्र नक्षत्र का एक साथ संयोग।";
+    }
+    default:return null;
+  }
+}
+
+function classicalYogaKnowledgeFor(item, section, weekday){
   if(section === "आनन्दादि योग"){
     const meanings = {
       "आनन्द":"आनन्द और प्रसन्नता",
@@ -1728,7 +1774,7 @@ function classicalYogaKnowledgeFor(item, section){
     }
     return {heading:section,nameMeaning,meaning:"मुहूर्त्तचिन्तामणि में आनन्दादि योग अपने नाम के अनुरूप फल देने वाले कहे गए हैं। इस योग के लिए उक्त विधान में कोई विशिष्ट त्याज्य घटी नहीं बताई गई है।",source:"मुहूर्त्तचिन्तामणि १.२३–२६"};
   }
-  return {...(CLASSICAL_YOGA_KNOWLEDGE[item.name] || {}),heading:"शास्त्रीय योग"};
+  return {...(CLASSICAL_YOGA_KNOWLEDGE[item.name] || {}),formation:classicalYogaFormation(item.name,weekday),heading:"शास्त्रीय योग"};
 }
 
 function classicalYogaDisplayCategory(item,section){
@@ -1792,8 +1838,8 @@ function createClassicalYogaTyajyaTimeline(period){
   return block;
 }
 
-function openClassicalYogaKnowledge(item, section, trigger){
-  const info = classicalYogaKnowledgeFor(item, section);
+function openClassicalYogaKnowledge(item, section, trigger, weekday){
+  const info = classicalYogaKnowledgeFor(item, section, weekday);
   const dialog = document.createElement("dialog");
   dialog.setAttribute("aria-labelledby","ohd-classical-yoga-title");
   dialog.style.cssText = "box-sizing:border-box;width:min(92vw,520px);max-height:82vh;max-height:82dvh;overflow:auto;overscroll-behavior:contain;border:1px solid #ead9c4;border-radius:16px;padding:0;color:#3b2415;background:#fffdf9;box-shadow:0 18px 60px rgba(0,0,0,.25);";
@@ -1821,7 +1867,7 @@ function openClassicalYogaKnowledge(item, section, trigger){
   status.textContent = displayCategory + " • " + info.heading;
   status.style.cssText = "font-weight:700;color:" + (displayCategory === "अशुभ" ? "#b42318" : displayCategory === "शुभ" ? "#188038" : displayCategory === "आंशिक त्याज्य" ? "#b45309" : "#666") + ";margin-bottom:10px;";
   body.append(status);
-  for(const [label,value] of [["नामानुसार अर्थ / फल",info.nameMeaning],["शास्त्रीय विधान एवं उपयोग",info.meaning],["tyajya-timeline",info.tyajyaPeriods],["विशेष निषेध / मत",info.note],["ग्रंथ-संदर्भ",info.source]]){
+  for(const [label,value] of [["योग कैसे बनता है?",info.formation],["नामानुसार अर्थ / फल",info.nameMeaning],["शास्त्रीय विधान एवं उपयोग",info.meaning],["tyajya-timeline",info.tyajyaPeriods],["विशेष निषेध",info.note],["परिहार के भिन्न आचार्य-मत",info.relief],["ग्रंथ-संदर्भ",info.source]]){
     if(label === "tyajya-timeline"){
       for(const period of value || []){
         const timeline = createClassicalYogaTyajyaTimeline(period);
@@ -1952,7 +1998,7 @@ function createClassicalYogaCard(details, selectedDate, location) {
   card.innerHTML = `
     ${sections.join("")}
     <div class="yatra-note">
-      स्रोत: मुहूर्त्तचिन्तामणि — दैवज्ञ राम। योगों का समय चयनित स्थानीय सूर्योदय से अगले सूर्योदय तक सीमित है। वर्तमान समय का योग हरे संकेत से दिखाया जाता है।
+      स्रोत: मुहूर्त्तचिन्तामणि — दैवज्ञ राम। योगों का समय चयनित स्थानीय सूर्योदय से अगले सूर्योदय तक सीमित है। हरा चिह्न शुभ और लाल चिह्न अशुभ योग दर्शाता है। वर्तमान योग के साथ ‘अभी चल रहा है’ लिखा जाता है।
     </div>
   `;
 
@@ -1969,7 +2015,7 @@ function createClassicalYogaCard(details, selectedDate, location) {
     trigger.addEventListener("click",()=>{
       const key=trigger.getAttribute("data-yoga-section")+"|"+trigger.getAttribute("data-yoga-knowledge");
       const item=itemByKey.get(key);
-      if(item) openClassicalYogaKnowledge(item,trigger.getAttribute("data-yoga-section"),trigger);
+      if(item) openClassicalYogaKnowledge(item,trigger.getAttribute("data-yoga-section"),trigger,details?.weekday);
     });
   }
 

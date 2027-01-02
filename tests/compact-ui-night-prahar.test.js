@@ -413,7 +413,7 @@ test("classical-yoga card renders Anandadi, Dwipushkar, Tripushkar, and remainin
   assert.match(extra, /function createClassicalYogaCard\(details, selectedDate, location\)/);
   assert.match(extra, /data-yoga-knowledge=/);
   assert.match(extra, /aria-label="\$\{item\.name\} का पंचांग ज्ञान पढ़ें"/);
-  assert.match(extra, /function openClassicalYogaKnowledge\(item, section, trigger\)/);
+  assert.match(extra, /function openClassicalYogaKnowledge\(item, section, trigger, weekday\)/);
   assert.match(extra, /मुहूर्त्तचिन्तामणि १\.२३–२४/);
   assert.match(extra, /मुहूर्त्तचिन्तामणि १\.२६/);
   assert.doesNotMatch(extra, /ANANDADI_TRAVEL_SOURCE|श्रीमदुत्तरादिमठ|travelSource/);
