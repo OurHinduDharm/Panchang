@@ -7,7 +7,7 @@ import {chromium} from "playwright";
 // assumed. This verifies rendering, not the live CDN or source certification.
 const root=resolve("."),origin="https://muhurta.test",astronomyUrl="https://esm.sh/astronomy-engine@2.1.19";
 const bundle=await build({
- stdin:{contents:'export {getPanchangam} from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export {getAyanamsa} from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export {getRahuPosition} from "@ishubhamx/panchangam-js/dist/core/planetary.js"; export {Observer} from "astronomy-engine";',resolveDir:root},
+ stdin:{contents:'import {getPanchangam as realPanchangam} from "@ishubhamx/panchangam-js/dist/core/panchangam.js"; export function getPanchangam(...args){const p=realPanchangam(...args); const date=args[0].toISOString().slice(0,10), mode=globalThis.__ohdWrongOverviewSunrise; if(mode && ["2027-06-21","2027-06-22"].includes(date) && (mode==="all" || args[0].getUTCHours()===6)) return {...p,sunrise:new Date(+new Date(p.sunrise)-86400000)}; return p;} export {getAyanamsa} from "@ishubhamx/panchangam-js/dist/core/ayanamsa.js"; export {getRahuPosition} from "@ishubhamx/panchangam-js/dist/core/planetary.js"; export {Observer} from "astronomy-engine";',resolveDir:root},
  bundle:true,write:false,platform:"browser",format:"esm",
  banner:{js:'import * as sharedAstronomy from "https://esm.sh/astronomy-engine@2.1.19"; const require = name => { if(name === "https://esm.sh/astronomy-engine@2.1.19") return sharedAstronomy; throw new Error("Unexpected require: "+name); };'},
  plugins:[{name:"shared-observer",setup(b){b.onResolve({filter:/^astronomy-engine$/},()=>({path:astronomyUrl,external:true}))}}]
@@ -98,6 +98,24 @@ try{
  for(let i=1;i<hs.length;i++)assert.equal(hs[i].start,hs[i-1].end);
  const tt=page.locator("#trade-result");
  await tt.waitFor();
+ // The daily overview must recover a stale noon sunrise for both civil days,
+ // without silently accepting stale data when all anchors are wrong.
+ const overviewSnapshot=async()=>page.locator("#panchaka-result .panchaka-row, #homa-result .panchaka-row").evaluateAll(nodes=>nodes.map(n=>({...n.dataset,text:n.textContent})));
+ const baseline=await overviewSnapshot();
+ await page.evaluate(()=>{globalThis.__ohdWrongOverviewSunrise="noon"});
+ await page.locator("#run").click();
+ await tt.waitFor();
+ assert.deepEqual(await overviewSnapshot(),baseline,"same-day recovery must preserve the exact interval results");
+ await page.evaluate(()=>{globalThis.__ohdWrongOverviewSunrise="all"});
+ await page.locator("#run").click();
+ await tt.waitFor();
+ assert.equal((await overviewSnapshot()).length,0);
+ assert.match(await page.locator("#panchaka-result").textContent(),/सम्पूर्ण पंचक समय उपलब्ध नहीं/);
+ assert.match(await page.locator("#homa-result").textContent(),/हवन मुहूर्त की गणना उपलब्ध नहीं/);
+ await page.evaluate(()=>{globalThis.__ohdWrongOverviewSunrise=null});
+ await page.locator("#run").click();
+ await tt.waitFor();
+ assert.deepEqual(await overviewSnapshot(),baseline);
  assert.equal(await page.locator("#travel-direction").count(),0);
  await tt.getByText("वस्तु क्रय मुहूर्त",{exact:true}).waitFor();
  assert.ok(await tt.getByText(/क्रय —|विहित क्रय समय नहीं मिला|क्रय मुहूर्त की गणना उपलब्ध नहीं|भद्रा-निवास के शास्त्रीय मतभेद/).count()>0);
