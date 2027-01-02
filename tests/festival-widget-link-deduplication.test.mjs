@@ -19,6 +19,7 @@ test("10-day festival widget deduplicates inline and metadata article links", ()
 test("10-day widget still renders a metadata article link when it is not in the description", () => {
   assert.match(source, /if \(articleKey\) cardLinkUrls\.add\(articleKey\)/);
   assert.match(source, /detailUrl\.hash = "ohd-content"/);
+  assert.match(source, /detailUrl\.hash = "ohd-content"/);
   assert.match(source, /link\.href = articleUrl/);
   assert.match(source, /link\.textContent|element\("a", "ohd-fw-link", articleLabel\)/);
 });
