@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {PUBLIC_MUHURTA_ACTIVITIES} from "../shubh-muhurta-categories.mjs";
-import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds,mandavyaNakshatraScreen,mandavyaNakshatraActivityIds,vidyarambhaNrisimhaHouseScreen,vidyarambhaNakshatraSourceIds,vidyarambhaNakshatraWitnessScreen,vidyarambhaAnadhyayaTithiSourceIds,vidyarambhaAnadhyayaTithiWitnessScreen} from "../muhurta-ceremony-screens.mjs";
+import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds,mandavyaNakshatraScreen,mandavyaNakshatraActivityIds,vidyarambhaNrisimhaHouseScreen,vidyarambhaNakshatraSourceIds,vidyarambhaNakshatraWitnessScreen,vidyarambhaAnadhyayaTithiSourceIds,vidyarambhaAnadhyayaTithiWitnessScreen,vidyarambhaPradoshaWitnessScreen,vidyarambhaAshtakaWitnessScreen} from "../muhurta-ceremony-screens.mjs";
 test("source-specific khata: 36 solar sign/activity pairs for each of two witnesses",()=>{
  assert.deepEqual(khataCornerSourceIds,["muhurtraj-p195","piyushadhara-mc12-19"]);
  // Independent expected table by printed source sign groups:
@@ -400,7 +400,7 @@ test("Vidyarambha witness diagnostics require explicit profile and valid zero-ba
 });
 
 test("Vidyarambha Gautama nitya witness: 1, 8, 14 and 15 in each paksha",()=>{
- assert.deepEqual(vidyarambhaAnadhyayaTithiSourceIds,["gautama-nitya","garga-chaturmasya-dvitiya"]);
+ assert.deepEqual(vidyarambhaAnadhyayaTithiSourceIds,["gautama-nitya","garga-chaturmasya-dvitiya","mc-manvadi","mc-yugadi"]);
  const phases=[1,8,14,15];
  for(let tithi=0;tithi<30;tithi++){
   const r=vidyarambhaAnadhyayaTithiWitnessScreen("gautama-nitya",{tithi});
@@ -435,4 +435,61 @@ test("Vidyarambha Garga ordinary month pairs preserve the same physical Krishna 
  for(const change of [{month:"unknown"},{monthConvention:"auto"},{monthKind:"unknown"},{tithi:"16"}])assert.throws(()=>fn({...full,...change}),RangeError);
  assert.throws(()=>vidyarambhaAnadhyayaTithiWitnessScreen("default",full),RangeError);
  assert.deepEqual(PUBLIC_MUHURTA_ACTIVITIES.map(x=>x.id),["homa","buy"]);
+});
+
+test("MC 1.57 Manvadi/Yugadi tithi witnesses preserve the same event across month conventions",()=>{
+ const months=["chaitra","vaishakha","jyeshtha","ashadha","shravana","bhadrapada","ashvina","kartika","margashirsha","pausha","magha","phalguna"];
+ const expected={
+  "mc-manvadi":["chaitra:2","chaitra:14","kartika:14","kartika:11","ashadha:9","ashadha:14","jyeshtha:14","phalguna:14","ashvina:8","magha:6","pausha:10","bhadrapada:2","shravana:22","shravana:29"],
+  "mc-yugadi":["kartika:8","vaishakha:2","bhadrapada:27","magha:29"]
+ };
+ for(const [id,events] of Object.entries(expected)){
+  let matches=0;
+  for(const [i,month] of months.entries())for(let tithi=0;tithi<30;tithi++){
+   const expectedMatch=events.includes(month+":"+tithi);
+   const amanta=vidyarambhaAnadhyayaTithiWitnessScreen(id,{month,tithi,monthConvention:"amanta",monthKind:"ordinary"});
+   const purnimanta=vidyarambhaAnadhyayaTithiWitnessScreen(id,{month:months[(i+(tithi>=15?1:0))%12],tithi,monthConvention:"purnimanta",monthKind:"ordinary"});
+   assert.equal(amanta.matches,expectedMatch);assert.equal(purnimanta.matches,expectedMatch);
+   assert.equal(amanta.status,"incomplete");
+   if(amanta.matches)matches++;
+  }
+  assert.equal(matches,events.length);
+  for(const monthKind of ["adhika","kshaya"])assert.equal(vidyarambhaAnadhyayaTithiWitnessScreen(id,{month:"chaitra",tithi:2,monthConvention:"amanta",monthKind}).matches,null);
+  assert.equal(vidyarambhaAnadhyayaTithiWitnessScreen(id,{month:"chaitra",tithi:2,monthKind:"ordinary"}).matches,null);
+ }
+});
+test("MC 5.55 pradosha witnesses use night-relative prahara boundaries, not fixed civil hours",()=>{
+ const sunsetMs=Date.UTC(2027,0,1,12),nextSunriseMs=sunsetMs+12*3600000;
+ const base={sunsetMs,nextSunriseMs};
+ for(const offset of [0,15])for(const [phase,hours] of [[3,3],[6,4.5]]){
+  const threshold=sunsetMs+hours*3600000;
+  const f=transitionMs=>vidyarambhaPradoshaWitnessScreen({...base,fromTithi:offset+phase-1,toTithi:offset+phase,transitionMs});
+  assert.equal(f(threshold-1).matches,true);assert.equal(f(threshold+1).matches,false);
+  assert.equal(f(threshold).matches,null);assert.equal(f(threshold).thresholdMs,threshold);
+  assert.equal(f(sunsetMs-1).matches,null);
+ }
+ const midpoint=sunsetMs+6*3600000,edges={nishithaStartMs:midpoint-24*60000,nishithaEndMs:midpoint+24*60000};
+ for(const offset of [0,15]){
+  const f=(transitionMs,extra={})=>vidyarambhaPradoshaWitnessScreen({...base,fromTithi:11+offset,toTithi:12+offset,transitionMs,...extra});
+  assert.equal(f(midpoint-1).matches,null);
+  assert.equal(f(edges.nishithaStartMs-1,edges).matches,true);
+  assert.equal(f(midpoint,edges).matches,null);
+  assert.equal(f(edges.nishithaEndMs+1,edges).matches,false);
+ }
+ assert.equal(vidyarambhaPradoshaWitnessScreen({...base,fromTithi:0,toTithi:1,transitionMs:sunsetMs+1000}).matches,false);
+ assert.throws(()=>vidyarambhaPradoshaWitnessScreen({...base,fromTithi:2,toTithi:5,transitionMs:sunsetMs+1000}),RangeError);
+ assert.deepEqual(PUBLIC_MUHURTA_ACTIVITIES.map(x=>x.id),["homa","buy"]);
+});
+
+test("Ashtaka literal month-label witness preserves four Krishna three-day groups",()=>{
+ const months=["chaitra","vaishakha","jyeshtha","ashadha","shravana","bhadrapada","ashvina","kartika","margashirsha","pausha","magha","phalguna"];
+ let matches=0;
+ for(const sourceMonth of months)for(let tithi=0;tithi<30;tithi++){
+  const r=vidyarambhaAshtakaWitnessScreen({sourceMonth,tithi,monthKind:"ordinary"});
+  assert.equal(r.matches,["ashvina","pausha","magha","phalguna"].includes(sourceMonth)&&[21,22,23].includes(tithi));
+  assert.equal(r.status,"incomplete");if(r.matches)matches++;
+ }
+ assert.equal(matches,12);
+ assert.equal(vidyarambhaAshtakaWitnessScreen({sourceMonth:"pausha",tithi:22,monthKind:"adhika"}).matches,null);
+ assert.equal(vidyarambhaAshtakaWitnessScreen({month:"pausha",tithi:22,monthKind:"ordinary"}).matches,null);
 });
