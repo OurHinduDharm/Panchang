@@ -8,7 +8,7 @@ test("Blogger page links gain the main-content fragment without losing query par
  assert.equal(bloggerContentAnchorUrl(origin+"/p/panchang-today.html?m=1"),origin+"/p/panchang-today.html?m=1#ohd-content");
  assert.equal(bloggerContentAnchorUrl(origin+"/p/masik-vrat-parv.html?year=2027&month=02"),origin+"/p/masik-vrat-parv.html?year=2027&month=02#ohd-content");
  assert.equal(bloggerContentAnchorUrl("http://ourhindudharm.blogspot.com/2014/04/example.html?m=1"),"http://ourhindudharm.blogspot.com/2014/04/example.html?m=1#ohd-content");
- assert.equal(bloggerContentAnchorUrl(origin+"/"),origin+"/#ohd-content");
+ assert.equal(bloggerContentAnchorUrl(origin+"/"),origin+"/");
 });
 
 test("meaningful section fragments and non-navigation URLs are preserved",()=>{
@@ -101,10 +101,46 @@ test("every remaining public HTML entry point loads the guarded link installer",
  assert.match(eclipse,/blogger-content-links\.mjs/);
 });
 
+test("copied share URLs also open the main content",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const krishi=await readFile(new URL("../krishi-panchang-page.mjs",import.meta.url),"utf8");
+ const janma=await readFile(new URL("../janma-nakshatra.html",import.meta.url),"utf8");
+ assert.match(krishi,/https:\/\/ourhindudharm\.blogspot\.com\/p\/krishi-panchang\.html#ohd-content/);
+ assert.match(janma,/https:\/\/ourhindudharm\.blogspot\.com\/p\/janma-nakshatra\.html#ohd-content/);
+});
+
+test("Blogger theme has a guarded site-wide installer for pages outside the app",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const snippet=await readFile(new URL("../docs/blogger-template-content-links.html",import.meta.url),"utf8");
+ assert.match(snippet,/cdn\.jsdelivr\.net\/gh\/OurHinduDharm\/Panchang@main\/blogger-content-links-init\.mjs/);
+});
+
+test("static first-party Blogger links in published page snippets use the main-content anchor",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ for(const file of ["janma-nakshatra.html","krishi-panchang.html","sankalp.html","embed-festivals.html","docs/shubh-muhurat-blogger-snippet.html","docs/krishi-panchang-blogger-snippet.html","docs/sankalp-blogger-snippet.html"]){
+  const html=await readFile(new URL("../"+file,import.meta.url),"utf8");
+  const links=[...html.matchAll(/<a\b[^>]*href="(https:\/\/ourhindudharm\.blogspot\.com[^"]*)"/g)].map(match=>match[1]);
+  for(const href of links){
+   const url=new URL(href);
+   assert.equal(url.hash,url.pathname==="/"?"":"#ohd-content",file+": "+href);
+  }
+ }
+});
+
 test("Grahan Panchang installs the helper only after its host policy passes",async()=>{
  const {readFile}=await import("node:fs/promises");
  const source=await readFile(new URL("../eclipse-panchang.js",import.meta.url),"utf8");
  const guard=source.indexOf('if(!permitPublicWidget(window,document,"#ohd-eclipse-panchang"');
  const install=source.indexOf("module.installBloggerContentAnchors(document)");
  assert.ok(guard>=0&&install>guard,"the page must pass host validation before installing link rewriting");
+});
+
+test("Blogger layout and preview documents are not rewritten",()=>{
+ for(const mode of ["layout","preview"]){
+  const href=origin+"/p/panchang-today.html";
+  const anchor={nodeType:1,matches:()=>true,hasAttribute:()=>false,getAttribute:()=>href,setAttribute(){throw Error("preview links must remain unchanged");}};
+  const body={id:mode==="layout"?"layout":"",classList:{contains:name=>name==="preview"&&mode==="preview"}};
+  const documentRoot={nodeType:9,body,documentElement:{},querySelectorAll:()=>[anchor]};
+  assert.equal(typeof installBloggerContentAnchors(documentRoot),"function");
+ }
 });

@@ -1,3 +1,4 @@
+import {bloggerContentAnchorUrl} from "./blogger-content-links.mjs";
 // Only first-party pages and established public text/institutional collections
 // belong in public source links. Research/benchmark provenance is not filtered.
 const hosts = new Set([
@@ -13,6 +14,6 @@ export function publicReferenceUrl(value, base) {
   try {
     const url = new URL(value, base);
     if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || url.port || !hosts.has(url.hostname)) return "";
-    return url.href;
+    return bloggerContentAnchorUrl(url.href);
   } catch { return ""; }
 }

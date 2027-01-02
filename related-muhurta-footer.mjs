@@ -67,7 +67,7 @@ export function ensureRelatedMuhurtaFooter(root,{currentPath=null,excludePaths=[
  }
  const grid=nav.querySelector(".ohd-muhurta-footer-grid");
  for(const page of missing){
-  const a=doc.createElement("a");a.href=origin+page.path;
+  const a=doc.createElement("a");a.href=origin+page.path+"#ohd-content";
   if(doc.defaultView&&doc.defaultView.parent!==doc.defaultView){a.target="_blank";a.rel="noopener noreferrer";}
   a.style.cssText="display:block;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #ead2ad;border-radius:8px;background:#fffdf7;color:#934009;text-decoration:none;line-height:1.5;font-size:14px";
   const strong=doc.createElement("strong");strong.textContent=page.title;strong.style.display="block";

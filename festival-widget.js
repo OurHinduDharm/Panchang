@@ -589,6 +589,7 @@ import {permitPublicWidget} from "./public-host-guard.mjs";
           detailUrl.searchParams.set("month", String(d.getMonth() + 1));
           detailUrl.searchParams.set("focus", item.date);
           if (item.title) detailUrl.searchParams.set("focusTitle", item.title);
+          detailUrl.hash = "ohd-content";
           const detailLink = element("a", "ohd-fw-link", "मुहूर्त देखें →");
           detailLink.href = detailUrl.href;
           content.appendChild(detailLink);
