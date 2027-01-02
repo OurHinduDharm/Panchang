@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {annaprashanaMoonLagnaWitnessScreen,annaprashanaNaradaTimeWitnessScreen,vidyarambhaNishithaWindow} from "../muhurta-ceremony-screens.mjs";
+import {annaprashanaMoonLagnaWitnessScreen,annaprashanaNaradaTimeWitnessScreen,vidyarambhaNishithaWindow,vidyarambhaVasishthaAdjacentDayWitnessScreen} from "../muhurta-ceremony-screens.mjs";
 import {PUBLIC_MUHURTA_ACTIVITIES} from "../shubh-muhurta-categories.mjs";
 import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds,mandavyaNakshatraScreen,mandavyaNakshatraActivityIds,vidyarambhaNrisimhaHouseScreen,vidyarambhaNakshatraSourceIds,vidyarambhaNakshatraWitnessScreen,vidyarambhaAnadhyayaTithiSourceIds,vidyarambhaAnadhyayaTithiWitnessScreen,vidyarambhaPradoshaWitnessScreen,vidyarambhaAshtakaWitnessScreen,vidyarambhaPaksiniSankrantiWitnessScreen,vidyarambhaOrdinaryNightSankrantiWitnessScreen,vidyarambhaTrimuhurtaWitnessScreen} from "../muhurta-ceremony-screens.mjs";
 test("source-specific khata: 36 solar sign/activity pairs for each of two witnesses",()=>{
@@ -643,4 +643,39 @@ test("Three independently scanned Sopapada readings remain separate across all o
   }
  }
  assert.deepEqual(PUBLIC_MUHURTA_ACTIVITIES.map(x=>x.id),["homa","buy"]);
+});
+
+
+test("Vasishtha adjacent days: complete three-state truth table, no recursive or same-day rule",()=>{
+ const candidateDate="2027-01-02",f=vidyarambhaVasishthaAdjacentDayWitnessScreen;
+ for(const previous of [true,false,null])for(const next of [true,false,null]){
+  const r=f({candidateDate,days:[{date:"2027-01-01",anadhyaya:previous},{date:"2027-01-03",anadhyaya:next},{date:candidateDate,anadhyaya:true}]});
+  assert.equal(r.prohibited,previous===true||next===true?true:previous===false&&next===false?false:null);
+  assert.deepEqual(r.matchedDates,[...(previous===true?["2027-01-01"]:[]),...(next===true?["2027-01-03"]:[])]);
+  assert.equal(r.status,"incomplete");
+  assert.equal(r.sourceProfile,"strict_vasishtha_prev_next_day");
+ }
+ assert.equal(f({candidateDate,days:[{date:candidateDate,anadhyaya:true}]}).prohibited,null);
+ assert.equal(f({candidateDate,days:[{date:"2027-01-04",anadhyaya:true}]}).prohibited,null);
+ assert.equal(f({candidateDate,days:[{date:"2027-01-01",anadhyaya:true}]}).prohibited,true);
+ assert.equal(f({candidateDate,days:[{date:"2027-01-01",anadhyaya:false}]}).prohibited,null);
+ assert.equal(f().prohibited,null);
+});
+test("Vasishtha adjacent days: month, year, leap day and invalid calendar evidence",()=>{
+ const f=vidyarambhaVasishthaAdjacentDayWitnessScreen;
+ for(const [candidateDate,before,after] of [
+  ["2027-01-01","2026-12-31","2027-01-02"],
+  ["2028-03-01","2028-02-29","2028-03-02"],
+  ["2027-03-01","2027-02-28","2027-03-02"],
+  ["2028-02-29","2028-02-28","2028-03-01"]
+ ]){
+  assert.deepEqual(f({candidateDate,days:[]}).missing,[before,after]);
+  assert.equal(f({candidateDate,days:[{date:before,anadhyaya:false},{date:after,anadhyaya:false}]}).prohibited,false);
+ }
+ for(const candidateDate of ["2027-02-29","2027-04-31","2027-1-01","2027-01-00","0000-01-01","0001-01-01","9999-12-31",123]){
+  assert.throws(()=>f({candidateDate}),RangeError);
+ }
+ for(const days of [{},[null],[{date:"2027-02-29",anadhyaya:true}],[{date:"2027-01-01",anadhyaya:"false"}],[{date:"2027-01-01"}],[{date:"2027-01-01",anadhyaya:true},{date:"2027-01-01",anadhyaya:false}]]){
+  assert.throws(()=>f({candidateDate:"2027-01-02",days}),RangeError);
+ }
 });

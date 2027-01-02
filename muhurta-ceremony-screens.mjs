@@ -445,6 +445,47 @@ export function vidyarambhaTrimuhurtaWitnessScreen({
  result.matches=tithiStartMs<=firstTrimuhurtaStartMs&&tithiEndMs>=secondTrimuhurtaEndMs;
  return result;
 }
+// Nirnaya Sindhu, Setu 1913, pp.347–348: Vasishtha explicitly names
+// Vidyarambha on either adjacent day. Inputs are independently adjudicated
+// local calendar day labels, NOT tithi labels or recursively expanded bans.
+// Only date-label arithmetic is performed; no day-boundary policy is invented.
+export function vidyarambhaVasishthaAdjacentDayWitnessScreen({candidateDate,days}={}){
+ const result={sourceProfile:"strict_vasishtha_prev_next_day",
+  source:"Nirnaya Sindhu, Setu 1913, printed pp.347–348, Vasishtha",
+  status:"incomplete",scope:"adjacent-day-prohibition-witness-only",
+  prohibited:null,matchedDates:[],missing:[],
+  pending:["base-anadhyaya-day-policy","source-selection","other-vidyarambha-conditions"]};
+ const dateMs=value=>{
+  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value)||value.startsWith("0000-"))throw new RangeError("local calendar date");
+  const ms=Date.parse(value+"T00:00:00Z");
+  if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==value)throw new RangeError("local calendar date");
+  return ms;
+ };
+ if(days!=null&&!Array.isArray(days))throw new RangeError("days");
+ const evidence=new Map();
+ for(const row of days??[]){
+  if(row==null||typeof row!=="object"||Array.isArray(row))throw new RangeError("day evidence");
+  dateMs(row.date);
+  if(evidence.has(row.date))throw new RangeError("duplicate day evidence");
+  if(row.anadhyaya!==null&&typeof row.anadhyaya!=="boolean")throw new RangeError("anadhyaya evidence");
+  evidence.set(row.date,row.anadhyaya);
+ }
+ if(candidateDate==null){result.missing.push("candidateDate");return result;}
+ const candidate=dateMs(candidateDate);
+ const adjacent=[-1,1].map(offset=>{
+  const date=new Date(candidate+offset*86400000).toISOString().slice(0,10);
+  dateMs(date);
+  return date;
+ });
+ for(const date of adjacent){
+  if(evidence.get(date)===true)result.matchedDates.push(date);
+  else if(evidence.get(date)!==false)result.missing.push(date);
+ }
+ // A known match suffices for this prohibition. A negative requires both
+ // neighboring days to be independently known non-Anadhyaya.
+ result.prohibited=result.matchedDates.length?true:result.missing.length?null:false;
+ return result;
+}
 // Nrisimha as quoted in Piyushadhara on MC 5.38 (1945, printed p.198).
 // A single caller-supplied house/nature, not a graha classifier or a full
 // Vidyarambha decision. Unlisted combinations are not prohibitions.
