@@ -49,7 +49,7 @@ export function createSky({astronomy,panchang,observer,nodeModel,timeAt,kernel=n
     }
     return {instant,frame};
   }
-  function snapshot(ms,{detail=true,speed=false,withVargas=false}={}) {
+  function snapshot(ms,{detail=true,speed=false,withVargas=false,withNavamsha=false}={}) {
     const {instant,frame}=epoch(ms),frames=frame();
     const lagna=calculateLagna(frames);
     const chart=buildKundli({core:{at:()=>instant},utc:new Date(ms),speed,nodeModel,lagna,
@@ -58,7 +58,7 @@ export function createSky({astronomy,panchang,observer,nodeModel,timeAt,kernel=n
     const grahas=Object.fromEntries(chart.graha.map(g=>{
       const id=g.id.replace(/^(Mean|True)/,"");
       return [key(id),{rashi:g.rashi,nakshatra:g.nakshatra,pada:g.pada,abhijit:inAbhijit(g.longitude),
-        house:g.house,navamsha:g.navamshaRashi,nature:kartari.classification[id]}];
+        house:g.house,navamsha:g.navamshaRashi,...(withNavamsha?{navamshaHouse:g.navamshaHouse}:{}),nature:kartari.classification[id]}];
     }));
     const state={ms,lagna:chart.lagna,limbs,grahas,kartari};
     if(withVargas){
