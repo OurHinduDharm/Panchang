@@ -60,7 +60,9 @@ test("Blogger muhurta snippets own five unique external-to-self navigation links
  for(const name of ["shubh-muhurat","krishi-panchang"]){
   const html=await readFile(new URL("../docs/"+name+"-blogger-snippet.html",import.meta.url),"utf8");
   const links=[...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(m=>m[1]);
-  assert.deepEqual(links,destinations.filter(url=>url!==origin+"/p/"+name+".html"));
+  assert.deepEqual(links,destinations.filter(url=>url!==origin+"/p/"+name+".html#ohd-content"));
+  assert.equal(links.length,5);
+  assert.equal(new Set(links).size,5);
   assert.match(html,/\.html\?outerNav=1"/);
   const script=await readFile(new URL("../"+name+"-page.mjs",import.meta.url),"utf8");
   assert.match(script,/get\("outerNav"\)==="1"/);
