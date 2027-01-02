@@ -292,6 +292,27 @@ export function vidyarambhaAshtakaWitnessScreen({sourceMonth,tithi,monthKind}={}
  const resolved=missing.length===0&&monthKind==="ordinary";
  return {source:"Smriti quoted in Piyushadhara on MC 5.54 (1945), printed p.217",scope:"source-month-label-witness-only",status:"incomplete",matches:resolved?["pausha","magha","phalguna","ashvina"].includes(sourceMonth)&&[21,22,23].includes(tithi):null,missing,pending};
 }
+// Two explicit arithmetic conventions for the MC 5.55 two-ghati window.
+// Neither convention is a verified universal ritual default. Keep the actual
+// Pradosha witness caller-supplied and preserve uncertainty at both edges.
+export function vidyarambhaNishithaWindow({sunsetMs,nextSunriseMs,mode}={}){
+ const modes=["fixed_2_ghati","ratrimana_15th"];
+ if(mode!=null&&!modes.includes(mode))throw new RangeError("Nishitha mode");
+ for(const t of [sunsetMs,nextSunriseMs])if(t!=null&&!Number.isSafeInteger(t))throw new RangeError("timestamp milliseconds");
+ const missing=Object.entries({sunsetMs,nextSunriseMs,mode}).filter(([,v])=>v==null).map(([k])=>k);
+ const result={status:"incomplete",scope:"nishitha-arithmetic-comparison-only",mode:mode??null,
+  nishithaStartMs:null,nishithaEndMs:null,missing,pending:["ghati-convention-source-policy"]};
+ if(sunsetMs==null||nextSunriseMs==null)return result;
+ const night=nextSunriseMs-sunsetMs;
+ if(night<=0||night>=86400000)throw new RangeError("night interval");
+ if(missing.length)return result;
+ const halfWidth=mode==="fixed_2_ghati"?24*60000:night/30;
+// Round outwards at sub-millisecond boundaries, never narrowing uncertainty.
+ const start=sunsetMs+Math.floor(night/2-halfWidth);
+ const end=sunsetMs+Math.ceil(night/2+halfWidth);
+ if(!(sunsetMs<start&&start<end&&end<nextSunriseMs))throw new RangeError("Nishitha interval");
+ return {...result,nishithaStartMs:start,nishithaEndMs:end};
+}
 // MC 5.55, Piyushadhara pp.217–218: source-specific night-transition
 // diagnostic only. The commentary defines Nishitha as two ghatis spanning
 // the second/third prahara boundary, expressly not an equal half-night.
