@@ -1,3 +1,6 @@
+import {vidyarambhaAnadhyayaTithiSourceIds,vidyarambhaAnadhyayaTithiWitnessScreen,
+  vidyarambhaNakshatraSourceIds,vidyarambhaNakshatraWitnessScreen,vidyarambhaNrisimhaHouseScreen,
+  vidyarambhaNishithaWindow,vidyarambhaPradoshaWitnessScreen} from "../muhurta-ceremony-screens.mjs";
 import {durmuhurta} from "./vivaha.mjs";
 import {createSky} from "./astronomy.mjs";
 import {createLunarMonth,createMahapataCalendar} from "./calendar.mjs";
@@ -78,6 +81,34 @@ export function createMuhurtaEngine(options){
     const times=joinPartitions(start,end,{...parts,guruVisibility:phases.Jupiter,shukraVisibility:phases.Venus},extra);
     const tithis=tithiRows(parts.karana);
     const context={...bounds,tithis,tithiKshaya:tithis.length===3,contacts,durmuhurtas};
+    // Vidyarambha research diagnostics use the same actual lunar partitions
+    // and local solar bounds as the engine. Do not opt into the generic
+    // calendar blockers: day coverage and exceptional-month policy are open.
+    if(request.activity==="vidyarambha"){
+      for(const t of tithis){
+        t.vidyarambhaEvidence={
+          scope:"clipped-tithi-interval-witness-only",
+          masa:monthAt(t.start),
+          witnesses:[]
+        };
+        const {masa}=t.vidyarambhaEvidence;
+        t.vidyarambhaEvidence.witnesses=vidyarambhaAnadhyayaTithiSourceIds.map(id=>
+          vidyarambhaAnadhyayaTithiWitnessScreen(id,{tithi:t.index,month:masa.month,
+            monthConvention:"purnimanta",monthKind:masa.kind}));
+      }
+      const modes=["fixed_2_ghati","ratrimana_15th"];
+      context.vidyarambhaPradoshaEvidence=modes.map(mode=>{
+        const nishitha=vidyarambhaNishithaWindow({sunsetMs:sunset,nextSunriseMs:end,mode});
+        const transitions=tithis.slice(1).flatMap((t,i)=>{
+          if(t.start<=sunset||t.start>=end)return [];
+          const input={fromTithi:tithis[i].index,toTithi:t.index,
+            sunsetMs:sunset,nextSunriseMs:end,transitionMs:t.start,
+            nishithaStartMs:nishitha.nishithaStartMs,nishithaEndMs:nishitha.nishithaEndMs};
+          return [{...input,witness:vidyarambhaPradoshaWitnessScreen(input)}];
+        });
+        return {mode,nishitha,transitions,scope:"night-transition-witness-only"};
+      });
+    }
     if(calendar){
       // MC 1.34, Piyushadhara. Distinguish the middle tithi of a
       // three-tithi sunrise day from a tithi touching three sunrise days.
@@ -106,6 +137,23 @@ export function createMuhurtaEngine(options){
         limbs,grahas,yoga,guruPhase:phaseName(rowAt(phases.Jupiter,a).phase),
         shukraPhase:phaseName(rowAt(phases.Venus,a).phase)};
       if(withVargas)row.shadvarga=chart.shadvarga;
+      if(request.activity==="vidyarambha"){
+        row.vidyarambhaEvidence={
+          status:"incomplete",
+          houseModel:"whole-sign",
+          houseSource:"Nrisimha quoted in Piyushadhara on MC 5.38, printed p.198",
+          grahaSelection:null,naturePolicy:null,
+          // The source does not settle which bodies or classification to use.
+          // Report each computed body without adopting the Kartari classifier.
+          // The two conditional results describe alternative assumptions only.
+          houses:Object.entries(grahas).map(([graha,p])=>({graha,house:p.house,
+            withoutNature:vidyarambhaNrisimhaHouseScreen({house:p.house}).indication,
+            ifBenefic:vidyarambhaNrisimhaHouseScreen({house:p.house,nature:"benefic"}).indication,
+            ifMalefic:vidyarambhaNrisimhaHouseScreen({house:p.house,nature:"malefic"}).indication})),
+          nakshatras:vidyarambhaNakshatraSourceIds.map(id=>
+            vidyarambhaNakshatraWitnessScreen(id,{nakshatra:row.nakshatra}))
+        };
+      }
       if(calendar){
         row.durmuhurta=rowAt(durmuhurtas,a)??null;
         const t=rowAt(tithis,a);

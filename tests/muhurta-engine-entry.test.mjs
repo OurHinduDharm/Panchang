@@ -493,3 +493,81 @@ test("Returned direction and nakshatra metadata cannot modify subsequent matches
     assert.equal(grihaPraveshaDoorNakshatraCheck(door,nakshatra).status,"matches");
   }
 });
+
+test("Vidyarambha maps actual local tithi and nakshatra partitions to independent witnesses",()=>{
+  const engine=createMuhurtaEngine(options);
+  const day=engine.day("2026-12-23",{activity:"vidyarambha"});
+  assert.deepEqual(day.tithis.map(t=>t.index),[13,14,15]);
+  assert.deepEqual(day.tithis.map(t=>t.vidyarambhaEvidence.masa.month),
+    ["margashirsha","margashirsha","pausha"]);
+  for(const t of day.tithis){
+    assert.equal(t.vidyarambhaEvidence.witnesses.length,7);
+    assert.equal(t.vidyarambhaEvidence.witnesses[0].sourceProfile,"gautama-nitya");
+    assert.equal(t.vidyarambhaEvidence.witnesses[0].matches,true);
+    assert.equal(engine.at(t.start,{detail:false}).limbs.tithi-1,t.index);
+    assert.equal(engine.at(t.end-1,{detail:false}).limbs.tithi-1,t.index);
+  }
+  for(const row of day.rows){
+    const evidence=row.vidyarambhaEvidence;
+    assert.equal(evidence.status,"incomplete");
+    assert.equal(evidence.nakshatras.length,5);
+    assert.equal(evidence.nakshatras.every(x=>x.nakshatra===row.nakshatra),true);
+    assert.equal(evidence.naturePolicy,null);
+    assert.equal(evidence.grahaSelection,null);
+    assert.equal(evidence.houseModel,"whole-sign");
+    assert.equal(evidence.houses.length,9);
+    const atEnd=engine.at(row.end-1,{detail:false});
+    for(const h of evidence.houses){
+      assert.equal(h.house,row.grahas[h.graha].house);
+      assert.equal(h.house,atEnd.grahas[h.graha].house);
+      assert.equal(h.withoutNature,h.house===8?"inauspicious":h.house===11?"praised":null);
+    }
+    assert.notEqual(row.decision.status,"matched");
+  }
+  assert.deepEqual(day.windows,[]);
+  assert.equal(isPublicMuhurtaActivity("vidyarambha"),false);
+  const pausha=engine.day("2027-01-18",{activity:"vidyarambha",month:"magha"});
+  const ekadashi=pausha.tithis.find(t=>t.index===10).vidyarambhaEvidence;
+  assert.equal(ekadashi.masa.month,"pausha");
+  assert.deepEqual(ekadashi.witnesses.filter(w=>w.matches).map(w=>w.sourceProfile),
+    ["mc-manvadi","mc554-listed-tithis"]);
+  const magha=engine.day("2027-02-17",{activity:"vidyarambha"});
+  assert.deepEqual(magha.tithis.find(t=>t.index===11).vidyarambhaEvidence.witnesses
+    .filter(w=>w.matches).map(w=>w.sourceProfile),
+    ["mc554-listed-tithis","piyushadhara-smriti-sopapada","nirnaya-sindhu-smrityarthasara-sopapada"]);
+  const adhika=engine.day("2026-05-25",{activity:"vidyarambha"});
+  for(const t of adhika.tithis){
+    assert.equal(t.vidyarambhaEvidence.masa.kind,"adhika");
+    assert.ok(t.vidyarambhaEvidence.witnesses.slice(1).every(w=>w.matches===null));
+  }
+  const buy=engine.day("2027-01-03",{activity:"buy"});
+  assert.ok(buy.rows.every(r=>!Object.hasOwn(r,"vidyarambhaEvidence")));
+  assert.ok(buy.tithis.every(t=>!Object.hasOwn(t,"vidyarambhaEvidence")));
+});
+
+test("Vidyarambha real night transitions preserve both Nishitha conventions",()=>{
+  const engine=createMuhurtaEngine(options);
+  for(const [date,expected] of [["2027-01-04",true],["2027-01-19",false]]){
+    const day=engine.day(date,{activity:"vidyarambha"});
+    assert.deepEqual(day.vidyarambhaPradoshaEvidence.map(x=>x.mode),["fixed_2_ghati","ratrimana_15th"]);
+    for(const profile of day.vidyarambhaPradoshaEvidence){
+      assert.equal(profile.transitions.length,1);
+      const t=profile.transitions[0];
+      assert.equal(t.fromTithi%15,11);
+      assert.equal(t.toTithi,t.fromTithi+1);
+      assert.ok(t.transitionMs>day.sunset&&t.transitionMs<day.nextSunrise);
+      assert.equal(engine.at(t.transitionMs-1,{detail:false}).limbs.tithi-1,t.fromTithi);
+      assert.equal(engine.at(t.transitionMs,{detail:false}).limbs.tithi-1,t.toTithi);
+      assert.equal(t.witness.matches,expected);
+    }
+    assert.notEqual(day.vidyarambhaPradoshaEvidence[0].nishitha.nishithaStartMs,
+      day.vidyarambhaPradoshaEvidence[1].nishitha.nishithaStartMs);
+    assert.deepEqual(day.windows,[]);
+  }
+  const coastal=createMuhurtaEngine({...options,observer:{latitude:19.076,longitude:72.8777,elevation:14}});
+  const day=coastal.day("2027-01-04",{activity:"vidyarambha"});
+  assert.ok(day.vidyarambhaPradoshaEvidence.every(p=>p.nishitha.nishithaStartMs>day.sunset));
+  assert.ok(day.rows.every(r=>r.decision.status!=="matched"));
+  const noNightTransition=engine.day("2027-01-03",{activity:"vidyarambha"});
+  assert.ok(noNightTransition.vidyarambhaPradoshaEvidence.every(p=>p.transitions.length===0));
+});
