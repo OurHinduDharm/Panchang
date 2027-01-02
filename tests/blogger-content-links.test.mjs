@@ -101,6 +101,12 @@ test("every remaining public HTML entry point loads the guarded link installer",
  assert.match(eclipse,/blogger-content-links\.mjs/);
 });
 
+test("Blogger theme has a one-line site-wide installer for pages outside the app",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const snippet=await readFile(new URL("../docs/blogger-template-content-links.html",import.meta.url),"utf8");
+ assert.match(snippet,/cdn\.jsdelivr\.net\/gh\/OurHinduDharm\/Panchang@main\/blogger-content-links-init\.mjs/);
+});
+
 test("static first-party Blogger links in published page snippets use the main-content anchor",async()=>{
  const {readFile}=await import("node:fs/promises");
  for(const file of ["janma-nakshatra.html","krishi-panchang.html","sankalp.html","embed-festivals.html","docs/shubh-muhurat-blogger-snippet.html","docs/krishi-panchang-blogger-snippet.html","docs/sankalp-blogger-snippet.html"]){
