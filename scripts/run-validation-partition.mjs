@@ -30,10 +30,16 @@ export function partitionValidationTests(names) {
 
 // Relative scheduling hints from completed public runs 53243125414 and
 // 53244293729. Values are rounded sums of identifiable subtest durations,
-// not exact file wall time. New/unknown files always receive a positive weight.
+// not exact file wall time. Split-file weights preserve the previous group totals,
+// apportioned using per-test durations from run 53245131330.
+// New/unknown files always receive a positive weight.
 export const historicalWeights=Object.freeze({
-  "direct-annual-scope.test.mjs": 349,
-  "local-future-calendar.test.mjs": 303,
+  "direct-annual-scope.test.mjs": 138,
+  "direct-annual-scope-2026-2032.test.mjs": 57,
+  "direct-annual-scope-2033-2040.test.mjs": 154,
+  "local-future-calendar.test.mjs": 83,
+  "local-future-calendar-observances.test.mjs": 128,
+  "local-future-calendar-late-years.test.mjs": 92,
   "festival-extension-boundaries.test.mjs": 100,
   "annual-festival-review.test.mjs": 53,
   "mahapat-discovery-audit.test.mjs": 27,
