@@ -302,6 +302,79 @@ export function vidyarambhaPradoshaWitnessScreen({fromTithi,toTithi,sunsetMs,nex
  else result.matches=transitionMs<result.thresholdMs;
  return result;
 }
+// Dharmasindhu 1904, printed p.3: Vishuva/Ayana teaching/study witness.
+// Rashi numbering is 0=Aries. Caller must supply consecutive local solar
+// events for the ingress's sunrise-to-sunrise day. This is NOT a complete
+// Vidyarambha prohibition or ordinary-Sankranti punya-kala calculation.
+export function vidyarambhaPaksiniSankrantiWitnessScreen({
+ sign,ingressMs,previousSunsetMs,sunriseMs,sunsetMs,nextSunriseMs,nextSunsetMs
+}={}){
+ const source="Dharmasindhu 1904, first pariccheda, printed p.3";
+ const result={source,scope:"paksini-study-witness-only",status:"incomplete",
+  matches:null,interval:null,missing:[],pending:["vidyarambha-application-policy","other-anadhyaya-rules"]};
+ if(sign!=null)valid(sign,0,11,"sidereal ingress sign");
+ const edges={previousSunsetMs,sunriseMs,sunsetMs,nextSunriseMs,nextSunsetMs};
+ for(const [key,value] of Object.entries({sign,ingressMs,...edges})){
+  if(value==null)result.missing.push(key);
+  else if(!Number.isSafeInteger(value))throw new RangeError("integer timestamp or sign");
+ }
+ if(result.missing.length)return result;
+ const times=Object.values(edges);
+ if(times.some((t,i)=>i>0&&(t<=times[i-1]||t-times[i-1]>=86400000)))throw new RangeError("solar event order");
+ if(ingressMs<sunriseMs||ingressMs>nextSunriseMs)throw new RangeError("ingress outside supplied day");
+ if(![0,3,6,9].includes(sign)){
+  result.pending.push("ordinary-sankranti-punya-day-policy");
+  return result;
+ }
+ if([sunriseMs,sunsetMs,nextSunriseMs].includes(ingressMs)){
+  result.pending.push("exact-day-night-boundary-policy");
+  return result;
+ }
+ result.matches=true;
+ result.interval=ingressMs<sunsetMs?
+  {startMs:previousSunsetMs,endMs:nextSunriseMs,segments:["previous-night","day","following-night"]}:
+  {startMs:sunriseMs,endMs:nextSunsetMs,segments:["day","night","following-day"]};
+ return result;
+}
+// Ordinary nighttime Sankranti: p.2 assigns the punya day to the
+// previous or following daytime according to the local night midpoint;
+// p.151 links anadhyaya to the punya day. No fixed civil midnight.
+export function vidyarambhaOrdinaryNightSankrantiWitnessScreen({sign,ingressMs,sunsetMs,nextSunriseMs}={}){
+ const result={source:"Dharmasindhu 1904, printed pp.2,151",scope:"ordinary-night-punya-day-witness-only",
+  status:"incomplete",days:null,missing:[],pending:["vidyarambha-application-policy","daylight-sankranti-policy","other-anadhyaya-rules"]};
+ if(sign!=null)valid(sign,0,11,"sidereal ingress sign");
+ for(const [key,value] of Object.entries({sign,ingressMs,sunsetMs,nextSunriseMs})){
+  if(value==null)result.missing.push(key);
+  else if(!Number.isSafeInteger(value))throw new RangeError("integer timestamp or sign");
+ }
+ if(result.missing.length)return result;
+ if(nextSunriseMs<=sunsetMs||nextSunriseMs-sunsetMs>=86400000)throw new RangeError("night interval");
+ // The four Vishuva/Ayana signs have a separate paksini witness.
+ if([0,3,6,9].includes(sign)||ingressMs<=sunsetMs||ingressMs>=nextSunriseMs)return result;
+ const before=ingressMs-sunsetMs,after=nextSunriseMs-ingressMs;
+ result.days=before===after?["previous-day","following-day"]:before<after?["previous-day"]:["following-day"];
+ return result;
+}
+// Dharmasindhu pp.151,165: two-day three-muhurta overlap witness.
+// The supplied thresholds are explicitly source/policy-derived by caller;
+// no default fixed 144-minute or daylight-scaled threshold is inferred.
+// Match only the literal two-day case, not any single-day exclusion.
+export function vidyarambhaTrimuhurtaWitnessScreen({
+ tithiStartMs,tithiEndMs,firstSunsetMs,secondSunriseMs,firstTrimuhurtaStartMs,secondTrimuhurtaEndMs
+}={}){
+ const fields={tithiStartMs,tithiEndMs,firstSunsetMs,secondSunriseMs,firstTrimuhurtaStartMs,secondTrimuhurtaEndMs};
+ const result={source:"Dharmasindhu 1904, third pariccheda, printed pp.151,165",scope:"two-day-tithi-overlap-witness-only",
+  status:"incomplete",matches:null,missing:[],pending:["vidyarambha-application-policy","tithi-kind-and-exceptions","muhurta-duration-policy","single-day-and-kshaya-vriddhi-policy"]};
+ for(const [key,value] of Object.entries(fields)){
+  if(value==null)result.missing.push(key);
+  else if(!Number.isSafeInteger(value))throw new RangeError("integer timestamp");
+ }
+ if(result.missing.length)return result;
+ if(!(tithiStartMs<tithiEndMs&&firstTrimuhurtaStartMs<firstSunsetMs&&firstSunsetMs<secondSunriseMs&&secondSunriseMs<secondTrimuhurtaEndMs))throw new RangeError("tithi/solar threshold order");
+ if(secondTrimuhurtaEndMs-firstTrimuhurtaStartMs>=86400000)throw new RangeError("two-day threshold span");
+ result.matches=tithiStartMs<=firstTrimuhurtaStartMs&&tithiEndMs>=secondTrimuhurtaEndMs;
+ return result;
+}
 // Nrisimha as quoted in Piyushadhara on MC 5.38 (1945, printed p.198).
 // A single caller-supplied house/nature, not a graha classifier or a full
 // Vidyarambha decision. Unlisted combinations are not prohibitions.

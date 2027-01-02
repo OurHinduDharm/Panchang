@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {PUBLIC_MUHURTA_ACTIVITIES} from "../shubh-muhurta-categories.mjs";
-import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds,mandavyaNakshatraScreen,mandavyaNakshatraActivityIds,vidyarambhaNrisimhaHouseScreen,vidyarambhaNakshatraSourceIds,vidyarambhaNakshatraWitnessScreen,vidyarambhaAnadhyayaTithiSourceIds,vidyarambhaAnadhyayaTithiWitnessScreen,vidyarambhaPradoshaWitnessScreen,vidyarambhaAshtakaWitnessScreen} from "../muhurta-ceremony-screens.mjs";
+import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds,mandavyaNakshatraScreen,mandavyaNakshatraActivityIds,vidyarambhaNrisimhaHouseScreen,vidyarambhaNakshatraSourceIds,vidyarambhaNakshatraWitnessScreen,vidyarambhaAnadhyayaTithiSourceIds,vidyarambhaAnadhyayaTithiWitnessScreen,vidyarambhaPradoshaWitnessScreen,vidyarambhaAshtakaWitnessScreen,vidyarambhaPaksiniSankrantiWitnessScreen,vidyarambhaOrdinaryNightSankrantiWitnessScreen,vidyarambhaTrimuhurtaWitnessScreen} from "../muhurta-ceremony-screens.mjs";
 test("source-specific khata: 36 solar sign/activity pairs for each of two witnesses",()=>{
  assert.deepEqual(khataCornerSourceIds,["muhurtraj-p195","piyushadhara-mc12-19"]);
  // Independent expected table by printed source sign groups:
@@ -492,4 +492,59 @@ test("Ashtaka literal month-label witness preserves four Krishna three-day group
  assert.equal(matches,12);
  assert.equal(vidyarambhaAshtakaWitnessScreen({sourceMonth:"pausha",tithi:22,monthKind:"adhika"}).matches,null);
  assert.equal(vidyarambhaAshtakaWitnessScreen({month:"pausha",tithi:22,monthKind:"ordinary"}).matches,null);
+});
+
+
+test("Dharmasindhu paksini selects actual three consecutive day/night intervals only",()=>{
+ const h=3600000;
+ const edges={previousSunsetMs:-12*h,sunriseMs:0,sunsetMs:11*h,nextSunriseMs:24*h,nextSunsetMs:36*h};
+ for(let sign=0;sign<12;sign++){
+  const day=vidyarambhaPaksiniSankrantiWitnessScreen({...edges,sign,ingressMs:5*h});
+  const night=vidyarambhaPaksiniSankrantiWitnessScreen({...edges,sign,ingressMs:20*h});
+  if([0,3,6,9].includes(sign)){
+   assert.deepEqual(day.interval,{startMs:-12*h,endMs:24*h,segments:["previous-night","day","following-night"]});
+   assert.deepEqual(night.interval,{startMs:0,endMs:36*h,segments:["day","night","following-day"]});
+   assert.equal(day.matches,true);assert.equal(night.matches,true);
+  }else{
+   assert.equal(day.matches,null);assert.equal(night.interval,null);
+  }
+  assert.equal(day.status,"incomplete");
+ }
+ for(const ingressMs of [0,11*h,24*h])assert.equal(vidyarambhaPaksiniSankrantiWitnessScreen({...edges,sign:0,ingressMs}).matches,null);
+ assert.equal(vidyarambhaPaksiniSankrantiWitnessScreen({...edges,sign:0}).matches,null);
+ assert.throws(()=>vidyarambhaPaksiniSankrantiWitnessScreen({...edges,sign:0,ingressMs:25*h}),RangeError);
+ assert.throws(()=>vidyarambhaPaksiniSankrantiWitnessScreen({...edges,sunsetMs:-h,sign:0,ingressMs:h}),RangeError);
+ assert.throws(()=>vidyarambhaPaksiniSankrantiWitnessScreen({...edges,sign:12,ingressMs:h}),RangeError);
+});
+
+test("Dharmasindhu trimuhurta only evaluates both caller-supplied threshold windows",()=>{
+ const h=3600000;
+ const input={tithiStartMs:0,tithiEndMs:22*h,firstTrimuhurtaStartMs:2*h,firstSunsetMs:4*h,secondSunriseMs:17*h,secondTrimuhurtaEndMs:20*h};
+ const check=x=>vidyarambhaTrimuhurtaWitnessScreen({...input,...x});
+ assert.equal(check({}).matches,true);
+ assert.equal(check({tithiStartMs:2*h,tithiEndMs:20*h}).matches,true);
+ assert.equal(check({tithiStartMs:2*h+1}).matches,false);
+ assert.equal(check({tithiEndMs:20*h-1}).matches,false);
+ assert.equal(check({firstTrimuhurtaStartMs:null}).matches,null);
+ assert.equal(check({}).status,"incomplete");
+ assert.throws(()=>check({tithiEndMs:-1}),RangeError);
+ assert.throws(()=>check({secondSunriseMs:3*h}),RangeError);
+ assert.throws(()=>check({firstTrimuhurtaStartMs:2.5}),RangeError);
+});
+
+
+test("Ordinary night ingress punya day uses local night midpoint and excludes four paksini signs",()=>{
+ const h=3600000;
+ const input={sunsetMs:18*h,nextSunriseMs:32*h};
+ for(let sign=0;sign<12;sign++){
+  const check=ingressMs=>vidyarambhaOrdinaryNightSankrantiWitnessScreen({...input,sign,ingressMs});
+  const special=[0,3,6,9].includes(sign);
+  assert.deepEqual(check(25*h-1).days,special?null:["previous-day"]);
+  assert.deepEqual(check(25*h).days,special?null:["previous-day","following-day"]);
+  assert.deepEqual(check(25*h+1).days,special?null:["following-day"]);
+  assert.equal(check(18*h).days,null);assert.equal(check(32*h).days,null);
+  assert.equal(check(25*h).status,"incomplete");
+ }
+ assert.equal(vidyarambhaOrdinaryNightSankrantiWitnessScreen({...input,sign:1}).days,null);
+ assert.throws(()=>vidyarambhaOrdinaryNightSankrantiWitnessScreen({...input,sign:1,ingressMs:25*h,nextSunriseMs:17*h}),RangeError);
 });
