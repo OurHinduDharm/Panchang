@@ -332,6 +332,32 @@ try {
     assert.equal(await bloggerVaruni.count(),0);
     assert.equal(localRuntimeRequests,runtimeBeforeMonthly,"Blogger monthly must not request the local runtime");
     assert.equal(await page.locator("#special-punya-kaal").count(),0);
+    if(staged===true){
+      // Owner's 2 January screenshot: Saturday's Hutashana and Mrityu.
+      await page.clock.setFixedTime(new Date("2027-01-02T14:00:00+05:30"));
+      await page.goto(origin+"/p/panchang-today.html?date=2027-01-02");
+      const yogas=page.locator("#classicalYogasCard");
+      await yogas.waitFor({state:"visible",timeout:30000});
+      await yogas.locator(".classical-yoga-details > summary").click();
+      for(const [name,formation] of [
+        ["हुताशन योग",/शनिवार.*एकादशी/],
+        ["मृत्यु योग",/शनिवार.*पूर्णा.*पंचमी.*दशमी/]
+      ]){
+        const trigger=yogas.locator('[data-yoga-knowledge="'+name+'"]');
+        await trigger.click();
+        const dialog=page.locator('dialog[aria-labelledby="ohd-classical-yoga-title"]');
+        await dialog.waitFor({state:"visible"});
+        assert.match(await dialog.innerText(),/योग कैसे बनता है/);
+        assert.match(await dialog.innerText(),formation);
+        assert.match(await dialog.innerText(),/ग्रंथ-संदर्भ/);
+        if(name==="मृत्यु योग")assert.match(await dialog.innerText(),/गोचर चन्द्र.*प्रहर.*केवल यात्रा/s);
+        else assert.doesNotMatch(await dialog.innerText(),/पहला प्रहर/);
+        assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        await dialog.getByRole("button",{name:"बंद करें"}).click();
+        await dialog.waitFor({state:"detached"});
+        assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+      }
+    }
     // Test the real daily card on a fixed current IST date, not the host's date.
     await page.clock.setFixedTime(new Date("2026-03-18T12:00:00Z"));
     await page.goto(origin + "/index.html?date=2026-03-18");
