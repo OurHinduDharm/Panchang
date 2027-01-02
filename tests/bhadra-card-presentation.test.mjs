@@ -35,12 +35,16 @@ test("detailed Bhadra knowledge remains in the dedicated Muhurta Gyan guide",()=
   assert.doesNotMatch(bhadra,/url:|extraSource:/);
 });
 
-test("Bhadra headings show a real time state, and the two timings use the Kashyapa limb calculation",()=>{
+test("Bhadra headings show a real time state, and all six timings use the Kashyapa limb calculation",()=>{
  const heading=source.slice(source.indexOf("const bhadraStatusTime"),source.indexOf("* कालशूल UI data"));
  for(const label of ["नहीं है","आगामी","चल रही है","समाप्त हो चुकी है"])assert.ok(heading.includes(label));
  assert.doesNotMatch(heading,/उपलब्ध/);
  assert.match(block,/bhadra\.parts\|\|\[\]/);
  assert.match(block,/data-ohd-bhadra-part/);
+ assert.match(block,/सभी छह अंग दिखाएँ/);
+ assert.match(block,/अंग छुपाएँ/);
+ assert.match(block,/<details class="bhadra-limb-disclosure"/);
+ assert.match(block,/const limbTimes=\(bhadra\.parts\|\|\[\]\)\s*\.map/);
  assert.match(block,/काश्यप अंग-विभाग/);
  assert.match(block,/रत्नमाला — मुख \/ पुच्छ/);
  assert.match(block,/a!==b\|\|spansCivilDays/);
