@@ -1,0 +1,295 @@
+{
+  "schema": "OHD_GOCHAR_RESEARCH_FIXTURE_V1",
+  "status": "research-only-not-production-approved",
+  "profile": {
+    "id": "phaladeepika-1950-main",
+    "work": "Phaladīpikā",
+    "edition": "V. Subrahmanya Sastri, revised and enlarged 2nd edition, Aruna Press, Bangalore, 1950",
+    "chapter": "26.3–8",
+    "printedPages": "287–288",
+    "scanImages": [
+      "322.jpg",
+      "323.jpg"
+    ],
+    "referenceFrame": "houses counted from natal Moon sign; inclusive ordinal houses 1–12",
+    "evidenceNote": "Research-only fixture records 35 resolved Phaladīpikā 26.3–8 pairs; Mercury 26.6 final 11th-house good transit pair remains excluded. Literal printed Sanskrit prāpti and Phaladīpikā 1.15 support 11th for the Phaladīpikā text. Traditional/parallel Mercury 11→12 Vedha is now strongly supported by Sastri translations/Nārada citation, Nārada Saṃhitā printed 12.4 and a reported pre-print dated Śaka 1705 (1783) MS_00000312 Gocharādhyāya manuscript witness reading antya. Manuscript report has variants: first pāda corrects a printed Nārada duplication; second pāda reportedly omits tri (3), while final antya (12) remains; Moon-exclusion phrase is avidhubhiḥ rather than printed vyabjakaiḥ. Exact 300-DPI crop transcription is Gemini-reported; Commons PDF and page locations were independently checked. Contents index lists Gocharādhya at item 16 whereas chapter colophon is reported as 12; numbering not reconciled. MS_00000312 and printed Nārada share a strong textual-family connection, but direct descent/same exact recension is not proven. Earlier OCR extra 7 in printed Hindi gloss is rejected; page-image shows six values 5,3,9,1,8,12. Phaladīpikā 26.6 authorial reading remains unresolved; see notes/2026-12-31-ms-00000312-gochar-adhyaya-mercury-vedha-collation.md. Independently inspected Ojha's Bhāvārthabodhinī page image, printed 625 (DLI scan n625): extant Sanskrit retains prāpti while his Hindi pair table ends in 12. This independently corroborates the interpretive traditional 11→12 pairing, not an emendation of the Sanskrit. The commentary also treats Rahu/Ketu as blockers for Mars/Saturn; that broader scope is excluded from this seven-graha fixture. Direct high-resolution pre-Sastri Grantha print (Madras 1922, DLI 2015.486184 printed p.89 / n95) independently contains the prāpti-gai sequence in 26.6; title image n1 explicitly dates it 1922. This strongly anchors the printed word before Devanagari editions, not a universal interpretation. Independently inspected BL EAP729/1/1/82 Malayalam-script palm-leaf digital image 118, last-line and decisive word IIIF crops: prāpti-gai is supported at the word level; catalogue has a broad 16th–20th-century date range. The separate compareMercuryEleventhVedha research-only function compares the two sourced candidates without adding the unresolved sixth pair to this baseline."
+  },
+  "interpretation": {
+    "operation": "A transit in an auspicious house is obstructed when another transiting graha occupies its paired vedha house, except for a named graha-specific exception.",
+    "boundary": "This fixture models obstruction of the named auspicious result only. It does not reverse adverse results, implement mutual aspects, implement Vāma-Vedha, or infer rules for Rāhu/Ketu. The Mercury 11th-house Vedha pairing is intentionally not encoded while 26.6 remains unresolved."
+  },
+  "grahas": {
+    "Sun": {
+      "auspiciousTransitHouses": [
+        11,
+        3,
+        10,
+        6
+      ],
+      "vedhaPairs": [
+        {
+          "goodHouse": 11,
+          "vedhaHouse": 5
+        },
+        {
+          "goodHouse": 3,
+          "vedhaHouse": 9
+        },
+        {
+          "goodHouse": 10,
+          "vedhaHouse": 4
+        },
+        {
+          "goodHouse": 6,
+          "vedhaHouse": 12
+        }
+      ]
+    },
+    "Moon": {
+      "auspiciousTransitHouses": [
+        7,
+        1,
+        6,
+        11,
+        10,
+        3
+      ],
+      "vedhaPairs": [
+        {
+          "goodHouse": 7,
+          "vedhaHouse": 2
+        },
+        {
+          "goodHouse": 1,
+          "vedhaHouse": 5
+        },
+        {
+          "goodHouse": 6,
+          "vedhaHouse": 12
+        },
+        {
+          "goodHouse": 11,
+          "vedhaHouse": 8
+        },
+        {
+          "goodHouse": 10,
+          "vedhaHouse": 4
+        },
+        {
+          "goodHouse": 3,
+          "vedhaHouse": 9
+        }
+      ]
+    },
+    "Mars": {
+      "auspiciousTransitHouses": [
+        3,
+        11,
+        6
+      ],
+      "vedhaPairs": [
+        {
+          "goodHouse": 3,
+          "vedhaHouse": 12
+        },
+        {
+          "goodHouse": 11,
+          "vedhaHouse": 5
+        },
+        {
+          "goodHouse": 6,
+          "vedhaHouse": 9
+        }
+      ]
+    },
+    "Saturn": {
+      "auspiciousTransitHouses": [
+        3,
+        11,
+        6
+      ],
+      "vedhaPairs": [
+        {
+          "goodHouse": 3,
+          "vedhaHouse": 12
+        },
+        {
+          "goodHouse": 11,
+          "vedhaHouse": 5
+        },
+        {
+          "goodHouse": 6,
+          "vedhaHouse": 9
+        }
+      ]
+    },
+    "Mercury": {
+      "auspiciousTransitHouses": [
+        2,
+        4,
+        6,
+        8,
+        10,
+        11
+      ],
+      "vedhaPairs": [
+        {
+          "goodHouse": 2,
+          "vedhaHouse": 5
+        },
+        {
+          "goodHouse": 4,
+          "vedhaHouse": 3
+        },
+        {
+          "goodHouse": 6,
+          "vedhaHouse": 9
+        },
+        {
+          "goodHouse": 8,
+          "vedhaHouse": 1
+        },
+        {
+          "goodHouse": 10,
+          "vedhaHouse": 8
+        }
+      ]
+    },
+    "Jupiter": {
+      "auspiciousTransitHouses": [
+        2,
+        11,
+        9,
+        5,
+        7
+      ],
+      "vedhaPairs": [
+        {
+          "goodHouse": 2,
+          "vedhaHouse": 12
+        },
+        {
+          "goodHouse": 11,
+          "vedhaHouse": 8
+        },
+        {
+          "goodHouse": 9,
+          "vedhaHouse": 10
+        },
+        {
+          "goodHouse": 5,
+          "vedhaHouse": 4
+        },
+        {
+          "goodHouse": 7,
+          "vedhaHouse": 3
+        }
+      ]
+    },
+    "Venus": {
+      "auspiciousTransitHouses": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        8,
+        9,
+        12,
+        11
+      ],
+      "vedhaPairs": [
+        {
+          "goodHouse": 1,
+          "vedhaHouse": 8
+        },
+        {
+          "goodHouse": 2,
+          "vedhaHouse": 7
+        },
+        {
+          "goodHouse": 3,
+          "vedhaHouse": 1
+        },
+        {
+          "goodHouse": 4,
+          "vedhaHouse": 10
+        },
+        {
+          "goodHouse": 5,
+          "vedhaHouse": 9
+        },
+        {
+          "goodHouse": 8,
+          "vedhaHouse": 5
+        },
+        {
+          "goodHouse": 9,
+          "vedhaHouse": 11
+        },
+        {
+          "goodHouse": 12,
+          "vedhaHouse": 6
+        },
+        {
+          "goodHouse": 11,
+          "vedhaHouse": 3
+        }
+      ]
+    }
+  },
+  "exceptions": [
+    {
+      "blockedGraha": "Sun",
+      "obstructingGraha": "Saturn",
+      "sourceVerse": "26.3",
+      "rule": "Saturn in the corresponding vedha house does not obstruct Sun."
+    },
+    {
+      "blockedGraha": "Moon",
+      "obstructingGraha": "Mercury",
+      "sourceVerse": "26.4",
+      "rule": "Mercury in the corresponding vedha house does not obstruct Moon."
+    },
+    {
+      "blockedGraha": "Saturn",
+      "obstructingGraha": "Sun",
+      "sourceVerse": "26.5",
+      "rule": "Sun in Saturn's corresponding vedha house does not obstruct Saturn."
+    },
+    {
+      "blockedGraha": "Mercury",
+      "obstructingGraha": "Moon",
+      "sourceVerse": "26.6",
+      "rule": "Moon in Mercury's corresponding vedha house does not obstruct Mercury."
+    }
+  ],
+  "exclusions": [
+    "Rahu/Ketu: their inherited full Vedha map is not encoded.",
+    "Praśna Mārga Vāma-Vedha / Viparīta-Vedha: separate named profile only.",
+    "Phaladīpikā 26.30 graha-aspect cancellation is not rāśi-Vedha and is not encoded.",
+    "No BAV, dignity, retrograde, Nakṣatra, daśā, prose prediction, or combined score."
+  ],
+  "unresolvedPairings": [
+    {
+      "graha": "Mercury",
+      "sourceVerse": "26.6",
+      "goodHouse": 11,
+      "status": "unresolved",
+      "candidates": [
+        {
+          "vedhaHouse": 11,
+          "reading": "prāpti",
+          "evidence": "Gemini-reported 1937 and 1950 printed Sanskrit; accessible Sanskrit digital transcriptions; Phaladīpikā 1.15 and Sastri 1950 glossary explicitly place prāpti among 11th-house names. Literal-text/internal-lexicon support is high. A separate direct Ojha page image (printed 625, DLI n625) retains prāpti in the Sanskrit. Independent early Grantha witness: Madras 1922, DLI 2015.486184 printed p.89/n95, direct page and crop read prāpti-gai (not antya). BL EAP729/1/1/82 image 118 independently inspected: target word intact, consistent with prāpti-gai. No authorial archetype or full diplomatic collation claimed."
+        },
+        {
+          "vedhaHouse": 12,
+          "reading": "antya",
+          "evidence": "Sastri 1937/1950 English translations and cited Nārada verse; Muhūrta Cintāmaṇi Gochar passage (printed p.141) explicitly pairs lābha-vyaya as 11th–12th; printed Nārada Saṃhitā Gocharādhyāya 12.4 (printed p.101 / scan p.108) visually reads antya and Hindi gloss six Vedha houses 5,3,9,1,8,12; plus Gemini-reported dated Śaka 1705 / 1783 manuscript MS_00000312, folio 16 / PDF page-index 17, reads antya in the Mercury Vedha verse. The manuscript has a reported omission of tri (3) in the preceding series and a variant Moon-exclusion term avidhubhiḥ; the final 12th-place term is stable. This strongly establishes the traditional Nārada-parallel 11→12 pairing, but does not emend Phaladīpikā 26.6's printed Sanskrit. Ojha's separately printed Hindi pair table on the same directly inspected p.625 gives 2,4,6,8,10,11 → 5,3,9,1,8,12; not OCR-only."
+        }
+      ],
+      "decision": "Do not encode a sixth Mercury Vedha pair. Nārada tradition's 11→12 pairing is strongly corroborated by an 18th-century manuscript and printed Nārada witness, plus Muhūrta Cintāmaṇi/Sastri translation parallels. Phaladīpikā 26.6 printed prāpti and its own 1.15 glossary still prevent final emendation or authorial-text decision. Preserve 11 and 12 as unresolved candidates; no production pair. The separately named comparison function may calculate both hypothetical/corroborated diagnostics for research; this is not a baseline pair or publication approval.",
+      "provisionalAssessment": "Traditional/parallel Mercury pairing 11→12 is now strongly manuscript-attested within the Nārada textual tradition: reported MS_00000312 dated Śaka 1705/1783 reads antya in the Mercury Vedha passage, and the printed Nārada 12.4 witness agrees. The manuscript's preceding tri is reported absent and its Moon-exclusion phrase varies; chapter numbering and exact recension relationship need further collation. Phaladīpikā's literal printed prāpti plus its own 1.15 glossary still support 11 as the extant printed reading. Retain both candidates and distinguish Nārada tradition's established pair from Phaladīpikā's unresolved textual reading. Ojha p.625 visibly retains both the literal prāpti Sanskrit and the traditional numerical pairing ending in 12. Interpretive tradition corroborated; authorial wording unresolved. Direct 1922 Grantha p.89 now verifies pre-Sastri prāpti at the decisive word level; it is not a late Devanagari printing error. The textual history and the later interpretive 11→12 tradition should remain separate until an explicit rule policy is established."
+    }
+  ]
+}
