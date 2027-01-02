@@ -239,7 +239,25 @@ export function vidyarambhaNakshatraWitnessScreen(id,{nakshatra}={}){
 // MC 5.54, Piyushadhara (1945), printed pp.216–217; Gautama and Garga
 // quotations. A match concerns the supplied tithi, not a civil day, sunrise,
 // pradosha, or a complete Vidyarambha prohibition. No default source.
-const anadhyayaTithiIds=Object.freeze(["gautama-nitya","garga-chaturmasya-dvitiya","mc-manvadi","mc-yugadi"]);
+// MC 5.54 root/commentary and the two Smriti readings are not interchangeable.
+const sopapadaProfiles=Object.freeze({
+ "mc554-listed-tithis":Object.freeze({
+  source:"MC 5.54, Piyushadhara, fifth NSP edition, printed p.216 (n233)",
+  events:rules.vidyarambha.anadhyayaDateEvidence.find(w=>w.kind==="sopapada").events,
+  scopeNote:"Four dates in the root gloss; Pausha Shukla 11 is explicitly labelled Manvadi."
+ }),
+ "piyushadhara-smriti-sopapada":Object.freeze({
+  source:"Smriti quoted in Piyushadhara on MC 5.54, fifth NSP edition, printed p.216 (n233)",
+  events:[{month:"jyeshtha",tithi:2},{month:"ashadha",tithi:10},{month:"magha",tithi:4},{month:"magha",tithi:12}],
+  scopeNote:"Smriti quotation; not the identical list to the root gloss."
+ }),
+ "nirnaya-sindhu-smrityarthasara-sopapada":Object.freeze({
+  source:"Smrityarthasara quoted in Nirnaya Sindhu, Setu 1913, printed p.348 (n391)",
+  events:[{month:"jyeshtha",tithi:2},{month:"ashvina",tithi:10},{month:"magha",tithi:4},{month:"magha",tithi:12}],
+  scopeNote:"Upanayana context; Ashvina differs from the Piyushadhara quotation. No automatic Vidyarambha policy."
+ })
+});
+const anadhyayaTithiIds=Object.freeze(["gautama-nitya","garga-chaturmasya-dvitiya","mc-manvadi","mc-yugadi",...Object.keys(sopapadaProfiles)]);
 const lunarMonthKeys=Object.freeze(["chaitra","vaishakha","jyeshtha","ashadha","shravana","bhadrapada","ashvina","kartika","margashirsha","pausha","magha","phalguna"]);
 const chaturmasyaPairs=Object.freeze(rules.vidyarambha.anadhyayaDateEvidence
  .find(w=>w.kind==="chaturmasya-dvitiya").events.map(w=>Object.freeze({amanta:w.amantaMonth,purnimanta:w.month})));
@@ -269,13 +287,17 @@ export function vidyarambhaAnadhyayaTithiWitnessScreen(id,{tithi,month,monthConv
  // For Shukla the month labels agree; for Krishna move purnimanta back one.
  const amantaMonth=resolved&&!nitya?(monthConvention==="purnimanta"&&tithi>=15?
   lunarMonthKeys[mod(lunarMonthKeys.indexOf(month)-1,12)]:month):null;
- const namedEvents=!nitya&&!garga?rules.vidyarambha.anadhyayaDateEvidence.find(w=>w.kind===id.slice(3)).events:null;
+ const sopapada=Object.hasOwn(sopapadaProfiles,id)?sopapadaProfiles[id]:null;
+ const namedEvents=!nitya&&!garga&&!sopapada?rules.vidyarambha.anadhyayaDateEvidence.find(w=>w.kind===id.slice(3)).events:null;
  const namedMatch=resolved&&namedEvents?namedEvents.some(e=>e.month===amantaMonth&&e.tithi===tithi%15+1&&e.paksha===(tithi<15?"shukla":"krishna")):false;
+ const sopapadaMatch=resolved&&sopapada?tithi<15&&sopapada.events.some(e=>e.month===amantaMonth&&e.tithi===tithi+1):false;
+ if(sopapada)pending.push("sopapada-source-selection-and-ritual-scope");
  return {
-  sourceProfile:id,source:nitya?"Gautama quoted in Piyushadhara on MC 5.54 (1945), printed p.216":garga?"Garga quoted in Piyushadhara on MC 5.54 (1945), printed pp.216–217":"MC 1.57, Piyushadhara (1945), printed pp.50–52",
+  sourceProfile:id,source:sopapada?sopapada.source:nitya?"Gautama quoted in Piyushadhara on MC 5.54 (1945), printed p.216":garga?"Garga quoted in Piyushadhara on MC 5.54 (1945), printed pp.216–217":"MC 1.57, Piyushadhara (1945), printed pp.50–52",
   evidenceStatus:"verified-scan",scope:"tithi-witness-only",status:"incomplete",
-  matches:resolved?(nitya?[0,7,13,14,15,22,28,29].includes(tithi):garga?Boolean(pair):namedMatch):null,
-  amantaEventMonth:pair?.amanta??(namedMatch?amantaMonth:null),missing,pending
+  matches:resolved?(nitya?[0,7,13,14,15,22,28,29].includes(tithi):garga?Boolean(pair):sopapada?sopapadaMatch:namedMatch):null,
+  amantaEventMonth:pair?.amanta??(namedMatch||sopapadaMatch?amantaMonth:null),missing,pending,
+  ...(sopapada?{scopeNote:sopapada.scopeNote}:{})
  };
 }
 // MC 5.54 commentary p.217: these are the four literal month labels,
