@@ -177,7 +177,7 @@ test("knowledge data is shared and describes both distinct Bhadrā methods",asyn
  assert.ok(rows.get("मंगलवार का उल्लेख").includes("विष्टिर्नेष्टा"));
  const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
  assert.ok(source.includes('renderShastriyaDisclosure("bhadra","भद्रा","भद्रा")'));
- assert.ok(source.includes('import("./panchang-shastriya-details.mjs")'));
+ assert.ok(source.includes('import("./panchang-shastriya-details.mjs?v=20270102-bhadra-card")'));
  assert.ok(!source.split("\n").some(line=>line.startsWith("import ")&&line.includes("panchang-shastriya-details")));
 });
 
@@ -276,7 +276,7 @@ test("pinned engine reproduces January 11–12 user example identically on both 
 
 test("daily adapter loads the matching version of Bhadra policy after its solar-input contract changed",async()=>{
  const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
- assert.ok(source.includes('from "./bhadra-display-policy.mjs?v=20270102-1271"'));
- const {bhadraDisplayPeriods:versioned}=await import("../bhadra-display-policy.mjs?v=20270102-1271");
+ assert.ok(source.includes('from "./bhadra-display-policy.mjs?v=20270102-bhadra-card"'));
+ const {bhadraDisplayPeriods:versioned}=await import("../bhadra-display-policy.mjs?v=20270102-bhadra-card");
  assert.deepEqual(versioned(base),bhadraDisplayPeriods(base));
 });

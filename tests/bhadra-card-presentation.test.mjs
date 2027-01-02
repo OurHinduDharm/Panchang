@@ -34,3 +34,15 @@ test("detailed Bhadra knowledge remains in the dedicated Muhurta Gyan guide",()=
   assert.match(bhadra,/नारदपुराण, पूर्वभाग ५६\.२२१–२२३/);
   assert.doesNotMatch(bhadra,/url:|extraSource:/);
 });
+
+test("Bhadra headings show a real time state, and the two timings use the Kashyapa limb calculation",()=>{
+ const heading=source.slice(source.indexOf("const bhadraStatusTime"),source.indexOf("* कालशूल UI data"));
+ for(const label of ["नहीं है","आगामी","चल रही है","समाप्त हो चुकी है"])assert.ok(heading.includes(label));
+ assert.doesNotMatch(heading,/उपलब्ध/);
+ assert.match(block,/bhadra\.parts\|\|\[\]/);
+ assert.match(block,/data-ohd-bhadra-part/);
+ assert.match(block,/काश्यप अंग-विभाग/);
+ assert.match(block,/रत्नमाला — मुख \/ पुच्छ/);
+ assert.match(block,/a!==b\|\|spansCivilDays/);
+ assert.doesNotMatch(guide,/इसे हर कर्म की स्वतः अनुमति न समझें|किसी व्यक्ति के जीवन में निश्चित घटना|आंशिक overlap/);
+});

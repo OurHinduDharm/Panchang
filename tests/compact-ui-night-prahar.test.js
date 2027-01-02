@@ -850,7 +850,7 @@ test("on-demand Shastriya details cover both pakshas and all 27 nakshatras", asy
   assert.match(getShastriyaDetails("nakshatra","भरणी").rows[1][1],/उग्र — प्रबल/);
   assert.ok(getShastriyaDetails("tithi","अमावस्या","कृष्ण पक्ष").extraSource);
   assert.equal(getShastriyaDetails("nakshatra","अज्ञात"),null);
-  assert.match(source,/import\("\.\/panchang-shastriya-details\.mjs"\)/);
+  assert.match(source,/import\("\.\/panchang-shastriya-details\.mjs\?v=[\w-]+"\)/);
   assert.doesNotMatch(source,/^import .*panchang-shastriya-details/m);
   assert.match(source,/bindShastriyaDetails\(tithi, nakshatra, paksha, p\);/);
 });
