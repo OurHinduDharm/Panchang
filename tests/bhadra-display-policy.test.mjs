@@ -218,3 +218,57 @@ test("Kashyapa limb scaling rejects missing, reversed and zero-length intervals"
  assert.deepEqual(kashyapaBhadraLimbPeriods(1000,1000),[]);
  assert.deepEqual(kashyapaBhadraLimbPeriods(2000,1000),[]);
 });
+
+test("11–12 January 2027: Uttarardha Vishti carries actual next-day daylight after sunrise",()=>{
+ const jan11=time=>d(time,"2027-01-11"),jan12=time=>d(time,"2027-01-12");
+ const vishti={start:jan11("22:33"),end:jan12("11:29"),niwas:"मृत्युलोक",bhadraHalf:"उत्तरार्ध"};
+ const first={...vishti,sunrise:jan11("07:05"),sunset:jan11("17:28"),nextSunrise:jan12("07:05"),nextSunset:jan12("17:29")};
+ const second={...vishti,previousSunrise:first.sunrise,previousSunset:first.sunset,sunrise:first.nextSunrise,sunset:first.nextSunset};
+ const expected=[
+  [+vishti.start,+first.nextSunrise,"avoid","residence"],
+  [+first.nextSunrise,+vishti.end,"relief","day-night"]
+ ];
+ const signature=rows=>rows.map(p=>[+p.start,+p.end,p.state,p.reason]);
+ assert.deepEqual(signature(bhadraDisplayPeriods(first)),expected);
+ assert.deepEqual(signature(bhadraDisplayPeriods(second)),expected);
+ assert.deepEqual(signature(bhadraDisplayWithResidence(first,[{start:vishti.start,end:vishti.end,niwas:vishti.niwas}])),expected);
+ assert.equal(bhadraDisplayState(bhadraDisplayPeriods(first),first.nextSunrise).state,"relief");
+ assert.equal(bhadraMuhurtaPeriods(first).at(-1).state,"conditional");
+ assert.equal(bhadraDisplayPeriods({...first,nextSunset:null}).at(-1).state,"unknown");
+});
+test("previous daylight is retained when selected civil day overlaps a previous-day Vishti",()=>{
+ const prior=time=>d(time,"2027-01-11"),current=time=>d(time,"2027-01-12");
+ const input={start:prior("15:00"),end:current("02:00"),niwas:"मृत्युलोक",bhadraHalf:"पूर्वार्ध",
+  previousSunrise:prior("07:05"),previousSunset:prior("17:28"),sunrise:current("07:05"),sunset:current("17:29")};
+ assert.deepEqual(bhadraDisplayPeriods(input).map(p=>[+p.start,+p.end,p.state]),[
+  [+input.start,+input.previousSunset,"avoid"],[+input.previousSunset,+input.end,"relief"]
+ ]);
+ assert.equal(bhadraDisplayPeriods({...input,previousSunrise:null})[0].state,"unknown");
+});
+test("daily Bhadra adapter supplies both neighbouring daylight endpoints without another Panchang calculation",()=>{
+ const source=readFileSync(new URL("../app.js",import.meta.url),"utf8");
+ const block=source.slice(source.indexOf("const displayPeriods = bhadraDisplayWithResidence"),source.indexOf("const specialParihara = displayPeriods"));
+ assert.ok(block.includes("previousSunrise:previousPanchang?.sunrise"));
+ assert.ok(block.includes("nextSunset:nextPanchang?.sunset"));
+});
+
+test("pinned engine reproduces January 11–12 user example identically on both dates",async()=>{
+ const {getPanchangam,Observer}=await import("@ishubhamx/panchangam-js");
+ const observer=new Observer(29.5828,80.2182,1650);
+ const rows=[10,11,12,13].map(day=>getPanchangam(new Date(Date.UTC(2027,0,day,6,30)),observer,{timezoneOffset:330,calendarType:"purnimanta"}));
+ const signatures=[];
+ for(let i=1;i<=2;i++){
+  const [prev,p,next]=rows.slice(i-1,i+2);
+  const civilStart=new Date(Date.UTC(2027,0,10+i)-330*60000);
+  const v=selectBhadraInterval([prev,p,next],civilStart,new Date(+civilStart+86400000),null);
+  const t=findBhadraTithi([prev,p,next],v);
+  assert.equal(t?.index,3);assert.equal(t?.half,"उत्तरार्ध");
+  const periods=bhadraDisplayPeriods({...v,niwas:"मृत्युलोक",bhadraHalf:t.half,
+   previousSunrise:prev.sunrise,previousSunset:prev.sunset,sunrise:p.sunrise,sunset:p.sunset,nextSunrise:next.sunrise,nextSunset:next.sunset});
+  assert.deepEqual(periods.map(x=>x.state),["avoid","relief"]);
+  assert.equal(+periods[0].end,+new Date(rows[2].sunrise));
+  assert.equal(+periods[1].end,+v.end);
+  signatures.push(periods.map(x=>[+x.start,+x.end,x.state]));
+ }
+ assert.deepEqual(signatures[0],signatures[1]);
+});
