@@ -350,8 +350,12 @@ try {
         assert.match(await dialog.innerText(),/योग कैसे बनता है/);
         assert.match(await dialog.innerText(),formation);
         assert.match(await dialog.innerText(),/ग्रंथ-संदर्भ/);
-        if(name==="मृत्यु योग")assert.match(await dialog.innerText(),/गोचर चन्द्र.*प्रहर.*केवल यात्रा/s);
-        else assert.doesNotMatch(await dialog.innerText(),/पहला प्रहर/);
+        const timeline=dialog.locator(".classical-yoga-tyajya-timeline");
+        assert.ok(await timeline.count()>0);
+        assert.match(await timeline.first().innerText(),/त्याज्य समय.*जनवरी.*तक/s);
+        assert.equal(await timeline.first().locator('[aria-hidden="true"] > span').count(),1);
+        if(name==="मृत्यु योग")assert.doesNotMatch(await dialog.innerText(),/गोचर चन्द्र/);
+        else assert.match(await dialog.innerText(),/गोचर चन्द्र.*प्रथम याम.*केवल यात्रा/s);
         assert.ok(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
         await dialog.getByRole("button",{name:"बंद करें"}).click();
         await dialog.waitFor({state:"detached"});
