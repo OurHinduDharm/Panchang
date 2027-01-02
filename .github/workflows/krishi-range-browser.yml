@@ -2,6 +2,10 @@ name: Krishi muhurta range browser tests
 on:
   pull_request:
     paths: ['krishi-panchang*','krishi-lokmat.mjs','muhurta-intervals.mjs','muhurta-range-search.mjs','hal-pravahan.mjs','muhurta-lagna-geometry.mjs','tests/krishi-range-browser.mjs','.github/workflows/krishi-range-browser.yml']
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 jobs:
