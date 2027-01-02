@@ -1,6 +1,7 @@
 import {vidyarambhaAnadhyayaTithiSourceIds,vidyarambhaAnadhyayaTithiWitnessScreen,
   vidyarambhaNakshatraSourceIds,vidyarambhaNakshatraWitnessScreen,vidyarambhaNrisimhaHouseScreen,
   vidyarambhaNishithaWindow,vidyarambhaPradoshaWitnessScreen} from "../muhurta-ceremony-screens.mjs";
+import {vidyarambhaSankrantiEvidence} from "./vidyarambha-sankranti.mjs";
 import {durmuhurta} from "./vivaha.mjs";
 import {createSky} from "./astronomy.mjs";
 import {createLunarMonth,createMahapataCalendar} from "./calendar.mjs";
@@ -85,6 +86,8 @@ export function createMuhurtaEngine(options){
     // and local solar bounds as the engine. Do not opt into the generic
     // calendar blockers: day coverage and exceptional-month policy are open.
     if(request.activity==="vidyarambha"){
+      context.vidyarambhaSankrantiEvidence=vidyarambhaSankrantiEvidence({date,
+        solar:d=>d===date?bounds:solar(d),angleAt:t=>sky.epoch(t).instant.angle("Sun")});
       for(const t of tithis){
         t.vidyarambhaEvidence={
           scope:"clipped-tithi-interval-witness-only",

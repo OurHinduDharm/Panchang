@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {grihaPraveshaScreen,grihaPraveshaActivities,grihaPraveshaSourceChecks,cyclicNakshatraDistance,grihaPraveshaDirectionChecks,grihaPraveshaScanWitness,grihaPraveshaMoonFromLagnaCheck,grihaPraveshaDoorNakshatraCheck} from "../muhurta-engine/griha-pravesha.mjs";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
+import {vidyarambhaSankrantiEvidence} from "../muhurta-engine/vidyarambha-sankranti.mjs";
 import {isPublicMuhurtaActivity} from "../shubh-muhurta-categories.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 
@@ -570,4 +571,71 @@ test("Vidyarambha real night transitions preserve both Nishitha conventions",()=
   assert.ok(day.rows.every(r=>r.decision.status!=="matched"));
   const noNightTransition=engine.day("2027-01-03",{activity:"vidyarambha"});
   assert.ok(noNightTransition.vidyarambhaPradoshaEvidence.every(p=>p.transitions.length===0));
+});
+
+test("Vidyarambha actual Makara and Mesha ingresses include adjacent-day Paksini evidence",()=>{
+  const e=createMuhurtaEngine(options);
+  for(const [before,current,after,sign,segments] of [
+    ["2027-01-13","2027-01-14","2027-01-15",9,["day","night","following-day"]],
+    ["2027-04-13","2027-04-14","2027-04-15",0,["previous-night","day","following-night"]]
+  ]){
+    const days=[before,current,after].map(date=>e.day(date,{activity:"vidyarambha"}));
+    const witnesses=days.map(d=>d.vidyarambhaSankrantiEvidence.events.find(x=>x.sign===sign));
+    const event=witnesses[1];
+    assert.ok(witnesses.every(x=>x.ingressMs===event.ingressMs));
+    assert.equal(event.localDate,current);
+    assert.deepEqual(event.paksini.interval.segments,segments);
+    assert.equal(e.at(event.ingressMs-1).grahas.sun.rashi,(sign+11)%12+1);
+    assert.equal(e.at(event.ingressMs).grahas.sun.rashi,sign+1);
+    assert.deepEqual(event.paksiniSelectedDayOverlap,{startMs:days[1].sunrise,endMs:days[1].nextSunrise});
+    if(sign===9){
+      assert.equal(witnesses[0].paksiniSelectedDayOverlap,null);
+      assert.deepEqual(witnesses[2].paksiniSelectedDayOverlap,{startMs:days[2].sunrise,endMs:days[2].sunset});
+    }else{
+      assert.deepEqual(witnesses[0].paksiniSelectedDayOverlap,{startMs:days[0].sunset,endMs:days[0].nextSunrise});
+      assert.equal(witnesses[2].paksiniSelectedDayOverlap,null);
+    }
+    for(const d of days){
+      assert.equal(d.vidyarambhaSankrantiEvidence.status,"incomplete");
+      assert.equal(d.windows.length,0);
+    }
+  }
+});
+
+test("Vidyarambha ordinary night ingress uses local next-day label, not UTC date or civil midnight",()=>{
+  const e=createMuhurtaEngine(options);
+  const d=e.day("2027-11-16",{activity:"vidyarambha"});
+  const next=e.day("2027-11-17",{activity:"vidyarambha"});
+  const [event]=d.vidyarambhaSankrantiEvidence.events;
+  assert.equal(event.sign,7);
+  assert.ok(event.ingressMs>d.sunset+(d.nextSunrise-d.sunset)/2);
+  assert.deepEqual(event.punyaDayLabels,["2027-11-17"]);
+  assert.equal(event.ordinarySelectedDay,false);
+  assert.equal(next.vidyarambhaSankrantiEvidence.events[0].ordinarySelectedDay,true);
+  assert.equal(event.paksini.interval,null);
+  const daytime=e.day("2027-02-13",{activity:"vidyarambha"}).vidyarambhaSankrantiEvidence.events[0];
+  assert.equal(daytime.sign,10);
+  assert.equal(daytime.punyaDayLabels,null);
+  assert.equal(daytime.ordinarySelectedDay,null);
+  assert.equal(e.day("2027-01-24",{activity:"vidyarambha"}).vidyarambhaSankrantiEvidence.events.length,0);
+  assert.equal(Object.hasOwn(e.day("2027-11-16",{activity:"buy"}),"vidyarambhaSankrantiEvidence"),false);
+  assert.equal(isPublicMuhurtaActivity("vidyarambha"),false);
+});
+
+test("Vidyarambha detects exact sunrise ingress once without deciding the boundary policy",()=>{
+  const date="2027-04-14",day=86400000,hour=3600000;
+  const solar=d=>{
+    const midnight=Date.parse(d+"T00:00:00Z");
+    return {sunrise:midnight+6*hour,sunset:midnight+18*hour,nextSunrise:midnight+day+6*hour};
+  };
+  const t=solar(date).sunrise;
+  const angleAt=ms=>(360+(ms-t)/day)%360;
+  const result=vidyarambhaSankrantiEvidence({date,solar,angleAt});
+  assert.equal(result.events.length,1);
+  const [event]=result.events;
+  assert.equal(event.ingressMs,t);
+  assert.equal(event.sign,0);
+  assert.equal(event.paksini.interval,null);
+  assert.ok(event.paksini.pending.includes("exact-day-night-boundary-policy"));
+  assert.equal(event.paksiniSelectedDayOverlap,null);
 });
