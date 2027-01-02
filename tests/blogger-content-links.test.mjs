@@ -8,7 +8,7 @@ test("Blogger page links gain the main-content fragment without losing query par
  assert.equal(bloggerContentAnchorUrl(origin+"/p/panchang-today.html?m=1"),origin+"/p/panchang-today.html?m=1#ohd-content");
  assert.equal(bloggerContentAnchorUrl(origin+"/p/masik-vrat-parv.html?year=2027&month=02"),origin+"/p/masik-vrat-parv.html?year=2027&month=02#ohd-content");
  assert.equal(bloggerContentAnchorUrl("http://ourhindudharm.blogspot.com/2014/04/example.html?m=1"),"http://ourhindudharm.blogspot.com/2014/04/example.html?m=1#ohd-content");
- assert.equal(bloggerContentAnchorUrl(origin+"/"),origin+"/#ohd-content");
+ assert.equal(bloggerContentAnchorUrl(origin+"/"),origin+"/");
 });
 
 test("meaningful section fragments and non-navigation URLs are preserved",()=>{
@@ -120,7 +120,10 @@ test("static first-party Blogger links in published page snippets use the main-c
  for(const file of ["janma-nakshatra.html","krishi-panchang.html","sankalp.html","embed-festivals.html","docs/shubh-muhurat-blogger-snippet.html","docs/krishi-panchang-blogger-snippet.html","docs/sankalp-blogger-snippet.html"]){
   const html=await readFile(new URL("../"+file,import.meta.url),"utf8");
   const links=[...html.matchAll(/<a\b[^>]*href="(https:\/\/ourhindudharm\.blogspot\.com[^"]*)"/g)].map(match=>match[1]);
-  for(const href of links)assert.ok(href.endsWith("#ohd-content"),file+": "+href);
+  for(const href of links){
+   const url=new URL(href);
+   assert.equal(url.hash,url.pathname==="/"?"":"#ohd-content",file+": "+href);
+  }
  }
 });
 
