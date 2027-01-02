@@ -292,7 +292,7 @@ function addDayShare(root,categoryEntries,sourceResults,date,locationLabel,solar
    if(r.unavailableDates.length)lines.push("गणना उपलब्ध नहीं — "+r.unavailableDates.length+" दिन।");
   }
  }
- lines.push("",practicalNote,"https://ourhindudharm.blogspot.com/p/krishi-panchang.html");
+ lines.push("",practicalNote,"https://ourhindudharm.blogspot.com/p/krishi-panchang.html#ohd-content");
  const shareText=lines.join("\n");
  const whatsapp=el("a","दिन का परिणाम WhatsApp पर शेयर करें");
  whatsapp.href="https://wa.me/?text="+encodeURIComponent(shareText);
