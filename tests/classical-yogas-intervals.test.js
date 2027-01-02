@@ -302,3 +302,34 @@ test("Anandadi public knowledge retains original-text tyajya references, not ins
   assert.match(ctx.classicalYogaKnowledgeFor(item("लुम्बक"),"आनन्दादि योग").nameMeaning,/निश्चित नहीं/);
   assert.match(extra,/नामानुसार अर्थ \/ फल/);
 });
+
+test("all special and other classical yoga knowledge gives the formation without changing the calculation",()=>{
+  const extra=fs.readFileSync("extra-panchang.js","utf8");
+  const from=extra.indexOf("const CLASSICAL_YOGA_KNOWLEDGE =");
+  const to=extra.indexOf("function classicalYogaDisplayCategory(",from);
+  const ctx={window:sandbox.window};
+  vm.runInNewContext(extra.slice(from,to),ctx);
+  const info=(name,weekday)=>ctx.classicalYogaKnowledgeFor({name},"अन्य शास्त्रीय योग",weekday);
+  const names=["अमृत सिद्धि योग","सर्वार्थ सिद्धि योग","रवि योग","रवि पुष्य योग","गुरु पुष्य योग","द्विपुष्कर योग","त्रिपुष्कर योग","सिद्धा तिथि-वार योग","मृत्यु योग","दग्ध योग — तिथि-वार","दग्ध योग — नक्षत्र-वार","क्रकच योग","विषाख्य योग","हुताशन योग","संवर्तक योग","यमघंट योग","निन्दित योग"];
+  for(let weekday=0;weekday<7;weekday++){
+    for(const name of names){
+      const data=info(name,weekday);
+      assert.ok(data.formation,name);
+      assert.ok(data.meaning,name);
+      assert.ok(data.source,name);
+      assert.doesNotMatch(data.formation,/undefined|null/);
+    }
+  }
+  assert.equal(info("हुताशन योग",6).formation,"शनिवार + एकादशी तिथि।");
+  assert.equal(info("हुताशन योग",0).formation,"रविवार + द्वादशी तिथि।");
+  assert.equal(info("मृत्यु योग",6).formation,"शनिवार + पूर्णा संज्ञक तिथि (पंचमी, दशमी, पूर्णिमा/अमावस्या)।");
+  assert.match(info("मृत्यु योग",6).relief,/गोचर चन्द्र.*प्रहर.*केवल यात्रा/);
+  assert.equal(info("हुताशन योग",6).relief,undefined);
+  assert.match(info("द्विपुष्कर योग",6).formation,/मृगशिरा.*चित्रा.*धनिष्ठा/);
+  assert.match(info("अमृत सिद्धि योग",4).formation,/गुरुवार.*पुष्य/);
+  assert.match(info("अमृत सिद्धि योग",4).meaning,/वैधृति.*विष्टि.*व्यतीपात/);
+  assert.match(info("यमघंट योग",6).relief,/दीपिका.*आठ घटी.*वसिष्ठ/);
+  assert.match(extra,/योग कैसे बनता है\?/);
+  assert.match(extra,/परिहार के भिन्न आचार्य-मत/);
+  assert.match(extra,/trigger,details\?\.weekday/);
+});
