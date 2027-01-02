@@ -25,7 +25,7 @@ function fixture(existing=[]){
  return {root,footer,links:()=>all.filter(n=>n.tag==="a").map(n=>n.href)};
 }
 const destinations=pages.map(p=>origin+p.path+"#ohd-content");
-const daily=origin+"/p/panchang-today.html";
+const daily=origin+"/p/panchang-today.html#ohd-content";
 test("five other pages get one link each; repeated initialization is safe",()=>{
  const {root,footer,links}=fixture();
  ensureRelatedMuhurtaFooter(root);ensureRelatedMuhurtaFooter(root);
@@ -35,7 +35,7 @@ test("five other pages get one link each; repeated initialization is safe",()=>{
 test("existing page-wide link is preserved and missing destinations alone added",()=>{
  const {root,links}=fixture([origin+shubh+"?m=1"]);
  ensureRelatedMuhurtaFooter(root);ensureRelatedMuhurtaFooter(root);
- assert.deepEqual(links(),[origin+shubh+"?m=1",...destinations.filter(url=>url!==daily&&url!==origin+shubh)]);
+ assert.deepEqual(links(),[origin+shubh+"?m=1",...destinations.filter(url=>url!==daily&&url!==origin+shubh+"#ohd-content")]);
 });
 test("deep link does not hide the general navigation entry",()=>{
  const {root,links}=fixture([origin+shubh+"?special=mahapat"]);
@@ -46,7 +46,7 @@ test("explicit page identity excludes itself even from a preview or deep link",(
  for(const page of pages){
   const {root,links}=fixture();
   ensureRelatedMuhurtaFooter(root,{currentPath:page.path});
-  assert.deepEqual(links(),destinations.filter(url=>url!==origin+page.path));
+  assert.deepEqual(links(),destinations.filter(url=>url!==origin+page.path+"#ohd-content"));
  }
 });
 test("daily and monthly production entrypoints install shared navigation",async()=>{
