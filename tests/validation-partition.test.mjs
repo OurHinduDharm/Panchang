@@ -37,9 +37,15 @@ test("weighted shards cover every remaining test exactly once, including future 
   assert.deepEqual(merged.sort(),additional.sort());
   assert.deepEqual(shards,balanceFullRemainder([...additional].reverse()));
   assert.equal(weightForTest("new-unmeasured.test.mjs"),1);
-  assert.notEqual(shards.findIndex(s=>s.files.includes("direct-annual-scope.test.mjs")),
-                  shards.findIndex(s=>s.files.includes("local-future-calendar.test.mjs")),
-                  "the two observed largest files must not share a runner");
+  for(const name of ["direct-annual-scope.test.mjs","direct-annual-scope-2026-2032.test.mjs",
+    "direct-annual-scope-2033-2040.test.mjs","local-future-calendar.test.mjs",
+    "local-future-calendar-observances.test.mjs","local-future-calendar-late-years.test.mjs"]) {
+    assert.ok(merged.includes(name),"split annual regression missing: "+name);
+  }
+  const heavy=["direct-annual-scope-2033-2040.test.mjs","direct-annual-scope.test.mjs",
+    "local-future-calendar-observances.test.mjs","festival-extension-boundaries.test.mjs"];
+  assert.equal(new Set(heavy.map(name=>shards.findIndex(s=>s.files.includes(name)))).size,4,
+    "the four largest weighted inputs must have separate runner slots");
 });
 test("invalid shard inputs fail closed",()=>{
   assert.throws(()=>balanceFullRemainder(["a.test.mjs"],4));
