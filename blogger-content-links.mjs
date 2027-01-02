@@ -4,8 +4,7 @@ const CONTENT_HASH = "#ohd-content";
 const installedRoots = new WeakMap();
 
 function isContentPagePath(pathname) {
-  return pathname === "/" ||
-    /^\/p\/[^/]+\.html$/i.test(pathname) ||
+  return /^\/p\/[^/]+\.html$/i.test(pathname) ||
     /^\/\d{4}\/\d{2}\/[^/]+\.html$/i.test(pathname);
 }
 
