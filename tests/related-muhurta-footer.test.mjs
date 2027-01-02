@@ -5,9 +5,11 @@ import {pages,generalToolPath,ensureRelatedMuhurtaFooter} from "../related-muhur
 const origin="https://ourhindudharm.blogspot.com",shubh="/p/shubh-muhurat.html",krishi="/p/krishi-panchang.html";
 test("canonical links and mobile variants deduplicate; deep links remain distinct",()=>{
  assert.equal(generalToolPath(origin+shubh+"?m=1"),shubh);
+ assert.equal(generalToolPath(origin+shubh+"?m=1#ohd-content"),shubh);
  assert.equal(generalToolPath(krishi,origin+"/p/panchang-today.html"),krishi);
  assert.equal(generalToolPath(origin+shubh+"?special=mahapat"),null);
  assert.equal(generalToolPath(origin+shubh+"#special-punya-kaal"),null);
+ assert.equal(generalToolPath(origin+shubh+"#other-section"),null);
  assert.equal(generalToolPath("https://ourhindudharm.github.io/Panchang/shubh-muhurat.html"),null);
  assert.equal(generalToolPath("javascript:alert(1)"),null);
 });

@@ -1,4 +1,5 @@
 import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
+import {installBloggerContentAnchors} from "./blogger-content-links.mjs";
 import { bhadraDisplayState, selectBhadraInterval, findBhadraTithi, bhadraResidencePeriods, bhadraDisplayWithResidence } from "./bhadra-display-policy.mjs";
 import { normalizeDailyCardOrder, insertDailyCard } from "./panchang-card-order.mjs";
 import { resolveCityObserver } from "./panchang-city-observer.mjs";
@@ -21,6 +22,7 @@ import {
 
 import {permitPublicWidget} from "./public-host-guard.mjs";
 if(!permitPublicWidget(window,document,"#ohdPanchang","https://ourhindudharm.blogspot.com/p/panchang-today.html"))throw new Error("Unauthorized Panchang host");
+installBloggerContentAnchors(document);
 const dedicatedSankalpView = document.getElementById("ohdPanchang")?.dataset?.ohdView === "sankalp";
 // Keep the older Android preview's direct GitHub hash working during migration.
 const legacySankalpView = window.location?.origin === "https://ourhindudharm.github.io" &&
@@ -221,7 +223,7 @@ const hasSharedLocation = sharedLocationKeys.some(key => locationParams.has(key)
 let publicCityShareAllowed = !hasEventLocation && !hasSharedLocation;
 
 function canSharePublicPanchang() {
-  return publicCityShareAllowed && selectedLocation && selectedLocation.observerSource !== "gps" &&
+  return !gpsLocationPending && publicCityShareAllowed && selectedLocation && selectedLocation.observerSource !== "gps" &&
     ["provided", "estimated"].includes(selectedLocation.elevationStatus) && isValidIsoDate(dateInput.value);
 }
 
@@ -3057,6 +3059,7 @@ function getMasaHindi(masa){
 let citySearchAbortController = null;
 let citySearchTimer = null;
 let gpsRequest = 0;
+let gpsLocationPending = false;
 
 function cancelCitySearch(){
   if(citySearchTimer !== null) clearTimeout(citySearchTimer);
@@ -3270,6 +3273,7 @@ function clearEventLocation() {
 async function selectCity(place){
   cancelCitySearch();
   const version = ++gpsRequest;
+  gpsLocationPending = false;
   const addr = place.address || {};
   const pendingLocation = {
     name: place.display_name,
@@ -5728,6 +5732,8 @@ async function scheduleUpcomingSankrantiCard(dateString,observer){
 function calculatePanchang(){
   stopLiveTimePeriods();
   cancelSpecialPunyaKaalWork();
+  // Date controls remain usable while GPS resolves; do not draw the old city.
+  if (gpsLocationPending) return;
   const __ohdPerfEnabled = new URLSearchParams(window.location.search).get("perf") === "1";
   const __ohdPerfStart = performance.now();
   const __ohdPerfCalls = [];
@@ -7302,6 +7308,12 @@ window.useMyLocation = function(){
   </div>`;
 
   const version = ++gpsRequest;
+  gpsLocationPending = true;
+  // Retain the prior city solely for recovery after permission denial. It
+  // must not be available to auxiliary cards while the new location is pending.
+  window.__ohdPanchangLocation = null;
+  stopLiveTimePeriods();
+  cancelSpecialPunyaKaalWork();
   navigator.geolocation.getCurrentPosition(
     async position => {
       if (version !== gpsRequest) return;
@@ -7362,6 +7374,7 @@ window.useMyLocation = function(){
       }
 
       if (version !== gpsRequest) return;
+      gpsLocationPending = false;
       selectedLocation = gpsLocation;
       publicCityShareAllowed = false;
       clearEventLocation();
@@ -7393,6 +7406,8 @@ window.useMyLocation = function(){
     },
     () => {
       if (version !== gpsRequest) return;
+      gpsLocationPending = false;
+      publishSelectedLocation();
       result.innerHTML = `<div class="error">
         ❌ Location permission नहीं मिली।
         <br><br>

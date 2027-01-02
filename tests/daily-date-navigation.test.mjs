@@ -81,15 +81,18 @@ test("GPS timezone failure clears observer and spinner; a later successful GPS s
     set textContent(value){displayed=value;}
   };
   const context={window:{},navigator:{geolocation:{getCurrentPosition(success){callback=success;}}},
-    gpsRequest:0,result,selectedCity:{style:{}},selectedLocation:{name:"old city"},
+    gpsRequest:0,gpsLocationPending:false,result,selectedCity:{style:{}},selectedLocation:{name:"old city"},
     publicCityShareAllowed:true,fetch:async()=>({ok:false}),clearEventLocation:()=>{},
     resolveLocationTimeZone:loc=>{if(fail)throw Error("timezone unavailable");loc.timeZone="Asia/Kolkata";},
     publishSelectedLocation:()=>{published=context.selectedLocation;return published;},
-    updateTodayForLocation:()=>{},calculatePanchang:()=>draws++,console:{warn(){}}};
+    updateTodayForLocation:()=>{},stopLiveTimePeriods:()=>{},cancelSpecialPunyaKaalWork:()=>{},calculatePanchang:()=>draws++,console:{warn(){}}};
   vm.runInNewContext(source.slice(start,end),context);
   context.window.useMyLocation();
   assert.match(displayed,/स्थिति ली जा रही/);
+  assert.equal(context.gpsLocationPending,true);
+  assert.equal(context.window.__ohdPanchangLocation,null);
   await callback({coords:{latitude:29.58,longitude:80.21}});
+  assert.equal(context.gpsLocationPending,false);
   assert.equal(context.selectedLocation,null);
   assert.equal(published,null);
   assert.match(displayed,/स्थान की गणना उपलब्ध नहीं/);

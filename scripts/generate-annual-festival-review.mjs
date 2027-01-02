@@ -380,13 +380,18 @@ export function buildAnnualFestivalReview({annual,manifest,sourceMonths,year,ast
 export function auditAnnualDecisionBlockers(source, decisions, unmapped) {
   const sourceByKey = new Map(source.map(event => [recordKey(event), event]));
   const dynamic = [], missingRule = [], unresolved = [];
-  const dynamicTitles = new Map([
-    ["आंशिक सूर्यग्रहण", "solar-eclipse-visibility"],
-    ["आंशिक चंद्रग्रहण", "lunar-eclipse-visibility"]
-  ]);
+  // Match only standalone eclipse identities. Composite festival cards can
+  // also carry eclipse-visibility metadata but need their own observance rules.
+  function eclipseRoute(title) {
+    if (typeof title !== "string") return null;
+    const standalone = title.replace(/ \(भारत में अदृश्य\)$/, "");
+    if (/^(?:(?:आंशिक|पूर्ण|वलयाकार) )?सूर्यग्रहण$/.test(standalone)) return "solar-eclipse-visibility";
+    if (/^(?:(?:आंशिक|पूर्ण|उपच्छाया) )?चंद्रग्रहण$/.test(standalone)) return "lunar-eclipse-visibility";
+    return null;
+  }
   for (const row of unmapped) {
     const event = sourceByKey.get(row.recordKey);
-    const eclipse = event?.timingType === "eclipse-visibility" && dynamicTitles.get(event.title);
+    const eclipse = event?.timingType === "eclipse-visibility" && eclipseRoute(event.title);
     const arghya = event?.title === "अगस्त्य अर्घ्य" && event.hinduTithi === "अगस्त्य तारा दर्शन पर आधारित";
     if (eclipse || arghya) {
       dynamic.push({recordKey: row.recordKey, title: row.title,

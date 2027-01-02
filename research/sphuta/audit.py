@@ -64,7 +64,7 @@ def scalar_root(lo, hi, residual, direction):
     return (lo + hi) / 2
 
 
-def scan_grid(kind):
+def scan_grid(kind, station_evidence=None):
     start, end = swe.julday(2026, 1, 1, 0), swe.julday(2041, 1, 1, 0)
     step = 0.25 if kind in DIVISIONS else 1
     grid = list(np.arange(start, end + step / 2, step))
@@ -73,18 +73,24 @@ def scan_grid(kind):
         def speed(jd):
             return swiss(kind, jd, swe.FLG_SIDEREAL | swe.FLG_SPEED)[3]
         speeds = [speed(t) for t in grid]
-        stations = [scalar_root(lo, hi, speed, 1 if after > 0 else -1)
-                    for lo, hi, before, after in zip(grid, grid[1:], speeds, speeds[1:])
-                    if before * after < 0]
+        stations = []
+        for lo, hi, before, after in zip(grid, grid[1:], speeds, speeds[1:]):
+            if before * after < 0:
+                direction = 1 if after > 0 else -1
+                station = scalar_root(lo, hi, speed, direction)
+                stations.append(station)
+                if station_evidence is not None:
+                    station_ms, _ = clock(station)
+                    station_evidence.append(dict(kind=kind, direction=direction, ms=station_ms))
         grid = sorted(grid + stations)
     return grid
 
 
-def enumerate_events():
+def enumerate_events(station_evidence=None):
     events = []
     for kind in [*TARGETS, *DIVISIONS]:
         width = 360 / DIVISIONS.get(kind, 12)
-        grid = scan_grid(kind)
+        grid = scan_grid(kind, station_evidence)
         previous = swiss_angle(kind, grid[0])
         for start, day in zip(grid, grid[1:]):
             step = day - start
@@ -159,7 +165,8 @@ def main(folder, kernel, output):
     horizons = json.loads((HERE / 'horizons.json').read_text())
     grid = np.arange(swe.julday(2026, 1, 1, 0), swe.julday(2041, 1, 1, 0))
     jds = sorted(set(grid) | {row[0] for batches in horizons.values() for batch in batches for row in batch['rows']})
-    events = enumerate_events()
+    reference_stations = []
+    events = enumerate_events(reference_stations)
     # Same time interval as the reference enumerator, but no reference-led
     # targets or bracket times are passed to the independent scanner.
     start_ms, offset = clock(float(grid[0]))
@@ -167,7 +174,8 @@ def main(folder, kernel, output):
     if offset != end_offset:
         raise ValueError('Forward discovery requires a fixed TT-UTC interval')
     payload = dict(epochs=[clock(x) for x in jds], events=events, bodies=list(BODIES),
-                   discoveryRange=dict(start=start_ms, end=end_ms, offset=offset))
+                   discoveryRange=dict(start=start_ms, end=end_ms, offset=offset),
+                   referenceStations=reference_stations)
     data = json.loads(subprocess.run(['node', HERE / 'measure.mjs'], input=json.dumps(payload),
                                      text=True, capture_output=True, check=True).stdout)
     rows = data['positions']
@@ -213,6 +221,9 @@ def main(folder, kernel, output):
     forward_output = output.with_name(output.stem + '-forward-discovery.json')
     forward_output.write_text(json.dumps(data['forwardDiscovery'], indent=2, allow_nan=False) + '\n')
     print('Independent forward discovery:', json.dumps(data['forwardDiscovery']))
+    retrograde_output = output.with_name(output.stem + '-retrograde-discovery.json')
+    retrograde_output.write_text(json.dumps(data['retrogradeDiscovery'], indent=2, allow_nan=False) + '\n')
+    print('Independent retrograde discovery:', json.dumps(data['retrogradeDiscovery']))
 
 
 if __name__ == '__main__':

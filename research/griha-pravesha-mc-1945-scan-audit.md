@@ -153,3 +153,10 @@
 - जब तक समाधान न हो, परीक्षण केवल diagnostic evidence को सुरक्षित रखे; किसी ग्रह-स्थिति को स्वीकृत/निषिद्ध घोषित न करे।
 
 यह ambiguity सूची में एक वास्तविक source-interpretation blocker है, सामान्य “research pending” placeholder नहीं।
+
+
+## 2027-01-01 follow-up: explicit Kalasha count (VERIFIED)
+
+- [MC 13.6, Piyushadhara, Nirnayasagar 1945, printed p.446, Jain Quantum leaf 462](https://jainqq.org/explore/002342/462), direct page image inspected. The commentary explicitly says `एवमभिजिद्रहितानि सप्तविंशतिभानि स्युः ।` and places the Sun's occupied star itself in the mouth (first position). The cycle counts 27 ordinary nakshatras, without separately inserting Abhijit. Eight sectors: mouth 1; east 2–5; south 6–9; west 10–13; north 14–17; womb 18–21; base 22–24; neck 25–27. The text's unfavorable traditional outcomes correspond to 1–5 and 14–21.
+- [Dharmasindhu 1888, printed p.242, scan n264, §136.4](https://archive.org/download/in.ernet.dli.2015.513461/page/n264.jpg), direct page image inspected: the first five stars from the solar nakshatra and eight starting at the fourteenth are excluded; the rest are favorable in the entry Ghata cycle. Its wording does not independently specify 27 versus 28; the explicit MC count is a corroborating parallel, not an assertion that all traditions are identical.
+- Implemented an independent MC Kalasha diagnostic using the 27-star inclusive calculation and source-specific outcomes; all 729 solar/lunar index pairs, wraparound, and unavailable input tested. This is not an approved source veto and does not change the public allowlist, subtype scope, door-direction constraints, or the unresolved fourth/eighth-house interpretation. A favorable sector never certifies a complete entry muhurta.

@@ -46,3 +46,16 @@ test("Akshararambha and Vidyarambha are distinct education activities with separ
   assert.equal(akshara.publicationApproved,false);
   assert.equal(vidya.publicationApproved,false);
 });
+
+test("Mayamata balidana evidence remains partial and separate from construction timing",()=>{
+ const bali=MUHURTA_ACTIVITY_ROADMAP.find(x=>x.id==="bhumi-pujana");
+ const construction=MUHURTA_ACTIVITY_ROADMAP.find(x=>x.id==="griharambha");
+ assert.notEqual(bali.id,construction.id);
+ assert.match(bali.note,/मयमत.*७–८.*२४.*८\.२३.*प्रभात/);
+ assert.match(bali.note,/गणनीय समय-खंड सिद्ध नहीं/);
+ assert.match(construction.note,/परीक्षण-खात/);
+ for(const item of [bali,construction]){
+  assert.equal(item.status,"research");assert.equal(item.publicationApproved,false);
+  assert.equal(isPublicMuhurtaActivity(item.id),false);
+ }
+});

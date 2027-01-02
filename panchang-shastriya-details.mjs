@@ -1,3 +1,4 @@
+import {publicReferenceUrl} from "./public-reference-links.mjs";
 import {getJanmaNakshatraProfile} from "./janma-nakshatra-knowledge.mjs";
 export {getJanmaNakshatraProfile};
 // Static traditional muhurta guidance. Loaded only on explicit disclosure.
@@ -33,7 +34,7 @@ const starGroups = {
 
 const naradaUrl="https://sa.wikisource.org/wiki/नारदपुराणम्-_पूर्वार्धः/अध्यायः_५६";
 const brihatKaranaUrl="https://sa.wikisource.org/wiki/बृहत्संहिता/अध्यायः_९९";
-const muhurtaUrl="https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1";
+const muhurtaUrl="https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/";
 const weekdays=[
  ["रविवार","सूर्य","स्थिर","कठोर प्रकृति के कर्मों का विचार"],
  ["सोमवार","चन्द्रमा","चर","सामान्य शुभ कर्मों में अनुकूल माना गया"],
@@ -214,7 +215,7 @@ const dantunTithis=new Set([0,5,7,8,13,14]);
 const tulsiTithis=new Set(["द्वादशी","अमावस्या","पूर्णिमा"]);
 const bilvaTithis=new Set(["चतुर्थी","अष्टमी","नवमी","चतुर्दशी","अमावस्या"]);
 const tulsiWeekdays=new Set(["रविवार","मंगलवार","शुक्रवार"]);
-const tulsiSource={label:"तुलसीग्रहणम् — निर्णयसिन्धु, तृतीय परिच्छेद (पूर्वार्ध)",url:"https://whm.cdsharma.in/dharma-nirnay?g=ns&p=49&t=path"};
+const tulsiSource={label:"तुलसीग्रहणम् — निर्णयसिन्धु, तृतीय परिच्छेद (पूर्वार्ध)",url:null};
 const padmaTulsiSource={label:"द्वादशी में तुलसी-दल चयन — पद्मपुराण, उत्तरखण्ड १०५.२५",url:"https://sa.wikisource.org/wiki/पद्मपुराणम्/खण्डः_६_(उत्तरखण्डः)/अध्यायः_१०५"};
 const bilvaSource={label:"लिङ्गपुराण",url:null}
 // Short display labels; retain Sanskrit names. Botanical names are modern identifications, not part of the Purana verse.
@@ -229,7 +230,7 @@ const faceGroups=[
  {name:"ऊर्ध्वमुख",indices:[3,5,7,11,20,21,22,23,25],work:"ऊँचाई की ओर होने वाले निर्माण, ध्वज आदि ऊर्ध्वमुखी कर्मों का विचार।"},
  {name:"तिर्यङ्मुख",indices:[0,4,6,12,13,14,16,17,26],work:"वाहन, आवागमन तथा क्षैतिज गति वाले कर्मों का विचार।"}
 ];
-const faceSource={label:"मुख-संज्ञा — मुहूर्त चिन्तामणि, नक्षत्र प्रकरण २.९ (सटीक पाठ)",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-2/verse-9"};
+const faceSource={label:"मुख-संज्ञा — मुहूर्त चिन्तामणि, नक्षत्र प्रकरण २.९ (सटीक पाठ)",url:muhurtaUrl};
 
 const SHASTRIYA_SOURCE_WORKS = [
   {id:"muhurta-chintamani",title:"मुहूर्त चिन्तामणि",match:/मुहूर्त\s*चिन्तामणि|मुहूर्तचिन्तामणि/u,defaultUrl:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},
@@ -241,7 +242,7 @@ const SHASTRIYA_SOURCE_WORKS = [
   {id:"nityashodashikarnava",title:"नित्याषोडशिकार्णव",match:/नित्याषोडशिकार्णव/u,defaultUrl:"https://vishvasa.github.io/AgamaH_shaivaH/sampradAyaH/kaulaH_shAktaH/sampradAyaH/daxiNAmnAyaH_shrI-kulam/AgamaH/nityA-ShoDashikArNavaH/bhAskara-rAya-TIkA/8/"},
   {id:"brahma-vaivarta-purana",title:"ब्रह्मवैवर्तपुराण",match:/ब्रह्मवैवर्त\s*पुराण|ब्रह्मवैवर्तपुराण/u,defaultUrl:"https://vishvasa.github.io/purANam_vaiShNavam/brahma-vaivarta-purANam/01/027/"},
   {id:"smriti-chandrika",title:"स्मृतिचन्द्रिका",match:/स्मृति\s*चन्द्रिका|स्मृतिचन्द्रिका/u,defaultUrl:"https://vishvasa.github.io/kalpAntaram/dharmaH/nibandhaH/devaNaH_smRti-chandrikA/Text/Ahnikam/01_shaucham/05_dantadhAvanavidhiH/"},
-  {id:"nirnaya-sindhu",title:"निर्णयसिन्धु",match:/निर्णय\s*सिन्धु|निर्णयसिन्धु/u,defaultUrl:"https://whm.cdsharma.in/dharma-nirnay?g=ns&p=49&t=path"},
+  {id:"nirnaya-sindhu",title:"निर्णयसिन्धु",match:/निर्णय\s*सिन्धु|निर्णयसिन्धु/u,defaultUrl:null},
   {id:"padma-purana",title:"पद्मपुराण",match:/पद्म\s*पुराण|पद्मपुराण/u,defaultUrl:"https://sa.wikisource.org/wiki/पद्मपुराणम्/खण्डः_६_(उत्तरखण्डः)/अध्यायः_१०५"},
   {id:"linga-purana",title:"लिङ्गपुराण",match:/लिङ्ग\s*पुराण|लिङ्गपुराण/u,defaultUrl:null},
   {id:"ganesh-martand-panchang",title:"गणेशमार्तण्ड पंचांग",match:/गणेश\s*मार्तण्ड\s*पंचांग/u,defaultUrl:null,kind:"text"},
@@ -275,7 +276,6 @@ function sourceUrlPriority(url,workId){
   if(!url)return 0;
   if(workId==="muhurta-chintamani"){
     if(/vishvasa\.github\.io.*muhurtachintamani/iu.test(url))return 30;
-    if(/vedicpupil\.in.*muhurta-chintamani/u.test(url))return 20;
   }
   return 10;
 }
@@ -298,10 +298,11 @@ export function getShastriyaSourceGroups(data){
     const known=Boolean(work);
     const id=work?.id||(url?"url:"+String(url):"text:"+normalizeCitationText(text));
     const title=work?.title||(url?"अन्य ग्रंथ-संदर्भ":text.split(/[—–-]/u)[0].trim());
-    const matchForUrl=allowExternalLinks&&(known?sourceUrlMatchesWork(url,work.id):Boolean(url));
+    const approvedUrl=allowExternalLinks?publicReferenceUrl(url):"";
+    const matchForUrl=Boolean(approvedUrl)&&(known?sourceUrlMatchesWork(url,work.id):true);
     let group=groups.get(id);
     if(!group){
-      group={id,title,url:allowExternalLinks?(work?.defaultUrl||null):null,kind:work?.kind||"text",references:[],_urlPriority:0,_seen:new Set()};
+      group={id,title,url:allowExternalLinks?(publicReferenceUrl(work?.defaultUrl)?work.defaultUrl:null):null,kind:work?.kind||"text",references:[],_urlPriority:0,_seen:new Set()};
       groups.set(id,group);
     }
     const key=normalizeCitationText(text);
@@ -430,7 +431,7 @@ export function getShastriyaDetails(kind, name, paksha){
       leafSources.push(bilvaSource);
     }
 
-    return {rows,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[]),...(dantunTithis.has(i)?[dantunSource]:[]),...leafSources],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vedicpupil.in/hi/library/books/muhurta-chintamani/chapter-1",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-99"}} : {})};
+    return {rows,additionalSources:[nityaNameSource,nityaOrderSource,...(tithiFood[i]?[foodSource]:[]),...(dantunTithis.has(i)?[dantunSource]:[]),...leafSources],source:"मुहूर्तचिन्तामणि, शुभाशुभ प्रकरण 2, 4।",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/",...(name === "अमावस्या" ? {extraSource:{label:"अमावस्या — बृहत्संहिता 99.2।",url:null}} : {})};
   }
   if(kind === "nakshatra"){
     const star = stars.find(s=>s[0]===name);
@@ -441,7 +442,7 @@ export function getShastriyaDetails(kind, name, paksha){
     const janma=getJanmaNakshatraProfile(i);
     const counts=[3,3,6,5,3,1,4,3,5,5,2,2,5,1,1,4,4,3,11,2,2,3,4,100,2,2,32];
     const shapes=["अश्वमुख","योनि","क्षुर","शकट","मृगमुख","मणि","गृह","बाण","चक्र","सभा भवन","मंच","शय्या","हस्त","मोती","प्रवाल","तोरण","बलि","कुण्डल","सिंहपुच्छ","गजदन्त","मंच","तीन पदचिह्न","मर्दल","वृत्त","मंच","युग्म","मर्दल"];
-    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["पारंपरिक आकृति",shapes[i]],["पारंपरिक तारा संख्या",String(counts[i])],["मुख-संज्ञा",face.name+" — "+face.work],["कर्म-विचार",work],["समान संज्ञा वाला वार",sameClassVara[star[2]]],...(janma?[["जन्मफल (परंपरागत)",janma.short]]:[])],additionalSources:[faceSource,ganeshMartandNakshatraSource,...(janma?[{label:"जन्मफल — "+janma.source,url:janma.url},{label:"विस्तृत जन्मफल, नामाक्षर एवं हिन्दू नाम देखें",url:"https://ourhindudharm.blogspot.com/p/janma-nakshatra.html?nakshatra="+(i+1)+"#jnProfileCard"}]:[])],extraSource:{label:"मुहूर्त चिन्तामणि, नक्षत्र प्रकरण ५७–५९; विवाह प्रकरण ४९–५१ (विष घटी)",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:"https://vedicpupil.in/hi/library/books/brihat-samhita/chapter-98"};
+    return {rows:[["देवता",star[1]],["संज्ञा व अर्थ",star[2] + " — " + nature],["पारंपरिक आकृति",shapes[i]],["पारंपरिक तारा संख्या",String(counts[i])],["मुख-संज्ञा",face.name+" — "+face.work],["कर्म-विचार",work],["समान संज्ञा वाला वार",sameClassVara[star[2]]],...(janma?[["जन्मफल (परंपरागत)",janma.short]]:[])],additionalSources:[faceSource,ganeshMartandNakshatraSource,...(janma?[{label:"जन्मफल — "+janma.source,url:janma.url},{label:"विस्तृत जन्मफल, नामाक्षर एवं हिन्दू नाम देखें",url:"https://ourhindudharm.blogspot.com/p/janma-nakshatra.html?nakshatra="+(i+1)+"#jnProfileCard"}]:[])],extraSource:{label:"मुहूर्त चिन्तामणि, नक्षत्र प्रकरण ५७–५९; विवाह प्रकरण ४९–५१ (विष घटी)",url:"https://vishvasa.github.io/jyotiSham/observation/history/hindu/prakIrNam/muhUrtachintAmaNiH/"},source:"बृहत्संहिता, नक्षत्रकर्मगुण 98.4–5, 98."+verse+"।",url:null};
   }
   return null;
 }

@@ -83,6 +83,7 @@ test("event links preserve estimated elevation provenance without upgrading it",
  const estimated = {...place, elevationStatus: "estimated"};
  const url = new URL(buildPanchangEventUrl("https://ourhindudharm.blogspot.com/p/panchang-today.html", "2027-08-17", estimated));
  assert.equal(url.searchParams.get("elevationStatus"), "estimated");
+ assert.equal(url.hash, "#ohd-content");
  assert.equal(readPanchangLinkLocation(url.searchParams).elevationStatus, "estimated");
  const legacy = new URLSearchParams("lat=29&lon=80&elevation=0");
  assert.equal(readPanchangLinkLocation(legacy).elevationStatus, "provided");

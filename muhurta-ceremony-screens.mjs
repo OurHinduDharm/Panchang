@@ -167,7 +167,35 @@ export function ceremonyScreen(id,input={}){
  if(r.uttarayana)check("ayana",ayana,v=>v==="U");
  if(r.months)check("month",month,v=>r.months.includes(v));
  if(r.missingEvidence)missing.push(...r.missingEvidence);
- return {source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],sourceScanProvenance:r.sourceScanProvenance??[],nakshatraWitnesses:r.nakshatraWitnesses??[],weekdayWitnesses:r.weekdayWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaRuleMatrix:r.anadhyayaRuleMatrix??[],anadhyayaPolicyProfiles:r.anadhyayaPolicyProfiles??null,anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],nirnayaSindhuVidyarambhaWitnesses:r.nirnayaSindhuVidyarambhaWitnesses??[],dhanurvidyaWitnesses:r.dhanurvidyaWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]};
+ // Return independent evidence snapshots. Nested witness arrays and policy data
+ // are part of the source record; consumers must not mutate a subsequent result.
+ return structuredClone({source:r.source,status:failed.length?"base-conditions-not-met":"incomplete",failed,missing,pending:[...r.pending],sourceScanProvenance:r.sourceScanProvenance??[],nakshatraWitnesses:r.nakshatraWitnesses??[],weekdayWitnesses:r.weekdayWitnesses??[],tithiWitnesses:r.tithiWitnesses??[],planetaryHouseWitnesses:r.planetaryHouseWitnesses??[],anadhyayaRuleMatrix:r.anadhyayaRuleMatrix??[],anadhyayaPolicyProfiles:r.anadhyayaPolicyProfiles??null,anadhyayaWitnesses:r.anadhyayaWitnesses??[],sectionWitnesses:r.sectionWitnesses??[],nirnayaSindhuVidyarambhaWitnesses:r.nirnayaSindhuVidyarambhaWitnesses??[],dhanurvidyaWitnesses:r.dhanurvidyaWitnesses??[],anadhyayaDateEvidence:r.anadhyayaDateEvidence??[],textualVariants:r.textualVariants??[]});
+}
+// Nrisimha as quoted in Piyushadhara on MC 5.38 (1945, printed p.198).
+// A single caller-supplied house/nature, not a graha classifier or a full
+// Vidyarambha decision. Unlisted combinations are not prohibitions.
+export function vidyarambhaNrisimhaHouseScreen({house,nature}={}){
+ if(house!=null)valid(house,1,12,"house");
+ if(nature!=null&&!["benefic","malefic"].includes(nature))throw new RangeError("nature");
+ const witnesses=rules.vidyarambha.planetaryHouseWitnesses;
+ const witness=witnesses.find(w=>Array.isArray(w.houseRules));
+ const silence=witnesses.find(w=>Array.isArray(w.notSpecified));
+ const group=nature==null?null:nature+" planets";
+ const match=house==null?null:witness.houseRules.find(r=>r.houses.includes(house)&&(r.group==="all planets"||r.group===group));
+ const missing=[];
+ if(house==null)missing.push("house");
+ // Universal 8/11 clauses require no benefic/malefic classification.
+ if(house!=null&&!match&&nature==null)missing.push("nature");
+ return {
+  source:witness.authority,
+  scope:"individual-graha-house-only",
+  status:"incomplete",
+  house:house??null,nature:nature??null,
+  indication:match?.result??(missing.length?null:"not-specified"),
+  sourceTerm:match?.sourceTerm??null,
+  missing,
+  pending:["graha-selection","house-computation",...silence.notSpecified,"other-vidyarambha-conditions"]
+ };
 }
 // MC Vastu 12.19: same solar-group/Rahu-face mapping, two distinct
 // interpretations of the first excavation corner. Text witnesses:
@@ -203,6 +231,35 @@ export function khataCorner(input){
  // https://sa.wikisource.org/wiki/समराङ्गणसूत्रधार_अध्याय_३५
 // https://jainqq.org/explore/034200/201 (Jyotirnibandha p.175 v.17)
 // https://whm.cdsharma.in/dharma-nirnay?g=ns&p=51&t=path (Nirnayasindhu, Griharambha)
+// Mandavya as quoted in Piyushadhara (1945 p.431, leaf 447), with
+// face classes defined in MC 2.9 and its commentary (pp.56–57, leaves 72–73).
+// This is only a nakshatra indication, not a complete timing rule or
+// a universal prohibition. Never combine it with the first-stone profiles
+// below or with solar-sign corner selection by default.
+const mandavyaFaceGroups=Object.freeze({
+ down:Object.freeze([18,8,2,15,1,9,10,19,24]),
+ up:Object.freeze([5,7,21,22,23,...dhruva]),
+ lateral:Object.freeze([...mridu,12,14,6,17,0])
+});
+const mandavyaActivities=Object.freeze({khata:"down",shilanyasa:"up",patta:"up"});
+export const mandavyaNakshatraActivityIds=Object.freeze(Object.keys(mandavyaActivities));
+export function mandavyaNakshatraScreen(activity,{nakshatra}={}){
+ if(typeof activity!=="string"||!Object.hasOwn(mandavyaActivities,activity))throw new RangeError("Unknown Mandavya activity");
+ const requiredFace=mandavyaActivities[activity];
+ if(nakshatra!=null)valid(nakshatra,0,26,"nakshatra");
+ const face=nakshatra==null?null:Object.keys(mandavyaFaceGroups).find(key=>mandavyaFaceGroups[key].includes(nakshatra));
+ return {
+  activity,face,requiredFace,
+  matches:face==null?null:face===requiredFace,
+  status:face==null||face===requiredFace?"incomplete":"not-indicated-by-source",
+  source:"Piyushadhara 1945 p.431 (Mandavya), MC 2.9 pp.56–57",
+  evidenceStatus:"verified-scan",
+  scope:"nakshatra-face-only",
+  missing:nakshatra==null?["nakshatra"]:[],
+  pending:["other-muhurta-conditions-not-established"]
+ };
+}
+
 const shilanyasaNine=Object.freeze([0,3,7,11,12,20,21,25,26]);
  const shilanyasaProfiles=Object.freeze({
   samarangana:{source:"Samarangana Sutradhara 35.1–4",pending:["uttarayana-reading-and-definition","sthira-graha-weekday","auspicious-day-and-karana","benefic-friend-aspects","ritual-and-other-conditions"]},

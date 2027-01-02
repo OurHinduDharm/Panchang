@@ -21,6 +21,7 @@ test("ICS all-day dates, year rollover, UTF-8 folding, text escaping and stable 
  assert.ok(output.includes("DTSTART;VALUE=DATE:20271231\r\nDTEND;VALUE=DATE:20280101"));
  assert.ok(output.split("\r\n").every(line=>new TextEncoder().encode(line).length<=75));
  const unfolded=output.replace(/\r\n /g,"");
+ assert.ok(unfolded.includes("URL:https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year=2027&month=12#ohd-content"));
  assert.ok(unfolded.includes("SUMMARY:पूजा\\, व्रत\\; "));
  assert.ok(unfolded.includes("\\nBEGIN:VEVENT"));
  assert.equal(unfolded.split("\r\nBEGIN:VEVENT\r\n").length,2);
@@ -37,6 +38,7 @@ test("Google Calendar links carry only public title and one all-day date, with n
  assert.equal(url.searchParams.get("text"),item.title);
  assert.equal(url.searchParams.get("dates"),"20271231/20280101");
  assert.match(url.searchParams.get("details"),/ourhindudharm\.blogspot\.com/);
+ assert.ok(url.searchParams.get("details").includes("#ohd-content"));
  assert.deepEqual([...url.searchParams.keys()],["action","text","dates","details"]);
  assert.ok(!url.href.includes("private"));
  assert.equal(buildGoogleCalendarUrl(event("bad","प्रमुख पर्व","2027-02-30")),"");

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds} from "../muhurta-ceremony-screens.mjs";
+import {ceremonyScreen,khataCorner,khataCornerForSource,khataCornerSourceIds,ceremonyScreenIds,shilanyasaScreen,shilanyasaScreenIds,mandavyaNakshatraScreen,mandavyaNakshatraActivityIds,vidyarambhaNrisimhaHouseScreen} from "../muhurta-ceremony-screens.mjs";
 test("source-specific khata: 36 solar sign/activity pairs for each of two witnesses",()=>{
  assert.deepEqual(khataCornerSourceIds,["muhurtraj-p195","piyushadhara-mc12-19"]);
  // Independent expected table by printed source sign groups:
@@ -266,4 +266,93 @@ test("Both Vyavaharasara common-text witnesses support Mrigashira without certif
 test("first stone invalid numeric indices are rejected without silently normalizing",()=>{
  for(const id of shilanyasaScreenIds)for(const input of [{nakshatra:-1},{nakshatra:27},{nakshatra:4.5},{nakshatra:"4"},{tithi:30},{tithi:-1},{lagna:0},{lagna:13}])
   assert.throws(()=>shilanyasaScreen(id,input),RangeError);
+});
+
+test("Vidyarambha returned source evidence cannot mutate the canonical witnesses or anadhyaya defaults",()=>{
+ const args={tithi:1,weekday:4,nakshatra:0,lagna:2,ayana:"U"};
+ const before=structuredClone(ceremonyScreen("vidyarambha",args));
+ const userCopy=ceremonyScreen("vidyarambha",args);
+ userCopy.weekdayWitnesses[0].weekdays.splice(0,4,6);
+ userCopy.tithiWitnesses[0].rootDerived.push(15);
+ userCopy.sourceScanProvenance[0].scanLeaves[0]="wrong-leaf";
+ userCopy.planetaryHouseWitnesses[2].houseRules[0].houses.push(10);
+ userCopy.anadhyayaPolicyProfiles.defaultProfile="strict_vasishtha_prev_next_day";
+ userCopy.anadhyayaPolicyProfiles.profiles[0].enabledByDefault=true;
+ userCopy.anadhyayaRuleMatrix[0].texts.length=0;
+ userCopy.nakshatraWitnesses.pop();
+ userCopy.pending.push("forged-source");
+ assert.deepEqual(ceremonyScreen("vidyarambha",args),before);
+});
+
+test("Mandavya scan-specific face indication: 27 nakshatras for each of three separate acts",()=>{
+ const expected=["lateral","down","down","up","lateral","up","lateral","up","down","down","down","up","lateral","lateral","lateral","down","lateral","lateral","down","down","up","up","up","up","down","up","lateral"];
+ assert.deepEqual(mandavyaNakshatraActivityIds,["khata","shilanyasa","patta"]);
+ for(const activity of mandavyaNakshatraActivityIds){
+  assert.ok(!ceremonyScreenIds.includes(activity));
+  assert.throws(()=>ceremonyScreen(activity,{}));
+  let matched=0;
+  const requiredFace=activity==="khata"?"down":"up";
+  for(let nakshatra=0;nakshatra<27;nakshatra++){
+   const r=mandavyaNakshatraScreen(activity,{nakshatra});
+   assert.equal(r.face,expected[nakshatra]);
+   assert.equal(r.requiredFace,requiredFace);
+   const matches=expected[nakshatra]===requiredFace;
+   assert.equal(r.matches,matches);
+   assert.equal(r.status,matches?"incomplete":"not-indicated-by-source");
+   assert.equal(r.scope,"nakshatra-face-only");
+   assert.equal(r.evidenceStatus,"verified-scan");
+   assert.deepEqual(r.missing,[]);
+   assert.ok(r.pending.length);
+   if(matches)matched++;
+  }
+  assert.equal(matched,9);
+  for(const input of [{},{nakshatra:null}]){
+   const r=mandavyaNakshatraScreen(activity,input);
+   assert.equal(r.matches,null);assert.equal(r.face,null);
+   assert.equal(r.status,"incomplete");assert.deepEqual(r.missing,["nakshatra"]);
+  }
+  for(const nakshatra of [-1,27,NaN,Infinity,4.5,"4",false])
+   assert.throws(()=>mandavyaNakshatraScreen(activity,{nakshatra}),RangeError);
+ }
+ for(const activity of ["bhumi-pujana","stambha","house","temple","toString",null])
+  assert.throws(()=>mandavyaNakshatraScreen(activity,{}),RangeError);
+});
+
+
+test("Nrisimha Vidyarambha house clauses are exhaustive without inferring unlisted prohibitions",()=>{
+ const expected={
+  benefic:["auspicious","auspicious","auspicious","auspicious","auspicious","not-specified","auspicious","inauspicious","auspicious","auspicious","praised","not-specified"],
+  malefic:["not-specified","not-specified","auspicious","not-specified","not-specified","auspicious","not-specified","inauspicious","not-specified","auspicious","praised","not-specified"]
+ };
+ for(let house=1;house<=12;house++)for(const nature of ["benefic","malefic",null]){
+  const r=vidyarambhaNrisimhaHouseScreen({house,nature});
+  const indication=nature==null?(house===8?"inauspicious":house===11?"praised":null):expected[nature][house-1];
+  assert.equal(r.indication,indication,`house ${house}, nature ${nature}`);
+  assert.deepEqual(r.missing,indication===null?["nature"]:[]);
+  assert.equal(r.status,"incomplete");
+  assert.equal(r.scope,"individual-graha-house-only");
+  assert.ok(r.source.includes("Piyushadhara 1945 printed p.198"));
+  assert.ok(r.pending.includes("natural-vs-functional-benefic-or-malefic"));
+  assert.ok(r.pending.includes("priority-between-general-benefic-kendra-trikona-rule-and-Nrisimha-house-rule"));
+  assert.equal(r.sourceTerm==null,indication==null||indication==="not-specified");
+ }
+ assert.equal(vidyarambhaNrisimhaHouseScreen({house:8}).sourceTerm,"रंध्रस्था");
+ assert.equal(vidyarambhaNrisimhaHouseScreen({house:11}).sourceTerm,"सर्वे लाभे प्रशस्ताः");
+ assert.deepEqual(vidyarambhaNrisimhaHouseScreen().missing,["house"]);
+ assert.equal(vidyarambhaNrisimhaHouseScreen({nature:"benefic"}).indication,null);
+});
+test("Nrisimha partial screen rejects malformed inputs and cannot certify Vidyarambha",()=>{
+ for(const house of [0,13,-1,1.5,"8",NaN,Infinity,[]]){
+  assert.throws(()=>vidyarambhaNrisimhaHouseScreen({house}),RangeError);
+ }
+ for(const nature of ["","unknown","natural","toString","__proto__",1,[],{}]){
+  assert.throws(()=>vidyarambhaNrisimhaHouseScreen({house:8,nature}),RangeError);
+ }
+ const r=vidyarambhaNrisimhaHouseScreen({house:11});
+ r.pending.length=0;
+ assert.ok(vidyarambhaNrisimhaHouseScreen({house:11}).pending.length);
+ assert.ok(!ceremonyScreenIds.includes("vidyarambhaNrisimhaHouseScreen"));
+ const ceremony=ceremonyScreen("vidyarambha",{tithi:1,weekday:4,nakshatra:0,lagna:2,ayana:"U"});
+ assert.equal(ceremony.status,"incomplete");
+ assert.ok(ceremony.missing.includes("planetary-house-computation-and-priority"));
 });

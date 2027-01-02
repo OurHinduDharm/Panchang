@@ -35,7 +35,7 @@ export const pages=Object.freeze([
 export function generalToolPath(href,base=origin){
  try{
   const url=new URL(href,base);
-  if(url.origin!==origin||url.hash)return null;
+  if(url.origin!==origin||(url.hash&&url.hash!=="#ohd-content"))return null;
   // Blogger's mobile view is the same page; event-specific URLs are distinct.
   if([...url.searchParams.keys()].some(key=>key!=="m"))return null;
   const path=url.pathname.replace(/\/$/,"");

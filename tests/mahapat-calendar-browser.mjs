@@ -320,6 +320,9 @@ try {
     await page.locator(".special-punya-kaal-sentinel").last().scrollIntoViewIfNeeded();
     const canonical="https://ourhindudharm.blogspot.com/p/shubh-muhurat.html?year=2026&month=03&specialFocus=2026-03-19&specialType=vaidhriti-mahapat#special-punya-kaal";
     if(staged)assert.equal(await page.locator(".special-punya-kaal-card a").getAttribute("href"),canonical);
+    // Let any deferred calculation request from the daily page finish before
+    // attributing subsequent requests to the monthly page.
+    await page.waitForLoadState("networkidle");
     const runtimeBeforeMonthly=localRuntimeRequests;
     // Varuni is relocated with Mahapata. Ordinary monthly cards remain.
     await page.goto("https://ourhindudharm.blogspot.com/p/masik-vrat-parv.html?year=2026&month=03");
