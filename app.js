@@ -1,3 +1,4 @@
+import { selectCivilDayPeriods } from "./daily-period-display.mjs";
 import {ensureRelatedMuhurtaFooter} from "./related-muhurta-footer.mjs";
 import {installBloggerContentAnchors} from "./blogger-content-links.mjs";
 import { bhadraDisplayState, selectBhadraInterval, findBhadraTithi, bhadraResidencePeriods, bhadraDisplayWithResidence } from "./bhadra-display-policy.mjs";
@@ -6389,25 +6390,13 @@ praharHtml += `
   const selectedDayStart = zonedDateTimeToUtc(dateInput.value, 0, 0, selectedLocation?.timeZone || "Asia/Kolkata");
   const selectedDayEnd = zonedDateTimeToUtc(addIsoCalendarDays(dateInput.value, 1), 0, 0, selectedLocation?.timeZone || "Asia/Kolkata");
 
-  const amritKalamForDate =
-    (p.amritKalam || []).filter(item => {
-      const start = new Date(item.start);
-
-      return (
-        start >= selectedDayStart &&
-        start < selectedDayEnd
-      );
-    });
-
-  const varjyamForDate =
-    (p.varjyam || []).filter(item => {
-      const start = new Date(item.start);
-
-      return (
-        start >= selectedDayStart &&
-        start < selectedDayEnd
-      );
-    });
+  const amritKalamForDate = selectCivilDayPeriods(p.amritKalam,selectedDayStart,selectedDayEnd);
+  const varjyamForDate = selectCivilDayPeriods(p.varjyam,selectedDayStart,selectedDayEnd);
+  const renderCivilPeriods = rows => rows === null ? "उपलब्ध नहीं"
+    : rows.length === 0 ? "इस दिन नहीं है"
+    : rows.map(item => item.crossesCivilDay
+      ? formatDateTimeRangeHindi(item.start,item.end)
+      : formatTimeRange(item.start,item.end)).join("<br>");
 
   result.innerHTML = `
   
@@ -6595,16 +6584,7 @@ praharHtml += `
           <b>🟢 अमृत काल</b>
           <span>
             ${
-              amritKalamForDate.length
-                ? amritKalamForDate
-                    .map(item =>
-                      formatTimeRange(
-                        item.start,
-                        item.end
-                      )
-                    )
-                    .join("<br>")
-                : "उपलब्ध नहीं"
+              renderCivilPeriods(amritKalamForDate)
             }
           </span>
         </div>
@@ -6613,16 +6593,7 @@ praharHtml += `
           <b>🔴 वर्ज्यम्</b>
           <span>
             ${
-              varjyamForDate.length
-                ? varjyamForDate
-                    .map(item =>
-                      formatTimeRange(
-                        item.start,
-                        item.end
-                      )
-                    )
-                    .join("<br>")
-                : "उपलब्ध नहीं"
+              renderCivilPeriods(varjyamForDate)
             }
           </span>
         </div>
