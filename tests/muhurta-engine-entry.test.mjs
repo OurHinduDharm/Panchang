@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {grihaPraveshaScreen,grihaPraveshaActivities,grihaPraveshaSourceChecks,cyclicNakshatraDistance,grihaPraveshaDirectionChecks,grihaPraveshaScanWitness,grihaPraveshaMoonFromLagnaCheck,grihaPraveshaDoorNakshatraCheck} from "../muhurta-engine/griha-pravesha.mjs";
 import {createMuhurtaEngine} from "../muhurta-engine/index.mjs";
 import {vidyarambhaSankrantiEvidence} from "../muhurta-engine/vidyarambha-sankranti.mjs";
+import {vidyarambhaTrimuhurtaEvidence} from "../muhurta-engine/vidyarambha-trimuhurta.mjs";
 import {isPublicMuhurtaActivity} from "../shubh-muhurta-categories.mjs";
 import {options} from "./muhurta-engine-helpers.mjs";
 
@@ -638,4 +639,45 @@ test("Vidyarambha detects exact sunrise ingress once without deciding the bounda
   assert.equal(event.paksini.interval,null);
   assert.ok(event.paksini.pending.includes("exact-day-night-boundary-policy"));
   assert.equal(event.paksiniSelectedDayOverlap,null);
+});
+
+test("Vidyarambha two-day Trimuhurta evidence evaluates actual tithi across sunrise",()=>{
+  const e=createMuhurtaEngine(options);
+  const d=e.day("2026-12-23",{activity:"vidyarambha"});
+  const [previous,next]=d.vidyarambhaTrimuhurtaEvidence.pairs;
+  assert.deepEqual([previous.firstDate,previous.secondDate,next.firstDate,next.secondDate],
+    ["2026-12-22","2026-12-23","2026-12-23","2026-12-24"]);
+  for(const p of previous.profiles){
+    assert.equal(p.overlap,true);
+    assert.equal(p.tithi,13);
+    assert.equal(p.witnesses.find(w=>w.sourceProfile==="gautama-nitya").matches,true);
+    for(const t of [p.thresholds.firstTrimuhurtaStartMs,p.thresholds.secondTrimuhurtaEndMs-1]){
+      assert.equal(e.at(t,{detail:false}).limbs.tithi-1,p.tithi);
+    }
+  }
+  assert.ok(next.profiles.every(p=>p.overlap===false));
+  assert.notEqual(previous.profiles[0].thresholds.firstTrimuhurtaStartMs,previous.profiles[1].thresholds.firstTrimuhurtaStartMs);
+  const nonProhibited=e.day("2027-01-12",{activity:"vidyarambha"}).vidyarambhaTrimuhurtaEvidence.pairs;
+  assert.ok(nonProhibited.every(pair=>pair.profiles.every(p=>p.overlap===true&&p.witnesses.every(w=>w.matches===false))));
+  assert.equal(d.vidyarambhaTrimuhurtaEvidence.status,"incomplete");
+  assert.deepEqual(d.windows,[]);
+  assert.equal(Object.hasOwn(e.day("2026-12-23",{activity:"buy"}),"vidyarambhaTrimuhurtaEvidence"),false);
+});
+
+test("Vidyarambha Trimuhurta comparison does not silently select a duration convention",()=>{
+  const date="2027-01-01",hour=3600000,day=24*hour;
+  const solar=d=>{
+    const midnight=Date.parse(d+"T00:00:00Z");
+    return {sunrise:midnight+7*hour,sunset:midnight+17*hour,nextSunrise:midnight+day+7*hour};
+  };
+  const transition=solar(date).sunset-2.2*hour;
+  const result=vidyarambhaTrimuhurtaEvidence({date,solar,
+    angleAt:t=>168+(t-transition)*0.3/hour,
+    monthAt:()=>({month:"pausha",kind:"ordinary"})});
+  const [fixed,seasonal]=result.pairs[1].profiles;
+  assert.equal(fixed.overlap,false);
+  assert.equal(seasonal.overlap,true);
+  assert.equal(seasonal.tithi,14);
+  assert.equal(seasonal.witnesses[0].matches,true);
+  assert.equal(result.status,"incomplete");
 });
