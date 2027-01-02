@@ -1,5 +1,4 @@
 import {bloggerContentAnchorUrl} from "./blogger-content-links.mjs";
-import {bloggerContentAnchorUrl} from "./blogger-content-links.mjs";
 // Only first-party pages and established public text/institutional collections
 // belong in public source links. Research/benchmark provenance is not filtered.
 const hosts = new Set([
