@@ -101,6 +101,14 @@ test("every remaining public HTML entry point loads the guarded link installer",
  assert.match(eclipse,/blogger-content-links\.mjs/);
 });
 
+test("copied share URLs also open the main content",async()=>{
+ const {readFile}=await import("node:fs/promises");
+ const krishi=await readFile(new URL("../krishi-panchang-page.mjs",import.meta.url),"utf8");
+ const janma=await readFile(new URL("../janma-nakshatra.html",import.meta.url),"utf8");
+ assert.match(krishi,/https:\/\/ourhindudharm\.blogspot\.com\/p\/krishi-panchang\.html#ohd-content/);
+ assert.match(janma,/https:\/\/ourhindudharm\.blogspot\.com\/p\/janma-nakshatra\.html#ohd-content/);
+});
+
 test("Blogger theme has a one-line site-wide installer for pages outside the app",async()=>{
  const {readFile}=await import("node:fs/promises");
  const snippet=await readFile(new URL("../docs/blogger-template-content-links.html",import.meta.url),"utf8");
