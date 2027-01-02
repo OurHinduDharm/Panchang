@@ -105,11 +105,11 @@ const rules={
     {month:"ashvina",paksha:"shukla",tithi:9},{month:"magha",paksha:"shukla",tithi:7},
     {month:"pausha",paksha:"shukla",tithi:11},{month:"bhadrapada",paksha:"shukla",tithi:3},
     {month:"shravana",paksha:"krishna",tithi:8},{month:"shravana",paksha:"krishna",tithi:15}
-   ],note:"टीका इन्हें चतुर्दश मन्वादि कहती है। श्रावण/नभस् कृष्ण अष्टमी और उसके बाद की अमावस्या का नामकरण कृष्णादि/शुक्लादि मास-गणना के अनुसार अलग हो सकता है; मूल पाठ के मास-नाम को किसी एक खगोलीय month key में स्वतः normalize न करें।",monthConventionNotes:["नारदवाक्ये—'नभस्येऽप्यसिताष्टमी' इति, तत् कृष्णादिमासाभिप्रायेण । मत्स्यपुराणवचनं तु—'श्रावणस्याष्टमी कृष्णा' इति तच्छुक्लादिमासाभिप्रायेण ।","उभयमते अमावास्या शुक्लामासाभिप्रायेण जन्माष्टम्यनन्तरभाविनी गृह्यते ।"],scopeExceptions:[{month:"chaitra",paksha:"shukla",tithi:3,scope:"वसिष्ठ-वचन से व्रतबन्ध-विषयत्व वाचनिक"}]},
+   ],note:"टीका इन्हें चतुर्दश मन्वादि कहती है। श्रावण/नभस् कृष्ण अष्टमी और उसके बाद की अमावस्या के लिए टीका शुक्लादि (अमान्त) मास बताती है; साधारण मास के स्पष्ट convention पर ही normalization करें।",monthConventionNotes:["नारदवाक्ये—'नभस्येऽप्यसिताष्टमी' इति, तत् कृष्णादिमासाभिप्रायेण । मत्स्यपुराणवचनं तु—'श्रावणस्याष्टमी कृष्णा' इति तच्छुक्लादिमासाभिप्रायेण ।","उभयमते अमावास्या शुक्लामासाभिप्रायेण जन्माष्टम्यनन्तरभाविनी गृह्यते ।"],scopeExceptions:[{month:"chaitra",paksha:"shukla",tithi:3,scope:"वसिष्ठ-वचन से व्रतबन्ध-विषयत्व वाचनिक"}]},
    {kind:"yugadi",authority:"Muhurtachintamani 1.57, printed pp.50–52 / Archive.org leaves n62–n64",monthBasis:"मूल पाठ के निर्दिष्ट मास-पक्ष; शुक्लादि/कृष्णादि परम्परा का normalization लंबित",events:[
     {month:"kartika",paksha:"shukla",tithi:9},{month:"vaishakha",paksha:"shukla",tithi:3},
     {month:"bhadrapada",paksha:"krishna",tithi:13},{month:"magha",paksha:"krishna",tithi:15}
-   ],note:"चार युगादि; कृष्णपक्षीय मास-नाम को project month convention में बदले बिना रखें।",monthConventionNotes:["शुक्लादिमासाभिप्रायेण श्राद्धपक्षत्रयोदशी प्रसिद्धशिवरात्र्यनन्तरभाविन्यमावास्या च गृह्यते ।"],scopeExceptions:[{month:"vaishakha",paksha:"shukla",tithi:3,scope:"वसिष्ठ-वचन से व्रतबन्ध-विषयत्व वाचनिक"}]},
+   ],note:"चार युगादि; कृष्णपक्षीय तारीखों को टीका शुक्लादि (अमान्त) मास के श्राद्धपक्ष और शिवरात्रि के बाद की अमावस्या से पहचानती है; साधारण मास के स्पष्ट convention पर ही normalization करें।",monthConventionNotes:["शुक्लादिमासाभिप्रायेण श्राद्धपक्षत्रयोदशी प्रसिद्धशिवरात्र्यनन्तरभाविन्यमावास्या च गृह्यते ।"],scopeExceptions:[{month:"vaishakha",paksha:"shukla",tithi:3,scope:"वसिष्ठ-वचन से व्रतबन्ध-विषयत्व वाचनिक"}]},
    {kind:"sopapada",authority:"Piyushadhara on MC 5.54, printed p.216",events:[
     {month:"ashadha",paksha:"shukla",tithi:10},{month:"jyeshtha",paksha:"shukla",tithi:2},
     {month:"pausha",paksha:"shukla",tithi:11},{month:"magha",paksha:"shukla",tithi:12}
@@ -212,7 +212,7 @@ export function vidyarambhaNakshatraWitnessScreen(id,{nakshatra}={}){
 // MC 5.54, Piyushadhara (1945), printed pp.216–217; Gautama and Garga
 // quotations. A match concerns the supplied tithi, not a civil day, sunrise,
 // pradosha, or a complete Vidyarambha prohibition. No default source.
-const anadhyayaTithiIds=Object.freeze(["gautama-nitya","garga-chaturmasya-dvitiya"]);
+const anadhyayaTithiIds=Object.freeze(["gautama-nitya","garga-chaturmasya-dvitiya","mc-manvadi","mc-yugadi"]);
 const lunarMonthKeys=Object.freeze(["chaitra","vaishakha","jyeshtha","ashadha","shravana","bhadrapada","ashvina","kartika","margashirsha","pausha","magha","phalguna"]);
 const chaturmasyaPairs=Object.freeze(rules.vidyarambha.anadhyayaDateEvidence
  .find(w=>w.kind==="chaturmasya-dvitiya").events.map(w=>Object.freeze({amanta:w.amantaMonth,purnimanta:w.month})));
@@ -225,7 +225,7 @@ export function vidyarambhaAnadhyayaTithiWitnessScreen(id,{tithi,month,monthConv
  if(monthKind!=null&&!["ordinary","adhika","kshaya"].includes(monthKind))throw new RangeError("month kind");
  const nitya=id==="gautama-nitya",missing=[],pending=["civil-day-and-tithi-overlap","pradosha-and-scope-policy","other-anadhyaya-rules","other-vidyarambha-conditions"];
  if(tithi==null)missing.push("tithi");
- // Garga's month-specific rule is deliberately limited to ordinary months.
+ // Month-specific witnesses are deliberately limited to ordinary months.
  // Do not silently extrapolate the source to intercalary or missing months.
  if(!nitya){
   if(month==null)missing.push("month");
@@ -234,13 +234,73 @@ export function vidyarambhaAnadhyayaTithiWitnessScreen(id,{tithi,month,monthConv
   if(monthKind==="adhika"||monthKind==="kshaya")pending.push("exceptional-lunar-month-policy");
  }
  const resolved=missing.length===0&&(nitya||monthKind==="ordinary");
- const pair=resolved&&!nitya&&tithi===16?chaturmasyaPairs.find(p=>p[monthConvention]===month):null;
+ const garga=id==="garga-chaturmasya-dvitiya";
+ const pair=resolved&&garga&&tithi===16?chaturmasyaPairs.find(p=>p[monthConvention]===month):null;
+ // MC 1.57 Piyushadhara p.51 explicitly identifies the Krishna cases
+ // by amanta month: Shravan Janmashtami and following Amavasya;
+ // Bhadrapada ancestral fortnight Trayodashi and Magha Shivaratri's following Amavasya.
+ // For Shukla the month labels agree; for Krishna move purnimanta back one.
+ const amantaMonth=resolved&&!nitya?(monthConvention==="purnimanta"&&tithi>=15?
+  lunarMonthKeys[mod(lunarMonthKeys.indexOf(month)-1,12)]:month):null;
+ const namedEvents=!nitya&&!garga?rules.vidyarambha.anadhyayaDateEvidence.find(w=>w.kind===id.slice(3)).events:null;
+ const namedMatch=resolved&&namedEvents?namedEvents.some(e=>e.month===amantaMonth&&e.tithi===tithi%15+1&&e.paksha===(tithi<15?"shukla":"krishna")):false;
  return {
-  sourceProfile:id,source:nitya?"Gautama quoted in Piyushadhara on MC 5.54 (1945), printed p.216":"Garga quoted in Piyushadhara on MC 5.54 (1945), printed pp.216–217",
+  sourceProfile:id,source:nitya?"Gautama quoted in Piyushadhara on MC 5.54 (1945), printed p.216":garga?"Garga quoted in Piyushadhara on MC 5.54 (1945), printed pp.216–217":"MC 1.57, Piyushadhara (1945), printed pp.50–52",
   evidenceStatus:"verified-scan",scope:"tithi-witness-only",status:"incomplete",
-  matches:resolved?(nitya?[0,7,13,14,15,22,28,29].includes(tithi):Boolean(pair)):null,
-  amantaEventMonth:pair?.amanta??null,missing,pending
+  matches:resolved?(nitya?[0,7,13,14,15,22,28,29].includes(tithi):garga?Boolean(pair):namedMatch):null,
+  amantaEventMonth:pair?.amanta??(namedMatch?amantaMonth:null),missing,pending
  };
+}
+// MC 5.54 commentary p.217: these are the four literal month labels,
+// with Saptami, Ashtami and Navami in the quoted three-day definition.
+// The caller must already have a source-labelled month; no calendar
+// normalization, Adhika/Kshaya policy or civil-day decision is inferred.
+export function vidyarambhaAshtakaWitnessScreen({sourceMonth,tithi,monthKind}={}){
+ const missing=[],pending=["ashtaka-month-convention","civil-day-and-tithi-overlap","other-vidyarambha-conditions"];
+ if(sourceMonth!=null&&!lunarMonthKeys.includes(sourceMonth))throw new RangeError("source month");
+ if(tithi!=null)valid(tithi,0,29,"tithi");
+ if(monthKind!=null&&!["ordinary","adhika","kshaya"].includes(monthKind))throw new RangeError("month kind");
+ for(const [k,v] of Object.entries({sourceMonth,tithi,monthKind}))if(v==null)missing.push(k);
+ if(monthKind==="adhika"||monthKind==="kshaya")pending.push("exceptional-lunar-month-policy");
+ const resolved=missing.length===0&&monthKind==="ordinary";
+ return {source:"Smriti quoted in Piyushadhara on MC 5.54 (1945), printed p.217",scope:"source-month-label-witness-only",status:"incomplete",matches:resolved?["pausha","magha","phalguna","ashvina"].includes(sourceMonth)&&[21,22,23].includes(tithi):null,missing,pending};
+}
+// MC 5.55, Piyushadhara pp.217–218: source-specific night-transition
+// diagnostic only. The commentary defines Nishitha as two ghatis spanning
+// the second/third prahara boundary, expressly not an equal half-night.
+// Do not infer its edges from the midpoint or choose a ghati convention.
+export function vidyarambhaPradoshaWitnessScreen({fromTithi,toTithi,sunsetMs,nextSunriseMs,transitionMs,nishithaStartMs,nishithaEndMs}={}){
+ const source="MC 5.55, Piyushadhara (1945), printed pp.217–218";
+ const pending=["civil-day-and-tithi-overlap","pradosha-and-scope-policy","other-vidyarambha-conditions"];
+ const fields={fromTithi,toTithi,sunsetMs,nextSunriseMs,transitionMs};
+ const missing=Object.keys(fields).filter(k=>fields[k]==null);
+ for(const t of [fromTithi,toTithi])if(t!=null)valid(t,0,29,"tithi");
+ for(const t of [sunsetMs,nextSunriseMs,transitionMs,nishithaStartMs,nishithaEndMs]){
+  if(t!=null&&!Number.isSafeInteger(t))throw new RangeError("timestamp milliseconds");
+ }
+ const result={source,scope:"night-transition-witness-only",status:"incomplete",matches:null,missing,pending,thresholdMs:null};
+ if(missing.length)return result;
+ if(nextSunriseMs<=sunsetMs||nextSunriseMs-sunsetMs>=86400000)throw new RangeError("night interval");
+ if(toTithi!==(fromTithi+1)%30)throw new RangeError("non-consecutive tithi transition");
+ // Cannot classify a night from a transition outside it.
+ if(transitionMs<=sunsetMs||transitionMs>=nextSunriseMs)return result;
+ const phase=fromTithi%15+1,night=nextSunriseMs-sunsetMs;
+ if(![3,6,12].includes(phase)){result.matches=false;return result}
+ if(phase===12){
+  for(const [k,v] of Object.entries({nishithaStartMs,nishithaEndMs}))if(v==null)missing.push(k);
+  if(missing.length){pending.push("nishitha-two-ghati-boundaries");return result}
+  const midpoint=sunsetMs+night/2;
+  if(!(sunsetMs<nishithaStartMs&&nishithaStartMs<midpoint&&midpoint<nishithaEndMs&&nishithaEndMs<nextSunriseMs))throw new RangeError("Nishitha interval");
+  result.thresholdMs=nishithaStartMs;
+  if(transitionMs<nishithaStartMs)result.matches=true;
+  else if(transitionMs>nishithaEndMs)result.matches=false;
+  else pending.push("nishitha-boundary-policy");
+  return result;
+ }
+ result.thresholdMs=sunsetMs+night*(phase===3?1/4:3/8);
+ if(transitionMs===result.thresholdMs)pending.push("exact-prahara-boundary-policy");
+ else result.matches=transitionMs<result.thresholdMs;
+ return result;
 }
 // Nrisimha as quoted in Piyushadhara on MC 5.38 (1945, printed p.198).
 // A single caller-supplied house/nature, not a graha classifier or a full
