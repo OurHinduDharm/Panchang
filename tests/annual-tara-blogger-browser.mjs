@@ -14,9 +14,10 @@ export async function checkAnnualBloggerCity(browser) {
     await page.route("**/*", async route => {
       const url = new URL(route.request().url());
       if (url.href.startsWith(parent)) return route.fulfill({status: 200, contentType: "text/html",
-        body: `<!DOCTYPE html><iframe id="annual" referrerpolicy="strict-origin-when-cross-origin"
-        src="${child}${frameQuery}"></iframe>
-        <iframe id="other" src="https://ourhindudharm.github.io/Panchang/other.html"></iframe>
+        body: `<!DOCTYPE html><meta name="viewport" content="width=device-width,initial-scale=1">
+        <div style="height:100px">Blogger heading</div><iframe id="annual" referrerpolicy="strict-origin-when-cross-origin"
+        style="display:block;width:100%;height:1050px;border:0" src="${child}${frameQuery}"></iframe>
+        <p id="after">Blogger article continues</p><iframe id="other" src="https://ourhindudharm.github.io/Panchang/other.html"></iframe>
         ${bridge ? `<script type="module" src="${moduleOrigin}festival-widget.js"></script>` : ""}`});
       const prefix = [moduleOrigin, "https://ourhindudharm.github.io/Panchang/"].find(p => url.href.startsWith(p));
       if (!prefix) return route.abort();
@@ -42,6 +43,50 @@ export async function checkAnnualBloggerCity(browser) {
     await page.goto(parent + "?m=1");
     await displays("पिथौरागढ़");
     await savedIs(null);
+    const annual = page.locator("#annual");
+    const framePage = () => page.frames().find(f => f.url().startsWith(child));
+    const fit = async () => {
+      await page.waitForFunction(() => document.querySelector("#annual").getAttribute("scrolling")==="no");
+      await framePage().waitForFunction(() =>
+        document.documentElement.scrollHeight <= innerHeight &&
+        innerHeight - (document.body.getBoundingClientRect().bottom + scrollY) < 5);
+      const dimensions = await annual.boundingBox();
+      assert.ok(dimensions.height >= 200);
+      return dimensions.height;
+    };
+    await fit();
+    // Actual dynamic rendering can grow and shrink; use a controlled block
+    // to prove both directions even if the worker returns a network error.
+    const initialHeight = await fit();
+    await framePage().evaluate(() => {
+      const block = document.createElement("div");
+      block.id = "height-probe";
+      block.style.height = "1800px";
+      document.querySelector("main").append(block);
+    });
+    await page.waitForFunction(h => document.querySelector("#annual").clientHeight > h+1700, initialHeight);
+    const grownHeight = await fit();
+    await framePage().evaluate(() => document.querySelector("#height-probe").remove());
+    await page.waitForFunction(h => document.querySelector("#annual").clientHeight < h-1700, grownHeight);
+    await fit();
+    await page.locator("#after").scrollIntoViewIfNeeded();
+    assert.ok(await page.evaluate(() => scrollY > 0));
+    assert.equal(await framePage().evaluate(() => scrollY), 0);
+    // Same-origin but unrelated frame cannot resize the annual iframe.
+    const beforeSpoof = await annual.boundingBox();
+    await page.frames().find(f => f.url().endsWith("/other.html")).evaluate(() =>
+      parent.postMessage({type:"ohd:annual-height:v1",action:"size",height:19999},
+        "https://ourhindudharm.blogspot.com"));
+    // Message ordering barrier through the actual child.
+    await framePage().evaluate(() => new Promise(resolve => {
+      addEventListener("message", resolve, {once:true});
+      parent.postMessage({type:"ohd:annual-city:v1",action:"read"},"https://ourhindudharm.blogspot.com");
+    }));
+    assert.equal((await annual.boundingBox()).height, beforeSpoof.height);
+    await page.setViewportSize({width:768,height:844});
+    await fit();
+    await page.setViewportSize({width:390,height:844});
+    await fit();
     await page.evaluate(({key}) => localStorage.setItem(key, "geonames:1253405"), {key});
     await page.reload();
     await displays(/Varanasi|वाराणसी/);
@@ -87,6 +132,7 @@ export async function checkAnnualBloggerCity(browser) {
     }
     await displays("देहरादून");
     await savedIs("profile:dehradun");
+    await fit();
 
     // A manual choice made while the parent is delayed must win and be saved.
     holdRelay = new Promise(resolve => { release = resolve; });
@@ -106,6 +152,8 @@ export async function checkAnnualBloggerCity(browser) {
     await page.goto(parent + "?m=1");
     await displays("पिथौरागढ़");
     await savedIs("profile:delhi");
+    assert.equal(await annual.getAttribute("scrolling"),null);
+    assert.equal((await annual.boundingBox()).height,1050);
   } finally {
     await page.close();
   }
