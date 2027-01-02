@@ -109,7 +109,7 @@ test("copied share URLs also open the main content",async()=>{
  assert.match(janma,/https:\/\/ourhindudharm\.blogspot\.com\/p\/janma-nakshatra\.html#ohd-content/);
 });
 
-test("Blogger theme has a one-line site-wide installer for pages outside the app",async()=>{
+test("Blogger theme has a guarded site-wide installer for pages outside the app",async()=>{
  const {readFile}=await import("node:fs/promises");
  const snippet=await readFile(new URL("../docs/blogger-template-content-links.html",import.meta.url),"utf8");
  assert.match(snippet,/cdn\.jsdelivr\.net\/gh\/OurHinduDharm\/Panchang@main\/blogger-content-links-init\.mjs/);
